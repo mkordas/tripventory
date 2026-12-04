@@ -333,7 +333,7 @@ A missing historical road-trip recording is normal. It is not evidence that the 
 
 ## Existing delivery gates
 - TV-020 - Pinned Gradle/CI matrix: **BLOCKED BY CURRENT BUILD ENVIRONMENT**. Required JVM/backend, Android/instrumentation, iOS/Xcode, Wasm and Playwright Chromium/Firefox/WebKit.
-- TV-021 - Google Sign-In/API identity: **IMPLEMENTED IN SOURCE; PLATFORM CLIENT CONFIGURATION/CONNECTED VALIDATION PENDING**.
+- TV-021 - Google Sign-In, first-party rotating refresh-token sessions (Web/Android) and API identity: **IMPLEMENTED IN SOURCE; PLATFORM CLIENT CONFIGURATION/CONNECTED VALIDATION PENDING**.
 - TV-022 - Licensed flight provider: **ADAPTER IMPLEMENTED; EXTERNAL RIGHTS/CONFIGURATION REQUIRED**.
 - TV-023 - Flight resilience/observability: **IMPLEMENTED IN SOURCE**.
 - TV-024 - Flight lifecycle: **IMPLEMENTED IN SOURCE**.

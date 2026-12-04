@@ -35,6 +35,25 @@ interface FlightApi {
 
 fun interface AccessTokenProvider {
     suspend fun accessTokenOrNull(): String?
+    suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? = null
+}
+
+internal suspend fun <T> withAccessTokenRetry(
+    accessTokens: AccessTokenProvider?,
+    request: suspend (token: String?) -> T
+): T {
+    val initialToken = accessTokens?.accessTokenOrNull()
+    return try {
+        request(initialToken)
+    } catch (error: ClientRequestException) {
+        if (error.response.status.value == 401 && accessTokens != null) {
+            val refreshed = accessTokens.refreshAccessTokenAfterUnauthorized(initialToken)
+            if (refreshed != null && refreshed != initialToken) {
+                return request(refreshed)
+            }
+        }
+        throw error
+    }
 }
 
 class KtorFlightApi(
@@ -43,9 +62,7 @@ class KtorFlightApi(
     private val accessTokens: AccessTokenProvider? = null,
     private val languageTag: String = "en"
 ) : FlightApi {
-    private suspend fun accessToken() = accessTokens?.accessTokenOrNull()
-    override suspend fun searchAirports(query: String): List<AirportDto> = call {
-        val token = accessToken()
+    override suspend fun searchAirports(query: String): List<AirportDto> = call { token ->
         http.get("$baseUrl/api/v1/airports") {
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             header(HttpHeaders.AcceptLanguage, languageTag)
@@ -54,8 +71,7 @@ class KtorFlightApi(
         }.body()
     }
 
-    override suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto> = call {
-        val token = accessToken()
+    override suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto> = call { token ->
         http.post("$baseUrl/api/v1/flights/search") {
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             header(HttpHeaders.AcceptLanguage, languageTag)
@@ -64,8 +80,7 @@ class KtorFlightApi(
         }.body()
     }
 
-    override suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto = call {
-        val token = accessToken()
+    override suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto = call { token ->
         http.post("$baseUrl/api/v1/flights") {
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             header(HttpHeaders.AcceptLanguage, languageTag)
@@ -74,16 +89,14 @@ class KtorFlightApi(
         }.body()
     }
 
-    override suspend fun myFlights(): List<FlightActivityDto> = call {
-        val token = accessToken()
+    override suspend fun myFlights(): List<FlightActivityDto> = call { token ->
         http.get("$baseUrl/api/v1/flights") {
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             header(HttpHeaders.AcceptLanguage, languageTag)
         }.body()
     }
 
-    override suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto) = call {
-        val token = accessToken()
+    override suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto) = call { token ->
         http.patch("$baseUrl/api/v1/flights/$flightId") {
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             header(HttpHeaders.AcceptLanguage, languageTag)
@@ -93,8 +106,8 @@ class KtorFlightApi(
         Unit
     }
 
-    private suspend fun <T> call(block: suspend () -> T): T = try {
-        block()
+    private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
+        withAccessTokenRetry(accessTokens, block)
     } catch (error: ClientRequestException) {
         throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
     } catch (error: ServerResponseException) {

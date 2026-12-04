@@ -153,15 +153,32 @@ fun App(
         KtorTravelDataApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
     val strings = uiStrings
+    val latestStrings by androidx.compose.runtime.rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     var googleAccount by remember(googleAuthProvider) { mutableStateOf(googleAuthProvider?.currentAccountOrNull()) }
+    var googleAuthRestoring by remember(googleAuthProvider) {
+        mutableStateOf(googleAuthProvider != null && googleAuthProvider.currentAccountOrNull() == null)
+    }
     var googleAuthBusy by remember { mutableStateOf(false) }
     var googleAuthError by remember { mutableStateOf<String?>(null) }
+    androidx.compose.runtime.DisposableEffect(googleAuthProvider) {
+        googleAuthProvider?.setOnSessionExpired {
+            googleAccount = null
+            googleAuthError = latestStrings.text(UiText.AUTH_SESSION_EXPIRED)
+        }
+        onDispose { googleAuthProvider?.setOnSessionExpired(null) }
+    }
     androidx.compose.runtime.LaunchedEffect(googleAuthProvider) {
-        val restore = runCatching { googleAuthProvider?.restoreSession() }
+        if (googleAuthProvider == null) {
+            googleAuthRestoring = false
+            return@LaunchedEffect
+        }
+        googleAuthRestoring = true
+        val restore = runCatching { googleAuthProvider.restoreSession() }
         googleAccount = restore.getOrNull()
-        googleAuthError = restore.exceptionOrNull()?.let { strings.text(UiText.AUTH_FAILED) }
+        googleAuthError = restore.exceptionOrNull()?.let { latestStrings.text(UiText.AUTH_FAILED) }
+        googleAuthRestoring = false
     }
     if (googleAuthProvider != null && googleAccount == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
@@ -186,21 +203,28 @@ fun App(
                         }
                     )
                     Spacer(Modifier.height(18.dp))
-                    Button(
-                        onClick = {
-                            googleAuthBusy = true
-                            googleAuthError = null
-                            scope.launch {
-                                runCatching { googleAuthProvider.signIn(activeLanguageTag) }
-                                    .onSuccess { googleAccount = it }
-                                    .onFailure { googleAuthError = strings.text(UiText.AUTH_FAILED) }
-                                googleAuthBusy = false
-                            }
-                        },
-                        enabled = !googleAuthBusy,
-                        modifier = Modifier.fillMaxWidth().testTag("google-sign-in-button")
-                    ) {
-                        if (googleAuthBusy) CircularProgressIndicator() else Text(strings.text(UiText.AUTH_CONTINUE_GOOGLE))
+                    if (googleAuthRestoring) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            CircularProgressIndicator()
+                            Text(strings.text(UiText.AUTH_RESTORING))
+                        }
+                    } else {
+                        Button(
+                            onClick = {
+                                googleAuthBusy = true
+                                googleAuthError = null
+                                scope.launch {
+                                    runCatching { googleAuthProvider.signIn(activeLanguageTag) }
+                                        .onSuccess { googleAccount = it }
+                                        .onFailure { googleAuthError = strings.text(UiText.AUTH_FAILED) }
+                                    googleAuthBusy = false
+                                }
+                            },
+                            enabled = !googleAuthBusy,
+                            modifier = Modifier.fillMaxWidth().testTag("google-sign-in-button")
+                        ) {
+                            if (googleAuthBusy) CircularProgressIndicator() else Text(strings.text(UiText.AUTH_CONTINUE_GOOGLE))
+                        }
                     }
                     googleAuthError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -298,7 +322,8 @@ fun App(
                     loadMyFlights()
                 }
                 .onFailure { error ->
-                    val statusCode = (error as? ApiCallException)?.statusCode
+                    val apiError = error as? ApiCallException
+                    val statusCode = apiError?.statusCode
                     val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
                     if (retryable) {
                         val payload = FlightSelectionOfflinePayload(option.providerCode, option.candidateId)
@@ -313,7 +338,10 @@ fun App(
                             noticeMessage = strings.text(UiText.FLIGHT_CORRECTION_QUEUED),
                             errorMessage = null
                         )
-                    } else dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR)))
+                    } else {
+                        val conflictDetail = if (statusCode == 409) apiError.message.takeIf(String::isNotBlank) else null
+                        dispatch(OperationFailed(conflictDetail ?: strings.text(UiText.GENERIC_ERROR)))
+                    }
                 }
         }
     }

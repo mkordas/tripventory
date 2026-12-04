@@ -12,7 +12,7 @@ class LocalWebConfiguration : WebMvcConfigurer {
         registry.addMapping("/api/**")
             .allowedOrigins("http://localhost:8080", "http://127.0.0.1:8080")
             .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-            .allowedHeaders("Content-Type", "Authorization", "Accept", "If-Match", "If-None-Match", "X-Request-Id")
+            .allowedHeaders("Content-Type", "Authorization", "Accept", "Accept-Language", "If-Match", "If-None-Match", "X-Request-Id", "X-Tripventory-Session")
             .exposedHeaders("X-Request-Id")
             .allowCredentials(false)
             .maxAge(3600)
