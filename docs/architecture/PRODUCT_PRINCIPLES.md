@@ -3,6 +3,8 @@
 **Product-owner direction recorded: 2026-12-04**  
 **Applies to:** Android, iOS, web, shared Kotlin domain/UI, backend APIs and future feature work.
 
+> Canonical product direction: [Product Vision](../product/PRODUCT_VISION.md), Architect Vision v1.0 (2026-12-05). This file records implementation constraints and engineering principles; it is not a narrower replacement for the complete product vision. Long-term pillars that are not implemented belong in the backlog, not in an "out of scope" list.
+
 ## Product identity
 Tripventory is first and foremost a personal travel-history product. Its primary value is collecting, preserving and explaining the user's travel footprint: flights, visited places, countries/territories and useful statistics over time.
 
