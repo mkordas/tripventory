@@ -737,7 +737,6 @@ class FlightApiIntegrationTest {
         assertEquals(201, response.statusCode())
         val cityCount = jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?", Int::class.java, demoUser, cityId)
         assertEquals(0, cityCount)
-        val countryId = UUID.fromString("10000000-0000-4000-8000-000000000001")
         val poland = countryCatalogService.progress(demoUser, "pl-PL").countries.single { it.geoEntityId == countryId }
         assertTrue(!poland.visited, "Airport transit alone must not count as a country visit")
     }

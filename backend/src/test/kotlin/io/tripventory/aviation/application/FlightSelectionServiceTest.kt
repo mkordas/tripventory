@@ -118,7 +118,7 @@ class FlightSelectionServiceTest {
         val airportCatalog = object : AirportCatalog {
             private val airports = listOf(airport("KRK"), airport("FRA")).associateBy { it.iataCode }
             override fun findByIataCode(iataCode: String): Airport? = airports[iataCode]
-            override fun search(query: String, limit: Int, languageTag: String): List<Airport> = airports.values.filter { it.iataCode.contains(query, true) }.take(limit)
+            override fun search(query: String, limit: Int, languageTag: String): List<Airport> = airports.values.filter { it.iataCode?.contains(query, ignoreCase = true) == true }.take(limit)
         }
         val searchService = FlightSearchService(AirportCatalogService(airportCatalog), listOf(provider))
         return FlightSelectionService(searchService, repository)

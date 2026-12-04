@@ -48,8 +48,8 @@ class AddFlightReducerTest {
 
     @Test
     fun `saved flight is prepended and duplicate response replaces same record`() {
-        val first = SavedFlightOption("f1", "TV1001", "KRK → FRA", "PLANNED")
-        val initial = AddFlightState(savedFlights = listOf(SavedFlightOption("f2", "LH1", "FRA → CDG", "PLANNED")))
+        val first = SavedFlightOption("f1", "TV1001", "KRK → FRA", "PLANNED", departureZone = "Europe/Warsaw", arrivalZone = "Europe/Paris")
+        val initial = AddFlightState(savedFlights = listOf(SavedFlightOption("f2", "LH1", "FRA → CDG", "PLANNED", departureZone = "Europe/Paris", arrivalZone = "Europe/Paris")))
         val savedOnce = AddFlightReducer.reduce(initial, AddFlightEvent.FlightSaved(first))
         val savedTwice = AddFlightReducer.reduce(savedOnce, AddFlightEvent.FlightSaved(first))
         assertEquals(FlightSearchPhase.SAVED, savedTwice.phase)
@@ -64,7 +64,7 @@ class AddFlightReducerTest {
         assertEquals("No schedule", failed.errorMessage)
         val editing = AddFlightReducer.reduce(failed, AddFlightEvent.OriginInputChanged("KRK"))
         assertNull(editing.errorMessage)
-        val saved = AddFlightReducer.reduce(editing, AddFlightEvent.FlightSaved(SavedFlightOption("id", "TV1", "KRK → FRA", "PLANNED")))
+        val saved = AddFlightReducer.reduce(editing, AddFlightEvent.FlightSaved(SavedFlightOption("id", "TV1", "KRK → FRA", "PLANNED", departureZone = "Europe/Warsaw", arrivalZone = "Europe/Paris")))
         assertNull(saved.errorMessage)
     }
 
