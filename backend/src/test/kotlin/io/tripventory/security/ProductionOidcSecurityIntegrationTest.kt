@@ -1,5 +1,7 @@
 package io.tripventory.security
 
+import io.tripventory.backend.TripventoryApplication
+
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -30,7 +32,7 @@ import java.time.Duration
 import java.time.Instant
 
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @Import(ProductionOidcSecurityIntegrationTest.FakeIssuerConfiguration::class)
 class ProductionOidcSecurityIntegrationTest {

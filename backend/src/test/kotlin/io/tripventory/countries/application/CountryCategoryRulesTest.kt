@@ -199,9 +199,11 @@ class CountryCategoryRulesTest {
         listOf("NORTHERN_CYPRUS", "TRANSNISTRIA", "SABA", "KOSOVO", "SOMALILAND").forEach { key ->
             assertTrue(v14.contains("'$key', '$key'"), "Missing bundled flag for $key")
         }
-        listOf("ABKHAZIA", "SOUTH_OSSETIA", "BONAIRE", "SINT_EUSTATIUS", "ALDERNEY", "SARK", "ASCENSION_ISLAND", "TRISTAN_DA_CUNHA", "SVALBARD", "JAN_MAYEN").forEach { key ->
+        listOf("ABKHAZIA", "SOUTH_OSSETIA", "BONAIRE", "SINT_EUSTATIUS", "ASCENSION_ISLAND", "TRISTAN_DA_CUNHA", "SVALBARD", "JAN_MAYEN").forEach { key ->
             assertTrue(v16.contains("'$key', '$key'"), "Missing bundled flag for $key")
         }
+        assertTrue(v16.contains("'ALDERNEY', 'GUERNSEY'"))
+        assertTrue(v16.contains("'SARK', 'GUERNSEY'"))
         listOf("GUERNSEY_ISLAND", "SAINT_HELENA_ISLAND").forEach { key ->
             assertTrue(v17.contains("'$key'"), "Missing ISO Expanded entity $key")
         }
