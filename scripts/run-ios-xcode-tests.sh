@@ -21,7 +21,9 @@ XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / { print $2; exit }')"
 
 SIMULATOR_ID="${TRIPVENTORY_IOS_SIMULATOR_ID:-}"
 if [[ -z "$SIMULATOR_ID" ]]; then
-  SIMULATOR_ID="$(xcrun simctl list devices available | awk '/iPhone/ && match($0, /\([A-F0-9-]{36}\)/) { print substr($0, RSTART + 1, RLENGTH - 2); exit }')"
+  # Do not exit awk early: with pipefail, that closes xcrun's pipe and makes
+  # simctl exit with SIGPIPE (141), aborting the script before xcodebuild starts.
+  SIMULATOR_ID="$(xcrun simctl list devices available | awk '/iPhone/ && match($0, /\([A-F0-9-]{36}\)/) && !found { id = substr($0, RSTART + 1, RLENGTH - 2); found = 1 } END { if (found) print id }')"
 fi
 [[ -n "$SIMULATOR_ID" ]] || {
   echo "No available iPhone Simulator was found. The xcode-27 runner must include an iOS 27 simulator runtime, or set TRIPVENTORY_IOS_SIMULATOR_ID." >&2
