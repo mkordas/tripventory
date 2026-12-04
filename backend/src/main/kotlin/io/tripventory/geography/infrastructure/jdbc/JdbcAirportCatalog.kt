@@ -18,7 +18,7 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
         val pattern = "%$query%"
         return jdbc.query(
-            selectSql(language) + """
+            selectSql(language) + "\n" + """
                  WHERE e.lifecycle_status IN ('ACTIVE', 'HISTORICAL', 'CLOSED')
                    AND (
                        e.canonical_name ILIKE ? OR a.current_iata_code ILIKE ? OR a.current_icao_code ILIKE ?
