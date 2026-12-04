@@ -410,7 +410,7 @@ fun RoadTripPanel(api: RoadTripApi, locationRecorder: DeviceLocationRecorder?, o
                     Text(trip.title, fontWeight = FontWeight.SemiBold)
                     val detail = when (trip.captureMode) {
                         "GPS_RECORDING" -> "${localizedTravelMode(strings, TravelMode.fromApi(trip.travelMode))} · ${strings.text(UiText.GPS_POINTS_SAVED, trip.trackPointCount)}"
-                        else -> "${localizedTravelMode(strings, TravelMode.fromApi(trip.travelMode))} · ${trip.cityStops.joinToString(" → ") { stop -> stop.cityName + (stop.countryNames.firstOrNull()?.let { " ($it)" } ?: "") }} · ${${trip.startsOn?.let { strings.date(it) } ?: "?"} – ${trip.endsOn?.let { strings.date(it) } ?: "?"}"
+                        else -> "${localizedTravelMode(strings, TravelMode.fromApi(trip.travelMode))} · ${trip.cityStops.joinToString(" → ") { stop -> stop.cityName + (stop.countryNames.firstOrNull()?.let { " ($it)" } ?: "") }} · ${trip.startsOn?.let { strings.date(it) } ?: "?"} – ${trip.endsOn?.let { strings.date(it) } ?: "?"}"
                     }
                     Text(detail, style = MaterialTheme.typography.bodySmall)
                     if (trip.countriesVisited.isNotEmpty()) Text(strings.text(UiText.COUNTRIES, trip.countriesVisited.joinToString()), style = MaterialTheme.typography.bodySmall)
