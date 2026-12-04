@@ -368,6 +368,64 @@ class ProductionOidcSecurityIntegrationTest {
     }
 
     @Test
+    fun `cross-account logout rejects foreign refresh token without revoking victim session while owner logout works`() {
+        val userASession = parseJson(
+            post(
+                "/api/v1/auth/sessions/google",
+                """{"idToken":"user-a-token","clientPlatform":"ANDROID","deliveryMode":"BODY"}"""
+            ).body()
+        )
+        val userBSession = parseJson(
+            post(
+                "/api/v1/auth/sessions/google",
+                """{"idToken":"user-b-token","clientPlatform":"ANDROID","deliveryMode":"BODY"}"""
+            ).body()
+        )
+        val userAAccess = userASession.path("accessToken").asString()
+        val userARefresh = userASession.path("refreshToken").asString()
+        val userBAccess = userBSession.path("accessToken").asString()
+        val userBRefresh = userBSession.path("refreshToken").asString()
+
+        // User A (authenticated via first-party access token) cannot revoke User B's session.
+        val crossAccountLogout = post(
+            "/api/v1/auth/sessions/logout",
+            """{"refreshToken":"$userBRefresh","allSessions":false}""",
+            bearerToken = userAAccess
+        )
+        assertEquals(401, crossAccountLogout.statusCode())
+
+        // User A (authenticated via Google ID token, allSessions=true) also cannot revoke User B's sessions.
+        val crossAccountLogoutAll = post(
+            "/api/v1/auth/sessions/logout",
+            """{"refreshToken":"$userBRefresh","allSessions":true}""",
+            bearerToken = "user-a-token"
+        )
+        assertEquals(401, crossAccountLogoutAll.statusCode())
+
+        // User B's access and refresh tokens remain completely valid.
+        assertEquals(200, get("/api/v1/flights", userBAccess).statusCode())
+        val userBRefreshed = post(
+            "/api/v1/auth/sessions/refresh",
+            """{"refreshToken":"$userBRefresh","deliveryMode":"BODY"}"""
+        )
+        assertEquals(200, userBRefreshed.statusCode())
+
+        // User A's own legitimate logout still succeeds and revokes User A's session only.
+        val ownerLogout = post(
+            "/api/v1/auth/sessions/logout",
+            """{"refreshToken":"$userARefresh","allSessions":false}""",
+            bearerToken = userAAccess
+        )
+        assertEquals(204, ownerLogout.statusCode())
+        assertEquals(401, get("/api/v1/flights", userAAccess).statusCode())
+        assertEquals(
+            401,
+            post("/api/v1/auth/sessions/refresh", """{"refreshToken":"$userARefresh","deliveryMode":"BODY"}""").statusCode()
+        )
+        assertEquals(200, get("/api/v1/flights", parseJson(userBRefreshed.body()).path("accessToken").asString()).statusCode())
+    }
+
+    @Test
     fun `refresh token reuse revokes the entire session family durably and blocks active access tokens`() {
         val exchanged = parseJson(
             post(

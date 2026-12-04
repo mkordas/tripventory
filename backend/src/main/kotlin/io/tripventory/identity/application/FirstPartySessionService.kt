@@ -279,6 +279,11 @@ class FirstPartySessionService(
                 ).firstOrNull()
             }
 
+        if (authenticatedUserId != null && refreshSession != null && refreshSession.second != authenticatedUserId) {
+            recordEvent("logout_account_mismatch")
+            throw UnauthorizedException("Refresh token does not belong to the authenticated account")
+        }
+
         if (allSessions) {
             val targetUserId = authenticatedUserId ?: refreshSession?.second
                 ?: throw UnauthorizedException("Authentication is required to revoke all sessions")
