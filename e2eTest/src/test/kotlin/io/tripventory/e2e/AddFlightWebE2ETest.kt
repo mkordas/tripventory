@@ -173,7 +173,7 @@ class AddFlightWebE2ETest {
     fun `road trip web surface is retrospective only and does not offer GPS recording`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Road trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("No route planning or navigation.").waitFor()
+        page.getByText("No route planning or navigation.", Page.GetByTextOptions().setExact(true)).first().waitFor()
         val recordButton = page.getByRole(
             com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Record GPS track")
@@ -384,6 +384,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
  * dispatch at the semantic node's coordinates so Compose can perform its own hit testing.
  */
 private fun Locator.clickCompose() {
+    scrollIntoViewIfNeeded()
     click(Locator.ClickOptions().setForce(true))
 }
 
@@ -398,9 +399,25 @@ private fun Locator.containsActiveElement(): Boolean =
      * keyboard events through the page so focus remains on Compose's backing input.
      */
     private fun Page.fillCompose(label: String, value: String) {
-        getByLabel(label).click(Locator.ClickOptions().setForce(true))
-        keyboard().press("Control+A")
-        keyboard().type(value)
+        // Stable test tags avoid stale/duplicated Compose Web accessibility labels during
+        // LazyColumn recomposition. Label-based locators can resolve to the adjacent field.
+        val testTag = when (label) {
+            "Origin airport" -> "origin-airport-field"
+            "Destination airport" -> "destination-airport-field"
+            "Departure date" -> "departure-date-field"
+            "Trip name" -> "road-trip-title-field"
+            "From (YYYY-MM-DD)" -> "road-trip-start-date"
+            "To (YYYY-MM-DD)" -> "road-trip-end-date"
+            "Search a city you visited" -> "road-trip-city-search"
+            "CSV content" -> "flight-csv-input"
+            "Search a city, attraction or place" -> "visit-place-search"
+            "Start date (YYYY-MM-DD)" -> "visit-start-date"
+            "End date (same as start for exact day)" -> "visit-end-date"
+            "New collection" -> "collection-name"
+            "Add a place" -> "collection-place-search"
+            else -> error("No stable Compose test tag mapped for field '$label'")
+        }
+        getByTestId(testTag).fill(value)
     }
 
     private fun resetDemoTravelData() {
