@@ -323,13 +323,117 @@ A missing historical road-trip recording is normal. It is not evidence that the 
 - Document supported sources/schemas/limitations and safe migration from other logs.
 - Keep docs aligned with implemented adapters only.
 
-## Explicitly out of scope unless owner changes direction
+## Product boundaries (not delivery backlog)
+
+These are intentionally outside the product direction unless the owner explicitly changes it:
 - Route planning, turn-by-turn navigation, route optimization/search and POI recommendations.
 - Mandatory/passive GPS tracking.
 - Home/base location and days-away-from-home analytics.
-- Expenses, budgets, payments, booking-email/Gmail ingestion.
-- Social feed, public leaderboards and public sharing by default.
-- AI deduplication, canonical identity changes or silent mutation of travel records.
+- Expenses, budgets, payments and group settlement.
+- A full user photo gallery/RAW/EXIF/portfolio module in the initial scope.
+- A full booking marketplace.
+- AI-driven deduplication, invented records, canonical identity changes or silent mutation of travel facts.
+
+Do **not** classify Achievements, AI Travel Intelligence, Travel Wrapped or Community as out of scope: they are explicit long-term vision pillars and have backlog items below. Their absence today means "not implemented", not "not wanted".
+
+## P4 - Complete the long-term product vision
+
+### TV-081 - Canonical activity and visit timeline
+**PLANNED**
+- Unify independent flights, transport activities and visit episodes in one chronological personal history.
+- Support explicit semantic relations (e.g. a visit during a road-trip stop) without requiring a parent Trip container.
+- Preserve per-event identity, provenance, date precision, repeat-visit episodes and explainable derived visits.
+- Verify that no screen or API requires users to create a parent trip to record an activity or visit.
+
+### TV-082 - Curated global place catalogue and geometry
+**PLANNED**
+- Extend canonical GeoEntity beyond populated cities and airports to curated attractions, UNESCO properties, islands, parks, peaks, caves, waterfalls and other traveller-relevant places.
+- Support one canonical place with multiple points/polygons and disconnected or cross-border geometry.
+- Count a qualifying component as a visit to the canonical collection item; avoid synthetic sub-attractions.
+- Add source/licence/provenance and catalogue QA.
+
+### TV-083 - Full transport activity coverage
+**PLANNED**
+- Model flights, rail, bus, ferry/maritime, road and other transport as independent user-owned activities.
+- Reuse shared timeline validation, provenance, offline sync and explicit relation semantics.
+- Do not require road-trip capture to represent every land or sea journey.
+
+### TV-084 - Aviation ecosystem depth
+**PLANNED**
+- Add airline/operator history, aircraft manufacturer/family/type/variant and tail-registration catalogue with effective dates and vetted sources.
+- Add airport history including closed/historic airports and Airport Intelligence (terminals, transfers, city transport, lounges, showers, rest areas and spotting locations).
+- Add connection/transfer analysis and risk with explainable data sources.
+- Preserve the simple origin/destination/departure-date flight-add flow and manual fallback.
+
+### TV-085 - Achievement engine, points and rankings
+**PLANNED**
+- Data-driven achievement families, levels, thresholds, rarity, TP points and trophies across places, collections and transport.
+- Retroactive eligibility from imported history.
+- Recalculate current eligibility when dynamic collections/classifications change; do not freeze historical editions.
+- Define private-by-default ranking and privacy rules before community exposure.
+
+### TV-086 - AI Travel Intelligence
+**PLANNED**
+- Propose probable visits, distinguish transit from sightseeing, interpret transport stops and help reconstruct imported history.
+- Show evidence/confidence and ask targeted questions for ambiguous cases; user can override.
+- Keep validation, conflict detection, calculations and deduplication deterministic; AI must not silently write core facts.
+
+### TV-087 - Travel Wrapped
+**PLANNED**
+- Generate activity/month/year/lifetime and domain-specific summaries for flights, places, countries, collections, transport and achievements.
+- Support 9:16 Stories and 4:5 post exports with user-selected slides and granular data disclosure.
+- Test partial-history caveats, privacy redaction, localization and deterministic figures.
+
+### TV-088 - Community and granular sharing
+**PLANNED**
+- Profiles, following, achievement sharing, traveller/collection discovery and global/regional/topic/friends rankings.
+- Separate visibility controls for profile, activities, places, stats, achievements, maps, GPS traces, exact dates and locations.
+- Sharing an achievement must not expose its source history or GPS evidence by default.
+
+### TV-089 - Offline-first local history and maps
+**PLANNED**
+- Persist and browse downloaded travel history, activities, visits, catalogue/collections and basic statistics offline, not only queued mutations.
+- Allow supported basic activity/visit edits and explicit GPS capture offline, with idempotent conflict-aware sync.
+- Provide an offline base world map; regional detail packs may be downloaded separately.
+- Verify restart, account isolation, conflict recovery and storage limits on Android/iOS.
+
+### TV-090 - Configurable dashboard and product navigation
+**PLANNED**
+- Configurable widget layout/order/content/appearance for map, countries, activities, upcoming flights, aviation stats, collections, achievements, AI suggestions and rankings.
+- Keep primary navigation aligned to Dashboard, Explore, My Travel, Achievements and Profile/Community; Aviation, AI and Wrapped are first-class modules.
+- Road-trip metrics remain secondary to the complete travel history.
+- Add responsive/adaptive layout, persistence and accessibility tests.
+
+### TV-091 - Travel statistics and derived-data engine
+**PLANNED**
+- Expand beyond flight distance into explainable lifetime/year/month statistics for places, visits, transport and collections.
+- Keep each transport distance/method distinct; expose partial-history and missing-data caveats.
+- Ensure one confirmed visit/activity cascades into all eligible statistics, collection progress and achievements.
+- API failure must never be represented as zero.
+
+### TV-092 - Reversible history operations and audit
+**PLANNED**
+- Standardize reversible deletion/restoration for visits and supported activities.
+- Preserve operation history and source evidence where appropriate.
+- Recalculate dependent progress/statistics after restore/delete and test idempotency.
+
+### TV-093 - Airport transit and visit episode decision coverage
+**PLANNED**
+- Implement and test the agreed airport-duration guidance (<2h, 2–6h, >6h, >=12h) as suggestions/confirmation, never as silent proof.
+- Preserve explicit airside/transit confirmation and airport-only visit semantics.
+- Verify repeat stays, multiple attraction visits in one stay and explicit land visits to states without passenger airports.
+
+### TV-094 - Privacy and freemium policy
+**NEEDS PRODUCT DECISION**
+- Define granular visibility defaults and public/private behavior across every shareable entity.
+- Define Free/Premium capabilities, limits and pricing only after core value and infrastructure costs are understood.
+- No public exposure or monetization behavior without owner approval.
+
+### TV-095 - Offline visual identity
+**PLANNED**
+- Create lightweight, consistent vector/optimized illustrations for countries, cities and key curated places.
+- Keep these catalogue illustrations separate from user photography or gallery features.
+- Verify readability at small sizes and offline asset footprint.
 
 ## Existing delivery gates
 - TV-020 - Pinned Gradle/CI matrix: **BLOCKED BY CURRENT BUILD ENVIRONMENT**. Required JVM/backend, Android/instrumentation, iOS/Xcode, Wasm and Playwright Chromium/Firefox/WebKit.
