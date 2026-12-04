@@ -22,6 +22,9 @@ class LocalCurrentUserProvider(
 }
 
 
+
+internal fun canonicalGoogleIssuer(issuer: String): String =
+    if (issuer == "accounts.google.com") "https://accounts.google.com" else issuer
 /** A headless, one-shot profile used only by the GeoNames catalogue import runner. */
 @Component
 @Profile("geonames-import")
@@ -67,7 +70,7 @@ class OidcCurrentUserProvider(
         }
         // Google documents both issuer spellings for valid ID tokens. Canonicalize them so
         // the same Google `sub` never becomes two Tripventory accounts because of claim format.
-        val canonicalIssuer = if (issuer == "accounts.google.com") "https://accounts.google.com" else issuer
+        val canonicalIssuer = canonicalGoogleIssuer(issuer)
         return identities.resolveOrCreate(canonicalIssuer, subject)
     }
 }
