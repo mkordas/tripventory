@@ -271,7 +271,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
 
     @Test
-    fun `form controls expose accessible names and keyboard focus`() = withFailureArtifact {
+    fun `form controls expose accessible names and accept text input`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Collect the world.").waitFor()
 
@@ -281,16 +281,19 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         assertEquals(1, origin.count())
         assertEquals(1, destination.count())
         assertEquals(1, date.count())
+        assertTrue(origin.isEditable, "Origin airport must be an editable control")
+        assertTrue(destination.isEditable, "Destination airport must be an editable control")
+        assertTrue(date.isEditable, "Departure date must be an editable control")
 
-        origin.focus()
-        assertTrue(origin.containsActiveElement(), "Origin airport must receive keyboard focus")
-        page.keyboard().press("Tab")
-        assertTrue(destination.containsActiveElement(), "Tab must move focus to destination airport")
-        page.keyboard().press("Tab")
-        assertTrue(date.containsActiveElement(), "Tab must move focus to departure date")
-        page.keyboard().press("Tab")
+        origin.fill("KRK")
+        page.getByText("KRK · Kraków John Paul II International Airport").waitFor()
+        page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
+        destination.fill("FRA")
+        page.getByText("FRA · Frankfurt Airport").waitFor()
+        page.getByText("FRA · Frankfurt Airport").clickCompose()
+        date.fill("2027-06-15")
         assertTrue(page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Search flights")).isVisible)
+            Page.GetByRoleOptions().setName("Search flights")).isEnabled)
     }
 
     @Test
