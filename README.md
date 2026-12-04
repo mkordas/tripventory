@@ -2,7 +2,11 @@
 
 **Collect the world.**
 
-Tripventory is a Kotlin-first travel log for Android, iOS and web. The same Compose Multiplatform UI, shared contracts and domain rules are used across all three clients. The browser build is the main end-to-end testing surface; Android and iOS add native capture and host-level tests.
+Tripventory is a personal travel operating system built around three connected pillars: **Personal Travel OS** (a trustworthy lifetime record of activities, visits and transport), **Global Travel Platform** (a canonical world catalogue, collections and community), and **AI Travel Intelligence** (assisted reconstruction and interpretation without inventing facts).
+
+The long-term product vision is documented in [Product Vision](docs/product/PRODUCT_VISION.md). This README describes the current implementation, not the full set of shipped capabilities. See [Implementation Status](docs/implementation/IMPLEMENTATION_STATUS.md) and [Next Backlog](docs/implementation/NEXT_BACKLOG.md) for what exists and what remains.
+
+The product is Kotlin-first across Android, iOS and web, with shared Compose Multiplatform UI, domain rules and API contracts.
 
 ## Current implementation: World Country Definitions 0.10.2
 
@@ -229,6 +233,19 @@ The Chromium/Firefox/WebKit matrix covers flight search/selection/reload, histor
 ```
 
 CI runs JVM/PostGIS, Android emulator, Xcode simulator and Chromium/Firefox/WebKit jobs independently. Full instructions are in `docs/testing/TEST_STRATEGY.md` and `docs/testing/RUN_E2E_LOCALLY.md`.
+
+## Product boundaries and roadmap discipline
+
+The full direction is in [Product Vision](docs/product/PRODUCT_VISION.md). The following are intentional product boundaries, not reasons to exclude future vision pillars:
+- No turn-by-turn navigation, route optimization, route planning or POI recommendation flow.
+- No passive/always-on GPS collection; recording is explicitly user-started.
+- No home/base location or days-away-from-home analytics.
+- No expenses, budgets, payments, group settlement or currency bookkeeping.
+- No full user photo gallery/portfolio in the initial scope.
+- No requirement to build a full booking marketplace.
+- No AI deduplication, invented records, canonical identity changes or silent mutation of travel facts.
+
+Achievements, points/rankings, AI Travel Intelligence, Travel Wrapped and Community are part of the long-term product vision, but are not yet implemented product slices. They must not be described as shipped.
 
 ## Data and product boundaries
 
