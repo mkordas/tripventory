@@ -62,16 +62,7 @@ jobs:
         name: Set up Android SDK
         with:
           packages: "platform-tools emulator"
-      - name: Cache Android preview platform and build tools
-        id: android-sdk-37
-        uses: actions/cache@v5
-        with:
-          path: |
-            ${{ env.ANDROID_HOME }}/platforms/android-37.2
-            ${{ env.ANDROID_HOME }}/build-tools/37.0.0
-          key: ${{ runner.os }}-android-sdk-37.2-bt-37.0.0
       - name: Install Android SDK platform and build tools
-        if: steps.android-sdk-37.outputs.cache-hit != 'true'
         run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
       - name: Build Android debug and instrumentation APKs
         run: ./gradlew --stacktrace verifyAndroidBuild :androidApp:assembleDebugAndroidTest
@@ -80,26 +71,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Cache Android AVD snapshot
-        id: avd-cache
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: avd-api36-x86_64-pixel_6-v1
-      - name: Create AVD and generate snapshot for caching
-        if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          disable-linux-hw-accel: false
-          arch: x86_64
-          profile: pixel_6
-          force-avd-creation: false
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: echo "Generated AVD snapshot for caching."
       - uses: reactivecircus/android-emulator-runner@v2
         name: Run Android instrumentation tests
         with:
@@ -107,9 +78,7 @@ jobs:
           disable-linux-hw-accel: false
           arch: x86_64
           profile: pixel_6
-          force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew --stacktrace verifyAndroidDevice
       - uses: actions/upload-artifact@v5
         if: always()
