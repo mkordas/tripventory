@@ -107,7 +107,7 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) {
                  FROM geo_entity e
                  JOIN territorial_unit_detail unit ON unit.geo_entity_id = e.id
                 WHERE e.entity_type = 'TERRITORIAL_UNIT' AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
-                ORDER BY lower(display_name), e.id""".trimIndent(),
+                ORDER BY 9, e.id""".trimIndent(),
             { rs, _ ->
                 val alpha2 = rs.getString("iso_3166_1_alpha2")?.trim()?.takeIf(String::isNotBlank)
                 val flagAssetKey = rs.getString("flag_asset_key")?.trim()?.takeIf(String::isNotBlank)
