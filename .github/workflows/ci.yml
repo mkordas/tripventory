@@ -54,7 +54,7 @@ jobs:
         name: Set up Android SDK
         with:
           packages: "platform-tools emulator"
-      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
         name: Install Android SDK platform and build tools
       - run: ./gradlew --no-daemon --stacktrace verifyAndroidBuild
         name: Build Android debug APK

@@ -10,7 +10,9 @@ val googleWebClientId = providers.gradleProperty("googleWebClientId")
 
 android {
     namespace = "io.tripventory.android"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "io.tripventory.app"
