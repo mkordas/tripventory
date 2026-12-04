@@ -184,6 +184,13 @@ class ProductionOidcSecurityIntegrationTest {
 
     @Test
     fun `web cookie mode issues HttpOnly refresh cookie, enforces CSRF header, rotates, and clears on logout`() {
+        val exchangeMissingCsrf = post(
+            "/api/v1/auth/sessions/google",
+            """{"idToken":"user-a-token","clientPlatform":"WEB","deliveryMode":"COOKIE"}"""
+        )
+        assertEquals(401, exchangeMissingCsrf.statusCode())
+        assertTrue(exchangeMissingCsrf.headers().allValues("Set-Cookie").isEmpty())
+
         val exchanged = post(
             "/api/v1/auth/sessions/google",
             """{"idToken":"user-a-token","clientPlatform":"WEB","deliveryMode":"COOKIE"}""",
@@ -242,6 +249,122 @@ class ProductionOidcSecurityIntegrationTest {
             extraHeaders = mapOf("Cookie" to cookiePair2, "X-Tripventory-Session" to "1")
         )
         assertEquals(401, refreshAfterLogout.statusCode())
+    }
+
+    @Test
+    fun `body mode refresh rejects missing or blank body token without falling back to or consuming refresh cookie`() {
+        val exchanged = post(
+            "/api/v1/auth/sessions/google",
+            """{"idToken":"user-a-token","clientPlatform":"WEB","deliveryMode":"COOKIE"}""",
+            extraHeaders = mapOf("X-Tripventory-Session" to "1")
+        )
+        assertEquals(201, exchanged.statusCode())
+        val cookiePair = exchanged.headers().firstValue("Set-Cookie").orElse("").substringBefore(';')
+
+        // BODY mode + missing body token + refresh cookie + missing CSRF header -> 401, cookie untouched.
+        val missingBodyNoCsrf = post(
+            "/api/v1/auth/sessions/refresh",
+            """{"deliveryMode":"BODY"}""",
+            extraHeaders = mapOf("Cookie" to cookiePair)
+        )
+        assertEquals(401, missingBodyNoCsrf.statusCode())
+        assertTrue(missingBodyNoCsrf.headers().allValues("Set-Cookie").isEmpty())
+
+        // BODY mode + blank body token + refresh cookie + missing CSRF header -> 401, cookie untouched.
+        val blankBodyNoCsrf = post(
+            "/api/v1/auth/sessions/refresh",
+            """{"refreshToken":"   ","deliveryMode":"BODY"}""",
+            extraHeaders = mapOf("Cookie" to cookiePair)
+        )
+        assertEquals(401, blankBodyNoCsrf.statusCode())
+        assertTrue(blankBodyNoCsrf.headers().allValues("Set-Cookie").isEmpty())
+
+        // Even with a CSRF header, BODY mode must not consume or exfiltrate the HttpOnly cookie into JSON.
+        val missingBodyWithCsrf = post(
+            "/api/v1/auth/sessions/refresh",
+            """{"deliveryMode":"BODY"}""",
+            extraHeaders = mapOf("Cookie" to cookiePair, "X-Tripventory-Session" to "1")
+        )
+        assertEquals(401, missingBodyWithCsrf.statusCode())
+        assertTrue(missingBodyWithCsrf.headers().allValues("Set-Cookie").isEmpty())
+
+        // The original cookie token was never consumed and still refreshes legitimately in COOKIE mode.
+        val validCookieRefresh = post(
+            "/api/v1/auth/sessions/refresh",
+            """{"deliveryMode":"COOKIE"}""",
+            extraHeaders = mapOf("Cookie" to cookiePair, "X-Tripventory-Session" to "1")
+        )
+        assertEquals(200, validCookieRefresh.statusCode())
+
+        // Conversely, COOKIE mode must not fall back to a body refresh token when no cookie is sent.
+        val bodySession = parseJson(
+            post(
+                "/api/v1/auth/sessions/google",
+                """{"idToken":"user-a-token","clientPlatform":"ANDROID","deliveryMode":"BODY"}"""
+            ).body()
+        )
+        val bodyRefreshToken = bodySession.path("refreshToken").asString()
+        val cookieModeWithBodyOnly = post(
+            "/api/v1/auth/sessions/refresh",
+            """{"refreshToken":"$bodyRefreshToken","deliveryMode":"COOKIE"}""",
+            extraHeaders = mapOf("X-Tripventory-Session" to "1")
+        )
+        assertEquals(401, cookieModeWithBodyOnly.statusCode())
+
+        // The body refresh token remains unconsumed and works in BODY mode.
+        val validBodyRefresh = post(
+            "/api/v1/auth/sessions/refresh",
+            """{"refreshToken":"$bodyRefreshToken","deliveryMode":"BODY"}"""
+        )
+        assertEquals(200, validBodyRefresh.statusCode())
+    }
+
+    @Test
+    fun `logout enforces CSRF for cookie sessions and does not fall back to or clear cookies from body-token requests`() {
+        val exchanged = post(
+            "/api/v1/auth/sessions/google",
+            """{"idToken":"user-a-token","clientPlatform":"WEB","deliveryMode":"COOKIE"}""",
+            extraHeaders = mapOf("X-Tripventory-Session" to "1")
+        )
+        assertEquals(201, exchanged.statusCode())
+        val accessToken = parseJson(exchanged.body()).path("accessToken").asString()
+        val cookiePair = exchanged.headers().firstValue("Set-Cookie").orElse("").substringBefore(';')
+
+        // Cookie logout without CSRF header is rejected without clearing or revoking the session.
+        val missingCsrfLogout = post(
+            "/api/v1/auth/sessions/logout",
+            """{"allSessions":false}""",
+            extraHeaders = mapOf("Cookie" to cookiePair)
+        )
+        assertEquals(401, missingCsrfLogout.statusCode())
+        assertTrue(missingCsrfLogout.headers().allValues("Set-Cookie").isEmpty())
+
+        // Explicit blank body refreshToken without CSRF header is rejected without falling back to cookie.
+        val blankBodyLogout = post(
+            "/api/v1/auth/sessions/logout",
+            """{"refreshToken":"   ","allSessions":false}""",
+            extraHeaders = mapOf("Cookie" to cookiePair)
+        )
+        assertEquals(401, blankBodyLogout.statusCode())
+        assertTrue(blankBodyLogout.headers().allValues("Set-Cookie").isEmpty())
+
+        // A bogus body refreshToken without CSRF header must not consume or clear the refresh cookie.
+        val bogusBodyLogout = post(
+            "/api/v1/auth/sessions/logout",
+            """{"refreshToken":"tvs_rt_unrelated_token","allSessions":false}""",
+            extraHeaders = mapOf("Cookie" to cookiePair)
+        )
+        assertEquals(204, bogusBodyLogout.statusCode())
+        assertTrue(bogusBodyLogout.headers().allValues("Set-Cookie").isEmpty())
+
+        // The cookie session and its access token are still completely intact.
+        assertEquals(200, get("/api/v1/flights", accessToken).statusCode())
+        val validCookieRefresh = post(
+            "/api/v1/auth/sessions/refresh",
+            """{"deliveryMode":"COOKIE"}""",
+            extraHeaders = mapOf("Cookie" to cookiePair, "X-Tripventory-Session" to "1")
+        )
+        assertEquals(200, validCookieRefresh.statusCode())
     }
 
     @Test

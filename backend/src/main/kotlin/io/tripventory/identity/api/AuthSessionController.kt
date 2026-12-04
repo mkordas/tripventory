@@ -44,9 +44,13 @@ class AuthSessionController(
     @ResponseStatus(HttpStatus.CREATED)
     fun exchangeGoogle(
         @RequestBody request: GoogleSessionExchangeRequestDto,
+        httpRequest: HttpServletRequest,
         response: HttpServletResponse
     ): AuthSessionResponseDto {
         applyNoStoreHeaders(response)
+        if (request.deliveryMode == SessionDeliveryMode.COOKIE) {
+            requireSessionCsrfHeader(httpRequest)
+        }
         val issued = sessions.exchangeGoogleIdToken(request.idToken, request.clientPlatform)
         if (request.deliveryMode == SessionDeliveryMode.COOKIE) {
             writeRefreshCookie(response, issued.refreshToken, issued.refreshTokenExpiresAt)
@@ -65,12 +69,15 @@ class AuthSessionController(
         val bodyToken = request?.refreshToken?.trim()?.takeIf(String::isNotBlank)
         val deliveryMode = request?.deliveryMode
             ?: if (bodyToken == null && cookieToken != null) SessionDeliveryMode.COOKIE else SessionDeliveryMode.BODY
-        val usesCookie = deliveryMode == SessionDeliveryMode.COOKIE || (bodyToken == null && cookieToken != null)
+        val usesCookie = deliveryMode == SessionDeliveryMode.COOKIE
 
         if (usesCookie) {
             requireSessionCsrfHeader(httpRequest)
         }
-        val rawRefreshToken = bodyToken ?: cookieToken
+        val rawRefreshToken = when (deliveryMode) {
+            SessionDeliveryMode.BODY -> bodyToken
+            SessionDeliveryMode.COOKIE -> cookieToken
+        }
         if (rawRefreshToken == null) {
             if (usesCookie) clearRefreshCookie(response)
             throw UnauthorizedException("Refresh token is required")
@@ -98,19 +105,26 @@ class AuthSessionController(
     ) {
         applyNoStoreHeaders(response)
         val cookieToken = readRefreshCookie(httpRequest)
+        val explicitBodyTokenField = request?.refreshToken != null
         val bodyToken = request?.refreshToken?.trim()?.takeIf(String::isNotBlank)
-        if (cookieToken != null && bodyToken == null) {
+        if (explicitBodyTokenField && bodyToken == null) {
+            throw UnauthorizedException("Refresh token is required")
+        }
+        val usesCookie = !explicitBodyTokenField && cookieToken != null
+        if (usesCookie) {
             requireSessionCsrfHeader(httpRequest)
         }
 
         val (authenticatedUserId, authenticatedSessionId) = resolveAuthenticatedPrincipal()
         sessions.logout(
-            rawRefreshToken = bodyToken ?: cookieToken,
+            rawRefreshToken = if (explicitBodyTokenField) bodyToken else cookieToken,
             authenticatedUserId = authenticatedUserId,
             authenticatedSessionId = authenticatedSessionId,
             allSessions = request?.allSessions ?: false
         )
-        clearRefreshCookie(response)
+        if (usesCookie || (!explicitBodyTokenField && hasValidSessionCsrfHeader(httpRequest))) {
+            clearRefreshCookie(response)
+        }
     }
 
     private fun resolveAuthenticatedPrincipal(): Pair<UUID?, UUID?> {
@@ -124,9 +138,11 @@ class AuthSessionController(
         }
     }
 
+    private fun hasValidSessionCsrfHeader(request: HttpServletRequest): Boolean =
+        request.getHeader(SessionTokenRules.SESSION_CSRF_HEADER) == SessionTokenRules.SESSION_CSRF_HEADER_VALUE
+
     private fun requireSessionCsrfHeader(request: HttpServletRequest) {
-        val header = request.getHeader(SessionTokenRules.SESSION_CSRF_HEADER)
-        if (header != SessionTokenRules.SESSION_CSRF_HEADER_VALUE) {
+        if (!hasValidSessionCsrfHeader(request)) {
             throw UnauthorizedException("Missing required session CSRF header")
         }
     }
