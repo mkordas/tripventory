@@ -528,7 +528,8 @@ private fun Locator.containsActiveElement(): Boolean =
             evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             if (field.textContent().orEmpty().isNotEmpty()) {
                 keyboard().press("Control+A")
-                keyboard().press("Backspace")
+                // WebKit replaces the selection on insertText; an explicit Backspace there desyncs Compose state.
+                if (context().browser()?.browserType()?.name() != "webkit") keyboard().press("Backspace")
                 evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             }
             keyboard().insertText(value)
