@@ -83,7 +83,7 @@ class LocalReferenceDataSeeder(
             jdbc.update(
                 """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, city_geo_entity_id, country_geo_entity_id, latitude, longitude, timezone_id)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (geo_entity_id) DO UPDATE SET timezone_id = COALESCE(airport_detail.timezone_id, EXCLUDED.timezone_id)""".trimIndent(),
-                id, airport.iata, airport.icao, UUID.fromString(airport.cityId), UUID.fromString(airport.countryId), airport.lat, airport.lon, airport.timezoneId
+                id, airport.iata, airport.icao, UUID.fromString(airport.cityId), UUID.fromString(airport.countryId), airport.lat, airport.lon, airport.timeZoneId
             )
             jdbc.update(
                 "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'IATA', ?, 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
