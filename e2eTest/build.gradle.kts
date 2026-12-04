@@ -30,6 +30,7 @@ tasks.register<JavaExec>("installPlaywrightBrowsers") {
 
 tasks.test {
     useJUnitPlatform()
+    inputs.property("e2eBrowser", System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium")
     maxParallelForks = 1 // E2E tests share one local demo account; database reset is deliberately serial.
     systemProperty("junit.jupiter.execution.parallel.enabled", "false")
     systemProperty("tripventory.web.baseUrl", System.getenv("TRIPVENTORY_WEB_BASE_URL") ?: "http://127.0.0.1:8080")

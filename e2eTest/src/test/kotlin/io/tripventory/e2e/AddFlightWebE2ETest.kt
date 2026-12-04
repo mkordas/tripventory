@@ -385,13 +385,45 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
 /**
  * Compose Web exposes accessibility/semantics nodes as DOM overlays while pointer input is
- * delivered through the Compose canvas. Playwright's normal hit-target check sees the canvas
- * above those semantic nodes and refuses an otherwise valid Compose click. Force the pointer
- * dispatch at the semantic node's coordinates so Compose can perform its own hit testing,
- * waiting two animation frames after scrolling so Compose repaints the updated LazyColumn offset.
+ * delivered through the Compose canvas. Scrolling via DOM `scrollIntoViewIfNeeded()` moves
+ * the overlay immediately while Compose smoothly animates the canvas ~350ms behind, causing
+ * forced clicks to miss on slower runners. Wheel-scrolling the canvas instead updates Compose
+ * first and flushes the overlay coordinates afterward, keeping canvas and overlay aligned.
  */
+private fun Locator.scrollComposeIntoView() {
+    waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+    val viewportWidth = (page().viewportSize()?.width ?: 1440).toDouble()
+    val viewportHeight = (page().viewportSize()?.height ?: 1000).toDouble()
+    for (step in 1..25) {
+        val box = boundingBox() ?: return
+        if (box.y >= 20.0 && box.y + box.height <= viewportHeight - 10.0) {
+            return
+        }
+        val targetDelta = if (box.y + box.height > viewportHeight - 10.0) {
+            ((box.y + box.height) - (viewportHeight - 160.0)).coerceAtLeast(120.0)
+        } else {
+            (box.y - 160.0).coerceAtMost(-120.0)
+        }
+        val prevY = box.y
+        page().mouse().move(viewportWidth / 2.0, viewportHeight / 2.0)
+        page().mouse().wheel(0.0, targetDelta)
+        val moved = runCatching {
+            page().waitForCondition(
+                {
+                    val current = boundingBox()
+                    current != null && kotlin.math.abs(current.y - prevY) >= 1.0
+                },
+                Page.WaitForConditionOptions().setTimeout(500.0)
+            )
+        }.isSuccess
+        if (!moved) {
+            return
+        }
+    }
+}
+
 private fun Locator.clickCompose() {
-    scrollIntoViewIfNeeded()
+    scrollComposeIntoView()
     page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
     click(Locator.ClickOptions().setForce(true))
 }
@@ -443,8 +475,9 @@ private fun Locator.containsActiveElement(): Boolean =
         for (attempt in 1..3) {
             field.clickCompose()
             evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            keyboard().press("Control+A")
-            keyboard().press("Backspace")
+            if (field.textContent().orEmpty().isNotEmpty()) {
+                keyboard().press("Control+A")
+            }
             keyboard().insertText(value)
             val synced = runCatching {
                 com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(
@@ -516,16 +549,26 @@ private fun Locator.containsActiveElement(): Boolean =
         @BeforeAll
         fun launchBrowser() {
             playwright = Playwright.create()
+            val browserName = System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium"
             val executable = System.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
             val options = BrowserType.LaunchOptions().setHeadless(true)
             if (!executable.isNullOrBlank()) options.setExecutablePath(Paths.get(executable))
             if (System.getProperty("os.name").lowercase().contains("linux") &&
                 System.getProperty("user.name") == "root" &&
-                (System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium").equals("chromium", ignoreCase = true)
+                browserName.equals("chromium", ignoreCase = true)
             ) {
                 options.setArgs(listOf("--no-sandbox", "--disable-dev-shm-usage"))
             }
-            browser = browserType(playwright, System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium").launch(options)
+            if (browserName.equals("firefox", ignoreCase = true)) {
+                options.setFirefoxUserPrefs(
+                    mapOf(
+                        "webgl.force-enabled" to true,
+                        "webgl.disabled" to false,
+                        "gfx.webrender.software" to true
+                    )
+                )
+            }
+            browser = browserType(playwright, browserName).launch(options)
         }
 
         private fun browserType(playwright: Playwright, name: String): BrowserType = when (name.lowercase()) {
