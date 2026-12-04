@@ -171,8 +171,8 @@ class FlightCorrectionService(
                  manual_correction_at = now()
                WHERE activity_id = ? AND user_id = ?""".trimIndent(),
             requestedStatus.name,
-            departure?.localDateTime, departure?.zoneId, departure?.offset?.id, departure?.instant?.let(Timestamp::from),
-            arrival?.localDateTime, arrival?.zoneId, arrival?.offset?.id, arrival?.instant?.let(Timestamp::from),
+            departure?.localDateTime, departure?.zoneId?.id, departure?.offset?.id, departure?.instant?.let(Timestamp::from),
+            arrival?.localDateTime, arrival?.zoneId?.id, arrival?.offset?.id, arrival?.instant?.let(Timestamp::from),
             departure != null, arrival != null, command.actualAircraftRegistration?.trim(), command.actualAircraftRegistration != null,
             destination, destination != null, flightId, userId
         )
