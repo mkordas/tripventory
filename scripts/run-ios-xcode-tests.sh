@@ -24,7 +24,7 @@ if [[ -z "$SIMULATOR_ID" ]]; then
   SIMULATOR_ID="$(xcrun simctl list devices available | awk '/iPhone/ && match($0, /\([A-F0-9-]{36}\)/) { print substr($0, RSTART + 1, RLENGTH - 2); exit }')"
 fi
 [[ -n "$SIMULATOR_ID" ]] || {
-  echo "No available iPhone Simulator was found. Install an iOS 27 simulator runtime or set TRIPVENTORY_IOS_SIMULATOR_ID." >&2
+  echo "No available iPhone Simulator was found. The xcode-27 runner must include an iOS 27 simulator runtime, or set TRIPVENTORY_IOS_SIMULATOR_ID." >&2
   exit 1
 }
 
