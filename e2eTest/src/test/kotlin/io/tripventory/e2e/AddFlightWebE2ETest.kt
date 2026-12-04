@@ -399,13 +399,10 @@ private fun Locator.containsActiveElement(): Boolean =
      * the actual Compose state, especially after LazyColumn re-layouts.
      */
     private fun Page.fillCompose(label: String, value: String) {
-        // Compose Web renders semantics as a transparent accessibility mirror. Filling
-        // that mirror changes only its DOM; the real text-input bridge is driven by the
-        // canvas pointer/keyboard events. Click through to Compose, select the old value,
-        // and type as a real user would.
-        getByLabel(label).clickCompose()
-        keyboard().press("Control+A")
-        keyboard().insertText(value)
+        // Compose Web's editable semantics bridge consumes Playwright's input event.
+        // Keep this as a fill operation so each field receives one deterministic value;
+        // synthetic keyboard sequences can lose updates when Compose recomposes.
+        getByLabel(label).fill(value)
     }
 
     private fun resetDemoTravelData() {
