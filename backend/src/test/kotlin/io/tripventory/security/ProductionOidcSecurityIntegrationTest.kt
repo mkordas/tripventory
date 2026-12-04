@@ -55,7 +55,7 @@ class ProductionOidcSecurityIntegrationTest {
         assertEquals(401, wrongAudience.statusCode())
 
         val first = get("/api/v1/flights", "user-a-token")
-        val sameGoogleAccountAlternateIssuer = get("/api/v1/flights", "user-a-alternate-issuer-token")
+        val sameGoogleAccountRepeatLogin = get("/api/v1/flights", "user-a-alternate-issuer-token")
         val second = get("/api/v1/flights", "user-b-token")
         assertEquals(200, first.statusCode(), first.body())
         assertEquals(200, sameGoogleAccountAlternateIssuer.statusCode(), sameGoogleAccountAlternateIssuer.body())
