@@ -126,7 +126,8 @@ class AddFlightWebE2ETest {
     @Test
     fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Road trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByLabel("Trip name").waitFor()
         page.fillCompose("Trip name", "Alpine ferry trip")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Car ▾")).clickCompose()
@@ -151,7 +152,8 @@ class AddFlightWebE2ETest {
     @Test
     fun `walking is a selectable mode and is retained for a historical trip`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Road trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByLabel("Trip name").waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Car ▾")).clickCompose()
         page.getByText("On foot", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -170,6 +172,7 @@ class AddFlightWebE2ETest {
     @Test
     fun `road trip web surface is retrospective only and does not offer GPS recording`() = withFailureArtifact {
         page.navigate(webBaseUrl)
+        page.getByText("Road trips", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("No route planning or navigation.").waitFor()
         val recordButton = page.getByRole(
             com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -183,6 +186,7 @@ class AddFlightWebE2ETest {
     @Test
     fun `CSV import visit history and dynamic collection progress form one travel data flow`() = withFailureArtifact {
         page.navigate(webBaseUrl)
+        page.getByText("Places & data", Page.GetByTextOptions().setExact(true)).clickCompose()
 
         val csv = """flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset
 AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europe/Berlin,+02:00
@@ -285,13 +289,13 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         assertTrue(destination.isEditable, "Destination airport must be an editable control")
         assertTrue(date.isEditable, "Departure date must be an editable control")
 
-        origin.fill("KRK")
+        page.fillCompose("Origin airport", "KRK")
         page.getByText("KRK · Kraków John Paul II International Airport").waitFor()
         page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
-        destination.fill("FRA")
+        page.fillCompose("Destination airport", "FRA")
         page.getByText("FRA · Frankfurt Airport").waitFor()
         page.getByText("FRA · Frankfurt Airport").clickCompose()
-        date.fill("2027-06-15")
+        page.fillCompose("Departure date", "2027-06-15")
         assertTrue(page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).isEnabled)
     }
@@ -359,13 +363,15 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Collect the world.").waitFor()
         val addFlightButton = page.getByText("Add a flight")
         assertTrue(addFlightButton.isVisible)
-        // Compose's Web renderer virtualizes the long form inside its canvas. Scroll the
-        // actual Compose surface before asserting that controls below the first viewport exist.
-        repeat(5) { page.mouse().wheel(0.0, 1000.0) }
+        // The mobile viewport must expose the complete capture form within the app's
+        // own scroll surface. Scrolling the document itself would hide the Compose canvas.
+        val origin = page.getByLabel("Origin airport")
+        origin.waitFor()
         val searchButton = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights"))
         searchButton.waitFor()
-        assertTrue(searchButton.isVisible)
+        assertTrue(origin.isVisible, "Origin airport must be visible at a mobile viewport")
+        assertTrue(searchButton.isVisible, "Search flights must be visible at a mobile viewport")
         val documentWidth = (page.evaluate("document.documentElement.scrollWidth") as Number).toInt()
         assertTrue(documentWidth <= 390, "The shared UI must not overflow a 390px mobile viewport (document width: $documentWidth)")
     }
@@ -393,7 +399,13 @@ private fun Locator.containsActiveElement(): Boolean =
      * the actual Compose state, especially after LazyColumn re-layouts.
      */
     private fun Page.fillCompose(label: String, value: String) {
-        getByLabel(label).fill(value)
+        // Compose Web renders semantics as a transparent accessibility mirror. Filling
+        // that mirror changes only its DOM; the real text-input bridge is driven by the
+        // canvas pointer/keyboard events. Click through to Compose, select the old value,
+        // and type as a real user would.
+        getByLabel(label).clickCompose()
+        keyboard().press("Control+A")
+        keyboard().insertText(value)
     }
 
     private fun resetDemoTravelData() {
