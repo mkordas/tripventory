@@ -1,7 +1,7 @@
 package io.tripventory.compose
 
 import kotlinx.cinterop.ExperimentalForeignApi
-import platform.CoreLocation.CLAuthorizationStatus
+import kotlinx.cinterop.useContents
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
@@ -11,11 +11,10 @@ import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.CoreLocation.kCLLocationAccuracyBest
 import platform.Foundation.NSDate
-import platform.Foundation.NSDateFormatter
-import platform.Foundation.NSLocale
-import platform.Foundation.NSObject
-import platform.Foundation.NSTimeZone
+import platform.Foundation.NSISO8601DateFormatter
+import platform.Foundation.NSOrderedAscending
 import platform.Foundation.NSUUID
+import platform.darwin.NSObject
 
 /** Uses Core Location directly from Kotlin/Native. No route/business logic lives in the Swift host. */
 @OptIn(ExperimentalForeignApi::class)
@@ -23,7 +22,7 @@ class IosDeviceLocationRecorder : NSObject(), DeviceLocationRecorder, CLLocation
     private val manager = CLLocationManager()
     private var sampleCallback: ((DeviceLocationSample) -> Unit)? = null
     private var errorCallback: ((DeviceLocationError) -> Unit)? = null
-    private var startedAtEpochSeconds: Double = 0.0
+    private var startedAt: NSDate? = null
 
     init {
         manager.delegate = this
@@ -37,7 +36,7 @@ class IosDeviceLocationRecorder : NSObject(), DeviceLocationRecorder, CLLocation
     override fun start(languageTag: String, onSample: (DeviceLocationSample) -> Unit, onError: (DeviceLocationError) -> Unit) {
         sampleCallback = onSample
         errorCallback = onError
-        startedAtEpochSeconds = NSDate().timeIntervalSince1970 - 30.0
+        startedAt = NSDate().dateByAddingTimeInterval(-30.0)
         when (CLLocationManager.authorizationStatus()) {
             kCLAuthorizationStatusAuthorizedAlways -> manager.startUpdatingLocation()
             kCLAuthorizationStatusAuthorizedWhenInUse, kCLAuthorizationStatusNotDetermined -> manager.requestAlwaysAuthorization()
@@ -50,18 +49,20 @@ class IosDeviceLocationRecorder : NSObject(), DeviceLocationRecorder, CLLocation
         manager.stopUpdatingLocation()
         sampleCallback = null
         errorCallback = null
+        startedAt = null
     }
 
     override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
         didUpdateLocations.filterIsInstance<CLLocation>().forEach { location ->
             if (location.horizontalAccuracy < 0.0) return@forEach
-            if (location.timestamp.timeIntervalSince1970 < startedAtEpochSeconds) return@forEach
+            if (startedAt?.let { location.timestamp.compare(it) == NSOrderedAscending } == true) return@forEach
+            val coordinate = location.coordinate.useContents { latitude to longitude }
             sampleCallback?.invoke(
                 DeviceLocationSample(
                     clientSampleId = NSUUID().UUIDString,
                     recordedAt = location.timestamp.toUtcIso8601(),
-                    latitude = location.coordinate.latitude,
-                    longitude = location.coordinate.longitude,
+                    latitude = coordinate.first,
+                    longitude = coordinate.second,
                     accuracyMeters = location.horizontalAccuracy,
                     altitudeMeters = location.altitude,
                     speedMetersPerSecond = location.speed.takeIf { it >= 0.0 },
@@ -84,11 +85,5 @@ class IosDeviceLocationRecorder : NSObject(), DeviceLocationRecorder, CLLocation
         }
     }
 
-    private fun NSDate.toUtcIso8601(): String {
-        val formatter = NSDateFormatter()
-        formatter.locale = NSLocale(localeIdentifier = "en_US_POSIX")
-        formatter.timeZone = NSTimeZone.timeZoneForSecondsFromGMT(0)
-        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
-        return formatter.stringFromDate(this)
-    }
+    private fun NSDate.toUtcIso8601(): String = NSISO8601DateFormatter().stringFromDate(this)
 }
