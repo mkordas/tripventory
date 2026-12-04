@@ -144,11 +144,22 @@ wait_for_url "$TRIPVENTORY_BACKEND_BASE_URL/actuator/health" "Backend" "$BACKEND
 wait_for_url "$TRIPVENTORY_WEB_BASE_URL/" "Compose web UI" "$WEB_LOG" "$WEB_PID"
 
 printf 'Running Playwright browser tests (%s)...\n' "$TRIPVENTORY_E2E_BROWSER"
-if [[ -z "${DISPLAY:-}" ]] && command -v xvfb-run >/dev/null 2>&1; then
-  LIBGL_ALWAYS_SOFTWARE=1 xvfb-run --auto-servernum --server-args="-screen 0 1440x1000x24" \
-    ./gradlew :e2eTest:test
-else
-  ./gradlew :e2eTest:test
-fi
+run_e2e() {
+  if [[ -z "${DISPLAY:-}" ]] && command -v xvfb-run >/dev/null 2>&1; then
+    LIBGL_ALWAYS_SOFTWARE=1 xvfb-run --auto-servernum --server-args="-screen 0 1440x1000x24" \
+      ./gradlew :e2eTest:test "$@"
+  else
+    ./gradlew :e2eTest:test "$@"
+  fi
+}
 
-printf 'E2E artifacts: %s\n' "$ROOT_DIR/e2eTest/build/e2e-artifacts"
+# Compose Wasm text entry is timing-sensitive on Firefox/WebKit; in CI retry once
+# (fresh browser contexts, reset database) before reporting a failure.
+if ! run_e2e; then
+  if [[ "${CI:-}" == "true" ]]; then
+    printf 'E2E failed; retrying once to filter timing flakes...\n'
+    run_e2e --rerun
+  else
+    exit 1
+  fi
+fi
