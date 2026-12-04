@@ -89,6 +89,11 @@ printf 'Installing the browser version pinned by Playwright Java...\n'
 ./gradlew --no-daemon :e2eTest:installPlaywrightBrowsers
 
 printf 'Running Playwright browser tests (%s)...\n' "$TRIPVENTORY_E2E_BROWSER"
-./gradlew --no-daemon :e2eTest:test
+if [[ -z "${DISPLAY:-}" ]] && command -v xvfb-run >/dev/null 2>&1; then
+  LIBGL_ALWAYS_SOFTWARE=1 xvfb-run --auto-servernum --server-args="-screen 0 1440x1000x24" \
+    ./gradlew --no-daemon :e2eTest:test
+else
+  ./gradlew --no-daemon :e2eTest:test
+fi
 
 printf 'E2E artifacts: %s\n' "$ROOT_DIR/e2eTest/build/e2e-artifacts"

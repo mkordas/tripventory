@@ -564,6 +564,7 @@ private fun Locator.containsActiveElement(): Boolean =
                     mapOf(
                         "webgl.force-enabled" to true,
                         "webgl.disabled" to false,
+                        "layers.acceleration.force-enabled" to true,
                         "gfx.webrender.software" to true
                     )
                 )

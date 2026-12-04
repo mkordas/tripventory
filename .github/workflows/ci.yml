@@ -127,6 +127,8 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
       - uses: gradle/actions/setup-gradle@v4
+      - name: Install Mesa software WebGL and Xvfb libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
       - name: Run PostGIS-backed web E2E
         run: ./gradlew --no-daemon --stacktrace runLocalWebE2E
       - uses: actions/upload-artifact@v5
