@@ -310,6 +310,23 @@ object UiText {
     const val COUNTRY_WESTERN_SAHARA_CITY_RULE = "country.western_sahara_city_rule"
     const val COUNTRY_WESTERN_SAHARA_CITY_RULE_DESC = "country.western_sahara_city_rule_desc"
     const val COUNTRY_CLOSE = "country.close"
+    const val FLIGHT_STATS_TITLE = "flight.stats.title"
+    const val FLIGHT_STATS_CURRENT_YEAR = "flight.stats.current_year"
+    const val FLIGHT_STATS_ALL_TIME = "flight.stats.all_time"
+    const val FLIGHT_STATS_KM_VALUE = "flight.stats.km_value"
+    const val FLIGHT_STATS_COMPLETED_SUMMARY = "flight.stats.completed_summary"
+    const val FLIGHT_STATS_DIVERTED_NOTE = "flight.stats.diverted_note"
+    const val FLIGHT_STATS_PLANNED_LINE = "flight.stats.planned_line"
+    const val FLIGHT_STATS_UNCONFIRMED_LINE = "flight.stats.unconfirmed_line"
+    const val FLIGHT_STATS_CANCELLED_LINE = "flight.stats.cancelled_line"
+    const val FLIGHT_STATS_EMPTY = "flight.stats.empty"
+    const val FLIGHT_STATS_LOADING = "flight.stats.loading"
+    const val FLIGHT_STATS_ERROR = "flight.stats.error"
+    const val FLIGHT_STATS_REFRESH_ERROR = "flight.stats.refresh_error"
+    const val FLIGHT_STATS_RETRY = "flight.stats.retry"
+    const val FLIGHT_STATS_PARTIAL_NOTE = "flight.stats.partial_note"
+    const val FLIGHT_STATS_METHODOLOGY_TOGGLE = "flight.stats.methodology_toggle"
+    const val FLIGHT_STATS_METHODOLOGY_DETAIL = "flight.stats.methodology_detail"
 }
 
 /**
@@ -326,12 +343,16 @@ class UiStrings(val language: UiLanguage) {
 
     fun decimal(value: Double, decimals: Int = 1): String {
         val safeDecimals = decimals.coerceIn(0, 3)
-        val factor = when (safeDecimals) { 0 -> 1.0; 1 -> 10.0; 2 -> 100.0; else -> 1000.0 }
-        val rounded = kotlin.math.round(value * factor) / factor
-        val raw = if (safeDecimals == 0) rounded.toLong().toString() else {
-            val whole = rounded.toLong()
-            val fraction = (kotlin.math.abs(rounded - whole) * factor).toInt().toString().padStart(safeDecimals, '0')
-            "$whole.$fraction"
+        val scale = when (safeDecimals) { 0 -> 1L; 1 -> 10L; 2 -> 100L; else -> 1000L }
+        val scaled = kotlin.math.round(value * scale.toDouble()).toLong()
+        val raw = if (safeDecimals == 0) {
+            scaled.toString()
+        } else {
+            val sign = if (scaled < 0L) "-" else ""
+            val absScaled = kotlin.math.abs(scaled)
+            val whole = absScaled / scale
+            val fraction = (absScaled % scale).toString().padStart(safeDecimals, '0')
+            "$sign$whole.$fraction"
         }
         val separator = if (language.code == "en") '.' else ','
         return if (separator == '.') raw else raw.replace('.', separator)
@@ -643,7 +664,24 @@ class UiStrings(val language: UiLanguage) {
             UiText.GPS_NATIVE_ERROR to "The device could not continue GPS recording.",
             UiText.GPS_NOTIFICATION_CHANNEL to "Trip recording",
             UiText.GPS_NOTIFICATION_TITLE to "Tripventory is recording your journey",
-            UiText.GPS_NOTIFICATION_TEXT to "GPS recording is active. Tap Stop in Tripventory to finish."
+            UiText.GPS_NOTIFICATION_TEXT to "GPS recording is active. Tap Stop in Tripventory to finish.",
+            UiText.FLIGHT_STATS_TITLE to "Air travel statistics",
+            UiText.FLIGHT_STATS_CURRENT_YEAR to "{0} air distance",
+            UiText.FLIGHT_STATS_ALL_TIME to "All-time air distance",
+            UiText.FLIGHT_STATS_KM_VALUE to "{0} km",
+            UiText.FLIGHT_STATS_COMPLETED_SUMMARY to "Completed flights: {0}",
+            UiText.FLIGHT_STATS_DIVERTED_NOTE to "Includes {0} diverted flight(s) measured to actual destination",
+            UiText.FLIGHT_STATS_PLANNED_LINE to "Planned: {0} flight(s) · {1} km (excluded from flown total)",
+            UiText.FLIGHT_STATS_UNCONFIRMED_LINE to "Unconfirmed imports: {0} flight(s) · {1} km (excluded until confirmed)",
+            UiText.FLIGHT_STATS_CANCELLED_LINE to "Cancelled: {0} flight(s) (excluded from distance)",
+            UiText.FLIGHT_STATS_EMPTY to "No flights recorded yet. Add or import flights to see your current-year and all-time air distance.",
+            UiText.FLIGHT_STATS_LOADING to "Calculating air travel statistics…",
+            UiText.FLIGHT_STATS_ERROR to "Could not load air travel statistics. Your travel history is not zero.",
+            UiText.FLIGHT_STATS_REFRESH_ERROR to "Could not refresh air travel statistics. Showing last loaded values.",
+            UiText.FLIGHT_STATS_RETRY to "Retry",
+            UiText.FLIGHT_STATS_PARTIAL_NOTE to "Partial estimate: {0} flight segment(s) are missing canonical airport coordinates.",
+            UiText.FLIGHT_STATS_METHODOLOGY_TOGGLE to "Distance methodology",
+            UiText.FLIGHT_STATS_METHODOLOGY_DETAIL to "Airport-to-airport great-circle estimate (Haversine, R = 6,371.0 km), not actual flown GPS distance. Calendar year {0} uses effective departure time in {1}."
         )
 
         private val POLISH = mapOf(
@@ -1790,8 +1828,128 @@ class UiStrings(val language: UiLanguage) {
             )
         )
 
+        private val FLIGHT_STATS_TRANSLATIONS: Map<String, Map<String, String>> = mapOf(
+            "pl" to mapOf(
+                UiText.FLIGHT_STATS_TITLE to "Statystyki podróży lotniczych",
+                UiText.FLIGHT_STATS_CURRENT_YEAR to "Dystans lotniczy {0}",
+                UiText.FLIGHT_STATS_ALL_TIME to "Łączny dystans lotniczy",
+                UiText.FLIGHT_STATS_KM_VALUE to "{0} km",
+                UiText.FLIGHT_STATS_COMPLETED_SUMMARY to "Zrealizowane loty: {0}",
+                UiText.FLIGHT_STATS_DIVERTED_NOTE to "W tym {0} lot(y) przekierowane, liczone do faktycznego lotniska docelowego",
+                UiText.FLIGHT_STATS_PLANNED_LINE to "Zaplanowane: {0} · {1} km (poza sumą zrealizowanych)",
+                UiText.FLIGHT_STATS_UNCONFIRMED_LINE to "Niepotwierdzone z importu: {0} · {1} km (poza sumą do czasu potwierdzenia)",
+                UiText.FLIGHT_STATS_CANCELLED_LINE to "Odwołane: {0} (wykluczone z dystansu)",
+                UiText.FLIGHT_STATS_EMPTY to "Brak zapisanych lotów. Dodaj lub zaimportuj loty, aby zobaczyć dystans w bieżącym roku i łącznie.",
+                UiText.FLIGHT_STATS_LOADING to "Obliczanie statystyk lotów…",
+                UiText.FLIGHT_STATS_ERROR to "Nie udało się wczytać statystyk lotów. To nie oznacza zerowej historii podróży.",
+                UiText.FLIGHT_STATS_REFRESH_ERROR to "Nie udało się odświeżyć statystyk lotów. Pokazujemy ostatnio wczytane wartości.",
+                UiText.FLIGHT_STATS_RETRY to "Spróbuj ponownie",
+                UiText.FLIGHT_STATS_PARTIAL_NOTE to "Częściowe oszacowanie: brak współrzędnych lotnisk dla {0} odcinka/odcinków.",
+                UiText.FLIGHT_STATS_METHODOLOGY_TOGGLE to "Metodyka obliczania dystansu",
+                UiText.FLIGHT_STATS_METHODOLOGY_DETAIL to "Szacunkowa odległość po ortodromie między lotniskami (Haversine, R = 6371,0 km), a nie rzeczywisty dystans GPS. Rok {0} opiera się na czasie odlotu w strefie {1}."
+            ),
+            "de" to mapOf(
+                UiText.FLIGHT_STATS_TITLE to "Flugstatistiken",
+                UiText.FLIGHT_STATS_CURRENT_YEAR to "Flugdistanz {0}",
+                UiText.FLIGHT_STATS_ALL_TIME to "Gesamte Flugdistanz",
+                UiText.FLIGHT_STATS_KM_VALUE to "{0} km",
+                UiText.FLIGHT_STATS_COMPLETED_SUMMARY to "Abgeschlossene Flüge: {0}",
+                UiText.FLIGHT_STATS_DIVERTED_NOTE to "Enthält {0} umgeleitete(n) Flug/Flüge zum tatsächlichen Ziel",
+                UiText.FLIGHT_STATS_PLANNED_LINE to "Geplant: {0} · {1} km (nicht in geflogener Summe)",
+                UiText.FLIGHT_STATS_UNCONFIRMED_LINE to "Unbestätigte Importe: {0} · {1} km (bis zur Bestätigung ausgeschlossen)",
+                UiText.FLIGHT_STATS_CANCELLED_LINE to "Storniert: {0} (aus der Distanz ausgeschlossen)",
+                UiText.FLIGHT_STATS_EMPTY to "Noch keine Flüge erfasst. Füge Flüge hinzu oder importiere sie, um deine Jahres- und Gesamtdistanz zu sehen.",
+                UiText.FLIGHT_STATS_LOADING to "Flugstatistiken werden berechnet…",
+                UiText.FLIGHT_STATS_ERROR to "Flugstatistiken konnten nicht geladen werden. Deine Reisehistorie ist nicht null.",
+                UiText.FLIGHT_STATS_REFRESH_ERROR to "Flugstatistiken konnten nicht aktualisiert werden. Letzte geladene Werte werden angezeigt.",
+                UiText.FLIGHT_STATS_RETRY to "Erneut versuchen",
+                UiText.FLIGHT_STATS_PARTIAL_NOTE to "Teilschätzung: Für {0} Flugsegment(e) fehlen kanonische Flughafenkoordinaten.",
+                UiText.FLIGHT_STATS_METHODOLOGY_TOGGLE to "Distanzmethodik",
+                UiText.FLIGHT_STATS_METHODOLOGY_DETAIL to "Großkreisschätzung von Flughafen zu Flughafen (Haversine, R = 6.371,0 km), keine tatsächliche GPS-Flugstrecke. Das Kalenderjahr {0} nutzt die Abflugzeit in {1}."
+            ),
+            "es" to mapOf(
+                UiText.FLIGHT_STATS_TITLE to "Estadísticas de vuelos",
+                UiText.FLIGHT_STATS_CURRENT_YEAR to "Distancia aérea {0}",
+                UiText.FLIGHT_STATS_ALL_TIME to "Distancia aérea total",
+                UiText.FLIGHT_STATS_KM_VALUE to "{0} km",
+                UiText.FLIGHT_STATS_COMPLETED_SUMMARY to "Vuelos completados: {0}",
+                UiText.FLIGHT_STATS_DIVERTED_NOTE to "Incluye {0} vuelo(s) desviado(s) medido(s) hasta el destino real",
+                UiText.FLIGHT_STATS_PLANNED_LINE to "Planificados: {0} · {1} km (excluidos del total volado)",
+                UiText.FLIGHT_STATS_UNCONFIRMED_LINE to "Importaciones sin confirmar: {0} · {1} km (excluidas hasta confirmar)",
+                UiText.FLIGHT_STATS_CANCELLED_LINE to "Cancelados: {0} (excluidos de la distancia)",
+                UiText.FLIGHT_STATS_EMPTY to "Aún no hay vuelos registrados. Añade o importa vuelos para ver tu distancia aérea anual y total.",
+                UiText.FLIGHT_STATS_LOADING to "Calculando estadísticas de vuelos…",
+                UiText.FLIGHT_STATS_ERROR to "No se pudieron cargar las estadísticas de vuelos. Tu historial real no es cero.",
+                UiText.FLIGHT_STATS_REFRESH_ERROR to "No se pudieron actualizar las estadísticas de vuelos. Se muestran los últimos datos cargados.",
+                UiText.FLIGHT_STATS_RETRY to "Reintentar",
+                UiText.FLIGHT_STATS_PARTIAL_NOTE to "Estimación parcial: faltan coordenadas canónicas de aeropuerto en {0} segmento(s).",
+                UiText.FLIGHT_STATS_METHODOLOGY_TOGGLE to "Metodología de distancia",
+                UiText.FLIGHT_STATS_METHODOLOGY_DETAIL to "Estimación ortodrómica entre aeropuertos (Haversine, R = 6.371,0 km), no distancia GPS real volada. El año {0} usa la hora efectiva de salida en {1}."
+            ),
+            "fr" to mapOf(
+                UiText.FLIGHT_STATS_TITLE to "Statistiques aériennes",
+                UiText.FLIGHT_STATS_CURRENT_YEAR to "Distance aérienne {0}",
+                UiText.FLIGHT_STATS_ALL_TIME to "Distance aérienne totale",
+                UiText.FLIGHT_STATS_KM_VALUE to "{0} km",
+                UiText.FLIGHT_STATS_COMPLETED_SUMMARY to "Vols effectués : {0}",
+                UiText.FLIGHT_STATS_DIVERTED_NOTE to "Inclut {0} vol(s) dérouté(s) mesuré(s) jusqu'à la destination réelle",
+                UiText.FLIGHT_STATS_PLANNED_LINE to "Planifiés : {0} · {1} km (exclus du total effectué)",
+                UiText.FLIGHT_STATS_UNCONFIRMED_LINE to "Imports non confirmés : {0} · {1} km (exclus avant confirmation)",
+                UiText.FLIGHT_STATS_CANCELLED_LINE to "Annulés : {0} (exclus de la distance)",
+                UiText.FLIGHT_STATS_EMPTY to "Aucun vol enregistré pour le moment. Ajoutez ou importez des vols pour voir votre distance annuelle et totale.",
+                UiText.FLIGHT_STATS_LOADING to "Calcul des statistiques aériennes…",
+                UiText.FLIGHT_STATS_ERROR to "Impossible de charger les statistiques aériennes. Votre historique n'est pas nul.",
+                UiText.FLIGHT_STATS_REFRESH_ERROR to "Impossible d'actualiser les statistiques aériennes. Affichage des dernières valeurs chargées.",
+                UiText.FLIGHT_STATS_RETRY to "Réessayer",
+                UiText.FLIGHT_STATS_PARTIAL_NOTE to "Estimation partielle : coordonnées d'aéroport manquantes pour {0} segment(s).",
+                UiText.FLIGHT_STATS_METHODOLOGY_TOGGLE to "Méthode de calcul",
+                UiText.FLIGHT_STATS_METHODOLOGY_DETAIL to "Estimation orthodromique d'aéroport à aéroport (Haversine, R = 6 371,0 km), et non distance GPS réelle parcourue. L'année {0} utilise l'heure effective de départ en {1}."
+            ),
+            "it" to mapOf(
+                UiText.FLIGHT_STATS_TITLE to "Statistiche di volo",
+                UiText.FLIGHT_STATS_CURRENT_YEAR to "Distanza aerea {0}",
+                UiText.FLIGHT_STATS_ALL_TIME to "Distanza aerea totale",
+                UiText.FLIGHT_STATS_KM_VALUE to "{0} km",
+                UiText.FLIGHT_STATS_COMPLETED_SUMMARY to "Voli completati: {0}",
+                UiText.FLIGHT_STATS_DIVERTED_NOTE to "Include {0} volo/i dirottato/i misurato/i fino alla destinazione effettiva",
+                UiText.FLIGHT_STATS_PLANNED_LINE to "Pianificati: {0} · {1} km (esclusi dal totale volato)",
+                UiText.FLIGHT_STATS_UNCONFIRMED_LINE to "Importazioni non confermate: {0} · {1} km (escluse fino alla conferma)",
+                UiText.FLIGHT_STATS_CANCELLED_LINE to "Cancellati: {0} (esclusi dalla distanza)",
+                UiText.FLIGHT_STATS_EMPTY to "Nessun volo registrato. Aggiungi o importa voli per vedere la distanza aerea annuale e totale.",
+                UiText.FLIGHT_STATS_LOADING to "Calcolo delle statistiche di volo…",
+                UiText.FLIGHT_STATS_ERROR to "Impossibile caricare le statistiche di volo. La tua cronologia non è zero.",
+                UiText.FLIGHT_STATS_REFRESH_ERROR to "Impossibile aggiornare le statistiche di volo. Visualizzazione degli ultimi valori caricati.",
+                UiText.FLIGHT_STATS_RETRY to "Riprova",
+                UiText.FLIGHT_STATS_PARTIAL_NOTE to "Stima parziale: mancano le coordinate canoniche dell'aeroporto per {0} tratta/e.",
+                UiText.FLIGHT_STATS_METHODOLOGY_TOGGLE to "Metodologia di calcolo",
+                UiText.FLIGHT_STATS_METHODOLOGY_DETAIL to "Stima ortodromica tra aeroporti (Haversine, R = 6.371,0 km), non distanza GPS effettivamente percorsa. L'anno {0} usa l'orario effettivo di partenza in {1}."
+            ),
+            "pt" to mapOf(
+                UiText.FLIGHT_STATS_TITLE to "Estatísticas aéreas",
+                UiText.FLIGHT_STATS_CURRENT_YEAR to "Distância aérea em {0}",
+                UiText.FLIGHT_STATS_ALL_TIME to "Distância aérea total",
+                UiText.FLIGHT_STATS_KM_VALUE to "{0} km",
+                UiText.FLIGHT_STATS_COMPLETED_SUMMARY to "Voos concluídos: {0}",
+                UiText.FLIGHT_STATS_DIVERTED_NOTE to "Inclui {0} voo(s) desviado(s) medido(s) até o destino real",
+                UiText.FLIGHT_STATS_PLANNED_LINE to "Planejados: {0} · {1} km (excluídos do total voado)",
+                UiText.FLIGHT_STATS_UNCONFIRMED_LINE to "Importações não confirmadas: {0} · {1} km (excluídas até confirmação)",
+                UiText.FLIGHT_STATS_CANCELLED_LINE to "Cancelados: {0} (excluídos da distância)",
+                UiText.FLIGHT_STATS_EMPTY to "Nenhum voo registrado ainda. Adicione ou importe voos para ver sua distância aérea anual e total.",
+                UiText.FLIGHT_STATS_LOADING to "Calculando estatísticas aéreas…",
+                UiText.FLIGHT_STATS_ERROR to "Não foi possível carregar as estatísticas aéreas. Seu histórico real não é zero.",
+                UiText.FLIGHT_STATS_REFRESH_ERROR to "Não foi possível atualizar as estatísticas aéreas. Mostrando os últimos valores carregados.",
+                UiText.FLIGHT_STATS_RETRY to "Tentar novamente",
+                UiText.FLIGHT_STATS_PARTIAL_NOTE to "Estimativa parcial: faltam coordenadas canônicas de aeroporto para {0} trecho(s).",
+                UiText.FLIGHT_STATS_METHODOLOGY_TOGGLE to "Metodologia de distância",
+                UiText.FLIGHT_STATS_METHODOLOGY_DETAIL to "Estimativa ortodrômica entre aeroportos (Haversine, R = 6.371,0 km), não distância GPS real voada. O ano {0} usa o horário efetivo de partida em {1}."
+            )
+        )
+
         private val PACKS: Map<String, Map<String, String>> = mapOf("en" to ENGLISH) +
-            LOCALIZED.mapValues { (locale, translations) -> ENGLISH + translations + COUNTRY_TRANSLATIONS.getValue(locale) + COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) }
+            LOCALIZED.mapValues { (locale, translations) ->
+                ENGLISH + translations + COUNTRY_TRANSLATIONS.getValue(locale) +
+                    COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale)
+            }
 
 
         /** Returns only explicitly translated entries; the completeness check must not hide English fallbacks. */
@@ -1801,7 +1959,8 @@ class UiStrings(val language: UiLanguage) {
 
         init {
             LOCALIZED.forEach { (locale, translations) ->
-                val completeTranslations = translations + COUNTRY_TRANSLATIONS.getValue(locale) + COUNTRY_EXTRA_TRANSLATIONS.getValue(locale)
+                val completeTranslations = translations + COUNTRY_TRANSLATIONS.getValue(locale) +
+                    COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale)
                 check(completeTranslations.keys.containsAll(requiredKeys)) {
                     "Incomplete UI translation pack for $locale: ${requiredKeys - completeTranslations.keys}"
                 }

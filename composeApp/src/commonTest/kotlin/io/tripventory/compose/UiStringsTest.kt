@@ -38,6 +38,9 @@ class UiStringsTest {
         assertEquals("15.06.2027 · 08:35", UiStrings(UiLanguages.fromTag("de")).dateTime("2027-06-15T08:35:00"))
         assertEquals("12,5", UiStrings(UiLanguages.fromTag("pl")).decimal(12.5))
         assertEquals("12.5", UiStrings(UiLanguages.fromTag("en")).decimal(12.5))
+        assertEquals("800.4", UiStrings(UiLanguages.fromTag("en")).decimal(800.426889))
+        assertEquals("800,4", UiStrings(UiLanguages.fromTag("pl")).decimal(800.426889))
+        assertEquals("-0.4", UiStrings(UiLanguages.fromTag("en")).decimal(-0.42))
         assertTrue(UiStrings(UiLanguages.fromTag("en")).date("not-a-date") == "not-a-date")
     }
 

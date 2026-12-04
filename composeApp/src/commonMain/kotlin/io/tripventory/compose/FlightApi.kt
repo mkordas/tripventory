@@ -22,6 +22,7 @@ import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
 import io.tripventory.shared.api.FlightCorrectionRequestDto
 import io.tripventory.shared.api.FlightSearchRequest
+import io.tripventory.shared.api.FlightStatisticsDto
 import io.tripventory.shared.api.SelectFlightRequest
 import kotlinx.serialization.json.Json
 
@@ -30,6 +31,7 @@ interface FlightApi {
     suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto>
     suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto
     suspend fun myFlights(): List<FlightActivityDto>
+    suspend fun flightStatistics(timeZoneId: String? = null, year: Int? = null): FlightStatisticsDto
     suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto)
 }
 
@@ -93,6 +95,15 @@ class KtorFlightApi(
         http.get("$baseUrl/api/v1/flights") {
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             header(HttpHeaders.AcceptLanguage, languageTag)
+        }.body()
+    }
+
+    override suspend fun flightStatistics(timeZoneId: String?, year: Int?): FlightStatisticsDto = call { token ->
+        http.get("$baseUrl/api/v1/flights/statistics") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            header(HttpHeaders.AcceptLanguage, languageTag)
+            timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
+            year?.let { parameter("year", it) }
         }.body()
     }
 

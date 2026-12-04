@@ -169,6 +169,93 @@ class KtorFlightApiTest {
         }
     }
 
+    @Test
+    fun `flight statistics sends timezone and year parameters and decodes methodology and period totals`() = runBlocking {
+        var requestedPath = ""
+        var requestedZone: String? = null
+        var requestedYear: String? = null
+        val engine = MockEngine { request ->
+            requestedPath = request.url.encodedPath
+            requestedZone = request.url.parameters["timeZone"]
+            requestedYear = request.url.parameters["year"]
+            respond(
+                content = """
+                    {
+                      "referenceYear": 2026,
+                      "timeZoneId": "Europe/Warsaw",
+                      "currentYear": {
+                        "completedFlightCount": 2,
+                        "completedOnScheduledRouteCount": 1,
+                        "divertedFlightCount": 1,
+                        "plannedFlightCount": 1,
+                        "unconfirmedFlightCount": 0,
+                        "cancelledFlightCount": 1,
+                        "flownDistanceKm": 2049.5,
+                        "plannedDistanceKm": 799.2,
+                        "unconfirmedDistanceKm": 0.0,
+                        "flownSegmentsWithDistance": 2,
+                        "flownSegmentsMissingCoordinates": 0,
+                        "plannedSegmentsWithDistance": 1,
+                        "plannedSegmentsMissingCoordinates": 0,
+                        "unconfirmedSegmentsWithDistance": 0,
+                        "unconfirmedSegmentsMissingCoordinates": 0,
+                        "partialFlownDistance": false
+                      },
+                      "allTime": {
+                        "completedFlightCount": 5,
+                        "completedOnScheduledRouteCount": 4,
+                        "divertedFlightCount": 1,
+                        "plannedFlightCount": 1,
+                        "unconfirmedFlightCount": 2,
+                        "cancelledFlightCount": 1,
+                        "flownDistanceKm": 6420.1,
+                        "plannedDistanceKm": 799.2,
+                        "unconfirmedDistanceKm": 1100.0,
+                        "flownSegmentsWithDistance": 4,
+                        "flownSegmentsMissingCoordinates": 1,
+                        "plannedSegmentsWithDistance": 1,
+                        "plannedSegmentsMissingCoordinates": 0,
+                        "unconfirmedSegmentsWithDistance": 2,
+                        "unconfirmedSegmentsMissingCoordinates": 0,
+                        "partialFlownDistance": true
+                      },
+                      "methodology": {
+                        "methodCode": "AIRPORT_GREAT_CIRCLE_HAVERSINE_ESTIMATE",
+                        "earthRadiusKm": 6371.0088,
+                        "unit": "km",
+                        "actualFlownGpsDistance": false,
+                        "coordinateSource": "CANONICAL_AIRPORT_CATALOGUE",
+                        "yearAttributionPolicy": "EFFECTIVE_DEPARTURE_IN_ACCOUNT_TIMEZONE",
+                        "divertedRoutePolicy": "ORIGIN_TO_ACTUAL_DESTINATION_WHEN_KNOWN"
+                      }
+                    }
+                """.trimIndent(),
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val stats = KtorFlightApi(client, "https://api.tripventory.test")
+                .flightStatistics(timeZoneId = "Europe/Warsaw", year = 2026)
+
+            assertEquals("/api/v1/flights/statistics", requestedPath)
+            assertEquals("Europe/Warsaw", requestedZone)
+            assertEquals("2026", requestedYear)
+            assertEquals(2026, stats.referenceYear)
+            assertEquals("Europe/Warsaw", stats.timeZoneId)
+            assertEquals(2, stats.currentYear.completedFlightCount)
+            assertEquals(1, stats.currentYear.divertedFlightCount)
+            assertEquals(2049.5, stats.currentYear.flownDistanceKm, 1e-6)
+            assertEquals(6420.1, stats.allTime.flownDistanceKm, 1e-6)
+            assertTrue(stats.allTime.partialFlownDistance)
+            assertEquals(false, stats.methodology.actualFlownGpsDistance)
+            assertEquals("AIRPORT_GREAT_CIRCLE_HAVERSINE_ESTIMATE", stats.methodology.methodCode)
+        } finally {
+            client.close()
+        }
+    }
+
     private fun testClient(engine: MockEngine) = HttpClient(engine) {
         expectSuccess = true
         install(ContentNegotiation) {

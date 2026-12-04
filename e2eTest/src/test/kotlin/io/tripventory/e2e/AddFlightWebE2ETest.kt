@@ -129,6 +129,52 @@ class AddFlightWebE2ETest {
     }
 
     @Test
+    fun `overview shows air distance statistics distinguishes planned from completed flights and discloses methodology`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Air travel statistics").waitFor()
+        page.getByText("No flights recorded yet. Add or import flights to see your current-year and all-time air distance.").waitFor()
+
+        page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.fillCompose("Origin airport", "KRK")
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
+        page.fillCompose("Destination airport", "FRA")
+        page.selectAirportSuggestion("FRA · Frankfurt Airport")
+        page.fillCompose("Departure date", "2027-06-15")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Search flights")).clickCompose()
+        page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
+        page.getByText("Flight TV1001 added to your travel log").waitFor()
+
+        // Planned flight stays excluded from flown totals
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Planned: 1 flight(s) · 800.4 km (excluded from flown total)").waitFor()
+        assertTrue(page.getByText("Completed flights: 0").count() >= 1)
+
+        // Complete the flight and verify flown distance updates in Overview
+        page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Enter actual flight details")).clickCompose()
+        page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2027-06-15T06:35:00")
+        page.fillCompose("Actual departure UTC offset", "+02:00")
+        page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2027-06-15T08:10:00")
+        page.fillCompose("Actual arrival UTC offset", "+02:00")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Save as completed")).clickCompose()
+        page.getByText("Flight correction saved").waitFor()
+
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("800.4 km").first().waitFor()
+        page.getByText("Completed flights: 1").first().waitFor()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Distance methodology")).clickCompose()
+        page.getByText("Airport-to-airport great-circle estimate (Haversine, R = 6,371.0 km), not actual flown GPS distance.", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Europe/Warsaw", Page.GetByTextOptions().setExact(false)).waitFor()
+    }
+
+    @Test
     fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Road trips", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -150,7 +196,7 @@ class AddFlightWebE2ETest {
         page.getByText("Past trip saved").waitFor()
         page.getByText("Ferry · Paris (France) → Frankfurt (Germany)").waitFor()
         page.getByText("Countries: France, Germany").waitFor()
-        page.getByText("477.8 km · Straight-line estimate, not road distance").waitFor()
+        page.getByText("477.9 km · Straight-line estimate, not road distance").waitFor()
         page.getByText("2 countries · 478 known km").waitFor()
     }
 
@@ -468,6 +514,10 @@ private fun Locator.containsActiveElement(): Boolean =
             "End date (same as start for exact day)" -> "visit-end-date"
             "New collection" -> "collection-name"
             "Add a place" -> "collection-place-search"
+            "Local departure (YYYY-MM-DDTHH:MM:SS)" -> "flight-actual-departure-local"
+            "Actual departure UTC offset" -> "flight-actual-departure-offset"
+            "Local arrival (YYYY-MM-DDTHH:MM:SS)" -> "flight-actual-arrival-local"
+            "Actual arrival UTC offset" -> "flight-actual-arrival-offset"
             else -> error("No stable Compose test tag mapped for field '$label'")
         }
         val field = locator("#$testTag")
