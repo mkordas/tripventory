@@ -35,7 +35,7 @@ class AddFlightScreenSmokeTest {
     fun roadTripCaptureAndHistoricalEntryControlsExistInTheSharedAndroidUi() {
         composeRule.onNodeWithTag("navigation-road_trips").performClick()
         composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasText("Trips"))
-        composeRule.onAllNodesWithText("Trips").onFirst().assertIsDisplayed()
+        composeRule.onAllNodesWithText("Trips").get(0).assertIsDisplayed()
         composeRule.onNodeWithTag("road-trip-record-button").fetchSemanticsNode()
         composeRule.onNodeWithTag("road-trip-city-search").fetchSemanticsNode()
         composeRule.onNodeWithTag("road-trip-save-historical").fetchSemanticsNode()
