@@ -48,9 +48,12 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: gradle
-      # GitHub's Ubuntu hosted image already provides ANDROID_HOME and sdkmanager.
-      - run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-        name: Install Android SDK packages
+      - uses: android-actions/setup-android@v4
+        name: Set up Android SDK
+        with:
+          packages: "platform-tools emulator"
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        name: Install Android SDK platform and build tools
       - run: ./gradlew --no-daemon --stacktrace verifyAndroidBuild
         name: Build Android debug APK
       - uses: reactivecircus/android-emulator-runner@v2
