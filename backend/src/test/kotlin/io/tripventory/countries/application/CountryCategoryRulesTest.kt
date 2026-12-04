@@ -217,3 +217,5 @@ class CountryCategoryRulesTest {
         assertTrue("CROWN_DEPENDENCY" in CountryCategoryRules.categoryCodes("GG"))
         assertTrue("CROWN_DEPENDENCY" in CountryCategoryRules.categoryCodes("IM"))
     }
+
+}
