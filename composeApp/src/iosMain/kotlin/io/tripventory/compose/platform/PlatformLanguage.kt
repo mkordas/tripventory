@@ -1,8 +1,11 @@
 package io.tripventory.compose
 
-import platform.Foundation.NSLocale
+import platform.Foundation.NSUserDefaults
 
 actual fun platformLanguageTag(): String =
-    NSLocale.currentLocale.localeIdentifier.replace('_', '-').ifBlank { "en" }
+    (NSUserDefaults.standardUserDefaults.stringArrayForKey("AppleLanguages")?.firstOrNull() as? String)
+        ?.replace('_', '-')
+        ?.ifBlank { "en" }
+        ?: "en"
 
 actual fun setPlatformUiLanguageTag(languageTag: String) = Unit
