@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.sql.Timestamp
 import java.time.Instant
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, started_at, ended_at, notes, row_version, created_at"
@@ -189,7 +190,10 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
                 ) }, tripId, point.clientSampleId
             ).firstOrNull()
             if (existing != null) {
-                val same = existing[0] == point.sequenceNo && existing[1] == point.recordedAt &&
+                // PostgreSQL TIMESTAMPTZ stores microsecond precision. Compare against the same
+                // normalized value that was persisted, otherwise a retry with nanoseconds differs.
+                val persistedRecordedAt = point.recordedAt.truncatedTo(ChronoUnit.MICROS)
+                val same = existing[0] == point.sequenceNo && existing[1] == persistedRecordedAt &&
                     existing[2] == point.latitude && existing[3] == point.longitude && existing[4] == point.accuracyMeters
                 if (!same) throw ConflictException("A GPS sample ID was retried with different coordinates or metadata")
                 alreadyStored++
@@ -209,7 +213,7 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
                     point.latitude, point.longitude, point.accuracyMeters, point.altitudeMeters, point.speedMetersPerSecond, point.headingDegrees,
                     point.longitude, point.latitude
                 )
-                last = point.sequenceNo to point.recordedAt
+                last = point.sequenceNo to point.recordedAt.truncatedTo(ChronoUnit.MICROS)
                 accepted++
             }
         }
