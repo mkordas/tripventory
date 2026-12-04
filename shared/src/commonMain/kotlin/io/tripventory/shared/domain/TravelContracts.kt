@@ -1,5 +1,7 @@
 package io.tripventory.shared.domain
 
+import kotlin.jvm.JvmInline
+
 @JvmInline
 value class UserId(val value: String) {
     init { require(value.isNotBlank()) { "User ID must not be blank" } }
