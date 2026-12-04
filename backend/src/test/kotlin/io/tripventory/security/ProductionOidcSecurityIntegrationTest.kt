@@ -105,7 +105,7 @@ class ProductionOidcSecurityIntegrationTest {
             val now = Instant.now()
             Jwt.withTokenValue(token)
                 .header("alg", "none")
-                .issuer(issuer)
+                .claim("iss", issuer)
                 .subject(subject)
                 .audience(if (token == "wrong-audience-token") listOf("another-api") else listOf("tripventory-web-client.apps.googleusercontent.com"))
                 .issuedAt(now.minusSeconds(1))
