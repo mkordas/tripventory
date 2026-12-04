@@ -14,8 +14,8 @@ command -v xcrun >/dev/null 2>&1 || {
 }
 
 XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / { print $2; exit }')"
-[[ "$XCODE_VERSION" == 27.* ]] || {
-  echo "Kotlin 2.5.0 expects Xcode 27.0; found ${XCODE_VERSION:-unknown}." >&2
+[[ "$XCODE_VERSION" == "27.2" ]] || {
+  echo "Tripventory CI is pinned to Xcode 27.2; found ${XCODE_VERSION:-unknown}." >&2
   exit 1
 }
 
