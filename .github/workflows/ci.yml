@@ -128,18 +128,12 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
-      - name: Select Xcode 27.2 toolchain and pre-boot simulator
+      - name: Select and verify Xcode 27.2 toolchain
         run: |
           sudo xcode-select --switch /Applications/Xcode_27.2.app
           xcodebuild -version
           xcrun simctl list runtimes
           xcodebuild -version | grep -q "^Xcode 27.2$"
-          SIMULATOR_ID="$(xcrun simctl list devices available | awk '/iPhone/ && match($0, /\([A-F0-9-]{36}\)/) && !found { id = substr($0, RSTART + 1, RLENGTH - 2); found = 1 } END { if (found) print id }')"
-          if [[ -n "$SIMULATOR_ID" ]]; then
-            echo "TRIPVENTORY_IOS_SIMULATOR_ID=$SIMULATOR_ID" >> "$GITHUB_ENV"
-            echo "Pre-booting iOS Simulator $SIMULATOR_ID in the background..."
-            xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
-          fi
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -164,9 +158,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-spm-
       - uses: gradle/actions/setup-gradle@v4
-      - name: Verify iOS simulator framework
-        run: ./gradlew --stacktrace linkIosSimulator
-      - name: Build app and run XCUITest
+      - name: Build framework, Xcode app, and run XCUITest
         run: bash scripts/run-ios-xcode-tests.sh
       - uses: actions/upload-artifact@v5
         if: always()
