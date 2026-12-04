@@ -1,122 +1,345 @@
-# Remaining delivery gates after Google Sign-In & Travel Modes 0.5
+# Tripventory delivery backlog
 
-Implementation is separated from external configuration and execution gates. A source change is not considered verified until the configured CI jobs pass on their target runners.
+Prioritized, implementation-ready backlog. Each autonomous run selects exactly one highest-priority actionable item, avoids duplicate open PR work, adds tests, and updates this file only when the work is genuinely complete.
 
-## P0 - First connected build and release gate
+## Product priorities
+1. Trustworthy travel history: flights, visits, places, countries/territories, corrections and imports.
+2. Personal travel statistics, especially air distance and flight activity.
+3. Fast capture, review and offline use.
+4. Collections and exploration of the user's own travel footprint.
+5. Road trips as an important complementary capture mode, not the product's main identity.
+6. Accessibility, operational readiness and release polish.
 
-### TV-020 - Run the pinned Gradle and CI matrix end-to-end
+A missing historical road-trip recording is normal. It is not evidence that the user has not travelled. Do not let zero road-trip kilometres dominate the dashboard or make the product look empty. Do not require GPS recording or reconstruction/import of old GPX tracks.
 
-**Status: BLOCKED BY THE CURRENT BUILD ENVIRONMENT**
+## Delivery rules
+- No direct pushes to main by autonomous feature work. Use focused branches and PRs.
+- Never disable tests, weaken assertions, use continue-on-error or hide failures.
+- If required CI is red, fix CI before starting another feature.
+- No duplicate work already covered by an open PR.
+- Stop for owner input on canonical entity identity, visit propagation, temporal-overlap semantics, achievement rules, privacy defaults or deletion semantics.
+- Product code remains Kotlin-first; shared Compose UI is the default across Android, iOS and web.
 
-Acceptance criteria:
-- Kotlin 2.5.0 / Gradle 9.8.1 / AGP 9.4.1 / Compose Multiplatform 1.13.0 resolve together.
-- `:shared:jvmTest`, `:composeApp:jvmTest` and `:backend:test` pass.
-- Kover reports complete for shared, Compose and backend.
-- Android debug APK and emulator instrumentation tests pass.
-- iOS simulator framework links and Xcode UI launch test passes on macOS.
-- Compose Wasm build and Playwright Chromium/Firefox/WebKit matrix pass.
-- Test reports, coverage, browser traces, screenshots, videos and service logs are retained.
+## P0 - Travel-first dashboard and statistics
 
-## P1 - External provider activation
+### TV-030 - Flight distance statistics: current year and all time
+**PLANNED**
+- Aggregate eligible flight-segment distance using canonical airport coordinates and a documented method.
+- Expose current calendar-year and all-time totals separately; document account timezone policy.
+- Exclude cancelled flights; distinguish planned/unconfirmed from completed; handle diverted flights using actual route when known.
+- Avoid multi-leg double counting. Test year boundaries, leap years, statuses, missing coordinates and imports.
 
-### TV-022 - Activate licensed flight schedule provider
+### TV-031 - Dashboard summary API
+**IN PROGRESS IN PR #2; VERIFY BEFORE REUSE**
+- User-scoped aggregation using existing domain services/repositories.
+- Include flight counts and air-distance totals for current year and all time, visited places/countries and selected highlights.
+- Road-trip metrics remain secondary. Add service, security and HTTP integration tests; document units and empty/partial semantics.
 
-**Status: ADAPTER IMPLEMENTED; EXTERNAL RIGHTS/CONFIGURATION REQUIRED**
+### TV-032 - Travel-first dashboard hierarchy
+**PLANNED**
+- Lead with visited countries/places, flight activity and air distance.
+- Present air distance as current year and all time.
+- Road trips are secondary, not a hero metric. No historical road trips means a neutral optional invitation, never a zero-distance warning.
+- Verify compact/expanded layouts and all locales.
 
-Acceptance criteria:
-- Product owner supplies a provider plan/license that permits the intended application and display use.
-- API key is injected through a deployment secret manager.
-- Search returns provider-backed candidates with checked local times, IANA zones and UTC instants.
-- Timeout/rate-limit/provider failures are monitored and mapped to stable API errors.
-- Synthetic fixtures are never present outside the `local` profile.
+### TV-033 - Flight distance methodology and explainability
+**PLANNED**
+- Define airport-to-airport great-circle estimate; never label it as actual flown GPS distance.
+- Document coordinate provenance, historical airport identity and missing-data behavior.
+- Add known-pair and invalid-coordinate tests.
 
-## P2 - Core travel data slices
+### TV-034 - Flight lifecycle dashboard eligibility
+**PLANNED**
+- Explicitly define distance/count eligibility for completed, planned, unconfirmed, cancelled and diverted flights.
+- Preserve scheduled route for audit; use actual destination for diverted completed flights where available.
+- Test every lifecycle transition.
 
-### TV-021 - Google Sign-In, first-party refresh-token sessions and verified API identity
+### TV-035 - Dashboard loading, empty, partial and error states
+**PLANNED**
+- Distinguish loading, genuinely empty history, partial statistics and API errors.
+- Preserve cached data during transient failures. API failure must never become zero.
+- Add reducer and Compose UI tests.
 
-**Status: IMPLEMENTED IN SOURCE; PLATFORM CLIENT CONFIGURATION AND CONNECTED VALIDATION PENDING**
+## P1 - Flight history and ingestion
 
-- Google Identity Services button on Web; Credential Manager / Google ID token and previously authorized-account restore on Android; Google Sign-In SDK and session restore via a thin Swift bridge on iOS.
-- Backend verifies JWT signature against Google's JWKS, token expiry, both documented Google issuer values and an explicit OAuth client-ID audience allowlist.
-- `sub` is canonical external account identity. The two valid issuer spellings normalize to one identity; email is never an identity key.
-- First-party rotating refresh-token sessions (`POST /api/v1/auth/sessions/{google,refresh,logout}`, Flyway `V19`): verified Google ID tokens exchange for short-lived in-memory opaque access tokens (`tvs_at_*`) and SHA-256-hashed rotating refresh tokens (`tvs_rt_*`). Web uses `HttpOnly`, path-scoped cookies with `X-Tripventory-Session: 1` CSRF verification; Android encrypts refresh tokens with Android Keystore AES-256-GCM and falls back to Credential Manager restore if revoked. Reusing a rotated refresh token durably revokes the entire session family and its active access tokens.
-- Local demo identity is absent outside the `local` profile. Production security integration tests cover anonymous rejection, issuer/audience mismatch, issuer alias normalization, first-party session exchange/rotation/logout, reuse-detection revocation, concurrent refresh races, token expiry, and CORS preflight with credentials.
-- Real Web/Android/iOS OAuth client registrations and the matching `GOOGLE_OAUTH_CLIENT_IDS` / `TRIPVENTORY_WEB_ALLOWED_ORIGINS` deployment configuration still need to be supplied before public launch.
+### TV-036 - Flight history timeline
+**PLANNED**
+- Chronological paginated timeline, grouped by date, without inventing parent trips.
+- Show route, local times, status and provenance. Add year/airline/airport/status filters.
+- Test pagination, stable ordering and timezone boundaries.
 
-### TV-023 - Flight search resilience and observability
+### TV-037 - Flight detail and correction UX
+**PLANNED**
+- Show scheduled versus actual values, field provenance and correction audit.
+- Explicit corrections use optimistic versions; conflicts never overwrite newer edits.
+- Add backend concurrency and UI tests.
 
-**Status: IMPLEMENTED IN SOURCE**
+### TV-038 - Additional flight CSV adapters
+**PLANNED**
+- Add adapters only for documented real export formats with fixtures.
+- Preserve original rows, source identifiers and provenance; reuse preview/review/commit.
+- Imported flights are not silently marked completed.
 
-- Connect/read timeouts, bounded retries with Retry-After handling and circuit breaker.
-- Micrometer provider latency, result, error and circuit metrics.
-- `X-Request-Id` correlation is returned to clients and added to the logging MDC.
-- Verify the actual metric export and alert thresholds in the connected deployment.
+### TV-039 - Import review quality
+**PLANNED**
+- Explain duplicate/overlap issues with source row references.
+- Batch keep/skip, accessible keyboard navigation and idempotent retry/restart.
+- Test large files and repeated commit.
 
-### TV-024 - Complete flight history lifecycle
+### TV-040 - Flight data quality inbox
+**PLANNED**
+- Surface missing airports, impossible durations, ambiguous zones and unconfirmed imports.
+- Proposed corrections remain separate until user confirms; deterministic localized rule IDs.
+- Add resolve/dismiss lifecycle tests.
 
-**Status: IMPLEMENTED IN SOURCE**
+### TV-041 - Airline and aircraft reference enrichment
+**PLANNED**
+- Stable airline/operator and aircraft references from vetted sources only.
+- Preserve source and effective dates; do not infer historical operator from current branding.
+- Add importer and referential-integrity tests.
 
-- Planned/completed/cancelled/diverted/unconfirmed lifecycle.
-- Actual times and aircraft metadata retain per-field provenance.
-- Manual corrections use row versions and audit entries.
-- Planned and unconfirmed flights are not asserted as completed trips.
+### TV-042 - Licensed flight provider production readiness
+**EXTERNAL CONFIG REQUIRED**
+- Confirm commercial rights and provider plan; inject API key through secret manager.
+- Add quota/rate alerts and runbook. Test provider failures with MockEngine, never live provider in CI.
 
-### TV-025 - Deterministic CSV import preview
+## P1 - Visits, places and country catalogue
 
-**Status: IMPLEMENTED IN SOURCE**
+### TV-043 - Visit history timeline
+**PLANNED**
+- Combine direct visits and valid linked activity-derived visits.
+- Preserve date precision, source and confidence; distinguish saved stops from transit/GPS pass-through.
+- Add ordering and localization tests.
 
-- RFC-4180 parser preserves source rows and row numbers.
-- Local time, zone, offset, route and overlap validation.
-- Duplicates are identified deterministically; ambiguous cases require review.
-- Preview/review/skip/commit are transactional and idempotent; maximum 1,000 data rows per import.
+### TV-044 - Country/territory catalogue maintenance
+**PLANNED**
+- Record source, review date and rationale for curated entities and memberships.
+- Validate duplicate IDs, invalid memberships and missing flags; deterministic updates only.
+- Add catalogue validation tests.
 
-### TV-026 - Visit Engine v1 and collections
+### TV-045 - Place catalogue enrichment
+**PLANNED**
+- Improve canonical city coordinates, country/admin links and localized aliases from vetted sources.
+- Retain source IDs/licensing/import timestamps; make re-import safe.
+- Add fixture importer and relationship tests.
 
-**Status: IMPLEMENTED IN SOURCE**
+### TV-046 - Visit search and edit
+**PLANNED**
+- Search visits by place/date; edit precision and notes while preserving audit/provenance.
+- Avoid silent deduplication; ask for explicit review.
+- Add service and UI tests.
 
-- Exact/range/month/year precision and explicit stay groups.
-- Canonical relationship graph with opt-in typed propagation rules.
-- Airport does not imply city/country visit unless a deliberately enabled rule says otherwise.
-- Same-stay parent/child consistency is enforced.
-- Collection progress derives dynamically from current visits and membership.
+### TV-047 - Country progress explanation
+**PLANNED**
+- Explain distinct-union counting and enabled definitions.
+- Show why an entity counts, including parent/expanded relationships.
+- Keep per-definition detail in settings. Test overlapping categories and ISO expansions.
 
-### TV-027 - Trip capture
+### TV-048 - Offline visit editing and conflict resolution
+**PLANNED**
+- Support safe metadata edits offline; explicit conflict review/rebase/discard.
+- Never silently drop or overwrite queued mutations.
+- Test restart, corruption, ordering and conflicts.
 
-**Status: IMPLEMENTED TO THE CLARIFIED PRODUCT SCOPE**
+## P1 - Road trips as a complementary capture mode
 
-Only two flows are supported:
-1. Add a trip that already happened by entering cities in visited order, trip dates and a chosen travel mode.
-2. Press Record on Android/iOS to collect the current GPS track with a chosen mode fixed for that recording.
+### TV-049 - Retrospective trip entry polish
+**PLANNED**
+- Make entering cities/stops in visited order fast and clear.
+- Explain straight-line city estimates versus road/ferry distance.
+- Keep the flow optional and secondary to travel history. Add E2E coverage.
 
-Do **not** add itinerary planning, route search, navigation, route optimization or along-the-way POI suggestions. Next quality gates are native-device verification, background-process behavior and the optional user-facing GPS track map/export.
+### TV-050 - GPS recording reliability
+**PLANNED**
+- Verify explicit start/stop, permission denial, background behavior and process termination on physical Android/iOS.
+- Persist samples locally before network I/O; visible recording/sync health.
+- Never restart tracking without explicit user action.
 
-### TV-028 - Offline edits and travel-log sync
+### TV-051 - Recorded trip map and GPX import/export
+**PLANNED**
+- Display user-recorded geometry and metadata; validate GPX with preview and duplicate review.
+- Keep retrospective city entry available for users without GPS history.
+- No route planning, navigation, optimization or POI recommendations.
 
-**Status: IMPLEMENTED IN SOURCE; FIRST CONNECTED DEVICE VALIDATION PENDING**
+### TV-052 - Land-trip activity presentation
+**PLANNED**
+- Show trips as supporting activity timeline entries, with explicit mode.
+- Distinguish city-leg estimates from GPS-recorded distance.
+- Never mix land distance into air-distance totals.
 
-- Stable client mutation IDs and server-side idempotent replay.
-- Offline-supported flight, correction, visit and GPS mutations.
-- FIFO ordering; stop at conflict or retryable transport failure.
-- GPS samples are committed to the local outbox before network transmission; sample UUID is the stable idempotency key.
-- Queue size is capped at 10,000 mutations. Capture pauses on a blocking conflict and stops if local persistence fails.
-- Conflicts remain visible and can be discarded; manual edit/rebase UX can be improved.
-- Corrupt outbox content fails closed to avoid overwriting locally stored edits.
+### TV-053 - Multi-mode trip history
+**PLANNED**
+- Filter by car, motorcycle, campervan, train, bus, ferry, bicycle, walking, hiking and other.
+- Preserve ordered stops and mode for both capture flows.
+- Test mappings and UI.
 
-## Explicitly outside the current product scope
+## P2 - Personal travel insights
 
-Achievements/badges, community/social features, Travel Wrapped, expenses, booking-email/Gmail ingestion and production GCP infrastructure have not been described sufficiently to implement as product requirements. Do not create speculative product behavior for these areas.
+### TV-054 - Yearly travel recap
+**PLANNED**
+- Summarize flights, air distance, visited countries/places by calendar year.
+- Explain partial-history caveats; keep land-trip data separate and optional.
+- Test year boundaries and incomplete data.
 
-## Before public release
+### TV-055 - Monthly flight activity chart
+**PLANNED**
+- Plot completed flights and air distance per month, including empty months.
+- Accessible text alternative and localized labels; test chart model.
 
-- Execute `./gradlew verifyJvm`, `verifyAndroidBuild`, `verifyAndroidDevice`, `linkIosSimulator`, `verifyIosXcode` and `runLocalWebE2E` on connected runners.
-- Register Google OAuth clients for Web, Android and iOS; configure the allowed Web/server audience IDs, production origins and secret manager.
-- Confirm commercial flight-data usage rights and provider SLA.
-- Review privacy disclosures, retention and deletion behavior for location tracks.
-- Define the production deployment target, database backup, monitoring and incident ownership.
+### TV-056 - Flight route map
+**PLANNED**
+- Antimeridian-safe great-circle geometry; distinguish completed/planned/unconfirmed.
+- Airport markers and overflight lines never infer visits.
+- Add geometry/render tests.
 
+### TV-057 - Personal aviation milestones
+**NEEDS OWNER APPROVAL**
+- Candidate milestones: first flight of year, flight counts, distance and airport diversity.
+- No public leaderboards by default. Eligibility remains dynamic; obtain approval before achievement semantics.
 
-## Focused follow-up: city-based trip statistics
+### TV-058 - Travel time/pace statistics
+**NEEDS PRODUCT DECISION**
+- Explore time travelling only where dates and interval semantics are reliable.
+- No home/base location or days-away-from-home feature without approval.
 
-Implemented in the current working slice: canonical city autocomplete displays linked country names; historical city stops accept optional actual kilometres from the previous stop; API returns per-trip distinct countries and distance method; Trips summary shows unique countries and dependent territories and summed kilometres; GPS trip distance uses ordered PostGIS geography segments. Straight-line estimates are only used when city catalogue coordinates exist and are labelled as estimates.
+### TV-059 - Data export and personal archive
+**PLANNED**
+- Export flights, visits, collections and trips with provenance, IDs, timezone data and schema version.
+- Provide import-back validation and privacy/ownership tests.
 
-Remaining data-quality work: enrich canonical city coordinates and city-to-country relationships from a vetted geography catalogue. GPS country detection requires country boundary polygons and a separate explicit spatial attribution policy; it must not be inferred from airport or nearby-city records.
+### TV-060 - Collections usability
+**PLANNED**
+- Improve create/search/order/progress explanation.
+- Make dynamic progress recalculation visible. Do not freeze historical editions without approval.
+- Test ownership and membership.
+
+### TV-061 - Travel data completeness insights
+**PLANNED**
+- Optional dismissible suggestions for incomplete flight metadata or missing visit dates.
+- Never imply unrecorded road trips are missing obligations; deterministic rules only.
+- Prove no silent mutation in tests.
+
+## P2 - Shared UI and platform experience
+
+### TV-062 - Material 3 design-system parity
+**IN PROGRESS**
+- Use latest stable Android Material 3 guidance/components supported by pinned Compose Multiplatform versions.
+- One shared design system on Android/iOS/web by default.
+- Native controls only when low-complexity, meaningfully better and not a source of significant divergence/maintenance.
+- Centralize tokens, typography, shapes, states, accessibility; verify light/dark and responsive layouts.
+
+### TV-063 - Adaptive navigation and information architecture
+**IN PROGRESS**
+- Bottom navigation on compact widths; rail/drawer on larger layouts where appropriate.
+- Predictable back behavior; primary travel-history destinations ahead of secondary trip capture.
+- Add navigation and viewport tests.
+
+### TV-064 - Accessibility semantics
+**PLANNED**
+- Meaningful labels/roles/state descriptions, focus order, touch targets and contrast.
+- Keyboard and screen-reader checks on web and native hosts.
+
+### TV-065 - Localization and formatting completeness
+**PLANNED**
+- Shared language packs, pluralization, locale-aware units/dates/numbers.
+- Test long translations, all shipped locales and RTL readiness.
+
+### TV-066 - Responsive dashboard
+**PLANNED**
+- Phone/tablet/web grids with stable hierarchy and density.
+- Avoid stretched cards on wide screens; add viewport E2E.
+
+### TV-067 - UI performance and state restoration
+**PLANNED**
+- Avoid redundant recomposition/network loads; restore safe navigation state after recreation.
+- Keep credentials out of persistent UI state; add measurable regression tests.
+
+## P2 - Backend and operational quality
+
+### TV-068 - Dashboard aggregation efficiency
+**PLANNED**
+- Avoid N+1 queries/full scans; use bounded user-scoped aggregates and indexes.
+- Measure query count/latency and test with Postgres/PostGIS.
+
+### TV-069 - API contract and error consistency
+**PLANNED**
+- Standardize pagination, validation errors, correlation IDs and localization.
+- Maintain OpenAPI and contract/security tests.
+
+### TV-070 - Database indexing review
+**PLANNED**
+- Review user/time, route, visit and collection indexes.
+- Forward-only Flyway migrations tested against real Postgres/PostGIS; capture query plans.
+
+### TV-071 - Observability and alerting
+**PLANNED**
+- Actionable latency, error, provider quota and sync-conflict metrics.
+- No personal identifiers/high-cardinality travel data in metric labels.
+
+### TV-072 - Authentication session lifecycle
+**PLANNED**
+- Evaluate secure renewal/revocation across platforms; no tokens in logs or unencrypted storage.
+- Define sign-out/device behavior and security tests.
+
+### TV-073 - Account deletion and retention
+**BLOCKED FOR OWNER POLICY**
+- Define deletion/retention for account, visits, flights, GPS tracks, audit data and backups.
+- No destructive implementation without explicit approval.
+
+## P3 - Release readiness
+
+### TV-074 - Production deployment architecture
+**PLANNED**
+- Compare managed Postgres/PostGIS, backend hosting, storage, secrets and observability.
+- Google Cloud is a candidate after core development, not a prerequisite. Include cost, backup and rollback.
+
+### TV-075 - Location privacy transparency
+**PLANNED**
+- Explain explicit GPS collection, start/stop and sync; visible recording state.
+- Never passive always-on location; add permission tests/privacy review.
+
+### TV-076 - Release pipeline and signing
+**PLANNED**
+- Separate debug/internal/release configs and signing secrets.
+- Verify Android bundle, iOS archive and web artifact provenance; retain reports.
+
+### TV-077 - Backup and disaster recovery
+**PLANNED**
+- Encrypted backups, retention, restore drills, RPO/RTO and operational runbook.
+- Test restore into isolated Postgres/PostGIS.
+
+### TV-078 - Privacy-safe product analytics
+**NEEDS OWNER APPROVAL**
+- Minimal feature/reliability event taxonomy only.
+- No precise location, route geometry, flight or country history in analytics events.
+
+### TV-079 - Store listing and onboarding
+**PLANNED**
+- Explain travel-history value before asking for data.
+- Explain imports/retrospective entry; road-trip recording is optional, not the first mandatory setup step.
+
+### TV-080 - Import portability guide
+**PLANNED**
+- Document supported sources/schemas/limitations and safe migration from other logs.
+- Keep docs aligned with implemented adapters only.
+
+## Explicitly out of scope unless owner changes direction
+- Route planning, turn-by-turn navigation, route optimization/search and POI recommendations.
+- Mandatory/passive GPS tracking.
+- Home/base location and days-away-from-home analytics.
+- Expenses, budgets, payments, booking-email/Gmail ingestion.
+- Social feed, public leaderboards and public sharing by default.
+- AI deduplication, canonical identity changes or silent mutation of travel records.
+
+## Existing delivery gates
+- TV-020 - Pinned Gradle/CI matrix: **BLOCKED BY CURRENT BUILD ENVIRONMENT**. Required JVM/backend, Android/instrumentation, iOS/Xcode, Wasm and Playwright Chromium/Firefox/WebKit.
+- TV-021 - Google Sign-In, first-party rotating refresh-token sessions (Web/Android) and API identity: **IMPLEMENTED IN SOURCE; PLATFORM CLIENT CONFIGURATION/CONNECTED VALIDATION PENDING**.
+- TV-022 - Licensed flight provider: **ADAPTER IMPLEMENTED; EXTERNAL RIGHTS/CONFIGURATION REQUIRED**.
+- TV-023 - Flight resilience/observability: **IMPLEMENTED IN SOURCE**.
+- TV-024 - Flight lifecycle: **IMPLEMENTED IN SOURCE**.
+- TV-025 - CSV preview/commit: **IMPLEMENTED IN SOURCE**.
+- TV-026 - Visit Engine/collections: **IMPLEMENTED IN SOURCE**.
+- TV-027 - Trip capture: **IMPLEMENTED TO CLARIFIED SCOPE**.
+- TV-028 - Offline edits/sync: **IMPLEMENTED IN SOURCE; CONNECTED DEVICE VALIDATION PENDING**.
+
+See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md) and [../architecture/PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md).
