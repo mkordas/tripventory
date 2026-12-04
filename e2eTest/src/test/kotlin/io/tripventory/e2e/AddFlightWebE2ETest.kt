@@ -417,7 +417,7 @@ private fun Locator.containsActiveElement(): Boolean =
             "Add a place" -> "collection-place-search"
             else -> error("No stable Compose test tag mapped for field '$label'")
         }
-        getByTestId(testTag).fill(value)
+        locator("#$testTag").fill(value)
     }
 
     private fun resetDemoTravelData() {
