@@ -20,7 +20,7 @@ CREATE TABLE geo_entity (
     CONSTRAINT uq_geo_entity_id_type UNIQUE (id, entity_type)
 );
 CREATE INDEX ix_geo_entity_type ON geo_entity(entity_type);
-CREATE INDEX ix_geo_entity_name_lower ON geo_entity(lower(canonical_name));
+CREATE INDEX ix_geo_entity_canonical_name_lower ON geo_entity(lower(canonical_name));
 
 CREATE TABLE geo_entity_name (
     id              UUID PRIMARY KEY,
