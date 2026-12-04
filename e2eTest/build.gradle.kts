@@ -13,12 +13,11 @@ dependencies {
     testImplementation(libs.playwright)
 }
 
-val playwrightTestSourceSet = sourceSets.test
 
 tasks.register<JavaExec>("installPlaywrightBrowsers") {
     group = "verification"
     description = "Installs the Chromium build matching the pinned Playwright Java client."
-    classpath = playwrightTestSourceSet.runtimeClasspath.get()
+    classpath = configurations.getByName("testRuntimeClasspath")
     mainClass.set("com.microsoft.playwright.CLI")
     val browser = System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium"
     val installArgs = buildList {
