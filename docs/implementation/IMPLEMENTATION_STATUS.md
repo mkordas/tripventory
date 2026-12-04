@@ -4,6 +4,44 @@
 **Language:** Kotlin-first (Swift is a thin iOS app host only)  
 **Date:** 2026-12-04
 
+## Alignment with Architect Vision v1.0
+
+This section distinguishes shipped foundations from long-term product pillars. "Not implemented" is not the same as "out of scope".
+
+### Implemented foundations (source exists; verification caveats below)
+- Kotlin-first multiplatform stack, shared Compose UI, modular Kotlin backend and PostgreSQL/PostGIS.
+- User identity/session security, flight search/lifecycle, flight CSV staging/review, canonical airport/place foundations.
+- Visit episodes with explicit typed propagation, user-owned dynamic collections and multi-definition country/territory catalogue.
+- Optional retrospective city-stop capture and explicit GPS recording for multiple travel modes.
+- Deterministic timeline validation, provenance, offline mutation outbox and idempotent sync.
+- Offline world-country map data and bundled localized UI packs.
+
+### Partially implemented / materially narrower than the vision
+- **Personal Travel Logbook:** flights, visits and road-trip capture exist, but there is not yet one complete chronological activity/visit timeline across all event types.
+- **Global Explorer:** GeoNames populated places and country/territory definitions exist. A curated global attraction catalogue (UNESCO, Top 1000, islands, parks, peaks, caves, etc.) and multi-geometry place model are not yet delivered as a complete feature.
+- **Aviation Ecosystem:** airport/flight foundations and air-distance statistics exist. Airline/operator history, aircraft catalogue/registrations, historic airport workflows and Airport Intelligence/connection-risk features remain absent or limited.
+- **Offline-first:** an offline mutation outbox and bundled world map assets exist. Full local browsing of downloaded history/catalogues/statistics and broad offline CRUD are not yet equivalent to the vision's offline product requirement.
+- **Dashboard:** flight statistics and current screens exist; configurable widget layout and the full dashboard/navigation information architecture are not implemented.
+- **Visit intelligence:** explicit propagation and airport exclusions exist. The complete airport-transit duration guidance, confirmation UX and all visit-episode scenarios in the vision are not yet implemented.
+
+### Not implemented yet, but explicitly part of the long-term vision
+- Achievement engine, TP points, trophies, levels and rankings.
+- AI Travel Intelligence for reconstruction, evidence interpretation and uncertainty questions.
+- Travel Wrapped and social export formats.
+- Community profiles, following, discovery and granular sharing/privacy.
+- Full Airport Intelligence and advanced aviation reference data.
+- Curated UNESCO/Top 1000 and broader traveller-focused attraction catalogue.
+- Complete transport activity ecosystem beyond the current flight and multi-mode road-trip capture.
+- Granular visibility controls across activities, places, dates, maps and GPS traces.
+- Freemium packaging and pricing (not yet decided).
+
+### Potential policy/architecture drift to watch
+- Do not let the current `road_trip_entry` implementation turn into a mandatory parent `Trip` for unrelated activities. It is acceptable as a specialized capture aggregate for one road/land activity; flights and independent visits must remain recordable without it.
+- Do not treat the current user-owned collections as a substitute for the global curated catalogue. Canonical place identity and collection membership are separate concepts.
+- Do not treat the offline outbox as completion of offline-first browsing and local data access.
+- Do not describe the AI, achievements, Wrapped or Community pillars as implemented merely because their future scope is documented.
+- Historical/inactive airports are retained in the catalogue, but the current Add Flight flow excludes airports without a current IATA code. Confirm whether historical flight import/manual-entry paths satisfy the vision before claiming complete historical airport coverage.
+
 ## Implemented in source
 
 ### Platform and build
