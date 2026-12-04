@@ -322,7 +322,8 @@ fun App(
                     loadMyFlights()
                 }
                 .onFailure { error ->
-                    val statusCode = (error as? ApiCallException)?.statusCode
+                    val apiError = error as? ApiCallException
+                    val statusCode = apiError?.statusCode
                     val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
                     if (retryable) {
                         val payload = FlightSelectionOfflinePayload(option.providerCode, option.candidateId)
@@ -337,7 +338,10 @@ fun App(
                             noticeMessage = strings.text(UiText.FLIGHT_CORRECTION_QUEUED),
                             errorMessage = null
                         )
-                    } else dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR)))
+                    } else {
+                        val conflictDetail = if (statusCode == 409) apiError.message.takeIf(String::isNotBlank) else null
+                        dispatch(OperationFailed(conflictDetail ?: strings.text(UiText.GENERIC_ERROR)))
+                    }
                 }
         }
     }

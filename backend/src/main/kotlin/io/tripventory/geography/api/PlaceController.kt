@@ -53,7 +53,7 @@ class PlaceController(private val jdbc: JdbcTemplate) {
                  LEFT JOIN city_detail city ON city.geo_entity_id = e.id
                  LEFT JOIN LATERAL (SELECT geom FROM geo_entity_geometry WHERE geo_entity_id = e.id AND geometry_role = 'PRIMARY' ORDER BY created_at LIMIT 1) g ON TRUE
                 WHERE e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
-                  AND (? IS NULL OR e.entity_type = ?)
+                  AND (CAST(? AS TEXT) IS NULL OR e.entity_type = CAST(? AS TEXT))
                   AND (e.canonical_name ILIKE ? OR EXISTS (
                       SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND n.name ILIKE ?))
                 ORDER BY CASE WHEN lower(e.canonical_name) = lower(?) THEN 0 ELSE 1 END,

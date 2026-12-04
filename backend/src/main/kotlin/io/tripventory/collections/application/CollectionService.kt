@@ -49,9 +49,9 @@ class CollectionService(private val jdbc: JdbcTemplate) {
         val exists = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM geo_entity WHERE id = ?)", Boolean::class.java, geoEntityId) ?: false
         if (!exists) throw NotFoundException("Place was not found")
         jdbc.update(
-            """INSERT INTO collection_member(collection_id, geo_entity_id) VALUES (?, ?)
+            """INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)
                ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL""".trimIndent(),
-            collectionId, geoEntityId
+            UUID.randomUUID(), collectionId, geoEntityId
         )
     }
 

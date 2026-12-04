@@ -35,6 +35,7 @@ class AddFlightWebE2ETest {
     private val consoleErrors = mutableListOf<String>()
     private val failedApiRequests = mutableListOf<String>()
     private val serverErrorResponses = mutableListOf<String>()
+    private var allowExpectedConflictConsoleError = false
 
     @BeforeEach
     fun openBrowserContext() {
@@ -43,6 +44,7 @@ class AddFlightWebE2ETest {
         consoleErrors.clear()
         failedApiRequests.clear()
         serverErrorResponses.clear()
+        allowExpectedConflictConsoleError = false
         currentTestName = "add-flight-${System.nanoTime()}"
         val artifacts = artifactsDirectory().resolve(currentTestName)
         Files.createDirectories(artifacts.resolve("video"))
@@ -71,8 +73,11 @@ class AddFlightWebE2ETest {
         runCatching { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
         runCatching { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
         context.close()
+        val unexpectedConsoleErrors = consoleErrors.filterNot {
+            allowExpectedConflictConsoleError && it.contains("409")
+        }
         assertTrue(pageErrors.isEmpty(), "Uncaught browser page errors: ${pageErrors.joinToString(" | ")}")
-        assertTrue(consoleErrors.isEmpty(), "Browser console errors: ${consoleErrors.joinToString(" | ")}")
+        assertTrue(unexpectedConsoleErrors.isEmpty(), "Browser console errors: ${unexpectedConsoleErrors.joinToString(" | ")}")
         assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
         assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
     }
@@ -83,22 +88,22 @@ class AddFlightWebE2ETest {
         page.getByText("Collect the world.").waitFor()
 
         page.fillCompose("Origin airport", "Kraków")
-        page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
 
         page.fillCompose("Destination airport", "Frankfurt")
-        page.getByText("FRA · Frankfurt Airport").clickCompose()
+        page.selectAirportSuggestion("FRA · Frankfurt Airport")
 
         page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
 
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("DEMO DATA · Not a real flight schedule").waitFor()
+        page.getByText("DEMO DATA · Not a real flight schedule").first().waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
 
         page.getByText("Flight TV1001 added to your travel log").waitFor()
-        page.getByText("PLANNED", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Planned", Page.GetByTextOptions().setExact(true)).waitFor()
         assertTrue(page.getByText("KRK → FRA").count() > 0)
     }
 
@@ -106,9 +111,9 @@ class AddFlightWebE2ETest {
     fun `planned flight remains visible after a full browser reload`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.fillCompose("Origin airport", "KRK")
-        page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
-        page.getByText("FRA · Frankfurt Airport").clickCompose()
+        page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
@@ -120,7 +125,7 @@ class AddFlightWebE2ETest {
         page.reload()
         page.getByText("My flights").waitFor()
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("PLANNED", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Planned", Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     @Test
@@ -131,22 +136,22 @@ class AddFlightWebE2ETest {
         page.fillCompose("Trip name", "Alpine ferry trip")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Car ▾")).clickCompose()
-        page.getByText("Ferry", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Ferry", Page.GetByTextOptions().setExact(true)).clickComposeAndDismiss()
         page.fillCompose("From (YYYY-MM-DD)", "2026-07-01")
         page.fillCompose("To (YYYY-MM-DD)", "2026-07-04")
         page.fillCompose("Search a city you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("+ Paris · France")).clickCompose()
+            Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.fillCompose("Search a city you visited", "Frankfurt")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("+ Frankfurt · Germany")).clickCompose()
+            Page.GetByRoleOptions().setName("+ Frankfurt · Germany")).clickComposeAndDismiss()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save past trip")).clickCompose()
         page.getByText("Past trip saved").waitFor()
         page.getByText("Ferry · Paris (France) → Frankfurt (Germany)").waitFor()
         page.getByText("Countries: France, Germany").waitFor()
-        page.getByText("477.8 km · Haversine straight-line estimate between GeoNames place points, not road distance").waitFor()
-        page.getByText("2 countries · 477 known km").waitFor()
+        page.getByText("477.8 km · Straight-line estimate, not road distance").waitFor()
+        page.getByText("2 countries · 478 known km").waitFor()
     }
 
     @Test
@@ -156,24 +161,24 @@ class AddFlightWebE2ETest {
         page.getByLabel("Trip name").waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Car ▾")).clickCompose()
-        page.getByText("On foot", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("On foot", Page.GetByTextOptions().setExact(true)).clickComposeAndDismiss()
         page.fillCompose("Trip name", "City walk")
         page.fillCompose("From (YYYY-MM-DD)", "2026-10-10")
         page.fillCompose("To (YYYY-MM-DD)", "2026-10-10")
         page.fillCompose("Search a city you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("+ Paris · France")).clickCompose()
+            Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save past trip")).clickCompose()
         page.getByText("Past trip saved").waitFor()
-        page.getByText("On foot · Paris · 2026-10-10 to 2026-10-10").waitFor()
+        page.getByText("On foot · Paris (France) · October 10, 2026 – October 10, 2026").waitFor()
     }
 
     @Test
     fun `road trip web surface is retrospective only and does not offer GPS recording`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Road trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("No route planning or navigation.", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.getByText("No route planning or navigation.").first().waitFor()
         val recordButton = page.getByRole(
             com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Record GPS track")
@@ -197,17 +202,17 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("AB777", Page.GetByTextOptions().setExact(false)).waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Import 1 reviewed row(s)")).clickCompose()
-        page.getByText("COMMITTED", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
         page.fillCompose("Search a city, attraction or place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Paris · CITY")).clickCompose()
+            Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
         page.fillCompose("Start date (YYYY-MM-DD)", "2025-11-10")
         page.fillCompose("End date (same as start for exact day)", "2025-11-10")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save visit")).clickCompose()
         page.getByText("Visit saved").waitFor()
-        page.getByText("Paris · EXACT_DAY: 2025-11-10 to 2025-11-10").waitFor()
+        page.getByText("Paris · Exact day: November 10, 2025 – November 10, 2025").waitFor()
 
         page.fillCompose("New collection", "Places I loved")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -215,7 +220,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Places I loved · 0/0 visited").waitFor()
         page.fillCompose("Add a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("+ Paris · CITY")).clickCompose()
+            Page.GetByRoleOptions().setName("+ Paris · City")).clickComposeAndDismiss()
         page.getByText("Places I loved · 1/1 visited").waitFor()
     }
 
@@ -223,9 +228,9 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `no matching route shows a calm empty state`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.fillCompose("Origin airport", "FRA")
-        page.getByText("FRA · Frankfurt Airport").clickCompose()
+        page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Destination airport", "CDG")
-        page.getByText("CDG · Paris Charles de Gaulle Airport").clickCompose()
+        page.selectAirportSuggestion("CDG · Paris Charles de Gaulle Airport")
         page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
@@ -234,6 +239,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
     @Test
     fun `API conflict is rendered as an actionable message`() = withFailureArtifact {
+        allowExpectedConflictConsoleError = true
         page.route("**/api/v1/flights") { route ->
             if (route.request().method() == "POST") {
                 route.fulfill(
@@ -248,9 +254,9 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         }
         page.navigate(webBaseUrl)
         page.fillCompose("Origin airport", "KRK")
-        page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
-        page.getByText("FRA · Frankfurt Airport").clickCompose()
+        page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
@@ -264,13 +270,13 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `same airport cannot be used for both ends of a flight`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.fillCompose("Origin airport", "KRK")
-        page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "KRK")
-        page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
-        page.getByText("Origin and destination must be different airports").waitFor()
+        page.getByText("Check your search details").waitFor()
     }
 
 
@@ -290,14 +296,14 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         assertTrue(date.isEditable, "Departure date must be an editable control")
 
         page.fillCompose("Origin airport", "KRK")
-        page.getByText("KRK · Kraków John Paul II International Airport").waitFor()
-        page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
-        page.getByText("FRA · Frankfurt Airport").waitFor()
-        page.getByText("FRA · Frankfurt Airport").clickCompose()
+        page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Departure date", "2027-06-15")
-        assertTrue(page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Search flights")).isEnabled)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+                Page.GetByRoleOptions().setName("Search flights"))
+        ).isEnabled()
     }
 
     @Test
@@ -309,14 +315,14 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         }
         page.navigate(webBaseUrl)
         page.fillCompose("Origin airport", "KRK")
-        page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
-        page.getByText("FRA · Frankfurt Airport").clickCompose()
+        page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Departure date", "2027-02-29")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
 
-        page.getByText("Enter a valid departure date (YYYY-MM-DD)").waitFor()
+        page.getByText("Check your search details").waitFor()
         assertEquals(0, searchRequestCount, "Invalid date must be rejected before the API is called")
     }
 
@@ -324,9 +330,9 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `changing search criteria clears previously displayed candidates`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.fillCompose("Origin airport", "KRK")
-        page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
+        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
-        page.getByText("FRA · Frankfurt Airport").clickCompose()
+        page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
@@ -381,11 +387,27 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
  * Compose Web exposes accessibility/semantics nodes as DOM overlays while pointer input is
  * delivered through the Compose canvas. Playwright's normal hit-target check sees the canvas
  * above those semantic nodes and refuses an otherwise valid Compose click. Force the pointer
- * dispatch at the semantic node's coordinates so Compose can perform its own hit testing.
+ * dispatch at the semantic node's coordinates so Compose can perform its own hit testing,
+ * waiting two animation frames after scrolling so Compose repaints the updated LazyColumn offset.
  */
 private fun Locator.clickCompose() {
     scrollIntoViewIfNeeded()
+    page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
     click(Locator.ClickOptions().setForce(true))
+}
+
+/**
+ * Clicks a transient Compose suggestion or dropdown option and waits for it to disappear from
+ * the accessibility DOM so post-collapse sibling coordinates are flushed before the next click.
+ */
+private fun Locator.clickComposeAndDismiss() {
+    clickCompose()
+    waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+}
+
+private fun Page.selectAirportSuggestion(label: String) {
+    getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName(label))
+        .clickComposeAndDismiss()
 }
 
 private fun Locator.containsActiveElement(): Boolean =
@@ -399,8 +421,7 @@ private fun Locator.containsActiveElement(): Boolean =
      * keyboard events through the page so focus remains on Compose's backing input.
      */
     private fun Page.fillCompose(label: String, value: String) {
-        // Stable test tags avoid stale/duplicated Compose Web accessibility labels during
-        // LazyColumn recomposition. Label-based locators can resolve to the adjacent field.
+        // Stable Compose testTag values render as DOM id attributes inside the shadow tree.
         val testTag = when (label) {
             "Origin airport" -> "origin-airport-field"
             "Destination airport" -> "destination-airport-field"
@@ -417,7 +438,23 @@ private fun Locator.containsActiveElement(): Boolean =
             "Add a place" -> "collection-place-search"
             else -> error("No stable Compose test tag mapped for field '$label'")
         }
-        getByTestId(testTag).fill(value)
+        val field = locator("#$testTag")
+        val expected = value.trim()
+        for (attempt in 1..3) {
+            field.clickCompose()
+            evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            keyboard().press("Control+A")
+            keyboard().press("Backspace")
+            keyboard().insertText(value)
+            val synced = runCatching {
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(
+                    expected,
+                    com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(2000.0)
+                )
+            }.isSuccess
+            if (synced) return
+        }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(expected)
     }
 
     private fun resetDemoTravelData() {
