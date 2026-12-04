@@ -13,15 +13,17 @@ command -v xcrun >/dev/null 2>&1 || {
   exit 1
 }
 
-XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / { print $2; exit }')"
-[[ "$XCODE_VERSION" == 27.* ]] || {
-  echo "Kotlin 2.5.0 expects Xcode 27.0; found ${XCODE_VERSION:-unknown}." >&2
+XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / { version = $2 } END { print version }')"
+[[ "$XCODE_VERSION" == "27.2" ]] || {
+  echo "Tripventory CI is pinned to Xcode 27.2; found ${XCODE_VERSION:-unknown}." >&2
   exit 1
 }
 
 SIMULATOR_ID="${TRIPVENTORY_IOS_SIMULATOR_ID:-}"
 if [[ -z "$SIMULATOR_ID" ]]; then
-  SIMULATOR_ID="$(xcrun simctl list devices available | awk '/iPhone/ && match($0, /\([A-F0-9-]{36}\)/) { print substr($0, RSTART + 1, RLENGTH - 2); exit }')"
+  # Do not exit awk early: with pipefail, that closes xcrun's pipe and makes
+  # simctl exit with SIGPIPE (141), aborting the script before xcodebuild starts.
+  SIMULATOR_ID="$(xcrun simctl list devices available | awk '/iPhone/ && match($0, /\([A-F0-9-]{36}\)/) && !found { id = substr($0, RSTART + 1, RLENGTH - 2); found = 1 } END { if (found) print id }')"
 fi
 [[ -n "$SIMULATOR_ID" ]] || {
   echo "No available iPhone Simulator was found. The xcode-27 runner must include an iOS 27 simulator runtime, or set TRIPVENTORY_IOS_SIMULATOR_ID." >&2
@@ -42,6 +44,7 @@ xcodebuild \
   -derivedDataPath "$DERIVED_DATA" \
   -resultBundlePath "$RESULT_BUNDLE" \
   -parallel-testing-enabled NO \
+  ARCHS=arm64 \
   CODE_SIGNING_ALLOWED=NO \
   test
 

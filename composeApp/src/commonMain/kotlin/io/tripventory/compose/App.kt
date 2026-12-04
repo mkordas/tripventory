@@ -1,6 +1,12 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBar
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,6 +38,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -63,6 +71,59 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
+
+
+private enum class AppDestination(val glyph: String) {
+    OVERVIEW("⌂"),
+    FLIGHTS("✈"),
+    ROAD_TRIPS("↗"),
+    PLACES("◎");
+
+    fun label(languageTag: String): String = when (languageTag.substringBefore('-').lowercase()) {
+        "pl" -> when (this) {
+            OVERVIEW -> "Przegląd"
+            FLIGHTS -> "Loty"
+            ROAD_TRIPS -> "Podróże"
+            PLACES -> "Miejsca i dane"
+        }
+        "de" -> when (this) {
+            OVERVIEW -> "Übersicht"
+            FLIGHTS -> "Flüge"
+            ROAD_TRIPS -> "Roadtrips"
+            PLACES -> "Orte & Daten"
+        }
+        "es" -> when (this) {
+            OVERVIEW -> "Resumen"
+            FLIGHTS -> "Vuelos"
+            ROAD_TRIPS -> "Viajes"
+            PLACES -> "Lugares y datos"
+        }
+        "fr" -> when (this) {
+            OVERVIEW -> "Aperçu"
+            FLIGHTS -> "Vols"
+            ROAD_TRIPS -> "Voyages"
+            PLACES -> "Lieux et données"
+        }
+        "it" -> when (this) {
+            OVERVIEW -> "Panoramica"
+            FLIGHTS -> "Voli"
+            ROAD_TRIPS -> "Viaggi"
+            PLACES -> "Luoghi e dati"
+        }
+        "pt" -> when (this) {
+            OVERVIEW -> "Visão geral"
+            FLIGHTS -> "Voos"
+            ROAD_TRIPS -> "Viagens"
+            PLACES -> "Lugares e dados"
+        }
+        else -> when (this) {
+            OVERVIEW -> "Overview"
+            FLIGHTS -> "Flights"
+            ROAD_TRIPS -> "Road trips"
+            PLACES -> "Places & data"
+        }
+    }
+}
 
 @Composable
 fun App(
@@ -121,7 +182,7 @@ fun App(
     }
     if (googleAuthProvider != null && googleAccount == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
-        MaterialTheme {
+        TripventoryTheme {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 Column(
                     modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -180,6 +241,7 @@ fun App(
     var pendingMutations by remember { mutableStateOf(emptyList<PendingMutation>()) }
     var syncMessage by remember { mutableStateOf<String?>(null) }
     var state by remember { mutableStateOf(AddFlightState()) }
+    var selectedDestination by remember { mutableStateOf(AppDestination.FLIGHTS) }
     var originSearchJob by remember { mutableStateOf<Job?>(null) }
     var destinationSearchJob by remember { mutableStateOf<Job?>(null) }
     var flightSearchJob by remember { mutableStateOf<Job?>(null) }
@@ -365,10 +427,40 @@ fun App(
     }
 
     CompositionLocalProvider(LocalUiStrings provides uiStrings) {
-    MaterialTheme {
+    TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val expandedLayout = maxWidth >= 840.dp
+                Row(modifier = Modifier.fillMaxSize()) {
+                    if (expandedLayout) {
+                        NavigationRail(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            header = {
+                                Text(
+                                    "T",
+                                    modifier = Modifier.padding(vertical = 18.dp),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
+                        ) {
+                            AppDestination.entries.forEach { destination ->
+                                NavigationRailItem(
+                                    selected = selectedDestination == destination,
+                                    onClick = { selectedDestination = destination },
+                                    icon = { Text(destination.glyph, style = MaterialTheme.typography.titleLarge) },
+                                    label = { Text(destination.label(activeLanguageTag)) },
+                                    alwaysShowLabel = true,
+                                    modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
+                                )
+                            }
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().testTag("main-scroll-list"),
+                modifier = Modifier.widthIn(max = 1040.dp).fillMaxSize().testTag("main-scroll-list"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -401,6 +493,7 @@ fun App(
                         }
                     }
                 }
+                if (selectedDestination == AppDestination.OVERVIEW) {
                 item {
                     Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -423,6 +516,8 @@ fun App(
                         }
                     }
                 }
+                }
+                if (selectedDestination == AppDestination.FLIGHTS) {
                 item {
                     Text(strings.text(UiText.FLIGHT_ADD), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                     Text(strings.text(UiText.FLIGHT_HELP), style = MaterialTheme.typography.bodyMedium)
@@ -509,16 +604,42 @@ fun App(
                         SavedFlightCard(flight, strings, ::saveFlightCorrection, ::cancelFlight)
                     }
                 }
-                item { RoadTripPanel(activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag) { performOfflineSync() } }
-                item { TravelDataPanel(activeTravelDataApi, offlineOutbox) { refreshPendingMutations() } }
-                item {
-                    Spacer(Modifier.height(8.dp))
-                    Text(strings.text(UiText.SHARED_UI_NOTE), style = MaterialTheme.typography.labelSmall)
-                    TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
-                        Text(
-                            strings.text(UiText.GEO_CREDIT),
-                            style = MaterialTheme.typography.labelSmall
-                        )
+                }
+                if (selectedDestination == AppDestination.ROAD_TRIPS) {
+                    item {
+                        Text(strings.text(UiText.ROAD_TITLE), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        Text(strings.text(UiText.ROAD_DESCRIPTION), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    item { RoadTripPanel(activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag) { performOfflineSync() } }
+                }
+                if (selectedDestination == AppDestination.PLACES) {
+                    item { TravelDataPanel(activeTravelDataApi, offlineOutbox) { refreshPendingMutations() } }
+                }
+                if (selectedDestination == AppDestination.PLACES) {
+                    item {
+                        Spacer(Modifier.height(8.dp))
+                        Text(strings.text(UiText.SHARED_UI_NOTE), style = MaterialTheme.typography.labelSmall)
+                        TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
+                            Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+                        }
+                        if (!expandedLayout) {
+                            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                                AppDestination.entries.forEach { destination ->
+                                    NavigationBarItem(
+                                        selected = selectedDestination == destination,
+                                        onClick = { selectedDestination = destination },
+                                        icon = { Text(destination.glyph, style = MaterialTheme.typography.titleMedium) },
+                                        label = { Text(destination.label(activeLanguageTag), maxLines = 1) },
+                                        alwaysShowLabel = true,
+                                        modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

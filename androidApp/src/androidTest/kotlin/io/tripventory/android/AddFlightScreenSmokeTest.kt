@@ -3,6 +3,7 @@ package io.tripventory.android
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
@@ -32,8 +33,9 @@ class AddFlightScreenSmokeTest {
 
     @Test
     fun roadTripCaptureAndHistoricalEntryControlsExistInTheSharedAndroidUi() {
+        composeRule.onNodeWithTag("navigation-road_trips").performClick()
         composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasText("Trips"))
-        composeRule.onNodeWithText("Trips").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Trips").get(0).assertIsDisplayed()
         composeRule.onNodeWithTag("road-trip-record-button").fetchSemanticsNode()
         composeRule.onNodeWithTag("road-trip-city-search").fetchSemanticsNode()
         composeRule.onNodeWithTag("road-trip-save-historical").fetchSemanticsNode()
