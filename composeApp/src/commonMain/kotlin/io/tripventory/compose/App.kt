@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -246,7 +245,7 @@ fun App(
                             payloadJson = Json.encodeToString(payload),
                             createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
                         )
-                        refreshPendingMutations()
+                        pendingMutations = offlineOutbox.pending()
                         state = state.copy(
                             phase = FlightSearchPhase.RESULTS,
                             noticeMessage = strings.text(UiText.FLIGHT_CORRECTION_QUEUED),

@@ -44,7 +44,7 @@ class GoogleJwtDecoderConfiguration {
             }
         }
         val audienceValidator = OAuth2TokenValidator<Jwt> { token ->
-            if (token.audience.any(allowedAudiences::contains)) {
+            if (token.audience.orEmpty().any(allowedAudiences::contains)) {
                 OAuth2TokenValidatorResult.success()
             } else {
                 OAuth2TokenValidatorResult.failure(

@@ -163,7 +163,7 @@ class FlightCsvImportService(
         val rows = jdbc.query(
             "SELECT * FROM csv_import_row WHERE batch_id = ? AND row_state = 'READY' ORDER BY row_number FOR UPDATE",
             { rs, _ -> ImportRow(
-                rs.getInt("row_number"), rs.getString("flight_number"), rs.getString("origin_iata")?.trim(), rs.getString("destination_iata")?.trim(),
+                rs.getInt("row_number"), rs.getString("flight_number"), requireNotNull(rs.getString("origin_iata")).trim(), requireNotNull(rs.getString("destination_iata")).trim(),
                 rs.getObject("departure_local", LocalDateTime::class.java), rs.getString("departure_zone"), rs.getString("departure_offset"), rs.getTimestamp("departure_at")?.toInstant(),
                 rs.getObject("arrival_local", LocalDateTime::class.java), rs.getString("arrival_zone"), rs.getString("arrival_offset"), rs.getTimestamp("arrival_at")?.toInstant()
             ) }, batchId

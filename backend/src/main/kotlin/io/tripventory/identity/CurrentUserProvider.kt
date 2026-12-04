@@ -60,7 +60,7 @@ class OidcCurrentUserProvider(
         if (issuer !in allowedIssuers) {
             throw UnauthorizedException("The token issuer is not an allowed Google issuer")
         }
-        if (jwtAuthentication.token.audience.none(allowedAudiences::contains)) {
+        if (jwtAuthentication.token.audience.orEmpty().none(allowedAudiences::contains)) {
             throw UnauthorizedException("The Google ID token audience is not an allowed Tripventory OAuth client")
         }
         // Google documents both issuer spellings for valid ID tokens. Canonicalize them so
