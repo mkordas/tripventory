@@ -417,7 +417,12 @@ private fun Locator.containsActiveElement(): Boolean =
             "Add a place" -> "collection-place-search"
             else -> error("No stable Compose test tag mapped for field '$label'")
         }
-        locator("#$testTag").fill(value)
+        // Compose Web exposes an accessibility mirror, not a native editable element.
+        // Playwright fill() therefore waits forever instead of reaching the Compose input.
+        // Focus via the semantic node and send real keyboard events through Compose's bridge.
+        locator("#$testTag").clickCompose()
+        keyboard().press("Control+A")
+        keyboard().type(value)
     }
 
     private fun resetDemoTravelData() {
