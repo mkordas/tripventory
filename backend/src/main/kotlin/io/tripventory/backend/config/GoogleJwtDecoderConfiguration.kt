@@ -34,7 +34,9 @@ class GoogleJwtDecoderConfiguration {
         require(jwksUri.startsWith("https://")) { "GOOGLE_OAUTH_JWKS_URI must use HTTPS" }
 
         val issuerValidator = OAuth2TokenValidator<Jwt> { token ->
-            val issuer = token.issuer?.toString()
+            // Read the raw claim: Jwt.issuer performs URL conversion and rejects valid String claims
+            // produced by Spring's test decoder (and some compatible decoder implementations).
+            val issuer = token.claims["iss"]?.toString()
             if (issuer != null && issuer in allowedIssuers) {
                 OAuth2TokenValidatorResult.success()
             } else {
