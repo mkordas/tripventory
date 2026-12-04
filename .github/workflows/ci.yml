@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tripventory-ci-v6-${{ github.workflow }}-${{ github.ref }}
+  group: tripventory-ci-v7-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 env:
   JAVA_VERSION: "21"
@@ -54,7 +54,7 @@ jobs:
         name: Set up Android SDK
         with:
           packages: "platform-tools emulator"
-      - run: sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0"
+      - run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
         name: Install Android SDK platform and build tools
       - run: ./gradlew --no-daemon --stacktrace verifyAndroidBuild
         name: Build Android debug APK
