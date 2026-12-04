@@ -218,7 +218,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     @Test
     fun `no matching route shows a calm empty state`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByLabel("Origin airport").fill("FRA")
+        page.fillCompose("Origin airport", "FRA")
         page.getByText("FRA · Frankfurt Airport").clickCompose()
         page.fillCompose("Destination airport", "CDG")
         page.getByText("CDG · Paris Charles de Gaulle Airport").clickCompose()
@@ -261,7 +261,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.navigate(webBaseUrl)
         page.fillCompose("Origin airport", "KRK")
         page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
-        page.getByLabel("Destination airport").fill("KRK")
+        page.fillCompose("Destination airport", "KRK")
         page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
         page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
