@@ -17,7 +17,10 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    // Kotlin's JS/Wasm Node plugin registers its Node distribution Ivy repository at project level.
+    // No product module declares repositories; allow that toolchain repository while keeping
+    // dependency repositories centralized below.
+    repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
     repositories {
         google()
         maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
