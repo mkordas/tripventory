@@ -815,7 +815,7 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
           "actualArrival":{"localDateTime":"2027-06-15T08:10:00","timeZoneId":"Europe/Berlin","utcOffset":"+02:00"},
           "actualAircraftRegistration":"D-ABCD"
         }""")
-        assertEquals(200, completed.statusCode())
+        assertEquals(200, completed.statusCode(), completed.body())
         val source = jdbc.queryForObject("SELECT actual_departure_source FROM flight_activity WHERE activity_id = ?", String::class.java, UUID.fromString(flightId))
         assertEquals("MANUAL_USER", source)
         val terminalChange = postPatch("/api/v1/flights/$flightId", """{"expectedVersion":1,"status":"PLANNED"}""")
