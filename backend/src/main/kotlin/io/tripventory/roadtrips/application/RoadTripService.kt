@@ -209,7 +209,7 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
                          latitude, longitude, accuracy_meters, altitude_meters, speed_mps, heading_degrees,
                          location
                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ST_SetSRID(ST_MakePoint(?, ?), 4326))""".trimIndent(),
-                    UUID.randomUUID(), tripId, userId, point.clientSampleId, point.sequenceNo, Timestamp.from(point.recordedAt),
+                    UUID.randomUUID(), tripId, userId, point.clientSampleId, point.sequenceNo, Timestamp.from(point.recordedAt.truncatedTo(ChronoUnit.MICROS)),
                     point.latitude, point.longitude, point.accuracyMeters, point.altitudeMeters, point.speedMetersPerSecond, point.headingDegrees,
                     point.longitude, point.latitude
                 )
