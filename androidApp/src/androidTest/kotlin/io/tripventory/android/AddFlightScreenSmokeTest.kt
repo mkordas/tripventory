@@ -1,6 +1,5 @@
 package io.tripventory.android
 
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,18 +22,18 @@ class AddFlightScreenSmokeTest {
     fun addFlightScreenAndAccessibleFieldsAreVisible() {
         composeRule.onNodeWithText("Collect the world.").assertIsDisplayed()
         composeRule.onNodeWithText("Add a flight").assertIsDisplayed()
-        composeRule.onNodeWithText("Origin airport").assertExists()
-        composeRule.onNodeWithText("Destination airport").assertExists()
-        composeRule.onNodeWithText("Departure date").assertExists()
+        composeRule.onNodeWithText("Origin airport").fetchSemanticsNode()
+        composeRule.onNodeWithText("Destination airport").fetchSemanticsNode()
+        composeRule.onNodeWithText("Departure date").fetchSemanticsNode()
         composeRule.onNodeWithText("Search flights").assertIsDisplayed()
     }
 
     @Test
     fun roadTripCaptureAndHistoricalEntryControlsExistInTheSharedAndroidUi() {
         composeRule.onNodeWithText("Trips").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("road-trip-record-button").assertExists()
-        composeRule.onNodeWithTag("road-trip-city-search").assertExists()
-        composeRule.onNodeWithTag("road-trip-save-historical").assertExists()
+        composeRule.onNodeWithTag("road-trip-record-button").fetchSemanticsNode()
+        composeRule.onNodeWithTag("road-trip-city-search").fetchSemanticsNode()
+        composeRule.onNodeWithTag("road-trip-save-historical").fetchSemanticsNode()
         composeRule.onNodeWithTag("trip-travel-mode-picker").performClick()
         composeRule.onNodeWithText("Ferry").assertIsDisplayed()
         composeRule.onNodeWithText("On foot").assertIsDisplayed()
@@ -43,6 +42,6 @@ class AddFlightScreenSmokeTest {
     @Test
     fun originFieldAcceptsTextWithoutCrashingTheHost() {
         composeRule.onNodeWithTag("origin-airport-field").performTextInput("KRK")
-        composeRule.onNodeWithText("KRK").assertExists()
+        composeRule.onNodeWithText("KRK").fetchSemanticsNode()
     }
 }
