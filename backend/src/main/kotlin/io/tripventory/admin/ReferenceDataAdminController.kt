@@ -1,0 +1,76 @@
+package io.tripventory.admin
+
+import io.tripventory.geography.imports.OurAirportsImportService
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
+import org.springframework.context.annotation.Profile
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+
+/** Catalog mutation is restricted to an OIDC token with SCOPE_tripventory.catalogue.write. */
+@RestController
+@RequestMapping("/api/v1/admin/reference")
+@Profile("!local & !geonames-import")
+@PreAuthorize("hasAuthority('SCOPE_tripventory.catalogue.write')")
+class ReferenceDataAdminController(
+    private val airports: OurAirportsImportService,
+    private val jdbc: JdbcTemplate
+) {
+    @PostMapping("/airports/ourairports")
+    fun importAirports(@Valid @RequestBody request: AirportReferenceImportRequest) = airports.import(request.csvText)
+
+    @PostMapping("/relationships")
+    @Transactional
+    fun addRelationship(@Valid @RequestBody request: GeoEntityRelationshipRequest) {
+        require(request.parentGeoEntityId != request.childGeoEntityId) { "An entity cannot be related to itself" }
+        require(request.relationshipType in setOf("CONTAINS", "PART_OF", "LOCATED_IN")) { "Unsupported canonical relationship type" }
+        val bothExist = jdbc.queryForObject(
+            "SELECT COUNT(*) = 2 FROM geo_entity WHERE id IN (?, ?)", Boolean::class.java,
+            request.parentGeoEntityId, request.childGeoEntityId
+        ) ?: false
+        require(bothExist) { "Both canonical entities must exist before a relationship is created" }
+        jdbc.update(
+            """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+               VALUES (?, ?, ?, ?, ?) ON CONFLICT (parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) DO NOTHING""".trimIndent(),
+            UUID.randomUUID(), request.parentGeoEntityId, request.childGeoEntityId, request.relationshipType, request.sourceCode
+        )
+    }
+
+    @PutMapping("/visit-propagation-rules")
+    @Transactional
+    fun setVisitPropagationRule(@Valid @RequestBody request: VisitPropagationRuleRequest) {
+        require(request.sourceEntityType in setOf("TERRITORIAL_UNIT", "CITY", "ATTRACTION", "AIRPORT", "TRANSPORT_HUB")) { "Unsupported source entity type" }
+        require(request.targetEntityType in setOf("TERRITORIAL_UNIT", "CITY", "ATTRACTION", "AIRPORT", "TRANSPORT_HUB")) { "Unsupported target entity type" }
+        require(request.relationshipType in setOf("CONTAINS", "PART_OF", "LOCATED_IN")) { "Unsupported relationship type" }
+        require(request.sourceEntityType != request.targetEntityType) { "Visit propagation cannot target the same entity type" }
+        jdbc.update(
+            """INSERT INTO visit_propagation_rule(id, source_entity_type, target_entity_type, relationship_type, enabled, rule_version)
+               VALUES (?, ?, ?, ?, ?, 1)
+               ON CONFLICT (source_entity_type, target_entity_type, relationship_type)
+               DO UPDATE SET enabled = EXCLUDED.enabled, rule_version = visit_propagation_rule.rule_version + 1""".trimIndent(),
+            UUID.randomUUID(), request.sourceEntityType, request.targetEntityType, request.relationshipType, request.enabled
+        )
+    }
+}
+
+data class AirportReferenceImportRequest(@field:NotBlank @field:Size(max = 50_000_000) val csvText: String)
+data class GeoEntityRelationshipRequest(
+    val parentGeoEntityId: UUID,
+    val childGeoEntityId: UUID,
+    val relationshipType: String,
+    @field:NotBlank @field:Size(max = 80) val sourceCode: String
+)
+data class VisitPropagationRuleRequest(
+    val sourceEntityType: String,
+    val targetEntityType: String,
+    val relationshipType: String,
+    val enabled: Boolean
+)

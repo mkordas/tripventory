@@ -1,0 +1,115 @@
+package io.tripventory.roadtrips.api
+
+import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.roadtrips.application.HistoricalCityStopInput
+import io.tripventory.roadtrips.application.RoadTripService
+import io.tripventory.roadtrips.application.TrackPointInput
+import io.tripventory.shared.domain.TravelMode
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotEmpty
+import jakarta.validation.constraints.Size
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.bind.annotation.RestController
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+
+@RestController
+@RequestMapping("/api/v1/road-trips")
+class RoadTripController(private val roadTrips: RoadTripService, private val currentUser: CurrentUserProvider) {
+    /** Add a trip that already happened by listing the cities in the order they were visited. */
+    @PostMapping("/historical")
+    @ResponseStatus(HttpStatus.CREATED)
+    fun createHistorical(
+        @Valid @RequestBody request: HistoricalRoadTripRequest,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = roadTrips.createHistorical(
+        currentUser.requireUserId(), request.title, request.startsOn, request.endsOn,
+        request.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note) }, request.notes,
+        request.travelMode, acceptLanguage ?: "en"
+    )
+
+    /** Starts a foreground GPS capture. The device sends timestamped points in small idempotent batches. */
+    @PostMapping("/recordings")
+    @ResponseStatus(HttpStatus.CREATED)
+    fun startRecording(
+        @Valid @RequestBody request: StartRoadTripRecordingRequest,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = roadTrips.startRecording(currentUser.requireUserId(), request.title, request.notes, request.travelMode, acceptLanguage ?: "en")
+
+    @PostMapping("/{tripId}/points")
+    fun appendPoints(@PathVariable tripId: UUID, @Valid @RequestBody request: AppendRoadTripPointsRequest) =
+        roadTrips.appendTrackPoints(currentUser.requireUserId(), tripId, request.points.map {
+            TrackPointInput(it.clientSampleId, it.sequenceNo, it.recordedAt, it.latitude, it.longitude,
+                it.accuracyMeters, it.altitudeMeters, it.speedMetersPerSecond, it.headingDegrees)
+        })
+
+    @PostMapping("/{tripId}/stop")
+    fun stopRecording(
+        @PathVariable tripId: UUID,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = roadTrips.stopRecording(currentUser.requireUserId(), tripId, acceptLanguage ?: "en")
+
+    @GetMapping
+    fun list(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
+        roadTrips.list(currentUser.requireUserId(), acceptLanguage ?: "en")
+
+    @GetMapping("/{tripId}")
+    fun get(
+        @PathVariable tripId: UUID,
+        @RequestParam(defaultValue = "true") includePoints: Boolean,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = roadTrips.get(currentUser.requireUserId(), tripId, includePoints, acceptLanguage ?: "en")
+
+    @DeleteMapping("/{tripId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun delete(@PathVariable tripId: UUID) = roadTrips.delete(currentUser.requireUserId(), tripId)
+}
+
+data class HistoricalRoadTripRequest(
+    @field:NotBlank @field:Size(max = 160) val title: String,
+    val startsOn: LocalDate,
+    val endsOn: LocalDate,
+    @field:NotEmpty @field:Size(max = 200) val cityStops: List<HistoricalCityStopRequest>,
+    @field:Size(max = 2000) val notes: String? = null,
+    val travelMode: TravelMode = TravelMode.CAR
+)
+
+data class HistoricalCityStopRequest(
+    val geoEntityId: UUID,
+    val arrivalOn: LocalDate? = null,
+    val departureOn: LocalDate? = null,
+    @field:Size(max = 1000) val note: String? = null
+)
+
+data class StartRoadTripRecordingRequest(
+    @field:NotBlank @field:Size(max = 160) val title: String,
+    @field:Size(max = 2000) val notes: String? = null,
+    val travelMode: TravelMode = TravelMode.CAR
+)
+
+data class AppendRoadTripPointsRequest(
+    @field:NotEmpty @field:Size(max = 200) val points: List<RoadTripTrackPointRequest>
+)
+
+data class RoadTripTrackPointRequest(
+    val clientSampleId: UUID,
+    val sequenceNo: Long,
+    val recordedAt: Instant,
+    val latitude: Double,
+    val longitude: Double,
+    val accuracyMeters: Double,
+    val altitudeMeters: Double? = null,
+    val speedMetersPerSecond: Double? = null,
+    val headingDegrees: Double? = null
+)

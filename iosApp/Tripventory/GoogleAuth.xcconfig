@@ -1,0 +1,4 @@
+// OAuth client IDs are public identifiers, not secrets. Set all three values from Google Cloud Console.
+GOOGLE_IOS_CLIENT_ID =
+GOOGLE_WEB_CLIENT_ID =
+GOOGLE_IOS_REVERSED_CLIENT_ID =

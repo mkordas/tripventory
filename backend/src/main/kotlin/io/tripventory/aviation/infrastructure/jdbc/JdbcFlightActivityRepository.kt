@@ -1,0 +1,172 @@
+package io.tripventory.aviation.infrastructure.jdbc
+
+import io.tripventory.aviation.application.FlightActivityRepository
+import io.tripventory.aviation.domain.FlightActivity
+import io.tripventory.aviation.domain.FlightCandidate
+import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.aviation.domain.FlightTime
+import io.tripventory.common.NotFoundException
+import io.tripventory.shared.domain.ActivityId
+import io.tripventory.shared.domain.ActivityInterval
+import io.tripventory.shared.domain.ActivityKind
+import io.tripventory.shared.domain.ActivityRelation
+import io.tripventory.shared.domain.ActivityRelationKind
+import io.tripventory.shared.domain.ActivityStatus
+import io.tripventory.shared.domain.TemporalRange
+import io.tripventory.shared.domain.UserId
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
+import java.sql.ResultSet
+import java.sql.Timestamp
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.UUID
+
+@Repository
+class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate) : FlightActivityRepository {
+    override fun lockUserTimeline(userId: UUID) {
+        val locked = jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject("id", UUID::class.java) }, userId)
+        if (locked.isEmpty()) throw NotFoundException("User account was not found")
+    }
+
+    override fun findByProviderCandidate(userId: UUID, providerCode: String, candidateId: String): FlightActivity? =
+        jdbc.query(selectFlights() + " WHERE a.user_id = ? AND f.provider_code = ? AND f.provider_candidate_id = ? AND a.deleted_at IS NULL",
+            { rs, _ -> mapFlight(rs) }, userId, providerCode, candidateId).firstOrNull()
+
+    override fun findActiveTimelineIntervals(userId: UUID): List<ActivityInterval> = jdbc.query(
+        """SELECT id, user_id, activity_type, status, occupied_start_at, occupied_end_at
+             FROM activity
+            WHERE user_id = ? AND deleted_at IS NULL
+              AND status NOT IN ('CANCELLED', 'SOFT_DELETED')
+              AND occupied_start_at IS NOT NULL AND occupied_end_at IS NOT NULL""".trimIndent(),
+        { rs, _ ->
+            ActivityInterval(
+                ActivityId(rs.getObject("id", UUID::class.java).toString()),
+                UserId(rs.getObject("user_id", UUID::class.java).toString()),
+                ActivityKind.valueOf(rs.getString("activity_type")),
+                ActivityStatus.valueOf(rs.getString("status")),
+                TemporalRange(rs.getTimestamp("occupied_start_at").toInstant().toEpochMilli(), rs.getTimestamp("occupied_end_at").toInstant().toEpochMilli())
+            )
+        }, userId
+    )
+
+    override fun findRelationsForUser(userId: UUID): List<ActivityRelation> = jdbc.query(
+        """SELECT r.activity_id, r.related_activity_id, r.relation_type
+             FROM activity_relation r
+            WHERE r.user_id = ?""".trimIndent(),
+        { rs, _ ->
+            ActivityRelation(
+                ActivityId(rs.getObject("activity_id", UUID::class.java).toString()),
+                ActivityId(rs.getObject("related_activity_id", UUID::class.java).toString()),
+                ActivityRelationKind.valueOf(rs.getString("relation_type"))
+            )
+        }, userId
+    )
+
+    @Transactional
+    override fun save(activity: FlightActivity): FlightActivity {
+        val flight = activity.candidate
+        val originId = requireAirportId(flight.originIata)
+        val destinationId = requireAirportId(flight.destinationIata)
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+               VALUES (?, ?, 'FLIGHT', ?, ?, ?)""".trimIndent(),
+            activity.id, activity.userId, genericActivityStatus(activity.status),
+            Timestamp.from(flight.scheduledDeparture.instant), Timestamp.from(flight.scheduledArrival.instant)
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(
+                 activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                 marketing_carrier_code, operating_carrier_code, origin_airport_id, destination_airport_id,
+                 scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                 scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at,
+                 aircraft_type_code, flight_status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
+            activity.id, activity.userId, flight.providerCode, flight.candidateId, flight.flightNumber,
+            flight.marketingCarrierCode, flight.operatingCarrierCode, originId, destinationId,
+            flight.scheduledDeparture.localDateTime, flight.scheduledDeparture.zoneId.id, flight.scheduledDeparture.offset.id,
+            Timestamp.from(flight.scheduledDeparture.instant),
+            flight.scheduledArrival.localDateTime, flight.scheduledArrival.zoneId.id, flight.scheduledArrival.offset.id,
+            Timestamp.from(flight.scheduledArrival.instant), flight.aircraftTypeCode, activity.status.name
+        )
+        return activity
+    }
+
+    override fun findAllForUser(userId: UUID): List<FlightActivity> = jdbc.query(
+        selectFlights() + " WHERE a.user_id = ? AND a.deleted_at IS NULL ORDER BY a.occupied_start_at DESC",
+        { rs, _ -> mapFlight(rs) }, userId
+    )
+
+    private fun genericActivityStatus(status: FlightStatus): String = when (status) {
+        FlightStatus.PLANNED, FlightStatus.UNCONFIRMED -> "PLANNED"
+        FlightStatus.COMPLETED, FlightStatus.DIVERTED -> "COMPLETED"
+        FlightStatus.CANCELLED -> "CANCELLED"
+    }
+
+    private fun requireAirportId(iata: String): UUID = jdbc.query(
+        "SELECT geo_entity_id FROM airport_detail WHERE upper(trim(current_iata_code)) = upper(?)",
+        { rs, _ -> rs.getObject("geo_entity_id", UUID::class.java) }, iata
+    ).firstOrNull() ?: throw NotFoundException("Airport $iata is not in the reference catalogue")
+
+    private fun selectFlights() = """
+        SELECT a.id, a.user_id, a.status, a.row_version, a.created_at,
+               f.flight_status, f.actual_departure_local, f.actual_departure_zone, f.actual_departure_offset, f.actual_departure_at,
+               f.actual_arrival_local, f.actual_arrival_zone, f.actual_arrival_offset, f.actual_arrival_at,
+               f.actual_aircraft_registration, f.actual_destination_airport_id,
+               f.provider_code, f.provider_candidate_id, f.flight_number,
+               f.marketing_carrier_code, f.operating_carrier_code,
+               origin.current_iata_code AS origin_iata, destination.current_iata_code AS destination_iata,
+               f.scheduled_departure_local, f.scheduled_departure_zone, f.scheduled_departure_offset, f.scheduled_departure_at,
+               f.scheduled_arrival_local, f.scheduled_arrival_zone, f.scheduled_arrival_offset, f.scheduled_arrival_at,
+               f.aircraft_type_code
+          FROM activity a
+          JOIN flight_activity f ON f.activity_id = a.id
+          JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
+          JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
+    """.trimIndent()
+
+    private fun mapFlight(rs: ResultSet): FlightActivity {
+        val departure = FlightTime(
+            rs.getObject("scheduled_departure_local", LocalDateTime::class.java),
+            ZoneId.of(rs.getString("scheduled_departure_zone")),
+            ZoneOffset.of(rs.getString("scheduled_departure_offset")),
+            rs.getTimestamp("scheduled_departure_at").toInstant()
+        )
+        val arrival = FlightTime(
+            rs.getObject("scheduled_arrival_local", LocalDateTime::class.java),
+            ZoneId.of(rs.getString("scheduled_arrival_zone")),
+            ZoneOffset.of(rs.getString("scheduled_arrival_offset")),
+            rs.getTimestamp("scheduled_arrival_at").toInstant()
+        )
+        val candidate = FlightCandidate(
+            rs.getString("provider_code"), rs.getString("provider_candidate_id"), rs.getString("flight_number"),
+            rs.getString("marketing_carrier_code"), rs.getString("operating_carrier_code"),
+            rs.getString("origin_iata").trim(), rs.getString("destination_iata").trim(),
+            departure, arrival, rs.getString("aircraft_type_code"), "PERSISTED_SCHEDULE_CANDIDATE"
+        )
+        fun actual(prefix: String): FlightTime? {
+            val instant = rs.getTimestamp("actual_${prefix}_at")?.toInstant() ?: return null
+            return FlightTime(
+                rs.getObject("actual_${prefix}_local", LocalDateTime::class.java),
+                ZoneId.of(rs.getString("actual_${prefix}_zone")),
+                ZoneOffset.of(rs.getString("actual_${prefix}_offset")),
+                instant
+            )
+        }
+        val actualDestinationId = rs.getObject("actual_destination_airport_id", UUID::class.java)
+        val actualDestination = actualDestinationId?.let {
+            jdbc.query("SELECT current_iata_code FROM airport_detail WHERE geo_entity_id = ?", { row, _ -> row.getString(1)?.trim() }, it).firstOrNull()
+        }
+        return FlightActivity(
+            rs.getObject("id", UUID::class.java), rs.getObject("user_id", UUID::class.java),
+            candidate, FlightStatus.valueOf(rs.getString("flight_status")), rs.getTimestamp("created_at").toInstant(),
+            actualDeparture = actual("departure"), actualArrival = actual("arrival"),
+            actualAircraftRegistration = rs.getString("actual_aircraft_registration"),
+            actualDestinationIata = actualDestination,
+            rowVersion = rs.getLong("row_version")
+        )
+    }
+}

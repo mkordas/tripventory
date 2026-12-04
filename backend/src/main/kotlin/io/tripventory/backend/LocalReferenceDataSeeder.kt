@@ -1,0 +1,108 @@
+package io.tripventory.backend
+
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.boot.ApplicationArguments
+import org.springframework.boot.ApplicationRunner
+import org.springframework.context.annotation.Profile
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Component
+import java.util.UUID
+
+/** Synthetic, tiny reference catalogue for local development and deterministic tests only. */
+@Component
+@Profile("local")
+class LocalReferenceDataSeeder(
+    private val jdbc: JdbcTemplate,
+    @Value("\${tripventory.local.user-id}") private val localUserId: UUID
+) : ApplicationRunner {
+    override fun run(args: ApplicationArguments) {
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", localUserId)
+        val countries = listOf(
+            CountrySeed("10000000-0000-4000-8000-000000000001", "Poland", "PL", "POL", 52.0, 19.0),
+            CountrySeed("10000000-0000-4000-8000-000000000002", "Germany", "DE", "DEU", 51.0, 10.0),
+            CountrySeed("10000000-0000-4000-8000-000000000003", "France", "FR", "FRA", 46.0, 2.0)
+        )
+        countries.forEach { country ->
+            val id = UUID.fromString(country.id)
+            jdbc.update(
+                "INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'TERRITORIAL_UNIT', ?) ON CONFLICT (id) DO NOTHING",
+                id, country.name
+            )
+            jdbc.update(
+                """INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind, iso_3166_1_alpha2, iso_3166_1_alpha3, center_latitude, center_longitude, map_key)
+                   VALUES (?, 'SOVEREIGN_STATE', ?, ?, ?, ?, ?)
+                   ON CONFLICT (geo_entity_id) DO UPDATE SET center_latitude = EXCLUDED.center_latitude,
+                     center_longitude = EXCLUDED.center_longitude, map_key = EXCLUDED.map_key""".trimIndent(),
+                id, country.iso2, country.iso3, country.centerLat, country.centerLon, country.iso3
+            )
+            listOf("UN_MEMBER_STATE", "SOVEREIGN_STATE", "ISO_3166_1_ENTITY").forEach { category ->
+                jdbc.update(
+                    "INSERT INTO geo_entity_country_category(geo_entity_id, category_code, source_code) VALUES (?, ?, 'LOCAL_FIXTURE') ON CONFLICT DO NOTHING",
+                    id, category
+                )
+            }
+            jdbc.update(
+                "INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code) VALUES (?, ?, 'MAP_CENTER', ST_SetSRID(ST_Point(?, ?), 4326), 'LOCAL_FIXTURE') ON CONFLICT (id) DO UPDATE SET geom = EXCLUDED.geom",
+                UUID.nameUUIDFromBytes("LOCAL_FIXTURE:COUNTRY_CENTER:${country.iso3}".toByteArray()), id, country.centerLon, country.centerLat
+            )
+        }
+        val cities = listOf(
+            CitySeed("20000000-0000-4000-8000-000000000001", "Kraków", 50.0647, 19.9445, 779000),
+            CitySeed("20000000-0000-4000-8000-000000000002", "Frankfurt", 50.1109, 8.6821, 773000),
+            CitySeed("20000000-0000-4000-8000-000000000003", "Paris", 48.8566, 2.3522, 2100000)
+        )
+        cities.forEach { city ->
+            val id = UUID.fromString(city.id)
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'CITY', ?) ON CONFLICT (id) DO NOTHING", id, city.name)
+            jdbc.update("INSERT INTO city_detail(geo_entity_id, settlement_kind, population) VALUES (?, 'CITY', ?) ON CONFLICT (geo_entity_id) DO UPDATE SET population = EXCLUDED.population", id, city.population)
+            jdbc.update(
+                "INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code) VALUES (?, ?, 'PRIMARY', ST_SetSRID(ST_Point(?, ?), 4326), 'LOCAL_FIXTURE') ON CONFLICT (id) DO UPDATE SET geom = EXCLUDED.geom",
+                UUID.nameUUIDFromBytes("LOCAL_FIXTURE:CITY_POINT:${city.id}".toByteArray()), id, city.longitude, city.latitude
+            )
+        }
+        // Local reference cities are linked to their sovereign country so the travel-log
+        // summary can count countries from canonical geography, not from text heuristics.
+        listOf(
+            Triple("10000000-0000-4000-8000-000000000001", "20000000-0000-4000-8000-000000000001", "PL"),
+            Triple("10000000-0000-4000-8000-000000000002", "20000000-0000-4000-8000-000000000002", "DE"),
+            Triple("10000000-0000-4000-8000-000000000003", "20000000-0000-4000-8000-000000000003", "FR")
+        ).forEach { (countryId, cityId, code) ->
+            jdbc.update(
+                "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'LOCAL_FIXTURE') ON CONFLICT DO NOTHING",
+                UUID.nameUUIDFromBytes("LOCAL_FIXTURE:$countryId:$cityId".toByteArray()), UUID.fromString(countryId), UUID.fromString(cityId)
+            )
+        }
+        val airports = listOf(
+            AirportSeed("30000000-0000-4000-8000-000000000001", "KRK", "EPKK", "Kraków John Paul II International Airport", "20000000-0000-4000-8000-000000000001", "10000000-0000-4000-8000-000000000001", 50.0777, 19.7848, "Europe/Warsaw"),
+            AirportSeed("30000000-0000-4000-8000-000000000002", "FRA", "EDDF", "Frankfurt Airport", "20000000-0000-4000-8000-000000000002", "10000000-0000-4000-8000-000000000002", 50.0379, 8.5622, "Europe/Berlin"),
+            AirportSeed("30000000-0000-4000-8000-000000000003", "CDG", "LFPG", "Paris Charles de Gaulle Airport", "20000000-0000-4000-8000-000000000003", "10000000-0000-4000-8000-000000000003", 49.0097, 2.5479, "Europe/Paris")
+        )
+        airports.forEach { airport ->
+            val id = UUID.fromString(airport.id)
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'AIRPORT', ?) ON CONFLICT (id) DO NOTHING", id, airport.name)
+            jdbc.update(
+                """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, city_geo_entity_id, country_geo_entity_id, latitude, longitude, timezone_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (geo_entity_id) DO UPDATE SET timezone_id = COALESCE(airport_detail.timezone_id, EXCLUDED.timezone_id)""".trimIndent(),
+                id, airport.iata, airport.icao, UUID.fromString(airport.cityId), UUID.fromString(airport.countryId), airport.lat, airport.lon
+            )
+            jdbc.update(
+                "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'IATA', ?, 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
+                UUID.nameUUIDFromBytes("${airport.id}:IATA".toByteArray()), id, airport.iata
+            )
+            jdbc.update(
+                "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'ICAO', ?, 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
+                UUID.nameUUIDFromBytes("${airport.id}:ICAO".toByteArray()), id, airport.icao
+            )
+        }
+    }
+
+    private data class CountrySeed(
+        val id: String, val name: String, val iso2: String, val iso3: String,
+        val centerLat: Double, val centerLon: Double
+    )
+    private data class CitySeed(val id: String, val name: String, val latitude: Double, val longitude: Double, val population: Long)
+    private data class AirportSeed(
+        val id: String, val iata: String, val icao: String, val name: String,
+        val cityId: String, val countryId: String, val lat: Double, val lon: Double, val timeZoneId: String
+    )
+}

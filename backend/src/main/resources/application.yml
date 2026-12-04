@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: tripventory-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tripventory}
+    username: ${DB_USERNAME:tripventory}
+    password: ${DB_PASSWORD:tripventory-local-only}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${GOOGLE_OAUTH_JWKS_URI:https://www.googleapis.com/oauth2/v3/certs}
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+logging:
+  pattern:
+    level: "%5p [requestId:%X{requestId}]"
+  level:
+    io.tripventory: INFO
+
+tripventory:
+  security:
+    google:
+      jwks-uri: ${GOOGLE_OAUTH_JWKS_URI:https://www.googleapis.com/oauth2/v3/certs}
+      allowed-issuers: ${GOOGLE_OAUTH_ISSUERS:https://accounts.google.com,accounts.google.com}
+      allowed-audiences: ${GOOGLE_OAUTH_CLIENT_IDS:}
+  web:
+    allowed-origins: ${TRIPVENTORY_WEB_ALLOWED_ORIGINS:}
+  geonames:
+    import:
+      enabled: ${TRIPVENTORY_GEONAMES_IMPORT_ENABLED:false}
+      all-countries-path: ${TRIPVENTORY_GEONAMES_ALL_COUNTRIES_PATH:}
+      alternate-names-path: ${TRIPVENTORY_GEONAMES_ALTERNATE_NAMES_PATH:}
+      country-info-path: ${TRIPVENTORY_GEONAMES_COUNTRY_INFO_PATH:}
+  flight:
+    aerodatabox:
+      enabled: ${TRIPVENTORY_AERODATABOX_ENABLED:false}
+      base-url: ${TRIPVENTORY_AERODATABOX_BASE_URL:https://api.aerodatabox.com}
+      api-key: ${TRIPVENTORY_AERODATABOX_API_KEY:}
+      connect-timeout: ${TRIPVENTORY_AERODATABOX_CONNECT_TIMEOUT:3s}
+      read-timeout: ${TRIPVENTORY_AERODATABOX_READ_TIMEOUT:8s}

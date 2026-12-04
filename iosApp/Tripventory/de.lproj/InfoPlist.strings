@@ -1,0 +1,2 @@
+"NSLocationWhenInUseUsageDescription" = "Tripventory zeichnet deine Reise nur auf, wenn du auf „Aufzeichnen“ tippst.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Tripventory setzt die von dir ausdrücklich gestartete Aufzeichnung auch bei gesperrtem Bildschirm fort.";

@@ -1,0 +1,106 @@
+package io.tripventory.compose
+
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.ServerResponseException
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.header
+import io.ktor.client.request.parameter
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
+import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.api.ApiProblemDto
+import io.tripventory.shared.api.AppendRoadTripPointsRequestDto
+import io.tripventory.shared.api.HistoricalRoadTripRequestDto
+import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.api.RoadTripDto
+import io.tripventory.shared.api.RoadTripTrackPointRequestDto
+import io.tripventory.shared.api.StartRoadTripRecordingRequestDto
+import io.tripventory.shared.api.TrackAppendResultDto
+import kotlinx.serialization.json.Json
+
+interface RoadTripApi {
+    suspend fun searchCities(query: String): List<PlaceDto>
+    suspend fun createHistorical(request: HistoricalRoadTripRequestDto): RoadTripDto
+    suspend fun startRecording(request: StartRoadTripRecordingRequestDto): RoadTripDto
+    suspend fun appendPoints(tripId: String, points: List<RoadTripTrackPointRequestDto>): TrackAppendResultDto
+    suspend fun stopRecording(tripId: String): RoadTripDto
+    suspend fun list(): List<RoadTripDto>
+    suspend fun delete(tripId: String)
+}
+
+class KtorRoadTripApi(
+    private val http: HttpClient,
+    private val baseUrl: String,
+    private val accessTokens: AccessTokenProvider? = null,
+    private val languageTag: String = "en"
+) : RoadTripApi {
+    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+
+    override suspend fun searchCities(query: String): List<PlaceDto> = call {
+        http.get("$baseUrl/api/v1/places") {
+            auth(); parameter("query", query); parameter("type", "CITY"); parameter("limit", 12)
+        }.body()
+    }
+
+    override suspend fun createHistorical(request: HistoricalRoadTripRequestDto): RoadTripDto = call {
+        http.post("$baseUrl/api/v1/road-trips/historical") { auth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+    }
+
+    override suspend fun startRecording(request: StartRoadTripRecordingRequestDto): RoadTripDto = call {
+        http.post("$baseUrl/api/v1/road-trips/recordings") { auth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+    }
+
+    override suspend fun appendPoints(tripId: String, points: List<RoadTripTrackPointRequestDto>): TrackAppendResultDto = call {
+        http.post("$baseUrl/api/v1/road-trips/$tripId/points") {
+            auth(); contentType(ContentType.Application.Json); setBody(AppendRoadTripPointsRequestDto(points))
+        }.body()
+    }
+
+    override suspend fun stopRecording(tripId: String): RoadTripDto = call {
+        http.post("$baseUrl/api/v1/road-trips/$tripId/stop") { auth() }.body()
+    }
+
+    override suspend fun list(): List<RoadTripDto> = call { http.get("$baseUrl/api/v1/road-trips") { auth() }.body() }
+
+    override suspend fun delete(tripId: String) = call {
+        http.delete("$baseUrl/api/v1/road-trips/$tripId") { auth() }
+        Unit
+    }
+
+    private suspend fun io.ktor.client.request.HttpRequestBuilder.auth() {
+        accessTokens?.accessTokenOrNull()?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+        header(HttpHeaders.AcceptLanguage, languageTag)
+    }
+
+    private suspend fun <T> call(block: suspend () -> T): T = try {
+        block()
+    } catch (error: ClientRequestException) {
+        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+    } catch (error: ServerResponseException) {
+        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+    }
+
+    private fun parseProblem(body: String, fallback: String): String = runCatching {
+        json.decodeFromString<ApiProblemDto>(body).detail?.takeIf(String::isNotBlank)
+    }.getOrNull() ?: fallback
+
+    companion object {
+        fun create(accessTokens: AccessTokenProvider? = null, languageTag: String = platformLanguageTag()): KtorRoadTripApi {
+            val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+            val client = HttpClient {
+                expectSuccess = true
+                install(ContentNegotiation) { json(json) }
+            }
+            return KtorRoadTripApi(client, platformApiBaseUrl(), accessTokens, languageTag)
+        }
+    }
+}

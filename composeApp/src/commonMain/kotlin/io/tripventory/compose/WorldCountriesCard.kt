@@ -1,0 +1,737 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.tripventory.compose.map.WorldMapData
+import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.CreateVisitRequestDto
+import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
+import io.tripventory.shared.offline.OfflineOutbox
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlin.time.Clock
+
+private enum class CountryPickerMode { MAP, LIST }
+
+@Composable
+internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox, refreshOfflineQueue: suspend () -> Unit) {
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    var progress by remember { mutableStateOf<CountryProgressDto?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var mode by remember { mutableStateOf(CountryPickerMode.MAP) }
+    var query by remember { mutableStateOf("") }
+    var remoteMatches by remember { mutableStateOf(emptyList<PlaceDto>()) }
+    var selectedCountryId by remember { mutableStateOf<String?>(null) }
+    var startsOn by remember { mutableStateOf("") }
+    var endsOn by remember { mutableStateOf("") }
+    var showDefinitionSettings by remember { mutableStateOf(false) }
+
+    suspend fun reload() {
+        loading = true
+        runCatching { api.countriesProgress() }
+            .onSuccess { progress = it; message = null }
+            .onFailure { message = strings.text(UiText.COUNTRY_LOAD_FAILED) }
+        loading = false
+    }
+
+    LaunchedEffect(api) { reload() }
+    LaunchedEffect(query, api, selectedCountryId, progress) {
+        val clean = query.trim()
+        val selectedName = progress?.countries?.firstOrNull { it.geoEntityId == selectedCountryId }?.name
+        if (clean.length < 2 || (selectedName != null && clean.equals(selectedName, ignoreCase = true))) {
+            remoteMatches = emptyList()
+        } else {
+            delay(250)
+            runCatching { api.searchPlaces(clean, "TERRITORIAL_UNIT") }
+                .onSuccess { remoteMatches = it }
+                .onFailure { remoteMatches = emptyList() }
+        }
+    }
+
+    val countries = progress?.countries.orEmpty()
+    val selectedCountry = countries.firstOrNull { it.geoEntityId == selectedCountryId }
+    val localMatches = remember(countries, query) {
+        val clean = query.trim()
+        if (clean.length < 2) emptyList() else countries.filter { country ->
+            country.name.contains(clean, ignoreCase = true) ||
+                country.mapKey.contains(clean, ignoreCase = true) ||
+                country.isoAlpha2?.contains(clean, ignoreCase = true) == true ||
+                country.isoAlpha3?.contains(clean, ignoreCase = true) == true
+        }
+    }
+    val suggestions = remember(localMatches, remoteMatches, countries, selectedCountry, query) {
+        if (selectedCountry != null && query.trim().equals(selectedCountry.name, ignoreCase = true)) emptyList()
+        else (remoteMatches.mapNotNull { place -> countries.firstOrNull { it.geoEntityId == place.geoEntityId } } + localMatches)
+            .distinctBy { it.geoEntityId }
+            .take(10)
+    }
+
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(strings.text(UiText.COUNTRY_LOG), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(strings.text(UiText.COUNTRY_INTRO), style = MaterialTheme.typography.bodyMedium)
+            if (loading && progress == null) {
+                Text(strings.text(UiText.WORKING), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                Text(
+                    strings.text(UiText.COUNTRY_TOTAL, progress?.visitedCount ?: 0),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                OutlinedButton(
+                    onClick = { showDefinitionSettings = true },
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(strings.text(UiText.COUNTRY_SETTINGS)) }
+
+                Text(strings.text(UiText.COUNTRY_SEARCH), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = strings.text(UiText.COUNTRY_SEARCH) },
+                    label = { Text(strings.text(UiText.COUNTRY_SEARCH)) },
+                    singleLine = true
+                )
+                suggestions.forEach { item ->
+                    CountrySuggestionRow(item, selected = item.geoEntityId == selectedCountryId) {
+                        selectedCountryId = item.geoEntityId
+                        query = item.name
+                        remoteMatches = emptyList()
+                    }
+                }
+                if (query.trim().length >= 2 && suggestions.isEmpty()) {
+                    Text(strings.text(UiText.COUNTRY_SEARCH_EMPTY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (mode == CountryPickerMode.MAP) Button(onClick = { mode = CountryPickerMode.MAP }) { Text(strings.text(UiText.COUNTRY_MAP)) }
+                    else OutlinedButton(onClick = { mode = CountryPickerMode.MAP }) { Text(strings.text(UiText.COUNTRY_MAP)) }
+                    if (mode == CountryPickerMode.LIST) Button(onClick = { mode = CountryPickerMode.LIST }) { Text(strings.text(UiText.COUNTRY_LIST)) }
+                    else OutlinedButton(onClick = { mode = CountryPickerMode.LIST }) { Text(strings.text(UiText.COUNTRY_LIST)) }
+                }
+                if (mode == CountryPickerMode.MAP) {
+                    CountryMapPicker(countries, selectedCountryId, strings.text(UiText.COUNTRY_MAP_HELP)) { item ->
+                        selectedCountryId = item.geoEntityId
+                        query = item.name
+                    }
+                    Text(strings.text(UiText.COUNTRY_MAP_HELP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        countries.sortedBy { it.name.lowercase() }.forEach { item ->
+                            CountrySuggestionRow(item, selected = item.geoEntityId == selectedCountryId) {
+                                selectedCountryId = item.geoEntityId
+                                query = item.name
+                            }
+                        }
+                    }
+                }
+
+                selectedCountry?.let { country ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CountryFlag(country, Modifier.size(width = 42.dp, height = 28.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(country.name, fontWeight = FontWeight.Bold)
+                            val suffix = listOfNotNull(country.isoAlpha2, country.isoAlpha3).joinToString(" · ")
+                            if (suffix.isNotBlank()) Text(suffix, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (country.visited) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    }
+                    if (country.visited) {
+                        Text(
+                            strings.text(UiText.COUNTRY_ALREADY_VISITED, country.lastVisitedOn?.let { strings.date(it) } ?: "–"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    OutlinedTextField(
+                        value = startsOn,
+                        onValueChange = { startsOn = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(strings.text(UiText.COUNTRY_VISIT_FROM)) },
+                        placeholder = { Text("YYYY-MM-DD") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
+                    )
+                    OutlinedTextField(
+                        value = endsOn,
+                        onValueChange = { endsOn = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(strings.text(UiText.COUNTRY_VISIT_TO)) },
+                        placeholder = { Text("YYYY-MM-DD") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
+                    )
+                    Button(
+                        onClick = {
+                            busy = true
+                            val endDate = endsOn.ifBlank { startsOn }
+                            val precision = if (endDate == startsOn) "EXACT_DAY" else "DATE_RANGE"
+                            val request = CreateVisitRequestDto(country.geoEntityId, precision, startsOn, endDate)
+                            scope.launch {
+                                runCatching { api.createVisit(request) }
+                                    .onSuccess { reload(); selectedCountryId = country.geoEntityId; message = strings.text(UiText.COUNTRY_SAVED) }
+                                    .onFailure { error ->
+                                        val statusCode = (error as? ApiCallException)?.statusCode
+                                        val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                                        if (retryable) {
+                                            runCatching {
+                                                offlineOutbox.enqueue(
+                                                    mutationType = "VISIT_CREATE",
+                                                    payloadJson = Json.encodeToString(VisitCreateOfflinePayload(request)),
+                                                    createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                                                )
+                                            }.onSuccess {
+                                                message = strings.text(UiText.VISIT_SAVED_OFFLINE)
+                                                refreshOfflineQueue()
+                                            }.onFailure { message = strings.text(UiText.VISIT_OFFLINE_FAILED) }
+                                        } else message = strings.text(UiText.COUNTRY_SAVE_FAILED)
+                                    }
+                                busy = false
+                            }
+                        },
+                        enabled = !busy && ISO_DATE.matches(startsOn) && (endsOn.isBlank() || (ISO_DATE.matches(endsOn) && endsOn >= startsOn)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(strings.text(if (country.visited) UiText.COUNTRY_ADD_ANOTHER else UiText.COUNTRY_MARK_VISITED))
+                    }
+                }
+            }
+            message?.let { Text(it, color = if (it == strings.text(UiText.COUNTRY_SAVED)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        }
+    }
+
+    if (showDefinitionSettings && progress != null) {
+        AlertDialog(
+            onDismissRequest = { if (!busy) showDefinitionSettings = false },
+            title = { Text(strings.text(UiText.COUNTRY_DEFINITIONS)) },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(strings.text(UiText.COUNTRY_SETTINGS_HELP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    progress?.categoryProgress?.forEach { category ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Checkbox(
+                                checked = category.included,
+                                onCheckedChange = { checked ->
+                                    val next = progress?.categoryProgress.orEmpty()
+                                        .filter { if (it.code == category.code) checked else it.included }
+                                        .map { it.code }
+                                        .toSet()
+                                    busy = true
+                                    scope.launch {
+                                        runCatching {
+                                            api.updateCountryCategoryPreferences(
+                                                UpdateCountryCategoryPreferencesDto(
+                                                    includedCategoryCodes = next.toList(),
+                                                    countWesternSaharaCityVisits = progress?.countWesternSaharaCityVisits
+                                                )
+                                            )
+                                        }.onSuccess { progress = it; message = null }
+                                            .onFailure { message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED) }
+                                        busy = false
+                                    }
+                                },
+                                enabled = !busy
+                            )
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(strings.text(category.nameKey), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                                Text(strings.text(category.descriptionKey), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text(
+                                "${category.visitedCount}/${category.totalCount}",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                    androidx.compose.material3.HorizontalDivider()
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Checkbox(
+                            checked = progress?.countWesternSaharaCityVisits ?: true,
+                            onCheckedChange = { checked ->
+                                val included = progress?.categoryProgress.orEmpty().filter { it.included }.map { it.code }
+                                busy = true
+                                scope.launch {
+                                    runCatching {
+                                        api.updateCountryCategoryPreferences(
+                                            UpdateCountryCategoryPreferencesDto(
+                                                includedCategoryCodes = included,
+                                                countWesternSaharaCityVisits = checked
+                                            )
+                                        )
+                                    }.onSuccess { progress = it; message = null }
+                                        .onFailure { message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED) }
+                                    busy = false
+                                }
+                            },
+                            enabled = !busy
+                        )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(strings.text(UiText.COUNTRY_WESTERN_SAHARA_CITY_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text(strings.text(UiText.COUNTRY_WESTERN_SAHARA_CITY_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (busy) Text(strings.text(UiText.WORKING), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDefinitionSettings = false }, enabled = !busy) {
+                    Text(strings.text(UiText.COUNTRY_CLOSE))
+                }
+            }
+        )
+    }
+}
+
+private val ISO_DATE = Regex("\\d{4}-\\d{2}-\\d{2}")
+
+@Composable
+private fun CountrySuggestionRow(item: CountryItemDto, selected: Boolean, onClick: () -> Unit) {
+    val strings = LocalUiStrings.current
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 7.dp)
+            .semantics {
+                contentDescription = listOfNotNull(
+                    item.name,
+                    strings.text(UiText.COUNTRY_FLAG, item.name),
+                    if (item.visited) strings.text(UiText.VISITED) else strings.text(UiText.NOT_VISITED)
+                ).joinToString(", ")
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        CountryFlag(item, Modifier.size(width = 34.dp, height = 23.dp))
+        Text(item.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        if (item.visited) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
+    val strings = LocalUiStrings.current
+    val flagDescription = strings.text(UiText.COUNTRY_FLAG, item.name)
+    val key = item.flagAssetKey ?: item.mapKey
+    if (key in CUSTOM_FLAGS) {
+        Canvas(modifier.clip(RoundedCornerShape(4.dp)).background(Color.White).semantics {
+            contentDescription = flagDescription
+        }) { drawCustomFlag(key) }
+    } else {
+        Text(
+            text = requireNotNull(item.flagEmoji) { "Missing bundled flag for ${item.name}" },
+            modifier = modifier.semantics { contentDescription = flagDescription },
+            fontSize = 23.sp,
+            maxLines = 1
+        )
+    }
+}
+
+private val CUSTOM_FLAGS = setOf(
+    "TRANSNISTRIA", "NORTHERN_CYPRUS", "SABA", "KOSOVO", "SOMALILAND",
+    "ABKHAZIA", "SOUTH_OSSETIA", "WESTERN_SAHARA",
+    "ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND",
+    "BONAIRE", "SINT_EUSTATIUS", "GUERNSEY", "JERSEY", "ISLE_OF_MAN", "ALDERNEY", "SARK", "SAINT_HELENA", "NORWAY"
+)
+
+private fun DrawScope.drawCustomFlag(key: String) {
+    val w = size.width
+    val h = size.height
+    when (key) {
+        "TRANSNISTRIA" -> {
+            drawRect(Color(0xFFB91C2B)); drawRect(Color(0xFF16834A), topLeft = Offset(0f, h / 3), size = androidx.compose.ui.geometry.Size(w, h / 3))
+            val gold = Color(0xFFFFD34D)
+            // Compact hammer-and-sickle emblem in the hoist canton.
+            val sickle = Path().apply {
+                moveTo(w * .17f, h * .58f)
+                cubicTo(w * .18f, h * .42f, w * .27f, h * .34f, w * .36f, h * .40f)
+                cubicTo(w * .29f, h * .39f, w * .24f, h * .48f, w * .23f, h * .59f)
+            }
+            drawPath(sickle, gold, style = Stroke(width = h * .045f))
+            val hammerHead = Path().apply {
+                moveTo(w * .21f, h * .32f); lineTo(w * .29f, h * .25f)
+                lineTo(w * .37f, h * .33f); lineTo(w * .30f, h * .40f); close()
+            }
+            drawPath(hammerHead, gold)
+            drawLine(gold, Offset(w * .29f, h * .38f), Offset(w * .40f, h * .54f), strokeWidth = h * .045f)
+            drawStar(Offset(w * .25f, h * .16f), h * .07f, gold)
+        }
+        "NORTHERN_CYPRUS" -> {
+            drawRect(Color.White)
+            drawRect(Color(0xFFCF142B), size = androidx.compose.ui.geometry.Size(w, h * .16f))
+            drawRect(Color(0xFFCF142B), topLeft = Offset(0f, h * .84f), size = androidx.compose.ui.geometry.Size(w, h * .16f))
+            val red = Color(0xFFCF142B)
+            drawCircle(red, h * .22f, Offset(w * .42f, h * .51f))
+            drawCircle(Color.White, h * .18f, Offset(w * .47f, h * .47f))
+            drawStar(Offset(w * .68f, h * .5f), h * .14f, red)
+        }
+        "SABA" -> {
+            drawRect(Color(0xFFCB2027), size = androidx.compose.ui.geometry.Size(w, h / 2))
+            drawRect(Color(0xFF164B9A), topLeft = Offset(0f, h / 2), size = androidx.compose.ui.geometry.Size(w, h / 2))
+            val diamond = Path().apply { moveTo(w * .5f, h * .06f); lineTo(w * .94f, h * .5f); lineTo(w * .5f, h * .94f); lineTo(w * .06f, h * .5f); close() }
+            drawPath(diamond, Color.White)
+            drawStar(Offset(w * .5f, h * .5f), h * .22f, Color(0xFFFFD21F))
+        }
+        "KOSOVO" -> {
+            drawRect(Color(0xFF244AA5))
+            drawPath(Path().apply { moveTo(w * .43f, h * .12f); lineTo(w * .57f, h * .12f); lineTo(w * .52f, h * .40f); lineTo(w * .65f, h * .54f); lineTo(w * .50f, h * .86f); lineTo(w * .36f, h * .57f); close() }, Color(0xFFFFD43B))
+            for (i in 0..5) drawStar(Offset(w * (.19f + i * .125f), h * .27f), h * .07f, Color.White)
+        }
+        "SOMALILAND" -> {
+            drawRect(Color(0xFF16853D), size = androidx.compose.ui.geometry.Size(w, h / 3))
+            drawRect(Color.White, topLeft = Offset(0f, h / 3), size = androidx.compose.ui.geometry.Size(w, h / 3))
+            drawRect(Color(0xFFCE1126), topLeft = Offset(0f, h * 2 / 3), size = androidx.compose.ui.geometry.Size(w, h / 3))
+            drawStar(Offset(w * .5f, h * .5f), h * .18f, Color.Black)
+        }
+        "ABKHAZIA" -> {
+            val green = Color(0xFF159447)
+            repeat(7) { index ->
+                drawRect(if (index % 2 == 0) green else Color.White,
+                    topLeft = Offset(0f, h * index / 7f),
+                    size = androidx.compose.ui.geometry.Size(w, h / 7f))
+            }
+            drawRect(Color(0xFFDA2028), size = androidx.compose.ui.geometry.Size(w * .42f, h * .48f))
+            repeat(7) { index -> drawStar(Offset(w * (.07f + (index % 4) * .09f), h * (.10f + (index / 4) * .14f)), h * .035f, Color.White) }
+            // Simplified open hand emblem at flag-chip scale.
+            val hand = Path().apply {
+                moveTo(w * .15f, h * .43f); lineTo(w * .17f, h * .31f); lineTo(w * .20f, h * .31f)
+                lineTo(w * .22f, h * .43f); lineTo(w * .24f, h * .25f); lineTo(w * .28f, h * .25f)
+                lineTo(w * .29f, h * .43f); lineTo(w * .32f, h * .30f); lineTo(w * .36f, h * .31f)
+                lineTo(w * .35f, h * .48f); lineTo(w * .39f, h * .41f); lineTo(w * .42f, h * .43f)
+                lineTo(w * .38f, h * .62f); lineTo(w * .31f, h * .70f); lineTo(w * .24f, h * .65f)
+                lineTo(w * .18f, h * .55f); close()
+            }
+            drawPath(hand, Color.White)
+        }
+        "SOUTH_OSSETIA" -> {
+            drawRect(Color.White, size = androidx.compose.ui.geometry.Size(w, h / 3))
+            drawRect(Color(0xFFFFD83D), topLeft = Offset(0f, h / 3), size = androidx.compose.ui.geometry.Size(w, h / 3))
+            drawRect(Color(0xFFFF2028), topLeft = Offset(0f, h * 2 / 3), size = androidx.compose.ui.geometry.Size(w, h / 3))
+        }
+        "WESTERN_SAHARA" -> {
+            drawRect(Color.Black, size = androidx.compose.ui.geometry.Size(w, h / 3))
+            drawRect(Color.White, topLeft = Offset(0f, h / 3), size = androidx.compose.ui.geometry.Size(w, h / 3))
+            drawRect(Color(0xFF087A3D), topLeft = Offset(0f, h * 2 / 3), size = androidx.compose.ui.geometry.Size(w, h / 3))
+            val red = Color(0xFFCE1126)
+            drawPath(Path().apply { moveTo(0f, 0f); lineTo(w * .43f, h * .5f); lineTo(0f, h); close() }, red)
+            drawCircle(red, h * .105f, Offset(w * .60f, h * .5f))
+            drawCircle(Color.White, h * .083f, Offset(w * .63f, h * .47f))
+            drawStar(Offset(w * .68f, h * .53f), h * .075f, red)
+        }
+        "ENGLAND" -> {
+            drawRect(Color.White)
+            drawRect(Color(0xFFCE1126), topLeft = Offset(w * .40f, 0f), size = androidx.compose.ui.geometry.Size(w * .20f, h))
+            drawRect(Color(0xFFCE1126), topLeft = Offset(0f, h * .38f), size = androidx.compose.ui.geometry.Size(w, h * .24f))
+        }
+        "SCOTLAND" -> {
+            drawRect(Color(0xFF0065BD))
+            val white = Color.White
+            val first = Path().apply { moveTo(0f, 0f); lineTo(w * .18f, 0f); lineTo(w, h * .82f); lineTo(w, h); lineTo(w * .82f, h); lineTo(0f, h * .18f); close() }
+            val second = Path().apply { moveTo(w * .82f, 0f); lineTo(w, 0f); lineTo(w, h * .18f); lineTo(w * .18f, h); lineTo(0f, h); lineTo(0f, h * .82f); close() }
+            drawPath(first, white); drawPath(second, white)
+        }
+        "WALES" -> {
+            drawRect(Color.White, size = androidx.compose.ui.geometry.Size(w, h / 2))
+            drawRect(Color(0xFF16834A), topLeft = Offset(0f, h / 2), size = androidx.compose.ui.geometry.Size(w, h / 2))
+            val dragon = Path().apply {
+                moveTo(w * .27f, h * .72f); lineTo(w * .42f, h * .62f); lineTo(w * .38f, h * .42f)
+                lineTo(w * .53f, h * .49f); lineTo(w * .62f, h * .30f); lineTo(w * .64f, h * .52f)
+                lineTo(w * .78f, h * .42f); lineTo(w * .70f, h * .65f); lineTo(w * .57f, h * .74f)
+                lineTo(w * .62f, h * .90f); lineTo(w * .48f, h * .79f); lineTo(w * .35f, h * .92f); close()
+            }
+            drawPath(dragon, Color(0xFFCE1126))
+        }
+        "NORTHERN_IRELAND" -> {
+            // Neutral Union Flag representation: Northern Ireland has no separate current official flag.
+            drawRect(Color(0xFF012169))
+            val white = Color.White
+            val red = Color(0xFFC8102E)
+            drawPath(Path().apply { moveTo(0f, 0f); lineTo(w * .12f, 0f); lineTo(w, h * .88f); lineTo(w, h); lineTo(w * .88f, h); lineTo(0f, h * .12f); close() }, white)
+            drawPath(Path().apply { moveTo(w * .88f, 0f); lineTo(w, 0f); lineTo(w, h * .12f); lineTo(w * .12f, h); lineTo(0f, h); lineTo(0f, h * .88f); close() }, white)
+            drawRect(white, topLeft = Offset(w * .36f, 0f), size = androidx.compose.ui.geometry.Size(w * .28f, h))
+            drawRect(white, topLeft = Offset(0f, h * .34f), size = androidx.compose.ui.geometry.Size(w, h * .32f))
+            drawPath(Path().apply { moveTo(0f, 0f); lineTo(w * .055f, 0f); lineTo(w, h * .945f); lineTo(w, h); lineTo(w * .945f, h); lineTo(0f, h * .055f); close() }, red)
+            drawPath(Path().apply { moveTo(w * .945f, 0f); lineTo(w, 0f); lineTo(w, h * .055f); lineTo(w * .055f, h); lineTo(0f, h); lineTo(0f, h * .945f); close() }, red)
+            drawRect(red, topLeft = Offset(w * .43f, 0f), size = androidx.compose.ui.geometry.Size(w * .14f, h))
+            drawRect(red, topLeft = Offset(0f, h * .42f), size = androidx.compose.ui.geometry.Size(w, h * .16f))
+        }
+        "BONAIRE" -> {
+            drawRect(Color(0xFF0055A4))
+            drawRect(Color(0xFFFFD500), topLeft = Offset(w * .36f, 0f), size = androidx.compose.ui.geometry.Size(w * .64f, h * .42f))
+            drawPath(Path().apply { moveTo(0f, h); lineTo(w * .50f, h * .46f); lineTo(w, h); close() }, Color(0xFFFFD500))
+            drawPath(Path().apply { moveTo(0f, 0f); lineTo(w * .43f, 0f); lineTo(0f, h * .48f); close() }, Color.White)
+            drawStar(Offset(w * .18f, h * .22f), h * .11f, Color(0xFFCE1126))
+        }
+        "SINT_EUSTATIUS" -> {
+            drawRect(Color(0xFF204A87))
+            val diamond = Path().apply { moveTo(w * .5f, h * .06f); lineTo(w * .95f, h * .5f); lineTo(w * .5f, h * .94f); lineTo(w * .05f, h * .5f); close() }
+            drawPath(diamond, Color(0xFFCE1126))
+            val inner = Path().apply { moveTo(w * .5f, h * .13f); lineTo(w * .88f, h * .5f); lineTo(w * .5f, h * .87f); lineTo(w * .12f, h * .5f); close() }
+            drawPath(inner, Color.White)
+            val island = Path().apply {
+                moveTo(w * .21f, h * .58f); lineTo(w * .32f, h * .52f); lineTo(w * .40f, h * .55f)
+                lineTo(w * .51f, h * .49f); lineTo(w * .66f, h * .54f); lineTo(w * .78f, h * .64f)
+                lineTo(w * .63f, h * .68f); lineTo(w * .40f, h * .67f); close()
+            }
+            drawPath(island, Color(0xFF16834A))
+            drawStar(Offset(w * .5f, h * .34f), h * .10f, Color(0xFFFFD21F))
+        }
+        "GUERNSEY" -> {
+            drawRect(Color.White)
+            drawRect(Color(0xFFCE1126), topLeft = Offset(w * .39f, 0f), size = androidx.compose.ui.geometry.Size(w * .22f, h))
+            drawRect(Color(0xFFCE1126), topLeft = Offset(0f, h * .36f), size = androidx.compose.ui.geometry.Size(w, h * .28f))
+            drawRect(Color(0xFFFFD21F), topLeft = Offset(w * .45f, 0f), size = androidx.compose.ui.geometry.Size(w * .10f, h))
+            drawRect(Color(0xFFFFD21F), topLeft = Offset(0f, h * .43f), size = androidx.compose.ui.geometry.Size(w, h * .14f))
+        }
+        "JERSEY" -> {
+            drawRect(Color.White)
+            val red = Color(0xFFCE1126)
+            val saltire = Path().apply {
+                moveTo(w * .43f, 0f); lineTo(w * .57f, 0f); lineTo(w, h * .43f)
+                lineTo(w, h * .57f); lineTo(w * .57f, h); lineTo(w * .43f, h)
+                lineTo(0f, h * .57f); lineTo(0f, h * .43f); close()
+            }
+            drawPath(saltire, red)
+            val shield = Path().apply {
+                moveTo(w * .42f, h * .31f); lineTo(w * .58f, h * .31f)
+                lineTo(w * .56f, h * .55f); lineTo(w * .50f, h * .68f)
+                lineTo(w * .44f, h * .55f); close()
+            }
+            drawPath(shield, Color(0xFFFFD21F))
+            drawLine(Color(0xFFCE1126), Offset(w * .45f, h * .42f), Offset(w * .55f, h * .42f), h * .035f)
+        }
+        "ISLE_OF_MAN" -> {
+            drawRect(Color(0xFFCE1126))
+            val gold = Color(0xFFFFD21F)
+            val center = Offset(w * .5f, h * .5f)
+            // Compact triskelion: three stylised legs radiating from a shared centre.
+            repeat(3) { index ->
+                val angle = (-90.0 + index * 120.0) * (kotlin.math.PI / 180.0)
+                val mid = Offset(
+                    center.x + kotlin.math.cos(angle).toFloat() * w * .18f,
+                    center.y + kotlin.math.sin(angle).toFloat() * h * .18f
+                )
+                val end = Offset(
+                    center.x + kotlin.math.cos(angle).toFloat() * w * .34f,
+                    center.y + kotlin.math.sin(angle).toFloat() * h * .34f
+                )
+                drawLine(gold, center, mid, strokeWidth = h * .11f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(gold, mid, end, strokeWidth = h * .10f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawCircle(gold, h * .075f, mid)
+                drawCircle(gold, h * .055f, end)
+            }
+        }
+        "ALDERNEY" -> {
+            drawRect(Color.White)
+            drawRect(Color(0xFFCE1126), topLeft = Offset(w * .40f, 0f), size = androidx.compose.ui.geometry.Size(w * .20f, h))
+            drawRect(Color(0xFFCE1126), topLeft = Offset(0f, h * .39f), size = androidx.compose.ui.geometry.Size(w, h * .22f))
+            drawCircle(Color(0xFFFFD21F), h * .26f, Offset(w * .5f, h * .5f))
+            drawCircle(Color(0xFF16834A), h * .205f, Offset(w * .5f, h * .5f))
+            val lion = Path().apply {
+                moveTo(w * .42f, h * .62f); lineTo(w * .39f, h * .47f); lineTo(w * .47f, h * .40f)
+                lineTo(w * .55f, h * .45f); lineTo(w * .58f, h * .36f); lineTo(w * .64f, h * .45f)
+                lineTo(w * .60f, h * .54f); lineTo(w * .54f, h * .62f); lineTo(w * .58f, h * .70f)
+                lineTo(w * .48f, h * .66f); close()
+            }
+            drawPath(lion, Color(0xFFFFD21F))
+        }
+        "SARK" -> {
+            drawRect(Color.White)
+            drawRect(Color(0xFFCE1126), topLeft = Offset(w * .40f, 0f), size = androidx.compose.ui.geometry.Size(w * .20f, h))
+            drawRect(Color(0xFFCE1126), topLeft = Offset(0f, h * .39f), size = androidx.compose.ui.geometry.Size(w, h * .22f))
+            // Norman lions in the upper hoist canton, reduced to clear golden heraldic marks.
+            repeat(2) { index ->
+                val y = h * (.16f + index * .15f)
+                val lion = Path().apply {
+                    moveTo(w * .07f, y + h * .045f); lineTo(w * .14f, y); lineTo(w * .19f, y + h * .035f)
+                    lineTo(w * .28f, y + h * .015f); lineTo(w * .25f, y + h * .075f)
+                    lineTo(w * .20f, y + h * .09f); lineTo(w * .12f, y + h * .085f); close()
+                }
+                drawPath(lion, Color(0xFFFFD21F))
+            }
+        }
+        "SAINT_HELENA" -> {
+            drawRect(Color(0xFF1F3B7A))
+            drawRect(Color(0xFFCE1126), size = androidx.compose.ui.geometry.Size(w * .38f, h * .45f))
+            drawRect(Color.White, topLeft = Offset(w * .12f, 0f), size = androidx.compose.ui.geometry.Size(w * .12f, h * .45f))
+            drawRect(Color.White, topLeft = Offset(0f, h * .15f), size = androidx.compose.ui.geometry.Size(w * .38f, h * .15f))
+            drawPath(Path().apply { moveTo(w * .62f, h * .45f); lineTo(w * .83f, h * .45f); lineTo(w * .92f, h * .72f); lineTo(w * .72f, h * .90f); lineTo(w * .56f, h * .67f); close() }, Color(0xFFFFD21F))
+        }
+        "NORWAY" -> {
+            drawRect(Color(0xFFBA0C2F))
+            drawRect(Color.White, topLeft = Offset(w * .27f, 0f), size = androidx.compose.ui.geometry.Size(w * .22f, h))
+            drawRect(Color.White, topLeft = Offset(0f, h * .36f), size = androidx.compose.ui.geometry.Size(w, h * .28f))
+            drawRect(Color(0xFF00205B), topLeft = Offset(w * .32f, 0f), size = androidx.compose.ui.geometry.Size(w * .12f, h))
+            drawRect(Color(0xFF00205B), topLeft = Offset(0f, h * .42f), size = androidx.compose.ui.geometry.Size(w, h * .16f))
+        }
+    }
+}
+
+private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
+    val path = Path()
+    for (index in 0 until 10) {
+        val angle = (-90.0 + index * 36.0) * (kotlin.math.PI / 180.0)
+        val r = if (index % 2 == 0) radius else radius * .43f
+        val point = Offset(center.x + kotlin.math.cos(angle).toFloat() * r, center.y + kotlin.math.sin(angle).toFloat() * r)
+        if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+    }
+    path.close()
+    drawPath(path, color)
+}
+
+@Composable
+private fun CountryMapPicker(
+    countries: List<CountryItemDto>,
+    selectedCountryId: String?,
+    description: String,
+    onSelect: (CountryItemDto) -> Unit
+) {
+    val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    val normal = MaterialTheme.colorScheme.surfaceVariant
+    val visited = MaterialTheme.colorScheme.tertiaryContainer
+    val chosen = MaterialTheme.colorScheme.primaryContainer
+    val markerDefault = MaterialTheme.colorScheme.secondary
+    val markerVisited = MaterialTheme.colorScheme.tertiary
+    val markerSelected = MaterialTheme.colorScheme.primary
+    val markerOutline = MaterialTheme.colorScheme.surface
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+      val mapWidth = maxWidth.coerceAtMost(560.dp)
+      Canvas(
+        Modifier.width(mapWidth).height(mapWidth / 2)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .semantics { contentDescription = description }
+            .pointerInput(countries) {
+                detectTapGestures { tap ->
+                    val longitude = tap.x / size.width * 360.0 - 180.0
+                    val latitude = 90.0 - tap.y / size.height * 180.0
+                    val marker = countries.asSequence()
+                        .filter { it.mapKey !in WorldMapData.selectableKeys && it.mapLatitude != null && it.mapLongitude != null }
+                        .map { item ->
+                            val x = ((item.mapLongitude!! + 180.0) / 360.0 * size.width)
+                            val y = ((90.0 - item.mapLatitude!!) / 180.0 * size.height)
+                            item to ((tap.x - x) * (tap.x - x) + (tap.y - y) * (tap.y - y))
+                        }
+                        .filter { it.second <= 9.dp.toPx() * 9.dp.toPx() }
+                        .minByOrNull { it.second }?.first
+                    val picked = marker ?: WorldMapData.countryAt(longitude, latitude)?.let { key -> countries.firstOrNull { it.mapKey == key } }
+                    if (picked != null) onSelect(picked)
+                }
+            }
+    ) {
+        val countryByKey = countries.associateBy { it.mapKey }
+        val priorityKeys = setOf("NORTHERN_CYPRUS", "KOSOVO", "SOMALILAND")
+        WorldMapData.rings.sortedBy { if (it.countryKey in priorityKeys) 1 else 0 }.forEach { ring ->
+            val item = countryByKey[ring.countryKey]
+            val path = Path()
+            var hasPoint = false
+            var previousX = 0f
+            var index = 0
+            while (index < ring.coordinates.size) {
+                val lon = ring.coordinates[index]
+                val lat = ring.coordinates[index + 1]
+                val x = ((lon + 180f) / 360f) * size.width
+                val y = ((90f - lat) / 180f) * size.height
+                if (!hasPoint || kotlin.math.abs(x - previousX) > size.width * .5f) path.moveTo(x, y) else path.lineTo(x, y)
+                hasPoint = true
+                previousX = x
+                index += 2
+            }
+            if (hasPoint) {
+                path.close()
+                val fill = when {
+                    item?.geoEntityId == selected?.geoEntityId -> chosen
+                    item?.visited == true -> visited
+                    else -> normal
+                }
+                drawPath(path, fill)
+                drawPath(path, outline.copy(alpha = .8f), style = Stroke(width = .55.dp.toPx()))
+            }
+        }
+        // Small islands and micro-territories not visible as polygons remain tappable markers.
+        countries.filter { it.mapKey !in WorldMapData.selectableKeys }.forEach { item ->
+            val lat = item.mapLatitude ?: return@forEach
+            val lon = item.mapLongitude ?: return@forEach
+            val point = Offset(((lon + 180.0) / 360.0 * size.width).toFloat(), ((90.0 - lat) / 180.0 * size.height).toFloat())
+            val color = when {
+                item.geoEntityId == selected?.geoEntityId -> markerSelected
+                item.visited -> markerVisited
+                else -> markerDefault
+            }
+            drawCircle(color, radius = 3.8.dp.toPx(), center = point)
+            drawCircle(markerOutline, radius = 4.8.dp.toPx(), center = point, style = Stroke(width = .9.dp.toPx()))
+        }
+      }
+    }
+}

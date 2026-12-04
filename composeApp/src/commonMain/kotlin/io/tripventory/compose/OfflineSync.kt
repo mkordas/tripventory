@@ -1,0 +1,96 @@
+package io.tripventory.compose
+
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.ServerResponseException
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.serialization.kotlinx.json.json
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
+import io.tripventory.shared.offline.MutationSendResult
+import io.tripventory.shared.offline.MutationTransport
+import io.tripventory.shared.offline.PendingMutation
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.jsonObject
+
+class KtorOfflineMutationTransport(
+    private val http: HttpClient,
+    private val baseUrl: String,
+    private val accessTokens: AccessTokenProvider? = null
+) : MutationTransport {
+    companion object {
+        fun create(accessTokens: AccessTokenProvider? = null): KtorOfflineMutationTransport {
+            val client = HttpClient {
+                expectSuccess = true
+                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = false }) }
+            }
+            return KtorOfflineMutationTransport(client, platformApiBaseUrl(), accessTokens)
+        }
+    }
+    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+
+    override suspend fun send(mutation: PendingMutation): MutationSendResult {
+        return try {
+            val payload = json.parseToJsonElement(mutation.payloadJson).jsonObject
+            val request = buildJsonObject {
+                put("clientMutationId", mutation.clientMutationId)
+                put("mutationType", mutation.mutationType)
+                payload.forEach { (key, value) -> put(key, value) }
+            }
+            val token = accessTokens?.accessTokenOrNull()
+            http.post("$baseUrl/api/v1/sync/mutations") {
+                token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }
+            MutationSendResult.Applied
+        } catch (error: ClientRequestException) {
+            val body = runCatching { error.response.bodyAsText() }.getOrNull().orEmpty()
+            val message = runCatching { json.parseToJsonElement(body).jsonObject["detail"]?.toString()?.trim('"') }.getOrNull()
+                ?: "Server rejected an offline edit (${error.response.status.value})"
+            if (error.response.status.value == 409 || error.response.status.value in 400..499 && error.response.status.value != 401 && error.response.status.value != 403) {
+                MutationSendResult.Conflict(message)
+            } else MutationSendResult.RetryableFailure(message)
+        } catch (error: ServerResponseException) {
+            MutationSendResult.RetryableFailure("Server is temporarily unavailable (${error.response.status.value})")
+        } catch (error: Exception) {
+            MutationSendResult.RetryableFailure(error.message ?: "Network is unavailable")
+        }
+    }
+}
+
+@kotlinx.serialization.Serializable
+data class FlightCorrectionSyncPayload(
+    val flightId: String,
+    val flightCorrection: io.tripventory.shared.api.FlightCorrectionRequestDto
+)
+
+
+@kotlinx.serialization.Serializable
+data class FlightSelectionOfflinePayload(
+    val providerCode: String,
+    val candidateId: String
+)
+
+@kotlinx.serialization.Serializable
+data class VisitCreateOfflinePayload(
+    val visit: io.tripventory.shared.api.CreateVisitRequestDto
+)
+
+@kotlinx.serialization.Serializable
+data class RoadTripTrackAppendOfflinePayload(
+    val roadTripTrackAppend: RoadTripTrackAppendPayload
+)
+
+@kotlinx.serialization.Serializable
+data class RoadTripTrackAppendPayload(
+    val tripId: String,
+    val points: List<io.tripventory.shared.api.RoadTripTrackPointRequestDto>
+)

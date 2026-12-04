@@ -1,0 +1,181 @@
+package io.tripventory.compose
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.client.engine.mock.toByteArray
+import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.api.AirportDto
+import io.tripventory.shared.api.FlightSearchRequest
+import io.tripventory.shared.api.SelectFlightRequest
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class KtorFlightApiTest {
+    @Test
+    fun `airport search sends bounded query and decodes canonical airport DTO`() = runBlocking {
+        var requestedPath = ""
+        var requestedQuery: String? = null
+        var requestedLimit: String? = null
+        val engine = MockEngine { request ->
+            requestedPath = request.url.encodedPath
+            requestedQuery = request.url.parameters["query"]
+            requestedLimit = request.url.parameters["limit"]
+            respond(
+                content = """[{"geoEntityId":"airport-1","iataCode":"KRK","icaoCode":"EPKK","name":"Kraków John Paul II International Airport","cityName":"Kraków","countryName":"Poland","lifecycleStatus":"ACTIVE"}]""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val airports = KtorFlightApi(client, "https://api.tripventory.test").searchAirports("KRK")
+
+            assertEquals("/api/v1/airports", requestedPath)
+            assertEquals("KRK", requestedQuery)
+            assertEquals("8", requestedLimit)
+            assertEquals(AirportDto("airport-1", "KRK", "EPKK", "Kraków John Paul II International Airport", "Kraków", "Poland", "ACTIVE"), airports.single())
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `search sends the agreed route and date contract`() = runBlocking {
+        var requestedPath = ""
+        var requestedMethod: HttpMethod? = null
+        val engine = MockEngine { request ->
+            requestedPath = request.url.encodedPath
+            requestedMethod = request.method
+            respond(
+                content = "[]",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val result = KtorFlightApi(client, "https://api.tripventory.test")
+                .searchFlights(FlightSearchRequest("KRK", "FRA", "2027-06-15"))
+
+            assertTrue(result.isEmpty())
+            assertEquals("/api/v1/flights/search", requestedPath)
+            assertEquals(HttpMethod.Post, requestedMethod)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `selection serializes provider candidate and parses planned activity`() = runBlocking {
+        var requestedPath = ""
+        var requestBody = ""
+        val engine = MockEngine { request ->
+            requestedPath = request.url.encodedPath
+            requestBody = request.body.toByteArray().decodeToString()
+            respond(
+                content = """
+                    {
+                      "id":"f-1",
+                      "status":"PLANNED",
+                      "createdAt":"2026-12-03T19:00:00Z",
+                      "flight":{
+                        "providerCode":"DEMO_FIXTURE",
+                        "candidateId":"demo:TV1001:2027-06-15",
+                        "flightNumber":"TV1001",
+                        "marketingCarrierCode":"TV",
+                        "operatingCarrierCode":"TV",
+                        "originIata":"KRK",
+                        "destinationIata":"FRA",
+                        "scheduledDeparture":{"localDateTime":"2027-06-15T06:30","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00","instantUtc":"2027-06-15T04:30:00Z"},
+                        "scheduledArrival":{"localDateTime":"2027-06-15T08:05","timeZoneId":"Europe/Berlin","utcOffset":"+02:00","instantUtc":"2027-06-15T06:05:00Z"},
+                        "aircraftTypeCode":"DEMO-AIRCRAFT",
+                        "dataQualityLabel":"SYNTHETIC_DEMO_FIXTURE_NOT_REAL_SCHEDULE_DATA"
+                      }
+                    }
+                """.trimIndent(),
+                status = HttpStatusCode.Created,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val saved = KtorFlightApi(client, "https://api.tripventory.test")
+                .selectFlight(SelectFlightRequest("DEMO_FIXTURE", "demo:TV1001:2027-06-15"))
+
+            assertEquals("/api/v1/flights", requestedPath)
+            assertTrue(requestBody.contains("DEMO_FIXTURE"))
+            assertTrue(requestBody.contains("demo:TV1001:2027-06-15"))
+            assertEquals("PLANNED", saved.status)
+            assertEquals("TV1001", saved.flight.flightNumber)
+            assertEquals("KRK", saved.flight.originIata)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `my flights reads the current user's flight activity collection`() = runBlocking {
+        var requestedPath = ""
+        var requestedMethod: HttpMethod? = null
+        val engine = MockEngine { request ->
+            requestedPath = request.url.encodedPath
+            requestedMethod = request.method
+            respond(
+                content = "[]",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val flights = KtorFlightApi(client, "https://api.tripventory.test").myFlights()
+            assertTrue(flights.isEmpty())
+            assertEquals("/api/v1/flights", requestedPath)
+            assertEquals(HttpMethod.Get, requestedMethod)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `problem detail is mapped to a user-facing typed API exception`() = runBlocking {
+        val engine = MockEngine {
+            respond(
+                content = """{"type":"about:blank","title":"Data conflict","status":409,"detail":"This flight overlaps another activity."}""",
+                status = HttpStatusCode.Conflict,
+                headers = headersOf(HttpHeaders.ContentType, "application/problem+json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val error = assertFailsWith<ApiCallException> {
+                KtorFlightApi(client, "https://api.tripventory.test")
+                    .selectFlight(SelectFlightRequest("DEMO_FIXTURE", "demo:candidate"))
+            }
+            assertEquals(409, error.statusCode)
+            assertEquals("This flight overlaps another activity.", error.message)
+        } finally {
+            client.close()
+        }
+    }
+
+    private fun testClient(engine: MockEngine) = HttpClient(engine) {
+        expectSuccess = true
+        install(ContentNegotiation) {
+            json(Json {
+                ignoreUnknownKeys = true
+                explicitNulls = false
+            })
+        }
+    }
+}

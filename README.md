@@ -1,0 +1,259 @@
+# Tripventory
+
+**Collect the world.**
+
+Tripventory is a Kotlin-first travel log for Android, iOS and web. The same Compose Multiplatform UI, shared contracts and domain rules are used across all three clients. The browser build is the main end-to-end testing surface; Android and iOS add native capture and host-level tests.
+
+## Current implementation: World Country Definitions 0.10.2
+
+The repository now contains these vertical slices:
+
+1. **Flights:** airport autocomplete, route/date search, planned flight selection, explicit lifecycle changes (planned, completed, cancelled, diverted, unconfirmed), manual correction provenance and audit history.
+2. **Flight data:** an AeroDataBox provider adapter with timeout, bounded retry, circuit breaker and Micrometer metrics. It is disabled by default outside local development. Real schedule use still requires an appropriate provider subscription/API key and confirmation of the applicable usage rights. The local demo provider is synthetic and is never registered in non-local profiles.
+3. **Flight history import:** RFC-4180 CSV preview, preserved source rows, timezone/offset validation, duplicate detection, overlap review, explicit keep/skip decisions and idempotent commit. Imports create `UNCONFIRMED` flights, not completed travel.
+4. **Visits:** canonical place references, exact/range/month/year date precision, stay groups, parent/child relationship checks and optional typed propagation rules. A relationship in the catalogue does not itself create a visit. Propagation is opt-in.
+5. **Collections:** user-owned place collections and dynamic progress calculated from the current visit log. Membership changes can therefore change progress.
+6. **Trips:** only two capture flows are in scope: add a past trip by entering cities in the order visited, or press Record in the mobile app to capture the current GPS track. The user selects a travel mode for each trip: car, motorcycle, campervan, train, bus, ferry, bicycle, on foot, hiking or other. The selection is persisted for both historical and recorded trips and determines the timeline activity type. **There is no route planner, navigation, route optimization or POI recommendation flow.**
+7. **Offline edits:** a local outbox for supported flight, visit and GPS edits, stable client mutation IDs, server-side idempotency, FIFO sync and visible conflicts. GPS samples are committed locally before network I/O. The 10,000-mutation cap prevents unbounded queue growth; a blocking conflict pauses capture, and a local persistence failure stops capture rather than losing samples. A corrupt queue fails closed instead of being overwritten.
+8. **Google sign-in and API security:** the shared app gate uses Google sign-in on web (Google Identity Services button), Android (Credential Manager + Google ID token) and iOS (Google Sign-In SDK through a minimal Swift bridge). The backend verifies the ID-token signature using Google's rotating JWKS, accepts only Google's two documented issuer spellings, validates expiry and an explicit client-ID audience allowlist, and maps the canonical `(issuer, sub)` to a stable opaque internal user ID. Email is display-only. Offline outbox keys are partitioned by `sub`, preventing queued edits from crossing accounts on a shared device. Local fixed identity is restricted to the `local` profile.
+9. **Global place catalogue:** opt-in streaming import of the full GeoNames `allCountries.zip` populated-place set, `alternateNamesV2.zip` and `countryInfo.txt`. GeoNames IDs map to stable Tripventory UUIDs; aliases retain their BCP-47 language tags, preferred/short/colloquial/historic flags and validity years. Search works across all stored aliases and chooses the displayed city/country name using the device/browser `Accept-Language` preference (exact locale, base language, English, canonical fallback).
+10. **Distance estimates:** historical city-to-city legs use the Haversine great-circle formula between GeoNames populated-place coordinates. The result is explicitly labelled as straight-line distance, never road, ferry or route distance. GPS recordings continue to use their ordered recorded points.
+11. **Operations:** health and metrics endpoints, request correlation IDs returned as `X-Request-Id`, explicit CORS allowlists, and provider-level latency/error/result/circuit metrics.
+12. **UI localization:** the shared Compose UI ships complete offline copy packs for 266 UI keys in English, Polish, German, Spanish, French, Italian and Portuguese. The language defaults to the device/browser locale, can be overridden in the app, and the choice is persisted on the device. All app screens, validation messages, import/review statuses, flight lifecycle labels, travel modes, GPS errors and foreground-recording notifications use the selected language. The web Google sign-in overlay and Google button also receive the active locale. API clients send the active BCP-47 language in `Accept-Language`.
+13. **Locale formatting:** visible trip/visit and flight candidate dates use the selected locale's date order and language conventions; decimal distance estimates use the locale's decimal separator. Stored/API date values remain ISO-8601, and CSV column names remain machine-readable English identifiers.
+
+
+
+### Visited countries and territories
+
+The country log is built on a multi-label catalogue, not one mutually exclusive definition of a country. Each user can independently include or exclude 13 definitions: UN member states, UK constituent parts, UN observer states, sovereign states, ISO 3166-1 entities, ISO Expanded, dependent territories, Crown dependencies, associated states, special administrative regions, de facto entities, disputed areas and special areas. The main screen displays only the combined total. The settings dialog contains each independent toggle and that category's own visited/total statistic. Defaults include UN member states and UN observer states; the other definitions are opt-in. The current UN baseline is 193 member states and two non-member observer states (the Holy See and State of Palestine). ISO 3166-1 is a broader catalogue with 249 country/territory codes, not a sovereign-state count. See [UN member states](https://ask.un.org/faq/14345), [UN observer states](https://ask.un.org/faq?qid=14519) and [Natural Earth's boundary and code notes](https://www.naturalearthdata.com/about/disputed-boundaries-policy/).
+
+Category membership can overlap. Montserrat belongs to ISO 3166-1 and dependent territories; Abkhazia, South Ossetia, Kosovo, Northern Cyprus and Transnistria are de facto/disputed entries; Western Sahara belongs to ISO 3166-1 and disputed areas. The UK remains one UN/ISO entity, while England, Scotland, Wales and Northern Ireland are separately selectable under UK constituent parts. Jersey, Guernsey and the Isle of Man are Crown Dependencies, not UK constituent parts. ISO Expanded breaks selected composite ISO entries into separate visitable units: Bonaire, Sint Eustatius and Saba (BQ); Guernsey, Alderney and Sark (GG); Saint Helena, Ascension Island and Tristan da Cunha (SH); and Svalbard and Jan Mayen (SJ).
+
+The global total is the **distinct union** of visited entities in the selected definitions: one entity assigned to several definitions is counted once. When a composite and one of its expanded units are both selected, they remain distinct geographic units and may both contribute. Per-category statistics are shown only inside the counting-settings dialog, not on the main country screen.
+
+The shared UI supports both an offline world map and an alphabetical list/autocomplete. The autocomplete searches localized GeoNames names and aliases regardless of the current UI language. Small islands and micro-territories use tappable map-centre markers and remain available through search. Selecting an entity opens a visit-date form and writes to the same visit history as the rest of the app; retryable offline failures are queued through the existing offline outbox. Completed historical road-trip city stops also count towards country progress without requiring a second visit entry. The hierarchy is followed upwards, so marking a sub-territory can also count its parent unit according to the selected definitions. Airport visits are excluded before hierarchy expansion; GPS tracks alone do not infer a country visit.
+
+The catalogue explicitly includes Montserrat, Saba, Bonaire, Sint Eustatius, Jersey, Guernsey, the Isle of Man, Alderney, Sark, Abkhazia, South Ossetia, Northern Cyprus, Transnistria, Kosovo, Somaliland and Western Sahara. Somaliland is selectable in both de facto and disputed definitions. ISO entities receive a country flag from their ISO alpha-2 code; curated entries and expanded sub-units use bundled flag artwork. For Western Sahara, the user can choose whether a recorded city visit such as Dakhla is enough to count the territory. A historical city stop is an explicit visit; a GPS track or road passing through without a stop never counts by itself. The offline map uses simplified [Natural Earth](https://www.naturalearthdata.com/about/) public-domain polygons. Its political boundaries follow Natural Earth's de facto display policy by default; map rendering is cartographic, not a statement of legal recognition. Tiny islands that cannot be represented clearly at world scale are easier to choose from the search/list.
+
+### UI languages and localization
+
+The shared UI has seven complete, bundled language packs: English (`en`), Polish (`pl`), German (`de`), Spanish (`es`), French (`fr`), Italian (`it`) and Portuguese (`pt`). The first launch follows the operating-system/browser language when supported; the language picker can override that choice or restore **Use device language**. The preference is stored locally under `tripventory.ui.language`. No translation API or network request is required, so all shipped UI copy remains available offline.
+
+The 266-key language pack covers sign-in, flights and flight corrections, offline sync, trip capture, visit history, collections, CSV import/review, validation/errors, travel modes, accessibility labels and GPS recording notifications. On iOS, system-owned location permission dialogs and native sign-in sheets follow the iOS device language, as required by the platform; the app's in-app language preference does not override system-owned dialogs. Android Credential Manager uses the device language for its system account chooser. The web Google sign-in overlay and GIS button use the selected app language. The seven shipped language names appear in their own native spelling in the picker.
+
+Date values remain ISO-8601 in APIs and input fields. Dates shown in the history and flight results, and decimal distance values, are formatted for the selected UI language. CSV headers stay in their fixed machine-readable schema and are not translated.
+
+### GeoNames catalogue import
+
+Run the GeoNames import before the OurAirports CSV import so airport municipalities can resolve to canonical GeoNames city IDs. If airport data was imported first, re-run the OurAirports import after GeoNames is loaded to upgrade matching municipality links.
+
+The full place catalogue is intentionally not bundled in the source ZIP. GeoNames publishes daily worldwide data extracts; the full `allCountries.zip` is used instead of the population-threshold `cities500/1000/5000/15000` subsets so that small settlements are not dropped by an arbitrary population cutoff. The importer streams the ZIP entries in batches and does not load the full gazetteer into application memory.
+
+After starting PostgreSQL/PostGIS and applying Flyway migrations, run:
+
+```bash
+./scripts/import-geonames.sh
+```
+
+The script downloads `allCountries.zip`, `alternateNamesV2.zip` and `countryInfo.txt` into `data/geonames/`, then starts the backend once with the import runner enabled. The import is idempotent and can be repeated after downloading a newer daily dump. The downloaded data is git-ignored and is not included in the repository archive.
+
+**Attribution:** Place names and reference data are from [GeoNames](https://www.geonames.org/), licensed under [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). The shared app footer links to GeoNames and states the licence. GeoNames requires credit with a link or other reference; the data is provided “as is”. See [GeoNames data downloads and terms](https://www.geonames.org/export/) and `docs/data/GEONAMES.md`.
+
+## Kotlin-first stack
+
+| Area | Technology |
+|---|---|
+| Language | Kotlin 2.5.0 |
+| Build | Gradle 9.8.1, Kotlin DSL, version catalog, SHA-256-pinned bootstrap |
+| Backend | Kotlin/JVM + Spring Boot 4.2.0 |
+| Shared domain/contracts | Kotlin Multiplatform |
+| Shared UI | Compose Multiplatform 1.13.0 |
+| HTTP client | Ktor 3.6.2 |
+| Android | AGP 9.4.1, Kotlin host, foreground location service, Compose instrumentation tests |
+| iOS | Kotlin/Native Core Location adapter, Compose framework, minimal SwiftUI host and XCUITest smoke test |
+| Web | Compose Multiplatform / Kotlin-Wasm |
+| Database | PostgreSQL 18 + PostGIS 3.7 |
+| Browser E2E | Kotlin + Playwright Java 1.65.0 |
+| API integration tests | Spring Boot + Testcontainers + real PostGIS |
+| Property tests | Kotest 6.2.6 |
+| Coverage | Kover 0.9.11 |
+
+## Repository structure
+
+```text
+tripventory/
+├── backend/       # Kotlin Spring Boot modular monolith, API, migrations and integration tests
+├── shared/        # KMP domain rules, API contracts and offline outbox
+├── composeApp/    # Shared Kotlin UI, Ktor clients and platform location contracts
+├── androidApp/    # Android host and foreground GPS service
+├── iosApp/        # Xcode project, minimal Swift host and UI launch test
+├── e2eTest/       # Kotlin Playwright browser tests
+├── scripts/       # Local backend + Wasm + Playwright orchestration
+├── docs/          # Test strategy, implementation status and backlog
+├── gradle/        # Pinned versions and Gradle wrapper configuration
+└── .github/       # CI workflows
+```
+
+## Prerequisites
+
+- JDK 21+
+- `./gradlew` bootstrap script (downloads and SHA-256-verifies Gradle 9.8.1; supports `GRADLE_DISTRIBUTION_MIRROR` and `GRADLE_DISTRIBUTION_URL`)
+- Docker Engine + Compose plugin for PostGIS
+- Android SDK 36 for Android builds
+- macOS + Xcode for iOS framework/app builds
+
+## Run locally
+
+Start the database:
+
+```bash
+cp .env.example .env
+docker compose up -d postgres
+```
+
+Start the backend:
+
+```bash
+./gradlew :backend:bootRun --args='--spring.profiles.active=local'
+```
+
+Start the shared web UI in another terminal:
+
+```bash
+./gradlew :composeApp:wasmJsBrowserDevelopmentRun
+```
+
+Expected local URLs:
+
+- Compose web UI: `http://127.0.0.1:8080`
+- Backend API: `http://127.0.0.1:8081`
+- Health: `http://127.0.0.1:8081/actuator/health`
+
+The `local` profile uses a fixed development user and synthetic flight fixtures. Do not expose it publicly. Non-local APIs require verified Google ID tokens and fail closed when issuer, signature, expiry or audience is invalid. Add the Google Web OAuth client ID to the generated/hosted Web page meta tag and configure the native client IDs as described below. Google ID tokens are short-lived; web requires an interactive sign-in after a page reload/token expiry; Android first attempts an authorized-account restore through Credential Manager and falls back to account selection if unavailable, while iOS restores and refreshes the Google SDK session. Production browser origins are denied unless `TRIPVENTORY_WEB_ALLOWED_ORIGINS` is configured explicitly.
+
+## External configuration
+
+### Google Sign-In
+
+Create OAuth client IDs in the same Google Cloud project and configure the consent screen:
+
+- **Web application:** add the exact production origin (for example `https://app.example.com`) to Authorized JavaScript origins. Put this ID in `GOOGLE_WEB_CLIENT_ID` and in `composeApp/src/wasmJsMain/resources/index.html`:
+  ```html
+  <meta name="google-signin-client_id" content="YOUR_WEB_OAUTH_CLIENT_ID.apps.googleusercontent.com">
+  ```
+- **Android:** register package `io.tripventory.app` and the SHA-1 fingerprints for every signing certificate (debug, internal release and production). Pass the Web client ID to the build as `GOOGLE_WEB_CLIENT_ID` or `-PgoogleWebClientId=...`; Credential Manager requests a Google ID token for that server client ID.
+- **iOS:** register bundle ID `io.tripventory.app`, then copy `iosApp/Tripventory/GoogleAuth.example.xcconfig` to `GoogleAuth.xcconfig` and set `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_REVERSED_CLIENT_ID`. The Swift host only bridges the Google SDK; the login screen and app state are Compose/Kotlin.
+- **Backend:** set `GOOGLE_OAUTH_CLIENT_IDS` to a comma-separated allowlist of Web/server OAuth client IDs accepted by the API, `GOOGLE_OAUTH_ISSUERS=https://accounts.google.com,accounts.google.com`, and optionally `GOOGLE_OAUTH_JWKS_URI` (default `https://www.googleapis.com/oauth2/v3/certs`).
+
+OAuth client IDs are public identifiers, not client secrets. Never commit service-account credentials or OAuth client secrets. The API verifies Google token signature, expiry, issuer and audience; it uses Google's `sub` as the external identity key and never uses the email address to merge accounts. Web and Android hold the ID token in memory and require a new sign-in after restart/expiry; iOS uses the native SDK restore/refresh flow. A persistent first-party refresh-token session is a separate future security slice.
+
+The local profile intentionally bypasses sign-in and uses a fixed development user. The browser build with an empty meta tag and Android/iOS builds with no client IDs also run in this local/demo mode; never deploy those builds against a public production API.
+
+### Flight schedules
+
+The AeroDataBox integration is optional and disabled by default. To enable it in a non-local environment:
+
+```bash
+TRIPVENTORY_AERODATABOX_ENABLED=true
+TRIPVENTORY_AERODATABOX_API_KEY=...
+TRIPVENTORY_AERODATABOX_BASE_URL=https://api.aerodatabox.com
+```
+
+The key must be supplied through the deployment secret manager, never committed to this repository or embedded into a client. Before activation, confirm that the selected AeroDataBox plan grants the intended application and display rights. A code adapter is not proof of a commercial data licence.
+
+## Test pyramid
+
+### Fast shared/domain tests
+
+```bash
+./gradlew :shared:jvmTest :composeApp:jvmTest
+```
+
+Covers temporal invariants, Kotest property checks with fixed seeds, the offline outbox model and FIFO sync behavior, Compose reducer transitions, and Ktor MockEngine contracts.
+
+### Backend unit and integration tests
+
+```bash
+./gradlew :backend:test
+```
+
+The Testcontainers suite starts a real Spring Boot server and PostgreSQL/PostGIS. It covers migrations, Google identity scoping, unauthorized production requests, airport catalogue, flight selection/lifecycle, timeline conflicts, CSV staging/commit/limits, visit propagation, collections, trip capture, offline mutation idempotency, request correlation and CORS.
+
+### Android device tests
+
+```bash
+./gradlew verifyAndroidBuild
+./gradlew verifyAndroidDevice
+```
+
+The instrumentation suite launches the actual Android host and shared Compose UI. It checks flight controls as well as the trip Record and retrospective city-entry controls. GPS recording is user-initiated and uses a foreground location service; precise location is required.
+
+### iOS / Xcode
+
+Open `iosApp/Tripventory.xcodeproj` in Xcode. The Xcode target runs `:composeApp:embedAndSignAppleFrameworkForXcode` before linking the shared Kotlin framework. Swift is only the app/bootstrap host; Core Location capture is implemented in Kotlin/Native. The XCUITest target checks that the shared Compose view launches.
+
+```bash
+./gradlew linkIosSimulator
+./gradlew verifyIosXcode
+```
+
+For background GPS capture, iOS requires the user to grant Always location access. Permission denial does not silently create a completed trip.
+
+### Browser E2E tests
+
+The one-command path starts PostGIS, the backend and the Compose Wasm server, installs the pinned Playwright browser, and runs Kotlin browser tests:
+
+```bash
+./gradlew runLocalWebE2E
+```
+
+Or run against already-started services:
+
+```bash
+./gradlew :e2eTest:installPlaywrightBrowsers
+./gradlew :e2eTest:test
+```
+
+The Chromium/Firefox/WebKit matrix covers flight search/selection/reload, historical trips, the absence of GPS capture on web, CSV preview/commit, visit creation, dynamic collection progress, validation, API conflicts, keyboard/accessibility names, mobile viewport layout and console/network failures. Failed tests retain screenshots, trace ZIPs, videos and server logs.
+
+### Gradle entry points
+
+```bash
+./gradlew verifyJvm             # shared, Compose and backend tests
+./gradlew verifyAndroidBuild    # Android debug APK
+./gradlew verifyAndroidDevice   # instrumentation tests on an attached device/emulator
+./gradlew linkIosSimulator      # Kotlin/Native simulator framework
+./gradlew verifyIosXcode        # Xcode app + simulator UI smoke test
+./gradlew runLocalWebE2E        # PostGIS + backend + Wasm + Playwright
+```
+
+CI runs JVM/PostGIS, Android emulator, Xcode simulator and Chromium/Firefox/WebKit jobs independently. Full instructions are in `docs/testing/TEST_STRATEGY.md` and `docs/testing/RUN_E2E_LOCALLY.md`.
+
+## Data and product boundaries
+
+- One flight is one flight segment. A multi-leg itinerary is represented by multiple flight records.
+- Selecting a schedule candidate creates `PLANNED`; it does not assert that the user flew.
+- CSV imports create `UNCONFIRMED`; they do not automatically become completed flights.
+- Manual corrections retain provenance and are protected by row-version checks and an audit log.
+- Airport arrival does not automatically imply a city or country visit.
+- Visit propagation happens only through explicit canonical relationships and enabled typed rules.
+- Collection progress is dynamic; historical achievement snapshots are not frozen.
+- Trips are records of travel already taken: ordered historical cities or an explicitly started GPS recording only.
+- No booking-email ingestion, passive GPS tracking, route planning, navigation, expense ledger or automatic AI deduplication is included in this slice.
+- Offline queue payloads contain requested edits, not access tokens. The queue is persisted by multiplatform settings; conflicts are retained until the user resolves or discards them.
+
+## Not in the currently defined implementation scope
+
+Achievements/badges, community/social features, Travel Wrapped, expense tracking, Gmail/booking-email ingestion and production GCP infrastructure have not been specified as implementable product slices. They are intentionally not presented as completed features.
+
+## Verification caveat
+
+This working environment has JDK 21 and some local static-check tooling, but it does not currently have a Gradle distribution, Docker daemon, Android SDK or Xcode. The latest Gradle bootstrap attempt tried both official distribution hosts but outbound DNS could not resolve either one. Repository tests and CI workflows are configured, but the pinned Gradle build, PostGIS integration suite, Wasm/Playwright matrix and native mobile builds have **not** been executed here. See `docs/implementation/BUILD_VERIFICATION.md` for the exact validation record.
+
+
+## Historical city entry: countries and distances
+
+The past-trip form is a travel-log entry tool, not a route planner. Search and add canonical cities in the order actually visited. Search matches names in every imported GeoNames language, while display names follow the device/browser locale. City search results show the linked country when the geography catalogue has that relationship. The saved trip returns its distinct country/territory list, and the Trips summary counts unique countries and dependent territories across saved city-based trips.
+
+For historical trips, the distance is an estimate calculated from the city coordinates with the Haversine formula. It is the great-circle distance between GeoNames populated-place points, not the actual road, ferry, cycling or walking distance. A missing coordinate leg is marked unavailable; the app never invents a value. GPS-recorded trips are different: they sum geodesic distances between ordered GPS samples. GPS country detection is not currently inferred.

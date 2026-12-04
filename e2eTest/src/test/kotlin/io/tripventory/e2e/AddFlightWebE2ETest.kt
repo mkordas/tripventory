@@ -1,0 +1,450 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Browser
+import com.microsoft.playwright.BrowserContext
+import com.microsoft.playwright.BrowserType
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.Playwright
+import com.microsoft.playwright.Route
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+
+/**
+ * Browser E2E for the actual Compose Multiplatform Wasm UI. Android and iOS reuse this same App()
+ * composable and shared reducer/API client; this suite verifies the shared UI flow through a real browser.
+ */
+class AddFlightWebE2ETest {
+    private lateinit var context: BrowserContext
+    private lateinit var page: Page
+    private var currentTestName = "unnamed"
+    private val pageErrors = mutableListOf<String>()
+    private val consoleErrors = mutableListOf<String>()
+    private val failedApiRequests = mutableListOf<String>()
+    private val serverErrorResponses = mutableListOf<String>()
+
+    @BeforeEach
+    fun openBrowserContext() {
+        resetDemoTravelData()
+        pageErrors.clear()
+        consoleErrors.clear()
+        failedApiRequests.clear()
+        serverErrorResponses.clear()
+        currentTestName = "add-flight-${System.nanoTime()}"
+        val artifacts = artifactsDirectory().resolve(currentTestName)
+        Files.createDirectories(artifacts.resolve("video"))
+        context = browser.newContext(
+            Browser.NewContextOptions()
+                .setViewportSize(1440, 1000)
+                .setLocale("en-GB")
+                .setTimezoneId("Europe/Warsaw")
+                .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
+                .setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE)
+                .setRecordVideoDir(artifacts.resolve("video"))
+        )
+        context.tracing().start(
+            com.microsoft.playwright.Tracing.StartOptions()
+                .setScreenshots(true)
+                .setSnapshots(true)
+                .setSources(true)
+        )
+        page = context.newPage()
+        attachBrowserDiagnostics(page, artifacts)
+    }
+
+    @AfterEach
+    fun closeBrowserContext() {
+        val artifacts = artifactsDirectory().resolve(currentTestName)
+        runCatching { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
+        runCatching { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
+        context.close()
+        assertTrue(pageErrors.isEmpty(), "Uncaught browser page errors: ${pageErrors.joinToString(" | ")}")
+        assertTrue(consoleErrors.isEmpty(), "Browser console errors: ${consoleErrors.joinToString(" | ")}")
+        assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
+        assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
+    }
+
+    @Test
+    fun `user searches airports selects flight and sees planned flight in travel log`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Collect the world.").waitFor()
+
+        page.getByLabel("Origin airport").fill("Kraków")
+        page.getByText("KRK · Kraków John Paul II International Airport").click()
+
+        page.getByLabel("Destination airport").fill("Frankfurt")
+        page.getByText("FRA · Frankfurt Airport").click()
+
+        page.getByLabel("Departure date").fill("2027-06-15")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Search flights")).click()
+
+        page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("DEMO DATA · Not a real flight schedule").waitFor()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Add TV1001 to my flights")).click()
+
+        page.getByText("Flight TV1001 added to your travel log").waitFor()
+        page.getByText("PLANNED", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertTrue(page.getByText("KRK → FRA").count() > 0)
+    }
+
+    @Test
+    fun `planned flight remains visible after a full browser reload`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByLabel("Origin airport").fill("KRK")
+        page.getByText("KRK · Kraków John Paul II International Airport").click()
+        page.getByLabel("Destination airport").fill("FRA")
+        page.getByText("FRA · Frankfurt Airport").click()
+        page.getByLabel("Departure date").fill("2027-06-15")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Search flights")).click()
+        page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Add TV1001 to my flights")).click()
+        page.getByText("Flight TV1001 added to your travel log").waitFor()
+
+        page.reload()
+        page.getByText("My flights").waitFor()
+        page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("PLANNED", Page.GetByTextOptions().setExact(true)).waitFor()
+    }
+
+    @Test
+    fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByLabel("Trip name").fill("Alpine ferry trip")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Car ▾")).click()
+        page.getByText("Ferry", Page.GetByTextOptions().setExact(true)).click()
+        page.getByLabel("From (YYYY-MM-DD)").fill("2026-07-01")
+        page.getByLabel("To (YYYY-MM-DD)").fill("2026-07-04")
+        page.getByLabel("Search a city you visited").fill("Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · France")).click()
+        page.getByLabel("Search a city you visited").fill("Frankfurt")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Frankfurt · Germany")).click()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Save past trip")).click()
+        page.getByText("Past trip saved").waitFor()
+        page.getByText("Ferry · Paris (France) → Frankfurt (Germany)").waitFor()
+        page.getByText("Countries: France, Germany").waitFor()
+        page.getByText("477.8 km · Haversine straight-line estimate between GeoNames place points, not road distance").waitFor()
+        page.getByText("2 countries · 477 known km").waitFor()
+    }
+
+    @Test
+    fun `walking is a selectable mode and is retained for a historical trip`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Car ▾")).click()
+        page.getByText("On foot", Page.GetByTextOptions().setExact(true)).click()
+        page.getByLabel("Trip name").fill("City walk")
+        page.getByLabel("From (YYYY-MM-DD)").fill("2026-10-10")
+        page.getByLabel("To (YYYY-MM-DD)").fill("2026-10-10")
+        page.getByLabel("Search a city you visited").fill("Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · France")).click()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Save past trip")).click()
+        page.getByText("Past trip saved").waitFor()
+        page.getByText("On foot · Paris · 2026-10-10 to 2026-10-10").waitFor()
+    }
+
+    @Test
+    fun `road trip web surface is retrospective only and does not offer GPS recording`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("No route planning or navigation.").waitFor()
+        val recordButton = page.getByRole(
+            com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Record GPS track")
+        )
+        org.junit.jupiter.api.Assertions.assertTrue(recordButton.isDisabled())
+        page.getByText("Add a past trip").waitFor()
+        page.getByLabel("Search a city you visited").waitFor()
+    }
+
+    @Test
+    fun `CSV import visit history and dynamic collection progress form one travel data flow`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+
+        val csv = """flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset
+AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europe/Berlin,+02:00
+"""
+        page.getByLabel("CSV content").fill(csv)
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Preview CSV")).click()
+        page.getByText("AB777", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Import 1 reviewed row(s)")).click()
+        page.getByText("COMMITTED", Page.GetByTextOptions().setExact(false)).waitFor()
+
+        page.getByLabel("Search a city, attraction or place").fill("Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Paris · CITY")).click()
+        page.getByLabel("Start date (YYYY-MM-DD)").fill("2025-11-10")
+        page.getByLabel("End date (same as start for exact day)").fill("2025-11-10")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Save visit")).click()
+        page.getByText("Visit saved").waitFor()
+        page.getByText("Paris · EXACT_DAY: 2025-11-10 to 2025-11-10").waitFor()
+
+        page.getByLabel("New collection").fill("Places I loved")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Create")).click()
+        page.getByText("Places I loved · 0/0 visited").waitFor()
+        page.getByLabel("Add a place").fill("Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · CITY")).click()
+        page.getByText("Places I loved · 1/1 visited").waitFor()
+    }
+
+    @Test
+    fun `no matching route shows a calm empty state`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByLabel("Origin airport").fill("FRA")
+        page.getByText("FRA · Frankfurt Airport").click()
+        page.getByLabel("Destination airport").fill("CDG")
+        page.getByText("CDG · Paris Charles de Gaulle Airport").click()
+        page.getByLabel("Departure date").fill("2027-06-15")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Search flights")).click()
+        page.getByText("No matching flights found. Try another date or route.").waitFor()
+    }
+
+    @Test
+    fun `API conflict is rendered as an actionable message`() = withFailureArtifact {
+        page.route("**/api/v1/flights") { route ->
+            if (route.request().method() == "POST") {
+                route.fulfill(
+                    Route.FulfillOptions()
+                        .setStatus(409)
+                        .setContentType("application/problem+json")
+                        .setBody("""{"title":"Data conflict","status":409,"detail":"This flight overlaps another activity in your timeline. Review the dates and times before adding it."}""")
+                )
+            } else {
+                route.resume()
+            }
+        }
+        page.navigate(webBaseUrl)
+        page.getByLabel("Origin airport").fill("KRK")
+        page.getByText("KRK · Kraków John Paul II International Airport").click()
+        page.getByLabel("Destination airport").fill("FRA")
+        page.getByText("FRA · Frankfurt Airport").click()
+        page.getByLabel("Departure date").fill("2027-06-15")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Search flights")).click()
+        page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Add TV1001 to my flights")).click()
+        page.getByText("This flight overlaps another activity in your timeline. Review the dates and times before adding it.").waitFor()
+    }
+
+    @Test
+    fun `same airport cannot be used for both ends of a flight`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByLabel("Origin airport").fill("KRK")
+        page.getByText("KRK · Kraków John Paul II International Airport").click()
+        page.getByLabel("Destination airport").fill("KRK")
+        page.getByText("KRK · Kraków John Paul II International Airport").click()
+        page.getByLabel("Departure date").fill("2027-06-15")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Search flights")).click()
+        page.getByText("Origin and destination must be different airports").waitFor()
+    }
+
+
+    @Test
+    fun `form controls expose accessible names and keyboard focus`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Collect the world.").waitFor()
+
+        val origin = page.getByLabel("Origin airport")
+        val destination = page.getByLabel("Destination airport")
+        val date = page.getByLabel("Departure date")
+        assertEquals(1, origin.count())
+        assertEquals(1, destination.count())
+        assertEquals(1, date.count())
+
+        origin.focus()
+        assertTrue(origin.evaluate("element => document.activeElement === element") as Boolean)
+        page.keyboard().press("Tab")
+        assertTrue(destination.evaluate("element => document.activeElement === element") as Boolean)
+        page.keyboard().press("Tab")
+        assertTrue(date.evaluate("element => document.activeElement === element") as Boolean)
+        page.keyboard().press("Tab")
+        assertTrue(page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Search flights")).isVisible)
+    }
+
+    @Test
+    fun `invalid calendar date is rejected in shared UI before HTTP request`() = withFailureArtifact {
+        var searchRequestCount = 0
+        page.route("**/api/v1/flights/search") { route ->
+            searchRequestCount++
+            route.resume()
+        }
+        page.navigate(webBaseUrl)
+        page.getByLabel("Origin airport").fill("KRK")
+        page.getByText("KRK · Kraków John Paul II International Airport").click()
+        page.getByLabel("Destination airport").fill("FRA")
+        page.getByText("FRA · Frankfurt Airport").click()
+        page.getByLabel("Departure date").fill("2027-02-29")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Search flights")).click()
+
+        page.getByText("Enter a valid departure date (YYYY-MM-DD)").waitFor()
+        assertEquals(0, searchRequestCount, "Invalid date must be rejected before the API is called")
+    }
+
+    @Test
+    fun `changing search criteria clears previously displayed candidates`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByLabel("Origin airport").fill("KRK")
+        page.getByText("KRK · Kraków John Paul II International Airport").click()
+        page.getByLabel("Destination airport").fill("FRA")
+        page.getByText("FRA · Frankfurt Airport").click()
+        page.getByLabel("Departure date").fill("2027-06-15")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Search flights")).click()
+
+        val oldCandidate = page.getByText("TV1001", Page.GetByTextOptions().setExact(true))
+        oldCandidate.waitFor()
+        page.getByLabel("Departure date").fill("2027-06-16")
+
+        oldCandidate.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        assertEquals(0, oldCandidate.count(), "A candidate must not remain visible after its search criteria change")
+    }
+
+    @Test
+    fun `shared UI remains usable at a mobile viewport`() = withFailureArtifact {
+        val artifacts = artifactsDirectory().resolve(currentTestName)
+        runCatching {
+            context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("desktop-context-trace.zip")))
+        }
+        context.close()
+        Files.createDirectories(artifacts.resolve("video"))
+        context = browser.newContext(
+            Browser.NewContextOptions()
+                .setViewportSize(390, 844)
+                .setLocale("en-GB")
+                .setTimezoneId("Europe/Warsaw")
+                .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
+                .setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE)
+                .setRecordVideoDir(artifacts.resolve("video"))
+        )
+        context.tracing().start(com.microsoft.playwright.Tracing.StartOptions().setScreenshots(true).setSnapshots(true))
+        page = context.newPage()
+        attachBrowserDiagnostics(page, artifacts)
+        page.navigate(webBaseUrl)
+        page.getByText("Collect the world.").waitFor()
+        val addFlightButton = page.getByText("Add a flight")
+        assertTrue(addFlightButton.isVisible)
+        val searchButton = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Search flights"))
+        assertTrue(searchButton.isVisible)
+        val documentWidth = (page.evaluate("document.documentElement.scrollWidth") as Number).toInt()
+        assertTrue(documentWidth <= 390, "The shared UI must not overflow a 390px mobile viewport (document width: $documentWidth)")
+    }
+
+    private fun resetDemoTravelData() {
+        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/reset"))
+            .timeout(Duration.ofSeconds(5))
+            .POST(HttpRequest.BodyPublishers.noBody())
+            .build()
+        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding())
+        assertEquals(204, response.statusCode(), "E2E test isolation endpoint must clear the local demo user's travel data")
+    }
+
+    private fun attachBrowserDiagnostics(targetPage: Page, artifacts: Path) {
+        targetPage.onPageError { errorMessage ->
+            pageErrors += errorMessage
+            Files.writeString(artifacts.resolve("page-errors.log"), errorMessage + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
+        }
+        targetPage.onConsoleMessage { message ->
+            if (message.type() == "error") {
+                consoleErrors += message.text()
+                Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
+            }
+        }
+        targetPage.onRequestFailed { request ->
+            if (request.url().contains("/api/")) {
+                val detail = "${request.method()} ${request.url()}: ${request.failure()}"
+                failedApiRequests += detail
+                Files.writeString(artifacts.resolve("failed-api-requests.log"), detail + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
+            }
+        }
+        targetPage.onResponse { response ->
+            if (response.url().contains("/api/") && response.status() >= 500) {
+                val detail = "${response.status()} ${response.request().method()} ${response.url()}"
+                serverErrorResponses += detail
+                Files.writeString(artifacts.resolve("api-5xx-responses.log"), detail + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
+            }
+        }
+    }
+
+    private fun withFailureArtifact(block: () -> Unit) {
+        try {
+            block()
+        } catch (failure: Throwable) {
+            runCatching { page.screenshot(Page.ScreenshotOptions().setFullPage(true).setPath(artifactsDirectory().resolve(currentTestName).resolve("failure.png"))) }
+            throw failure
+        }
+    }
+
+    private fun artifactsDirectory(): Path = Paths.get(
+        System.getProperty("tripventory.e2e.artifacts", "build/e2e-artifacts")
+    ).toAbsolutePath().normalize()
+
+    companion object {
+        private lateinit var playwright: Playwright
+        private lateinit var browser: Browser
+        private val webBaseUrl = System.getProperty("tripventory.web.baseUrl", "http://127.0.0.1:8080")
+        private val backendBaseUrl = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
+
+        @JvmStatic
+        @BeforeAll
+        fun launchBrowser() {
+            playwright = Playwright.create()
+            val executable = System.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
+            val options = BrowserType.LaunchOptions().setHeadless(true)
+            if (!executable.isNullOrBlank()) options.setExecutablePath(Paths.get(executable))
+            if (System.getProperty("os.name").lowercase().contains("linux") &&
+                System.getProperty("user.name") == "root" &&
+                (System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium").equals("chromium", ignoreCase = true)
+            ) {
+                options.setArgs(listOf("--no-sandbox", "--disable-dev-shm-usage"))
+            }
+            browser = browserType(playwright, System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium").launch(options)
+        }
+
+        private fun browserType(playwright: Playwright, name: String): BrowserType = when (name.lowercase()) {
+            "chromium" -> playwright.chromium()
+            "firefox" -> playwright.firefox()
+            "webkit" -> playwright.webkit()
+            else -> error("Unsupported E2E browser '$name'. Use chromium, firefox or webkit.")
+        }
+
+        @JvmStatic
+        @AfterAll
+        fun closeBrowser() {
+            if (::browser.isInitialized) browser.close()
+            if (::playwright.isInitialized) playwright.close()
+        }
+    }
+}

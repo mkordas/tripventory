@@ -1,0 +1,4 @@
+// Copy these values into GoogleAuth.xcconfig. Register the iOS app using bundle ID io.tripventory.app.
+GOOGLE_IOS_CLIENT_ID = YOUR_IOS_OAUTH_CLIENT_ID.apps.googleusercontent.com
+GOOGLE_WEB_CLIENT_ID = YOUR_WEB_OAUTH_CLIENT_ID.apps.googleusercontent.com
+GOOGLE_IOS_REVERSED_CLIENT_ID = com.googleusercontent.apps.YOUR_IOS_OAUTH_CLIENT_ID

@@ -1,0 +1,36 @@
+package io.tripventory.countries.api
+
+import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.identity.CurrentUserProvider
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Size
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+@RequestMapping("/api/v1/countries")
+class CountryController(
+    private val catalog: CountryCatalogService,
+    private val currentUser: CurrentUserProvider
+) {
+    @GetMapping
+    fun progress(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
+        catalog.progress(currentUser.requireUserId(), acceptLanguage)
+
+    @PutMapping("/preferences")
+    fun updatePreferences(
+        @Valid @RequestBody request: CountryCategoryPreferenceRequest,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = catalog.updateIncludedCategories(
+        currentUser.requireUserId(), request.includedCategoryCodes, request.countWesternSaharaCityVisits, acceptLanguage
+    )
+}
+
+data class CountryCategoryPreferenceRequest(
+    @field:Size(max = 32) val includedCategoryCodes: Set<String>,
+    val countWesternSaharaCityVisits: Boolean? = null
+)

@@ -1,0 +1,58 @@
+package io.tripventory.visits.api
+
+import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.visits.application.CreateVisitCommand
+import io.tripventory.visits.application.VisitEpisodeService
+import io.tripventory.visits.domain.VisitDatePrecision
+import io.tripventory.visits.domain.VisitSource
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Size
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.bind.annotation.RestController
+import java.time.LocalDate
+import java.util.UUID
+
+@RestController
+@RequestMapping("/api/v1/visits")
+class VisitController(private val visits: VisitEpisodeService, private val currentUser: CurrentUserProvider) {
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    fun create(
+        @Valid @RequestBody request: CreateVisitRequest,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = visits.create(
+        currentUser.requireUserId(), CreateVisitCommand(
+            request.geoEntityId, request.precision, request.startsOn, request.endsOn,
+            request.stayGroupId, request.parentEpisodeId, request.notes, VisitSource.MANUAL_USER
+        )
+    ).let { it.toResponse(visits.placeName(it.geoEntityId, acceptLanguage ?: "en")) }
+
+    @GetMapping
+    fun list(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
+        visits.list(currentUser.requireUserId()).map { it.toResponse(visits.placeName(it.geoEntityId, acceptLanguage ?: "en")) }
+}
+
+data class CreateVisitRequest(
+    val geoEntityId: UUID,
+    val precision: VisitDatePrecision,
+    val startsOn: LocalDate,
+    val endsOn: LocalDate,
+    val stayGroupId: UUID? = null,
+    val parentEpisodeId: UUID? = null,
+    @field:Size(max = 2000) val notes: String? = null,
+)
+
+data class VisitEpisodeResponse(
+    val id: UUID, val activityId: UUID, val geoEntityId: UUID, val placeName: String,
+    val precision: VisitDatePrecision, val startsOn: LocalDate, val endsOn: LocalDate,
+    val stayGroupId: UUID?, val parentEpisodeId: UUID?, val source: VisitSource, val notes: String?, val rowVersion: Long
+)
+private fun io.tripventory.visits.domain.VisitEpisode.toResponse(placeName: String) = VisitEpisodeResponse(
+    id, activityId, geoEntityId, placeName, precision, startsOn, endsOn, stayGroupId, parentEpisodeId, source, notes, rowVersion
+)

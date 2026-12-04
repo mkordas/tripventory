@@ -1,0 +1,126 @@
+package io.tripventory.compose
+
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.ServerResponseException
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.client.request.header
+import io.ktor.http.contentType
+import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.api.ApiProblemDto
+import io.tripventory.shared.api.AirportDto
+import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.FlightCandidateDto
+import io.tripventory.shared.api.FlightCorrectionRequestDto
+import io.tripventory.shared.api.FlightSearchRequest
+import io.tripventory.shared.api.SelectFlightRequest
+import kotlinx.serialization.json.Json
+
+interface FlightApi {
+    suspend fun searchAirports(query: String): List<AirportDto>
+    suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto>
+    suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto
+    suspend fun myFlights(): List<FlightActivityDto>
+    suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto)
+}
+
+fun interface AccessTokenProvider {
+    suspend fun accessTokenOrNull(): String?
+}
+
+class KtorFlightApi(
+    private val http: HttpClient,
+    private val baseUrl: String,
+    private val accessTokens: AccessTokenProvider? = null,
+    private val languageTag: String = "en"
+) : FlightApi {
+    private suspend fun accessToken() = accessTokens?.accessTokenOrNull()
+    override suspend fun searchAirports(query: String): List<AirportDto> = call {
+        val token = accessToken()
+        http.get("$baseUrl/api/v1/airports") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            header(HttpHeaders.AcceptLanguage, languageTag)
+            parameter("query", query)
+            parameter("limit", 8)
+        }.body()
+    }
+
+    override suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto> = call {
+        val token = accessToken()
+        http.post("$baseUrl/api/v1/flights/search") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            header(HttpHeaders.AcceptLanguage, languageTag)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto = call {
+        val token = accessToken()
+        http.post("$baseUrl/api/v1/flights") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            header(HttpHeaders.AcceptLanguage, languageTag)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun myFlights(): List<FlightActivityDto> = call {
+        val token = accessToken()
+        http.get("$baseUrl/api/v1/flights") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            header(HttpHeaders.AcceptLanguage, languageTag)
+        }.body()
+    }
+
+    override suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto) = call {
+        val token = accessToken()
+        http.patch("$baseUrl/api/v1/flights/$flightId") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            header(HttpHeaders.AcceptLanguage, languageTag)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+        Unit
+    }
+
+    private suspend fun <T> call(block: suspend () -> T): T = try {
+        block()
+    } catch (error: ClientRequestException) {
+        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+    } catch (error: ServerResponseException) {
+        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+    }
+
+    private fun parseProblem(body: String, fallback: String): String = runCatching {
+        Json.decodeFromString<ApiProblemDto>(body).detail?.takeIf { it.isNotBlank() }
+    }.getOrNull() ?: fallback
+
+    companion object {
+        fun create(accessTokens: AccessTokenProvider? = null, languageTag: String = platformLanguageTag()): KtorFlightApi {
+            val json = Json {
+                ignoreUnknownKeys = true
+                explicitNulls = false
+                isLenient = false
+            }
+            val http = HttpClient {
+                expectSuccess = true
+                install(ContentNegotiation) { json(json) }
+            }
+            return KtorFlightApi(http, platformApiBaseUrl(), accessTokens, languageTag)
+        }
+    }
+}
+
+class ApiCallException(val statusCode: Int, override val message: String) : RuntimeException(message)
+
+expect fun platformApiBaseUrl(): String

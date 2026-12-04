@@ -1,0 +1,64 @@
+package io.tripventory.shared.offline
+
+import kotlinx.coroutines.runBlocking
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class OfflineSyncEngineTest {
+    @Test
+    fun `sync stops at the first conflict and preserves later mutations in FIFO`() = runBlocking {
+        val first = mutation("123e4567-e89b-42d3-a456-426614174000", 1)
+        val second = mutation("123e4567-e89b-42d3-a456-426614174001", 2)
+        val third = mutation("123e4567-e89b-42d3-a456-426614174002", 3)
+        val store = FakeStore(mutableListOf(first, second, third))
+        val sent = mutableListOf<String>()
+        val engine = OfflineSyncEngine(store, MutationTransport { mutation ->
+            sent += mutation.clientMutationId
+            if (mutation == first) MutationSendResult.Applied
+            else MutationSendResult.Conflict("version conflict")
+        })
+
+        val result = engine.syncOnce()
+
+        assertEquals(listOf(first.clientMutationId, second.clientMutationId), sent)
+        assertEquals(1, result.applied)
+        assertEquals(1, result.conflicts)
+        assertEquals(2, result.remaining)
+        assertEquals(MutationState.CONFLICT, store.items.first().state)
+        assertEquals(third.clientMutationId, store.items.last().clientMutationId)
+    }
+
+    @Test
+    fun `previously conflicted head blocks all later sends until explicit resolution`() = runBlocking {
+        val conflicted = mutation("123e4567-e89b-42d3-a456-426614174010", 1).copy(state = MutationState.CONFLICT)
+        val later = mutation("123e4567-e89b-42d3-a456-426614174011", 2)
+        val store = FakeStore(mutableListOf(conflicted, later))
+        var sendCount = 0
+        val result = OfflineSyncEngine(store, MutationTransport {
+            sendCount++
+            MutationSendResult.Applied
+        }).syncOnce()
+
+        assertEquals(0, sendCount)
+        assertEquals(0, result.applied)
+        assertEquals(2, result.remaining)
+    }
+
+    private fun mutation(id: String, timestamp: Long) = PendingMutation(
+        clientMutationId = id,
+        mutationType = "ROAD_TRIP_TRACK_APPEND",
+        payloadJson = "{\"roadTripTrackAppend\":{\"tripId\":\"trip\",\"points\":[]}}",
+        createdAtEpochMillis = timestamp
+    )
+
+    private class FakeStore(val items: MutableList<PendingMutation>) : PendingMutationStore {
+        override suspend fun pending(): List<PendingMutation> = items.toList()
+        override suspend fun remove(clientMutationId: String) {
+            items.removeAll { it.clientMutationId == clientMutationId }
+        }
+        override suspend fun markConflict(clientMutationId: String, message: String) {
+            val index = items.indexOfFirst { it.clientMutationId == clientMutationId }
+            if (index >= 0) items[index] = items[index].copy(state = MutationState.CONFLICT, conflictMessage = message)
+        }
+    }
+}

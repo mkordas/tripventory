@@ -1,0 +1,83 @@
+package io.tripventory.geography.infrastructure.jdbc
+
+import io.tripventory.geography.application.AirportCatalog
+import io.tripventory.geography.domain.Airport
+import io.tripventory.geography.api.LanguagePreferences
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Repository
+import java.util.UUID
+
+@Repository
+class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
+    override fun findByIataCode(iataCode: String): Airport? = jdbc.query(
+        selectSql(LanguagePreferences.fromAcceptLanguage("en")) + " WHERE upper(trim(a.current_iata_code)) = ?",
+        { rs, _ -> mapAirport(rs) }, iataCode
+    ).firstOrNull()
+
+    override fun search(query: String, limit: Int, languageTag: String): List<Airport> {
+        val language = LanguagePreferences.fromAcceptLanguage(languageTag)
+        val pattern = "%$query%"
+        return jdbc.query(
+            selectSql(language) + """
+                 WHERE e.lifecycle_status IN ('ACTIVE', 'HISTORICAL', 'CLOSED')
+                   AND (
+                       e.canonical_name ILIKE ? OR a.current_iata_code ILIKE ? OR a.current_icao_code ILIKE ?
+                       OR city.canonical_name ILIKE ? OR country.canonical_name ILIKE ?
+                       OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND n.name ILIKE ?)
+                       OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = city.id AND n.name ILIKE ?)
+                       OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = country.id AND n.name ILIKE ?)
+                   )
+                 ORDER BY CASE WHEN upper(trim(a.current_iata_code)) = upper(?) THEN 0 ELSE 1 END,
+                          e.canonical_name
+                 LIMIT ?
+            """.trimIndent(),
+            { rs, _ -> mapAirport(rs) },
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+            pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern, query, limit
+        )
+    }
+
+    private fun selectSql(language: LanguagePreferences) = """
+        SELECT e.id, a.current_iata_code, a.current_icao_code,
+               COALESCE(airport_label.name, e.canonical_name) AS canonical_name,
+               COALESCE(city_label.name, city.canonical_name) AS city_name,
+               COALESCE(country_label.name, country.canonical_name) AS country_name,
+               a.latitude, a.longitude, e.lifecycle_status, a.timezone_id
+          FROM airport_detail a
+          JOIN geo_entity e ON e.id = a.geo_entity_id
+          LEFT JOIN geo_entity city ON city.id = a.city_geo_entity_id
+          LEFT JOIN geo_entity country ON country.id = a.country_geo_entity_id
+          LEFT JOIN LATERAL (
+              SELECT n.name FROM geo_entity_name n
+               WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN ('${language.exactTag}', '${language.baseTag}', 'en')
+               ORDER BY CASE lower(n.language_tag) WHEN '${language.exactTag}' THEN 0 WHEN '${language.baseTag}' THEN 1 ELSE 2 END,
+                        n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
+          ) airport_label ON TRUE
+          LEFT JOIN LATERAL (
+              SELECT n.name FROM geo_entity_name n
+               WHERE n.geo_entity_id = city.id AND lower(n.language_tag) IN ('${language.exactTag}', '${language.baseTag}', 'en')
+               ORDER BY CASE lower(n.language_tag) WHEN '${language.exactTag}' THEN 0 WHEN '${language.baseTag}' THEN 1 ELSE 2 END,
+                        n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
+          ) city_label ON TRUE
+          LEFT JOIN LATERAL (
+              SELECT n.name FROM geo_entity_name n
+               WHERE n.geo_entity_id = country.id AND lower(n.language_tag) IN ('${language.exactTag}', '${language.baseTag}', 'en')
+               ORDER BY CASE lower(n.language_tag) WHEN '${language.exactTag}' THEN 0 WHEN '${language.baseTag}' THEN 1 ELSE 2 END,
+                        n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
+          ) country_label ON TRUE
+    """.trimIndent()
+
+    private fun mapAirport(rs: java.sql.ResultSet) = Airport(
+        geoEntityId = rs.getObject("id", UUID::class.java),
+        iataCode = rs.getString("current_iata_code")?.trim()?.takeIf(String::isNotBlank),
+        icaoCode = rs.getString("current_icao_code")?.trim(),
+        name = rs.getString("canonical_name"),
+        cityName = rs.getString("city_name"),
+        countryName = rs.getString("country_name"),
+        latitude = rs.getObject("latitude", java.lang.Double::class.java)?.toDouble(),
+        longitude = rs.getObject("longitude", java.lang.Double::class.java)?.toDouble(),
+        lifecycleStatus = rs.getString("lifecycle_status"),
+        timeZoneId = rs.getString("timezone_id")
+    )
+}

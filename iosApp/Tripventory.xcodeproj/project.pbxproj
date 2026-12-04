@@ -1,0 +1,312 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000201 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000202 /* InfoPlist.strings */; };
+		A10000000000000000000001 /* TripventoryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* TripventoryApp.swift */; };
+		A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000012 /* TripventoryLaunchTests.swift */; };
+		A10000000000000000000152 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000151 /* GoogleSignIn */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A10000000000000000000031 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000040 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000050;
+			remoteInfo = Tripventory;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000203 /* InfoPlist.strings (de) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A10000000000000000000204 /* InfoPlist.strings (es) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A10000000000000000000205 /* InfoPlist.strings (fr) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A10000000000000000000206 /* InfoPlist.strings (it) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A10000000000000000000207 /* InfoPlist.strings (pl) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A10000000000000000000208 /* InfoPlist.strings (pt) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt"; path = "pt.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		A10000000000000000000011 /* TripventoryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripventoryApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000012 /* TripventoryLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripventoryLaunchTests.swift; sourceTree = "<group>"; };
+		A10000000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000016 /* Info-Debug.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Debug.plist"; sourceTree = "<group>"; };
+		A10000000000000000000153 /* GoogleAuth.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "GoogleAuth.xcconfig"; sourceTree = "<group>"; };
+		A10000000000000000000154 /* GoogleAuth.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "GoogleAuth.example.xcconfig"; sourceTree = "<group>"; };
+		A10000000000000000000014 /* Tripventory.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tripventory.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000015 /* TripventoryUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TripventoryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000061 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000062 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000202 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A10000000000000000000203 /* InfoPlist.strings (de) */,
+				A10000000000000000000204 /* InfoPlist.strings (es) */,
+				A10000000000000000000205 /* InfoPlist.strings (fr) */,
+				A10000000000000000000206 /* InfoPlist.strings (it) */,
+				A10000000000000000000207 /* InfoPlist.strings (pl) */,
+				A10000000000000000000208 /* InfoPlist.strings (pt) */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000070 = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000071 /* Tripventory */,
+				A10000000000000000000072 /* TripventoryUITests */,
+				A10000000000000000000073 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000071 /* Tripventory */ = {
+			isa = PBXGroup;
+			path = Tripventory;
+			sourceTree = "<group>";
+			children = (
+				A10000000000000000000011 /* TripventoryApp.swift */,
+				A10000000000000000000013 /* Info.plist */,
+				A10000000000000000000016 /* Info-Debug.plist */,
+				A10000000000000000000153 /* GoogleAuth.xcconfig */,
+				A10000000000000000000154 /* GoogleAuth.example.xcconfig */,
+				A10000000000000000000202 /* InfoPlist.strings */,
+			);
+		};
+		A10000000000000000000072 /* TripventoryUITests */ = {
+			isa = PBXGroup;
+			path = TripventoryUITests;
+			sourceTree = "<group>";
+			children = (
+				A10000000000000000000012 /* TripventoryLaunchTests.swift */,
+			);
+		};
+		A10000000000000000000073 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+			children = (
+				A10000000000000000000014 /* Tripventory.app */,
+				A10000000000000000000015 /* TripventoryUITests.xctest */,
+			);
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000050 /* Tripventory */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000080 /* Build configuration list for PBXNativeTarget Tripventory */;
+			buildPhases = (
+				A10000000000000000000063 /* Compile Kotlin Framework */,
+				A10000000000000000000064 /* Sources */,
+				A10000000000000000000061 /* Frameworks */,
+				A10000000000000000000065 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Tripventory;
+			productName = Tripventory;
+			productReference = A10000000000000000000014 /* Tripventory.app */;
+			packageProductDependencies = (A10000000000000000000151 /* GoogleSignIn */,);
+			productType = "com.apple.product-type.application";
+		};
+		A10000000000000000000051 /* TripventoryUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000081 /* Build configuration list for PBXNativeTarget TripventoryUITests */;
+			buildPhases = (
+				A10000000000000000000066 /* Sources */,
+				A10000000000000000000062 /* Frameworks */,
+				A10000000000000000000067 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = (
+				A10000000000000000000032 /* PBXTargetDependency */,
+			);
+			name = TripventoryUITests;
+			productName = TripventoryUITests;
+			productReference = A10000000000000000000015 /* TripventoryUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000040 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					A10000000000000000000050 = {CreatedOnToolsVersion = 27.0; };
+					A10000000000000000000051 = {CreatedOnToolsVersion = 27.0; TestTargetID = A10000000000000000000050; };
+				};
+			};
+			buildConfigurationList = A10000000000000000000082 /* Build configuration list for PBXProject */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base, de, es, fr, it, pl, "pt",);
+			mainGroup = A10000000000000000000070;
+			productRefGroup = A10000000000000000000073 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			packageReferences = (A10000000000000000000150 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,);
+			targets = (
+				A10000000000000000000050 /* Tripventory */,
+				A10000000000000000000051 /* TripventoryUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000065 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000201 /* InfoPlist.strings in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000067 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A10000000000000000000063 /* Compile Kotlin Framework */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputFileListPaths = ();
+			inputPaths = ();
+			name = "Compile Kotlin Framework";
+			outputFileListPaths = ();
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :composeApp:embedAndSignAppleFrameworkForXcode\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10000000000000000000064 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* TripventoryApp.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000066 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A10000000000000000000032 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A10000000000000000000050 /* Tripventory */; targetProxy = A10000000000000000000031 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A10000000000000000000150 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = { kind = upToNextMajorVersion; minimumVersion = 10.1.0; };
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A10000000000000000000151 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000150 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+/* End XCSwiftPackageProductDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A10000000000000000000101 /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			};
+			name = Debug;
+		};
+		A10000000000000000000102 /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			};
+			name = Release;
+		};
+		A10000000000000000000103 /* App Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000153 /* GoogleAuth.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 11;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Tripventory/Info-Debug.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				MARKETING_VERSION = 0.10.2;
+				OTHER_LDFLAGS = ("$(inherited)", "-framework", ComposeApp,);
+				PRODUCT_BUNDLE_IDENTIFIER = io.tripventory.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A10000000000000000000104 /* App Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000153 /* GoogleAuth.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 11;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Tripventory/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				MARKETING_VERSION = 0.10.2;
+				OTHER_LDFLAGS = ("$(inherited)", "-framework", ComposeApp,);
+				PRODUCT_BUNDLE_IDENTIFIER = io.tripventory.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A10000000000000000000105 /* UI Tests Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.tripventory.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Tripventory;
+			};
+			name = Debug;
+		};
+		A10000000000000000000106 /* UI Tests Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.tripventory.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Tripventory;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000080 /* App build configurations */ = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000103 /* App Debug */, A10000000000000000000104 /* App Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000081 /* UI Tests build configurations */ = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000105 /* UI Tests Debug */, A10000000000000000000106 /* UI Tests Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000082 /* Project build configurations */ = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000101 /* Project Debug */, A10000000000000000000102 /* Project Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = A10000000000000000000040 /* Project object */;
+}

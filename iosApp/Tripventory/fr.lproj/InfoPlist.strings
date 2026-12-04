@@ -1,0 +1,2 @@
+"NSLocationWhenInUseUsageDescription" = "Tripventory enregistre votre trajet uniquement lorsque vous appuyez sur Enregistrer.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Tripventory poursuit l’enregistrement du trajet que vous avez explicitement démarré, même lorsque l’écran est verrouillé.";

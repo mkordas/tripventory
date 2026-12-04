@@ -1,0 +1,319 @@
+package io.tripventory.shared.api
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class AirportDto(
+    val geoEntityId: String,
+    val iataCode: String?,
+    val icaoCode: String?,
+    val name: String,
+    val cityName: String?,
+    val countryName: String?,
+    val lifecycleStatus: String
+) {
+    val displayName: String
+        get() = listOfNotNull(name, cityName, countryName, iataCode).distinct().joinToString(" · ")
+}
+
+@Serializable
+data class FlightSearchRequest(
+    val originIata: String,
+    val destinationIata: String,
+    val departureDate: String
+)
+
+@Serializable
+data class FlightTimeDto(
+    val localDateTime: String,
+    val timeZoneId: String,
+    val utcOffset: String,
+    val instantUtc: String
+)
+
+@Serializable
+data class FlightCandidateDto(
+    val providerCode: String,
+    val candidateId: String,
+    val flightNumber: String,
+    val marketingCarrierCode: String?,
+    val operatingCarrierCode: String?,
+    val originIata: String,
+    val destinationIata: String,
+    val scheduledDeparture: FlightTimeDto,
+    val scheduledArrival: FlightTimeDto,
+    val aircraftTypeCode: String?,
+    val dataQualityLabel: String
+)
+
+@Serializable
+data class SelectFlightRequest(
+    val providerCode: String,
+    val candidateId: String
+)
+
+@Serializable
+data class FlightActivityDto(
+    val id: String,
+    val status: String,
+    val flight: FlightCandidateDto,
+    val createdAt: String,
+    val rowVersion: Long = 0,
+    val actualDeparture: FlightTimeDto? = null,
+    val actualArrival: FlightTimeDto? = null,
+    val actualAircraftRegistration: String? = null,
+    val actualDestinationIata: String? = null
+)
+
+
+@Serializable
+data class FlightMomentInputDto(
+    val localDateTime: String,
+    val timeZoneId: String,
+    val utcOffset: String
+)
+
+@Serializable
+data class FlightCorrectionRequestDto(
+    val expectedVersion: Long,
+    val status: String? = null,
+    val actualDeparture: FlightMomentInputDto? = null,
+    val actualArrival: FlightMomentInputDto? = null,
+    val actualAircraftRegistration: String? = null,
+    val actualDestinationIata: String? = null
+)
+
+@Serializable
+data class ApiProblemDto(
+    val type: String? = null,
+    val title: String? = null,
+    val status: Int? = null,
+    val detail: String? = null,
+    val instance: String? = null
+)
+
+@Serializable
+data class PlaceDto(
+    val geoEntityId: String,
+    val entityType: String,
+    val name: String,
+    val lifecycleStatus: String,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val countryName: String? = null
+)
+
+@Serializable
+data class CountryCategoryProgressDto(
+    val code: String,
+    val nameKey: String,
+    val descriptionKey: String,
+    val totalCount: Int,
+    val visitedCount: Int,
+    val included: Boolean
+)
+
+@Serializable
+data class CountryItemDto(
+    val geoEntityId: String,
+    val name: String,
+    val isoAlpha2: String? = null,
+    val isoAlpha3: String? = null,
+    val mapKey: String,
+    val flagEmoji: String? = null,
+    val flagAssetKey: String? = null,
+    val mapLatitude: Double? = null,
+    val mapLongitude: Double? = null,
+    val categoryCodes: List<String> = emptyList(),
+    val visited: Boolean = false,
+    val lastVisitedOn: String? = null
+)
+
+@Serializable
+data class CountryProgressDto(
+    val visitedCount: Int,
+    val categoryProgress: List<CountryCategoryProgressDto>,
+    val countries: List<CountryItemDto>,
+    val countWesternSaharaCityVisits: Boolean = true
+)
+
+@Serializable
+data class UpdateCountryCategoryPreferencesDto(
+    val includedCategoryCodes: List<String>,
+    val countWesternSaharaCityVisits: Boolean? = null
+)
+
+@Serializable
+data class HistoricalCityStopRequestDto(
+    val geoEntityId: String,
+    val arrivalOn: String? = null,
+    val departureOn: String? = null,
+    val note: String? = null
+)
+
+@Serializable
+data class HistoricalRoadTripRequestDto(
+    val title: String,
+    val startsOn: String,
+    val endsOn: String,
+    val cityStops: List<HistoricalCityStopRequestDto>,
+    val notes: String? = null,
+    val travelMode: String = "CAR"
+)
+
+@Serializable
+data class StartRoadTripRecordingRequestDto(
+    val title: String,
+    val notes: String? = null,
+    val travelMode: String = "CAR"
+)
+
+@Serializable
+data class RoadTripTrackPointRequestDto(
+    val clientSampleId: String,
+    val sequenceNo: Long,
+    val recordedAt: String,
+    val latitude: Double,
+    val longitude: Double,
+    val accuracyMeters: Double,
+    val altitudeMeters: Double? = null,
+    val speedMetersPerSecond: Double? = null,
+    val headingDegrees: Double? = null
+)
+
+@Serializable
+data class AppendRoadTripPointsRequestDto(val points: List<RoadTripTrackPointRequestDto>)
+
+@Serializable
+data class RoadTripCityStopDto(
+    val id: String,
+    val ordinal: Int,
+    val geoEntityId: String,
+    val cityName: String,
+    val arrivalOn: String? = null,
+    val departureOn: String? = null,
+    val note: String? = null,
+    val countryNames: List<String> = emptyList()
+)
+
+@Serializable
+data class RoadTripTrackPointDto(
+    val id: String,
+    val clientSampleId: String,
+    val sequenceNo: Long,
+    val recordedAt: String,
+    val latitude: Double,
+    val longitude: Double,
+    val accuracyMeters: Double,
+    val altitudeMeters: Double? = null,
+    val speedMetersPerSecond: Double? = null,
+    val headingDegrees: Double? = null
+)
+
+@Serializable
+data class RoadTripDto(
+    val id: String,
+    val activityId: String,
+    val title: String,
+    val captureMode: String,
+    val status: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
+    val startedAt: String? = null,
+    val endedAt: String? = null,
+    val notes: String? = null,
+    val rowVersion: Long,
+    val createdAt: String,
+    val cityStops: List<RoadTripCityStopDto> = emptyList(),
+    val trackPointCount: Long = 0,
+    val lastSequenceNo: Long? = null,
+    val trackPoints: List<RoadTripTrackPointDto> = emptyList(),
+    val travelMode: String = "CAR",
+    val countriesVisited: List<String> = emptyList(),
+    val distanceKm: Double? = null,
+    val distanceDescription: String = "Unavailable"
+)
+
+@Serializable
+data class TrackAppendResultDto(
+    val accepted: Int,
+    val alreadyStored: Int,
+    val lastSequenceNo: Long? = null
+)
+
+@Serializable
+data class VisitEpisodeDto(
+    val id: String,
+    val activityId: String,
+    val geoEntityId: String,
+    val placeName: String,
+    val precision: String,
+    val startsOn: String,
+    val endsOn: String,
+    val stayGroupId: String? = null,
+    val parentEpisodeId: String? = null,
+    val source: String,
+    val notes: String? = null,
+    val rowVersion: Long
+)
+
+@Serializable
+data class CreateVisitRequestDto(
+    val geoEntityId: String,
+    val precision: String,
+    val startsOn: String,
+    val endsOn: String,
+    val stayGroupId: String? = null,
+    val parentEpisodeId: String? = null,
+    val notes: String? = null
+)
+
+@Serializable
+data class CollectionDto(
+    val id: String,
+    val name: String,
+    val description: String? = null,
+    val memberCount: Int,
+    val visitedCount: Int,
+    val createdAt: String
+)
+
+@Serializable
+data class CreateCollectionRequestDto(val name: String, val description: String? = null)
+
+@Serializable
+data class CollectionMemberDto(
+    val geoEntityId: String,
+    val entityType: String,
+    val name: String,
+    val visited: Boolean,
+    val addedAt: String
+)
+
+@Serializable
+data class CsvImportIssueDto(val code: String, val message: String)
+
+@Serializable
+data class CsvImportRowDto(
+    val rowNumber: Int,
+    val originalRow: String,
+    val state: String,
+    val issues: List<CsvImportIssueDto> = emptyList(),
+    val flightNumber: String? = null
+)
+
+@Serializable
+data class CsvImportPreviewDto(
+    val batchId: String,
+    val status: String,
+    val rows: List<CsvImportRowDto>
+)
+
+@Serializable
+data class CsvPreviewRequestDto(val csvText: String)
+
+@Serializable
+data class CsvRowDecisionDto(val rowNumber: Int, val keep: Boolean)
+
+@Serializable
+data class CsvReviewRequestDto(val decisions: List<CsvRowDecisionDto>)

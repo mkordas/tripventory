@@ -1,0 +1,2 @@
+"NSLocationWhenInUseUsageDescription" = "Tripventory registra il viaggio solo quando tocchi Registra.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Tripventory continua a registrare il viaggio che hai avviato esplicitamente anche quando lo schermo è bloccato.";

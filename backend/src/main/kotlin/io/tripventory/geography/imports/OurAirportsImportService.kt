@@ -1,0 +1,173 @@
+package io.tripventory.geography.imports
+
+import io.tripventory.imports.domain.Rfc4180Parser
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.nio.charset.StandardCharsets
+import java.util.UUID
+
+data class AirportImportSummary(val processedRows: Int, val importedAirports: Int, val skippedRows: Int, val skippedDuplicateIata: Int)
+
+/**
+ * Ingests the public-domain OurAirports CSV by its stable `ident`; it never merges entities.
+ * timezone_id is optional in enriched CSVs because the upstream airports.csv does not provide it.
+ * If absent, the airport remains usable in autocomplete but schedule search fails closed.
+ */
+@Service
+class OurAirportsImportService(private val jdbc: JdbcTemplate) {
+    @Transactional
+    fun import(csv: String): AirportImportSummary {
+        require(csv.length <= 50_000_000) { "Airport catalogue CSV exceeds 50 MB" }
+        val records = Rfc4180Parser.parse(csv)
+        require(records.size >= 2) { "Airport CSV must contain a header and data" }
+        val headers = records.first().values.map { it.trim().lowercase() }
+        val required = setOf("ident", "type", "name", "latitude_deg", "longitude_deg", "iso_country", "municipality", "iata_code")
+        val missing = required - headers.toSet()
+        require(missing.isEmpty()) { "Airport CSV is missing columns: ${missing.joinToString(", ")}" }
+        val index = headers.withIndex().associate { it.value to it.index }
+        fun CsvRowValue(record: io.tripventory.imports.domain.CsvRecord, key: String): String = record.values.getOrNull(index[key] ?: -1)?.trim().orEmpty()
+        var imported = 0
+        var skipped = 0
+        var duplicateIata = 0
+        val dataRows = records.drop(1)
+        dataRows.forEach { row ->
+            val ident = CsvRowValue(row, "ident")
+            val name = CsvRowValue(row, "name")
+            val type = CsvRowValue(row, "type")
+            val latitude = CsvRowValue(row, "latitude_deg").toDoubleOrNull()
+            val longitude = CsvRowValue(row, "longitude_deg").toDoubleOrNull()
+            if (ident.isBlank() || name.isBlank() || latitude == null || longitude == null || latitude !in -90.0..90.0 || longitude !in -180.0..180.0) {
+                skipped++; return@forEach
+            }
+            val iataCandidate = CsvRowValue(row, "iata_code").uppercase().takeIf { it.matches(Regex("[A-Z0-9]{3}")) }
+            val airportId = UUID.nameUUIDFromBytes("OURAIRPORTS:$ident".toByteArray(StandardCharsets.UTF_8))
+            val duplicate = iataCandidate?.let { code ->
+                jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM airport_detail WHERE current_iata_code = ? AND geo_entity_id <> ?)", Boolean::class.java, code, airportId) ?: false
+            } ?: false
+            val iata = if (duplicate) null else iataCandidate
+            if (duplicate) duplicateIata++
+
+            val countryCode = CsvRowValue(row, "iso_country").uppercase().takeIf { it.matches(Regex("[A-Z]{2}")) }
+            val countryId = countryCode?.let { code -> jdbc.query(
+                "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ?", { rs, _ -> rs.getObject(1, UUID::class.java) }, code
+            ).firstOrNull() }
+            val municipality = CsvRowValue(row, "municipality").takeIf(String::isNotBlank)
+            val matchedGeoNamesCityId = if (municipality != null && countryId != null) {
+                findGeoNamesCity(municipality, countryId, latitude, longitude)
+            } else null
+            val cityId = if (matchedGeoNamesCityId != null) {
+                matchedGeoNamesCityId
+            } else if (municipality != null && countryCode != null) {
+                // Keep a clearly source-scoped fallback only if GeoNames has no exact
+                // country-scoped name match. A later OurAirports import can upgrade this link.
+                val cityKey = "OURAIRPORTS_CITY:$countryCode:${municipality.lowercase()}"
+                UUID.nameUUIDFromBytes(cityKey.toByteArray(StandardCharsets.UTF_8)).also { id ->
+                    jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'CITY', ?) ON CONFLICT (id) DO NOTHING", id, municipality)
+                    jdbc.update("INSERT INTO city_detail(geo_entity_id, settlement_kind) VALUES (?, 'CITY') ON CONFLICT (geo_entity_id) DO NOTHING", id)
+                    jdbc.update("INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'OURAIRPORTS_CITY', ?, 'OURAIRPORTS') ON CONFLICT (id) DO NOTHING",
+                        UUID.nameUUIDFromBytes("$cityKey:IDENT".toByteArray()), id, "$countryCode:${municipality.lowercase()}")
+                }
+            } else null
+            val lifecycle = if (type.equals("closed", true)) "CLOSED" else "ACTIVE"
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', ?, ?) ON CONFLICT (id) DO NOTHING", airportId, name, lifecycle)
+            val icao = CsvRowValue(row, "gps_code").uppercase().takeIf { it.matches(Regex("[A-Z0-9]{4}")) }
+            val timeZone = CsvRowValue(row, "timezone_id").takeIf { it.isNotBlank() }
+            val previousCityId = jdbc.query(
+                "SELECT city_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, airportId
+            ).firstOrNull()
+            jdbc.update(
+                """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, city_geo_entity_id,
+                       country_geo_entity_id, latitude, longitude, timezone_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT (geo_entity_id) DO UPDATE SET
+                       current_iata_code = COALESCE(airport_detail.current_iata_code, EXCLUDED.current_iata_code),
+                       current_icao_code = COALESCE(airport_detail.current_icao_code, EXCLUDED.current_icao_code),
+                       city_geo_entity_id = CASE
+                           WHEN EXISTS (SELECT 1 FROM geo_entity_identifier old_city_ref
+                                         WHERE old_city_ref.geo_entity_id = airport_detail.city_geo_entity_id
+                                           AND old_city_ref.identifier_type = 'OURAIRPORTS_CITY')
+                           THEN COALESCE(EXCLUDED.city_geo_entity_id, airport_detail.city_geo_entity_id)
+                           ELSE COALESCE(airport_detail.city_geo_entity_id, EXCLUDED.city_geo_entity_id)
+                       END,
+                       country_geo_entity_id = COALESCE(airport_detail.country_geo_entity_id, EXCLUDED.country_geo_entity_id),
+                       latitude = COALESCE(airport_detail.latitude, EXCLUDED.latitude),
+                       longitude = COALESCE(airport_detail.longitude, EXCLUDED.longitude),
+                       timezone_id = COALESCE(airport_detail.timezone_id, EXCLUDED.timezone_id)""".trimIndent(),
+                airportId, iata, icao, cityId, countryId, latitude, longitude, timeZone
+            )
+            // Store canonical geography as explicit catalogue edges. These edges do not create
+            // visits by themselves; VisitEpisodeService requires a separately enabled rule.
+            if (cityId != null) {
+                jdbc.update(
+                    """DELETE FROM geo_entity_relationship
+                         WHERE child_geo_entity_id = ? AND source_code = 'OURAIRPORTS'
+                           AND relationship_type = 'LOCATED_IN' AND parent_geo_entity_id <> ?""".trimIndent(),
+                    airportId, cityId
+                )
+                jdbc.update(
+                    """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+                       VALUES (?, ?, ?, 'LOCATED_IN', 'OURAIRPORTS') ON CONFLICT DO NOTHING""".trimIndent(),
+                    UUID.nameUUIDFromBytes("OURAIRPORTS:$cityId:$airportId:LOCATED_IN".toByteArray()), cityId, airportId
+                )
+                if (previousCityId != null && previousCityId != cityId) {
+                    jdbc.update(
+                        """UPDATE geo_entity SET lifecycle_status = 'DEPRECATED', updated_at = now()
+                             WHERE id = ?
+                               AND EXISTS (SELECT 1 FROM geo_entity_identifier ref
+                                            WHERE ref.geo_entity_id = geo_entity.id
+                                              AND ref.identifier_type = 'OURAIRPORTS_CITY'
+                                              AND ref.source_code = 'OURAIRPORTS')
+                               AND NOT EXISTS (SELECT 1 FROM airport_detail WHERE city_geo_entity_id = geo_entity.id)
+                               AND NOT EXISTS (SELECT 1 FROM road_trip_city_stop WHERE city_geo_entity_id = geo_entity.id)
+                               AND NOT EXISTS (SELECT 1 FROM visit_episode WHERE geo_entity_id = geo_entity.id)
+                               AND NOT EXISTS (SELECT 1 FROM collection_member WHERE geo_entity_id = geo_entity.id)""".trimIndent(),
+                        previousCityId
+                    )
+                }
+            }
+            if (countryId != null && cityId != null) {
+                jdbc.update(
+                    """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+                       VALUES (?, ?, ?, 'CONTAINS', 'OURAIRPORTS') ON CONFLICT DO NOTHING""".trimIndent(),
+                    UUID.nameUUIDFromBytes("OURAIRPORTS:$countryId:$cityId:CONTAINS".toByteArray()), countryId, cityId
+                )
+            }
+            jdbc.update("INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code) VALUES (?, ?, 'PRIMARY', ST_SetSRID(ST_Point(?, ?),4326), 'OURAIRPORTS') ON CONFLICT (id) DO NOTHING",
+                UUID.nameUUIDFromBytes("OURAIRPORTS:$ident:POINT".toByteArray()), airportId, longitude, latitude)
+            listOf("IATA" to iata, "ICAO" to icao).forEach { (kind, code) ->
+                if (code != null) jdbc.update(
+                    "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, ?, ?, 'OURAIRPORTS') ON CONFLICT (id) DO NOTHING",
+                    UUID.nameUUIDFromBytes("OURAIRPORTS:$ident:$kind".toByteArray()), airportId, kind, code
+                )
+            }
+            imported++
+        }
+        return AirportImportSummary(dataRows.size, imported, skipped, duplicateIata)
+    }
+
+    /** Prefer the nearest GeoNames populated place with an exact canonical or alternate name. */
+    private fun findGeoNamesCity(municipality: String, countryId: UUID, latitude: Double, longitude: Double): UUID? = jdbc.query(
+        """SELECT city.id
+             FROM geo_entity city
+             JOIN geo_entity_relationship country_link
+               ON country_link.child_geo_entity_id = city.id
+              AND country_link.parent_geo_entity_id = ?
+              AND country_link.relationship_type = 'CONTAINS'
+             JOIN geo_entity_external_id source_ref
+               ON source_ref.geo_entity_id = city.id AND source_ref.source_code = 'GEONAMES'
+             LEFT JOIN geo_entity_geometry point
+               ON point.geo_entity_id = city.id AND point.geometry_role = 'PRIMARY'
+            WHERE city.entity_type = 'CITY'
+              AND (lower(city.canonical_name) = lower(?) OR EXISTS (
+                    SELECT 1 FROM geo_entity_name alias
+                     WHERE alias.geo_entity_id = city.id AND lower(alias.name) = lower(?)))
+            ORDER BY CASE WHEN point.geom IS NULL THEN 1 ELSE 0 END,
+                     ST_Distance(point.geom::geography, ST_SetSRID(ST_Point(?, ?), 4326)::geography),
+                     city.id
+            LIMIT 1""".trimIndent(),
+        { rs, _ -> rs.getObject(1, UUID::class.java) },
+        countryId, municipality, municipality, longitude, latitude
+    ).firstOrNull()
+}

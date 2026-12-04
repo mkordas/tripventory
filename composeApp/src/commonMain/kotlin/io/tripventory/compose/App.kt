@@ -1,0 +1,659 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportDto
+import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.FlightCandidateDto
+import io.tripventory.shared.api.FlightSearchRequest
+import io.tripventory.shared.api.SelectFlightRequest
+import io.tripventory.shared.api.FlightCorrectionRequestDto
+import io.tripventory.shared.api.FlightMomentInputDto
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineSyncEngine
+import io.tripventory.shared.offline.PendingMutation
+import io.tripventory.shared.offline.MutationState
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlin.time.Clock
+import io.tripventory.shared.domain.AddFlightEvent
+import io.tripventory.shared.domain.AddFlightReducer
+import io.tripventory.shared.domain.AddFlightState
+import io.tripventory.shared.domain.AddFlightEvent.*
+import io.tripventory.shared.domain.AirportOption
+import io.tripventory.shared.domain.FlightOption
+import io.tripventory.shared.domain.FlightSearchPhase
+import io.tripventory.shared.domain.FlightSearchQuery
+import io.tripventory.shared.domain.SavedFlightOption
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import com.russhwolf.settings.Settings
+
+@Composable
+fun App(
+    accessTokenProvider: AccessTokenProvider? = null,
+    googleAuthProvider: GoogleAuthProvider? = null,
+    languageTag: String = platformLanguageTag(),
+    api: FlightApi? = null,
+    roadTripApi: RoadTripApi? = null,
+    travelDataApi: TravelDataApi? = null,
+    locationRecorder: DeviceLocationRecorder? = null
+) {
+    val preferences = remember { Settings() }
+    var preferredLanguage by remember { mutableStateOf(preferences.getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM) }
+    val displayLanguage = UiLanguages.fromCode(preferredLanguage, languageTag)
+    val uiStrings = remember(displayLanguage.code) { UiStrings(displayLanguage) }
+    val activeLanguageTag = if (preferredLanguage == UiLanguages.SYSTEM) {
+        UiLanguages.supportedTagOrEnglish(languageTag)
+    } else displayLanguage.tag
+    SideEffect { setPlatformUiLanguageTag(activeLanguageTag) }
+    val activeFlightApi = api ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+        KtorFlightApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    }
+    val activeRoadTripApi = roadTripApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+        KtorRoadTripApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    }
+    val activeTravelDataApi = travelDataApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+        KtorTravelDataApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    }
+    val strings = uiStrings
+    val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
+    var googleAccount by remember(googleAuthProvider) { mutableStateOf(googleAuthProvider?.currentAccountOrNull()) }
+    var googleAuthBusy by remember { mutableStateOf(false) }
+    var googleAuthError by remember { mutableStateOf<String?>(null) }
+    androidx.compose.runtime.LaunchedEffect(googleAuthProvider) {
+        val restore = runCatching { googleAuthProvider?.restoreSession() }
+        googleAccount = restore.getOrNull()
+        googleAuthError = restore.exceptionOrNull()?.let { strings.text(UiText.AUTH_FAILED) }
+    }
+    if (googleAuthProvider != null && googleAccount == null) {
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+        MaterialTheme {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    Text(strings.text(UiText.APP_TAGLINE), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(12.dp))
+                    Text(strings.text(UiText.AUTH_DESCRIPTION))
+                    LanguagePicker(
+                        selectedCode = preferredLanguage,
+                        displayLanguage = displayLanguage,
+                        strings = strings,
+                        onSelected = { code ->
+                            preferences.putString("tripventory.ui.language", code)
+                            preferredLanguage = code
+                            googleAuthError = null
+                        }
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    Button(
+                        onClick = {
+                            googleAuthBusy = true
+                            googleAuthError = null
+                            scope.launch {
+                                runCatching { googleAuthProvider.signIn(activeLanguageTag) }
+                                    .onSuccess { googleAccount = it }
+                                    .onFailure { googleAuthError = strings.text(UiText.AUTH_FAILED) }
+                                googleAuthBusy = false
+                            }
+                        },
+                        enabled = !googleAuthBusy,
+                        modifier = Modifier.fillMaxWidth().testTag("google-sign-in-button")
+                    ) {
+                        if (googleAuthBusy) CircularProgressIndicator() else Text(strings.text(UiText.AUTH_CONTINUE_GOOGLE))
+                    }
+                    googleAuthError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+            }
+        }
+        }
+        return
+    }
+    val tokenProvider = googleAuthProvider ?: accessTokenProvider
+    val accountNamespace = googleAccount?.subject ?: "local"
+    val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
+    val offlineTransport = remember(tokenProvider) { KtorOfflineMutationTransport.create(tokenProvider) }
+    val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
+    var pendingMutations by remember { mutableStateOf(emptyList<PendingMutation>()) }
+    var syncMessage by remember { mutableStateOf<String?>(null) }
+    var state by remember { mutableStateOf(AddFlightState()) }
+    var originSearchJob by remember { mutableStateOf<Job?>(null) }
+    var destinationSearchJob by remember { mutableStateOf<Job?>(null) }
+    var flightSearchJob by remember { mutableStateOf<Job?>(null) }
+
+    fun dispatch(event: AddFlightEvent) {
+        state = AddFlightReducer.reduce(state, event)
+    }
+
+    suspend fun loadMyFlights() {
+        runCatching { activeFlightApi.myFlights() }
+            .onSuccess { flights -> dispatch(FlightsLoaded(flights.map(FlightActivityDto::toSavedOption))) }
+            .onFailure { dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR))) }
+    }
+
+    fun searchAirports(query: String, origin: Boolean) {
+        val normalized = query.trim()
+        if (origin) originSearchJob?.cancel() else destinationSearchJob?.cancel()
+        if (normalized.length < 2) return
+        val job = scope.launch {
+            delay(220) // Debounce keystrokes; the server remains the source of truth.
+            runCatching { activeFlightApi.searchAirports(normalized) }
+                .onSuccess { airports ->
+                    val stillCurrent = if (origin) state.originInput.equals(normalized, ignoreCase = true)
+                    else state.destinationInput.equals(normalized, ignoreCase = true)
+                    if (stillCurrent) {
+                        val options = airports.mapNotNull(AirportDto::toOption)
+                        dispatch(if (origin) OriginOptionsLoaded(options) else DestinationOptionsLoaded(options))
+                    }
+                }
+                .onFailure { if (it !is kotlinx.coroutines.CancellationException) dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR))) }
+        }
+        if (origin) originSearchJob = job else destinationSearchJob = job
+    }
+
+    fun executeSearch() {
+        flightSearchJob?.cancel()
+        val origin = state.selectedOrigin ?: run { dispatch(OperationFailed(strings.text(UiText.SELECT_ORIGIN))); return }
+        val destination = state.selectedDestination ?: run { dispatch(OperationFailed(strings.text(UiText.SELECT_DESTINATION))); return }
+        val request = runCatching {
+            FlightSearchQuery(origin.iataCode, destination.iataCode, state.departureDate)
+            FlightSearchRequest(origin.iataCode, destination.iataCode, state.departureDate)
+        }.getOrElse { dispatch(OperationFailed(strings.text(UiText.CHECK_SEARCH))); return }
+
+        val criteriaKey = Triple(request.originIata, request.destinationIata, request.departureDate)
+        dispatch(SearchStarted)
+        flightSearchJob = scope.launch {
+            runCatching { activeFlightApi.searchFlights(request) }
+                .onSuccess { candidates ->
+                    val stillCurrent = Triple(
+                        state.selectedOrigin?.iataCode,
+                        state.selectedDestination?.iataCode,
+                        state.departureDate
+                    ) == criteriaKey
+                    if (stillCurrent) dispatch(SearchCompleted(candidates.map { it.toOption(strings) }))
+                }
+                .onFailure { error ->
+                    if (error !is kotlinx.coroutines.CancellationException) {
+                        val stillCurrent = Triple(
+                            state.selectedOrigin?.iataCode,
+                            state.selectedDestination?.iataCode,
+                            state.departureDate
+                        ) == criteriaKey
+                        if (stillCurrent) dispatch(SearchFailed(strings.text(UiText.GENERIC_ERROR)))
+                    }
+                }
+        }
+    }
+
+    fun addFlight(option: FlightOption) {
+        dispatch(SelectionStarted(option.candidateId))
+        scope.launch {
+            runCatching { activeFlightApi.selectFlight(SelectFlightRequest(option.providerCode, option.candidateId)) }
+                .onSuccess { saved ->
+                    val savedFlight = saved.toSavedOption()
+                    state = AddFlightReducer.reduce(state, FlightSaved(savedFlight)).copy(
+                        noticeMessage = strings.text(UiText.FLIGHT_ADDED, savedFlight.flightNumber)
+                    )
+                    loadMyFlights()
+                }
+                .onFailure { error ->
+                    val statusCode = (error as? ApiCallException)?.statusCode
+                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                    if (retryable) {
+                        val payload = FlightSelectionOfflinePayload(option.providerCode, option.candidateId)
+                        offlineOutbox.enqueue(
+                            mutationType = "FLIGHT_SELECT",
+                            payloadJson = Json.encodeToString(payload),
+                            createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                        )
+                        refreshPendingMutations()
+                        state = state.copy(
+                            phase = FlightSearchPhase.RESULTS,
+                            noticeMessage = strings.text(UiText.FLIGHT_CORRECTION_QUEUED),
+                            errorMessage = null
+                        )
+                    } else dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR)))
+                }
+        }
+    }
+
+    suspend fun refreshPendingMutations() {
+        pendingMutations = offlineOutbox.pending()
+    }
+
+    suspend fun performOfflineSync() {
+        val summary = offlineSync.syncOnce()
+        refreshPendingMutations()
+        syncMessage = when {
+            summary.conflicts > 0 -> strings.text(UiText.SYNC_CONFLICTS, summary.conflicts)
+            summary.applied > 0 -> strings.text(UiText.SYNC_APPLIED, summary.applied)
+            summary.remaining > 0 -> strings.text(UiText.SYNC_REMAINING, summary.remaining)
+            else -> strings.text(UiText.SYNC_DONE)
+        }
+        if (summary.applied > 0) loadMyFlights()
+    }
+
+    fun syncPendingMutations() {
+        scope.launch { performOfflineSync() }
+    }
+
+    fun saveFlightCorrection(flight: SavedFlightOption, input: FlightCompletionInput) {
+        val status = if (input.actualDestinationIata.isBlank()) "COMPLETED" else "DIVERTED"
+        val request = FlightCorrectionRequestDto(
+            expectedVersion = flight.rowVersion,
+            status = status,
+            actualDeparture = FlightMomentInputDto(input.actualDepartureLocal, flight.departureZone, input.actualDepartureOffset),
+            actualArrival = FlightMomentInputDto(input.actualArrivalLocal, flight.arrivalZone, input.actualArrivalOffset),
+            actualAircraftRegistration = input.aircraftRegistration.takeIf(String::isNotBlank),
+            actualDestinationIata = input.actualDestinationIata.takeIf(String::isNotBlank)
+        )
+        scope.launch {
+            runCatching { activeFlightApi.correctFlight(flight.id, request) }
+                .onSuccess {
+                    state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CORRECTION_SAVED), errorMessage = null)
+                    loadMyFlights()
+                }
+                .onFailure { error ->
+                    val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
+                    if (isRetryable) {
+                        val payload = FlightCorrectionSyncPayload(flight.id, request)
+                        offlineOutbox.enqueue(
+                            mutationType = "FLIGHT_MANUAL_CORRECTION",
+                            payloadJson = Json.encodeToString(payload),
+                            createdAtEpochMillis = Clock.System.now().toEpochMilliseconds(),
+                            baseVersion = flight.rowVersion
+                        )
+                        refreshPendingMutations()
+                        state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CORRECTION_QUEUED), errorMessage = null)
+                    } else dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR)))
+                }
+        }
+    }
+
+    fun cancelFlight(flight: SavedFlightOption) {
+        val request = FlightCorrectionRequestDto(expectedVersion = flight.rowVersion, status = "CANCELLED")
+        scope.launch {
+            runCatching { activeFlightApi.correctFlight(flight.id, request) }
+                .onSuccess { loadMyFlights(); state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CANCELLED), errorMessage = null) }
+                .onFailure { error ->
+                    val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
+                    if (isRetryable) {
+                        val payload = FlightCorrectionSyncPayload(flight.id, request)
+                        offlineOutbox.enqueue("FLIGHT_MANUAL_CORRECTION", Json.encodeToString(payload), Clock.System.now().toEpochMilliseconds(), flight.rowVersion)
+                        refreshPendingMutations()
+                        state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CANCELLATION_QUEUED), errorMessage = null)
+                    } else dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR)))
+                }
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(activeFlightApi, accountNamespace) {
+        // Cancel searches started under the previous user's token before switching accounts.
+        originSearchJob?.cancel()
+        destinationSearchJob?.cancel()
+        flightSearchJob?.cancel()
+        // Clear account-scoped in-memory state before reading the newly selected account.
+        state = AddFlightState()
+        pendingMutations = emptyList()
+        syncMessage = null
+        loadMyFlights()
+        refreshPendingMutations()
+        syncPendingMutations()
+    }
+
+    CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+    MaterialTheme {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                        Text(strings.text(UiText.APP_TAGLINE), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                        Text(strings.text(UiText.APP_DESCRIPTION), style = MaterialTheme.typography.bodyMedium)
+                        LanguagePicker(
+                            selectedCode = preferredLanguage,
+                            displayLanguage = displayLanguage,
+                            strings = strings,
+                            onSelected = { code ->
+                                preferences.putString("tripventory.ui.language", code)
+                                preferredLanguage = code
+                                state = state.copy(noticeMessage = null, errorMessage = null)
+                                syncMessage = null
+                            }
+                        )
+                        if (googleAuthProvider != null && googleAccount != null) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        googleAuthProvider.signOut()
+                                        googleAccount = null
+                                    }
+                                }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
+                            }
+                        }
+                    }
+                }
+                item {
+                    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(strings.text(UiText.TRAVEL_LOG), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                            Text(strings.text(UiText.FLIGHT_COUNT, state.savedFlights.size), style = MaterialTheme.typography.bodyMedium)
+                            Text(strings.text(UiText.PLANNED_HINT), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+                item {
+                    Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(strings.text(UiText.OFFLINE_QUEUED, pendingMutations.size), fontWeight = FontWeight.SemiBold)
+                            syncMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                            Button(onClick = ::syncPendingMutations, enabled = pendingMutations.isNotEmpty()) { Text(strings.text(UiText.SYNC_NOW)) }
+                            pendingMutations.filter { it.state == MutationState.CONFLICT }.forEach { mutation ->
+                                Text(strings.text(UiText.OFFLINE_CONFLICT, mutation.clientMutationId.take(8), strings.text(UiText.CONFLICT_REVIEW)), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                                TextButton(onClick = { scope.launch { offlineOutbox.discard(mutation.clientMutationId); refreshPendingMutations() } }) { Text(strings.text(UiText.DISCARD_QUEUED)) }
+                            }
+                        }
+                    }
+                }
+                item {
+                    Text(strings.text(UiText.FLIGHT_ADD), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    Text(strings.text(UiText.FLIGHT_HELP), style = MaterialTheme.typography.bodyMedium)
+                }
+                item {
+                    OutlinedTextField(
+                        value = state.originInput,
+                        onValueChange = { value ->
+                            flightSearchJob?.cancel()
+                            dispatch(OriginInputChanged(value))
+                            searchAirports(value, true)
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("origin-airport-field"),
+                        label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
+                        placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                        singleLine = true
+                    )
+                }
+                if (state.originOptions.isNotEmpty()) {
+                    items(state.originOptions, key = { "origin-${it.iataCode}" }) { airport ->
+                        AirportSuggestion(airport) { dispatch(OriginSelected(airport)) }
+                    }
+                }
+                item {
+                    OutlinedTextField(
+                        value = state.destinationInput,
+                        onValueChange = { value ->
+                            flightSearchJob?.cancel()
+                            dispatch(DestinationInputChanged(value))
+                            searchAirports(value, false)
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
+                        label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
+                        placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                        singleLine = true
+                    )
+                }
+                if (state.destinationOptions.isNotEmpty()) {
+                    items(state.destinationOptions, key = { "destination-${it.iataCode}" }) { airport ->
+                        AirportSuggestion(airport) { dispatch(DestinationSelected(airport)) }
+                    }
+                }
+                item {
+                    OutlinedTextField(
+                        value = state.departureDate,
+                        onValueChange = {
+                            flightSearchJob?.cancel()
+                            dispatch(DepartureDateChanged(it))
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("departure-date-field"),
+                        label = { Text(strings.text(UiText.DEPARTURE_DATE)) },
+                        placeholder = { Text(strings.text(UiText.DATE_ISO)) },
+                        singleLine = true
+                    )
+                }
+                item {
+                    Button(
+                        onClick = ::executeSearch,
+                        enabled = state.canSearch,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (state.phase == FlightSearchPhase.SEARCHING) CircularProgressIndicator()
+                        else Text(strings.text(UiText.SEARCH_FLIGHTS))
+                    }
+                }
+                state.errorMessage?.let { message ->
+                    item { MessageCard(message, strings, isError = true) { dispatch(DismissMessage) } }
+                }
+                state.noticeMessage?.let { message ->
+                    item { MessageCard(message, strings, isError = false) { dispatch(DismissMessage) } }
+                }
+                if (state.phase == FlightSearchPhase.EMPTY) {
+                    item { Text(strings.text(UiText.NO_FLIGHTS), style = MaterialTheme.typography.bodyMedium) }
+                }
+                if (state.candidates.isNotEmpty()) {
+                    item { Text(strings.text(UiText.MATCHING_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
+                    items(state.candidates, key = { it.candidateId }) { option ->
+                        FlightCandidateCard(option, state.phase == FlightSearchPhase.SELECTING, strings) { addFlight(option) }
+                    }
+                }
+                if (state.savedFlights.isNotEmpty()) {
+                    item { Text(strings.text(UiText.MY_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
+                    items(state.savedFlights, key = { it.id }) { flight ->
+                        SavedFlightCard(flight, strings, ::saveFlightCorrection, ::cancelFlight)
+                    }
+                }
+                item { RoadTripPanel(activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag) { performOfflineSync() } }
+                item { TravelDataPanel(activeTravelDataApi, offlineOutbox) { refreshPendingMutations() } }
+                item {
+                    Spacer(Modifier.height(8.dp))
+                    Text(strings.text(UiText.SHARED_UI_NOTE), style = MaterialTheme.typography.labelSmall)
+                    TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
+                        Text(
+                            strings.text(UiText.GEO_CREDIT),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                }
+            }
+        }
+    }
+    }
+}
+
+@Composable
+private fun LanguagePicker(
+    selectedCode: String,
+    displayLanguage: UiLanguage,
+    strings: UiStrings,
+    onSelected: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box {
+        OutlinedButton(onClick = { expanded = true }) {
+            Text("${strings.text(UiText.LANGUAGE)}: ${if (selectedCode == UiLanguages.SYSTEM) strings.text(UiText.LANGUAGE_SYSTEM) else displayLanguage.nativeName}")
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(strings.text(UiText.LANGUAGE_SYSTEM)) },
+                onClick = { onSelected(UiLanguages.SYSTEM); expanded = false }
+            )
+            UiLanguages.supported.forEach { language ->
+                DropdownMenuItem(
+                    text = { Text(language.nativeName) },
+                    onClick = { onSelected(language.code); expanded = false }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AirportSuggestion(airport: AirportOption, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+        Column(Modifier.fillMaxWidth()) {
+            Text("${airport.iataCode} · ${airport.name}", fontWeight = FontWeight.SemiBold)
+            Text(listOfNotNull(airport.cityName, airport.countryName).joinToString(", "), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun FlightCandidateCard(option: FlightOption, isSaving: Boolean, strings: UiStrings, onSelect: () -> Unit) {
+    Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Text(option.flightNumber, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("${option.originIata} → ${option.destinationIata}", style = MaterialTheme.typography.titleMedium)
+            }
+            Text("${option.departureLabel}  ·  ${option.arrivalLabel}", style = MaterialTheme.typography.bodyLarge)
+            if (option.dataQualityLabel.startsWith("SYNTHETIC")) {
+                Text("${strings.text(UiText.DEMO_DATA)} · ${strings.text(UiText.NOT_REAL_SCHEDULE)}", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelSmall)
+            }
+            Button(onClick = onSelect, enabled = !isSaving, modifier = Modifier.fillMaxWidth()) {
+                Text(if (isSaving) strings.text(UiText.ADDING) else strings.text(UiText.ADD_FLIGHT_TO_LOG, option.flightNumber))
+            }
+        }
+    }
+}
+
+private data class FlightCompletionInput(
+    val actualDepartureLocal: String,
+    val actualDepartureOffset: String,
+    val actualArrivalLocal: String,
+    val actualArrivalOffset: String,
+    val aircraftRegistration: String,
+    val actualDestinationIata: String
+)
+
+@Composable
+private fun SavedFlightCard(
+    flight: SavedFlightOption,
+    strings: UiStrings,
+    onComplete: (SavedFlightOption, FlightCompletionInput) -> Unit,
+    onCancel: (SavedFlightOption) -> Unit
+) {
+    var editing by remember(flight.id) { mutableStateOf(false) }
+    var departureLocal by remember(flight.id) { mutableStateOf(flight.actualDepartureLocal.orEmpty()) }
+    var departureOffset by remember(flight.id) { mutableStateOf(flight.actualDepartureOffset.orEmpty()) }
+    var arrivalLocal by remember(flight.id) { mutableStateOf(flight.actualArrivalLocal.orEmpty()) }
+    var arrivalOffset by remember(flight.id) { mutableStateOf(flight.actualArrivalOffset.orEmpty()) }
+    var aircraft by remember(flight.id) { mutableStateOf(flight.actualAircraftRegistration.orEmpty()) }
+    var divertedTo by remember(flight.id) { mutableStateOf(flight.actualDestinationIata.orEmpty()) }
+    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Column {
+                    Text(flight.flightNumber, fontWeight = FontWeight.SemiBold)
+                    Text(flight.routeLabel, style = MaterialTheme.typography.bodySmall)
+                }
+                Text(localizedFlightStatus(strings, flight.status), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+            }
+            if (flight.status != "CANCELLED") {
+                OutlinedButton(onClick = { editing = !editing }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (editing) strings.text(UiText.ACTUAL_DETAILS_CLOSE) else strings.text(UiText.ACTUAL_DETAILS_OPEN))
+                }
+                if (editing) {
+                    Text(strings.text(UiText.ACTUAL_DEPARTURE, flight.departureZone), style = MaterialTheme.typography.labelMedium)
+                    OutlinedTextField(departureLocal, { departureLocal = it }, label = { Text(strings.text(UiText.LOCAL_DEPARTURE_FORMAT)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(departureOffset, { departureOffset = it }, label = { Text(strings.text(UiText.UTC_OFFSET)) }, modifier = Modifier.fillMaxWidth())
+                    Text(strings.text(UiText.ACTUAL_ARRIVAL, flight.arrivalZone), style = MaterialTheme.typography.labelMedium)
+                    OutlinedTextField(arrivalLocal, { arrivalLocal = it }, label = { Text(strings.text(UiText.LOCAL_ARRIVAL_FORMAT)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(arrivalOffset, { arrivalOffset = it }, label = { Text(strings.text(UiText.UTC_OFFSET)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(aircraft, { aircraft = it }, label = { Text(strings.text(UiText.AIRCRAFT_OPTIONAL)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(divertedTo, { divertedTo = it.uppercase() }, label = { Text(strings.text(UiText.DIVERTED_IATA)) }, modifier = Modifier.fillMaxWidth())
+                    Button(
+                        onClick = { onComplete(flight, FlightCompletionInput(departureLocal, departureOffset, arrivalLocal, arrivalOffset, aircraft, divertedTo)) },
+                        enabled = departureLocal.isNotBlank() && departureOffset.isNotBlank() && arrivalLocal.isNotBlank() && arrivalOffset.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (divertedTo.isBlank()) strings.text(UiText.SAVE_COMPLETED) else strings.text(UiText.SAVE_DIVERTED)) }
+                }
+                TextButton(onClick = { onCancel(flight) }) { Text(strings.text(UiText.MARK_CANCELLED)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MessageCard(message: String, strings: UiStrings, isError: Boolean, onDismiss: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+        )
+    ) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(message, modifier = Modifier.weight(1f), color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer)
+            TextButton(onClick = onDismiss) { Text(uiText(UiText.DISMISS)) }
+        }
+    }
+}
+
+private fun AirportDto.toOption(): AirportOption? = iataCode
+    ?.takeIf { it.matches(Regex("[A-Z0-9]{3}")) }
+    ?.let { AirportOption(it, name, cityName, countryName) }
+private fun FlightCandidateDto.toOption(strings: UiStrings) = FlightOption(
+    providerCode, candidateId, flightNumber,
+    "$originIata · ${strings.dateTime(scheduledDeparture.localDateTime)} ${scheduledDeparture.timeZoneId}",
+    "$destinationIata · ${strings.dateTime(scheduledArrival.localDateTime)} ${scheduledArrival.timeZoneId}",
+    dataQualityLabel, originIata, destinationIata
+)
+private fun FlightActivityDto.toSavedOption() = SavedFlightOption(
+    id = id,
+    flightNumber = flight.flightNumber,
+    routeLabel = "${flight.originIata} → ${flight.destinationIata}",
+    status = status,
+    rowVersion = rowVersion,
+    departureZone = flight.scheduledDeparture.timeZoneId,
+    arrivalZone = flight.scheduledArrival.timeZoneId,
+    actualDepartureLocal = actualDeparture?.localDateTime,
+    actualDepartureOffset = actualDeparture?.utcOffset,
+    actualArrivalLocal = actualArrival?.localDateTime,
+    actualArrivalOffset = actualArrival?.utcOffset,
+    actualAircraftRegistration = actualAircraftRegistration,
+    actualDestinationIata = actualDestinationIata
+)

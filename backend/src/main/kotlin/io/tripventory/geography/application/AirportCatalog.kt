@@ -1,0 +1,25 @@
+package io.tripventory.geography.application
+
+import io.tripventory.common.NotFoundException
+import io.tripventory.geography.domain.Airport
+import org.springframework.stereotype.Service
+
+interface AirportCatalog {
+    fun findByIataCode(iataCode: String): Airport?
+    fun search(query: String, limit: Int, languageTag: String = "en"): List<Airport>
+}
+
+@Service
+class AirportCatalogService(private val catalog: AirportCatalog) {
+    fun requireByIataCode(value: String): Airport {
+        val code = value.trim().uppercase()
+        require(code.matches(Regex("[A-Z0-9]{3}"))) { "Airport code must be a three-character IATA code" }
+        return catalog.findByIataCode(code) ?: throw NotFoundException("Airport $code was not found in the Tripventory catalogue")
+    }
+
+    fun search(query: String, limit: Int = 20, languageTag: String = "en"): List<Airport> {
+        require(query.isNotBlank()) { "Airport search query must not be blank" }
+        require(limit in 1..100) { "Limit must be between 1 and 100" }
+        return catalog.search(query.trim(), limit, languageTag)
+    }
+}

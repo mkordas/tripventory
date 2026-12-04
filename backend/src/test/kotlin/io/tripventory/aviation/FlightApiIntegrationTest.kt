@@ -1,0 +1,877 @@
+package io.tripventory.aviation
+
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.jdbc.core.JdbcTemplate
+import io.tripventory.geography.application.AirportCatalog
+import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.roadtrips.application.HistoricalCityStopInput
+import io.tripventory.shared.domain.TravelMode
+import io.tripventory.geography.imports.GeoNamesImportService
+import io.tripventory.identity.infrastructure.jdbc.OidcIdentityRepository
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.postgresql.PostgreSQLContainer
+import org.testcontainers.junit.jupiter.Container
+import org.testcontainers.junit.jupiter.Testcontainers
+import org.testcontainers.utility.DockerImageName
+import java.net.URI
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.sql.Timestamp
+import java.time.Duration
+import java.time.Instant
+import java.util.UUID
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
+
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+class FlightApiIntegrationTest {
+    @LocalServerPort
+    private var port: Int = 0
+
+    @Autowired
+    private lateinit var jdbc: JdbcTemplate
+
+    @Autowired
+    private lateinit var airportCatalog: AirportCatalog
+
+    @Autowired
+    private lateinit var geoNamesImportService: GeoNamesImportService
+
+    @Autowired
+    private lateinit var oidcIdentities: OidcIdentityRepository
+
+    @Autowired
+    private lateinit var roadTripService: io.tripventory.roadtrips.application.RoadTripService
+
+    @Autowired
+    private lateinit var countryCatalogService: CountryCatalogService
+
+    private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+    private val demoUser = UUID.fromString("11111111-1111-4111-8111-111111111111")
+    private val otherUser = UUID.fromString("22222222-2222-4222-8222-222222222222")
+
+    @BeforeEach
+    fun cleanUserTimeline() {
+        jdbc.update("DELETE FROM activity_relation WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", demoUser)
+        cleanOtherUserTimeline()
+    }
+
+    @AfterEach
+    fun cleanAfterTest() {
+        jdbc.update("DELETE FROM activity_relation WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", demoUser)
+        cleanOtherUserTimeline()
+    }
+
+    private fun cleanOtherUserTimeline() {
+        jdbc.update("DELETE FROM activity_relation WHERE user_id = ?", otherUser)
+        jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", otherUser)
+        jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", otherUser)
+        jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", otherUser)
+        jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", otherUser)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", otherUser)
+        jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", otherUser)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", otherUser)
+    }
+
+    @Test
+    fun `OIDC identity is stable for issuer subject and does not use email as identity`() {
+        val subject = "integration-subject-${UUID.randomUUID()}"
+        val issuerA = "https://issuer-a.example.test/"
+        val issuerB = "https://issuer-b.example.test/"
+        val first = oidcIdentities.resolveOrCreate(issuerA, subject)
+        val repeat = oidcIdentities.resolveOrCreate(issuerA, subject)
+        val otherIssuer = oidcIdentities.resolveOrCreate(issuerB, subject)
+        assertEquals(first, repeat)
+        assertTrue(first != otherIssuer, "The same subject at a different issuer is a different external identity")
+        jdbc.update("DELETE FROM oidc_identity WHERE issuer IN (?, ?)", issuerA, issuerB)
+        jdbc.update("DELETE FROM app_user WHERE id IN (?, ?)", first, otherIssuer)
+    }
+
+    @Test
+    fun `browser JSON POST preflight allows only the configured local Compose web origin`() {
+        val allowedRequest = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights/search"))
+            .timeout(Duration.ofSeconds(5))
+            .header("Origin", "http://127.0.0.1:8080")
+            .header("Access-Control-Request-Method", "POST")
+            .header("Access-Control-Request-Headers", "content-type")
+            .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+            .build()
+        val allowedResponse = client.send(allowedRequest, HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, allowedResponse.statusCode())
+        assertEquals("http://127.0.0.1:8080", allowedResponse.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+        assertTrue(allowedResponse.headers().firstValue("Access-Control-Allow-Methods").orElse("").contains("POST"))
+
+        val rejectedRequest = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights/search"))
+            .timeout(Duration.ofSeconds(5))
+            .header("Origin", "https://untrusted.example")
+            .header("Access-Control-Request-Method", "POST")
+            .header("Access-Control-Request-Headers", "content-type")
+            .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+            .build()
+        val rejectedResponse = client.send(rejectedRequest, HttpResponse.BodyHandlers.ofString())
+        assertNull(rejectedResponse.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+    }
+
+    @Test
+    fun `request correlation IDs are returned and invalid client values are replaced`() {
+        val suppliedId = UUID.randomUUID().toString()
+        val validRequest = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights"))
+            .header("X-Request-Id", suppliedId)
+            .GET().build()
+        val valid = client.send(validRequest, HttpResponse.BodyHandlers.ofString())
+        assertEquals(suppliedId, valid.headers().firstValue("X-Request-Id").orElse(null))
+
+        val invalidRequest = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights"))
+            .header("X-Request-Id", "customer-email-and-arbitrary-text")
+            .GET().build()
+        val invalid = client.send(invalidRequest, HttpResponse.BodyHandlers.ofString())
+        val generated = invalid.headers().firstValue("X-Request-Id").orElse("")
+        assertTrue(runCatching { UUID.fromString(generated) }.isSuccess)
+    }
+
+    @Test
+    fun `airport lookup uses canonical airport catalogue`() {
+        val response = get("/api/v1/airports?query=KRK")
+        assertEquals(200, response.statusCode())
+        assertTrue(response.body().contains("KRK"))
+        assertTrue(response.body().contains("Kraków John Paul II International Airport"))
+    }
+
+    @Test
+    fun `airport autocomplete matches the city name as well as airport name and code`() {
+        val response = get("/api/v1/airports?query=Frankfurt")
+        assertEquals(200, response.statusCode())
+        assertTrue(response.body().contains("FRA"))
+        assertTrue(response.body().contains("Frankfurt Airport"))
+    }
+
+    @Test
+    fun `complete API flow searches and selects a planned flight`() {
+        val candidates = searchDemoFlight()
+        assertEquals(200, candidates.statusCode())
+        assertTrue(candidates.body().contains("TV1001"))
+        assertTrue(candidates.body().contains("SYNTHETIC_DEMO_FIXTURE_NOT_REAL_SCHEDULE_DATA"))
+
+        val selected = selectDemoFlight()
+        assertEquals(201, selected.statusCode())
+        assertTrue(selected.body().contains("\"status\":\"PLANNED\""))
+        assertTrue(selected.body().contains("TV1001"))
+
+        val history = get("/api/v1/flights")
+        assertEquals(200, history.statusCode())
+        assertTrue(history.body().contains("TV1001"))
+    }
+
+    @Test
+    fun `selecting the same provider candidate is idempotent`() {
+        searchDemoFlight()
+        val first = selectDemoFlight()
+        val second = selectDemoFlight()
+        assertEquals(201, first.statusCode())
+        assertEquals(201, second.statusCode())
+        val firstId = Regex("\\\"id\\\":\\\"([^\\\"]+)\\\"").find(first.body())?.groupValues?.get(1)
+        val secondId = Regex("\\\"id\\\":\\\"([^\\\"]+)\\\"").find(second.body())?.groupValues?.get(1)
+        assertEquals(firstId, secondId)
+        val count = jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, demoUser)
+        assertEquals(1, count)
+    }
+
+    @Test
+    @Timeout(value = 20, unit = TimeUnit.SECONDS)
+    fun `concurrent duplicate selections create exactly one activity`() {
+        searchDemoFlight()
+        val first = CompletableFuture.supplyAsync { selectDemoFlight() }
+        val second = CompletableFuture.supplyAsync { selectDemoFlight() }
+        val firstResponse = first.get(15, TimeUnit.SECONDS)
+        val secondResponse = second.get(15, TimeUnit.SECONDS)
+
+        assertEquals(201, firstResponse.statusCode())
+        assertEquals(201, secondResponse.statusCode())
+        val firstId = Regex("\\\"id\\\":\\\"([^\\\"]+)\\\"").find(firstResponse.body())?.groupValues?.get(1)
+        val secondId = Regex("\\\"id\\\":\\\"([^\\\"]+)\\\"").find(secondResponse.body())?.groupValues?.get(1)
+        assertEquals(firstId, secondId)
+        val count = jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, demoUser)
+        assertEquals(1, count)
+    }
+
+    @Test
+    @Timeout(value = 20, unit = TimeUnit.SECONDS)
+    fun `concurrent overlapping flight candidates cannot both be added to one timeline`() {
+        val candidates = searchDemoFlight()
+        assertEquals(200, candidates.statusCode())
+        assertTrue(candidates.body().contains("TV1001"))
+        assertTrue(candidates.body().contains("TV1004"))
+
+        val first = CompletableFuture.supplyAsync {
+            post("/api/v1/flights", """{"providerCode":"DEMO_FIXTURE","candidateId":"demo:TV1001:2027-06-15"}""")
+        }
+        val second = CompletableFuture.supplyAsync {
+            post("/api/v1/flights", """{"providerCode":"DEMO_FIXTURE","candidateId":"demo:TV1004:2027-06-15"}""")
+        }
+        val responses = listOf(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS))
+
+        assertEquals(listOf(201, 409), responses.map { it.statusCode() }.sorted())
+        val count = jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, demoUser)
+        assertEquals(1, count)
+    }
+
+    @Test
+    fun `unexplained overlapping car activity blocks flight selection`() {
+        searchDemoFlight()
+        val flightStart = Instant.parse("2027-06-15T04:30:00Z")
+        val flightEnd = Instant.parse("2027-06-15T06:05:00Z")
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+               VALUES (?, ?, 'CAR_TRIP', 'COMPLETED', ?, ?)""".trimIndent(),
+            UUID.randomUUID(), demoUser, Timestamp.from(flightStart), Timestamp.from(flightEnd)
+        )
+        val response = selectDemoFlight()
+        assertEquals(409, response.statusCode())
+        assertTrue(response.body().contains("overlaps another activity"))
+    }
+
+    @Test
+    fun `invalid calendar date is rejected before provider lookup`() {
+        val response = post(
+            "/api/v1/flights/search",
+            """{"originIata":"KRK","destinationIata":"FRA","departureDate":"2027-02-29"}"""
+        )
+        assertEquals(400, response.statusCode())
+    }
+
+    @Test
+    fun `unknown airport is reported as not found`() {
+        val response = post(
+            "/api/v1/flights/search",
+            """{"originIata":"ZZZ","destinationIata":"FRA","departureDate":"2027-06-15"}"""
+        )
+        assertEquals(404, response.statusCode())
+    }
+
+
+    @Test
+    fun `historical airport without current IATA remains in catalogue but is not a flight endpoint option`() {
+        val entityId = UUID.randomUUID()
+        val airportName = "Historic Airfield ${entityId.toString().take(8)}"
+        try {
+            jdbc.update(
+                "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', ?, 'HISTORICAL')",
+                entityId, airportName
+            )
+            jdbc.update(
+                "INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code) VALUES (?, NULL, NULL)",
+                entityId
+            )
+
+            val catalogueAirport = airportCatalog.search(airportName, 5).single()
+            assertEquals(entityId, catalogueAirport.geoEntityId)
+            assertNull(catalogueAirport.iataCode)
+
+            val flightEndpointOptions = get("/api/v1/airports?query=${java.net.URLEncoder.encode(airportName, Charsets.UTF_8)}")
+            assertEquals(200, flightEndpointOptions.statusCode())
+            assertEquals("[]", flightEndpointOptions.body())
+        } finally {
+            jdbc.update("DELETE FROM airport_detail WHERE geo_entity_id = ?", entityId)
+            jdbc.update("DELETE FROM geo_entity WHERE id = ?", entityId)
+        }
+    }
+
+    @Test
+    fun `test database is real PostGIS rather than an H2 substitute`() {
+        val version = jdbc.queryForObject("SELECT PostGIS_Full_Version()", String::class.java)
+        assertTrue(version != null && version.contains("POSTGIS"))
+    }
+
+    @Test
+    fun `overlapping activity owned by another user does not block this user's flight`() {
+        searchDemoFlight()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+               VALUES (?, ?, 'CAR_TRIP', 'COMPLETED', ?, ?)""".trimIndent(),
+            UUID.randomUUID(), otherUser,
+            Timestamp.from(Instant.parse("2027-06-15T04:00:00Z")),
+            Timestamp.from(Instant.parse("2027-06-15T07:00:00Z"))
+        )
+
+        val response = selectDemoFlight()
+
+        assertEquals(201, response.statusCode())
+    }
+
+    @Test
+    fun `same airport cannot be used as both flight endpoints`() {
+        val response = post(
+            "/api/v1/flights/search",
+            """{"originIata":"KRK","destinationIata":"KRK","departureDate":"2027-06-15"}"""
+        )
+        assertEquals(400, response.statusCode())
+    }
+
+    @Test
+    fun `unknown or expired candidate cannot be selected`() {
+        val response = post(
+            "/api/v1/flights",
+            """{"providerCode":"DEMO_FIXTURE","candidateId":"demo:DOES_NOT_EXIST:2027-06-15"}"""
+        )
+        assertEquals(404, response.statusCode())
+    }
+
+
+    @Test
+    fun `historical road trip preserves exactly the city order entered`() {
+        val response = post("/api/v1/road-trips/historical", """{
+            "title":"Central Europe ferry weekend",
+            "travelMode":"FERRY",
+            "startsOn":"2025-08-01",
+            "endsOn":"2025-08-04",
+            "cityStops":[
+              {"geoEntityId":"20000000-0000-4000-8000-000000000001","arrivalOn":"2025-08-01","departureOn":"2025-08-02"},
+              {"geoEntityId":"20000000-0000-4000-8000-000000000002","arrivalOn":"2025-08-02","departureOn":"2025-08-03"},
+              {"geoEntityId":"20000000-0000-4000-8000-000000000003","arrivalOn":"2025-08-03","departureOn":"2025-08-04"}
+            ]
+        }""")
+        assertEquals(201, response.statusCode())
+        assertTrue(response.body().contains("HISTORICAL_CITIES"))
+        assertTrue(response.body().contains("\"travelMode\":\"FERRY\""))
+        val tripId = Regex("\"id\":\"([^\"]+)\"").find(response.body())?.groupValues?.get(1)
+            ?: error("Road trip ID missing")
+        val saved = get("/api/v1/road-trips/$tripId")
+        assertEquals(200, saved.statusCode())
+        val krakow = saved.body().indexOf("Kraków")
+        val frankfurt = saved.body().indexOf("Frankfurt")
+        val paris = saved.body().indexOf("Paris")
+        assertTrue(krakow >= 0 && krakow < frankfurt && frankfurt < paris, saved.body())
+        assertTrue(saved.body().contains("2025-08-01"))
+        assertTrue(saved.body().contains("\"countriesVisited\":[\"France\",\"Germany\",\"Poland\"]"), saved.body())
+        val totalKm = Regex("\"distanceKm\":([0-9.]+)").find(saved.body())?.groupValues?.get(1)?.toDouble()
+            ?: error("Straight-line estimate missing: ${saved.body()}")
+        assertTrue(totalKm in 1250.0..1300.0, "Expected two straight-line legs totalling about 1,281 km, got $totalKm")
+        assertTrue(saved.body().contains("Haversine straight-line estimate between GeoNames place points"), saved.body())
+        val activityType = jdbc.queryForObject("SELECT activity_type FROM activity WHERE id = (SELECT activity_id FROM road_trip_entry WHERE id = ?)", String::class.java, UUID.fromString(tripId))
+        assertEquals("FERRY_RIDE", activityType)
+    }
+
+    @Test
+    fun `historical city trip estimates Haversine distance between canonical city coordinates`() {
+        val krakow = UUID.fromString("20000000-0000-4000-8000-000000000001")
+        val frankfurt = UUID.fromString("20000000-0000-4000-8000-000000000002")
+        val response = post("/api/v1/road-trips/historical", """{
+            "title":"Krakow to Frankfurt", "startsOn":"2025-08-01", "endsOn":"2025-08-02",
+            "cityStops":[{"geoEntityId":"$krakow"},{"geoEntityId":"$frankfurt"}]
+        }""")
+        assertEquals(201, response.statusCode())
+        val tripId = Regex("\"id\":\"([^\"]+)\"").find(response.body())?.groupValues?.get(1)
+            ?: error("Road trip ID missing")
+        val saved = get("/api/v1/road-trips/$tripId")
+        assertEquals(200, saved.statusCode())
+        val km = Regex("\"distanceKm\":([0-9.]+)").find(saved.body())?.groupValues?.get(1)?.toDouble()
+            ?: error("Haversine estimate missing: ${saved.body()}")
+        assertTrue(km in 795.0..810.0, "Expected Kraków-Frankfurt great-circle distance near 803 km, got $km")
+        assertTrue(saved.body().contains("Haversine straight-line estimate"), saved.body())
+        val citySearch = get("/api/v1/places?query=Paris&type=CITY")
+        assertTrue(citySearch.body().contains("\"countryName\":\"France\""), citySearch.body())
+    }
+
+    @Test
+    fun `GeoNames import is streaming idempotent and keeps alternate names on one canonical place`() {
+        val temp = Files.createTempDirectory("tripventory-geonames-test")
+        val allCountries = temp.resolve("allCountries.zip")
+        val alternateNames = temp.resolve("alternateNamesV2.zip")
+        val countryInfo = temp.resolve("countryInfo.txt")
+        val countryGeoId = 9_100_000_001L
+        val cityGeoId = 9_100_000_002L
+        val aliasGeoId = 9_100_000_003L
+        val countryId = UUID.nameUUIDFromBytes("GEONAMES:$countryGeoId".toByteArray(StandardCharsets.UTF_8))
+        val cityId = UUID.nameUUIDFromBytes("GEONAMES:$cityGeoId".toByteArray(StandardCharsets.UTF_8))
+        val aliasId = UUID.nameUUIDFromBytes("GEONAMES:ALT:$aliasGeoId".toByteArray(StandardCharsets.UTF_8))
+
+        val countryFields = MutableList(19) { "" }
+        countryFields[0] = "XZ"
+        countryFields[1] = "XZZ"
+        countryFields[4] = "Testland"
+        countryFields[16] = countryGeoId.toString()
+        Files.writeString(countryInfo, countryFields.joinToString("\t"), StandardCharsets.UTF_8)
+
+        val cityFields = MutableList(19) { "" }
+        cityFields[0] = cityGeoId.toString()
+        cityFields[1] = "Sampleville"
+        cityFields[2] = "Sampleville"
+        cityFields[4] = "50.0"
+        cityFields[5] = "20.0"
+        cityFields[6] = "P"
+        cityFields[7] = "PPL"
+        cityFields[8] = "XZ"
+        cityFields[10] = "01"
+        cityFields[14] = "1234"
+        cityFields[17] = "Europe/Warsaw"
+        cityFields[18] = "2026-01-01"
+        writeZip(allCountries, "allCountries.txt", cityFields.joinToString("\t"))
+        writeZip(
+            alternateNames,
+            "alternateNamesV2.txt",
+            listOf(aliasGeoId, cityGeoId, "pl", "Miasteczko Testowe", "1", "0", "0", "0", "", "").joinToString("\t")
+        )
+
+        try {
+            val first = geoNamesImportService.importFiles(allCountries, alternateNames, countryInfo)
+            assertEquals(1, first.countriesImported)
+            assertEquals(1, first.populatedPlacesImported)
+            assertEquals(1, first.languageNamesProcessed)
+
+            val alias = jdbc.query(
+                "SELECT geo_entity_id, name, language_tag, is_preferred_name FROM geo_entity_name WHERE id = ?",
+                { rs, _ -> listOf(rs.getObject(1, UUID::class.java), rs.getString(2), rs.getString(3), rs.getBoolean(4)) }, aliasId
+            ).single()
+            assertEquals(cityId, alias[0])
+            assertEquals("Miasteczko Testowe", alias[1])
+            assertEquals("pl", alias[2])
+            assertEquals(true, alias[3])
+            assertEquals(1L, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM geo_entity_relationship WHERE parent_geo_entity_id = ? AND child_geo_entity_id = ? AND relationship_type = 'CONTAINS' AND source_code = 'GEONAMES'",
+                Long::class.java, countryId, cityId
+            ))
+            assertEquals(50.0, jdbc.queryForObject(
+                "SELECT ST_Y(geom) FROM geo_entity_geometry WHERE geo_entity_id = ? AND source_code = 'GEONAMES'",
+                Double::class.java, cityId
+            )!!, 0.000001)
+
+            geoNamesImportService.importFiles(allCountries, alternateNames, countryInfo)
+            assertEquals(1L, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM geo_entity_name WHERE source_code = 'GEONAMES_ALT' AND source_external_id = ?",
+                Long::class.java, aliasGeoId.toString()
+            ))
+        } finally {
+            jdbc.update("DELETE FROM geo_entity_relationship WHERE parent_geo_entity_id = ? OR child_geo_entity_id = ?", countryId, cityId)
+            jdbc.update("DELETE FROM geo_entity_name WHERE geo_entity_id IN (?, ?)", countryId, cityId)
+            jdbc.update("DELETE FROM geo_entity_geometry WHERE geo_entity_id = ?", cityId)
+            jdbc.update("DELETE FROM geo_entity_external_id WHERE source_code = 'GEONAMES' AND external_id IN (?, ?)", countryGeoId.toString(), cityGeoId.toString())
+            jdbc.update("DELETE FROM city_detail WHERE geo_entity_id = ?", cityId)
+            jdbc.update("DELETE FROM territorial_unit_detail WHERE geo_entity_id = ?", countryId)
+            jdbc.update("DELETE FROM geo_entity WHERE id IN (?, ?)", cityId, countryId)
+            Files.deleteIfExists(allCountries)
+            Files.deleteIfExists(alternateNames)
+            Files.deleteIfExists(countryInfo)
+            Files.deleteIfExists(temp)
+        }
+    }
+
+    private fun writeZip(path: java.nio.file.Path, entryName: String, line: String) {
+        ZipOutputStream(Files.newOutputStream(path)).use { zip ->
+            zip.putNextEntry(ZipEntry(entryName))
+            zip.write(line.toByteArray(StandardCharsets.UTF_8))
+            zip.closeEntry()
+        }
+    }
+
+    @Test
+    fun `place search returns localized aliases and keeps searching independent from display locale`() {
+        val cityId = UUID.fromString("20000000-0000-4000-8000-000000000001")
+        val countryId = UUID.fromString("10000000-0000-4000-8000-000000000001")
+        val aliasIds = listOf(
+            UUID.nameUUIDFromBytes("TEST_I18N:CRACOVIA".toByteArray()),
+            UUID.nameUUIDFromBytes("TEST_I18N:POLONIA".toByteArray())
+        )
+        jdbc.update(
+            "INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type, source_code, is_preferred_name) VALUES (?, ?, 'Cracovia', 'es', 'LOCAL', 'TEST_I18N', TRUE)",
+            aliasIds[0], cityId
+        )
+        jdbc.update(
+            "INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type, source_code, is_preferred_name) VALUES (?, ?, 'Polonia', 'es', 'LOCAL', 'TEST_I18N', TRUE)",
+            aliasIds[1], countryId
+        )
+        try {
+            val response = get("/api/v1/places?query=Cracovia&type=CITY", "es-ES, en;q=0.8")
+            assertEquals(200, response.statusCode())
+            assertTrue(response.body().contains("\"name\":\"Cracovia\""), response.body())
+            assertTrue(response.body().contains("\"countryName\":\"Polonia\""), response.body())
+        } finally {
+            jdbc.update("DELETE FROM geo_entity_name WHERE id IN (?, ?)", aliasIds[0], aliasIds[1])
+        }
+    }
+
+    @Test
+    fun `GPS recording is idempotent and only becomes a completed activity when stopped`() {
+        val started = post("/api/v1/road-trips/recordings", """{"title":"Weekend cycle", "travelMode":"BICYCLE"}""")
+        assertEquals(201, started.statusCode())
+        assertTrue(started.body().contains("\"status\":\"RECORDING\""))
+        assertTrue(started.body().contains("\"travelMode\":\"BICYCLE\""))
+        val tripId = Regex("\"id\":\"([^\"]+)\"").find(started.body())?.groupValues?.get(1)
+            ?: error("Recording ID missing")
+        val now = Instant.now().minusSeconds(2)
+        val sample1 = UUID.randomUUID()
+        val sample2 = UUID.randomUUID()
+        val points = """{"points":[
+          {"clientSampleId":"$sample1","sequenceNo":0,"recordedAt":"$now","latitude":50.0614,"longitude":19.9366,"accuracyMeters":8.0},
+          {"clientSampleId":"$sample2","sequenceNo":1,"recordedAt":"${now.plusSeconds(1)}","latitude":50.0647,"longitude":19.9450,"accuracyMeters":7.0}
+        ]}"""
+        val firstAppend = post("/api/v1/road-trips/$tripId/points", points)
+        assertEquals(200, firstAppend.statusCode())
+        assertTrue(firstAppend.body().contains("\"accepted\":2"))
+        val retry = post("/api/v1/road-trips/$tripId/points", points)
+        assertEquals(200, retry.statusCode())
+        assertTrue(retry.body().contains("\"accepted\":0"))
+        assertTrue(retry.body().contains("\"alreadyStored\":2"))
+        val stopped = post("/api/v1/road-trips/$tripId/stop", "{}")
+        assertEquals(200, stopped.statusCode())
+        assertTrue(stopped.body().contains("\"status\":\"COMPLETED\""))
+        assertTrue(stopped.body().contains("\"trackPointCount\":2"))
+        val activityStatus = jdbc.queryForObject("SELECT status FROM activity WHERE id = (SELECT activity_id FROM road_trip_entry WHERE id = ?)", String::class.java, UUID.fromString(tripId))
+        assertEquals("COMPLETED", activityStatus)
+        val activityType = jdbc.queryForObject("SELECT activity_type FROM activity WHERE id = (SELECT activity_id FROM road_trip_entry WHERE id = ?)", String::class.java, UUID.fromString(tripId))
+        assertEquals("CYCLING", activityType)
+    }
+
+    @Test
+    fun `empty GPS recording cannot be marked completed`() {
+        val started = post("/api/v1/road-trips/recordings", """{"title":"No-fix recording"}""")
+        assertEquals(201, started.statusCode())
+        val tripId = Regex("\"id\":\"([^\"]+)\"").find(started.body())?.groupValues?.get(1)
+            ?: error("Recording ID missing")
+
+        val stopped = post("/api/v1/road-trips/$tripId/stop", "{}")
+
+        assertEquals(409, stopped.statusCode())
+        val status = jdbc.queryForObject("SELECT status FROM road_trip_entry WHERE id = ?", String::class.java, UUID.fromString(tripId))
+        assertEquals("RECORDING", status)
+    }
+
+    @Test
+    fun `GPS sync mutation is idempotent across retry with the same client mutation ID`() {
+        val started = post("/api/v1/road-trips/recordings", """{"title":"Offline retry"}""")
+        assertEquals(201, started.statusCode())
+        val tripId = Regex("\"id\":\"([^\"]+)\"").find(started.body())?.groupValues?.get(1)
+            ?: error("Recording ID missing")
+        val mutationId = UUID.randomUUID()
+        val sampleId = UUID.randomUUID()
+        val recordedAt = Instant.now().minusSeconds(1)
+        val body = """{
+            "clientMutationId":"$mutationId",
+            "mutationType":"ROAD_TRIP_TRACK_APPEND",
+            "roadTripTrackAppend":{
+              "tripId":"$tripId",
+              "points":[{"clientSampleId":"$sampleId","sequenceNo":0,"recordedAt":"$recordedAt","latitude":50.0614,"longitude":19.9366,"accuracyMeters":8.0}]
+            }
+        }"""
+
+        val first = post("/api/v1/sync/mutations", body)
+        val retry = post("/api/v1/sync/mutations", body)
+
+        assertEquals(200, first.statusCode())
+        assertEquals(200, retry.statusCode())
+        assertEquals(first.body(), retry.body())
+        val pointCount = jdbc.queryForObject("SELECT count(*) FROM road_trip_track_point WHERE road_trip_id = ?", Int::class.java, UUID.fromString(tripId))
+        assertEquals(1, pointCount)
+    }
+
+    @Test
+    fun `road trip details are scoped to their owner`() {
+        val created = post("/api/v1/road-trips/historical", """{
+            "title":"Private trip","startsOn":"2025-08-01","endsOn":"2025-08-02",
+            "cityStops":[{"geoEntityId":"20000000-0000-4000-8000-000000000001"}]
+        }""")
+        assertEquals(201, created.statusCode())
+        val tripId = Regex("\"id\":\"([^\"]+)\"").find(created.body())?.groupValues?.get(1)
+            ?: error("Road trip ID missing")
+        val tripUuid = UUID.fromString(tripId)
+        org.junit.jupiter.api.Assertions.assertThrows(io.tripventory.common.NotFoundException::class.java) {
+            roadTripService.get(otherUser, tripUuid)
+        }
+        org.junit.jupiter.api.Assertions.assertThrows(io.tripventory.common.NotFoundException::class.java) {
+            roadTripService.delete(otherUser, tripUuid)
+        }
+    }
+
+    @Test
+    fun `only one active GPS recording can exist per user`() {
+        val first = post("/api/v1/road-trips/recordings", """{"title":"First"}""")
+        val second = post("/api/v1/road-trips/recordings", """{"title":"Second"}""")
+        assertEquals(201, first.statusCode())
+        assertEquals(409, second.statusCode())
+    }
+
+    @Test
+    fun `visit propagation is opt in and merges several attractions into one stay episode`() {
+        val cityId = UUID.fromString("20000000-0000-4000-8000-000000000002")
+        val countryId = UUID.fromString("10000000-0000-4000-8000-000000000002")
+        val attractionA = UUID.randomUUID()
+        val attractionB = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Test museum A')", attractionA)
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Test museum B')", attractionB)
+        jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST')", UUID.randomUUID(), cityId, attractionA)
+        jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST')", UUID.randomUUID(), cityId, attractionB)
+        jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'PART_OF', 'TEST')", UUID.randomUUID(), countryId, cityId)
+        jdbc.update("INSERT INTO visit_propagation_rule(id, source_entity_type, target_entity_type, relationship_type, enabled) VALUES (?, 'ATTRACTION', 'CITY', 'CONTAINS', TRUE)", UUID.randomUUID())
+        jdbc.update("INSERT INTO visit_propagation_rule(id, source_entity_type, target_entity_type, relationship_type, enabled) VALUES (?, 'CITY', 'TERRITORIAL_UNIT', 'PART_OF', TRUE)", UUID.randomUUID())
+        val stay = UUID.randomUUID()
+        val first = post("/api/v1/visits", """{"geoEntityId":"$attractionA","precision":"EXACT_DAY","startsOn":"2025-10-10","endsOn":"2025-10-10","stayGroupId":"$stay"}""")
+        val second = post("/api/v1/visits", """{"geoEntityId":"$attractionB","precision":"DATE_RANGE","startsOn":"2025-10-09","endsOn":"2025-10-12","stayGroupId":"$stay"}""")
+        assertEquals(201, first.statusCode())
+        assertEquals(201, second.statusCode())
+        val cityVisits = jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ? AND stay_group_id = ? AND source = 'DERIVED_PROPAGATION'", Int::class.java, demoUser, cityId, stay)
+        val countryVisits = jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ? AND stay_group_id = ? AND source = 'DERIVED_PROPAGATION'", Int::class.java, demoUser, countryId, stay)
+        assertEquals(1, cityVisits)
+        assertEquals(1, countryVisits)
+        val mergedDates = jdbc.queryForObject("SELECT starts_on || '/' || ends_on FROM visit_episode WHERE user_id = ? AND geo_entity_id = ? AND stay_group_id = ?", String::class.java, demoUser, cityId, stay)
+        assertEquals("2025-10-09/2025-10-12", mergedDates)
+    }
+
+
+    @Test
+    fun `country category statistics are available independently of enabled headline definitions`() {
+        val expectedCodes = setOf(
+            "UN_MEMBER_STATE", "UN_OBSERVER_STATE", "SOVEREIGN_STATE", "ISO_3166_1_ENTITY",
+            "UK_CONSTITUENT_COUNTRY", "ISO_EXPANDED", "DEPENDENT_TERRITORY", "DE_FACTO_ENTITY",
+            "DISPUTED_AREA", "SPECIAL_AREA", "CROWN_DEPENDENCY", "ASSOCIATED_STATE",
+            "SPECIAL_ADMINISTRATIVE_REGION"
+        )
+        countryCatalogService.updateIncludedCategories(demoUser, setOf("DE_FACTO_ENTITY"), null, "en")
+        val progress = countryCatalogService.progress(demoUser, "en")
+        assertEquals(expectedCodes, progress.categoryProgress.map { it.code }.toSet())
+        assertTrue(progress.categoryProgress.single { it.code == "ISO_3166_1_ENTITY" }.totalCount > 0)
+        assertFalse(progress.categoryProgress.single { it.code == "ISO_3166_1_ENTITY" }.included)
+        assertTrue(progress.categoryProgress.single { it.code == "DE_FACTO_ENTITY" }.included)
+        assertEquals(1, progress.categoryProgress.count { it.included })
+    }
+
+    @Test
+    fun `historical road trip city stops count as visited country without separate visit episode`() {
+        val germanyId = UUID.fromString("10000000-0000-4000-8000-000000000002")
+        val frankfurtId = UUID.fromString("20000000-0000-4000-8000-000000000002")
+        val date = java.time.LocalDate.of(2025, 6, 14)
+
+        val before = countryCatalogService.progress(demoUser, "de-DE")
+        assertEquals(false, before.countries.single { it.geoEntityId == germanyId }.visited)
+
+        roadTripService.createHistorical(
+            userId = demoUser,
+            title = "Frankfurt historical trip",
+            startsOn = date,
+            endsOn = date,
+            cityStops = listOf(HistoricalCityStopInput(frankfurtId, arrivalOn = date, departureOn = date)),
+            notes = null,
+            travelMode = TravelMode.TRAIN,
+            languageTag = "de-DE"
+        )
+
+        val after = countryCatalogService.progress(demoUser, "de-DE")
+        val germany = after.countries.single { it.geoEntityId == germanyId }
+        assertTrue(germany.visited, "A completed historical city stop must count towards its parent country")
+        assertEquals("2025-06-14", germany.lastVisitedOn)
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?", Int::class.java, demoUser, frankfurtId))
+    }
+
+    @Test
+    fun `Western Sahara city visit such as Dakhla follows the users explicit counting option`() {
+        val westernSaharaId = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'EH'",
+            UUID::class.java
+        )
+        val dakhlaId = UUID.randomUUID()
+        jdbc.update(
+            "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'CITY', 'Dakhla', 'ACTIVE')",
+            dakhlaId
+        )
+        jdbc.update(
+            "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST_DAKHLA')",
+            UUID.randomUUID(), westernSaharaId, dakhlaId
+        )
+        val visit = post("/api/v1/visits", """{"geoEntityId":"$dakhlaId","precision":"EXACT_DAY","startsOn":"2025-11-10","endsOn":"2025-11-10","stayGroupId":"${UUID.randomUUID()}"}""")
+        assertEquals(201, visit.statusCode())
+
+        val selected = setOf("ISO_3166_1_ENTITY", "DISPUTED_AREA")
+        countryCatalogService.updateIncludedCategories(demoUser, selected, false, "en")
+        assertTrue(
+            !countryCatalogService.progress(demoUser, "en").countries.single { it.geoEntityId == westernSaharaId }.visited,
+            "A city visit must not count Western Sahara when the user turns this option off"
+        )
+
+        countryCatalogService.updateIncludedCategories(demoUser, selected, true, "en")
+        assertTrue(
+            countryCatalogService.progress(demoUser, "en").countries.single { it.geoEntityId == westernSaharaId }.visited,
+            "The same explicit Dakhla visit must count when the user enables this option"
+        )
+    }
+
+    @Test
+    fun `airport containment does not automatically create a city visit`() {
+        val airportId = UUID.fromString("30000000-0000-4000-8000-000000000001")
+        val cityId = UUID.fromString("20000000-0000-4000-8000-000000000001")
+        val countryId = UUID.fromString("10000000-0000-4000-8000-000000000001")
+        jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'LOCATED_IN', 'TEST') ON CONFLICT DO NOTHING", UUID.randomUUID(), cityId, airportId)
+        jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'PART_OF', 'TEST') ON CONFLICT DO NOTHING", UUID.randomUUID(), countryId, cityId)
+        val response = post("/api/v1/visits", """{"geoEntityId":"$airportId","precision":"EXACT_DAY","startsOn":"2025-10-10","endsOn":"2025-10-10","stayGroupId":"${UUID.randomUUID()}"}""")
+        assertEquals(201, response.statusCode())
+        val cityCount = jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?", Int::class.java, demoUser, cityId)
+        assertEquals(0, cityCount)
+        val countryId = UUID.fromString("10000000-0000-4000-8000-000000000001")
+        val poland = countryCatalogService.progress(demoUser, "pl-PL").countries.single { it.geoEntityId == countryId }
+        assertTrue(!poland.visited, "Airport transit alone must not count as a country visit")
+    }
+
+    @Test
+    fun `explicit parent visit links require an identical stay group`() {
+        val cityId = UUID.fromString("20000000-0000-4000-8000-000000000001")
+        val attractionId = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Stay group test attraction')", attractionId)
+        jdbc.update(
+            "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST') ON CONFLICT DO NOTHING",
+            UUID.randomUUID(), cityId, attractionId
+        )
+        val parentStay = UUID.randomUUID()
+        val childStay = UUID.randomUUID()
+        val parent = post("/api/v1/visits", """{
+            "geoEntityId":"$cityId","precision":"EXACT_DAY","startsOn":"2025-10-10","endsOn":"2025-10-10","stayGroupId":"$parentStay"
+        }""")
+        assertEquals(201, parent.statusCode())
+        val parentId = Regex("\"id\":\"([^\"]+)\"").find(parent.body())?.groupValues?.get(1)
+            ?: error("Parent visit ID missing")
+        val child = post("/api/v1/visits", """{
+            "geoEntityId":"$attractionId","precision":"EXACT_DAY","startsOn":"2025-10-10","endsOn":"2025-10-10",
+            "stayGroupId":"$childStay","parentEpisodeId":"$parentId"
+        }""")
+        assertEquals(409, child.statusCode())
+    }
+
+    @Test
+    fun `CSV preview preserves original rows and commit creates unconfirmed flights`() {
+        val csv = """flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset
+AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europe/Berlin,+02:00
+"""
+        val preview = post("/api/v1/imports/flights/csv/preview", """{"csvText":${objectMapperEscape(csv)}}""")
+        assertEquals(201, preview.statusCode())
+        assertTrue(preview.body().contains("AB123"))
+        assertTrue(preview.body().contains("2027-06-17T08:00:00"))
+        assertTrue(preview.body().contains("READY"))
+        val batchId = Regex("\"batchId\":\"([^\"]+)\"").find(preview.body())?.groupValues?.get(1)
+            ?: error("Batch ID missing")
+        val committed = post("/api/v1/imports/flights/csv/$batchId/commit", "{}")
+        assertEquals(200, committed.statusCode())
+        assertTrue(committed.body().contains("COMMITTED"))
+        val row = jdbc.queryForObject("SELECT row_state FROM csv_import_row WHERE batch_id = ?", String::class.java, UUID.fromString(batchId))
+        assertEquals("COMMITTED", row)
+        val status = jdbc.queryForObject("SELECT flight_status FROM flight_activity WHERE flight_number = 'AB123' AND user_id = ?", String::class.java, demoUser)
+        assertEquals("UNCONFIRMED", status)
+    }
+
+    @Test
+    fun `CSV import rejects more than one thousand data rows before staging`() {
+        val header = "flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset"
+        val rows = (1..1001).joinToString("\n") { index ->
+            "AB$index,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europe/Berlin,+02:00"
+        }
+        val response = post(
+            "/api/v1/imports/flights/csv/preview",
+            """{"csvText":${objectMapperEscape("$header\n$rows")}}"""
+        )
+        assertEquals(400, response.statusCode())
+        val batches = jdbc.queryForObject("SELECT count(*) FROM csv_import_batch WHERE user_id = ?", Int::class.java, demoUser)
+        assertEquals(0, batches)
+    }
+
+    @Test
+    fun `flight lifecycle completion stores manual provenance and cannot reopen terminal flights`() {
+        searchDemoFlight()
+        val selected = selectDemoFlight()
+        val flightId = Regex("\"id\":\"([^\"]+)\"").find(selected.body())?.groupValues?.get(1)
+            ?: error("Flight ID missing")
+        val completed = postPatch("/api/v1/flights/$flightId", """{
+          "expectedVersion":0,"status":"COMPLETED",
+          "actualDeparture":{"localDateTime":"2027-06-15T06:35:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+          "actualArrival":{"localDateTime":"2027-06-15T08:10:00","timeZoneId":"Europe/Berlin","utcOffset":"+02:00"},
+          "actualAircraftRegistration":"D-ABCD"
+        }""")
+        assertEquals(200, completed.statusCode())
+        val source = jdbc.queryForObject("SELECT actual_departure_source FROM flight_activity WHERE activity_id = ?", String::class.java, UUID.fromString(flightId))
+        assertEquals("MANUAL_USER", source)
+        val terminalChange = postPatch("/api/v1/flights/$flightId", """{"expectedVersion":1,"status":"PLANNED"}""")
+        assertEquals(409, terminalChange.statusCode())
+    }
+
+    private fun searchDemoFlight() = post(
+        "/api/v1/flights/search",
+        """{"originIata":"KRK","destinationIata":"FRA","departureDate":"2027-06-15"}"""
+    )
+
+    private fun selectDemoFlight() = post(
+        "/api/v1/flights",
+        """{"providerCode":"DEMO_FIXTURE","candidateId":"demo:TV1001:2027-06-15"}"""
+    )
+
+    private fun postPatch(path: String, body: String): HttpResponse<String> = client.send(
+        HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
+            .timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .method("PATCH", HttpRequest.BodyPublishers.ofString(body))
+            .build(),
+        HttpResponse.BodyHandlers.ofString()
+    )
+
+    private fun objectMapperEscape(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r") + "\""
+
+    private fun get(path: String, languageTag: String? = null): HttpResponse<String> {
+        val builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
+        languageTag?.let { builder.header("Accept-Language", it) }
+        return client.send(builder.GET().build(), HttpResponse.BodyHandlers.ofString())
+    }
+
+    private fun post(path: String, body: String): HttpResponse<String> = client.send(
+        HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
+            .timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build(),
+        HttpResponse.BodyHandlers.ofString()
+    )
+
+    companion object {
+        @field:Container
+        @JvmField
+        val postgis: PostgreSQLContainer = PostgreSQLContainer(
+            DockerImageName.parse("postgis/postgis:18-3.7").asCompatibleSubstituteFor("postgres")
+        ).withDatabaseName("tripventory_test")
+            .withUsername("tripventory")
+            .withPassword("tripventory-test")
+
+        @JvmStatic
+        @DynamicPropertySource
+        fun databaseProperties(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url", postgis::getJdbcUrl)
+            registry.add("spring.datasource.username", postgis::getUsername)
+            registry.add("spring.datasource.password", postgis::getPassword)
+        }
+    }
+}
+

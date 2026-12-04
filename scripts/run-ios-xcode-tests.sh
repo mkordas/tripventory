@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+command -v xcodebuild >/dev/null 2>&1 || {
+  echo "Xcode 27 is required to run the iOS simulator UI tests." >&2
+  exit 1
+}
+command -v xcrun >/dev/null 2>&1 || {
+  echo "xcrun is required to discover an iOS Simulator." >&2
+  exit 1
+}
+
+XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / { print $2; exit }')"
+[[ "$XCODE_VERSION" == 27.* ]] || {
+  echo "Kotlin 2.5.0 expects Xcode 27.0; found ${XCODE_VERSION:-unknown}." >&2
+  exit 1
+}
+
+SIMULATOR_ID="${TRIPVENTORY_IOS_SIMULATOR_ID:-}"
+if [[ -z "$SIMULATOR_ID" ]]; then
+  SIMULATOR_ID="$(xcrun simctl list devices available | awk '/iPhone/ && match($0, /\([A-F0-9-]{36}\)/) { print substr($0, RSTART + 1, RLENGTH - 2); exit }')"
+fi
+[[ -n "$SIMULATOR_ID" ]] || {
+  echo "No available iPhone Simulator was found. Install an iOS 27 simulator runtime or set TRIPVENTORY_IOS_SIMULATOR_ID." >&2
+  exit 1
+}
+
+BUILD_DIR="$ROOT_DIR/iosApp/build"
+DERIVED_DATA="$BUILD_DIR/DerivedData"
+RESULT_BUNDLE="${TRIPVENTORY_XCODE_RESULT_BUNDLE:-$BUILD_DIR/Tripventory.xcresult}"
+mkdir -p "$BUILD_DIR"
+rm -rf "$RESULT_BUNDLE"
+
+printf 'Running Tripventory XCUITest on simulator %s with Xcode %s...\n' "$SIMULATOR_ID" "$XCODE_VERSION"
+xcodebuild \
+  -project iosApp/Tripventory.xcodeproj \
+  -scheme Tripventory \
+  -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+  -derivedDataPath "$DERIVED_DATA" \
+  -resultBundlePath "$RESULT_BUNDLE" \
+  -parallel-testing-enabled NO \
+  CODE_SIGNING_ALLOWED=NO \
+  test
+
+printf 'Xcode result bundle: %s\n' "$RESULT_BUNDLE"

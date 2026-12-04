@@ -1,0 +1,43 @@
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+kotlin { jvmToolchain(21) }
+
+dependencies {
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    testImplementation(libs.playwright)
+}
+
+val playwrightTestSourceSet = sourceSets.test
+
+tasks.register<JavaExec>("installPlaywrightBrowsers") {
+    group = "verification"
+    description = "Installs the Chromium build matching the pinned Playwright Java client."
+    classpath = playwrightTestSourceSet.runtimeClasspath
+    mainClass.set("com.microsoft.playwright.CLI")
+    val browser = System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium"
+    val installArgs = buildList {
+        add("install")
+        if (System.getenv("TRIPVENTORY_E2E_INSTALL_DEPS") == "true") add("--with-deps")
+        add(browser)
+    }
+    args(installArgs)
+}
+
+tasks.test {
+    useJUnitPlatform()
+    maxParallelForks = 1 // E2E tests share one local demo account; database reset is deliberately serial.
+    systemProperty("junit.jupiter.execution.parallel.enabled", "false")
+    systemProperty("tripventory.web.baseUrl", System.getenv("TRIPVENTORY_WEB_BASE_URL") ?: "http://127.0.0.1:8080")
+    systemProperty("tripventory.backend.baseUrl", System.getenv("TRIPVENTORY_BACKEND_BASE_URL") ?: "http://127.0.0.1:8081")
+    systemProperty("tripventory.e2e.artifacts", layout.buildDirectory.dir("e2e-artifacts").get().asFile.absolutePath)
+    testLogging {
+        events("passed", "skipped", "failed", "standardOut", "standardError")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}

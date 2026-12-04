@@ -1,0 +1,194 @@
+package io.tripventory.countries.application
+
+import io.tripventory.geography.api.LanguagePreferences
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+
+ data class CountryCategoryProgress(
+    val code: String,
+    val nameKey: String,
+    val descriptionKey: String,
+    val totalCount: Int,
+    val visitedCount: Int,
+    val included: Boolean
+)
+
+data class CountryItem(
+    val geoEntityId: UUID,
+    val name: String,
+    val isoAlpha2: String?,
+    val isoAlpha3: String?,
+    val mapKey: String,
+    val flagEmoji: String?,
+    val flagAssetKey: String?,
+    val mapLatitude: Double?,
+    val mapLongitude: Double?,
+    val categoryCodes: List<String>,
+    val visited: Boolean,
+    val lastVisitedOn: String?
+)
+
+data class CountryProgress(
+    val visitedCount: Int,
+    val categoryProgress: List<CountryCategoryProgress>,
+    val countries: List<CountryItem>,
+    val countWesternSaharaCityVisits: Boolean
+)
+
+@Service
+class CountryCatalogService(private val jdbc: JdbcTemplate) {
+    @Transactional(readOnly = true)
+    fun progress(userId: UUID, acceptLanguage: String?): CountryProgress {
+        val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
+        val defaultByCode = jdbc.query(
+            "SELECT category_code, name_key, description_key, default_included FROM country_category ORDER BY display_order",
+            { rs, _ -> CategoryDefinition(rs.getString("category_code"), rs.getString("name_key"), rs.getString("description_key"), rs.getBoolean("default_included")) }
+        )
+        val preferences = jdbc.query(
+            "SELECT category_code, included FROM user_country_category_preference WHERE user_id = ?",
+            { rs, _ -> rs.getString("category_code") to rs.getBoolean("included") }, userId
+        ).toMap()
+        val includedCodes = defaultByCode.filter { preferences[it.code] ?: it.defaultIncluded }.mapTo(mutableSetOf()) { it.code }
+        val countWesternSaharaCityVisits = jdbc.query(
+            "SELECT count_western_sahara_city_visits FROM user_country_counting_options WHERE user_id = ?",
+            { rs, _ -> rs.getBoolean(1) }, userId
+        ).firstOrNull() ?: true
+
+        val countries = jdbc.query(
+            """WITH RECURSIVE raw_user_visit_locations AS (
+                       SELECT visit.geo_entity_id, visit.ends_on AS visited_on,
+                              visited_entity.entity_type AS origin_entity_type
+                         FROM visit_episode visit
+                         JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
+                        WHERE visit.user_id = ?
+                          AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
+                       UNION ALL
+                       SELECT stop.city_geo_entity_id AS geo_entity_id,
+                              COALESCE(stop.departure_on, stop.arrival_on, trip.ends_on, trip.starts_on) AS visited_on,
+                              'CITY'::varchar AS origin_entity_type
+                         FROM road_trip_city_stop stop
+                         JOIN road_trip_entry trip
+                           ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
+                        WHERE stop.user_id = ?
+                          AND trip.capture_mode = 'HISTORICAL_CITIES'
+                          AND trip.status = 'COMPLETED'
+                   ),
+                   user_visit_locations AS (
+                       SELECT geo_entity_id, visited_on, origin_entity_type FROM raw_user_visit_locations
+                       UNION
+                       SELECT relation.parent_geo_entity_id, visited.visited_on, visited.origin_entity_type
+                         FROM user_visit_locations visited
+                         JOIN geo_entity_relationship relation
+                           ON relation.child_geo_entity_id = visited.geo_entity_id
+                          AND relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                   )
+                 SELECT e.id, e.canonical_name,
+                      unit.iso_3166_1_alpha2, unit.iso_3166_1_alpha3, unit.map_key, unit.flag_asset_key,
+                      unit.center_latitude, unit.center_longitude,
+                      COALESCE((SELECT n.name FROM geo_entity_name n
+                                 WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+                                 ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                                          n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
+                      COALESCE((SELECT string_agg(m.category_code, ',' ORDER BY m.category_code)
+                                  FROM geo_entity_country_category m WHERE m.geo_entity_id = e.id), '') AS category_codes,
+                      EXISTS(
+                        SELECT 1 FROM user_visit_locations visit
+                         WHERE visit.geo_entity_id = e.id
+                           AND (unit.iso_3166_1_alpha2 IS DISTINCT FROM 'EH'
+                                OR ? = TRUE OR visit.origin_entity_type <> 'CITY')
+                      ) AS visited,
+                      (SELECT MAX(visit.visited_on)
+                         FROM user_visit_locations visit
+                        WHERE visit.geo_entity_id = e.id
+                          AND (unit.iso_3166_1_alpha2 IS DISTINCT FROM 'EH'
+                               OR ? = TRUE OR visit.origin_entity_type <> 'CITY')) AS last_visited_on
+                 FROM geo_entity e
+                 JOIN territorial_unit_detail unit ON unit.geo_entity_id = e.id
+                WHERE e.entity_type = 'TERRITORIAL_UNIT' AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
+                ORDER BY lower(display_name), e.id""".trimIndent(),
+            { rs, _ ->
+                val alpha2 = rs.getString("iso_3166_1_alpha2")?.trim()?.takeIf(String::isNotBlank)
+                val flagAssetKey = rs.getString("flag_asset_key")?.trim()?.takeIf(String::isNotBlank)
+                val flagEmoji = alpha2?.let(::regionalFlagEmoji)
+                require(flagEmoji != null || flagAssetKey != null) {
+                    "Country catalogue entry ${rs.getString("canonical_name")} has no flag mapping"
+                }
+                CountryItem(
+                    geoEntityId = rs.getObject("id", UUID::class.java),
+                    name = rs.getString("display_name"),
+                    isoAlpha2 = alpha2,
+                    isoAlpha3 = rs.getString("iso_3166_1_alpha3")?.trim()?.takeIf(String::isNotBlank),
+                    mapKey = rs.getString("map_key")?.takeIf(String::isNotBlank)
+                        ?: rs.getString("iso_3166_1_alpha3")?.trim()?.takeIf(String::isNotBlank)
+                        ?: "CUSTOM:${rs.getObject("id", UUID::class.java)}",
+                    flagEmoji = flagEmoji,
+                    flagAssetKey = flagAssetKey,
+                    mapLatitude = rs.getObject("center_latitude", java.lang.Double::class.java)?.toDouble(),
+                    mapLongitude = rs.getObject("center_longitude", java.lang.Double::class.java)?.toDouble(),
+                    categoryCodes = rs.getString("category_codes").split(',').filter(String::isNotBlank),
+                    visited = rs.getBoolean("visited"),
+                    lastVisitedOn = rs.getDate("last_visited_on")?.toLocalDate()?.toString()
+                )
+            },
+            userId, userId,
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+            countWesternSaharaCityVisits, countWesternSaharaCityVisits
+        )
+        val categoryProgress = defaultByCode.map { category ->
+            val members = countries.filter { category.code in it.categoryCodes }
+            CountryCategoryProgress(
+                code = category.code,
+                nameKey = category.nameKey,
+                descriptionKey = category.descriptionKey,
+                totalCount = members.size,
+                visitedCount = members.count(CountryItem::visited),
+                included = preferences[category.code] ?: category.defaultIncluded
+            )
+        }
+        val totalVisited = CountryCategoryRules.uniqueVisitedCount(countries, includedCodes)
+        return CountryProgress(totalVisited, categoryProgress, countries, countWesternSaharaCityVisits)
+    }
+
+    @Transactional
+    fun updateIncludedCategories(
+        userId: UUID,
+        includedCategoryCodes: Set<String>,
+        countWesternSaharaCityVisits: Boolean?,
+        acceptLanguage: String?
+    ): CountryProgress {
+        val knownCodes = jdbc.query("SELECT category_code FROM country_category") { rs, _ -> rs.getString(1) }.toSet()
+        val unknown = includedCategoryCodes - knownCodes
+        require(unknown.isEmpty()) { "Unknown country categories: ${unknown.sorted().joinToString()}" }
+        if (countWesternSaharaCityVisits != null) {
+            jdbc.update(
+                """INSERT INTO user_country_counting_options(user_id, count_western_sahara_city_visits, updated_at)
+                   VALUES (?, ?, now())
+                   ON CONFLICT (user_id) DO UPDATE SET
+                     count_western_sahara_city_visits = EXCLUDED.count_western_sahara_city_visits,
+                     updated_at = now()""".trimIndent(),
+                userId, countWesternSaharaCityVisits
+            )
+        }
+        jdbc.batchUpdate(
+            """INSERT INTO user_country_category_preference(user_id, category_code, included, updated_at)
+               VALUES (?, ?, ?, now())
+               ON CONFLICT (user_id, category_code) DO UPDATE SET included = EXCLUDED.included, updated_at = now()""".trimIndent(),
+            knownCodes.map { code -> arrayOf<Any?>(userId, code, code in includedCategoryCodes) }
+        )
+        return progress(userId, acceptLanguage)
+    }
+
+    private fun regionalFlagEmoji(alpha2: String): String? {
+        val code = alpha2.uppercase().takeIf { it.length == 2 && it.all { c -> c in 'A'..'Z' } } ?: return null
+        return code.map { char -> String(Character.toChars(0x1F1E6 + (char.code - 'A'.code))) }.joinToString("")
+    }
+
+    private data class CategoryDefinition(
+        val code: String,
+        val nameKey: String,
+        val descriptionKey: String,
+        val defaultIncluded: Boolean
+    )
+}
