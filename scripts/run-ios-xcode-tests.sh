@@ -32,9 +32,14 @@ fi
 
 BUILD_DIR="$ROOT_DIR/iosApp/build"
 DERIVED_DATA="$BUILD_DIR/DerivedData"
+SOURCE_PACKAGES_DIR="${TRIPVENTORY_IOS_SOURCE_PACKAGES_DIR:-$BUILD_DIR/SourcePackages}"
 RESULT_BUNDLE="${TRIPVENTORY_XCODE_RESULT_BUNDLE:-$BUILD_DIR/Tripventory.xcresult}"
-mkdir -p "$BUILD_DIR"
+mkdir -p "$BUILD_DIR" "$SOURCE_PACKAGES_DIR"
 rm -rf "$RESULT_BUNDLE"
+
+# Start booting the simulator asynchronously so it overlaps with SwiftPM resolution,
+# Kotlin framework embedding and Swift compilation rather than blocking after the build.
+xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
 
 printf 'Running Tripventory XCUITest on simulator %s with Xcode %s...\n' "$SIMULATOR_ID" "$XCODE_VERSION"
 xcodebuild \
@@ -42,6 +47,7 @@ xcodebuild \
   -scheme Tripventory \
   -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
   -derivedDataPath "$DERIVED_DATA" \
+  -clonedSourcePackagesDirPath "$SOURCE_PACKAGES_DIR" \
   -resultBundlePath "$RESULT_BUNDLE" \
   -parallel-testing-enabled NO \
   ARCHS=arm64 \

@@ -16,13 +16,14 @@ dependencies {
 
 tasks.register<JavaExec>("installPlaywrightBrowsers") {
     group = "verification"
-    description = "Installs the Chromium build matching the pinned Playwright Java client."
+    description = "Installs the browser build matching the pinned Playwright Java client."
     classpath = configurations.getByName("testRuntimeClasspath")
     mainClass.set("com.microsoft.playwright.CLI")
-    val browser = System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium"
+    val browser = providers.environmentVariable("TRIPVENTORY_E2E_BROWSER").orElse("chromium").get()
+    val installDeps = providers.environmentVariable("TRIPVENTORY_E2E_INSTALL_DEPS").orElse("false").get() == "true"
     val installArgs = buildList {
         add("install")
-        if (System.getenv("TRIPVENTORY_E2E_INSTALL_DEPS") == "true") add("--with-deps")
+        if (installDeps) add("--with-deps")
         add(browser)
     }
     args(installArgs)
@@ -30,11 +31,18 @@ tasks.register<JavaExec>("installPlaywrightBrowsers") {
 
 tasks.test {
     useJUnitPlatform()
-    inputs.property("e2eBrowser", System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium")
     maxParallelForks = 1 // E2E tests share one local demo account; database reset is deliberately serial.
     systemProperty("junit.jupiter.execution.parallel.enabled", "false")
-    systemProperty("tripventory.web.baseUrl", System.getenv("TRIPVENTORY_WEB_BASE_URL") ?: "http://127.0.0.1:8080")
-    systemProperty("tripventory.backend.baseUrl", System.getenv("TRIPVENTORY_BACKEND_BASE_URL") ?: "http://127.0.0.1:8081")
+    val browser = providers.environmentVariable("TRIPVENTORY_E2E_BROWSER").orElse("chromium").get()
+    inputs.property("e2eBrowser", browser)
+    systemProperty(
+        "tripventory.web.baseUrl",
+        providers.environmentVariable("TRIPVENTORY_WEB_BASE_URL").orElse("http://127.0.0.1:8080").get()
+    )
+    systemProperty(
+        "tripventory.backend.baseUrl",
+        providers.environmentVariable("TRIPVENTORY_BACKEND_BASE_URL").orElse("http://127.0.0.1:8081").get()
+    )
     systemProperty("tripventory.e2e.artifacts", layout.buildDirectory.dir("e2e-artifacts").get().asFile.absolutePath)
     testLogging {
         events("passed", "skipped", "failed", "standardOut", "standardError")
