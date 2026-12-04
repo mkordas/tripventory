@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tripventory-ci-v5-${{ github.workflow }}-${{ github.ref }}
+  group: tripventory-ci-v6-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 env:
   JAVA_VERSION: "21"
