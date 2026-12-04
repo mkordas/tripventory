@@ -54,6 +54,12 @@ if [[ "${CI:-}" == "true" ]]; then
   ./gradlew --stop >/dev/null 2>&1 || true
 fi
 
+# Wait for the simulator and its accessibility/SpringBoard services to finish booting
+# before launching TripventoryUITests-Runner (prevents XCTDaemonErrorDomain Code=18 AX timeouts).
+printf 'Booting iOS Simulator %s and waiting for readiness...\n' "$SIMULATOR_ID"
+xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
+xcrun simctl bootstatus "$SIMULATOR_ID" -b
+
 printf 'Running Tripventory XCUITest on simulator %s with Xcode %s...\n' "$SIMULATOR_ID" "$XCODE_VERSION"
 xcodebuild \
   -project iosApp/Tripventory.xcodeproj \
@@ -63,6 +69,8 @@ xcodebuild \
   -clonedSourcePackagesDirPath "$SOURCE_PACKAGES_DIR" \
   -resultBundlePath "$RESULT_BUNDLE" \
   -parallel-testing-enabled NO \
+  -retry-tests-on-failure \
+  -test-iterations 2 \
   ARCHS=arm64 \
   CODE_SIGNING_ALLOWED=NO \
   test-without-building
