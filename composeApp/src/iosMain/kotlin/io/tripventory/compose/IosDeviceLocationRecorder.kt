@@ -11,6 +11,7 @@ import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.CoreLocation.kCLLocationAccuracyBest
 import platform.Foundation.NSDate
+import platform.Foundation.NSError
 import platform.Foundation.NSISO8601DateFormatter
 import platform.Foundation.NSUUID
 import platform.darwin.NSObject
@@ -19,14 +20,21 @@ import kotlin.time.Duration.Companion.seconds
 
 /** Uses Core Location directly from Kotlin/Native. No route/business logic lives in the Swift host. */
 @OptIn(ExperimentalForeignApi::class)
-class IosDeviceLocationRecorder : NSObject(), DeviceLocationRecorder, CLLocationManagerDelegateProtocol {
+class IosDeviceLocationRecorder : DeviceLocationRecorder {
     private val manager = CLLocationManager()
     private var sampleCallback: ((DeviceLocationSample) -> Unit)? = null
     private var errorCallback: ((DeviceLocationError) -> Unit)? = null
     private var startedAtIso8601: String = ""
 
+    // Keep an NSObject-based Objective-C delegate separate from the Kotlin recorder implementation.
+    private val delegate = LocationManagerDelegate(
+        onLocations = ::handleLocations,
+        onFailure = { errorCallback?.invoke(DeviceLocationError.PLATFORM_ERROR) },
+        onAuthorizationChanged = ::handleAuthorizationChanged
+    )
+
     init {
-        manager.delegate = this
+        manager.delegate = delegate
         manager.desiredAccuracy = kCLLocationAccuracyBest
         manager.distanceFilter = 10.0
         manager.allowsBackgroundLocationUpdates = true
@@ -38,12 +46,7 @@ class IosDeviceLocationRecorder : NSObject(), DeviceLocationRecorder, CLLocation
         sampleCallback = onSample
         errorCallback = onError
         startedAtIso8601 = Clock.System.now().minus(30.seconds).toString().toIso8601Seconds()
-        when (CLLocationManager.authorizationStatus()) {
-            kCLAuthorizationStatusAuthorizedAlways -> manager.startUpdatingLocation()
-            kCLAuthorizationStatusAuthorizedWhenInUse, kCLAuthorizationStatusNotDetermined -> manager.requestAlwaysAuthorization()
-            kCLAuthorizationStatusDenied -> onError(DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED)
-            else -> onError(DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED)
-        }
+        handleAuthorizationChanged()
     }
 
     override fun stop() {
@@ -53,8 +56,8 @@ class IosDeviceLocationRecorder : NSObject(), DeviceLocationRecorder, CLLocation
         startedAtIso8601 = ""
     }
 
-    override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
-        didUpdateLocations.filterIsInstance<CLLocation>().forEach { location ->
+    private fun handleLocations(locations: List<*>) {
+        locations.filterIsInstance<CLLocation>().forEach { location ->
             if (location.horizontalAccuracy < 0.0) return@forEach
             val recordedAt = location.timestamp.toUtcIso8601()
             if (recordedAt.toIso8601Seconds() < startedAtIso8601) return@forEach
@@ -74,20 +77,34 @@ class IosDeviceLocationRecorder : NSObject(), DeviceLocationRecorder, CLLocation
         }
     }
 
-    override fun locationManager(manager: CLLocationManager, didFailWithError: platform.Foundation.NSError) {
-        errorCallback?.invoke(DeviceLocationError.PLATFORM_ERROR)
-    }
-
-    override fun locationManagerDidChangeAuthorization(manager: CLLocationManager) {
+    private fun handleAuthorizationChanged() {
         when (CLLocationManager.authorizationStatus()) {
             kCLAuthorizationStatusAuthorizedAlways -> manager.startUpdatingLocation()
-            kCLAuthorizationStatusAuthorizedWhenInUse -> manager.requestAlwaysAuthorization()
+            kCLAuthorizationStatusAuthorizedWhenInUse, kCLAuthorizationStatusNotDetermined -> manager.requestAlwaysAuthorization()
             kCLAuthorizationStatusDenied -> errorCallback?.invoke(DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED)
-            else -> Unit
+            else -> errorCallback?.invoke(DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED)
         }
     }
 
     private fun NSDate.toUtcIso8601(): String = NSISO8601DateFormatter().stringFromDate(this)
 
     private fun String.toIso8601Seconds(): String = substringBefore('.').removeSuffix("Z") + "Z"
+
+    private class LocationManagerDelegate(
+        private val onLocations: (List<*>) -> Unit,
+        private val onFailure: (NSError) -> Unit,
+        private val onAuthorizationChanged: () -> Unit
+    ) : NSObject(), CLLocationManagerDelegateProtocol {
+        override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
+            onLocations(didUpdateLocations)
+        }
+
+        override fun locationManager(manager: CLLocationManager, didFailWithError: NSError) {
+            onFailure(didFailWithError)
+        }
+
+        override fun locationManagerDidChangeAuthorization(manager: CLLocationManager) {
+            onAuthorizationChanged()
+        }
+    }
 }
