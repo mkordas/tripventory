@@ -2,11 +2,15 @@ package io.tripventory.aviation.api
 
 import io.tripventory.aviation.application.FlightSearchService
 import io.tripventory.aviation.application.FlightSelectionService
+import io.tripventory.aviation.application.FlightStatisticsService
 import io.tripventory.aviation.domain.FlightActivity
 import io.tripventory.aviation.domain.FlightCandidate
 import io.tripventory.aviation.domain.FlightSearchCriteria
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.shared.domain.FlightDistanceMethodology
+import io.tripventory.shared.domain.FlightPeriodStatistics
+import io.tripventory.shared.domain.FlightStatisticsSummary
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
@@ -15,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.time.LocalDate
@@ -25,6 +30,7 @@ import java.util.UUID
 class FlightController(
     private val flightSearch: FlightSearchService,
     private val flightSelection: FlightSelectionService,
+    private val flightStatistics: FlightStatisticsService,
     private val currentUser: CurrentUserProvider
 ) {
     @PostMapping("/search")
@@ -42,6 +48,12 @@ class FlightController(
 
     @GetMapping
     fun list(): List<FlightActivityResponse> = flightSelection.list(currentUser.requireUserId()).map { it.toResponse() }
+
+    @GetMapping("/statistics")
+    fun statistics(
+        @RequestParam(name = "timeZone", required = false) timeZone: String?,
+        @RequestParam(name = "year", required = false) year: Int?
+    ): FlightStatisticsResponse = flightStatistics.summarize(currentUser.requireUserId(), timeZone, year).toResponse()
 }
 
 data class FlightSearchRequest(
@@ -94,6 +106,43 @@ data class FlightActivityResponse(
     val actualDestinationIata: String?
 )
 
+data class FlightDistanceMethodologyResponse(
+    val methodCode: String,
+    val earthRadiusKm: Double,
+    val unit: String,
+    val actualFlownGpsDistance: Boolean,
+    val coordinateSource: String,
+    val yearAttributionPolicy: String,
+    val divertedRoutePolicy: String
+)
+
+data class FlightPeriodStatisticsResponse(
+    val completedFlightCount: Int,
+    val completedOnScheduledRouteCount: Int,
+    val divertedFlightCount: Int,
+    val plannedFlightCount: Int,
+    val unconfirmedFlightCount: Int,
+    val cancelledFlightCount: Int,
+    val flownDistanceKm: Double,
+    val plannedDistanceKm: Double,
+    val unconfirmedDistanceKm: Double,
+    val flownSegmentsWithDistance: Int,
+    val flownSegmentsMissingCoordinates: Int,
+    val plannedSegmentsWithDistance: Int,
+    val plannedSegmentsMissingCoordinates: Int,
+    val unconfirmedSegmentsWithDistance: Int,
+    val unconfirmedSegmentsMissingCoordinates: Int,
+    val partialFlownDistance: Boolean
+)
+
+data class FlightStatisticsResponse(
+    val referenceYear: Int,
+    val timeZoneId: String,
+    val currentYear: FlightPeriodStatisticsResponse,
+    val allTime: FlightPeriodStatisticsResponse,
+    val methodology: FlightDistanceMethodologyResponse
+)
+
 private fun FlightTime.toResponse() = FlightTimeResponse(
     localDateTime.toString(), zoneId.id, offset.id, instant.toString()
 )
@@ -108,3 +157,41 @@ private fun FlightActivity.toResponse() = FlightActivityResponse(
     id, status.name, candidate.toResponse(), createdAt.toString(), rowVersion,
     actualDeparture?.toResponse(), actualArrival?.toResponse(), actualAircraftRegistration, actualDestinationIata
 )
+
+private fun FlightPeriodStatistics.toResponse() = FlightPeriodStatisticsResponse(
+    completedFlightCount = completedFlightCount,
+    completedOnScheduledRouteCount = completedOnScheduledRouteCount,
+    divertedFlightCount = divertedFlightCount,
+    plannedFlightCount = plannedFlightCount,
+    unconfirmedFlightCount = unconfirmedFlightCount,
+    cancelledFlightCount = cancelledFlightCount,
+    flownDistanceKm = flownDistanceKm,
+    plannedDistanceKm = plannedDistanceKm,
+    unconfirmedDistanceKm = unconfirmedDistanceKm,
+    flownSegmentsWithDistance = flownSegmentsWithDistance,
+    flownSegmentsMissingCoordinates = flownSegmentsMissingCoordinates,
+    plannedSegmentsWithDistance = plannedSegmentsWithDistance,
+    plannedSegmentsMissingCoordinates = plannedSegmentsMissingCoordinates,
+    unconfirmedSegmentsWithDistance = unconfirmedSegmentsWithDistance,
+    unconfirmedSegmentsMissingCoordinates = unconfirmedSegmentsMissingCoordinates,
+    partialFlownDistance = isPartialFlownDistance
+)
+
+private fun FlightDistanceMethodology.toResponse() = FlightDistanceMethodologyResponse(
+    methodCode = methodCode,
+    earthRadiusKm = earthRadiusKm,
+    unit = unit,
+    actualFlownGpsDistance = isActualFlownGpsDistance,
+    coordinateSource = coordinateSource,
+    yearAttributionPolicy = yearAttributionPolicy,
+    divertedRoutePolicy = divertedRoutePolicy
+)
+
+private fun FlightStatisticsSummary.toResponse() = FlightStatisticsResponse(
+    referenceYear = referenceYear,
+    timeZoneId = timeZoneId,
+    currentYear = currentYear.toResponse(),
+    allTime = allTime.toResponse(),
+    methodology = methodology.toResponse()
+)
+

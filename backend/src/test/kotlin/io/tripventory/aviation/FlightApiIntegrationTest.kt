@@ -822,6 +822,221 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals(409, terminalChange.statusCode())
     }
 
+    @Test
+    fun `flight statistics aggregates current year and all time across lifecycle transitions CSV imports and timezones`() {
+        val mapper = tools.jackson.databind.ObjectMapper()
+        val krkId = UUID.fromString("30000000-0000-4000-8000-000000000001")
+        val fraId = UUID.fromString("30000000-0000-4000-8000-000000000002")
+        val cdgId = UUID.fromString("30000000-0000-4000-8000-000000000003")
+        val krkFraKm = io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(
+            io.tripventory.shared.domain.GeoCoordinate(50.0777, 19.7848),
+            io.tripventory.shared.domain.GeoCoordinate(50.0379, 8.5622)
+        )
+        val krkCdgKm = io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(
+            io.tripventory.shared.domain.GeoCoordinate(50.0777, 19.7848),
+            io.tripventory.shared.domain.GeoCoordinate(49.0097, 2.5479)
+        )
+        val fraCdgKm = io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(
+            io.tripventory.shared.domain.GeoCoordinate(50.0379, 8.5622),
+            io.tripventory.shared.domain.GeoCoordinate(49.0097, 2.5479)
+        )
+
+        // 1. Empty user history
+        val emptyResp = get("/api/v1/flights/statistics?timeZone=Europe/Warsaw&year=2027")
+        assertEquals(200, emptyResp.statusCode(), emptyResp.body())
+        val emptyJson = mapper.readTree(emptyResp.body())
+        assertEquals(2027, emptyJson["referenceYear"].asInt())
+        assertEquals("Europe/Warsaw", emptyJson["timeZoneId"].asText())
+        assertEquals(0, emptyJson["allTime"]["completedFlightCount"].asInt())
+        assertEquals(0.0, emptyJson["allTime"]["flownDistanceKm"].asDouble(), 1e-6)
+        assertFalse(emptyJson["allTime"]["partialFlownDistance"].asBoolean())
+        assertFalse(emptyJson["methodology"]["actualFlownGpsDistance"].asBoolean())
+        assertEquals("AIRPORT_GREAT_CIRCLE_HAVERSINE_ESTIMATE", emptyJson["methodology"]["methodCode"].asText())
+
+        // 2. Select planned flight KRK -> FRA in 2027: counted in planned only, never flown
+        searchDemoFlight()
+        val selected = selectDemoFlight()
+        val flightId = Regex("\"id\":\"([^\"]+)\"").find(selected.body())?.groupValues?.get(1) ?: error("Missing flight ID")
+        val plannedJson = mapper.readTree(get("/api/v1/flights/statistics?timeZone=UTC&year=2027").body())
+        assertEquals(0, plannedJson["currentYear"]["completedFlightCount"].asInt())
+        assertEquals(1, plannedJson["currentYear"]["plannedFlightCount"].asInt())
+        assertEquals(0.0, plannedJson["currentYear"]["flownDistanceKm"].asDouble(), 1e-6)
+        assertEquals(krkFraKm, plannedJson["currentYear"]["plannedDistanceKm"].asDouble(), 0.01)
+
+        // 3. Complete flight KRK -> FRA: moves from planned to flown
+        val completed = postPatch(
+            "/api/v1/flights/$flightId",
+            """{
+              "expectedVersion":0,"status":"COMPLETED",
+              "actualDeparture":{"localDateTime":"2027-06-15T06:35:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+              "actualArrival":{"localDateTime":"2027-06-15T08:10:00","timeZoneId":"Europe/Berlin","utcOffset":"+02:00"}
+            }"""
+        )
+        assertEquals(200, completed.statusCode(), completed.body())
+
+        // 4. Import 3 flights via CSV (all start UNCONFIRMED):
+        //    - Leg 2 of multi-leg itinerary in 2027: FRA -> CDG (we will complete it)
+        //    - Diverted flight in 2027: KRK -> FRA diverted to CDG
+        //    - Unconfirmed CSV flight in 2027: FRA -> CDG (stays UNCONFIRMED)
+        //    - Cancelled flight in 2027: KRK -> CDG (will be cancelled -> excluded)
+        val csv = """flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset
+TV2002,FRA,CDG,2027-06-15T11:00:00,Europe/Berlin,+02:00,2027-06-15T12:20:00,Europe/Paris,+02:00
+TV2003,KRK,FRA,2027-07-10T09:00:00,Europe/Warsaw,+02:00,2027-07-10T10:35:00,Europe/Berlin,+02:00
+TV2004,FRA,CDG,2027-08-12T14:00:00,Europe/Berlin,+02:00,2027-08-12T15:20:00,Europe/Paris,+02:00
+TV2005,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Europe/Paris,+02:00
+"""
+        val preview = post("/api/v1/imports/flights/csv/preview", """{"csvText":${objectMapperEscape(csv)}}""")
+        assertEquals(201, preview.statusCode(), preview.body())
+        val batchId = mapper.readTree(preview.body())["batchId"].asText()
+        val commit = post("/api/v1/imports/flights/csv/$batchId/commit", "{}")
+        assertEquals(200, commit.statusCode(), commit.body())
+
+        val flights = mapper.readTree(get("/api/v1/flights").body())
+        fun idFor(number: String) = flights.first { it["flight"]["flightNumber"].asText() == number }["id"].asText()
+
+        // Complete leg 2 (FRA -> CDG)
+        assertEquals(
+            200,
+            postPatch(
+                "/api/v1/flights/${idFor("TV2002")}",
+                """{
+                  "expectedVersion":0,"status":"COMPLETED",
+                  "actualDeparture":{"localDateTime":"2027-06-15T11:05:00","timeZoneId":"Europe/Berlin","utcOffset":"+02:00"},
+                  "actualArrival":{"localDateTime":"2027-06-15T12:25:00","timeZoneId":"Europe/Paris","utcOffset":"+02:00"}
+                }"""
+            ).statusCode()
+        )
+        // Divert TV2003 (scheduled KRK -> FRA) to CDG
+        assertEquals(
+            200,
+            postPatch(
+                "/api/v1/flights/${idFor("TV2003")}",
+                """{
+                  "expectedVersion":0,"status":"DIVERTED",
+                  "actualDeparture":{"localDateTime":"2027-07-10T09:05:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+                  "actualArrival":{"localDateTime":"2027-07-10T11:20:00","timeZoneId":"Europe/Paris","utcOffset":"+02:00"},
+                  "actualDestinationIata":"CDG"
+                }"""
+            ).statusCode()
+        )
+        // Cancel TV2005
+        assertEquals(
+            200,
+            postPatch("/api/v1/flights/${idFor("TV2005")}", """{"expectedVersion":0,"status":"CANCELLED"}""").statusCode()
+        )
+
+        // 5. Insert a year-boundary completed flight (2026-12-31T23:30:00Z) for demoUser,
+        //    plus a flight belonging to another user to verify strict user isolation.
+        insertCompletedFlightDirectly(demoUser, krkId, fraId, Instant.parse("2026-12-31T23:30:00Z"), Instant.parse("2027-01-01T01:05:00Z"), "BOUNDARY-1")
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
+        insertCompletedFlightDirectly(otherUser, krkId, cdgId, Instant.parse("2027-03-01T08:00:00Z"), Instant.parse("2027-03-01T10:15:00Z"), "OTHER-USER-1")
+
+        // Verify Europe/Warsaw for 2027: boundary flight (2027-01-01T00:30+01:00) IS in 2027!
+        val warsaw2027 = mapper.readTree(get("/api/v1/flights/statistics?timeZone=Europe/Warsaw&year=2027").body())
+        assertEquals(4, warsaw2027["currentYear"]["completedFlightCount"].asInt())
+        assertEquals(3, warsaw2027["currentYear"]["completedOnScheduledRouteCount"].asInt())
+        assertEquals(1, warsaw2027["currentYear"]["divertedFlightCount"].asInt())
+        assertEquals(0, warsaw2027["currentYear"]["plannedFlightCount"].asInt())
+        assertEquals(1, warsaw2027["currentYear"]["unconfirmedFlightCount"].asInt())
+        assertEquals(1, warsaw2027["currentYear"]["cancelledFlightCount"].asInt())
+        assertEquals(krkFraKm + fraCdgKm + krkCdgKm + krkFraKm, warsaw2027["currentYear"]["flownDistanceKm"].asDouble(), 0.05)
+        assertEquals(fraCdgKm, warsaw2027["currentYear"]["unconfirmedDistanceKm"].asDouble(), 0.05)
+
+        // Verify UTC for 2027: boundary flight (2026-12-31T23:30Z) is in 2026, NOT 2027, while allTime still includes all 4!
+        val utc2027 = mapper.readTree(get("/api/v1/flights/statistics?timeZone=UTC&year=2027").body())
+        assertEquals(3, utc2027["currentYear"]["completedFlightCount"].asInt())
+        assertEquals(krkFraKm + fraCdgKm + krkCdgKm, utc2027["currentYear"]["flownDistanceKm"].asDouble(), 0.05)
+        assertEquals(4, utc2027["allTime"]["completedFlightCount"].asInt())
+        assertEquals(krkFraKm + fraCdgKm + krkCdgKm + krkFraKm, utc2027["allTime"]["flownDistanceKm"].asDouble(), 0.05)
+
+        // Verify invalid timezone returns 400
+        val badTz = get("/api/v1/flights/statistics?timeZone=Not/A_Zone")
+        assertEquals(400, badTz.statusCode())
+    }
+
+    @Test
+    fun `flight statistics counts historical airports without IATA codes and marks missing coordinates as partial`() {
+        val mapper = tools.jackson.databind.ObjectMapper()
+        val krkId = UUID.fromString("30000000-0000-4000-8000-000000000001")
+        val historicalAirportId = UUID.randomUUID()
+        val missingCoordAirportId = UUID.randomUUID()
+        try {
+            // Historical airport: closed, current_iata_code IS NULL, has canonical coordinates (Berlin Tempelhof)
+            jdbc.update(
+                "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', 'Berlin Tempelhof Airport', 'HISTORICAL')",
+                historicalAirportId
+            )
+            jdbc.update(
+                "INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, latitude, longitude, timezone_id) VALUES (?, NULL, 'EDDI', 52.4730, 13.4039, 'Europe/Berlin')",
+                historicalAirportId
+            )
+            // Airport missing coordinates
+            jdbc.update(
+                "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', 'Unknown Strip', 'ACTIVE')",
+                missingCoordAirportId
+            )
+            jdbc.update(
+                "INSERT INTO airport_detail(geo_entity_id, current_iata_code, latitude, longitude, timezone_id) VALUES (?, NULL, NULL, NULL, 'UTC')",
+                missingCoordAirportId
+            )
+
+            insertCompletedFlightDirectly(demoUser, krkId, historicalAirportId, Instant.parse("2025-05-01T10:00:00Z"), Instant.parse("2025-05-01T11:15:00Z"), "HIST-1")
+            insertCompletedFlightDirectly(demoUser, krkId, missingCoordAirportId, Instant.parse("2025-05-02T10:00:00Z"), Instant.parse("2025-05-02T11:15:00Z"), "MISSING-1")
+
+            val response = get("/api/v1/flights/statistics?timeZone=UTC&year=2025")
+            assertEquals(200, response.statusCode(), response.body())
+            val json = mapper.readTree(response.body())
+            val expectedHistKm = io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(
+                io.tripventory.shared.domain.GeoCoordinate(50.0777, 19.7848),
+                io.tripventory.shared.domain.GeoCoordinate(52.4730, 13.4039)
+            )
+            assertEquals(2, json["currentYear"]["completedFlightCount"].asInt())
+            assertEquals(1, json["currentYear"]["flownSegmentsWithDistance"].asInt())
+            assertEquals(1, json["currentYear"]["flownSegmentsMissingCoordinates"].asInt())
+            assertTrue(json["currentYear"]["partialFlownDistance"].asBoolean())
+            assertEquals(expectedHistKm, json["currentYear"]["flownDistanceKm"].asDouble(), 0.05)
+        } finally {
+            jdbc.update("DELETE FROM flight_activity WHERE user_id = ? AND provider_candidate_id IN ('HIST-1', 'MISSING-1')", demoUser)
+            jdbc.update("DELETE FROM activity WHERE user_id = ?", demoUser)
+            jdbc.update("DELETE FROM airport_detail WHERE geo_entity_id IN (?, ?)", historicalAirportId, missingCoordAirportId)
+            jdbc.update("DELETE FROM geo_entity WHERE id IN (?, ?)", historicalAirportId, missingCoordAirportId)
+        }
+    }
+
+    private fun insertCompletedFlightDirectly(
+        userId: UUID,
+        originAirportId: UUID,
+        destinationAirportId: UUID,
+        departure: Instant,
+        arrival: Instant,
+        candidateId: String
+    ) {
+        val activityId = UUID.randomUUID()
+        jdbc.update(
+            "INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at) VALUES (?, ?, 'FLIGHT', 'COMPLETED', ?, ?)",
+            activityId, userId, Timestamp.from(departure), Timestamp.from(arrival)
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(
+                 activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                 origin_airport_id, destination_airport_id,
+                 scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                 scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at,
+                 actual_departure_local, actual_departure_zone, actual_departure_offset, actual_departure_at,
+                 actual_arrival_local, actual_arrival_zone, actual_arrival_offset, actual_arrival_at,
+                 flight_status)
+               VALUES (?, ?, 'TEST_FIXTURE', ?, 'TV900', ?, ?,
+                       ?, 'UTC', '+00:00', ?, ?, 'UTC', '+00:00', ?,
+                       ?, 'UTC', '+00:00', ?, ?, 'UTC', '+00:00', ?,
+                       'COMPLETED')""".trimIndent(),
+            activityId, userId, candidateId, originAirportId, destinationAirportId,
+            java.time.LocalDateTime.ofInstant(departure, java.time.ZoneOffset.UTC), Timestamp.from(departure),
+            java.time.LocalDateTime.ofInstant(arrival, java.time.ZoneOffset.UTC), Timestamp.from(arrival),
+            java.time.LocalDateTime.ofInstant(departure, java.time.ZoneOffset.UTC), Timestamp.from(departure),
+            java.time.LocalDateTime.ofInstant(arrival, java.time.ZoneOffset.UTC), Timestamp.from(arrival)
+        )
+    }
+
     private fun searchDemoFlight() = post(
         "/api/v1/flights/search",
         """{"originIata":"KRK","destinationIata":"FRA","departureDate":"2027-06-15"}"""

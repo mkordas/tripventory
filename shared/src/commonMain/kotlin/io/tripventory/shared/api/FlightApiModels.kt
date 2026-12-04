@@ -65,6 +65,46 @@ data class FlightActivityDto(
     val actualDestinationIata: String? = null
 )
 
+@Serializable
+data class FlightDistanceMethodologyDto(
+    val methodCode: String,
+    val earthRadiusKm: Double,
+    val unit: String = "km",
+    val actualFlownGpsDistance: Boolean = false,
+    val coordinateSource: String,
+    val yearAttributionPolicy: String,
+    val divertedRoutePolicy: String
+)
+
+@Serializable
+data class FlightPeriodStatisticsDto(
+    val completedFlightCount: Int,
+    val completedOnScheduledRouteCount: Int,
+    val divertedFlightCount: Int,
+    val plannedFlightCount: Int,
+    val unconfirmedFlightCount: Int,
+    val cancelledFlightCount: Int,
+    val flownDistanceKm: Double,
+    val plannedDistanceKm: Double,
+    val unconfirmedDistanceKm: Double,
+    val flownSegmentsWithDistance: Int,
+    val flownSegmentsMissingCoordinates: Int,
+    val plannedSegmentsWithDistance: Int,
+    val plannedSegmentsMissingCoordinates: Int,
+    val unconfirmedSegmentsWithDistance: Int,
+    val unconfirmedSegmentsMissingCoordinates: Int,
+    val partialFlownDistance: Boolean
+)
+
+@Serializable
+data class FlightStatisticsDto(
+    val referenceYear: Int,
+    val timeZoneId: String,
+    val currentYear: FlightPeriodStatisticsDto,
+    val allTime: FlightPeriodStatisticsDto,
+    val methodology: FlightDistanceMethodologyDto
+)
+
 
 @Serializable
 data class FlightMomentInputDto(

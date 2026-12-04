@@ -23,11 +23,11 @@ A missing historical road-trip recording is normal. It is not evidence that the 
 ## P0 - Travel-first dashboard and statistics
 
 ### TV-030 - Flight distance statistics: current year and all time
-**PLANNED**
-- Aggregate eligible flight-segment distance using canonical airport coordinates and a documented method.
-- Expose current calendar-year and all-time totals separately; document account timezone policy.
+**IMPLEMENTED (VERIFIED IN JVM/POSTGIS & CHROMIUM E2E; FULL CI MATRIX PENDING PR)**
+- Aggregate eligible flight-segment distance using canonical airport coordinates and a documented method (`FlightDistanceCalculator`, `FlightStatisticsAggregator`, `FlightStatisticsService`, `GET /api/v1/flights/statistics`).
+- Expose current calendar-year and all-time totals separately; account timezone policy documented in [../architecture/FLIGHT_DISTANCE_METHODOLOGY.md](../architecture/FLIGHT_DISTANCE_METHODOLOGY.md).
 - Exclude cancelled flights; distinguish planned/unconfirmed from completed; handle diverted flights using actual route when known.
-- Avoid multi-leg double counting. Test year boundaries, leap years, statuses, missing coordinates and imports.
+- Avoid multi-leg double counting. Covered by shared unit/property tests, backend unit/PostGIS integration/security tests, MockEngine tests and Playwright E2E.
 
 ### TV-031 - Dashboard summary API
 **IN PROGRESS IN PR #2; VERIFY BEFORE REUSE**
@@ -43,16 +43,16 @@ A missing historical road-trip recording is normal. It is not evidence that the 
 - Verify compact/expanded layouts and all locales.
 
 ### TV-033 - Flight distance methodology and explainability
-**PLANNED**
-- Define airport-to-airport great-circle estimate; never label it as actual flown GPS distance.
-- Document coordinate provenance, historical airport identity and missing-data behavior.
-- Add known-pair and invalid-coordinate tests.
+**IMPLEMENTED (VERIFIED IN JVM/POSTGIS & CHROMIUM E2E; FULL CI MATRIX PENDING PR)**
+- Defined airport-to-airport Haversine great-circle estimate (`R = 6371.0088 km`, `actualFlownGpsDistance = false`); never labelled as actual flown GPS distance.
+- Documented coordinate provenance, canonical historical airport identity and partial/missing-data behavior in [../architecture/FLIGHT_DISTANCE_METHODOLOGY.md](../architecture/FLIGHT_DISTANCE_METHODOLOGY.md) and in the shared Compose methodology disclosure.
+- Covered by known-pair, antimeridian, antipodal, invalid-coordinate and seeded property tests.
 
 ### TV-034 - Flight lifecycle dashboard eligibility
-**PLANNED**
-- Explicitly define distance/count eligibility for completed, planned, unconfirmed, cancelled and diverted flights.
-- Preserve scheduled route for audit; use actual destination for diverted completed flights where available.
-- Test every lifecycle transition.
+**IMPLEMENTED (VERIFIED IN JVM/POSTGIS & CHROMIUM E2E; FULL CI MATRIX PENDING PR)**
+- Explicitly defined distance/count eligibility (`COUNTED_AS_FLOWN`, `PLANNED_NOT_FLOWN`, `UNCONFIRMED_REVIEW_REQUIRED`, `EXCLUDED_CANCELLED`) for completed, planned, unconfirmed, cancelled and diverted flights.
+- Preserves scheduled route for audit; uses actual destination for diverted completed flights when coordinates are available (marks partial otherwise).
+- Covered across every lifecycle transition in shared, backend unit and PostGIS integration tests.
 
 ### TV-035 - Dashboard loading, empty, partial and error states
 **PLANNED**

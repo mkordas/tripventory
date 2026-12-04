@@ -66,6 +66,9 @@ import io.tripventory.shared.domain.AirportOption
 import io.tripventory.shared.domain.FlightOption
 import io.tripventory.shared.domain.FlightSearchPhase
 import io.tripventory.shared.domain.FlightSearchQuery
+import io.tripventory.shared.domain.FlightStatisticsEvent
+import io.tripventory.shared.domain.FlightStatisticsReducer
+import io.tripventory.shared.domain.FlightStatisticsUiState
 import io.tripventory.shared.domain.SavedFlightOption
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -241,6 +244,7 @@ fun App(
     var pendingMutations by remember { mutableStateOf(emptyList<PendingMutation>()) }
     var syncMessage by remember { mutableStateOf<String?>(null) }
     var state by remember { mutableStateOf(AddFlightState()) }
+    var flightStatsState by remember { mutableStateOf(FlightStatisticsUiState(loading = true)) }
     var selectedDestination by remember { mutableStateOf(AppDestination.FLIGHTS) }
     var originSearchJob by remember { mutableStateOf<Job?>(null) }
     var destinationSearchJob by remember { mutableStateOf<Job?>(null) }
@@ -248,6 +252,24 @@ fun App(
 
     fun dispatch(event: AddFlightEvent) {
         state = AddFlightReducer.reduce(state, event)
+    }
+
+    suspend fun loadFlightStatistics() {
+        flightStatsState = FlightStatisticsReducer.reduce(flightStatsState, FlightStatisticsEvent.LoadStarted)
+        val timeZoneId = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
+        runCatching { activeFlightApi.flightStatistics(timeZoneId = timeZoneId) }
+            .onSuccess { stats ->
+                flightStatsState = FlightStatisticsReducer.reduce(
+                    flightStatsState,
+                    FlightStatisticsEvent.LoadSucceeded(stats)
+                )
+            }
+            .onFailure {
+                flightStatsState = FlightStatisticsReducer.reduce(
+                    flightStatsState,
+                    FlightStatisticsEvent.LoadFailed(latestStrings.text(UiText.FLIGHT_STATS_ERROR))
+                )
+            }
     }
 
     suspend fun loadMyFlights() {
@@ -320,6 +342,7 @@ fun App(
                         noticeMessage = strings.text(UiText.FLIGHT_ADDED, savedFlight.flightNumber)
                     )
                     loadMyFlights()
+                    loadFlightStatistics()
                 }
                 .onFailure { error ->
                     val apiError = error as? ApiCallException
@@ -359,7 +382,10 @@ fun App(
             summary.remaining > 0 -> strings.text(UiText.SYNC_REMAINING, summary.remaining)
             else -> strings.text(UiText.SYNC_DONE)
         }
-        if (summary.applied > 0) loadMyFlights()
+        if (summary.applied > 0) {
+            loadMyFlights()
+            loadFlightStatistics()
+        }
     }
 
     fun syncPendingMutations() {
@@ -381,6 +407,7 @@ fun App(
                 .onSuccess {
                     state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CORRECTION_SAVED), errorMessage = null)
                     loadMyFlights()
+                    loadFlightStatistics()
                 }
                 .onFailure { error ->
                     val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
@@ -403,7 +430,11 @@ fun App(
         val request = FlightCorrectionRequestDto(expectedVersion = flight.rowVersion, status = "CANCELLED")
         scope.launch {
             runCatching { activeFlightApi.correctFlight(flight.id, request) }
-                .onSuccess { loadMyFlights(); state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CANCELLED), errorMessage = null) }
+                .onSuccess {
+                    loadMyFlights()
+                    loadFlightStatistics()
+                    state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CANCELLED), errorMessage = null)
+                }
                 .onFailure { error ->
                     val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
                     if (isRetryable) {
@@ -423,11 +454,19 @@ fun App(
         flightSearchJob?.cancel()
         // Clear account-scoped in-memory state before reading the newly selected account.
         state = AddFlightState()
+        flightStatsState = FlightStatisticsReducer.reduce(flightStatsState, FlightStatisticsEvent.AccountReset)
         pendingMutations = emptyList()
         syncMessage = null
         loadMyFlights()
+        loadFlightStatistics()
         refreshPendingMutations()
         syncPendingMutations()
+    }
+
+    androidx.compose.runtime.LaunchedEffect(selectedDestination, activeFlightApi, accountNamespace) {
+        if (selectedDestination == AppDestination.OVERVIEW) {
+            loadFlightStatistics()
+        }
     }
 
     CompositionLocalProvider(LocalUiStrings provides uiStrings) {
@@ -498,6 +537,13 @@ fun App(
                     }
                 }
                 if (selectedDestination == AppDestination.OVERVIEW) {
+                item {
+                    FlightStatisticsCard(
+                        uiState = flightStatsState,
+                        strings = strings,
+                        onRetry = { scope.launch { loadFlightStatistics() } }
+                    )
+                }
                 item {
                     Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -746,11 +792,11 @@ private fun SavedFlightCard(
                 }
                 if (editing) {
                     Text(strings.text(UiText.ACTUAL_DEPARTURE, flight.departureZone), style = MaterialTheme.typography.labelMedium)
-                    OutlinedTextField(departureLocal, { departureLocal = it }, label = { Text(strings.text(UiText.LOCAL_DEPARTURE_FORMAT)) }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(departureOffset, { departureOffset = it }, label = { Text(strings.text(UiText.UTC_OFFSET)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(departureLocal, { departureLocal = it }, label = { Text(strings.text(UiText.LOCAL_DEPARTURE_FORMAT)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-departure-local"))
+                    OutlinedTextField(departureOffset, { departureOffset = it }, label = { Text(strings.text(UiText.UTC_OFFSET)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-departure-offset"))
                     Text(strings.text(UiText.ACTUAL_ARRIVAL, flight.arrivalZone), style = MaterialTheme.typography.labelMedium)
-                    OutlinedTextField(arrivalLocal, { arrivalLocal = it }, label = { Text(strings.text(UiText.LOCAL_ARRIVAL_FORMAT)) }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(arrivalOffset, { arrivalOffset = it }, label = { Text(strings.text(UiText.UTC_OFFSET)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(arrivalLocal, { arrivalLocal = it }, label = { Text(strings.text(UiText.LOCAL_ARRIVAL_FORMAT)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-arrival-local"))
+                    OutlinedTextField(arrivalOffset, { arrivalOffset = it }, label = { Text(strings.text(UiText.UTC_OFFSET)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-arrival-offset"))
                     OutlinedTextField(aircraft, { aircraft = it }, label = { Text(strings.text(UiText.AIRCRAFT_OPTIONAL)) }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(divertedTo, { divertedTo = it.uppercase() }, label = { Text(strings.text(UiText.DIVERTED_IATA)) }, modifier = Modifier.fillMaxWidth())
                     Button(

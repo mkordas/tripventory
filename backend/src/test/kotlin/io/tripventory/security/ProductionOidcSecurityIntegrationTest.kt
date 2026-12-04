@@ -66,6 +66,7 @@ class ProductionOidcSecurityIntegrationTest {
     fun `production API rejects anonymous requests and accepts only configured issuer tokens`() {
         val anonymous = get("/api/v1/flights")
         assertEquals(401, anonymous.statusCode())
+        assertEquals(401, get("/api/v1/flights/statistics?timeZone=Europe/Warsaw").statusCode())
 
         val wrongIssuer = get("/api/v1/flights", "wrong-issuer-token")
         assertEquals(401, wrongIssuer.statusCode())
@@ -73,13 +74,38 @@ class ProductionOidcSecurityIntegrationTest {
         assertEquals(401, wrongAudience.statusCode())
 
         val first = get("/api/v1/flights", "user-a-token")
+        val firstStats = get("/api/v1/flights/statistics?timeZone=Europe/Warsaw", "user-a-token")
         val sameGoogleAccountRepeatLogin = get("/api/v1/flights", "user-a-alternate-issuer-token")
         val second = get("/api/v1/flights", "user-b-token")
         assertEquals(200, first.statusCode(), first.body())
+        assertEquals(200, firstStats.statusCode(), firstStats.body())
+        assertTrue(firstStats.body().contains("\"timeZoneId\":\"Europe/Warsaw\""))
         assertEquals(200, sameGoogleAccountRepeatLogin.statusCode(), sameGoogleAccountRepeatLogin.body())
         assertEquals(200, second.statusCode(), second.body())
         assertEquals("[]", first.body())
         assertEquals("[]", second.body())
+
+        val preflightAllowed = http.send(
+            HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights/statistics"))
+                .header("Origin", "https://app.tripventory.example")
+                .header("Access-Control-Request-Method", "GET")
+                .header("Access-Control-Request-Headers", "authorization,accept-language")
+                .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, preflightAllowed.statusCode())
+        assertEquals("https://app.tripventory.example", preflightAllowed.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+
+        val preflightRejected = http.send(
+            HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights/statistics"))
+                .header("Origin", "https://evil.example")
+                .header("Access-Control-Request-Method", "GET")
+                .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertNull(preflightRejected.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
 
         val ids = jdbc.query(
             "SELECT user_id FROM oidc_identity WHERE issuer = ? AND subject IN ('subject-a', 'subject-b') ORDER BY subject",
