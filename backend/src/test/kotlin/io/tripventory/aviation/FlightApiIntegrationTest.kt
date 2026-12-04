@@ -544,7 +544,7 @@ class FlightApiIntegrationTest {
         assertEquals(200, firstAppend.statusCode())
         assertTrue(firstAppend.body().contains("\"accepted\":2"))
         val retry = post("/api/v1/road-trips/$tripId/points", points)
-        assertEquals(200, retry.statusCode())
+        assertEquals(200, retry.statusCode(), retry.body())
         assertTrue(retry.body().contains("\"accepted\":0"))
         assertTrue(retry.body().contains("\"alreadyStored\":2"))
         val stopped = post("/api/v1/road-trips/$tripId/stop", "{}")
