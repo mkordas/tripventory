@@ -82,13 +82,13 @@ class AddFlightWebE2ETest {
         page.navigate(webBaseUrl)
         page.getByText("Collect the world.").waitFor()
 
-        page.getByLabel("Origin airport").fill("Kraków")
+        page.fillCompose("Origin airport", "Kraków")
         page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
 
-        page.getByLabel("Destination airport").fill("Frankfurt")
+        page.fillCompose("Destination airport", "Frankfurt")
         page.getByText("FRA · Frankfurt Airport").clickCompose()
 
-        page.getByLabel("Departure date").fill("2027-06-15")
+        page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
 
@@ -105,11 +105,11 @@ class AddFlightWebE2ETest {
     @Test
     fun `planned flight remains visible after a full browser reload`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByLabel("Origin airport").fill("KRK")
+        page.fillCompose("Origin airport", "KRK")
         page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
-        page.getByLabel("Destination airport").fill("FRA")
+        page.fillCompose("Destination airport", "FRA")
         page.getByText("FRA · Frankfurt Airport").clickCompose()
-        page.getByLabel("Departure date").fill("2027-06-15")
+        page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
@@ -127,16 +127,16 @@ class AddFlightWebE2ETest {
     fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByLabel("Trip name").fill("Alpine ferry trip")
+        page.fillCompose("Trip name", "Alpine ferry trip")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Car ▾")).clickCompose()
         page.getByText("Ferry", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("From (YYYY-MM-DD)").fill("2026-07-01")
-        page.getByLabel("To (YYYY-MM-DD)").fill("2026-07-04")
-        page.getByLabel("Search a city you visited").fill("Paris")
+        page.fillCompose("From (YYYY-MM-DD)", "2026-07-01")
+        page.fillCompose("To (YYYY-MM-DD)", "2026-07-04")
+        page.fillCompose("Search a city you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickCompose()
-        page.getByLabel("Search a city you visited").fill("Frankfurt")
+        page.fillCompose("Search a city you visited", "Frankfurt")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Frankfurt · Germany")).clickCompose()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -155,10 +155,10 @@ class AddFlightWebE2ETest {
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Car ▾")).clickCompose()
         page.getByText("On foot", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Trip name").fill("City walk")
-        page.getByLabel("From (YYYY-MM-DD)").fill("2026-10-10")
-        page.getByLabel("To (YYYY-MM-DD)").fill("2026-10-10")
-        page.getByLabel("Search a city you visited").fill("Paris")
+        page.fillCompose("Trip name", "City walk")
+        page.fillCompose("From (YYYY-MM-DD)", "2026-10-10")
+        page.fillCompose("To (YYYY-MM-DD)", "2026-10-10")
+        page.fillCompose("Search a city you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickCompose()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -187,7 +187,7 @@ class AddFlightWebE2ETest {
         val csv = """flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset
 AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europe/Berlin,+02:00
 """
-        page.getByLabel("CSV content").fill(csv)
+        page.fillCompose("CSV content", csv)
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Preview CSV")).clickCompose()
         page.getByText("AB777", Page.GetByTextOptions().setExact(false)).waitFor()
@@ -195,21 +195,21 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
             Page.GetByRoleOptions().setName("Import 1 reviewed row(s)")).clickCompose()
         page.getByText("COMMITTED", Page.GetByTextOptions().setExact(false)).waitFor()
 
-        page.getByLabel("Search a city, attraction or place").fill("Paris")
+        page.fillCompose("Search a city, attraction or place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Paris · CITY")).clickCompose()
-        page.getByLabel("Start date (YYYY-MM-DD)").fill("2025-11-10")
-        page.getByLabel("End date (same as start for exact day)").fill("2025-11-10")
+        page.fillCompose("Start date (YYYY-MM-DD)", "2025-11-10")
+        page.fillCompose("End date (same as start for exact day)", "2025-11-10")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save visit")).clickCompose()
         page.getByText("Visit saved").waitFor()
         page.getByText("Paris · EXACT_DAY: 2025-11-10 to 2025-11-10").waitFor()
 
-        page.getByLabel("New collection").fill("Places I loved")
+        page.fillCompose("New collection", "Places I loved")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Create")).clickCompose()
         page.getByText("Places I loved · 0/0 visited").waitFor()
-        page.getByLabel("Add a place").fill("Paris")
+        page.fillCompose("Add a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · CITY")).clickCompose()
         page.getByText("Places I loved · 1/1 visited").waitFor()
@@ -220,9 +220,9 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.navigate(webBaseUrl)
         page.getByLabel("Origin airport").fill("FRA")
         page.getByText("FRA · Frankfurt Airport").clickCompose()
-        page.getByLabel("Destination airport").fill("CDG")
+        page.fillCompose("Destination airport", "CDG")
         page.getByText("CDG · Paris Charles de Gaulle Airport").clickCompose()
-        page.getByLabel("Departure date").fill("2027-06-15")
+        page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
         page.getByText("No matching flights found. Try another date or route.").waitFor()
@@ -243,11 +243,11 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
             }
         }
         page.navigate(webBaseUrl)
-        page.getByLabel("Origin airport").fill("KRK")
+        page.fillCompose("Origin airport", "KRK")
         page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
-        page.getByLabel("Destination airport").fill("FRA")
+        page.fillCompose("Destination airport", "FRA")
         page.getByText("FRA · Frankfurt Airport").clickCompose()
-        page.getByLabel("Departure date").fill("2027-06-15")
+        page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
@@ -259,11 +259,11 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     @Test
     fun `same airport cannot be used for both ends of a flight`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByLabel("Origin airport").fill("KRK")
+        page.fillCompose("Origin airport", "KRK")
         page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
         page.getByLabel("Destination airport").fill("KRK")
         page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
-        page.getByLabel("Departure date").fill("2027-06-15")
+        page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
         page.getByText("Origin and destination must be different airports").waitFor()
@@ -301,11 +301,11 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
             route.resume()
         }
         page.navigate(webBaseUrl)
-        page.getByLabel("Origin airport").fill("KRK")
+        page.fillCompose("Origin airport", "KRK")
         page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
-        page.getByLabel("Destination airport").fill("FRA")
+        page.fillCompose("Destination airport", "FRA")
         page.getByText("FRA · Frankfurt Airport").clickCompose()
-        page.getByLabel("Departure date").fill("2027-02-29")
+        page.fillCompose("Departure date", "2027-02-29")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
 
@@ -316,17 +316,17 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     @Test
     fun `changing search criteria clears previously displayed candidates`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByLabel("Origin airport").fill("KRK")
+        page.fillCompose("Origin airport", "KRK")
         page.getByText("KRK · Kraków John Paul II International Airport").clickCompose()
-        page.getByLabel("Destination airport").fill("FRA")
+        page.fillCompose("Destination airport", "FRA")
         page.getByText("FRA · Frankfurt Airport").clickCompose()
-        page.getByLabel("Departure date").fill("2027-06-15")
+        page.fillCompose("Departure date", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
 
         val oldCandidate = page.getByText("TV1001", Page.GetByTextOptions().setExact(true))
         oldCandidate.waitFor()
-        page.getByLabel("Departure date").fill("2027-06-16")
+        page.fillCompose("Departure date", "2027-06-16")
 
         oldCandidate.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         assertEquals(0, oldCandidate.count(), "A candidate must not remain visible after its search criteria change")
@@ -383,6 +383,16 @@ private fun Locator.containsActiveElement(): Boolean =
         "element => element === document.activeElement || element.contains(document.activeElement) || " +
             "element.getAttribute('aria-label') === document.activeElement?.getAttribute('aria-label')"
     ) as Boolean
+
+    /** Compose Web renders semantic text fields as transparent accessibility nodes over a canvas.
+     * Focus the actual Compose field and type through the browser keyboard instead of mutating
+     * the accessibility mirror with Playwright's fill(), which does not update Compose state.
+     */
+    private fun Page.fillCompose(label: String, value: String) {
+        getByLabel(label).clickCompose()
+        keyboard().press("Control+A")
+        keyboard().insertText(value)
+    }
 
     private fun resetDemoTravelData() {
         val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/reset"))
