@@ -157,17 +157,6 @@ class CountryCategoryRulesTest {
         assertEquals("ABKHAZIA", CountryCategoryRules.specialTerritoryForPopulatedPlace("GE", "02", 16L, 43.00, 41.02))
         assertEquals("SOUTH_OSSETIA", CountryCategoryRules.specialTerritoryForPopulatedPlace("GE", "Shida Kartli", 17L, 42.23, 43.97))
         val migration = requireNotNull(javaClass.classLoader.getResource("db/migration/V16__country_definitions_expanded_disputed_and_user_policy.sql")).readText()
-        listOf("ABKHAZIA", "SOUTH_OSSETIA", "BONAIRE", "SINT_EUSTATIUS").forEach { key ->
-            assertTrue(v16.contains("'$key', '$key'"), "Missing bundled flag for $key")
-        }
-        listOf(
-            "ALDERNEY" to "GUERNSEY", "SARK" to "GUERNSEY",
-            "ASCENSION_ISLAND" to "SAINT_HELENA", "TRISTAN_DA_CUNHA" to "SAINT_HELENA",
-            "SVALBARD" to "NORWAY", "JAN_MAYEN" to "NORWAY"
-        ).forEach { (key, flag) ->
-            assertTrue(v16.contains("'$key', '$flag'"), "Missing bundled flag for $key")
-        }
-        }
         assertTrue("'ABKHAZIA', 'ABKHAZIA'" in migration)
         assertTrue("'SOUTH_OSSETIA', 'SOUTH_OSSETIA'" in migration)
     }
@@ -206,11 +195,16 @@ class CountryCategoryRulesTest {
         listOf("NORTHERN_CYPRUS", "TRANSNISTRIA", "SABA", "KOSOVO", "SOMALILAND").forEach { key ->
             assertTrue(v14.contains("'$key', '$key'"), "Missing bundled flag for $key")
         }
-        listOf("ABKHAZIA", "SOUTH_OSSETIA", "BONAIRE", "SINT_EUSTATIUS", "ASCENSION_ISLAND", "TRISTAN_DA_CUNHA", "SVALBARD", "JAN_MAYEN").forEach { key ->
+        listOf("ABKHAZIA", "SOUTH_OSSETIA", "BONAIRE", "SINT_EUSTATIUS").forEach { key ->
             assertTrue(v16.contains("'$key', '$key'"), "Missing bundled flag for $key")
         }
-        assertTrue(v16.contains("'ALDERNEY', 'GUERNSEY'"))
-        assertTrue(v16.contains("'SARK', 'GUERNSEY'"))
+        listOf(
+            "ALDERNEY" to "GUERNSEY", "SARK" to "GUERNSEY",
+            "ASCENSION_ISLAND" to "SAINT_HELENA", "TRISTAN_DA_CUNHA" to "SAINT_HELENA",
+            "SVALBARD" to "NORWAY", "JAN_MAYEN" to "NORWAY"
+        ).forEach { (key, flag) ->
+            assertTrue(v16.contains("'$key', '$flag'"), "Missing bundled flag for $key")
+        }
         listOf("GUERNSEY_ISLAND", "SAINT_HELENA_ISLAND").forEach { key ->
             assertTrue(v17.contains("'$key'"), "Missing ISO Expanded entity $key")
         }
@@ -223,5 +217,3 @@ class CountryCategoryRulesTest {
         assertTrue("CROWN_DEPENDENCY" in CountryCategoryRules.categoryCodes("GG"))
         assertTrue("CROWN_DEPENDENCY" in CountryCategoryRules.categoryCodes("IM"))
     }
-
-}
