@@ -393,19 +393,14 @@ private fun Locator.containsActiveElement(): Boolean =
             "element.getAttribute('aria-label') === document.activeElement?.getAttribute('aria-label')"
     ) as Boolean
 
-    /** Compose Web exposes editable semantic nodes as contenteditable elements.
-     * Playwright.fill() emits the input event consumed by Compose's web text-input bridge;
-     * synthetic keyboard typing can leave the accessibility mirror changed without updating
-     * the actual Compose state, especially after LazyColumn re-layouts.
+    /** Compose Web routes keyboard input through the focused backing input, not the
+     * accessibility mirror itself. Click the semantic node to focus Compose, then send
+     * keyboard events through the page so focus remains on Compose's backing input.
      */
     private fun Page.fillCompose(label: String, value: String) {
-        // Compose Web exposes editable semantics through a DOM bridge, but Playwright.fill()
-        // updates the accessibility mirror without reliably delivering the keystrokes that
-        // update Compose state. Send real keyboard events through the focused bridge instead.
-        val field = getByLabel(label)
-        field.click(Locator.ClickOptions().setForce(true))
-        field.press("Control+A")
-        field.pressSequentially(value)
+        getByLabel(label).click(Locator.ClickOptions().setForce(true))
+        keyboard().press("Control+A")
+        keyboard().type(value)
     }
 
     private fun resetDemoTravelData() {
