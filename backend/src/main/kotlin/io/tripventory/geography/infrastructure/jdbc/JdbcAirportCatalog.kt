@@ -32,8 +32,6 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
                  LIMIT ?
             """.trimIndent(),
             { rs, _ -> mapAirport(rs) },
-            language.exactTag, language.baseTag, language.exactTag, language.baseTag,
-            language.exactTag, language.baseTag, language.exactTag, language.baseTag,
             pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern, query, limit
         )
     }
