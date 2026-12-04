@@ -44,6 +44,7 @@ xcodebuild \
   -derivedDataPath "$DERIVED_DATA" \
   -resultBundlePath "$RESULT_BUNDLE" \
   -parallel-testing-enabled NO \
+  ARCHS=arm64 \
   CODE_SIGNING_ALLOWED=NO \
   test
 
