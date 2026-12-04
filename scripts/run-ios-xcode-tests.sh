@@ -13,7 +13,7 @@ command -v xcrun >/dev/null 2>&1 || {
   exit 1
 }
 
-XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / { print $2; exit }')"
+XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / { version = $2 } END { print version }')"
 [[ "$XCODE_VERSION" == "27.2" ]] || {
   echo "Tripventory CI is pinned to Xcode 27.2; found ${XCODE_VERSION:-unknown}." >&2
   exit 1
