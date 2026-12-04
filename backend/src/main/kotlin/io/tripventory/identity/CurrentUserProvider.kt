@@ -53,7 +53,9 @@ class OidcCurrentUserProvider(
         val authentication = SecurityContextHolder.getContext().authentication
         val jwtAuthentication = authentication as? JwtAuthenticationToken
             ?: throw UnauthorizedException("An authenticated Google ID token is required")
-        val issuer = jwtAuthentication.token.issuer?.toString()?.takeIf(String::isNotBlank)
+        // Use the raw claim: Jwt.issuer converts to URL and may reject String-valued issuer claims
+        // from otherwise valid decoders before the configured allowlist can be applied.
+        val issuer = jwtAuthentication.token.claims["iss"]?.toString()?.takeIf(String::isNotBlank)
             ?: throw UnauthorizedException("The access token has no issuer claim")
         val subject = jwtAuthentication.token.subject?.takeIf(String::isNotBlank)
             ?: throw UnauthorizedException("The access token has no subject claim")
