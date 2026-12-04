@@ -87,6 +87,7 @@ Coverage:
 - unknown airports return HTTP 404;
 - planned flights appear in the user's timeline;
 - production JWT security rejects anonymous, wrong-issuer and wrong-audience tokens and scopes distinct subjects to separate internal users;
+- first-party refresh-token sessions cover verified Google ID-token exchange, identical internal user scoping, SHA-256 token hashing in PostgreSQL, HttpOnly cookie + CSRF header enforcement, refresh rotation, reuse-detection family revocation, concurrent refresh races, single-session and all-session logout, expired-token rejection, and production CORS preflight with credentials;
 - request correlation IDs are returned and invalid client-supplied values are replaced;
 - CSV row caps reject oversized imports without staging partial batches;
 - empty GPS recordings cannot be completed, GPS sync retries are idempotent and owner isolation is enforced;

@@ -56,71 +56,71 @@ class KtorTravelDataApi(
 ) : TravelDataApi {
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
-    override suspend fun countriesProgress(): CountryProgressDto = call {
-        http.get("$baseUrl/api/v1/countries") { auth() }.body()
+    override suspend fun countriesProgress(): CountryProgressDto = call { token ->
+        http.get("$baseUrl/api/v1/countries") { auth(token) }.body()
     }
 
-    override suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto = call {
+    override suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto = call { token ->
         http.put("$baseUrl/api/v1/countries/preferences") {
-            auth(); contentType(ContentType.Application.Json); setBody(request)
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
         }.body()
     }
 
-    override suspend fun searchPlaces(query: String, type: String?): List<PlaceDto> = call {
+    override suspend fun searchPlaces(query: String, type: String?): List<PlaceDto> = call { token ->
         http.get("$baseUrl/api/v1/places") {
-            auth(); parameter("query", query); type?.let { parameter("type", it) }; parameter("limit", 20)
+            auth(token); parameter("query", query); type?.let { parameter("type", it) }; parameter("limit", 20)
         }.body()
     }
 
-    override suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto = call {
+    override suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto = call { token ->
         http.post("$baseUrl/api/v1/imports/flights/csv/preview") {
-            auth(); contentType(ContentType.Application.Json); setBody(CsvPreviewRequestDto(csvText))
+            auth(token); contentType(ContentType.Application.Json); setBody(CsvPreviewRequestDto(csvText))
         }.body()
     }
 
-    override suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto = call {
+    override suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto = call { token ->
         http.post("$baseUrl/api/v1/imports/flights/csv/$batchId/review") {
-            auth(); contentType(ContentType.Application.Json); setBody(request)
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
         }.body()
     }
 
-    override suspend fun commitFlightCsv(batchId: String): CsvImportPreviewDto = call {
-        http.post("$baseUrl/api/v1/imports/flights/csv/$batchId/commit") { auth() }.body()
+    override suspend fun commitFlightCsv(batchId: String): CsvImportPreviewDto = call { token ->
+        http.post("$baseUrl/api/v1/imports/flights/csv/$batchId/commit") { auth(token) }.body()
     }
 
-    override suspend fun listVisits(): List<VisitEpisodeDto> = call { http.get("$baseUrl/api/v1/visits") { auth() }.body() }
+    override suspend fun listVisits(): List<VisitEpisodeDto> = call { token -> http.get("$baseUrl/api/v1/visits") { auth(token) }.body() }
 
-    override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto = call {
-        http.post("$baseUrl/api/v1/visits") { auth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+    override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto = call { token ->
+        http.post("$baseUrl/api/v1/visits") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
     }
 
-    override suspend fun listCollections(): List<CollectionDto> = call { http.get("$baseUrl/api/v1/collections") { auth() }.body() }
+    override suspend fun listCollections(): List<CollectionDto> = call { token -> http.get("$baseUrl/api/v1/collections") { auth(token) }.body() }
 
-    override suspend fun createCollection(request: CreateCollectionRequestDto): CollectionDto = call {
-        http.post("$baseUrl/api/v1/collections") { auth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+    override suspend fun createCollection(request: CreateCollectionRequestDto): CollectionDto = call { token ->
+        http.post("$baseUrl/api/v1/collections") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
     }
 
-    override suspend fun listCollectionMembers(collectionId: String): List<CollectionMemberDto> = call {
-        http.get("$baseUrl/api/v1/collections/$collectionId/members") { auth() }.body()
+    override suspend fun listCollectionMembers(collectionId: String): List<CollectionMemberDto> = call { token ->
+        http.get("$baseUrl/api/v1/collections/$collectionId/members") { auth(token) }.body()
     }
 
-    override suspend fun addCollectionMember(collectionId: String, geoEntityId: String) = call {
-        http.put("$baseUrl/api/v1/collections/$collectionId/members/$geoEntityId") { auth() }
+    override suspend fun addCollectionMember(collectionId: String, geoEntityId: String) = call { token ->
+        http.put("$baseUrl/api/v1/collections/$collectionId/members/$geoEntityId") { auth(token) }
         Unit
     }
 
-    override suspend fun removeCollectionMember(collectionId: String, geoEntityId: String) = call {
-        http.delete("$baseUrl/api/v1/collections/$collectionId/members/$geoEntityId") { auth() }
+    override suspend fun removeCollectionMember(collectionId: String, geoEntityId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/collections/$collectionId/members/$geoEntityId") { auth(token) }
         Unit
     }
 
-    private suspend fun io.ktor.client.request.HttpRequestBuilder.auth() {
-        accessTokens?.accessTokenOrNull()?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+    private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?) {
+        token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         header(HttpHeaders.AcceptLanguage, languageTag)
     }
 
-    private suspend fun <T> call(block: suspend () -> T): T = try {
-        block()
+    private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
+        withAccessTokenRetry(accessTokens, block)
     } catch (error: ClientRequestException) {
         throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
     } catch (error: ServerResponseException) {

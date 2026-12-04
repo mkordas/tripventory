@@ -1,7 +1,9 @@
 package io.tripventory.identity
 
 import io.tripventory.common.UnauthorizedException
+import io.tripventory.identity.application.GoogleIdTokenVerifier
 import io.tripventory.identity.infrastructure.jdbc.OidcIdentityRepository
+import io.tripventory.identity.security.FirstPartySessionAuthenticationToken
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Profile
 import org.springframework.security.core.context.SecurityContextHolder
@@ -21,10 +23,9 @@ class LocalCurrentUserProvider(
     override fun requireUserId(): UUID = userId
 }
 
-
-
 internal fun canonicalGoogleIssuer(issuer: String): String =
     if (issuer == "accounts.google.com") "https://accounts.google.com" else issuer
+
 /** A headless, one-shot profile used only by the GeoNames catalogue import runner. */
 @Component
 @Profile("geonames-import")
@@ -32,45 +33,21 @@ class ImportJobCurrentUserProvider : CurrentUserProvider {
     override fun requireUserId(): UUID = throw IllegalStateException("User identity is unavailable during reference-data import")
 }
 
-/** Resolves the external OIDC (issuer, subject) tuple to an opaque, stable internal account ID. */
+/** Resolves either a first-party session token or a verified Google OIDC JWT to a stable internal account ID. */
 @Component
 @Profile("!local & !geonames-import")
 class OidcCurrentUserProvider(
     private val identities: OidcIdentityRepository,
-    @Value("\${tripventory.security.google.allowed-issuers}") configuredIssuers: String,
-    @Value("\${tripventory.security.google.allowed-audiences}") configuredAudiences: String
+    private val googleVerifier: GoogleIdTokenVerifier
 ) : CurrentUserProvider {
-    private val allowedIssuers = configuredIssuers.split(',').map(String::trim).filter(String::isNotBlank).toSet()
-    private val allowedAudiences = configuredAudiences.split(',').map(String::trim).filter(String::isNotBlank).toSet()
-
-    init {
-        require(allowedIssuers.isNotEmpty()) {
-            "GOOGLE_OAUTH_ISSUERS must list the accepted Google issuer values."
-        }
-        require(allowedAudiences.isNotEmpty()) {
-            "GOOGLE_OAUTH_CLIENT_IDS must list at least one OAuth client ID accepted by the Tripventory API."
-        }
-    }
-
     override fun requireUserId(): UUID {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val jwtAuthentication = authentication as? JwtAuthenticationToken
-            ?: throw UnauthorizedException("An authenticated Google ID token is required")
-        // Use the raw claim: Jwt.issuer converts to URL and may reject String-valued issuer claims
-        // from otherwise valid decoders before the configured allowlist can be applied.
-        val issuer = jwtAuthentication.token.claims["iss"]?.toString()?.takeIf(String::isNotBlank)
-            ?: throw UnauthorizedException("The access token has no issuer claim")
-        val subject = jwtAuthentication.token.subject?.takeIf(String::isNotBlank)
-            ?: throw UnauthorizedException("The access token has no subject claim")
-        if (issuer !in allowedIssuers) {
-            throw UnauthorizedException("The token issuer is not an allowed Google issuer")
+        return when (val authentication = SecurityContextHolder.getContext().authentication) {
+            is FirstPartySessionAuthenticationToken -> authentication.sessionPrincipal.userId
+            is JwtAuthenticationToken -> {
+                val verified = googleVerifier.verifyJwt(authentication.token)
+                identities.resolveOrCreate(verified.canonicalIssuer, verified.subject)
+            }
+            else -> throw UnauthorizedException("An authenticated Tripventory session or Google ID token is required")
         }
-        if (jwtAuthentication.token.audience.orEmpty().none(allowedAudiences::contains)) {
-            throw UnauthorizedException("The Google ID token audience is not an allowed Tripventory OAuth client")
-        }
-        // Google documents both issuer spellings for valid ID tokens. Canonicalize them so
-        // the same Google `sub` never becomes two Tripventory accounts because of claim format.
-        val canonicalIssuer = canonicalGoogleIssuer(issuer)
-        return identities.resolveOrCreate(canonicalIssuer, subject)
     }
 }

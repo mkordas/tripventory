@@ -10,12 +10,13 @@ data class GoogleAccount(
     init { require(subject.isNotBlank()) { "Google account subject must not be blank" } }
 }
 
-/** Platform SDK adapter. Implementations return a Google ID token, never an email-based identity. */
+/** Platform SDK adapter. Implementations return a verified session or Google ID token, never an email-based identity. */
 interface GoogleAuthProvider : AccessTokenProvider {
     suspend fun restoreSession(): GoogleAccount?
     suspend fun signIn(languageTag: String = "en"): GoogleAccount
     suspend fun signOut()
     fun currentAccountOrNull(): GoogleAccount?
+    fun setOnSessionExpired(listener: (() -> Unit)?) = Unit
 }
 
 /** The client ID is public configuration. Native platforms receive the shared Web/server client ID. */

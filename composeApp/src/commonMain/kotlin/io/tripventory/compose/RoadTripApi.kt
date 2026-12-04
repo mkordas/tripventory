@@ -45,44 +45,44 @@ class KtorRoadTripApi(
 ) : RoadTripApi {
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
-    override suspend fun searchCities(query: String): List<PlaceDto> = call {
+    override suspend fun searchCities(query: String): List<PlaceDto> = call { token ->
         http.get("$baseUrl/api/v1/places") {
-            auth(); parameter("query", query); parameter("type", "CITY"); parameter("limit", 12)
+            auth(token); parameter("query", query); parameter("type", "CITY"); parameter("limit", 12)
         }.body()
     }
 
-    override suspend fun createHistorical(request: HistoricalRoadTripRequestDto): RoadTripDto = call {
-        http.post("$baseUrl/api/v1/road-trips/historical") { auth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+    override suspend fun createHistorical(request: HistoricalRoadTripRequestDto): RoadTripDto = call { token ->
+        http.post("$baseUrl/api/v1/road-trips/historical") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
     }
 
-    override suspend fun startRecording(request: StartRoadTripRecordingRequestDto): RoadTripDto = call {
-        http.post("$baseUrl/api/v1/road-trips/recordings") { auth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+    override suspend fun startRecording(request: StartRoadTripRecordingRequestDto): RoadTripDto = call { token ->
+        http.post("$baseUrl/api/v1/road-trips/recordings") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
     }
 
-    override suspend fun appendPoints(tripId: String, points: List<RoadTripTrackPointRequestDto>): TrackAppendResultDto = call {
+    override suspend fun appendPoints(tripId: String, points: List<RoadTripTrackPointRequestDto>): TrackAppendResultDto = call { token ->
         http.post("$baseUrl/api/v1/road-trips/$tripId/points") {
-            auth(); contentType(ContentType.Application.Json); setBody(AppendRoadTripPointsRequestDto(points))
+            auth(token); contentType(ContentType.Application.Json); setBody(AppendRoadTripPointsRequestDto(points))
         }.body()
     }
 
-    override suspend fun stopRecording(tripId: String): RoadTripDto = call {
-        http.post("$baseUrl/api/v1/road-trips/$tripId/stop") { auth() }.body()
+    override suspend fun stopRecording(tripId: String): RoadTripDto = call { token ->
+        http.post("$baseUrl/api/v1/road-trips/$tripId/stop") { auth(token) }.body()
     }
 
-    override suspend fun list(): List<RoadTripDto> = call { http.get("$baseUrl/api/v1/road-trips") { auth() }.body() }
+    override suspend fun list(): List<RoadTripDto> = call { token -> http.get("$baseUrl/api/v1/road-trips") { auth(token) }.body() }
 
-    override suspend fun delete(tripId: String) = call {
-        http.delete("$baseUrl/api/v1/road-trips/$tripId") { auth() }
+    override suspend fun delete(tripId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/road-trips/$tripId") { auth(token) }
         Unit
     }
 
-    private suspend fun io.ktor.client.request.HttpRequestBuilder.auth() {
-        accessTokens?.accessTokenOrNull()?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+    private fun HttpRequestBuilder.auth(token: String?) {
+        token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         header(HttpHeaders.AcceptLanguage, languageTag)
     }
 
-    private suspend fun <T> call(block: suspend () -> T): T = try {
-        block()
+    private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
+        withAccessTokenRetry(accessTokens, block)
     } catch (error: ClientRequestException) {
         throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
     } catch (error: ServerResponseException) {

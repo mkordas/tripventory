@@ -22,9 +22,9 @@
 - Non-local profile uses stateless OAuth2 resource-server JWT security.
 - Google Sign-In is integrated into the Compose app on Web (Google Identity Services rendered button), Android (Credential Manager) and iOS (Google Sign-In iOS SDK through the minimal Swift host). Google ID tokens are validated by the backend with Google's rotating JWKS, both documented issuer spellings, expiry and configured audience allowlist. Canonical `(issuer, sub)` maps to a stable internal user ID; email is display-only.
 - Catalogue mutation endpoints require `SCOPE_tripventory.catalogue.write`.
-- Production-profile integration test covers anonymous 401, wrong issuer 401, wrong audience 401 and independent OIDC subjects.
-- OAuth client IDs still must be registered/configured for each platform. Web keeps the short-lived Google ID token in memory and requires an interactive sign-in after a page reload/token expiry. Android first attempts an authorized-account restore through Credential Manager and falls back to interactive account selection if none is available. iOS restores and refreshes via the Google SDK. Offline outbox storage is partitioned by Google `sub`, so one device cannot sync account A’s queued edits into account B. No first-party refresh-token session has been implemented.
-- CORS origins are explicit; request correlation IDs are returned as `X-Request-Id` and placed in MDC logging context.
+- Production-profile integration test covers anonymous 401, wrong issuer 401, wrong audience 401, independent OIDC subjects, first-party session exchange/rotation/logout, HttpOnly cookie + CSRF header enforcement, refresh-token reuse family revocation, concurrent refresh races, token expiry, and CORS preflight with credentials.
+- First-party refresh-token sessions are implemented in source (`V19__first_party_refresh_token_sessions.sql`, `/api/v1/auth/sessions/{google,refresh,logout}`). Web keeps access tokens in memory and stores rotating refresh tokens in `HttpOnly`, path-scoped cookies with `X-Tripventory-Session: 1` CSRF checks; Android encrypts rotating refresh tokens with Android Keystore AES-256-GCM and falls back to Credential Manager authorized-account restore if revoked; iOS continues restoring and refreshing via the Google SDK. Offline outbox storage remains partitioned by Google `sub`, preventing edits queued under one account from syncing into another. Real OAuth client IDs still must be registered/configured per platform before production deployment.
+- CORS origins are explicit (wildcards rejected, credentials allowed only for configured origins); request correlation IDs are returned as `X-Request-Id` and placed in MDC logging context.
 
 ### Flights and data ingestion
 
@@ -101,7 +101,7 @@
 ## External prerequisites / not complete end-to-end
 
 - AeroDataBox code is not proof of permission to use/display data. A suitable subscription, rights review and API key must be provided before enabling it in production.
-- Google Sign-In and Google ID-token verification are implemented in source. Real Web/Android/iOS OAuth client registrations, production Web origin allowlists and backend audience configuration are still required. Web/Android token persistence and a first-party refresh-token session remain follow-up work.
+- Google Sign-In, Google ID-token verification, and first-party rotating refresh-token sessions (Web HttpOnly cookie + Android Keystore AES-256-GCM) are implemented in source. Real Web/Android/iOS OAuth client registrations, production Web origin allowlists and backend audience configuration are still required before production launch.
 - GeoNames import code is implemented, but the large source dumps must be downloaded and imported into a migrated database. Country political classification is a small explicit override map and still needs a maintained review workflow; GeoNames is supplied as-is. City-to-admin-region hierarchy and richer attraction/UNESCO sources are future catalogue enrichment.
 - Production GCP deployment, achievements, community, Wrapped, expense ledger and booking-email ingestion are not part of the current defined slice.
 - GPS route samples are stored and retrievable through the API. A user-facing route map/export and resilient platform-native capture under all process-kill conditions are not yet implemented.

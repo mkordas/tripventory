@@ -52,6 +52,8 @@ object UiText {
     const val AUTH_FAILED = "auth.failed"
     const val AUTH_SIGN_OUT = "auth.sign_out"
     const val AUTH_GOOGLE_ACCOUNT = "auth.google_account"
+    const val AUTH_RESTORING = "auth.restoring"
+    const val AUTH_SESSION_EXPIRED = "auth.session_expired"
     const val TRAVEL_LOG = "app.travel_log"
     const val FLIGHT_COUNT = "app.flight_count"
     const val FLIGHT_ADDED = "flight.added"
@@ -434,6 +436,8 @@ class UiStrings(val language: UiLanguage) {
             UiText.AUTH_FAILED to "Google sign-in failed. Please try again.",
             UiText.AUTH_SIGN_OUT to "Sign out",
             UiText.AUTH_GOOGLE_ACCOUNT to "Google account",
+            UiText.AUTH_RESTORING to "Restoring your session…",
+            UiText.AUTH_SESSION_EXPIRED to "Your session expired. Sign in with Google again.",
             UiText.TRAVEL_LOG to "Your travel log",
             UiText.FLIGHT_COUNT to "Flights in your history: {0}",
             UiText.FLIGHT_ADDED to "Flight {0} added to your travel log",
@@ -646,7 +650,7 @@ class UiStrings(val language: UiLanguage) {
             UiText.APP_TAGLINE to "Odkrywaj świat.", UiText.APP_DESCRIPTION to "Twoje podróże, odwiedzone miejsca i loty w jednym miejscu.",
             UiText.AUTH_SIGN_IN to "Zaloguj się", UiText.AUTH_DESCRIPTION to "Zaloguj się przez Google, aby synchronizować historię podróży między urządzeniami.",
             UiText.AUTH_CONTINUE_GOOGLE to "Kontynuuj przez Google", UiText.AUTH_WEB_TITLE to "Zaloguj się do Tripventory", UiText.AUTH_CANCEL to "Anuluj", UiText.AUTH_FAILED to "Logowanie przez Google nie powiodło się. Spróbuj ponownie.",
-            UiText.AUTH_SIGN_OUT to "Wyloguj się", UiText.AUTH_GOOGLE_ACCOUNT to "Konto Google", UiText.TRAVEL_LOG to "Dziennik podróży",
+            UiText.AUTH_SIGN_OUT to "Wyloguj się", UiText.AUTH_GOOGLE_ACCOUNT to "Konto Google", UiText.AUTH_RESTORING to "Przywracanie sesji…", UiText.AUTH_SESSION_EXPIRED to "Twoja sesja wygasła. Zaloguj się ponownie przez Google.", UiText.TRAVEL_LOG to "Dziennik podróży",
             UiText.FLIGHT_COUNT to "Loty w historii: {0}", UiText.FLIGHT_ADDED to "Dodano lot {0} do historii podróży", UiText.PLANNED_HINT to "Zaplanowane loty są oddzielone od statystyk zrealizowanych podróży.",
             UiText.OFFLINE_QUEUED to "Synchronizacja offline · w kolejce: {0}", UiText.SYNC_NOW to "Synchronizuj teraz", UiText.OFFLINE_CONFLICT to "Konflikt {0}: {1}",
             UiText.CONFLICT_REVIEW to "Sprawdź tę zmianę", UiText.DISCARD_QUEUED to "Usuń zmianę z kolejki", UiText.SYNC_CONFLICTS to "Zmiany offline wymagające sprawdzenia: {0}",
@@ -757,6 +761,8 @@ class UiStrings(val language: UiLanguage) {
             UiText.AUTH_CANCEL to "Abbrechen",
             UiText.FLIGHT_ADDED to "Flug {0} zu deinem Reisetagebuch hinzugefügt",
             UiText.AUTH_GOOGLE_ACCOUNT to "Google-Konto",
+            UiText.AUTH_RESTORING to "Sitzung wird wiederhergestellt…",
+            UiText.AUTH_SESSION_EXPIRED to "Deine Sitzung ist abgelaufen. Melde dich erneut mit Google an.",
             UiText.OFFLINE_QUEUED to "Offline-Synchronisierung · {0} ausstehend",
             UiText.OFFLINE_CONFLICT to "Konflikt {0}: {1}",
             UiText.CONFLICT_REVIEW to "Diese Änderung prüfen",
@@ -894,6 +900,8 @@ class UiStrings(val language: UiLanguage) {
             UiText.AUTH_CANCEL to "Cancelar",
             UiText.FLIGHT_ADDED to "Vuelo {0} añadido a tu historial de viajes",
             UiText.AUTH_GOOGLE_ACCOUNT to "Cuenta de Google",
+            UiText.AUTH_RESTORING to "Restaurando tu sesión…",
+            UiText.AUTH_SESSION_EXPIRED to "Tu sesión ha caducado. Vuelve a iniciar sesión con Google.",
             UiText.OFFLINE_QUEUED to "Sincronización sin conexión · {0} pendientes",
             UiText.OFFLINE_CONFLICT to "Conflicto {0}: {1}",
             UiText.CONFLICT_REVIEW to "Revisar este cambio",
@@ -1031,6 +1039,8 @@ class UiStrings(val language: UiLanguage) {
             UiText.AUTH_CANCEL to "Annuler",
             UiText.FLIGHT_ADDED to "Vol {0} ajouté à votre carnet de voyage",
             UiText.AUTH_GOOGLE_ACCOUNT to "Compte Google",
+            UiText.AUTH_RESTORING to "Restauration de votre session…",
+            UiText.AUTH_SESSION_EXPIRED to "Votre session a expiré. Connectez-vous de nouveau avec Google.",
             UiText.OFFLINE_QUEUED to "Synchronisation hors ligne · {0} en attente",
             UiText.OFFLINE_CONFLICT to "Conflit {0} : {1}",
             UiText.CONFLICT_REVIEW to "Vérifier cette modification",
@@ -1168,6 +1178,8 @@ class UiStrings(val language: UiLanguage) {
             UiText.AUTH_CANCEL to "Annulla",
             UiText.FLIGHT_ADDED to "Volo {0} aggiunto al tuo diario di viaggio",
             UiText.AUTH_GOOGLE_ACCOUNT to "Account Google",
+            UiText.AUTH_RESTORING to "Ripristino della sessione…",
+            UiText.AUTH_SESSION_EXPIRED to "La tua sessione è scaduta. Accedi nuovamente con Google.",
             UiText.OFFLINE_QUEUED to "Sincronizzazione offline · {0} in coda",
             UiText.OFFLINE_CONFLICT to "Conflitto {0}: {1}",
             UiText.CONFLICT_REVIEW to "Controlla questa modifica",
@@ -1305,6 +1317,8 @@ class UiStrings(val language: UiLanguage) {
             UiText.AUTH_CANCEL to "Cancelar",
             UiText.FLIGHT_ADDED to "Voo {0} adicionado ao teu registo de viagens",
             UiText.AUTH_GOOGLE_ACCOUNT to "Conta Google",
+            UiText.AUTH_RESTORING to "A restaurar a sua sessão…",
+            UiText.AUTH_SESSION_EXPIRED to "A sua sessão expirou. Inicie sessão novamente com o Google.",
             UiText.OFFLINE_QUEUED to "Sincronização offline · {0} pendentes",
             UiText.OFFLINE_CONFLICT to "Conflito {0}: {1}",
             UiText.CONFLICT_REVIEW to "Rever esta alteração",

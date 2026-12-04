@@ -2,8 +2,17 @@
 
 package io.tripventory.compose
 
+import io.tripventory.shared.api.ApiProblemDto
+import io.tripventory.shared.api.AuthSessionResponseDto
+import io.tripventory.shared.api.GoogleSessionExchangeRequestDto
+import io.tripventory.shared.api.LogoutSessionRequestDto
+import io.tripventory.shared.api.RefreshSessionRequestDto
+import io.tripventory.shared.api.SessionClientPlatform
+import io.tripventory.shared.api.SessionDeliveryMode
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.js.js
@@ -100,16 +109,99 @@ private fun renderGoogleIdentityButton(
 
 private fun disableGoogleAutoSelect(): Unit = js("globalThis.google?.accounts?.id?.disableAutoSelect?.()")
 
-private class WasmGoogleAuthProvider(private val clientId: String) : GoogleAuthProvider {
-    private var idToken: String? = null
-    private var account: GoogleAccount? = null
-    private var pending: CancellableContinuation<GoogleAccount>? = null
+private fun postSessionJsonWithCredentials(
+    url: String,
+    bodyJson: String,
+    bearerToken: String,
+    onResponse: (Int, String) -> Unit,
+    onError: (String) -> Unit
+): Unit = js("""(() => {
+    const headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Tripventory-Session': '1'
+    };
+    if (bearerToken) headers['Authorization'] = 'Bearer ' + bearerToken;
+    fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+        body: bodyJson
+    }).then(async (response) => {
+        const text = await response.text();
+        onResponse(response.status, text);
+    }).catch((err) => {
+        onError(String(err?.message || err || 'Network error'));
+    });
+})()""")
 
-    override fun currentAccountOrNull(): GoogleAccount? = account
-    override suspend fun restoreSession(): GoogleAccount? = account
-    override suspend fun accessTokenOrNull(): String? = idToken
+/**
+ * Browser session client using `credentials: 'include'` so refresh tokens stay in HttpOnly
+ * cookies and are never exposed to JavaScript or Web Storage.
+ */
+private class WasmCookieAuthSessionClient(private val baseUrl: String) : AuthSessionClient {
+    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
-    override suspend fun signIn(languageTag: String): GoogleAccount = suspendCancellableCoroutine { continuation ->
+    override suspend fun exchangeGoogleIdToken(
+        idToken: String,
+        clientPlatform: SessionClientPlatform,
+        deliveryMode: SessionDeliveryMode
+    ): AuthSessionResponseDto {
+        val body = json.encodeToString(GoogleSessionExchangeRequestDto(idToken, clientPlatform, deliveryMode))
+        val text = post("$baseUrl/api/v1/auth/sessions/google", body, bearerToken = "")
+        return json.decodeFromString(AuthSessionResponseDto.serializer(), text)
+    }
+
+    override suspend fun refresh(
+        refreshToken: String?,
+        deliveryMode: SessionDeliveryMode
+    ): AuthSessionResponseDto {
+        val body = json.encodeToString(RefreshSessionRequestDto(refreshToken = null, deliveryMode = deliveryMode))
+        val text = post("$baseUrl/api/v1/auth/sessions/refresh", body, bearerToken = "")
+        return json.decodeFromString(AuthSessionResponseDto.serializer(), text)
+    }
+
+    override suspend fun logout(
+        refreshToken: String?,
+        accessToken: String?,
+        allSessions: Boolean
+    ) {
+        val body = json.encodeToString(LogoutSessionRequestDto(refreshToken = null, allSessions = allSessions))
+        post("$baseUrl/api/v1/auth/sessions/logout", body, bearerToken = accessToken.orEmpty())
+    }
+
+    private suspend fun post(url: String, bodyJson: String, bearerToken: String): String =
+        suspendCancellableCoroutine { continuation ->
+            postSessionJsonWithCredentials(
+                url = url,
+                bodyJson = bodyJson,
+                bearerToken = bearerToken,
+                onResponse = { status, text ->
+                    if (!continuation.isActive) return@postSessionJsonWithCredentials
+                    if (status in 200..299) {
+                        continuation.resume(text)
+                    } else {
+                        val detail = runCatching {
+                            json.decodeFromString<ApiProblemDto>(text).detail?.takeIf(String::isNotBlank)
+                        }.getOrNull() ?: "Session request failed ($status)"
+                        continuation.resumeWithException(ApiCallException(status, detail))
+                    }
+                },
+                onError = { message ->
+                    if (continuation.isActive) {
+                        continuation.resumeWithException(IllegalStateException(message))
+                    }
+                }
+            )
+        }
+}
+
+private class WasmGoogleIdentitySource(private val clientId: String) : GoogleIdentitySource {
+    private var pending: CancellableContinuation<GoogleSignInCredential>? = null
+
+    override suspend fun restoreCredential(): GoogleSignInCredential? = null
+
+    override suspend fun signIn(languageTag: String): GoogleSignInCredential = suspendCancellableCoroutine { continuation ->
         pending = continuation
         continuation.invokeOnCancellation { if (pending === continuation) pending = null }
         loadGoogleIdentityServices { loaded ->
@@ -127,12 +219,13 @@ private class WasmGoogleAuthProvider(private val clientId: String) : GoogleAuthP
                         if (subject.isBlank()) {
                             failPending(IllegalStateException("Google ID token has no subject claim."))
                         } else {
-                            val signedIn = GoogleAccount(subject, displayName.ifBlank { null }, email.ifBlank { null })
-                            idToken = token
-                            account = signedIn
+                            val credential = GoogleSignInCredential(
+                                idToken = token,
+                                account = GoogleAccount(subject, displayName.ifBlank { null }, email.ifBlank { null })
+                            )
                             val callback = pending
                             pending = null
-                            if (callback?.isActive == true) callback.resume(signedIn)
+                            if (callback?.isActive == true) callback.resume(credential)
                         }
                     },
                     onCancel = { failPending(IllegalStateException("Google sign-in was cancelled.")) }
@@ -148,8 +241,6 @@ private class WasmGoogleAuthProvider(private val clientId: String) : GoogleAuthP
     }
 
     override suspend fun signOut() {
-        idToken = null
-        account = null
         disableGoogleAutoSelect()
     }
 }
@@ -158,5 +249,11 @@ actual fun platformGoogleAuthProvider(context: Any?, serverClientId: String?): G
     val clientId = serverClientId?.trim()?.takeIf(String::isNotBlank)
         ?: readGoogleWebClientId().trim().takeIf(String::isNotBlank)
         ?: return null
-    return WasmGoogleAuthProvider(clientId)
+    return FirstPartySessionAuthProvider(
+        identitySource = WasmGoogleIdentitySource(clientId),
+        sessionClient = WasmCookieAuthSessionClient(platformApiBaseUrl()),
+        refreshTokenStore = NoOpRefreshTokenStore,
+        clientPlatform = SessionClientPlatform.WEB,
+        deliveryMode = SessionDeliveryMode.COOKIE
+    )
 }

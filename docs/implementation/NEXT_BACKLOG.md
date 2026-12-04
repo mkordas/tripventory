@@ -32,15 +32,16 @@ Acceptance criteria:
 
 ## P2 - Core travel data slices
 
-### TV-021 - Google Sign-In and verified API identity
+### TV-021 - Google Sign-In, first-party refresh-token sessions and verified API identity
 
 **Status: IMPLEMENTED IN SOURCE; PLATFORM CLIENT CONFIGURATION AND CONNECTED VALIDATION PENDING**
 
 - Google Identity Services button on Web; Credential Manager / Google ID token and previously authorized-account restore on Android; Google Sign-In SDK and session restore via a thin Swift bridge on iOS.
 - Backend verifies JWT signature against Google's JWKS, token expiry, both documented Google issuer values and an explicit OAuth client-ID audience allowlist.
 - `sub` is canonical external account identity. The two valid issuer spellings normalize to one identity; email is never an identity key.
-- Local demo identity is absent outside the `local` profile. Production security integration tests cover anonymous rejection, issuer/audience mismatch and issuer alias normalization.
-- Real Web/Android/iOS client registrations and the matching `GOOGLE_OAUTH_CLIENT_IDS` allowlist still need configuration. Web requires interactive sign-in again after reload or ID-token expiry. Android first attempts an authorized-account restore through Credential Manager and can fall back to interactive selection; iOS restores and refreshes through the Google SDK. A first-party refresh-token session remains open.
+- First-party rotating refresh-token sessions (`POST /api/v1/auth/sessions/{google,refresh,logout}`, Flyway `V19`): verified Google ID tokens exchange for short-lived in-memory opaque access tokens (`tvs_at_*`) and SHA-256-hashed rotating refresh tokens (`tvs_rt_*`). Web uses `HttpOnly`, path-scoped cookies with `X-Tripventory-Session: 1` CSRF verification; Android encrypts refresh tokens with Android Keystore AES-256-GCM and falls back to Credential Manager restore if revoked. Reusing a rotated refresh token durably revokes the entire session family and its active access tokens.
+- Local demo identity is absent outside the `local` profile. Production security integration tests cover anonymous rejection, issuer/audience mismatch, issuer alias normalization, first-party session exchange/rotation/logout, reuse-detection revocation, concurrent refresh races, token expiry, and CORS preflight with credentials.
+- Real Web/Android/iOS OAuth client registrations and the matching `GOOGLE_OAUTH_CLIENT_IDS` / `TRIPVENTORY_WEB_ALLOWED_ORIGINS` deployment configuration still need to be supplied before public launch.
 
 ### TV-023 - Flight search resilience and observability
 

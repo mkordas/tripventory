@@ -44,11 +44,12 @@ class KtorOfflineMutationTransport(
                 put("mutationType", mutation.mutationType)
                 payload.forEach { (key, value) -> put(key, value) }
             }
-            val token = accessTokens?.accessTokenOrNull()
-            http.post("$baseUrl/api/v1/sync/mutations") {
-                token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
-                contentType(ContentType.Application.Json)
-                setBody(request)
+            withAccessTokenRetry(accessTokens) { token ->
+                http.post("$baseUrl/api/v1/sync/mutations") {
+                    token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+                    contentType(ContentType.Application.Json)
+                    setBody(request)
+                }
             }
             MutationSendResult.Applied
         } catch (error: ClientRequestException) {

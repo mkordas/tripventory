@@ -45,6 +45,15 @@ tripventory:
       jwks-uri: ${GOOGLE_OAUTH_JWKS_URI:https://www.googleapis.com/oauth2/v3/certs}
       allowed-issuers: ${GOOGLE_OAUTH_ISSUERS:https://accounts.google.com,accounts.google.com}
       allowed-audiences: ${GOOGLE_OAUTH_CLIENT_IDS:}
+    session:
+      access-token-ttl: ${TRIPVENTORY_SESSION_ACCESS_TTL:15m}
+      refresh-token-ttl: ${TRIPVENTORY_SESSION_REFRESH_TTL:30d}
+      max-session-lifetime: ${TRIPVENTORY_SESSION_MAX_LIFETIME:90d}
+      cookie-name: ${TRIPVENTORY_SESSION_COOKIE_NAME:tripventory_refresh}
+      cookie-path: ${TRIPVENTORY_SESSION_COOKIE_PATH:/api/v1/auth/sessions}
+      cookie-secure: ${TRIPVENTORY_SESSION_COOKIE_SECURE:true}
+      cookie-same-site: ${TRIPVENTORY_SESSION_COOKIE_SAME_SITE:Lax}
+      max-active-sessions-per-user: ${TRIPVENTORY_SESSION_MAX_ACTIVE_PER_USER:20}
   web:
     allowed-origins: ${TRIPVENTORY_WEB_ALLOWED_ORIGINS:}
   geonames:
