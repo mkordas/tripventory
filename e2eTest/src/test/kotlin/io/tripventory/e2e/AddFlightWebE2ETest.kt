@@ -391,7 +391,7 @@ private fun Locator.containsActiveElement(): Boolean =
     private fun Page.fillCompose(label: String, value: String) {
         getByLabel(label).clickCompose()
         keyboard().press("Control+A")
-        keyboard().insertText(value)
+        keyboard().type(value)
     }
 
     private fun resetDemoTravelData() {
