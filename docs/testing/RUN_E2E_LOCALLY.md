@@ -7,6 +7,28 @@
 - `./gradlew` bootstrap script (downloads and SHA-256-verifies Gradle 9.8.1);
 - Playwright browser(s) installed with the repository's pinned Playwright Java version.
 
+Use `scripts/run-local-build.sh` instead of calling `./gradlew` directly. It selects JDK 21,
+fails early when the wrong Java version is active, and supports local mirrors for restricted
+networks.
+
+```bash
+scripts/run-local-build.sh runLocalWebE2E
+```
+
+For an environment that cannot reach Google Maven or Maven Central, configure explicit mirror
+URLs and keep the mirror versions aligned with the Gradle/Kotlin/AGP versions in
+`gradle/libs.versions.toml`:
+
+```bash
+export TRIPVENTORY_ANDROID_MAVEN_URL=https://mirror.example/google
+export TRIPVENTORY_GRADLE_PLUGIN_MAVEN_URL=https://mirror.example/gradle-plugin
+export TRIPVENTORY_MAVEN_CENTRAL_URL=https://mirror.example/maven-central
+scripts/run-local-build.sh runLocalWebE2E
+```
+
+Mirrors are opt-in environment configuration. The repository does not depend on a third-party
+mirror by default. Do not use an unverified mirror for secrets or production dependencies.
+
 ## One-command workflow
 
 The repository exposes a single Gradle entry point that starts PostGIS in the background, builds the backend `bootJar` and Compose Wasm development distribution in a single Gradle invocation, serves them with `java -jar` and JDK 21's `jwebserver`, installs the pinned browser, and runs the suite:

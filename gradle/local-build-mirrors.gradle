@@ -1,0 +1,27 @@
+def androidMavenUrl = System.getenv("TRIPVENTORY_ANDROID_MAVEN_URL")
+def pluginMavenUrl = System.getenv("TRIPVENTORY_GRADLE_PLUGIN_MAVEN_URL")
+def centralMavenUrl = System.getenv("TRIPVENTORY_MAVEN_CENTRAL_URL")
+
+beforeSettings { settings ->
+    if (pluginMavenUrl || androidMavenUrl) {
+        settings.pluginManagement.repositories {
+            if (pluginMavenUrl) {
+                maven { url = uri(pluginMavenUrl) }
+            }
+            if (androidMavenUrl) {
+                maven { url = uri(androidMavenUrl) }
+            }
+        }
+    }
+
+    if (centralMavenUrl || androidMavenUrl) {
+        settings.dependencyResolutionManagement.repositories {
+            if (androidMavenUrl) {
+                maven { url = uri(androidMavenUrl) }
+            }
+            if (centralMavenUrl) {
+                maven { url = uri(centralMavenUrl) }
+            }
+        }
+    }
+}
