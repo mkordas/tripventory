@@ -78,7 +78,7 @@ class VisitTimelineIntegrationTest {
         // A departure-only stop still has a meaningful date and must sort with dated events.
         val historicalActivityId = UUID.fromString("33333333-0000-4000-8000-000000000021")
         val historicalTripId = UUID.fromString("33333333-0000-4000-8000-000000000022")
-        insertActivity(historicalActivityId, userId, "ROAD_TRIP", "COMPLETED")
+        insertActivity(historicalActivityId, userId, "CAR_TRIP", "COMPLETED")
         jdbc.update(
             """INSERT INTO road_trip_entry(
                    id, user_id, activity_id, title, capture_mode, status, starts_on, ends_on
@@ -94,7 +94,7 @@ class VisitTimelineIntegrationTest {
 
         // A GPS recording is deliberately not a visit-history event.
         val gpsActivityId = UUID.fromString("33333333-0000-4000-8000-000000000031")
-        insertActivity(gpsActivityId, userId, "ROAD_TRIP", "COMPLETED")
+        insertActivity(gpsActivityId, userId, "CAR_TRIP", "COMPLETED")
         val gpsTripId = UUID.fromString("33333333-0000-4000-8000-000000000032")
         jdbc.update(
             """INSERT INTO road_trip_entry(
@@ -118,7 +118,7 @@ class VisitTimelineIntegrationTest {
         jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id = ?", deletedVisitActivityId)
         val deletedTripActivityId = UUID.fromString("33333333-0000-4000-8000-000000000051")
         val deletedTripId = UUID.fromString("33333333-0000-4000-8000-000000000052")
-        insertActivity(deletedTripActivityId, userId, "ROAD_TRIP", "SOFT_DELETED", deleted = true)
+        insertActivity(deletedTripActivityId, userId, "CAR_TRIP", "SOFT_DELETED", deleted = true)
         jdbc.update(
             """INSERT INTO road_trip_entry(
                    id, user_id, activity_id, title, capture_mode, status, starts_on, ends_on
@@ -138,7 +138,7 @@ class VisitTimelineIntegrationTest {
         )
         val foreignTripActivityId = UUID.fromString("44444444-0000-4000-8000-000000000021")
         val foreignTripId = UUID.fromString("44444444-0000-4000-8000-000000000022")
-        insertActivity(foreignTripActivityId, otherUserId, "ROAD_TRIP", "COMPLETED")
+        insertActivity(foreignTripActivityId, otherUserId, "CAR_TRIP", "COMPLETED")
         jdbc.update(
             """INSERT INTO road_trip_entry(
                    id, user_id, activity_id, title, capture_mode, status, starts_on, ends_on
