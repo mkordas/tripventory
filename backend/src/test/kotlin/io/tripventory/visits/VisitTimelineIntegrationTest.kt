@@ -37,6 +37,7 @@ class VisitTimelineIntegrationTest {
     @BeforeEach
     fun cleanData() {
         for (uid in listOf(userId, otherUserId)) {
+            jdbc.update("DELETE FROM visit_episode WHERE user_id = ? AND parent_episode_id IS NOT NULL", uid)
             jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", uid)
             jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", uid)
             jdbc.update("DELETE FROM activity WHERE user_id = ?", uid)
@@ -103,11 +104,11 @@ class VisitTimelineIntegrationTest {
 
         // Soft-deleted visits and stops must stay out of the timeline.
         val deletedVisitActivityId = UUID.fromString("33333333-0000-4000-8000-000000000041")
-        insertActivity(deletedVisitActivityId, userId, "VISIT", "SOFT_DELETED", deleted = true)
         insertVisit(
             UUID.fromString("33333333-0000-4000-8000-000000000042"),
             deletedVisitActivityId, userId, city, LocalDate.parse("2026-08-01")
         )
+        jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id = ?", deletedVisitActivityId)
         val deletedTripActivityId = UUID.fromString("33333333-0000-4000-8000-000000000051")
         val deletedTripId = UUID.fromString("33333333-0000-4000-8000-000000000052")
         insertActivity(deletedTripActivityId, userId, "ROAD_TRIP", "SOFT_DELETED", deleted = true)
