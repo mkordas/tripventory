@@ -17,7 +17,7 @@ This section distinguishes shipped foundations from long-term product pillars. "
 - Offline world-country map data and bundled localized UI packs.
 
 ### Partially implemented / materially narrower than the vision
-- **Personal Travel Logbook:** flights, visits and road-trip capture exist, but there is not yet one complete chronological activity/visit timeline across all event types.
+- **Personal Travel Logbook:** flights, visits and multi-mode transport-activity capture exist, but there is not yet one complete chronological activity/visit timeline across all event types.
 - **Global Explorer:** GeoNames populated places and country/territory definitions exist. A curated global attraction catalogue (UNESCO, Top 1000, islands, parks, peaks, caves, etc.) and multi-geometry place model are not yet delivered as a complete feature.
 - **Aviation Ecosystem:** airport/flight foundations and air-distance statistics exist. Airline/operator history, aircraft catalogue/registrations, historic airport workflows and Airport Intelligence/connection-risk features remain absent or limited.
 - **Offline-first:** an offline mutation outbox and bundled world map assets exist. Full local browsing of downloaded history/catalogues/statistics and broad offline CRUD are not yet equivalent to the vision's offline product requirement.
@@ -31,12 +31,12 @@ This section distinguishes shipped foundations from long-term product pillars. "
 - Community profiles, following, discovery and granular sharing/privacy.
 - Full Airport Intelligence and advanced aviation reference data.
 - Curated UNESCO/Top 1000 and broader traveller-focused attraction catalogue.
-- Complete transport activity ecosystem beyond the current flight and multi-mode road-trip capture.
+- Complete transport activity ecosystem beyond the current flight and current retrospective/GPS capture flows.
 - Granular visibility controls across activities, places, dates, maps and GPS traces.
 - Freemium packaging and pricing (not yet decided).
 
 ### Potential policy/architecture drift to watch
-- Do not let the current `road_trip_entry` implementation turn into a mandatory parent `Trip` for unrelated activities. It is acceptable as a specialized capture aggregate for one road/land activity; flights and independent visits must remain recordable without it.
+- Do not let the current transport-capture persistence model turn into a mandatory parent `Trip` for unrelated activities. It is acceptable as a specialized aggregate for one transport activity; flights and independent visits must remain recordable without it.
 - Do not treat the current user-owned collections as a substitute for the global curated catalogue. Canonical place identity and collection membership are separate concepts.
 - Do not treat the offline outbox as completion of offline-first browsing and local data access.
 - Do not describe the AI, achievements, Wrapped or Community pillars as implemented merely because their future scope is documented.
@@ -81,7 +81,7 @@ This section distinguishes shipped foundations from long-term product pillars. "
 - OurAirports import records canonical city-airport and country-city relationships where the relevant entities are known; those edges alone do not create visits.
 - Collections and collection membership are user-owned; progress is calculated dynamically from the current visit log.
 
-### Trip capture only
+### Transport activity capture
 
 - A historical trip stores ordered canonical city stops, date range, optional notes and the user-selected travel mode. No manual distance input is stored.
 - City autocomplete displays localized country names from explicit city-to-country catalogue relationships. Each trip returns a distinct country/territory list; the travel-log header counts unique countries and dependent territories across saved historical city trips.
@@ -102,7 +102,7 @@ This section distinguishes shipped foundations from long-term product pillars. "
 - Every category's visited/total statistic is calculated independently and shown in the country-definition settings, not on the main country card. The main card shows only the aggregate count. That aggregate is a distinct union of visited entities across the user's enabled definitions; an entity assigned to several definitions is counted once. A composite ISO entry and its separately expanded sub-units remain different geographic entities.
 - UK constituent parts are tracked separately as England, Scotland, Wales and Northern Ireland (the latter is a province rather than one of the three UK countries). Jersey, Guernsey and the Isle of Man are separately tracked Crown Dependencies and are not part of the UK. Guernsey's ISO grouping can be expanded into Guernsey, Alderney and Sark.
 - The country panel supports both an offline world map and a searchable list/autocomplete. Search matches canonical and multilingual GeoNames aliases and special curated aliases, irrespective of display language. Micro-territories can be selected through list/search and map-centre markers.
-- A direct country/territory visit is stored as a normal visit episode, with retryable failures queued through the shared offline outbox. Completed historical city-based road trips also contribute their ordered city stops to visited-country progress, even when no separate visit episode exists. Visit attribution follows the recursive geographic parent hierarchy, so a direct visit to a sub-territory can also count its parent unit. Airport transit is excluded before hierarchy expansion. GPS recording deliberately does not infer a country visit from a track alone. Airport transit alone is excluded from automatic country inference.
+- A direct country/territory visit is stored as a normal visit episode, with retryable failures queued through the shared offline outbox. Completed historical transport activities entered as ordered city stops also contribute to visited-country progress, even when no separate visit episode exists. Visit attribution follows the recursive geographic parent hierarchy, so a direct visit to a sub-territory can also count its parent unit. Airport transit is excluded before hierarchy expansion. GPS recording deliberately does not infer a country visit from a track alone. Airport transit alone is excluded from automatic country inference.
 - Montserrat, Saba, Northern Cyprus, Transnistria, Kosovo, Somaliland, Abkhazia, South Ossetia and Western Sahara have explicit catalogue entries and category membership. Western Sahara belongs to ISO 3166-1 and disputed areas; Somaliland belongs to de facto and disputed areas. A per-user option controls whether an explicit city visit such as Dakhla counts Western Sahara; a drive-through or GPS track without a saved stop never counts. ISO entities use alpha-2 flag emoji; non-ISO curated entities and split ISO sub-units use bundled custom flags. The API rejects a catalogue entry without either an ISO-derived flag or a bundled flag asset. City visits in Saba and Transnistria are attributed through GeoNames administrative codes; Northern Cyprus and Somaliland use curated simplified polygons. Central Nicosia remains deliberately ambiguous. Natural Earth 1:110m polygons are bundled for offline map selection and rendered with their de facto boundary convention; map display does not assert legal recognition.
 - The country-category labels/descriptions and flag accessibility labels are included in the seven bundled language packs (266 UI keys total).
 
@@ -120,7 +120,7 @@ This section distinguishes shipped foundations from long-term product pillars. "
 - Added a streaming, repeatable importer for GeoNames `allCountries.zip`, `alternateNamesV2.zip` and `countryInfo.txt`. It imports feature class `P` (populated places), country/territory records, coordinates, population, administrative codes, time zones and country containment edges.
 - GeoNames IDs are retained as external source identifiers; deterministic Tripventory UUIDs keep references stable across re-imports. Alternate names are stored as separate rows with BCP-47 language tags and source metadata rather than duplicating city entities.
 - `Accept-Language` parsing respects quality weights and selects names by exact locale, base language, English fallback, then canonical name. The shared app detects the device/browser language and sends it from the Ktor clients. Place search still matches aliases across all imported languages, regardless of the selected display locale.
-- Localized naming is wired through place/airport search, road-trip city and country labels, visit history and collection members. Adding another data language does not require a schema or app-code change; it requires source aliases to exist in GeoNames.
+- Localized naming is wired through place/airport search, transport-activity city and country labels, visit history and collection members. Adding another data language does not require a schema or app-code change; it requires source aliases to exist in GeoNames.
 - The current `App(languageTag = ...)` entry point permits an embedding host to override automatic device/browser language. UI copy is shipped as seven complete offline packs (English, Polish, German, Spanish, French, Italian and Portuguese), with a persistent in-app language picker and system-language default.
 - The complete pack covers all 266 shared UI copy keys in all seven shipped locales, including authentication (including the web Google sign-in overlay/button), flights, corrections, offline sync, retrospective/recorded trips, visits, collections, CSV import/review, GPS permission/error states, recording notifications and accessibility labels. Unknown server issue/status codes are converted to localized generic messages instead of leaking English backend text.
 - User-visible dates and decimals use the selected locale's formatting conventions; ISO-8601 remains the wire/input format and CSV headers remain fixed machine-readable identifiers. The Web/Wasm host document `lang` attribute updates with the selected language for browser accessibility.
@@ -131,11 +131,11 @@ This section distinguishes shipped foundations from long-term product pillars. "
 - Shared common tests: temporal boundaries, overlap semantics, property checks with fixed seeds and offline queue corruption behavior.
 - Shared JVM test: offline sync FIFO stops at conflicts and preserves later mutations.
 - Compose common/JVM tests: reducer transitions, Ktor MockEngine contracts and UI localization completeness, BCP-47 fallback, date/decimal formatting and interpolation for all seven shipped locales.
-- Backend unit tests: flight search/filter/sort/dedup, selection/idempotency/overlap, airport/time-zone validation and trip capture rules.
-- PostGIS integration tests: OIDC identity and production JWT security, CORS, request correlation, flight search/selection/concurrency/lifecycle, CSV preview/commit/row limit, visit propagation/stay groups, collections, localized place search, historical road-trip city stops counting towards country progress without duplicate visit episodes, historical trip country aggregation and Haversine city-to-city distance, GPS retry/empty-session/ownership and sync mutation idempotency.
-- Android instrumentation: shared flight UI and trip capture/retrospective controls.
+- Backend unit tests: flight search/filter/sort/dedup, selection/idempotency/overlap, airport/time-zone validation and transport-activity capture rules.
+- PostGIS integration tests: OIDC identity and production JWT security, CORS, request correlation, flight search/selection/concurrency/lifecycle, CSV preview/commit/row limit, visit propagation/stay groups, collections, localized place search, historical transport-activity city stops counting towards country progress without duplicate visit episodes, historical transport-activity country aggregation and Haversine city-to-city distance, GPS retry/empty-session/ownership and sync mutation idempotency.
+- Android instrumentation: shared flight UI and transport-activity capture/retrospective controls.
 - XCUITest: shared Compose host launch.
-- Playwright: flight flow, page reload, retrospective trip city order, no GPS control on web, CSV/visit/collection flow, conflicts, accessibility and mobile viewport.
+- Playwright: flight flow, page reload, retrospective transport-activity city order, no GPS control on web, CSV/visit/collection flow, conflicts, accessibility and mobile viewport.
 
 ## External prerequisites / not complete end-to-end
 
