@@ -540,12 +540,24 @@ private fun Locator.containsActiveElement(): Boolean =
             val existing = field.textContent().orEmpty()
             if (existing.isNotEmpty()) {
                 keyboard().press("Control+A")
+                evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 if (browserName == "firefox" && value.isNotEmpty() && value.first().code in 32..126) {
                     // On Firefox, pressing Backspace empties Compose's contenteditable SPAN and drops
-                    // DOM focus back to CANVAS, and insertText after a single key press can be dropped.
-                    // Typing the replacement value directly while the existing text is selected replaces
-                    // the selection atomically on the first keystroke and keeps focus in the SPAN.
-                    keyboard().type(value)
+                    // DOM focus back to CANVAS, while keyboard().type() triggers Selection.setBaseAndExtent
+                    // races during recomposition. Waiting for Control+A to settle, replacing the selection
+                    // with the first character, ensuring focus stays on the SPAN, and inserting the remainder
+                    // avoids both focus loss and selection-offset errors.
+                    keyboard().press(value.first().toString())
+                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    val remainder = value.drop(1)
+                    if (remainder.isNotEmpty()) {
+                        if (!field.containsActiveElement()) {
+                            field.clickCompose()
+                            keyboard().press("End")
+                            evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                        }
+                        keyboard().insertText(remainder)
+                    }
                 } else {
                     // WebKit replaces the selection on insertText; Chromium clears cleanly with Backspace.
                     if (browserName != "webkit") {
