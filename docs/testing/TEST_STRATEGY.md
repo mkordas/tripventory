@@ -189,6 +189,12 @@ Coverage is measured with Kover. Coverage percentages are diagnostic and should 
 - `runLocalWebE2E`: starts local PostGIS/backend/Compose Wasm and runs Playwright.
 - `verifyIosXcode`: invokes the Xcode 27 simulator runner script, discovers an available iPhone Simulator and saves the `.xcresult` bundle.
 
+### Focused local runs (quiet output)
+
+`scripts/check.sh <module> [test-filter]` wraps `./gradlew :<module>:test --quiet --console=plain` and prints one verdict line plus only the failure cause, compile errors and failed tests (at most 60 lines). `shared` defaults to `:shared:jvmTest`; Wasm, Android and iOS targets are left to CI. Override with `TASK=<gradle task>`. Example: `scripts/check.sh backend '*Dashboard*'`. This does not replace the CI matrix or Definition of Done.
+
+`scripts/check-digest.sh` (run in CI) fails when `docs/agent/CONTEXT_DIGEST.md` does not mention the highest backlog id, so the agent digest cannot silently drift from `NEXT_BACKLOG.md`.
+
 ## Historical city entry and country/km statistics
 
 - Backend unit tests validate optional city-leg distances: null and valid finite values are accepted; negative, non-finite and out-of-range values are rejected.

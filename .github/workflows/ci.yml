@@ -28,6 +28,8 @@ jobs:
           path: ~/.gradle/tripventory-distributions
           key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
       - uses: gradle/actions/setup-gradle@v4
+      - name: Verify agent context digest is current
+        run: bash scripts/check-digest.sh
       - name: Verify pinned Gradle wrapper
         run: ./gradlew --version
       - name: Run JVM verification
