@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,11 +33,11 @@ fun FlightCorrectionHistoryPanel(
     strings: UiStrings,
     refreshKey: Long
 ) {
-    var expanded by remember(flightId, refreshKey) { mutableStateOf(false) }
-    var loading by remember(flightId, refreshKey) { mutableStateOf(false) }
-    var loaded by remember(flightId, refreshKey) { mutableStateOf(false) }
-    var entries by remember(flightId, refreshKey) { mutableStateOf<List<FlightCorrectionHistoryEntryDto>>(emptyList()) }
-    var error by remember(flightId, refreshKey) { mutableStateOf(false) }
+    var expanded by remember(flightId) { mutableStateOf(false) }
+    var loading by remember(flightId) { mutableStateOf(false) }
+    var loaded by remember(flightId) { mutableStateOf(false) }
+    var entries by remember(flightId) { mutableStateOf<List<FlightCorrectionHistoryEntryDto>>(emptyList()) }
+    var error by remember(flightId) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun loadHistory() {
@@ -51,6 +52,13 @@ fun FlightCorrectionHistoryPanel(
                 }
                 .onFailure { error = true }
             loading = false
+        }
+    }
+
+    LaunchedEffect(flightId, refreshKey) {
+        if (expanded) {
+            loaded = false
+            loadHistory()
         }
     }
 
@@ -130,4 +138,9 @@ private fun FlightCorrectionHistoryEntryCard(
 }
 
 private fun formatAuditValues(values: Map<String, kotlinx.serialization.json.JsonElement>): String =
-    values.entries.joinToString("\n") { (key, value) -> "${key.replace(Regex("([a-z])([A-Z])"), "\\$1 \\$2")}: $value" }
+    values.entries.joinToString("\n") { (key, value) ->
+        val label = Regex("([a-z])([A-Z])").replace(key) { match ->
+            "${match.groupValues[1]} ${match.groupValues[2]}"
+        }
+        "$label: $value"
+    }
