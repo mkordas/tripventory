@@ -14,6 +14,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +47,13 @@ import kotlin.time.Clock
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
+enum class PlacesSection {
+    COUNTRIES,
+    VISITS,
+    COLLECTIONS,
+    IMPORT
+}
+
 @Composable
 fun TravelDataPanel(
     api: TravelDataApi,
@@ -54,17 +63,44 @@ fun TravelDataPanel(
     onOpenFlights: (() -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        WorldCountriesCard(
-            api = api,
-            offlineOutbox = offlineOutbox,
-            accountNamespace = accountNamespace,
-            onOpenRoadTrips = onOpenRoadTrips,
-            onOpenFlights = onOpenFlights
-        ) { refreshOfflineQueue() }
-        CsvFlightImportCard(api)
-        VisitHistoryCard(api, offlineOutbox, accountNamespace, refreshOfflineQueue)
-        CollectionsCard(api, accountNamespace)
+    val strings = LocalUiStrings.current
+    var selectedSection by remember { mutableStateOf(PlacesSection.COUNTRIES) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TabRow(
+            selectedTabIndex = selectedSection.ordinal,
+            containerColor = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            PlacesSection.entries.forEachIndexed { index, section ->
+                Tab(
+                    selected = selectedSection == section,
+                    onClick = { selectedSection = section },
+                    text = {
+                        Text(
+                            when (section) {
+                                PlacesSection.COUNTRIES -> strings.text(UiText.COUNTRY_LOG)
+                                PlacesSection.VISITS -> strings.text(UiText.VISIT_HISTORY)
+                                PlacesSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
+                                PlacesSection.IMPORT -> strings.text(UiText.IMPORT_FLIGHTS)
+                            },
+                            maxLines = 1
+                        )
+                    }
+                )
+            }
+        }
+        when (selectedSection) {
+            PlacesSection.COUNTRIES -> WorldCountriesCard(
+                api = api,
+                offlineOutbox = offlineOutbox,
+                accountNamespace = accountNamespace,
+                onOpenRoadTrips = onOpenRoadTrips,
+                onOpenFlights = onOpenFlights
+            ) { refreshOfflineQueue() }
+            PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, refreshOfflineQueue)
+            PlacesSection.COLLECTIONS -> CollectionsCard(api, accountNamespace)
+            PlacesSection.IMPORT -> CsvFlightImportCard(api)
+        }
     }
 }
 
@@ -174,6 +210,7 @@ private fun VisitHistoryCard(
     var startsOn by remember { mutableStateOf("") }
     var endsOn by remember { mutableStateOf("") }
     var stayGroupId by remember { mutableStateOf(newUuid()) }
+    var showAdvanced by remember { mutableStateOf(false) }
     var visits by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())).orEmpty())
     }
@@ -214,10 +251,30 @@ private fun VisitHistoryCard(
                     else OutlinedButton(onClick = { precision = option }) { Text(localizedDatePrecision(strings, option)) }
                 }
             }
-            OutlinedTextField(startsOn, { startsOn = it }, modifier = Modifier.fillMaxWidth().testTag("visit-start-date"), label = { Text(strings.text(UiText.START_DATE)) }, singleLine = true)
-            OutlinedTextField(endsOn, { endsOn = it }, modifier = Modifier.fillMaxWidth().testTag("visit-end-date"), label = { Text(strings.text(UiText.END_DATE)) }, singleLine = true)
-            OutlinedTextField(stayGroupId, { stayGroupId = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.text(UiText.STAY_GROUP_ID)) }, singleLine = true)
-            Text(strings.text(UiText.STAY_GROUP_HELP), style = MaterialTheme.typography.bodySmall)
+            DatePickerField(
+                value = startsOn,
+                onValueChange = { startsOn = it },
+                label = strings.text(UiText.START_DATE),
+                modifier = Modifier.fillMaxWidth().testTag("visit-start-date")
+            )
+            DatePickerField(
+                value = endsOn,
+                onValueChange = { endsOn = it },
+                label = strings.text(UiText.END_DATE),
+                modifier = Modifier.fillMaxWidth().testTag("visit-end-date")
+            )
+            TextButton(onClick = { showAdvanced = !showAdvanced }) {
+                Text(strings.text(UiText.STAY_GROUP_HELP))
+            }
+            if (showAdvanced) {
+                OutlinedTextField(
+                    stayGroupId,
+                    { stayGroupId = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(strings.text(UiText.STAY_GROUP_ID)) },
+                    singleLine = true
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { stayGroupId = newUuid() }) { Text(strings.text(UiText.NEW_STAY_GROUP)) }
                 Button(

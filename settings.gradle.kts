@@ -6,6 +6,13 @@ pluginManagement {
             if (requested.id.id == "org.jetbrains.kotlin.jvm") {
                 useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")
             }
+            // Android 9 plugin marker resolution is not available consistently in fresh CI.
+            // Resolve both Android plugin IDs directly to the same pinned implementation.
+            if (requested.id.id == "com.android.application" ||
+                requested.id.id == "com.android.kotlin.multiplatform.library"
+            ) {
+                useModule("com.android.tools.build:gradle:${requested.version}")
+            }
         }
     }
     repositories {

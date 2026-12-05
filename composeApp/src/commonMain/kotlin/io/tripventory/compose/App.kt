@@ -30,6 +30,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -88,11 +95,21 @@ import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
 
-private enum class AppDestination(val glyph: String, val labelKey: String) {
-    OVERVIEW("⌂", UiText.NAV_OVERVIEW),
-    FLIGHTS("✈", UiText.NAV_FLIGHTS),
-    ROAD_TRIPS("↗", UiText.NAV_ROAD_TRIPS),
-    PLACES("◎", UiText.NAV_PLACES);
+private enum class AppDestination(val labelKey: String) {
+    OVERVIEW(UiText.NAV_OVERVIEW),
+    FLIGHTS(UiText.NAV_FLIGHTS),
+    ROAD_TRIPS(UiText.NAV_ROAD_TRIPS),
+    PLACES(UiText.NAV_PLACES);
+}
+
+@Composable
+private fun AppDestinationIcon(destination: AppDestination) {
+    when (destination) {
+        AppDestination.OVERVIEW -> androidx.compose.material3.Icon(Icons.Filled.Dashboard, contentDescription = null)
+        AppDestination.FLIGHTS -> androidx.compose.material3.Icon(Icons.Filled.Flight, contentDescription = null)
+        AppDestination.ROAD_TRIPS -> androidx.compose.material3.Icon(Icons.Filled.Route, contentDescription = null)
+        AppDestination.PLACES -> androidx.compose.material3.Icon(Icons.Filled.Place, contentDescription = null)
+    }
 }
 
 @Composable
@@ -589,7 +606,7 @@ fun App(
                                 NavigationRailItem(
                                     selected = selectedDestination == destination,
                                     onClick = { selectedDestination = destination },
-                                    icon = { Text(destination.glyph, style = MaterialTheme.typography.titleLarge) },
+                                    icon = { AppDestinationIcon(destination) },
                                     label = { Text(strings.text(destination.labelKey)) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
@@ -606,30 +623,34 @@ fun App(
             ) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                        Text(strings.text(UiText.APP_TAGLINE), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                        Text(strings.text(UiText.APP_DESCRIPTION), style = MaterialTheme.typography.bodyMedium)
-                        LanguagePicker(
-                            selectedCode = preferredLanguage,
-                            displayLanguage = displayLanguage,
-                            strings = strings,
-                            onSelected = { code ->
-                                preferences.putString("tripventory.ui.language", code)
-                                preferredLanguage = code
-                                state = state.copy(noticeMessage = null, errorMessage = null)
-                                syncMessage = null
+                        if (selectedDestination == AppDestination.OVERVIEW) {
+                            Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                            Text(strings.text(UiText.APP_TAGLINE), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                            Text(strings.text(UiText.APP_DESCRIPTION), style = MaterialTheme.typography.bodyMedium)
+                            LanguagePicker(
+                                selectedCode = preferredLanguage,
+                                displayLanguage = displayLanguage,
+                                strings = strings,
+                                onSelected = { code ->
+                                    preferences.putString("tripventory.ui.language", code)
+                                    preferredLanguage = code
+                                    state = state.copy(noticeMessage = null, errorMessage = null)
+                                    syncMessage = null
+                                }
+                            )
+                            if (googleAuthProvider != null && googleAccount != null) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = {
+                                        scope.launch {
+                                            googleAuthProvider.signOut()
+                                            googleAccount = null
+                                        }
+                                    }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
+                                }
                             }
-                        )
-                        if (googleAuthProvider != null && googleAccount != null) {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
-                                TextButton(onClick = {
-                                    scope.launch {
-                                        googleAuthProvider.signOut()
-                                        googleAccount = null
-                                    }
-                                }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
-                            }
+                        } else {
+                            Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -716,16 +737,14 @@ fun App(
                     }
                 }
                 item {
-                    OutlinedTextField(
+                    DatePickerField(
                         value = state.departureDate,
                         onValueChange = {
                             flightSearchJob?.cancel()
                             dispatch(DepartureDateChanged(it))
                         },
-                        modifier = Modifier.fillMaxWidth().testTag("departure-date-field"),
-                        label = { Text(strings.text(UiText.DEPARTURE_DATE)) },
-                        placeholder = { Text(strings.text(UiText.DATE_ISO)) },
-                        singleLine = true
+                        label = strings.text(UiText.DEPARTURE_DATE),
+                        modifier = Modifier.fillMaxWidth().testTag("departure-date-field")
                     )
                 }
                 item {
@@ -822,13 +841,26 @@ fun App(
                 }
             }
                         }
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.BottomEnd
+                        ) {
+                            FloatingActionButton(
+                                onClick = { selectedDestination = AppDestination.FLIGHTS },
+                                modifier = Modifier
+                                    .padding(20.dp)
+                                    .testTag("global-add-flight")
+                            ) {
+                                androidx.compose.material3.Icon(Icons.Filled.Add, contentDescription = strings.text(UiText.FLIGHT_ADD))
+                            }
+                        }
                         if (!expandedLayout) {
                             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                                 AppDestination.entries.forEach { destination ->
                                     NavigationBarItem(
                                         selected = selectedDestination == destination,
                                         onClick = { selectedDestination = destination },
-                                        icon = { Text(destination.glyph, style = MaterialTheme.typography.titleMedium) },
+                                        icon = { AppDestinationIcon(destination) },
                                         label = { Text(strings.text(destination.labelKey), maxLines = 1) },
                                         alwaysShowLabel = true,
                                         modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
