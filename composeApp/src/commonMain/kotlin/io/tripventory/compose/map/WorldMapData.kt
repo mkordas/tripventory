@@ -51,7 +51,7 @@ internal object WorldMapData {
     )
 
     internal val OVERLAPPING_DISPUTED_KEYS: Set<String> = setOf(
-        "NORTHERN_CYPRUS", "KOSOVO", "SOMALILAND", "ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA", "ESH"
+        "NORTHERN_CYPRUS", "SOMALILAND", "ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA", "ESH"
     )
 
     internal val SUBUNIT_KEYS: Set<String> = UK_CONSTITUENT_KEYS + ISO_EXPANDED_KEYS
@@ -104,8 +104,9 @@ internal object WorldMapData {
      * - When `includeIsoExpanded` is false (default), composite ISO entities (`BES`, `GGY`,
      *   `SHN`, `SJM`) are drawn; when true, their expanded sub-units are drawn separately.
      * - When `includeDisputedOverlays` is false, overlapping disputed/breakaway overlays
-     *   (`NORTHERN_CYPRUS`, `KOSOVO`, `SOMALILAND`, `ABKHAZIA`, `SOUTH_OSSETIA`, `TRANSNISTRIA`,
-     *   `ESH`) are hidden so taps select the surrounding state instead.
+     *   (`NORTHERN_CYPRUS`, `SOMALILAND`, `ABKHAZIA`, `SOUTH_OSSETIA`, `TRANSNISTRIA`,
+     *   `ESH`) are hidden so taps select the surrounding state instead. Kosovo always remains
+     *   separately selectable on the map.
      */
     fun isVisibleKey(
         key: String,

@@ -155,17 +155,17 @@ class WorldMapDataTest {
     }
 
     @Test
-    fun `disputed overlays are hidden when disputed and de facto categories are off`() {
+    fun `disputed overlays are hidden when disputed and de facto categories are off, while Kosovo stays selectable`() {
         val hiddenKeys = WorldMapData.visibleRings(includeDisputedOverlays = false).mapTo(hashSetOf()) { it.countryKey }
         assertTrue("NORTHERN_CYPRUS" !in hiddenKeys)
         assertTrue("TRANSNISTRIA" !in hiddenKeys)
         assertTrue("ABKHAZIA" !in hiddenKeys)
         assertTrue("SOUTH_OSSETIA" !in hiddenKeys)
         assertTrue("SOMALILAND" !in hiddenKeys)
-        assertTrue("KOSOVO" !in hiddenKeys)
         assertTrue("ESH" !in hiddenKeys)
-        // Separate non-overlapping territories like St Barthélemy remain selectable to record visits
-        assertTrue("BLM" in hiddenKeys && "MAF" in hiddenKeys)
+        // Kosovo and separate territories like St Barthélemy remain selectable to record visits
+        assertTrue("KOSOVO" in hiddenKeys && "BLM" in hiddenKeys && "MAF" in hiddenKeys)
+        assertEquals("KOSOVO", WorldMapData.countryAt(20.90, 42.60, includeDisputedOverlays = false))
 
         // With disputed overlays OFF, taps inside overlapping regions resolve to the surrounding state
         assertEquals("MDA", WorldMapData.countryAt(29.62, 46.84, includeDisputedOverlays = false))
