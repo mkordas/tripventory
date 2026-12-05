@@ -9,6 +9,15 @@
 - A minimal Swift iOS/Xcode app bootstrap is permitted only to launch the Kotlin framework; no product logic or duplicate UI in Swift.
 - Android, iOS and web should use the same Compose `App()` and shared Kotlin domain/API contracts wherever platform capabilities allow.
 
+## Product vision and scope guard
+
+- Before proposing or implementing product work, read `docs/product/PRODUCT_VISION.md`, `docs/architecture/PRODUCT_PRINCIPLES.md` and `docs/implementation/NEXT_BACKLOG.md`.
+- Treat the Product Vision as the long-term product direction, not as a claim that every pillar is already implemented.
+- Keep implementation status explicit: shipped/verified, implemented but not fully verified, in progress, planned, blocked or requires owner decision.
+- Do not label Achievements, AI Travel Intelligence, Travel Wrapped or Community as out of scope; they are future vision pillars. Do not implement them ahead of their backlog priority and required owner decisions.
+- Reject scope drift into route planning/navigation, expenses/accounting, passive GPS or a full user photo gallery unless the owner changes direction.
+- The latest explicit owner decision wins over older docs. If an ambiguity changes a core domain concept, stop and ask rather than silently reconciling it.
+
 ## Accepted domain rules
 
 1. No mandatory parent `Trip` entity. The user's history consists of independent activities and visit episodes.
@@ -30,7 +39,7 @@
 17. Manual user correction takes precedence over imported values; preserve field provenance.
 18. Collections are dynamic. Current achievement eligibility may disappear when collection memberships/classifications change.
 19. Mobile offline operation is a first-class requirement.
-20. Trips have exactly two capture flows: retrospective entry with cities in visited order, or explicit user-started GPS recording on Android/iOS. Each trip stores the user-selected travel mode (car, motorcycle, campervan, train, bus, ferry, bicycle, walking, hiking or other). Never add planning, navigation, route optimization, route search or POI suggestions.
+20. Transport activities support two optional capture flows: retrospective entry of the main cities/stops in visited order with an explicit transport mode, or explicit user-started GPS recording on Android/iOS. Supported modes include car, motorcycle, campervan, train, bus, ferry, bicycle, walking, hiking and other. The activity is an independent timeline record. Never add planning, navigation, route optimization, route search or POI suggestions.
 
 ## Testing rules
 
