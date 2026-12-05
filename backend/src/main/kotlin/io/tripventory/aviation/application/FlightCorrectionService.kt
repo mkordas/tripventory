@@ -76,8 +76,15 @@ class FlightCorrectionService(
 
         val requestedStatus = command.status ?: current.status
         validateTransition(current.status, requestedStatus)
+        val destinationAirport = command.actualDestinationIata?.let { airports.requireByIataCode(it.uppercase()) }
+        // A diverted flight lands at the actual destination: its catalogue zone, not the scheduled one, labels the arrival.
+        val arrivalAirportZone = if (requestedStatus == FlightStatus.DIVERTED) {
+            val landedAirport = destinationAirport
+                ?: actualDestinationIata(current.actualDestinationAirportId)?.let { airports.requireByIataCode(it) }
+            landedAirport?.timeZoneId?.let(ZoneId::of)
+        } else null
         val departure = command.actualDeparture?.toPersisted()
-        val arrival = command.actualArrival?.toPersisted()
+        val arrival = command.actualArrival?.toPersisted(arrivalAirportZone)
         if (departure != null || arrival != null) {
             require(requestedStatus == FlightStatus.COMPLETED || requestedStatus == FlightStatus.DIVERTED) {
                 "Actual departure and arrival times can only be recorded for a completed or diverted flight"
@@ -86,7 +93,7 @@ class FlightCorrectionService(
         require(departure == null || departure.instant.isBefore(arrival!!.instant)) {
             "Actual departure must be before actual arrival"
         }
-        val destination = command.actualDestinationIata?.let { airports.requireByIataCode(it.uppercase()).geoEntityId }
+        val destination = destinationAirport?.geoEntityId
         val resultingDestination = destination ?: current.actualDestinationAirportId
         if (requestedStatus == FlightStatus.COMPLETED) {
             require((departure?.instant ?: current.actualDeparture) != null && (arrival?.instant ?: current.actualArrival) != null) {
@@ -195,10 +202,16 @@ class FlightCorrectionService(
         jdbc.query("SELECT current_iata_code FROM airport_detail WHERE geo_entity_id = ?", { rs, _ -> rs.getString(1)?.trim() }, airportId).firstOrNull()
     }
 
-    private fun FlightMomentInput.toPersisted(): PersistedMoment {
+    /** [airportZone], when known, replaces the client-sent zone and the offset must be valid in it at that local time. */
+    private fun FlightMomentInput.toPersisted(airportZone: ZoneId? = null): PersistedMoment {
         val local = LocalDateTime.parse(localDateTime)
-        val zone = ZoneId.of(timeZoneId)
+        val zone = airportZone ?: ZoneId.of(timeZoneId)
         val offset = ZoneOffset.of(utcOffset)
+        if (airportZone != null) {
+            require(offset in zone.rules.getValidOffsets(local)) {
+                "UTC offset $utcOffset is not valid in ${zone.id} at $localDateTime. Enter the local time and offset at the airport where the flight landed."
+            }
+        }
         val time = io.tripventory.aviation.domain.FlightTime.resolve(local, zone, offset)
         return PersistedMoment(time.instant, time.localDateTime, zone, offset)
     }

@@ -27,3 +27,7 @@ Each saved-flight card shows `FlightDetailSummary`: scheduled and actual values 
 `expectedVersion` is mandatory. If it does not equal the stored `rowVersion` the request fails with `409` and nothing changes, so a correction made on a stale copy never overwrites a newer edit. Corrections are serialized with all other writes to the user's timeline; two concurrent corrections with the same `expectedVersion` result in exactly one `200` and one `409`. Every accepted correction writes one row to the audit trail returned by `GET /api/v1/flights/{flightId}/history`.
 
 Manual values take precedence over imported ones and are recorded as `MANUAL_USER` provenance. Times are never shifted automatically; a correction that would create an unexplained overlap fails with `409`.
+
+### Time zone of a diverted arrival
+
+For a `DIVERTED` flight the actual arrival is labelled with the IANA zone of the airport where the flight landed, taken from the airport catalogue; the `timeZoneId` sent in `actualArrival` is ignored. The `utcOffset` must be valid in that zone at the given local time, otherwise the request fails with `400` and nothing changes. The UTC instant is always computed from the local time and the explicit offset. If the catalogue has no zone for that airport, the zone sent by the client is stored without this check. Departure and non-diverted arrivals keep the client-sent zone.

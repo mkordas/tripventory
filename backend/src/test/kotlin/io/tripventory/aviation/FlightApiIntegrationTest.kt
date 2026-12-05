@@ -886,6 +886,34 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
     }
 
     @Test
+    fun `diverted arrival is labelled with the landing airport zone and rejects an offset invalid there`() {
+        searchDemoFlight()
+        val flightId = Regex("\"id\":\"([^\"]+)\"").find(selectDemoFlight().body())?.groupValues?.get(1) ?: error("Flight ID missing")
+        fun divert(offset: String) = postPatch("/api/v1/flights/$flightId", """{
+          "expectedVersion":0,"status":"DIVERTED",
+          "actualDeparture":{"localDateTime":"2027-06-15T06:35:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+          "actualArrival":{"localDateTime":"2027-06-15T08:20:00","timeZoneId":"Europe/Berlin","utcOffset":"$offset"},
+          "actualDestinationIata":"CDG"
+        }""")
+
+        // Paris is on +02:00 in June, so +01:00 cannot be the local offset where the flight landed.
+        val rejected = divert("+01:00")
+        assertEquals(400, rejected.statusCode(), rejected.body())
+        assertEquals(0L, jdbc.queryForObject("SELECT row_version FROM activity WHERE id = ?", Long::class.java, UUID.fromString(flightId)))
+
+        val accepted = divert("+02:00")
+        assertEquals(200, accepted.statusCode(), accepted.body())
+        val zones = jdbc.queryForMap(
+            "SELECT actual_departure_zone, actual_arrival_zone, actual_arrival_at FROM flight_activity WHERE activity_id = ?",
+            UUID.fromString(flightId)
+        )
+        assertEquals("Europe/Warsaw", zones["actual_departure_zone"])
+        assertEquals("Europe/Paris", zones["actual_arrival_zone"], "the client-sent scheduled zone must not label a diverted arrival")
+        val detail = tools.jackson.databind.ObjectMapper().readTree(get("/api/v1/flights/$flightId").body())
+        assertEquals("Europe/Paris", detail["actualArrival"]["timeZoneId"].asText())
+    }
+
+    @Test
     fun `stale expected version is rejected without changing the flight or its audit trail`() {
         searchDemoFlight()
         val flightId = Regex("\"id\":\"([^\"]+)\"").find(selectDemoFlight().body())?.groupValues?.get(1) ?: error("Flight ID missing")
