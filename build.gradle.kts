@@ -62,7 +62,22 @@ tasks.register("verifyStaticDataPolicy") {
         "backend/src/main/resources/catalogue/sights-i18n/es.properties",
         "backend/src/main/resources/catalogue/sights-i18n/fr.properties",
         "backend/src/main/resources/catalogue/sights-i18n/it.properties",
-        "backend/src/main/resources/catalogue/sights-i18n/pt.properties"
+        "backend/src/main/resources/catalogue/sights-i18n/pt.properties",
+        "backend/src/main/resources/catalogue/iso-territories.json",
+        "backend/src/main/resources/catalogue/territories-i18n/en.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/pl.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/de.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/es.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/fr.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/it.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/pt.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/en.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/pl.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/de.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/es.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/fr.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/it.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/pt.properties"
     ).map { layout.projectDirectory.file(it).asFile }
     val rootDir = layout.projectDirectory.asFile
 

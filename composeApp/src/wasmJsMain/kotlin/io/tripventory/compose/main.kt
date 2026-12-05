@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.russhwolf.settings.Settings
+import io.tripventory.compose.map.TerritoryNames
 import kotlinx.browser.document
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -13,6 +14,7 @@ fun main() {
     val initialLanguage = UiLanguages.fromCode(preferredLanguage, platformLanguageTag())
     MainScope().launch {
         UiStrings.ensureLoaded(initialLanguage)
+        TerritoryNames.ensureLoaded(initialLanguage)
         ComposeViewport(document.body!!) { App(googleAuthProvider = platformGoogleAuthProvider()) }
     }
 }

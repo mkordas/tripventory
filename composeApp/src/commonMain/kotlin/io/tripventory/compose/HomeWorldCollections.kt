@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.serialization.builtins.ListSerializer
 
 @Composable
 internal fun HomeWorldCollections(
@@ -49,9 +51,16 @@ internal fun HomeWorldCollections(
     refreshKey: Int = 0
 ) {
     val strings = LocalUiStrings.current
-    var countries by remember(accountNamespace) { mutableStateOf<CountryProgressDto?>(null) }
-    var sights by remember(accountNamespace) { mutableStateOf<List<SightCatalogItemDto>>(emptyList()) }
-    var loading by remember(accountNamespace) { mutableStateOf(true) }
+    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    var countries by remember(accountNamespace) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
+    }
+    var sights by remember(accountNamespace) {
+        mutableStateOf(
+            readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
+        )
+    }
+    var loading by remember(accountNamespace) { mutableStateOf(countries == null && sights.isEmpty()) }
     var loadError by remember(accountNamespace) { mutableStateOf(false) }
     var retryTick by remember(accountNamespace) { mutableIntStateOf(0) }
     var expanded by remember(accountNamespace) { mutableStateOf(false) }
@@ -61,9 +70,16 @@ internal fun HomeWorldCollections(
         loading = true
         val countriesResult = runCatching { api.countriesProgress() }
         val sightsResult = runCatching { api.listTopSights() }
-        countriesResult.onSuccess { countries = it }
-        sightsResult.onSuccess { sights = it.sortedBy(SightCatalogItemDto::rank) }
-        loadError = countriesResult.isFailure || sightsResult.isFailure
+        countriesResult.onSuccess {
+            countries = it
+            readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+        }
+        sightsResult.onSuccess {
+            val sorted = it.sortedBy(SightCatalogItemDto::rank)
+            sights = sorted
+            readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sorted)
+        }
+        loadError = (countriesResult.isFailure && countries == null) || (sightsResult.isFailure && sights.isEmpty())
         loading = false
     }
 

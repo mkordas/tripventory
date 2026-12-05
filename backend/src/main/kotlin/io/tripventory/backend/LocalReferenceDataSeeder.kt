@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
 import org.springframework.context.annotation.Profile
+import org.springframework.core.annotation.Order
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -11,6 +12,7 @@ import java.util.UUID
 /** Synthetic, tiny reference catalogue for local development and deterministic tests only. */
 @Component
 @Profile("local")
+@Order(1)
 class LocalReferenceDataSeeder(
     private val jdbc: JdbcTemplate,
     @Value("\${tripventory.local.user-id}") private val localUserId: UUID

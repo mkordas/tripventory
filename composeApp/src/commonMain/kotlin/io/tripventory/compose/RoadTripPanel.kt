@@ -46,16 +46,28 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.serialization.builtins.ListSerializer
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun RoadTripPanel(api: RoadTripApi, locationRecorder: DeviceLocationRecorder?, offlineOutbox: OfflineOutbox, languageTag: String = "en", flushOfflineQueue: suspend () -> Unit) {
+fun RoadTripPanel(
+    api: RoadTripApi,
+    locationRecorder: DeviceLocationRecorder?,
+    offlineOutbox: OfflineOutbox,
+    languageTag: String = "en",
+    accountNamespace: String = "local",
+    flushOfflineQueue: suspend () -> Unit
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var trips by remember { mutableStateOf(emptyList<RoadTripDto>()) }
+    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    var trips by remember(accountNamespace) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty())
+    }
     var title by remember { mutableStateOf("") }
     var travelMode by remember { mutableStateOf(TravelMode.CAR) }
     var travelModeMenuExpanded by remember { mutableStateOf(false) }
@@ -112,6 +124,7 @@ fun RoadTripPanel(api: RoadTripApi, locationRecorder: DeviceLocationRecorder?, o
         runCatching { api.list() }
             .onSuccess { loaded ->
                 trips = loaded
+                readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), loaded)
                 val active = loaded.firstOrNull { it.captureMode == "GPS_RECORDING" && it.status == "RECORDING" }
                 activeRecordingId = active?.id
                 active?.let { travelMode = TravelMode.fromApi(it.travelMode) }
@@ -119,7 +132,7 @@ fun RoadTripPanel(api: RoadTripApi, locationRecorder: DeviceLocationRecorder?, o
                 val serverLastSequence = active?.lastSequenceNo ?: -1L
                 sampleSequence = maxOf(serverLastSequence, queuedLastSequence ?: -1L) + 1L
             }
-            .onFailure { errorMessage = strings.text(UiText.LOAD_TRIPS_FAILED) }
+            .onFailure { if (trips.isEmpty()) errorMessage = strings.text(UiText.LOAD_TRIPS_FAILED) }
     }
 
     fun searchCities(query: String) {

@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -57,6 +58,7 @@ import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -66,11 +68,19 @@ import kotlin.time.Clock
 private enum class CountryPickerMode { MAP, LIST }
 
 @Composable
-internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox, refreshOfflineQueue: suspend () -> Unit) {
+internal fun WorldCountriesCard(
+    api: TravelDataApi,
+    offlineOutbox: OfflineOutbox,
+    accountNamespace: String = "local",
+    refreshOfflineQueue: suspend () -> Unit
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var progress by remember { mutableStateOf<CountryProgressDto?>(null) }
-    var loading by remember { mutableStateOf(true) }
+    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    var progress by remember(accountNamespace) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
+    }
+    var loading by remember(accountNamespace) { mutableStateOf(progress == null) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var mode by remember { mutableStateOf(CountryPickerMode.MAP) }
@@ -82,10 +92,44 @@ internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox
     var showDefinitionSettings by remember { mutableStateOf(false) }
 
     suspend fun reload() {
-        loading = true
+        loading = progress == null
         runCatching { api.countriesProgress() }
-            .onSuccess { progress = it; message = null }
-            .onFailure { message = strings.text(UiText.COUNTRY_LOAD_FAILED) }
+            .onSuccess {
+                progress = it
+                readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                message = null
+            }
+            .onFailure {
+                if (progress == null) {
+                    TerritoryNames.ensureLoaded(strings.language)
+                    WorldMapData.ensureLoaded()
+                    val names = TerritoryNames.allFor(strings.language)
+                    if (names.isNotEmpty()) {
+                        progress = CountryProgressDto(
+                            visitedCount = 0,
+                            categoryProgress = emptyList(),
+                            countries = names.entries.sortedBy { it.value }.map { (mapKey, localizedName) ->
+                                CountryItemDto(
+                                    geoEntityId = "offline:$mapKey",
+                                    name = localizedName,
+                                    isoAlpha2 = null,
+                                    isoAlpha3 = mapKey.takeIf { it.length == 3 },
+                                    mapKey = mapKey,
+                                    flagEmoji = null,
+                                    flagAssetKey = mapKey.takeIf { it.length > 3 },
+                                    mapLatitude = null,
+                                    mapLongitude = null,
+                                    categoryCodes = emptyList(),
+                                    visited = false,
+                                    lastVisitedOn = null
+                                )
+                            },
+                            countWesternSaharaCityVisits = true
+                        )
+                    }
+                    message = strings.text(UiText.COUNTRY_LOAD_FAILED)
+                }
+            }
         loading = false
     }
 

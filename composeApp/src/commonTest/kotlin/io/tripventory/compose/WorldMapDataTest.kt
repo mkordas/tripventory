@@ -53,4 +53,23 @@ class WorldMapDataTest {
             WorldMapData.decodeBinary("TVM2".encodeToByteArray())
         }
     }
+
+    @Test
+    fun `every one of the 270 territories has a localized name in all 7 shipped languages`() {
+        val allMapKeys = WorldMapData.selectableKeys
+        assertEquals(270, allMapKeys.size)
+        UiLanguages.supported.forEach { lang ->
+            val names = io.tripventory.compose.map.TerritoryNames.allFor(lang)
+            assertEquals(270, names.size, "Expected 270 territory names for ${lang.code}")
+            allMapKeys.forEach { key ->
+                val label = names[key]
+                assertTrue(!label.isNullOrBlank() && label != key, "Missing localized name for $key in ${lang.code}")
+            }
+        }
+        assertEquals("Polska", io.tripventory.compose.map.TerritoryNames.nameFor("POL", UiLanguages.fromTag("pl")))
+        assertEquals("Cypr Północny", io.tripventory.compose.map.TerritoryNames.nameFor("NORTHERN_CYPRUS", UiLanguages.fromTag("pl")))
+        assertEquals("Vatikanstadt", io.tripventory.compose.map.TerritoryNames.nameFor("VAT", UiLanguages.fromTag("de")))
+        assertEquals("Pays de Galles", io.tripventory.compose.map.TerritoryNames.nameFor("WALES", UiLanguages.fromTag("fr")))
+        assertEquals("Naddniestrze", io.tripventory.compose.map.TerritoryNames.nameFor("TRANSNISTRIA", UiLanguages.fromTag("pl")))
+    }
 }
