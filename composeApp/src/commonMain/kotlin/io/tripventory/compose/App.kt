@@ -801,7 +801,15 @@ fun App(
                     item { RoadTripPanel(activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace) { performOfflineSync() } }
                 }
                 if (selectedDestination == AppDestination.PLACES) {
-                    item { TravelDataPanel(activeTravelDataApi, offlineOutbox, accountNamespace = accountNamespace) { refreshPendingMutations() } }
+                    item {
+                        TravelDataPanel(
+                            api = activeTravelDataApi,
+                            offlineOutbox = offlineOutbox,
+                            accountNamespace = accountNamespace,
+                            onOpenRoadTrips = { selectedDestination = AppDestination.ROAD_TRIPS },
+                            onOpenFlights = { selectedDestination = AppDestination.FLIGHTS }
+                        ) { refreshPendingMutations() }
+                    }
                 }
                 if (selectedDestination == AppDestination.PLACES) {
                     item {

@@ -4,7 +4,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 
-enum class VisitDatePrecision { EXACT_DAY, DATE_RANGE, MONTH, YEAR }
+enum class VisitDatePrecision { EXACT_DAY, DATE_RANGE, MONTH, YEAR, UNKNOWN }
 enum class VisitSource { MANUAL_USER, CSV_IMPORT, ROAD_TRIP_CONFIRMATION, DERIVED_PROPAGATION }
 
 data class VisitEpisode(
@@ -12,8 +12,8 @@ data class VisitEpisode(
     val activityId: UUID,
     val geoEntityId: UUID,
     val precision: VisitDatePrecision,
-    val startsOn: LocalDate,
-    val endsOn: LocalDate,
+    val startsOn: LocalDate?,
+    val endsOn: LocalDate?,
     val stayGroupId: UUID?,
     val parentEpisodeId: UUID?,
     val source: VisitSource,
@@ -22,29 +22,36 @@ data class VisitEpisode(
 )
 
 object VisitDateRange {
-    fun normalize(precision: VisitDatePrecision, start: LocalDate, end: LocalDate): Pair<LocalDate, LocalDate> {
-        require(!start.isAfter(end)) { "Visit start date must not be after end date" }
+    fun normalize(precision: VisitDatePrecision, start: LocalDate?, end: LocalDate?): Pair<LocalDate?, LocalDate?> {
+        if (precision == VisitDatePrecision.UNKNOWN) {
+            require(start == null && end == null) { "UNKNOWN precision must not specify start or end dates" }
+            return null to null
+        }
+        val requiredStart = requireNotNull(start) { "$precision precision requires a start date" }
+        val requiredEnd = requireNotNull(end) { "$precision precision requires an end date" }
+        require(!requiredStart.isAfter(requiredEnd)) { "Visit start date must not be after end date" }
         return when (precision) {
             VisitDatePrecision.EXACT_DAY -> {
-                require(start == end) { "EXACT_DAY requires identical start and end dates" }
-                start to end
+                require(requiredStart == requiredEnd) { "EXACT_DAY requires identical start and end dates" }
+                requiredStart to requiredEnd
             }
-            VisitDatePrecision.DATE_RANGE -> start to end
+            VisitDatePrecision.DATE_RANGE -> requiredStart to requiredEnd
             VisitDatePrecision.MONTH -> {
-                require(start.year == end.year && start.month == end.month) { "MONTH precision must stay within one calendar month" }
-                val month = YearMonth.from(start)
-                require(start == month.atDay(1) && end == month.atEndOfMonth()) {
+                require(requiredStart.year == requiredEnd.year && requiredStart.month == requiredEnd.month) { "MONTH precision must stay within one calendar month" }
+                val month = YearMonth.from(requiredStart)
+                require(requiredStart == month.atDay(1) && requiredEnd == month.atEndOfMonth()) {
                     "MONTH precision must cover the complete calendar month"
                 }
-                start to end
+                requiredStart to requiredEnd
             }
             VisitDatePrecision.YEAR -> {
-                require(start.year == end.year) { "YEAR precision must stay within one calendar year" }
-                require(start == LocalDate.of(start.year, 1, 1) && end == LocalDate.of(start.year, 12, 31)) {
+                require(requiredStart.year == requiredEnd.year) { "YEAR precision must stay within one calendar year" }
+                require(requiredStart == LocalDate.of(requiredStart.year, 1, 1) && requiredEnd == LocalDate.of(requiredStart.year, 12, 31)) {
                     "YEAR precision must cover the complete calendar year"
                 }
-                start to end
+                requiredStart to requiredEnd
             }
+            VisitDatePrecision.UNKNOWN -> null to null
         }
     }
 }

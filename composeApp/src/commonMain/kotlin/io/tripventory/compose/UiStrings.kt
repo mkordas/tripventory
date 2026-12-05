@@ -175,6 +175,23 @@ object UiText {
     const val DATE_RANGE = "data.date_range"
     const val MONTH = "data.month"
     const val YEAR = "data.year"
+    const val UNKNOWN_DATE = "data.unknown_date"
+    const val COUNTRY_VISIT_YEAR = "country.visit_year"
+    const val COUNTRY_VISIT_MONTH = "country.visit_month"
+    const val COUNTRY_VISIT_DAY = "country.visit_day"
+    const val COUNTRY_VISIT_DATE_HINT = "country.visit_date_hint"
+    const val COUNTRY_VISIT_DATE_INVALID = "country.visit_date_invalid"
+    const val COUNTRY_SUGGEST_AUTO_TITLE = "country.suggest_auto_title"
+    const val COUNTRY_SUGGEST_AUTO_BODY = "country.suggest_auto_body"
+    const val COUNTRY_SUGGEST_RECORD_TRIP = "country.suggest_record_trip"
+    const val COUNTRY_SUGGEST_IMPORT_FLIGHTS = "country.suggest_import_flights"
+    const val COUNTRY_MAP_ZOOM_IN = "country.map_zoom_in"
+    const val COUNTRY_MAP_ZOOM_OUT = "country.map_zoom_out"
+    const val COUNTRY_MAP_ZOOM_RESET = "country.map_zoom_reset"
+    const val COUNTRY_MAP_LEGEND_VISITED = "country.map_legend_visited"
+    const val COUNTRY_MAP_LEGEND_SELECTED = "country.map_legend_selected"
+    const val COUNTRY_MAP_LEGEND_UNVISITED = "country.map_legend_unvisited"
+    const val COUNTRY_OFFLINE_SYNC_NEEDED = "country.offline_sync_needed"
     const val START_DATE = "data.start_date"
     const val END_DATE = "data.end_date"
     const val STAY_GROUP_ID = "data.stay_group_id"
@@ -614,6 +631,7 @@ fun localizedDatePrecision(strings: UiStrings, precision: String): String = stri
     "DATE_RANGE" -> UiText.DATE_RANGE
     "MONTH" -> UiText.MONTH
     "YEAR" -> UiText.YEAR
+    "UNKNOWN" -> UiText.UNKNOWN_DATE
     else -> UiText.DATE_PRECISION
 })
 

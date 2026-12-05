@@ -303,8 +303,8 @@ data class VisitEpisodeDto(
     val geoEntityId: String,
     val placeName: String,
     val precision: String,
-    val startsOn: String,
-    val endsOn: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
     val stayGroupId: String? = null,
     val parentEpisodeId: String? = null,
     val source: String,
@@ -316,8 +316,8 @@ data class VisitEpisodeDto(
 data class CreateVisitRequestDto(
     val geoEntityId: String,
     val precision: String,
-    val startsOn: String,
-    val endsOn: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
     val stayGroupId: String? = null,
     val parentEpisodeId: String? = null,
     val notes: String? = null

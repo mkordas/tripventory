@@ -50,10 +50,18 @@ fun TravelDataPanel(
     api: TravelDataApi,
     offlineOutbox: OfflineOutbox,
     accountNamespace: String = "local",
+    onOpenRoadTrips: (() -> Unit)? = null,
+    onOpenFlights: (() -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        WorldCountriesCard(api, offlineOutbox, accountNamespace = accountNamespace) { refreshOfflineQueue() }
+        WorldCountriesCard(
+            api = api,
+            offlineOutbox = offlineOutbox,
+            accountNamespace = accountNamespace,
+            onOpenRoadTrips = onOpenRoadTrips,
+            onOpenFlights = onOpenFlights
+        ) { refreshOfflineQueue() }
         CsvFlightImportCard(api)
         VisitHistoryCard(api, offlineOutbox, accountNamespace, refreshOfflineQueue)
         CollectionsCard(api, accountNamespace)
@@ -250,7 +258,14 @@ private fun VisitHistoryCard(
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
             Text(strings.text(UiText.VISITS_COUNT, visits.size), fontWeight = FontWeight.SemiBold)
             visits.take(12).forEach { visit ->
-                Text("${visit.placeName} · ${localizedDatePrecision(strings, visit.precision)}: ${strings.date(visit.startsOn)} – ${strings.date(visit.endsOn)} · ${localizedVisitSource(strings, visit.source)}", style = MaterialTheme.typography.bodySmall)
+                val start = visit.startsOn
+                val end = visit.endsOn
+                val dateSummary = if (start != null && end != null) {
+                    "${strings.date(start)} – ${strings.date(end)}"
+                } else {
+                    strings.text(UiText.UNKNOWN_DATE)
+                }
+                Text("${visit.placeName} · ${localizedDatePrecision(strings, visit.precision)}: $dateSummary · ${localizedVisitSource(strings, visit.source)}", style = MaterialTheme.typography.bodySmall)
             }
         }
     }

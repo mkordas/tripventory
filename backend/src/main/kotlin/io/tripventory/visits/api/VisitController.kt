@@ -41,8 +41,8 @@ class VisitController(private val visits: VisitEpisodeService, private val curre
 data class CreateVisitRequest(
     val geoEntityId: UUID,
     val precision: VisitDatePrecision,
-    val startsOn: LocalDate,
-    val endsOn: LocalDate,
+    val startsOn: LocalDate? = null,
+    val endsOn: LocalDate? = null,
     val stayGroupId: UUID? = null,
     val parentEpisodeId: UUID? = null,
     @field:Size(max = 2000) val notes: String? = null,
@@ -50,7 +50,7 @@ data class CreateVisitRequest(
 
 data class VisitEpisodeResponse(
     val id: UUID, val activityId: UUID, val geoEntityId: UUID, val placeName: String,
-    val precision: VisitDatePrecision, val startsOn: LocalDate, val endsOn: LocalDate,
+    val precision: VisitDatePrecision, val startsOn: LocalDate?, val endsOn: LocalDate?,
     val stayGroupId: UUID?, val parentEpisodeId: UUID?, val source: VisitSource, val notes: String?, val rowVersion: Long
 )
 private fun io.tripventory.visits.domain.VisitEpisode.toResponse(placeName: String) = VisitEpisodeResponse(

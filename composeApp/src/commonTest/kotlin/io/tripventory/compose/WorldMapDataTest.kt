@@ -106,4 +106,51 @@ class WorldMapDataTest {
         assertEquals("Pays de Galles", io.tripventory.compose.map.TerritoryNames.nameFor("WALES", UiLanguages.fromTag("fr")))
         assertEquals("Naddniestrze", io.tripventory.compose.map.TerritoryNames.nameFor("TRANSNISTRIA", UiLanguages.fromTag("pl")))
     }
+
+    @Test
+    fun `Robinson projection round-trips coordinates accurately and rejects points outside globe`() {
+        val samples = listOf(
+            21.0122 to 52.2297,   // Warsaw
+            -3.78 to 52.13,       // Wales
+            -74.006 to 40.7128,   // New York
+            139.6917 to 35.6895,  // Tokyo
+            151.2093 to -33.8688, // Sydney
+            0.0 to 0.0,           // Null Island
+            15.60 to 78.20        // Svalbard
+        )
+        samples.forEach { (lon, lat) ->
+            val (nx, ny) = io.tripventory.compose.map.WorldMapProjection.project(lon, lat)
+            val inverted = io.tripventory.compose.map.WorldMapProjection.unproject(nx, ny)
+            assertTrue(inverted != null, "Expected ($lon, $lat) to unproject inside globe")
+            assertTrue(kotlin.math.abs(inverted.first - lon) < 0.01, "Longitude mismatch for ($lon, $lat): ${inverted.first}")
+            assertTrue(kotlin.math.abs(inverted.second - lat) < 0.01, "Latitude mismatch for ($lon, $lat): ${inverted.second}")
+        }
+        // Top-left corner outside the curved Robinson globe must return null
+        assertEquals(null, io.tripventory.compose.map.WorldMapProjection.unproject(0.02f, 0.03f))
+    }
+
+    @Test
+    fun `optional visit date parser supports unknown, year, month, and exact day`() {
+        val unknown = io.tripventory.compose.map.OptionalVisitDateParser.parse("", "", "")
+        assertEquals(io.tripventory.compose.map.ParsedOptionalVisitDate("UNKNOWN", null, null), unknown)
+
+        val yearOnly = io.tripventory.compose.map.OptionalVisitDateParser.parse("2019", "", "")
+        assertEquals(io.tripventory.compose.map.ParsedOptionalVisitDate("YEAR", "2019-01-01", "2019-12-31"), yearOnly)
+
+        val leapMonth = io.tripventory.compose.map.OptionalVisitDateParser.parse("2024", "2", "")
+        assertEquals(io.tripventory.compose.map.ParsedOptionalVisitDate("MONTH", "2024-02-01", "2024-02-29"), leapMonth)
+
+        val nonLeapMonth = io.tripventory.compose.map.OptionalVisitDateParser.parse("2023", "2", "")
+        assertEquals(io.tripventory.compose.map.ParsedOptionalVisitDate("MONTH", "2023-02-01", "2023-02-28"), nonLeapMonth)
+
+        val exactDay = io.tripventory.compose.map.OptionalVisitDateParser.parse("2024", "7", "5")
+        assertEquals(io.tripventory.compose.map.ParsedOptionalVisitDate("EXACT_DAY", "2024-07-05", "2024-07-05"), exactDay)
+
+        // Invalid combinations must return null
+        assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("", "5", ""))
+        assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("2024", "", "5"))
+        assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("2023", "2", "29"))
+        assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("2024", "13", ""))
+        assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("202", "", ""))
+    }
 }
