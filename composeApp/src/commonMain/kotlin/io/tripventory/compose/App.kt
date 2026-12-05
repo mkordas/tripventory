@@ -428,6 +428,7 @@ fun App(
         if (summary.applied > 0) {
             loadMyFlights()
             loadFlightStatistics()
+            loadFlightTimeline()
         }
     }
 

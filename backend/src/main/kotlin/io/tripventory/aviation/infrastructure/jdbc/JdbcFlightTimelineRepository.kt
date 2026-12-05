@@ -67,7 +67,7 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
             SELECT DISTINCT EXTRACT(YEAR FROM (COALESCE(f.actual_departure_at, f.scheduled_departure_at) AT TIME ZONE ?))::INT AS dep_year
               FROM activity a
               JOIN flight_activity f ON f.activity_id = a.id
-             WHERE a.user_id = ? AND a.deleted_at IS NULL
+             WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
              ORDER BY dep_year DESC
             """.trimIndent(),
             { rs, _ -> rs.getInt("dep_year") },
@@ -81,12 +81,12 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
                 SELECT upper(trim(f.marketing_carrier_code)) AS code
                   FROM activity a
                   JOIN flight_activity f ON f.activity_id = a.id
-                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND f.marketing_carrier_code IS NOT NULL
+                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND f.marketing_carrier_code IS NOT NULL
                 UNION
                 SELECT upper(trim(f.operating_carrier_code)) AS code
                   FROM activity a
                   JOIN flight_activity f ON f.activity_id = a.id
-                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND f.operating_carrier_code IS NOT NULL
+                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND f.operating_carrier_code IS NOT NULL
             ) c
             WHERE code <> ''
             ORDER BY code ASC
@@ -103,19 +103,19 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
                   FROM activity a
                   JOIN flight_activity f ON f.activity_id = a.id
                   JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
-                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND origin.current_iata_code IS NOT NULL
+                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND origin.current_iata_code IS NOT NULL
                 UNION
                 SELECT upper(trim(destination.current_iata_code)) AS iata
                   FROM activity a
                   JOIN flight_activity f ON f.activity_id = a.id
                   JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
-                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND destination.current_iata_code IS NOT NULL
+                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND destination.current_iata_code IS NOT NULL
                 UNION
                 SELECT upper(trim(actual_dest.current_iata_code)) AS iata
                   FROM activity a
                   JOIN flight_activity f ON f.activity_id = a.id
                   JOIN airport_detail actual_dest ON actual_dest.geo_entity_id = f.actual_destination_airport_id
-                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND actual_dest.current_iata_code IS NOT NULL
+                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND actual_dest.current_iata_code IS NOT NULL
             ) ap
             WHERE iata <> ''
             ORDER BY iata ASC
@@ -132,7 +132,7 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
     private data class WhereClause(val sql: String, val params: List<Any>)
 
     private fun buildWhereClause(query: FlightTimelineQuery): WhereClause {
-        val clauses = mutableListOf("a.user_id = ?", "a.deleted_at IS NULL")
+        val clauses = mutableListOf("a.user_id = ?", "a.deleted_at IS NULL", "a.status <> 'SOFT_DELETED'")
         val params = mutableListOf<Any>(query.userId)
 
         query.year?.let { year ->
@@ -190,8 +190,8 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
             flightNumber = rs.getString("flight_number"),
             marketingCarrierCode = rs.getString("marketing_carrier_code")?.trim(),
             operatingCarrierCode = rs.getString("operating_carrier_code")?.trim(),
-            originIata = rs.getString("origin_iata").trim(),
-            destinationIata = rs.getString("destination_iata").trim(),
+            originIata = rs.getString("origin_iata")?.trim().orEmpty(),
+            destinationIata = rs.getString("destination_iata")?.trim().orEmpty(),
             actualDestinationIata = rs.getString("actual_destination_iata")?.trim(),
             scheduledDeparture = scheduledDeparture,
             scheduledArrival = scheduledArrival,
