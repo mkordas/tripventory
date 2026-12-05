@@ -130,4 +130,4 @@ private fun FlightCorrectionHistoryEntryCard(
 }
 
 private fun formatAuditValues(values: Map<String, kotlinx.serialization.json.JsonElement>): String =
-    values.entries.joinToString("\n") { (key, value) -> "${key.replace(Regex("([a-z])([A-Z])"), "$1 $2")}: $value" }
+    values.entries.joinToString("\n") { (key, value) -> "${key.replace(Regex("([a-z])([A-Z])"), "\\$1 \\$2")}: $value" }
