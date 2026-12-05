@@ -92,6 +92,50 @@ class KtorTravelDataApiTest {
         }
     }
 
+    @Test
+    fun `listVisitTimeline reads the dedicated timeline endpoint and preserves event provenance`() = runBlocking {
+        var path = ""
+        var acceptLanguage: String? = null
+        val engine = MockEngine { request ->
+            path = request.url.encodedPath
+            acceptLanguage = request.headers[HttpHeaders.AcceptLanguage]
+            respond(
+                content = """[
+                    {
+                      "id":"stop:stop-1",
+                      "eventType":"TRANSPORT_STOP",
+                      "activityId":"activity-1",
+                      "geoEntityId":"city-1",
+                      "placeName":"Lisbon",
+                      "startsOn":"2024-06-10",
+                      "endsOn":"2024-06-11",
+                      "precision":"DATE_RANGE",
+                      "source":"HISTORICAL_TRANSPORT_STOP",
+                      "confidence":"EXPLICIT_SAVED_STOP",
+                      "relatedActivityTitle":"Portugal by train",
+                      "travelMode":"TRAIN",
+                      "stopOrdinal":0
+                    }
+                ]""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val entries = KtorTravelDataApi(client, "https://api.tripventory.test", languageTag = "pl-PL").listVisitTimeline()
+            assertEquals("/api/v1/visits/timeline", path)
+            assertEquals("pl-PL", acceptLanguage)
+            assertEquals(1, entries.size)
+            assertEquals("TRANSPORT_STOP", entries.single().eventType)
+            assertEquals("EXPLICIT_SAVED_STOP", entries.single().confidence)
+            assertEquals("TRAIN", entries.single().travelMode)
+            assertEquals("2024-06-10", entries.single().startsOn)
+        } finally {
+            client.close()
+        }
+    }
+
     private fun testClient(engine: MockEngine) = HttpClient(engine) {
         expectSuccess = true
         install(ContentNegotiation) {
