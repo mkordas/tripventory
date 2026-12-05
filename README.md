@@ -182,7 +182,7 @@ Covers temporal invariants, Kotest property checks with fixed seeds, the offline
 ./gradlew :backend:test
 ```
 
-The Testcontainers suite starts a real Spring Boot server and PostgreSQL/PostGIS. It covers migrations, Google identity scoping, unauthorized production requests, airport catalogue, flight selection/lifecycle, timeline conflicts, CSV staging/commit/limits, visit propagation, collections, trip capture, offline mutation idempotency, request correlation and CORS.
+The Testcontainers suite starts a real Spring Boot server and PostgreSQL/PostGIS. It covers migrations, Google identity scoping, unauthorized production requests, airport catalogue, flight selection/lifecycle, timeline conflicts, CSV staging/commit/limits, visit propagation, collections, transport-activity capture, offline mutation idempotency, request correlation and CORS.
 
 ### Android device tests
 
