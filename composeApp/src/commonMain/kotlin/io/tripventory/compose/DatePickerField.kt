@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -11,16 +13,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.text.KeyboardOptions
+import kotlin.time.Instant
 
 /** Converts UTC-midnight picker milliseconds to an ISO date without platform-specific APIs. */
 internal fun isoDateFromEpochMillis(epochMillis: Long): String {
-    var days = (epochMillis / 86_400_000L).toInt()
+    val days = (if (epochMillis < 0 && epochMillis % 86_400_000L != 0L) {
+        epochMillis / 86_400_000L - 1
+    } else {
+        epochMillis / 86_400_000L
+    }).toInt()
     val z = days + 719468
     val era = if (z >= 0) z / 146097 else (z - 146096) / 146097
     val doe = z - era * 146097
@@ -36,33 +41,39 @@ internal fun isoDateFromEpochMillis(epochMillis: Long): String {
         d.toString().padStart(2, '0')
 }
 
+internal fun epochMillisFromIsoDate(value: String): Long? {
+    if (!Regex("""\d{4}-\d{2}-\d{2}""").matches(value)) return null
+    if (value.take(4).toInt() !in 1900..2100) return null
+    return runCatching { Instant.parse("${value}T00:00:00Z").toEpochMilliseconds() }.getOrNull()
+}
+
 @Composable
 internal fun DatePickerField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    testTag: String? = null,
 ) {
     var open by remember { mutableStateOf(false) }
-    val pickerState = rememberDatePickerState()
-    Box(modifier = modifier) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = {},
-            readOnly = true,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(label) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
-        )
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .clickable(onClick = { open = true })
-        )
-    }
+    OutlinedTextField(
+        value = value,
+        onValueChange = {},
+        readOnly = true,
+        modifier = modifier.fillMaxWidth(),
+        label = { Text(label) },
+        singleLine = true,
+        trailingIcon = {
+            IconButton(onClick = { open = true }) {
+                Icon(Icons.Default.DateRange, contentDescription = label)
+            }
+        }
+    )
     if (open) {
+        val selectedMillis = epochMillisFromIsoDate(value)
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = selectedMillis,
+            initialDisplayedMonthMillis = selectedMillis
+        )
         DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {

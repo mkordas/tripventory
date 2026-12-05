@@ -840,14 +840,10 @@ fun App(
                     }
                 }
             }
-                        }
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.BottomEnd
-                        ) {
                             FloatingActionButton(
                                 onClick = { selectedDestination = AppDestination.FLIGHTS },
                                 modifier = Modifier
+                                    .align(Alignment.BottomEnd)
                                     .padding(20.dp)
                                     .testTag("global-add-flight")
                             ) {

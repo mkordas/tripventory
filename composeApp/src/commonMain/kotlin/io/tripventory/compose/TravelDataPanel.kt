@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,11 +20,13 @@ import androidx.compose.material3.TabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,7 +67,8 @@ fun TravelDataPanel(
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
-    var selectedSection by remember { mutableStateOf(PlacesSection.COUNTRIES) }
+    var selectedSection by remember(accountNamespace) { mutableStateOf(PlacesSection.COUNTRIES) }
+    var openedSections by remember(accountNamespace) { mutableStateOf(setOf(PlacesSection.COUNTRIES)) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TabRow(
             selectedTabIndex = selectedSection.ordinal,
@@ -74,7 +78,10 @@ fun TravelDataPanel(
             PlacesSection.entries.forEachIndexed { index, section ->
                 Tab(
                     selected = selectedSection == section,
-                    onClick = { selectedSection = section },
+                    onClick = {
+                        openedSections = openedSections + section
+                        selectedSection = section
+                    },
                     text = {
                         Text(
                             when (section) {
@@ -89,17 +96,30 @@ fun TravelDataPanel(
                 )
             }
         }
-        when (selectedSection) {
-            PlacesSection.COUNTRIES -> WorldCountriesCard(
-                api = api,
-                offlineOutbox = offlineOutbox,
-                accountNamespace = accountNamespace,
-                onOpenRoadTrips = onOpenRoadTrips,
-                onOpenFlights = onOpenFlights
-            ) { refreshOfflineQueue() }
-            PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, refreshOfflineQueue)
-            PlacesSection.COLLECTIONS -> CollectionsCard(api, accountNamespace)
-            PlacesSection.IMPORT -> CsvFlightImportCard(api)
+        val sections = PlacesSection.entries.filter { it in openedSections }
+        Layout(content = {
+            sections.forEach { section ->
+                key(accountNamespace, section) {
+                    Box {
+                        when (section) {
+                            PlacesSection.COUNTRIES -> WorldCountriesCard(
+                                api = api,
+                                offlineOutbox = offlineOutbox,
+                                accountNamespace = accountNamespace,
+                                onOpenRoadTrips = onOpenRoadTrips,
+                                onOpenFlights = onOpenFlights,
+                                active = section == selectedSection
+                            ) { refreshOfflineQueue() }
+                            PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, refreshOfflineQueue)
+                            PlacesSection.COLLECTIONS -> CollectionsCard(api, accountNamespace, section == selectedSection)
+                            PlacesSection.IMPORT -> CsvFlightImportCard(api)
+                        }
+                    }
+                }
+            }
+        }) { measurables, constraints ->
+            val placeable = measurables[sections.indexOf(selectedSection)].measure(constraints)
+            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         }
     }
 }
@@ -198,6 +218,7 @@ private fun VisitHistoryCard(
     api: TravelDataApi,
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
+    active: Boolean,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -226,7 +247,7 @@ private fun VisitHistoryCard(
             }
             .onFailure { if (visits.isEmpty()) message = strings.text(UiText.LOAD_VISITS_FAILED) }
     }
-    LaunchedEffect(api) { refreshVisits() }
+    LaunchedEffect(api, active) { if (active) refreshVisits() }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -329,7 +350,7 @@ private fun VisitHistoryCard(
 }
 
 @Composable
-private fun CollectionsCard(api: TravelDataApi, accountNamespace: String) {
+private fun CollectionsCard(api: TravelDataApi, accountNamespace: String, active: Boolean) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
@@ -355,7 +376,7 @@ private fun CollectionsCard(api: TravelDataApi, accountNamespace: String) {
         val id = selectedCollection ?: return
         runCatching { api.listCollectionMembers(id) }.onSuccess { members = it }.onFailure { message = strings.text(UiText.LOAD_MEMBERS_FAILED) }
     }
-    LaunchedEffect(api) { refreshCollections() }
+    LaunchedEffect(api, active) { if (active) refreshCollections() }
     LaunchedEffect(selectedCollection) { refreshMembers() }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {

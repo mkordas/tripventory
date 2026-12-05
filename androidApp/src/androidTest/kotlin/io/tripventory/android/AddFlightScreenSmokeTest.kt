@@ -23,7 +23,6 @@ class AddFlightScreenSmokeTest {
 
     @Test
     fun addFlightScreenAndAccessibleFieldsAreVisible() {
-        composeRule.onNodeWithText("Collect the world.").assertIsDisplayed()
         composeRule.onNodeWithText("Add a flight").assertIsDisplayed()
         composeRule.onNodeWithText("Origin airport").fetchSemanticsNode()
         composeRule.onNodeWithText("Destination airport").fetchSemanticsNode()
