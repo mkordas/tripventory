@@ -11,7 +11,8 @@
 
 ## Product vision and scope guard
 
-- Before proposing or implementing product work, read `docs/product/PRODUCT_VISION.md`, `docs/architecture/PRODUCT_PRINCIPLES.md` and `docs/implementation/NEXT_BACKLOG.md`.
+- Before proposing or implementing product work, read `docs/agent/CONTEXT_DIGEST.md` (compact summary of the three documents below), then only the relevant backlog item via `scripts/backlog-item.sh TV-xxx`. Read the full `docs/product/PRODUCT_VISION.md`, `docs/architecture/PRODUCT_PRINCIPLES.md` and `docs/implementation/NEXT_BACKLOG.md` only when the task is ambiguous, touches a core domain concept, or the digest conflicts with the code. The full documents remain the source of truth; update the digest when they change.
+- Run focused tests with `scripts/check.sh <module> [test-filter]` (quiet output); leave the full target matrix to CI.
 - Treat the Product Vision as the long-term product direction, not as a claim that every pillar is already implemented.
 - Keep implementation status explicit: shipped/verified, implemented but not fully verified, in progress, planned, blocked or requires owner decision.
 - Do not label Achievements, AI Travel Intelligence, Travel Wrapped or Community as out of scope; they are future vision pillars. Do not implement them ahead of their backlog priority and required owner decisions.
