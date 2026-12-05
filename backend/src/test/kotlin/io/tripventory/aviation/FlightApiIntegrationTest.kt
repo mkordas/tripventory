@@ -807,6 +807,39 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         val selected = selectDemoFlight()
         val flightId = Regex("\"id\":\"([^\"]+)\"").find(selected.body())?.groupValues?.get(1)
             ?: error("Flight ID missing")
+        val emptyHistory = get("/api/v1/flights/$flightId/history")
+        assertEquals(200, emptyHistory.statusCode(), emptyHistory.body())
+        assertEquals(0, tools.jackson.databind.ObjectMapper().readTree(emptyHistory.body()).size())
+
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
+        val foreignFlightId = UUID.randomUUID()
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+               SELECT ?, ?, 'FLIGHT', 'PLANNED', scheduled_departure_at, scheduled_arrival_at
+                 FROM flight_activity WHERE activity_id = ?""".trimIndent(),
+            foreignFlightId, otherUser, UUID.fromString(flightId)
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(
+                   activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                   marketing_carrier_code, operating_carrier_code, origin_airport_id, destination_airport_id,
+                   scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                   scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, aircraft_type_code
+               )
+               SELECT ?, ?, provider_code, 'foreign:' || provider_candidate_id, flight_number,
+                      marketing_carrier_code, operating_carrier_code, origin_airport_id, destination_airport_id,
+                      scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                      scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, aircraft_type_code
+                 FROM flight_activity WHERE activity_id = ?""".trimIndent(),
+            foreignFlightId, otherUser, UUID.fromString(flightId)
+        )
+        jdbc.update(
+            "INSERT INTO flight_change_audit(id, user_id, activity_id, change_source, changed_fields, previous_values, new_values) " +
+                "VALUES (?, ?, ?, 'MANUAL_USER', jsonb_build_array('status'), jsonb_build_object('status','PLANNED'), jsonb_build_object('status','COMPLETED'))",
+            UUID.randomUUID(), otherUser, foreignFlightId
+        )
+        assertEquals(404, get("/api/v1/flights/$foreignFlightId/history").statusCode())
+
         val completed = postPatch("/api/v1/flights/$flightId", """{
           "expectedVersion":0,"status":"COMPLETED",
           "actualDeparture":{"localDateTime":"2027-06-15T06:35:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
@@ -816,8 +849,24 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals(200, completed.statusCode(), completed.body())
         val source = jdbc.queryForObject("SELECT actual_departure_source FROM flight_activity WHERE activity_id = ?", String::class.java, UUID.fromString(flightId))
         assertEquals("MANUAL_USER", source)
+        val history = get("/api/v1/flights/$flightId/history")
+        assertEquals(200, history.statusCode(), history.body())
+        val historyJson = tools.jackson.databind.ObjectMapper().readTree(history.body())
+        assertEquals(1, historyJson.size())
+        assertEquals("MANUAL_USER", historyJson[0]["source"].asText())
+        assertTrue(historyJson[0]["changedFields"].isArray)
+        assertTrue((0 until historyJson[0]["changedFields"].size()).any { historyJson[0]["changedFields"][it].asText() == "status" })
+        assertTrue(historyJson[0]["previousValues"].isObject)
+        assertTrue(historyJson[0]["newValues"].isObject)
+        assertEquals("COMPLETED", historyJson[0]["newValues"]["status"].asText())
+
         val terminalChange = postPatch("/api/v1/flights/$flightId", """{"expectedVersion":1,"status":"PLANNED"}""")
         assertEquals(409, terminalChange.statusCode())
+        assertEquals(1, tools.jackson.databind.ObjectMapper().readTree(get("/api/v1/flights/$flightId/history").body()).size())
+        assertEquals(404, get("/api/v1/flights/99999999-9999-4999-8999-999999999999/history").statusCode())
+
+        jdbc.update("UPDATE activity SET deleted_at = now() WHERE id = ?", UUID.fromString(flightId))
+        assertEquals(404, get("/api/v1/flights/$flightId/history").statusCode())
     }
 
     @Test

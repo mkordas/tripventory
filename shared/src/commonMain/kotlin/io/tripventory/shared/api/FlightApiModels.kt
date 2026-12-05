@@ -1,6 +1,7 @@
 package io.tripventory.shared.api
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 @Serializable
 data class AirportDto(
@@ -126,6 +127,16 @@ data class FlightMomentInputDto(
     val localDateTime: String,
     val timeZoneId: String,
     val utcOffset: String
+)
+
+@Serializable
+data class FlightCorrectionHistoryEntryDto(
+    val id: String,
+    val source: String,
+    val changedFields: List<String>,
+    val previousValues: JsonObject,
+    val newValues: JsonObject,
+    val createdAt: String
 )
 
 @Serializable
