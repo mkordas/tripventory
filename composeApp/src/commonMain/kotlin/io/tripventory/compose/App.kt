@@ -649,6 +649,7 @@ fun App(
                             }
                         )
                     }
+                    item { HomeWorldCollections(activeTravelDataApi, activeLanguageTag) }
                 }
                 if (selectedDestination == AppDestination.FLIGHTS) {
                 item {
