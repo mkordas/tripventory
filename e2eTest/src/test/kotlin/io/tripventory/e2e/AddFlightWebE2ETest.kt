@@ -495,17 +495,11 @@ private fun Locator.containsActiveElement(): Boolean =
             "element.getAttribute('aria-label') === document.activeElement?.getAttribute('aria-label')"
     ) as Boolean
 
-    /** Compose Web routes keyboard input through the focused backing input, not the
-     * accessibility mirror itself. Click the semantic node to focus Compose, then send
-     * keyboard events through the page so focus remains on Compose's backing input.
-     */
     /**
-     * Compose Web exposes editable semantics nodes as contenteditable elements, but its
-     * state is driven by keyboard events rather than Playwright's programmatic fill/input.
-     * Select the current contents and type the replacement through the focused Compose
-     * editor so Compose receives the same key/input sequence as real user input.
-     *
-     * Do not retry the mutation: a partially applied key sequence must not be appended again.
+     * Compose Web exposes accessibility/semantics nodes as contenteditable elements, while
+     * the browser-specific editor behavior differs when replacing an existing selection.
+     * Keep the verified insertion paths for Chromium, Firefox and WebKit, and verify each
+     * mutation before returning. A bounded retry handles Compose recomposition/focus loss.
      */
     private fun Page.fillCompose(label: String, value: String) {
         // Stable Compose testTag values render as DOM id attributes inside the shadow tree.
@@ -531,21 +525,44 @@ private fun Locator.containsActiveElement(): Boolean =
         }
         val field = locator("#$testTag")
         val expected = value.trim()
+        val browserName = context().browser()?.browserType()?.name()
 
-        field.waitFor()
-        if (field.textContent().orEmpty().trim() != expected) {
+        for (attempt in 1..3) {
+            if (field.textContent().orEmpty().trim() == expected) return
+
             field.clickCompose()
             evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            if (field.textContent().orEmpty().isNotEmpty()) {
+            val existing = field.textContent().orEmpty()
+
+            if (existing.isNotEmpty()) {
                 keyboard().press("Control+A")
+                if (browserName == "firefox" && value.isNotEmpty() && value.first().code in 32..126) {
+                    // Firefox drops focus to the canvas when Backspace empties the editable span.
+                    // Replace the selection with one printable character to keep the editor alive.
+                    keyboard().press(value.first().toString())
+                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    val remainder = value.drop(1)
+                    if (remainder.isNotEmpty()) keyboard().insertText(remainder)
+                } else {
+                    // WebKit replaces the selection on insertText; Chromium clears with Backspace.
+                    if (browserName != "webkit") keyboard().press("Backspace")
+                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    keyboard().insertText(value)
+                }
+            } else {
+                keyboard().insertText(value)
             }
-            keyboard().type(value)
+
+            val synced = runCatching {
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(
+                    expected,
+                    com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(3000.0)
+                )
+            }.isSuccess
+            if (synced) return
         }
 
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(
-            expected,
-            com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(5000.0)
-        )
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(expected)
     }
 
     private fun resetDemoTravelData() {
