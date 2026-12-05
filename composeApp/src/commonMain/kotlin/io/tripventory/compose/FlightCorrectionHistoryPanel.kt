@@ -60,8 +60,9 @@ fun FlightCorrectionHistoryPanel(
     ) {
         TextButton(
             onClick = {
-                expanded = !expanded
-                if (!expanded && !loaded && !loading) loadHistory()
+                val opening = !expanded
+                expanded = opening
+                if (opening && !loaded && !loading) loadHistory()
             },
             modifier = Modifier.fillMaxWidth().testTag("flight-history-toggle-$flightId")
         ) {
