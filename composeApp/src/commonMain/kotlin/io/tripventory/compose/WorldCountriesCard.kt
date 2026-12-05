@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +74,7 @@ internal fun WorldCountriesCard(
     accountNamespace: String = "local",
     onOpenRoadTrips: (() -> Unit)? = null,
     onOpenFlights: (() -> Unit)? = null,
+    active: Boolean = true,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -135,7 +137,7 @@ internal fun WorldCountriesCard(
         loading = false
     }
 
-    LaunchedEffect(api) { reload() }
+    LaunchedEffect(api, active) { if (active) reload() }
     LaunchedEffect(query, api, selectedCountryId, progress) {
         val clean = query.trim()
         val selectedName = progress?.countries?.firstOrNull { it.geoEntityId == selectedCountryId }?.name
@@ -326,7 +328,7 @@ internal fun WorldCountriesCard(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = strings.text(UiText.COUNTRY_SEARCH) },
+                    modifier = Modifier.fillMaxWidth().testTag("country-search").semantics { contentDescription = strings.text(UiText.COUNTRY_SEARCH) },
                     label = { Text(strings.text(UiText.COUNTRY_SEARCH)) },
                     singleLine = true
                 )
@@ -422,50 +424,49 @@ internal fun WorldCountriesCard(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedTextField(
                                     value = visitYear,
-                                    onValueChange = { input ->
-                                        val digits = input.filter(Char::isDigit).take(4)
-                                        visitYear = digits
-                                        if (digits.isEmpty()) {
-                                            visitMonth = ""
-                                            visitDay = ""
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1.2f),
+                                    onValueChange = { visitYear = it },
                                     label = { Text(strings.text(UiText.COUNTRY_VISIT_YEAR)) },
-                                    placeholder = { Text("2024") },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    modifier = Modifier.weight(1f).testTag("country-visit-year"),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true
                                 )
                                 OutlinedTextField(
                                     value = visitMonth,
-                                    onValueChange = { input ->
-                                        val digits = input.filter(Char::isDigit).take(2)
-                                        visitMonth = digits
-                                        if (digits.isEmpty()) visitDay = ""
-                                    },
-                                    enabled = visitYear.length == 4,
-                                    modifier = Modifier.weight(1f),
+                                    onValueChange = { visitMonth = it },
                                     label = { Text(strings.text(UiText.COUNTRY_VISIT_MONTH)) },
-                                    placeholder = { Text("1–12") },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    modifier = Modifier.weight(1f).testTag("country-visit-month"),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true
                                 )
                                 OutlinedTextField(
                                     value = visitDay,
-                                    onValueChange = { input ->
-                                        visitDay = input.filter(Char::isDigit).take(2)
-                                    },
-                                    enabled = visitYear.length == 4 && visitMonth.isNotBlank(),
-                                    modifier = Modifier.weight(1f),
+                                    onValueChange = { visitDay = it },
                                     label = { Text(strings.text(UiText.COUNTRY_VISIT_DAY)) },
-                                    placeholder = { Text("1–31") },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    modifier = Modifier.weight(1f).testTag("country-visit-day"),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true
                                 )
                             }
+                            val visitDateValue = parsedVisitDate?.takeIf { it.precision == "EXACT_DAY" }?.startsOn.orEmpty()
+                            DatePickerField(
+                                value = visitDateValue,
+                                onValueChange = { iso ->
+                                    val parts = iso.split("-")
+                                    visitYear = parts.getOrNull(0).orEmpty()
+                                    visitMonth = parts.getOrNull(1).orEmpty()
+                                    visitDay = parts.getOrNull(2).orEmpty()
+                                },
+                                label = strings.text(UiText.COUNTRY_VISIT_DATE_HINT),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            TextButton(onClick = {
+                                visitYear = ""
+                                visitMonth = ""
+                                visitDay = ""
+                            }) { Text(strings.text(UiText.UNKNOWN_DATE)) }
                             if (parsedVisitDate == null) {
                                 Text(
                                     strings.text(UiText.COUNTRY_VISIT_DATE_INVALID),
@@ -969,4 +970,3 @@ private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
     path.close()
     drawPath(path, color)
 }
-

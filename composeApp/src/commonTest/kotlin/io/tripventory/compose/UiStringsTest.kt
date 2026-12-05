@@ -7,6 +7,23 @@ import kotlin.test.assertTrue
 
 class UiStringsTest {
     @Test
+    fun `date picker epoch conversion produces stable ISO dates`() {
+        assertEquals("1970-01-01", isoDateFromEpochMillis(0L))
+        assertEquals("1969-12-31", isoDateFromEpochMillis(-1L))
+        assertEquals("2024-02-29", isoDateFromEpochMillis(1709164800000L))
+        assertEquals("2027-06-15", isoDateFromEpochMillis(1813017600000L))
+    }
+
+    @Test
+    fun `date picker accepts only valid supported ISO dates`() {
+        assertEquals(1813017600000L, epochMillisFromIsoDate("2027-06-15"))
+        assertEquals(1709164800000L, epochMillisFromIsoDate("2024-02-29"))
+        assertEquals(null, epochMillisFromIsoDate(""))
+        assertEquals(null, epochMillisFromIsoDate("2027-02-29"))
+        assertEquals(null, epochMillisFromIsoDate("2027-06"))
+        assertEquals(null, epochMillisFromIsoDate("1800-01-01"))
+    }
+    @Test
     fun `every shipped locale has a complete non-key translation for every UI string`() {
         assertEquals(setOf("en", "pl", "de", "es", "fr", "it", "pt"), UiLanguages.supported.map { it.code }.toSet())
         assertTrue(UiStrings.requiredKeys.size >= 350, "Expected externalized i18n .properties packs to load all UI keys")

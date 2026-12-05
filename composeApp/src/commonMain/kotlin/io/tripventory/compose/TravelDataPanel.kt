@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,14 +15,18 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +50,13 @@ import kotlin.time.Clock
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
+enum class PlacesSection {
+    COUNTRIES,
+    VISITS,
+    COLLECTIONS,
+    IMPORT
+}
+
 @Composable
 fun TravelDataPanel(
     api: TravelDataApi,
@@ -54,17 +66,62 @@ fun TravelDataPanel(
     onOpenFlights: (() -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        WorldCountriesCard(
-            api = api,
-            offlineOutbox = offlineOutbox,
-            accountNamespace = accountNamespace,
-            onOpenRoadTrips = onOpenRoadTrips,
-            onOpenFlights = onOpenFlights
-        ) { refreshOfflineQueue() }
-        CsvFlightImportCard(api)
-        VisitHistoryCard(api, offlineOutbox, accountNamespace, refreshOfflineQueue)
-        CollectionsCard(api, accountNamespace)
+    val strings = LocalUiStrings.current
+    var selectedSection by remember(accountNamespace) { mutableStateOf(PlacesSection.COUNTRIES) }
+    var openedSections by remember(accountNamespace) { mutableStateOf(setOf(PlacesSection.COUNTRIES)) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TabRow(
+            selectedTabIndex = selectedSection.ordinal,
+            containerColor = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            PlacesSection.entries.forEachIndexed { index, section ->
+                Tab(
+                    selected = selectedSection == section,
+                    onClick = {
+                        openedSections = openedSections + section
+                        selectedSection = section
+                    },
+                    text = {
+                        Text(
+                            when (section) {
+                                PlacesSection.COUNTRIES -> strings.text(UiText.COUNTRY_LOG)
+                                PlacesSection.VISITS -> strings.text(UiText.VISIT_HISTORY)
+                                PlacesSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
+                                PlacesSection.IMPORT -> strings.text(UiText.IMPORT_FLIGHTS)
+                            },
+                            maxLines = 1
+                        )
+                    }
+                )
+            }
+        }
+        val sections = PlacesSection.entries.filter { it in openedSections }
+        // Keep opened tabs composed so drafts and in-flight work survive switching; place only the active tab.
+        Layout(content = {
+            sections.forEach { section ->
+                key(accountNamespace, section) {
+                    Box {
+                        when (section) {
+                            PlacesSection.COUNTRIES -> WorldCountriesCard(
+                                api = api,
+                                offlineOutbox = offlineOutbox,
+                                accountNamespace = accountNamespace,
+                                onOpenRoadTrips = onOpenRoadTrips,
+                                onOpenFlights = onOpenFlights,
+                                active = section == selectedSection
+                            ) { refreshOfflineQueue() }
+                            PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, refreshOfflineQueue)
+                            PlacesSection.COLLECTIONS -> CollectionsCard(api, accountNamespace, section == selectedSection)
+                            PlacesSection.IMPORT -> CsvFlightImportCard(api)
+                        }
+                    }
+                }
+            }
+        }) { measurables, constraints ->
+            val placeable = measurables[sections.indexOf(selectedSection)].measure(constraints)
+            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        }
     }
 }
 
@@ -162,6 +219,7 @@ private fun VisitHistoryCard(
     api: TravelDataApi,
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
+    active: Boolean,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -174,6 +232,7 @@ private fun VisitHistoryCard(
     var startsOn by remember { mutableStateOf("") }
     var endsOn by remember { mutableStateOf("") }
     var stayGroupId by remember { mutableStateOf(newUuid()) }
+    var showAdvanced by remember { mutableStateOf(false) }
     var visits by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())).orEmpty())
     }
@@ -189,7 +248,7 @@ private fun VisitHistoryCard(
             }
             .onFailure { if (visits.isEmpty()) message = strings.text(UiText.LOAD_VISITS_FAILED) }
     }
-    LaunchedEffect(api) { refreshVisits() }
+    LaunchedEffect(api, active) { if (active) refreshVisits() }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -214,10 +273,30 @@ private fun VisitHistoryCard(
                     else OutlinedButton(onClick = { precision = option }) { Text(localizedDatePrecision(strings, option)) }
                 }
             }
-            OutlinedTextField(startsOn, { startsOn = it }, modifier = Modifier.fillMaxWidth().testTag("visit-start-date"), label = { Text(strings.text(UiText.START_DATE)) }, singleLine = true)
-            OutlinedTextField(endsOn, { endsOn = it }, modifier = Modifier.fillMaxWidth().testTag("visit-end-date"), label = { Text(strings.text(UiText.END_DATE)) }, singleLine = true)
-            OutlinedTextField(stayGroupId, { stayGroupId = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.text(UiText.STAY_GROUP_ID)) }, singleLine = true)
-            Text(strings.text(UiText.STAY_GROUP_HELP), style = MaterialTheme.typography.bodySmall)
+            DatePickerField(
+                value = startsOn,
+                onValueChange = { startsOn = it },
+                label = strings.text(UiText.START_DATE),
+                modifier = Modifier.fillMaxWidth().testTag("visit-start-date")
+            )
+            DatePickerField(
+                value = endsOn,
+                onValueChange = { endsOn = it },
+                label = strings.text(UiText.END_DATE),
+                modifier = Modifier.fillMaxWidth().testTag("visit-end-date")
+            )
+            TextButton(onClick = { showAdvanced = !showAdvanced }) {
+                Text(strings.text(UiText.STAY_GROUP_HELP))
+            }
+            if (showAdvanced) {
+                OutlinedTextField(
+                    stayGroupId,
+                    { stayGroupId = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(strings.text(UiText.STAY_GROUP_ID)) },
+                    singleLine = true
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { stayGroupId = newUuid() }) { Text(strings.text(UiText.NEW_STAY_GROUP)) }
                 Button(
@@ -272,7 +351,7 @@ private fun VisitHistoryCard(
 }
 
 @Composable
-private fun CollectionsCard(api: TravelDataApi, accountNamespace: String) {
+private fun CollectionsCard(api: TravelDataApi, accountNamespace: String, active: Boolean) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
@@ -298,8 +377,8 @@ private fun CollectionsCard(api: TravelDataApi, accountNamespace: String) {
         val id = selectedCollection ?: return
         runCatching { api.listCollectionMembers(id) }.onSuccess { members = it }.onFailure { message = strings.text(UiText.LOAD_MEMBERS_FAILED) }
     }
-    LaunchedEffect(api) { refreshCollections() }
-    LaunchedEffect(selectedCollection) { refreshMembers() }
+    LaunchedEffect(api, active) { if (active) refreshCollections() }
+    LaunchedEffect(api, active, selectedCollection) { if (active) refreshMembers() }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {

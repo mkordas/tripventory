@@ -23,12 +23,18 @@ class AddFlightScreenSmokeTest {
 
     @Test
     fun addFlightScreenAndAccessibleFieldsAreVisible() {
-        composeRule.onNodeWithText("Collect the world.").assertIsDisplayed()
         composeRule.onNodeWithText("Add a flight").assertIsDisplayed()
         composeRule.onNodeWithText("Origin airport").fetchSemanticsNode()
         composeRule.onNodeWithText("Destination airport").fetchSemanticsNode()
         composeRule.onNodeWithText("Departure date").fetchSemanticsNode()
         composeRule.onNodeWithText("Search flights").assertIsDisplayed()
+    }
+
+    @Test
+    fun addFlightReturnsToCaptureFormAfterScrolling() {
+        composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasText("Search airports"))
+        composeRule.onNodeWithTag("global-add-flight").performClick()
+        composeRule.onNodeWithTag("origin-airport-field").assertIsDisplayed()
     }
 
     @Test
