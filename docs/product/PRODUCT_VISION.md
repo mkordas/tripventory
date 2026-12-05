@@ -25,7 +25,7 @@ The product must support both large expeditions and small journeys, individual f
 
 The primary history is a chronological sequence of independent activities and visit episodes, not a mandatory parent `Trip`. Flights, train journeys, car rides, ferries, GPS sessions and visits have their own identities. Related events may be linked for presentation and analysis, but adding one activity must not require creating a larger trip container.
 
-A visit during a road-trip stop is a distinct event linked to the transport activity by an explicit, semantically valid relation. A multi-leg itinerary consists of separate flight segments.
+A visit during a transport activity stop is a distinct event linked to that transport activity by an explicit, semantically valid relation. A multi-leg itinerary consists of separate flight segments.
 
 ### Trustworthy data
 
@@ -82,7 +82,7 @@ It must show confidence and ask targeted questions when evidence is ambiguous. U
 
 ### 3.5 Achievements, points and rankings
 
-A data-driven collection/progression system may include World Explorer, UNESCO Hunter, Top 1000 Collector, Aviation Master, Airport Collector, Island Hopper, Capital Hunter, Adventure Seeker, Road Trip Legend, Ocean Explorer, Train Traveller, Ferry Explorer, Border Crosser and Repeat Visitor.
+A data-driven collection/progression system may include World Explorer, UNESCO Hunter, Top 1000 Collector, Aviation Master, Airport Collector, Island Hopper, Capital Hunter, Adventure Seeker, Multi-Mode Traveller, Ocean Explorer, Train Traveller, Ferry Explorer, Border Crosser and Repeat Visitor.
 
 Achievements may have levels, thresholds, rarity, TP points, trophies and rankings. They are retroactive: importing older history may unlock them. Current eligibility is dynamic and may change or disappear when collection membership/classification changes; permanent frozen achievement snapshots are not required.
 
@@ -110,11 +110,11 @@ Airport connection duration is a signal, not proof:
 
 The user may confirm remaining airside, in which case the airport may count but the country does not. Airport arrival never automatically counts as a city/country visit. Countries without passenger airports (e.g. Monaco, Andorra, San Marino) can be counted through actual land activity.
 
-## 5. Transport and Quick Road Trip
+## 5. Transport activity capture
 
-Quick Road Trip is a history-capture feature, not a navigation product. For retrospective entry, the user enters main cities in the order actually visited. The app may draw an explicitly approximate line and identify nearby curated catalogue entries for the user to confirm as truly visited. City names alone must never be presented as an exact road route or GPS trace.
+Transport activity capture records how the user actually travelled; it is not a navigation or trip-planning product. For retrospective entry, the user enters the main cities/stops in the order actually visited and selects the transport mode (for example car, motorcycle, campervan, train, bus, ferry, bicycle, walking or hiking). The app may draw an explicitly approximate line and identify nearby curated catalogue entries for the user to confirm as truly visited. City names alone must never be presented as an exact route or GPS trace.
 
-For exact recording, the user explicitly starts a Record/Start Tracking session and can Pause, Resume and Stop. GPS is never continuously or passively collected. Tracking may cover car, hiking, cycling and other activities.
+For exact recording, the user explicitly starts a Record/Start Tracking session and can Pause, Resume and Stop. GPS is never continuously or passively collected. The same capture model applies across supported transport and movement modes; it must not be named or modelled as a road-only feature.
 
 Out of scope: turn-by-turn navigation, route optimization, automatic stop ordering and a route-planning marketplace.
 
@@ -140,7 +140,7 @@ Use lightweight, consistent vector or optimized illustrations for countries, cit
 
 The dashboard is configurable: users arrange widgets, order, content and appearance. Candidate widgets include country/territory count, world map, recent activities, upcoming flights, aviation statistics, UNESCO/Top 1000 progress, achievements, recent visits, AI suggestions and rankings.
 
-The stable navigation areas are Dashboard, Explore, My Travel, Achievements and Profile/Community. Aviation, AI and Wrapped may be substantial modules accessible from primary navigation. Adding flights and road trips should remain quick and natural.
+The stable navigation areas are Dashboard, Explore, My Travel, Achievements and Profile/Community. Aviation, AI and Wrapped may be substantial modules accessible from primary navigation. Adding flights and other transport activities should remain quick and natural.
 
 A full user photography module (uploads, galleries, RAW, EXIF, portfolio) is not part of the initial scope. Lightweight place illustrations are separate.
 
@@ -184,14 +184,14 @@ Kotlin-first across backend, shared domain, Android, iOS shared logic/UI and web
 16. GPS starts only after explicit user action.
 17. Privacy is granular; full history is not public by default.
 18. No expense/accounting module or full user photo gallery in the current scope.
-19. Road Trip records history; it does not plan or navigate routes.
+19. Transport activity capture records history; it does not plan or navigate routes.
 20. Kotlin remains the primary product language.
 21. Significant product/architecture decisions are recorded in the repository.
 
 ## 12. Product roadmap (directional, not a promise of delivery order)
 
 1. **Trustworthy data core:** repository/engineering rules, identity, canonical GeoEntity and airports, flights, deterministic timeline validation, source provenance/imports and activity history.
-2. **Places and visits:** cities/countries/territories/attractions, geographic graph, collections, Visit Engine, propagation, UNESCO/Top 1000 and Quick Road Trip.
+2. **Places and visits:** cities/countries/territories/attractions, geographic graph, collections, Visit Engine, propagation, UNESCO/Top 1000 and transport activity capture.
 3. **Mobility and offline:** local database, sync queue, manual GPS, offline maps/illustrations and land transport modes.
 4. **Statistics and gamification:** statistics, achievement engine, points/levels, rankings and retroactive recalculation.
 5. **Intelligence and aviation depth:** licensed live data, Airport Intelligence, transfer analysis, AI Travel Intelligence and advanced reconstruction/imports.
