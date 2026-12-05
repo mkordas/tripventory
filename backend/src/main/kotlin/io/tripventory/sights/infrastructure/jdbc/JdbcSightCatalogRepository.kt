@@ -1,5 +1,7 @@
 package io.tripventory.sights.infrastructure.jdbc
 
+import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.sights.application.CuratedSightDefinition
 import io.tripventory.sights.application.SightCatalogRepository
@@ -9,6 +11,16 @@ import java.util.UUID
 
 @Repository
 class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogRepository {
+    override fun countActiveEntries(collectionCode: String): Int = jdbc.queryForObject(
+        """SELECT COUNT(*)::int
+             FROM sight_catalog_entry entry
+             JOIN sight_collection collection ON collection.id = entry.collection_id
+            WHERE collection.collection_code = ?
+              AND entry.active = TRUE""".trimIndent(),
+        Int::class.java,
+        collectionCode
+    ) ?: 0
+
     override fun findVisitedGeoEntityIds(userId: UUID, collectionCode: String): List<UUID> = jdbc.query(
         """SELECT entry.geo_entity_id
              FROM sight_catalog_entry entry
@@ -23,6 +35,80 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
             GROUP BY entry.geo_entity_id, entry.rank
             ORDER BY entry.rank""".trimIndent(),
         { rs, _ -> rs.getObject("geo_entity_id", UUID::class.java) },
+        userId, collectionCode
+    )
+
+    override fun findCatalogItems(
+        userId: UUID,
+        collectionCode: String,
+        language: LanguagePreferences
+    ): List<SightCatalogItemDto> = jdbc.query(
+        """SELECT entry.id AS catalog_entry_id,
+                  entry.geo_entity_id,
+                  entry.rank,
+                  entry.category_code,
+                  entry.illustration_asset_key,
+                  COALESCE(
+                      (SELECT n.name FROM geo_entity_name n
+                        WHERE n.geo_entity_id = entry.geo_entity_id
+                          AND lower(n.language_tag) IN (?, ?, 'en')
+                        ORDER BY CASE
+                            WHEN lower(n.language_tag) = ? THEN 0
+                            WHEN lower(n.language_tag) = ? THEN 1
+                            ELSE 2
+                        END, n.is_preferred_name DESC
+                        LIMIT 1),
+                      ge.canonical_name
+                  ) AS localized_name,
+                  (SELECT t.country_label FROM sight_catalog_entry_text t
+                    WHERE t.catalog_entry_id = entry.id
+                      AND lower(t.language_tag) IN (?, ?, 'en')
+                    ORDER BY CASE
+                        WHEN lower(t.language_tag) = ? THEN 0
+                        WHEN lower(t.language_tag) = ? THEN 1
+                        ELSE 2
+                    END
+                    LIMIT 1) AS localized_country,
+                  (SELECT t.short_description FROM sight_catalog_entry_text t
+                    WHERE t.catalog_entry_id = entry.id
+                      AND lower(t.language_tag) IN (?, ?, 'en')
+                    ORDER BY CASE
+                        WHEN lower(t.language_tag) = ? THEN 0
+                        WHEN lower(t.language_tag) = ? THEN 1
+                        ELSE 2
+                    END
+                    LIMIT 1) AS localized_description,
+                  EXISTS (
+                      SELECT 1
+                        FROM visit_episode visit
+                        LEFT JOIN activity a
+                          ON a.id = visit.activity_id AND a.user_id = visit.user_id
+                       WHERE visit.user_id = ?
+                         AND visit.geo_entity_id = entry.geo_entity_id
+                         AND (visit.activity_id IS NULL OR (a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'))
+                  ) AS visited
+             FROM sight_catalog_entry entry
+             JOIN sight_collection collection ON collection.id = entry.collection_id
+             JOIN geo_entity ge ON ge.id = entry.geo_entity_id
+            WHERE collection.collection_code = ?
+              AND entry.active = TRUE
+            ORDER BY entry.rank""".trimIndent(),
+        { rs, _ ->
+            SightCatalogItemDto(
+                catalogEntryId = rs.getObject("catalog_entry_id", UUID::class.java).toString(),
+                geoEntityId = rs.getObject("geo_entity_id", UUID::class.java).toString(),
+                rank = rs.getInt("rank"),
+                categoryCode = rs.getString("category_code"),
+                name = rs.getString("localized_name"),
+                countryName = rs.getString("localized_country"),
+                illustrationAssetKey = rs.getString("illustration_asset_key"),
+                shortDescription = rs.getString("localized_description"),
+                visited = rs.getBoolean("visited")
+            )
+        },
+        language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+        language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+        language.exactTag, language.baseTag, language.exactTag, language.baseTag,
         userId, collectionCode
     )
 
@@ -101,6 +187,18 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                      active = TRUE""".trimIndent(),
                 catalogEntryId, collectionId, entityId, entry.slug, entry.rank, entry.categoryCode, entry.illustrationAssetKey
             )
+
+            entry.localizedDescriptions.forEach { (lang, description) ->
+                val countryLabel = entry.localizedCountryLabels[lang] ?: entry.localizedCountryLabels["en"] ?: ""
+                jdbc.update(
+                    """INSERT INTO sight_catalog_entry_text(catalog_entry_id, language_tag, country_label, short_description)
+                       VALUES (?, ?, ?, ?)
+                       ON CONFLICT (catalog_entry_id, language_tag) DO UPDATE SET
+                         country_label = EXCLUDED.country_label,
+                         short_description = EXCLUDED.short_description""".trimIndent(),
+                    catalogEntryId, lang, countryLabel, description
+                )
+            }
         }
 
         val activeEntityIds = entries.map { it.geoEntityId }

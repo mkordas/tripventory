@@ -121,6 +121,15 @@ tasks.register("verifyStaticDataPolicy") {
             "Missing required externalized static data files: " +
                 missingRequired.joinToString { it.relativeTo(rootDir).path }
         }
+
+        val territoryLocales = listOf("en", "pl", "de", "es", "fr", "it", "pt")
+        territoryLocales.forEach { lang ->
+            val backendPack = rootDir.resolve("backend/src/main/resources/catalogue/territories-i18n/$lang.properties")
+            val clientPack = rootDir.resolve("composeApp/src/commonMain/composeResources/files/territories/$lang.properties")
+            check(backendPack.readText(Charsets.UTF_8) == clientPack.readText(Charsets.UTF_8)) {
+                "Territory localization pack drifted between backend and composeApp for locale '$lang'"
+            }
+        }
     }
 }
 

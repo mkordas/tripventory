@@ -1,6 +1,7 @@
 -- Curated sight collections are separate from canonical place identity and user visit history.
--- Canonical attraction entities, geometry, search aliases, and relationships live in PostGIS;
--- curated catalogue metadata lives in catalogue/top-sights.json and localized copy in catalogue/sights-i18n/<lang>.properties.
+-- PostgreSQL/PostGIS is the single runtime source of truth for canonical attraction entities,
+-- geometry, search aliases, country relationships, and localized sight descriptions;
+-- declarative files in backend/src/main/resources/catalogue/ seed these tables idempotently at startup.
 CREATE TABLE sight_collection (
     id UUID PRIMARY KEY,
     collection_code VARCHAR(60) NOT NULL UNIQUE,
@@ -27,6 +28,14 @@ CREATE TABLE sight_catalog_entry (
 CREATE INDEX ix_sight_catalog_active_rank ON sight_catalog_entry(collection_id, rank)
     WHERE active = TRUE;
 CREATE INDEX ix_sight_catalog_entity ON sight_catalog_entry(geo_entity_id);
+
+CREATE TABLE sight_catalog_entry_text (
+    catalog_entry_id UUID NOT NULL REFERENCES sight_catalog_entry(id) ON DELETE CASCADE,
+    language_tag VARCHAR(16) NOT NULL,
+    country_label VARCHAR(200) NOT NULL,
+    short_description VARCHAR(500) NOT NULL,
+    PRIMARY KEY (catalog_entry_id, language_tag)
+);
 
 INSERT INTO sight_collection(id, collection_code, name_key, description_key)
 VALUES ('10000000-0000-4000-8000-000000000100', 'TOP_1000_SIGHTS',

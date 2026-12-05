@@ -8,40 +8,25 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Service
-class SightCatalogService(
-    private val loader: CuratedSightCatalogLoader,
-    private val repository: SightCatalogRepository
-) {
+class SightCatalogService(private val repository: SightCatalogRepository) {
+    companion object {
+        const val TOP_1000_COLLECTION_CODE = "TOP_1000_SIGHTS"
+    }
+
     @Transactional(readOnly = true)
     fun topSightsProgress(userId: UUID): TopSightsProgressDto {
-        val catalog = loader.catalog
-        val visitedIds = repository.findVisitedGeoEntityIds(userId, catalog.collectionCode)
+        val totalCount = repository.countActiveEntries(TOP_1000_COLLECTION_CODE)
+        val visitedIds = repository.findVisitedGeoEntityIds(userId, TOP_1000_COLLECTION_CODE)
         return TopSightsProgressDto(
-            collectionCode = catalog.collectionCode,
-            totalCount = catalog.entries.size,
+            collectionCode = TOP_1000_COLLECTION_CODE,
+            totalCount = totalCount,
             visitedGeoEntityIds = visitedIds.map(UUID::toString)
         )
     }
 
     @Transactional(readOnly = true)
     fun top1000(userId: UUID, acceptLanguage: String?): List<SightCatalogItemDto> {
-        val catalog = loader.catalog
         val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
-        val visitedIds = repository.findVisitedGeoEntityIds(userId, catalog.collectionCode)
-            .mapTo(hashSetOf(), UUID::toString)
-        return catalog.entries.map { entry ->
-            val entityIdStr = entry.geoEntityId.toString()
-            SightCatalogItemDto(
-                catalogEntryId = entry.catalogEntryId.toString(),
-                geoEntityId = entityIdStr,
-                rank = entry.rank,
-                categoryCode = entry.categoryCode,
-                name = catalog.localizedName(entry, language.exactTag),
-                countryName = catalog.localizedCountryLabel(entry, language.exactTag),
-                illustrationAssetKey = entry.illustrationAssetKey,
-                shortDescription = catalog.localizedDescription(entry, language.exactTag),
-                visited = entityIdStr in visitedIds
-            )
-        }
+        return repository.findCatalogItems(userId, TOP_1000_COLLECTION_CODE, language)
     }
 }
