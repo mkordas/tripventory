@@ -8,6 +8,8 @@ import io.tripventory.identity.CurrentUserProvider
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Min
 import org.springframework.jdbc.core.JdbcTemplate
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -21,7 +23,8 @@ import java.util.UUID
 class FlightCorrectionController(
     private val corrections: FlightCorrectionService,
     private val currentUser: CurrentUserProvider,
-    private val jdbc: JdbcTemplate
+    private val jdbc: JdbcTemplate,
+    private val objectMapper: ObjectMapper
 ) {
     @GetMapping("/{flightId}/history")
     fun history(@PathVariable flightId: UUID): List<FlightCorrectionHistoryEntry> {
@@ -42,9 +45,9 @@ class FlightCorrectionController(
                 FlightCorrectionHistoryEntry(
                     id = rs.getObject("id", UUID::class.java).toString(),
                     source = rs.getString("change_source"),
-                    changedFields = rs.getString("changed_fields"),
-                    previousValues = rs.getString("previous_values"),
-                    newValues = rs.getString("new_values"),
+                    changedFields = objectMapper.readTree(rs.getString("changed_fields")),
+                    previousValues = objectMapper.readTree(rs.getString("previous_values")),
+                    newValues = objectMapper.readTree(rs.getString("new_values")),
                     createdAt = rs.getTimestamp("created_at").toInstant().toString()
                 )
             },
@@ -64,9 +67,9 @@ class FlightCorrectionController(
 data class FlightCorrectionHistoryEntry(
     val id: String,
     val source: String,
-    val changedFields: String,
-    val previousValues: String,
-    val newValues: String,
+    val changedFields: JsonNode,
+    val previousValues: JsonNode,
+    val newValues: JsonNode,
     val createdAt: String
 )
 
