@@ -3,6 +3,7 @@ package io.tripventory.aviation.application
 import io.tripventory.aviation.domain.FlightActivity
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.common.ConflictException
+import io.tripventory.common.NotFoundException
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.ActivityInterval
 import io.tripventory.shared.domain.ActivityKind
@@ -56,4 +57,8 @@ class FlightSelectionService(
 
     @Transactional(readOnly = true)
     fun list(userId: UUID): List<FlightActivity> = repository.findAllForUser(userId)
+
+    @Transactional(readOnly = true)
+    fun get(userId: UUID, flightId: UUID): FlightActivity =
+        repository.findByIdForUser(userId, flightId) ?: throw NotFoundException("Flight was not found")
 }

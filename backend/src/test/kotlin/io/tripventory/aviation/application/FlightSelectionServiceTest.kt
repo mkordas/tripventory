@@ -6,6 +6,7 @@ import io.tripventory.aviation.domain.FlightSearchCriteria
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.common.ConflictException
+import io.tripventory.common.NotFoundException
 import io.tripventory.geography.application.AirportCatalog
 import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.geography.domain.Airport
@@ -43,6 +44,17 @@ class FlightSelectionServiceTest {
         assertEquals(FlightStatus.PLANNED, saved.status)
         assertEquals(candidate.candidateId, saved.candidate.candidateId)
         assertEquals(1, repository.saved.size)
+    }
+
+    @Test
+    fun `get returns only the owner's flight and hides everyone else's`() {
+        val repository = FakeFlightRepository()
+        val service = service(repository)
+        val saved = service.select(userId, candidate.providerCode, candidate.candidateId)
+
+        assertEquals(saved.id, service.get(userId, saved.id).id)
+        assertFailsWith<NotFoundException> { service.get(UUID.randomUUID(), saved.id) }
+        assertFailsWith<NotFoundException> { service.get(userId, UUID.randomUUID()) }
     }
 
     @Test
@@ -195,5 +207,8 @@ class FlightSelectionServiceTest {
         }
 
         override fun findAllForUser(userId: UUID): List<FlightActivity> = saved.filter { it.userId == userId }
+
+        override fun findByIdForUser(userId: UUID, flightId: UUID): FlightActivity? =
+            saved.firstOrNull { it.userId == userId && it.id == flightId }
     }
 }

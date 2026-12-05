@@ -160,6 +160,7 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
     }
 
     private fun mapRecord(rs: ResultSet): FlightTimelineRecord {
+        val fieldSources = rs.readFlightFieldProvenance()
         fun actual(prefix: String): FlightTime? {
             val instant = rs.getTimestamp("actual_${prefix}_at")?.toInstant() ?: return null
             return FlightTime(
@@ -202,10 +203,10 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
             provenance = FlightTimelineProvenance(
                 scheduleSource = providerCode,
                 dataQualityLabel = "PERSISTED_SCHEDULE_CANDIDATE",
-                actualDepartureSource = rs.getString("actual_departure_source"),
-                actualArrivalSource = rs.getString("actual_arrival_source"),
-                aircraftSource = rs.getString("aircraft_source"),
-                actualDestinationSource = rs.getString("actual_destination_source"),
+                actualDepartureSource = fieldSources.actualDeparture,
+                actualArrivalSource = fieldSources.actualArrival,
+                aircraftSource = fieldSources.aircraftRegistration,
+                actualDestinationSource = fieldSources.actualDestination,
                 manualCorrectionAt = rs.getTimestamp("manual_correction_at")?.toInstant()
             ),
             createdAt = rs.getTimestamp("created_at").toInstant(),

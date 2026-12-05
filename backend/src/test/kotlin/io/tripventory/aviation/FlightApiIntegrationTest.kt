@@ -146,6 +146,28 @@ class FlightApiIntegrationTest {
     }
 
     @Test
+    fun `browser GET preflight for flight detail allows the configured origin and Authorization header only`() {
+        fun preflight(origin: String) = client.send(
+            HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights/${UUID.randomUUID()}"))
+                .timeout(Duration.ofSeconds(5))
+                .header("Origin", origin)
+                .header("Access-Control-Request-Method", "GET")
+                .header("Access-Control-Request-Headers", "authorization")
+                .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+
+        val allowed = preflight("http://127.0.0.1:8080")
+        assertEquals(200, allowed.statusCode())
+        assertEquals("http://127.0.0.1:8080", allowed.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+        assertTrue(allowed.headers().firstValue("Access-Control-Allow-Methods").orElse("").contains("GET"))
+        assertTrue(allowed.headers().firstValue("Access-Control-Allow-Headers").orElse("").contains("Authorization", ignoreCase = true))
+
+        assertNull(preflight("https://untrusted.example").headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+    }
+
+    @Test
     fun `request correlation IDs are returned and invalid client values are replaced`() {
         val suppliedId = UUID.randomUUID().toString()
         val validRequest = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights"))
@@ -802,6 +824,132 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
     }
 
     @Test
+    fun `flight detail exposes scheduled and actual values with field provenance and is user scoped`() {
+        searchDemoFlight()
+        val flightId = Regex("\"id\":\"([^\"]+)\"").find(selectDemoFlight().body())?.groupValues?.get(1) ?: error("Flight ID missing")
+        val mapper = tools.jackson.databind.ObjectMapper()
+
+        val planned = get("/api/v1/flights/$flightId")
+        assertEquals(200, planned.statusCode(), planned.body())
+        val plannedJson = mapper.readTree(planned.body())
+        assertEquals("PLANNED", plannedJson["status"].asText())
+        assertEquals(0, plannedJson["rowVersion"].asLong())
+        assertTrue(plannedJson["flight"]["scheduledDeparture"].isObject || plannedJson["flight"]["scheduledDeparture"].isTextual)
+        assertTrue(plannedJson.path("actualDeparture").isAbsent())
+        assertTrue(plannedJson.path("provenance").path("actualDeparture").isAbsent())
+        assertTrue(plannedJson.path("manualCorrectionAt").isAbsent())
+
+        val corrected = postPatch("/api/v1/flights/$flightId", """{
+          "expectedVersion":0,"status":"COMPLETED",
+          "actualDeparture":{"localDateTime":"2027-06-15T06:35:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+          "actualArrival":{"localDateTime":"2027-06-15T08:10:00","timeZoneId":"Europe/Berlin","utcOffset":"+02:00"},
+          "actualAircraftRegistration":"D-ABCD"
+        }""")
+        assertEquals(200, corrected.statusCode(), corrected.body())
+
+        val detail = mapper.readTree(get("/api/v1/flights/$flightId").body())
+        assertEquals("COMPLETED", detail["status"].asText())
+        assertEquals(1, detail["rowVersion"].asLong())
+        assertEquals("D-ABCD", detail["actualAircraftRegistration"].asText())
+        assertEquals("MANUAL_USER", detail["provenance"]["actualDeparture"].asText())
+        assertEquals("MANUAL_USER", detail["provenance"]["actualArrival"].asText())
+        assertEquals("MANUAL_USER", detail["provenance"]["aircraftRegistration"].asText())
+        assertTrue(detail.path("provenance").path("actualDestination").isAbsent())
+        assertTrue(detail["manualCorrectionAt"].isTextual)
+
+        assertEquals(404, get("/api/v1/flights/99999999-9999-4999-8999-999999999999").statusCode())
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
+        val foreignFlightId = UUID.randomUUID()
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+               SELECT ?, ?, 'FLIGHT', 'PLANNED', scheduled_departure_at, scheduled_arrival_at
+                 FROM flight_activity WHERE activity_id = ?""".trimIndent(),
+            foreignFlightId, otherUser, UUID.fromString(flightId)
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(
+                   activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                   marketing_carrier_code, operating_carrier_code, origin_airport_id, destination_airport_id,
+                   scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                   scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, aircraft_type_code
+               )
+               SELECT ?, ?, provider_code, 'foreign:' || provider_candidate_id, flight_number,
+                      marketing_carrier_code, operating_carrier_code, origin_airport_id, destination_airport_id,
+                      scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                      scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, aircraft_type_code
+                 FROM flight_activity WHERE activity_id = ?""".trimIndent(),
+            foreignFlightId, otherUser, UUID.fromString(flightId)
+        )
+        assertEquals(404, get("/api/v1/flights/$foreignFlightId").statusCode(), "another user's flight must not be readable")
+        jdbc.update("UPDATE activity SET deleted_at = now() WHERE id = ?", UUID.fromString(flightId))
+        assertEquals(404, get("/api/v1/flights/$flightId").statusCode(), "soft-deleted flight must not be readable")
+    }
+
+    @Test
+    fun `diverted arrival is labelled with the landing airport zone and rejects an offset invalid there`() {
+        searchDemoFlight()
+        val flightId = Regex("\"id\":\"([^\"]+)\"").find(selectDemoFlight().body())?.groupValues?.get(1) ?: error("Flight ID missing")
+        fun divert(offset: String) = postPatch("/api/v1/flights/$flightId", """{
+          "expectedVersion":0,"status":"DIVERTED",
+          "actualDeparture":{"localDateTime":"2027-06-15T06:35:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+          "actualArrival":{"localDateTime":"2027-06-15T08:20:00","timeZoneId":"Europe/Berlin","utcOffset":"$offset"},
+          "actualDestinationIata":"CDG"
+        }""")
+
+        // Paris is on +02:00 in June, so +01:00 cannot be the local offset where the flight landed.
+        val rejected = divert("+01:00")
+        assertEquals(400, rejected.statusCode(), rejected.body())
+        assertEquals(0L, jdbc.queryForObject("SELECT row_version FROM activity WHERE id = ?", Long::class.java, UUID.fromString(flightId)))
+
+        val accepted = divert("+02:00")
+        assertEquals(200, accepted.statusCode(), accepted.body())
+        val zones = jdbc.queryForMap(
+            "SELECT actual_departure_zone, actual_arrival_zone, actual_arrival_at FROM flight_activity WHERE activity_id = ?",
+            UUID.fromString(flightId)
+        )
+        assertEquals("Europe/Warsaw", zones["actual_departure_zone"])
+        assertEquals("Europe/Paris", zones["actual_arrival_zone"], "the client-sent scheduled zone must not label a diverted arrival")
+        val detail = tools.jackson.databind.ObjectMapper().readTree(get("/api/v1/flights/$flightId").body())
+        assertEquals("Europe/Paris", detail["actualArrival"]["timeZoneId"].asText())
+    }
+
+    @Test
+    fun `stale expected version is rejected without changing the flight or its audit trail`() {
+        searchDemoFlight()
+        val flightId = Regex("\"id\":\"([^\"]+)\"").find(selectDemoFlight().body())?.groupValues?.get(1) ?: error("Flight ID missing")
+        val first = postPatch("/api/v1/flights/$flightId", """{"expectedVersion":0,"status":"CANCELLED"}""")
+        assertEquals(200, first.statusCode(), first.body())
+
+        val stale = postPatch("/api/v1/flights/$flightId", """{"expectedVersion":0,"status":"CANCELLED"}""")
+        assertEquals(409, stale.statusCode(), stale.body())
+        val version = jdbc.queryForObject("SELECT row_version FROM activity WHERE id = ?", Long::class.java, UUID.fromString(flightId))
+        assertEquals(1L, version)
+        val audits = jdbc.queryForObject("SELECT count(*) FROM flight_change_audit WHERE activity_id = ?", Int::class.java, UUID.fromString(flightId))
+        assertEquals(1, audits)
+    }
+
+    @Test
+    @Timeout(value = 20, unit = TimeUnit.SECONDS)
+    fun `concurrent corrections with the same expected version let exactly one win`() {
+        searchDemoFlight()
+        val flightId = Regex("\"id\":\"([^\"]+)\"").find(selectDemoFlight().body())?.groupValues?.get(1) ?: error("Flight ID missing")
+        val body = """{"expectedVersion":0,"status":"CANCELLED"}"""
+
+        // Both requests wait on one gate so they are released together instead of running back to back.
+        val startGate = java.util.concurrent.CountDownLatch(1)
+        val first = CompletableFuture.supplyAsync { startGate.await(); postPatch("/api/v1/flights/$flightId", body) }
+        val second = CompletableFuture.supplyAsync { startGate.await(); postPatch("/api/v1/flights/$flightId", body) }
+        startGate.countDown()
+        val responses = listOf(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS))
+
+        assertEquals(listOf(200, 409), responses.map { it.statusCode() }.sorted())
+        val version = jdbc.queryForObject("SELECT row_version FROM activity WHERE id = ?", Long::class.java, UUID.fromString(flightId))
+        assertEquals(1L, version)
+        val audits = jdbc.queryForObject("SELECT count(*) FROM flight_change_audit WHERE activity_id = ?", Int::class.java, UUID.fromString(flightId))
+        assertEquals(1, audits)
+    }
+
+    @Test
     fun `flight lifecycle completion stores manual provenance and cannot reopen terminal flights`() {
         searchDemoFlight()
         val selected = selectDemoFlight()
@@ -1374,5 +1522,7 @@ TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
     }
-}
 
+    /** The API omits null fields, so "no value" is either a JSON null or a missing node. */
+    private fun tools.jackson.databind.JsonNode.isAbsent() = isNull || isMissingNode
+}

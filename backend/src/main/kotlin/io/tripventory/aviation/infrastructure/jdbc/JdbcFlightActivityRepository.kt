@@ -100,6 +100,11 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate) : FlightActiv
         { rs, _ -> mapFlight(rs) }, userId
     )
 
+    override fun findByIdForUser(userId: UUID, flightId: UUID): FlightActivity? = jdbc.query(
+        selectFlights() + " WHERE a.id = ? AND a.user_id = ? AND a.deleted_at IS NULL",
+        { rs, _ -> mapFlight(rs) }, flightId, userId
+    ).firstOrNull()
+
     private fun genericActivityStatus(status: FlightStatus): String = when (status) {
         FlightStatus.PLANNED, FlightStatus.UNCONFIRMED -> "PLANNED"
         FlightStatus.COMPLETED, FlightStatus.DIVERTED -> "COMPLETED"
@@ -121,11 +126,14 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate) : FlightActiv
                origin.current_iata_code AS origin_iata, destination.current_iata_code AS destination_iata,
                f.scheduled_departure_local, f.scheduled_departure_zone, f.scheduled_departure_offset, f.scheduled_departure_at,
                f.scheduled_arrival_local, f.scheduled_arrival_zone, f.scheduled_arrival_offset, f.scheduled_arrival_at,
-               f.aircraft_type_code
+               f.aircraft_type_code,
+               f.actual_departure_source, f.actual_arrival_source, f.aircraft_source, f.actual_destination_source,
+               f.manual_correction_at, actual_destination.current_iata_code AS actual_destination_iata
           FROM activity a
           JOIN flight_activity f ON f.activity_id = a.id
           JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
           JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
+          LEFT JOIN airport_detail actual_destination ON actual_destination.geo_entity_id = f.actual_destination_airport_id
     """.trimIndent()
 
     private fun mapFlight(rs: ResultSet): FlightActivity {
@@ -156,17 +164,16 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate) : FlightActiv
                 instant
             )
         }
-        val actualDestinationId = rs.getObject("actual_destination_airport_id", UUID::class.java)
-        val actualDestination = actualDestinationId?.let {
-            jdbc.query("SELECT current_iata_code FROM airport_detail WHERE geo_entity_id = ?", { row, _ -> row.getString(1)?.trim() }, it).firstOrNull()
-        }
+        val actualDestination = rs.getString("actual_destination_iata")?.trim()
         return FlightActivity(
             rs.getObject("id", UUID::class.java), rs.getObject("user_id", UUID::class.java),
             candidate, FlightStatus.valueOf(rs.getString("flight_status")), rs.getTimestamp("created_at").toInstant(),
             actualDeparture = actual("departure"), actualArrival = actual("arrival"),
             actualAircraftRegistration = rs.getString("actual_aircraft_registration"),
             actualDestinationIata = actualDestination,
-            rowVersion = rs.getLong("row_version")
+            rowVersion = rs.getLong("row_version"),
+            provenance = rs.readFlightFieldProvenance(),
+            manualCorrectionAt = rs.getTimestamp("manual_correction_at")?.toInstant()
         )
     }
 }

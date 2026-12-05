@@ -16,6 +16,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -48,6 +49,10 @@ class FlightController(
 
     @GetMapping
     fun list(): List<FlightActivityResponse> = flightSelection.list(currentUser.requireUserId()).map { it.toResponse() }
+
+    @GetMapping("/{flightId}")
+    fun detail(@PathVariable flightId: UUID): FlightActivityResponse =
+        flightSelection.get(currentUser.requireUserId(), flightId).toResponse()
 
     @GetMapping("/statistics")
     fun statistics(
@@ -103,7 +108,16 @@ data class FlightActivityResponse(
     val actualDeparture: FlightTimeResponse?,
     val actualArrival: FlightTimeResponse?,
     val actualAircraftRegistration: String?,
-    val actualDestinationIata: String?
+    val actualDestinationIata: String?,
+    val provenance: FlightFieldProvenanceResponse = FlightFieldProvenanceResponse(),
+    val manualCorrectionAt: String? = null
+)
+
+data class FlightFieldProvenanceResponse(
+    val actualDeparture: String? = null,
+    val actualArrival: String? = null,
+    val aircraftRegistration: String? = null,
+    val actualDestination: String? = null
 )
 
 data class FlightDistanceMethodologyResponse(
@@ -169,7 +183,11 @@ private fun FlightCandidate.toResponse() = FlightCandidateResponse(
 
 private fun FlightActivity.toResponse() = FlightActivityResponse(
     id, status.name, candidate.toResponse(), createdAt.toString(), rowVersion,
-    actualDeparture?.toResponse(), actualArrival?.toResponse(), actualAircraftRegistration, actualDestinationIata
+    actualDeparture?.toResponse(), actualArrival?.toResponse(), actualAircraftRegistration, actualDestinationIata,
+    FlightFieldProvenanceResponse(
+        provenance.actualDeparture, provenance.actualArrival, provenance.aircraftRegistration, provenance.actualDestination
+    ),
+    manualCorrectionAt?.toString()
 )
 
 private fun FlightPeriodStatistics.toResponse() = FlightPeriodStatisticsResponse(
