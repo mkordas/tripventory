@@ -55,5 +55,15 @@ data class FlightActivity(
     val actualArrival: FlightTime? = null,
     val actualAircraftRegistration: String? = null,
     val actualDestinationIata: String? = null,
-    val rowVersion: Long = 0
+    val rowVersion: Long = 0,
+    val provenance: FlightFieldProvenance = FlightFieldProvenance(),
+    val manualCorrectionAt: Instant? = null
+)
+
+/** Origin of each user-visible actual value: PROVIDER, CSV_IMPORT or MANUAL_USER; null when no actual value exists. */
+data class FlightFieldProvenance(
+    val actualDeparture: String? = null,
+    val actualArrival: String? = null,
+    val aircraftRegistration: String? = null,
+    val actualDestination: String? = null
 )

@@ -31,7 +31,15 @@ trap 'rm -f "$log"' EXIT
 status=$?
 
 if [ $status -eq 0 ]; then
-  echo "OK :${module}:${task}${filter:+ --tests '$filter'}"
+  # Gradle reports skipped tests (e.g. Testcontainers without Docker) as success; surface them.
+  # Gradle clears old results per run, so the XML reports match the task that just finished.
+  counts="$(find "$module" -path '*/build/test-results/*' -name 'TEST-*.xml' -print0 2>/dev/null \
+    | xargs -0 grep -ho '<testsuite [^>]*' 2>/dev/null \
+    | sed -E 's/.*tests="([0-9]+)" skipped="([0-9]+)".*/\1 \2/' \
+    | awk '{t+=$1; s+=$2} END {print t+0, s+0}')"
+  total="${counts% *}"; skipped="${counts#* }"
+  echo "OK :${module}:${task}${filter:+ --tests '$filter'} (${total} tests, ${skipped} skipped)"
+  [ "${skipped:-0}" -gt 0 ] && echo "WARNING: ${skipped} test(s) were skipped (Docker/Testcontainers unavailable?) - not verified locally."
   exit 0
 fi
 

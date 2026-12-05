@@ -63,7 +63,18 @@ data class FlightActivityDto(
     val actualDeparture: FlightTimeDto? = null,
     val actualArrival: FlightTimeDto? = null,
     val actualAircraftRegistration: String? = null,
-    val actualDestinationIata: String? = null
+    val actualDestinationIata: String? = null,
+    val provenance: FlightFieldProvenanceDto = FlightFieldProvenanceDto(),
+    val manualCorrectionAt: String? = null
+)
+
+/** Source of each actual value: PROVIDER, CSV_IMPORT or MANUAL_USER; null when no actual value is recorded. */
+@Serializable
+data class FlightFieldProvenanceDto(
+    val actualDeparture: String? = null,
+    val actualArrival: String? = null,
+    val aircraftRegistration: String? = null,
+    val actualDestination: String? = null
 )
 
 @Serializable

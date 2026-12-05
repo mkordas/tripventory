@@ -802,6 +802,101 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
     }
 
     @Test
+    fun `flight detail exposes scheduled and actual values with field provenance and is user scoped`() {
+        searchDemoFlight()
+        val flightId = Regex("\"id\":\"([^\"]+)\"").find(selectDemoFlight().body())?.groupValues?.get(1) ?: error("Flight ID missing")
+        val mapper = tools.jackson.databind.ObjectMapper()
+
+        val planned = get("/api/v1/flights/$flightId")
+        assertEquals(200, planned.statusCode(), planned.body())
+        val plannedJson = mapper.readTree(planned.body())
+        assertEquals("PLANNED", plannedJson["status"].asText())
+        assertEquals(0, plannedJson["rowVersion"].asLong())
+        assertTrue(plannedJson["flight"]["scheduledDeparture"].isObject || plannedJson["flight"]["scheduledDeparture"].isTextual)
+        assertTrue(plannedJson["actualDeparture"].isNull || plannedJson["actualDeparture"].isMissingNode)
+        assertTrue(plannedJson["provenance"]["actualDeparture"].isNull)
+        assertTrue(plannedJson["manualCorrectionAt"].isNull)
+
+        val corrected = postPatch("/api/v1/flights/$flightId", """{
+          "expectedVersion":0,"status":"COMPLETED",
+          "actualDeparture":{"localDateTime":"2027-06-15T06:35:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+          "actualArrival":{"localDateTime":"2027-06-15T08:10:00","timeZoneId":"Europe/Berlin","utcOffset":"+02:00"},
+          "actualAircraftRegistration":"D-ABCD"
+        }""")
+        assertEquals(200, corrected.statusCode(), corrected.body())
+
+        val detail = mapper.readTree(get("/api/v1/flights/$flightId").body())
+        assertEquals("COMPLETED", detail["status"].asText())
+        assertEquals(1, detail["rowVersion"].asLong())
+        assertEquals("D-ABCD", detail["actualAircraftRegistration"].asText())
+        assertEquals("MANUAL_USER", detail["provenance"]["actualDeparture"].asText())
+        assertEquals("MANUAL_USER", detail["provenance"]["actualArrival"].asText())
+        assertEquals("MANUAL_USER", detail["provenance"]["aircraftRegistration"].asText())
+        assertTrue(detail["provenance"]["actualDestination"].isNull)
+        assertTrue(detail["manualCorrectionAt"].isTextual)
+
+        assertEquals(404, get("/api/v1/flights/99999999-9999-4999-8999-999999999999").statusCode())
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
+        val foreignFlightId = UUID.randomUUID()
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+               SELECT ?, ?, 'FLIGHT', 'PLANNED', scheduled_departure_at, scheduled_arrival_at
+                 FROM flight_activity WHERE activity_id = ?""".trimIndent(),
+            foreignFlightId, otherUser, UUID.fromString(flightId)
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(
+                   activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                   marketing_carrier_code, operating_carrier_code, origin_airport_id, destination_airport_id,
+                   scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                   scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, aircraft_type_code
+               )
+               SELECT ?, ?, provider_code, 'foreign:' || provider_candidate_id, flight_number,
+                      marketing_carrier_code, operating_carrier_code, origin_airport_id, destination_airport_id,
+                      scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                      scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, aircraft_type_code
+                 FROM flight_activity WHERE activity_id = ?""".trimIndent(),
+            foreignFlightId, otherUser, UUID.fromString(flightId)
+        )
+        assertEquals(404, get("/api/v1/flights/$foreignFlightId").statusCode(), "another user's flight must not be readable")
+        jdbc.update("UPDATE activity SET deleted_at = now() WHERE id = ?", UUID.fromString(flightId))
+        assertEquals(404, get("/api/v1/flights/$flightId").statusCode(), "soft-deleted flight must not be readable")
+    }
+
+    @Test
+    fun `stale expected version is rejected without changing the flight or its audit trail`() {
+        searchDemoFlight()
+        val flightId = Regex("\"id\":\"([^\"]+)\"").find(selectDemoFlight().body())?.groupValues?.get(1) ?: error("Flight ID missing")
+        val first = postPatch("/api/v1/flights/$flightId", """{"expectedVersion":0,"status":"CANCELLED"}""")
+        assertEquals(200, first.statusCode(), first.body())
+
+        val stale = postPatch("/api/v1/flights/$flightId", """{"expectedVersion":0,"status":"CANCELLED"}""")
+        assertEquals(409, stale.statusCode(), stale.body())
+        val version = jdbc.queryForObject("SELECT row_version FROM activity WHERE id = ?", Long::class.java, UUID.fromString(flightId))
+        assertEquals(1L, version)
+        val audits = jdbc.queryForObject("SELECT count(*) FROM flight_change_audit WHERE activity_id = ?", Int::class.java, UUID.fromString(flightId))
+        assertEquals(1, audits)
+    }
+
+    @Test
+    @Timeout(value = 20, unit = TimeUnit.SECONDS)
+    fun `concurrent corrections with the same expected version let exactly one win`() {
+        searchDemoFlight()
+        val flightId = Regex("\"id\":\"([^\"]+)\"").find(selectDemoFlight().body())?.groupValues?.get(1) ?: error("Flight ID missing")
+        val body = """{"expectedVersion":0,"status":"CANCELLED"}"""
+
+        val first = CompletableFuture.supplyAsync { postPatch("/api/v1/flights/$flightId", body) }
+        val second = CompletableFuture.supplyAsync { postPatch("/api/v1/flights/$flightId", body) }
+        val responses = listOf(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS))
+
+        assertEquals(listOf(200, 409), responses.map { it.statusCode() }.sorted())
+        val version = jdbc.queryForObject("SELECT row_version FROM activity WHERE id = ?", Long::class.java, UUID.fromString(flightId))
+        assertEquals(1L, version)
+        val audits = jdbc.queryForObject("SELECT count(*) FROM flight_change_audit WHERE activity_id = ?", Int::class.java, UUID.fromString(flightId))
+        assertEquals(1, audits)
+    }
+
+    @Test
     fun `flight lifecycle completion stores manual provenance and cannot reopen terminal flights`() {
         searchDemoFlight()
         val selected = selectDemoFlight()

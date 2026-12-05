@@ -68,10 +68,10 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Tested for pagination, stable ordering and timezone boundaries.
 
 ### TV-037 - Flight detail and correction UX
-**PLANNED**
-- Show scheduled versus actual values, field provenance and correction audit.
-- Explicit corrections use optimistic versions; conflicts never overwrite newer edits.
-- Add backend concurrency and UI tests.
+**IN PROGRESS** (backend/API slice implemented; UI slice remaining)
+- Done (pending CI): `GET /api/v1/flights/{id}` with scheduled vs actual values, per-field provenance and `manualCorrectionAt` (`docs/api/FLIGHT_DETAIL_AND_CORRECTION.md`); stale-version and concurrent-correction integration tests.
+- Already present: optimistic `expectedVersion` corrections, audit history endpoint and history panel.
+- Remaining: Compose flight detail view showing scheduled vs actual, provenance labels and the audit history together; UI tests (Playwright) for the correction conflict message.
 
 ### TV-038 - Additional flight CSV adapters
 **PLANNED**
