@@ -500,22 +500,22 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
         page.getByText("Kraków John Paul II International Airport").first().waitFor()
         page.getByText("Europe/Warsaw").first().waitFor()
-        // The weather card sits below the fold; Compose only exposes it as visible once scrolled near the viewport.
-        val weatherUnavailable = page.getByText("No recent METAR or TAF is available for this airport.")
-        // Compose does not expose off-screen nodes in the DOM overlay, so wheel-scroll the canvas until it appears.
+        // The weather card sits below the fold; Compose only exposes off-screen semantics near the viewport.
+        // Assert the card itself because its content depends on live NOAA coverage and must not make CI nondeterministic.
+        val weatherCardTitle = page.getByText("Aviation weather").first()
         page.mouse().move(720.0, 500.0)
         repeat(12) {
-            if (weatherUnavailable.count() == 0) {
+            if (weatherCardTitle.count() == 0) {
                 page.mouse().wheel(0.0, 500.0)
                 runCatching {
                     page.waitForCondition(
-                        { weatherUnavailable.count() > 0 },
+                        { weatherCardTitle.count() > 0 },
                         Page.WaitForConditionOptions().setTimeout(400.0)
                     )
                 }
             }
         }
-        weatherUnavailable.waitFor()
+        weatherCardTitle.waitFor()
     }
 
 
