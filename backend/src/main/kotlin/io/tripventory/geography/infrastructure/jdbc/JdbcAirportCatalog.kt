@@ -14,6 +14,21 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
         { rs, _ -> mapAirport(rs) }, iataCode
     ).firstOrNull()
 
+    override fun findByIdentifier(identifier: String, languageTag: String): Airport? = jdbc.query(
+        selectSql(LanguagePreferences.fromAcceptLanguage(languageTag)) + """
+            WHERE upper(trim(a.current_iata_code)) = ?
+               OR upper(trim(a.current_icao_code)) = ?
+               OR upper(trim(a.source_ident)) = ?
+            ORDER BY CASE
+                WHEN upper(trim(a.current_iata_code)) = ? THEN 0
+                WHEN upper(trim(a.current_icao_code)) = ? THEN 1
+                ELSE 2
+            END
+            LIMIT 1
+        """.trimIndent(),
+        { rs, _ -> mapAirport(rs) }, identifier, identifier, identifier, identifier, identifier
+    ).firstOrNull()
+
     override fun search(query: String, limit: Int, languageTag: String): List<Airport> {
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
         val pattern = "%$query%"
@@ -22,17 +37,21 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
                  WHERE e.lifecycle_status IN ('ACTIVE', 'HISTORICAL', 'CLOSED')
                    AND (
                        e.canonical_name ILIKE ? OR a.current_iata_code ILIKE ? OR a.current_icao_code ILIKE ?
+                       OR a.source_ident ILIKE ?
                        OR city.canonical_name ILIKE ? OR country.canonical_name ILIKE ?
                        OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND n.name ILIKE ?)
                        OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = city.id AND n.name ILIKE ?)
                        OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = country.id AND n.name ILIKE ?)
                    )
-                 ORDER BY CASE WHEN upper(trim(a.current_iata_code)) = upper(?) THEN 0 ELSE 1 END,
+                 ORDER BY CASE WHEN upper(trim(a.current_iata_code)) = upper(?) THEN 0
+                               WHEN upper(trim(a.current_icao_code)) = upper(?) THEN 1
+                               WHEN upper(trim(a.source_ident)) = upper(?) THEN 2 ELSE 3 END,
                           e.canonical_name
                  LIMIT ?
             """.trimIndent(),
             { rs, _ -> mapAirport(rs) },
-            pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern, query, limit
+            pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern,
+            query, query, query, limit
         )
     }
 
@@ -41,7 +60,8 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
                COALESCE(airport_label.name, e.canonical_name) AS canonical_name,
                COALESCE(city_label.name, city.canonical_name) AS city_name,
                COALESCE(country_label.name, country.canonical_name) AS country_name,
-               a.latitude, a.longitude, e.lifecycle_status, a.timezone_id
+               a.latitude, a.longitude, e.lifecycle_status, a.timezone_id,
+               a.source_ident, a.website_url, a.wikipedia_url
           FROM airport_detail a
           JOIN geo_entity e ON e.id = a.geo_entity_id
           LEFT JOIN geo_entity city ON city.id = a.city_geo_entity_id
@@ -69,13 +89,16 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
     private fun mapAirport(rs: java.sql.ResultSet) = Airport(
         geoEntityId = rs.getObject("id", UUID::class.java),
         iataCode = rs.getString("current_iata_code")?.trim()?.takeIf(String::isNotBlank),
-        icaoCode = rs.getString("current_icao_code")?.trim(),
+        icaoCode = rs.getString("current_icao_code")?.trim()?.takeIf(String::isNotBlank),
         name = rs.getString("canonical_name"),
         cityName = rs.getString("city_name"),
         countryName = rs.getString("country_name"),
         latitude = rs.getObject("latitude", java.lang.Double::class.java)?.toDouble(),
         longitude = rs.getObject("longitude", java.lang.Double::class.java)?.toDouble(),
         lifecycleStatus = rs.getString("lifecycle_status"),
-        timeZoneId = rs.getString("timezone_id")
+        timeZoneId = rs.getString("timezone_id"),
+        sourceIdent = rs.getString("source_ident"),
+        websiteUrl = rs.getString("website_url"),
+        wikipediaUrl = rs.getString("wikipedia_url")
     )
 }

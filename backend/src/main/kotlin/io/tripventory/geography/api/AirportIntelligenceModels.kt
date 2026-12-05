@@ -1,0 +1,70 @@
+package io.tripventory.geography.api
+
+import java.time.Instant
+import java.util.UUID
+
+data class AirportDirectoryItemResponse(
+    val geoEntityId: UUID,
+    val sourceIdent: String?,
+    val iataCode: String?,
+    val icaoCode: String?,
+    val name: String,
+    val cityName: String?,
+    val countryName: String?,
+    val latitude: Double?,
+    val longitude: Double?,
+    val lifecycleStatus: String,
+    val timeZoneId: String?,
+    val websiteUrl: String?,
+    val wikipediaUrl: String?
+)
+
+data class AirportProfileResponse(
+    val airport: AirportDirectoryItemResponse,
+    val mapUrl: String?,
+    val weather: AirportWeatherResponse?,
+    val flightBoard: AirportFlightBoardResponse?
+)
+
+data class AirportWeatherResponse(
+    val sourceCode: String = "NOAA_AWC",
+    val observedAt: String?,
+    val temperatureC: Double?,
+    val windDirectionDegrees: Int?,
+    val windSpeedKnots: Int?,
+    val visibilityStatuteMiles: String?,
+    val flightCategory: String?,
+    val metarRaw: String?,
+    val tafRaw: String?
+)
+
+data class AirportFlightBoardResponse(
+    val sourceCode: String,
+    val refreshedAt: Instant,
+    val departures: List<AirportBoardFlightResponse>,
+    val arrivals: List<AirportBoardFlightResponse>,
+    val delayIndex: AirportDelayIndexResponse?
+)
+
+data class AirportBoardFlightResponse(
+    val flightNumber: String,
+    val airlineName: String?,
+    val direction: String,
+    val otherAirportCode: String?,
+    val otherAirportName: String?,
+    val scheduledTimeLocal: String?,
+    val estimatedTimeLocal: String?,
+    val terminal: String?,
+    val gate: String?,
+    val status: String?,
+    val delayMinutes: Int?
+)
+
+data class AirportDelayIndexResponse(
+    val level: String,
+    val disruptedPercentage: Int,
+    val disruptedFlights: Int,
+    val totalFlights: Int,
+    val averageDelayMinutes: Int?,
+    val methodology: String
+)

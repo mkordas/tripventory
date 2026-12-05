@@ -7,6 +7,13 @@ import org.springframework.stereotype.Service
 interface AirportCatalog {
     fun findByIataCode(iataCode: String): Airport?
     fun search(query: String, limit: Int, languageTag: String = "en"): List<Airport>
+
+    fun findByIdentifier(identifier: String, languageTag: String = "en"): Airport? =
+        search(identifier, 20, languageTag).firstOrNull {
+            it.iataCode?.equals(identifier, true) == true ||
+                it.icaoCode?.equals(identifier, true) == true ||
+                it.sourceIdent?.equals(identifier, true) == true
+        }
 }
 
 @Service
@@ -15,6 +22,13 @@ class AirportCatalogService(private val catalog: AirportCatalog) {
         val code = value.trim().uppercase()
         require(code.matches(Regex("[A-Z0-9]{3}"))) { "Airport code must be a three-character IATA code" }
         return catalog.findByIataCode(code) ?: throw NotFoundException("Airport $code was not found in the Tripventory catalogue")
+    }
+
+    fun requireByIdentifier(value: String, languageTag: String = "en"): Airport {
+        val identifier = value.trim().uppercase()
+        require(identifier.matches(Regex("[A-Z0-9-]{2,12}"))) { "Airport identifier must be an IATA, ICAO or OurAirports code" }
+        return catalog.findByIdentifier(identifier, languageTag)
+            ?: throw NotFoundException("Airport $identifier was not found in the Tripventory catalogue")
     }
 
     fun search(query: String, limit: Int = 20, languageTag: String = "en"): List<Airport> {
