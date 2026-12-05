@@ -1,0 +1,52 @@
+package io.tripventory.geography.application
+
+import io.tripventory.geography.api.AirportDirectoryItemResponse
+import io.tripventory.geography.api.AirportProfileResponse
+import io.tripventory.geography.domain.Airport
+import org.springframework.beans.factory.ObjectProvider
+import org.springframework.stereotype.Service
+
+interface AirportFlightBoardProvider {
+    fun load(airport: Airport): io.tripventory.geography.api.AirportFlightBoardResponse?
+}
+
+@Service
+class AirportIntelligenceService(
+    private val airports: AirportCatalogService,
+    private val weather: AirportWeatherService,
+    private val flightBoards: ObjectProvider<AirportFlightBoardProvider>
+) {
+    fun profile(identifier: String, languageTag: String): AirportProfileResponse {
+        val airport = airports.requireByIdentifier(identifier, languageTag)
+        val mapUrl = if (airport.latitude != null && airport.longitude != null) {
+            "https://www.openstreetmap.org/?mlat=${airport.latitude}&mlon=${airport.longitude}#map=12/${airport.latitude}/${airport.longitude}"
+        } else null
+        return AirportProfileResponse(
+            airport = airport.toDirectoryItem(),
+            mapUrl = mapUrl,
+            weather = weather.current(airport),
+            flightBoard = runCatching { flightBoards.getIfAvailable()?.load(airport) }.getOrNull()
+        )
+    }
+
+    fun directoryItem(airport: Airport): AirportDirectoryItemResponse = airport.toDirectoryItem()
+
+    private fun Airport.toDirectoryItem() = AirportDirectoryItemResponse(
+        geoEntityId = geoEntityId,
+        sourceIdent = sourceIdent,
+        iataCode = iataCode,
+        icaoCode = icaoCode,
+        name = name,
+        cityName = cityName,
+        countryName = countryName,
+        latitude = latitude,
+        longitude = longitude,
+        lifecycleStatus = lifecycleStatus,
+        timeZoneId = timeZoneId,
+        websiteUrl = safeWebUrl(websiteUrl),
+        wikipediaUrl = safeWebUrl(wikipediaUrl)
+    )
+
+    private fun safeWebUrl(value: String?): String? =
+        value?.trim()?.takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
+}

@@ -73,14 +73,16 @@ class OurAirportsImportService(private val jdbc: JdbcTemplate) {
             jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', ?, ?) ON CONFLICT (id) DO NOTHING", airportId, name, lifecycle)
             val icao = CsvRowValue(row, "gps_code").uppercase().takeIf { it.matches(Regex("[A-Z0-9]{4}")) }
             val timeZone = CsvRowValue(row, "timezone_id").takeIf { it.isNotBlank() }
+            val websiteUrl = CsvRowValue(row, "home_link").takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
+            val wikipediaUrl = CsvRowValue(row, "wikipedia_link").takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
             val previousCityId = jdbc.query(
                 "SELECT city_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?",
                 { rs, _ -> rs.getObject(1, UUID::class.java) }, airportId
             ).firstOrNull()
             jdbc.update(
                 """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, city_geo_entity_id,
-                       country_geo_entity_id, latitude, longitude, timezone_id)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                       country_geo_entity_id, latitude, longitude, timezone_id, source_ident, website_url, wikipedia_url)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                    ON CONFLICT (geo_entity_id) DO UPDATE SET
                        current_iata_code = COALESCE(airport_detail.current_iata_code, EXCLUDED.current_iata_code),
                        current_icao_code = COALESCE(airport_detail.current_icao_code, EXCLUDED.current_icao_code),
@@ -94,8 +96,11 @@ class OurAirportsImportService(private val jdbc: JdbcTemplate) {
                        country_geo_entity_id = COALESCE(airport_detail.country_geo_entity_id, EXCLUDED.country_geo_entity_id),
                        latitude = COALESCE(airport_detail.latitude, EXCLUDED.latitude),
                        longitude = COALESCE(airport_detail.longitude, EXCLUDED.longitude),
-                       timezone_id = COALESCE(airport_detail.timezone_id, EXCLUDED.timezone_id)""".trimIndent(),
-                airportId, iata, icao, cityId, countryId, latitude, longitude, timeZone
+                       timezone_id = COALESCE(airport_detail.timezone_id, EXCLUDED.timezone_id),
+                       source_ident = EXCLUDED.source_ident,
+                       website_url = EXCLUDED.website_url,
+                       wikipedia_url = EXCLUDED.wikipedia_url""".trimIndent(),
+                airportId, iata, icao, cityId, countryId, latitude, longitude, timeZone, ident, websiteUrl, wikipediaUrl
             )
             // Store canonical geography as explicit catalogue edges. These edges do not create
             // visits by themselves; VisitEpisodeService requires a separately enabled rule.

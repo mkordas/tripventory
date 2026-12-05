@@ -143,7 +143,8 @@ fun App(
     api: FlightApi? = null,
     roadTripApi: RoadTripApi? = null,
     travelDataApi: TravelDataApi? = null,
-    locationRecorder: DeviceLocationRecorder? = null
+    locationRecorder: DeviceLocationRecorder? = null,
+    airportDirectoryApi: AirportDirectoryApi? = null
 ) {
     val preferences = remember { Settings() }
     var preferredLanguage by remember { mutableStateOf(preferences.getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM) }
@@ -161,6 +162,9 @@ fun App(
     }
     val activeTravelDataApi = travelDataApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorTravelDataApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    }
+    val activeAirportDirectoryApi = airportDirectoryApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+        KtorAirportDirectoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
     val strings = uiStrings
     val latestStrings by androidx.compose.runtime.rememberUpdatedState(strings)
@@ -765,6 +769,7 @@ fun App(
                         }
                     )
                 }
+                item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS) {
                     item {

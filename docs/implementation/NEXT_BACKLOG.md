@@ -357,10 +357,12 @@ Do **not** classify Achievements, AI Travel Intelligence, Travel Wrapped or Comm
 - Do not require one transport-capture workflow to represent every land or sea journey.
 
 ### TV-084 - Aviation ecosystem depth
-**PLANNED**
-- Add airline/operator history, aircraft manufacturer/family/type/variant and tail-registration catalogue with effective dates and vetted sources.
-- Add airport history including closed/historic airports and Airport Intelligence (terminals, transfers, city transport, lounges, showers, rest areas and spotting locations).
-- Add connection/transfer analysis and risk with explainable data sources.
+**PARTIALLY IMPLEMENTED**
+- [x] Add a searchable worldwide airport directory and airport profile by IATA, ICAO or OurAirports identifier, with source links and NOAA aviation weather where available. See `docs/api/AIRPORT_INTELLIGENCE.md`.
+- [x] Add an optional AeroDataBox FIDS adapter for departures/arrivals and a transparent short-window delay indicator; live data remains dependent on provider coverage and subscription.
+- [ ] Add airline/operator history, aircraft manufacturer/family/type/variant and tail-registration catalogue with effective dates and vetted sources.
+- [ ] Add curated airport intelligence: terminal maps, transfers, city transport, lounges, showers, rest areas and spotting locations. Do not infer this content from coordinates.
+- [ ] Add connection/transfer analysis and risk with explainable data sources.
 - Preserve the simple origin/destination/departure-date flight-add flow and manual fallback.
 
 ### TV-085 - Achievement engine, points and rankings

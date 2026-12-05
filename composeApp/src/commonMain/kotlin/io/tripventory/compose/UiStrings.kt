@@ -72,6 +72,40 @@ object UiText {
     const val ORIGIN_AIRPORT = "flight.origin"
     const val DESTINATION_AIRPORT = "flight.destination"
     const val AIRPORT_SEARCH = "flight.airport_search"
+    const val AIRPORT_INTELLIGENCE = "airport.intelligence"
+    const val AIRPORT_INTELLIGENCE_INTRO = "airport.intelligence_intro"
+    const val AIRPORT_QUERY = "airport.query"
+    const val AIRPORT_PROFILE = "airport.profile"
+    const val AIRPORT_MAP = "airport.map"
+    const val AIRPORT_WEBSITE = "airport.website"
+    const val AIRPORT_WIKIPEDIA = "airport.wikipedia"
+    const val AIRPORT_BACK = "airport.back"
+    const val AIRPORT_LOADING = "airport.loading"
+    const val AIRPORT_LOAD_FAILED = "airport.load_failed"
+    const val AIRPORT_WEATHER = "airport.weather"
+    const val AIRPORT_WEATHER_UNAVAILABLE = "airport.weather_unavailable"
+    const val AIRPORT_WIND = "airport.wind"
+    const val AIRPORT_VISIBILITY = "airport.visibility"
+    const val AIRPORT_OBSERVED = "airport.observed"
+    const val AIRPORT_DELAY_INDEX = "airport.delay_index"
+    const val AIRPORT_DELAY_LOW = "airport.delay_low"
+    const val AIRPORT_DELAY_MODERATE = "airport.delay_moderate"
+    const val AIRPORT_DELAY_HIGH = "airport.delay_high"
+    const val AIRPORT_DELAY_UNAVAILABLE = "airport.delay_unavailable"
+    const val AIRPORT_DELAY_SUMMARY = "airport.delay_summary"
+    const val AIRPORT_AVERAGE_DELAY = "airport.average_delay"
+    const val AIRPORT_FLIGHT_BOARD = "airport.flight_board"
+    const val AIRPORT_DEPARTURES = "airport.departures"
+    const val AIRPORT_ARRIVALS = "airport.arrivals"
+    const val AIRPORT_BOARD_UNAVAILABLE = "airport.board_unavailable"
+    const val AIRPORT_BOARD_EMPTY = "airport.board_empty"
+    const val AIRPORT_SOURCE_NOTE = "airport.source_note"
+    const val AIRPORT_TERMINAL = "airport.terminal"
+    const val AIRPORT_GATE = "airport.gate"
+    const val AIRPORT_UNKNOWN = "airport.unknown"
+    const val AIRPORT_STATUS_ACTIVE = "airport.status.active"
+    const val AIRPORT_STATUS_CLOSED = "airport.status.closed"
+    const val AIRPORT_STATUS_HISTORICAL = "airport.status.historical"
     const val DEPARTURE_DATE = "flight.departure_date"
     const val DATE_ISO = "date.iso"
     const val SEARCH_FLIGHTS = "flight.search"
@@ -554,6 +588,40 @@ class UiStrings(val language: UiLanguage) {
             UiText.ORIGIN_AIRPORT to "Origin airport",
             UiText.DESTINATION_AIRPORT to "Destination airport",
             UiText.AIRPORT_SEARCH to "Search city, airport or IATA code",
+            UiText.AIRPORT_INTELLIGENCE to "Airport information",
+            UiText.AIRPORT_INTELLIGENCE_INTRO to "Search any airport worldwide by name, city, IATA, ICAO or OurAirports identifier.",
+            UiText.AIRPORT_QUERY to "Search airports",
+            UiText.AIRPORT_PROFILE to "Airport profile",
+            UiText.AIRPORT_MAP to "Map",
+            UiText.AIRPORT_WEBSITE to "Official website",
+            UiText.AIRPORT_WIKIPEDIA to "Wikipedia",
+            UiText.AIRPORT_BACK to "Change airport",
+            UiText.AIRPORT_LOADING to "Loading airport information…",
+            UiText.AIRPORT_LOAD_FAILED to "Could not load airport information.",
+            UiText.AIRPORT_WEATHER to "Aviation weather",
+            UiText.AIRPORT_WEATHER_UNAVAILABLE to "No recent METAR or TAF is available for this airport.",
+            UiText.AIRPORT_WIND to "Wind",
+            UiText.AIRPORT_VISIBILITY to "Visibility",
+            UiText.AIRPORT_OBSERVED to "Observed",
+            UiText.AIRPORT_DELAY_INDEX to "Delay index",
+            UiText.AIRPORT_DELAY_LOW to "Low disruption",
+            UiText.AIRPORT_DELAY_MODERATE to "Moderate disruption",
+            UiText.AIRPORT_DELAY_HIGH to "High disruption",
+            UiText.AIRPORT_DELAY_UNAVAILABLE to "Not enough operational status data to calculate a delay index.",
+            UiText.AIRPORT_DELAY_SUMMARY to "{0}% disrupted · {1} of {2} flights",
+            UiText.AIRPORT_AVERAGE_DELAY to "Average reported delay: {0} min",
+            UiText.AIRPORT_FLIGHT_BOARD to "Flight board",
+            UiText.AIRPORT_DEPARTURES to "Departures",
+            UiText.AIRPORT_ARRIVALS to "Arrivals",
+            UiText.AIRPORT_BOARD_UNAVAILABLE to "Live flight board is unavailable. Configure the optional AeroDataBox provider to enable it.",
+            UiText.AIRPORT_BOARD_EMPTY to "No flights returned for this time window.",
+            UiText.AIRPORT_SOURCE_NOTE to "Source: {0} · refreshed {1}",
+            UiText.AIRPORT_TERMINAL to "Terminal",
+            UiText.AIRPORT_GATE to "Gate",
+            UiText.AIRPORT_UNKNOWN to "Unknown",
+            UiText.AIRPORT_STATUS_ACTIVE to "Active",
+            UiText.AIRPORT_STATUS_CLOSED to "Closed",
+            UiText.AIRPORT_STATUS_HISTORICAL to "Historical",
             UiText.DEPARTURE_DATE to "Departure date",
             UiText.DATE_ISO to "YYYY-MM-DD",
             UiText.SEARCH_FLIGHTS to "Search flights",
@@ -2206,6 +2274,225 @@ class UiStrings(val language: UiLanguage) {
             )
         )
 
+        private val AIRPORT_TRANSLATIONS: Map<String, Map<String, String>> = mapOf(
+            "pl" to mapOf(
+                UiText.AIRPORT_INTELLIGENCE to "Informacje o lotnisku",
+                UiText.AIRPORT_INTELLIGENCE_INTRO to "Wyszukaj lotnisko na świecie po nazwie, mieście, kodzie IATA, ICAO lub identyfikatorze OurAirports.",
+                UiText.AIRPORT_QUERY to "Szukaj lotnisk",
+                UiText.AIRPORT_PROFILE to "Profil lotniska",
+                UiText.AIRPORT_MAP to "Mapa",
+                UiText.AIRPORT_WEBSITE to "Oficjalna strona",
+                UiText.AIRPORT_WIKIPEDIA to "Wikipedia",
+                UiText.AIRPORT_BACK to "Zmień lotnisko",
+                UiText.AIRPORT_LOADING to "Wczytywanie informacji o lotnisku…",
+                UiText.AIRPORT_LOAD_FAILED to "Nie udało się pobrać informacji o lotnisku.",
+                UiText.AIRPORT_WEATHER to "Pogoda lotnicza",
+                UiText.AIRPORT_WEATHER_UNAVAILABLE to "Brak aktualnego raportu METAR lub prognozy TAF dla tego lotniska.",
+                UiText.AIRPORT_WIND to "Wiatr",
+                UiText.AIRPORT_VISIBILITY to "Widzialność",
+                UiText.AIRPORT_OBSERVED to "Obserwacja",
+                UiText.AIRPORT_DELAY_INDEX to "Wskaźnik opóźnień",
+                UiText.AIRPORT_DELAY_LOW to "Niski poziom zakłóceń",
+                UiText.AIRPORT_DELAY_MODERATE to "Umiarkowany poziom zakłóceń",
+                UiText.AIRPORT_DELAY_HIGH to "Wysoki poziom zakłóceń",
+                UiText.AIRPORT_DELAY_UNAVAILABLE to "Za mało danych operacyjnych, aby obliczyć wskaźnik opóźnień.",
+                UiText.AIRPORT_DELAY_SUMMARY to "{0}% zakłóconych · {1} z {2} lotów",
+                UiText.AIRPORT_AVERAGE_DELAY to "Średnie zgłoszone opóźnienie: {0} min",
+                UiText.AIRPORT_FLIGHT_BOARD to "Tablica lotów",
+                UiText.AIRPORT_DEPARTURES to "Odloty",
+                UiText.AIRPORT_ARRIVALS to "Przyloty",
+                UiText.AIRPORT_BOARD_UNAVAILABLE to "Tablica lotów jest niedostępna. Włącz opcjonalnego dostawcę AeroDataBox, aby ją udostępnić.",
+                UiText.AIRPORT_BOARD_EMPTY to "Brak lotów w zwróconym przedziale czasu.",
+                UiText.AIRPORT_SOURCE_NOTE to "Źródło: {0} · aktualizacja {1}",
+                UiText.AIRPORT_TERMINAL to "Terminal",
+                UiText.AIRPORT_GATE to "Brama",
+                UiText.AIRPORT_UNKNOWN to "Nieznane",
+                UiText.AIRPORT_STATUS_ACTIVE to "Czynne",
+                UiText.AIRPORT_STATUS_CLOSED to "Zamknięte",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Historyczne"
+            ),
+            "de" to mapOf(
+                UiText.AIRPORT_INTELLIGENCE to "Flughafeninformationen",
+                UiText.AIRPORT_INTELLIGENCE_INTRO to "Suche weltweit nach Flughafenname, Stadt sowie IATA-, ICAO- oder OurAirports-Kennung.",
+                UiText.AIRPORT_QUERY to "Flughäfen suchen",
+                UiText.AIRPORT_PROFILE to "Flughafenprofil",
+                UiText.AIRPORT_MAP to "Karte",
+                UiText.AIRPORT_WEBSITE to "Offizielle Website",
+                UiText.AIRPORT_WIKIPEDIA to "Wikipedia",
+                UiText.AIRPORT_BACK to "Flughafen ändern",
+                UiText.AIRPORT_LOADING to "Flughafeninformationen werden geladen…",
+                UiText.AIRPORT_LOAD_FAILED to "Flughafeninformationen konnten nicht geladen werden.",
+                UiText.AIRPORT_WEATHER to "Flugwetter",
+                UiText.AIRPORT_WEATHER_UNAVAILABLE to "Für diesen Flughafen ist kein aktueller METAR- oder TAF-Bericht verfügbar.",
+                UiText.AIRPORT_WIND to "Wind",
+                UiText.AIRPORT_VISIBILITY to "Sichtweite",
+                UiText.AIRPORT_OBSERVED to "Beobachtet",
+                UiText.AIRPORT_DELAY_INDEX to "Verspätungsindex",
+                UiText.AIRPORT_DELAY_LOW to "Geringe Störungen",
+                UiText.AIRPORT_DELAY_MODERATE to "Mittlere Störungen",
+                UiText.AIRPORT_DELAY_HIGH to "Starke Störungen",
+                UiText.AIRPORT_DELAY_UNAVAILABLE to "Nicht genügend Betriebsdaten für einen Verspätungsindex.",
+                UiText.AIRPORT_DELAY_SUMMARY to "{0}% gestört · {1} von {2} Flügen",
+                UiText.AIRPORT_AVERAGE_DELAY to "Durchschnittliche gemeldete Verspätung: {0} Min.",
+                UiText.AIRPORT_FLIGHT_BOARD to "Flugtafel",
+                UiText.AIRPORT_DEPARTURES to "Abflüge",
+                UiText.AIRPORT_ARRIVALS to "Ankünfte",
+                UiText.AIRPORT_BOARD_UNAVAILABLE to "Flugtafel nicht verfügbar. Aktiviere den optionalen AeroDataBox-Anbieter.",
+                UiText.AIRPORT_BOARD_EMPTY to "Keine Flüge in diesem Zeitfenster gefunden.",
+                UiText.AIRPORT_SOURCE_NOTE to "Quelle: {0} · aktualisiert {1}",
+                UiText.AIRPORT_TERMINAL to "Terminal",
+                UiText.AIRPORT_GATE to "Gate",
+                UiText.AIRPORT_UNKNOWN to "Unbekannt",
+                UiText.AIRPORT_STATUS_ACTIVE to "Aktiv",
+                UiText.AIRPORT_STATUS_CLOSED to "Geschlossen",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Historisch"
+            ),
+            "es" to mapOf(
+                UiText.AIRPORT_INTELLIGENCE to "Información del aeropuerto",
+                UiText.AIRPORT_INTELLIGENCE_INTRO to "Busca aeropuertos de todo el mundo por nombre, ciudad o código IATA, ICAO y OurAirports.",
+                UiText.AIRPORT_QUERY to "Buscar aeropuertos",
+                UiText.AIRPORT_PROFILE to "Perfil del aeropuerto",
+                UiText.AIRPORT_MAP to "Mapa",
+                UiText.AIRPORT_WEBSITE to "Sitio web oficial",
+                UiText.AIRPORT_WIKIPEDIA to "Wikipedia",
+                UiText.AIRPORT_BACK to "Cambiar aeropuerto",
+                UiText.AIRPORT_LOADING to "Cargando información del aeropuerto…",
+                UiText.AIRPORT_LOAD_FAILED to "No se pudo cargar la información del aeropuerto.",
+                UiText.AIRPORT_WEATHER to "Meteorología aeronáutica",
+                UiText.AIRPORT_WEATHER_UNAVAILABLE to "No hay un informe METAR o TAF reciente para este aeropuerto.",
+                UiText.AIRPORT_WIND to "Viento",
+                UiText.AIRPORT_VISIBILITY to "Visibilidad",
+                UiText.AIRPORT_OBSERVED to "Observado",
+                UiText.AIRPORT_DELAY_INDEX to "Índice de retrasos",
+                UiText.AIRPORT_DELAY_LOW to "Pocas incidencias",
+                UiText.AIRPORT_DELAY_MODERATE to "Incidencias moderadas",
+                UiText.AIRPORT_DELAY_HIGH to "Muchas incidencias",
+                UiText.AIRPORT_DELAY_UNAVAILABLE to "No hay suficientes datos operativos para calcular el índice.",
+                UiText.AIRPORT_DELAY_SUMMARY to "{0}% con incidencias · {1} de {2} vuelos",
+                UiText.AIRPORT_AVERAGE_DELAY to "Retraso medio comunicado: {0} min",
+                UiText.AIRPORT_FLIGHT_BOARD to "Panel de vuelos",
+                UiText.AIRPORT_DEPARTURES to "Salidas",
+                UiText.AIRPORT_ARRIVALS to "Llegadas",
+                UiText.AIRPORT_BOARD_UNAVAILABLE to "El panel de vuelos no está disponible. Configura el proveedor opcional AeroDataBox.",
+                UiText.AIRPORT_BOARD_EMPTY to "No hay vuelos para este intervalo.",
+                UiText.AIRPORT_SOURCE_NOTE to "Fuente: {0} · actualizado {1}",
+                UiText.AIRPORT_TERMINAL to "Terminal",
+                UiText.AIRPORT_GATE to "Puerta",
+                UiText.AIRPORT_UNKNOWN to "Desconocido",
+                UiText.AIRPORT_STATUS_ACTIVE to "Activo",
+                UiText.AIRPORT_STATUS_CLOSED to "Cerrado",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Histórico"
+            ),
+            "fr" to mapOf(
+                UiText.AIRPORT_INTELLIGENCE to "Informations sur l’aéroport",
+                UiText.AIRPORT_INTELLIGENCE_INTRO to "Recherchez des aéroports partout dans le monde par nom, ville ou code IATA, OACI et OurAirports.",
+                UiText.AIRPORT_QUERY to "Rechercher des aéroports",
+                UiText.AIRPORT_PROFILE to "Profil de l’aéroport",
+                UiText.AIRPORT_MAP to "Carte",
+                UiText.AIRPORT_WEBSITE to "Site officiel",
+                UiText.AIRPORT_WIKIPEDIA to "Wikipédia",
+                UiText.AIRPORT_BACK to "Changer d’aéroport",
+                UiText.AIRPORT_LOADING to "Chargement des informations de l’aéroport…",
+                UiText.AIRPORT_LOAD_FAILED to "Impossible de charger les informations de l’aéroport.",
+                UiText.AIRPORT_WEATHER to "Météo aéronautique",
+                UiText.AIRPORT_WEATHER_UNAVAILABLE to "Aucun rapport METAR ou TAF récent n’est disponible pour cet aéroport.",
+                UiText.AIRPORT_WIND to "Vent",
+                UiText.AIRPORT_VISIBILITY to "Visibilité",
+                UiText.AIRPORT_OBSERVED to "Observé",
+                UiText.AIRPORT_DELAY_INDEX to "Indice de retard",
+                UiText.AIRPORT_DELAY_LOW to "Perturbations faibles",
+                UiText.AIRPORT_DELAY_MODERATE to "Perturbations modérées",
+                UiText.AIRPORT_DELAY_HIGH to "Perturbations importantes",
+                UiText.AIRPORT_DELAY_UNAVAILABLE to "Données opérationnelles insuffisantes pour calculer l’indice.",
+                UiText.AIRPORT_DELAY_SUMMARY to "{0}% perturbés · {1} sur {2} vols",
+                UiText.AIRPORT_AVERAGE_DELAY to "Retard moyen signalé : {0} min",
+                UiText.AIRPORT_FLIGHT_BOARD to "Tableau des vols",
+                UiText.AIRPORT_DEPARTURES to "Départs",
+                UiText.AIRPORT_ARRIVALS to "Arrivées",
+                UiText.AIRPORT_BOARD_UNAVAILABLE to "Le tableau des vols est indisponible. Configurez le fournisseur AeroDataBox facultatif.",
+                UiText.AIRPORT_BOARD_EMPTY to "Aucun vol renvoyé pour cette période.",
+                UiText.AIRPORT_SOURCE_NOTE to "Source : {0} · actualisé {1}",
+                UiText.AIRPORT_TERMINAL to "Terminal",
+                UiText.AIRPORT_GATE to "Porte",
+                UiText.AIRPORT_UNKNOWN to "Inconnu",
+                UiText.AIRPORT_STATUS_ACTIVE to "Actif",
+                UiText.AIRPORT_STATUS_CLOSED to "Fermé",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Historique"
+            ),
+            "it" to mapOf(
+                UiText.AIRPORT_INTELLIGENCE to "Informazioni sull’aeroporto",
+                UiText.AIRPORT_INTELLIGENCE_INTRO to "Cerca aeroporti in tutto il mondo per nome, città, codice IATA, ICAO o identificativo OurAirports.",
+                UiText.AIRPORT_QUERY to "Cerca aeroporti",
+                UiText.AIRPORT_PROFILE to "Profilo aeroporto",
+                UiText.AIRPORT_MAP to "Mappa",
+                UiText.AIRPORT_WEBSITE to "Sito ufficiale",
+                UiText.AIRPORT_WIKIPEDIA to "Wikipedia",
+                UiText.AIRPORT_BACK to "Cambia aeroporto",
+                UiText.AIRPORT_LOADING to "Caricamento delle informazioni sull’aeroporto…",
+                UiText.AIRPORT_LOAD_FAILED to "Impossibile caricare le informazioni sull’aeroporto.",
+                UiText.AIRPORT_WEATHER to "Meteo aeronautico",
+                UiText.AIRPORT_WEATHER_UNAVAILABLE to "Nessun rapporto METAR o TAF recente è disponibile per questo aeroporto.",
+                UiText.AIRPORT_WIND to "Vento",
+                UiText.AIRPORT_VISIBILITY to "Visibilità",
+                UiText.AIRPORT_OBSERVED to "Osservato",
+                UiText.AIRPORT_DELAY_INDEX to "Indice dei ritardi",
+                UiText.AIRPORT_DELAY_LOW to "Disagi limitati",
+                UiText.AIRPORT_DELAY_MODERATE to "Disagi moderati",
+                UiText.AIRPORT_DELAY_HIGH to "Disagi elevati",
+                UiText.AIRPORT_DELAY_UNAVAILABLE to "Dati operativi insufficienti per calcolare l’indice.",
+                UiText.AIRPORT_DELAY_SUMMARY to "{0}% con disagi · {1} su {2} voli",
+                UiText.AIRPORT_AVERAGE_DELAY to "Ritardo medio segnalato: {0} min",
+                UiText.AIRPORT_FLIGHT_BOARD to "Tabellone voli",
+                UiText.AIRPORT_DEPARTURES to "Partenze",
+                UiText.AIRPORT_ARRIVALS to "Arrivi",
+                UiText.AIRPORT_BOARD_UNAVAILABLE to "Tabellone voli non disponibile. Configura il provider AeroDataBox opzionale.",
+                UiText.AIRPORT_BOARD_EMPTY to "Nessun volo trovato in questo intervallo.",
+                UiText.AIRPORT_SOURCE_NOTE to "Fonte: {0} · aggiornato {1}",
+                UiText.AIRPORT_TERMINAL to "Terminal",
+                UiText.AIRPORT_GATE to "Gate",
+                UiText.AIRPORT_UNKNOWN to "Sconosciuto",
+                UiText.AIRPORT_STATUS_ACTIVE to "Attivo",
+                UiText.AIRPORT_STATUS_CLOSED to "Chiuso",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Storico"
+            ),
+            "pt" to mapOf(
+                UiText.AIRPORT_INTELLIGENCE to "Informações do aeroporto",
+                UiText.AIRPORT_INTELLIGENCE_INTRO to "Pesquise aeroportos em todo o mundo por nome, cidade, código IATA, ICAO ou identificador OurAirports.",
+                UiText.AIRPORT_QUERY to "Buscar aeroportos",
+                UiText.AIRPORT_PROFILE to "Perfil do aeroporto",
+                UiText.AIRPORT_MAP to "Mapa",
+                UiText.AIRPORT_WEBSITE to "Site oficial",
+                UiText.AIRPORT_WIKIPEDIA to "Wikipédia",
+                UiText.AIRPORT_BACK to "Alterar aeroporto",
+                UiText.AIRPORT_LOADING to "Carregando informações do aeroporto…",
+                UiText.AIRPORT_LOAD_FAILED to "Não foi possível carregar as informações do aeroporto.",
+                UiText.AIRPORT_WEATHER to "Meteorologia aeronáutica",
+                UiText.AIRPORT_WEATHER_UNAVAILABLE to "Não há relatório METAR ou TAF recente disponível para este aeroporto.",
+                UiText.AIRPORT_WIND to "Vento",
+                UiText.AIRPORT_VISIBILITY to "Visibilidade",
+                UiText.AIRPORT_OBSERVED to "Observado",
+                UiText.AIRPORT_DELAY_INDEX to "Índice de atrasos",
+                UiText.AIRPORT_DELAY_LOW to "Poucas interrupções",
+                UiText.AIRPORT_DELAY_MODERATE to "Interrupções moderadas",
+                UiText.AIRPORT_DELAY_HIGH to "Muitas interrupções",
+                UiText.AIRPORT_DELAY_UNAVAILABLE to "Dados operacionais insuficientes para calcular o índice.",
+                UiText.AIRPORT_DELAY_SUMMARY to "{0}% com interrupções · {1} de {2} voos",
+                UiText.AIRPORT_AVERAGE_DELAY to "Atraso médio informado: {0} min",
+                UiText.AIRPORT_FLIGHT_BOARD to "Painel de voos",
+                UiText.AIRPORT_DEPARTURES to "Partidas",
+                UiText.AIRPORT_ARRIVALS to "Chegadas",
+                UiText.AIRPORT_BOARD_UNAVAILABLE to "Painel de voos indisponível. Configure o provedor opcional AeroDataBox.",
+                UiText.AIRPORT_BOARD_EMPTY to "Nenhum voo retornado para este período.",
+                UiText.AIRPORT_SOURCE_NOTE to "Fonte: {0} · atualizado {1}",
+                UiText.AIRPORT_TERMINAL to "Terminal",
+                UiText.AIRPORT_GATE to "Portão",
+                UiText.AIRPORT_UNKNOWN to "Desconhecido",
+                UiText.AIRPORT_STATUS_ACTIVE to "Ativo",
+                UiText.AIRPORT_STATUS_CLOSED to "Fechado",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Histórico"
+            )
+        )
+
         private val DASHBOARD_AND_INSIGHTS_TRANSLATIONS: Map<String, Map<String, String>> = mapOf(
             "pl" to mapOf(
                 UiText.DASHBOARD_FOOTPRINT_TITLE to "Twój ślad podróży",
@@ -2481,7 +2768,7 @@ class UiStrings(val language: UiLanguage) {
 
         private val PACKS: Map<String, Map<String, String>> = mapOf("en" to ENGLISH) +
             LOCALIZED.mapValues { (locale, translations) ->
-                ENGLISH + translations + COUNTRY_TRANSLATIONS.getValue(locale) +
+                ENGLISH + translations + AIRPORT_TRANSLATIONS[locale].orEmpty() + COUNTRY_TRANSLATIONS.getValue(locale) +
                     COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale) +
                     FLIGHT_TIMELINE_TRANSLATIONS.getValue(locale) +
                     DASHBOARD_AND_INSIGHTS_TRANSLATIONS.getValue(locale)
@@ -2495,7 +2782,7 @@ class UiStrings(val language: UiLanguage) {
 
         init {
             LOCALIZED.forEach { (locale, translations) ->
-                val completeTranslations = translations + COUNTRY_TRANSLATIONS.getValue(locale) +
+                val completeTranslations = translations + AIRPORT_TRANSLATIONS[locale].orEmpty() + COUNTRY_TRANSLATIONS.getValue(locale) +
                     COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale) +
                     FLIGHT_TIMELINE_TRANSLATIONS.getValue(locale) +
                     DASHBOARD_AND_INSIGHTS_TRANSLATIONS.getValue(locale)
@@ -2596,4 +2883,11 @@ fun localizedLocationError(strings: UiStrings, error: DeviceLocationError): Stri
     DeviceLocationError.LOCATION_PERMISSION_REVOKED -> UiText.GPS_PERMISSION_REVOKED
     DeviceLocationError.GPS_PROVIDER_UNAVAILABLE -> UiText.GPS_PROVIDER_UNAVAILABLE
     DeviceLocationError.PLATFORM_ERROR -> UiText.GPS_NATIVE_ERROR
+})
+
+fun localizedAirportLifecycleStatus(strings: UiStrings, status: String): String = strings.text(when (status.uppercase()) {
+    "ACTIVE" -> UiText.AIRPORT_STATUS_ACTIVE
+    "CLOSED" -> UiText.AIRPORT_STATUS_CLOSED
+    "HISTORICAL" -> UiText.AIRPORT_STATUS_HISTORICAL
+    else -> UiText.AIRPORT_UNKNOWN
 })
