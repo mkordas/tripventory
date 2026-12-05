@@ -233,17 +233,21 @@ internal fun WorldCountriesCard(
                     if (mode == CountryPickerMode.LIST) Button(onClick = { mode = CountryPickerMode.LIST }) { Text(strings.text(UiText.COUNTRY_LIST)) }
                     else OutlinedButton(onClick = { mode = CountryPickerMode.LIST }) { Text(strings.text(UiText.COUNTRY_LIST)) }
                 }
+                val includedCategoryCodes = remember(progress) {
+                    progress?.categoryProgress.orEmpty().filter { it.included }.mapTo(hashSetOf()) { it.code }
+                }
                 if (mode == CountryPickerMode.MAP) {
-                    val includeUkConstituents = progress?.categoryProgress
-                        ?.firstOrNull { it.code == "UK_CONSTITUENT_COUNTRY" }?.included == true
-                    val includeIsoExpanded = progress?.categoryProgress
-                        ?.firstOrNull { it.code == "ISO_EXPANDED" }?.included == true
+                    val includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in includedCategoryCodes
+                    val includeIsoExpanded = "ISO_EXPANDED" in includedCategoryCodes
+                    val includeDisputedOverlays = "DE_FACTO_ENTITY" in includedCategoryCodes || "DISPUTED_AREA" in includedCategoryCodes
                     CountryMapPicker(
                         countries = countries,
                         selectedCountryId = selectedCountryId,
                         description = strings.text(UiText.COUNTRY_MAP_HELP),
                         includeUkConstituents = includeUkConstituents,
-                        includeIsoExpanded = includeIsoExpanded
+                        includeIsoExpanded = includeIsoExpanded,
+                        includeDisputedOverlays = includeDisputedOverlays,
+                        includedCategoryCodes = includedCategoryCodes
                     ) { item ->
                         selectedCountryId = item.geoEntityId
                         query = item.name
@@ -261,6 +265,8 @@ internal fun WorldCountriesCard(
                 }
 
                 selectedCountry?.let { country ->
+                    val isCountedByCurrentDefinitions = includedCategoryCodes.isEmpty() ||
+                        country.categoryCodes.any { it in includedCategoryCodes }
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surface,
@@ -276,6 +282,20 @@ internal fun WorldCountriesCard(
                                     if (suffix.isNotBlank()) Text(suffix, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 if (country.visited) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            }
+                            if (!isCountedByCurrentDefinitions) {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        strings.text(UiText.COUNTRY_NOT_COUNTED_NOTE),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                             if (country.visited) {
                                 Text(
@@ -472,10 +492,15 @@ internal fun WorldCountriesCard(
                                             api.updateCountryCategoryPreferences(
                                                 UpdateCountryCategoryPreferencesDto(
                                                     includedCategoryCodes = next.toList(),
-                                                    countWesternSaharaCityVisits = progress?.countWesternSaharaCityVisits
+                                                    countWesternSaharaCityVisits = progress?.countWesternSaharaCityVisits,
+                                                    countIntegralOverseasInSovereign = progress?.countIntegralOverseasInSovereign
                                                 )
                                             )
-                                        }.onSuccess { progress = it; message = null }
+                                        }.onSuccess {
+                                            progress = it
+                                            readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                                            message = null
+                                        }
                                             .onFailure { message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED) }
                                         busy = false
                                     }
@@ -500,6 +525,41 @@ internal fun WorldCountriesCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Checkbox(
+                            checked = progress?.countIntegralOverseasInSovereign ?: false,
+                            onCheckedChange = { checked ->
+                                val included = progress?.categoryProgress.orEmpty().filter { it.included }.map { it.code }
+                                busy = true
+                                scope.launch {
+                                    runCatching {
+                                        api.updateCountryCategoryPreferences(
+                                            UpdateCountryCategoryPreferencesDto(
+                                                includedCategoryCodes = included,
+                                                countWesternSaharaCityVisits = progress?.countWesternSaharaCityVisits,
+                                                countIntegralOverseasInSovereign = checked
+                                            )
+                                        )
+                                    }.onSuccess {
+                                        progress = it
+                                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                                        message = null
+                                    }
+                                        .onFailure { message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED) }
+                                    busy = false
+                                }
+                            },
+                            enabled = !busy
+                        )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(strings.text(UiText.COUNTRY_INTEGRAL_OVERSEAS_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text(strings.text(UiText.COUNTRY_INTEGRAL_OVERSEAS_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Checkbox(
                             checked = progress?.countWesternSaharaCityVisits ?: true,
                             onCheckedChange = { checked ->
                                 val included = progress?.categoryProgress.orEmpty().filter { it.included }.map { it.code }
@@ -509,10 +569,15 @@ internal fun WorldCountriesCard(
                                         api.updateCountryCategoryPreferences(
                                             UpdateCountryCategoryPreferencesDto(
                                                 includedCategoryCodes = included,
-                                                countWesternSaharaCityVisits = checked
+                                                countWesternSaharaCityVisits = checked,
+                                                countIntegralOverseasInSovereign = progress?.countIntegralOverseasInSovereign
                                             )
                                         )
-                                    }.onSuccess { progress = it; message = null }
+                                    }.onSuccess {
+                                        progress = it
+                                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                                        message = null
+                                    }
                                         .onFailure { message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED) }
                                     busy = false
                                 }

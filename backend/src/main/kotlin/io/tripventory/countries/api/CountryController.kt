@@ -26,11 +26,16 @@ class CountryController(
         @Valid @RequestBody request: CountryCategoryPreferenceRequest,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
     ) = catalog.updateIncludedCategories(
-        currentUser.requireUserId(), request.includedCategoryCodes, request.countWesternSaharaCityVisits, acceptLanguage
+        userId = currentUser.requireUserId(),
+        includedCategoryCodes = request.includedCategoryCodes,
+        countWesternSaharaCityVisits = request.countWesternSaharaCityVisits,
+        acceptLanguage = acceptLanguage,
+        countIntegralOverseasInSovereign = request.countIntegralOverseasInSovereign
     )
 }
 
 data class CountryCategoryPreferenceRequest(
     @field:Size(max = 32) val includedCategoryCodes: Set<String>,
-    val countWesternSaharaCityVisits: Boolean? = null
+    val countWesternSaharaCityVisits: Boolean? = null,
+    val countIntegralOverseasInSovereign: Boolean? = null
 )

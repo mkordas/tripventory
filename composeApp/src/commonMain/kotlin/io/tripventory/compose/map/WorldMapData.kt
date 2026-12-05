@@ -50,6 +50,10 @@ internal object WorldMapData {
         "SVALBARD", "JAN_MAYEN"
     )
 
+    internal val OVERLAPPING_DISPUTED_KEYS: Set<String> = setOf(
+        "NORTHERN_CYPRUS", "KOSOVO", "SOMALILAND", "ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA", "ESH"
+    )
+
     internal val SUBUNIT_KEYS: Set<String> = UK_CONSTITUENT_KEYS + ISO_EXPANDED_KEYS
 
     private var cachedRings: List<WorldMapRing>? = null
@@ -99,11 +103,15 @@ internal object WorldMapData {
      *   units are drawn separately and `GBR` is hidden.
      * - When `includeIsoExpanded` is false (default), composite ISO entities (`BES`, `GGY`,
      *   `SHN`, `SJM`) are drawn; when true, their expanded sub-units are drawn separately.
+     * - When `includeDisputedOverlays` is false, overlapping disputed/breakaway overlays
+     *   (`NORTHERN_CYPRUS`, `KOSOVO`, `SOMALILAND`, `ABKHAZIA`, `SOUTH_OSSETIA`, `TRANSNISTRIA`,
+     *   `ESH`) are hidden so taps select the surrounding state instead.
      */
     fun isVisibleKey(
         key: String,
         includeUkConstituents: Boolean = false,
-        includeIsoExpanded: Boolean = false
+        includeIsoExpanded: Boolean = false,
+        includeDisputedOverlays: Boolean = true
     ): Boolean {
         if (includeUkConstituents) {
             if (key == UK_PARENT_KEY) return false
@@ -115,15 +123,19 @@ internal object WorldMapData {
         } else {
             if (key in ISO_EXPANDED_KEYS) return false
         }
+        if (!includeDisputedOverlays && key in OVERLAPPING_DISPUTED_KEYS) {
+            return false
+        }
         return true
     }
 
     fun visibleRings(
         includeUkConstituents: Boolean = false,
         includeIsoExpanded: Boolean = false,
-        sourceRings: List<WorldMapRing> = rings
+        sourceRings: List<WorldMapRing> = rings,
+        includeDisputedOverlays: Boolean = true
     ): List<WorldMapRing> = sourceRings.filter {
-        isVisibleKey(it.countryKey, includeUkConstituents, includeIsoExpanded)
+        isVisibleKey(it.countryKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays)
     }
 
     /**
@@ -134,13 +146,14 @@ internal object WorldMapData {
         longitude: Double,
         latitude: Double,
         includeUkConstituents: Boolean = false,
-        includeIsoExpanded: Boolean = false
+        includeIsoExpanded: Boolean = false,
+        includeDisputedOverlays: Boolean = true
     ): List<String> {
         if (longitude !in -180.0..180.0 || latitude !in -90.0..90.0) return emptyList()
         val loadedRings = rings
         val hits = linkedSetOf<String>()
         for (ring in loadedRings) {
-            if (!isVisibleKey(ring.countryKey, includeUkConstituents, includeIsoExpanded)) continue
+            if (!isVisibleKey(ring.countryKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays)) continue
             if (longitude < ring.minLon || longitude > ring.maxLon || latitude < ring.minLat || latitude > ring.maxLat) {
                 continue
             }
@@ -161,8 +174,15 @@ internal object WorldMapData {
         longitude: Double,
         latitude: Double,
         includeUkConstituents: Boolean = false,
-        includeIsoExpanded: Boolean = false
-    ): String? = countriesAt(longitude, latitude, includeUkConstituents, includeIsoExpanded).firstOrNull()
+        includeIsoExpanded: Boolean = false,
+        includeDisputedOverlays: Boolean = true
+    ): String? = countriesAt(
+        longitude,
+        latitude,
+        includeUkConstituents,
+        includeIsoExpanded,
+        includeDisputedOverlays
+    ).firstOrNull()
 
     internal fun decodeBinary(bytes: ByteArray): List<WorldMapRing> {
         require(bytes.size >= 6) { "World map binary resource is truncated (${bytes.size} bytes)" }

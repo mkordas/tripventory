@@ -34,7 +34,8 @@ data class CountryProgress(
     val visitedCount: Int,
     val categoryProgress: List<CountryCategoryProgress>,
     val countries: List<CountryItem>,
-    val countWesternSaharaCityVisits: Boolean
+    val countWesternSaharaCityVisits: Boolean,
+    val countIntegralOverseasInSovereign: Boolean = false
 )
 
 fun interface VisitedCountryCounter {
@@ -43,6 +44,23 @@ fun interface VisitedCountryCounter {
 
 @Service
 class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCounter {
+    private data class UserCountingOptions(
+        val countWesternSaharaCityVisits: Boolean = true,
+        val countIntegralOverseasInSovereign: Boolean = false
+    )
+
+    private fun loadCountingOptions(userId: UUID): UserCountingOptions = jdbc.query(
+        """SELECT count_western_sahara_city_visits, count_integral_overseas_in_sovereign
+             FROM user_country_counting_options WHERE user_id = ?""".trimIndent(),
+        { rs, _ ->
+            UserCountingOptions(
+                countWesternSaharaCityVisits = rs.getBoolean(1),
+                countIntegralOverseasInSovereign = rs.getBoolean(2)
+            )
+        },
+        userId
+    ).firstOrNull() ?: UserCountingOptions()
+
     @Transactional(readOnly = true)
     override fun visitedCount(userId: UUID): Int {
         val defaultByCode = jdbc.query(
@@ -55,16 +73,14 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
         ).toMap()
         val includedCodes = defaultByCode.filter { (code, defaultIncluded) -> preferences[code] ?: defaultIncluded }.map { it.first }
         if (includedCodes.isEmpty()) return 0
-        val countWesternSaharaCityVisits = jdbc.query(
-            "SELECT count_western_sahara_city_visits FROM user_country_counting_options WHERE user_id = ?",
-            { rs, _ -> rs.getBoolean(1) }, userId
-        ).firstOrNull() ?: true
+        val options = loadCountingOptions(userId)
         val placeholders = includedCodes.joinToString(",") { "?" }
         val args = buildList<Any> {
             add(userId)
             add(userId)
+            add(options.countIntegralOverseasInSovereign)
             addAll(includedCodes)
-            add(countWesternSaharaCityVisits)
+            add(options.countWesternSaharaCityVisits)
         }
         return jdbc.queryForObject(
             """WITH RECURSIVE raw_user_visit_locations AS (
@@ -92,6 +108,7 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                          JOIN geo_entity_relationship relation
                            ON relation.child_geo_entity_id = visited.geo_entity_id
                           AND relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                          AND (relation.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ? = TRUE)
                    )
                  SELECT COUNT(DISTINCT e.id)::int
                    FROM geo_entity e
@@ -123,10 +140,7 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
             { rs, _ -> rs.getString("category_code") to rs.getBoolean("included") }, userId
         ).toMap()
         val includedCodes = defaultByCode.filter { preferences[it.code] ?: it.defaultIncluded }.mapTo(mutableSetOf()) { it.code }
-        val countWesternSaharaCityVisits = jdbc.query(
-            "SELECT count_western_sahara_city_visits FROM user_country_counting_options WHERE user_id = ?",
-            { rs, _ -> rs.getBoolean(1) }, userId
-        ).firstOrNull() ?: true
+        val options = loadCountingOptions(userId)
 
         val countries = jdbc.query(
             """WITH RECURSIVE raw_user_visit_locations AS (
@@ -155,6 +169,7 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                          JOIN geo_entity_relationship relation
                            ON relation.child_geo_entity_id = visited.geo_entity_id
                           AND relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                          AND (relation.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ? = TRUE)
                    )
                  SELECT e.id, e.canonical_name,
                       unit.iso_3166_1_alpha2, unit.iso_3166_1_alpha3, unit.map_key, unit.flag_asset_key,
@@ -204,9 +219,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                     lastVisitedOn = rs.getDate("last_visited_on")?.toLocalDate()?.toString()
                 )
             },
-            userId, userId,
+            userId, userId, options.countIntegralOverseasInSovereign,
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,
-            countWesternSaharaCityVisits, countWesternSaharaCityVisits
+            options.countWesternSaharaCityVisits, options.countWesternSaharaCityVisits
         )
         val categoryProgress = defaultByCode.map { category ->
             val members = countries.filter { category.code in it.categoryCodes }
@@ -220,7 +235,13 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
             )
         }
         val totalVisited = CountryCategoryRules.uniqueVisitedCount(countries, includedCodes)
-        return CountryProgress(totalVisited, categoryProgress, countries, countWesternSaharaCityVisits)
+        return CountryProgress(
+            visitedCount = totalVisited,
+            categoryProgress = categoryProgress,
+            countries = countries,
+            countWesternSaharaCityVisits = options.countWesternSaharaCityVisits,
+            countIntegralOverseasInSovereign = options.countIntegralOverseasInSovereign
+        )
     }
 
     @Transactional
@@ -228,19 +249,26 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
         userId: UUID,
         includedCategoryCodes: Set<String>,
         countWesternSaharaCityVisits: Boolean?,
-        acceptLanguage: String?
+        acceptLanguage: String?,
+        countIntegralOverseasInSovereign: Boolean? = null
     ): CountryProgress {
         val knownCodes = jdbc.query("SELECT category_code FROM country_category") { rs, _ -> rs.getString(1) }.toSet()
         val unknown = includedCategoryCodes - knownCodes
         require(unknown.isEmpty()) { "Unknown country categories: ${unknown.sorted().joinToString()}" }
-        if (countWesternSaharaCityVisits != null) {
+        if (countWesternSaharaCityVisits != null || countIntegralOverseasInSovereign != null) {
+            val current = loadCountingOptions(userId)
+            val nextWs = countWesternSaharaCityVisits ?: current.countWesternSaharaCityVisits
+            val nextOverseas = countIntegralOverseasInSovereign ?: current.countIntegralOverseasInSovereign
             jdbc.update(
-                """INSERT INTO user_country_counting_options(user_id, count_western_sahara_city_visits, updated_at)
-                   VALUES (?, ?, now())
+                """INSERT INTO user_country_counting_options(
+                       user_id, count_western_sahara_city_visits, count_integral_overseas_in_sovereign, updated_at
+                   )
+                   VALUES (?, ?, ?, now())
                    ON CONFLICT (user_id) DO UPDATE SET
                      count_western_sahara_city_visits = EXCLUDED.count_western_sahara_city_visits,
+                     count_integral_overseas_in_sovereign = EXCLUDED.count_integral_overseas_in_sovereign,
                      updated_at = now()""".trimIndent(),
-                userId, countWesternSaharaCityVisits
+                userId, nextWs, nextOverseas
             )
         }
         jdbc.batchUpdate(

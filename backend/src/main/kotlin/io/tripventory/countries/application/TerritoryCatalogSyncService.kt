@@ -161,6 +161,77 @@ class TerritoryCatalogSyncService(private val jdbc: JdbcTemplate) : ApplicationR
                 nameBatch
             )
         }
+
+        // 3. Ensure structural sub-unit and toggle-gated integral-overseas containment edges exist
+        //    (idempotent; guarantees consistency even on fresh DBs before GeoNames import).
+        val structuralRelations = listOf(
+            "GBR" to "ENGLAND",
+            "GBR" to "SCOTLAND",
+            "GBR" to "WALES",
+            "GBR" to "NORTHERN_IRELAND",
+            "BES" to "BONAIRE",
+            "BES" to "SINT_EUSTATIUS",
+            "BES" to "SABA",
+            "GGY" to "GUERNSEY_ISLAND",
+            "GGY" to "ALDERNEY",
+            "GGY" to "SARK",
+            "SHN" to "SAINT_HELENA_ISLAND",
+            "SHN" to "ASCENSION_ISLAND",
+            "SHN" to "TRISTAN_DA_CUNHA",
+            "SJM" to "SVALBARD",
+            "SJM" to "JAN_MAYEN",
+            "CYP" to "NORTHERN_CYPRUS",
+            "MDA" to "TRANSNISTRIA",
+            "GEO" to "ABKHAZIA",
+            "GEO" to "SOUTH_OSSETIA"
+        )
+        // Only constitutionally integral overseas parts / EU outermost regions; non-integral OCTs and
+        // autonomous territories (e.g. BLM, PYF, NCL, WLF, SPM, ATF, ABW, CUW, SXM, GRL, FRO, PRI, BOTs)
+        // are deliberately excluded and never propagate to a sovereign parent.
+        val integralOverseasRelations = listOf(
+            "FRA" to "GLP",
+            "FRA" to "MTQ",
+            "FRA" to "GUF",
+            "FRA" to "REU",
+            "FRA" to "MYT",
+            "FRA" to "MAF",
+            "NLD" to "BES",
+            "FIN" to "ALA",
+            "NOR" to "SJM"
+        )
+        val relationBatch = ArrayList<Array<Any?>>()
+        structuralRelations.forEach { (parentKey, childKey) ->
+            val parentId = existingByMapKey[parentKey] ?: return@forEach
+            val childId = existingByMapKey[childKey] ?: return@forEach
+            relationBatch.add(
+                arrayOf(
+                    deterministicUuid("TRIPVENTORY_STRUCTURAL_REL:$parentKey:$childKey"),
+                    parentId,
+                    childId,
+                    "TRIPVENTORY_SPECIAL"
+                )
+            )
+        }
+        integralOverseasRelations.forEach { (parentKey, childKey) ->
+            val parentId = existingByMapKey[parentKey] ?: return@forEach
+            val childId = existingByMapKey[childKey] ?: return@forEach
+            relationBatch.add(
+                arrayOf(
+                    deterministicUuid("TRIPVENTORY_INTEGRAL_OVERSEAS_REL:$parentKey:$childKey"),
+                    parentId,
+                    childId,
+                    "TRIPVENTORY_INTEGRAL_OVERSEAS"
+                )
+            )
+        }
+        if (relationBatch.isNotEmpty()) {
+            jdbc.batchUpdate(
+                """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+                   VALUES (?, ?, ?, 'CONTAINS', ?)
+                   ON CONFLICT DO NOTHING""".trimIndent(),
+                relationBatch
+            )
+        }
     }
 
     private fun readResource(path: String): String {

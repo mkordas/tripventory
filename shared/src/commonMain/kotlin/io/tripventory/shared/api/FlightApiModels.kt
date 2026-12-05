@@ -189,13 +189,15 @@ data class CountryProgressDto(
     val visitedCount: Int,
     val categoryProgress: List<CountryCategoryProgressDto>,
     val countries: List<CountryItemDto>,
-    val countWesternSaharaCityVisits: Boolean = true
+    val countWesternSaharaCityVisits: Boolean = true,
+    val countIntegralOverseasInSovereign: Boolean = false
 )
 
 @Serializable
 data class UpdateCountryCategoryPreferencesDto(
     val includedCategoryCodes: List<String>,
-    val countWesternSaharaCityVisits: Boolean? = null
+    val countWesternSaharaCityVisits: Boolean? = null,
+    val countIntegralOverseasInSovereign: Boolean? = null
 )
 
 @Serializable

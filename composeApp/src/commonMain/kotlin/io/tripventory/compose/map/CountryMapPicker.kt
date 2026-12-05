@@ -58,6 +58,8 @@ internal fun CountryMapPicker(
     description: String,
     includeUkConstituents: Boolean = false,
     includeIsoExpanded: Boolean = false,
+    includeDisputedOverlays: Boolean = false,
+    includedCategoryCodes: Set<String> = emptySet(),
     onSelect: (CountryItemDto) -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -67,15 +69,19 @@ internal fun CountryMapPicker(
             allRings = WorldMapData.ensureLoaded()
         }
     }
-    val mapRings = remember(allRings, includeUkConstituents, includeIsoExpanded) {
-        WorldMapData.visibleRings(includeUkConstituents, includeIsoExpanded, allRings)
-            .sortedBy { ring ->
-                when (ring.countryKey) {
-                    in WorldMapData.PRIORITY_OVERLAY_KEYS -> 2
-                    in WorldMapData.SUBUNIT_KEYS -> 1
-                    else -> 0
-                }
+    val mapRings = remember(allRings, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) {
+        WorldMapData.visibleRings(
+            includeUkConstituents = includeUkConstituents,
+            includeIsoExpanded = includeIsoExpanded,
+            sourceRings = allRings,
+            includeDisputedOverlays = includeDisputedOverlays
+        ).sortedBy { ring ->
+            when (ring.countryKey) {
+                in WorldMapData.PRIORITY_OVERLAY_KEYS -> 2
+                in WorldMapData.SUBUNIT_KEYS -> 1
+                else -> 0
             }
+        }
     }
     var zoom by remember { mutableFloatStateOf(1f) }
     var panX by remember { mutableFloatStateOf(0f) }
@@ -88,15 +94,24 @@ internal fun CountryMapPicker(
     val globeFrame = if (darkTheme) Color(0xFF1F3B5C) else Color(0xFF9AC5E0)
     val graticule = if (darkTheme) Color(0x2893C5FD) else Color(0x385B8FB9)
     val normalLand = if (darkTheme) Color(0xFF2C3A47) else Color(0xFFF0EFEA)
+    val mutedLand = if (darkTheme) Color(0xFF222E3A) else Color(0xFFE3E6E8)
     val normalBorder = if (darkTheme) Color(0xFF475B6E) else Color(0xFFB4BBAE)
     val visitedLand = if (darkTheme) Color(0xFF2EA875) else Color(0xFF2A9D6F)
+    val visitedMutedLand = if (darkTheme) Color(0xFF23664C) else Color(0xFF8CC5AC)
     val visitedBorder = if (darkTheme) Color(0xFF1A6B4A) else Color(0xFF1D7350)
     val chosenLand = if (darkTheme) Color(0xFFF5B041) else Color(0xFFF59E0B)
     val chosenBorder = if (darkTheme) Color(0xFFFFE082) else Color(0xFFB45309)
     val markerDefault = Color(0xFF64748B)
+    val markerMuted = Color(0xFF94A3B8)
     val markerVisited = visitedLand
+    val markerVisitedMuted = visitedMutedLand
     val markerSelected = chosenLand
     val markerOutline = if (darkTheme) Color(0xFF0F172A) else Color.White
+
+    fun isCounted(item: CountryItemDto?): Boolean {
+        if (item == null || includedCategoryCodes.isEmpty()) return true
+        return item.categoryCodes.any { it in includedCategoryCodes }
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -120,7 +135,7 @@ internal fun CountryMapPicker(
                                 panY = (panY + pan.y).coerceIn(-maxPanY, maxPanY)
                             }
                         }
-                        .pointerInput(countries, mapRings, includeUkConstituents, includeIsoExpanded, zoom, panX, panY) {
+                        .pointerInput(countries, mapRings, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, zoom, panX, panY) {
                             detectTapGestures { tap ->
                                 val cx = size.width * 0.5f
                                 val cy = size.height * 0.5f
@@ -132,7 +147,7 @@ internal fun CountryMapPicker(
                                 val hitRadiusSq = hitRadius * hitRadius
                                 val marker = countries.asSequence()
                                     .filter {
-                                        WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded) &&
+                                        WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
                                             (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys) &&
                                             it.mapLatitude != null && it.mapLongitude != null
                                     }
@@ -152,7 +167,8 @@ internal fun CountryMapPicker(
                                         longitude = longitude,
                                         latitude = latitude,
                                         includeUkConstituents = includeUkConstituents,
-                                        includeIsoExpanded = includeIsoExpanded
+                                        includeIsoExpanded = includeIsoExpanded,
+                                        includeDisputedOverlays = includeDisputedOverlays
                                     ).firstNotNullOfOrNull { key -> countries.firstOrNull { it.mapKey == key } }
                                 }
                                 if (picked != null) onSelect(picked)
@@ -235,14 +251,17 @@ internal fun CountryMapPicker(
                                 path.close()
                                 val isSelected = item?.geoEntityId == selected?.geoEntityId
                                 val isVisited = item?.visited == true
+                                val counted = isCounted(item)
                                 val fill = when {
                                     isSelected -> chosenLand
-                                    isVisited -> visitedLand
-                                    else -> normalLand
+                                    isVisited && counted -> visitedLand
+                                    isVisited -> visitedMutedLand
+                                    counted -> normalLand
+                                    else -> mutedLand
                                 }
                                 val border = when {
                                     isSelected -> chosenBorder
-                                    isVisited -> visitedBorder
+                                    isVisited && counted -> visitedBorder
                                     else -> normalBorder
                                 }
                                 drawPath(path, fill)
@@ -252,17 +271,20 @@ internal fun CountryMapPicker(
 
                         // Small islands and micro-territories receive tap-assist markers that stay crisp when zoomed
                         countries.filter {
-                            WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded) &&
+                            WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
                                 (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys)
                         }.forEach { item ->
                             val lat = item.mapLatitude ?: return@forEach
                             val lon = item.mapLongitude ?: return@forEach
                             val (nx, ny) = WorldMapProjection.project(lon, lat)
                             val point = Offset(nx * w, ny * h)
+                            val counted = isCounted(item)
                             val color = when {
                                 item.geoEntityId == selected?.geoEntityId -> markerSelected
-                                item.visited -> markerVisited
-                                else -> markerDefault
+                                item.visited && counted -> markerVisited
+                                item.visited -> markerVisitedMuted
+                                counted -> markerDefault
+                                else -> markerMuted
                             }
                             val radius = (3.4.dp.toPx() * invZoom).coerceAtLeast(1.4.dp.toPx() * invZoom)
                             drawCircle(color, radius = radius, center = point)

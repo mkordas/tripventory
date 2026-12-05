@@ -153,4 +153,23 @@ class WorldMapDataTest {
         assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("2024", "13", ""))
         assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("202", "", ""))
     }
+
+    @Test
+    fun `disputed overlays are hidden when disputed and de facto categories are off`() {
+        val hiddenKeys = WorldMapData.visibleRings(includeDisputedOverlays = false).mapTo(hashSetOf()) { it.countryKey }
+        assertTrue("NORTHERN_CYPRUS" !in hiddenKeys)
+        assertTrue("TRANSNISTRIA" !in hiddenKeys)
+        assertTrue("ABKHAZIA" !in hiddenKeys)
+        assertTrue("SOUTH_OSSETIA" !in hiddenKeys)
+        assertTrue("SOMALILAND" !in hiddenKeys)
+        assertTrue("KOSOVO" !in hiddenKeys)
+        assertTrue("ESH" !in hiddenKeys)
+        // Separate non-overlapping territories like St Barthélemy remain selectable to record visits
+        assertTrue("BLM" in hiddenKeys && "MAF" in hiddenKeys)
+
+        // With disputed overlays OFF, taps inside overlapping regions resolve to the surrounding state
+        assertEquals("MDA", WorldMapData.countryAt(29.62, 46.84, includeDisputedOverlays = false))
+        assertEquals("GEO", WorldMapData.countryAt(41.02, 43.00, includeDisputedOverlays = false))
+        assertEquals("GEO", WorldMapData.countryAt(43.97, 42.23, includeDisputedOverlays = false))
+    }
 }
