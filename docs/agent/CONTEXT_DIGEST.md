@@ -2,7 +2,7 @@
 
 Compact summary for agents. It does NOT replace the sources: `docs/product/PRODUCT_VISION.md` (vision), `docs/architecture/PRODUCT_PRINCIPLES.md` (engineering principles), `docs/implementation/NEXT_BACKLOG.md` (backlog). On conflict the sources win; the latest explicit owner decision beats everything. Read a full source only when the task touches an ambiguity listed below.
 
-Read one backlog item with: `scripts/backlog-item.sh TV-031`.
+Backlog helpers: `scripts/backlog-item.sh TV-031` (one item), `--open` (items not yet implemented, one line each), `--list` (all ids). CI runs `scripts/check-digest.sh`; update this digest when the backlog gains items or priorities change.
 
 ## Product in one paragraph
 Tripventory ("Collect the world") is a personal travel-history product: flights, visits, places, countries/territories, transport activities, statistics. History is a chronological list of independent activities and visit episodes, not a mandatory `Trip`. Deterministic code owns validation, dedup, overlaps and calculations; AI (future) only interprets and asks, never invents or merges facts.
@@ -14,7 +14,7 @@ Personal Logbook · Global Explorer (curated catalogue, collections, UNESCO/Top 
 Route planning/navigation/route search/POI suggestions · passive or always-on GPS · home/base, days away · expenses/budgets/payments · full user photo gallery · booking marketplace · AI dedup/merge/mutation of records.
 
 ## Priorities (backlog)
-P0 dashboard + flight air-distance stats (TV-030..035) → P1 flight history/imports (TV-036..042), visits/countries (TV-043..048), transport capture (TV-049..053) → statistics/exports (TV-054..061) → UX/Material 3/a11y (TV-062..067) → platform/ops/privacy (TV-068..080) → P4 long-term vision (TV-081..096).
+P0 dashboard + flight air-distance stats (TV-030..035) → P1 flight history/imports (TV-036..042), visits/countries (TV-043..048), transport capture (TV-049..053) → statistics/exports (TV-054..061) → UX/Material 3/a11y (TV-062..067) → platform/ops/privacy (TV-068..TV-080) → P4 long-term vision (TV-081..TV-096).
 Missing historical transport data is normal; never let zero non-flight distance dominate the dashboard. Air distance is a labelled estimate, never mixed with other modes; cancelled flights excluded; planned/unconfirmed visibly distinguished.
 
 ## Domain rules that most often matter
