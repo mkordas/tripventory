@@ -25,6 +25,7 @@ class SyncMutationController(private val sync: SyncMutationService, private val 
             request.providerCode,
             request.candidateId,
             request.flightCorrection,
+            request.manualFlight,
             request.visit,
             request.roadTripTrackAppend,
             request.countryPreferences
@@ -39,6 +40,7 @@ data class SyncMutationRequest(
     val providerCode: String? = null,
     val candidateId: String? = null,
     val flightCorrection: io.tripventory.aviation.api.FlightCorrectionRequest? = null,
+    @field:Valid val manualFlight: io.tripventory.aviation.api.ManualFlightBody? = null,
     val visit: SyncVisitPayload? = null,
     val roadTripTrackAppend: SyncRoadTripTrackPayload? = null,
     val countryPreferences: SyncCountryPreferencesPayload? = null
