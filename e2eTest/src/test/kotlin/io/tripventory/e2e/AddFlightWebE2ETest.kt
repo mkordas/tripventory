@@ -177,6 +177,7 @@ class AddFlightWebE2ETest {
         page.getByText("Visited countries & territories").waitFor()
         page.getByText("Visited places").waitFor()
         page.getByText("Yearly travel recap", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.locator("#recap-next-year").clickCompose()
         page.getByText("Monthly flight activity", Page.GetByTextOptions().setExact(false)).waitFor()
         page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Optional · Separate from air distance").waitFor()
