@@ -386,6 +386,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         val oldCandidate = page.getByText("TV1001", Page.GetByTextOptions().setExact(true))
         oldCandidate.waitFor()
         page.fillCompose("Departure date", "2027-06-16")
+        assertEquals("2027-06-16", page.locator("#departure-date-field").textContent()?.trim())
 
         oldCandidate.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         assertEquals(0, oldCandidate.count(), "A candidate must not remain visible after its search criteria change")
@@ -498,6 +499,14 @@ private fun Locator.containsActiveElement(): Boolean =
      * accessibility mirror itself. Click the semantic node to focus Compose, then send
      * keyboard events through the page so focus remains on Compose's backing input.
      */
+    /**
+     * Compose Web exposes its editable text fields as contenteditable elements. Playwright's
+     * fill() handles contenteditable consistently across Chromium, Firefox and WebKit: it
+     * replaces the complete value and dispatches the input event Compose uses to update state.
+     *
+     * Keep this as one mutation. Retrying keyboard input after a synchronization timeout is
+     * unsafe because a later attempt can append to a partially updated Compose field.
+     */
     private fun Page.fillCompose(label: String, value: String) {
         // Stable Compose testTag values render as DOM id attributes inside the shadow tree.
         val testTag = when (label) {
@@ -522,44 +531,14 @@ private fun Locator.containsActiveElement(): Boolean =
         }
         val field = locator("#$testTag")
         val expected = value.trim()
-        val browserName = context().browser()?.browserType()?.name()
-        for (attempt in 1..3) {
-            if (field.textContent().orEmpty().trim() == expected) return
-            field.clickCompose()
-            evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            val existing = field.textContent().orEmpty()
-            if (existing.isNotEmpty()) {
-                keyboard().press("Control+A")
-                if (browserName == "firefox" && value.isNotEmpty() && value.first().code in 32..126) {
-                    // On Firefox, pressing Backspace empties Compose's contenteditable SPAN and drops
-                    // DOM focus back to CANVAS. Replacing the selection with the first character keeps
-                    // the SPAN non-empty and focused, then insertText appends the remainder cleanly.
-                    keyboard().press(value.first().toString())
-                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    val remainder = value.drop(1)
-                    if (remainder.isNotEmpty()) {
-                        keyboard().insertText(remainder)
-                    }
-                } else {
-                    // WebKit replaces the selection on insertText; Chromium clears cleanly with Backspace.
-                    if (browserName != "webkit") {
-                        keyboard().press("Backspace")
-                    }
-                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    keyboard().insertText(value)
-                }
-            } else {
-                keyboard().insertText(value)
-            }
-            val synced = runCatching {
-                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(
-                    expected,
-                    com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(3000.0)
-                )
-            }.isSuccess
-            if (synced) return
-        }
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(expected)
+
+        field.waitFor()
+        field.fill(value)
+
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(
+            expected,
+            com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(5000.0)
+        )
     }
 
     private fun resetDemoTravelData() {
