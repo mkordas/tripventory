@@ -38,6 +38,16 @@ class AirportOfflineCatalogueTest {
     }
 
     @Test
+    fun `availability reflects whether a verified copy exists and updates after a refresh`() = runTest {
+        val c = catalogue(MapStorage(), { AirportSnapshotFetch.Updated(snapshot("v1", airport("KRK"))) }, dispatcher = StandardTestDispatcher(testScheduler))
+        assertEquals(false, c.isAvailable())
+
+        c.refresh()
+
+        assertEquals(true, c.isAvailable())
+    }
+
+    @Test
     fun `a refresh that changes the copy is visible to the next search`() = runTest {
         val c = catalogue(MapStorage(), { AirportSnapshotFetch.Updated(snapshot("v1", airport("KRK"))) }, dispatcher = StandardTestDispatcher(testScheduler))
         assertTrue(c.search("krk").isEmpty())

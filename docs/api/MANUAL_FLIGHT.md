@@ -48,3 +48,13 @@ Other rules: departure must be before arrival in real time and a flight cannot l
 
 - Flight number is required (the table and domain require it). Allowing flights without a number is a follow-up that needs a migration and UI wording.
 - Integration tests (PostGIS) run in CI only; locally only the unit tests ran.
+
+## Client behaviour (stage 4)
+
+- **Where**: Flights screen, "Add a flight by hand" and "Mark an airport as visited". Both need the on-device airport copy (`AIRPORT_SNAPSHOT.md`); without it the card explains that the app must be opened once online.
+- **Offline-first**: saving writes the edit to the offline outbox immediately (`FLIGHT_MANUAL_CREATE` / `VISIT_CREATE`, each with a stable client mutation id) and then triggers a background sync. Nothing waits for the network, which keeps it usable on a slow connection. A replay after a lost response is idempotent on the server.
+- **Validation without a network** (`ManualFlightPlanner`): zones from the offline airport copy; a skipped local time is rejected; a repeated local time asks for the UTC offset; arrival after departure; at most 30 h; airports must differ and have a time zone. The status shown before saving is derived from the device clock (landed = completed, otherwise planned) and sent explicitly.
+- **Conflicts**: if the server answers 409 (overlap) the mutation stays in the queue as a conflict with the server message and blocks later edits until the user resolves it (existing outbox behaviour; currently discard only).
+- **Airport visits**: `VISIT_CREATE` for the airport's `geoEntityId`, precision `EXACT_DAY`, no stay group, so nothing propagates to a city or country (domain rule 7).
+
+Not covered yet: a visible list of flights still waiting in the queue, an optional flight number, and browser/device E2E.

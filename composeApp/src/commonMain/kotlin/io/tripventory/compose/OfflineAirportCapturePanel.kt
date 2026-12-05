@@ -1,0 +1,227 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.ManualFlightDto
+import io.tripventory.shared.flight.FlightEnd
+import io.tripventory.shared.flight.ManualFlightDraft
+import io.tripventory.shared.flight.ManualFlightPlan
+import io.tripventory.shared.flight.ManualFlightPlanner
+import io.tripventory.shared.flight.ManualFlightProblem
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import kotlinx.coroutines.delay
+import kotlin.time.Clock
+
+/**
+ * Offline capture of flights and airport visits. Everything here works from the on-device airport copy and the local
+ * queue; nothing waits for the network, so it stays fast on a weak connection. Syncing is the caller's job.
+ */
+@Composable
+internal fun OfflineAirportCapturePanel(
+    catalogue: AirportOfflineCatalogue,
+    notice: String?,
+    onSaveFlight: (ManualFlightDto) -> Unit,
+    onSaveAirportVisit: (AirportSnapshotEntryDto, String) -> Unit
+) {
+    val strings = LocalUiStrings.current
+    var available by remember(catalogue) { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(catalogue, available) {
+        if (available != true) {
+            available = catalogue.isAvailable()
+            if (available != true) { delay(3_000); available = null }
+        }
+    }
+
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth().testTag("offline-capture")
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(strings.text(UiText.MF_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(strings.text(UiText.MF_INTRO), style = MaterialTheme.typography.bodyMedium)
+            notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("offline-capture-notice")) }
+            if (available == true) {
+                ManualFlightForm(catalogue, onSaveFlight)
+                AirportVisitForm(catalogue, onSaveAirportVisit)
+            } else {
+                Text(strings.text(UiText.MF_NO_CATALOGUE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (ManualFlightDto) -> Unit) {
+    val strings = LocalUiStrings.current
+    var number by remember { mutableStateOf("") }
+    var origin by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
+    var destination by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
+    var depDate by remember { mutableStateOf("") }
+    var depTime by remember { mutableStateOf("") }
+    var arrDate by remember { mutableStateOf("") }
+    var arrTime by remember { mutableStateOf("") }
+    var depOffset by remember { mutableStateOf("") }
+    var arrOffset by remember { mutableStateOf("") }
+    var showProblems by remember { mutableStateOf(false) }
+
+    fun local(date: String, time: String) = if (date.isBlank() || time.isBlank()) "" else "${date}T${padHour(time.trim())}"
+    val plan = ManualFlightPlanner.plan(
+        ManualFlightDraft(number, origin, destination, local(depDate, depTime), local(arrDate, arrTime), depOffset.ifBlank { null }, arrOffset.ifBlank { null }),
+        Clock.System.now()
+    )
+    val problems = (plan as? ManualFlightPlan.Invalid)?.problems.orEmpty()
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("manual-flight-form")) {
+        OutlinedTextField(
+            value = number, onValueChange = { number = it }, singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("manual-flight-number"),
+            label = { Text(strings.text(UiText.MF_FLIGHT_NUMBER)) }
+        )
+        LocalAirportPicker(strings.text(UiText.MF_ORIGIN), origin, { origin = it }, catalogue, "manual-origin")
+        LocalAirportPicker(strings.text(UiText.MF_DESTINATION), destination, { destination = it }, catalogue, "manual-destination")
+        DatePickerField(depDate, { depDate = it }, strings.text(UiText.MF_DEPARTURE_DATE))
+        OutlinedTextField(depTime, { depTime = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-departure-time"), label = { Text(strings.text(UiText.MF_DEPARTURE_TIME)) })
+        DatePickerField(arrDate, { arrDate = it }, strings.text(UiText.MF_ARRIVAL_DATE))
+        OutlinedTextField(arrTime, { arrTime = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-arrival-time"), label = { Text(strings.text(UiText.MF_ARRIVAL_TIME)) })
+        if (problems.any { it is ManualFlightProblem.TimeAmbiguous && it.end == FlightEnd.DEPARTURE } || depOffset.isNotBlank()) {
+            OutlinedTextField(depOffset, { depOffset = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-departure-offset"), label = { Text("${strings.text(UiText.MF_END_DEPARTURE)}: ${strings.text(UiText.MF_OFFSET)}") })
+        }
+        if (problems.any { it is ManualFlightProblem.TimeAmbiguous && it.end == FlightEnd.ARRIVAL } || arrOffset.isNotBlank()) {
+            OutlinedTextField(arrOffset, { arrOffset = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-arrival-offset"), label = { Text("${strings.text(UiText.MF_END_ARRIVAL)}: ${strings.text(UiText.MF_OFFSET)}") })
+        }
+        if (plan is ManualFlightPlan.Ready) {
+            Text(
+                strings.text(if (plan.flight.status == "COMPLETED") UiText.MF_STATUS_COMPLETED else UiText.MF_STATUS_PLANNED),
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("manual-flight-status")
+            )
+        }
+        if (showProblems) {
+            problems.forEach { problem ->
+                Text(
+                    problemText(strings, problem, depDate.isBlank() || depTime.isBlank(), arrDate.isBlank() || arrTime.isBlank()),
+                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("manual-flight-problem")
+                )
+            }
+        }
+        Button(
+            onClick = {
+                if (plan is ManualFlightPlan.Ready) {
+                    onSave(plan.flight)
+                    number = ""; origin = null; destination = null
+                    depDate = ""; depTime = ""; arrDate = ""; arrTime = ""; depOffset = ""; arrOffset = ""
+                    showProblems = false
+                } else showProblems = true
+            },
+            modifier = Modifier.fillMaxWidth().testTag("manual-flight-save")
+        ) { Text(strings.text(UiText.MF_SAVE)) }
+    }
+}
+
+@Composable
+private fun AirportVisitForm(catalogue: AirportOfflineCatalogue, onSave: (AirportSnapshotEntryDto, String) -> Unit) {
+    val strings = LocalUiStrings.current
+    var airport by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
+    var date by remember { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("airport-visit-form")) {
+        Text(strings.text(UiText.MF_VISIT_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(strings.text(UiText.MF_VISIT_INTRO), style = MaterialTheme.typography.bodySmall)
+        LocalAirportPicker(strings.text(UiText.MF_VISIT_PICK), airport, { airport = it }, catalogue, "visit-airport")
+        DatePickerField(date, { date = it }, strings.text(UiText.MF_VISIT_DATE))
+        Button(
+            onClick = { airport?.let { onSave(it, date); airport = null; date = "" } },
+            enabled = airport != null && date.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().testTag("airport-visit-save")
+        ) { Text(strings.text(UiText.MF_VISIT_SAVE)) }
+    }
+}
+
+@Composable
+private fun LocalAirportPicker(
+    label: String,
+    selected: AirportSnapshotEntryDto?,
+    onSelected: (AirportSnapshotEntryDto?) -> Unit,
+    catalogue: AirportOfflineCatalogue,
+    tag: String
+) {
+    val strings = LocalUiStrings.current
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
+    LaunchedEffect(query, selected) {
+        results = if (selected != null || query.trim().length < 2) emptyList() else { delay(120); catalogue.search(query.trim(), 6) }
+    }
+    if (selected != null) {
+        Row(Modifier.fillMaxWidth().testTag("$tag-selected"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.labelSmall)
+                Text("${selected.iataCode} · ${selected.name}", fontWeight = FontWeight.SemiBold)
+            }
+            TextButton(onClick = { onSelected(null); query = "" }) { Text(strings.text(UiText.MF_CLEAR)) }
+        }
+    } else {
+        OutlinedTextField(
+            value = query, onValueChange = { query = it }, singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag(tag), label = { Text(label) },
+            placeholder = { Text(strings.text(UiText.MF_SEARCH_HINT)) }
+        )
+        results.forEach { airport ->
+            TextButton(onClick = { onSelected(airport) }, modifier = Modifier.fillMaxWidth().testTag("$tag-result-${airport.iataCode}")) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text("${airport.iataCode} · ${airport.name}", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        listOfNotNull(airport.cityName, airport.countryName).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+        if (query.trim().length >= 2 && results.isEmpty()) {
+            Text(strings.text(UiText.MF_NO_MATCH), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private fun padHour(time: String) = if (Regex("\\d:\\d\\d").matches(time)) "0$time" else time
+
+private fun endLabel(strings: UiStrings, end: FlightEnd) =
+    strings.text(if (end == FlightEnd.DEPARTURE) UiText.MF_END_DEPARTURE else UiText.MF_END_ARRIVAL)
+
+internal fun problemText(strings: UiStrings, problem: ManualFlightProblem, departureBlank: Boolean = false, arrivalBlank: Boolean = false): String = when (problem) {
+    ManualFlightProblem.FlightNumberInvalid -> strings.text(UiText.MF_P_NUMBER)
+    ManualFlightProblem.OriginMissing -> strings.text(UiText.MF_P_ORIGIN)
+    ManualFlightProblem.DestinationMissing -> strings.text(UiText.MF_P_DESTINATION)
+    ManualFlightProblem.SameAirport -> strings.text(UiText.MF_P_SAME)
+    is ManualFlightProblem.ZoneUnknown -> strings.text(UiText.MF_P_ZONE, endLabel(strings, problem.end))
+    is ManualFlightProblem.TimeFormat -> {
+        val blank = if (problem.end == FlightEnd.DEPARTURE) departureBlank else arrivalBlank
+        strings.text(if (blank) UiText.MF_P_MISSING else UiText.MF_P_FORMAT, endLabel(strings, problem.end))
+    }
+    is ManualFlightProblem.TimeDoesNotExist -> strings.text(UiText.MF_P_NONEXISTENT, endLabel(strings, problem.end))
+    is ManualFlightProblem.TimeAmbiguous -> strings.text(UiText.MF_P_AMBIGUOUS, endLabel(strings, problem.end), problem.offsets.joinToString(" / "))
+    is ManualFlightProblem.OffsetInvalid -> strings.text(UiText.MF_P_OFFSET, endLabel(strings, problem.end))
+    ManualFlightProblem.ArrivalNotAfterDeparture -> strings.text(UiText.MF_P_ORDER)
+    ManualFlightProblem.TooLong -> strings.text(UiText.MF_P_LONG)
+}

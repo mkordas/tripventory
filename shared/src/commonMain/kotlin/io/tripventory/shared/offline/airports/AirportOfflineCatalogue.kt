@@ -23,6 +23,9 @@ class AirportOfflineCatalogue(
     suspend fun search(query: String, limit: Int = 8): List<AirportSnapshotEntryDto> =
         withContext(dispatcher) { index().search(query, limit) }
 
+    /** True when a verified local copy with at least one airport exists. */
+    suspend fun isAvailable(): Boolean = withContext(dispatcher) { index().size > 0 }
+
     /** Refreshes from the server; a changed copy invalidates the in-memory index so the next search reloads it. */
     suspend fun refresh(): AirportRefreshResult = withContext(dispatcher) {
         sync.refresh().also { if (it is AirportRefreshResult.Updated) lock.withLock { index = null } }

@@ -103,6 +103,8 @@ import io.tripventory.shared.domain.FlightTimelineReducer
 import io.tripventory.shared.domain.FlightTimelineUiState
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.CreateVisitRequestDto
+import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.offline.airports.AirportCatalogSync
 import io.tripventory.shared.offline.airports.AirportLocalStore
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
@@ -524,6 +526,42 @@ fun App(
         scope.launch { performOfflineSync() }
     }
 
+    var captureNotice by remember { mutableStateOf<String?>(null) }
+
+    /** Offline-first: the edit is queued on the device at once and sync runs in the background, so a weak connection never blocks the user. */
+    fun saveManualFlight(flight: ManualFlightDto) {
+        scope.launch {
+            runCatching {
+                offlineOutbox.enqueue(
+                    mutationType = "FLIGHT_MANUAL_CREATE",
+                    payloadJson = Json.encodeToString(ManualFlightOfflinePayload(flight)),
+                    createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                )
+            }.onSuccess {
+                captureNotice = strings.text(UiText.MF_SAVED_QUEUED)
+                pendingMutations = offlineOutbox.pending()
+                performOfflineSync()
+            }.onFailure { captureNotice = strings.text(UiText.GENERIC_ERROR) }
+        }
+    }
+
+    /** An airport visit is stored for the airport only: no stay group, so nothing propagates to a city or country. */
+    fun saveAirportVisit(airport: AirportSnapshotEntryDto, date: String) {
+        scope.launch {
+            runCatching {
+                offlineOutbox.enqueue(
+                    mutationType = "VISIT_CREATE",
+                    payloadJson = Json.encodeToString(VisitCreateOfflinePayload(CreateVisitRequestDto(airport.geoEntityId, "EXACT_DAY", date, date))),
+                    createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                )
+            }.onSuccess {
+                captureNotice = strings.text(UiText.MF_VISIT_SAVED_QUEUED)
+                pendingMutations = offlineOutbox.pending()
+                performOfflineSync()
+            }.onFailure { captureNotice = strings.text(UiText.GENERIC_ERROR) }
+        }
+    }
+
     fun saveFlightCorrection(flight: SavedFlightOption, input: FlightCompletionInput) {
         val status = if (input.actualDestinationIata.isBlank()) "COMPLETED" else "DIVERTED"
         val request = FlightCorrectionRequestDto(
@@ -922,6 +960,7 @@ fun App(
                         }
                     )
                 }
+                item { OfflineAirportCapturePanel(airportCatalogue, captureNotice, ::saveManualFlight, ::saveAirportVisit) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS) {
