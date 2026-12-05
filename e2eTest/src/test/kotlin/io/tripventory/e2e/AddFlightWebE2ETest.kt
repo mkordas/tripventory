@@ -500,12 +500,12 @@ private fun Locator.containsActiveElement(): Boolean =
      * keyboard events through the page so focus remains on Compose's backing input.
      */
     /**
-     * Compose Web exposes its editable text fields as contenteditable elements. Playwright's
-     * fill() handles contenteditable consistently across Chromium, Firefox and WebKit: it
-     * replaces the complete value and dispatches the input event Compose uses to update state.
+     * Compose Web exposes editable semantics nodes as contenteditable elements, but its
+     * state is driven by keyboard events rather than Playwright's programmatic fill/input.
+     * Select the current contents and type the replacement through the focused Compose
+     * editor so Compose receives the same key/input sequence as real user input.
      *
-     * Keep this as one mutation. Retrying keyboard input after a synchronization timeout is
-     * unsafe because a later attempt can append to a partially updated Compose field.
+     * Do not retry the mutation: a partially applied key sequence must not be appended again.
      */
     private fun Page.fillCompose(label: String, value: String) {
         // Stable Compose testTag values render as DOM id attributes inside the shadow tree.
@@ -533,7 +533,14 @@ private fun Locator.containsActiveElement(): Boolean =
         val expected = value.trim()
 
         field.waitFor()
-        field.fill(value)
+        if (field.textContent().orEmpty().trim() != expected) {
+            field.clickCompose()
+            evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            if (field.textContent().orEmpty().isNotEmpty()) {
+                keyboard().press("Control+A")
+            }
+            keyboard().type(value)
+        }
 
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(
             expected,
