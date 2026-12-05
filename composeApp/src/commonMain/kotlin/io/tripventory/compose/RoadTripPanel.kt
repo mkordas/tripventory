@@ -523,6 +523,7 @@ fun RoadTripPanel(
                                 IconButton(
                                     onClick = {
                                         activeDraftTripId = trip.id
+                                        title = trip.title
                                         travelMode = TravelMode.fromApi(trip.travelMode)
                                         startsOn = trip.startsOn.orEmpty()
                                         endsOn = trip.endsOn.orEmpty()

@@ -1562,6 +1562,52 @@ TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         return client.send(builder.GET().build(), HttpResponse.BodyHandlers.ofString())
     }
 
+    @Test
+    fun `undated historical road trip can be created and updated while GPS recordings cannot be overwritten via historical endpoint`() {
+        val mapper = tools.jackson.databind.ObjectMapper()
+        val parisId = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = 'Paris'", UUID::class.java)
+        val frankfurtId = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = 'Frankfurt'", UUID::class.java)
+
+        val created = post(
+            "/api/v1/road-trips/historical",
+            """{"cityStops":[{"geoEntityId":"$parisId"}],"travelMode":"TRAIN"}"""
+        )
+        assertEquals(201, created.statusCode(), created.body())
+        val createdJson = mapper.readTree(created.body())
+        val tripId = createdJson["id"].asText()
+        assertEquals("Paris", createdJson["title"].asText())
+        assertTrue(createdJson.path("startsOn").isAbsent())
+        assertTrue(createdJson.path("endsOn").isAbsent())
+
+        val updated = put(
+            "/api/v1/road-trips/$tripId/historical",
+            """{"startsOn":"2026-07-01","endsOn":"2026-07-02","cityStops":[{"geoEntityId":"$parisId"},{"geoEntityId":"$frankfurtId"}],"travelMode":"FERRY"}"""
+        )
+        assertEquals(200, updated.statusCode(), updated.body())
+        val updatedJson = mapper.readTree(updated.body())
+        assertEquals("Paris → Frankfurt", updatedJson["title"].asText())
+        assertEquals("2026-07-01", updatedJson["startsOn"].asText())
+        assertEquals("FERRY", updatedJson["travelMode"].asText())
+
+        val gpsStart = post("/api/v1/road-trips/recordings", """{"title":"Live drive","travelMode":"CAR"}""")
+        assertEquals(201, gpsStart.statusCode(), gpsStart.body())
+        val gpsId = mapper.readTree(gpsStart.body())["id"].asText()
+        val hijack = put(
+            "/api/v1/road-trips/$gpsId/historical",
+            """{"cityStops":[{"geoEntityId":"$parisId"}],"travelMode":"CAR"}"""
+        )
+        assertEquals(400, hijack.statusCode(), hijack.body())
+    }
+
+    private fun put(path: String, body: String): HttpResponse<String> = client.send(
+        HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
+            .timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .PUT(HttpRequest.BodyPublishers.ofString(body))
+            .build(),
+        HttpResponse.BodyHandlers.ofString()
+    )
+
     private fun post(path: String, body: String): HttpResponse<String> = client.send(
         HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
             .timeout(Duration.ofSeconds(10))

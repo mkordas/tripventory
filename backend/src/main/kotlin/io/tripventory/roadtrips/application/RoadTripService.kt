@@ -130,11 +130,12 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
         val cityRows = loadAndRequireCities(cityStops)
         val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
 
-        val activityId = jdbc.query(
-            "SELECT activity_id FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
-            { rs, _ -> rs.getObject("activity_id", UUID::class.java) },
+        val (activityId, captureMode) = jdbc.query(
+            "SELECT activity_id, capture_mode FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
+            { rs, _ -> rs.getObject("activity_id", UUID::class.java) to rs.getString("capture_mode") },
             tripId, userId
         ).firstOrNull() ?: throw NoSuchElementException("Road trip not found")
+        require(captureMode == "HISTORICAL_CITIES") { "Only historical city trips can be updated via this endpoint" }
 
         jdbc.update(
             "UPDATE activity SET activity_type = ?, updated_at = now() WHERE id = ? AND user_id = ?",
