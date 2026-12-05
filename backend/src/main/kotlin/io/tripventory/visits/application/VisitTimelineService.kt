@@ -85,7 +85,7 @@ class VisitTimelineService(private val jdbc: JdbcTemplate) {
     }
 
     private fun ResultSet.toVisitTimelineEntry() = VisitTimelineEntry(
-        id = "visit:\${getObject("id", UUID::class.java)}",
+        id = "visit:${getObject("id", UUID::class.java)}",
         eventType = "VISIT",
         activityId = getObject("activity_id", UUID::class.java),
         geoEntityId = getObject("geo_entity_id", UUID::class.java),
@@ -111,7 +111,7 @@ class VisitTimelineService(private val jdbc: JdbcTemplate) {
             else -> "DATE_RANGE"
         }
         return VisitTimelineEntry(
-            id = "stop:\${getObject("id", UUID::class.java)}",
+            id = "stop:${getObject("id", UUID::class.java)}",
             eventType = "TRANSPORT_STOP",
             activityId = getObject("activity_id", UUID::class.java),
             geoEntityId = getObject("city_geo_entity_id", UUID::class.java),
