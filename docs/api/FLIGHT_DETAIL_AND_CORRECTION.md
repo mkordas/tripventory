@@ -18,6 +18,10 @@ Fields:
 
 The same `provenance`, `manualCorrectionAt` and `rowVersion` fields are present on each item of `GET /api/v1/flights`.
 
+## UI
+
+Each saved-flight card shows `FlightDetailSummary`: scheduled and actual values side by side for departure, arrival, aircraft and destination, the source label of every recorded actual value, and the last manual correction (UTC). A value that is not recorded is shown as "not recorded", never inferred. A provenance label is shown only when its actual value exists.
+
 ## `PATCH /api/v1/flights/{flightId}` (correction)
 
 `expectedVersion` is mandatory. If it does not equal the stored `rowVersion` the request fails with `409` and nothing changes, so a correction made on a stale copy never overwrites a newer edit. Corrections are serialized with all other writes to the user's timeline; two concurrent corrections with the same `expectedVersion` result in exactly one `200` and one `409`. Every accepted correction writes one row to the audit trail returned by `GET /api/v1/flights/{flightId}/history`.
