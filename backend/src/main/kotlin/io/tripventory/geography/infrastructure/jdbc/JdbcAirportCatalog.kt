@@ -79,6 +79,19 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
         )
     }
 
+    override fun listIataAirports(): List<Airport> = jdbc.query(
+        """SELECT e.id, a.current_iata_code, a.current_icao_code, e.canonical_name AS canonical_name,
+                  city.canonical_name AS city_name, country.canonical_name AS country_name,
+                  a.latitude, a.longitude, e.lifecycle_status, a.timezone_id,
+                  a.source_ident, a.website_url, a.wikipedia_url
+             FROM airport_detail a
+             JOIN geo_entity e ON e.id = a.geo_entity_id
+             LEFT JOIN geo_entity city ON city.id = a.city_geo_entity_id
+             LEFT JOIN geo_entity country ON country.id = a.country_geo_entity_id
+            WHERE btrim(coalesce(a.current_iata_code, '')) <> ''
+            ORDER BY a.current_iata_code, e.id""".trimIndent()
+    ) { rs, _ -> mapAirport(rs) }
+
     private fun languageParams(language: LanguagePreferences): Array<Any> = arrayOf(
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,

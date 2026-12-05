@@ -2,7 +2,12 @@ package io.tripventory.geography.api
 
 import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.geography.application.AirportIntelligenceService
+import io.tripventory.geography.application.AirportSnapshot
+import io.tripventory.geography.application.AirportSnapshotService
 import io.tripventory.geography.domain.Airport
+import org.springframework.http.CacheControl
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestHeader
@@ -15,8 +20,24 @@ import java.util.UUID
 @RequestMapping("/api/v1/airports")
 class AirportController(
     private val airports: AirportCatalogService,
-    private val intelligence: AirportIntelligenceService
+    private val intelligence: AirportIntelligenceService,
+    private val snapshots: AirportSnapshotService
 ) {
+    /**
+     * Full IATA airport list for offline use. The version doubles as the ETag: a client that sends it in
+     * `If-None-Match` gets 304 and keeps its local copy.
+     */
+    @GetMapping("/snapshot")
+    fun snapshot(@RequestHeader(name = "If-None-Match", required = false) ifNoneMatch: String?): ResponseEntity<AirportSnapshotResponse> {
+        val snapshot = snapshots.snapshot()
+        val etag = "\"${snapshot.version}\""
+        val unchanged = ifNoneMatch?.split(',')?.map { it.trim().removePrefix("W/") }?.any { it == etag || it == "*" } == true
+        val base = ResponseEntity.status(if (unchanged) HttpStatus.NOT_MODIFIED else HttpStatus.OK)
+            .eTag(etag)
+            .cacheControl(CacheControl.noCache())
+        return if (unchanged) base.build() else base.body(snapshot.toResponse())
+    }
+
     @GetMapping
     fun search(
         @RequestParam query: String,
@@ -55,4 +76,29 @@ data class AirportResponse(
 
 private fun Airport.toResponse() = AirportResponse(
     geoEntityId, requireNotNull(iataCode), icaoCode, name, cityName, countryName, latitude, longitude, lifecycleStatus, timeZoneId
+)
+
+data class AirportSnapshotResponse(val version: String, val airports: List<AirportSnapshotEntryResponse>)
+
+data class AirportSnapshotEntryResponse(
+    val geoEntityId: UUID,
+    val iataCode: String,
+    val icaoCode: String?,
+    val name: String,
+    val cityName: String?,
+    val countryName: String?,
+    val latitude: Double?,
+    val longitude: Double?,
+    val timeZoneId: String?,
+    val lifecycleStatus: String
+)
+
+private fun AirportSnapshot.toResponse() = AirportSnapshotResponse(
+    version,
+    airports.map {
+        AirportSnapshotEntryResponse(
+            it.geoEntityId, requireNotNull(it.iataCode), it.icaoCode, it.name, it.cityName, it.countryName,
+            it.latitude, it.longitude, it.timeZoneId, it.lifecycleStatus
+        )
+    }
 )

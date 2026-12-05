@@ -5,6 +5,7 @@ import io.tripventory.backend.TripventoryApplication
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -143,6 +144,63 @@ class FlightApiIntegrationTest {
             .build()
         val rejectedResponse = client.send(rejectedRequest, HttpResponse.BodyHandlers.ofString())
         assertNull(rejectedResponse.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+    }
+
+    @Test
+    fun `airport snapshot lists IATA airports with a version ETag and answers 304 when unchanged`() {
+        val mapper = tools.jackson.databind.ObjectMapper()
+        val first = get("/api/v1/airports/snapshot")
+        assertEquals(200, first.statusCode(), first.body())
+        val etag = first.headers().firstValue("ETag").orElseThrow()
+        val json = mapper.readTree(first.body())
+        assertEquals("\"${json["version"].asText()}\"", etag)
+        val entries = (0 until json["airports"].size()).map { json["airports"][it] }
+        val codes = entries.map { it["iataCode"].asText() }
+        assertTrue(codes.containsAll(listOf("KRK", "FRA", "CDG")), "seeded airports must be present: $codes")
+        assertEquals(codes.sorted(), codes, "airports are ordered by IATA code")
+        val krk = entries.first { it["iataCode"].asText() == "KRK" }
+        assertEquals("Europe/Warsaw", krk["timeZoneId"].asText())
+        assertTrue(krk["geoEntityId"].asText().isNotBlank())
+
+        fun conditional(value: String) = client.send(
+            HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/airports/snapshot"))
+                .header("If-None-Match", value).GET().build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        val unchanged = conditional(etag)
+        assertEquals(304, unchanged.statusCode())
+        assertTrue(unchanged.body().isEmpty())
+        assertEquals(304, conditional("W/$etag").statusCode())
+        assertEquals(200, conditional("\"stale\"").statusCode())
+
+        val timeZoneBefore = jdbc.queryForObject("SELECT timezone_id FROM airport_detail WHERE current_iata_code = 'KRK'", String::class.java)
+        try {
+            jdbc.update("UPDATE airport_detail SET timezone_id = 'Europe/Berlin' WHERE current_iata_code = 'KRK'")
+            val changed = conditional(etag)
+            assertEquals(200, changed.statusCode(), "a changed airport must invalidate the old version")
+            assertNotEquals(etag, changed.headers().firstValue("ETag").orElseThrow())
+        } finally {
+            jdbc.update("UPDATE airport_detail SET timezone_id = ? WHERE current_iata_code = 'KRK'", timeZoneBefore)
+        }
+    }
+
+    @Test
+    fun `browser GET preflight for the airport snapshot allows If-None-Match from the configured origin only`() {
+        fun preflight(origin: String) = client.send(
+            HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/airports/snapshot"))
+                .timeout(Duration.ofSeconds(5))
+                .header("Origin", origin)
+                .header("Access-Control-Request-Method", "GET")
+                .header("Access-Control-Request-Headers", "if-none-match,authorization")
+                .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        val allowed = preflight("http://127.0.0.1:8080")
+        assertEquals(200, allowed.statusCode())
+        assertEquals("http://127.0.0.1:8080", allowed.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+        assertTrue(allowed.headers().firstValue("Access-Control-Allow-Headers").orElse("").contains("If-None-Match", ignoreCase = true))
+        assertNull(preflight("https://untrusted.example").headers().firstValue("Access-Control-Allow-Origin").orElse(null))
     }
 
     @Test

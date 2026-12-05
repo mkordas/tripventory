@@ -1,0 +1,53 @@
+package io.tripventory.geography.application
+
+import io.tripventory.geography.domain.Airport
+import java.util.UUID
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+class AirportSnapshotServiceTest {
+    private fun airport(code: String?, name: String = "${code ?: "NONE"} Airport", timeZoneId: String? = "Europe/Warsaw") = Airport(
+        geoEntityId = UUID.nameUUIDFromBytes((code ?: name).toByteArray()),
+        iataCode = code, icaoCode = null, name = name, cityName = null, countryName = null,
+        latitude = 50.0, longitude = 19.0, lifecycleStatus = "ACTIVE", timeZoneId = timeZoneId
+    )
+
+    private fun service(vararg airports: Airport) = AirportSnapshotService(object : AirportCatalog {
+        override fun findByIataCode(iataCode: String): Airport? = null
+        override fun search(query: String, limit: Int, languageTag: String): List<Airport> = emptyList()
+        override fun listIataAirports(): List<Airport> = airports.toList()
+    })
+
+    @Test
+    fun `snapshot is sorted by IATA code and never lists airports without one`() {
+        val snapshot = service(airport("KRK"), airport(null, "Historic field"), airport("CDG"), airport("FRA")).snapshot()
+
+        assertEquals(listOf("CDG", "FRA", "KRK"), snapshot.airports.map { it.iataCode })
+    }
+
+    @Test
+    fun `version does not depend on the order the catalogue returns airports in`() {
+        val forward = service(airport("KRK"), airport("FRA"), airport("CDG")).snapshot()
+        val reversed = service(airport("CDG"), airport("FRA"), airport("KRK")).snapshot()
+
+        assertEquals(forward.version, reversed.version)
+        assertEquals(16, forward.version.length)
+        assertTrue(forward.version.all { it in "0123456789abcdef" })
+    }
+
+    @Test
+    fun `version changes when any listed field changes or an airport is added`() {
+        val base = service(airport("KRK"), airport("FRA")).snapshot().version
+
+        assertNotEquals(base, service(airport("KRK", timeZoneId = "Europe/Berlin"), airport("FRA")).snapshot().version)
+        assertNotEquals(base, service(airport("KRK", name = "Renamed"), airport("FRA")).snapshot().version)
+        assertNotEquals(base, service(airport("KRK"), airport("FRA"), airport("CDG")).snapshot().version)
+    }
+
+    @Test
+    fun `an empty catalogue still has a stable version`() {
+        assertEquals(service().snapshot().version, service().snapshot().version)
+    }
+}

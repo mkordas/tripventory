@@ -8,6 +8,10 @@ interface AirportCatalog {
     fun findByIataCode(iataCode: String): Airport?
     fun search(query: String, limit: Int, languageTag: String = "en"): List<Airport>
 
+    /** Every airport with a current IATA code (the possible flight endpoints), in a stable order, with language-neutral canonical names. */
+    fun listIataAirports(): List<Airport> =
+        throw UnsupportedOperationException("This catalogue does not support full IATA listing")
+
     fun searchIata(query: String, limit: Int, languageTag: String = "en"): List<Airport> =
         search(query, limit, languageTag).filter { !it.iataCode.isNullOrBlank() }
 

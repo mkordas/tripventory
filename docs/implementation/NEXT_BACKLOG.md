@@ -442,6 +442,13 @@ Do **not** classify Achievements, AI Travel Intelligence, Travel Wrapped or Comm
 - Keep the transport mode explicit and extensible; do not constrain the aggregate to land travel.
 - Verify old records, offline queued mutations, sync idempotency and all supported modes after migration.
 
+### TV-097 - Offline airport catalogue and offline flight/airport-visit capture
+**IN PROGRESS** (stage 1 of 4: server snapshot). Owner decisions (2026-12-05): the offline catalogue holds only airports with a current IATA code; it is downloaded from the backend as a versioned snapshot (never committed to git); adding a *specific provider flight with auto-filled times* stays online-only; a manually added flight gets its status from its date and time (landing in the past on the device clock = completed, otherwise planned).
+- Stage 1 (backend): `GET /api/v1/airports/snapshot` with content-derived version/ETag (`docs/api/AIRPORT_SNAPSHOT.md`).
+- Stage 2 (client): local airport store with offline search and snapshot download/refresh; needs a pinned local-database or file store decision (the current `multiplatform-settings` cache is key-value only and too small for ~9k airports on web).
+- Stage 3 (backend + outbox): manual flight creation (`POST /api/v1/flights/manual`, idempotent, timeline overlap check, conflicts reviewed not auto-shifted) and its offline mutation.
+- Stage 4 (client): add manual flights and mark visited airports offline, queued for idempotent sync; an airport visit never counts as a city or country visit.
+
 ## Existing delivery gates
 - TV-020 - Pinned Gradle/CI matrix: **BLOCKED BY CURRENT BUILD ENVIRONMENT**. Required JVM/backend, Android/instrumentation, iOS/Xcode, Wasm and Playwright Chromium/Firefox/WebKit.
 - TV-021 - Google Sign-In, first-party rotating refresh-token sessions (Web/Android) and API identity: **IMPLEMENTED IN SOURCE; PLATFORM CLIENT CONFIGURATION/CONNECTED VALIDATION PENDING**.
