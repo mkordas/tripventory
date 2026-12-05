@@ -435,6 +435,13 @@ Do **not** classify Achievements, AI Travel Intelligence, Travel Wrapped or Comm
 - Keep these catalogue illustrations separate from user photography or gallery features.
 - Verify readability at small sizes and offline asset footprint.
 
+### TV-096 - Normalize transport-activity domain and API naming
+**PLANNED**
+- Replace legacy road-specific terminology in backend packages, controllers, services, DTOs, API routes, persistence identifiers, tests and client contracts with neutral transport-activity terminology.
+- Preserve existing user data with forward-only Flyway migrations; define API compatibility/deprecation before changing externally consumed routes.
+- Keep the transport mode explicit and extensible; do not constrain the aggregate to land travel.
+- Verify old records, offline queued mutations, sync idempotency and all supported modes after migration.
+
 ## Existing delivery gates
 - TV-020 - Pinned Gradle/CI matrix: **BLOCKED BY CURRENT BUILD ENVIRONMENT**. Required JVM/backend, Android/instrumentation, iOS/Xcode, Wasm and Playwright Chromium/Firefox/WebKit.
 - TV-021 - Google Sign-In, first-party rotating refresh-token sessions (Web/Android) and API identity: **IMPLEMENTED IN SOURCE; PLATFORM CLIENT CONFIGURATION/CONNECTED VALIDATION PENDING**.
