@@ -29,6 +29,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
             implementation(libs.kotlin.test)
             implementation(libs.kotest.property)
             implementation(libs.kotest.framework.engine)

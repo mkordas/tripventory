@@ -17,6 +17,24 @@ data class AirportDto(
         get() = listOfNotNull(name, cityName, countryName, iataCode).distinct().joinToString(" · ")
 }
 
+/** Offline copy of the IATA airport catalogue. [version] is the server's ETag value (without quotes). */
+@Serializable
+data class AirportSnapshotDto(val version: String, val airports: List<AirportSnapshotEntryDto>)
+
+@Serializable
+data class AirportSnapshotEntryDto(
+    val geoEntityId: String,
+    val iataCode: String,
+    val icaoCode: String? = null,
+    val name: String,
+    val cityName: String? = null,
+    val countryName: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val timeZoneId: String? = null,
+    val lifecycleStatus: String
+)
+
 @Serializable
 data class FlightSearchRequest(
     val originIata: String,
