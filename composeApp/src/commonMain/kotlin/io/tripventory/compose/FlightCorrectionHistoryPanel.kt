@@ -29,14 +29,30 @@ import kotlinx.coroutines.launch
 fun FlightCorrectionHistoryPanel(
     flightId: String,
     api: FlightApi,
-    strings: UiStrings
+    strings: UiStrings,
+    refreshKey: Long
 ) {
     var expanded by remember(flightId) { mutableStateOf(false) }
-    var loading by remember(flightId) { mutableStateOf(false) }
-    var loaded by remember(flightId) { mutableStateOf(false) }
-    var entries by remember(flightId) { mutableStateOf<List<FlightCorrectionHistoryEntryDto>>(emptyList()) }
-    var error by remember(flightId) { mutableStateOf(false) }
+    var loading by remember(flightId, refreshKey) { mutableStateOf(false) }
+    var loaded by remember(flightId, refreshKey) { mutableStateOf(false) }
+    var entries by remember(flightId, refreshKey) { mutableStateOf<List<FlightCorrectionHistoryEntryDto>>(emptyList()) }
+    var error by remember(flightId, refreshKey) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    fun loadHistory() {
+        if (loading) return
+        loading = true
+        error = false
+        scope.launch {
+            runCatching { api.flightCorrectionHistory(flightId) }
+                .onSuccess {
+                    entries = it
+                    loaded = true
+                }
+                .onFailure { error = true }
+            loading = false
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -45,19 +61,7 @@ fun FlightCorrectionHistoryPanel(
         TextButton(
             onClick = {
                 expanded = !expanded
-                if (expanded && !loaded && !loading) {
-                    loading = true
-                    error = false
-                    scope.launch {
-                        runCatching { api.flightCorrectionHistory(flightId) }
-                            .onSuccess {
-                                entries = it
-                                loaded = true
-                            }
-                            .onFailure { error = true }
-                        loading = false
-                    }
-                }
+                if (!expanded && !loaded && !loading) loadHistory()
             },
             modifier = Modifier.fillMaxWidth().testTag("flight-history-toggle-$flightId")
         ) {
@@ -80,11 +84,9 @@ fun FlightCorrectionHistoryPanel(
                         Text(strings.text(UiText.WORKING), style = MaterialTheme.typography.bodySmall)
                     }
                 } else if (error) {
-                    TextButton(onClick = {
-                        loaded = false
-                        expanded = false
-                        expanded = true
-                    }) { Text(strings.text(UiText.FLIGHT_HISTORY_ERROR)) }
+                    TextButton(onClick = ::loadHistory) {
+                        Text(strings.text(UiText.FLIGHT_HISTORY_ERROR))
+                    }
                 } else if (entries.isEmpty()) {
                     Text(
                         strings.text(UiText.FLIGHT_HISTORY_EMPTY),
