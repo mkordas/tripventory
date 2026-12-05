@@ -19,22 +19,20 @@ First-class information:
 
 Air-distance values must use a documented deterministic methodology. If based on airport coordinates, label them as estimates, not actual flown GPS distance. Never silently mix air distance with road, ferry, walking or GPS-track distance. Cancelled flights do not count as completed travel; planned and unconfirmed flights are visibly distinguished. Diverted flights use actual route data when available while preserving scheduled route for audit. Define and test the timezone policy for current-year aggregation.
 
-## Road trips are complementary
-Road trips are important for land-reached destinations, short local journeys and places such as San Marino, Andorra and Vatican City, where a flight record alone cannot establish the visit. They are a valuable capture feature, not the primary product identity.
+## Multi-mode transport activity capture
+Transport activities cover the ways a person moves through the world: car, motorcycle, campervan, train, bus, ferry, bicycle, walking, hiking and other supported modes. They are valuable independent timeline entries, not the primary product identity and not a mandatory container for flights or visits.
 
-Many users will install Tripventory after years of travelling and will not reconstruct every old road trip or import old GPX files. Missing historical road-trip data is normal:
-- Never make a zero road-trip distance the primary travel statistic or imply that the user has barely travelled.
-- Do not require users to record every trip or make GPS recording mandatory.
-- Road trips belong in a secondary dashboard section or dedicated destination.
-- Retrospective city entry is the simple historical flow; GPX import/export is an optional advanced path.
-- Keep road-trip distance separate from air-distance totals and distinguish straight-line city estimates from recorded GPS distance.
+Many users will install Tripventory after years of travelling and will not reconstruct every historical transport activity or import old GPX files. Missing historical transport data is normal:
+- Never make zero recorded non-flight distance the primary travel statistic or imply that the user has barely travelled.
+- Do not require users to record every journey or make GPS recording mandatory.
+- Transport-activity metrics belong in a secondary dashboard section or dedicated destination.
+- Retrospective entry of the main cities/stops in visited order is the simple historical flow; GPX import/export is an optional advanced path.
+- Keep non-flight transport distance separate from air-distance totals and distinguish straight-line city-stop estimates from GPS-recorded distance.
 
 ## Capture scope
-Exactly two road-trip capture flows:
-1. Retrospective entry of a trip that already happened by entering cities/stops in visited order.
-2. Explicit user-started GPS recording of the current trip on Android/iOS.
-
-Store the selected travel mode: car, motorcycle, campervan, train, bus, ferry, bicycle, walking, hiking or other.
+Two optional transport-activity capture flows:
+1. Retrospective entry of a completed activity by entering the main cities/stops in visited order and selecting its transport mode.
+2. Explicit user-started GPS recording of a current activity on Android/iOS, with a selected mode.
 
 There is no route planner, navigation, route optimization, route search or POI recommendation flow. GPS collection is never passive or always-on. Recording starts only after explicit user action and has a visible state.
 
