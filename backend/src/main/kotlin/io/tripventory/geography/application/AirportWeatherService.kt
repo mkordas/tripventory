@@ -3,38 +3,59 @@ package io.tripventory.geography.application
 import io.tripventory.geography.api.AirportWeatherResponse
 import io.tripventory.geography.domain.Airport
 import tools.jackson.databind.JsonNode
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
+import java.time.Clock
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
 @Service
-class AirportWeatherService(private val client: AviationWeatherClient) {
-    private data class Cached(val savedAt: Instant, val value: AirportWeatherResponse)
+class AirportWeatherService(
+    private val client: AviationWeatherClient,
+    private val clock: Clock = Clock.systemUTC()
+) {
+    @Autowired
+    constructor(client: AviationWeatherClient) : this(client, Clock.systemUTC())
+
+    private data class Cached(val expiresAt: Instant, val value: AirportWeatherResponse?)
+    private data class FetchResult(val value: AirportWeatherResponse?, val failed: Boolean)
+
     private val cache = ConcurrentHashMap<String, Cached>()
 
     fun current(airport: Airport): AirportWeatherResponse? {
         val station = airport.icaoCode ?: return null
-        val now = Instant.now()
+        val now = clock.instant()
         cache[station]?.let { cached ->
-            if (cached.savedAt.plusSeconds(300).isAfter(now)) return cached.value
+            if (cached.expiresAt.isAfter(now)) return cached.value
             cache.remove(station, cached)
         }
-        val value = runCatching { fetch(station) }.getOrNull() ?: return null
-        cache[station] = Cached(now, value)
+        val result = fetch(station)
+        val ttlSeconds = if (result.failed) 30L else 300L
+        cache[station] = Cached(now.plusSeconds(ttlSeconds), result.value)
         if (cache.size > 500) {
-            val cutoff = now.minusSeconds(600)
-            cache.entries.removeIf { it.value.savedAt.isBefore(cutoff) }
+            cache.entries.removeIf { !it.value.expiresAt.isAfter(now) }
         }
-        return value
+        return result.value
     }
 
-    private fun fetch(station: String): AirportWeatherResponse? {
-        val metar = runCatching { client.getArray("/api/data/metar", station) }.getOrNull()?.firstRecord()
-        val taf = runCatching { client.getArray("/api/data/taf", station) }.getOrNull()?.firstRecord()
-        if (metar == null && taf == null) return null
+    private fun fetch(station: String): FetchResult {
+        var anyFailed = false
+        val metar = try {
+            client.getArray("/api/data/metar", station)?.firstRecord()
+        } catch (_: Exception) {
+            anyFailed = true
+            null
+        }
+        val taf = try {
+            client.getArray("/api/data/taf", station)?.firstRecord()
+        } catch (_: Exception) {
+            anyFailed = true
+            null
+        }
+        if (metar == null && taf == null) return FetchResult(value = null, failed = anyFailed)
         val obsTime = metar?.path("obsTime")?.takeIf { it.isNumber }?.asLong()
             ?.let { runCatching { Instant.ofEpochSecond(it).toString() }.getOrNull() }
-        return AirportWeatherResponse(
+        val response = AirportWeatherResponse(
             observedAt = obsTime,
             temperatureC = metar?.numberOrNull("temp"),
             windDirectionDegrees = metar?.intOrNull("wdir"),
@@ -44,6 +65,7 @@ class AirportWeatherService(private val client: AviationWeatherClient) {
             metarRaw = metar?.textOrNull("rawOb"),
             tafRaw = taf?.textOrNull("rawTAF")
         )
+        return FetchResult(value = response, failed = false)
     }
 
     private fun JsonNode.firstRecord(): JsonNode? =

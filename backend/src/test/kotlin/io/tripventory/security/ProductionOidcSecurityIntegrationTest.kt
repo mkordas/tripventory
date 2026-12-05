@@ -65,6 +65,8 @@ class ProductionOidcSecurityIntegrationTest {
         val anonymous = get("/api/v1/flights")
         assertEquals(401, anonymous.statusCode())
         assertEquals(401, get("/api/v1/flights/statistics?timeZone=Europe/Warsaw").statusCode())
+        assertEquals(401, get("/api/v1/airports/directory?query=Krakow").statusCode())
+        assertEquals(401, get("/api/v1/airports/KRK").statusCode())
 
         val wrongIssuer = get("/api/v1/flights", "wrong-issuer-token")
         assertEquals(401, wrongIssuer.statusCode())
@@ -73,6 +75,8 @@ class ProductionOidcSecurityIntegrationTest {
 
         val first = get("/api/v1/flights", "user-a-token")
         val firstStats = get("/api/v1/flights/statistics?timeZone=Europe/Warsaw", "user-a-token")
+        val directoryAuth = get("/api/v1/airports/directory?query=Krakow", "user-a-token")
+        assertEquals(200, directoryAuth.statusCode(), directoryAuth.body())
         val sameGoogleAccountRepeatLogin = get("/api/v1/flights", "user-a-alternate-issuer-token")
         val second = get("/api/v1/flights", "user-b-token")
         assertEquals(200, first.statusCode(), first.body())

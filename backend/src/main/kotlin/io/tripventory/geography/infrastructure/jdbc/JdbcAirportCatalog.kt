@@ -9,31 +9,46 @@ import java.util.UUID
 
 @Repository
 class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
-    override fun findByIataCode(iataCode: String): Airport? = jdbc.query(
-        selectSql(LanguagePreferences.fromAcceptLanguage("en")) + " WHERE upper(trim(a.current_iata_code)) = ?",
-        { rs, _ -> mapAirport(rs) }, iataCode
-    ).firstOrNull()
+    override fun findByIataCode(iataCode: String): Airport? {
+        val language = LanguagePreferences.fromAcceptLanguage("en")
+        return jdbc.query(
+            selectSql() + " WHERE upper(trim(a.current_iata_code)) = ?",
+            { rs, _ -> mapAirport(rs) },
+            *languageParams(language),
+            iataCode
+        ).firstOrNull()
+    }
 
-    override fun findByIdentifier(identifier: String, languageTag: String): Airport? = jdbc.query(
-        selectSql(LanguagePreferences.fromAcceptLanguage(languageTag)) + """
-            WHERE upper(trim(a.current_iata_code)) = ?
-               OR upper(trim(a.current_icao_code)) = ?
-               OR upper(trim(a.source_ident)) = ?
-            ORDER BY CASE
-                WHEN upper(trim(a.current_iata_code)) = ? THEN 0
-                WHEN upper(trim(a.current_icao_code)) = ? THEN 1
-                ELSE 2
-            END
-            LIMIT 1
-        """.trimIndent(),
-        { rs, _ -> mapAirport(rs) }, identifier, identifier, identifier, identifier, identifier
-    ).firstOrNull()
+    override fun findByIdentifier(identifier: String, languageTag: String): Airport? {
+        val language = LanguagePreferences.fromAcceptLanguage(languageTag)
+        return jdbc.query(
+            selectSql() + "\n" + """
+                WHERE e.lifecycle_status IN ('ACTIVE', 'HISTORICAL', 'CLOSED')
+                  AND (
+                      upper(trim(a.current_iata_code)) = ?
+                      OR upper(trim(a.current_icao_code)) = ?
+                      OR upper(trim(a.source_ident)) = ?
+                  )
+                ORDER BY CASE
+                    WHEN upper(trim(a.current_iata_code)) = ? THEN 0
+                    WHEN upper(trim(a.current_icao_code)) = ? THEN 1
+                    ELSE 2
+                END,
+                CASE e.lifecycle_status WHEN 'ACTIVE' THEN 0 ELSE 1 END,
+                e.id
+                LIMIT 1
+            """.trimIndent(),
+            { rs, _ -> mapAirport(rs) },
+            *languageParams(language),
+            identifier, identifier, identifier, identifier, identifier
+        ).firstOrNull()
+    }
 
     override fun search(query: String, limit: Int, languageTag: String): List<Airport> {
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
         val pattern = "%$query%"
         return jdbc.query(
-            selectSql(language) + "\n" + """
+            selectSql() + "\n" + """
                  WHERE e.lifecycle_status IN ('ACTIVE', 'HISTORICAL', 'CLOSED')
                    AND (
                        e.canonical_name ILIKE ? OR a.current_iata_code ILIKE ? OR a.current_icao_code ILIKE ?
@@ -50,12 +65,19 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
                  LIMIT ?
             """.trimIndent(),
             { rs, _ -> mapAirport(rs) },
+            *languageParams(language),
             pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern,
             query, query, query, limit
         )
     }
 
-    private fun selectSql(language: LanguagePreferences) = """
+    private fun languageParams(language: LanguagePreferences): Array<Any> = arrayOf(
+        language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+        language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+        language.exactTag, language.baseTag, language.exactTag, language.baseTag
+    )
+
+    private fun selectSql() = """
         SELECT e.id, a.current_iata_code, a.current_icao_code,
                COALESCE(airport_label.name, e.canonical_name) AS canonical_name,
                COALESCE(city_label.name, city.canonical_name) AS city_name,
@@ -68,20 +90,20 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
           LEFT JOIN geo_entity country ON country.id = a.country_geo_entity_id
           LEFT JOIN LATERAL (
               SELECT n.name FROM geo_entity_name n
-               WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN ('${language.exactTag}', '${language.baseTag}', 'en')
-               ORDER BY CASE lower(n.language_tag) WHEN '${language.exactTag}' THEN 0 WHEN '${language.baseTag}' THEN 1 ELSE 2 END,
+               WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+               ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                         n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
           ) airport_label ON TRUE
           LEFT JOIN LATERAL (
               SELECT n.name FROM geo_entity_name n
-               WHERE n.geo_entity_id = city.id AND lower(n.language_tag) IN ('${language.exactTag}', '${language.baseTag}', 'en')
-               ORDER BY CASE lower(n.language_tag) WHEN '${language.exactTag}' THEN 0 WHEN '${language.baseTag}' THEN 1 ELSE 2 END,
+               WHERE n.geo_entity_id = city.id AND lower(n.language_tag) IN (?, ?, 'en')
+               ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                         n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
           ) city_label ON TRUE
           LEFT JOIN LATERAL (
               SELECT n.name FROM geo_entity_name n
-               WHERE n.geo_entity_id = country.id AND lower(n.language_tag) IN ('${language.exactTag}', '${language.baseTag}', 'en')
-               ORDER BY CASE lower(n.language_tag) WHEN '${language.exactTag}' THEN 0 WHEN '${language.baseTag}' THEN 1 ELSE 2 END,
+               WHERE n.geo_entity_id = country.id AND lower(n.language_tag) IN (?, ?, 'en')
+               ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                         n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
           ) country_label ON TRUE
     """.trimIndent()

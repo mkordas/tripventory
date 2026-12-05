@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.web.client.RestClient
+import java.time.Clock
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -19,7 +20,10 @@ import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 
 /** FIDS is optional. Missing provider data is not represented as an on-time flight board. */
-class AeroDataBoxAirportFlightBoardProvider(private val client: RestClient) : AirportFlightBoardProvider {
+class AeroDataBoxAirportFlightBoardProvider(
+    private val client: RestClient,
+    private val clock: Clock = Clock.systemUTC()
+) : AirportFlightBoardProvider {
     private data class CachedBoard(val savedAt: Instant, val value: AirportFlightBoardResponse)
     private val cache = ConcurrentHashMap<String, CachedBoard>()
 
@@ -27,13 +31,13 @@ class AeroDataBoxAirportFlightBoardProvider(private val client: RestClient) : Ai
         val code = airport.icaoCode ?: airport.iataCode ?: return null
         val codeType = if (airport.icaoCode != null) "icao" else "iata"
         val cacheKey = "$codeType:$code"
-        val nowInstant = Instant.now()
+        val nowInstant = clock.instant()
         cache[cacheKey]?.let { cached ->
             if (cached.savedAt.plusSeconds(45).isAfter(nowInstant)) return cached.value
             cache.remove(cacheKey, cached)
         }
         val zone = airport.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: return null
-        val now = LocalDateTime.now(zone)
+        val now = LocalDateTime.now(clock.withZone(zone))
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
         val from = now.minusHours(2).format(formatter)
         val to = now.plusHours(10).format(formatter)
@@ -91,6 +95,8 @@ class AeroDataBoxAirportFlightBoardProvider(private val client: RestClient) : Ai
             val estimated = airportSide.path("revisedTime").textOrNull("local")
                 ?: airportSide.path("estimatedTime").textOrNull("local")
             val number = item.textOrNull("number") ?: item.textOrNull("flightNumber") ?: return@mapNotNull null
+            val codeshareStatus = item.textOrNull("codeshareStatus")
+            val isCodeshare = codeshareStatus?.equals("IsCodeshared", ignoreCase = true) == true
             AirportBoardFlightResponse(
                 flightNumber = number,
                 airlineName = item.path("airline").textOrNull("name"),
@@ -103,13 +109,14 @@ class AeroDataBoxAirportFlightBoardProvider(private val client: RestClient) : Ai
                 terminal = airportSide.textOrNull("terminal"),
                 gate = airportSide.textOrNull("gate"),
                 status = item.textOrNull("status"),
-                delayMinutes = AirportDelayIndexCalculator.delayMinutes(scheduled, estimated)
+                delayMinutes = AirportDelayIndexCalculator.delayMinutes(scheduled, estimated),
+                isCodeshare = isCodeshare
             )
         }
     }
 
     private fun JsonNode.textOrNull(field: String): String? =
-        path(field).takeIf { !it.isMissingNode && !it.isNull }?.asText()?.takeIf(String::isNotBlank)
+        path(field).takeIf { !it.isMissingNode && !it.isNull && it.isValueNode }?.asText()?.takeIf(String::isNotBlank)
 }
 
 @Configuration

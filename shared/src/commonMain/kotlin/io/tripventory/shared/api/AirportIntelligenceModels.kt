@@ -64,7 +64,8 @@ data class AirportBoardFlightDto(
     val terminal: String? = null,
     val gate: String? = null,
     val status: String? = null,
-    val delayMinutes: Int? = null
+    val delayMinutes: Int? = null,
+    val isCodeshare: Boolean = false
 )
 
 @Serializable

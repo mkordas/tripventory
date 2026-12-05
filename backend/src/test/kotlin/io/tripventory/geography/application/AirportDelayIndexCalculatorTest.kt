@@ -51,10 +51,18 @@ class AirportDelayIndexCalculatorTest {
     }
 
     @Test
-    fun `computes positive delay and ignores early arrival`() {
+    fun `computes positive delay and ignores early arrival across ISO and space-separated timestamps`() {
         assertEquals(
             20,
             AirportDelayIndexCalculator.delayMinutes("2026-12-05T10:00", "2026-12-05T10:20")
+        )
+        assertEquals(
+            25,
+            AirportDelayIndexCalculator.delayMinutes("2026-12-05 10:00+01:00", "2026-12-05 10:25+01:00")
+        )
+        assertEquals(
+            90,
+            AirportDelayIndexCalculator.delayMinutes("2026-12-05 10:00+01:00", "2026-12-05 10:30Z")
         )
         assertEquals(
             0,
@@ -63,7 +71,32 @@ class AirportDelayIndexCalculatorTest {
         assertNull(AirportDelayIndexCalculator.delayMinutes("not-a-time", "2026-12-05T10:20"))
     }
 
-    private fun flight(number: String, status: String, delay: Int? = null) = AirportBoardFlightResponse(
+    @Test
+    fun `excludes codeshare marketing rows so one delayed flight does not inflate disruption metrics`() {
+        val result = AirportDelayIndexCalculator.calculate(
+            listOf(
+                flight("LO100", "DELAYED", 30, isCodeshare = false),
+                flight("LH5700", "DELAYED", 30, isCodeshare = true),
+                flight("UA9901", "DELAYED", 30, isCodeshare = true),
+                flight("BA200", "ON TIME", isCodeshare = false),
+                flight("KL400", "LANDED", isCodeshare = false),
+                flight("AF500", "ON TIME", isCodeshare = false)
+            )
+        )
+
+        assertEquals(4, result?.totalFlights)
+        assertEquals(1, result?.disruptedFlights)
+        assertEquals(25, result?.disruptedPercentage)
+        assertEquals("MODERATE", result?.level)
+        assertEquals(30, result?.averageDelayMinutes)
+    }
+
+    private fun flight(
+        number: String,
+        status: String,
+        delay: Int? = null,
+        isCodeshare: Boolean = false
+    ) = AirportBoardFlightResponse(
         flightNumber = number,
         airlineName = null,
         direction = "DEPARTURE",
@@ -74,6 +107,7 @@ class AirportDelayIndexCalculatorTest {
         terminal = null,
         gate = null,
         status = status,
-        delayMinutes = delay
+        delayMinutes = delay,
+        isCodeshare = isCodeshare
     )
 }

@@ -26,7 +26,7 @@ class AirportCatalogService(private val catalog: AirportCatalog) {
 
     fun requireByIdentifier(value: String, languageTag: String = "en"): Airport {
         val identifier = value.trim().uppercase()
-        require(identifier.matches(Regex("[A-Z0-9-]{2,12}"))) { "Airport identifier must be an IATA, ICAO or OurAirports code" }
+        require(identifier.matches(Regex("[A-Z0-9_-]{2,16}"))) { "Airport identifier must be an IATA, ICAO or OurAirports code" }
         return catalog.findByIdentifier(identifier, languageTag)
             ?: throw NotFoundException("Airport $identifier was not found in the Tripventory catalogue")
     }

@@ -103,6 +103,9 @@ object UiText {
     const val AIRPORT_TERMINAL = "airport.terminal"
     const val AIRPORT_GATE = "airport.gate"
     const val AIRPORT_UNKNOWN = "airport.unknown"
+    const val AIRPORT_STATUS_ACTIVE = "airport.status.active"
+    const val AIRPORT_STATUS_CLOSED = "airport.status.closed"
+    const val AIRPORT_STATUS_HISTORICAL = "airport.status.historical"
     const val DEPARTURE_DATE = "flight.departure_date"
     const val DATE_ISO = "date.iso"
     const val SEARCH_FLIGHTS = "flight.search"
@@ -616,13 +619,9 @@ class UiStrings(val language: UiLanguage) {
             UiText.AIRPORT_TERMINAL to "Terminal",
             UiText.AIRPORT_GATE to "Gate",
             UiText.AIRPORT_UNKNOWN to "Unknown",
-            UiText.AIRPORT_SEARCH to "Search city, airport or IATA code",
-            UiText.DESTINATION_AIRPORT to "Lotnisko przylotu", UiText.AIRPORT_SEARCH to "Szukaj miasta, lotniska lub kodu IATA", UiText.DEPARTURE_DATE to "Data wylotu",
-            UiText.SYNC_NOW to "Jetzt synchronisieren", UiText.FLIGHT_ADD to "Flug hinzufügen", UiText.FLIGHT_HELP to "Wähle Flughäfen und ein Datum aus und wähle anschließend deinen Flug.", UiText.ORIGIN_AIRPORT to "Abflughafen", UiText.DESTINATION_AIRPORT to "Zielflughafen", UiText.AIRPORT_SEARCH to "Stadt, Flughafen oder IATA-Code suchen", UiText.DEPARTURE_DATE to "Abflugdatum", UiText.SEARCH_FLIGHTS to "Flüge suchen", UiText.NO_FLIGHTS to "Keine passenden Flüge gefunden. Probiere ein anderes Datum oder eine andere Route.", UiText.MATCHING_FLIGHTS to "Passende Flüge", UiText.MY_FLIGHTS to "Meine Flüge", UiText.DISMISS to "Schließen",
-            UiText.SYNC_NOW to "Sincronizar ahora", UiText.FLIGHT_ADD to "Añadir un vuelo", UiText.FLIGHT_HELP to "Elige los aeropuertos, selecciona una fecha y escoge tu vuelo en los resultados.", UiText.ORIGIN_AIRPORT to "Aeropuerto de origen", UiText.DESTINATION_AIRPORT to "Aeropuerto de destino", UiText.AIRPORT_SEARCH to "Buscar ciudad, aeropuerto o código IATA", UiText.DEPARTURE_DATE to "Fecha de salida", UiText.SEARCH_FLIGHTS to "Buscar vuelos", UiText.NO_FLIGHTS to "No se encontraron vuelos. Prueba otra fecha o ruta.", UiText.MATCHING_FLIGHTS to "Vuelos coincidentes", UiText.MY_FLIGHTS to "Mis vuelos", UiText.DISMISS to "Cerrar",
-            UiText.SYNC_NOW to "Synchroniser", UiText.FLIGHT_ADD to "Ajouter un vol", UiText.FLIGHT_HELP to "Choisissez les aéroports, une date et un vol dans les résultats.", UiText.ORIGIN_AIRPORT to "Aéroport de départ", UiText.DESTINATION_AIRPORT to "Aéroport d’arrivée", UiText.AIRPORT_SEARCH to "Rechercher une ville, un aéroport ou un code IATA", UiText.DEPARTURE_DATE to "Date de départ", UiText.SEARCH_FLIGHTS to "Rechercher des vols", UiText.NO_FLIGHTS to "Aucun vol correspondant. Essayez une autre date ou un autre itinéraire.", UiText.MATCHING_FLIGHTS to "Vols correspondants", UiText.MY_FLIGHTS to "Mes vols", UiText.DISMISS to "Fermer",
-            UiText.SYNC_NOW to "Sincronizza ora", UiText.FLIGHT_ADD to "Aggiungi un volo", UiText.FLIGHT_HELP to "Scegli gli aeroporti, una data e il volo dai risultati.", UiText.ORIGIN_AIRPORT to "Aeroporto di partenza", UiText.DESTINATION_AIRPORT to "Aeroporto di arrivo", UiText.AIRPORT_SEARCH to "Cerca città, aeroporto o codice IATA", UiText.DEPARTURE_DATE to "Data di partenza", UiText.SEARCH_FLIGHTS to "Cerca voli", UiText.NO_FLIGHTS to "Nessun volo trovato. Prova un'altra data o tratta.", UiText.MATCHING_FLIGHTS to "Voli corrispondenti", UiText.MY_FLIGHTS to "I miei voli", UiText.DISMISS to "Chiudi",
-            UiText.SYNC_NOW to "Sincronizar agora", UiText.FLIGHT_ADD to "Adicionar voo", UiText.FLIGHT_HELP to "Escolha os aeroportos, selecione a data e escolha seu voo nos resultados.", UiText.ORIGIN_AIRPORT to "Aeroporto de origem", UiText.DESTINATION_AIRPORT to "Aeroporto de destino", UiText.AIRPORT_SEARCH to "Buscar cidade, aeroporto ou código IATA", UiText.DEPARTURE_DATE to "Data de partida", UiText.SEARCH_FLIGHTS to "Buscar voos", UiText.NO_FLIGHTS to "Nenhum voo encontrado. Tente outra data ou rota.", UiText.MATCHING_FLIGHTS to "Voos encontrados", UiText.MY_FLIGHTS to "Meus voos", UiText.DISMISS to "Fechar",
+            UiText.AIRPORT_STATUS_ACTIVE to "Active",
+            UiText.AIRPORT_STATUS_CLOSED to "Closed",
+            UiText.AIRPORT_STATUS_HISTORICAL to "Historical",
             UiText.DEPARTURE_DATE to "Departure date",
             UiText.DATE_ISO to "YYYY-MM-DD",
             UiText.SEARCH_FLIGHTS to "Search flights",
@@ -2307,7 +2306,10 @@ class UiStrings(val language: UiLanguage) {
                 UiText.AIRPORT_SOURCE_NOTE to "Źródło: {0} · aktualizacja {1}",
                 UiText.AIRPORT_TERMINAL to "Terminal",
                 UiText.AIRPORT_GATE to "Brama",
-                UiText.AIRPORT_UNKNOWN to "Nieznane"
+                UiText.AIRPORT_UNKNOWN to "Nieznane",
+                UiText.AIRPORT_STATUS_ACTIVE to "Czynne",
+                UiText.AIRPORT_STATUS_CLOSED to "Zamknięte",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Historyczne"
             ),
             "de" to mapOf(
                 UiText.AIRPORT_INTELLIGENCE to "Flughafeninformationen",
@@ -2340,7 +2342,10 @@ class UiStrings(val language: UiLanguage) {
                 UiText.AIRPORT_SOURCE_NOTE to "Quelle: {0} · aktualisiert {1}",
                 UiText.AIRPORT_TERMINAL to "Terminal",
                 UiText.AIRPORT_GATE to "Gate",
-                UiText.AIRPORT_UNKNOWN to "Unbekannt"
+                UiText.AIRPORT_UNKNOWN to "Unbekannt",
+                UiText.AIRPORT_STATUS_ACTIVE to "Aktiv",
+                UiText.AIRPORT_STATUS_CLOSED to "Geschlossen",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Historisch"
             ),
             "es" to mapOf(
                 UiText.AIRPORT_INTELLIGENCE to "Información del aeropuerto",
@@ -2373,7 +2378,10 @@ class UiStrings(val language: UiLanguage) {
                 UiText.AIRPORT_SOURCE_NOTE to "Fuente: {0} · actualizado {1}",
                 UiText.AIRPORT_TERMINAL to "Terminal",
                 UiText.AIRPORT_GATE to "Puerta",
-                UiText.AIRPORT_UNKNOWN to "Desconocido"
+                UiText.AIRPORT_UNKNOWN to "Desconocido",
+                UiText.AIRPORT_STATUS_ACTIVE to "Activo",
+                UiText.AIRPORT_STATUS_CLOSED to "Cerrado",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Histórico"
             ),
             "fr" to mapOf(
                 UiText.AIRPORT_INTELLIGENCE to "Informations sur l’aéroport",
@@ -2406,7 +2414,10 @@ class UiStrings(val language: UiLanguage) {
                 UiText.AIRPORT_SOURCE_NOTE to "Source : {0} · actualisé {1}",
                 UiText.AIRPORT_TERMINAL to "Terminal",
                 UiText.AIRPORT_GATE to "Porte",
-                UiText.AIRPORT_UNKNOWN to "Inconnu"
+                UiText.AIRPORT_UNKNOWN to "Inconnu",
+                UiText.AIRPORT_STATUS_ACTIVE to "Actif",
+                UiText.AIRPORT_STATUS_CLOSED to "Fermé",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Historique"
             ),
             "it" to mapOf(
                 UiText.AIRPORT_INTELLIGENCE to "Informazioni sull’aeroporto",
@@ -2439,7 +2450,10 @@ class UiStrings(val language: UiLanguage) {
                 UiText.AIRPORT_SOURCE_NOTE to "Fonte: {0} · aggiornato {1}",
                 UiText.AIRPORT_TERMINAL to "Terminal",
                 UiText.AIRPORT_GATE to "Gate",
-                UiText.AIRPORT_UNKNOWN to "Sconosciuto"
+                UiText.AIRPORT_UNKNOWN to "Sconosciuto",
+                UiText.AIRPORT_STATUS_ACTIVE to "Attivo",
+                UiText.AIRPORT_STATUS_CLOSED to "Chiuso",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Storico"
             ),
             "pt" to mapOf(
                 UiText.AIRPORT_INTELLIGENCE to "Informações do aeroporto",
@@ -2472,7 +2486,10 @@ class UiStrings(val language: UiLanguage) {
                 UiText.AIRPORT_SOURCE_NOTE to "Fonte: {0} · atualizado {1}",
                 UiText.AIRPORT_TERMINAL to "Terminal",
                 UiText.AIRPORT_GATE to "Portão",
-                UiText.AIRPORT_UNKNOWN to "Desconhecido"
+                UiText.AIRPORT_UNKNOWN to "Desconhecido",
+                UiText.AIRPORT_STATUS_ACTIVE to "Ativo",
+                UiText.AIRPORT_STATUS_CLOSED to "Fechado",
+                UiText.AIRPORT_STATUS_HISTORICAL to "Histórico"
             )
         )
 
@@ -2866,4 +2883,11 @@ fun localizedLocationError(strings: UiStrings, error: DeviceLocationError): Stri
     DeviceLocationError.LOCATION_PERMISSION_REVOKED -> UiText.GPS_PERMISSION_REVOKED
     DeviceLocationError.GPS_PROVIDER_UNAVAILABLE -> UiText.GPS_PROVIDER_UNAVAILABLE
     DeviceLocationError.PLATFORM_ERROR -> UiText.GPS_NATIVE_ERROR
+})
+
+fun localizedAirportLifecycleStatus(strings: UiStrings, status: String): String = strings.text(when (status.uppercase()) {
+    "ACTIVE" -> UiText.AIRPORT_STATUS_ACTIVE
+    "CLOSED" -> UiText.AIRPORT_STATUS_CLOSED
+    "HISTORICAL" -> UiText.AIRPORT_STATUS_HISTORICAL
+    else -> UiText.AIRPORT_UNKNOWN
 })

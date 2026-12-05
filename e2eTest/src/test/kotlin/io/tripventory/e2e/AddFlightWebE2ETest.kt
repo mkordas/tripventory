@@ -453,6 +453,21 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         assertTrue(documentWidth <= 390, "The shared UI must not overflow a 390px mobile viewport (document width: $documentWidth)")
     }
 
+    @Test
+    fun `airport directory search opens canonical airport profile cleanly`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Collect the world.").waitFor()
+        page.fillCompose("Search airports", "EPKK")
+
+        val krkResult = page.locator("#airport-result-KRK")
+        krkResult.waitFor()
+        krkResult.clickCompose()
+
+        page.getByText("Kraków John Paul II International Airport").first().waitFor()
+        page.getByText("Europe/Warsaw").first().waitFor()
+        page.getByText("No recent METAR or TAF is available for this airport.").waitFor()
+    }
+
 
 /**
  * Compose Web exposes accessibility/semantics nodes as DOM overlays while pointer input is
@@ -543,6 +558,7 @@ private fun Locator.containsActiveElement(): Boolean =
             "Actual departure UTC offset" -> "flight-actual-departure-offset"
             "Local arrival (YYYY-MM-DDTHH:MM:SS)" -> "flight-actual-arrival-local"
             "Actual arrival UTC offset" -> "flight-actual-arrival-offset"
+            "Search airports" -> "airport-search"
             else -> error("No stable Compose test tag mapped for field '$label'")
         }
         val field = locator("#$testTag")

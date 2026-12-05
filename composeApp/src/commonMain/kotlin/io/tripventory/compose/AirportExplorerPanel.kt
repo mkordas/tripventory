@@ -35,30 +35,30 @@ import io.tripventory.shared.api.AirportWeatherDto
 import kotlinx.coroutines.delay
 
 @Composable
-fun AirportExplorerPanel(api: AirportDirectoryApi) {
+fun AirportExplorerPanel(api: AirportDirectoryApi, accountNamespace: String = "local") {
     val strings = LocalUiStrings.current
     val uriHandler = LocalUriHandler.current
-    var query by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf(emptyList<AirportDirectoryItemDto>()) }
-    var selected by remember { mutableStateOf<AirportDirectoryItemDto?>(null) }
-    var profile by remember { mutableStateOf<AirportProfileDto?>(null) }
-    var selectedBoardTab by remember { mutableStateOf("DEPARTURES") }
-    var loading by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var query by remember(accountNamespace) { mutableStateOf("") }
+    var results by remember(accountNamespace) { mutableStateOf(emptyList<AirportDirectoryItemDto>()) }
+    var selected by remember(accountNamespace) { mutableStateOf<AirportDirectoryItemDto?>(null) }
+    var profile by remember(accountNamespace) { mutableStateOf<AirportProfileDto?>(null) }
+    var selectedBoardTab by remember(accountNamespace) { mutableStateOf("DEPARTURES") }
+    var loading by remember(accountNamespace) { mutableStateOf(false) }
+    var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(query, selected, api) {
+    LaunchedEffect(query, selected, api, accountNamespace) {
         if (selected != null || query.trim().length < 2) {
             results = emptyList()
         } else {
             delay(250)
             runCatching { api.searchDirectory(query.trim()) }
-                .onSuccess { results = it }
+                .onSuccess { results = it; message = null }
                 .onFailure { results = emptyList(); message = strings.text(UiText.AIRPORT_LOAD_FAILED) }
         }
     }
 
     val identifier = selected?.lookupIdentifier
-    LaunchedEffect(identifier, api) {
+    LaunchedEffect(identifier, api, accountNamespace) {
         if (identifier == null) {
             profile = null
             loading = false
@@ -116,7 +116,7 @@ fun AirportExplorerPanel(api: AirportDirectoryApi) {
             if (selected != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                     Text(strings.text(UiText.AIRPORT_PROFILE), fontWeight = FontWeight.SemiBold)
-                    TextButton(onClick = { selected = null; profile = null; query = "" }) {
+                    TextButton(onClick = { selected = null; profile = null; query = ""; message = null }) {
                         Text(strings.text(UiText.AIRPORT_BACK))
                     }
                 }
@@ -131,7 +131,7 @@ fun AirportExplorerPanel(api: AirportDirectoryApi) {
                     profile = current,
                     selectedBoardTab = selectedBoardTab,
                     onBoardTabChanged = { selectedBoardTab = it },
-                    onOpenUrl = { url -> runCatching { uriHandler.openUri(url) } }
+                    onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} }
                 )
             }
         }
@@ -165,7 +165,7 @@ private fun AirportProfileContent(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    listOfNotNull(airport.timeZoneId, airport.lifecycleStatus.lowercase()).joinToString(" · "),
+                    listOfNotNull(airport.timeZoneId, localizedAirportLifecycleStatus(strings, airport.lifecycleStatus)).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -255,7 +255,7 @@ private fun AirportProfileContent(
                         flights.take(30).forEach { flight -> AirportBoardFlightRow(flight) }
                     }
                     Text(
-                        strings.text(UiText.AIRPORT_SOURCE_NOTE, board.sourceCode, board.refreshedAt),
+                        strings.text(UiText.AIRPORT_SOURCE_NOTE, board.sourceCode, strings.dateTime(board.refreshedAt)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -283,12 +283,13 @@ private fun AirportWeatherCard(weather: AirportWeatherDto?) {
                 weather.temperatureC?.let { add("${strings.decimal(it, 0)}°C") }
                 weather.flightCategory?.let { add(it) }
                 if (weather.windSpeedKnots != null) {
-                    add("${strings.text(UiText.AIRPORT_WIND)} ${weather.windSpeedKnots} kt")
+                    val direction = weather.windDirectionDegrees?.let { "${it.toString().padStart(3, '0')}° " }.orEmpty()
+                    add("${strings.text(UiText.AIRPORT_WIND)} $direction${weather.windSpeedKnots} kt")
                 }
                 weather.visibilityStatuteMiles?.let { add("${strings.text(UiText.AIRPORT_VISIBILITY)} $it SM") }
             }
             Text(facts.ifEmpty { listOf(strings.text(UiText.AIRPORT_WEATHER_UNAVAILABLE)) }.joinToString(" · "))
-            weather.observedAt?.let { Text("${strings.text(UiText.AIRPORT_OBSERVED)} $it", style = MaterialTheme.typography.labelSmall) }
+            weather.observedAt?.let { Text("${strings.text(UiText.AIRPORT_OBSERVED)} ${strings.dateTime(it)}", style = MaterialTheme.typography.labelSmall) }
             weather.metarRaw?.let { Text("METAR · $it", style = MaterialTheme.typography.bodySmall) }
             weather.tafRaw?.let { Text("TAF · $it", style = MaterialTheme.typography.bodySmall) }
             Text("NOAA Aviation Weather", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

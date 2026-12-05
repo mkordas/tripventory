@@ -651,7 +651,6 @@ fun App(
                     }
                 }
                 if (selectedDestination == AppDestination.FLIGHTS) {
-                item { AirportExplorerPanel(activeAirportDirectoryApi) }
                 item {
                     Text(strings.text(UiText.FLIGHT_ADD), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                     Text(strings.text(UiText.FLIGHT_HELP), style = MaterialTheme.typography.bodyMedium)
@@ -770,6 +769,7 @@ fun App(
                         }
                     )
                 }
+                item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS) {
                     item {
