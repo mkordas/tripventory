@@ -357,3 +357,50 @@ data class CsvRowDecisionDto(val rowNumber: Int, val keep: Boolean)
 
 @Serializable
 data class CsvReviewRequestDto(val decisions: List<CsvRowDecisionDto>)
+
+@Serializable
+data class FlightTimelineProvenanceDto(
+    val scheduleSource: String,
+    val dataQualityLabel: String,
+    val actualDepartureSource: String? = null,
+    val actualArrivalSource: String? = null,
+    val aircraftSource: String? = null,
+    val actualDestinationSource: String? = null,
+    val manualCorrectionAt: String? = null
+)
+
+@Serializable
+data class FlightTimelineEntryDto(
+    val id: String,
+    val status: String,
+    val flightNumber: String,
+    val marketingCarrierCode: String? = null,
+    val operatingCarrierCode: String? = null,
+    val originIata: String,
+    val destinationIata: String,
+    val actualDestinationIata: String? = null,
+    val scheduledDeparture: FlightTimeDto,
+    val scheduledArrival: FlightTimeDto,
+    val actualDeparture: FlightTimeDto? = null,
+    val actualArrival: FlightTimeDto? = null,
+    val aircraftTypeCode: String? = null,
+    val actualAircraftRegistration: String? = null,
+    val effectiveDepartureDateLocal: String,
+    val provenance: FlightTimelineProvenanceDto,
+    val createdAt: String,
+    val rowVersion: Long = 0
+)
+
+@Serializable
+data class FlightTimelinePageDto(
+    val items: List<FlightTimelineEntryDto>,
+    val page: Int,
+    val pageSize: Int,
+    val totalCount: Long,
+    val hasNext: Boolean,
+    val timeZoneId: String,
+    val availableYears: List<Int> = emptyList(),
+    val availableAirlines: List<String> = emptyList(),
+    val availableAirports: List<String> = emptyList()
+)
+
