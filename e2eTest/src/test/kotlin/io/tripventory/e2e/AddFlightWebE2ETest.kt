@@ -500,7 +500,10 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
         page.getByText("Kraków John Paul II International Airport").first().waitFor()
         page.getByText("Europe/Warsaw").first().waitFor()
-        page.getByText("No recent METAR or TAF is available for this airport.").waitFor()
+        // The weather card sits below the fold; Compose only exposes it as visible once scrolled near the viewport.
+        val weatherUnavailable = page.getByText("No recent METAR or TAF is available for this airport.")
+        weatherUnavailable.scrollComposeIntoView()
+        weatherUnavailable.waitFor()
     }
 
 
