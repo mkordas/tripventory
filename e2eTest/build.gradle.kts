@@ -30,11 +30,17 @@ tasks.register<JavaExec>("installPlaywrightBrowsers") {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    val includeTagsProp = providers.environmentVariable("TRIPVENTORY_E2E_INCLUDE_TAGS").orElse("").get().trim()
+    useJUnitPlatform {
+        if (includeTagsProp.isNotEmpty()) {
+            includeTags(*includeTagsProp.split(",").map(String::trim).filter(String::isNotEmpty).toTypedArray())
+        }
+    }
     maxParallelForks = 1 // E2E tests share one local demo account; database reset is deliberately serial.
     systemProperty("junit.jupiter.execution.parallel.enabled", "false")
     val browser = providers.environmentVariable("TRIPVENTORY_E2E_BROWSER").orElse("chromium").get()
     inputs.property("e2eBrowser", browser)
+    inputs.property("e2eIncludeTags", includeTagsProp)
     systemProperty(
         "tripventory.web.baseUrl",
         providers.environmentVariable("TRIPVENTORY_WEB_BASE_URL").orElse("http://127.0.0.1:8080").get()

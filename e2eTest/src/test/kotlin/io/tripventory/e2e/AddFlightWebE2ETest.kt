@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
 import java.nio.file.Path
@@ -231,6 +232,19 @@ class AddFlightWebE2ETest {
     }
 
     @Test
+    @Tag("cross-browser")
+    fun `overview dashboard loads live summary and neutral transport invitation without errors`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Start your travel logbook").waitFor()
+        page.getByText("Air travel statistics").waitFor()
+        page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Optional · Separate from air distance").waitFor()
+        page.getByText("No transport activities recorded yet.", Page.GetByTextOptions().setExact(false)).waitFor()
+    }
+
+    @Test
+    @Tag("cross-browser")
     fun `road trip web surface is retrospective only and does not offer GPS recording`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Road trips", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -402,6 +416,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     }
 
     @Test
+    @Tag("cross-browser")
     fun `shared UI remains usable at a mobile viewport`() = withFailureArtifact {
         val artifacts = artifactsDirectory().resolve(currentTestName)
         runCatching {
