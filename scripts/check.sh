@@ -2,7 +2,7 @@
 # Quiet, token-efficient Gradle test runner.
 # Usage: scripts/check.sh <module> [test-filter]
 #   scripts/check.sh backend '*Dashboard*'   -> :backend:test --tests '*Dashboard*'
-#   scripts/check.sh shared                  -> :shared:allTests (KMP) or :shared:test
+#   scripts/check.sh shared                  -> :shared:jvmTest (fast; Wasm/iOS targets are left to CI)
 # Prints only a one-line verdict plus failures/compile errors (max 60 lines).
 # Set TASK=<gradle task> to override (e.g. TASK=compileKotlinWasmJs).
 set -u
@@ -18,7 +18,7 @@ module="${module#:}"
 
 task="${TASK:-test}"
 if [ -z "${TASK:-}" ] && [ "$module" = "shared" ]; then
-  task="allTests"
+  task="jvmTest"
 fi
 
 args=(":${module}:${task}" --quiet --console=plain --warning-mode=none)
