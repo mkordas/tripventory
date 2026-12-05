@@ -265,7 +265,7 @@ class AddFlightWebE2ETest {
     fun `CSV import visit history and dynamic collection progress form one travel data flow`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Places", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.selectPlacesTab("Import flight history")
+        page.selectPlacesTab("Import")
 
         val csv = """flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset
 AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europe/Berlin,+02:00
@@ -274,9 +274,9 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Preview CSV")).clickCompose()
         page.getByText("Row 2 · AB777 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.selectPlacesTab("Visit history")
+        page.selectPlacesTab("Visits")
         page.fillCompose("Search a city, attraction or place", "Paris")
-        page.selectPlacesTab("Import flight history")
+        page.selectPlacesTab("Import")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-csv-input")).hasText(csv.trim())
         page.getByText("Row 2 · AB777 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -294,7 +294,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Places I loved · 0/1 visited").waitFor()
         page.getByLabel("Not visited: Paris").waitFor()
 
-        page.selectPlacesTab("Visit history")
+        page.selectPlacesTab("Visits")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-place-search")).hasText("Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
@@ -314,7 +314,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `visiting a curated top sight updates Home World Collections progress cleanly`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Places", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.selectPlacesTab("Visit history")
+        page.selectPlacesTab("Visits")
 
         page.fillCompose("Search a city, attraction or place", "Colosseum")
         page.getByRole(
@@ -436,13 +436,14 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         val date = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Departure date").setExact(true))
         assertEquals(1, origin.count())
-        assertEquals(1, destination.count())
+        assertEquals(0, destination.count(), "Destination stays hidden until origin is entered")
         assertEquals(1, date.count())
         assertTrue(origin.isEditable, "Origin airport must be an editable control")
-        assertTrue(destination.isEditable, "Destination airport must be an editable control")
         assertTrue(date.isEnabled, "Departure date picker must be accessible")
 
         page.fillCompose("Origin airport", "KRK")
+        assertEquals(1, destination.count())
+        assertTrue(destination.isEditable, "Destination airport must be an editable control")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")

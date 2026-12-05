@@ -589,7 +589,7 @@ fun App(
         syncPendingMutations()
     }
 
-    androidx.compose.runtime.LaunchedEffect(state.selectedOrigin, state.selectedDestination, state.departureDate, state.canSearch) {
+    androidx.compose.runtime.LaunchedEffect(state.selectedOrigin, state.selectedDestination, state.departureDate) {
         if (state.canSearch) {
             executeSearch()
         }
