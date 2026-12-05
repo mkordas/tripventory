@@ -3,6 +3,7 @@ package io.tripventory.visits.api
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
+import io.tripventory.visits.application.VisitTimelineService
 import io.tripventory.visits.domain.VisitDatePrecision
 import io.tripventory.visits.domain.VisitSource
 import jakarta.validation.Valid
