@@ -450,3 +450,16 @@ data class DashboardSummaryDto(
     val hasTransportActivities: Boolean
         get() = totalRoadTrips > 0 || activeRecordings > 0
 }
+
+@Serializable
+data class SightCatalogItemDto(
+    val catalogEntryId: String,
+    val geoEntityId: String,
+    val rank: Int,
+    val categoryCode: String,
+    val name: String,
+    val countryName: String? = null,
+    val illustrationAssetKey: String? = null,
+    val shortDescription: String? = null,
+    val visited: Boolean
+)
