@@ -22,6 +22,7 @@ import io.tripventory.shared.api.DashboardSummaryDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
 import io.tripventory.shared.api.FlightCorrectionRequestDto
+import io.tripventory.shared.api.FlightCorrectionHistoryEntryDto
 import io.tripventory.shared.api.FlightSearchRequest
 import io.tripventory.shared.api.FlightStatisticsDto
 import io.tripventory.shared.api.FlightTimelinePageDto
@@ -45,6 +46,7 @@ interface FlightApi {
     suspend fun flightStatistics(timeZoneId: String? = null, year: Int? = null): FlightStatisticsDto
     suspend fun dashboardSummary(timeZoneId: String? = null, year: Int? = null): DashboardSummaryDto
     suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto)
+    suspend fun flightCorrectionHistory(flightId: String): List<FlightCorrectionHistoryEntryDto> = emptyList()
 }
 
 fun interface AccessTokenProvider {
@@ -147,6 +149,13 @@ class KtorFlightApi(
             header(HttpHeaders.AcceptLanguage, languageTag)
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
             year?.let { parameter("year", it) }
+        }.body()
+    }
+
+    override suspend fun flightCorrectionHistory(flightId: String): List<FlightCorrectionHistoryEntryDto> = call { token ->
+        http.get("$baseUrl/api/v1/flights/$flightId/history") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            header(HttpHeaders.AcceptLanguage, languageTag)
         }.body()
     }
 
