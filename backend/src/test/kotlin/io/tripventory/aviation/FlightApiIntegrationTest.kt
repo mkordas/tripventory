@@ -23,10 +23,8 @@ import io.tripventory.identity.infrastructure.jdbc.OidcIdentityRepository
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
-import org.testcontainers.postgresql.PostgreSQLContainer
-import org.testcontainers.junit.jupiter.Container
+import io.tripventory.testing.SharedPostgisContainer
 import org.testcontainers.junit.jupiter.Testcontainers
-import org.testcontainers.utility.DockerImageName
 import java.net.URI
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -1074,20 +1072,12 @@ TV2005,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
     )
 
     companion object {
-        @field:Container
-        @JvmField
-        val postgis: PostgreSQLContainer = PostgreSQLContainer(
-            DockerImageName.parse("postgis/postgis:18-3.7").asCompatibleSubstituteFor("postgres")
-        ).withDatabaseName("tripventory_test")
-            .withUsername("tripventory")
-            .withPassword("tripventory-test")
-
         @JvmStatic
         @DynamicPropertySource
         fun databaseProperties(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url", postgis::getJdbcUrl)
-            registry.add("spring.datasource.username", postgis::getUsername)
-            registry.add("spring.datasource.password", postgis::getPassword)
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
     }
 }

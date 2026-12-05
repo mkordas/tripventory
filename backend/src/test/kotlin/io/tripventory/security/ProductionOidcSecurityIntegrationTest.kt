@@ -22,10 +22,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
-import org.testcontainers.junit.jupiter.Container
+import io.tripventory.testing.SharedPostgisContainer
 import org.testcontainers.junit.jupiter.Testcontainers
-import org.testcontainers.postgresql.PostgreSQLContainer
-import org.testcontainers.utility.DockerImageName
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import java.net.URI
@@ -688,20 +686,12 @@ class ProductionOidcSecurityIntegrationTest {
     companion object {
         private const val ISSUER = "https://accounts.google.com"
 
-        @field:Container
-        @JvmField
-        val postgis: PostgreSQLContainer = PostgreSQLContainer(
-            DockerImageName.parse("postgis/postgis:18-3.7").asCompatibleSubstituteFor("postgres")
-        ).withDatabaseName("tripventory_security_test")
-            .withUsername("tripventory")
-            .withPassword("tripventory-test")
-
         @JvmStatic
         @DynamicPropertySource
         fun properties(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url", postgis::getJdbcUrl)
-            registry.add("spring.datasource.username", postgis::getUsername)
-            registry.add("spring.datasource.password", postgis::getPassword)
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_security_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
             registry.add("tripventory.security.google.allowed-issuers") { "https://accounts.google.com,accounts.google.com" }
             registry.add("tripventory.security.google.allowed-audiences") { "tripventory-web-client.apps.googleusercontent.com" }
             registry.add("tripventory.security.google.jwks-uri") { "https://www.googleapis.com/oauth2/v3/certs" }

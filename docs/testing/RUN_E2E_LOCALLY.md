@@ -9,11 +9,13 @@
 
 ## One-command workflow
 
-The repository exposes a single Gradle entry point that starts all local services, installs the pinned browser and runs the suite:
+The repository exposes a single Gradle entry point that starts PostGIS in the background, builds the backend `bootJar` and Compose Wasm development distribution in a single Gradle invocation, serves them with `java -jar` and JDK 21's `jwebserver`, installs the pinned browser, and runs the suite:
 
 ```bash
 ./gradlew runLocalWebE2E
 ```
+
+CI (or repeated local runs) can also pass prebuilt artifacts via `TRIPVENTORY_BACKEND_JAR` and `TRIPVENTORY_WEB_DIST_DIR` to skip recompiling the backend and Wasm bundle.
 
 The rest of this guide describes the equivalent manual steps.
 

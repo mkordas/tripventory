@@ -116,6 +116,7 @@ if [[ ! -x "$GRADLE_BIN" ]]; then
   rm -rf "$INSTALL_DIR"
   mv "$TMP_DIR/gradle-$GRADLE_VERSION" "$INSTALL_DIR"
   rmdir "$TMP_DIR" 2>/dev/null || true
+  rm -f "$ARCHIVE"
 fi
 
 exec "$GRADLE_BIN" "$@"

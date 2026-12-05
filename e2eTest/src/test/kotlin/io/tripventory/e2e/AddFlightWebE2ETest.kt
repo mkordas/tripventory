@@ -523,16 +523,25 @@ private fun Locator.containsActiveElement(): Boolean =
         val field = locator("#$testTag")
         val expected = value.trim()
         for (attempt in 1..3) {
+            if (field.textContent().orEmpty().trim() == expected) return
             field.clickCompose()
             evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             if (field.textContent().orEmpty().isNotEmpty()) {
                 keyboard().press("Control+A")
+                // WebKit replaces the selection on insertText; an explicit Backspace there desyncs Compose state.
+                if (context().browser()?.browserType()?.name() != "webkit") {
+                    keyboard().press("Backspace")
+                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    // Clearing can recompose the field (e.g. dropping stale search results) and lose focus on Firefox.
+                    field.clickCompose()
+                }
+                evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             }
             keyboard().insertText(value)
             val synced = runCatching {
                 com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(
                     expected,
-                    com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(2000.0)
+                    com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(3000.0)
                 )
             }.isSuccess
             if (synced) return

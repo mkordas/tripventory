@@ -13,8 +13,8 @@ services:
       - tripventory-postgres:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tripventory -d tripventory"]
-      interval: 5s
+      interval: 1s
       timeout: 3s
-      retries: 20
+      retries: 60
 volumes:
   tripventory-postgres:

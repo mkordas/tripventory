@@ -18,11 +18,12 @@ allprojects {
 
 tasks.register("verifyKotlinOnly") {
     group = "verification"
+    val forbiddenSources = layout.projectDirectory.asFileTree.matching {
+        include("**/*.java", "**/*.ts", "**/*.tsx", "**/pom.xml")
+        exclude("**/build/**", "**/.gradle/**")
+    }
     doLast {
-        val forbidden = fileTree(rootDir) {
-            include("**/*.java", "**/*.ts", "**/*.tsx", "**/pom.xml")
-            exclude("**/build/**", "**/.gradle/**")
-        }.files
+        val forbidden = forbiddenSources.files
         check(forbidden.isEmpty()) { "Unexpected non-Kotlin product source/build files: $forbidden" }
     }
 }

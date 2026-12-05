@@ -164,7 +164,7 @@ A PR that changes the first Add Flight slice must pass:
 ./gradlew runLocalWebE2E            # Docker + Playwright browser required
 ```
 
-`runLocalWebE2E` starts PostGIS, the local backend and the Compose Web dev server before invoking Playwright. The local backend exposes `POST /__test/reset` only while the `local` profile is enabled; the Playwright runner calls it before each test to guarantee isolation. Use `docs/testing/RUN_E2E_LOCALLY.md`.
+`runLocalWebE2E` starts PostGIS, the local backend `bootJar`, and the built Compose Wasm distribution before invoking Playwright. The local backend exposes `POST /__test/reset` only while the `local` profile is enabled; the Playwright runner calls it before each test to guarantee isolation. Use `docs/testing/RUN_E2E_LOCALLY.md`.
 
 Coverage is measured with Kover. Coverage percentages are diagnostic and should not be gamed with trivial assertions. Before setting hard percentage gates, establish a stable baseline for domain/application code and exclude generated/adapter code deliberately.
 
