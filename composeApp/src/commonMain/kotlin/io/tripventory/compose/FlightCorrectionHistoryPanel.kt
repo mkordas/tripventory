@@ -34,10 +34,10 @@ fun FlightCorrectionHistoryPanel(
     refreshKey: Long
 ) {
     var expanded by remember(flightId) { mutableStateOf(false) }
-    var loading by remember(flightId) { mutableStateOf(false) }
-    var loaded by remember(flightId) { mutableStateOf(false) }
-    var entries by remember(flightId) { mutableStateOf<List<FlightCorrectionHistoryEntryDto>>(emptyList()) }
-    var error by remember(flightId) { mutableStateOf(false) }
+    var loading by remember(flightId, refreshKey) { mutableStateOf(false) }
+    var loaded by remember(flightId, refreshKey) { mutableStateOf(false) }
+    var entries by remember(flightId, refreshKey) { mutableStateOf<List<FlightCorrectionHistoryEntryDto>>(emptyList()) }
+    var error by remember(flightId, refreshKey) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun loadHistory() {
@@ -56,8 +56,7 @@ fun FlightCorrectionHistoryPanel(
     }
 
     LaunchedEffect(flightId, refreshKey) {
-        if (expanded) {
-            loaded = false
+        if (expanded && !loaded && !loading) {
             loadHistory()
         }
     }
@@ -70,7 +69,6 @@ fun FlightCorrectionHistoryPanel(
             onClick = {
                 val opening = !expanded
                 expanded = opening
-                if (opening && !loaded && !loading) loadHistory()
             },
             modifier = Modifier.fillMaxWidth().testTag("flight-history-toggle-$flightId")
         ) {
