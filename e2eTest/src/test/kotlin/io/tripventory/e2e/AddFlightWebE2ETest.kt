@@ -251,7 +251,7 @@ class AddFlightWebE2ETest {
     fun `road trip web surface is retrospective only and does not offer GPS recording`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("No route planning or navigation.").first().waitFor()
+        page.getByText("GPS capture is available in the Android and iOS apps. Use the web app to add trips you have already taken.").first().waitFor()
         val recordButton = page.getByRole(
             com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Record GPS track")
@@ -556,7 +556,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         // own scroll surface. Scrolling the document itself would hide the Compose canvas.
         val origin = page.getByLabel("Origin airport")
         origin.waitFor()
-        val departureDate = page.getByLabel("Departure date")
+        val departureDate = page.locator("#departure-date-field")
         departureDate.waitFor()
         assertTrue(origin.isVisible, "Origin airport must be visible at a mobile viewport")
         assertTrue(departureDate.isVisible, "Departure date must be visible at a mobile viewport")
