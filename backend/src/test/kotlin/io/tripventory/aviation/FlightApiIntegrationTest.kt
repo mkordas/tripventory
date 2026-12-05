@@ -816,8 +816,18 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals(200, completed.statusCode(), completed.body())
         val source = jdbc.queryForObject("SELECT actual_departure_source FROM flight_activity WHERE activity_id = ?", String::class.java, UUID.fromString(flightId))
         assertEquals("MANUAL_USER", source)
+        val history = get("/api/v1/flights/$flightId/history")
+        assertEquals(200, history.statusCode(), history.body())
+        val historyJson = tools.jackson.databind.ObjectMapper().readTree(history.body())
+        assertEquals(1, historyJson.size())
+        assertEquals("MANUAL_USER", historyJson[0]["source"].asText())
+        assertTrue(historyJson[0]["changedFields"].asText().contains("status"))
+        assertTrue(historyJson[0]["newValues"].asText().contains("COMPLETED"))
+
         val terminalChange = postPatch("/api/v1/flights/$flightId", """{"expectedVersion":1,"status":"PLANNED"}""")
         assertEquals(409, terminalChange.statusCode())
+        assertEquals(1, tools.jackson.databind.ObjectMapper().readTree(get("/api/v1/flights/$flightId/history").body()).size())
+        assertEquals(404, get("/api/v1/flights/99999999-9999-4999-8999-999999999999/history").statusCode())
     }
 
     @Test
