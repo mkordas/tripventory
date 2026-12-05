@@ -22,9 +22,7 @@ class AirportController(
         @RequestParam query: String,
         @RequestParam(defaultValue = "12") limit: Int,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ): List<AirportResponse> = airports.search(query, limit, acceptLanguage ?: "en")
-        // Flight endpoints require a current IATA code. The directory below intentionally does not.
-        .filter { !it.iataCode.isNullOrBlank() }
+    ): List<AirportResponse> = airports.searchIataAirports(query, limit, acceptLanguage ?: "en")
         .map { it.toResponse() }
 
     @GetMapping("/directory")

@@ -34,6 +34,9 @@ class AirportWeatherService(
         cache[station] = Cached(now.plusSeconds(ttlSeconds), result.value)
         if (cache.size > 500) {
             cache.entries.removeIf { !it.value.expiresAt.isAfter(now) }
+            if (cache.size > 500) {
+                cache.entries.minByOrNull { it.value.expiresAt }?.key?.let(cache::remove)
+            }
         }
         return result.value
     }

@@ -77,10 +77,16 @@ class AirportIntelligenceIntegrationTest {
         )
         assertEquals(firstId, secondId, "Re-importing the same OurAirports source row must preserve canonical geo_entity_id")
 
-        // Flight autocomplete (/api/v1/airports) remains strictly IATA-only.
+        // Flight autocomplete (/api/v1/airports) remains strictly IATA-only before LIMIT applies.
         val flightAutocomplete = get("/api/v1/airports?query=Pobiednik")
         assertEquals(200, flightAutocomplete.statusCode())
         assertEquals("[]", flightAutocomplete.body())
+
+        val iataBeforeLimit = get("/api/v1/airports?query=Krak%C3%B3w&limit=1")
+        assertEquals(200, iataBeforeLimit.statusCode())
+        val krkLimited = objectMapper.readTree(iataBeforeLimit.body())
+        assertEquals(1, krkLimited.size())
+        assertEquals("KRK", krkLimited[0].path("iataCode").asText())
 
         // Global directory includes aerodromes without IATA code.
         val directoryResponse = get("/api/v1/airports/directory?query=Pobiednik")
@@ -132,7 +138,7 @@ class AirportIntelligenceIntegrationTest {
             val server = MockRestServiceServer.bindTo(builder).ignoreExpectOrder(true).build()
             server.expect(org.springframework.test.web.client.ExpectedCount.manyTimes(), anything())
                 .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON))
-            return AviationWeatherClient(builder.build())
+            return io.tripventory.geography.infrastructure.weather.NoaaAviationWeatherClient(builder.build())
         }
     }
 

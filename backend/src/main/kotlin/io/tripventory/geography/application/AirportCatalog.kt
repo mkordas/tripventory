@@ -8,6 +8,9 @@ interface AirportCatalog {
     fun findByIataCode(iataCode: String): Airport?
     fun search(query: String, limit: Int, languageTag: String = "en"): List<Airport>
 
+    fun searchIata(query: String, limit: Int, languageTag: String = "en"): List<Airport> =
+        search(query, limit, languageTag).filter { !it.iataCode.isNullOrBlank() }
+
     fun findByIdentifier(identifier: String, languageTag: String = "en"): Airport? =
         search(identifier, 20, languageTag).firstOrNull {
             it.iataCode?.equals(identifier, true) == true ||
@@ -35,5 +38,11 @@ class AirportCatalogService(private val catalog: AirportCatalog) {
         require(query.isNotBlank()) { "Airport search query must not be blank" }
         require(limit in 1..100) { "Limit must be between 1 and 100" }
         return catalog.search(query.trim(), limit, languageTag)
+    }
+
+    fun searchIataAirports(query: String, limit: Int = 12, languageTag: String = "en"): List<Airport> {
+        require(query.isNotBlank()) { "Airport search query must not be blank" }
+        require(limit in 1..100) { "Limit must be between 1 and 100" }
+        return catalog.searchIata(query.trim(), limit, languageTag)
     }
 }

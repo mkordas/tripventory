@@ -44,12 +44,19 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
         ).firstOrNull()
     }
 
-    override fun search(query: String, limit: Int, languageTag: String): List<Airport> {
+    override fun search(query: String, limit: Int, languageTag: String): List<Airport> =
+        searchInternal(query, limit, languageTag, iataOnly = false)
+
+    override fun searchIata(query: String, limit: Int, languageTag: String): List<Airport> =
+        searchInternal(query, limit, languageTag, iataOnly = true)
+
+    private fun searchInternal(query: String, limit: Int, languageTag: String, iataOnly: Boolean): List<Airport> {
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
         val pattern = "%$query%"
         return jdbc.query(
             selectSql() + "\n" + """
                  WHERE e.lifecycle_status IN ('ACTIVE', 'HISTORICAL', 'CLOSED')
+                   AND (? = FALSE OR a.current_iata_code IS NOT NULL)
                    AND (
                        e.canonical_name ILIKE ? OR a.current_iata_code ILIKE ? OR a.current_icao_code ILIKE ?
                        OR a.source_ident ILIKE ?
@@ -66,6 +73,7 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
             """.trimIndent(),
             { rs, _ -> mapAirport(rs) },
             *languageParams(language),
+            iataOnly,
             pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern,
             query, query, query, limit
         )

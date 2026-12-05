@@ -56,6 +56,9 @@ class AeroDataBoxAirportFlightBoardProvider(
         if (cache.size > 500) {
             val cutoff = nowInstant.minusSeconds(600)
             cache.entries.removeIf { it.value.savedAt.isBefore(cutoff) }
+            if (cache.size > 500) {
+                cache.entries.minByOrNull { it.value.savedAt }?.key?.let(cache::remove)
+            }
         }
         return board
     }

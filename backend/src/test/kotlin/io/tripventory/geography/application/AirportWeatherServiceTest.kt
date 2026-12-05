@@ -1,6 +1,7 @@
 package io.tripventory.geography.application
 
 import io.tripventory.geography.domain.Airport
+import io.tripventory.geography.infrastructure.weather.NoaaAviationWeatherClient
 import org.springframework.http.MediaType
 import org.springframework.test.web.client.ExpectedCount
 import org.springframework.test.web.client.MockRestServiceServer
@@ -51,7 +52,7 @@ class AirportWeatherServiceTest {
             )
 
         val clock = MutableClock(Instant.parse("2026-12-05T14:05:00Z"))
-        val service = AirportWeatherService(AviationWeatherClient(builder.build()), clock)
+        val service = AirportWeatherService(NoaaAviationWeatherClient(builder.build()), clock)
 
         val first = service.current(krk)
         val cached = service.current(krk)
@@ -77,7 +78,7 @@ class AirportWeatherServiceTest {
             .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON))
 
         val clock = MutableClock(Instant.parse("2026-12-05T14:05:00Z"))
-        val service = AirportWeatherService(AviationWeatherClient(builder.build()), clock)
+        val service = AirportWeatherService(NoaaAviationWeatherClient(builder.build()), clock)
 
         assertNull(service.current(krk))
         clock.advanceSeconds(120)
@@ -100,7 +101,7 @@ class AirportWeatherServiceTest {
             .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON))
 
         val clock = MutableClock(Instant.parse("2026-12-05T14:05:00Z"))
-        val service = AirportWeatherService(AviationWeatherClient(builder.build()), clock)
+        val service = AirportWeatherService(NoaaAviationWeatherClient(builder.build()), clock)
 
         assertNull(service.current(krk))
         clock.advanceSeconds(10)
@@ -115,7 +116,7 @@ class AirportWeatherServiceTest {
     fun `returns null immediately when airport has no ICAO station code`() {
         val builder = RestClient.builder().baseUrl("https://aviationweather.gov")
         val server = MockRestServiceServer.bindTo(builder).build()
-        val service = AirportWeatherService(AviationWeatherClient(builder.build()))
+        val service = AirportWeatherService(NoaaAviationWeatherClient(builder.build()))
         assertNull(service.current(krk.copy(icaoCode = null)))
         server.verify()
     }

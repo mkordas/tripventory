@@ -23,4 +23,4 @@ Implemented test coverage across the stack:
   - Ktor `MockEngine` contract tests and `Accept-Language` header propagation;
   - Playwright Web E2E directory search (`EPKK`) opening the canonical `KRK` airport profile.
 
-Required CI remains the repository's full matrix: `verifyJvm`, Android build/instrumentation, iOS framework/XCUITest and Chromium/Firefox/WebKit E2E. The FIDS adapter is disabled by default (`tripventory.flight-board.aerodatabox.enabled=false`) and its live response coverage must be verified with a configured vendor key and licence before enabling in production.
+Required CI remains the repository's full matrix: `verifyJvm`, Android build/instrumentation, iOS framework/XCUITest and Chromium/Firefox/WebKit E2E. The FIDS adapter is disabled by default (`tripventory.flight.aerodatabox.enabled=false`) and its live response coverage must be verified with a configured vendor key and licence before enabling in production.
