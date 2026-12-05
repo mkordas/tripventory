@@ -51,7 +51,7 @@ private fun flagFor(alpha2:String?):String {
  val code=alpha2?.uppercase()?.takeIf { it.length==2 } ?: return "🏳️"
  return code.map { c -> (0x1F1E6 + c.code - 65).let { cp ->
   val v=cp-0x10000
-  String(charArrayOf((0xD800+(v shr 10)).toChar(),(0xDC00+(v and 0x3FF)).toChar()))
+  charArrayOf((0xD800+(v shr 10)).toChar(),(0xDC00+(v and 0x3FF)).toChar()).concatToString()
  } }.joinToString("")
 }
 
