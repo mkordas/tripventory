@@ -17,6 +17,7 @@ import io.tripventory.shared.domain.FlightDetailMoment
 import io.tripventory.shared.domain.FlightDetailRow
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.flightDetailRows
+import kotlin.time.Instant
 
 /** Scheduled versus actual values with the source of every actual value. */
 @Composable
@@ -26,7 +27,7 @@ fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier:
         rows.forEach { row -> FlightDetailRowView(flight.id, row, strings) }
         flight.manualCorrectionAt?.let {
             Text(
-                strings.text(UiText.FLIGHT_DETAIL_CORRECTED_AT, strings.dateTime(it.removeSuffix("Z").substringBefore('.')) + " UTC"),
+                strings.text(UiText.FLIGHT_DETAIL_CORRECTED_AT, strings.dateTime(utcWallClock(it))),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("flight-detail-corrected-${flight.id}")
@@ -42,7 +43,9 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
         Text(strings.text(row.field.labelKey()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ValueColumn(strings.text(UiText.FLIGHT_DETAIL_SCHEDULED), row.scheduledMoment?.format(strings) ?: row.scheduledText, strings, Modifier.weight(1f))
-            ValueColumn(strings.text(UiText.FLIGHT_DETAIL_ACTUAL), row.actualMoment?.format(strings) ?: row.actualText, strings, Modifier.weight(1f))
+            if (row.showActual) {
+                ValueColumn(strings.text(UiText.FLIGHT_DETAIL_ACTUAL), row.actualMoment?.format(strings) ?: row.actualText, strings, Modifier.weight(1f))
+            }
         }
         row.source?.let { source ->
             Text(
@@ -81,3 +84,7 @@ private fun sourceKey(source: String): String? = when (source) {
     "MANUAL_USER" -> UiText.FLIGHT_SOURCE_MANUAL_USER
     else -> null
 }
+
+/** Normalizes any ISO-8601 instant (Z or offset form) to a UTC wall-clock string; unparseable input is shown as received. */
+private fun utcWallClock(instant: String): String =
+    runCatching { Instant.parse(instant).toString().removeSuffix("Z").substringBefore('.') }.getOrDefault(instant)

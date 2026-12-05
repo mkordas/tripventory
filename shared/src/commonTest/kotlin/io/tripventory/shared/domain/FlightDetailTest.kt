@@ -20,7 +20,7 @@ class FlightDetailTest {
 
         assertEquals(FlightDetailMoment("2027-06-15T06:30:00", "Europe/Warsaw"), rows.getValue(FlightDetailField.DEPARTURE).scheduledMoment)
         assertEquals("A320", rows.getValue(FlightDetailField.AIRCRAFT).scheduledText)
-        assertEquals("FRA", rows.getValue(FlightDetailField.DESTINATION).scheduledText)
+        assertNull(rows[FlightDetailField.DESTINATION], "the destination only matters after a diversion")
         assertTrue(rows.values.none { it.hasActual }, "no actual value may appear before one is recorded")
         assertTrue(rows.values.all { it.source == null })
     }
@@ -41,8 +41,24 @@ class FlightDetailTest {
         assertEquals("PROVIDER", rows.getValue(FlightDetailField.AIRCRAFT).source)
         assertEquals("D-ABCD", rows.getValue(FlightDetailField.AIRCRAFT).actualText)
         assertEquals("+02:00", rows.getValue(FlightDetailField.DEPARTURE).actualMoment?.utcOffset)
+        assertNull(rows[FlightDetailField.DESTINATION], "an on-route completed flight must not show a missing destination")
+    }
+
+    @Test
+    fun `diverted flight keeps the destination row even before the actual airport is recorded`() {
+        val rows = flightDetailRows(planned.copy(status = "DIVERTED")).associateBy { it.field }
+
+        assertEquals("FRA", rows.getValue(FlightDetailField.DESTINATION).scheduledText)
         assertFalse(rows.getValue(FlightDetailField.DESTINATION).hasActual)
-        assertNull(rows.getValue(FlightDetailField.DESTINATION).source)
+    }
+
+    @Test
+    fun `cancelled flight hides every actual column`() {
+        val rows = flightDetailRows(planned.copy(status = "CANCELLED"))
+
+        assertTrue(rows.isNotEmpty())
+        assertTrue(rows.none { it.showActual })
+        assertTrue(rows.all { it.scheduledMoment != null || it.scheduledText != null })
     }
 
     @Test

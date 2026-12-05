@@ -146,6 +146,28 @@ class FlightApiIntegrationTest {
     }
 
     @Test
+    fun `browser GET preflight for flight detail allows the configured origin and Authorization header only`() {
+        fun preflight(origin: String) = client.send(
+            HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights/${UUID.randomUUID()}"))
+                .timeout(Duration.ofSeconds(5))
+                .header("Origin", origin)
+                .header("Access-Control-Request-Method", "GET")
+                .header("Access-Control-Request-Headers", "authorization")
+                .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+
+        val allowed = preflight("http://127.0.0.1:8080")
+        assertEquals(200, allowed.statusCode())
+        assertEquals("http://127.0.0.1:8080", allowed.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+        assertTrue(allowed.headers().firstValue("Access-Control-Allow-Methods").orElse("").contains("GET"))
+        assertTrue(allowed.headers().firstValue("Access-Control-Allow-Headers").orElse("").contains("Authorization", ignoreCase = true))
+
+        assertNull(preflight("https://untrusted.example").headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+    }
+
+    @Test
     fun `request correlation IDs are returned and invalid client values are replaced`() {
         val suppliedId = UUID.randomUUID().toString()
         val validRequest = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights"))
@@ -885,8 +907,11 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         val flightId = Regex("\"id\":\"([^\"]+)\"").find(selectDemoFlight().body())?.groupValues?.get(1) ?: error("Flight ID missing")
         val body = """{"expectedVersion":0,"status":"CANCELLED"}"""
 
-        val first = CompletableFuture.supplyAsync { postPatch("/api/v1/flights/$flightId", body) }
-        val second = CompletableFuture.supplyAsync { postPatch("/api/v1/flights/$flightId", body) }
+        // Both requests wait on one gate so they are released together instead of running back to back.
+        val startGate = java.util.concurrent.CountDownLatch(1)
+        val first = CompletableFuture.supplyAsync { startGate.await(); postPatch("/api/v1/flights/$flightId", body) }
+        val second = CompletableFuture.supplyAsync { startGate.await(); postPatch("/api/v1/flights/$flightId", body) }
+        startGate.countDown()
         val responses = listOf(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS))
 
         assertEquals(listOf(200, 409), responses.map { it.statusCode() }.sorted())

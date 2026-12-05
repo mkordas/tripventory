@@ -2,7 +2,6 @@ package io.tripventory.aviation.infrastructure.jdbc
 
 import io.tripventory.aviation.application.FlightActivityRepository
 import io.tripventory.aviation.domain.FlightActivity
-import io.tripventory.aviation.domain.FlightFieldProvenance
 import io.tripventory.aviation.domain.FlightCandidate
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTime
@@ -129,11 +128,12 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate) : FlightActiv
                f.scheduled_arrival_local, f.scheduled_arrival_zone, f.scheduled_arrival_offset, f.scheduled_arrival_at,
                f.aircraft_type_code,
                f.actual_departure_source, f.actual_arrival_source, f.aircraft_source, f.actual_destination_source,
-               f.manual_correction_at
+               f.manual_correction_at, actual_destination.current_iata_code AS actual_destination_iata
           FROM activity a
           JOIN flight_activity f ON f.activity_id = a.id
           JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
           JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
+          LEFT JOIN airport_detail actual_destination ON actual_destination.geo_entity_id = f.actual_destination_airport_id
     """.trimIndent()
 
     private fun mapFlight(rs: ResultSet): FlightActivity {
@@ -164,10 +164,7 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate) : FlightActiv
                 instant
             )
         }
-        val actualDestinationId = rs.getObject("actual_destination_airport_id", UUID::class.java)
-        val actualDestination = actualDestinationId?.let {
-            jdbc.query("SELECT current_iata_code FROM airport_detail WHERE geo_entity_id = ?", { row, _ -> row.getString(1)?.trim() }, it).firstOrNull()
-        }
+        val actualDestination = rs.getString("actual_destination_iata")?.trim()
         return FlightActivity(
             rs.getObject("id", UUID::class.java), rs.getObject("user_id", UUID::class.java),
             candidate, FlightStatus.valueOf(rs.getString("flight_status")), rs.getTimestamp("created_at").toInstant(),
@@ -175,12 +172,7 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate) : FlightActiv
             actualAircraftRegistration = rs.getString("actual_aircraft_registration"),
             actualDestinationIata = actualDestination,
             rowVersion = rs.getLong("row_version"),
-            provenance = FlightFieldProvenance(
-                actualDeparture = rs.getString("actual_departure_source"),
-                actualArrival = rs.getString("actual_arrival_source"),
-                aircraftRegistration = rs.getString("aircraft_source"),
-                actualDestination = rs.getString("actual_destination_source")
-            ),
+            provenance = rs.readFlightFieldProvenance(),
             manualCorrectionAt = rs.getTimestamp("manual_correction_at")?.toInstant()
         )
     }

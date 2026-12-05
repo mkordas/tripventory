@@ -16,7 +16,9 @@ data class FlightDetailRow(
     val actualMoment: FlightDetailMoment? = null,
     val scheduledText: String? = null,
     val actualText: String? = null,
-    val source: String? = null
+    val source: String? = null,
+    /** False for cancelled flights: no actual values exist, so the actual column is not shown. */
+    val showActual: Boolean = true
 ) {
     val hasActual: Boolean get() = actualMoment != null || actualText != null
 }
@@ -31,7 +33,8 @@ fun flightDetailRows(flight: SavedFlightOption): List<FlightDetailRow> {
     val actualAircraft = flight.actualAircraftRegistration?.takeIf(String::isNotBlank)
     val actualDestination = flight.actualDestinationIata?.takeIf(String::isNotBlank)
 
-    return listOf(
+    val cancelled = flight.status == "CANCELLED"
+    val rows = listOf(
         FlightDetailRow(
             FlightDetailField.DEPARTURE,
             scheduledMoment = moment(flight.scheduledDepartureLocal, flight.departureZone),
@@ -57,4 +60,8 @@ fun flightDetailRows(flight: SavedFlightOption): List<FlightDetailRow> {
             source = flight.destinationSource.takeIf { actualDestination != null }
         )
     )
+    // The destination only differs from the schedule after a diversion; otherwise the row would read as missing data.
+    return rows
+        .filter { it.field != FlightDetailField.DESTINATION || it.hasActual || flight.status == "DIVERTED" }
+        .map { if (cancelled) it.copy(showActual = false) else it }
 }
