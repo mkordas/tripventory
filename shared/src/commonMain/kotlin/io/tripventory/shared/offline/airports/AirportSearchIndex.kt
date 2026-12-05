@@ -5,7 +5,8 @@ import io.tripventory.shared.api.AirportSnapshotEntryDto
 /**
  * In-memory offline airport search over a snapshot: no network, deterministic order, diacritics ignored
  * ("krakow" finds Kraków, "lodz" finds Łódź). Ranking, best first: exact IATA, exact ICAO, IATA prefix,
- * city or name starting with the query (also at a word start), then any substring of IATA, ICAO, city, name or country.
+ * city or name starting with the query (also at a word start), then any substring of city, IATA, name, ICAO or country.
+ * Folding covers Latin scripts (including Vietnamese and decomposed accents); other scripts match only as typed.
  */
 class AirportSearchIndex(airports: List<AirportSnapshotEntryDto>) {
     private class Row(val airport: AirportSnapshotEntryDto) {
@@ -42,7 +43,9 @@ class AirportSearchIndex(airports: List<AirportSnapshotEntryDto>) {
         startsAtWord(row.name, q) -> 60
         row.icao.startsWith(q) -> 55
         row.city.contains(q) -> 40
+        row.iata.contains(q) -> 35
         row.name.contains(q) -> 30
+        row.icao.contains(q) -> 25
         row.country.contains(q) -> 10
         else -> 0
     }
@@ -57,11 +60,14 @@ class AirportSearchIndex(airports: List<AirportSnapshotEntryDto>) {
             add("g", "ĝğġģ"); add("h", "ĥħ"); add("i", "ìíîïĩīĭįıǐ"); add("j", "ĵ"); add("k", "ķ")
             add("l", "ĺļľŀł"); add("n", "ñńņňŉ"); add("o", "òóôõöøōŏőǒ"); add("r", "ŕŗř")
             add("s", "śŝşšș"); add("t", "ţťŧț"); add("u", "ùúûüũūŭůűųǔ"); add("w", "ŵ")
-            add("y", "ýÿŷ"); add("z", "źżž"); add("ss", "ß"); add("ae", "æ"); add("oe", "œ"); add("th", "þ")
+            add("y", "ýÿŷỳỵỷỹ"); add("z", "źżž")
+            add("a", "ạảấầẩẫậắằẳẵặ"); add("e", "ẹẻẽếềểễệ"); add("i", "ỉị"); add("o", "ơọỏốồổỗộớờởỡợ"); add("u", "ưụủứừửữự")
+            add("ss", "ß"); add("ae", "æ"); add("oe", "œ"); add("th", "þ")
         }
 
         fun foldForSearch(value: String): String = buildString(value.length) {
-            value.lowercase().forEach { append(folds[it] ?: it) }
+            // Combining marks (U+0300..U+036F) are dropped so decomposed input and "İ" (i + combining dot) also match.
+            value.lowercase().forEach { if (it !in '\u0300'..'\u036f') append(folds[it] ?: it) }
         }
     }
 }

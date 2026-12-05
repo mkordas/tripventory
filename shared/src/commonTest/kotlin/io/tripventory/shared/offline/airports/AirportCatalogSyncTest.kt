@@ -1,6 +1,8 @@
 package io.tripventory.shared.offline.airports
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -72,6 +74,26 @@ class AirportCatalogSyncTest {
 
         assertIs<AirportRefreshResult.Failed>(result)
         assertEquals(v1, store.load())
+    }
+
+    @Test
+    fun `a fresh client accepts an empty snapshot as valid data`() = runTest {
+        val store = AirportLocalStore(MapStorage())
+
+        val result = AirportCatalogSync(Source { AirportSnapshotFetch.Updated(snapshot("empty")) }, store).refresh()
+
+        assertEquals(AirportRefreshResult.Updated("empty", 0), result)
+        assertEquals("empty", store.load()?.version)
+    }
+
+    @Test
+    fun `concurrent refreshes are serialized and leave one intact copy`() = runTest {
+        val store = AirportLocalStore(MapStorage(), maxChunkChars = 2_000)
+        val sync = AirportCatalogSync(Source { AirportSnapshotFetch.Updated(bigSnapshot("v1", 300)) }, store)
+
+        listOf(async { sync.refresh() }, async { sync.refresh() }, async { sync.refresh() }).awaitAll()
+
+        assertEquals(bigSnapshot("v1", 300), store.load())
     }
 
     @Test

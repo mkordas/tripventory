@@ -73,6 +73,27 @@ class AirportSearchIndexTest {
     }
 
     @Test
+    fun `partial IATA and ICAO codes match`() {
+        assertEquals("KRK", codes("rk").first())
+        assertEquals(listOf("FRA"), codes("ddf"))
+    }
+
+    @Test
+    fun `Turkish dotted I, Vietnamese letters and decomposed accents are folded`() {
+        val i = AirportSearchIndex(
+            listOf(
+                airport("IST", "İstanbul Airport", "İstanbul", "Türkiye"),
+                airport("SGN", "Tân Sơn Nhất", "Hồ Chí Minh", "Việt Nam"),
+                airport("PRG", "Václav Havel", "Prague", "Czechia")
+            )
+        )
+        assertEquals("IST", i.search("istanbul").first().iataCode)
+        assertEquals("SGN", i.search("ho chi minh").first().iataCode)
+        assertEquals("SGN", i.search("son nhat").first().iataCode)
+        assertEquals("PRG", i.search("Va\u0301clav").first().iataCode)
+    }
+
+    @Test
     fun `an empty index finds nothing`() {
         assertTrue(AirportSearchIndex(emptyList()).search("krk").isEmpty())
     }

@@ -47,6 +47,16 @@ class AirportSnapshotServiceTest {
     }
 
     @Test
+    fun `version distinguishes a missing value from an empty one and shifted field boundaries`() {
+        fun withCity(city: String?, country: String?) = airport("KRK").copy(cityName = city, countryName = country)
+        val versions = listOf(
+            withCity(null, null), withCity("", null), withCity(null, ""), withCity("a", "b"), withCity("ab", ""), withCity("", "ab")
+        ).map { service(it).snapshot().version }
+
+        assertEquals(versions.size, versions.toSet().size)
+    }
+
+    @Test
     fun `an empty catalogue still has a stable version`() {
         assertEquals(service().snapshot().version, service().snapshot().version)
     }

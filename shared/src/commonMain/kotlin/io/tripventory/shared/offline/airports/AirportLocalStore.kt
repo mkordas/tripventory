@@ -4,6 +4,7 @@ import io.tripventory.shared.api.AirportSnapshotDto
 import io.tripventory.shared.offline.OfflineCacheStorage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.random.Random
 
 /**
  * Persists the airport snapshot in an [OfflineCacheStorage] without any extra dependency.
@@ -44,7 +45,10 @@ class AirportLocalStore(
     /** Returns true when the new copy is stored; on false the previous copy (if any) is untouched. */
     fun save(snapshot: AirportSnapshotDto): Boolean {
         val previous = manifest()
-        val generation = (previous?.generation ?: 0L) + 1
+        // A random generation id means two writers can never overwrite each other's chunks; the last manifest write wins
+        // and always points at a complete, self-consistent generation.
+        var generation = Random.nextLong(1, Long.MAX_VALUE)
+        while (generation == previous?.generation) generation = Random.nextLong(1, Long.MAX_VALUE)
         val text = AirportSnapshotCodec.encode(snapshot)
         val chunks = split(text)
         val written = mutableListOf<String>()

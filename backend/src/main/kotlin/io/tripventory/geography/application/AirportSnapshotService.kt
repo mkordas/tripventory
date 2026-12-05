@@ -23,11 +23,16 @@ class AirportSnapshotService(private val catalog: AirportCatalog) {
         fun versionOf(airports: List<Airport>): String {
             val digest = MessageDigest.getInstance("SHA-256")
             airports.forEach { airport ->
-                val line = listOf(
+                listOf(
                     airport.geoEntityId, airport.iataCode, airport.icaoCode, airport.name, airport.cityName,
                     airport.countryName, airport.latitude, airport.longitude, airport.timeZoneId, airport.lifecycleStatus
-                ).joinToString("\u001f") { it?.toString().orEmpty() } + "\n"
-                digest.update(line.toByteArray(Charsets.UTF_8))
+                ).forEach { field ->
+                    // null and "" must differ, and length-prefixing keeps field boundaries unambiguous.
+                    val encoded = field?.toString()?.let { "=${it.length}:$it" } ?: "~"
+                    digest.update(encoded.toByteArray(Charsets.UTF_8))
+                    digest.update(0x1f)
+                }
+                digest.update('\n'.code.toByte())
             }
             return digest.digest().joinToString("") { "%02x".format(it) }.take(16)
         }

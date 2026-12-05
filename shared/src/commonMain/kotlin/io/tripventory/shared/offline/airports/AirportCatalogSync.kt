@@ -1,6 +1,8 @@
 package io.tripventory.shared.offline.airports
 
 import io.tripventory.shared.api.AirportSnapshotDto
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Result of asking the server for the airport snapshot. */
@@ -22,12 +24,20 @@ sealed interface AirportRefreshResult {
     data class Failed(val reason: String) : AirportRefreshResult
 }
 
-/** Keeps the local airport copy current. It only ever replaces a good copy with a complete, non-empty, successfully stored one. */
+/**
+ * Keeps the local airport copy current. A good copy is only replaced by a complete, successfully stored one, and an
+ * empty snapshot never replaces a non-empty copy (the catalogue never legitimately loses every airport, so that is
+ * treated as a server fault). A client with no copy accepts an empty snapshot as valid. Refreshes are serialized.
+ */
 class AirportCatalogSync(
     private val source: AirportSnapshotSource,
     private val store: AirportLocalStore
 ) {
-    suspend fun refresh(): AirportRefreshResult {
+    private val lock = Mutex()
+
+    suspend fun refresh(): AirportRefreshResult = lock.withLock { refreshLocked() }
+
+    private suspend fun refreshLocked(): AirportRefreshResult {
         // Only a verified copy may be reported to the server as current, otherwise a damaged copy would never be repaired.
         val local = store.load()
         val fetched = try {
@@ -44,7 +54,7 @@ class AirportCatalogSync(
             is AirportSnapshotFetch.Updated -> {
                 val snapshot = fetched.snapshot
                 when {
-                    snapshot.airports.isEmpty() -> AirportRefreshResult.Failed("Refusing to replace the airport copy with an empty snapshot")
+                    snapshot.airports.isEmpty() && local != null && local.airports.isNotEmpty() -> AirportRefreshResult.Failed("Refusing to replace the airport copy with an empty snapshot")
                     snapshot.version == local?.version -> AirportRefreshResult.Unchanged(snapshot.version)
                     !store.save(snapshot) -> AirportRefreshResult.Failed("Could not store the airport snapshot")
                     else -> AirportRefreshResult.Updated(snapshot.version, snapshot.airports.size)
