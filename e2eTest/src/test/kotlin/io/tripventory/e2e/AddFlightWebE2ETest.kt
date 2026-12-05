@@ -529,7 +529,12 @@ private fun Locator.containsActiveElement(): Boolean =
             if (field.textContent().orEmpty().isNotEmpty()) {
                 keyboard().press("Control+A")
                 // WebKit replaces the selection on insertText; an explicit Backspace there desyncs Compose state.
-                if (context().browser()?.browserType()?.name() != "webkit") keyboard().press("Backspace")
+                if (context().browser()?.browserType()?.name() != "webkit") {
+                    keyboard().press("Backspace")
+                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    // Clearing can recompose the field (e.g. dropping stale search results) and lose focus on Firefox.
+                    field.clickCompose()
+                }
                 evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             }
             keyboard().insertText(value)
