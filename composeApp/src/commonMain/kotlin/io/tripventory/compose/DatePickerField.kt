@@ -80,7 +80,10 @@ internal fun DatePickerField(
             onDismissRequest = { open = false },
             confirmButton = {
                 TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { onValueChange(isoDateFromEpochMillis(it)) }
+                    pickerState.selectedDateMillis?.let {
+                        val selectedDate = isoDateFromEpochMillis(it)
+                        if (selectedDate != value) onValueChange(selectedDate)
+                    }
                     open = false
                 }) { Text("OK") }
             },

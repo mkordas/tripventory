@@ -31,6 +31,13 @@ class AddFlightScreenSmokeTest {
     }
 
     @Test
+    fun addFlightReturnsToCaptureFormAfterScrolling() {
+        composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasText("Search airports"))
+        composeRule.onNodeWithTag("global-add-flight").performClick()
+        composeRule.onNodeWithTag("origin-airport-field").assertIsDisplayed()
+    }
+
+    @Test
     fun roadTripCaptureAndHistoricalEntryControlsExistInTheSharedAndroidUi() {
         composeRule.onNodeWithTag("navigation-road_trips").performClick()
         composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasText("Trips"))

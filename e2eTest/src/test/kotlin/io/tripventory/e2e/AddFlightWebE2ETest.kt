@@ -294,6 +294,17 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
             Page.GetByRoleOptions().setName("Import 1 reviewed row(s)")).clickCompose()
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
+        page.selectPlacesTab("Collections")
+        page.fillCompose("New collection", "Places I loved")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Create")).clickCompose()
+        page.getByText("Places I loved · 0/0 visited").waitFor()
+        page.fillCompose("Add a place", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · City")).clickComposeAndDismiss()
+        page.getByText("Places I loved · 0/1 visited").waitFor()
+        page.getByLabel("Not visited: Paris").waitFor()
+
         page.selectPlacesTab("Visit history")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-place-search")).hasText("Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -306,14 +317,8 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Paris · Exact day: November 10, 2025 – November 10, 2025").waitFor()
 
         page.selectPlacesTab("Collections")
-        page.fillCompose("New collection", "Places I loved")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Create")).clickCompose()
-        page.getByText("Places I loved · 0/0 visited").waitFor()
-        page.fillCompose("Add a place", "Paris")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("+ Paris · City")).clickComposeAndDismiss()
         page.getByText("Places I loved · 1/1 visited").waitFor()
+        page.getByLabel("Visited: Paris", Page.GetByLabelOptions().setExact(true)).waitFor()
     }
 
     @Test
@@ -505,6 +510,11 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
             Page.GetByRoleOptions().setName("Search flights")).clickCompose()
 
         val oldCandidate = page.getByText("TV1001", Page.GetByTextOptions().setExact(true))
+        oldCandidate.waitFor()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Departure date").setExact(true)).clickCompose()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
         oldCandidate.waitFor()
         page.selectDate("Departure date", "2027-06-16")
 

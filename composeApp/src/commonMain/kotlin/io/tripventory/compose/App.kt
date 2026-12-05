@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -159,6 +160,7 @@ fun App(
     val strings = uiStrings
     val latestStrings by androidx.compose.runtime.rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
+    val mainListState = rememberLazyListState()
     val uriHandler = LocalUriHandler.current
     var googleAccount by remember(googleAuthProvider) { mutableStateOf(googleAuthProvider?.currentAccountOrNull()) }
     var googleAuthRestoring by remember(googleAuthProvider) {
@@ -615,6 +617,7 @@ fun App(
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
+                state = mainListState,
                 modifier = Modifier.widthIn(max = 1040.dp).fillMaxSize().testTag("main-scroll-list"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -838,7 +841,10 @@ fun App(
                 }
             }
                             FloatingActionButton(
-                                onClick = { selectedDestination = AppDestination.FLIGHTS },
+                                onClick = {
+                                    selectedDestination = AppDestination.FLIGHTS
+                                    scope.launch { mainListState.scrollToItem(0) }
+                                },
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
                                     .padding(20.dp)

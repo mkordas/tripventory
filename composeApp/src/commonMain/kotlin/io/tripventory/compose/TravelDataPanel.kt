@@ -378,7 +378,7 @@ private fun CollectionsCard(api: TravelDataApi, accountNamespace: String, active
         runCatching { api.listCollectionMembers(id) }.onSuccess { members = it }.onFailure { message = strings.text(UiText.LOAD_MEMBERS_FAILED) }
     }
     LaunchedEffect(api, active) { if (active) refreshCollections() }
-    LaunchedEffect(selectedCollection) { refreshMembers() }
+    LaunchedEffect(api, active, selectedCollection) { if (active) refreshMembers() }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
