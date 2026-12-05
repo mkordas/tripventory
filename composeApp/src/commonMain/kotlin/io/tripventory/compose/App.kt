@@ -841,14 +841,18 @@ fun App(
                 }
             }
                         }
-                        FloatingActionButton(
-                            onClick = { selectedDestination = AppDestination.FLIGHTS },
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(20.dp)
-                                .testTag("global-add-flight")
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.BottomEnd
                         ) {
-                            androidx.compose.material3.Icon(Icons.Filled.Add, contentDescription = strings.text(UiText.FLIGHT_ADD))
+                            FloatingActionButton(
+                                onClick = { selectedDestination = AppDestination.FLIGHTS },
+                                modifier = Modifier
+                                    .padding(20.dp)
+                                    .testTag("global-add-flight")
+                            ) {
+                                androidx.compose.material3.Icon(Icons.Filled.Add, contentDescription = strings.text(UiText.FLIGHT_ADD))
+                            }
                         }
                         if (!expandedLayout) {
                             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {

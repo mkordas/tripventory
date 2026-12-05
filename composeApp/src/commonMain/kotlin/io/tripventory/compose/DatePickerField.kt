@@ -11,6 +11,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,16 +46,22 @@ internal fun DatePickerField(
 ) {
     var open by remember { mutableStateOf(false) }
     val pickerState = rememberDatePickerState()
-    OutlinedTextField(
-        value = value,
-        onValueChange = {},
-        readOnly = true,
-        onClick = { open = true },
-        modifier = modifier,
-        label = { Text(label) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
-    )
+    Box(modifier = modifier) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(label) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable(onClick = { open = true })
+        )
+    }
     if (open) {
         DatePickerDialog(
             onDismissRequest = { open = false },
