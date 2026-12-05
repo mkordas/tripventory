@@ -30,7 +30,7 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Avoid multi-leg double counting. Covered by shared unit/property tests, backend unit/PostGIS integration/security tests, MockEngine tests and Playwright E2E.
 
 ### TV-031 - Dashboard summary API
-**IN PROGRESS IN PR #2; VERIFY BEFORE REUSE**
+**IMPLEMENTED IN PR #2 (pending merge)** — composes FlightStatisticsService; highlights deferred to TV-032.
 - User-scoped aggregation using existing domain services/repositories.
 - Include flight counts and air-distance totals for current year and all time, visited places/countries and selected highlights.
 - Transport-activity metrics remain secondary. Add service, security and HTTP integration tests; document units and empty/partial semantics.

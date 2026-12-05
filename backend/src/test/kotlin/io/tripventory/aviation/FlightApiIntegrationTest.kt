@@ -1001,6 +1001,246 @@ TV2005,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         }
     }
 
+    @Test
+    fun `dashboard summary aggregates account-scoped air distance, visits, countries, and secondary GPS road trips`() {
+        // Other tests in this shared-container class may change country counting preferences; start from catalogue defaults.
+        jdbc.update("DELETE FROM user_country_category_preference WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", demoUser)
+        val mapper = tools.jackson.databind.ObjectMapper()
+        val krkId = UUID.fromString("30000000-0000-4000-8000-000000000001")
+        val fraId = UUID.fromString("30000000-0000-4000-8000-000000000002")
+        val cdgId = UUID.fromString("30000000-0000-4000-8000-000000000003")
+        val krkFraKm = io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(
+            io.tripventory.shared.domain.GeoCoordinate(50.0777, 19.7848),
+            io.tripventory.shared.domain.GeoCoordinate(50.0379, 8.5622)
+        )
+        val krkCdgKm = io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(
+            io.tripventory.shared.domain.GeoCoordinate(50.0777, 19.7848),
+            io.tripventory.shared.domain.GeoCoordinate(49.0097, 2.5479)
+        )
+        val fraCdgKm = io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(
+            io.tripventory.shared.domain.GeoCoordinate(50.0379, 8.5622),
+            io.tripventory.shared.domain.GeoCoordinate(49.0097, 2.5479)
+        )
+
+        // 1. Empty account history returns clean zeros
+        val emptyResp = get("/api/v1/dashboard/summary?timeZone=UTC&year=2027")
+        assertEquals(200, emptyResp.statusCode(), emptyResp.body())
+        val emptyJson = mapper.readTree(emptyResp.body())
+        assertEquals(2027, emptyJson["referenceYear"].asInt())
+        assertEquals("UTC", emptyJson["timeZoneId"].asText())
+        assertEquals(0, emptyJson["totalFlights"].asInt())
+        assertEquals(0, emptyJson["completedFlights"].asInt())
+        assertEquals(0, emptyJson["plannedFlights"].asInt())
+        assertEquals(0, emptyJson["unconfirmedFlights"].asInt())
+        assertEquals(0, emptyJson["cancelledFlights"].asInt())
+        assertEquals(0.0, emptyJson["airDistanceThisYearKm"].asDouble(), 1e-6)
+        assertEquals(0.0, emptyJson["airDistanceAllTimeKm"].asDouble(), 1e-6)
+        assertEquals(0, emptyJson["flightsMissingDistanceThisYear"].asInt())
+        assertEquals(0, emptyJson["flightsMissingDistance"].asInt())
+        assertFalse(emptyJson["partialAirDistance"].asBoolean())
+        assertEquals(0, emptyJson["visitedPlaces"].asInt())
+        assertEquals(0, emptyJson["visitedCountries"].asInt())
+        assertEquals(0, emptyJson["totalRoadTrips"].asInt())
+        assertEquals(0, emptyJson["completedRoadTrips"].asInt())
+        assertEquals(0, emptyJson["activeRecordings"].asInt())
+        assertEquals(0.0, emptyJson["gpsRecordedRoadDistanceKm"].asDouble(), 1e-6)
+
+        // 2. Seed another user's data to guarantee strict account isolation
+        val krakowCityId = UUID.fromString("20000000-0000-4000-8000-000000000001")
+        val frankfurtCityId = UUID.fromString("20000000-0000-4000-8000-000000000002")
+        val parisCityId = UUID.fromString("20000000-0000-4000-8000-000000000003")
+
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
+        insertCompletedFlightDirectly(otherUser, krkId, cdgId, Instant.parse("2027-04-01T08:00:00Z"), Instant.parse("2027-04-01T10:15:00Z"), "DASH-OTHER-FLIGHT")
+        roadTripService.createHistorical(
+            userId = otherUser,
+            title = "Other user trip",
+            startsOn = java.time.LocalDate.of(2027, 2, 1),
+            endsOn = java.time.LocalDate.of(2027, 2, 3),
+            cityStops = listOf(HistoricalCityStopInput(krakowCityId), HistoricalCityStopInput(parisCityId)),
+            notes = null,
+            travelMode = TravelMode.CAR
+        )
+
+        // 3. Planned flight does not count toward air distance; otherUser data is isolated
+        searchDemoFlight()
+        val selected = selectDemoFlight()
+        assertEquals(201, selected.statusCode(), selected.body())
+        val plannedFlightId = mapper.readTree(selected.body())["id"].asText()
+
+        val plannedJson = mapper.readTree(get("/api/v1/dashboard/summary?timeZone=UTC&year=2027").body())
+        assertEquals(1, plannedJson["totalFlights"].asInt())
+        assertEquals(0, plannedJson["completedFlights"].asInt())
+        assertEquals(1, plannedJson["plannedFlights"].asInt())
+        assertEquals(0.0, plannedJson["airDistanceThisYearKm"].asDouble(), 1e-6)
+        assertEquals(0.0, plannedJson["airDistanceAllTimeKm"].asDouble(), 1e-6)
+        assertEquals(0, plannedJson["visitedPlaces"].asInt())
+        assertEquals(0, plannedJson["visitedCountries"].asInt())
+        assertEquals(0, plannedJson["totalRoadTrips"].asInt())
+
+        // 4. Complete KRK->FRA in 2027, add boundary flight (2026-12-31T23:30Z), diverted flight, cancelled, unconfirmed, and soft-deleted flight
+        assertEquals(
+            200,
+            postPatch(
+                "/api/v1/flights/$plannedFlightId",
+                """{
+                  "expectedVersion":0,"status":"COMPLETED",
+                  "actualDeparture":{"localDateTime":"2027-06-15T06:35:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+                  "actualArrival":{"localDateTime":"2027-06-15T08:10:00","timeZoneId":"Europe/Berlin","utcOffset":"+02:00"}
+                }"""
+            ).statusCode()
+        )
+        insertCompletedFlightDirectly(demoUser, fraId, cdgId, Instant.parse("2026-12-31T23:30:00Z"), Instant.parse("2027-01-01T00:50:00Z"), "DASH-BOUNDARY")
+
+        // Soft-deleted flight must be completely excluded
+        val deletedActivityId = UUID.randomUUID()
+        jdbc.update(
+            "INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at, deleted_at) VALUES (?, ?, 'FLIGHT', 'SOFT_DELETED', ?, ?, now())",
+            deletedActivityId, demoUser, Timestamp.from(Instant.parse("2027-02-01T10:00:00Z")), Timestamp.from(Instant.parse("2027-02-01T12:00:00Z"))
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(
+                 activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                 origin_airport_id, destination_airport_id,
+                 scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                 scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at,
+                 actual_departure_local, actual_departure_zone, actual_departure_offset, actual_departure_at,
+                 actual_arrival_local, actual_arrival_zone, actual_arrival_offset, actual_arrival_at,
+                 flight_status)
+               VALUES (?, ?, 'TEST_FIXTURE', 'DASH-DELETED', 'TV999', ?, ?,
+                       '2027-02-01 10:00:00', 'UTC', '+00:00', ?, '2027-02-01 12:00:00', 'UTC', '+00:00', ?,
+                       '2027-02-01 10:00:00', 'UTC', '+00:00', ?, '2027-02-01 12:00:00', 'UTC', '+00:00', ?,
+                       'COMPLETED')""".trimIndent(),
+            deletedActivityId, demoUser, krkId, cdgId,
+            Timestamp.from(Instant.parse("2027-02-01T10:00:00Z")), Timestamp.from(Instant.parse("2027-02-01T12:00:00Z")),
+            Timestamp.from(Instant.parse("2027-02-01T10:00:00Z")), Timestamp.from(Instant.parse("2027-02-01T12:00:00Z"))
+        )
+
+        val csv = """flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset
+TV3001,KRK,FRA,2027-07-10T09:00:00,Europe/Warsaw,+02:00,2027-07-10T10:35:00,Europe/Berlin,+02:00
+TV3002,FRA,CDG,2027-08-12T14:00:00,Europe/Berlin,+02:00,2027-08-12T15:20:00,Europe/Paris,+02:00
+TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Europe/Paris,+02:00
+"""
+        val preview = post("/api/v1/imports/flights/csv/preview", """{"csvText":${objectMapperEscape(csv)}}""")
+        val batchId = mapper.readTree(preview.body())["batchId"].asText()
+        assertEquals(200, post("/api/v1/imports/flights/csv/$batchId/commit", "{}").statusCode())
+        val allFlights = mapper.readTree(get("/api/v1/flights").body())
+        fun flightIdFor(num: String) = allFlights.first { it["flight"]["flightNumber"].asText() == num }["id"].asText()
+
+        // Divert TV3001 (KRK -> FRA) to CDG; cancel TV3003; leave TV3002 UNCONFIRMED
+        assertEquals(
+            200,
+            postPatch(
+                "/api/v1/flights/${flightIdFor("TV3001")}",
+                """{
+                  "expectedVersion":0,"status":"DIVERTED",
+                  "actualDeparture":{"localDateTime":"2027-07-10T09:05:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+                  "actualArrival":{"localDateTime":"2027-07-10T11:20:00","timeZoneId":"Europe/Paris","utcOffset":"+02:00"},
+                  "actualDestinationIata":"CDG"
+                }"""
+            ).statusCode()
+        )
+        assertEquals(
+            200,
+            postPatch("/api/v1/flights/${flightIdFor("TV3003")}", """{"expectedVersion":0,"status":"CANCELLED"}""").statusCode()
+        )
+
+        // 5. Visits & road trips:
+        //    - Explicit city visit (Krakow) + explicit airport visit (KRK, must NOT count toward visitedPlaces/countries)
+        //    - Completed retrospective road trip (Krakow -> Frankfurt): Krakow deduplicated with explicit visit -> 2 distinct places, 2 countries (Poland + Germany), 0 GPS distance
+        //    - Active GPS recording with 2 track points -> activeRecordings=1, positive gpsRecordedRoadDistanceKm
+        assertEquals(
+            201,
+            post("/api/v1/visits", """{"geoEntityId":"$krakowCityId","precision":"EXACT_DAY","startsOn":"2027-06-14","endsOn":"2027-06-14"}""").statusCode()
+        )
+        assertEquals(
+            201,
+            post("/api/v1/visits", """{"geoEntityId":"$krkId","precision":"EXACT_DAY","startsOn":"2027-06-15","endsOn":"2027-06-15"}""").statusCode()
+        )
+        roadTripService.createHistorical(
+            userId = demoUser,
+            title = "Krakow to Frankfurt",
+            startsOn = java.time.LocalDate.of(2026, 5, 1),
+            endsOn = java.time.LocalDate.of(2026, 5, 2),
+            cityStops = listOf(
+                HistoricalCityStopInput(krakowCityId, arrivalOn = java.time.LocalDate.of(2026, 5, 1), departureOn = java.time.LocalDate.of(2026, 5, 1)),
+                HistoricalCityStopInput(frankfurtCityId, arrivalOn = java.time.LocalDate.of(2026, 5, 2), departureOn = java.time.LocalDate.of(2026, 5, 2))
+            ),
+            notes = null,
+            travelMode = TravelMode.CAR
+        )
+        val recording = roadTripService.startRecording(demoUser, "Local drive", null, TravelMode.CAR)
+        val now = Instant.now()
+        roadTripService.appendTrackPoints(
+            demoUser,
+            recording.id,
+            listOf(
+                io.tripventory.roadtrips.application.TrackPointInput(UUID.randomUUID(), 0L, now, 50.0614, 19.9366, 5.0),
+                io.tripventory.roadtrips.application.TrackPointInput(UUID.randomUUID(), 1L, now.plusSeconds(30), 50.0714, 19.9366, 5.0)
+            )
+        )
+
+        // Verify UTC 2027: boundary flight (2026-12-31T23:30Z) is in allTime, NOT thisYear
+        val utcJson = mapper.readTree(get("/api/v1/dashboard/summary?timeZone=UTC&year=2027").body())
+        assertEquals(2027, utcJson["referenceYear"].asInt())
+        assertEquals("UTC", utcJson["timeZoneId"].asText())
+        assertEquals(5, utcJson["totalFlights"].asInt())
+        assertEquals(3, utcJson["completedFlights"].asInt())
+        assertEquals(0, utcJson["plannedFlights"].asInt())
+        assertEquals(1, utcJson["unconfirmedFlights"].asInt())
+        assertEquals(1, utcJson["cancelledFlights"].asInt())
+        assertEquals(krkFraKm + krkCdgKm, utcJson["airDistanceThisYearKm"].asDouble(), 0.05)
+        assertEquals(krkFraKm + krkCdgKm + fraCdgKm, utcJson["airDistanceAllTimeKm"].asDouble(), 0.05)
+        assertEquals(0, utcJson["flightsMissingDistanceThisYear"].asInt())
+        assertEquals(0, utcJson["flightsMissingDistance"].asInt())
+        assertFalse(utcJson["partialAirDistance"].asBoolean())
+        assertEquals(2, utcJson["visitedPlaces"].asInt())
+        assertEquals(countryCatalogService.progress(demoUser, null).visitedCount, utcJson["visitedCountries"].asInt())
+        assertEquals(2, utcJson["visitedCountries"].asInt())
+        assertEquals(2, utcJson["totalRoadTrips"].asInt())
+        assertEquals(1, utcJson["completedRoadTrips"].asInt())
+        assertEquals(1, utcJson["activeRecordings"].asInt())
+        assertTrue(utcJson["gpsRecordedRoadDistanceKm"].asDouble() in 1.0..1.2, "Expected ~1.11 km GPS track distance, got ${utcJson["gpsRecordedRoadDistanceKm"]}")
+
+        // Verify Europe/Warsaw 2027: boundary flight (2027-01-01T00:30+01:00) IS included in airDistanceThisYearKm
+        val warsawJson = mapper.readTree(get("/api/v1/dashboard/summary?timeZone=Europe/Warsaw&year=2027").body())
+        assertEquals("Europe/Warsaw", warsawJson["timeZoneId"].asText())
+        assertEquals(krkFraKm + krkCdgKm + fraCdgKm, warsawJson["airDistanceThisYearKm"].asDouble(), 0.05)
+        assertEquals(krkFraKm + krkCdgKm + fraCdgKm, warsawJson["airDistanceAllTimeKm"].asDouble(), 0.05)
+
+        // Stop GPS recording -> activeRecordings becomes 0, completedRoadTrips becomes 2
+        roadTripService.stopRecording(demoUser, recording.id)
+        val stoppedJson = mapper.readTree(get("/api/v1/dashboard/summary?timeZone=UTC&year=2027").body())
+        assertEquals(0, stoppedJson["activeRecordings"].asInt())
+        assertEquals(2, stoppedJson["completedRoadTrips"].asInt())
+
+        // 6. Missing coordinates surface partialAirDistance without turning the rest of the response into an error
+        val originalFraCoords = jdbc.query(
+            "SELECT latitude, longitude FROM airport_detail WHERE geo_entity_id = ?",
+            { rs, _ -> rs.getDouble("latitude") to rs.getDouble("longitude") },
+            fraId
+        ).single()
+        try {
+            jdbc.update("UPDATE airport_detail SET latitude = NULL, longitude = NULL WHERE geo_entity_id = ?", fraId)
+            val partialJson = mapper.readTree(get("/api/v1/dashboard/summary?timeZone=UTC&year=2027").body())
+            assertEquals(1, partialJson["flightsMissingDistanceThisYear"].asInt())
+            assertEquals(2, partialJson["flightsMissingDistance"].asInt())
+            assertTrue(partialJson["partialAirDistance"].asBoolean())
+            assertEquals(krkCdgKm, partialJson["airDistanceThisYearKm"].asDouble(), 0.05)
+            assertEquals(krkCdgKm, partialJson["airDistanceAllTimeKm"].asDouble(), 0.05)
+        } finally {
+            jdbc.update(
+                "UPDATE airport_detail SET latitude = ?, longitude = ? WHERE geo_entity_id = ?",
+                originalFraCoords.first, originalFraCoords.second, fraId
+            )
+        }
+
+        // 7. Invalid query parameters return 400
+        assertEquals(400, get("/api/v1/dashboard/summary?timeZone=Invalid/Zone").statusCode())
+        assertEquals(400, get("/api/v1/dashboard/summary?year=1800").statusCode())
+    }
+
     private fun insertCompletedFlightDirectly(
         userId: UUID,
         originAirportId: UUID,

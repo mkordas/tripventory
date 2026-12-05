@@ -617,6 +617,47 @@ class ProductionOidcSecurityIntegrationTest {
         assertNull(rejectedResponse.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
     }
 
+    @Test
+    fun `dashboard summary enforces production OIDC auth, account isolation, and strict CORS preflight`() {
+        assertEquals(401, get("/api/v1/dashboard/summary").statusCode())
+        assertEquals(401, get("/api/v1/dashboard/summary", "wrong-issuer-token").statusCode())
+        assertEquals(401, get("/api/v1/dashboard/summary", "wrong-audience-token").statusCode())
+
+        val userAResponse = get("/api/v1/dashboard/summary?timeZone=UTC&year=2027", "user-a-token")
+        val userBResponse = get("/api/v1/dashboard/summary?timeZone=UTC&year=2027", "user-b-token")
+        assertEquals(200, userAResponse.statusCode(), userAResponse.body())
+        assertEquals(200, userBResponse.statusCode(), userBResponse.body())
+        val userAJson = parseJson(userAResponse.body())
+        val userBJson = parseJson(userBResponse.body())
+        assertEquals(2027, userAJson.path("referenceYear").asInt())
+        assertEquals("UTC", userAJson.path("timeZoneId").asString())
+        assertEquals(0, userAJson.path("totalFlights").asInt())
+        assertEquals(0, userBJson.path("totalFlights").asInt())
+
+        val allowedPreflight = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/dashboard/summary"))
+            .timeout(Duration.ofSeconds(5))
+            .header("Origin", "https://app.tripventory.example")
+            .header("Access-Control-Request-Method", "GET")
+            .header("Access-Control-Request-Headers", "authorization, accept")
+            .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+            .build()
+        val allowedPreflightResp = http.send(allowedPreflight, HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, allowedPreflightResp.statusCode())
+        assertEquals("https://app.tripventory.example", allowedPreflightResp.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+        assertEquals("true", allowedPreflightResp.headers().firstValue("Access-Control-Allow-Credentials").orElse(null))
+
+        val rejectedPreflight = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/dashboard/summary"))
+            .timeout(Duration.ofSeconds(5))
+            .header("Origin", "https://evil.example")
+            .header("Access-Control-Request-Method", "GET")
+            .header("Access-Control-Request-Headers", "authorization")
+            .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+            .build()
+        val rejectedPreflightResp = http.send(rejectedPreflight, HttpResponse.BodyHandlers.ofString())
+        assertNull(rejectedPreflightResp.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+    }
+
+
     private fun get(path: String, token: String? = null): HttpResponse<String> {
         val builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
             .timeout(Duration.ofSeconds(10))

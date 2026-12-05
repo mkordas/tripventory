@@ -404,3 +404,24 @@ data class FlightTimelinePageDto(
     val availableAirports: List<String> = emptyList()
 )
 
+@Serializable
+data class DashboardSummaryDto(
+    val referenceYear: Int,
+    val timeZoneId: String,
+    val totalFlights: Int,
+    val completedFlights: Int,
+    val plannedFlights: Int,
+    val unconfirmedFlights: Int,
+    val cancelledFlights: Int,
+    val airDistanceThisYearKm: Double,
+    val airDistanceAllTimeKm: Double,
+    val flightsMissingDistanceThisYear: Int,
+    val flightsMissingDistance: Int,
+    val partialAirDistance: Boolean,
+    val visitedPlaces: Int,
+    val visitedCountries: Int,
+    val totalRoadTrips: Int,
+    val completedRoadTrips: Int,
+    val activeRecordings: Int,
+    val gpsRecordedRoadDistanceKm: Double
+)

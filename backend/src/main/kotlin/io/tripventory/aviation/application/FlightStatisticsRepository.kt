@@ -26,6 +26,6 @@ data class FlightStatisticsRecord(
     val actualDestinationLongitude: Double?
 )
 
-interface FlightStatisticsRepository {
+fun interface FlightStatisticsRepository {
     fun findFlightSegmentsForStatistics(userId: UUID): List<FlightStatisticsRecord>
 }

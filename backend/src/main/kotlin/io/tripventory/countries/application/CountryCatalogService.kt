@@ -37,8 +37,80 @@ data class CountryProgress(
     val countWesternSaharaCityVisits: Boolean
 )
 
+fun interface VisitedCountryCounter {
+    fun visitedCount(userId: UUID): Int
+}
+
 @Service
-class CountryCatalogService(private val jdbc: JdbcTemplate) {
+class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCounter {
+    @Transactional(readOnly = true)
+    override fun visitedCount(userId: UUID): Int {
+        val defaultByCode = jdbc.query(
+            "SELECT category_code, default_included FROM country_category",
+            { rs, _ -> rs.getString("category_code") to rs.getBoolean("default_included") }
+        )
+        val preferences = jdbc.query(
+            "SELECT category_code, included FROM user_country_category_preference WHERE user_id = ?",
+            { rs, _ -> rs.getString("category_code") to rs.getBoolean("included") }, userId
+        ).toMap()
+        val includedCodes = defaultByCode.filter { (code, defaultIncluded) -> preferences[code] ?: defaultIncluded }.map { it.first }
+        if (includedCodes.isEmpty()) return 0
+        val countWesternSaharaCityVisits = jdbc.query(
+            "SELECT count_western_sahara_city_visits FROM user_country_counting_options WHERE user_id = ?",
+            { rs, _ -> rs.getBoolean(1) }, userId
+        ).firstOrNull() ?: true
+        val placeholders = includedCodes.joinToString(",") { "?" }
+        val args = buildList<Any> {
+            add(userId)
+            add(userId)
+            addAll(includedCodes)
+            add(countWesternSaharaCityVisits)
+        }
+        return jdbc.queryForObject(
+            """WITH RECURSIVE raw_user_visit_locations AS (
+                       SELECT visit.geo_entity_id,
+                              visited_entity.entity_type AS origin_entity_type
+                         FROM visit_episode visit
+                         JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
+                        WHERE visit.user_id = ?
+                          AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
+                       UNION ALL
+                       SELECT stop.city_geo_entity_id AS geo_entity_id,
+                              'CITY'::varchar AS origin_entity_type
+                         FROM road_trip_city_stop stop
+                         JOIN road_trip_entry trip
+                           ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
+                        WHERE stop.user_id = ?
+                          AND trip.capture_mode = 'HISTORICAL_CITIES'
+                          AND trip.status = 'COMPLETED'
+                   ),
+                   user_visit_locations AS (
+                       SELECT geo_entity_id, origin_entity_type FROM raw_user_visit_locations
+                       UNION
+                       SELECT relation.parent_geo_entity_id, visited.origin_entity_type
+                         FROM user_visit_locations visited
+                         JOIN geo_entity_relationship relation
+                           ON relation.child_geo_entity_id = visited.geo_entity_id
+                          AND relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                   )
+                 SELECT COUNT(DISTINCT e.id)::int
+                   FROM geo_entity e
+                   JOIN territorial_unit_detail unit ON unit.geo_entity_id = e.id
+                   JOIN geo_entity_country_category m ON m.geo_entity_id = e.id
+                  WHERE e.entity_type = 'TERRITORIAL_UNIT'
+                    AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
+                    AND m.category_code IN ($placeholders)
+                    AND EXISTS(
+                        SELECT 1 FROM user_visit_locations visit
+                         WHERE visit.geo_entity_id = e.id
+                           AND (unit.iso_3166_1_alpha2 IS DISTINCT FROM 'EH'
+                                OR ? = TRUE OR visit.origin_entity_type <> 'CITY')
+                    )""".trimIndent(),
+            Int::class.java,
+            *args.toTypedArray()
+        ) ?: 0
+    }
+
     @Transactional(readOnly = true)
     fun progress(userId: UUID, acceptLanguage: String?): CountryProgress {
         val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)

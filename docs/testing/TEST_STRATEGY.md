@@ -202,3 +202,7 @@ Coverage is measured with Kover. Coverage percentages are diagnostic and should 
 ## Country definition coverage (0.10.1)
 
 Country-category tests must cover independent user toggles and per-category progress, the distinct-union aggregate, UN member/observer separation, UK constituent parts, ISO 3166-1 versus ISO Expanded sub-units, Crown Dependencies, de facto/disputed overlaps, and Western Sahara city-visit policy. Map selection and autocomplete must expose small islands and disputed entries even when their polygons are too small at world scale. A saved city stop can contribute to a parent territory according to the user's configured rule; a road/GPS passage without a stop cannot.
+
+## Dashboard summary API
+
+`DashboardSummaryServiceTest` covers composition rules without a database (empty history, year/timezone boundary, lifecycle states, missing coordinates, invalid input). The PostGIS-backed `FlightApiIntegrationTest` verifies account isolation, planned/cancelled/unconfirmed/diverted/soft-deleted handling, UTC vs IANA year boundaries, visited places/countries (airport visits excluded), retrospective and GPS road trips, and 400s. `ProductionOidcSecurityIntegrationTest` verifies 401s, account isolation and strict CORS preflight for the endpoint. See [Dashboard summary API](../api/DASHBOARD_SUMMARY.md).
