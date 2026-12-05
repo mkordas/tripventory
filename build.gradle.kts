@@ -45,7 +45,7 @@ tasks.register("verifyStaticDataPolicy") {
         exclude("**/build/**", "**/.gradle/**")
     }
     val requiredResourceFiles = listOf(
-        "composeApp/src/commonMain/composeResources/files/map/world_110m.bin",
+        "composeApp/src/commonMain/composeResources/files/map/world_territories.bin",
         "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
         "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
         "composeApp/src/commonMain/composeResources/files/i18n/de.properties",

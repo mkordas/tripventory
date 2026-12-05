@@ -683,7 +683,7 @@ private fun CountryMapPicker(
                     val longitude = tap.x / size.width * 360.0 - 180.0
                     val latitude = 90.0 - tap.y / size.height * 180.0
                     val marker = countries.asSequence()
-                        .filter { it.mapKey !in WorldMapData.selectableKeys && it.mapLatitude != null && it.mapLongitude != null }
+                        .filter { (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys) && it.mapLatitude != null && it.mapLongitude != null }
                         .map { item ->
                             val x = ((item.mapLongitude!! + 180.0) / 360.0 * size.width)
                             val y = ((90.0 - item.mapLatitude!!) / 180.0 * size.height)
@@ -691,14 +691,20 @@ private fun CountryMapPicker(
                         }
                         .filter { it.second <= 9.dp.toPx() * 9.dp.toPx() }
                         .minByOrNull { it.second }?.first
-                    val picked = marker ?: WorldMapData.countryAt(longitude, latitude)?.let { key -> countries.firstOrNull { it.mapKey == key } }
+                    val picked = marker ?: WorldMapData.countriesAt(longitude, latitude)
+                        .firstNotNullOfOrNull { key -> countries.firstOrNull { it.mapKey == key } }
                     if (picked != null) onSelect(picked)
                 }
             }
     ) {
         val countryByKey = countries.associateBy { it.mapKey }
-        val priorityKeys = setOf("NORTHERN_CYPRUS", "KOSOVO", "SOMALILAND")
-        mapRings.sortedBy { if (it.countryKey in priorityKeys) 1 else 0 }.forEach { ring ->
+        mapRings.sortedBy { ring ->
+            when (ring.countryKey) {
+                in WorldMapData.PRIORITY_OVERLAY_KEYS -> 2
+                in WorldMapData.SUBUNIT_KEYS -> 1
+                else -> 0
+            }
+        }.forEach { ring ->
             val item = countryByKey[ring.countryKey]
             val path = Path()
             var hasPoint = false
@@ -725,8 +731,8 @@ private fun CountryMapPicker(
                 drawPath(path, outline.copy(alpha = .8f), style = Stroke(width = .55.dp.toPx()))
             }
         }
-        // Small islands and micro-territories not visible as polygons remain tappable markers.
-        countries.filter { it.mapKey !in WorldMapData.selectableKeys }.forEach { item ->
+        // Small islands and micro-territories also receive tappable markers on the full-world view.
+        countries.filter { it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys }.forEach { item ->
             val lat = item.mapLatitude ?: return@forEach
             val lon = item.mapLongitude ?: return@forEach
             val point = Offset(((lon + 180.0) / 360.0 * size.width).toFloat(), ((90.0 - lat) / 180.0 * size.height).toFloat())

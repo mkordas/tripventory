@@ -4,19 +4,54 @@ import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
 
 /**
- * Simplified Natural Earth 1:110m world polygons loaded from the bundled binary resource
- * `files/map/world_110m.bin`. Geometry is used only for the offline country picker;
- * country classification and visited-country totals come from Tripventory's canonical catalogue.
- * Natural Earth data is public domain.
+ * Detailed Natural Earth 1:10m world territory outlines loaded from the bundled binary resource
+ * `files/map/world_territories.bin` (`TVM2` per-ring quantized format).
+ *
+ * Covers all 249 ISO 3166-1 territories plus all 21 curated disputed, UK constituent and
+ * ISO-Expanded territories (270 distinct territory keys). Geometry is used only for the
+ * offline country picker; country classification and visited-country totals come from
+ * Tripventory's canonical catalogue. Natural Earth data is public domain.
  */
-internal data class WorldMapRing(val countryKey: String, val coordinates: FloatArray)
+internal data class WorldMapRing(
+    val countryKey: String,
+    val coordinates: FloatArray,
+    val minLon: Float,
+    val maxLon: Float,
+    val minLat: Float,
+    val maxLat: Float
+) {
+    val spanDegrees: Float
+        get() = maxOf(maxLon - minLon, maxLat - minLat)
+}
 
 internal object WorldMapData {
-    private const val RESOURCE_PATH = "files/map/world_110m.bin"
-    private val PRIORITY_KEYS = setOf("NORTHERN_CYPRUS", "KOSOVO", "SOMALILAND")
+    private const val RESOURCE_PATH = "files/map/world_territories.bin"
+    private const val MICRO_TERRITORY_SPAN_DEGREES = 0.8f
+
+    /**
+     * Smaller disputed territories and sovereign enclaves that overlap or sit inside
+     * a surrounding country polygon and must always win hit-tests and draw on top.
+     */
+    internal val PRIORITY_OVERLAY_KEYS: Set<String> = setOf(
+        "NORTHERN_CYPRUS", "KOSOVO", "SOMALILAND", "ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA",
+        "VAT", "SMR", "MCO", "GIB", "AND", "LIE", "LSO", "SWZ", "GMB", "BRN", "HKG", "MAC", "SGP", "PSE"
+    )
+
+    /**
+     * Optional constituent/expanded sub-units whose geometry also belongs to a composite
+     * parent entity (`GBR`, `BES`, `GGY`, `SHN`, `SJM`).
+     */
+    internal val SUBUNIT_KEYS: Set<String> = setOf(
+        "ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND",
+        "BONAIRE", "SINT_EUSTATIUS", "SABA",
+        "GUERNSEY_ISLAND", "ALDERNEY", "SARK",
+        "SAINT_HELENA_ISLAND", "ASCENSION_ISLAND", "TRISTAN_DA_CUNHA",
+        "SVALBARD", "JAN_MAYEN"
+    )
 
     private var cachedRings: List<WorldMapRing>? = null
     private var cachedSelectableKeys: Set<String>? = null
+    private var cachedMicroKeys: Set<String>? = null
 
     val isLoaded: Boolean
         get() = cachedRings != null
@@ -38,20 +73,49 @@ internal object WorldMapData {
             }
         }
 
+    /** Small islands and micro-territories (< 0.8° across) that also receive tap-assist markers at 1× world zoom. */
+    val microTerritoryKeys: Set<String>
+        get() {
+            cachedMicroKeys?.let { return it }
+            val loaded = rings
+            if (loaded.isEmpty()) return emptySet()
+            return cachedMicroKeys ?: computeMicroKeys(loaded).also { cachedMicroKeys = it }
+        }
+
     suspend fun ensureLoaded(): List<WorldMapRing> {
         cachedRings?.let { return it }
         val bytes = readBundledResourceBytes(RESOURCE_PATH)
         return cacheDecoded(decodeBinary(bytes))
     }
 
-    fun countryAt(longitude: Double, latitude: Double): String? {
-        if (longitude !in -180.0..180.0 || latitude !in -90.0..90.0) return null
+    /**
+     * Returns all territory keys whose polygon contains `(longitude, latitude)`, ordered with
+     * priority enclaves/disputed territories first, followed by standard entities, and optional
+     * composite sub-units last (or filtered by caller preference).
+     */
+    fun countriesAt(longitude: Double, latitude: Double): List<String> {
+        if (longitude !in -180.0..180.0 || latitude !in -90.0..90.0) return emptyList()
         val loadedRings = rings
-        // Smaller de-facto polygons overlap their internationally recognised parent polygon.
-        // Test these first so a tap on Northern Cyprus/Kosovo/Somaliland does not resolve to the parent.
-        return loadedRings.firstOrNull { it.countryKey in PRIORITY_KEYS && contains(it.coordinates, longitude, latitude) }?.countryKey
-            ?: loadedRings.firstOrNull { contains(it.coordinates, longitude, latitude) }?.countryKey
+        val hits = linkedSetOf<String>()
+        for (ring in loadedRings) {
+            if (longitude < ring.minLon || longitude > ring.maxLon || latitude < ring.minLat || latitude > ring.maxLat) {
+                continue
+            }
+            if (contains(ring.coordinates, longitude, latitude)) {
+                hits.add(ring.countryKey)
+            }
+        }
+        return hits.sortedBy { key ->
+            when (key) {
+                in PRIORITY_OVERLAY_KEYS -> 0
+                in SUBUNIT_KEYS -> 2
+                else -> 1
+            }
+        }
     }
+
+    fun countryAt(longitude: Double, latitude: Double): String? =
+        countriesAt(longitude, latitude).firstOrNull()
 
     internal fun decodeBinary(bytes: ByteArray): List<WorldMapRing> {
         require(bytes.size >= 6) { "World map binary resource is truncated (${bytes.size} bytes)" }
@@ -59,8 +123,8 @@ internal object WorldMapData {
             bytes[0] == 'T'.code.toByte() &&
                 bytes[1] == 'V'.code.toByte() &&
                 bytes[2] == 'M'.code.toByte() &&
-                bytes[3] == '1'.code.toByte()
-        ) { "Invalid world map binary header" }
+                bytes[3] == '2'.code.toByte()
+        ) { "Invalid world map binary header (expected TVM2)" }
 
         var offset = 4
         val ringCount = readUInt16(bytes, offset)
@@ -71,22 +135,29 @@ internal object WorldMapData {
             require(offset < bytes.size) { "Unexpected end of world map binary while reading key length" }
             val keyLength = bytes[offset].toInt() and 0xFF
             offset += 1
-            require(offset + keyLength + 2 <= bytes.size) { "Unexpected end of world map binary while reading key" }
+            require(offset + keyLength + 18 <= bytes.size) { "Unexpected end of world map binary while reading ring header" }
             val countryKey = bytes.decodeToString(offset, offset + keyLength)
             offset += keyLength
 
-            val pairCount = readUInt16(bytes, offset)
-            offset += 2
-            val floatCount = pairCount * 2
-            val byteCount = floatCount * 4
-            require(offset + byteCount <= bytes.size) { "Unexpected end of world map binary while reading coordinates" }
+            val minLon = Float.fromBits(readInt32(bytes, offset)); offset += 4
+            val maxLon = Float.fromBits(readInt32(bytes, offset)); offset += 4
+            val minLat = Float.fromBits(readInt32(bytes, offset)); offset += 4
+            val maxLat = Float.fromBits(readInt32(bytes, offset)); offset += 4
+            val vertexCount = readUInt16(bytes, offset); offset += 2
 
-            val coords = FloatArray(floatCount)
-            for (i in 0 until floatCount) {
-                coords[i] = Float.fromBits(readInt32(bytes, offset))
-                offset += 4
+            val byteCount = vertexCount * 4
+            require(offset + byteCount <= bytes.size) { "Unexpected end of world map binary while reading vertices" }
+
+            val spanLon = maxLon - minLon
+            val spanLat = maxLat - minLat
+            val coords = FloatArray(vertexCount * 2)
+            for (v in 0 until vertexCount) {
+                val qx = readUInt16(bytes, offset); offset += 2
+                val qy = readUInt16(bytes, offset); offset += 2
+                coords[v * 2] = minLon + (qx / 65535f) * spanLon
+                coords[v * 2 + 1] = minLat + (qy / 65535f) * spanLat
             }
-            decoded.add(WorldMapRing(countryKey, coords))
+            decoded.add(WorldMapRing(countryKey, coords, minLon, maxLon, minLat, maxLat))
         }
         return decoded
     }
@@ -94,7 +165,17 @@ internal object WorldMapData {
     private fun cacheDecoded(decoded: List<WorldMapRing>): List<WorldMapRing> {
         cachedRings = decoded
         cachedSelectableKeys = decoded.mapTo(linkedSetOf()) { it.countryKey }
+        cachedMicroKeys = computeMicroKeys(decoded)
         return decoded
+    }
+
+    private fun computeMicroKeys(decoded: List<WorldMapRing>): Set<String> {
+        val maxSpanByKey = HashMap<String, Float>()
+        for (ring in decoded) {
+            val prev = maxSpanByKey[ring.countryKey] ?: 0f
+            if (ring.spanDegrees > prev) maxSpanByKey[ring.countryKey] = ring.spanDegrees
+        }
+        return maxSpanByKey.filterValues { it < MICRO_TERRITORY_SPAN_DEGREES }.keys
     }
 
     private fun readUInt16(bytes: ByteArray, offset: Int): Int =
