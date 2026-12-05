@@ -44,6 +44,8 @@ class VisitTimelineService(private val jdbc: JdbcTemplate) {
                       v.created_at, v.parent_episode_id
                  FROM visit_episode v
                  JOIN geo_entity place ON place.id = v.geo_entity_id
+                 JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
+                                      AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
                  LEFT JOIN LATERAL (
                     SELECT n.name FROM geo_entity_name n
                      WHERE n.geo_entity_id = place.id AND lower(n.language_tag) IN (?, ?, 'en')
@@ -62,6 +64,8 @@ class VisitTimelineService(private val jdbc: JdbcTemplate) {
                       s.ordinal, trip.created_at
                  FROM road_trip_city_stop s
                  JOIN road_trip_entry trip ON trip.id = s.road_trip_id AND trip.user_id = s.user_id
+                 JOIN activity a ON a.id = trip.activity_id AND a.user_id = trip.user_id
+                                      AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
                  JOIN geo_entity place ON place.id = s.city_geo_entity_id
                  LEFT JOIN LATERAL (
                     SELECT n.name FROM geo_entity_name n
@@ -76,8 +80,8 @@ class VisitTimelineService(private val jdbc: JdbcTemplate) {
             language.exactTag, language.baseTag, language.exactTag, language.baseTag, userId, userId
         )
         return (episodes + stops).sortedWith(
-            compareBy<VisitTimelineEntry> { it.startsOn == null }
-                .thenByDescending { it.startsOn }
+            compareBy<VisitTimelineEntry> { (it.startsOn ?: it.endsOn) == null }
+                .thenByDescending { it.startsOn ?: it.endsOn }
                 .thenBy { it.stopOrdinal ?: Int.MAX_VALUE }
                 .thenBy { it.createdAt }
                 .thenBy { it.id }
@@ -94,7 +98,7 @@ class VisitTimelineService(private val jdbc: JdbcTemplate) {
         endsOn = getDate("ends_on")?.toLocalDate(),
         precision = getString("date_precision"),
         source = getString("source"),
-        confidence = if (getObject("parent_episode_id") != null || getString("source") == "DERIVED_PROPAGATION") "DERIVED_EXPLICIT_RULE" else "USER_RECORDED",
+        confidence = if (getString("source") == "DERIVED_PROPAGATION") "DERIVED_EXPLICIT_RULE" else "USER_RECORDED",
         notes = getString("notes"),
         relatedActivityTitle = null,
         travelMode = null,
