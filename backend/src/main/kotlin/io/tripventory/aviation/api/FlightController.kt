@@ -135,12 +135,26 @@ data class FlightPeriodStatisticsResponse(
     val partialFlownDistance: Boolean
 )
 
+data class MonthlyFlightActivityResponse(
+    val month: Int,
+    val completedFlightCount: Int,
+    val divertedFlightCount: Int,
+    val plannedFlightCount: Int,
+    val unconfirmedFlightCount: Int,
+    val cancelledFlightCount: Int,
+    val flownDistanceKm: Double,
+    val flownSegmentsMissingCoordinates: Int,
+    val partialFlownDistance: Boolean
+)
+
 data class FlightStatisticsResponse(
     val referenceYear: Int,
     val timeZoneId: String,
     val currentYear: FlightPeriodStatisticsResponse,
     val allTime: FlightPeriodStatisticsResponse,
-    val methodology: FlightDistanceMethodologyResponse
+    val methodology: FlightDistanceMethodologyResponse,
+    val monthlyActivity: List<MonthlyFlightActivityResponse>,
+    val availableYears: List<Int>
 )
 
 private fun FlightTime.toResponse() = FlightTimeResponse(
@@ -187,11 +201,25 @@ private fun FlightDistanceMethodology.toResponse() = FlightDistanceMethodologyRe
     divertedRoutePolicy = divertedRoutePolicy
 )
 
+private fun io.tripventory.shared.domain.MonthlyFlightActivity.toResponse() = MonthlyFlightActivityResponse(
+    month = month,
+    completedFlightCount = completedFlightCount,
+    divertedFlightCount = divertedFlightCount,
+    plannedFlightCount = plannedFlightCount,
+    unconfirmedFlightCount = unconfirmedFlightCount,
+    cancelledFlightCount = cancelledFlightCount,
+    flownDistanceKm = flownDistanceKm,
+    flownSegmentsMissingCoordinates = flownSegmentsMissingCoordinates,
+    partialFlownDistance = isPartialFlownDistance
+)
+
 private fun FlightStatisticsSummary.toResponse() = FlightStatisticsResponse(
     referenceYear = referenceYear,
     timeZoneId = timeZoneId,
     currentYear = currentYear.toResponse(),
     allTime = allTime.toResponse(),
-    methodology = methodology.toResponse()
+    methodology = methodology.toResponse(),
+    monthlyActivity = monthlyActivity.map { it.toResponse() },
+    availableYears = availableYears
 )
 

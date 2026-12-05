@@ -63,6 +63,9 @@ import io.tripventory.shared.domain.AddFlightReducer
 import io.tripventory.shared.domain.AddFlightState
 import io.tripventory.shared.domain.AddFlightEvent.*
 import io.tripventory.shared.domain.AirportOption
+import io.tripventory.shared.domain.DashboardEvent
+import io.tripventory.shared.domain.DashboardReducer
+import io.tripventory.shared.domain.DashboardUiState
 import io.tripventory.shared.domain.FlightOption
 import io.tripventory.shared.domain.FlightSearchPhase
 import io.tripventory.shared.domain.FlightSearchQuery
@@ -248,7 +251,9 @@ fun App(
     var pendingMutations by remember { mutableStateOf(emptyList<PendingMutation>()) }
     var syncMessage by remember { mutableStateOf<String?>(null) }
     var state by remember { mutableStateOf(AddFlightState()) }
+    var dashboardState by remember { mutableStateOf(DashboardUiState(loading = true)) }
     var flightStatsState by remember { mutableStateOf(FlightStatisticsUiState(loading = true)) }
+    var selectedRecapYear by remember { mutableStateOf<Int?>(null) }
     var flightTimelineState by remember { mutableStateOf(FlightTimelineUiState(loading = true)) }
     var selectedDestination by remember { mutableStateOf(AppDestination.FLIGHTS) }
     var originSearchJob by remember { mutableStateOf<Job?>(null) }
@@ -259,10 +264,28 @@ fun App(
         state = AddFlightReducer.reduce(state, event)
     }
 
-    suspend fun loadFlightStatistics() {
+    suspend fun loadDashboardSummary(yearOverride: Int? = selectedRecapYear) {
+        dashboardState = DashboardReducer.reduce(dashboardState, DashboardEvent.LoadStarted)
+        val timeZoneId = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
+        runCatching { activeFlightApi.dashboardSummary(timeZoneId = timeZoneId, year = yearOverride) }
+            .onSuccess { summary ->
+                dashboardState = DashboardReducer.reduce(
+                    dashboardState,
+                    DashboardEvent.LoadSucceeded(summary)
+                )
+            }
+            .onFailure {
+                dashboardState = DashboardReducer.reduce(
+                    dashboardState,
+                    DashboardEvent.LoadFailed(latestStrings.text(UiText.DASHBOARD_ERROR))
+                )
+            }
+    }
+
+    suspend fun loadFlightStatistics(yearOverride: Int? = selectedRecapYear) {
         flightStatsState = FlightStatisticsReducer.reduce(flightStatsState, FlightStatisticsEvent.LoadStarted)
         val timeZoneId = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        runCatching { activeFlightApi.flightStatistics(timeZoneId = timeZoneId) }
+        runCatching { activeFlightApi.flightStatistics(timeZoneId = timeZoneId, year = yearOverride) }
             .onSuccess { stats ->
                 flightStatsState = FlightStatisticsReducer.reduce(
                     flightStatsState,
@@ -384,6 +407,7 @@ fun App(
                         noticeMessage = strings.text(UiText.FLIGHT_ADDED, savedFlight.flightNumber)
                     )
                     loadMyFlights()
+                    loadDashboardSummary()
                     loadFlightStatistics()
                     loadFlightTimeline()
                 }
@@ -427,6 +451,7 @@ fun App(
         }
         if (summary.applied > 0) {
             loadMyFlights()
+            loadDashboardSummary()
             loadFlightStatistics()
             loadFlightTimeline()
         }
@@ -451,6 +476,7 @@ fun App(
                 .onSuccess {
                     state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CORRECTION_SAVED), errorMessage = null)
                     loadMyFlights()
+                    loadDashboardSummary()
                     loadFlightStatistics()
                     loadFlightTimeline()
                 }
@@ -477,6 +503,7 @@ fun App(
             runCatching { activeFlightApi.correctFlight(flight.id, request) }
                 .onSuccess {
                     loadMyFlights()
+                    loadDashboardSummary()
                     loadFlightStatistics()
                     loadFlightTimeline()
                     state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CANCELLED), errorMessage = null)
@@ -500,12 +527,15 @@ fun App(
         flightSearchJob?.cancel()
         // Clear account-scoped in-memory state before reading the newly selected account.
         state = AddFlightState()
+        selectedRecapYear = null
+        dashboardState = DashboardReducer.reduce(dashboardState, DashboardEvent.AccountReset)
         flightStatsState = FlightStatisticsReducer.reduce(flightStatsState, FlightStatisticsEvent.AccountReset)
         flightTimelineState = FlightTimelineReducer.reduce(flightTimelineState, FlightTimelineEvent.AccountReset)
         pendingMutations = emptyList()
         syncMessage = null
         loadMyFlights()
-        loadFlightStatistics()
+        loadDashboardSummary(yearOverride = null)
+        loadFlightStatistics(yearOverride = null)
         loadFlightTimeline()
         refreshPendingMutations()
         syncPendingMutations()
@@ -513,6 +543,7 @@ fun App(
 
     androidx.compose.runtime.LaunchedEffect(selectedDestination, activeFlightApi, accountNamespace) {
         if (selectedDestination == AppDestination.OVERVIEW) {
+            loadDashboardSummary()
             loadFlightStatistics()
         }
     }
@@ -585,35 +616,35 @@ fun App(
                     }
                 }
                 if (selectedDestination == AppDestination.OVERVIEW) {
-                item {
-                    FlightStatisticsCard(
-                        uiState = flightStatsState,
-                        strings = strings,
-                        onRetry = { scope.launch { loadFlightStatistics() } }
-                    )
-                }
-                item {
-                    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-                        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(strings.text(UiText.TRAVEL_LOG), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                            Text(strings.text(UiText.FLIGHT_COUNT, state.savedFlights.size), style = MaterialTheme.typography.bodyMedium)
-                            Text(strings.text(UiText.PLANNED_HINT), style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
-                item {
-                    Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(strings.text(UiText.OFFLINE_QUEUED, pendingMutations.size), fontWeight = FontWeight.SemiBold)
-                            syncMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                            Button(onClick = ::syncPendingMutations, enabled = pendingMutations.isNotEmpty()) { Text(strings.text(UiText.SYNC_NOW)) }
-                            pendingMutations.filter { it.state == MutationState.CONFLICT }.forEach { mutation ->
-                                Text(strings.text(UiText.OFFLINE_CONFLICT, mutation.clientMutationId.take(8), strings.text(UiText.CONFLICT_REVIEW)), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                                TextButton(onClick = { scope.launch { offlineOutbox.discard(mutation.clientMutationId); refreshPendingMutations() } }) { Text(strings.text(UiText.DISCARD_QUEUED)) }
+                    item {
+                        DashboardOverviewPanel(
+                            dashboardState = dashboardState,
+                            flightStatsState = flightStatsState,
+                            selectedRecapYear = selectedRecapYear,
+                            pendingMutations = pendingMutations,
+                            syncMessage = syncMessage,
+                            strings = strings,
+                            onRetryDashboard = { scope.launch { loadDashboardSummary() } },
+                            onRetryFlightStats = { scope.launch { loadFlightStatistics() } },
+                            onSelectRecapYear = { year ->
+                                selectedRecapYear = year
+                                scope.launch {
+                                    loadFlightStatistics(yearOverride = year)
+                                    loadDashboardSummary(yearOverride = year)
+                                }
+                            },
+                            onOpenPlaces = { selectedDestination = AppDestination.PLACES },
+                            onOpenFlights = { selectedDestination = AppDestination.FLIGHTS },
+                            onOpenTransport = { selectedDestination = AppDestination.ROAD_TRIPS },
+                            onSyncNow = ::syncPendingMutations,
+                            onDiscardMutation = { mutationId ->
+                                scope.launch {
+                                    offlineOutbox.discard(mutationId)
+                                    refreshPendingMutations()
+                                }
                             }
-                        }
+                        )
                     }
-                }
                 }
                 if (selectedDestination == AppDestination.FLIGHTS) {
                 item {

@@ -30,17 +30,16 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Avoid multi-leg double counting. Covered by shared unit/property tests, backend unit/PostGIS integration/security tests, MockEngine tests and Playwright E2E.
 
 ### TV-031 - Dashboard summary API
-**IMPLEMENTED IN PR #2 (pending merge)** — composes FlightStatisticsService; highlights deferred to TV-032.
-- User-scoped aggregation using existing domain services/repositories.
-- Include flight counts and air-distance totals for current year and all time, visited places/countries and selected highlights.
-- Transport-activity metrics remain secondary. Add service, security and HTTP integration tests; document units and empty/partial semantics.
+**IMPLEMENTED (VERIFIED ON MAIN)** — composes FlightStatisticsService, VisitedCountryCounter, and bounded repository aggregates.
+- User-scoped aggregation using existing domain services/repositories (`GET /api/v1/dashboard/summary`).
+- Includes flight counts and air-distance totals for current year and all time, visited places/countries and secondary transport-activity metrics.
+- Covered by service, security and PostGIS HTTP integration tests; documents units and empty/partial semantics.
 
 ### TV-032 - Travel-first dashboard hierarchy
-**PLANNED**
-- Lead with visited countries/places, flight activity and air distance.
-- Present air distance as current year and all time.
-- Transport-activity metrics are secondary, not a hero metric. No historical transport records means a neutral optional invitation, never a zero-distance warning.
-- Verify compact/expanded layouts and all locales.
+**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
+- Wires `GET /api/v1/dashboard/summary` into `DashboardOverviewPanel` leading with visited countries/territories, visited places, flight activity and air distance (current year & all time).
+- Transport-activity metrics are strictly secondary; zero recorded transport activities renders a neutral optional invitation, never a zero-distance warning.
+- Localized across all 7 shipped locales and responsive across compact and wide viewports.
 
 ### TV-033 - Flight distance methodology and explainability
 **IMPLEMENTED (VERIFIED IN JVM/POSTGIS & CHROMIUM E2E; FULL CI MATRIX PENDING PR)**
@@ -55,18 +54,18 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Covered across every lifecycle transition in shared, backend unit and PostGIS integration tests.
 
 ### TV-035 - Dashboard loading, empty, partial and error states
-**PLANNED**
-- Distinguish loading, genuinely empty history, partial statistics and API errors.
-- Preserve cached data during transient failures. API failure must never become zero.
-- Add reducer and Compose UI tests.
+**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
+- Dedicated `DashboardUiState`, `DashboardDisplayState` and `DashboardReducer` distinguish loading, genuinely empty history, partial statistics and API errors.
+- Preserves cached summary during transient refresh failures; API failure never renders as zero; account switch resets cached state.
+- Covered by shared reducer unit tests and Ktor `MockEngine` contract tests.
 
 ## P1 - Flight history and ingestion
 
 ### TV-036 - Flight history timeline
-**PLANNED**
+**IMPLEMENTED (VERIFIED ON MAIN)**
 - Chronological paginated timeline, grouped by date, without inventing parent trips.
-- Show route, local times, status and provenance. Add year/airline/airport/status filters.
-- Test pagination, stable ordering and timezone boundaries.
+- Shows route, local times, status and provenance with year/airline/airport/status filters.
+- Tested for pagination, stable ordering and timezone boundaries.
 
 ### TV-037 - Flight detail and correction UX
 **PLANNED**
@@ -176,15 +175,14 @@ A missing historical transport-activity record is normal. It is not evidence tha
 ## P2 - Personal travel insights
 
 ### TV-054 - Yearly travel recap
-**PLANNED**
-- Summarize flights, air distance, visited countries/places by calendar year.
-- Explain partial-history caveats; keep non-flight transport data separate and optional.
-- Test year boundaries and incomplete data.
+**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
+- `MonthlyFlightActivityCard` summarizes flights, estimated air distance, planned exclusions and partial-coordinate caveats per calendar year with year-stepper navigation (`availableYears` + `year` query parameter).
+- Keeps non-flight transport data separate and optional; tested across IANA timezone year/month boundaries.
 
 ### TV-055 - Monthly flight activity chart
-**PLANNED**
-- Plot completed flights and air distance per month, including empty months.
-- Accessible text alternative and localized labels; test chart model.
+**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
+- `FlightStatisticsAggregator` emits all 12 calendar months (`MonthlyFlightActivity`, including empty months) for the selected year in the caller's IANA time zone.
+- `MonthlyFlightActivityCard` renders proportional bars for all 12 months with localized short month labels in all 7 languages and accessible `contentDescription` text alternatives.
 
 ### TV-056 - Flight route map
 **PLANNED**
@@ -245,9 +243,9 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Test long translations, all shipped locales and RTL readiness.
 
 ### TV-066 - Responsive dashboard
-**PLANNED**
-- Phone/tablet/web grids with stable hierarchy and density.
-- Avoid stretched cards on wide screens; add viewport E2E.
+**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
+- `DashboardOverviewPanel` and `MonthlyFlightActivityCard` adapt between compact single-column stacks (`< 720.dp` / `< 500.dp`) and balanced multi-column grids on wide screens while capping max width (`1040.dp`).
+- Prevents horizontal overflow on narrow mobile viewports and overly stretched cards on wide screens.
 
 ### TV-067 - UI performance and state restoration
 **PLANNED**

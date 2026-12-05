@@ -97,12 +97,27 @@ data class FlightPeriodStatisticsDto(
 )
 
 @Serializable
+data class MonthlyFlightActivityDto(
+    val month: Int,
+    val completedFlightCount: Int,
+    val divertedFlightCount: Int = 0,
+    val plannedFlightCount: Int = 0,
+    val unconfirmedFlightCount: Int = 0,
+    val cancelledFlightCount: Int = 0,
+    val flownDistanceKm: Double,
+    val flownSegmentsMissingCoordinates: Int = 0,
+    val partialFlownDistance: Boolean = false
+)
+
+@Serializable
 data class FlightStatisticsDto(
     val referenceYear: Int,
     val timeZoneId: String,
     val currentYear: FlightPeriodStatisticsDto,
     val allTime: FlightPeriodStatisticsDto,
-    val methodology: FlightDistanceMethodologyDto
+    val methodology: FlightDistanceMethodologyDto,
+    val monthlyActivity: List<MonthlyFlightActivityDto> = emptyList(),
+    val availableYears: List<Int> = emptyList()
 )
 
 
@@ -424,4 +439,14 @@ data class DashboardSummaryDto(
     val completedRoadTrips: Int,
     val activeRecordings: Int,
     val gpsRecordedRoadDistanceKm: Double
-)
+) {
+    val isGenuinelyEmpty: Boolean
+        get() = totalFlights == 0 &&
+            visitedPlaces == 0 &&
+            visitedCountries == 0 &&
+            totalRoadTrips == 0 &&
+            activeRecordings == 0
+
+    val hasTransportActivities: Boolean
+        get() = totalRoadTrips > 0 || activeRecordings > 0
+}

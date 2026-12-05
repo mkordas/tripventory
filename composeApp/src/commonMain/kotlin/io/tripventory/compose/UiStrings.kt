@@ -345,6 +345,49 @@ object UiText {
     const val FLIGHT_TIMELINE_ACTUAL_LABEL = "flight.timeline.actual_label"
     const val FLIGHT_TIMELINE_SCHEDULED_LABEL = "flight.timeline.scheduled_label"
     const val FLIGHT_TIMELINE_ERROR = "flight.timeline.error"
+    const val DASHBOARD_FOOTPRINT_TITLE = "dashboard.footprint.title"
+    const val DASHBOARD_VISITED_COUNTRIES = "dashboard.footprint.visited_countries"
+    const val DASHBOARD_VISITED_PLACES = "dashboard.footprint.visited_places"
+    const val DASHBOARD_OPEN_PLACES = "dashboard.footprint.open_places"
+    const val DASHBOARD_OPEN_FLIGHTS = "dashboard.footprint.open_flights"
+    const val DASHBOARD_LOADING = "dashboard.state.loading"
+    const val DASHBOARD_ERROR = "dashboard.state.error"
+    const val DASHBOARD_REFRESH_ERROR = "dashboard.state.refresh_error"
+    const val DASHBOARD_RETRY = "dashboard.state.retry"
+    const val DASHBOARD_EMPTY_TITLE = "dashboard.empty.title"
+    const val DASHBOARD_EMPTY_BODY = "dashboard.empty.body"
+    const val DASHBOARD_PARTIAL_BANNER = "dashboard.partial.banner"
+    const val DASHBOARD_TRANSPORT_TITLE = "dashboard.transport.title"
+    const val DASHBOARD_TRANSPORT_SECONDARY_BADGE = "dashboard.transport.secondary_badge"
+    const val DASHBOARD_TRANSPORT_OPTIONAL_INVITATION = "dashboard.transport.optional_invitation"
+    const val DASHBOARD_TRANSPORT_RECORDED_SUMMARY = "dashboard.transport.recorded_summary"
+    const val DASHBOARD_TRANSPORT_ACTIVE_RECORDINGS = "dashboard.transport.active_recordings"
+    const val DASHBOARD_TRANSPORT_GPS_DISTANCE = "dashboard.transport.gps_distance"
+    const val DASHBOARD_TRANSPORT_SEPARATE_NOTE = "dashboard.transport.separate_note"
+    const val DASHBOARD_TRANSPORT_OPEN = "dashboard.transport.open"
+    const val RECAP_TITLE = "recap.title"
+    const val RECAP_PREV_YEAR = "recap.prev_year"
+    const val RECAP_NEXT_YEAR = "recap.next_year"
+    const val RECAP_CURRENT_YEAR_BTN = "recap.current_year_btn"
+    const val RECAP_SUMMARY_LINE = "recap.summary_line"
+    const val RECAP_PLANNED_NOTE = "recap.planned_note"
+    const val RECAP_PARTIAL_CAVEAT = "recap.partial_caveat"
+    const val RECAP_EMPTY_YEAR = "recap.empty_year"
+    const val MONTHLY_CHART_TITLE = "monthly.chart.title"
+    const val MONTHLY_CHART_A11Y_SUMMARY = "monthly.chart.a11y_summary"
+    const val MONTHLY_CHART_MONTH_A11Y = "monthly.chart.month_a11y"
+    const val MONTH_SHORT_1 = "month.short.1"
+    const val MONTH_SHORT_2 = "month.short.2"
+    const val MONTH_SHORT_3 = "month.short.3"
+    const val MONTH_SHORT_4 = "month.short.4"
+    const val MONTH_SHORT_5 = "month.short.5"
+    const val MONTH_SHORT_6 = "month.short.6"
+    const val MONTH_SHORT_7 = "month.short.7"
+    const val MONTH_SHORT_8 = "month.short.8"
+    const val MONTH_SHORT_9 = "month.short.9"
+    const val MONTH_SHORT_10 = "month.short.10"
+    const val MONTH_SHORT_11 = "month.short.11"
+    const val MONTH_SHORT_12 = "month.short.12"
 }
 
 /**
@@ -357,6 +400,22 @@ class UiStrings(val language: UiLanguage) {
         return args.foldIndexed(template) { index, result, value ->
             result.replace("{$index}", value?.toString() ?: "")
         }
+    }
+
+    fun shortMonthName(month: Int): String = when (month) {
+        1 -> text(UiText.MONTH_SHORT_1)
+        2 -> text(UiText.MONTH_SHORT_2)
+        3 -> text(UiText.MONTH_SHORT_3)
+        4 -> text(UiText.MONTH_SHORT_4)
+        5 -> text(UiText.MONTH_SHORT_5)
+        6 -> text(UiText.MONTH_SHORT_6)
+        7 -> text(UiText.MONTH_SHORT_7)
+        8 -> text(UiText.MONTH_SHORT_8)
+        9 -> text(UiText.MONTH_SHORT_9)
+        10 -> text(UiText.MONTH_SHORT_10)
+        11 -> text(UiText.MONTH_SHORT_11)
+        12 -> text(UiText.MONTH_SHORT_12)
+        else -> month.toString()
     }
 
     fun decimal(value: Double, decimals: Int = 1): String {
@@ -717,7 +776,50 @@ class UiStrings(val language: UiLanguage) {
             UiText.FLIGHT_TIMELINE_DIVERTED_TO to "Diverted to {0}",
             UiText.FLIGHT_TIMELINE_ACTUAL_LABEL to "Actual",
             UiText.FLIGHT_TIMELINE_SCHEDULED_LABEL to "Scheduled",
-            UiText.FLIGHT_TIMELINE_ERROR to "Could not load flight timeline."
+            UiText.FLIGHT_TIMELINE_ERROR to "Could not load flight timeline.",
+            UiText.DASHBOARD_FOOTPRINT_TITLE to "Your travel footprint",
+            UiText.DASHBOARD_VISITED_COUNTRIES to "Visited countries & territories",
+            UiText.DASHBOARD_VISITED_PLACES to "Visited places",
+            UiText.DASHBOARD_OPEN_PLACES to "Explore places & countries",
+            UiText.DASHBOARD_OPEN_FLIGHTS to "Open flights",
+            UiText.DASHBOARD_LOADING to "Loading your travel summary…",
+            UiText.DASHBOARD_ERROR to "Could not load your travel summary. Your travel history is not zero.",
+            UiText.DASHBOARD_REFRESH_ERROR to "Could not refresh your travel summary. Showing last loaded values.",
+            UiText.DASHBOARD_RETRY to "Retry",
+            UiText.DASHBOARD_EMPTY_TITLE to "Start your travel logbook",
+            UiText.DASHBOARD_EMPTY_BODY to "Add a flight or mark countries and places you have visited. Your footprint and air distance will appear here.",
+            UiText.DASHBOARD_PARTIAL_BANNER to "Partial air distance: {0} flight segment(s) are missing canonical airport coordinates.",
+            UiText.DASHBOARD_TRANSPORT_TITLE to "Transport activities",
+            UiText.DASHBOARD_TRANSPORT_SECONDARY_BADGE to "Optional · Separate from air distance",
+            UiText.DASHBOARD_TRANSPORT_OPTIONAL_INVITATION to "No transport activities recorded yet. You can optionally log past journeys by cities visited or record a GPS track when you choose.",
+            UiText.DASHBOARD_TRANSPORT_RECORDED_SUMMARY to "Recorded activities: {0} ({1} completed)",
+            UiText.DASHBOARD_TRANSPORT_ACTIVE_RECORDINGS to "Active GPS recording(s): {0}",
+            UiText.DASHBOARD_TRANSPORT_GPS_DISTANCE to "GPS-recorded distance: {0} km",
+            UiText.DASHBOARD_TRANSPORT_SEPARATE_NOTE to "Transport-activity distance is kept separate from air distance.",
+            UiText.DASHBOARD_TRANSPORT_OPEN to "Open transport activities",
+            UiText.RECAP_TITLE to "Yearly travel recap · {0}",
+            UiText.RECAP_PREV_YEAR to "Previous year",
+            UiText.RECAP_NEXT_YEAR to "Next year",
+            UiText.RECAP_CURRENT_YEAR_BTN to "This year",
+            UiText.RECAP_SUMMARY_LINE to "{0} completed flight(s) · {1} km estimated air distance",
+            UiText.RECAP_PLANNED_NOTE to "Planned in {0}: {1} flight(s) (excluded from flown totals)",
+            UiText.RECAP_PARTIAL_CAVEAT to "Partial year data: {0} flown segment(s) lack airport coordinates.",
+            UiText.RECAP_EMPTY_YEAR to "No completed flights recorded in {0}.",
+            UiText.MONTHLY_CHART_TITLE to "Monthly flight activity ({0})",
+            UiText.MONTHLY_CHART_A11Y_SUMMARY to "Monthly flight activity for {0}: {1} completed flight(s), {2} km total estimated air distance across 12 months.",
+            UiText.MONTHLY_CHART_MONTH_A11Y to "{0}: {1} completed flight(s), {2} km",
+            UiText.MONTH_SHORT_1 to "Jan",
+            UiText.MONTH_SHORT_2 to "Feb",
+            UiText.MONTH_SHORT_3 to "Mar",
+            UiText.MONTH_SHORT_4 to "Apr",
+            UiText.MONTH_SHORT_5 to "May",
+            UiText.MONTH_SHORT_6 to "Jun",
+            UiText.MONTH_SHORT_7 to "Jul",
+            UiText.MONTH_SHORT_8 to "Aug",
+            UiText.MONTH_SHORT_9 to "Sep",
+            UiText.MONTH_SHORT_10 to "Oct",
+            UiText.MONTH_SHORT_11 to "Nov",
+            UiText.MONTH_SHORT_12 to "Dec"
         )
 
         private val POLISH = mapOf(
@@ -2104,11 +2206,285 @@ class UiStrings(val language: UiLanguage) {
             )
         )
 
+        private val DASHBOARD_AND_INSIGHTS_TRANSLATIONS: Map<String, Map<String, String>> = mapOf(
+            "pl" to mapOf(
+                UiText.DASHBOARD_FOOTPRINT_TITLE to "Twój ślad podróży",
+                UiText.DASHBOARD_VISITED_COUNTRIES to "Odwiedzone kraje i terytoria",
+                UiText.DASHBOARD_VISITED_PLACES to "Odwiedzone miejsca",
+                UiText.DASHBOARD_OPEN_PLACES to "Otwórz miejsca i kraje",
+                UiText.DASHBOARD_OPEN_FLIGHTS to "Otwórz loty",
+                UiText.DASHBOARD_LOADING to "Ładowanie podsumowania podróży…",
+                UiText.DASHBOARD_ERROR to "Nie udało się wczytać podsumowania podróży. Twoja historia nie jest zerowa.",
+                UiText.DASHBOARD_REFRESH_ERROR to "Nie udało się odświeżyć podsumowania podróży. Wyświetlane są ostatnio wczytane dane.",
+                UiText.DASHBOARD_RETRY to "Spróbuj ponownie",
+                UiText.DASHBOARD_EMPTY_TITLE to "Rozpocznij dziennik podróży",
+                UiText.DASHBOARD_EMPTY_BODY to "Dodaj lot lub zaznacz odwiedzone kraje i miejsca. Tutaj pojawią się Twoje statystyki i dystans lotniczy.",
+                UiText.DASHBOARD_PARTIAL_BANNER to "Częściowy dystans lotniczy: dla {0} odcinków brakuje kanonicznych współrzędnych lotniska.",
+                UiText.DASHBOARD_TRANSPORT_TITLE to "Aktywności transportowe",
+                UiText.DASHBOARD_TRANSPORT_SECONDARY_BADGE to "Opcjonalne · Oddzielnie od dystansu lotniczego",
+                UiText.DASHBOARD_TRANSPORT_OPTIONAL_INVITATION to "Brak zapisanych aktywności transportowych. Możesz opcjonalnie dodać minione przejazdy po odwiedzonych miastach lub nagrać ślad GPS.",
+                UiText.DASHBOARD_TRANSPORT_RECORDED_SUMMARY to "Zapisane aktywności: {0} (zakończone: {1})",
+                UiText.DASHBOARD_TRANSPORT_ACTIVE_RECORDINGS to "Aktywne nagrania GPS: {0}",
+                UiText.DASHBOARD_TRANSPORT_GPS_DISTANCE to "Dystans nagrany GPS: {0} km",
+                UiText.DASHBOARD_TRANSPORT_SEPARATE_NOTE to "Dystans aktywności transportowych jest liczony oddzielnie od dystansu lotniczego.",
+                UiText.DASHBOARD_TRANSPORT_OPEN to "Otwórz aktywności transportowe",
+                UiText.RECAP_TITLE to "Podsumowanie roku · {0}",
+                UiText.RECAP_PREV_YEAR to "Poprzedni rok",
+                UiText.RECAP_NEXT_YEAR to "Następny rok",
+                UiText.RECAP_CURRENT_YEAR_BTN to "Bieżący rok",
+                UiText.RECAP_SUMMARY_LINE to "Zrealizowane loty: {0} · szac. dystans lotniczy: {1} km",
+                UiText.RECAP_PLANNED_NOTE to "Zaplanowane w {0}: {1} lotów (wyłączone z sumy przebytej)",
+                UiText.RECAP_PARTIAL_CAVEAT to "Częściowe dane roczne: dla {0} odbytych odcinków brakuje współrzędnych lotniska.",
+                UiText.RECAP_EMPTY_YEAR to "Brak zrealizowanych lotów zapisanych w roku {0}.",
+                UiText.MONTHLY_CHART_TITLE to "Miesięczna aktywność lotnicza ({0})",
+                UiText.MONTHLY_CHART_A11Y_SUMMARY to "Miesięczna aktywność lotnicza w {0}: {1} zrealizowanych lotów, {2} km szacowanego dystansu lotniczego w 12 miesiącach.",
+                UiText.MONTHLY_CHART_MONTH_A11Y to "{0}: {1} zrealizowanych lotów, {2} km",
+                UiText.MONTH_SHORT_1 to "Sty",
+                UiText.MONTH_SHORT_2 to "Lut",
+                UiText.MONTH_SHORT_3 to "Mar",
+                UiText.MONTH_SHORT_4 to "Kwi",
+                UiText.MONTH_SHORT_5 to "Maj",
+                UiText.MONTH_SHORT_6 to "Cze",
+                UiText.MONTH_SHORT_7 to "Lip",
+                UiText.MONTH_SHORT_8 to "Sie",
+                UiText.MONTH_SHORT_9 to "Wrz",
+                UiText.MONTH_SHORT_10 to "Paź",
+                UiText.MONTH_SHORT_11 to "Lis",
+                UiText.MONTH_SHORT_12 to "Gru"
+            ),
+            "de" to mapOf(
+                UiText.DASHBOARD_FOOTPRINT_TITLE to "Dein Reisefußabdruck",
+                UiText.DASHBOARD_VISITED_COUNTRIES to "Besuchte Länder & Gebiete",
+                UiText.DASHBOARD_VISITED_PLACES to "Besuchte Orte",
+                UiText.DASHBOARD_OPEN_PLACES to "Orte & Länder erkunden",
+                UiText.DASHBOARD_OPEN_FLIGHTS to "Flüge öffnen",
+                UiText.DASHBOARD_LOADING to "Reiseübersicht wird geladen…",
+                UiText.DASHBOARD_ERROR to "Reiseübersicht konnte nicht geladen werden. Deine Historie ist nicht null.",
+                UiText.DASHBOARD_REFRESH_ERROR to "Reiseübersicht konnte nicht aktualisiert werden. Zuletzt geladene Werte werden angezeigt.",
+                UiText.DASHBOARD_RETRY to "Erneut versuchen",
+                UiText.DASHBOARD_EMPTY_TITLE to "Starte dein Reiselogbuch",
+                UiText.DASHBOARD_EMPTY_BODY to "Füge einen Flug hinzu oder markiere besuchte Länder und Orte. Dein Fußabdruck und deine Flugstrecke erscheinen hier.",
+                UiText.DASHBOARD_PARTIAL_BANNER to "Teilschätzung der Flugstrecke: Für {0} Segment(e) fehlen kanonische Flughafenkoordinaten.",
+                UiText.DASHBOARD_TRANSPORT_TITLE to "Transportaktivitäten",
+                UiText.DASHBOARD_TRANSPORT_SECONDARY_BADGE to "Optional · Getrennt von der Flugstrecke",
+                UiText.DASHBOARD_TRANSPORT_OPTIONAL_INVITATION to "Noch keine Transportaktivitäten erfasst. Du kannst optional vergangene Fahrten nach besuchten Städten eintragen oder eine GPS-Spur aufzeichnen.",
+                UiText.DASHBOARD_TRANSPORT_RECORDED_SUMMARY to "Erfasste Aktivitäten: {0} ({1} abgeschlossen)",
+                UiText.DASHBOARD_TRANSPORT_ACTIVE_RECORDINGS to "Aktive GPS-Aufzeichnung(en): {0}",
+                UiText.DASHBOARD_TRANSPORT_GPS_DISTANCE to "GPS-aufgezeichnete Strecke: {0} km",
+                UiText.DASHBOARD_TRANSPORT_SEPARATE_NOTE to "Transportaktivitäts-Strecken werden getrennt von der Flugstrecke geführt.",
+                UiText.DASHBOARD_TRANSPORT_OPEN to "Transportaktivitäten öffnen",
+                UiText.RECAP_TITLE to "Jahresrückblick · {0}",
+                UiText.RECAP_PREV_YEAR to "Vorheriges Jahr",
+                UiText.RECAP_NEXT_YEAR to "Nächstes Jahr",
+                UiText.RECAP_CURRENT_YEAR_BTN to "Dieses Jahr",
+                UiText.RECAP_SUMMARY_LINE to "{0} abgeschlossene Flüge · {1} km geschätzte Flugstrecke",
+                UiText.RECAP_PLANNED_NOTE to "Geplant in {0}: {1} Flug/Flüge (nicht in der geflogenen Summe)",
+                UiText.RECAP_PARTIAL_CAVEAT to "Unvollständige Jahresdaten: Für {0} geflogene Segment(e) fehlen Flughafenkoordinaten.",
+                UiText.RECAP_EMPTY_YEAR to "Keine abgeschlossenen Flüge im Jahr {0} erfasst.",
+                UiText.MONTHLY_CHART_TITLE to "Monatliche Flugaktivität ({0})",
+                UiText.MONTHLY_CHART_A11Y_SUMMARY to "Monatliche Flugaktivität für {0}: {1} abgeschlossene Flüge, {2} km geschätzte Gesamtflugstrecke über 12 Monate.",
+                UiText.MONTHLY_CHART_MONTH_A11Y to "{0}: {1} abgeschlossene Flüge, {2} km",
+                UiText.MONTH_SHORT_1 to "Jan",
+                UiText.MONTH_SHORT_2 to "Feb",
+                UiText.MONTH_SHORT_3 to "Mär",
+                UiText.MONTH_SHORT_4 to "Apr",
+                UiText.MONTH_SHORT_5 to "Mai",
+                UiText.MONTH_SHORT_6 to "Jun",
+                UiText.MONTH_SHORT_7 to "Jul",
+                UiText.MONTH_SHORT_8 to "Aug",
+                UiText.MONTH_SHORT_9 to "Sep",
+                UiText.MONTH_SHORT_10 to "Okt",
+                UiText.MONTH_SHORT_11 to "Nov",
+                UiText.MONTH_SHORT_12 to "Dez"
+            ),
+            "es" to mapOf(
+                UiText.DASHBOARD_FOOTPRINT_TITLE to "Tu huella de viaje",
+                UiText.DASHBOARD_VISITED_COUNTRIES to "Países y territorios visitados",
+                UiText.DASHBOARD_VISITED_PLACES to "Lugares visitados",
+                UiText.DASHBOARD_OPEN_PLACES to "Explorar lugares y países",
+                UiText.DASHBOARD_OPEN_FLIGHTS to "Abrir vuelos",
+                UiText.DASHBOARD_LOADING to "Cargando resumen de viajes…",
+                UiText.DASHBOARD_ERROR to "No se pudo cargar el resumen de viajes. Tu historial real no es cero.",
+                UiText.DASHBOARD_REFRESH_ERROR to "No se pudo actualizar el resumen de viajes. Se muestran los últimos datos cargados.",
+                UiText.DASHBOARD_RETRY to "Reintentar",
+                UiText.DASHBOARD_EMPTY_TITLE to "Empieza tu diario de viajes",
+                UiText.DASHBOARD_EMPTY_BODY to "Añade un vuelo o marca países y lugares visitados. Tu huella y distancia aérea aparecerán aquí.",
+                UiText.DASHBOARD_PARTIAL_BANNER to "Distancia aérea parcial: faltan coordenadas canónicas de aeropuerto en {0} segmento(s).",
+                UiText.DASHBOARD_TRANSPORT_TITLE to "Actividades de transporte",
+                UiText.DASHBOARD_TRANSPORT_SECONDARY_BADGE to "Opcional · Separado de la distancia aérea",
+                UiText.DASHBOARD_TRANSPORT_OPTIONAL_INVITATION to "Aún no hay actividades de transporte registradas. Opcionalmente puedes registrar trayectos pasados por ciudades o grabar una ruta GPS.",
+                UiText.DASHBOARD_TRANSPORT_RECORDED_SUMMARY to "Actividades registradas: {0} ({1} completadas)",
+                UiText.DASHBOARD_TRANSPORT_ACTIVE_RECORDINGS to "Grabaciones GPS activas: {0}",
+                UiText.DASHBOARD_TRANSPORT_GPS_DISTANCE to "Distancia grabada por GPS: {0} km",
+                UiText.DASHBOARD_TRANSPORT_SEPARATE_NOTE to "La distancia de actividades de transporte se mantiene separada de la distancia aérea.",
+                UiText.DASHBOARD_TRANSPORT_OPEN to "Abrir actividades de transporte",
+                UiText.RECAP_TITLE to "Resumen anual · {0}",
+                UiText.RECAP_PREV_YEAR to "Año anterior",
+                UiText.RECAP_NEXT_YEAR to "Año siguiente",
+                UiText.RECAP_CURRENT_YEAR_BTN to "Este año",
+                UiText.RECAP_SUMMARY_LINE to "{0} vuelo(s) completado(s) · {1} km de distancia aérea estimada",
+                UiText.RECAP_PLANNED_NOTE to "Planificados en {0}: {1} vuelo(s) (excluidos del total volado)",
+                UiText.RECAP_PARTIAL_CAVEAT to "Datos anuales parciales: {0} segmento(s) volado(s) sin coordenadas de aeropuerto.",
+                UiText.RECAP_EMPTY_YEAR to "No hay vuelos completados registrados en {0}.",
+                UiText.MONTHLY_CHART_TITLE to "Actividad mensual de vuelos ({0})",
+                UiText.MONTHLY_CHART_A11Y_SUMMARY to "Actividad mensual de vuelos en {0}: {1} vuelo(s) completado(s), {2} km de distancia aérea estimada en 12 meses.",
+                UiText.MONTHLY_CHART_MONTH_A11Y to "{0}: {1} vuelo(s) completado(s), {2} km",
+                UiText.MONTH_SHORT_1 to "Ene",
+                UiText.MONTH_SHORT_2 to "Feb",
+                UiText.MONTH_SHORT_3 to "Mar",
+                UiText.MONTH_SHORT_4 to "Abr",
+                UiText.MONTH_SHORT_5 to "May",
+                UiText.MONTH_SHORT_6 to "Jun",
+                UiText.MONTH_SHORT_7 to "Jul",
+                UiText.MONTH_SHORT_8 to "Ago",
+                UiText.MONTH_SHORT_9 to "Sep",
+                UiText.MONTH_SHORT_10 to "Oct",
+                UiText.MONTH_SHORT_11 to "Nov",
+                UiText.MONTH_SHORT_12 to "Dic"
+            ),
+            "fr" to mapOf(
+                UiText.DASHBOARD_FOOTPRINT_TITLE to "Votre empreinte de voyage",
+                UiText.DASHBOARD_VISITED_COUNTRIES to "Pays et territoires visités",
+                UiText.DASHBOARD_VISITED_PLACES to "Lieux visités",
+                UiText.DASHBOARD_OPEN_PLACES to "Explorer lieux et pays",
+                UiText.DASHBOARD_OPEN_FLIGHTS to "Ouvrir les vols",
+                UiText.DASHBOARD_LOADING to "Chargement de votre résumé de voyage…",
+                UiText.DASHBOARD_ERROR to "Impossible de charger votre résumé de voyage. Votre historique n'est pas nul.",
+                UiText.DASHBOARD_REFRESH_ERROR to "Impossible d'actualiser votre résumé de voyage. Affichage des dernières valeurs chargées.",
+                UiText.DASHBOARD_RETRY to "Réessayer",
+                UiText.DASHBOARD_EMPTY_TITLE to "Démarrez votre carnet de voyage",
+                UiText.DASHBOARD_EMPTY_BODY to "Ajoutez un vol ou marquez des pays et lieux visités. Votre empreinte et votre distance aérienne apparaîtront ici.",
+                UiText.DASHBOARD_PARTIAL_BANNER to "Distance aérienne partielle : coordonnées d'aéroport manquantes pour {0} segment(s).",
+                UiText.DASHBOARD_TRANSPORT_TITLE to "Activités de transport",
+                UiText.DASHBOARD_TRANSPORT_SECONDARY_BADGE to "Optionnel · Séparé de la distance aérienne",
+                UiText.DASHBOARD_TRANSPORT_OPTIONAL_INVITATION to "Aucune activité de transport enregistrée. Vous pouvez enregistrer en option des trajets passés par villes ou démarrer un suivi GPS.",
+                UiText.DASHBOARD_TRANSPORT_RECORDED_SUMMARY to "Activités enregistrées : {0} ({1} terminées)",
+                UiText.DASHBOARD_TRANSPORT_ACTIVE_RECORDINGS to "Enregistrement(s) GPS actif(s) : {0}",
+                UiText.DASHBOARD_TRANSPORT_GPS_DISTANCE to "Distance enregistrée par GPS : {0} km",
+                UiText.DASHBOARD_TRANSPORT_SEPARATE_NOTE to "La distance des activités de transport reste séparée de la distance aérienne.",
+                UiText.DASHBOARD_TRANSPORT_OPEN to "Ouvrir les activités de transport",
+                UiText.RECAP_TITLE to "Bilan annuel · {0}",
+                UiText.RECAP_PREV_YEAR to "Année précédente",
+                UiText.RECAP_NEXT_YEAR to "Année suivante",
+                UiText.RECAP_CURRENT_YEAR_BTN to "Cette année",
+                UiText.RECAP_SUMMARY_LINE to "{0} vol(s) effectué(s) · {1} km de distance aérienne estimée",
+                UiText.RECAP_PLANNED_NOTE to "Planifiés en {0} : {1} vol(s) (exclus du total effectué)",
+                UiText.RECAP_PARTIAL_CAVEAT to "Données annuelles partielles : {0} segment(s) effectué(s) sans coordonnées d'aéroport.",
+                UiText.RECAP_EMPTY_YEAR to "Aucun vol effectué enregistré en {0}.",
+                UiText.MONTHLY_CHART_TITLE to "Activité aérienne mensuelle ({0})",
+                UiText.MONTHLY_CHART_A11Y_SUMMARY to "Activité aérienne mensuelle pour {0} : {1} vol(s) effectué(s), {2} km de distance aérienne estimée sur 12 mois.",
+                UiText.MONTHLY_CHART_MONTH_A11Y to "{0} : {1} vol(s) effectué(s), {2} km",
+                UiText.MONTH_SHORT_1 to "Jan",
+                UiText.MONTH_SHORT_2 to "Fév",
+                UiText.MONTH_SHORT_3 to "Mar",
+                UiText.MONTH_SHORT_4 to "Avr",
+                UiText.MONTH_SHORT_5 to "Mai",
+                UiText.MONTH_SHORT_6 to "Juin",
+                UiText.MONTH_SHORT_7 to "Juil",
+                UiText.MONTH_SHORT_8 to "Août",
+                UiText.MONTH_SHORT_9 to "Sep",
+                UiText.MONTH_SHORT_10 to "Oct",
+                UiText.MONTH_SHORT_11 to "Nov",
+                UiText.MONTH_SHORT_12 to "Déc"
+            ),
+            "it" to mapOf(
+                UiText.DASHBOARD_FOOTPRINT_TITLE to "La tua impronta di viaggio",
+                UiText.DASHBOARD_VISITED_COUNTRIES to "Paesi e territori visitati",
+                UiText.DASHBOARD_VISITED_PLACES to "Luoghi visitati",
+                UiText.DASHBOARD_OPEN_PLACES to "Esplora luoghi e paesi",
+                UiText.DASHBOARD_OPEN_FLIGHTS to "Apri voli",
+                UiText.DASHBOARD_LOADING to "Caricamento del riepilogo di viaggio…",
+                UiText.DASHBOARD_ERROR to "Impossibile caricare il riepilogo di viaggio. La tua cronologia non è zero.",
+                UiText.DASHBOARD_REFRESH_ERROR to "Impossibile aggiornare il riepilogo di viaggio. Visualizzazione degli ultimi valori caricati.",
+                UiText.DASHBOARD_RETRY to "Riprova",
+                UiText.DASHBOARD_EMPTY_TITLE to "Inizia il tuo diario di viaggio",
+                UiText.DASHBOARD_EMPTY_BODY to "Aggiungi un volo o segna paesi e luoghi visitati. La tua impronta e la distanza aerea appariranno qui.",
+                UiText.DASHBOARD_PARTIAL_BANNER to "Distanza aerea parziale: mancano le coordinate canoniche dell'aeroporto per {0} tratta/e.",
+                UiText.DASHBOARD_TRANSPORT_TITLE to "Attività di trasporto",
+                UiText.DASHBOARD_TRANSPORT_SECONDARY_BADGE to "Opzionale · Separato dalla distanza aerea",
+                UiText.DASHBOARD_TRANSPORT_OPTIONAL_INVITATION to "Nessuna attività di trasporto registrata. Puoi registrare facoltativamente viaggi passati per città visitate o registrare una traccia GPS.",
+                UiText.DASHBOARD_TRANSPORT_RECORDED_SUMMARY to "Attività registrate: {0} ({1} completate)",
+                UiText.DASHBOARD_TRANSPORT_ACTIVE_RECORDINGS to "Registrazioni GPS attive: {0}",
+                UiText.DASHBOARD_TRANSPORT_GPS_DISTANCE to "Distanza registrata GPS: {0} km",
+                UiText.DASHBOARD_TRANSPORT_SEPARATE_NOTE to "La distanza delle attività di trasporto è tenuta separata dalla distanza aerea.",
+                UiText.DASHBOARD_TRANSPORT_OPEN to "Apri attività di trasporto",
+                UiText.RECAP_TITLE to "Riepilogo annuale · {0}",
+                UiText.RECAP_PREV_YEAR to "Anno precedente",
+                UiText.RECAP_NEXT_YEAR to "Anno successivo",
+                UiText.RECAP_CURRENT_YEAR_BTN to "Quest'anno",
+                UiText.RECAP_SUMMARY_LINE to "{0} volo/i completato/i · {1} km di distanza aerea stimata",
+                UiText.RECAP_PLANNED_NOTE to "Pianificati nel {0}: {1} volo/i (esclusi dal totale volato)",
+                UiText.RECAP_PARTIAL_CAVEAT to "Dati annuali parziali: {0} tratta/e volata/e senza coordinate aeroporto.",
+                UiText.RECAP_EMPTY_YEAR to "Nessun volo completato registrato nel {0}.",
+                UiText.MONTHLY_CHART_TITLE to "Attività di volo mensile ({0})",
+                UiText.MONTHLY_CHART_A11Y_SUMMARY to "Attività di volo mensile per {0}: {1} volo/i completato/i, {2} km di distanza aerea stimata su 12 mesi.",
+                UiText.MONTHLY_CHART_MONTH_A11Y to "{0}: {1} volo/i completato/i, {2} km",
+                UiText.MONTH_SHORT_1 to "Gen",
+                UiText.MONTH_SHORT_2 to "Feb",
+                UiText.MONTH_SHORT_3 to "Mar",
+                UiText.MONTH_SHORT_4 to "Apr",
+                UiText.MONTH_SHORT_5 to "Mag",
+                UiText.MONTH_SHORT_6 to "Giu",
+                UiText.MONTH_SHORT_7 to "Lug",
+                UiText.MONTH_SHORT_8 to "Ago",
+                UiText.MONTH_SHORT_9 to "Set",
+                UiText.MONTH_SHORT_10 to "Ott",
+                UiText.MONTH_SHORT_11 to "Nov",
+                UiText.MONTH_SHORT_12 to "Dic"
+            ),
+            "pt" to mapOf(
+                UiText.DASHBOARD_FOOTPRINT_TITLE to "Sua pegada de viagens",
+                UiText.DASHBOARD_VISITED_COUNTRIES to "Países e territórios visitados",
+                UiText.DASHBOARD_VISITED_PLACES to "Lugares visitados",
+                UiText.DASHBOARD_OPEN_PLACES to "Explorar lugares e países",
+                UiText.DASHBOARD_OPEN_FLIGHTS to "Abrir voos",
+                UiText.DASHBOARD_LOADING to "Carregando resumo de viagens…",
+                UiText.DASHBOARD_ERROR to "Não foi possível carregar o resumo de viagens. Seu histórico real não é zero.",
+                UiText.DASHBOARD_REFRESH_ERROR to "Não foi possível atualizar o resumo de viagens. Mostrando os últimos valores carregados.",
+                UiText.DASHBOARD_RETRY to "Tentar novamente",
+                UiText.DASHBOARD_EMPTY_TITLE to "Comece seu diário de viagens",
+                UiText.DASHBOARD_EMPTY_BODY to "Adicione um voo ou marque países e lugares visitados. Sua pegada e distância aérea aparecerão aqui.",
+                UiText.DASHBOARD_PARTIAL_BANNER to "Distância aérea parcial: faltam coordenadas canônicas de aeroporto para {0} trecho(s).",
+                UiText.DASHBOARD_TRANSPORT_TITLE to "Atividades de transporte",
+                UiText.DASHBOARD_TRANSPORT_SECONDARY_BADGE to "Opcional · Separado da distância aérea",
+                UiText.DASHBOARD_TRANSPORT_OPTIONAL_INVITATION to "Nenhuma atividade de transporte registrada ainda. Opcionalmente, você pode registrar viagens passadas por cidades visitadas ou gravar uma trilha GPS.",
+                UiText.DASHBOARD_TRANSPORT_RECORDED_SUMMARY to "Atividades registradas: {0} ({1} concluídas)",
+                UiText.DASHBOARD_TRANSPORT_ACTIVE_RECORDINGS to "Gravações GPS ativas: {0}",
+                UiText.DASHBOARD_TRANSPORT_GPS_DISTANCE to "Distância gravada por GPS: {0} km",
+                UiText.DASHBOARD_TRANSPORT_SEPARATE_NOTE to "A distância de atividades de transporte é mantida separada da distância aérea.",
+                UiText.DASHBOARD_TRANSPORT_OPEN to "Abrir atividades de transporte",
+                UiText.RECAP_TITLE to "Resumo anual · {0}",
+                UiText.RECAP_PREV_YEAR to "Ano anterior",
+                UiText.RECAP_NEXT_YEAR to "Próximo ano",
+                UiText.RECAP_CURRENT_YEAR_BTN to "Este ano",
+                UiText.RECAP_SUMMARY_LINE to "{0} voo(s) concluído(s) · {1} km de distância aérea estimada",
+                UiText.RECAP_PLANNED_NOTE to "Planejados em {0}: {1} voo(s) (excluídos do total voado)",
+                UiText.RECAP_PARTIAL_CAVEAT to "Dados anuais parciais: {0} trecho(s) voado(s) sem coordenadas de aeroporto.",
+                UiText.RECAP_EMPTY_YEAR to "Nenhum voo concluído registrado em {0}.",
+                UiText.MONTHLY_CHART_TITLE to "Atividade mensal de voos ({0})",
+                UiText.MONTHLY_CHART_A11Y_SUMMARY to "Atividade mensal de voos em {0}: {1} voo(s) concluído(s), {2} km de distância aérea estimada ao longo de 12 meses.",
+                UiText.MONTHLY_CHART_MONTH_A11Y to "{0}: {1} voo(s) concluído(s), {2} km",
+                UiText.MONTH_SHORT_1 to "Jan",
+                UiText.MONTH_SHORT_2 to "Fev",
+                UiText.MONTH_SHORT_3 to "Mar",
+                UiText.MONTH_SHORT_4 to "Abr",
+                UiText.MONTH_SHORT_5 to "Mai",
+                UiText.MONTH_SHORT_6 to "Jun",
+                UiText.MONTH_SHORT_7 to "Jul",
+                UiText.MONTH_SHORT_8 to "Ago",
+                UiText.MONTH_SHORT_9 to "Set",
+                UiText.MONTH_SHORT_10 to "Out",
+                UiText.MONTH_SHORT_11 to "Nov",
+                UiText.MONTH_SHORT_12 to "Dez"
+            )
+        )
+
         private val PACKS: Map<String, Map<String, String>> = mapOf("en" to ENGLISH) +
             LOCALIZED.mapValues { (locale, translations) ->
                 ENGLISH + translations + COUNTRY_TRANSLATIONS.getValue(locale) +
                     COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale) +
-                    FLIGHT_TIMELINE_TRANSLATIONS.getValue(locale)
+                    FLIGHT_TIMELINE_TRANSLATIONS.getValue(locale) +
+                    DASHBOARD_AND_INSIGHTS_TRANSLATIONS.getValue(locale)
             }
 
 
@@ -2121,7 +2497,8 @@ class UiStrings(val language: UiLanguage) {
             LOCALIZED.forEach { (locale, translations) ->
                 val completeTranslations = translations + COUNTRY_TRANSLATIONS.getValue(locale) +
                     COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale) +
-                    FLIGHT_TIMELINE_TRANSLATIONS.getValue(locale)
+                    FLIGHT_TIMELINE_TRANSLATIONS.getValue(locale) +
+                    DASHBOARD_AND_INSIGHTS_TRANSLATIONS.getValue(locale)
                 check(completeTranslations.keys.containsAll(requiredKeys)) {
                     "Incomplete UI translation pack for $locale: ${requiredKeys - completeTranslations.keys}"
                 }

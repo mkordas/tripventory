@@ -216,6 +216,100 @@ class FlightStatisticsTest {
         assertNull(state.statistics)
     }
 
+    @Test
+    fun `monthly flight activity always emits 12 months including empty months and tracks available years`() {
+        val krk = GeoCoordinate(50.0777, 19.7848)
+        val fra = GeoCoordinate(50.0379, 8.5622)
+        val cdg = GeoCoordinate(49.0097, 2.5479)
+
+        val segments = listOf(
+            FlightSegmentSnapshot(
+                activityId = "f-jan-1",
+                status = FlightLifecycleStatus.COMPLETED,
+                effectiveYear = 2026,
+                effectiveMonth = 1,
+                originAirportId = "krk",
+                originCoordinates = krk,
+                scheduledDestinationAirportId = "fra",
+                scheduledDestinationCoordinates = fra
+            ),
+            FlightSegmentSnapshot(
+                activityId = "f-jan-2",
+                status = FlightLifecycleStatus.DIVERTED,
+                effectiveYear = 2026,
+                effectiveMonth = 1,
+                originAirportId = "krk",
+                originCoordinates = krk,
+                scheduledDestinationAirportId = "fra",
+                scheduledDestinationCoordinates = fra,
+                actualDestinationAirportId = "cdg",
+                actualDestinationCoordinates = cdg
+            ),
+            FlightSegmentSnapshot(
+                activityId = "f-jun-planned",
+                status = FlightLifecycleStatus.PLANNED,
+                effectiveYear = 2026,
+                effectiveMonth = 6,
+                originAirportId = "krk",
+                originCoordinates = krk,
+                scheduledDestinationAirportId = "fra",
+                scheduledDestinationCoordinates = fra
+            ),
+            FlightSegmentSnapshot(
+                activityId = "f-dec-partial",
+                status = FlightLifecycleStatus.COMPLETED,
+                effectiveYear = 2026,
+                effectiveMonth = 12,
+                originAirportId = "krk",
+                originCoordinates = krk,
+                scheduledDestinationAirportId = "unknown",
+                scheduledDestinationCoordinates = null
+            ),
+            FlightSegmentSnapshot(
+                activityId = "f-prev-year",
+                status = FlightLifecycleStatus.COMPLETED,
+                effectiveYear = 2024,
+                effectiveMonth = 8,
+                originAirportId = "krk",
+                originCoordinates = krk,
+                scheduledDestinationAirportId = "fra",
+                scheduledDestinationCoordinates = fra
+            )
+        )
+
+        val summary = FlightStatisticsAggregator.aggregate(
+            segments = segments,
+            referenceYear = 2026,
+            timeZoneId = "Europe/Warsaw"
+        )
+
+        assertEquals((1..12).toList(), summary.monthlyActivity.map { it.month })
+        assertEquals(listOf(2026, 2024), summary.availableYears)
+
+        val jan = summary.monthlyActivity[0]
+        assertEquals(2, jan.completedFlightCount)
+        assertEquals(1, jan.divertedFlightCount)
+        assertEquals(
+            FlightDistanceCalculator.greatCircleKm(krk, fra) + FlightDistanceCalculator.greatCircleKm(krk, cdg),
+            jan.flownDistanceKm,
+            1e-6
+        )
+
+        val feb = summary.monthlyActivity[1]
+        assertEquals(0, feb.completedFlightCount)
+        assertEquals(0.0, feb.flownDistanceKm, 1e-6)
+
+        val jun = summary.monthlyActivity[5]
+        assertEquals(0, jun.completedFlightCount)
+        assertEquals(1, jun.plannedFlightCount)
+        assertEquals(0.0, jun.flownDistanceKm, 1e-6)
+
+        val dec = summary.monthlyActivity[11]
+        assertEquals(1, dec.completedFlightCount)
+        assertEquals(1, dec.flownSegmentsMissingCoordinates)
+        assertEquals(true, dec.isPartialFlownDistance)
+    }
+
     private fun sampleDto(completed: Int, flownKm: Double, missing: Int): FlightStatisticsDto {
         val period = FlightPeriodStatisticsDto(
             completedFlightCount = completed,

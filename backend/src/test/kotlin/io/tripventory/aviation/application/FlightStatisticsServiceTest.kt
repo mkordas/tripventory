@@ -157,6 +157,28 @@ class FlightStatisticsServiceTest {
         }
     }
 
+    @Test
+    fun `monthly activity respects caller IANA timezone month boundaries and emits all 12 months`() {
+        // 2026-06-30T23:30:00Z is June in UTC, but July 1 01:30+02:00 in Europe/Warsaw.
+        val monthBoundaryFlight = record(
+            status = FlightStatus.COMPLETED,
+            scheduledDeparture = Instant.parse("2026-06-30T23:30:00Z"),
+            actualDeparture = Instant.parse("2026-06-30T23:30:00Z")
+        )
+        val clock = Clock.fixed(Instant.parse("2026-08-01T12:00:00Z"), ZoneOffset.UTC)
+        val service = FlightStatisticsService(FakeRepo(listOf(monthBoundaryFlight)), clock)
+
+        val utcStats = service.summarize(userId, requestedTimeZone = "UTC", requestedYear = 2026)
+        assertEquals(12, utcStats.monthlyActivity.size)
+        assertEquals(1, utcStats.monthlyActivity[5].completedFlightCount) // June
+        assertEquals(0, utcStats.monthlyActivity[6].completedFlightCount) // July
+
+        val warsawStats = service.summarize(userId, requestedTimeZone = "Europe/Warsaw", requestedYear = 2026)
+        assertEquals(12, warsawStats.monthlyActivity.size)
+        assertEquals(0, warsawStats.monthlyActivity[5].completedFlightCount) // June
+        assertEquals(1, warsawStats.monthlyActivity[6].completedFlightCount) // July
+    }
+
     private fun record(
         status: FlightStatus,
         scheduledDeparture: Instant,

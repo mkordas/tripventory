@@ -172,6 +172,16 @@ class AddFlightWebE2ETest {
             Page.GetByRoleOptions().setName("Distance methodology")).clickCompose()
         page.getByText("Airport-to-airport great-circle estimate (Haversine, R = 6,371.0 km), not actual flown GPS distance.", Page.GetByTextOptions().setExact(false)).waitFor()
         page.getByText("Europe/Warsaw", Page.GetByTextOptions().setExact(false)).waitFor()
+
+        // Verify travel-first dashboard hierarchy, yearly recap & 12-month chart, and neutral secondary transport invitation
+        page.getByText("Your travel footprint").waitFor()
+        page.getByText("Visited countries & territories").waitFor()
+        page.getByText("Visited places").waitFor()
+        page.getByText("Yearly travel recap", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Monthly flight activity", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Optional · Separate from air distance").waitFor()
+        page.getByText("No transport activities recorded yet.", Page.GetByTextOptions().setExact(false)).waitFor()
     }
 
     @Test
@@ -532,14 +542,10 @@ private fun Locator.containsActiveElement(): Boolean =
                 keyboard().press("Control+A")
                 if (browserName == "firefox" && value.isNotEmpty() && value.first().code in 32..126) {
                     // On Firefox, pressing Backspace empties Compose's contenteditable SPAN and drops
-                    // DOM focus back to CANVAS. Replacing the selection with the first character keeps
-                    // the SPAN non-empty and focused, then insertText appends the remainder cleanly.
-                    keyboard().press(value.first().toString())
-                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    val remainder = value.drop(1)
-                    if (remainder.isNotEmpty()) {
-                        keyboard().insertText(remainder)
-                    }
+                    // DOM focus back to CANVAS, and insertText after a single key press can be dropped.
+                    // Typing the replacement value directly while the existing text is selected replaces
+                    // the selection atomically on the first keystroke and keeps focus in the SPAN.
+                    keyboard().type(value)
                 } else {
                     // WebKit replaces the selection on insertText; Chromium clears cleanly with Backspace.
                     if (browserName != "webkit") {

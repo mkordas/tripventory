@@ -40,11 +40,11 @@ class FlightStatisticsService(
 
         val snapshots = repository.findFlightSegmentsForStatistics(userId).map { record ->
             val effectiveDeparture = record.actualDepartureAt ?: record.scheduledDepartureAt
-            val effectiveYear = effectiveDeparture.atZone(zone).year
+            val effectiveZoned = effectiveDeparture.atZone(zone)
             FlightSegmentSnapshot(
                 activityId = record.activityId.toString(),
                 status = record.status.toLifecycleStatus(),
-                effectiveYear = effectiveYear,
+                effectiveYear = effectiveZoned.year,
                 originAirportId = record.originAirportId.toString(),
                 originCoordinates = GeoCoordinate.fromNullable(record.originLatitude, record.originLongitude),
                 scheduledDestinationAirportId = record.scheduledDestinationAirportId.toString(),
@@ -56,7 +56,8 @@ class FlightStatisticsService(
                 actualDestinationCoordinates = GeoCoordinate.fromNullable(
                     record.actualDestinationLatitude,
                     record.actualDestinationLongitude
-                )
+                ),
+                effectiveMonth = effectiveZoned.monthValue
             )
         }
 

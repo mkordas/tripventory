@@ -18,6 +18,7 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.ApiProblemDto
 import io.tripventory.shared.api.AirportDto
+import io.tripventory.shared.api.DashboardSummaryDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
 import io.tripventory.shared.api.FlightCorrectionRequestDto
@@ -42,6 +43,7 @@ interface FlightApi {
         status: String? = null
     ): FlightTimelinePageDto
     suspend fun flightStatistics(timeZoneId: String? = null, year: Int? = null): FlightStatisticsDto
+    suspend fun dashboardSummary(timeZoneId: String? = null, year: Int? = null): DashboardSummaryDto
     suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto)
 }
 
@@ -132,6 +134,15 @@ class KtorFlightApi(
 
     override suspend fun flightStatistics(timeZoneId: String?, year: Int?): FlightStatisticsDto = call { token ->
         http.get("$baseUrl/api/v1/flights/statistics") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            header(HttpHeaders.AcceptLanguage, languageTag)
+            timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
+            year?.let { parameter("year", it) }
+        }.body()
+    }
+
+    override suspend fun dashboardSummary(timeZoneId: String?, year: Int?): DashboardSummaryDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/summary") {
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             header(HttpHeaders.AcceptLanguage, languageTag)
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }

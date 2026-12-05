@@ -21,7 +21,7 @@ This section distinguishes shipped foundations from long-term product pillars. "
 - **Global Explorer:** GeoNames populated places and country/territory definitions exist. A curated global attraction catalogue (UNESCO, Top 1000, islands, parks, peaks, caves, etc.) and multi-geometry place model are not yet delivered as a complete feature.
 - **Aviation Ecosystem:** airport/flight foundations and air-distance statistics exist. Airline/operator history, aircraft catalogue/registrations, historic airport workflows and Airport Intelligence/connection-risk features remain absent or limited.
 - **Offline-first:** an offline mutation outbox and bundled world map assets exist. Full local browsing of downloaded history/catalogues/statistics and broad offline CRUD are not yet equivalent to the vision's offline product requirement.
-- **Dashboard:** flight statistics and current screens exist; configurable widget layout and the full dashboard/navigation information architecture are not implemented.
+- **Dashboard:** travel-first responsive dashboard (`DashboardOverviewPanel` wired to `GET /api/v1/dashboard/summary`), flight distance statistics, yearly travel recap and 12-month flight activity chart exist; user-configurable widget layout and the full dashboard/navigation information architecture are not implemented.
 - **Visit intelligence:** explicit propagation and airport exclusions exist. The complete airport-transit duration guidance, confirmation UX and all visit-episode scenarios in the vision are not yet implemented.
 
 ### Not implemented yet, but explicitly part of the long-term vision
