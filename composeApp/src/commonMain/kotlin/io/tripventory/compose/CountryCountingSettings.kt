@@ -1,0 +1,304 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.CountryCategoryProgressDto
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlin.time.Clock
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+
+private data class ExpansionOption(
+    val code: String,
+    val indented: Boolean = false
+)
+
+private val EXPANSION_TREE = listOf(
+    ExpansionOption(code = "UN_OBSERVER_STATE"),
+    ExpansionOption(code = "ISO_3166_1_ENTITY"),
+    ExpansionOption(code = "ISO_EXPANDED", indented = true),
+    ExpansionOption(code = "UK_CONSTITUENT_COUNTRY"),
+    ExpansionOption(code = "DE_FACTO_ENTITY")
+)
+
+/**
+ * Non-overlapping, additive country-counting tree rendered inside User Options.
+ * UN member states (193) are always included as the base; each toggle adds a distinct set
+ * of additional territories and shows the exact live delta (+N).
+ */
+@Composable
+internal fun CountryCountingPreferencesSection(
+    api: TravelDataApi,
+    offlineOutbox: OfflineOutbox,
+    accountNamespace: String,
+    refreshOfflineQueue: suspend () -> Unit,
+    onPreferencesUpdated: () -> Unit
+) {
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    var progress by remember(accountNamespace) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
+    }
+    var busy by remember { mutableStateOf(false) }
+    var statusMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(api, accountNamespace) {
+        cancellableRunCatching { api.countriesProgress() }
+            .onSuccess {
+                progress = it
+                readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+            }
+    }
+
+    fun updatePreferences(
+        includedCodes: List<String>,
+        westernSaharaCityVisits: Boolean?,
+        integralOverseasInSovereign: Boolean?
+    ) {
+        val allowedTreeCodes = EXPANSION_TREE.mapTo(hashSetOf()) { it.code } + "UN_MEMBER_STATE"
+        val normalizedCodes = (includedCodes.filter { it in allowedTreeCodes } + "UN_MEMBER_STATE").distinct()
+        val dto = UpdateCountryCategoryPreferencesDto(
+            includedCategoryCodes = normalizedCodes,
+            countWesternSaharaCityVisits = westernSaharaCityVisits,
+            countIntegralOverseasInSovereign = integralOverseasInSovereign
+        )
+        busy = true
+        scope.launch {
+            runCatching { api.updateCountryCategoryPreferences(dto) }
+                .onSuccess {
+                    progress = it
+                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                    statusMessage = null
+                    onPreferencesUpdated()
+                }
+                .onFailure { error ->
+                    val statusCode = (error as? ApiCallException)?.statusCode
+                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                    val current = progress
+                    if (retryable && current != null) {
+                        val nextSet = normalizedCodes.toSet()
+                        val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
+                        val nextVisitedCount = current.countries
+                            .filter { it.visited && it.categoryCodes.any { code -> code in nextSet } }
+                            .distinctBy { it.geoEntityId }
+                            .size
+                        val optimistic = current.copy(
+                            visitedCount = nextVisitedCount,
+                            categoryProgress = updatedCategories,
+                            countWesternSaharaCityVisits = westernSaharaCityVisits ?: current.countWesternSaharaCityVisits,
+                            countIntegralOverseasInSovereign = integralOverseasInSovereign ?: current.countIntegralOverseasInSovereign
+                        )
+                        progress = optimistic
+                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
+                        runCatching {
+                            offlineOutbox.enqueue(
+                                mutationType = "COUNTRY_PREFERENCES_UPDATE",
+                                payloadJson = Json.encodeToString(CountryPreferencesOfflinePayload(dto)),
+                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                            )
+                        }.onSuccess {
+                            statusMessage = strings.text(UiText.VISIT_SAVED_OFFLINE)
+                            refreshOfflineQueue()
+                            onPreferencesUpdated()
+                        }.onFailure {
+                            statusMessage = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
+                        }
+                    } else {
+                        statusMessage = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
+                    }
+                }
+            busy = false
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        val current = progress
+        if (current == null) {
+            Text(strings.text(UiText.WORKING), style = MaterialTheme.typography.bodySmall)
+        } else {
+            val byCode = current.categoryProgress.associateBy { it.code }
+            val activeCodes = remember(current) {
+                (current.categoryProgress.filter { it.included }.map { it.code } + "UN_MEMBER_STATE").toSet()
+            }
+            val totalTargetCount = remember(current, activeCodes) {
+                current.countries.count { item -> item.categoryCodes.any { it in activeCodes } }
+            }
+            val baseCategory = byCode["UN_MEMBER_STATE"]
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    strings.text(UiText.COUNTRY_DEFINITIONS),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Text(
+                        "${current.visitedCount} / $totalTargetCount",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            if (baseCategory != null) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(strings.text(baseCategory.nameKey), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text(strings.text(baseCategory.descriptionKey), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(
+                            "${baseCategory.visitedCount}/${baseCategory.totalCount}",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+
+            EXPANSION_TREE.forEach { node ->
+                val category: CountryCategoryProgressDto = byCode[node.code] ?: return@forEach
+                val otherCodes = activeCodes - node.code
+                val deltaCount = remember(current, node.code, otherCodes) {
+                    current.countries.count { item ->
+                        node.code in item.categoryCodes && item.categoryCodes.none { it in otherCodes }
+                    }
+                }
+                val exampleNames = remember(current, node.code, otherCodes) {
+                    current.countries
+                        .filter { item -> node.code in item.categoryCodes && item.categoryCodes.none { it in otherCodes } }
+                        .take(4)
+                        .joinToString(", ") { it.name }
+                }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = if (node.indented) 24.dp else 0.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Checkbox(
+                        checked = category.included,
+                        onCheckedChange = { checked ->
+                            val next = (activeCodes.let { if (checked) it + node.code else it - node.code } + "UN_MEMBER_STATE")
+                                .toList()
+                            updatePreferences(
+                                includedCodes = next,
+                                westernSaharaCityVisits = current.countWesternSaharaCityVisits,
+                                integralOverseasInSovereign = current.countIntegralOverseasInSovereign
+                            )
+                        },
+                        enabled = !busy
+                    )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(strings.text(category.nameKey), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                        val detail = if (exampleNames.isNotEmpty()) exampleNames else strings.text(category.descriptionKey)
+                        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(
+                        "+$deltaCount",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = if (category.included) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            HorizontalDivider()
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Checkbox(
+                    checked = current.countIntegralOverseasInSovereign,
+                    onCheckedChange = { checked ->
+                        updatePreferences(
+                            includedCodes = activeCodes.toList(),
+                            westernSaharaCityVisits = current.countWesternSaharaCityVisits,
+                            integralOverseasInSovereign = checked
+                        )
+                    },
+                    enabled = !busy
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(strings.text(UiText.COUNTRY_INTEGRAL_OVERSEAS_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                    Text(strings.text(UiText.COUNTRY_INTEGRAL_OVERSEAS_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Checkbox(
+                    checked = current.countWesternSaharaCityVisits,
+                    onCheckedChange = { checked ->
+                        updatePreferences(
+                            includedCodes = activeCodes.toList(),
+                            westernSaharaCityVisits = checked,
+                            integralOverseasInSovereign = current.countIntegralOverseasInSovereign
+                        )
+                    },
+                    enabled = !busy
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(strings.text(UiText.COUNTRY_WESTERN_SAHARA_CITY_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                    Text(strings.text(UiText.COUNTRY_WESTERN_SAHARA_CITY_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        statusMessage?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}

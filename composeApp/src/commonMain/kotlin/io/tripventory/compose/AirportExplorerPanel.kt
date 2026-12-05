@@ -82,7 +82,6 @@ fun AirportExplorerPanel(api: AirportDirectoryApi, accountNamespace: String = "l
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(strings.text(UiText.AIRPORT_INTELLIGENCE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.text(UiText.AIRPORT_INTELLIGENCE_INTRO), style = MaterialTheme.typography.bodyMedium)
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it; selected = null; profile = null; message = null },

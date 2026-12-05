@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
@@ -35,6 +36,17 @@ class RoadTripController(private val roadTrips: RoadTripService, private val cur
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
     ) = roadTrips.createHistorical(
         currentUser.requireUserId(), request.title, request.startsOn, request.endsOn,
+        request.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note) }, request.notes,
+        request.travelMode, acceptLanguage ?: "en"
+    )
+
+    @PutMapping("/{tripId}/historical")
+    fun updateHistorical(
+        @PathVariable tripId: UUID,
+        @Valid @RequestBody request: HistoricalRoadTripRequest,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = roadTrips.updateHistorical(
+        currentUser.requireUserId(), tripId, request.title, request.startsOn, request.endsOn,
         request.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note) }, request.notes,
         request.travelMode, acceptLanguage ?: "en"
     )
@@ -77,9 +89,9 @@ class RoadTripController(private val roadTrips: RoadTripService, private val cur
 }
 
 data class HistoricalRoadTripRequest(
-    @field:NotBlank @field:Size(max = 160) val title: String,
-    val startsOn: LocalDate,
-    val endsOn: LocalDate,
+    @field:Size(max = 160) val title: String? = null,
+    val startsOn: LocalDate? = null,
+    val endsOn: LocalDate? = null,
     @field:NotEmpty @field:Size(max = 200) val cityStops: List<HistoricalCityStopRequest>,
     @field:Size(max = 2000) val notes: String? = null,
     val travelMode: TravelMode = TravelMode.CAR

@@ -11,6 +11,7 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -30,6 +31,7 @@ import kotlinx.serialization.json.Json
 interface RoadTripApi {
     suspend fun searchCities(query: String): List<PlaceDto>
     suspend fun createHistorical(request: HistoricalRoadTripRequestDto): RoadTripDto
+    suspend fun updateHistorical(tripId: String, request: HistoricalRoadTripRequestDto): RoadTripDto
     suspend fun startRecording(request: StartRoadTripRecordingRequestDto): RoadTripDto
     suspend fun appendPoints(tripId: String, points: List<RoadTripTrackPointRequestDto>): TrackAppendResultDto
     suspend fun stopRecording(tripId: String): RoadTripDto
@@ -53,6 +55,10 @@ class KtorRoadTripApi(
 
     override suspend fun createHistorical(request: HistoricalRoadTripRequestDto): RoadTripDto = call { token ->
         http.post("$baseUrl/api/v1/road-trips/historical") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
+    }
+
+    override suspend fun updateHistorical(tripId: String, request: HistoricalRoadTripRequestDto): RoadTripDto = call { token ->
+        http.put("$baseUrl/api/v1/road-trips/$tripId/historical") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
     }
 
     override suspend fun startRecording(request: StartRoadTripRecordingRequestDto): RoadTripDto = call { token ->

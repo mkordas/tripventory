@@ -15,7 +15,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -74,6 +82,7 @@ internal fun WorldCountriesCard(
     accountNamespace: String = "local",
     onOpenRoadTrips: (() -> Unit)? = null,
     onOpenFlights: (() -> Unit)? = null,
+    countryPrefsVersion: Int = 0,
     active: Boolean = true,
     refreshOfflineQueue: suspend () -> Unit
 ) {
@@ -93,7 +102,7 @@ internal fun WorldCountriesCard(
     var visitYear by remember { mutableStateOf("") }
     var visitMonth by remember { mutableStateOf("") }
     var visitDay by remember { mutableStateOf("") }
-    var showDefinitionSettings by remember { mutableStateOf(false) }
+    var showVisitDatePicker by remember { mutableStateOf(false) }
 
     suspend fun reload() {
         loading = progress == null
@@ -137,7 +146,7 @@ internal fun WorldCountriesCard(
         loading = false
     }
 
-    LaunchedEffect(api, active) { if (active) reload() }
+    LaunchedEffect(api, active, countryPrefsVersion) { if (active) reload() }
     LaunchedEffect(query, api, selectedCountryId, progress) {
         val clean = query.trim()
         val selectedName = progress?.countries?.firstOrNull { it.geoEntityId == selectedCountryId }?.name
@@ -272,16 +281,26 @@ internal fun WorldCountriesCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(strings.text(UiText.COUNTRY_LOG), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.text(UiText.COUNTRY_INTRO), style = MaterialTheme.typography.bodyMedium)
             if (loading && progress == null) {
                 Text(strings.text(UiText.WORKING), style = MaterialTheme.typography.bodyMedium)
             } else {
-                Text(
-                    strings.text(UiText.COUNTRY_TOTAL, progress?.visitedCount ?: 0),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        (progress?.visitedCount ?: 0).toString(),
+                        style = MaterialTheme.typography.displaySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        strings.text(UiText.COUNTRY_TOTAL, progress?.visitedCount ?: 0)
+                            .substringBeforeLast(":"),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
+                }
                 val categoryStats = progress?.categoryProgress.orEmpty()
                 if (categoryStats.isNotEmpty()) {
                     Row(
@@ -318,13 +337,7 @@ internal fun WorldCountriesCard(
                         }
                     }
                 }
-                OutlinedButton(
-                    onClick = { showDefinitionSettings = true },
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(strings.text(UiText.COUNTRY_SETTINGS)) }
 
-                Text(strings.text(UiText.COUNTRY_SEARCH), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -342,41 +355,23 @@ internal fun WorldCountriesCard(
                 if (query.trim().length >= 2 && suggestions.isEmpty()) {
                     Text(strings.text(UiText.COUNTRY_SEARCH_EMPTY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (mode == CountryPickerMode.MAP) Button(onClick = { mode = CountryPickerMode.MAP }) { Text(strings.text(UiText.COUNTRY_MAP)) }
-                    else OutlinedButton(onClick = { mode = CountryPickerMode.MAP }) { Text(strings.text(UiText.COUNTRY_MAP)) }
-                    if (mode == CountryPickerMode.LIST) Button(onClick = { mode = CountryPickerMode.LIST }) { Text(strings.text(UiText.COUNTRY_LIST)) }
-                    else OutlinedButton(onClick = { mode = CountryPickerMode.LIST }) { Text(strings.text(UiText.COUNTRY_LIST)) }
-                }
                 val includedCategoryCodes = remember(progress) {
                     progress?.categoryProgress.orEmpty().filter { it.included }.mapTo(hashSetOf()) { it.code }
                 }
-                if (mode == CountryPickerMode.MAP) {
-                    val includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in includedCategoryCodes
-                    val includeIsoExpanded = "ISO_EXPANDED" in includedCategoryCodes
-                    val includeDisputedOverlays = "DE_FACTO_ENTITY" in includedCategoryCodes || "DISPUTED_AREA" in includedCategoryCodes
-                    CountryMapPicker(
-                        countries = countries,
-                        selectedCountryId = selectedCountryId,
-                        description = strings.text(UiText.COUNTRY_MAP_HELP),
-                        includeUkConstituents = includeUkConstituents,
-                        includeIsoExpanded = includeIsoExpanded,
-                        includeDisputedOverlays = includeDisputedOverlays,
-                        includedCategoryCodes = includedCategoryCodes
-                    ) { item ->
-                        selectedCountryId = item.geoEntityId
-                        query = item.name
-                    }
-                    Text(strings.text(UiText.COUNTRY_MAP_HELP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        countries.sortedBy { it.name.lowercase() }.forEach { item ->
-                            CountrySuggestionRow(item, selected = item.geoEntityId == selectedCountryId) {
-                                selectedCountryId = item.geoEntityId
-                                query = item.name
-                            }
-                        }
-                    }
+                val includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in includedCategoryCodes
+                val includeIsoExpanded = "ISO_EXPANDED" in includedCategoryCodes
+                val includeDisputedOverlays = "DE_FACTO_ENTITY" in includedCategoryCodes || "DISPUTED_AREA" in includedCategoryCodes
+                CountryMapPicker(
+                    countries = countries,
+                    selectedCountryId = selectedCountryId,
+                    description = strings.text(UiText.COUNTRY_MAP_HELP),
+                    includeUkConstituents = includeUkConstituents,
+                    includeIsoExpanded = includeIsoExpanded,
+                    includeDisputedOverlays = includeDisputedOverlays,
+                    includedCategoryCodes = includedCategoryCodes
+                ) { item ->
+                    selectedCountryId = item.geoEntityId
+                    query = item.name
                 }
 
                 selectedCountry?.let { country ->
@@ -396,7 +391,7 @@ internal fun WorldCountriesCard(
                                     val suffix = listOfNotNull(country.isoAlpha2, country.isoAlpha3).joinToString(" · ")
                                     if (suffix.isNotBlank()) Text(suffix, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                if (country.visited) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                if (country.visited) Icon(Icons.Filled.Check, contentDescription = strings.text(UiText.VISITED), tint = MaterialTheme.colorScheme.primary)
                             }
                             if (!isCountedByCurrentDefinitions) {
                                 Surface(
@@ -424,18 +419,33 @@ internal fun WorldCountriesCard(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 OutlinedTextField(
                                     value = visitYear,
-                                    onValueChange = { visitYear = it },
+                                    onValueChange = { input ->
+                                        val digits = input.filter(Char::isDigit).take(4)
+                                        visitYear = digits
+                                        if (digits.isEmpty()) {
+                                            visitMonth = ""
+                                            visitDay = ""
+                                        }
+                                    },
                                     label = { Text(strings.text(UiText.COUNTRY_VISIT_YEAR)) },
-                                    modifier = Modifier.weight(1f).testTag("country-visit-year"),
+                                    modifier = Modifier.weight(1.2f).testTag("country-visit-year"),
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true
                                 )
                                 OutlinedTextField(
                                     value = visitMonth,
-                                    onValueChange = { visitMonth = it },
+                                    onValueChange = { input ->
+                                        val digits = input.filter(Char::isDigit).take(2)
+                                        visitMonth = digits
+                                        if (digits.isEmpty()) visitDay = ""
+                                    },
+                                    enabled = visitYear.length == 4,
                                     label = { Text(strings.text(UiText.COUNTRY_VISIT_MONTH)) },
                                     modifier = Modifier.weight(1f).testTag("country-visit-month"),
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -443,30 +453,56 @@ internal fun WorldCountriesCard(
                                 )
                                 OutlinedTextField(
                                     value = visitDay,
-                                    onValueChange = { visitDay = it },
+                                    onValueChange = { input -> visitDay = input.filter(Char::isDigit).take(2) },
+                                    enabled = visitYear.length == 4 && visitMonth.isNotBlank(),
                                     label = { Text(strings.text(UiText.COUNTRY_VISIT_DAY)) },
                                     modifier = Modifier.weight(1f).testTag("country-visit-day"),
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true
                                 )
                             }
-                            val visitDateValue = parsedVisitDate?.takeIf { it.precision == "EXACT_DAY" }?.startsOn.orEmpty()
-                            DatePickerField(
-                                value = visitDateValue,
-                                onValueChange = { iso ->
-                                    val parts = iso.split("-")
-                                    visitYear = parts.getOrNull(0).orEmpty()
-                                    visitMonth = parts.getOrNull(1).orEmpty()
-                                    visitDay = parts.getOrNull(2).orEmpty()
-                                },
-                                label = strings.text(UiText.COUNTRY_VISIT_DATE_HINT),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            TextButton(onClick = {
-                                visitYear = ""
-                                visitMonth = ""
-                                visitDay = ""
-                            }) { Text(strings.text(UiText.UNKNOWN_DATE)) }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                TextButton(onClick = {
+                                    visitYear = ""
+                                    visitMonth = ""
+                                    visitDay = ""
+                                }) { Text(strings.text(UiText.UNKNOWN_DATE)) }
+                                IconButton(onClick = { showVisitDatePicker = true }) {
+                                    Icon(Icons.Filled.DateRange, contentDescription = strings.text(UiText.COUNTRY_VISIT_DATE_HINT))
+                                }
+                            }
+                            if (showVisitDatePicker) {
+                                val visitDateValue = parsedVisitDate?.takeIf { it.precision == "EXACT_DAY" }?.startsOn.orEmpty()
+                                val selectedMillis = epochMillisFromIsoDate(visitDateValue)
+                                @OptIn(ExperimentalMaterial3Api::class)
+                                val pickerState = rememberDatePickerState(
+                                    initialSelectedDateMillis = selectedMillis,
+                                    initialDisplayedMonthMillis = selectedMillis
+                                )
+                                @OptIn(ExperimentalMaterial3Api::class)
+                                DatePickerDialog(
+                                    onDismissRequest = { showVisitDatePicker = false },
+                                    confirmButton = {
+                                        TextButton(onClick = {
+                                            pickerState.selectedDateMillis?.let { millis ->
+                                                val parts = isoDateFromEpochMillis(millis).split("-")
+                                                visitYear = parts.getOrNull(0).orEmpty()
+                                                visitMonth = parts.getOrNull(1).orEmpty()
+                                                visitDay = parts.getOrNull(2).orEmpty()
+                                            }
+                                            showVisitDatePicker = false
+                                        }) { Text(strings.text(UiText.COMMON_OK)) }
+                                    },
+                                    dismissButton = {
+                                        TextButton(onClick = { showVisitDatePicker = false }) {
+                                            Text(strings.text(UiText.COMMON_CANCEL))
+                                        }
+                                    }
+                                ) { DatePicker(state = pickerState) }
+                            }
                             if (parsedVisitDate == null) {
                                 Text(
                                     strings.text(UiText.COUNTRY_VISIT_DATE_INVALID),
@@ -577,102 +613,6 @@ internal fun WorldCountriesCard(
         }
     }
 
-    if (showDefinitionSettings && progress != null) {
-        AlertDialog(
-            onDismissRequest = { if (!busy) showDefinitionSettings = false },
-            title = { Text(strings.text(UiText.COUNTRY_DEFINITIONS)) },
-            text = {
-                Column(
-                    Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(strings.text(UiText.COUNTRY_SETTINGS_HELP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    progress?.categoryProgress?.forEach { category ->
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Checkbox(
-                                checked = category.included,
-                                onCheckedChange = { checked ->
-                                    val next = progress?.categoryProgress.orEmpty()
-                                        .filter { if (it.code == category.code) checked else it.included }
-                                        .map { it.code }
-                                    updatePreferences(
-                                        includedCodes = next,
-                                        westernSaharaCityVisits = progress?.countWesternSaharaCityVisits,
-                                        integralOverseasInSovereign = progress?.countIntegralOverseasInSovereign
-                                    )
-                                },
-                                enabled = !busy
-                            )
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(strings.text(category.nameKey), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                                Text(strings.text(category.descriptionKey), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Text(
-                                "${category.visitedCount}/${category.totalCount}",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                    androidx.compose.material3.HorizontalDivider()
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Checkbox(
-                            checked = progress?.countIntegralOverseasInSovereign ?: false,
-                            onCheckedChange = { checked ->
-                                val included = progress?.categoryProgress.orEmpty().filter { it.included }.map { it.code }
-                                updatePreferences(
-                                    includedCodes = included,
-                                    westernSaharaCityVisits = progress?.countWesternSaharaCityVisits,
-                                    integralOverseasInSovereign = checked
-                                )
-                            },
-                            enabled = !busy
-                        )
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(strings.text(UiText.COUNTRY_INTEGRAL_OVERSEAS_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                            Text(strings.text(UiText.COUNTRY_INTEGRAL_OVERSEAS_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Checkbox(
-                            checked = progress?.countWesternSaharaCityVisits ?: true,
-                            onCheckedChange = { checked ->
-                                val included = progress?.categoryProgress.orEmpty().filter { it.included }.map { it.code }
-                                updatePreferences(
-                                    includedCodes = included,
-                                    westernSaharaCityVisits = checked,
-                                    integralOverseasInSovereign = progress?.countIntegralOverseasInSovereign
-                                )
-                            },
-                            enabled = !busy
-                        )
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(strings.text(UiText.COUNTRY_WESTERN_SAHARA_CITY_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                            Text(strings.text(UiText.COUNTRY_WESTERN_SAHARA_CITY_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    if (busy) Text(strings.text(UiText.WORKING), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showDefinitionSettings = false }, enabled = !busy) {
-                    Text(strings.text(UiText.COUNTRY_CLOSE))
-                }
-            }
-        )
-    }
 }
 
 @Composable
@@ -696,7 +636,7 @@ private fun CountrySuggestionRow(item: CountryItemDto, selected: Boolean, onClic
     ) {
         CountryFlag(item, Modifier.size(width = 34.dp, height = 23.dp))
         Text(item.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        if (item.visited) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+        if (item.visited) Icon(Icons.Filled.Check, contentDescription = strings.text(UiText.VISITED), tint = MaterialTheme.colorScheme.primary)
     }
 }
 

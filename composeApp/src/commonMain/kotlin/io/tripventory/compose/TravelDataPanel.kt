@@ -63,6 +63,7 @@ fun TravelDataPanel(
     api: TravelDataApi,
     offlineOutbox: OfflineOutbox,
     accountNamespace: String = "local",
+    countryPrefsVersion: Int = 0,
     onOpenRoadTrips: (() -> Unit)? = null,
     onOpenFlights: (() -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit
@@ -71,12 +72,13 @@ fun TravelDataPanel(
     var selectedSection by remember(accountNamespace) { mutableStateOf(PlacesSection.COUNTRIES) }
     var openedSections by remember(accountNamespace) { mutableStateOf(setOf(PlacesSection.COUNTRIES)) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TabRow(
+        androidx.compose.material3.ScrollableTabRow(
             selectedTabIndex = selectedSection.ordinal,
             containerColor = MaterialTheme.colorScheme.surface,
+            edgePadding = 8.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            PlacesSection.entries.forEachIndexed { index, section ->
+            PlacesSection.entries.forEachIndexed { _, section ->
                 Tab(
                     selected = selectedSection == section,
                     onClick = {
@@ -108,6 +110,7 @@ fun TravelDataPanel(
                                 api = api,
                                 offlineOutbox = offlineOutbox,
                                 accountNamespace = accountNamespace,
+                                countryPrefsVersion = countryPrefsVersion,
                                 onOpenRoadTrips = onOpenRoadTrips,
                                 onOpenFlights = onOpenFlights,
                                 active = section == selectedSection
@@ -139,7 +142,6 @@ private fun CsvFlightImportCard(api: TravelDataApi) {
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(strings.text(UiText.IMPORT_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.text(UiText.CSV_INTRO), style = MaterialTheme.typography.bodyMedium)
             Text(strings.text(UiText.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = csvText,
@@ -286,7 +288,6 @@ private fun VisitHistoryCard(
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(strings.text(UiText.VISIT_HISTORY), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.text(UiText.VISIT_INTRO), style = MaterialTheme.typography.bodyMedium)
             OutlinedTextField(query, { value ->
                 query = value; selected = null
                 if (value.trim().length >= 2) scope.launch {
@@ -319,7 +320,7 @@ private fun VisitHistoryCard(
                 modifier = Modifier.fillMaxWidth().testTag("visit-end-date")
             )
             TextButton(onClick = { showAdvanced = !showAdvanced }) {
-                Text(strings.text(UiText.STAY_GROUP_HELP))
+                Text(strings.text(UiText.ADVANCED_OPTIONS))
             }
             if (showAdvanced) {
                 OutlinedTextField(
@@ -329,44 +330,49 @@ private fun VisitHistoryCard(
                     label = { Text(strings.text(UiText.STAY_GROUP_ID)) },
                     singleLine = true
                 )
+                Text(
+                    strings.text(UiText.STAY_GROUP_HELP),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedButton(onClick = { stayGroupId = newUuid() }) {
+                    Text(strings.text(UiText.NEW_STAY_GROUP))
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { stayGroupId = newUuid() }) { Text(strings.text(UiText.NEW_STAY_GROUP)) }
-                Button(
-                    onClick = {
-                        val place = selected ?: return@Button
-                        val end = if (precision == "EXACT_DAY") startsOn else endsOn
-                        busy = true
-                        scope.launch {
-                            val request = CreateVisitRequestDto(place.geoEntityId, precision, startsOn, end, stayGroupId.takeIf(String::isNotBlank))
-                            runCatching { api.createVisit(request) }
-                                .onSuccess {
-                                    message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiText.VISIT_SAVED_PARENT) else strings.text(UiText.VISIT_SAVED)
-                                    selected = null; query = ""; places = emptyList(); refreshTimeline()
-                                }
-                                .onFailure { error ->
-                                    val statusCode = (error as? ApiCallException)?.statusCode
-                                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
-                                    if (retryable) {
-                                        runCatching {
-                                            offlineOutbox.enqueue(
-                                                mutationType = "VISIT_CREATE",
-                                                payloadJson = Json.encodeToString(VisitCreateOfflinePayload(request)),
-                                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-                                            )
-                                        }.onSuccess {
-                                            message = strings.text(UiText.VISIT_SAVED_OFFLINE)
-                                            refreshOfflineQueue()
-                                        }.onFailure { queueError -> message = "${strings.text(UiText.VISIT_OFFLINE_FAILED)}: ${strings.text(UiText.GENERIC_ERROR)}" }
-                                    } else message = strings.text(UiText.GENERIC_ERROR)
-                                }
-                            busy = false
-                        }
-                    },
-                    enabled = !busy && selected != null && startsOn.isNotBlank() && (precision == "EXACT_DAY" || endsOn.isNotBlank()),
-                    modifier = Modifier.weight(1f).testTag("visit-save")
-                ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
-            }
+            Button(
+                onClick = {
+                    val place = selected ?: return@Button
+                    val end = if (precision == "EXACT_DAY") startsOn else endsOn
+                    busy = true
+                    scope.launch {
+                        val request = CreateVisitRequestDto(place.geoEntityId, precision, startsOn, end, stayGroupId.takeIf(String::isNotBlank))
+                        runCatching { api.createVisit(request) }
+                            .onSuccess {
+                                message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiText.VISIT_SAVED_PARENT) else strings.text(UiText.VISIT_SAVED)
+                                selected = null; query = ""; places = emptyList(); refreshTimeline()
+                            }
+                            .onFailure { error ->
+                                val statusCode = (error as? ApiCallException)?.statusCode
+                                val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                                if (retryable) {
+                                    runCatching {
+                                        offlineOutbox.enqueue(
+                                            mutationType = "VISIT_CREATE",
+                                            payloadJson = Json.encodeToString(VisitCreateOfflinePayload(request)),
+                                            createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                                        )
+                                    }.onSuccess {
+                                        message = strings.text(UiText.VISIT_SAVED_OFFLINE)
+                                        refreshOfflineQueue()
+                                    }.onFailure { queueError -> message = "${strings.text(UiText.VISIT_OFFLINE_FAILED)}: ${strings.text(UiText.GENERIC_ERROR)}" }
+                                } else message = strings.text(UiText.GENERIC_ERROR)
+                            }
+                        busy = false
+                    }
+                },
+                enabled = !busy && selected != null && startsOn.isNotBlank() && (precision == "EXACT_DAY" || endsOn.isNotBlank()),
+                modifier = Modifier.fillMaxWidth().testTag("visit-save")
+            ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
             Text(strings.text(UiText.VISITS_COUNT, timeline.count { it.eventType == "VISIT" }), fontWeight = FontWeight.SemiBold)
             timeline.take(50).forEach { entry ->
@@ -438,7 +444,6 @@ private fun CollectionsCard(api: TravelDataApi, accountNamespace: String, active
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(strings.text(UiText.COLLECTIONS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.text(UiText.COLLECTIONS_INTRO), style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, modifier = Modifier.weight(1f).testTag("collection-name"), label = { Text(strings.text(UiText.NEW_COLLECTION)) }, singleLine = true)
                 Button(onClick = {

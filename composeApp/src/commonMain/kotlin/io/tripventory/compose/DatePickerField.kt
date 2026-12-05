@@ -56,11 +56,11 @@ internal fun DatePickerField(
     label: String,
     modifier: Modifier = Modifier,
 ) {
+    val strings = LocalUiStrings.current
     var open by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
-        onValueChange = {},
-        readOnly = true,
+        onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         label = { Text(label) },
         singleLine = true,
@@ -85,9 +85,9 @@ internal fun DatePickerField(
                         if (selectedDate != value) onValueChange(selectedDate)
                     }
                     open = false
-                }) { Text("OK") }
+                }) { Text(strings.text(UiText.COMMON_OK)) }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { open = false }) { Text(strings.text(UiText.COMMON_CANCEL)) } }
         ) {
             DatePicker(state = pickerState)
         }
