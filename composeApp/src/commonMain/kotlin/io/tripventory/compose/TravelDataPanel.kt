@@ -368,7 +368,7 @@ private fun VisitHistoryCard(
                 ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
-            Text(strings.text(UiText.VISITS_COUNT, timeline.size), fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiText.VISITS_COUNT, timeline.count { it.eventType == "VISIT" }), fontWeight = FontWeight.SemiBold)
             timeline.take(50).forEach { entry ->
                 val startsOn = entry.startsOn
                 val endsOn = entry.endsOn
@@ -386,8 +386,12 @@ private fun VisitHistoryCard(
                 val activity = entry.relatedActivityTitle?.let { " · $it" }.orEmpty()
                 val mode = entry.travelMode?.let { " · $it" }.orEmpty()
                 val ordinal = entry.stopOrdinal?.let { " · #${it + 1}" }.orEmpty()
+                val precisionLabel = entry.precision
+                    .takeUnless { it == "UNKNOWN" }
+                    ?.let { " · ${localizedDatePrecision(strings, it)}" }
+                    .orEmpty()
                 Text(
-                    "$eventLabel · ${entry.placeName} · $dateSummary · ${localizedDatePrecision(strings, entry.precision)}$activity$mode$ordinal",
+                    "$eventLabel · ${entry.placeName} · $dateSummary$precisionLabel$activity$mode$ordinal",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.testTag("visit-timeline-entry-${entry.id}")
                 )
