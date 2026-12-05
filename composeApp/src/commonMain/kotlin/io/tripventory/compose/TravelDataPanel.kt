@@ -38,18 +38,33 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.offline.OfflineOutbox
 import kotlinx.serialization.encodeToString
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 @Composable
-fun TravelDataPanel(api: TravelDataApi, offlineOutbox: OfflineOutbox, refreshOfflineQueue: suspend () -> Unit) {
+fun TravelDataPanel(
+    api: TravelDataApi,
+    offlineOutbox: OfflineOutbox,
+    accountNamespace: String = "local",
+    onOpenRoadTrips: (() -> Unit)? = null,
+    onOpenFlights: (() -> Unit)? = null,
+    refreshOfflineQueue: suspend () -> Unit
+) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        WorldCountriesCard(api, offlineOutbox) { refreshOfflineQueue() }
+        WorldCountriesCard(
+            api = api,
+            offlineOutbox = offlineOutbox,
+            accountNamespace = accountNamespace,
+            onOpenRoadTrips = onOpenRoadTrips,
+            onOpenFlights = onOpenFlights
+        ) { refreshOfflineQueue() }
         CsvFlightImportCard(api)
-        VisitHistoryCard(api, offlineOutbox, refreshOfflineQueue)
-        CollectionsCard(api)
+        VisitHistoryCard(api, offlineOutbox, accountNamespace, refreshOfflineQueue)
+        CollectionsCard(api, accountNamespace)
     }
 }
 
@@ -143,9 +158,15 @@ private fun CsvFlightImportCard(api: TravelDataApi) {
 }
 
 @Composable
-private fun VisitHistoryCard(api: TravelDataApi, offlineOutbox: OfflineOutbox, refreshOfflineQueue: suspend () -> Unit) {
+private fun VisitHistoryCard(
+    api: TravelDataApi,
+    offlineOutbox: OfflineOutbox,
+    accountNamespace: String,
+    refreshOfflineQueue: suspend () -> Unit
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
     var query by remember { mutableStateOf("") }
     var places by remember { mutableStateOf(emptyList<PlaceDto>()) }
     var selected by remember { mutableStateOf<PlaceDto?>(null) }
@@ -153,13 +174,20 @@ private fun VisitHistoryCard(api: TravelDataApi, offlineOutbox: OfflineOutbox, r
     var startsOn by remember { mutableStateOf("") }
     var endsOn by remember { mutableStateOf("") }
     var stayGroupId by remember { mutableStateOf(newUuid()) }
-    var visits by remember { mutableStateOf(emptyList<VisitEpisodeDto>()) }
+    var visits by remember(accountNamespace) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())).orEmpty())
+    }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(strings.language.code) { message = null }
 
     suspend fun refreshVisits() {
-        runCatching { api.listVisits() }.onSuccess { visits = it }.onFailure { message = strings.text(UiText.LOAD_VISITS_FAILED) }
+        runCatching { api.listVisits() }
+            .onSuccess {
+                visits = it
+                readCache.save(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer()), it)
+            }
+            .onFailure { if (visits.isEmpty()) message = strings.text(UiText.LOAD_VISITS_FAILED) }
     }
     LaunchedEffect(api) { refreshVisits() }
 
@@ -230,18 +258,28 @@ private fun VisitHistoryCard(api: TravelDataApi, offlineOutbox: OfflineOutbox, r
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
             Text(strings.text(UiText.VISITS_COUNT, visits.size), fontWeight = FontWeight.SemiBold)
             visits.take(12).forEach { visit ->
-                Text("${visit.placeName} · ${localizedDatePrecision(strings, visit.precision)}: ${strings.date(visit.startsOn)} – ${strings.date(visit.endsOn)} · ${localizedVisitSource(strings, visit.source)}", style = MaterialTheme.typography.bodySmall)
+                val start = visit.startsOn
+                val end = visit.endsOn
+                val dateSummary = if (start != null && end != null) {
+                    "${strings.date(start)} – ${strings.date(end)}"
+                } else {
+                    strings.text(UiText.UNKNOWN_DATE)
+                }
+                Text("${visit.placeName} · ${localizedDatePrecision(strings, visit.precision)}: $dateSummary · ${localizedVisitSource(strings, visit.source)}", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
 }
 
 @Composable
-private fun CollectionsCard(api: TravelDataApi) {
+private fun CollectionsCard(api: TravelDataApi, accountNamespace: String) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
     var name by remember { mutableStateOf("") }
-    var collections by remember { mutableStateOf(emptyList<CollectionDto>()) }
+    var collections by remember(accountNamespace) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer())).orEmpty())
+    }
     var selectedCollection by remember { mutableStateOf<String?>(null) }
     var memberQuery by remember { mutableStateOf("") }
     var placeOptions by remember { mutableStateOf(emptyList<PlaceDto>()) }
@@ -252,8 +290,9 @@ private fun CollectionsCard(api: TravelDataApi) {
     suspend fun refreshCollections() {
         runCatching { api.listCollections() }.onSuccess { list ->
             collections = list
+            readCache.save(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer()), list)
             if (selectedCollection == null) selectedCollection = list.firstOrNull()?.id
-        }.onFailure { message = strings.text(UiText.LOAD_COLLECTIONS_FAILED) }
+        }.onFailure { if (collections.isEmpty()) message = strings.text(UiText.LOAD_COLLECTIONS_FAILED) }
     }
     suspend fun refreshMembers() {
         val id = selectedCollection ?: return

@@ -73,14 +73,18 @@ class AddFlightWebE2ETest {
         val artifacts = artifactsDirectory().resolve(currentTestName)
         runCatching { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
         runCatching { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
+        val capturedPageErrors = pageErrors.toList()
+        val capturedConsoleErrors = consoleErrors.toList()
+        val capturedFailedApiRequests = failedApiRequests.toList()
+        val capturedServerErrorResponses = serverErrorResponses.toList()
         context.close()
-        val unexpectedConsoleErrors = consoleErrors.filterNot {
+        val unexpectedConsoleErrors = capturedConsoleErrors.filterNot {
             allowExpectedConflictConsoleError && it.contains("409")
         }
-        assertTrue(pageErrors.isEmpty(), "Uncaught browser page errors: ${pageErrors.joinToString(" | ")}")
+        assertTrue(capturedPageErrors.isEmpty(), "Uncaught browser page errors: ${capturedPageErrors.joinToString(" | ")}")
         assertTrue(unexpectedConsoleErrors.isEmpty(), "Browser console errors: ${unexpectedConsoleErrors.joinToString(" | ")}")
-        assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
-        assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
+        assertTrue(capturedFailedApiRequests.isEmpty(), "Failed API requests: ${capturedFailedApiRequests.joinToString(" | ")}")
+        assertTrue(capturedServerErrorResponses.isEmpty(), "API 5xx responses: ${capturedServerErrorResponses.joinToString(" | ")}")
     }
 
     @Test
@@ -295,6 +299,37 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     }
 
     @Test
+    fun `visiting a curated top sight updates Home World Collections progress cleanly`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Places & data", Page.GetByTextOptions().setExact(true)).clickCompose()
+
+        page.fillCompose("Search a city, attraction or place", "Colosseum")
+        page.getByRole(
+            com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Colosseum · Attraction")
+        ).clickComposeAndDismiss()
+        page.fillCompose("Start date (YYYY-MM-DD)", "2026-06-15")
+        page.fillCompose("End date (same as start for exact day)", "2026-06-15")
+        page.getByRole(
+            com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Save visit")
+        ).clickCompose()
+        page.getByText("Visit saved").waitFor()
+
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Top Sights Collection").waitFor()
+        page.locator("#home-sights-progress").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#home-sights-progress"))
+            .hasText("1 / 15 visited")
+        page.getByText("Colosseum").first().waitFor()
+
+        page.locator("#home-sights-browse-all").clickCompose()
+        page.getByText("Curated Top Sights").waitFor()
+        page.getByText("#6 · Iguazú Falls").waitFor()
+        page.getByText("Argentina, Brazil · Natural").waitFor()
+    }
+
+    @Test
     fun `no matching route shows a calm empty state`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.fillCompose("Origin airport", "FRA")
@@ -465,7 +500,22 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
         page.getByText("Kraków John Paul II International Airport").first().waitFor()
         page.getByText("Europe/Warsaw").first().waitFor()
-        page.getByText("No recent METAR or TAF is available for this airport.").waitFor()
+        // The weather card sits below the fold; Compose only exposes it as visible once scrolled near the viewport.
+        val weatherUnavailable = page.getByText("No recent METAR or TAF is available for this airport.")
+        // Compose does not expose off-screen nodes in the DOM overlay, so wheel-scroll the canvas until it appears.
+        page.mouse().move(720.0, 500.0)
+        repeat(12) {
+            if (weatherUnavailable.count() == 0) {
+                page.mouse().wheel(0.0, 500.0)
+                runCatching {
+                    page.waitForCondition(
+                        { weatherUnavailable.count() > 0 },
+                        Page.WaitForConditionOptions().setTimeout(400.0)
+                    )
+                }
+            }
+        }
+        weatherUnavailable.waitFor()
     }
 
 
@@ -615,7 +665,10 @@ private fun Locator.containsActiveElement(): Boolean =
             }
         }
         targetPage.onRequestFailed { request ->
-            if (request.url().contains("/api/")) {
+            // Superseded in-flight GETs are cancelled by the app on purpose (coroutine cancellation); they are not failures.
+            val supersededRead = request.method() == "GET" &&
+                (request.failure() == "net::ERR_ABORTED" || request.failure() == "Load request cancelled")
+            if (request.url().contains("/api/") && !supersededRead) {
                 val detail = "${request.method()} ${request.url()}: ${request.failure()}"
                 failedApiRequests += detail
                 Files.writeString(artifacts.resolve("failed-api-requests.log"), detail + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)

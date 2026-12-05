@@ -95,3 +95,8 @@ data class RoadTripTrackAppendPayload(
     val tripId: String,
     val points: List<io.tripventory.shared.api.RoadTripTrackPointRequestDto>
 )
+
+@kotlinx.serialization.Serializable
+data class CountryPreferencesOfflinePayload(
+    val countryPreferences: io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
+)

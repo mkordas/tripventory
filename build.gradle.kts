@@ -29,10 +29,114 @@ tasks.register("verifyKotlinOnly") {
 }
 
 
+tasks.register("verifyStaticDataPolicy") {
+    group = "verification"
+    description = "Enforces docs/architecture/STATIC_DATA_STORAGE.md guardrails (no large Kotlin data literals, no java.util.Properties, no committed bulk dumps)."
+    val productKotlinSources = layout.projectDirectory.asFileTree.matching {
+        include("*/src/*Main/**/*.kt", "*/src/main/**/*.kt")
+        exclude("**/build/**", "**/.gradle/**")
+    }
+    val committedBulkArchives = layout.projectDirectory.asFileTree.matching {
+        include("*/src/**/*.zip", "*/src/**/*.gz", "*/src/**/*.tar", "*/src/**/*.pmtiles", "*/src/**/*.sqlite", "*/src/**/*.db")
+        exclude("**/build/**", "**/.gradle/**")
+    }
+    val srcResources = layout.projectDirectory.asFileTree.matching {
+        include("*/src/*/resources/**", "*/src/*/composeResources/**")
+        exclude("**/build/**", "**/.gradle/**")
+    }
+    val requiredResourceFiles = listOf(
+        "composeApp/src/commonMain/composeResources/files/map/world_territories.bin",
+        "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+        "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+        "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+        "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+        "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+        "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+        "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
+        "backend/src/main/resources/catalogue/country-classifications.properties",
+        "backend/src/main/resources/catalogue/special-territory-rules.json",
+        "backend/src/main/resources/catalogue/top-sights.json",
+        "backend/src/main/resources/catalogue/sights-i18n/en.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/pl.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/de.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/es.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/fr.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/it.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/pt.properties",
+        "backend/src/main/resources/catalogue/iso-territories.json",
+        "backend/src/main/resources/catalogue/territories-i18n/en.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/pl.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/de.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/es.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/fr.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/it.properties",
+        "backend/src/main/resources/catalogue/territories-i18n/pt.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/en.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/pl.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/de.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/es.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/fr.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/it.properties",
+        "composeApp/src/commonMain/composeResources/files/territories/pt.properties"
+    ).map { layout.projectDirectory.file(it).asFile }
+    val rootDir = layout.projectDirectory.asFile
+
+    doLast {
+        val maxKotlinBytes = 65_536L
+        val maxResourceBytes = 524_288L
+
+        val oversizedKotlin = productKotlinSources.files.filter { it.length() > maxKotlinBytes }
+        check(oversizedKotlin.isEmpty()) {
+            "Product Kotlin source exceeds ${maxKotlinBytes / 1024} KB static-data guardrail (see docs/architecture/STATIC_DATA_STORAGE.md): " +
+                oversizedKotlin.joinToString { "${it.relativeTo(rootDir)} (${it.length()} bytes)" }
+        }
+
+        val javaPropertiesUsages = productKotlinSources.files.filter { file ->
+            file.useLines(Charsets.UTF_8) { lines ->
+                lines.any { line ->
+                    val trimmed = line.trimStart()
+                    !trimmed.startsWith("//") && !trimmed.startsWith("*") && !trimmed.startsWith("/*") &&
+                        trimmed.contains("java.util.Properties")
+                }
+            }
+        }
+        check(javaPropertiesUsages.isEmpty()) {
+            "Use io.tripventory.shared.resources.Utf8Properties instead of java.util.Properties: " +
+                javaPropertiesUsages.joinToString { it.relativeTo(rootDir).path }
+        }
+
+        val archives = committedBulkArchives.files
+        check(archives.isEmpty()) {
+            "Bulk data archives must not be committed under src/ (see docs/architecture/STATIC_DATA_STORAGE.md): $archives"
+        }
+
+        val oversizedResources = srcResources.files.filter { it.length() > maxResourceBytes }
+        check(oversizedResources.isEmpty()) {
+            "Static resource exceeds ${maxResourceBytes / 1024} KB inline-resource guardrail (move heavy dumps/media out of git): " +
+                oversizedResources.joinToString { "${it.relativeTo(rootDir)} (${it.length()} bytes)" }
+        }
+
+        val missingRequired = requiredResourceFiles.filterNot { it.isFile && it.length() > 0L }
+        check(missingRequired.isEmpty()) {
+            "Missing required externalized static data files: " +
+                missingRequired.joinToString { it.relativeTo(rootDir).path }
+        }
+
+        val territoryLocales = listOf("en", "pl", "de", "es", "fr", "it", "pt")
+        territoryLocales.forEach { lang ->
+            val backendPack = rootDir.resolve("backend/src/main/resources/catalogue/territories-i18n/$lang.properties")
+            val clientPack = rootDir.resolve("composeApp/src/commonMain/composeResources/files/territories/$lang.properties")
+            check(backendPack.readText(Charsets.UTF_8) == clientPack.readText(Charsets.UTF_8)) {
+                "Territory localization pack drifted between backend and composeApp for locale '$lang'"
+            }
+        }
+    }
+}
+
 tasks.register("verifyJvm") {
     group = "verification"
     description = "Runs shared domain, Compose reducer/client and backend unit/integration tests."
-    dependsOn(":shared:jvmTest", ":composeApp:jvmTest", ":backend:test", "verifyKotlinOnly")
+    dependsOn(":shared:jvmTest", ":composeApp:jvmTest", ":backend:test", "verifyKotlinOnly", "verifyStaticDataPolicy")
 }
 
 tasks.register("verifyAndroidBuild") {

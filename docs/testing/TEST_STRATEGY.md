@@ -29,7 +29,8 @@ Coverage:
 - same-user timeline scope;
 - UI reducer state transitions;
 - idempotent replacement of a just-saved activity in view state;
-- offline outbox model, fail-closed handling of corrupt persisted data and the 10,000-mutation capacity limit.
+- offline outbox model, fail-closed handling of corrupt persisted data and the 10,000-mutation capacity limit;
+- pure-Kotlin UTF-8 `.properties` parsing (`Utf8PropertiesTest`), externalized UI localization pack completeness (`UiStringsTest`), binary world-map decoding and disputed-territory hit-testing (`WorldMapDataTest`), and the `verifyStaticDataPolicy` Gradle guardrail (included in `verifyJvm`).
 
 Property tests must use bounded generated values and an explicit checked-in seed. Kotest reports the seed and shrinks failing inputs. Seeds used here are `127305235` and `2026120301`; each property runs 500 cases in CI.
 

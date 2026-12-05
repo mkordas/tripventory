@@ -2,6 +2,8 @@ package io.tripventory.geography.imports
 
 import org.springframework.jdbc.core.JdbcTemplate
 import io.tripventory.countries.application.CountryCategoryRules
+import io.tripventory.sights.application.CuratedSightCatalogSyncService
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -46,7 +48,12 @@ private val SPECIAL_TERRITORY_IDS = mapOf(
  * must not be uploaded through an application HTTP endpoint or loaded into memory at once.
  */
 @Service
-class GeoNamesImportService(private val jdbc: JdbcTemplate) {
+class GeoNamesImportService @Autowired constructor(
+    private val jdbc: JdbcTemplate,
+    private val curatedSights: CuratedSightCatalogSyncService? = null
+) {
+    constructor(jdbc: JdbcTemplate) : this(jdbc, null)
+
     fun importFiles(allCountriesZip: Path, alternateNamesZip: Path, countryInfoFile: Path): GeoNamesImportSummary {
         requireRegularFile(allCountriesZip, "allCountries.zip")
         requireRegularFile(alternateNamesZip, "alternateNamesV2.zip")
@@ -55,6 +62,7 @@ class GeoNamesImportService(private val jdbc: JdbcTemplate) {
         val countryIndex = importCountries(countryInfoFile)
         importCountryMapCentres(allCountriesZip, countryIndex.byGeoNamesId)
         ensureCuratedCountryRelationships()
+        curatedSights?.reconcileCountryRelationships()
         val populatedPlaces = importPopulatedPlaces(allCountriesZip, countryIndex.byIso2)
         val alternateNames = importAlternateNames(alternateNamesZip)
         return GeoNamesImportSummary(countryIndex.byIso2.size, populatedPlaces, alternateNames)

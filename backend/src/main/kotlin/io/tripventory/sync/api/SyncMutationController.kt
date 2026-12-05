@@ -1,6 +1,7 @@
 package io.tripventory.sync.api
 
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.sync.application.SyncCountryPreferencesPayload
 import io.tripventory.sync.application.SyncMutationCommand
 import io.tripventory.sync.application.SyncMutationService
 import io.tripventory.sync.application.SyncVisitPayload
@@ -18,7 +19,15 @@ class SyncMutationController(private val sync: SyncMutationService, private val 
     @PostMapping
     fun apply(@Valid @RequestBody request: SyncMutationRequest) = sync.apply(
         currentUser.requireUserId(), SyncMutationCommand(
-            request.clientMutationId, request.mutationType, request.flightId, request.providerCode, request.candidateId, request.flightCorrection, request.visit, request.roadTripTrackAppend
+            request.clientMutationId,
+            request.mutationType,
+            request.flightId,
+            request.providerCode,
+            request.candidateId,
+            request.flightCorrection,
+            request.visit,
+            request.roadTripTrackAppend,
+            request.countryPreferences
         )
     )
 }
@@ -31,5 +40,6 @@ data class SyncMutationRequest(
     val candidateId: String? = null,
     val flightCorrection: io.tripventory.aviation.api.FlightCorrectionRequest? = null,
     val visit: SyncVisitPayload? = null,
-    val roadTripTrackAppend: SyncRoadTripTrackPayload? = null
+    val roadTripTrackAppend: SyncRoadTripTrackPayload? = null,
+    val countryPreferences: SyncCountryPreferencesPayload? = null
 )

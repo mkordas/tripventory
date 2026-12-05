@@ -189,13 +189,15 @@ data class CountryProgressDto(
     val visitedCount: Int,
     val categoryProgress: List<CountryCategoryProgressDto>,
     val countries: List<CountryItemDto>,
-    val countWesternSaharaCityVisits: Boolean = true
+    val countWesternSaharaCityVisits: Boolean = true,
+    val countIntegralOverseasInSovereign: Boolean = false
 )
 
 @Serializable
 data class UpdateCountryCategoryPreferencesDto(
     val includedCategoryCodes: List<String>,
-    val countWesternSaharaCityVisits: Boolean? = null
+    val countWesternSaharaCityVisits: Boolean? = null,
+    val countIntegralOverseasInSovereign: Boolean? = null
 )
 
 @Serializable
@@ -303,8 +305,8 @@ data class VisitEpisodeDto(
     val geoEntityId: String,
     val placeName: String,
     val precision: String,
-    val startsOn: String,
-    val endsOn: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
     val stayGroupId: String? = null,
     val parentEpisodeId: String? = null,
     val source: String,
@@ -316,8 +318,8 @@ data class VisitEpisodeDto(
 data class CreateVisitRequestDto(
     val geoEntityId: String,
     val precision: String,
-    val startsOn: String,
-    val endsOn: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
     val stayGroupId: String? = null,
     val parentEpisodeId: String? = null,
     val notes: String? = null
@@ -462,4 +464,11 @@ data class SightCatalogItemDto(
     val illustrationAssetKey: String? = null,
     val shortDescription: String? = null,
     val visited: Boolean
+)
+
+@Serializable
+data class TopSightsProgressDto(
+    val collectionCode: String,
+    val totalCount: Int,
+    val visitedGeoEntityIds: List<String>
 )

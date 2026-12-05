@@ -3,21 +3,18 @@ package io.tripventory.compose
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -26,6 +23,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,13 +41,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.tripventory.compose.map.CountryMapPicker
+import io.tripventory.compose.map.OptionalVisitDateParser
+import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -57,6 +57,7 @@ import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -66,26 +67,71 @@ import kotlin.time.Clock
 private enum class CountryPickerMode { MAP, LIST }
 
 @Composable
-internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox, refreshOfflineQueue: suspend () -> Unit) {
+internal fun WorldCountriesCard(
+    api: TravelDataApi,
+    offlineOutbox: OfflineOutbox,
+    accountNamespace: String = "local",
+    onOpenRoadTrips: (() -> Unit)? = null,
+    onOpenFlights: (() -> Unit)? = null,
+    refreshOfflineQueue: suspend () -> Unit
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var progress by remember { mutableStateOf<CountryProgressDto?>(null) }
-    var loading by remember { mutableStateOf(true) }
+    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    var progress by remember(accountNamespace) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
+    }
+    var loading by remember(accountNamespace) { mutableStateOf(progress == null) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var mode by remember { mutableStateOf(CountryPickerMode.MAP) }
     var query by remember { mutableStateOf("") }
     var remoteMatches by remember { mutableStateOf(emptyList<PlaceDto>()) }
     var selectedCountryId by remember { mutableStateOf<String?>(null) }
-    var startsOn by remember { mutableStateOf("") }
-    var endsOn by remember { mutableStateOf("") }
+    var visitYear by remember { mutableStateOf("") }
+    var visitMonth by remember { mutableStateOf("") }
+    var visitDay by remember { mutableStateOf("") }
     var showDefinitionSettings by remember { mutableStateOf(false) }
 
     suspend fun reload() {
-        loading = true
-        runCatching { api.countriesProgress() }
-            .onSuccess { progress = it; message = null }
-            .onFailure { message = strings.text(UiText.COUNTRY_LOAD_FAILED) }
+        loading = progress == null
+        cancellableRunCatching { api.countriesProgress() }
+            .onSuccess {
+                progress = it
+                readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                message = null
+            }
+            .onFailure {
+                if (progress == null) {
+                    TerritoryNames.ensureLoaded(strings.language)
+                    WorldMapData.ensureLoaded()
+                    val names = TerritoryNames.allFor(strings.language)
+                    if (names.isNotEmpty()) {
+                        progress = CountryProgressDto(
+                            visitedCount = 0,
+                            categoryProgress = emptyList(),
+                            countries = names.entries.sortedBy { it.value }.map { (mapKey, localizedName) ->
+                                CountryItemDto(
+                                    geoEntityId = "offline:$mapKey",
+                                    name = localizedName,
+                                    isoAlpha2 = null,
+                                    isoAlpha3 = mapKey.takeIf { it.length == 3 },
+                                    mapKey = mapKey,
+                                    flagEmoji = null,
+                                    flagAssetKey = mapKey.takeIf { it.length > 3 },
+                                    mapLatitude = null,
+                                    mapLongitude = null,
+                                    categoryCodes = emptyList(),
+                                    visited = false,
+                                    lastVisitedOn = null
+                                )
+                            },
+                            countWesternSaharaCityVisits = true
+                        )
+                    }
+                    message = strings.text(UiText.COUNTRY_LOAD_FAILED)
+                }
+            }
         loading = false
     }
 
@@ -103,8 +149,18 @@ internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox
         }
     }
 
-    val countries = progress?.countries.orEmpty()
+    val rawCountries = progress?.countries.orEmpty()
+    val countries = remember(rawCountries, strings.language.code) {
+        if (!TerritoryNames.isLoaded(strings.language)) rawCountries
+        else rawCountries.map { item ->
+            val localized = TerritoryNames.nameFor(item.mapKey, strings.language)
+            if (localized != item.mapKey && localized != item.name) item.copy(name = localized) else item
+        }
+    }
     val selectedCountry = countries.firstOrNull { it.geoEntityId == selectedCountryId }
+    val parsedVisitDate = remember(visitYear, visitMonth, visitDay) {
+        OptionalVisitDateParser.parse(visitYear, visitMonth, visitDay)
+    }
     val localMatches = remember(countries, query) {
         val clean = query.trim()
         if (clean.length < 2) emptyList() else countries.filter { country ->
@@ -119,6 +175,93 @@ internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox
         else (remoteMatches.mapNotNull { place -> countries.firstOrNull { it.geoEntityId == place.geoEntityId } } + localMatches)
             .distinctBy { it.geoEntityId }
             .take(10)
+    }
+
+    fun updatePreferences(
+        includedCodes: List<String>,
+        westernSaharaCityVisits: Boolean?,
+        integralOverseasInSovereign: Boolean?
+    ) {
+        val dto = UpdateCountryCategoryPreferencesDto(
+            includedCategoryCodes = includedCodes,
+            countWesternSaharaCityVisits = westernSaharaCityVisits,
+            countIntegralOverseasInSovereign = integralOverseasInSovereign
+        )
+        busy = true
+        scope.launch {
+            runCatching { api.updateCountryCategoryPreferences(dto) }
+                .onSuccess {
+                    progress = it
+                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                    message = null
+                }
+                .onFailure { error ->
+                    val statusCode = (error as? ApiCallException)?.statusCode
+                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                    val current = progress
+                    if (retryable && current != null) {
+                        val nextSet = includedCodes.toSet()
+                        val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
+                        val nextVisitedCount = current.countries
+                            .filter { it.visited && it.categoryCodes.any { code -> code in nextSet } }
+                            .distinctBy { it.geoEntityId }
+                            .size
+                        val optimistic = current.copy(
+                            visitedCount = nextVisitedCount,
+                            categoryProgress = updatedCategories,
+                            countWesternSaharaCityVisits = westernSaharaCityVisits ?: current.countWesternSaharaCityVisits,
+                            countIntegralOverseasInSovereign = integralOverseasInSovereign ?: current.countIntegralOverseasInSovereign
+                        )
+                        progress = optimistic
+                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
+                        runCatching {
+                            offlineOutbox.enqueue(
+                                mutationType = "COUNTRY_PREFERENCES_UPDATE",
+                                payloadJson = Json.encodeToString(CountryPreferencesOfflinePayload(dto)),
+                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                            )
+                        }.onSuccess {
+                            message = strings.text(UiText.VISIT_SAVED_OFFLINE)
+                            refreshOfflineQueue()
+                        }.onFailure {
+                            message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
+                        }
+                    } else {
+                        message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
+                    }
+                }
+            busy = false
+        }
+    }
+
+    fun applyOptimisticVisit(countryId: String, visitedOn: String?) {
+        val current = progress ?: return
+        var newlyVisited = false
+        var visitedItemCategoryCodes: List<String> = emptyList()
+        val updatedCountries = current.countries.map { item ->
+            if (item.geoEntityId == countryId) {
+                if (!item.visited) {
+                    newlyVisited = true
+                    visitedItemCategoryCodes = item.categoryCodes
+                }
+                val latestDate = listOfNotNull(item.lastVisitedOn, visitedOn).maxOrNull()
+                item.copy(visited = true, lastVisitedOn = latestDate)
+            } else item
+        }
+        val includedCodes = current.categoryProgress.filter { it.included }.mapTo(hashSetOf()) { it.code }
+        val countsTowardHomeTotal = newlyVisited && (includedCodes.isEmpty() || visitedItemCategoryCodes.any { it in includedCodes })
+        val updatedCategories = if (newlyVisited) {
+            current.categoryProgress.map { cat ->
+                if (cat.code in visitedItemCategoryCodes) cat.copy(visitedCount = cat.visitedCount + 1) else cat
+            }
+        } else current.categoryProgress
+        val updated = current.copy(
+            visitedCount = current.visitedCount + if (countsTowardHomeTotal) 1 else 0,
+            categoryProgress = updatedCategories,
+            countries = updatedCountries
+        )
+        progress = updated
+        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), updated)
     }
 
     Card(
@@ -137,6 +280,42 @@ internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
+                val categoryStats = progress?.categoryProgress.orEmpty()
+                if (categoryStats.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        categoryStats.forEach { category ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (category.included) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                                } else {
+                                    MaterialTheme.colorScheme.surface
+                                },
+                                tonalElevation = 1.dp
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        strings.text(category.nameKey),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (category.included) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        "${category.visitedCount}/${category.totalCount}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (category.included) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 OutlinedButton(
                     onClick = { showDefinitionSettings = true },
                     enabled = !busy,
@@ -167,8 +346,22 @@ internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox
                     if (mode == CountryPickerMode.LIST) Button(onClick = { mode = CountryPickerMode.LIST }) { Text(strings.text(UiText.COUNTRY_LIST)) }
                     else OutlinedButton(onClick = { mode = CountryPickerMode.LIST }) { Text(strings.text(UiText.COUNTRY_LIST)) }
                 }
+                val includedCategoryCodes = remember(progress) {
+                    progress?.categoryProgress.orEmpty().filter { it.included }.mapTo(hashSetOf()) { it.code }
+                }
                 if (mode == CountryPickerMode.MAP) {
-                    CountryMapPicker(countries, selectedCountryId, strings.text(UiText.COUNTRY_MAP_HELP)) { item ->
+                    val includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in includedCategoryCodes
+                    val includeIsoExpanded = "ISO_EXPANDED" in includedCategoryCodes
+                    val includeDisputedOverlays = "DE_FACTO_ENTITY" in includedCategoryCodes || "DISPUTED_AREA" in includedCategoryCodes
+                    CountryMapPicker(
+                        countries = countries,
+                        selectedCountryId = selectedCountryId,
+                        description = strings.text(UiText.COUNTRY_MAP_HELP),
+                        includeUkConstituents = includeUkConstituents,
+                        includeIsoExpanded = includeIsoExpanded,
+                        includeDisputedOverlays = includeDisputedOverlays,
+                        includedCategoryCodes = includedCategoryCodes
+                    ) { item ->
                         selectedCountryId = item.geoEntityId
                         query = item.name
                     }
@@ -185,76 +378,201 @@ internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox
                 }
 
                 selectedCountry?.let { country ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        CountryFlag(country, Modifier.size(width = 42.dp, height = 28.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(country.name, fontWeight = FontWeight.Bold)
-                            val suffix = listOfNotNull(country.isoAlpha2, country.isoAlpha3).joinToString(" · ")
-                            if (suffix.isNotBlank()) Text(suffix, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        if (country.visited) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    }
-                    if (country.visited) {
-                        Text(
-                            strings.text(UiText.COUNTRY_ALREADY_VISITED, country.lastVisitedOn?.let { strings.date(it) } ?: "–"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    OutlinedTextField(
-                        value = startsOn,
-                        onValueChange = { startsOn = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(strings.text(UiText.COUNTRY_VISIT_FROM)) },
-                        placeholder = { Text("YYYY-MM-DD") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
-                    )
-                    OutlinedTextField(
-                        value = endsOn,
-                        onValueChange = { endsOn = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(strings.text(UiText.COUNTRY_VISIT_TO)) },
-                        placeholder = { Text("YYYY-MM-DD") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
-                    )
-                    Button(
-                        onClick = {
-                            busy = true
-                            val endDate = endsOn.ifBlank { startsOn }
-                            val precision = if (endDate == startsOn) "EXACT_DAY" else "DATE_RANGE"
-                            val request = CreateVisitRequestDto(country.geoEntityId, precision, startsOn, endDate)
-                            scope.launch {
-                                runCatching { api.createVisit(request) }
-                                    .onSuccess { reload(); selectedCountryId = country.geoEntityId; message = strings.text(UiText.COUNTRY_SAVED) }
-                                    .onFailure { error ->
-                                        val statusCode = (error as? ApiCallException)?.statusCode
-                                        val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
-                                        if (retryable) {
-                                            runCatching {
-                                                offlineOutbox.enqueue(
-                                                    mutationType = "VISIT_CREATE",
-                                                    payloadJson = Json.encodeToString(VisitCreateOfflinePayload(request)),
-                                                    createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-                                                )
-                                            }.onSuccess {
-                                                message = strings.text(UiText.VISIT_SAVED_OFFLINE)
-                                                refreshOfflineQueue()
-                                            }.onFailure { message = strings.text(UiText.VISIT_OFFLINE_FAILED) }
-                                        } else message = strings.text(UiText.COUNTRY_SAVE_FAILED)
-                                    }
-                                busy = false
-                            }
-                        },
-                        enabled = !busy && ISO_DATE.matches(startsOn) && (endsOn.isBlank() || (ISO_DATE.matches(endsOn) && endsOn >= startsOn)),
+                    val isCountedByCurrentDefinitions = includedCategoryCodes.isEmpty() ||
+                        country.categoryCodes.any { it in includedCategoryCodes }
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 1.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(strings.text(if (country.visited) UiText.COUNTRY_ADD_ANOTHER else UiText.COUNTRY_MARK_VISITED))
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                CountryFlag(country, Modifier.size(width = 42.dp, height = 28.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(country.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                                    val suffix = listOfNotNull(country.isoAlpha2, country.isoAlpha3).joinToString(" · ")
+                                    if (suffix.isNotBlank()) Text(suffix, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                if (country.visited) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            }
+                            if (!isCountedByCurrentDefinitions) {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        strings.text(UiText.COUNTRY_NOT_COUNTED_NOTE),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (country.visited) {
+                                Text(
+                                    strings.text(UiText.COUNTRY_ALREADY_VISITED, country.lastVisitedOn?.let { strings.date(it) } ?: strings.text(UiText.UNKNOWN_DATE)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Text(
+                                strings.text(UiText.COUNTRY_VISIT_DATE_HINT),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = visitYear,
+                                    onValueChange = { input ->
+                                        val digits = input.filter(Char::isDigit).take(4)
+                                        visitYear = digits
+                                        if (digits.isEmpty()) {
+                                            visitMonth = ""
+                                            visitDay = ""
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1.2f),
+                                    label = { Text(strings.text(UiText.COUNTRY_VISIT_YEAR)) },
+                                    placeholder = { Text("2024") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                )
+                                OutlinedTextField(
+                                    value = visitMonth,
+                                    onValueChange = { input ->
+                                        val digits = input.filter(Char::isDigit).take(2)
+                                        visitMonth = digits
+                                        if (digits.isEmpty()) visitDay = ""
+                                    },
+                                    enabled = visitYear.length == 4,
+                                    modifier = Modifier.weight(1f),
+                                    label = { Text(strings.text(UiText.COUNTRY_VISIT_MONTH)) },
+                                    placeholder = { Text("1–12") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                )
+                                OutlinedTextField(
+                                    value = visitDay,
+                                    onValueChange = { input ->
+                                        visitDay = input.filter(Char::isDigit).take(2)
+                                    },
+                                    enabled = visitYear.length == 4 && visitMonth.isNotBlank(),
+                                    modifier = Modifier.weight(1f),
+                                    label = { Text(strings.text(UiText.COUNTRY_VISIT_DAY)) },
+                                    placeholder = { Text("1–31") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                )
+                            }
+                            if (parsedVisitDate == null) {
+                                Text(
+                                    strings.text(UiText.COUNTRY_VISIT_DATE_INVALID),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                            val isColdOfflinePlaceholder = country.geoEntityId.startsWith("offline:")
+                            if (isColdOfflinePlaceholder) {
+                                Text(
+                                    strings.text(UiText.COUNTRY_OFFLINE_SYNC_NEEDED),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Button(
+                                onClick = {
+                                    val dateSpec = parsedVisitDate ?: return@Button
+                                    busy = true
+                                    val request = CreateVisitRequestDto(
+                                        geoEntityId = country.geoEntityId,
+                                        precision = dateSpec.precision,
+                                        startsOn = dateSpec.startsOn,
+                                        endsOn = dateSpec.endsOn
+                                    )
+                                    scope.launch {
+                                        runCatching { api.createVisit(request) }
+                                            .onSuccess {
+                                                reload()
+                                                selectedCountryId = country.geoEntityId
+                                                visitYear = ""
+                                                visitMonth = ""
+                                                visitDay = ""
+                                                message = strings.text(UiText.COUNTRY_SAVED)
+                                            }
+                                            .onFailure { error ->
+                                                val statusCode = (error as? ApiCallException)?.statusCode
+                                                val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                                                if (retryable) {
+                                                    runCatching {
+                                                        offlineOutbox.enqueue(
+                                                            mutationType = "VISIT_CREATE",
+                                                            payloadJson = Json.encodeToString(VisitCreateOfflinePayload(request)),
+                                                            createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                                                        )
+                                                    }.onSuccess {
+                                                        applyOptimisticVisit(country.geoEntityId, dateSpec.endsOn)
+                                                        visitYear = ""
+                                                        visitMonth = ""
+                                                        visitDay = ""
+                                                        message = strings.text(UiText.VISIT_SAVED_OFFLINE)
+                                                        refreshOfflineQueue()
+                                                    }.onFailure { message = strings.text(UiText.VISIT_OFFLINE_FAILED) }
+                                                } else message = strings.text(UiText.COUNTRY_SAVE_FAILED)
+                                            }
+                                        busy = false
+                                    }
+                                },
+                                enabled = !busy && !isColdOfflinePlaceholder && parsedVisitDate != null,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(strings.text(if (country.visited) UiText.COUNTRY_ADD_ANOTHER else UiText.COUNTRY_MARK_VISITED))
+                            }
+
+                            if (onOpenRoadTrips != null || onOpenFlights != null) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Text(
+                                            strings.text(UiText.COUNTRY_SUGGEST_AUTO_TITLE),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                        Text(
+                                            strings.text(UiText.COUNTRY_SUGGEST_AUTO_BODY),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            if (onOpenRoadTrips != null) {
+                                                OutlinedButton(
+                                                    onClick = onOpenRoadTrips,
+                                                    modifier = Modifier.weight(1f)
+                                                ) { Text(strings.text(UiText.COUNTRY_SUGGEST_RECORD_TRIP)) }
+                                            }
+                                            if (onOpenFlights != null) {
+                                                OutlinedButton(
+                                                    onClick = onOpenFlights,
+                                                    modifier = Modifier.weight(1f)
+                                                ) { Text(strings.text(UiText.COUNTRY_SUGGEST_IMPORT_FLIGHTS)) }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
-            message?.let { Text(it, color = if (it == strings.text(UiText.COUNTRY_SAVED)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            message?.let {
+                val isPositive = it == strings.text(UiText.COUNTRY_SAVED) || it == strings.text(UiText.VISIT_SAVED_OFFLINE)
+                Text(it, color = if (isPositive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 
@@ -280,20 +598,11 @@ internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox
                                     val next = progress?.categoryProgress.orEmpty()
                                         .filter { if (it.code == category.code) checked else it.included }
                                         .map { it.code }
-                                        .toSet()
-                                    busy = true
-                                    scope.launch {
-                                        runCatching {
-                                            api.updateCountryCategoryPreferences(
-                                                UpdateCountryCategoryPreferencesDto(
-                                                    includedCategoryCodes = next.toList(),
-                                                    countWesternSaharaCityVisits = progress?.countWesternSaharaCityVisits
-                                                )
-                                            )
-                                        }.onSuccess { progress = it; message = null }
-                                            .onFailure { message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED) }
-                                        busy = false
-                                    }
+                                    updatePreferences(
+                                        includedCodes = next,
+                                        westernSaharaCityVisits = progress?.countWesternSaharaCityVisits,
+                                        integralOverseasInSovereign = progress?.countIntegralOverseasInSovereign
+                                    )
                                 },
                                 enabled = !busy
                             )
@@ -315,22 +624,36 @@ internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Checkbox(
+                            checked = progress?.countIntegralOverseasInSovereign ?: false,
+                            onCheckedChange = { checked ->
+                                val included = progress?.categoryProgress.orEmpty().filter { it.included }.map { it.code }
+                                updatePreferences(
+                                    includedCodes = included,
+                                    westernSaharaCityVisits = progress?.countWesternSaharaCityVisits,
+                                    integralOverseasInSovereign = checked
+                                )
+                            },
+                            enabled = !busy
+                        )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(strings.text(UiText.COUNTRY_INTEGRAL_OVERSEAS_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text(strings.text(UiText.COUNTRY_INTEGRAL_OVERSEAS_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Checkbox(
                             checked = progress?.countWesternSaharaCityVisits ?: true,
                             onCheckedChange = { checked ->
                                 val included = progress?.categoryProgress.orEmpty().filter { it.included }.map { it.code }
-                                busy = true
-                                scope.launch {
-                                    runCatching {
-                                        api.updateCountryCategoryPreferences(
-                                            UpdateCountryCategoryPreferencesDto(
-                                                includedCategoryCodes = included,
-                                                countWesternSaharaCityVisits = checked
-                                            )
-                                        )
-                                    }.onSuccess { progress = it; message = null }
-                                        .onFailure { message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED) }
-                                    busy = false
-                                }
+                                updatePreferences(
+                                    includedCodes = included,
+                                    westernSaharaCityVisits = checked,
+                                    integralOverseasInSovereign = progress?.countIntegralOverseasInSovereign
+                                )
                             },
                             enabled = !busy
                         )
@@ -350,8 +673,6 @@ internal fun WorldCountriesCard(api: TravelDataApi, offlineOutbox: OfflineOutbox
         )
     }
 }
-
-private val ISO_DATE = Regex("\\d{4}-\\d{2}-\\d{2}")
 
 @Composable
 private fun CountrySuggestionRow(item: CountryItemDto, selected: Boolean, onClick: () -> Unit) {
@@ -379,7 +700,7 @@ private fun CountrySuggestionRow(item: CountryItemDto, selected: Boolean, onClic
 }
 
 @Composable
-private fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
+internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     val flagDescription = strings.text(UiText.COUNTRY_FLAG, item.name)
     val key = item.flagAssetKey ?: item.mapKey
@@ -389,7 +710,7 @@ private fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
         }) { drawCustomFlag(key) }
     } else {
         Text(
-            text = requireNotNull(item.flagEmoji) { "Missing bundled flag for ${item.name}" },
+            text = item.flagEmoji ?: "🌍",
             modifier = modifier.semantics { contentDescription = flagDescription },
             fontSize = 23.sp,
             maxLines = 1
@@ -649,89 +970,3 @@ private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
     drawPath(path, color)
 }
 
-@Composable
-private fun CountryMapPicker(
-    countries: List<CountryItemDto>,
-    selectedCountryId: String?,
-    description: String,
-    onSelect: (CountryItemDto) -> Unit
-) {
-    val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
-    val outline = MaterialTheme.colorScheme.outlineVariant
-    val normal = MaterialTheme.colorScheme.surfaceVariant
-    val visited = MaterialTheme.colorScheme.tertiaryContainer
-    val chosen = MaterialTheme.colorScheme.primaryContainer
-    val markerDefault = MaterialTheme.colorScheme.secondary
-    val markerVisited = MaterialTheme.colorScheme.tertiary
-    val markerSelected = MaterialTheme.colorScheme.primary
-    val markerOutline = MaterialTheme.colorScheme.surface
-    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-      val mapWidth = maxWidth.coerceAtMost(560.dp)
-      Canvas(
-        Modifier.width(mapWidth).height(mapWidth / 2)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .semantics { contentDescription = description }
-            .pointerInput(countries) {
-                detectTapGestures { tap ->
-                    val longitude = tap.x / size.width * 360.0 - 180.0
-                    val latitude = 90.0 - tap.y / size.height * 180.0
-                    val marker = countries.asSequence()
-                        .filter { it.mapKey !in WorldMapData.selectableKeys && it.mapLatitude != null && it.mapLongitude != null }
-                        .map { item ->
-                            val x = ((item.mapLongitude!! + 180.0) / 360.0 * size.width)
-                            val y = ((90.0 - item.mapLatitude!!) / 180.0 * size.height)
-                            item to ((tap.x - x) * (tap.x - x) + (tap.y - y) * (tap.y - y))
-                        }
-                        .filter { it.second <= 9.dp.toPx() * 9.dp.toPx() }
-                        .minByOrNull { it.second }?.first
-                    val picked = marker ?: WorldMapData.countryAt(longitude, latitude)?.let { key -> countries.firstOrNull { it.mapKey == key } }
-                    if (picked != null) onSelect(picked)
-                }
-            }
-    ) {
-        val countryByKey = countries.associateBy { it.mapKey }
-        val priorityKeys = setOf("NORTHERN_CYPRUS", "KOSOVO", "SOMALILAND")
-        WorldMapData.rings.sortedBy { if (it.countryKey in priorityKeys) 1 else 0 }.forEach { ring ->
-            val item = countryByKey[ring.countryKey]
-            val path = Path()
-            var hasPoint = false
-            var previousX = 0f
-            var index = 0
-            while (index < ring.coordinates.size) {
-                val lon = ring.coordinates[index]
-                val lat = ring.coordinates[index + 1]
-                val x = ((lon + 180f) / 360f) * size.width
-                val y = ((90f - lat) / 180f) * size.height
-                if (!hasPoint || kotlin.math.abs(x - previousX) > size.width * .5f) path.moveTo(x, y) else path.lineTo(x, y)
-                hasPoint = true
-                previousX = x
-                index += 2
-            }
-            if (hasPoint) {
-                path.close()
-                val fill = when {
-                    item?.geoEntityId == selected?.geoEntityId -> chosen
-                    item?.visited == true -> visited
-                    else -> normal
-                }
-                drawPath(path, fill)
-                drawPath(path, outline.copy(alpha = .8f), style = Stroke(width = .55.dp.toPx()))
-            }
-        }
-        // Small islands and micro-territories not visible as polygons remain tappable markers.
-        countries.filter { it.mapKey !in WorldMapData.selectableKeys }.forEach { item ->
-            val lat = item.mapLatitude ?: return@forEach
-            val lon = item.mapLongitude ?: return@forEach
-            val point = Offset(((lon + 180.0) / 360.0 * size.width).toFloat(), ((90.0 - lat) / 180.0 * size.height).toFloat())
-            val color = when {
-                item.geoEntityId == selected?.geoEntityId -> markerSelected
-                item.visited -> markerVisited
-                else -> markerDefault
-            }
-            drawCircle(color, radius = 3.8.dp.toPx(), center = point)
-            drawCircle(markerOutline, radius = 4.8.dp.toPx(), center = point, style = Stroke(width = .9.dp.toPx()))
-        }
-      }
-    }
-}

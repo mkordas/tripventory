@@ -5,10 +5,10 @@ import io.tripventory.aviation.application.FlightCorrectionCommand
 import io.tripventory.aviation.application.FlightCorrectionService
 import io.tripventory.aviation.application.FlightSelectionService
 import io.tripventory.common.ConflictException
+import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.roadtrips.application.TrackPointInput
 import java.time.Instant
-import io.tripventory.imports.application.FlightCsvImportService
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
@@ -21,7 +21,7 @@ import tools.jackson.databind.ObjectMapper
 import java.time.LocalDate
 import java.util.UUID
 
- data class SyncMutationCommand(
+data class SyncMutationCommand(
     val clientMutationId: UUID,
     val mutationType: String,
     val flightId: UUID? = null,
@@ -29,13 +29,14 @@ import java.util.UUID
     val candidateId: String? = null,
     val flightCorrection: FlightCorrectionRequest? = null,
     val visit: SyncVisitPayload? = null,
-    val roadTripTrackAppend: SyncRoadTripTrackPayload? = null
- )
- data class SyncRoadTripTrackPayload(
+    val roadTripTrackAppend: SyncRoadTripTrackPayload? = null,
+    val countryPreferences: SyncCountryPreferencesPayload? = null
+)
+data class SyncRoadTripTrackPayload(
     val tripId: UUID,
     val points: List<SyncRoadTripTrackPoint>
- )
- data class SyncRoadTripTrackPoint(
+)
+data class SyncRoadTripTrackPoint(
     val clientSampleId: UUID,
     val sequenceNo: Long,
     val recordedAt: Instant,
@@ -45,16 +46,21 @@ import java.util.UUID
     val altitudeMeters: Double? = null,
     val speedMetersPerSecond: Double? = null,
     val headingDegrees: Double? = null
- )
- data class SyncVisitPayload(
+)
+data class SyncVisitPayload(
     val geoEntityId: UUID,
     val precision: VisitDatePrecision,
-    val startsOn: LocalDate,
-    val endsOn: LocalDate,
+    val startsOn: LocalDate? = null,
+    val endsOn: LocalDate? = null,
     val stayGroupId: UUID? = null,
     val parentEpisodeId: UUID? = null,
     val notes: String? = null
- )
+)
+data class SyncCountryPreferencesPayload(
+    val includedCategoryCodes: Set<String>,
+    val countWesternSaharaCityVisits: Boolean? = null,
+    val countIntegralOverseasInSovereign: Boolean? = null
+)
 
 @Service
 class SyncMutationService(
@@ -63,6 +69,7 @@ class SyncMutationService(
     private val flightSelection: FlightSelectionService,
     private val visits: VisitEpisodeService,
     private val roadTrips: RoadTripService,
+    private val countries: CountryCatalogService,
     private val objectMapper: ObjectMapper
 ) {
     /**
@@ -71,7 +78,15 @@ class SyncMutationService(
      */
     @Transactional
     fun apply(userId: UUID, command: SyncMutationCommand): JsonNode {
-        require(command.mutationType in setOf("FLIGHT_SELECT", "FLIGHT_MANUAL_CORRECTION", "VISIT_CREATE", "ROAD_TRIP_TRACK_APPEND")) { "Unsupported offline mutation type" }
+        require(
+            command.mutationType in setOf(
+                "FLIGHT_SELECT",
+                "FLIGHT_MANUAL_CORRECTION",
+                "VISIT_CREATE",
+                "ROAD_TRIP_TRACK_APPEND",
+                "COUNTRY_PREFERENCES_UPDATE"
+            )
+        ) { "Unsupported offline mutation type" }
         val id = UUID.randomUUID()
         jdbc.update(
             """INSERT INTO sync_mutation(id, user_id, client_mutation_id, mutation_type, response_body)
@@ -108,8 +123,14 @@ class SyncMutationService(
                     visit.geoEntityId, visit.precision, visit.startsOn, visit.endsOn, visit.stayGroupId,
                     visit.parentEpisodeId, visit.notes, VisitSource.MANUAL_USER
                 ))
-                mapOf("id" to created.id, "activityId" to created.activityId, "geoEntityId" to created.geoEntityId,
-                    "precision" to created.precision.name, "startsOn" to created.startsOn.toString(), "endsOn" to created.endsOn.toString()) to created.activityId
+                mapOf(
+                    "id" to created.id,
+                    "activityId" to created.activityId,
+                    "geoEntityId" to created.geoEntityId,
+                    "precision" to created.precision.name,
+                    "startsOn" to created.startsOn?.toString(),
+                    "endsOn" to created.endsOn?.toString()
+                ) to created.activityId
             }
             "ROAD_TRIP_TRACK_APPEND" -> {
                 val append = command.roadTripTrackAppend ?: throw IllegalArgumentException("roadTripTrackAppend payload is required")
@@ -119,6 +140,21 @@ class SyncMutationService(
                         it.accuracyMeters, it.altitudeMeters, it.speedMetersPerSecond, it.headingDegrees)
                 })
                 mapOf("accepted" to result.accepted, "alreadyStored" to result.alreadyStored, "lastSequenceNo" to result.lastSequenceNo) to null
+            }
+            "COUNTRY_PREFERENCES_UPDATE" -> {
+                val prefs = command.countryPreferences ?: throw IllegalArgumentException("countryPreferences payload is required")
+                val updated = countries.updateIncludedCategories(
+                    userId = userId,
+                    includedCategoryCodes = prefs.includedCategoryCodes,
+                    countWesternSaharaCityVisits = prefs.countWesternSaharaCityVisits,
+                    acceptLanguage = null,
+                    countIntegralOverseasInSovereign = prefs.countIntegralOverseasInSovereign
+                )
+                mapOf(
+                    "visitedCount" to updated.visitedCount,
+                    "countWesternSaharaCityVisits" to updated.countWesternSaharaCityVisits,
+                    "countIntegralOverseasInSovereign" to updated.countIntegralOverseasInSovereign
+                ) to null
             }
             else -> throw IllegalArgumentException("Unsupported mutation type")
         }

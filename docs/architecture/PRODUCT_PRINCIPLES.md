@@ -70,6 +70,7 @@ System-owned UI (permissions, OS account pickers, share sheets) naturally remain
 - APIs document units, timezone policy, status eligibility, partial-data semantics and methodology.
 - API failure is not a legitimate zero.
 - Use forward-only Flyway migrations and PostgreSQL/PostGIS integration tests.
+- Follow [Static Data Storage Policy](STATIC_DATA_STORAGE.md): keep UI translations and flat lookup maps in UTF-8 `.properties` (`Utf8Properties`), structured curated catalogues in versioned `.tsv`/`.json` manifests seeded into PostGIS (not inline Kotlin literals or numbered Flyway SQL dumps), compact client map geometry in binary `composeResources`, and bulk gazetteer dumps out of git.
 - Do not activate external flight data until commercial rights and credentials are confirmed.
 
 ## Definition of done

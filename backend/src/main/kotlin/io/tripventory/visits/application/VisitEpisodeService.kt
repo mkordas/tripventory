@@ -16,8 +16,8 @@ import java.util.UUID
 data class CreateVisitCommand(
     val geoEntityId: UUID,
     val precision: VisitDatePrecision,
-    val startsOn: LocalDate,
-    val endsOn: LocalDate,
+    val startsOn: LocalDate? = null,
+    val endsOn: LocalDate? = null,
     val stayGroupId: UUID? = null,
     val parentEpisodeId: UUID? = null,
     val notes: String? = null,
@@ -45,8 +45,8 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate) {
         if (existing != null) {
             // A retry or a second attraction in the same stay may extend the same city/country visit.
             // Merge the date interval rather than returning a stale, narrower episode.
-            val mergedStart = minOf(existing.startsOn, start)
-            val mergedEnd = maxOf(existing.endsOn, end)
+            val mergedStart = listOfNotNull(existing.startsOn, start).minOrNull()
+            val mergedEnd = listOfNotNull(existing.endsOn, end).maxOrNull()
             val mergedPrecision = mergedPrecision(existing.precision, mergedStart, mergedEnd)
             val nextParent = parentId ?: existing.parentEpisodeId
             jdbc.update(
@@ -104,7 +104,7 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate) {
     fun list(userId: UUID): List<VisitEpisode> = jdbc.query(
         """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
                   parent_episode_id, source, notes, row_version
-             FROM visit_episode WHERE user_id = ? ORDER BY starts_on DESC, created_at DESC""".trimIndent(),
+             FROM visit_episode WHERE user_id = ? ORDER BY starts_on DESC NULLS LAST, created_at DESC""".trimIndent(),
         { rs, _ -> mapEpisode(rs) }, userId
     )
 
@@ -158,8 +158,8 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate) {
         userId: UUID,
         childGeoEntityId: UUID,
         stayGroupId: UUID,
-        startsOn: LocalDate,
-        endsOn: LocalDate,
+        startsOn: LocalDate?,
+        endsOn: LocalDate?,
         visitedEntityIds: MutableSet<UUID>,
         depth: Int
     ): UUID? {
@@ -199,8 +199,8 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate) {
         userId: UUID,
         geoEntityId: UUID,
         stayGroupId: UUID,
-        startsOn: LocalDate,
-        endsOn: LocalDate
+        startsOn: LocalDate?,
+        endsOn: LocalDate?
     ): UUID {
         val existing = jdbc.query(
             """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
@@ -209,8 +209,8 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate) {
             { rs, _ -> mapEpisode(rs) }, userId, geoEntityId, stayGroupId
         ).firstOrNull()
         if (existing != null) {
-            val mergedStart = minOf(existing.startsOn, startsOn)
-            val mergedEnd = maxOf(existing.endsOn, endsOn)
+            val mergedStart = listOfNotNull(existing.startsOn, startsOn).minOrNull()
+            val mergedEnd = listOfNotNull(existing.endsOn, endsOn).maxOrNull()
             val precision = mergedPrecision(existing.precision, mergedStart, mergedEnd)
             jdbc.update(
                 "UPDATE visit_episode SET starts_on = ?, ends_on = ?, date_precision = ?, row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?",
@@ -221,7 +221,11 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate) {
 
         val activityId = UUID.randomUUID()
         val episodeId = UUID.randomUUID()
-        val precision = if (startsOn == endsOn) VisitDatePrecision.EXACT_DAY else VisitDatePrecision.DATE_RANGE
+        val precision = when {
+            startsOn == null || endsOn == null -> VisitDatePrecision.UNKNOWN
+            startsOn == endsOn -> VisitDatePrecision.EXACT_DAY
+            else -> VisitDatePrecision.DATE_RANGE
+        }
         jdbc.update("INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'VISIT', 'COMPLETED')", activityId, userId)
         jdbc.update(
             """INSERT INTO visit_episode(id, user_id, activity_id, geo_entity_id, date_precision, starts_on, ends_on,
@@ -232,7 +236,8 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate) {
         return episodeId
     }
 
-    private fun mergedPrecision(current: VisitDatePrecision, start: LocalDate, end: LocalDate): VisitDatePrecision = when {
+    private fun mergedPrecision(current: VisitDatePrecision, start: LocalDate?, end: LocalDate?): VisitDatePrecision = when {
+        start == null || end == null -> VisitDatePrecision.UNKNOWN
         current == VisitDatePrecision.YEAR && start.monthValue == 1 && start.dayOfMonth == 1 &&
             end.year == start.year && end.monthValue == 12 && end.dayOfMonth == 31 -> VisitDatePrecision.YEAR
         current == VisitDatePrecision.MONTH && start.year == end.year && start.month == end.month &&
@@ -244,7 +249,7 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate) {
     private fun mapEpisode(rs: java.sql.ResultSet) = VisitEpisode(
         rs.getObject("id", UUID::class.java), rs.getObject("activity_id", UUID::class.java),
         rs.getObject("geo_entity_id", UUID::class.java), VisitDatePrecision.valueOf(rs.getString("date_precision")),
-        rs.getDate("starts_on").toLocalDate(), rs.getDate("ends_on").toLocalDate(),
+        rs.getDate("starts_on")?.toLocalDate(), rs.getDate("ends_on")?.toLocalDate(),
         rs.getObject("stay_group_id", UUID::class.java), rs.getObject("parent_episode_id", UUID::class.java),
         VisitSource.valueOf(rs.getString("source")), rs.getString("notes"), rs.getLong("row_version")
     )

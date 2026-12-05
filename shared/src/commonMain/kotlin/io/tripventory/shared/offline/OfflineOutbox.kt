@@ -24,7 +24,15 @@ data class PendingMutation(
 ) {
     init {
         require(clientMutationId.matches(Regex("[0-9a-fA-F-]{36}"))) { "clientMutationId must be a UUID" }
-        require(mutationType in setOf("FLIGHT_SELECT", "FLIGHT_MANUAL_CORRECTION", "VISIT_CREATE", "ROAD_TRIP_TRACK_APPEND")) { "Mutation type is not supported offline" }
+        require(
+            mutationType in setOf(
+                "FLIGHT_SELECT",
+                "FLIGHT_MANUAL_CORRECTION",
+                "VISIT_CREATE",
+                "ROAD_TRIP_TRACK_APPEND",
+                "COUNTRY_PREFERENCES_UPDATE"
+            )
+        ) { "Mutation type is not supported offline" }
         require(payloadJson.isNotBlank()) { "Mutation payload cannot be blank" }
         require(baseVersion == null || baseVersion >= 0)
     }

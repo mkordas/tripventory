@@ -9,6 +9,11 @@ class UiStringsTest {
     @Test
     fun `every shipped locale has a complete non-key translation for every UI string`() {
         assertEquals(setOf("en", "pl", "de", "es", "fr", "it", "pt"), UiLanguages.supported.map { it.code }.toSet())
+        assertTrue(UiStrings.requiredKeys.size >= 350, "Expected externalized i18n .properties packs to load all UI keys")
+        assertTrue(UiText.NAV_OVERVIEW in UiStrings.requiredKeys)
+        assertTrue(UiText.NAV_FLIGHTS in UiStrings.requiredKeys)
+        assertTrue(UiText.NAV_ROAD_TRIPS in UiStrings.requiredKeys)
+        assertTrue(UiText.NAV_PLACES in UiStrings.requiredKeys)
 
         UiLanguages.supported.forEach { locale ->
             val strings = UiStrings(locale)

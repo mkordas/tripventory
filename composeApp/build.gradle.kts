@@ -18,6 +18,7 @@ kotlin {
             version = release(37) { minorApiLevel = 2 }
         }
         minSdk = 24
+        androidResources.enable = true
     }
 
     val iosTargets = listOf(iosArm64(), iosSimulatorArm64())
@@ -40,6 +41,7 @@ kotlin {
             implementation(compose.foundation)
             implementation(compose.material3)
             implementation(compose.ui)
+            implementation(compose.components.resources)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.client.serialization.json)
@@ -71,6 +73,12 @@ kotlin {
     }
 }
 
+
+compose.resources {
+    publicResClass = false
+    packageOfResClass = "io.tripventory.compose.resources"
+    generateResClass = always
+}
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()

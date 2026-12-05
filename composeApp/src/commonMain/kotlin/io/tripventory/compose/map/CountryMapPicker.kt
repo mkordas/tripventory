@@ -1,0 +1,391 @@
+package io.tripventory.compose.map
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiText
+import io.tripventory.shared.api.CountryItemDto
+
+/**
+ * Interactive, 100% offline world atlas rendered with Compose Canvas from bundled
+ * Natural Earth 1:10m outlines (`files/map/world_territories.bin`) using the Robinson projection.
+ * Works identically on Android, iOS, JVM Desktop, and Web/Wasm.
+ */
+@Composable
+internal fun CountryMapPicker(
+    countries: List<CountryItemDto>,
+    selectedCountryId: String?,
+    description: String,
+    includeUkConstituents: Boolean = false,
+    includeIsoExpanded: Boolean = false,
+    includeDisputedOverlays: Boolean = false,
+    includedCategoryCodes: Set<String> = emptySet(),
+    onSelect: (CountryItemDto) -> Unit
+) {
+    val strings = LocalUiStrings.current
+    var allRings by remember { mutableStateOf(WorldMapData.rings) }
+    LaunchedEffect(Unit) {
+        if (allRings.isEmpty()) {
+            allRings = WorldMapData.ensureLoaded()
+        }
+    }
+    val mapRings = remember(allRings, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) {
+        WorldMapData.visibleRings(
+            includeUkConstituents = includeUkConstituents,
+            includeIsoExpanded = includeIsoExpanded,
+            sourceRings = allRings,
+            includeDisputedOverlays = includeDisputedOverlays
+        ).sortedBy { ring ->
+            when (ring.countryKey) {
+                in WorldMapData.PRIORITY_OVERLAY_KEYS -> 2
+                in WorldMapData.SUBUNIT_KEYS -> 1
+                else -> 0
+            }
+        }
+    }
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var panX by remember { mutableFloatStateOf(0f) }
+    var panY by remember { mutableFloatStateOf(0f) }
+
+    val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
+    val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val oceanTop = if (darkTheme) Color(0xFF0E2238) else Color(0xFFD9EEFA)
+    val oceanBottom = if (darkTheme) Color(0xFF0A192B) else Color(0xFFC2E2F5)
+    val globeFrame = if (darkTheme) Color(0xFF1F3B5C) else Color(0xFF9AC5E0)
+    val graticule = if (darkTheme) Color(0x2893C5FD) else Color(0x385B8FB9)
+    val normalLand = if (darkTheme) Color(0xFF2C3A47) else Color(0xFFF0EFEA)
+    val mutedLand = if (darkTheme) Color(0xFF222E3A) else Color(0xFFE3E6E8)
+    val normalBorder = if (darkTheme) Color(0xFF475B6E) else Color(0xFFB4BBAE)
+    val visitedLand = if (darkTheme) Color(0xFF2EA875) else Color(0xFF2A9D6F)
+    val visitedMutedLand = if (darkTheme) Color(0xFF23664C) else Color(0xFF8CC5AC)
+    val visitedBorder = if (darkTheme) Color(0xFF1A6B4A) else Color(0xFF1D7350)
+    val chosenLand = if (darkTheme) Color(0xFFF5B041) else Color(0xFFF59E0B)
+    val chosenBorder = if (darkTheme) Color(0xFFFFE082) else Color(0xFFB45309)
+    val markerDefault = Color(0xFF64748B)
+    val markerMuted = Color(0xFF94A3B8)
+    val markerVisited = visitedLand
+    val markerVisitedMuted = visitedMutedLand
+    val markerSelected = chosenLand
+    val markerOutline = if (darkTheme) Color(0xFF0F172A) else Color.White
+
+    val countryByKey = remember(countries) { countries.associateBy { it.mapKey } }
+
+    fun isCounted(item: CountryItemDto?): Boolean {
+        if (item == null || includedCategoryCodes.isEmpty()) return true
+        return item.categoryCodes.any { it in includedCategoryCodes }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val mapWidth = maxWidth.coerceAtMost(640.dp)
+            val mapHeight = mapWidth / WorldMapProjection.ASPECT_RATIO
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val widthPx = with(density) { mapWidth.toPx() }.coerceAtLeast(1f)
+            val heightPx = with(density) { mapHeight.toPx() }.coerceAtLeast(1f)
+            val cachedAtlas = remember(mapRings, widthPx, heightPx) {
+                buildProjectedAtlas(mapRings, widthPx, heightPx)
+            }
+            Box(
+                Modifier.width(mapWidth).height(mapHeight)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(if (darkTheme) Color(0xFF091524) else Color(0xFFEAF4FB))
+            ) {
+                Canvas(
+                    Modifier.matchParentSize()
+                        .semantics { contentDescription = description }
+                        .pointerInput(Unit) {
+                            detectTransformGestures { _, pan, gestureZoom, _ ->
+                                val nextZoom = (zoom * gestureZoom).coerceIn(1f, 8f)
+                                val maxPanX = size.width * (nextZoom - 1f) * 0.5f
+                                val maxPanY = size.height * (nextZoom - 1f) * 0.5f
+                                zoom = nextZoom
+                                panX = (panX + pan.x).coerceIn(-maxPanX, maxPanX)
+                                panY = (panY + pan.y).coerceIn(-maxPanY, maxPanY)
+                            }
+                        }
+                        .pointerInput(countries, mapRings, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, zoom, panX, panY) {
+                            detectTapGestures { tap ->
+                                val cx = size.width * 0.5f
+                                val cy = size.height * 0.5f
+                                val mapX = (tap.x - cx - panX) / zoom + cx
+                                val mapY = (tap.y - cy - panY) / zoom + cy
+                                val nx = mapX / size.width
+                                val ny = mapY / size.height
+                                val hitRadius = (10.dp.toPx() / zoom)
+                                val hitRadiusSq = hitRadius * hitRadius
+                                val marker = countries.asSequence()
+                                    .filter {
+                                        WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
+                                            (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys) &&
+                                            it.mapLatitude != null && it.mapLongitude != null
+                                    }
+                                    .map { item ->
+                                        val (mx, my) = WorldMapProjection.project(item.mapLongitude!!, item.mapLatitude!!)
+                                        val px = mx * size.width
+                                        val py = my * size.height
+                                        val dx = mapX - px
+                                        val dy = mapY - py
+                                        item to (dx * dx + dy * dy)
+                                    }
+                                    .filter { it.second <= hitRadiusSq }
+                                    .minByOrNull { it.second }?.first
+                                val geo = WorldMapProjection.unproject(nx, ny)
+                                val picked = marker ?: geo?.let { (longitude, latitude) ->
+                                    WorldMapData.countriesAt(
+                                        longitude = longitude,
+                                        latitude = latitude,
+                                        includeUkConstituents = includeUkConstituents,
+                                        includeIsoExpanded = includeIsoExpanded,
+                                        includeDisputedOverlays = includeDisputedOverlays
+                                    ).firstNotNullOfOrNull { key -> countries.firstOrNull { it.mapKey == key } }
+                                }
+                                if (picked != null) onSelect(picked)
+                            }
+                        }
+                ) {
+                    val w = size.width
+                    val h = size.height
+                    val invZoom = 1f / zoom
+
+                    withTransform({
+                        translate(left = w * 0.5f + panX, top = h * 0.5f + panY)
+                        scale(scaleX = zoom, scaleY = zoom, pivot = Offset.Zero)
+                        translate(left = -w * 0.5f, top = -h * 0.5f)
+                    }) {
+                        // Curved Robinson ocean globe backdrop (pre-built Path)
+                        drawPath(cachedAtlas.globePath, brush = Brush.verticalGradient(listOf(oceanTop, oceanBottom)))
+                        drawPath(cachedAtlas.globePath, color = globeFrame, style = Stroke(width = 1.dp.toPx() * invZoom))
+
+                        // Subtle latitude/longitude graticule (pre-built geometry)
+                        val gridStroke = Stroke(width = 0.5.dp.toPx() * invZoom)
+                        cachedAtlas.parallels.forEach { (isEquator, start, end) ->
+                            drawLine(
+                                color = if (isEquator) graticule.copy(alpha = graticule.alpha * 1.5f) else graticule,
+                                start = start,
+                                end = end,
+                                strokeWidth = 0.55.dp.toPx() * invZoom
+                            )
+                        }
+                        cachedAtlas.meridians.forEach { meridian ->
+                            drawPath(meridian, color = graticule, style = gridStroke)
+                        }
+
+                        // Pre-projected territory polygons (zero per-frame Path allocation)
+                        val baseStroke = 0.55.dp.toPx() * invZoom
+                        val selectedStroke = 1.35.dp.toPx() * invZoom
+                        cachedAtlas.rings.forEach { projected ->
+                            val item = countryByKey[projected.countryKey]
+                            val isSelected = item?.geoEntityId == selected?.geoEntityId
+                            val isVisited = item?.visited == true
+                            val counted = isCounted(item)
+                            val fill = when {
+                                isSelected -> chosenLand
+                                isVisited && counted -> visitedLand
+                                isVisited -> visitedMutedLand
+                                counted -> normalLand
+                                else -> mutedLand
+                            }
+                            val border = when {
+                                isSelected -> chosenBorder
+                                isVisited && counted -> visitedBorder
+                                else -> normalBorder
+                            }
+                            drawPath(projected.path, fill)
+                            drawPath(projected.path, border, style = Stroke(width = if (isSelected) selectedStroke else baseStroke))
+                        }
+
+                        // Small islands and micro-territories receive tap-assist markers that stay crisp when zoomed
+                        countries.filter {
+                            WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
+                                (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys)
+                        }.forEach { item ->
+                            val lat = item.mapLatitude ?: return@forEach
+                            val lon = item.mapLongitude ?: return@forEach
+                            val (nx, ny) = WorldMapProjection.project(lon, lat)
+                            val point = Offset(nx * w, ny * h)
+                            val counted = isCounted(item)
+                            val color = when {
+                                item.geoEntityId == selected?.geoEntityId -> markerSelected
+                                item.visited && counted -> markerVisited
+                                item.visited -> markerVisitedMuted
+                                counted -> markerDefault
+                                else -> markerMuted
+                            }
+                            val radius = (3.4.dp.toPx() * invZoom).coerceAtLeast(1.4.dp.toPx() * invZoom)
+                            drawCircle(color, radius = radius, center = point)
+                            drawCircle(markerOutline, radius = radius + 0.8.dp.toPx() * invZoom, center = point, style = Stroke(width = 0.8.dp.toPx() * invZoom))
+                        }
+                    }
+                }
+
+                // Compact overlay zoom controls for both touch and mouse/desktop/web users
+                Row(
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    MapControlPill("−", strings.text(UiText.COUNTRY_MAP_ZOOM_OUT), enabled = zoom > 1f) {
+                        val next = (zoom / 1.6f).coerceIn(1f, 8f)
+                        zoom = next
+                        if (next <= 1.01f) { panX = 0f; panY = 0f }
+                    }
+                    MapControlPill("+", strings.text(UiText.COUNTRY_MAP_ZOOM_IN), enabled = zoom < 8f) {
+                        zoom = (zoom * 1.6f).coerceIn(1f, 8f)
+                    }
+                    if (zoom > 1.01f || panX != 0f || panY != 0f) {
+                        MapControlPill("↺", strings.text(UiText.COUNTRY_MAP_ZOOM_RESET), enabled = true) {
+                            zoom = 1f; panX = 0f; panY = 0f
+                        }
+                    }
+                }
+            }
+        }
+        // Compact cartographic legend
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MapLegendDot(visitedLand, strings.text(UiText.COUNTRY_MAP_LEGEND_VISITED))
+            MapLegendDot(chosenLand, strings.text(UiText.COUNTRY_MAP_LEGEND_SELECTED))
+            MapLegendDot(normalLand, strings.text(UiText.COUNTRY_MAP_LEGEND_UNVISITED), borderColor = normalBorder)
+        }
+    }
+}
+
+@Composable
+private fun MapControlPill(label: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = if (enabled) 0.9f else 0.5f),
+        tonalElevation = 2.dp,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .semantics { contentDescription = description }
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun MapLegendDot(color: Color, label: String, borderColor: Color? = null) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Canvas(Modifier.size(10.dp).clip(CircleShape)) {
+            drawCircle(color)
+            if (borderColor != null) {
+                drawCircle(borderColor, style = Stroke(width = 1.dp.toPx()))
+            }
+        }
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private data class ProjectedRing(val countryKey: String, val path: Path)
+private data class ProjectedParallel(val isEquator: Boolean, val start: Offset, val end: Offset)
+private data class ProjectedAtlas(
+    val globePath: Path,
+    val parallels: List<ProjectedParallel>,
+    val meridians: List<Path>,
+    val rings: List<ProjectedRing>
+)
+
+private fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float): ProjectedAtlas {
+    val globePath = Path().apply {
+        var lat = 90
+        while (lat >= -90) {
+            val (nx, ny) = WorldMapProjection.project(-180.0, lat.toDouble())
+            if (lat == 90) moveTo(nx * w, ny * h) else lineTo(nx * w, ny * h)
+            lat -= 5
+        }
+        lat = -90
+        while (lat <= 90) {
+            val (nx, ny) = WorldMapProjection.project(180.0, lat.toDouble())
+            lineTo(nx * w, ny * h)
+            lat += 5
+        }
+        close()
+    }
+    val parallels = listOf(-60, -30, 0, 30, 60).map { lat ->
+        val (x1, y1) = WorldMapProjection.project(-180.0, lat.toDouble())
+        val (x2, y2) = WorldMapProjection.project(180.0, lat.toDouble())
+        ProjectedParallel(lat == 0, Offset(x1 * w, y1 * h), Offset(x2 * w, y2 * h))
+    }
+    val meridians = listOf(-120, -60, 0, 60, 120).map { lon ->
+        Path().apply {
+            var lat = 90
+            while (lat >= -90) {
+                val (nx, ny) = WorldMapProjection.project(lon.toDouble(), lat.toDouble())
+                if (lat == 90) moveTo(nx * w, ny * h) else lineTo(nx * w, ny * h)
+                lat -= 10
+            }
+        }
+    }
+    val projectedRings = ArrayList<ProjectedRing>(mapRings.size)
+    for (ring in mapRings) {
+        val path = Path()
+        var hasPoint = false
+        var previousX = 0f
+        var index = 0
+        while (index < ring.coordinates.size) {
+            val lon = ring.coordinates[index].toDouble()
+            val lat = ring.coordinates[index + 1].toDouble()
+            val (nx, ny) = WorldMapProjection.project(lon, lat)
+            val x = nx * w
+            val y = ny * h
+            if (!hasPoint || kotlin.math.abs(x - previousX) > w * 0.45f) path.moveTo(x, y) else path.lineTo(x, y)
+            hasPoint = true
+            previousX = x
+            index += 2
+        }
+        if (hasPoint) {
+            path.close()
+            projectedRings.add(ProjectedRing(ring.countryKey, path))
+        }
+    }
+    return ProjectedAtlas(globePath, parallels, meridians, projectedRings)
+}
