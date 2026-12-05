@@ -522,22 +522,35 @@ private fun Locator.containsActiveElement(): Boolean =
         }
         val field = locator("#$testTag")
         val expected = value.trim()
+        val browserName = context().browser()?.browserType()?.name()
         for (attempt in 1..3) {
             if (field.textContent().orEmpty().trim() == expected) return
             field.clickCompose()
             evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            if (field.textContent().orEmpty().isNotEmpty()) {
+            val existing = field.textContent().orEmpty()
+            if (existing.isNotEmpty()) {
                 keyboard().press("Control+A")
-                // WebKit replaces the selection on insertText; an explicit Backspace there desyncs Compose state.
-                if (context().browser()?.browserType()?.name() != "webkit") {
-                    keyboard().press("Backspace")
+                if (browserName == "firefox" && value.isNotEmpty() && value.first().code in 32..126) {
+                    // On Firefox, pressing Backspace empties Compose's contenteditable SPAN and drops
+                    // DOM focus back to CANVAS. Replacing the selection with the first character keeps
+                    // the SPAN non-empty and focused, then insertText appends the remainder cleanly.
+                    keyboard().press(value.first().toString())
                     evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    // Clearing can recompose the field (e.g. dropping stale search results) and lose focus on Firefox.
-                    field.clickCompose()
+                    val remainder = value.drop(1)
+                    if (remainder.isNotEmpty()) {
+                        keyboard().insertText(remainder)
+                    }
+                } else {
+                    // WebKit replaces the selection on insertText; Chromium clears cleanly with Backspace.
+                    if (browserName != "webkit") {
+                        keyboard().press("Backspace")
+                    }
+                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    keyboard().insertText(value)
                 }
-                evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            } else {
+                keyboard().insertText(value)
             }
-            keyboard().insertText(value)
             val synced = runCatching {
                 com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(
                     expected,
