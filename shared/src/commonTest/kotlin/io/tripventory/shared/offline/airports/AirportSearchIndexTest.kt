@@ -1,0 +1,79 @@
+package io.tripventory.shared.offline.airports
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class AirportSearchIndexTest {
+    private val index = AirportSearchIndex(
+        listOf(
+            airport("KRK", "John Paul II International Airport", "Kraków", "Poland", icao = "EPKK"),
+            airport("WAW", "Warsaw Chopin Airport", "Warsaw", "Poland", icao = "EPWA"),
+            airport("LCJ", "Łódź Władysław Reymont Airport", "Łódź", "Poland", icao = "EPLL"),
+            airport("ZRH", "Zürich Airport", "Zürich", "Switzerland", icao = "LSZH"),
+            airport("FRA", "Frankfurt Airport", "Frankfurt am Main", "Germany", icao = "EDDF"),
+            airport("CDG", "Charles de Gaulle Airport", "Paris", "France", icao = "LFPG"),
+            airport("ORY", "Paris Orly Airport", "Paris", "France", icao = "LFPO"),
+            airport("XYZ", "Closed Field", "Kraków", "Poland", status = "CLOSED")
+        )
+    )
+
+    private fun codes(query: String, limit: Int = 8) = index.search(query, limit).map { it.iataCode }
+
+    @Test
+    fun `exact IATA beats everything and is case insensitive`() {
+        assertEquals("KRK", codes("krk").first())
+        assertEquals("KRK", codes(" KRK ").first())
+    }
+
+    @Test
+    fun `ICAO code is found`() {
+        assertEquals(listOf("FRA"), codes("EDDF"))
+    }
+
+    @Test
+    fun `diacritics are ignored in the query and in the data`() {
+        assertEquals("KRK", codes("krakow").first())
+        assertEquals("KRK", codes("Kraków").first())
+        assertEquals(listOf("LCJ"), codes("lodz"))
+        assertEquals("ZRH", codes("zurich").first())
+        assertEquals("ZRH", codes("Zürich").first())
+    }
+
+    @Test
+    fun `a city starting with the query ranks above a name containing it`() {
+        val result = codes("paris")
+        assertEquals(setOf("CDG", "ORY"), result.toSet())
+        assertEquals(listOf("CDG", "ORY"), result, "equal scores are ordered by IATA code")
+    }
+
+    @Test
+    fun `a word that starts inside a multi word city matches`() {
+        assertEquals(listOf("FRA"), codes("main"))
+    }
+
+    @Test
+    fun `active airports come before closed ones with the same score`() {
+        val result = codes("krak")
+        assertEquals(listOf("KRK", "XYZ"), result)
+    }
+
+    @Test
+    fun `country search works but ranks last`() {
+        val result = codes("poland")
+        assertTrue("KRK" in result && "WAW" in result && "LCJ" in result)
+    }
+
+    @Test
+    fun `limit blank query and no match are handled`() {
+        assertEquals(2, codes("poland", limit = 2).size)
+        assertTrue(codes("   ").isEmpty())
+        assertTrue(codes("zzzzqq").isEmpty())
+        assertTrue(codes("krk", limit = 0).isEmpty())
+    }
+
+    @Test
+    fun `an empty index finds nothing`() {
+        assertTrue(AirportSearchIndex(emptyList()).search("krk").isEmpty())
+    }
+}
