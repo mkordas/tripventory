@@ -807,6 +807,10 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         val selected = selectDemoFlight()
         val flightId = Regex("\"id\":\"([^\"]+)\"").find(selected.body())?.groupValues?.get(1)
             ?: error("Flight ID missing")
+        val emptyHistory = get("/api/v1/flights/$flightId/history")
+        assertEquals(200, emptyHistory.statusCode(), emptyHistory.body())
+        assertEquals(0, tools.jackson.databind.ObjectMapper().readTree(emptyHistory.body()).size())
+
         val completed = postPatch("/api/v1/flights/$flightId", """{
           "expectedVersion":0,"status":"COMPLETED",
           "actualDeparture":{"localDateTime":"2027-06-15T06:35:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
@@ -821,13 +825,18 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         val historyJson = tools.jackson.databind.ObjectMapper().readTree(history.body())
         assertEquals(1, historyJson.size())
         assertEquals("MANUAL_USER", historyJson[0]["source"].asText())
-        assertTrue(historyJson[0]["changedFields"].asText().contains("status"))
-        assertTrue(historyJson[0]["newValues"].asText().contains("COMPLETED"))
+        assertTrue(historyJson[0]["changedFields"].isArray)
+        assertTrue((0 until historyJson[0]["changedFields"].size()).any { historyJson[0]["changedFields"][it].asText() == "status" })
+        assertTrue(historyJson[0]["previousValues"].isObject)
+        assertTrue(historyJson[0]["newValues"].isObject)
+        assertEquals("COMPLETED", historyJson[0]["newValues"]["status"].asText())
 
         val terminalChange = postPatch("/api/v1/flights/$flightId", """{"expectedVersion":1,"status":"PLANNED"}""")
         assertEquals(409, terminalChange.statusCode())
         assertEquals(1, tools.jackson.databind.ObjectMapper().readTree(get("/api/v1/flights/$flightId/history").body()).size())
         assertEquals(404, get("/api/v1/flights/99999999-9999-4999-8999-999999999999/history").statusCode())
+\n        jdbc.update("UPDATE activity SET deleted_at = now() WHERE id = ?", UUID.fromString(flightId))
+        assertEquals(404, get("/api/v1/flights/$flightId/history").statusCode())
     }
 
     @Test
