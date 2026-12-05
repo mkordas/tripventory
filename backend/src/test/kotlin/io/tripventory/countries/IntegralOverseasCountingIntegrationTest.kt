@@ -59,6 +59,10 @@ class IntegralOverseasCountingIntegrationTest {
         assertFalse(afterBlmDefault.countries.first { it.mapKey == "FRA" }.visited)
         assertEquals(0, afterBlmDefault.visitedCount)
         assertEquals(0, countries.visitedCount(userId))
+        // Stats page still counts BLM under ISO 3166-1 and Dependent territories even when excluded from home total
+        assertEquals(1, afterBlmDefault.categoryProgress.first { it.code == "ISO_3166_1_ENTITY" }.visitedCount)
+        assertEquals(1, afterBlmDefault.categoryProgress.first { it.code == "DEPENDENT_TERRITORY" }.visitedCount)
+        assertEquals(0, afterBlmDefault.categoryProgress.first { it.code == "UN_MEMBER_STATE" }.visitedCount)
 
         // Enabling integral-overseas toggle MUST NOT make Saint Barthélemy count as France
         val afterBlmToggleOn = countries.updateIncludedCategories(

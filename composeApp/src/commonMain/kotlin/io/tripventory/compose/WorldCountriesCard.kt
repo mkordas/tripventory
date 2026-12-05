@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -172,15 +173,27 @@ internal fun WorldCountriesCard(
     fun applyOptimisticVisit(countryId: String, visitedOn: String?) {
         val current = progress ?: return
         var newlyVisited = false
+        var visitedItemCategoryCodes: List<String> = emptyList()
         val updatedCountries = current.countries.map { item ->
             if (item.geoEntityId == countryId) {
-                if (!item.visited) newlyVisited = true
+                if (!item.visited) {
+                    newlyVisited = true
+                    visitedItemCategoryCodes = item.categoryCodes
+                }
                 val latestDate = listOfNotNull(item.lastVisitedOn, visitedOn).maxOrNull()
                 item.copy(visited = true, lastVisitedOn = latestDate)
             } else item
         }
+        val includedCodes = current.categoryProgress.filter { it.included }.mapTo(hashSetOf()) { it.code }
+        val countsTowardHomeTotal = newlyVisited && (includedCodes.isEmpty() || visitedItemCategoryCodes.any { it in includedCodes })
+        val updatedCategories = if (newlyVisited) {
+            current.categoryProgress.map { cat ->
+                if (cat.code in visitedItemCategoryCodes) cat.copy(visitedCount = cat.visitedCount + 1) else cat
+            }
+        } else current.categoryProgress
         val updated = current.copy(
-            visitedCount = current.visitedCount + if (newlyVisited) 1 else 0,
+            visitedCount = current.visitedCount + if (countsTowardHomeTotal) 1 else 0,
+            categoryProgress = updatedCategories,
             countries = updatedCountries
         )
         progress = updated
@@ -203,6 +216,42 @@ internal fun WorldCountriesCard(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
+                val categoryStats = progress?.categoryProgress.orEmpty()
+                if (categoryStats.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        categoryStats.forEach { category ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (category.included) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                                } else {
+                                    MaterialTheme.colorScheme.surface
+                                },
+                                tonalElevation = 1.dp
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        strings.text(category.nameKey),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (category.included) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        "${category.visitedCount}/${category.totalCount}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (category.included) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 OutlinedButton(
                     onClick = { showDefinitionSettings = true },
                     enabled = !busy,
