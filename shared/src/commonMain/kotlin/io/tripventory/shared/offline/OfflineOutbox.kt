@@ -27,6 +27,7 @@ data class PendingMutation(
         require(
             mutationType in setOf(
                 "FLIGHT_SELECT",
+                "FLIGHT_MANUAL_CREATE",
                 "FLIGHT_MANUAL_CORRECTION",
                 "VISIT_CREATE",
                 "ROAD_TRIP_TRACK_APPEND",
