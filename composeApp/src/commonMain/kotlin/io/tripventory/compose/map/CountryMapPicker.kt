@@ -108,6 +108,8 @@ internal fun CountryMapPicker(
     val markerSelected = chosenLand
     val markerOutline = if (darkTheme) Color(0xFF0F172A) else Color.White
 
+    val countryByKey = remember(countries) { countries.associateBy { it.mapKey } }
+
     fun isCounted(item: CountryItemDto?): Boolean {
         if (item == null || includedCategoryCodes.isEmpty()) return true
         return item.categoryCodes.any { it in includedCategoryCodes }
@@ -117,6 +119,12 @@ internal fun CountryMapPicker(
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             val mapWidth = maxWidth.coerceAtMost(640.dp)
             val mapHeight = mapWidth / WorldMapProjection.ASPECT_RATIO
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val widthPx = with(density) { mapWidth.toPx() }.coerceAtLeast(1f)
+            val heightPx = with(density) { mapHeight.toPx() }.coerceAtLeast(1f)
+            val cachedAtlas = remember(mapRings, widthPx, heightPx) {
+                buildProjectedAtlas(mapRings, widthPx, heightPx)
+            }
             Box(
                 Modifier.width(mapWidth).height(mapHeight)
                     .clip(RoundedCornerShape(16.dp))
@@ -175,7 +183,6 @@ internal fun CountryMapPicker(
                             }
                         }
                 ) {
-                    val countryByKey = countries.associateBy { it.mapKey }
                     val w = size.width
                     val h = size.height
                     val invZoom = 1f / zoom
@@ -185,88 +192,46 @@ internal fun CountryMapPicker(
                         scale(scaleX = zoom, scaleY = zoom, pivot = Offset.Zero)
                         translate(left = -w * 0.5f, top = -h * 0.5f)
                     }) {
-                        // Curved Robinson ocean globe backdrop
-                        val globePath = Path().apply {
-                            var lat = 90
-                            while (lat >= -90) {
-                                val (nx, ny) = WorldMapProjection.project(-180.0, lat.toDouble())
-                                if (lat == 90) moveTo(nx * w, ny * h) else lineTo(nx * w, ny * h)
-                                lat -= 5
-                            }
-                            lat = -90
-                            while (lat <= 90) {
-                                val (nx, ny) = WorldMapProjection.project(180.0, lat.toDouble())
-                                lineTo(nx * w, ny * h)
-                                lat += 5
-                            }
-                            close()
-                        }
-                        drawPath(globePath, brush = Brush.verticalGradient(listOf(oceanTop, oceanBottom)))
-                        drawPath(globePath, color = globeFrame, style = Stroke(width = 1.dp.toPx() * invZoom))
+                        // Curved Robinson ocean globe backdrop (pre-built Path)
+                        drawPath(cachedAtlas.globePath, brush = Brush.verticalGradient(listOf(oceanTop, oceanBottom)))
+                        drawPath(cachedAtlas.globePath, color = globeFrame, style = Stroke(width = 1.dp.toPx() * invZoom))
 
-                        // Subtle latitude/longitude graticule
+                        // Subtle latitude/longitude graticule (pre-built geometry)
                         val gridStroke = Stroke(width = 0.5.dp.toPx() * invZoom)
-                        for (lat in listOf(-60, -30, 0, 30, 60)) {
-                            val (x1, y1) = WorldMapProjection.project(-180.0, lat.toDouble())
-                            val (x2, y2) = WorldMapProjection.project(180.0, lat.toDouble())
+                        cachedAtlas.parallels.forEach { (isEquator, start, end) ->
                             drawLine(
-                                color = if (lat == 0) graticule.copy(alpha = graticule.alpha * 1.5f) else graticule,
-                                start = Offset(x1 * w, y1 * h),
-                                end = Offset(x2 * w, y2 * h),
+                                color = if (isEquator) graticule.copy(alpha = graticule.alpha * 1.5f) else graticule,
+                                start = start,
+                                end = end,
                                 strokeWidth = 0.55.dp.toPx() * invZoom
                             )
                         }
-                        for (lon in listOf(-120, -60, 0, 60, 120)) {
-                            val meridian = Path()
-                            var lat = 90
-                            while (lat >= -90) {
-                                val (nx, ny) = WorldMapProjection.project(lon.toDouble(), lat.toDouble())
-                                if (lat == 90) meridian.moveTo(nx * w, ny * h) else meridian.lineTo(nx * w, ny * h)
-                                lat -= 10
-                            }
+                        cachedAtlas.meridians.forEach { meridian ->
                             drawPath(meridian, color = graticule, style = gridStroke)
                         }
 
-                        // Territory polygons
+                        // Pre-projected territory polygons (zero per-frame Path allocation)
                         val baseStroke = 0.55.dp.toPx() * invZoom
                         val selectedStroke = 1.35.dp.toPx() * invZoom
-                        mapRings.forEach { ring ->
-                            val item = countryByKey[ring.countryKey]
-                            val path = Path()
-                            var hasPoint = false
-                            var previousX = 0f
-                            var index = 0
-                            while (index < ring.coordinates.size) {
-                                val lon = ring.coordinates[index].toDouble()
-                                val lat = ring.coordinates[index + 1].toDouble()
-                                val (nx, ny) = WorldMapProjection.project(lon, lat)
-                                val x = nx * w
-                                val y = ny * h
-                                if (!hasPoint || kotlin.math.abs(x - previousX) > w * 0.45f) path.moveTo(x, y) else path.lineTo(x, y)
-                                hasPoint = true
-                                previousX = x
-                                index += 2
+                        cachedAtlas.rings.forEach { projected ->
+                            val item = countryByKey[projected.countryKey]
+                            val isSelected = item?.geoEntityId == selected?.geoEntityId
+                            val isVisited = item?.visited == true
+                            val counted = isCounted(item)
+                            val fill = when {
+                                isSelected -> chosenLand
+                                isVisited && counted -> visitedLand
+                                isVisited -> visitedMutedLand
+                                counted -> normalLand
+                                else -> mutedLand
                             }
-                            if (hasPoint) {
-                                path.close()
-                                val isSelected = item?.geoEntityId == selected?.geoEntityId
-                                val isVisited = item?.visited == true
-                                val counted = isCounted(item)
-                                val fill = when {
-                                    isSelected -> chosenLand
-                                    isVisited && counted -> visitedLand
-                                    isVisited -> visitedMutedLand
-                                    counted -> normalLand
-                                    else -> mutedLand
-                                }
-                                val border = when {
-                                    isSelected -> chosenBorder
-                                    isVisited && counted -> visitedBorder
-                                    else -> normalBorder
-                                }
-                                drawPath(path, fill)
-                                drawPath(path, border, style = Stroke(width = if (isSelected) selectedStroke else baseStroke))
+                            val border = when {
+                                isSelected -> chosenBorder
+                                isVisited && counted -> visitedBorder
+                                else -> normalBorder
                             }
+                            drawPath(projected.path, fill)
+                            drawPath(projected.path, border, style = Stroke(width = if (isSelected) selectedStroke else baseStroke))
                         }
 
                         // Small islands and micro-territories receive tap-assist markers that stay crisp when zoomed
@@ -358,4 +323,69 @@ private fun MapLegendDot(color: Color, label: String, borderColor: Color? = null
         }
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+private data class ProjectedRing(val countryKey: String, val path: Path)
+private data class ProjectedParallel(val isEquator: Boolean, val start: Offset, val end: Offset)
+private data class ProjectedAtlas(
+    val globePath: Path,
+    val parallels: List<ProjectedParallel>,
+    val meridians: List<Path>,
+    val rings: List<ProjectedRing>
+)
+
+private fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float): ProjectedAtlas {
+    val globePath = Path().apply {
+        var lat = 90
+        while (lat >= -90) {
+            val (nx, ny) = WorldMapProjection.project(-180.0, lat.toDouble())
+            if (lat == 90) moveTo(nx * w, ny * h) else lineTo(nx * w, ny * h)
+            lat -= 5
+        }
+        lat = -90
+        while (lat <= 90) {
+            val (nx, ny) = WorldMapProjection.project(180.0, lat.toDouble())
+            lineTo(nx * w, ny * h)
+            lat += 5
+        }
+        close()
+    }
+    val parallels = listOf(-60, -30, 0, 30, 60).map { lat ->
+        val (x1, y1) = WorldMapProjection.project(-180.0, lat.toDouble())
+        val (x2, y2) = WorldMapProjection.project(180.0, lat.toDouble())
+        ProjectedParallel(lat == 0, Offset(x1 * w, y1 * h), Offset(x2 * w, y2 * h))
+    }
+    val meridians = listOf(-120, -60, 0, 60, 120).map { lon ->
+        Path().apply {
+            var lat = 90
+            while (lat >= -90) {
+                val (nx, ny) = WorldMapProjection.project(lon.toDouble(), lat.toDouble())
+                if (lat == 90) moveTo(nx * w, ny * h) else lineTo(nx * w, ny * h)
+                lat -= 10
+            }
+        }
+    }
+    val projectedRings = ArrayList<ProjectedRing>(mapRings.size)
+    for (ring in mapRings) {
+        val path = Path()
+        var hasPoint = false
+        var previousX = 0f
+        var index = 0
+        while (index < ring.coordinates.size) {
+            val lon = ring.coordinates[index].toDouble()
+            val lat = ring.coordinates[index + 1].toDouble()
+            val (nx, ny) = WorldMapProjection.project(lon, lat)
+            val x = nx * w
+            val y = ny * h
+            if (!hasPoint || kotlin.math.abs(x - previousX) > w * 0.45f) path.moveTo(x, y) else path.lineTo(x, y)
+            hasPoint = true
+            previousX = x
+            index += 2
+        }
+        if (hasPoint) {
+            path.close()
+            projectedRings.add(ProjectedRing(ring.countryKey, path))
+        }
+    }
+    return ProjectedAtlas(globePath, parallels, meridians, projectedRings)
 }

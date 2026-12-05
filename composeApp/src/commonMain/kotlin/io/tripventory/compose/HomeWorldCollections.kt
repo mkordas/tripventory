@@ -84,15 +84,23 @@ internal fun HomeWorldCollections(
     }
 
     val currentCountries = countries
-    val visitedCountries = remember(currentCountries) {
+    val visitedCountries = remember(currentCountries, strings.language.code) {
         if (currentCountries == null) emptyList()
         else {
             val includedCodes = currentCountries.categoryProgress
                 .filter { it.included }
                 .mapTo(hashSetOf()) { it.code }
+            val namesLoaded = io.tripventory.compose.map.TerritoryNames.isLoaded(strings.language)
             currentCountries.countries
                 .filter { country ->
                     country.visited && (includedCodes.isEmpty() || country.categoryCodes.any { it in includedCodes })
+                }
+                .map { country ->
+                    if (!namesLoaded) country
+                    else {
+                        val localized = io.tripventory.compose.map.TerritoryNames.nameFor(country.mapKey, strings.language)
+                        if (localized != country.mapKey && localized != country.name) country.copy(name = localized) else country
+                    }
                 }
                 .sortedBy { it.name }
         }

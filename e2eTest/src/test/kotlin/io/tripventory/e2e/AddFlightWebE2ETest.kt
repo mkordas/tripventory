@@ -73,14 +73,18 @@ class AddFlightWebE2ETest {
         val artifacts = artifactsDirectory().resolve(currentTestName)
         runCatching { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
         runCatching { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
+        val capturedPageErrors = pageErrors.toList()
+        val capturedConsoleErrors = consoleErrors.toList()
+        val capturedFailedApiRequests = failedApiRequests.toList()
+        val capturedServerErrorResponses = serverErrorResponses.toList()
         context.close()
-        val unexpectedConsoleErrors = consoleErrors.filterNot {
+        val unexpectedConsoleErrors = capturedConsoleErrors.filterNot {
             allowExpectedConflictConsoleError && it.contains("409")
         }
-        assertTrue(pageErrors.isEmpty(), "Uncaught browser page errors: ${pageErrors.joinToString(" | ")}")
+        assertTrue(capturedPageErrors.isEmpty(), "Uncaught browser page errors: ${capturedPageErrors.joinToString(" | ")}")
         assertTrue(unexpectedConsoleErrors.isEmpty(), "Browser console errors: ${unexpectedConsoleErrors.joinToString(" | ")}")
-        assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
-        assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
+        assertTrue(capturedFailedApiRequests.isEmpty(), "Failed API requests: ${capturedFailedApiRequests.joinToString(" | ")}")
+        assertTrue(capturedServerErrorResponses.isEmpty(), "API 5xx responses: ${capturedServerErrorResponses.joinToString(" | ")}")
     }
 
     @Test

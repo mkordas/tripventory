@@ -149,7 +149,14 @@ internal fun WorldCountriesCard(
         }
     }
 
-    val countries = progress?.countries.orEmpty()
+    val rawCountries = progress?.countries.orEmpty()
+    val countries = remember(rawCountries, strings.language.code) {
+        if (!TerritoryNames.isLoaded(strings.language)) rawCountries
+        else rawCountries.map { item ->
+            val localized = TerritoryNames.nameFor(item.mapKey, strings.language)
+            if (localized != item.mapKey && localized != item.name) item.copy(name = localized) else item
+        }
+    }
     val selectedCountry = countries.firstOrNull { it.geoEntityId == selectedCountryId }
     val parsedVisitDate = remember(visitYear, visitMonth, visitDay) {
         OptionalVisitDateParser.parse(visitYear, visitMonth, visitDay)
@@ -168,6 +175,63 @@ internal fun WorldCountriesCard(
         else (remoteMatches.mapNotNull { place -> countries.firstOrNull { it.geoEntityId == place.geoEntityId } } + localMatches)
             .distinctBy { it.geoEntityId }
             .take(10)
+    }
+
+    fun updatePreferences(
+        includedCodes: List<String>,
+        westernSaharaCityVisits: Boolean?,
+        integralOverseasInSovereign: Boolean?
+    ) {
+        val dto = UpdateCountryCategoryPreferencesDto(
+            includedCategoryCodes = includedCodes,
+            countWesternSaharaCityVisits = westernSaharaCityVisits,
+            countIntegralOverseasInSovereign = integralOverseasInSovereign
+        )
+        busy = true
+        scope.launch {
+            runCatching { api.updateCountryCategoryPreferences(dto) }
+                .onSuccess {
+                    progress = it
+                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                    message = null
+                }
+                .onFailure { error ->
+                    val statusCode = (error as? ApiCallException)?.statusCode
+                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                    val current = progress
+                    if (retryable && current != null) {
+                        val nextSet = includedCodes.toSet()
+                        val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
+                        val nextVisitedCount = current.countries
+                            .filter { it.visited && it.categoryCodes.any { code -> code in nextSet } }
+                            .distinctBy { it.geoEntityId }
+                            .size
+                        val optimistic = current.copy(
+                            visitedCount = nextVisitedCount,
+                            categoryProgress = updatedCategories,
+                            countWesternSaharaCityVisits = westernSaharaCityVisits ?: current.countWesternSaharaCityVisits,
+                            countIntegralOverseasInSovereign = integralOverseasInSovereign ?: current.countIntegralOverseasInSovereign
+                        )
+                        progress = optimistic
+                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
+                        runCatching {
+                            offlineOutbox.enqueue(
+                                mutationType = "COUNTRY_PREFERENCES_UPDATE",
+                                payloadJson = Json.encodeToString(CountryPreferencesOfflinePayload(dto)),
+                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                            )
+                        }.onSuccess {
+                            message = strings.text(UiText.VISIT_SAVED_OFFLINE)
+                            refreshOfflineQueue()
+                        }.onFailure {
+                            message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
+                        }
+                    } else {
+                        message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
+                    }
+                }
+            busy = false
+        }
     }
 
     fun applyOptimisticVisit(countryId: String, visitedOn: String?) {
@@ -534,25 +598,11 @@ internal fun WorldCountriesCard(
                                     val next = progress?.categoryProgress.orEmpty()
                                         .filter { if (it.code == category.code) checked else it.included }
                                         .map { it.code }
-                                        .toSet()
-                                    busy = true
-                                    scope.launch {
-                                        runCatching {
-                                            api.updateCountryCategoryPreferences(
-                                                UpdateCountryCategoryPreferencesDto(
-                                                    includedCategoryCodes = next.toList(),
-                                                    countWesternSaharaCityVisits = progress?.countWesternSaharaCityVisits,
-                                                    countIntegralOverseasInSovereign = progress?.countIntegralOverseasInSovereign
-                                                )
-                                            )
-                                        }.onSuccess {
-                                            progress = it
-                                            readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
-                                            message = null
-                                        }
-                                            .onFailure { message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED) }
-                                        busy = false
-                                    }
+                                    updatePreferences(
+                                        includedCodes = next,
+                                        westernSaharaCityVisits = progress?.countWesternSaharaCityVisits,
+                                        integralOverseasInSovereign = progress?.countIntegralOverseasInSovereign
+                                    )
                                 },
                                 enabled = !busy
                             )
@@ -577,24 +627,11 @@ internal fun WorldCountriesCard(
                             checked = progress?.countIntegralOverseasInSovereign ?: false,
                             onCheckedChange = { checked ->
                                 val included = progress?.categoryProgress.orEmpty().filter { it.included }.map { it.code }
-                                busy = true
-                                scope.launch {
-                                    runCatching {
-                                        api.updateCountryCategoryPreferences(
-                                            UpdateCountryCategoryPreferencesDto(
-                                                includedCategoryCodes = included,
-                                                countWesternSaharaCityVisits = progress?.countWesternSaharaCityVisits,
-                                                countIntegralOverseasInSovereign = checked
-                                            )
-                                        )
-                                    }.onSuccess {
-                                        progress = it
-                                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
-                                        message = null
-                                    }
-                                        .onFailure { message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED) }
-                                    busy = false
-                                }
+                                updatePreferences(
+                                    includedCodes = included,
+                                    westernSaharaCityVisits = progress?.countWesternSaharaCityVisits,
+                                    integralOverseasInSovereign = checked
+                                )
                             },
                             enabled = !busy
                         )
@@ -612,24 +649,11 @@ internal fun WorldCountriesCard(
                             checked = progress?.countWesternSaharaCityVisits ?: true,
                             onCheckedChange = { checked ->
                                 val included = progress?.categoryProgress.orEmpty().filter { it.included }.map { it.code }
-                                busy = true
-                                scope.launch {
-                                    runCatching {
-                                        api.updateCountryCategoryPreferences(
-                                            UpdateCountryCategoryPreferencesDto(
-                                                includedCategoryCodes = included,
-                                                countWesternSaharaCityVisits = checked,
-                                                countIntegralOverseasInSovereign = progress?.countIntegralOverseasInSovereign
-                                            )
-                                        )
-                                    }.onSuccess {
-                                        progress = it
-                                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
-                                        message = null
-                                    }
-                                        .onFailure { message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED) }
-                                    busy = false
-                                }
+                                updatePreferences(
+                                    includedCodes = included,
+                                    westernSaharaCityVisits = checked,
+                                    integralOverseasInSovereign = progress?.countIntegralOverseasInSovereign
+                                )
                             },
                             enabled = !busy
                         )
