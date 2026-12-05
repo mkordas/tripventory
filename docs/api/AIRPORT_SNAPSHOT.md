@@ -28,3 +28,11 @@ Send `If-None-Match: "<version>"` (weak `W/` form and `*` are accepted). If the 
 - Only airports with a current IATA code are included. Historical airports without one stay in the catalogue but are not part of the offline set.
 - The payload is a few hundred KB compressed for ~9k airports; enable HTTP compression at the edge (CDN/proxy) for mobile networks.
 - Browser calls use the existing `/api/**` CORS rules; `If-None-Match` is an allowed request header and a preflight test covers it.
+
+## Client behaviour (stage 2)
+
+- **Storage**: the snapshot is kept as compact tab-separated text in the existing key-value `OfflineCacheStorage`, split into chunks of at most ~100k characters (~1 MB total for ~9k airports, within the web ~5 MB budget). It is public reference data, so it is shared by all accounts. A save writes a complete new generation first and switches the manifest last; a checksum, row count and version are verified on load, and a missing or damaged copy is treated as absent. No local-database dependency was added; revisit when TV-089 needs richer queries.
+- **No start-up cost**: nothing is read or parsed until the first offline airport search, and then on a background dispatcher. The index stays in memory.
+- **Refresh**: 8 s after the screen is shown, once per run, bounded by a 90 s timeout, failing silently. Only a verified local copy's version is sent as `If-None-Match`, so a damaged copy is re-downloaded. A non-empty copy is never replaced by an empty snapshot; a client with no copy accepts one.
+- **Use**: online search stays the source of truth; when it fails, the local copy answers (partial IATA/ICAO codes, city, name, country; Latin diacritics folded, other scripts match as typed).
+- **Limits**: full download on change (no delta); canonical names only; offline flight capture is stages 3-4.

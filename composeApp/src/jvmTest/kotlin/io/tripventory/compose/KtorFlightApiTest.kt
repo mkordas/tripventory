@@ -11,6 +11,7 @@ import io.ktor.http.headersOf
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AirportDto
+import io.tripventory.shared.offline.airports.AirportSnapshotFetch
 import io.tripventory.shared.api.FlightSearchRequest
 import io.tripventory.shared.api.SelectFlightRequest
 import kotlinx.coroutines.runBlocking
@@ -44,6 +45,58 @@ class KtorFlightApiTest {
             assertEquals("KRK", requestedQuery)
             assertEquals("8", requestedLimit)
             assertEquals(AirportDto("airport-1", "KRK", "EPKK", "Kraków John Paul II International Airport", "Kraków", "Poland", "ACTIVE"), airports.single())
+        } finally {
+            client.close()
+        }
+    }
+
+    private val snapshotJson = """{"version":"abc123","airports":[{"geoEntityId":"a-1","iataCode":"KRK","name":"Kraków John Paul II","cityName":"Kraków","lifecycleStatus":"ACTIVE"}]}"""
+
+    @Test
+    fun `airport snapshot downloads without If-None-Match the first time and decodes the body`() = runBlocking {
+        var ifNoneMatch: String? = "unset"
+        var path = ""
+        val client = testClient(MockEngine { request ->
+            path = request.url.encodedPath
+            ifNoneMatch = request.headers[HttpHeaders.IfNoneMatch]
+            respond(snapshotJson, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+        })
+        try {
+            val result = KtorFlightApi(client, "https://api.tripventory.test").airportSnapshot(null)
+
+            assertEquals("/api/v1/airports/snapshot", path)
+            assertEquals(null, ifNoneMatch)
+            val snapshot = (result as AirportSnapshotFetch.Updated).snapshot
+            assertEquals("abc123", snapshot.version)
+            assertEquals("KRK", snapshot.airports.single().iataCode)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `airport snapshot sends the known version quoted and maps 304 to NotModified`() = runBlocking {
+        var ifNoneMatch: String? = null
+        val client = testClient(MockEngine { request ->
+            ifNoneMatch = request.headers[HttpHeaders.IfNoneMatch]
+            respond("", HttpStatusCode.NotModified)
+        })
+        try {
+            val result = KtorFlightApi(client, "https://api.tripventory.test").airportSnapshot("abc123")
+
+            assertEquals("\"abc123\"", ifNoneMatch)
+            assertEquals(AirportSnapshotFetch.NotModified, result)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `airport snapshot server error becomes ApiCallException`() = runBlocking {
+        val client = testClient(MockEngine { respond("{}", HttpStatusCode.InternalServerError, headersOf(HttpHeaders.ContentType, "application/json")) })
+        try {
+            val error = assertFailsWith<ApiCallException> { KtorFlightApi(client, "https://api.tripventory.test").airportSnapshot("x") }
+            assertEquals(500, error.statusCode)
         } finally {
             client.close()
         }
