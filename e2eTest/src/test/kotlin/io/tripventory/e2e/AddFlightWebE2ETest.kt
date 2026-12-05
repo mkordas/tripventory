@@ -541,31 +541,14 @@ private fun Locator.containsActiveElement(): Boolean =
             if (existing.isNotEmpty()) {
                 keyboard().press("Control+A")
                 evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                if (browserName == "firefox" && value.isNotEmpty() && value.first().code in 32..126) {
-                    // On Firefox, pressing Backspace empties Compose's contenteditable SPAN and drops
-                    // DOM focus back to CANVAS, while keyboard().type() triggers Selection.setBaseAndExtent
-                    // races during recomposition. Waiting for Control+A to settle, replacing the selection
-                    // with the first character, ensuring focus stays on the SPAN, and inserting the remainder
-                    // avoids both focus loss and selection-offset errors.
-                    keyboard().press(value.first().toString())
+                // WebKit and Firefox replace the Control+A selection atomically on insertText without
+                // emptying Compose's contenteditable SPAN (Backspace empties it and drops focus on
+                // Firefox, while Chromium clears cleanly with Backspace).
+                if (browserName != "webkit" && browserName != "firefox") {
+                    keyboard().press("Backspace")
                     evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    val remainder = value.drop(1)
-                    if (remainder.isNotEmpty()) {
-                        if (!field.containsActiveElement()) {
-                            field.clickCompose()
-                            keyboard().press("End")
-                            evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                        }
-                        keyboard().insertText(remainder)
-                    }
-                } else {
-                    // WebKit replaces the selection on insertText; Chromium clears cleanly with Backspace.
-                    if (browserName != "webkit") {
-                        keyboard().press("Backspace")
-                    }
-                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    keyboard().insertText(value)
                 }
+                keyboard().insertText(value)
             } else {
                 keyboard().insertText(value)
             }
