@@ -37,17 +37,20 @@ internal object WorldMapData {
         "VAT", "SMR", "MCO", "GIB", "AND", "LIE", "LSO", "SWZ", "GMB", "BRN", "HKG", "MAC", "SGP", "PSE"
     )
 
-    /**
-     * Optional constituent/expanded sub-units whose geometry also belongs to a composite
-     * parent entity (`GBR`, `BES`, `GGY`, `SHN`, `SJM`).
-     */
-    internal val SUBUNIT_KEYS: Set<String> = setOf(
-        "ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND",
+    internal val UK_PARENT_KEY = "GBR"
+    internal val UK_CONSTITUENT_KEYS: Set<String> = setOf(
+        "ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND"
+    )
+
+    internal val ISO_EXPANDED_PARENT_KEYS: Set<String> = setOf("BES", "GGY", "SHN", "SJM")
+    internal val ISO_EXPANDED_KEYS: Set<String> = setOf(
         "BONAIRE", "SINT_EUSTATIUS", "SABA",
         "GUERNSEY_ISLAND", "ALDERNEY", "SARK",
         "SAINT_HELENA_ISLAND", "ASCENSION_ISLAND", "TRISTAN_DA_CUNHA",
         "SVALBARD", "JAN_MAYEN"
     )
+
+    internal val SUBUNIT_KEYS: Set<String> = UK_CONSTITUENT_KEYS + ISO_EXPANDED_KEYS
 
     private var cachedRings: List<WorldMapRing>? = null
     private var cachedSelectableKeys: Set<String>? = null
@@ -89,15 +92,55 @@ internal object WorldMapData {
     }
 
     /**
-     * Returns all territory keys whose polygon contains `(longitude, latitude)`, ordered with
-     * priority enclaves/disputed territories first, followed by standard entities, and optional
-     * composite sub-units last (or filtered by caller preference).
+     * Determines whether a territory outline/marker should be shown for the user's current
+     * counting switches:
+     * - When `includeUkConstituents` is false (default), `GBR` is drawn as one unified country
+     *   and England/Scotland/Wales/Northern Ireland are hidden; when true, the 4 constituent
+     *   units are drawn separately and `GBR` is hidden.
+     * - When `includeIsoExpanded` is false (default), composite ISO entities (`BES`, `GGY`,
+     *   `SHN`, `SJM`) are drawn; when true, their expanded sub-units are drawn separately.
      */
-    fun countriesAt(longitude: Double, latitude: Double): List<String> {
+    fun isVisibleKey(
+        key: String,
+        includeUkConstituents: Boolean = false,
+        includeIsoExpanded: Boolean = false
+    ): Boolean {
+        if (includeUkConstituents) {
+            if (key == UK_PARENT_KEY) return false
+        } else {
+            if (key in UK_CONSTITUENT_KEYS) return false
+        }
+        if (includeIsoExpanded) {
+            if (key in ISO_EXPANDED_PARENT_KEYS) return false
+        } else {
+            if (key in ISO_EXPANDED_KEYS) return false
+        }
+        return true
+    }
+
+    fun visibleRings(
+        includeUkConstituents: Boolean = false,
+        includeIsoExpanded: Boolean = false,
+        sourceRings: List<WorldMapRing> = rings
+    ): List<WorldMapRing> = sourceRings.filter {
+        isVisibleKey(it.countryKey, includeUkConstituents, includeIsoExpanded)
+    }
+
+    /**
+     * Returns all visible territory keys whose polygon contains `(longitude, latitude)`, ordered with
+     * priority enclaves/disputed territories first, followed by standard entities and active sub-units.
+     */
+    fun countriesAt(
+        longitude: Double,
+        latitude: Double,
+        includeUkConstituents: Boolean = false,
+        includeIsoExpanded: Boolean = false
+    ): List<String> {
         if (longitude !in -180.0..180.0 || latitude !in -90.0..90.0) return emptyList()
         val loadedRings = rings
         val hits = linkedSetOf<String>()
         for (ring in loadedRings) {
+            if (!isVisibleKey(ring.countryKey, includeUkConstituents, includeIsoExpanded)) continue
             if (longitude < ring.minLon || longitude > ring.maxLon || latitude < ring.minLat || latitude > ring.maxLat) {
                 continue
             }
@@ -108,14 +151,18 @@ internal object WorldMapData {
         return hits.sortedBy { key ->
             when (key) {
                 in PRIORITY_OVERLAY_KEYS -> 0
-                in SUBUNIT_KEYS -> 2
-                else -> 1
+                in SUBUNIT_KEYS -> 1
+                else -> 2
             }
         }
     }
 
-    fun countryAt(longitude: Double, latitude: Double): String? =
-        countriesAt(longitude, latitude).firstOrNull()
+    fun countryAt(
+        longitude: Double,
+        latitude: Double,
+        includeUkConstituents: Boolean = false,
+        includeIsoExpanded: Boolean = false
+    ): String? = countriesAt(longitude, latitude, includeUkConstituents, includeIsoExpanded).firstOrNull()
 
     internal fun decodeBinary(bytes: ByteArray): List<WorldMapRing> {
         require(bytes.size >= 6) { "World map binary resource is truncated (${bytes.size} bytes)" }

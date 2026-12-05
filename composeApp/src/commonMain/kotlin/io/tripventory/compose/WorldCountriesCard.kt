@@ -212,7 +212,17 @@ internal fun WorldCountriesCard(
                     else OutlinedButton(onClick = { mode = CountryPickerMode.LIST }) { Text(strings.text(UiText.COUNTRY_LIST)) }
                 }
                 if (mode == CountryPickerMode.MAP) {
-                    CountryMapPicker(countries, selectedCountryId, strings.text(UiText.COUNTRY_MAP_HELP)) { item ->
+                    val includeUkConstituents = progress?.categoryProgress
+                        ?.firstOrNull { it.code == "UK_CONSTITUENT_COUNTRY" }?.included == true
+                    val includeIsoExpanded = progress?.categoryProgress
+                        ?.firstOrNull { it.code == "ISO_EXPANDED" }?.included == true
+                    CountryMapPicker(
+                        countries = countries,
+                        selectedCountryId = selectedCountryId,
+                        description = strings.text(UiText.COUNTRY_MAP_HELP),
+                        includeUkConstituents = includeUkConstituents,
+                        includeIsoExpanded = includeIsoExpanded
+                    ) { item ->
                         selectedCountryId = item.geoEntityId
                         query = item.name
                     }
@@ -698,13 +708,18 @@ private fun CountryMapPicker(
     countries: List<CountryItemDto>,
     selectedCountryId: String?,
     description: String,
+    includeUkConstituents: Boolean = false,
+    includeIsoExpanded: Boolean = false,
     onSelect: (CountryItemDto) -> Unit
 ) {
-    var mapRings by remember { mutableStateOf(WorldMapData.rings) }
+    var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) {
-        if (mapRings.isEmpty()) {
-            mapRings = WorldMapData.ensureLoaded()
+        if (allRings.isEmpty()) {
+            allRings = WorldMapData.ensureLoaded()
         }
+    }
+    val mapRings = remember(allRings, includeUkConstituents, includeIsoExpanded) {
+        WorldMapData.visibleRings(includeUkConstituents, includeIsoExpanded, allRings)
     }
     val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
     val outline = MaterialTheme.colorScheme.outlineVariant
@@ -722,12 +737,16 @@ private fun CountryMapPicker(
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surface)
             .semantics { contentDescription = description }
-            .pointerInput(countries, mapRings) {
+            .pointerInput(countries, mapRings, includeUkConstituents, includeIsoExpanded) {
                 detectTapGestures { tap ->
                     val longitude = tap.x / size.width * 360.0 - 180.0
                     val latitude = 90.0 - tap.y / size.height * 180.0
                     val marker = countries.asSequence()
-                        .filter { (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys) && it.mapLatitude != null && it.mapLongitude != null }
+                        .filter {
+                            WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded) &&
+                                (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys) &&
+                                it.mapLatitude != null && it.mapLongitude != null
+                        }
                         .map { item ->
                             val x = ((item.mapLongitude!! + 180.0) / 360.0 * size.width)
                             val y = ((90.0 - item.mapLatitude!!) / 180.0 * size.height)
@@ -735,8 +754,12 @@ private fun CountryMapPicker(
                         }
                         .filter { it.second <= 9.dp.toPx() * 9.dp.toPx() }
                         .minByOrNull { it.second }?.first
-                    val picked = marker ?: WorldMapData.countriesAt(longitude, latitude)
-                        .firstNotNullOfOrNull { key -> countries.firstOrNull { it.mapKey == key } }
+                    val picked = marker ?: WorldMapData.countriesAt(
+                        longitude = longitude,
+                        latitude = latitude,
+                        includeUkConstituents = includeUkConstituents,
+                        includeIsoExpanded = includeIsoExpanded
+                    ).firstNotNullOfOrNull { key -> countries.firstOrNull { it.mapKey == key } }
                     if (picked != null) onSelect(picked)
                 }
             }
@@ -776,7 +799,10 @@ private fun CountryMapPicker(
             }
         }
         // Small islands and micro-territories also receive tappable markers on the full-world view.
-        countries.filter { it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys }.forEach { item ->
+        countries.filter {
+            WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded) &&
+                (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys)
+        }.forEach { item ->
             val lat = item.mapLatitude ?: return@forEach
             val lon = item.mapLongitude ?: return@forEach
             val point = Offset(((lon + 180.0) / 360.0 * size.width).toFloat(), ((90.0 - lat) / 180.0 * size.height).toFloat())

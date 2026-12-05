@@ -40,8 +40,42 @@ class WorldMapDataTest {
         assertEquals("SMR", WorldMapData.countryAt(12.457, 43.942))
         assertEquals("LSO", WorldMapData.countryAt(28.23, -29.61))
         assertEquals("SGP", WorldMapData.countryAt(103.82, 1.35))
-        assertTrue("SCOTLAND" in WorldMapData.countriesAt(-4.20, 56.49))
-        assertTrue("GBR" in WorldMapData.countriesAt(-4.20, 56.49))
+    }
+
+    @Test
+    fun `UK switch draws GB as a single country when off and draws constituent countries separately when on`() {
+        val defaultVisibleKeys = WorldMapData.visibleRings(includeUkConstituents = false).mapTo(hashSetOf()) { it.countryKey }
+        assertTrue("GBR" in defaultVisibleKeys)
+        assertTrue("WALES" !in defaultVisibleKeys)
+        assertTrue("SCOTLAND" !in defaultVisibleKeys)
+        assertTrue("ENGLAND" !in defaultVisibleKeys)
+        assertTrue("NORTHERN_IRELAND" !in defaultVisibleKeys)
+        assertEquals("GBR", WorldMapData.countryAt(-3.78, 52.13, includeUkConstituents = false))
+        assertEquals("GBR", WorldMapData.countryAt(-4.20, 56.49, includeUkConstituents = false))
+
+        val splitVisibleKeys = WorldMapData.visibleRings(includeUkConstituents = true).mapTo(hashSetOf()) { it.countryKey }
+        assertTrue("GBR" !in splitVisibleKeys)
+        assertTrue("WALES" in splitVisibleKeys)
+        assertTrue("SCOTLAND" in splitVisibleKeys)
+        assertTrue("ENGLAND" in splitVisibleKeys)
+        assertTrue("NORTHERN_IRELAND" in splitVisibleKeys)
+        assertEquals("WALES", WorldMapData.countryAt(-3.78, 52.13, includeUkConstituents = true))
+        assertEquals("SCOTLAND", WorldMapData.countryAt(-4.20, 56.49, includeUkConstituents = true))
+        assertEquals("ENGLAND", WorldMapData.countryAt(-1.50, 52.50, includeUkConstituents = true))
+        assertEquals("NORTHERN_IRELAND", WorldMapData.countryAt(-6.50, 54.60, includeUkConstituents = true))
+    }
+
+    @Test
+    fun `ISO Expanded switch draws composite entities when off and expanded islands separately when on`() {
+        val defaultVisibleKeys = WorldMapData.visibleRings(includeIsoExpanded = false).mapTo(hashSetOf()) { it.countryKey }
+        assertTrue("BES" in defaultVisibleKeys && "SJM" in defaultVisibleKeys)
+        assertTrue("BONAIRE" !in defaultVisibleKeys && "SVALBARD" !in defaultVisibleKeys)
+        assertEquals("SJM", WorldMapData.countryAt(15.60, 78.20, includeIsoExpanded = false))
+
+        val expandedVisibleKeys = WorldMapData.visibleRings(includeIsoExpanded = true).mapTo(hashSetOf()) { it.countryKey }
+        assertTrue("BES" !in expandedVisibleKeys && "SJM" !in expandedVisibleKeys)
+        assertTrue("BONAIRE" in expandedVisibleKeys && "SVALBARD" in expandedVisibleKeys && "JAN_MAYEN" in expandedVisibleKeys)
+        assertEquals("SVALBARD", WorldMapData.countryAt(15.60, 78.20, includeIsoExpanded = true))
     }
 
     @Test
