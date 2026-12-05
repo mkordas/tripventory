@@ -756,7 +756,7 @@ fun App(
                 if (state.savedFlights.isNotEmpty()) {
                     item { Text(strings.text(UiText.MY_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
                     items(state.savedFlights, key = { it.id }) { flight ->
-                        SavedFlightCard(flight, strings, ::saveFlightCorrection, ::cancelFlight)
+                        SavedFlightCard(flight, strings, activeFlightApi, ::saveFlightCorrection, ::cancelFlight)
                     }
                 }
                 item {
@@ -913,6 +913,7 @@ private data class FlightCompletionInput(
 private fun SavedFlightCard(
     flight: SavedFlightOption,
     strings: UiStrings,
+    api: FlightApi,
     onComplete: (SavedFlightOption, FlightCompletionInput) -> Unit,
     onCancel: (SavedFlightOption) -> Unit
 ) {
@@ -953,6 +954,7 @@ private fun SavedFlightCard(
                 }
                 TextButton(onClick = { onCancel(flight) }) { Text(strings.text(UiText.MARK_CANCELLED)) }
             }
+            FlightCorrectionHistoryPanel(flight.id, api, strings, flight.rowVersion)
         }
     }
 }
