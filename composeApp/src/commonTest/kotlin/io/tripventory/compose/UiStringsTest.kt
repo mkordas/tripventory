@@ -82,6 +82,8 @@ class UiStringsTest {
         assertEquals("Departure date", english.text(UiText.DEPARTURE_DATE))
         assertEquals("Search flights", english.text(UiText.SEARCH_FLIGHTS))
         assertEquals("Sync now", english.text(UiText.SYNC_NOW))
+        assertEquals("Visited countries", english.text(UiText.HOME_VISITED_COUNTRIES_TITLE))
+        assertEquals("Top Sights Collection", english.text(UiText.HOME_TOP_SIGHTS_TITLE))
 
         val otherPacks = UiLanguages.supported.filter { it.code != "en" }.map { UiStrings(it) }
         listOf(
@@ -91,7 +93,10 @@ class UiStringsTest {
             UiText.DESTINATION_AIRPORT,
             UiText.AIRPORT_SEARCH,
             UiText.SEARCH_FLIGHTS,
-            UiText.SYNC_NOW
+            UiText.SYNC_NOW,
+            UiText.HOME_VISITED_COUNTRIES_TITLE,
+            UiText.HOME_TOP_SIGHTS_TITLE,
+            UiText.HOME_SIGHTS_BROWSE_ALL
         ).forEach { key ->
             val enText = english.text(key)
             otherPacks.forEach { other ->

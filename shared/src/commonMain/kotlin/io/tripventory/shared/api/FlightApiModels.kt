@@ -452,6 +452,13 @@ data class DashboardSummaryDto(
 }
 
 @Serializable
+data class TopSightsProgressDto(
+    val collectionCode: String,
+    val totalCount: Int,
+    val visitedGeoEntityIds: List<String>
+)
+
+@Serializable
 data class SightCatalogItemDto(
     val catalogEntryId: String,
     val geoEntityId: String,

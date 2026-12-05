@@ -295,6 +295,36 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     }
 
     @Test
+    fun `visiting a curated top sight updates Home World Collections progress cleanly`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Places & data", Page.GetByTextOptions().setExact(true)).clickCompose()
+
+        page.fillCompose("Search a city, attraction or place", "Colosseum")
+        page.getByRole(
+            com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Colosseum · Attraction")
+        ).clickComposeAndDismiss()
+        page.fillCompose("Start date (YYYY-MM-DD)", "2026-06-15")
+        page.fillCompose("End date (same as start for exact day)", "2026-06-15")
+        page.getByRole(
+            com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Save visit")
+        ).clickCompose()
+        page.getByText("Visit saved").waitFor()
+
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Top Sights Collection").waitFor()
+        page.locator("#home-sights-progress").waitFor()
+        assertEquals("1 / 15 visited", page.locator("#home-sights-progress").textContent()?.trim())
+        page.getByText("Colosseum").first().waitFor()
+
+        page.locator("#home-sights-browse-all").clickCompose()
+        page.getByText("Curated Top Sights").waitFor()
+        page.getByText("#6 · Iguazú Falls").waitFor()
+        page.getByText("Argentina, Brazil · Natural").waitFor()
+    }
+
+    @Test
     fun `no matching route shows a calm empty state`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.fillCompose("Origin airport", "FRA")

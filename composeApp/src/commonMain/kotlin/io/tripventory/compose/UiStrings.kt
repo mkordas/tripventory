@@ -422,6 +422,17 @@ object UiText {
     const val MONTH_SHORT_10 = "month.short.10"
     const val MONTH_SHORT_11 = "month.short.11"
     const val MONTH_SHORT_12 = "month.short.12"
+    const val HOME_VISITED_COUNTRIES_TITLE = "home.visited_countries.title"
+    const val HOME_TOP_SIGHTS_TITLE = "home.top_sights.title"
+    const val HOME_SIGHTS_DIALOG_TITLE = "home.top_sights.dialog_title"
+    const val HOME_SIGHTS_PROGRESS = "home.top_sights.progress"
+    const val HOME_SIGHTS_BROWSE_ALL = "home.top_sights.browse_all"
+    const val HOME_SIGHTS_EMPTY = "home.top_sights.empty"
+    const val HOME_SIGHTS_FILTER_ALL = "home.top_sights.filter.all"
+    const val HOME_SIGHTS_FILTER_VISITED = "home.top_sights.filter.visited"
+    const val HOME_SIGHTS_CATEGORY_CULTURAL = "home.top_sights.category.cultural"
+    const val HOME_SIGHTS_CATEGORY_NATURAL = "home.top_sights.category.natural"
+    const val HOME_COLLECTIONS_ERROR = "home.collections.error"
 }
 
 /**
@@ -557,7 +568,21 @@ class UiStrings(val language: UiLanguage) {
             UiText.COUNTRY_CATEGORY_SPECIAL_ADMIN_DESC to "Territories with a distinct special administrative status, such as Hong Kong and Macao.",
         )
 
-        private val ENGLISH = COUNTRY_ENGLISH + mapOf(
+        private val HOME_COLLECTIONS_ENGLISH = mapOf(
+            UiText.HOME_VISITED_COUNTRIES_TITLE to "Visited countries",
+            UiText.HOME_TOP_SIGHTS_TITLE to "Top Sights Collection",
+            UiText.HOME_SIGHTS_DIALOG_TITLE to "Curated Top Sights",
+            UiText.HOME_SIGHTS_PROGRESS to "{0} / {1} visited",
+            UiText.HOME_SIGHTS_BROWSE_ALL to "Browse all",
+            UiText.HOME_SIGHTS_EMPTY to "No curated sights logged yet. Explore all {0} starter sights or log a visit in Places.",
+            UiText.HOME_SIGHTS_FILTER_ALL to "All",
+            UiText.HOME_SIGHTS_FILTER_VISITED to "Visited",
+            UiText.HOME_SIGHTS_CATEGORY_CULTURAL to "Cultural",
+            UiText.HOME_SIGHTS_CATEGORY_NATURAL to "Natural",
+            UiText.HOME_COLLECTIONS_ERROR to "Could not refresh your world collections right now."
+        )
+
+        private val ENGLISH = COUNTRY_ENGLISH + HOME_COLLECTIONS_ENGLISH + mapOf(
             UiText.APP_TAGLINE to "Collect the world.",
             UiText.APP_DESCRIPTION to "Your travel history, places and flights in one place.",
             UiText.AUTH_SIGN_IN to "Sign in",
@@ -2766,12 +2791,94 @@ class UiStrings(val language: UiLanguage) {
             )
         )
 
+        private val HOME_COLLECTIONS_TRANSLATIONS: Map<String, Map<String, String>> = mapOf(
+            "pl" to mapOf(
+                UiText.HOME_VISITED_COUNTRIES_TITLE to "Odwiedzone kraje",
+                UiText.HOME_TOP_SIGHTS_TITLE to "Kolekcja Top atrakcji",
+                UiText.HOME_SIGHTS_DIALOG_TITLE to "Wybrane Top atrakcje",
+                UiText.HOME_SIGHTS_PROGRESS to "{0} / {1} odwiedzonych",
+                UiText.HOME_SIGHTS_BROWSE_ALL to "Zobacz wszystkie",
+                UiText.HOME_SIGHTS_EMPTY to "Brak zapisanych atrakcji z listy. Odkryj wszystkie {0} atrakcji startowych lub dodaj wizytę w Miejscach.",
+                UiText.HOME_SIGHTS_FILTER_ALL to "Wszystkie",
+                UiText.HOME_SIGHTS_FILTER_VISITED to "Odwiedzone",
+                UiText.HOME_SIGHTS_CATEGORY_CULTURAL to "Kultura",
+                UiText.HOME_SIGHTS_CATEGORY_NATURAL to "Natura",
+                UiText.HOME_COLLECTIONS_ERROR to "Nie udało się teraz odświeżyć kolekcji świata."
+            ),
+            "de" to mapOf(
+                UiText.HOME_VISITED_COUNTRIES_TITLE to "Besuchte Länder",
+                UiText.HOME_TOP_SIGHTS_TITLE to "Top-Sehenswürdigkeiten",
+                UiText.HOME_SIGHTS_DIALOG_TITLE to "Kuratierte Top-Sehenswürdigkeiten",
+                UiText.HOME_SIGHTS_PROGRESS to "{0} / {1} besucht",
+                UiText.HOME_SIGHTS_BROWSE_ALL to "Alle ansehen",
+                UiText.HOME_SIGHTS_EMPTY to "Noch keine kuratierte Sehenswürdigkeit erfasst. Entdecke alle {0} Start-Sehenswürdigkeiten oder speichere einen Besuch unter Orte.",
+                UiText.HOME_SIGHTS_FILTER_ALL to "Alle",
+                UiText.HOME_SIGHTS_FILTER_VISITED to "Besucht",
+                UiText.HOME_SIGHTS_CATEGORY_CULTURAL to "Kultur",
+                UiText.HOME_SIGHTS_CATEGORY_NATURAL to "Natur",
+                UiText.HOME_COLLECTIONS_ERROR to "Deine Welt-Sammlungen konnten gerade nicht aktualisiert werden."
+            ),
+            "es" to mapOf(
+                UiText.HOME_VISITED_COUNTRIES_TITLE to "Países visitados",
+                UiText.HOME_TOP_SIGHTS_TITLE to "Colección Top de lugares",
+                UiText.HOME_SIGHTS_DIALOG_TITLE to "Lugares destacados seleccionados",
+                UiText.HOME_SIGHTS_PROGRESS to "{0} / {1} visitados",
+                UiText.HOME_SIGHTS_BROWSE_ALL to "Ver todos",
+                UiText.HOME_SIGHTS_EMPTY to "Aún no has registrado ningún lugar destacado. Explora los {0} lugares iniciales o añade una visita en Lugares.",
+                UiText.HOME_SIGHTS_FILTER_ALL to "Todos",
+                UiText.HOME_SIGHTS_FILTER_VISITED to "Visitados",
+                UiText.HOME_SIGHTS_CATEGORY_CULTURAL to "Cultural",
+                UiText.HOME_SIGHTS_CATEGORY_NATURAL to "Natural",
+                UiText.HOME_COLLECTIONS_ERROR to "No se pudieron actualizar tus colecciones ahora mismo."
+            ),
+            "fr" to mapOf(
+                UiText.HOME_VISITED_COUNTRIES_TITLE to "Pays visités",
+                UiText.HOME_TOP_SIGHTS_TITLE to "Collection Top Sites",
+                UiText.HOME_SIGHTS_DIALOG_TITLE to "Sites majeurs sélectionnés",
+                UiText.HOME_SIGHTS_PROGRESS to "{0} / {1} visités",
+                UiText.HOME_SIGHTS_BROWSE_ALL to "Tout parcourir",
+                UiText.HOME_SIGHTS_EMPTY to "Aucun site majeur enregistré pour le moment. Découvrez les {0} sites de départ ou ajoutez une visite dans Lieux.",
+                UiText.HOME_SIGHTS_FILTER_ALL to "Tous",
+                UiText.HOME_SIGHTS_FILTER_VISITED to "Visités",
+                UiText.HOME_SIGHTS_CATEGORY_CULTURAL to "Culturel",
+                UiText.HOME_SIGHTS_CATEGORY_NATURAL to "Naturel",
+                UiText.HOME_COLLECTIONS_ERROR to "Impossible d'actualiser vos collections pour le moment."
+            ),
+            "it" to mapOf(
+                UiText.HOME_VISITED_COUNTRIES_TITLE to "Paesi visitati",
+                UiText.HOME_TOP_SIGHTS_TITLE to "Collezione Top attrazioni",
+                UiText.HOME_SIGHTS_DIALOG_TITLE to "Attrazioni principali selezionate",
+                UiText.HOME_SIGHTS_PROGRESS to "{0} / {1} visitate",
+                UiText.HOME_SIGHTS_BROWSE_ALL to "Sfoglia tutte",
+                UiText.HOME_SIGHTS_EMPTY to "Nessuna attrazione principale registrata. Esplora le {0} attrazioni iniziali o registra una visita in Luoghi.",
+                UiText.HOME_SIGHTS_FILTER_ALL to "Tutte",
+                UiText.HOME_SIGHTS_FILTER_VISITED to "Visitate",
+                UiText.HOME_SIGHTS_CATEGORY_CULTURAL to "Culturale",
+                UiText.HOME_SIGHTS_CATEGORY_NATURAL to "Naturale",
+                UiText.HOME_COLLECTIONS_ERROR to "Impossibile aggiornare le collezioni in questo momento."
+            ),
+            "pt" to mapOf(
+                UiText.HOME_VISITED_COUNTRIES_TITLE to "Países visitados",
+                UiText.HOME_TOP_SIGHTS_TITLE to "Coleção Principais Pontos",
+                UiText.HOME_SIGHTS_DIALOG_TITLE to "Principais atrações selecionadas",
+                UiText.HOME_SIGHTS_PROGRESS to "{0} / {1} visitados",
+                UiText.HOME_SIGHTS_BROWSE_ALL to "Ver todos",
+                UiText.HOME_SIGHTS_EMPTY to "Nenhuma atração principal registrada ainda. Explore as {0} atrações iniciais ou registre uma visita em Lugares.",
+                UiText.HOME_SIGHTS_FILTER_ALL to "Todos",
+                UiText.HOME_SIGHTS_FILTER_VISITED to "Visitados",
+                UiText.HOME_SIGHTS_CATEGORY_CULTURAL to "Cultural",
+                UiText.HOME_SIGHTS_CATEGORY_NATURAL to "Natural",
+                UiText.HOME_COLLECTIONS_ERROR to "Não foi possível atualizar suas coleções agora."
+            )
+        )
+
         private val PACKS: Map<String, Map<String, String>> = mapOf("en" to ENGLISH) +
             LOCALIZED.mapValues { (locale, translations) ->
                 ENGLISH + translations + AIRPORT_TRANSLATIONS[locale].orEmpty() + COUNTRY_TRANSLATIONS.getValue(locale) +
                     COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale) +
                     FLIGHT_TIMELINE_TRANSLATIONS.getValue(locale) +
-                    DASHBOARD_AND_INSIGHTS_TRANSLATIONS.getValue(locale)
+                    DASHBOARD_AND_INSIGHTS_TRANSLATIONS.getValue(locale) +
+                    HOME_COLLECTIONS_TRANSLATIONS.getValue(locale)
             }
 
 
@@ -2785,7 +2892,8 @@ class UiStrings(val language: UiLanguage) {
                 val completeTranslations = translations + AIRPORT_TRANSLATIONS[locale].orEmpty() + COUNTRY_TRANSLATIONS.getValue(locale) +
                     COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale) +
                     FLIGHT_TIMELINE_TRANSLATIONS.getValue(locale) +
-                    DASHBOARD_AND_INSIGHTS_TRANSLATIONS.getValue(locale)
+                    DASHBOARD_AND_INSIGHTS_TRANSLATIONS.getValue(locale) +
+                    HOME_COLLECTIONS_TRANSLATIONS.getValue(locale)
                 check(completeTranslations.keys.containsAll(requiredKeys)) {
                     "Incomplete UI translation pack for $locale: ${requiredKeys - completeTranslations.keys}"
                 }

@@ -260,6 +260,7 @@ fun App(
     var selectedRecapYear by remember { mutableStateOf<Int?>(null) }
     var flightTimelineState by remember { mutableStateOf(FlightTimelineUiState(loading = true)) }
     var selectedDestination by remember { mutableStateOf(AppDestination.FLIGHTS) }
+    var homeCollectionsRefreshTick by remember { mutableStateOf(0) }
     var originSearchJob by remember { mutableStateOf<Job?>(null) }
     var destinationSearchJob by remember { mutableStateOf<Job?>(null) }
     var flightSearchJob by remember { mutableStateOf<Job?>(null) }
@@ -547,6 +548,7 @@ fun App(
 
     androidx.compose.runtime.LaunchedEffect(selectedDestination, activeFlightApi, accountNamespace) {
         if (selectedDestination == AppDestination.OVERVIEW) {
+            homeCollectionsRefreshTick++
             loadDashboardSummary()
             loadFlightStatistics()
         }
@@ -649,7 +651,14 @@ fun App(
                             }
                         )
                     }
-                    item { HomeWorldCollections(activeTravelDataApi, activeLanguageTag) }
+                    item {
+                        HomeWorldCollections(
+                            api = activeTravelDataApi,
+                            languageTag = activeLanguageTag,
+                            accountNamespace = accountNamespace,
+                            refreshKey = homeCollectionsRefreshTick
+                        )
+                    }
                 }
                 if (selectedDestination == AppDestination.FLIGHTS) {
                 item {

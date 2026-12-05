@@ -30,6 +30,7 @@ import io.tripventory.shared.api.CsvPreviewRequestDto
 import io.tripventory.shared.api.CsvReviewRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.api.TopSightsProgressDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import kotlinx.serialization.json.Json
 
@@ -40,6 +41,7 @@ interface TravelDataApi {
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
     suspend fun commitFlightCsv(batchId: String): CsvImportPreviewDto
+    suspend fun topSightsProgress(): TopSightsProgressDto
     suspend fun listTopSights(): List<SightCatalogItemDto>
     suspend fun listVisits(): List<VisitEpisodeDto>
     suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto
@@ -88,6 +90,10 @@ class KtorTravelDataApi(
 
     override suspend fun commitFlightCsv(batchId: String): CsvImportPreviewDto = call { token ->
         http.post("$baseUrl/api/v1/imports/flights/csv/$batchId/commit") { auth(token) }.body()
+    }
+
+    override suspend fun topSightsProgress(): TopSightsProgressDto = call { token ->
+        http.get("$baseUrl/api/v1/sights/top-1000/progress") { auth(token) }.body()
     }
 
     override suspend fun listTopSights(): List<SightCatalogItemDto> = call { token ->

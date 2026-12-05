@@ -82,6 +82,7 @@ This section distinguishes shipped foundations from long-term product pillars. "
 - Airport arrival does not imply a city/country visit. Propagation is opt-in through typed rules.
 - OurAirports import records canonical city-airport and country-city relationships where the relevant entities are known; those edges alone do not create visits.
 - Collections and collection membership are user-owned; progress is calculated dynamically from the current visit log.
+- Curated starter Top Sights (`TOP_1000_SIGHTS`, 15 starter attractions) pair offline `.properties` resource bundles across all seven supported languages (compiled into `TopSightsCatalog` in `:shared`) with canonical PostGIS `ATTRACTION` entities, multilingual search aliases, primary point geometries, and multi-country `LOCATED_IN` reconciliation (`V21__curated_sight_catalogue.sql`, `/api/v1/sights/top-1000/progress`, and Overview `HomeWorldCollections`). See `docs/api/SIGHTS_CATALOGUE.md`.
 
 ### Transport activity capture
 
@@ -130,14 +131,14 @@ This section distinguishes shipped foundations from long-term product pillars. "
 
 ## Tests added
 
-- Shared common tests: temporal boundaries, overlap semantics, property checks with fixed seeds and offline queue corruption behavior.
+- Shared common tests: temporal boundaries, overlap semantics, property checks with fixed seeds, offline queue corruption behavior, and `.properties`-generated `TopSightsCatalog` completeness across all seven languages (`TopSightsCatalogTest`).
 - Shared JVM test: offline sync FIFO stops at conflicts and preserves later mutations.
-- Compose common/JVM tests: reducer transitions, Ktor MockEngine contracts (flights and airport directory) and UI localization completeness, BCP-47 fallback, date/decimal formatting and interpolation for all seven shipped locales.
+- Compose common/JVM tests: reducer transitions, Ktor MockEngine contracts (flights, travel data, airport directory & curated top sights) and UI localization completeness, BCP-47 fallback, date/decimal formatting and interpolation for all seven shipped locales.
 - Backend unit tests: flight search/filter/sort/dedup, selection/idempotency/overlap, airport/time-zone validation, airport delay-index & NOAA weather service caching, AeroDataBox FIDS `MockRestServiceServer` contract, and transport-activity capture rules.
-- PostGIS integration tests: OIDC identity and production JWT security (including airport directory/profile endpoints), CORS, request correlation, flight search/selection/concurrency/lifecycle, airport directory/profile/OurAirports re-import (`V20`), CSV preview/commit/row limit, visit propagation/stay groups, collections, localized place search, historical transport-activity city stops counting towards country progress without duplicate visit episodes, historical transport-activity country aggregation and Haversine city-to-city distance, GPS retry/empty-session/ownership and sync mutation idempotency.
+- PostGIS integration tests: OIDC identity and production JWT security (including airport directory/profile and curated sights endpoints), CORS, request correlation, flight search/selection/concurrency/lifecycle, airport directory/profile/OurAirports re-import (`V20`), curated Top Sights schema/geometry/multilingual search/GeoNames reconciliation (`V21`), CSV preview/commit/row limit, visit propagation/stay groups, collections, localized place search, historical transport-activity city stops counting towards country progress without duplicate visit episodes, historical transport-activity country aggregation and Haversine city-to-city distance, GPS retry/empty-session/ownership and sync mutation idempotency.
 - Android instrumentation: shared flight UI and transport-activity capture/retrospective controls.
 - XCUITest: shared Compose host launch.
-- Playwright: flight flow, airport directory search & profile flow, page reload, retrospective transport-activity city order, no GPS control on web, CSV/visit/collection flow, conflicts, accessibility and mobile viewport.
+- Playwright: flight flow, airport directory search & profile flow, Top Sights Home progress & browse dialog flow, page reload, retrospective transport-activity city order, no GPS control on web, CSV/visit/collection flow, conflicts, accessibility and mobile viewport.
 
 ## External prerequisites / not complete end-to-end
 
