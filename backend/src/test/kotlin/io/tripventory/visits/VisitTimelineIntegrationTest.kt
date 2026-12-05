@@ -95,11 +95,18 @@ class VisitTimelineIntegrationTest {
         // A GPS recording is deliberately not a visit-history event.
         val gpsActivityId = UUID.fromString("33333333-0000-4000-8000-000000000031")
         insertActivity(gpsActivityId, userId, "ROAD_TRIP", "COMPLETED")
+        val gpsTripId = UUID.fromString("33333333-0000-4000-8000-000000000032")
         jdbc.update(
             """INSERT INTO road_trip_entry(
                    id, user_id, activity_id, title, capture_mode, status, started_at
                ) VALUES (?, ?, ?, 'GPS trace', 'GPS_RECORDING', 'RECORDING', now())""".trimIndent(),
-            UUID.fromString("33333333-0000-4000-8000-000000000032"), userId, gpsActivityId
+            gpsTripId, userId, gpsActivityId
+        )
+        // Even if a malformed/legacy row has a city stop attached, GPS capture mode is not visit history.
+        jdbc.update(
+            """INSERT INTO road_trip_city_stop(id, road_trip_id, user_id, ordinal, city_geo_entity_id)
+               VALUES (?, ?, ?, 0, ?)""".trimIndent(),
+            UUID.fromString("33333333-0000-4000-8000-000000000033"), gpsTripId, userId, city
         )
 
         // Soft-deleted visits and stops must stay out of the timeline.
@@ -128,6 +135,20 @@ class VisitTimelineIntegrationTest {
         insertVisit(
             UUID.fromString("44444444-0000-4000-8000-000000000012"),
             foreignActivityId, otherUserId, city, LocalDate.parse("2026-09-01")
+        )
+        val foreignTripActivityId = UUID.fromString("44444444-0000-4000-8000-000000000021")
+        val foreignTripId = UUID.fromString("44444444-0000-4000-8000-000000000022")
+        insertActivity(foreignTripActivityId, otherUserId, "ROAD_TRIP", "COMPLETED")
+        jdbc.update(
+            """INSERT INTO road_trip_entry(
+                   id, user_id, activity_id, title, capture_mode, status, starts_on, ends_on
+               ) VALUES (?, ?, ?, 'Another account journey', 'HISTORICAL_CITIES', 'COMPLETED', ?, ?)""".trimIndent(),
+            foreignTripId, otherUserId, foreignTripActivityId, LocalDate.parse("2026-09-01"), LocalDate.parse("2026-09-02")
+        )
+        jdbc.update(
+            """INSERT INTO road_trip_city_stop(id, road_trip_id, user_id, ordinal, city_geo_entity_id)
+               VALUES (?, ?, ?, 0, ?)""".trimIndent(),
+            UUID.fromString("44444444-0000-4000-8000-000000000023"), foreignTripId, otherUserId, city
         )
 
         val result = timelineService.list(userId, "es-ES")
