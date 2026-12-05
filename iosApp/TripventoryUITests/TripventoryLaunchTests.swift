@@ -7,9 +7,8 @@ final class TripventoryLaunchTests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(
-            app.staticTexts["Collect the world."].waitForExistence(timeout: 30),
+            app.staticTexts["Add a flight"].waitForExistence(timeout: 30),
             "The shared Compose screen should appear after the Xcode host launches"
         )
-        XCTAssertTrue(app.staticTexts["Add a flight"].exists)
     }
 }

@@ -240,12 +240,21 @@ class AddFlightWebE2ETest {
     @Tag("cross-browser")
     fun `overview dashboard loads live summary and neutral transport invitation without errors`() = withFailureArtifact {
         page.navigate(webBaseUrl)
+        val loadedCollections = mutableSetOf<String>()
+        page.onResponse { response ->
+            if (response.ok() && response.request().method() == "GET") {
+                listOf("/api/v1/countries", "/api/v1/sights/top-1000")
+                    .firstOrNull { response.url().endsWith(it) }
+                    ?.let(loadedCollections::add)
+            }
+        }
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Start your travel logbook").waitFor()
         page.getByText("Air travel statistics").waitFor()
         page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Optional · Separate from air distance").waitFor()
         page.getByText("No transport activities recorded yet.", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.waitForCondition { loadedCollections.size == 2 }
     }
 
     @Test
@@ -275,12 +284,12 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.fillCompose("CSV content", csv)
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Preview CSV")).clickCompose()
-        page.getByText("AB777", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Row 2 · AB777 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
         page.selectPlacesTab("Visit history")
         page.fillCompose("Search a city, attraction or place", "Paris")
         page.selectPlacesTab("Import flight history")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-csv-input")).hasText(csv.trim())
-        page.getByText("AB777", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Row 2 · AB777 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Import 1 reviewed row(s)")).clickCompose()
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
@@ -346,12 +355,12 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
 
-        fun saveVisit(): String {
+        fun saveVisit(buttonLabel: String): String {
             val response = page.waitForResponse(
                 { it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" },
                 {
                     page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-                        Page.GetByRoleOptions().setName("Add visit to history")).clickCompose()
+                        Page.GetByRoleOptions().setName(buttonLabel).setExact(true)).clickCompose()
                 }
             )
             assertTrue(response.ok())
@@ -361,16 +370,16 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         }
 
         page.fillCompose("Year · optional", "2024")
-        assertTrue(saveVisit().contains("\"precision\":\"YEAR\""))
+        assertTrue(saveVisit("Add visit to history").contains("\"precision\":\"YEAR\""))
         page.fillCompose("Year · optional", "2025")
         page.fillCompose("Month · optional", "2")
-        assertTrue(saveVisit().contains("\"precision\":\"MONTH\""))
+        assertTrue(saveVisit("Add another visit").contains("\"precision\":\"MONTH\""))
         page.fillCompose("Year · optional", "2026")
         page.fillCompose("Month · optional", "6")
         page.fillCompose("Day · optional", "15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Date unknown").setExact(true)).clickCompose()
-        assertTrue(saveVisit().contains("\"precision\":\"UNKNOWN\""))
+        assertTrue(saveVisit("Add another visit").contains("\"precision\":\"UNKNOWN\""))
     }
 
     @Test
@@ -469,9 +478,14 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.fillCompose("Destination airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.enterDateInPicker("Departure date", "2027-02-29")
-        page.getByText("Date does not match expected pattern", Page.GetByTextOptions().setExact(false)).waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.getByRole(com.microsoft.playwright.options.AriaRole.DIALOG)
+                .getByRole(com.microsoft.playwright.options.AriaRole.TEXTBOX)
+        ).hasText(Pattern.compile("(29.02|02.29).2027"))
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#departure-date-field"))
+            .hasText("")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
             page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
                 Page.GetByRoleOptions().setName("Search flights"))
