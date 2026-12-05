@@ -60,4 +60,14 @@ class UiStringsTest {
             }
         }
     }
+
+    @Test
+    fun `shortMonthName returns 12 distinct localized month labels in every supported locale`() {
+        UiLanguages.supported.forEach { locale ->
+            val strings = UiStrings(locale)
+            val labels = (1..12).map { strings.shortMonthName(it) }
+            assertEquals(12, labels.distinct().size, "Expected 12 distinct month names for ${locale.code}")
+            assertTrue(labels.all { it.isNotBlank() && !it.startsWith("month.short.") })
+        }
+    }
 }

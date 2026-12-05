@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
 import java.nio.file.Path
@@ -172,6 +173,16 @@ class AddFlightWebE2ETest {
             Page.GetByRoleOptions().setName("Distance methodology")).clickCompose()
         page.getByText("Airport-to-airport great-circle estimate (Haversine, R = 6,371.0 km), not actual flown GPS distance.", Page.GetByTextOptions().setExact(false)).waitFor()
         page.getByText("Europe/Warsaw", Page.GetByTextOptions().setExact(false)).waitFor()
+
+        // Verify travel-first dashboard hierarchy, yearly recap & 12-month chart, and neutral secondary transport invitation
+        page.getByText("Your travel footprint").waitFor()
+        page.getByText("Visited countries & territories").waitFor()
+        page.getByText("Visited places").waitFor()
+        page.getByText("Yearly travel recap", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Monthly flight activity", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Optional · Separate from air distance").waitFor()
+        page.getByText("No transport activities recorded yet.", Page.GetByTextOptions().setExact(false)).waitFor()
     }
 
     @Test
@@ -221,6 +232,19 @@ class AddFlightWebE2ETest {
     }
 
     @Test
+    @Tag("cross-browser")
+    fun `overview dashboard loads live summary and neutral transport invitation without errors`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Start your travel logbook").waitFor()
+        page.getByText("Air travel statistics").waitFor()
+        page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Optional · Separate from air distance").waitFor()
+        page.getByText("No transport activities recorded yet.", Page.GetByTextOptions().setExact(false)).waitFor()
+    }
+
+    @Test
+    @Tag("cross-browser")
     fun `road trip web surface is retrospective only and does not offer GPS recording`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Road trips", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -392,6 +416,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     }
 
     @Test
+    @Tag("cross-browser")
     fun `shared UI remains usable at a mobile viewport`() = withFailureArtifact {
         val artifacts = artifactsDirectory().resolve(currentTestName)
         runCatching {
@@ -530,24 +555,15 @@ private fun Locator.containsActiveElement(): Boolean =
             val existing = field.textContent().orEmpty()
             if (existing.isNotEmpty()) {
                 keyboard().press("Control+A")
-                if (browserName == "firefox" && value.isNotEmpty() && value.first().code in 32..126) {
-                    // On Firefox, pressing Backspace empties Compose's contenteditable SPAN and drops
-                    // DOM focus back to CANVAS. Replacing the selection with the first character keeps
-                    // the SPAN non-empty and focused, then insertText appends the remainder cleanly.
-                    keyboard().press(value.first().toString())
+                evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                // WebKit and Firefox replace the Control+A selection atomically on insertText without
+                // emptying Compose's contenteditable SPAN (Backspace empties it and drops focus on
+                // Firefox, while Chromium clears cleanly with Backspace).
+                if (browserName != "webkit" && browserName != "firefox") {
+                    keyboard().press("Backspace")
                     evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    val remainder = value.drop(1)
-                    if (remainder.isNotEmpty()) {
-                        keyboard().insertText(remainder)
-                    }
-                } else {
-                    // WebKit replaces the selection on insertText; Chromium clears cleanly with Backspace.
-                    if (browserName != "webkit") {
-                        keyboard().press("Backspace")
-                    }
-                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    keyboard().insertText(value)
                 }
+                keyboard().insertText(value)
             } else {
                 keyboard().insertText(value)
             }

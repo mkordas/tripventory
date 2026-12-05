@@ -939,6 +939,9 @@ TV2005,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         assertEquals(1, warsaw2027["currentYear"]["cancelledFlightCount"].asInt())
         assertEquals(krkFraKm + fraCdgKm + krkCdgKm + krkFraKm, warsaw2027["currentYear"]["flownDistanceKm"].asDouble(), 0.05)
         assertEquals(fraCdgKm, warsaw2027["currentYear"]["unconfirmedDistanceKm"].asDouble(), 0.05)
+        assertEquals(12, warsaw2027["monthlyActivity"].size())
+        assertEquals(1, warsaw2027["monthlyActivity"][0]["completedFlightCount"].asInt()) // Jan boundary flight in Europe/Warsaw
+        assertTrue(warsaw2027["availableYears"].toString().contains("2027"))
 
         // Verify UTC for 2027: boundary flight (2026-12-31T23:30Z) is in 2026, NOT 2027, while allTime still includes all 4!
         val utc2027 = mapper.readTree(get("/api/v1/flights/statistics?timeZone=UTC&year=2027").body())
@@ -946,6 +949,8 @@ TV2005,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         assertEquals(krkFraKm + fraCdgKm + krkCdgKm, utc2027["currentYear"]["flownDistanceKm"].asDouble(), 0.05)
         assertEquals(4, utc2027["allTime"]["completedFlightCount"].asInt())
         assertEquals(krkFraKm + fraCdgKm + krkCdgKm + krkFraKm, utc2027["allTime"]["flownDistanceKm"].asDouble(), 0.05)
+        assertEquals(12, utc2027["monthlyActivity"].size())
+        assertEquals(0, utc2027["monthlyActivity"][0]["completedFlightCount"].asInt()) // Jan has 0 in UTC (flight was Dec 2026)
 
         // Verify invalid timezone returns 400
         val badTz = get("/api/v1/flights/statistics?timeZone=Not/A_Zone")

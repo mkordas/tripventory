@@ -61,18 +61,31 @@ xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
 xcrun simctl bootstatus "$SIMULATOR_ID" -b
 
 printf 'Running Tripventory XCUITest on simulator %s with Xcode %s...\n' "$SIMULATOR_ID" "$XCODE_VERSION"
-xcodebuild \
-  -project iosApp/Tripventory.xcodeproj \
-  -scheme Tripventory \
-  -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
-  -derivedDataPath "$DERIVED_DATA" \
-  -clonedSourcePackagesDirPath "$SOURCE_PACKAGES_DIR" \
-  -resultBundlePath "$RESULT_BUNDLE" \
-  -parallel-testing-enabled NO \
-  -retry-tests-on-failure \
-  -test-iterations 2 \
-  ARCHS=arm64 \
-  CODE_SIGNING_ALLOWED=NO \
-  test-without-building
+XCTESTRUN_FILE="$(find "$DERIVED_DATA/Build/Products" -maxdepth 1 -name '*.xctestrun' | head -n 1 || true)"
+if [[ -n "$XCTESTRUN_FILE" && -f "$XCTESTRUN_FILE" ]]; then
+  printf 'Using xctestrun bundle: %s\n' "$(basename "$XCTESTRUN_FILE")"
+  xcodebuild \
+    -xctestrun "$XCTESTRUN_FILE" \
+    -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+    -resultBundlePath "$RESULT_BUNDLE" \
+    -parallel-testing-enabled NO \
+    -retry-tests-on-failure \
+    -test-iterations 2 \
+    test-without-building
+else
+  xcodebuild \
+    -project iosApp/Tripventory.xcodeproj \
+    -scheme Tripventory \
+    -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+    -derivedDataPath "$DERIVED_DATA" \
+    -clonedSourcePackagesDirPath "$SOURCE_PACKAGES_DIR" \
+    -resultBundlePath "$RESULT_BUNDLE" \
+    -parallel-testing-enabled NO \
+    -retry-tests-on-failure \
+    -test-iterations 2 \
+    ARCHS=arm64 \
+    CODE_SIGNING_ALLOWED=NO \
+    test-without-building
+fi
 
 printf 'Xcode result bundle: %s\n' "$RESULT_BUNDLE"

@@ -227,7 +227,12 @@ class KtorFlightApiTest {
                         "coordinateSource": "CANONICAL_AIRPORT_CATALOGUE",
                         "yearAttributionPolicy": "EFFECTIVE_DEPARTURE_IN_ACCOUNT_TIMEZONE",
                         "divertedRoutePolicy": "ORIGIN_TO_ACTUAL_DESTINATION_WHEN_KNOWN"
-                      }
+                      },
+                      "monthlyActivity": [
+                        { "month": 1, "completedFlightCount": 0, "flownDistanceKm": 0.0 },
+                        { "month": 6, "completedFlightCount": 2, "divertedFlightCount": 1, "flownDistanceKm": 2049.5 }
+                      ],
+                      "availableYears": [2026, 2025]
                     }
                 """.trimIndent(),
                 status = HttpStatusCode.OK,
@@ -251,6 +256,67 @@ class KtorFlightApiTest {
             assertTrue(stats.allTime.partialFlownDistance)
             assertEquals(false, stats.methodology.actualFlownGpsDistance)
             assertEquals("AIRPORT_GREAT_CIRCLE_HAVERSINE_ESTIMATE", stats.methodology.methodCode)
+            assertEquals(2, stats.monthlyActivity.size)
+            assertEquals(6, stats.monthlyActivity[1].month)
+            assertEquals(2, stats.monthlyActivity[1].completedFlightCount)
+            assertEquals(listOf(2026, 2025), stats.availableYears)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `dashboardSummary sends timeZone and year parameters and deserializes travel-first summary`() = runBlocking {
+        var requestedPath: String? = null
+        var requestedZone: String? = null
+        var requestedYear: String? = null
+        val engine = MockEngine { request ->
+            requestedPath = request.url.encodedPath
+            requestedZone = request.url.parameters["timeZone"]
+            requestedYear = request.url.parameters["year"]
+            respond(
+                content = """
+                    {
+                      "referenceYear": 2026,
+                      "timeZoneId": "Europe/Warsaw",
+                      "totalFlights": 6,
+                      "completedFlights": 4,
+                      "plannedFlights": 1,
+                      "unconfirmedFlights": 1,
+                      "cancelledFlights": 0,
+                      "airDistanceThisYearKm": 2049.5,
+                      "airDistanceAllTimeKm": 9120.4,
+                      "flightsMissingDistanceThisYear": 0,
+                      "flightsMissingDistance": 1,
+                      "partialAirDistance": true,
+                      "visitedPlaces": 12,
+                      "visitedCountries": 5,
+                      "totalRoadTrips": 2,
+                      "completedRoadTrips": 2,
+                      "activeRecordings": 0,
+                      "gpsRecordedRoadDistanceKm": 145.3
+                    }
+                """.trimIndent(),
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val summary = KtorFlightApi(client, "https://api.tripventory.test")
+                .dashboardSummary(timeZoneId = "Europe/Warsaw", year = 2026)
+
+            assertEquals("/api/v1/dashboard/summary", requestedPath)
+            assertEquals("Europe/Warsaw", requestedZone)
+            assertEquals("2026", requestedYear)
+            assertEquals(5, summary.visitedCountries)
+            assertEquals(12, summary.visitedPlaces)
+            assertEquals(6, summary.totalFlights)
+            assertEquals(2049.5, summary.airDistanceThisYearKm, 1e-6)
+            assertEquals(9120.4, summary.airDistanceAllTimeKm, 1e-6)
+            assertTrue(summary.partialAirDistance)
+            assertEquals(2, summary.totalRoadTrips)
+            assertEquals(145.3, summary.gpsRecordedRoadDistanceKm, 1e-6)
         } finally {
             client.close()
         }

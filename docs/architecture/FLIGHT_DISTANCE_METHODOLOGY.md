@@ -48,4 +48,5 @@ Every flight segment (`activity_id`) is evaluated independently and counted at m
 - **Query parameters:**
   - `timeZone` (optional, IANA ID, default `UTC`)
   - `year` (optional, integer `1900..2200`, default current year in `timeZone`)
+- **Monthly activity & yearly recap:** `monthlyActivity` always contains 12 entries (`month = 1..12`) for `referenceYear` attributed using the same IANA time zone policy (empty months are emitted with `0` counts and `0.0` km). `availableYears` lists distinct years present in the user's flight history plus `referenceYear` in descending order.
 - **Failure semantics:** API failures never render as `0 km` in the shared UI; previously loaded statistics remain visible with a non-destructive refresh warning and retry action.
