@@ -813,9 +813,9 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals("PLANNED", plannedJson["status"].asText())
         assertEquals(0, plannedJson["rowVersion"].asLong())
         assertTrue(plannedJson["flight"]["scheduledDeparture"].isObject || plannedJson["flight"]["scheduledDeparture"].isTextual)
-        assertTrue(plannedJson["actualDeparture"].isNull || plannedJson["actualDeparture"].isMissingNode)
-        assertTrue(plannedJson["provenance"]["actualDeparture"].isNull)
-        assertTrue(plannedJson["manualCorrectionAt"].isNull)
+        assertTrue(plannedJson.path("actualDeparture").isAbsent())
+        assertTrue(plannedJson.path("provenance").path("actualDeparture").isAbsent())
+        assertTrue(plannedJson.path("manualCorrectionAt").isAbsent())
 
         val corrected = postPatch("/api/v1/flights/$flightId", """{
           "expectedVersion":0,"status":"COMPLETED",
@@ -832,7 +832,7 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals("MANUAL_USER", detail["provenance"]["actualDeparture"].asText())
         assertEquals("MANUAL_USER", detail["provenance"]["actualArrival"].asText())
         assertEquals("MANUAL_USER", detail["provenance"]["aircraftRegistration"].asText())
-        assertTrue(detail["provenance"]["actualDestination"].isNull)
+        assertTrue(detail.path("provenance").path("actualDestination").isAbsent())
         assertTrue(detail["manualCorrectionAt"].isTextual)
 
         assertEquals(404, get("/api/v1/flights/99999999-9999-4999-8999-999999999999").statusCode())
@@ -1469,5 +1469,7 @@ TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
     }
-}
 
+    /** The API omits null fields, so "no value" is either a JSON null or a missing node. */
+    private fun tools.jackson.databind.JsonNode.isAbsent() = isNull || isMissingNode
+}
