@@ -177,7 +177,7 @@ private fun LocalAirportPicker(
         Row(Modifier.fillMaxWidth().testTag("$tag-selected"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.labelSmall)
-                Text("${selected.iataCode} · ${selected.name}", fontWeight = FontWeight.SemiBold)
+                Text(airportTitle(strings, selected), fontWeight = FontWeight.SemiBold)
             }
             TextButton(onClick = { onSelected(null); query = "" }) { Text(strings.text(UiText.MF_CLEAR)) }
         }
@@ -190,7 +190,7 @@ private fun LocalAirportPicker(
         results.forEach { airport ->
             TextButton(onClick = { onSelected(airport) }, modifier = Modifier.fillMaxWidth().testTag("$tag-result-${airport.iataCode}")) {
                 Column(Modifier.fillMaxWidth()) {
-                    Text("${airport.iataCode} · ${airport.name}", fontWeight = FontWeight.SemiBold)
+                    Text(airportTitle(strings, airport), fontWeight = FontWeight.SemiBold)
                     Text(
                         listOfNotNull(airport.cityName, airport.countryName).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -202,6 +202,13 @@ private fun LocalAirportPicker(
             Text(strings.text(UiText.MF_NO_MATCH), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** Airports that are no longer active stay selectable (old flights get imported) but are labelled. */
+private fun airportTitle(strings: UiStrings, airport: AirportSnapshotEntryDto): String {
+    val base = "${airport.iataCode} · ${airport.name}"
+    return if (airport.lifecycleStatus.equals("ACTIVE", ignoreCase = true)) base
+    else "$base · ${localizedAirportLifecycleStatus(strings, airport.lifecycleStatus)}"
 }
 
 private fun padHour(time: String) = if (Regex("\\d:\\d\\d").matches(time)) "0$time" else time

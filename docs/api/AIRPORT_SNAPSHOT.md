@@ -25,7 +25,7 @@ Send `If-None-Match: "<version>"` (weak `W/` form and `*` are accepted). If the 
 
 ## Limits and notes
 
-- Only airports with a current IATA code are included. Historical airports without one stay in the catalogue but are not part of the offline set.
+- Every airport with an IATA code is included whatever its `lifecycleStatus` (closed airports stay selectable for imported old flights); airports without a code stay in the catalogue but are not part of the offline set. Historical coverage and closure-date validation are tracked in TV-098.
 - The payload is a few hundred KB compressed for ~9k airports; enable HTTP compression at the edge (CDN/proxy) for mobile networks.
 - Browser calls use the existing `/api/**` CORS rules; `If-None-Match` is an allowed request header and a preflight test covers it.
 
