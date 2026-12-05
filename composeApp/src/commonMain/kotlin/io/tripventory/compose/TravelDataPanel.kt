@@ -335,9 +335,11 @@ private fun VisitHistoryCard(
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
             Text(strings.text(UiText.VISITS_COUNT, timeline.size), fontWeight = FontWeight.SemiBold)
             timeline.take(50).forEach { entry ->
-                val dateSummary = if (entry.startsOn != null && entry.endsOn != null) {
-                    if (entry.startsOn == entry.endsOn) strings.date(entry.startsOn)
-                    else "${strings.date(entry.startsOn)} – ${strings.date(entry.endsOn)}"
+                val startsOn = entry.startsOn
+                val endsOn = entry.endsOn
+                val dateSummary = if (startsOn != null && endsOn != null) {
+                    if (startsOn == endsOn) strings.date(startsOn)
+                    else "${strings.date(startsOn)} – ${strings.date(endsOn)}"
                 } else strings.text(UiText.UNKNOWN_DATE)
                 val eventLabel = when (entry.eventType) {
                     "TRANSPORT_STOP" -> if (strings.language.code == "pl") "Zapisany postój" else "Saved transport stop"
