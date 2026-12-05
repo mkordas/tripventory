@@ -469,7 +469,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.fillCompose("Destination airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.enterDateInPicker("Departure date", "2027-02-29")
-        page.getByText(Pattern.compile(".*invalid.*date.*", Pattern.CASE_INSENSITIVE)).first().waitFor()
+        page.getByText("Date does not match expected pattern", Page.GetByTextOptions().setExact(false)).waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(

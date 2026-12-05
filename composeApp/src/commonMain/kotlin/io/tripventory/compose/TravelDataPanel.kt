@@ -97,6 +97,7 @@ fun TravelDataPanel(
             }
         }
         val sections = PlacesSection.entries.filter { it in openedSections }
+        // Keep opened tabs composed so drafts and in-flight work survive switching; place only the active tab.
         Layout(content = {
             sections.forEach { section ->
                 key(accountNamespace, section) {
