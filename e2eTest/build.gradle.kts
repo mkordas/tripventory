@@ -41,6 +41,8 @@ tasks.test {
     val browser = providers.environmentVariable("TRIPVENTORY_E2E_BROWSER").orElse("chromium").get()
     inputs.property("e2eBrowser", browser)
     inputs.property("e2eIncludeTags", includeTagsProp)
+    outputs.cacheIf { false }
+    outputs.upToDateWhen { false }
     systemProperty(
         "tripventory.web.baseUrl",
         providers.environmentVariable("TRIPVENTORY_WEB_BASE_URL").orElse("http://127.0.0.1:8080").get()

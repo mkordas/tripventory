@@ -188,7 +188,7 @@ jobs:
         browser: [chromium, firefox, webkit]
     env:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
-      TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ matrix.browser == 'chromium' && '' || 'cross-browser' }}
+      TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ matrix.browser != 'chromium' && 'cross-browser' || '' }}
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
       TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web
     steps:

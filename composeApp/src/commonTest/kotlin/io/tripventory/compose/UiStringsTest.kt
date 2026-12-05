@@ -70,4 +70,36 @@ class UiStringsTest {
             assertTrue(labels.all { it.isNotBlank() && !it.startsWith("month.short.") })
         }
     }
+
+    @Test
+    fun `english copy preserves expected English UI strings and is not overwritten by other locales`() {
+        val english = UiStrings(UiLanguages.fromTag("en"))
+        assertEquals("Collect the world.", english.text(UiText.APP_TAGLINE))
+        assertEquals("Add a flight", english.text(UiText.FLIGHT_ADD))
+        assertEquals("Origin airport", english.text(UiText.ORIGIN_AIRPORT))
+        assertEquals("Destination airport", english.text(UiText.DESTINATION_AIRPORT))
+        assertEquals("Search city, airport or IATA code", english.text(UiText.AIRPORT_SEARCH))
+        assertEquals("Departure date", english.text(UiText.DEPARTURE_DATE))
+        assertEquals("Search flights", english.text(UiText.SEARCH_FLIGHTS))
+        assertEquals("Sync now", english.text(UiText.SYNC_NOW))
+
+        val otherPacks = UiLanguages.supported.filter { it.code != "en" }.map { UiStrings(it) }
+        listOf(
+            UiText.FLIGHT_ADD,
+            UiText.FLIGHT_HELP,
+            UiText.ORIGIN_AIRPORT,
+            UiText.DESTINATION_AIRPORT,
+            UiText.AIRPORT_SEARCH,
+            UiText.SEARCH_FLIGHTS,
+            UiText.SYNC_NOW
+        ).forEach { key ->
+            val enText = english.text(key)
+            otherPacks.forEach { other ->
+                assertFalse(
+                    enText == other.text(key),
+                    "English text for $key ('$enText') unexpectedly matches ${other.language.code}"
+                )
+            }
+        }
+    }
 }
