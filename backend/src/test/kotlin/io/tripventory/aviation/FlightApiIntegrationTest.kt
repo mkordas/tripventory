@@ -835,7 +835,8 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals(409, terminalChange.statusCode())
         assertEquals(1, tools.jackson.databind.ObjectMapper().readTree(get("/api/v1/flights/$flightId/history").body()).size())
         assertEquals(404, get("/api/v1/flights/99999999-9999-4999-8999-999999999999/history").statusCode())
-\n        jdbc.update("UPDATE activity SET deleted_at = now() WHERE id = ?", UUID.fromString(flightId))
+
+        jdbc.update("UPDATE activity SET deleted_at = now() WHERE id = ?", UUID.fromString(flightId))
         assertEquals(404, get("/api/v1/flights/$flightId/history").statusCode())
     }
 
