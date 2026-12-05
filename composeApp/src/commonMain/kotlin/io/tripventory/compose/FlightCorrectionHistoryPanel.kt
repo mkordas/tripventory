@@ -32,7 +32,7 @@ fun FlightCorrectionHistoryPanel(
     strings: UiStrings,
     refreshKey: Long
 ) {
-    var expanded by remember(flightId) { mutableStateOf(false) }
+    var expanded by remember(flightId, refreshKey) { mutableStateOf(false) }
     var loading by remember(flightId, refreshKey) { mutableStateOf(false) }
     var loaded by remember(flightId, refreshKey) { mutableStateOf(false) }
     var entries by remember(flightId, refreshKey) { mutableStateOf<List<FlightCorrectionHistoryEntryDto>>(emptyList()) }
