@@ -55,7 +55,7 @@ fun FlightCorrectionHistoryPanel(
         }
     }
 
-    LaunchedEffect(flightId, refreshKey) {
+    LaunchedEffect(flightId, refreshKey, expanded) {
         if (expanded && !loaded && !loading) {
             loadHistory()
         }
@@ -67,8 +67,7 @@ fun FlightCorrectionHistoryPanel(
     ) {
         TextButton(
             onClick = {
-                val opening = !expanded
-                expanded = opening
+                expanded = !expanded
             },
             modifier = Modifier.fillMaxWidth().testTag("flight-history-toggle-$flightId")
         ) {
