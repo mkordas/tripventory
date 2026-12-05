@@ -201,14 +201,16 @@ private class WasmGoogleIdentitySource(private val clientId: String) : GoogleIde
 
     override suspend fun restoreCredential(): GoogleSignInCredential? = null
 
-    override suspend fun signIn(languageTag: String): GoogleSignInCredential = suspendCancellableCoroutine { continuation ->
+    override suspend fun signIn(languageTag: String): GoogleSignInCredential {
+        val language = UiLanguages.fromTag(languageTag)
+        UiStrings.ensureLoaded(language)
+        return suspendCancellableCoroutine { continuation ->
         pending = continuation
         continuation.invokeOnCancellation { if (pending === continuation) pending = null }
         loadGoogleIdentityServices { loaded ->
             if (!loaded) {
                 failPending(IllegalStateException("Google Identity Services could not be loaded. Check the network and content security policy."))
             } else {
-                val language = UiLanguages.fromTag(languageTag)
                 val strings = UiStrings(language)
                 renderGoogleIdentityButton(
                     clientId,
@@ -231,6 +233,7 @@ private class WasmGoogleIdentitySource(private val clientId: String) : GoogleIde
                     onCancel = { failPending(IllegalStateException("Google sign-in was cancelled.")) }
                 )
             }
+        }
         }
     }
 

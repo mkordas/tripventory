@@ -656,6 +656,12 @@ private fun CountryMapPicker(
     description: String,
     onSelect: (CountryItemDto) -> Unit
 ) {
+    var mapRings by remember { mutableStateOf(WorldMapData.rings) }
+    LaunchedEffect(Unit) {
+        if (mapRings.isEmpty()) {
+            mapRings = WorldMapData.ensureLoaded()
+        }
+    }
     val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
     val outline = MaterialTheme.colorScheme.outlineVariant
     val normal = MaterialTheme.colorScheme.surfaceVariant
@@ -672,7 +678,7 @@ private fun CountryMapPicker(
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surface)
             .semantics { contentDescription = description }
-            .pointerInput(countries) {
+            .pointerInput(countries, mapRings) {
                 detectTapGestures { tap ->
                     val longitude = tap.x / size.width * 360.0 - 180.0
                     val latitude = 90.0 - tap.y / size.height * 180.0
@@ -692,7 +698,7 @@ private fun CountryMapPicker(
     ) {
         val countryByKey = countries.associateBy { it.mapKey }
         val priorityKeys = setOf("NORTHERN_CYPRUS", "KOSOVO", "SOMALILAND")
-        WorldMapData.rings.sortedBy { if (it.countryKey in priorityKeys) 1 else 0 }.forEach { ring ->
+        mapRings.sortedBy { if (it.countryKey in priorityKeys) 1 else 0 }.forEach { ring ->
             val item = countryByKey[ring.countryKey]
             val path = Path()
             var hasPoint = false

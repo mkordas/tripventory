@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-05",
+  "source": "TRIPVENTORY_CURATED",
+  "description": "Ordered visit-attribution rules resolving populated-place centroids to separately selectable constituent or expanded territorial units. These are travel-log attribution rules, not legal boundary assertions.",
+  "rules": [
+    {
+      "territoryKey": "KOSOVO",
+      "countryAlpha2": "XK",
+      "note": "GeoNames uses XK operationally for Kosovo, although XK is not an ISO 3166-1 code."
+    },
+    {
+      "territoryKey": "ENGLAND",
+      "countryAlpha2": "GB",
+      "admin1Codes": ["ENG"]
+    },
+    {
+      "territoryKey": "SCOTLAND",
+      "countryAlpha2": "GB",
+      "admin1Codes": ["SCT"]
+    },
+    {
+      "territoryKey": "WALES",
+      "countryAlpha2": "GB",
+      "admin1Codes": ["WLS"]
+    },
+    {
+      "territoryKey": "NORTHERN_IRELAND",
+      "countryAlpha2": "GB",
+      "admin1Codes": ["NIR", "NIRL"]
+    },
+    {
+      "territoryKey": "ABKHAZIA",
+      "countryAlpha2": "GE",
+      "polygon": [
+        [40.00, 43.58], [40.00, 42.38], [40.43, 42.43], [40.86, 42.52],
+        [41.24, 42.70], [41.72, 42.73], [42.04, 42.92], [42.03, 43.22],
+        [41.62, 43.48], [41.02, 43.58], [40.00, 43.58]
+      ]
+    },
+    {
+      "territoryKey": "SOUTH_OSSETIA",
+      "countryAlpha2": "GE",
+      "polygon": [
+        [43.55, 42.50], [43.54, 42.22], [43.72, 42.04], [44.06, 41.98],
+        [44.42, 42.12], [44.48, 42.36], [44.22, 42.54], [43.85, 42.60],
+        [43.55, 42.50]
+      ]
+    },
+    {
+      "territoryKey": "TRANSNISTRIA",
+      "countryAlpha2": "MD",
+      "admin1Codes": ["58"]
+    },
+    {
+      "territoryKey": "NORTHERN_CYPRUS",
+      "countryAlpha2": "CY",
+      "excludedGeonameIds": [146268],
+      "polygon": [
+        [32.732, 35.140], [32.947, 35.387], [33.667, 35.373], [34.576, 35.672],
+        [33.901, 35.246], [33.974, 35.059], [32.732, 35.140]
+      ],
+      "note": "Central Nicosia (geonameId 146268) remains deliberately ambiguous."
+    },
+    {
+      "territoryKey": "SOMALILAND",
+      "countryAlpha2": "SO",
+      "polygon": [
+        [48.948, 11.411], [48.938, 9.452], [47.789, 8.003], [46.948, 7.997],
+        [43.679, 9.184], [42.559, 10.573], [43.145, 11.462], [44.118, 10.446],
+        [46.645, 10.817], [48.948, 11.411]
+      ]
+    },
+    {
+      "territoryKey": "SABA",
+      "countryAlpha2": "BQ",
+      "admin1Codes": ["SB"],
+      "near": { "latitude": 17.6350, "longitude": -63.2327, "radiusDegrees": 0.18 },
+      "matchMode": "ANY"
+    },
+    {
+      "territoryKey": "BONAIRE",
+      "countryAlpha2": "BQ",
+      "near": { "latitude": 12.15, "longitude": -68.27, "radiusDegrees": 0.25 }
+    },
+    {
+      "territoryKey": "SINT_EUSTATIUS",
+      "countryAlpha2": "BQ",
+      "near": { "latitude": 17.49, "longitude": -62.98, "radiusDegrees": 0.10 }
+    },
+    {
+      "territoryKey": "ALDERNEY",
+      "countryAlpha2": "GG",
+      "boundingBox": { "minLat": 49.68, "maxLat": 49.76, "minLon": -2.27, "maxLon": -2.13 }
+    },
+    {
+      "territoryKey": "SARK",
+      "countryAlpha2": "GG",
+      "boundingBox": { "minLat": 49.39, "maxLat": 49.47, "minLon": -2.41, "maxLon": -2.30 }
+    },
+    {
+      "territoryKey": "GUERNSEY_ISLAND",
+      "countryAlpha2": "GG",
+      "near": { "latitude": 49.454, "longitude": -2.576, "radiusDegrees": 0.15 }
+    },
+    {
+      "territoryKey": "ASCENSION_ISLAND",
+      "countryAlpha2": "SH",
+      "near": { "latitude": -7.95, "longitude": -14.36, "radiusDegrees": 0.20 }
+    },
+    {
+      "territoryKey": "TRISTAN_DA_CUNHA",
+      "countryAlpha2": "SH",
+      "near": { "latitude": -37.10, "longitude": -12.28, "radiusDegrees": 0.22 }
+    },
+    {
+      "territoryKey": "SAINT_HELENA_ISLAND",
+      "countryAlpha2": "SH",
+      "near": { "latitude": -15.965, "longitude": -5.708, "radiusDegrees": 0.15 }
+    },
+    {
+      "territoryKey": "SVALBARD",
+      "countryAlpha2": "SJ",
+      "boundingBox": { "minLat": 74.0, "maxLat": 90.0, "minLon": -180.0, "maxLon": 180.0 }
+    },
+    {
+      "territoryKey": "JAN_MAYEN",
+      "countryAlpha2": "SJ",
+      "near": { "latitude": 70.99, "longitude": -8.53, "radiusDegrees": 0.28 }
+    }
+  ]
+}

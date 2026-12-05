@@ -68,6 +68,7 @@
 - Make provider fixtures obviously synthetic and local-only.
 - Do not expose local profile/demo identity publicly. Non-local API requests fail closed unless a Google ID token signature, expiry, issuer and audience are validated and mapped by canonical `(issuer, sub)` to an internal user. Configure the Web, Android and iOS OAuth client IDs before production login; email is never an identity key.
 - Never commit secrets, database dumps, booking emails or identifiable travel data.
+- Follow `docs/architecture/STATIC_DATA_STORAGE.md`: do not embed large static datasets (UI translation packs, country/airline/aircraft tables, polygon coordinates) as Kotlin source literals or inline Flyway `V*__.sql` catalogue dumps. Use UTF-8 `.properties` (parsed via `Utf8Properties`, never `java.util.Properties`) for flat 1:1 maps and UI locales, `.tsv`/`.json` manifests in `backend/src/main/resources/catalogue/` for structured curated catalogues seeded into PostGIS, compact binary/vector files in `composeResources` for client map geometry/artwork, and out-of-git streaming importers for bulk gazetteers.
 
 ## Definition of done
 

@@ -83,56 +83,11 @@ import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
 
-private enum class AppDestination(val glyph: String) {
-    OVERVIEW("⌂"),
-    FLIGHTS("✈"),
-    ROAD_TRIPS("↗"),
-    PLACES("◎");
-
-    fun label(languageTag: String): String = when (languageTag.substringBefore('-').lowercase()) {
-        "pl" -> when (this) {
-            OVERVIEW -> "Przegląd"
-            FLIGHTS -> "Loty"
-            ROAD_TRIPS -> "Podróże"
-            PLACES -> "Miejsca i dane"
-        }
-        "de" -> when (this) {
-            OVERVIEW -> "Übersicht"
-            FLIGHTS -> "Flüge"
-            ROAD_TRIPS -> "Roadtrips"
-            PLACES -> "Orte & Daten"
-        }
-        "es" -> when (this) {
-            OVERVIEW -> "Resumen"
-            FLIGHTS -> "Vuelos"
-            ROAD_TRIPS -> "Viajes"
-            PLACES -> "Lugares y datos"
-        }
-        "fr" -> when (this) {
-            OVERVIEW -> "Aperçu"
-            FLIGHTS -> "Vols"
-            ROAD_TRIPS -> "Voyages"
-            PLACES -> "Lieux et données"
-        }
-        "it" -> when (this) {
-            OVERVIEW -> "Panoramica"
-            FLIGHTS -> "Voli"
-            ROAD_TRIPS -> "Viaggi"
-            PLACES -> "Luoghi e dati"
-        }
-        "pt" -> when (this) {
-            OVERVIEW -> "Visão geral"
-            FLIGHTS -> "Voos"
-            ROAD_TRIPS -> "Viagens"
-            PLACES -> "Lugares e dados"
-        }
-        else -> when (this) {
-            OVERVIEW -> "Overview"
-            FLIGHTS -> "Flights"
-            ROAD_TRIPS -> "Road trips"
-            PLACES -> "Places & data"
-        }
-    }
+private enum class AppDestination(val glyph: String, val labelKey: String) {
+    OVERVIEW("⌂", UiText.NAV_OVERVIEW),
+    FLIGHTS("✈", UiText.NAV_FLIGHTS),
+    ROAD_TRIPS("↗", UiText.NAV_ROAD_TRIPS),
+    PLACES("◎", UiText.NAV_PLACES);
 }
 
 @Composable
@@ -148,7 +103,14 @@ fun App(
     val preferences = remember { Settings() }
     var preferredLanguage by remember { mutableStateOf(preferences.getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM) }
     val displayLanguage = UiLanguages.fromCode(preferredLanguage, languageTag)
-    val uiStrings = remember(displayLanguage.code) { UiStrings(displayLanguage) }
+    var loadedLocaleVersion by remember { mutableStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(displayLanguage.code) {
+        if (!UiStrings.isLoaded(displayLanguage)) {
+            UiStrings.ensureLoaded(displayLanguage)
+            loadedLocaleVersion++
+        }
+    }
+    val uiStrings = remember(displayLanguage.code, loadedLocaleVersion) { UiStrings(displayLanguage) }
     val activeLanguageTag = if (preferredLanguage == UiLanguages.SYSTEM) {
         UiLanguages.supportedTagOrEnglish(languageTag)
     } else displayLanguage.tag
@@ -572,7 +534,7 @@ fun App(
                                     selected = selectedDestination == destination,
                                     onClick = { selectedDestination = destination },
                                     icon = { Text(destination.glyph, style = MaterialTheme.typography.titleLarge) },
-                                    label = { Text(destination.label(activeLanguageTag)) },
+                                    label = { Text(strings.text(destination.labelKey)) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                 )
@@ -794,7 +756,7 @@ fun App(
                                         selected = selectedDestination == destination,
                                         onClick = { selectedDestination = destination },
                                         icon = { Text(destination.glyph, style = MaterialTheme.typography.titleMedium) },
-                                        label = { Text(destination.label(activeLanguageTag), maxLines = 1) },
+                                        label = { Text(strings.text(destination.labelKey), maxLines = 1) },
                                         alwaysShowLabel = true,
                                         modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                     )

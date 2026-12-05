@@ -218,4 +218,23 @@ class CountryCategoryRulesTest {
         assertTrue("CROWN_DEPENDENCY" in CountryCategoryRules.categoryCodes("IM"))
     }
 
+    @Test
+    fun `country classification properties and special territory rules json are valid externalized catalogue files`() {
+        val propsText = requireNotNull(javaClass.classLoader.getResource("catalogue/country-classifications.properties"))
+            .readText(Charsets.UTF_8)
+        val parsedProps = io.tripventory.shared.resources.Utf8Properties.parseStrict(propsText)
+        assertTrue(parsedProps.containsKey("un.non_member.iso2"))
+        assertTrue(parsedProps.containsKey("dependent.iso2"))
+
+        val rulesText = requireNotNull(javaClass.classLoader.getResource("catalogue/special-territory-rules.json"))
+            .readText(Charsets.UTF_8)
+        val root = tools.jackson.module.kotlin.jacksonObjectMapper().readTree(rulesText)
+        assertEquals(1, root.get("schemaVersion").asInt())
+        val rules = root.get("rules")
+        assertTrue(rules.isArray && rules.size() >= 21, "Expected all curated special territory attribution rules")
+        rules.forEach { rule ->
+            assertTrue(rule.get("territoryKey").asText().isNotBlank())
+            assertTrue(rule.get("countryAlpha2").asText().length == 2)
+        }
+    }
 }
