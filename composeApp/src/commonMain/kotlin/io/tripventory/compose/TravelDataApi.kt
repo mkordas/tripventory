@@ -32,6 +32,7 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.TopSightsProgressDto
 import io.tripventory.shared.api.VisitEpisodeDto
+import io.tripventory.shared.api.VisitTimelineEntryDto
 import kotlinx.serialization.json.Json
 
 interface TravelDataApi {
@@ -44,6 +45,7 @@ interface TravelDataApi {
     suspend fun topSightsProgress(): TopSightsProgressDto
     suspend fun listTopSights(): List<SightCatalogItemDto>
     suspend fun listVisits(): List<VisitEpisodeDto>
+    suspend fun listVisitTimeline(): List<VisitTimelineEntryDto>
     suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto
     suspend fun listCollections(): List<CollectionDto>
     suspend fun createCollection(request: CreateCollectionRequestDto): CollectionDto
@@ -101,6 +103,10 @@ class KtorTravelDataApi(
     }
 
     override suspend fun listVisits(): List<VisitEpisodeDto> = call { token -> http.get("$baseUrl/api/v1/visits") { auth(token) }.body() }
+
+    override suspend fun listVisitTimeline(): List<VisitTimelineEntryDto> = call { token ->
+        http.get("$baseUrl/api/v1/visits/timeline") { auth(token) }.body()
+    }
 
     override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto = call { token ->
         http.post("$baseUrl/api/v1/visits") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()

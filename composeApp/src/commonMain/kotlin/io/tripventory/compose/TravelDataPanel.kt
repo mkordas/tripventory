@@ -41,6 +41,7 @@ import io.tripventory.shared.api.CsvReviewRequestDto
 import io.tripventory.shared.api.CsvRowDecisionDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.VisitEpisodeDto
+import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.OfflineOutbox
 import kotlinx.serialization.encodeToString
 import io.tripventory.shared.offline.OfflineReadCache
@@ -236,6 +237,9 @@ private fun VisitHistoryCard(
     var visits by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())).orEmpty())
     }
+    var timeline by remember(accountNamespace) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty())
+    }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(strings.language.code) { message = null }
@@ -248,7 +252,13 @@ private fun VisitHistoryCard(
             }
             .onFailure { if (visits.isEmpty()) message = strings.text(UiText.LOAD_VISITS_FAILED) }
     }
-    LaunchedEffect(api, active) { if (active) refreshVisits() }
+    suspend fun refreshTimeline() {
+        runCatching { api.listVisitTimeline() }.onSuccess {
+            timeline = it
+            readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
+        }.onFailure { if (timeline.isEmpty()) message = strings.text(UiText.LOAD_VISITS_FAILED) }
+    }
+    LaunchedEffect(api, active) { if (active) { refreshVisits(); refreshTimeline() } }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -309,7 +319,7 @@ private fun VisitHistoryCard(
                             runCatching { api.createVisit(request) }
                                 .onSuccess {
                                     message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiText.VISIT_SAVED_PARENT) else strings.text(UiText.VISIT_SAVED)
-                                    selected = null; query = ""; places = emptyList(); refreshVisits()
+                                    selected = null; query = ""; places = emptyList(); refreshVisits(); refreshTimeline()
                                 }
                                 .onFailure { error ->
                                     val statusCode = (error as? ApiCallException)?.statusCode
@@ -335,16 +345,29 @@ private fun VisitHistoryCard(
                 ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
-            Text(strings.text(UiText.VISITS_COUNT, visits.size), fontWeight = FontWeight.SemiBold)
-            visits.take(12).forEach { visit ->
-                val start = visit.startsOn
-                val end = visit.endsOn
-                val dateSummary = if (start != null && end != null) {
-                    "${strings.date(start)} – ${strings.date(end)}"
-                } else {
-                    strings.text(UiText.UNKNOWN_DATE)
+            Text(strings.text(UiText.VISITS_COUNT, timeline.size), fontWeight = FontWeight.SemiBold)
+            timeline.take(50).forEach { entry ->
+                val dateSummary = if (entry.startsOn != null && entry.endsOn != null) {
+                    if (entry.startsOn == entry.endsOn) strings.date(entry.startsOn)
+                    else "\${strings.date(entry.startsOn)} – \${strings.date(entry.endsOn)}"
+                } else strings.text(UiText.UNKNOWN_DATE)
+                val eventLabel = when (entry.eventType) {
+                    "TRANSPORT_STOP" -> if (strings.language.code == "pl") "Zapisany postój" else "Saved transport stop"
+                    else -> if (strings.language.code == "pl") "Wizyta" else "Visit"
                 }
-                Text("${visit.placeName} · ${localizedDatePrecision(strings, visit.precision)}: $dateSummary · ${localizedVisitSource(strings, visit.source)}", style = MaterialTheme.typography.bodySmall)
+                val activity = entry.relatedActivityTitle?.let { " · $it" }.orEmpty()
+                val mode = entry.travelMode?.let { " · $it" }.orEmpty()
+                val ordinal = entry.stopOrdinal?.let { " · #\${it + 1}" }.orEmpty()
+                Text(
+                    "$eventLabel · \${entry.placeName} · $dateSummary$activity$mode$ordinal",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.testTag("visit-timeline-entry-\${entry.id}")
+                )
+                Text(
+                    "\${entry.source} · \${entry.confidence}" + (entry.notes?.takeIf(String::isNotBlank)?.let { " · $it" } ?: ""),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

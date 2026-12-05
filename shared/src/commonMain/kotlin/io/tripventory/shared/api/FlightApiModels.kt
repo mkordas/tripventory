@@ -326,6 +326,24 @@ data class VisitEpisodeDto(
 )
 
 @Serializable
+data class VisitTimelineEntryDto(
+    val id: String,
+    val eventType: String,
+    val activityId: String,
+    val geoEntityId: String,
+    val placeName: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
+    val precision: String,
+    val source: String,
+    val confidence: String,
+    val notes: String? = null,
+    val relatedActivityTitle: String? = null,
+    val travelMode: String? = null,
+    val stopOrdinal: Int? = null
+)
+
+@Serializable
 data class CreateVisitRequestDto(
     val geoEntityId: String,
     val precision: String,
