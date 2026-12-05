@@ -40,6 +40,7 @@ import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvReviewRequestDto
 import io.tripventory.shared.api.CsvRowDecisionDto
 import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.OfflineOutbox
 import kotlinx.serialization.encodeToString
@@ -234,7 +235,41 @@ private fun VisitHistoryCard(
     var stayGroupId by remember { mutableStateOf(newUuid()) }
     var showAdvanced by remember { mutableStateOf(false) }
     var timeline by remember(accountNamespace) {
-        mutableStateOf(readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty())
+        val cachedTimeline = readCache.load(
+            OfflineReadCache.KEY_VISIT_TIMELINE,
+            ListSerializer(VisitTimelineEntryDto.serializer())
+        )
+        if (cachedTimeline != null) {
+            mutableStateOf(cachedTimeline)
+        } else {
+            // Preserve visit history for users upgrading from versions that only cached KEY_VISITS.
+            val migratedVisits = readCache.load(
+                OfflineReadCache.KEY_VISITS,
+                ListSerializer(VisitEpisodeDto.serializer())
+            ).orEmpty().map { visit ->
+                VisitTimelineEntryDto(
+                    id = "visit:${visit.id}",
+                    eventType = "VISIT",
+                    activityId = visit.activityId,
+                    geoEntityId = visit.geoEntityId,
+                    placeName = visit.placeName,
+                    startsOn = visit.startsOn,
+                    endsOn = visit.endsOn,
+                    precision = visit.precision,
+                    source = visit.source,
+                    confidence = if (visit.source == "DERIVED_PROPAGATION") "DERIVED_EXPLICIT_RULE" else "USER_RECORDED",
+                    notes = visit.notes
+                )
+            }
+            if (migratedVisits.isNotEmpty()) {
+                readCache.save(
+                    OfflineReadCache.KEY_VISIT_TIMELINE,
+                    ListSerializer(VisitTimelineEntryDto.serializer()),
+                    migratedVisits
+                )
+            }
+            mutableStateOf(migratedVisits)
+        }
     }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -337,10 +372,13 @@ private fun VisitHistoryCard(
             timeline.take(50).forEach { entry ->
                 val startsOn = entry.startsOn
                 val endsOn = entry.endsOn
-                val dateSummary = if (startsOn != null && endsOn != null) {
-                    if (startsOn == endsOn) strings.date(startsOn)
-                    else "${strings.date(startsOn)} – ${strings.date(endsOn)}"
-                } else strings.text(UiText.UNKNOWN_DATE)
+                val dateSummary = when {
+                    startsOn != null && endsOn != null && startsOn == endsOn -> strings.date(startsOn)
+                    startsOn != null && endsOn != null -> "${strings.date(startsOn)} – ${strings.date(endsOn)}"
+                    startsOn != null -> strings.date(startsOn)
+                    endsOn != null -> strings.date(endsOn)
+                    else -> strings.text(UiText.UNKNOWN_DATE)
+                }
                 val eventLabel = when (entry.eventType) {
                     "TRANSPORT_STOP" -> if (strings.language.code == "pl") "Zapisany postój" else "Saved transport stop"
                     else -> if (strings.language.code == "pl") "Wizyta" else "Visit"
