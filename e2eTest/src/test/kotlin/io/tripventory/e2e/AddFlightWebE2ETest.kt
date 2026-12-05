@@ -316,7 +316,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save visit")).clickCompose()
         page.getByText("Visit saved").waitFor()
-        page.getByText("Paris · Exact day: November 10, 2025 – November 10, 2025").waitFor()
+        page.getByText("Visit · Paris · November 10, 2025 · Exact day", Page.GetByTextOptions().setExact(true)).waitFor()
 
         page.selectPlacesTab("Collections")
         page.getByText("Places I loved · 1/1 visited").waitFor()

@@ -62,6 +62,7 @@ class OfflineReadCache(
         const val KEY_COUNTRIES_PROGRESS = "countries_progress"
         const val KEY_TOP_SIGHTS = "top_sights"
         const val KEY_VISITS = "visits"
+        const val KEY_VISIT_TIMELINE = "visit_timeline"
         const val KEY_COLLECTIONS = "collections"
         const val KEY_ROAD_TRIPS = "road_trips"
     }

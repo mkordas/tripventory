@@ -3,6 +3,7 @@ package io.tripventory.visits.api
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
+import io.tripventory.visits.application.VisitTimelineService
 import io.tripventory.visits.domain.VisitDatePrecision
 import io.tripventory.visits.domain.VisitSource
 import jakarta.validation.Valid
@@ -20,7 +21,7 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/visits")
-class VisitController(private val visits: VisitEpisodeService, private val currentUser: CurrentUserProvider) {
+class VisitController(private val visits: VisitEpisodeService, private val timeline: VisitTimelineService, private val currentUser: CurrentUserProvider) {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun create(
@@ -36,6 +37,10 @@ class VisitController(private val visits: VisitEpisodeService, private val curre
     @GetMapping
     fun list(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
         visits.list(currentUser.requireUserId()).map { it.toResponse(visits.placeName(it.geoEntityId, acceptLanguage ?: "en")) }
+
+    @GetMapping("/timeline")
+    fun timeline(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
+        timeline.list(currentUser.requireUserId(), acceptLanguage ?: "en")
 }
 
 data class CreateVisitRequest(
