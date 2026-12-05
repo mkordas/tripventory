@@ -811,6 +811,35 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals(200, emptyHistory.statusCode(), emptyHistory.body())
         assertEquals(0, tools.jackson.databind.ObjectMapper().readTree(emptyHistory.body()).size())
 
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
+        val foreignFlightId = UUID.randomUUID()
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+               SELECT ?, ?, 'FLIGHT', 'PLANNED', scheduled_departure_at, scheduled_arrival_at
+                 FROM flight_activity WHERE activity_id = ?""".trimIndent(),
+            foreignFlightId, otherUser, UUID.fromString(flightId)
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(
+                   activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                   marketing_carrier_code, operating_carrier_code, origin_airport_id, destination_airport_id,
+                   scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                   scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, aircraft_type_code
+               )
+               SELECT ?, ?, provider_code, 'foreign:' || provider_candidate_id, flight_number,
+                      marketing_carrier_code, operating_carrier_code, origin_airport_id, destination_airport_id,
+                      scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                      scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, aircraft_type_code
+                 FROM flight_activity WHERE activity_id = ?""".trimIndent(),
+            foreignFlightId, otherUser, UUID.fromString(flightId)
+        )
+        jdbc.update(
+            "INSERT INTO flight_change_audit(id, user_id, activity_id, change_source, changed_fields, previous_values, new_values) " +
+                "VALUES (?, ?, ?, 'MANUAL_USER', jsonb_build_array('status'), jsonb_build_object('status','PLANNED'), jsonb_build_object('status','COMPLETED'))",
+            UUID.randomUUID(), otherUser, foreignFlightId
+        )
+        assertEquals(404, get("/api/v1/flights/$foreignFlightId/history").statusCode())
+
         val completed = postPatch("/api/v1/flights/$flightId", """{
           "expectedVersion":0,"status":"COMPLETED",
           "actualDeparture":{"localDateTime":"2027-06-15T06:35:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
