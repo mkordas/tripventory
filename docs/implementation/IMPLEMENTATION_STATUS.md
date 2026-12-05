@@ -36,6 +36,7 @@ This section distinguishes shipped foundations from long-term product pillars. "
 - Freemium packaging and pricing (not yet decided).
 
 ### Potential policy/architecture drift to watch
+- The current backend transport-capture implementation still has legacy road-specific internal identifiers. Product-facing documentation now uses the neutral "transport activity" concept; a data-preserving package/API/storage rename is tracked separately in TV-096.
 - Do not let the current transport-capture persistence model turn into a mandatory parent `Trip` for unrelated activities. It is acceptable as a specialized aggregate for one transport activity; flights and independent visits must remain recordable without it.
 - Do not treat the current user-owned collections as a substitute for the global curated catalogue. Canonical place identity and collection membership are separate concepts.
 - Do not treat the offline outbox as completion of offline-first browsing and local data access.
