@@ -319,7 +319,8 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Top Sights Collection").waitFor()
         page.locator("#home-sights-progress").waitFor()
-        assertEquals("1 / 15 visited", page.locator("#home-sights-progress").textContent()?.trim())
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#home-sights-progress"))
+            .hasText("1 / 15 visited")
         page.getByText("Colosseum").first().waitFor()
 
         page.locator("#home-sights-browse-all").clickCompose()
@@ -649,7 +650,10 @@ private fun Locator.containsActiveElement(): Boolean =
             }
         }
         targetPage.onRequestFailed { request ->
-            if (request.url().contains("/api/")) {
+            // Superseded in-flight GETs are cancelled by the app on purpose (coroutine cancellation); they are not failures.
+            val supersededRead = request.method() == "GET" &&
+                (request.failure() == "net::ERR_ABORTED" || request.failure() == "Load request cancelled")
+            if (request.url().contains("/api/") && !supersededRead) {
                 val detail = "${request.method()} ${request.url()}: ${request.failure()}"
                 failedApiRequests += detail
                 Files.writeString(artifacts.resolve("failed-api-requests.log"), detail + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)

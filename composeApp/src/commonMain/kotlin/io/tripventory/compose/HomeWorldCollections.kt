@@ -41,6 +41,9 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.builtins.ListSerializer
 
 @Composable
@@ -68,8 +71,12 @@ internal fun HomeWorldCollections(
 
     LaunchedEffect(api, accountNamespace, languageTag, refreshKey, retryTick) {
         loading = true
-        val countriesResult = runCatching { api.countriesProgress() }
-        val sightsResult = runCatching { api.listTopSights() }
+        // Fetch in parallel; a superseded effect run must cancel cleanly instead of being recorded as a failure.
+        val (countriesResult, sightsResult) = coroutineScope {
+            val countriesCall = async { cancellableRunCatching { api.countriesProgress() } }
+            val sightsCall = async { cancellableRunCatching { api.listTopSights() } }
+            countriesCall.await() to sightsCall.await()
+        }
         countriesResult.onSuccess {
             countries = it
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
@@ -324,3 +331,13 @@ private fun SightCatalogDialogRow(
         }
     }
 }
+
+/** Like [runCatching] but never swallows coroutine cancellation. */
+internal inline fun <T> cancellableRunCatching(block: () -> T): Result<T> =
+    try {
+        Result.success(block())
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (error: Throwable) {
+        Result.failure(error)
+    }

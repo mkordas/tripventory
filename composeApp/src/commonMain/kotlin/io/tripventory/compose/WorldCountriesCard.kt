@@ -95,7 +95,7 @@ internal fun WorldCountriesCard(
 
     suspend fun reload() {
         loading = progress == null
-        runCatching { api.countriesProgress() }
+        cancellableRunCatching { api.countriesProgress() }
             .onSuccess {
                 progress = it
                 readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
