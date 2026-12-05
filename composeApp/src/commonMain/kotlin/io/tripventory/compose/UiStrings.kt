@@ -327,6 +327,24 @@ object UiText {
     const val FLIGHT_STATS_PARTIAL_NOTE = "flight.stats.partial_note"
     const val FLIGHT_STATS_METHODOLOGY_TOGGLE = "flight.stats.methodology_toggle"
     const val FLIGHT_STATS_METHODOLOGY_DETAIL = "flight.stats.methodology_detail"
+    const val FLIGHT_TIMELINE_TITLE = "flight.timeline.title"
+    const val FLIGHT_TIMELINE_SUBTITLE = "flight.timeline.subtitle"
+    const val FLIGHT_TIMELINE_FILTER_YEAR = "flight.timeline.filter.year"
+    const val FLIGHT_TIMELINE_FILTER_AIRLINE = "flight.timeline.filter.airline"
+    const val FLIGHT_TIMELINE_FILTER_AIRPORT = "flight.timeline.filter.airport"
+    const val FLIGHT_TIMELINE_FILTER_STATUS = "flight.timeline.filter.status"
+    const val FLIGHT_TIMELINE_FILTER_ALL = "flight.timeline.filter.all"
+    const val FLIGHT_TIMELINE_CLEAR_FILTERS = "flight.timeline.filter.clear"
+    const val FLIGHT_TIMELINE_EMPTY = "flight.timeline.empty"
+    const val FLIGHT_TIMELINE_EMPTY_FILTERED = "flight.timeline.empty_filtered"
+    const val FLIGHT_TIMELINE_LOAD_MORE = "flight.timeline.load_more"
+    const val FLIGHT_TIMELINE_COUNT_SUMMARY = "flight.timeline.count_summary"
+    const val FLIGHT_TIMELINE_PROVENANCE_SCHEDULE = "flight.timeline.provenance.schedule"
+    const val FLIGHT_TIMELINE_PROVENANCE_ACTUAL = "flight.timeline.provenance.actual"
+    const val FLIGHT_TIMELINE_DIVERTED_TO = "flight.timeline.diverted_to"
+    const val FLIGHT_TIMELINE_ACTUAL_LABEL = "flight.timeline.actual_label"
+    const val FLIGHT_TIMELINE_SCHEDULED_LABEL = "flight.timeline.scheduled_label"
+    const val FLIGHT_TIMELINE_ERROR = "flight.timeline.error"
 }
 
 /**
@@ -681,7 +699,25 @@ class UiStrings(val language: UiLanguage) {
             UiText.FLIGHT_STATS_RETRY to "Retry",
             UiText.FLIGHT_STATS_PARTIAL_NOTE to "Partial estimate: {0} flight segment(s) are missing canonical airport coordinates.",
             UiText.FLIGHT_STATS_METHODOLOGY_TOGGLE to "Distance methodology",
-            UiText.FLIGHT_STATS_METHODOLOGY_DETAIL to "Airport-to-airport great-circle estimate (Haversine, R = 6,371.0 km), not actual flown GPS distance. Calendar year {0} uses effective departure time in {1}."
+            UiText.FLIGHT_STATS_METHODOLOGY_DETAIL to "Airport-to-airport great-circle estimate (Haversine, R = 6,371.0 km), not actual flown GPS distance. Calendar year {0} uses effective departure time in {1}.",
+            UiText.FLIGHT_TIMELINE_TITLE to "Flight history timeline",
+            UiText.FLIGHT_TIMELINE_SUBTITLE to "Chronological flight segments grouped by local departure date",
+            UiText.FLIGHT_TIMELINE_FILTER_YEAR to "Year",
+            UiText.FLIGHT_TIMELINE_FILTER_AIRLINE to "Airline",
+            UiText.FLIGHT_TIMELINE_FILTER_AIRPORT to "Airport",
+            UiText.FLIGHT_TIMELINE_FILTER_STATUS to "Status",
+            UiText.FLIGHT_TIMELINE_FILTER_ALL to "All",
+            UiText.FLIGHT_TIMELINE_CLEAR_FILTERS to "Clear filters",
+            UiText.FLIGHT_TIMELINE_EMPTY to "No flights in your history yet.",
+            UiText.FLIGHT_TIMELINE_EMPTY_FILTERED to "No flights match the selected filters.",
+            UiText.FLIGHT_TIMELINE_LOAD_MORE to "Load more flights",
+            UiText.FLIGHT_TIMELINE_COUNT_SUMMARY to "Showing {0} of {1} flight(s)",
+            UiText.FLIGHT_TIMELINE_PROVENANCE_SCHEDULE to "Schedule source: {0}",
+            UiText.FLIGHT_TIMELINE_PROVENANCE_ACTUAL to "Actuals: {0}",
+            UiText.FLIGHT_TIMELINE_DIVERTED_TO to "Diverted to {0}",
+            UiText.FLIGHT_TIMELINE_ACTUAL_LABEL to "Actual",
+            UiText.FLIGHT_TIMELINE_SCHEDULED_LABEL to "Scheduled",
+            UiText.FLIGHT_TIMELINE_ERROR to "Could not load flight timeline."
         )
 
         private val POLISH = mapOf(
@@ -1945,10 +1981,134 @@ class UiStrings(val language: UiLanguage) {
             )
         )
 
+        private val FLIGHT_TIMELINE_TRANSLATIONS: Map<String, Map<String, String>> = mapOf(
+            "pl" to mapOf(
+                UiText.FLIGHT_TIMELINE_TITLE to "Oś czasu historii lotów",
+                UiText.FLIGHT_TIMELINE_SUBTITLE to "Chronologiczne odcinki lotów pogrupowane według lokalnej daty wylotu",
+                UiText.FLIGHT_TIMELINE_FILTER_YEAR to "Rok",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRLINE to "Linia",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRPORT to "Lotnisko",
+                UiText.FLIGHT_TIMELINE_FILTER_STATUS to "Status",
+                UiText.FLIGHT_TIMELINE_FILTER_ALL to "Wszystkie",
+                UiText.FLIGHT_TIMELINE_CLEAR_FILTERS to "Wyczyść filtry",
+                UiText.FLIGHT_TIMELINE_EMPTY to "Brak lotów w historii.",
+                UiText.FLIGHT_TIMELINE_EMPTY_FILTERED to "Brak lotów pasujących do wybranych filtrów.",
+                UiText.FLIGHT_TIMELINE_LOAD_MORE to "Wczytaj więcej lotów",
+                UiText.FLIGHT_TIMELINE_COUNT_SUMMARY to "Wyświetlono {0} z {1} lotów",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_SCHEDULE to "Źródło rozkładu: {0}",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_ACTUAL to "Dane faktyczne: {0}",
+                UiText.FLIGHT_TIMELINE_DIVERTED_TO to "Przekierowano do {0}",
+                UiText.FLIGHT_TIMELINE_ACTUAL_LABEL to "Faktycznie",
+                UiText.FLIGHT_TIMELINE_SCHEDULED_LABEL to "Planowo",
+                UiText.FLIGHT_TIMELINE_ERROR to "Nie udało się wczytać osi czasu lotów."
+            ),
+            "de" to mapOf(
+                UiText.FLIGHT_TIMELINE_TITLE to "Flugchronik",
+                UiText.FLIGHT_TIMELINE_SUBTITLE to "Chronologische Flugsegmente gruppiert nach lokalem Abflugdatum",
+                UiText.FLIGHT_TIMELINE_FILTER_YEAR to "Jahr",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRLINE to "Airline",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRPORT to "Flughafen",
+                UiText.FLIGHT_TIMELINE_FILTER_STATUS to "Status",
+                UiText.FLIGHT_TIMELINE_FILTER_ALL to "Alle",
+                UiText.FLIGHT_TIMELINE_CLEAR_FILTERS to "Filter zurücksetzen",
+                UiText.FLIGHT_TIMELINE_EMPTY to "Noch keine Flüge in deinem Verlauf.",
+                UiText.FLIGHT_TIMELINE_EMPTY_FILTERED to "Keine Flüge entsprechen den ausgewählten Filtern.",
+                UiText.FLIGHT_TIMELINE_LOAD_MORE to "Weitere Flüge laden",
+                UiText.FLIGHT_TIMELINE_COUNT_SUMMARY to "{0} von {1} Flug/Flügen angezeigt",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_SCHEDULE to "Flugplanquelle: {0}",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_ACTUAL to "Tatsächlich: {0}",
+                UiText.FLIGHT_TIMELINE_DIVERTED_TO to "Umgeleitet nach {0}",
+                UiText.FLIGHT_TIMELINE_ACTUAL_LABEL to "Tatsächlich",
+                UiText.FLIGHT_TIMELINE_SCHEDULED_LABEL to "Geplant",
+                UiText.FLIGHT_TIMELINE_ERROR to "Flugchronik konnte nicht geladen werden."
+            ),
+            "es" to mapOf(
+                UiText.FLIGHT_TIMELINE_TITLE to "Cronología de vuelos",
+                UiText.FLIGHT_TIMELINE_SUBTITLE to "Segmentos cronológicos agrupados por fecha local de salida",
+                UiText.FLIGHT_TIMELINE_FILTER_YEAR to "Año",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRLINE to "Aerolínea",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRPORT to "Aeropuerto",
+                UiText.FLIGHT_TIMELINE_FILTER_STATUS to "Estado",
+                UiText.FLIGHT_TIMELINE_FILTER_ALL to "Todos",
+                UiText.FLIGHT_TIMELINE_CLEAR_FILTERS to "Limpiar filtros",
+                UiText.FLIGHT_TIMELINE_EMPTY to "Aún no hay vuelos en tu historial.",
+                UiText.FLIGHT_TIMELINE_EMPTY_FILTERED to "Ningún vuelo coincide con los filtros seleccionados.",
+                UiText.FLIGHT_TIMELINE_LOAD_MORE to "Cargar más vuelos",
+                UiText.FLIGHT_TIMELINE_COUNT_SUMMARY to "Mostrando {0} de {1} vuelo(s)",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_SCHEDULE to "Fuente del horario: {0}",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_ACTUAL to "Datos reales: {0}",
+                UiText.FLIGHT_TIMELINE_DIVERTED_TO to "Desviado a {0}",
+                UiText.FLIGHT_TIMELINE_ACTUAL_LABEL to "Real",
+                UiText.FLIGHT_TIMELINE_SCHEDULED_LABEL to "Programado",
+                UiText.FLIGHT_TIMELINE_ERROR to "No se pudo cargar la cronología de vuelos."
+            ),
+            "fr" to mapOf(
+                UiText.FLIGHT_TIMELINE_TITLE to "Chronologie des vols",
+                UiText.FLIGHT_TIMELINE_SUBTITLE to "Segments chronologiques regroupés par date locale de départ",
+                UiText.FLIGHT_TIMELINE_FILTER_YEAR to "Année",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRLINE to "Compagnie",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRPORT to "Aéroport",
+                UiText.FLIGHT_TIMELINE_FILTER_STATUS to "Statut",
+                UiText.FLIGHT_TIMELINE_FILTER_ALL to "Tous",
+                UiText.FLIGHT_TIMELINE_CLEAR_FILTERS to "Effacer les filtres",
+                UiText.FLIGHT_TIMELINE_EMPTY to "Aucun vol dans votre historique pour le moment.",
+                UiText.FLIGHT_TIMELINE_EMPTY_FILTERED to "Aucun vol ne correspond aux filtres sélectionnés.",
+                UiText.FLIGHT_TIMELINE_LOAD_MORE to "Charger plus de vols",
+                UiText.FLIGHT_TIMELINE_COUNT_SUMMARY to "Affichage de {0} sur {1} vol(s)",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_SCHEDULE to "Source horaire : {0}",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_ACTUAL to "Données réelles : {0}",
+                UiText.FLIGHT_TIMELINE_DIVERTED_TO to "Dérouté vers {0}",
+                UiText.FLIGHT_TIMELINE_ACTUAL_LABEL to "Réel",
+                UiText.FLIGHT_TIMELINE_SCHEDULED_LABEL to "Prévu",
+                UiText.FLIGHT_TIMELINE_ERROR to "Impossible de charger la chronologie des vols."
+            ),
+            "it" to mapOf(
+                UiText.FLIGHT_TIMELINE_TITLE to "Cronologia dei voli",
+                UiText.FLIGHT_TIMELINE_SUBTITLE to "Tratte cronologiche raggruppate per data locale di partenza",
+                UiText.FLIGHT_TIMELINE_FILTER_YEAR to "Anno",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRLINE to "Compagnia",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRPORT to "Aeroporto",
+                UiText.FLIGHT_TIMELINE_FILTER_STATUS to "Stato",
+                UiText.FLIGHT_TIMELINE_FILTER_ALL to "Tutti",
+                UiText.FLIGHT_TIMELINE_CLEAR_FILTERS to "Cancella filtri",
+                UiText.FLIGHT_TIMELINE_EMPTY to "Nessun volo nella tua cronologia.",
+                UiText.FLIGHT_TIMELINE_EMPTY_FILTERED to "Nessun volo corrisponde ai filtri selezionati.",
+                UiText.FLIGHT_TIMELINE_LOAD_MORE to "Carica altri voli",
+                UiText.FLIGHT_TIMELINE_COUNT_SUMMARY to "Visualizzati {0} di {1} volo/i",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_SCHEDULE to "Fonte orario: {0}",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_ACTUAL to "Dati effettivi: {0}",
+                UiText.FLIGHT_TIMELINE_DIVERTED_TO to "Dirottato a {0}",
+                UiText.FLIGHT_TIMELINE_ACTUAL_LABEL to "Effettivo",
+                UiText.FLIGHT_TIMELINE_SCHEDULED_LABEL to "Programmato",
+                UiText.FLIGHT_TIMELINE_ERROR to "Impossibile caricare la cronologia dei voli."
+            ),
+            "pt" to mapOf(
+                UiText.FLIGHT_TIMELINE_TITLE to "Linha do tempo de voos",
+                UiText.FLIGHT_TIMELINE_SUBTITLE to "Trechos cronológicos agrupados pela data local de partida",
+                UiText.FLIGHT_TIMELINE_FILTER_YEAR to "Ano",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRLINE to "Companhia",
+                UiText.FLIGHT_TIMELINE_FILTER_AIRPORT to "Aeroporto",
+                UiText.FLIGHT_TIMELINE_FILTER_STATUS to "Status",
+                UiText.FLIGHT_TIMELINE_FILTER_ALL to "Todos",
+                UiText.FLIGHT_TIMELINE_CLEAR_FILTERS to "Limpar filtros",
+                UiText.FLIGHT_TIMELINE_EMPTY to "Nenhum voo no seu histórico ainda.",
+                UiText.FLIGHT_TIMELINE_EMPTY_FILTERED to "Nenhum voo corresponde aos filtros selecionados.",
+                UiText.FLIGHT_TIMELINE_LOAD_MORE to "Carregar mais voos",
+                UiText.FLIGHT_TIMELINE_COUNT_SUMMARY to "Mostrando {0} de {1} voo(s)",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_SCHEDULE to "Fonte do horário: {0}",
+                UiText.FLIGHT_TIMELINE_PROVENANCE_ACTUAL to "Dados reais: {0}",
+                UiText.FLIGHT_TIMELINE_DIVERTED_TO to "Desviado para {0}",
+                UiText.FLIGHT_TIMELINE_ACTUAL_LABEL to "Real",
+                UiText.FLIGHT_TIMELINE_SCHEDULED_LABEL to "Previsto",
+                UiText.FLIGHT_TIMELINE_ERROR to "Não foi possível carregar a linha do tempo de voos."
+            )
+        )
+
         private val PACKS: Map<String, Map<String, String>> = mapOf("en" to ENGLISH) +
             LOCALIZED.mapValues { (locale, translations) ->
                 ENGLISH + translations + COUNTRY_TRANSLATIONS.getValue(locale) +
-                    COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale)
+                    COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale) +
+                    FLIGHT_TIMELINE_TRANSLATIONS.getValue(locale)
             }
 
 
@@ -1960,7 +2120,8 @@ class UiStrings(val language: UiLanguage) {
         init {
             LOCALIZED.forEach { (locale, translations) ->
                 val completeTranslations = translations + COUNTRY_TRANSLATIONS.getValue(locale) +
-                    COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale)
+                    COUNTRY_EXTRA_TRANSLATIONS.getValue(locale) + FLIGHT_STATS_TRANSLATIONS.getValue(locale) +
+                    FLIGHT_TIMELINE_TRANSLATIONS.getValue(locale)
                 check(completeTranslations.keys.containsAll(requiredKeys)) {
                     "Incomplete UI translation pack for $locale: ${requiredKeys - completeTranslations.keys}"
                 }

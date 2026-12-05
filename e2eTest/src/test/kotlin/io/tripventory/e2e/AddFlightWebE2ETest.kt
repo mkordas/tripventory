@@ -103,7 +103,7 @@ class AddFlightWebE2ETest {
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
 
         page.getByText("Flight TV1001 added to your travel log").waitFor()
-        page.getByText("Planned", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Planned", Page.GetByTextOptions().setExact(true)).first().waitFor()
         assertTrue(page.getByText("KRK → FRA").count() > 0)
     }
 
@@ -125,7 +125,7 @@ class AddFlightWebE2ETest {
         page.reload()
         page.getByText("My flights").waitFor()
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Planned", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Planned", Page.GetByTextOptions().setExact(true)).first().waitFor()
     }
 
     @Test
