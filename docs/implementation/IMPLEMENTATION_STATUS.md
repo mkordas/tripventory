@@ -68,6 +68,7 @@ This section distinguishes shipped foundations from long-term product pillars. "
 ### Flights and data ingestion
 
 - Airport autocomplete and flight candidate search by route + local departure date.
+- Searchable global airport directory (`/api/v1/airports/directory`) and canonical airport profile (`/api/v1/airports/{identifier}`) by IATA, ICAO or OurAirports identifier (`V20__airport_reference_enrichment.sql`), including sanitized external links, live NOAA AviationWeather METAR/TAF caching with negative backoff (`AirportWeatherService`), optional disabled-by-default AeroDataBox FIDS delay indicator (`AirportDelayIndexCalculator` excluding codeshares), and shared `AirportExplorerPanel` UI localized across all seven bundled packs. Historical/non-IATA airports are viewable in the airport explorer while remaining excluded from active flight-route search. See `docs/api/AIRPORT_INTELLIGENCE.md` and `docs/implementation/AIRPORT_INTELLIGENCE_VERIFICATION.md`.
 - Candidate selection creates one `PLANNED` user-owned flight segment with timeline conflict protection and deterministic idempotency.
 - AeroDataBox adapter is implemented with local airport time-zone validation, bounded retry/Retry-After handling, timeout, circuit breaker and Micrometer metrics. It is disabled by default and requires user-supplied provider credentials and an appropriate licence/plan.
 - Flight lifecycle supports planned, completed, cancelled, diverted and unconfirmed values. Actual times/aircraft/destination retain field provenance and change audit; manual corrections use optimistic versions.
@@ -131,12 +132,12 @@ This section distinguishes shipped foundations from long-term product pillars. "
 
 - Shared common tests: temporal boundaries, overlap semantics, property checks with fixed seeds and offline queue corruption behavior.
 - Shared JVM test: offline sync FIFO stops at conflicts and preserves later mutations.
-- Compose common/JVM tests: reducer transitions, Ktor MockEngine contracts and UI localization completeness, BCP-47 fallback, date/decimal formatting and interpolation for all seven shipped locales.
-- Backend unit tests: flight search/filter/sort/dedup, selection/idempotency/overlap, airport/time-zone validation and transport-activity capture rules.
-- PostGIS integration tests: OIDC identity and production JWT security, CORS, request correlation, flight search/selection/concurrency/lifecycle, CSV preview/commit/row limit, visit propagation/stay groups, collections, localized place search, historical transport-activity city stops counting towards country progress without duplicate visit episodes, historical transport-activity country aggregation and Haversine city-to-city distance, GPS retry/empty-session/ownership and sync mutation idempotency.
+- Compose common/JVM tests: reducer transitions, Ktor MockEngine contracts (flights and airport directory) and UI localization completeness, BCP-47 fallback, date/decimal formatting and interpolation for all seven shipped locales.
+- Backend unit tests: flight search/filter/sort/dedup, selection/idempotency/overlap, airport/time-zone validation, airport delay-index & NOAA weather service caching, AeroDataBox FIDS `MockRestServiceServer` contract, and transport-activity capture rules.
+- PostGIS integration tests: OIDC identity and production JWT security (including airport directory/profile endpoints), CORS, request correlation, flight search/selection/concurrency/lifecycle, airport directory/profile/OurAirports re-import (`V20`), CSV preview/commit/row limit, visit propagation/stay groups, collections, localized place search, historical transport-activity city stops counting towards country progress without duplicate visit episodes, historical transport-activity country aggregation and Haversine city-to-city distance, GPS retry/empty-session/ownership and sync mutation idempotency.
 - Android instrumentation: shared flight UI and transport-activity capture/retrospective controls.
 - XCUITest: shared Compose host launch.
-- Playwright: flight flow, page reload, retrospective transport-activity city order, no GPS control on web, CSV/visit/collection flow, conflicts, accessibility and mobile viewport.
+- Playwright: flight flow, airport directory search & profile flow, page reload, retrospective transport-activity city order, no GPS control on web, CSV/visit/collection flow, conflicts, accessibility and mobile viewport.
 
 ## External prerequisites / not complete end-to-end
 

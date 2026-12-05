@@ -54,7 +54,15 @@ tasks.register("verifyStaticDataPolicy") {
         "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
         "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
         "backend/src/main/resources/catalogue/country-classifications.properties",
-        "backend/src/main/resources/catalogue/special-territory-rules.json"
+        "backend/src/main/resources/catalogue/special-territory-rules.json",
+        "backend/src/main/resources/catalogue/top-sights.json",
+        "backend/src/main/resources/catalogue/sights-i18n/en.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/pl.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/de.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/es.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/fr.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/it.properties",
+        "backend/src/main/resources/catalogue/sights-i18n/pt.properties"
     ).map { layout.projectDirectory.file(it).asFile }
     val rootDir = layout.projectDirectory.asFile
 

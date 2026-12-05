@@ -98,7 +98,8 @@ fun App(
     api: FlightApi? = null,
     roadTripApi: RoadTripApi? = null,
     travelDataApi: TravelDataApi? = null,
-    locationRecorder: DeviceLocationRecorder? = null
+    locationRecorder: DeviceLocationRecorder? = null,
+    airportDirectoryApi: AirportDirectoryApi? = null
 ) {
     val preferences = remember { Settings() }
     var preferredLanguage by remember { mutableStateOf(preferences.getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM) }
@@ -123,6 +124,9 @@ fun App(
     }
     val activeTravelDataApi = travelDataApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorTravelDataApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    }
+    val activeAirportDirectoryApi = airportDirectoryApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+        KtorAirportDirectoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
     val strings = uiStrings
     val latestStrings by androidx.compose.runtime.rememberUpdatedState(strings)
@@ -218,6 +222,7 @@ fun App(
     var selectedRecapYear by remember { mutableStateOf<Int?>(null) }
     var flightTimelineState by remember { mutableStateOf(FlightTimelineUiState(loading = true)) }
     var selectedDestination by remember { mutableStateOf(AppDestination.FLIGHTS) }
+    var homeCollectionsRefreshTick by remember { mutableStateOf(0) }
     var originSearchJob by remember { mutableStateOf<Job?>(null) }
     var destinationSearchJob by remember { mutableStateOf<Job?>(null) }
     var flightSearchJob by remember { mutableStateOf<Job?>(null) }
@@ -505,6 +510,7 @@ fun App(
 
     androidx.compose.runtime.LaunchedEffect(selectedDestination, activeFlightApi, accountNamespace) {
         if (selectedDestination == AppDestination.OVERVIEW) {
+            homeCollectionsRefreshTick++
             loadDashboardSummary()
             loadFlightStatistics()
         }
@@ -605,6 +611,14 @@ fun App(
                                     refreshPendingMutations()
                                 }
                             }
+                        )
+                    }
+                    item {
+                        HomeWorldCollections(
+                            api = activeTravelDataApi,
+                            languageTag = activeLanguageTag,
+                            accountNamespace = accountNamespace,
+                            refreshKey = homeCollectionsRefreshTick
                         )
                     }
                 }
@@ -727,6 +741,7 @@ fun App(
                         }
                     )
                 }
+                item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS) {
                     item {

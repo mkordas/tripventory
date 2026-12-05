@@ -395,6 +395,51 @@ object UiText {
     const val NAV_FLIGHTS = "nav.flights"
     const val NAV_ROAD_TRIPS = "nav.road_trips"
     const val NAV_PLACES = "nav.places"
+    const val AIRPORT_INTELLIGENCE = "airport.intelligence"
+    const val AIRPORT_INTELLIGENCE_INTRO = "airport.intelligence_intro"
+    const val AIRPORT_QUERY = "airport.query"
+    const val AIRPORT_PROFILE = "airport.profile"
+    const val AIRPORT_MAP = "airport.map"
+    const val AIRPORT_WEBSITE = "airport.website"
+    const val AIRPORT_WIKIPEDIA = "airport.wikipedia"
+    const val AIRPORT_BACK = "airport.back"
+    const val AIRPORT_LOADING = "airport.loading"
+    const val AIRPORT_LOAD_FAILED = "airport.load_failed"
+    const val AIRPORT_WEATHER = "airport.weather"
+    const val AIRPORT_WEATHER_UNAVAILABLE = "airport.weather_unavailable"
+    const val AIRPORT_WIND = "airport.wind"
+    const val AIRPORT_VISIBILITY = "airport.visibility"
+    const val AIRPORT_OBSERVED = "airport.observed"
+    const val AIRPORT_DELAY_INDEX = "airport.delay_index"
+    const val AIRPORT_DELAY_LOW = "airport.delay_low"
+    const val AIRPORT_DELAY_MODERATE = "airport.delay_moderate"
+    const val AIRPORT_DELAY_HIGH = "airport.delay_high"
+    const val AIRPORT_DELAY_UNAVAILABLE = "airport.delay_unavailable"
+    const val AIRPORT_DELAY_SUMMARY = "airport.delay_summary"
+    const val AIRPORT_AVERAGE_DELAY = "airport.average_delay"
+    const val AIRPORT_FLIGHT_BOARD = "airport.flight_board"
+    const val AIRPORT_DEPARTURES = "airport.departures"
+    const val AIRPORT_ARRIVALS = "airport.arrivals"
+    const val AIRPORT_BOARD_UNAVAILABLE = "airport.board_unavailable"
+    const val AIRPORT_BOARD_EMPTY = "airport.board_empty"
+    const val AIRPORT_SOURCE_NOTE = "airport.source_note"
+    const val AIRPORT_TERMINAL = "airport.terminal"
+    const val AIRPORT_GATE = "airport.gate"
+    const val AIRPORT_UNKNOWN = "airport.unknown"
+    const val AIRPORT_STATUS_ACTIVE = "airport.status.active"
+    const val AIRPORT_STATUS_CLOSED = "airport.status.closed"
+    const val AIRPORT_STATUS_HISTORICAL = "airport.status.historical"
+    const val HOME_VISITED_COUNTRIES_TITLE = "home.visited_countries.title"
+    const val HOME_TOP_SIGHTS_TITLE = "home.top_sights.title"
+    const val HOME_SIGHTS_DIALOG_TITLE = "home.top_sights.dialog_title"
+    const val HOME_SIGHTS_PROGRESS = "home.top_sights.progress"
+    const val HOME_SIGHTS_BROWSE_ALL = "home.top_sights.browse_all"
+    const val HOME_SIGHTS_EMPTY = "home.top_sights.empty"
+    const val HOME_SIGHTS_FILTER_ALL = "home.top_sights.filter.all"
+    const val HOME_SIGHTS_FILTER_VISITED = "home.top_sights.filter.visited"
+    const val HOME_SIGHTS_CATEGORY_CULTURAL = "home.top_sights.category.cultural"
+    const val HOME_SIGHTS_CATEGORY_NATURAL = "home.top_sights.category.natural"
+    const val HOME_COLLECTIONS_ERROR = "home.collections.error"
 }
 
 /**
@@ -606,4 +651,11 @@ fun localizedLocationError(strings: UiStrings, error: DeviceLocationError): Stri
     DeviceLocationError.LOCATION_PERMISSION_REVOKED -> UiText.GPS_PERMISSION_REVOKED
     DeviceLocationError.GPS_PROVIDER_UNAVAILABLE -> UiText.GPS_PROVIDER_UNAVAILABLE
     DeviceLocationError.PLATFORM_ERROR -> UiText.GPS_NATIVE_ERROR
+})
+
+fun localizedAirportLifecycleStatus(strings: UiStrings, status: String): String = strings.text(when (status.uppercase()) {
+    "ACTIVE" -> UiText.AIRPORT_STATUS_ACTIVE
+    "CLOSED" -> UiText.AIRPORT_STATUS_CLOSED
+    "HISTORICAL" -> UiText.AIRPORT_STATUS_HISTORICAL
+    else -> UiText.AIRPORT_UNKNOWN
 })

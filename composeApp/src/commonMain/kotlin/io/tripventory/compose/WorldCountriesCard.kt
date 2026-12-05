@@ -379,7 +379,7 @@ private fun CountrySuggestionRow(item: CountryItemDto, selected: Boolean, onClic
 }
 
 @Composable
-private fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
+internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     val flagDescription = strings.text(UiText.COUNTRY_FLAG, item.name)
     val key = item.flagAssetKey ?: item.mapKey
