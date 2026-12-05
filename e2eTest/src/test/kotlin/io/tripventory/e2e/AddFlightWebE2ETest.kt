@@ -170,6 +170,8 @@ class AddFlightWebE2ETest {
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save as completed")).clickCompose()
         page.getByText("Flight correction saved").waitFor()
+        // The flight detail summary labels the corrected values with their source.
+        page.getByText("Source: Your correction").first().waitFor()
 
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("800.4 km").first().waitFor()

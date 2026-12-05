@@ -68,10 +68,11 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Tested for pagination, stable ordering and timezone boundaries.
 
 ### TV-037 - Flight detail and correction UX
-**PLANNED**
-- Show scheduled versus actual values, field provenance and correction audit.
-- Explicit corrections use optimistic versions; conflicts never overwrite newer edits.
-- Add backend concurrency and UI tests.
+**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
+- `GET /api/v1/flights/{id}` with scheduled vs actual values, per-field provenance and `manualCorrectionAt` (`docs/api/FLIGHT_DETAIL_AND_CORRECTION.md`); stale-version and concurrent-correction PostGIS integration tests (not run locally: no Docker; CI is the first run).
+- Shared Compose `FlightDetailSummary` on every saved-flight card: scheduled vs actual departure, arrival, aircraft and destination, the source of each actual value and the last manual correction, with the existing change-history panel below it. Pure row logic in `flightDetailRows` is covered by common tests; all 7 UI locales are translated.
+- A diverted arrival is labelled with the landing airport's catalogue zone (owner decision: zones come from the airport database) and its offset is validated against that zone; the UTC instant still comes from the explicit offset.
+- Not covered yet: Playwright E2E for the detail view and for the correction-conflict message.
 
 ### TV-038 - Additional flight CSV adapters
 **PLANNED**

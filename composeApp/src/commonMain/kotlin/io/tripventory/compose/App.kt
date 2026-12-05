@@ -964,6 +964,7 @@ private fun SavedFlightCard(
                 }
                 Text(localizedFlightStatus(strings, flight.status), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
             }
+            FlightDetailSummary(flight, strings)
             if (flight.status != "CANCELLED") {
                 OutlinedButton(onClick = { editing = !editing }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (editing) strings.text(UiText.ACTUAL_DETAILS_CLOSE) else strings.text(UiText.ACTUAL_DETAILS_OPEN))
@@ -1028,5 +1029,16 @@ private fun FlightActivityDto.toSavedOption() = SavedFlightOption(
     actualArrivalLocal = actualArrival?.localDateTime,
     actualArrivalOffset = actualArrival?.utcOffset,
     actualAircraftRegistration = actualAircraftRegistration,
-    actualDestinationIata = actualDestinationIata
+    actualDestinationIata = actualDestinationIata,
+    scheduledDepartureLocal = flight.scheduledDeparture.localDateTime,
+    scheduledArrivalLocal = flight.scheduledArrival.localDateTime,
+    scheduledDestinationIata = flight.destinationIata,
+    aircraftTypeCode = flight.aircraftTypeCode,
+    actualDepartureZone = actualDeparture?.timeZoneId,
+    actualArrivalZone = actualArrival?.timeZoneId,
+    departureSource = provenance.actualDeparture,
+    arrivalSource = provenance.actualArrival,
+    aircraftSource = provenance.aircraftRegistration,
+    destinationSource = provenance.actualDestination,
+    manualCorrectionAt = manualCorrectionAt
 )

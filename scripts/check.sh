@@ -2,7 +2,7 @@
 # Quiet, token-efficient Gradle test runner.
 # Usage: scripts/check.sh <module> [test-filter]
 #   scripts/check.sh backend '*Dashboard*'   -> :backend:test --tests '*Dashboard*'
-#   scripts/check.sh shared                  -> :shared:jvmTest (fast; Wasm/iOS targets are left to CI)
+#   scripts/check.sh shared|composeApp       -> :<module>:jvmTest (fast; Wasm/iOS/Android targets are left to CI)
 # Prints only a one-line verdict plus failures/compile errors (max 60 lines).
 # Set TASK=<gradle task> to override (e.g. TASK=compileKotlinWasmJs).
 set -u
@@ -17,7 +17,7 @@ fi
 module="${module#:}"
 
 task="${TASK:-test}"
-if [ -z "${TASK:-}" ] && [ "$module" = "shared" ]; then
+if [ -z "${TASK:-}" ] && { [ "$module" = "shared" ] || [ "$module" = "composeApp" ]; }; then
   task="jvmTest"
 fi
 
@@ -31,7 +31,19 @@ trap 'rm -f "$log"' EXIT
 status=$?
 
 if [ $status -eq 0 ]; then
-  echo "OK :${module}:${task}${filter:+ --tests '$filter'}"
+  # Gradle reports skipped tests (e.g. Testcontainers without Docker) as success; surface them.
+  # Gradle clears old results per run, so the XML reports match the task that just finished.
+  counts="$(find "$module/build/test-results/$task" -name 'TEST-*.xml' -print0 2>/dev/null \
+    | xargs -0 grep -ho '<testsuite [^>]*' 2>/dev/null \
+    | sed -E 's/.*tests="([0-9]+)" skipped="([0-9]+)".*/\1 \2/' \
+    | awk '{t+=$1; s+=$2} END {print t+0, s+0}')"
+  total="${counts% *}"; skipped="${counts#* }"
+  case "$task" in
+    *[Tt]est) detail=" (${total} tests, ${skipped} skipped)" ;;
+    *) detail=""; skipped=0 ;;
+  esac
+  echo "OK :${module}:${task}${filter:+ --tests '$filter'}${detail}"
+  [ "${skipped:-0}" -gt 0 ] && echo "WARNING: ${skipped} test(s) were skipped (Docker/Testcontainers unavailable?) - not verified locally."
   exit 0
 fi
 

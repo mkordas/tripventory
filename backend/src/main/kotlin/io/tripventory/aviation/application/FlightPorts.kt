@@ -20,4 +20,5 @@ interface FlightActivityRepository {
     fun findRelationsForUser(userId: UUID): List<ActivityRelation>
     fun save(activity: FlightActivity): FlightActivity
     fun findAllForUser(userId: UUID): List<FlightActivity>
+    fun findByIdForUser(userId: UUID, flightId: UUID): FlightActivity?
 }
