@@ -598,6 +598,7 @@ fun App(
     }
 
     androidx.compose.runtime.LaunchedEffect(state.selectedOrigin, state.selectedDestination, state.departureDate) {
+        kotlinx.coroutines.delay(400) // debounce: a changed key cancels this effect
         if (state.canSearch) {
             executeSearch()
         }

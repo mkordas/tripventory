@@ -148,6 +148,7 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Make entering the main cities/stops of a completed transport activity in visited order fast and clear.
 - Explain straight-line city estimates versus actual travelled distance for each transport mode.
 - Keep the flow optional and secondary to travel history. Add E2E coverage.
+- Owner decision (2026-12-06): retrospective (city-list) transport activities may overlap other activities, including another trip on the same day; they are intentionally exempt from the rule 14 overlap check for now. GPS-recorded tracks keep `TimelineValidator`. Revisit if overlapping history causes confusing timelines.
 
 ### TV-050 - GPS recording reliability
 **PLANNED**
