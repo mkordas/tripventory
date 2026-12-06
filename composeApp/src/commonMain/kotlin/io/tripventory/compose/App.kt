@@ -76,7 +76,6 @@ import io.tripventory.shared.api.FlightMomentInputDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
-import io.tripventory.shared.offline.SettingsCacheStorage
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.MutationState
 import kotlinx.serialization.builtins.ListSerializer
@@ -102,12 +101,6 @@ import io.tripventory.shared.domain.FlightTimelineFilter
 import io.tripventory.shared.domain.FlightTimelineReducer
 import io.tripventory.shared.domain.FlightTimelineUiState
 import io.tripventory.shared.domain.SavedFlightOption
-import io.tripventory.shared.api.AirportSnapshotEntryDto
-import io.tripventory.shared.api.CreateVisitRequestDto
-import io.tripventory.shared.api.ManualFlightDto
-import io.tripventory.shared.offline.airports.AirportCatalogSync
-import io.tripventory.shared.offline.airports.AirportLocalStore
-import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -175,11 +168,7 @@ fun App(
     val activeAirportDirectoryApi = airportDirectoryApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorAirportDirectoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
-    // Public reference data, shared by all accounts. Lazy: nothing is read or parsed until the first offline search.
-    val airportCatalogue = remember(activeFlightApi) {
-        val store = AirportLocalStore(SettingsCacheStorage(preferences))
-        AirportOfflineCatalogue(store, AirportCatalogSync({ known -> activeFlightApi.airportSnapshot(known) }, store))
-    }
+    val airportCatalogue = rememberAirportCatalogue(activeFlightApi, preferences)
     val strings = uiStrings
     val latestStrings by androidx.compose.runtime.rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
@@ -413,16 +402,11 @@ fun App(
                 }
                 .onFailure { error ->
                     if (error is kotlinx.coroutines.CancellationException) return@onFailure
-                    // Offline or the server is unreachable: fall back to the on-device airport copy, if one was downloaded.
-                    val local = runCatching { airportCatalogue.search(normalized) }.getOrDefault(emptyList())
+                    val local = airportCatalogue.searchOptions(normalized) // on-device copy when the server is unreachable
                     val stillCurrent = if (origin) state.originInput.equals(normalized, ignoreCase = true)
                     else state.destinationInput.equals(normalized, ignoreCase = true)
-                    if (local.isEmpty()) {
-                        dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR)))
-                    } else if (stillCurrent) {
-                        val options = local.mapNotNull(AirportSnapshotEntryDto::toOption)
-                        dispatch(if (origin) OriginOptionsLoaded(options) else DestinationOptionsLoaded(options))
-                    }
+                    if (local.isEmpty()) dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR)))
+                    else if (stillCurrent) dispatch(if (origin) OriginOptionsLoaded(local) else DestinationOptionsLoaded(local))
                 }
         }
         if (origin) originSearchJob = job else destinationSearchJob = job
@@ -526,42 +510,6 @@ fun App(
         scope.launch { performOfflineSync() }
     }
 
-    var captureNotice by remember { mutableStateOf<String?>(null) }
-
-    /** Offline-first: the edit is queued on the device at once and sync runs in the background, so a weak connection never blocks the user. */
-    fun saveManualFlight(flight: ManualFlightDto) {
-        scope.launch {
-            runCatching {
-                offlineOutbox.enqueue(
-                    mutationType = "FLIGHT_MANUAL_CREATE",
-                    payloadJson = Json.encodeToString(ManualFlightOfflinePayload(flight)),
-                    createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-                )
-            }.onSuccess {
-                captureNotice = strings.text(UiText.MF_SAVED_QUEUED)
-                pendingMutations = offlineOutbox.pending()
-                performOfflineSync()
-            }.onFailure { captureNotice = strings.text(UiText.GENERIC_ERROR) }
-        }
-    }
-
-    /** An airport visit is stored for the airport only: no stay group, so nothing propagates to a city or country. */
-    fun saveAirportVisit(airport: AirportSnapshotEntryDto, date: String) {
-        scope.launch {
-            runCatching {
-                offlineOutbox.enqueue(
-                    mutationType = "VISIT_CREATE",
-                    payloadJson = Json.encodeToString(VisitCreateOfflinePayload(CreateVisitRequestDto(airport.geoEntityId, "EXACT_DAY", date, date))),
-                    createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-                )
-            }.onSuccess {
-                captureNotice = strings.text(UiText.MF_VISIT_SAVED_QUEUED)
-                pendingMutations = offlineOutbox.pending()
-                performOfflineSync()
-            }.onFailure { captureNotice = strings.text(UiText.GENERIC_ERROR) }
-        }
-    }
-
     fun saveFlightCorrection(flight: SavedFlightOption, input: FlightCompletionInput) {
         val status = if (input.actualDestinationIata.isBlank()) "COMPLETED" else "DIVERTED"
         val request = FlightCorrectionRequestDto(
@@ -655,12 +603,7 @@ fun App(
         }
     }
 
-    androidx.compose.runtime.LaunchedEffect(airportCatalogue, accountNamespace) {
-        // Background refresh only: starts well after the first screen, is bounded in time so a weak connection never
-        // keeps it hanging, fails silently and keeps the previous copy. A 304 makes a repeat run nearly free.
-        delay(AIRPORT_REFRESH_DELAY_MS)
-        runCatching { kotlinx.coroutines.withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { airportCatalogue.refresh() } }
-    }
+    androidx.compose.runtime.LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
 
     androidx.compose.runtime.LaunchedEffect(selectedDestination, activeFlightApi, accountNamespace) {
         if (selectedDestination == AppDestination.OVERVIEW) {
@@ -960,7 +903,7 @@ fun App(
                         }
                     )
                 }
-                item { OfflineAirportCapturePanel(airportCatalogue, captureNotice, ::saveManualFlight, ::saveAirportVisit) }
+                item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings) { pendingMutations = offlineOutbox.pending(); performOfflineSync() } }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS) {
@@ -1195,12 +1138,6 @@ private fun MessageCard(message: String, strings: UiStrings, isError: Boolean, o
         }
     }
 }
-
-private const val AIRPORT_REFRESH_DELAY_MS = 8_000L
-private const val AIRPORT_REFRESH_TIMEOUT_MS = 90_000L
-
-private fun AirportSnapshotEntryDto.toOption(): AirportOption? = AirportOption(iataCode, name, cityName, countryName)
-    .takeIf { iataCode.matches(Regex("[A-Z0-9]{3}")) }
 
 private fun AirportDto.toOption(): AirportOption? = iataCode
     ?.takeIf { it.matches(Regex("[A-Z0-9]{3}")) }
