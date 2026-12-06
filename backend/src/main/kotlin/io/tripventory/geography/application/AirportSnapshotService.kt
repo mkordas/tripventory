@@ -9,13 +9,30 @@ import java.security.MessageDigest
 data class AirportSnapshot(val version: String, val airports: List<Airport>)
 
 @Service
-class AirportSnapshotService(private val catalog: AirportCatalog) {
+class AirportSnapshotService(
+    private val catalog: AirportCatalog,
+    /** How long a built snapshot is reused; 0 disables the cache. Imports and passenger reconciles invalidate it at once. */
+    @org.springframework.beans.factory.annotation.Value("\${tripventory.airports.snapshot-cache-seconds:60}")
+    private val cacheSeconds: Long = 0
+) {
+    private data class Cached(val snapshot: AirportSnapshot, val builtAtNanos: Long)
+
+    @Volatile
+    private var cached: Cached? = null
+
+    /** Drops the reused snapshot, for example after an airport import changed the catalogue. */
+    fun invalidate() {
+        cached = null
+    }
+
     @Transactional(readOnly = true)
     fun snapshot(): AirportSnapshot {
+        val now = System.nanoTime()
+        cached?.takeIf { cacheSeconds > 0 && now - it.builtAtNanos < cacheSeconds * 1_000_000_000L }?.let { return it.snapshot }
         val airports = catalog.listIataAirports()
             .filter { !it.iataCode.isNullOrBlank() }
             .sortedWith(compareBy({ it.iataCode }, { it.geoEntityId }))
-        return AirportSnapshot(versionOf(airports), airports)
+        return AirportSnapshot(versionOf(airports), airports).also { cached = Cached(it, now) }
     }
 
     companion object {

@@ -10,6 +10,11 @@ import java.util.UUID
  */
 @Component
 class UserTimelineLock(private val jdbc: JdbcTemplate) {
+    /** Like [lock] but tolerates a missing user row, for callers that never needed the row to exist (sessions, visits, recordings). */
+    fun lockIfExists(userId: UUID) {
+        jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject("id", UUID::class.java) }, userId)
+    }
+
     fun lock(userId: UUID) {
         val locked = jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject("id", UUID::class.java) }, userId)
         if (locked.isEmpty()) throw NotFoundException("User account was not found")

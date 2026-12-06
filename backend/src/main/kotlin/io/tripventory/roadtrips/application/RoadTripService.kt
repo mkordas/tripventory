@@ -151,7 +151,7 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
             "SELECT activity_id, capture_mode FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
             { rs, _ -> rs.getObject("activity_id", UUID::class.java) to rs.getString("capture_mode") },
             tripId, userId
-        ).firstOrNull() ?: throw NoSuchElementException("Road trip not found")
+        ).firstOrNull() ?: throw NotFoundException("Road trip was not found")
         require(captureMode == "HISTORICAL_CITIES") { "Only historical city trips can be updated via this endpoint" }
 
         if (schedule != null) requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range)
@@ -249,7 +249,7 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
         require(title.trim().isNotEmpty() && title.trim().length <= 160) { "Trip title must contain 1 to 160 characters" }
         require(notes == null || notes.length <= 2000) { "Trip notes are too long" }
         // Serialize start requests per user. The partial unique index is a second line of defence.
-        timelineLock.lock(userId)
+        timelineLock.lockIfExists(userId)
         val existing = jdbc.queryForObject(
             "SELECT EXISTS(SELECT 1 FROM road_trip_entry WHERE user_id = ? AND capture_mode = 'GPS_RECORDING' AND status = 'RECORDING')",
             Boolean::class.java, userId
@@ -337,7 +337,7 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
     @Transactional
     fun stopRecording(userId: UUID, tripId: UUID, languageTag: String = "en"): RoadTripDetails {
         // Match the same per-user lock used by flight writes before checking the shared timeline.
-        timelineLock.lock(userId)
+        timelineLock.lockIfExists(userId)
         val active = jdbc.query(
             "SELECT status, capture_mode, travel_mode, started_at, activity_id FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
             { rs, _ -> ActiveRecording(

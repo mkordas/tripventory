@@ -38,8 +38,11 @@ if [ $status -eq 0 ]; then
     | sed -E 's/.*tests="([0-9]+)" skipped="([0-9]+)".*/\1 \2/' \
     | awk '{t+=$1; s+=$2} END {print t+0, s+0}')"
   total="${counts% *}"; skipped="${counts#* }"
+  reports="$(find "$module/build/test-results/$task" -name 'TEST-*.xml' 2>/dev/null | head -1)"
   case "$task" in
-    *[Tt]est) detail=" (${total} tests, ${skipped} skipped)" ;;
+    *[Tt]est)
+      if [ -z "$reports" ]; then detail=" (no test reports found, nothing verified)"; skipped=0
+      else detail=" (${total} tests, ${skipped} skipped)"; fi ;;
     *) detail=""; skipped=0 ;;
   esac
   echo "OK :${module}:${task}${filter:+ --tests '$filter'}${detail}"

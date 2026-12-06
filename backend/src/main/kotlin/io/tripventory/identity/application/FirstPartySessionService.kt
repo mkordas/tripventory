@@ -71,7 +71,7 @@ class FirstPartySessionService(
         val sessionExpiresAt = now.plus(properties.maxSessionLifetime)
 
         // Serialize per-user session creation so active-session limits cannot be bypassed by races.
-        timelineLock.lock(userId)
+        timelineLock.lockIfExists(userId)
         enforceActiveSessionLimit(userId, now)
 
         jdbc.update(

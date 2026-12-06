@@ -81,7 +81,8 @@ class FlightCorrectionService(
         val arrivalAirportZone = if (requestedStatus == FlightStatus.DIVERTED) {
             val landedAirport = destinationAirport
                 ?: actualDestinationIata(current.actualDestinationAirportId)?.let { airports.requireByIataCode(it) }
-            landedAirport?.timeZoneId?.let(ZoneId::of)
+            // A catalogue zone the JVM does not know falls back to the zone the client sent instead of failing the correction.
+            landedAirport?.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() }
         } else null
         val departure = command.actualDeparture?.toPersisted()
         val arrival = command.actualArrival?.toPersisted(arrivalAirportZone)
