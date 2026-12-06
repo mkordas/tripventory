@@ -25,7 +25,8 @@ class AirportSnapshotService(private val catalog: AirportCatalog) {
             airports.forEach { airport ->
                 listOf(
                     airport.geoEntityId, airport.iataCode, airport.icaoCode, airport.name, airport.cityName,
-                    airport.countryName, airport.latitude, airport.longitude, airport.timeZoneId, airport.lifecycleStatus
+                    airport.countryName, airport.latitude, airport.longitude, airport.timeZoneId, airport.lifecycleStatus,
+                    airport.annualPassengers, airport.passengersYear
                 ).forEach { field ->
                     // null and "" must differ, and length-prefixing keeps field boundaries unambiguous.
                     val encoded = field?.toString()?.let { "=${it.length}:$it" } ?: "~"

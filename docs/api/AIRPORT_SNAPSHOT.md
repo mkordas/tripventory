@@ -36,3 +36,7 @@ Send `If-None-Match: "<version>"` (weak `W/` form and `*` are accepted). If the 
 - **Refresh**: 8 s after the screen is shown, once per run, bounded by a 90 s timeout, failing silently. Only a verified local copy's version is sent as `If-None-Match`, so a damaged copy is re-downloaded. A non-empty copy is never replaced by an empty snapshot; a client with no copy accepts one.
 - **Use**: online search stays the source of truth; when it fails, the local copy answers (partial IATA/ICAO codes, city, name, country; Latin diacritics folded, other scripts match as typed).
 - **Limits**: full download on change (no delta); canonical names only; offline flight capture is stages 3-4.
+
+## Passenger figures (TV-099)
+
+Each entry also carries nullable `annualPassengers` (long) and `passengersYear` (int), seeded from `backend/src/main/resources/catalogue/airport-passengers.tsv` (`iata<TAB>passengers<TAB>year<TAB>source`, header required, invalid rows fail startup). They are part of the version digest, so adding figures changes the version and clients re-download once. Local copies are stored as `TVAP2`; older `TVAP1` copies stay readable (no figures).

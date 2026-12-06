@@ -13,11 +13,14 @@ internal fun airport(
     status: String = "ACTIVE",
     lat: Double? = 50.0,
     lon: Double? = 19.0,
-    zone: String? = "Europe/Warsaw"
+    zone: String? = "Europe/Warsaw",
+    passengers: Long? = null,
+    year: Int? = null
 ) = AirportSnapshotEntryDto(
     geoEntityId = "00000000-0000-4000-8000-${iata.hashCode().toLong().and(0xffffffffffffL).toString(16).padStart(12, '0')}",
     iataCode = iata, icaoCode = icao, name = name, cityName = city, countryName = country,
-    latitude = lat, longitude = lon, timeZoneId = zone, lifecycleStatus = status
+    latitude = lat, longitude = lon, timeZoneId = zone, lifecycleStatus = status,
+    annualPassengers = passengers, passengersYear = year
 )
 
 internal fun snapshot(version: String, vararg airports: AirportSnapshotEntryDto) = AirportSnapshotDto(version, airports.toList())

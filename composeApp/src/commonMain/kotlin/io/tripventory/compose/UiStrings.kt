@@ -524,6 +524,12 @@ object UiText {
     const val MF_VISIT_SAVE = "manual_flight.visit_save"
     const val MF_VISIT_SAVED_QUEUED = "manual_flight.visit_saved_queued"
     const val MF_VISIT_PICK = "manual_flight.visit_pick"
+    const val UV_TITLE = "unvisited.title"
+    const val UV_INTRO = "unvisited.intro"
+    const val UV_NO_DATA = "unvisited.no_data"
+    const val UV_ALL_VISITED = "unvisited.all_visited"
+    const val UV_PASSENGERS = "unvisited.passengers"
+    const val UV_SHOW_TOP = "unvisited.show_top"
 }
 
 /**

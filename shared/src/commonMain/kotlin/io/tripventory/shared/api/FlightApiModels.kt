@@ -32,7 +32,9 @@ data class AirportSnapshotEntryDto(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val timeZoneId: String? = null,
-    val lifecycleStatus: String
+    val lifecycleStatus: String,
+    val annualPassengers: Long? = null,
+    val passengersYear: Int? = null
 )
 
 /** Local airport time; [utcOffset] is only sent when the local time is ambiguous because of a clock change. */

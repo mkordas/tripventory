@@ -23,6 +23,9 @@ class AirportOfflineCatalogue(
     suspend fun search(query: String, limit: Int = 8): List<AirportSnapshotEntryDto> =
         withContext(dispatcher) { index().search(query, limit) }
 
+    /** Every airport of the local copy (empty without one); used by rankings that need the whole catalogue. */
+    suspend fun all(): List<AirportSnapshotEntryDto> = withContext(dispatcher) { index().all() }
+
     /** True when a verified local copy with at least one airport exists. */
     suspend fun isAvailable(): Boolean = withContext(dispatcher) { index().size > 0 }
 
