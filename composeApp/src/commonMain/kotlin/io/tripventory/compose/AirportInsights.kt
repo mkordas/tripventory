@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,15 +24,17 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
-/** Offline airport pages built from the on-device airport copy, cached flights and the pending queue. */
+/**
+ * Every flight of the user as route lines, from cached flights, flights queued offline and the on-device airport copy.
+ * Null until the first computation finishes. [refreshKey] recomputes it when the pending queue changes.
+ */
 @Composable
-internal fun AirportInsights(
+internal fun rememberFlightRouteMap(
     catalogue: AirportOfflineCatalogue,
     readCache: OfflineReadCache,
     outbox: OfflineOutbox,
-    strings: UiStrings,
     refreshKey: Any? = null
-) {
+): FlightRouteMap? {
     var routeMap by remember { mutableStateOf<FlightRouteMap?>(null) }
     LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
         val coordinates = catalogue.all().mapNotNull { a ->
@@ -45,11 +49,25 @@ internal fun AirportInsights(
             .map { f: ManualFlightDto -> FlightRouteInput(f.status, f.originIata, f.destinationIata) }
         routeMap = FlightRouteMapBuilder.build(synced + queued) { coordinates[it] }
     }
+    return routeMap
+}
+
+/** The flights screen: a flights-only map kept behind a toggle (the main map lives on the Overview) and the unvisited ranking. */
+@Composable
+internal fun AirportInsights(
+    catalogue: AirportOfflineCatalogue,
+    readCache: OfflineReadCache,
+    outbox: OfflineOutbox,
+    strings: UiStrings,
+    refreshKey: Any? = null
+) {
+    val routeMap = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey)
+    var showRoutes by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FlightRouteMapPanel(routeMap.takeIf { hasSomethingToShow(it) })
+        TextButton(onClick = { showRoutes = !showRoutes }) {
+            Text(strings.text(if (showRoutes) UiText.FM_HIDE else UiText.FM_SHOW))
+        }
+        if (showRoutes) FlightRouteMapPanel(routeMap)
         UnvisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
     }
 }
-
-// The map needs the airport copy; without it nothing can be drawn and the card would only say "no flights".
-private fun hasSomethingToShow(map: FlightRouteMap?): Boolean = map != null && (map.routes.isNotEmpty() || map.unplottableFlights == 0)

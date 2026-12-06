@@ -60,8 +60,10 @@ internal fun CountryMapPicker(
     includeIsoExpanded: Boolean = false,
     includeDisputedOverlays: Boolean = false,
     includedCategoryCodes: Set<String> = emptySet(),
+    flightRoutes: io.tripventory.shared.flight.FlightRouteMap? = null,
     onSelect: (CountryItemDto) -> Unit
 ) {
+    val routePalette = rememberFlightRoutePalette()
     val strings = LocalUiStrings.current
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) {
@@ -233,6 +235,9 @@ internal fun CountryMapPicker(
                             drawPath(projected.path, fill)
                             drawPath(projected.path, border, style = Stroke(width = if (isSelected) selectedStroke else baseStroke))
                         }
+
+                        // Optional flight arcs, drawn above the land and below the tap-assist markers
+                        flightRoutes?.let { drawFlightRoutes(it, routePalette, invZoom) }
 
                         // Small islands and micro-territories receive tap-assist markers that stay crisp when zoomed
                         countries.filter {

@@ -18,8 +18,10 @@ import kotlin.math.sqrt
  * what lies beneath it: an overflown country is never a visit (domain rule 6).
  */
 object FlightRouteGeometry {
+    const val MIN_STEPS = 24
+
     /** Points of the great circle from [origin] to [destination], at most [maxStepDegrees] apart, endpoints exact. */
-    fun greatCircle(origin: GeoCoordinate, destination: GeoCoordinate, maxStepDegrees: Double = 2.0): List<GeoCoordinate> {
+    fun greatCircle(origin: GeoCoordinate, destination: GeoCoordinate, maxStepDegrees: Double = 2.0, minSteps: Int = MIN_STEPS): List<GeoCoordinate> {
         require(maxStepDegrees > 0.0) { "Step must be positive" }
         val a = unit(origin)
         val b = unit(destination)
@@ -27,7 +29,8 @@ object FlightRouteGeometry {
         if (angle < 1e-9) return listOf(origin)
         // Antipodal airports have no unique great circle; a straight line between them is as good as any.
         if (PI - angle < 1e-6) return listOf(origin, destination)
-        val steps = max(1, ceil(angle * 180.0 / PI / maxStepDegrees).toInt())
+        // Even a short hop gets enough points to render as a smooth arc rather than a two-point chord.
+        val steps = max(minSteps, ceil(angle * 180.0 / PI / maxStepDegrees).toInt())
         val sinAngle = sin(angle)
         return (0..steps).map { i ->
             when (i) {

@@ -27,6 +27,13 @@ class FlightRouteGeometryTest {
     }
 
     @Test
+    fun shortHopStillGetsEnoughPointsForASmoothArc() {
+        assertTrue(FlightRouteGeometry.greatCircle(krk, fra).size > FlightRouteGeometry.MIN_STEPS)
+        val nearby = GeoCoordinate(50.1, 19.9)
+        assertEquals(FlightRouteGeometry.MIN_STEPS + 1, FlightRouteGeometry.greatCircle(krk, nearby).size)
+    }
+
+    @Test
     fun pathLengthEqualsTheDirectDistance() {
         val points = FlightRouteGeometry.greatCircle(krk, nrt)
         val length = points.zipWithNext().sumOf { (a, b) -> FlightDistanceCalculator.greatCircleKm(a, b) }
