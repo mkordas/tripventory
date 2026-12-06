@@ -148,7 +148,7 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Make entering the main cities/stops of a completed transport activity in visited order fast and clear.
 - Explain straight-line city estimates versus actual travelled distance for each transport mode.
 - Keep the flow optional and secondary to travel history. Add E2E coverage.
-- Owner decision (2026-12-06): retrospective (city-list) transport activities may overlap other activities, including another trip on the same day; they are intentionally exempt from the rule 14 overlap check for now. GPS-recorded tracks keep `TimelineValidator`. Revisit if overlapping history causes confusing timelines.
+- Owner decision (2026-12-06, supersedes the earlier same-day exemption): a retrospective (city-list) transport activity may carry optional local start/end hours (HH:mm, device IANA zone, V28). With hours it occupies a UTC interval on the timeline and is checked like a GPS recording and a flight: it may not overlap any other dated activity (409, times never shifted; nonexistent or repeated clock-change times are rejected). Two trips on one day are fine when their hours do not overlap. A layover between two flights is free time (flights only occupy their air time), so a trip fits there without a special relation. Date-only and undated trips stay unchecked because they have no interval to compare.
 
 ### TV-050 - GPS recording reliability
 **PLANNED**

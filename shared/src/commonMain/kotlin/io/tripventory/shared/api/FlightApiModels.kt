@@ -275,7 +275,11 @@ data class HistoricalRoadTripRequestDto(
     val endsOn: String? = null,
     val cityStops: List<HistoricalCityStopRequestDto>,
     val notes: String? = null,
-    val travelMode: String = "CAR"
+    val travelMode: String = "CAR",
+    /** Optional local clock times (HH:mm) with an IANA zone; with them the trip occupies the timeline and may not overlap other activities. */
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val timeZoneId: String? = null
 )
 
 @Serializable
@@ -348,7 +352,10 @@ data class RoadTripDto(
     val travelMode: String = "CAR",
     val countriesVisited: List<String> = emptyList(),
     val distanceKm: Double? = null,
-    val distanceDescription: String = "Unavailable"
+    val distanceDescription: String = "Unavailable",
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val timeZoneId: String? = null
 )
 
 @Serializable

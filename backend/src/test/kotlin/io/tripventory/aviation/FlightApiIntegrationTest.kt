@@ -1619,6 +1619,40 @@ TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         assertEquals(400, get("/api/v1/dashboard/summary?year=1800").statusCode())
     }
 
+    @Test
+    fun `timed historical road trips cannot overlap flights but may happen during a layover`() {
+        val krkId = UUID.fromString("30000000-0000-4000-8000-000000000001")
+        val fraId = UUID.fromString("30000000-0000-4000-8000-000000000002")
+        val cdgId = UUID.fromString("30000000-0000-4000-8000-000000000003")
+        val krakowCityId = UUID.fromString("20000000-0000-4000-8000-000000000001")
+        val frankfurtCityId = UUID.fromString("20000000-0000-4000-8000-000000000002")
+        val day = java.time.LocalDate.of(2028, 1, 10)
+        insertCompletedFlightDirectly(demoUser, krkId, fraId, Instant.parse("2028-01-10T08:00:00Z"), Instant.parse("2028-01-10T09:30:00Z"), "LAYOVER-1")
+        insertCompletedFlightDirectly(demoUser, fraId, cdgId, Instant.parse("2028-01-10T13:00:00Z"), Instant.parse("2028-01-10T14:00:00Z"), "LAYOVER-2")
+        fun trip(start: String, end: String, title: String) = roadTripService.createHistorical(
+            userId = demoUser, title = title, startsOn = day, endsOn = day,
+            cityStops = listOf(HistoricalCityStopInput(frankfurtCityId), HistoricalCityStopInput(krakowCityId)),
+            notes = null, travelMode = TravelMode.CAR,
+            startTime = java.time.LocalTime.parse(start), endTime = java.time.LocalTime.parse(end), timeZoneId = "UTC"
+        )
+
+        val layover = trip("10:00", "12:00", "During layover")
+        assertEquals("UTC", layover.timeZoneId)
+        trip("12:00", "12:45", "Second trip, same day")
+        org.junit.jupiter.api.Assertions.assertThrows(io.tripventory.common.ConflictException::class.java) { trip("09:00", "11:00", "Overlaps landing") }
+        org.junit.jupiter.api.Assertions.assertThrows(io.tripventory.common.ConflictException::class.java) { trip("11:30", "12:30", "Overlaps other trip") }
+
+        org.junit.jupiter.api.Assertions.assertThrows(io.tripventory.common.ConflictException::class.java) {
+            roadTripService.updateHistorical(
+                userId = demoUser, tripId = layover.id, title = "Moved", startsOn = day, endsOn = day,
+                cityStops = listOf(HistoricalCityStopInput(frankfurtCityId)), notes = null, travelMode = TravelMode.CAR,
+                startTime = java.time.LocalTime.of(12, 30), endTime = java.time.LocalTime.of(13, 30), timeZoneId = "UTC"
+            )
+        }
+        // A date-only trip stays unchecked, as before.
+        roadTripService.createHistorical(demoUser, "Date only", day, day, listOf(HistoricalCityStopInput(frankfurtCityId)), null, TravelMode.CAR)
+    }
+
     private fun insertCompletedFlightDirectly(
         userId: UUID,
         originAirportId: UUID,
