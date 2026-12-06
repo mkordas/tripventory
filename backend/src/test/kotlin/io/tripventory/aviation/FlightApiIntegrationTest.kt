@@ -328,6 +328,124 @@ class FlightApiIntegrationTest {
         assertEquals(1, count)
     }
 
+    private fun manualFlightBody(
+        requestId: UUID = UUID.randomUUID(),
+        number: String = "LO3912",
+        departure: String = "2026-06-10T06:30",
+        arrival: String = "2026-06-10T08:05",
+        status: String = "COMPLETED"
+    ) = """{"clientMutationId":"$requestId","flight":{"flightNumber":"$number","originIata":"KRK","destinationIata":"FRA",
+        "departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"$status"}}"""
+
+    private fun activityCount() = jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, demoUser)
+
+    @Test
+    fun `manual flight is created once, replays idempotently and rejects a different payload under the same id`() {
+        val requestId = UUID.randomUUID()
+        val created = post("/api/v1/flights/manual", manualFlightBody(requestId))
+        assertEquals(201, created.statusCode(), created.body())
+        val json = tools.jackson.databind.ObjectMapper().readTree(created.body())
+        assertEquals("COMPLETED", json["status"].asText())
+        assertEquals("LO3912", json["flight"]["flightNumber"].asText())
+        assertEquals("MANUAL_ENTRY", json["flight"]["dataQualityLabel"].asText())
+        assertEquals("KRK", json["flight"]["originIata"].asText())
+
+        val replay = post("/api/v1/flights/manual", manualFlightBody(requestId))
+        assertEquals(200, replay.statusCode(), replay.body())
+        assertEquals(json["id"].asText(), tools.jackson.databind.ObjectMapper().readTree(replay.body())["id"].asText())
+        assertEquals(1, activityCount())
+
+        val different = post("/api/v1/flights/manual", manualFlightBody(requestId, number = "LO3000"))
+        assertEquals(409, different.statusCode())
+        assertEquals(1, activityCount())
+        val persisted = jdbc.queryForMap("SELECT flight_status, provider_code FROM flight_activity WHERE user_id = ?", demoUser)
+        assertEquals("COMPLETED", persisted["flight_status"])
+        assertEquals("MANUAL", persisted["provider_code"])
+    }
+
+    @Test
+    fun `manual flight validation errors are client errors and nothing is stored`() {
+        assertEquals(400, post("/api/v1/flights/manual", manualFlightBody(status = "CANCELLED")).statusCode())
+        assertEquals(400, post("/api/v1/flights/manual", manualFlightBody(arrival = "2026-06-10T05:00")).statusCode())
+        assertEquals(400, post("/api/v1/flights/manual", manualFlightBody(departure = "2099-06-10T06:30", arrival = "2099-06-10T08:05")).statusCode())
+        assertEquals(400, post("/api/v1/flights/manual", manualFlightBody(number = "!!")).statusCode())
+        assertEquals(0, activityCount())
+    }
+
+    @Test
+    fun `manual flight overlapping an existing activity is a conflict that is never shifted`() {
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+               VALUES (?, ?, 'CAR_TRIP', 'COMPLETED', ?, ?)""".trimIndent(),
+            UUID.randomUUID(), demoUser, Timestamp.from(Instant.parse("2026-06-10T04:00:00Z")), Timestamp.from(Instant.parse("2026-06-10T07:00:00Z"))
+        )
+
+        val response = post("/api/v1/flights/manual", manualFlightBody())
+
+        assertEquals(409, response.statusCode())
+        assertEquals(1, activityCount())
+    }
+
+    @Test
+    @Timeout(value = 20, unit = TimeUnit.SECONDS)
+    fun `two different overlapping manual flights sent concurrently cannot both be stored`() {
+        val first = CompletableFuture.supplyAsync { post("/api/v1/flights/manual", manualFlightBody(number = "LO3912")) }
+        val second = CompletableFuture.supplyAsync {
+            post("/api/v1/flights/manual", manualFlightBody(number = "LH1363", departure = "2026-06-10T07:00", arrival = "2026-06-10T08:30"))
+        }
+        val responses = listOf(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS))
+
+        assertEquals(listOf(201, 409), responses.map { it.statusCode() }.sorted())
+        assertEquals(1, activityCount())
+    }
+
+    @Test
+    @Timeout(value = 20, unit = TimeUnit.SECONDS)
+    fun `the same manual flight sent concurrently creates exactly one activity`() {
+        val body = manualFlightBody()
+        val first = CompletableFuture.supplyAsync { post("/api/v1/flights/manual", body) }
+        val second = CompletableFuture.supplyAsync { post("/api/v1/flights/manual", body) }
+        val responses = listOf(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS))
+
+        assertEquals(listOf(200, 201), responses.map { it.statusCode() }.sorted())
+        assertEquals(1, activityCount())
+    }
+
+    @Test
+    fun `offline sync mutation creates a manual flight idempotently`() {
+        val mutationId = UUID.randomUUID()
+        val body = """{"clientMutationId":"$mutationId","mutationType":"FLIGHT_MANUAL_CREATE","manualFlight":{
+            "flightNumber":"LO3912","originIata":"KRK","destinationIata":"FRA",
+            "departure":{"localDateTime":"2026-06-10T06:30"},"arrival":{"localDateTime":"2026-06-10T08:05"},"status":"COMPLETED"}}"""
+
+        val first = post("/api/v1/sync/mutations", body)
+        val retry = post("/api/v1/sync/mutations", body)
+
+        assertEquals(200, first.statusCode(), first.body())
+        assertEquals(200, retry.statusCode())
+        assertEquals(first.body(), retry.body())
+        assertTrue(first.body().contains("COMPLETED"))
+        assertEquals(1, activityCount())
+    }
+
+    @Test
+    fun `browser preflight for manual flight creation allows only the configured origin`() {
+        fun preflight(origin: String) = client.send(
+            HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights/manual"))
+                .timeout(Duration.ofSeconds(5))
+                .header("Origin", origin)
+                .header("Access-Control-Request-Method", "POST")
+                .header("Access-Control-Request-Headers", "authorization,content-type")
+                .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        val allowed = preflight("http://127.0.0.1:8080")
+        assertEquals(200, allowed.statusCode())
+        assertEquals("http://127.0.0.1:8080", allowed.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+        assertNull(preflight("https://untrusted.example").headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+    }
+
     @Test
     fun `unexplained overlapping car activity blocks flight selection`() {
         searchDemoFlight()

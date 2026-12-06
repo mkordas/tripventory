@@ -3,6 +3,7 @@ package io.tripventory.compose
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.RedirectResponseException
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
@@ -13,11 +14,14 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.client.request.header
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.ApiProblemDto
 import io.tripventory.shared.api.AirportDto
+import io.tripventory.shared.api.AirportSnapshotDto
+import io.tripventory.shared.offline.airports.AirportSnapshotFetch
 import io.tripventory.shared.api.DashboardSummaryDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
@@ -31,6 +35,9 @@ import kotlinx.serialization.json.Json
 
 interface FlightApi {
     suspend fun searchAirports(query: String): List<AirportDto>
+    /** Downloads the offline airport snapshot; sends [knownVersion] as If-None-Match and maps 304 to NotModified. */
+    suspend fun airportSnapshot(knownVersion: String?): AirportSnapshotFetch =
+        throw UnsupportedOperationException("Airport snapshot is not supported by this FlightApi")
     suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto>
     suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto
     suspend fun myFlights(): List<FlightActivityDto>
@@ -85,6 +92,20 @@ class KtorFlightApi(
             parameter("query", query)
             parameter("limit", 8)
         }.body()
+    }
+
+    override suspend fun airportSnapshot(knownVersion: String?): AirportSnapshotFetch = call { token ->
+        try {
+            val response = http.get("$baseUrl/api/v1/airports/snapshot") {
+                token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+                knownVersion?.let { header(HttpHeaders.IfNoneMatch, "\"$it\"") }
+            }
+            if (response.status == HttpStatusCode.NotModified) AirportSnapshotFetch.NotModified
+            else AirportSnapshotFetch.Updated(response.body<AirportSnapshotDto>())
+        } catch (error: RedirectResponseException) {
+            // expectSuccess turns every 3xx into an exception; 304 is the normal "unchanged" answer here.
+            if (error.response.status == HttpStatusCode.NotModified) AirportSnapshotFetch.NotModified else throw error
+        }
     }
 
     override suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto> = call { token ->

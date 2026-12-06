@@ -1,9 +1,11 @@
 package io.tripventory.sync.application
 
 import io.tripventory.aviation.api.FlightCorrectionRequest
+import io.tripventory.aviation.api.ManualFlightBody
 import io.tripventory.aviation.application.FlightCorrectionCommand
 import io.tripventory.aviation.application.FlightCorrectionService
 import io.tripventory.aviation.application.FlightSelectionService
+import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.common.ConflictException
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.roadtrips.application.RoadTripService
@@ -28,6 +30,7 @@ data class SyncMutationCommand(
     val providerCode: String? = null,
     val candidateId: String? = null,
     val flightCorrection: FlightCorrectionRequest? = null,
+    val manualFlight: ManualFlightBody? = null,
     val visit: SyncVisitPayload? = null,
     val roadTripTrackAppend: SyncRoadTripTrackPayload? = null,
     val countryPreferences: SyncCountryPreferencesPayload? = null
@@ -67,6 +70,7 @@ class SyncMutationService(
     private val jdbc: JdbcTemplate,
     private val corrections: FlightCorrectionService,
     private val flightSelection: FlightSelectionService,
+    private val manualFlights: ManualFlightService,
     private val visits: VisitEpisodeService,
     private val roadTrips: RoadTripService,
     private val countries: CountryCatalogService,
@@ -81,6 +85,7 @@ class SyncMutationService(
         require(
             command.mutationType in setOf(
                 "FLIGHT_SELECT",
+                "FLIGHT_MANUAL_CREATE",
                 "FLIGHT_MANUAL_CORRECTION",
                 "VISIT_CREATE",
                 "ROAD_TRIP_TRACK_APPEND",
@@ -106,6 +111,11 @@ class SyncMutationService(
                 val providerCode = command.providerCode ?: throw IllegalArgumentException("providerCode is required for flight selection")
                 val candidateId = command.candidateId ?: throw IllegalArgumentException("candidateId is required for flight selection")
                 val saved = flightSelection.select(userId, providerCode, candidateId)
+                mapOf("id" to saved.id, "status" to saved.status.name, "flightNumber" to saved.candidate.flightNumber) to saved.id
+            }
+            "FLIGHT_MANUAL_CREATE" -> {
+                val body = command.manualFlight ?: throw IllegalArgumentException("manualFlight is required for a manual flight")
+                val saved = manualFlights.create(userId, body.toCommand(command.clientMutationId)).activity
                 mapOf("id" to saved.id, "status" to saved.status.name, "flightNumber" to saved.candidate.flightNumber) to saved.id
             }
             "FLIGHT_MANUAL_CORRECTION" -> {

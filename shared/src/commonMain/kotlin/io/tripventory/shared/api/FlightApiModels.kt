@@ -35,6 +35,24 @@ data class AirportSnapshotEntryDto(
     val lifecycleStatus: String
 )
 
+/** Local airport time; [utcOffset] is only sent when the local time is ambiguous because of a clock change. */
+@Serializable
+data class ManualFlightMomentDto(val localDateTime: String, val utcOffset: String? = null)
+
+/** A flight typed in by the user. [status] is PLANNED or COMPLETED, derived from the device clock when entered. */
+@Serializable
+data class ManualFlightDto(
+    val flightNumber: String,
+    val originIata: String,
+    val destinationIata: String,
+    val departure: ManualFlightMomentDto,
+    val arrival: ManualFlightMomentDto,
+    val status: String
+)
+
+@Serializable
+data class ManualFlightRequestDto(val clientMutationId: String, val flight: ManualFlightDto)
+
 @Serializable
 data class FlightSearchRequest(
     val originIata: String,

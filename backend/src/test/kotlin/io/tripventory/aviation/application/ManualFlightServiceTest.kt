@@ -1,0 +1,199 @@
+package io.tripventory.aviation.application
+
+import io.tripventory.aviation.domain.FlightActivity
+import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.common.ConflictException
+import io.tripventory.common.NotFoundException
+import io.tripventory.geography.application.AirportCatalog
+import io.tripventory.geography.application.AirportCatalogService
+import io.tripventory.geography.domain.Airport
+import io.tripventory.shared.domain.ActivityId
+import io.tripventory.shared.domain.ActivityInterval
+import io.tripventory.shared.domain.ActivityKind
+import io.tripventory.shared.domain.ActivityRelation
+import io.tripventory.shared.domain.ActivityStatus
+import io.tripventory.shared.domain.TemporalRange
+import io.tripventory.shared.domain.UserId
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class ManualFlightServiceTest {
+    private val userId = UUID.fromString("11111111-1111-4111-8111-111111111111")
+    private val now = Instant.parse("2027-01-10T12:00:00Z")
+
+    private fun command(
+        id: UUID = UUID.randomUUID(),
+        number: String = "LO 3912",
+        origin: String = "KRK",
+        destination: String = "FRA",
+        dep: ManualFlightMoment = ManualFlightMoment("2026-12-20T06:30"),
+        arr: ManualFlightMoment = ManualFlightMoment("2026-12-20T08:05"),
+        status: FlightStatus = FlightStatus.COMPLETED
+    ) = ManualFlightCommand(id, number, origin, destination, dep, arr, status)
+
+    private class Fixture(intervals: List<ActivityInterval> = emptyList(), now: Instant) {
+        val repository = FakeRepository(intervals)
+        val service = ManualFlightService(AirportCatalogService(catalog), repository, Clock.fixed(now, ZoneOffset.UTC))
+    }
+
+    private fun fixture(intervals: List<ActivityInterval> = emptyList()) = Fixture(intervals, now)
+
+    @Test
+    fun `creates a flight with zones from the catalogue and a normalized flight number`() {
+        val f = fixture()
+
+        val result = f.service.create(userId, command())
+
+        assertTrue(result.created)
+        val c = result.activity.candidate
+        assertEquals("LO3912", c.flightNumber)
+        assertEquals("MANUAL", c.providerCode)
+        assertEquals("MANUAL_ENTRY", c.dataQualityLabel)
+        assertEquals("Europe/Warsaw", c.scheduledDeparture.zoneId.id)
+        assertEquals("Europe/Berlin", c.scheduledArrival.zoneId.id)
+        assertEquals(Instant.parse("2026-12-20T05:30:00Z"), c.scheduledDeparture.instant)
+        assertEquals(Instant.parse("2026-12-20T07:05:00Z"), c.scheduledArrival.instant)
+        assertEquals(FlightStatus.COMPLETED, result.activity.status)
+        assertTrue(f.repository.locked.contains(userId))
+    }
+
+    @Test
+    fun `the same request id returns the stored flight without a second write`() {
+        val f = fixture()
+        val id = UUID.randomUUID()
+        val first = f.service.create(userId, command(id))
+
+        val replay = f.service.create(userId, command(id, number = "lo3912"))
+
+        assertFalse(replay.created)
+        assertEquals(first.activity.id, replay.activity.id)
+        assertEquals(1, f.repository.saved.size)
+    }
+
+    @Test
+    fun `a replay is still accepted after the flight was later corrected to another status`() {
+        val f = fixture()
+        val id = UUID.randomUUID()
+        f.service.create(userId, command(id, status = FlightStatus.PLANNED))
+        f.repository.saved[0] = f.repository.saved[0].copy(status = FlightStatus.COMPLETED)
+
+        assertFalse(f.service.create(userId, command(id, status = FlightStatus.PLANNED)).created)
+    }
+
+    @Test
+    fun `the same request id with a different flight is a conflict`() {
+        val f = fixture()
+        val id = UUID.randomUUID()
+        f.service.create(userId, command(id))
+
+        assertFailsWith<ConflictException> { f.service.create(userId, command(id, number = "LO3000")) }
+        assertFailsWith<ConflictException> { f.service.create(userId, command(id, arr = ManualFlightMoment("2026-12-20T08:10"))) }
+        assertEquals(1, f.repository.saved.size)
+    }
+
+    @Test
+    fun `an overlap with another activity is a conflict and nothing is saved or shifted`() {
+        val existing = ActivityInterval(
+            ActivityId("other"), UserId(userId.toString()), ActivityKind.FLIGHT, ActivityStatus.COMPLETED,
+            TemporalRange(Instant.parse("2026-12-20T06:00:00Z").toEpochMilli(), Instant.parse("2026-12-20T09:00:00Z").toEpochMilli())
+        )
+        val f = fixture(listOf(existing))
+
+        assertFailsWith<ConflictException> { f.service.create(userId, command()) }
+        assertTrue(f.repository.saved.isEmpty())
+    }
+
+    @Test
+    fun `status rules - planned in the past is allowed, completed may not land in the future, other statuses are refused`() {
+        val f = fixture()
+        assertTrue(f.service.create(userId, command(status = FlightStatus.PLANNED)).created)
+
+        val future = command(dep = ManualFlightMoment("2027-03-01T06:30"), arr = ManualFlightMoment("2027-03-01T08:05"), status = FlightStatus.COMPLETED)
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, future) }
+        assertTrue(f.service.create(userId, future.copy(clientMutationId = UUID.randomUUID(), status = FlightStatus.PLANNED)).created)
+
+        listOf(FlightStatus.CANCELLED, FlightStatus.DIVERTED, FlightStatus.UNCONFIRMED).forEach {
+            assertFailsWith<IllegalArgumentException> { f.service.create(userId, command(status = it)) }
+        }
+    }
+
+    @Test
+    fun `a completed flight landing within the clock tolerance is accepted`() {
+        val f = fixture()
+        val soon = command(dep = ManualFlightMoment("2027-01-10T14:00"), arr = ManualFlightMoment("2027-01-10T15:30"))
+        assertTrue(f.service.create(userId, soon).created)
+    }
+
+    @Test
+    fun `times must be ordered in real time and a flight cannot be absurdly long`() {
+        val f = fixture()
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, command(arr = ManualFlightMoment("2026-12-20T06:30"))) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, command(arr = ManualFlightMoment("2026-12-20T05:00"))) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, command(arr = ManualFlightMoment("2026-12-22T08:05"))) }
+        assertTrue(f.repository.saved.isEmpty())
+    }
+
+    @Test
+    fun `an ambiguous or missing local time needs an explicit offset and is never guessed`() {
+        val f = fixture()
+        // 2026-10-25 02:30 happens twice in Poland; 2026-03-29 02:30 does not exist.
+        val ambiguous = command(dep = ManualFlightMoment("2026-10-25T02:30"), arr = ManualFlightMoment("2026-10-25T04:30"))
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, ambiguous) }
+        assertFailsWith<IllegalArgumentException> {
+            f.service.create(userId, command(dep = ManualFlightMoment("2026-03-29T02:30"), arr = ManualFlightMoment("2026-03-29T04:30")))
+        }
+        val earlier = f.service.create(userId, ambiguous.copy(departure = ManualFlightMoment("2026-10-25T02:30", "+02:00")))
+        assertEquals(Instant.parse("2026-10-25T00:30:00Z"), earlier.activity.candidate.scheduledDeparture.instant)
+        assertFailsWith<IllegalArgumentException> {
+            f.service.create(userId, ambiguous.copy(clientMutationId = UUID.randomUUID(), departure = ManualFlightMoment("2026-10-25T02:30", "+05:00")))
+        }
+    }
+
+    @Test
+    fun `airport and field validation`() {
+        val f = fixture()
+        assertFailsWith<NotFoundException> { f.service.create(userId, command(destination = "ZZZ")) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, command(destination = "KRK")) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, command(destination = "NOZ")) } // airport without a time zone
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, command(number = "!!")) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, command(dep = ManualFlightMoment("20 Dec 2026"))) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, command(dep = ManualFlightMoment("2026-12-20T06:30", "banana"))) }
+        assertTrue(f.repository.saved.isEmpty())
+    }
+
+    private class FakeRepository(private val intervals: List<ActivityInterval>) : FlightActivityRepository {
+        val saved = mutableListOf<FlightActivity>()
+        val locked = mutableListOf<UUID>()
+        override fun lockUserTimeline(userId: UUID) { locked += userId }
+        override fun findByProviderCandidate(userId: UUID, providerCode: String, candidateId: String) =
+            saved.firstOrNull { it.userId == userId && it.candidate.providerCode == providerCode && it.candidate.candidateId == candidateId }
+        override fun findActiveTimelineIntervals(userId: UUID) = intervals + saved.filter { it.userId == userId }.map {
+            ActivityInterval(
+                ActivityId(it.id.toString()), UserId(it.userId.toString()), ActivityKind.FLIGHT, ActivityStatus.valueOf(it.status.name),
+                TemporalRange(it.candidate.scheduledDeparture.instant.toEpochMilli(), it.candidate.scheduledArrival.instant.toEpochMilli())
+            )
+        }
+        override fun findRelationsForUser(userId: UUID): List<ActivityRelation> = emptyList()
+        override fun save(activity: FlightActivity): FlightActivity = activity.also { saved += it }
+        override fun findAllForUser(userId: UUID) = saved.filter { it.userId == userId }
+        override fun findByIdForUser(userId: UUID, flightId: UUID) = saved.firstOrNull { it.userId == userId && it.id == flightId }
+    }
+
+    private companion object {
+        private fun airport(code: String, zone: String?) = Airport(
+            UUID.nameUUIDFromBytes(code.toByteArray()), code, null, "$code Airport", null, null, null, null, "ACTIVE", zone
+        )
+        val catalog = object : AirportCatalog {
+            private val airports = listOf(airport("KRK", "Europe/Warsaw"), airport("FRA", "Europe/Berlin"), airport("NOZ", null)).associateBy { it.iataCode }
+            override fun findByIataCode(iataCode: String) = airports[iataCode]
+            override fun search(query: String, limit: Int, languageTag: String) = emptyList<Airport>()
+        }
+    }
+}

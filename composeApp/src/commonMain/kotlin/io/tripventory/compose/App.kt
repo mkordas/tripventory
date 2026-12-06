@@ -168,6 +168,7 @@ fun App(
     val activeAirportDirectoryApi = airportDirectoryApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorAirportDirectoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
+    val airportCatalogue = rememberAirportCatalogue(activeFlightApi, preferences)
     val strings = uiStrings
     val latestStrings by androidx.compose.runtime.rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
@@ -399,7 +400,14 @@ fun App(
                         dispatch(if (origin) OriginOptionsLoaded(options) else DestinationOptionsLoaded(options))
                     }
                 }
-                .onFailure { if (it !is kotlinx.coroutines.CancellationException) dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR))) }
+                .onFailure { error ->
+                    if (error is kotlinx.coroutines.CancellationException) return@onFailure
+                    val local = airportCatalogue.searchOptions(normalized) // on-device copy when the server is unreachable
+                    val stillCurrent = if (origin) state.originInput.equals(normalized, ignoreCase = true)
+                    else state.destinationInput.equals(normalized, ignoreCase = true)
+                    if (local.isEmpty()) dispatch(OperationFailed(strings.text(UiText.GENERIC_ERROR)))
+                    else if (stillCurrent) dispatch(if (origin) OriginOptionsLoaded(local) else DestinationOptionsLoaded(local))
+                }
         }
         if (origin) originSearchJob = job else destinationSearchJob = job
     }
@@ -594,6 +602,8 @@ fun App(
             executeSearch()
         }
     }
+
+    androidx.compose.runtime.LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
 
     androidx.compose.runtime.LaunchedEffect(selectedDestination, activeFlightApi, accountNamespace) {
         if (selectedDestination == AppDestination.OVERVIEW) {
@@ -893,6 +903,7 @@ fun App(
                         }
                     )
                 }
+                item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings) { pendingMutations = offlineOutbox.pending(); performOfflineSync() } }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS) {

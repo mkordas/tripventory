@@ -81,6 +81,11 @@ data class FlightSelectionOfflinePayload(
 )
 
 @kotlinx.serialization.Serializable
+data class ManualFlightOfflinePayload(
+    val manualFlight: io.tripventory.shared.api.ManualFlightDto
+)
+
+@kotlinx.serialization.Serializable
 data class VisitCreateOfflinePayload(
     val visit: io.tripventory.shared.api.CreateVisitRequestDto
 )

@@ -1,0 +1,95 @@
+package io.tripventory.compose
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
+import com.russhwolf.settings.Settings
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.CreateVisitRequestDto
+import io.tripventory.shared.api.ManualFlightDto
+import io.tripventory.shared.domain.AirportOption
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.SettingsCacheStorage
+import io.tripventory.shared.offline.airports.AirportCatalogSync
+import io.tripventory.shared.offline.airports.AirportLocalStore
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlin.time.Clock
+
+// Kept out of App.kt, which has a size guardrail (docs/architecture/STATIC_DATA_STORAGE.md).
+
+private const val AIRPORT_REFRESH_DELAY_MS = 8_000L
+private const val AIRPORT_REFRESH_TIMEOUT_MS = 90_000L
+
+/** Public reference data, shared by all accounts. Lazy: nothing is read or parsed until the first offline search. */
+@Composable
+internal fun rememberAirportCatalogue(api: FlightApi, preferences: Settings): AirportOfflineCatalogue = remember(api) {
+    val store = AirportLocalStore(SettingsCacheStorage(preferences))
+    AirportOfflineCatalogue(store, AirportCatalogSync({ known -> api.airportSnapshot(known) }, store))
+}
+
+/**
+ * Background refresh only: starts well after the first screen, is bounded in time so a weak connection never keeps it
+ * hanging, fails silently and keeps the previous copy. A 304 makes a repeat run nearly free.
+ */
+internal suspend fun AirportOfflineCatalogue.refreshInBackground() {
+    delay(AIRPORT_REFRESH_DELAY_MS)
+    runCatching { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { refresh() } }
+}
+
+internal suspend fun AirportOfflineCatalogue.searchOptions(query: String): List<AirportOption> =
+    runCatching { search(query) }.getOrDefault(emptyList()).mapNotNull { it.toOption() }
+
+private fun AirportSnapshotEntryDto.toOption(): AirportOption? = AirportOption(iataCode, name, cityName, countryName)
+    .takeIf { iataCode.matches(Regex("[A-Z0-9]{3}")) }
+
+internal suspend fun OfflineOutbox.enqueueManualFlight(flight: ManualFlightDto) {
+    enqueue(
+        mutationType = "FLIGHT_MANUAL_CREATE",
+        payloadJson = Json.encodeToString(ManualFlightOfflinePayload(flight)),
+        createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+    )
+}
+
+/** An airport visit is stored for the airport only: no stay group, so nothing propagates to a city or country. */
+internal suspend fun OfflineOutbox.enqueueAirportVisit(airport: AirportSnapshotEntryDto, date: String) {
+    enqueue(
+        mutationType = "VISIT_CREATE",
+        payloadJson = Json.encodeToString(VisitCreateOfflinePayload(CreateVisitRequestDto(airport.geoEntityId, "EXACT_DAY", date, date))),
+        createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+    )
+}
+
+/**
+ * Offline-first host for the capture panel: an edit is queued on the device at once, then [afterQueued] refreshes the
+ * pending list and syncs in the background, so a weak connection never blocks the user.
+ */
+@Composable
+internal fun OfflineAirportCaptureHost(
+    catalogue: AirportOfflineCatalogue,
+    outbox: OfflineOutbox,
+    strings: UiStrings,
+    afterQueued: suspend () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var notice by remember { mutableStateOf<String?>(null) }
+    fun queue(done: String, enqueue: suspend () -> Unit) {
+        scope.launch {
+            runCatching { enqueue() }
+                .onSuccess { notice = done; afterQueued() }
+                .onFailure { notice = strings.text(UiText.GENERIC_ERROR) }
+        }
+    }
+    OfflineAirportCapturePanel(
+        catalogue, notice,
+        { flight -> queue(strings.text(UiText.MF_SAVED_QUEUED)) { outbox.enqueueManualFlight(flight) } },
+        { airport, date -> queue(strings.text(UiText.MF_VISIT_SAVED_QUEUED)) { outbox.enqueueAirportVisit(airport, date) } }
+    )
+}
