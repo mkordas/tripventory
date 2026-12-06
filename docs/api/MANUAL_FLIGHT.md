@@ -37,7 +37,7 @@ Other rules: departure must be before arrival in real time and a flight cannot l
 
 ## Offline sync mutation
 
-`POST /api/v1/sync/mutations` accepts `mutationType: "FLIGHT_MANUAL_CREATE"` with a `manualFlight` object (the `flight` body above); the request's `clientMutationId` is used for both layers of idempotency. Migration `V25` extends the `sync_mutation` type constraint.
+`POST /api/v1/sync/mutations` accepts `mutationType: "FLIGHT_MANUAL_CREATE"` with a `manualFlight` object (the `flight` body above); the request's `clientMutationId` is used for both layers of idempotency. Migration `V26` extends the `sync_mutation` type constraint.
 
 ## Data model notes
 
