@@ -60,11 +60,6 @@ fun FlightTimelinePanel(
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.semantics { heading() }
         )
-        Text(
-            strings.text(UiText.FLIGHT_TIMELINE_SUBTITLE),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
 
         FlightTimelineFilterBar(
             uiState = uiState,

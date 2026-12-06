@@ -85,30 +85,18 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
     @Transactional
     fun createHistorical(
         userId: UUID,
-        title: String,
-        startsOn: LocalDate,
-        endsOn: LocalDate,
+        title: String?,
+        startsOn: LocalDate?,
+        endsOn: LocalDate?,
         cityStops: List<HistoricalCityStopInput>,
         notes: String?,
         travelMode: TravelMode,
         languageTag: String = "en"
     ): RoadTripDetails {
         RoadTripRules.validateHistorical(title, startsOn, endsOn, cityStops.map { it.geoEntityId }, notes)
-        cityStops.forEach { stop ->
-            require(stop.note == null || stop.note.length <= 1000) { "A city stop note is too long" }
-            require(stop.arrivalOn == null || stop.arrivalOn in startsOn..endsOn) { "City arrival date must be inside the trip date range" }
-            require(stop.departureOn == null || stop.departureOn in startsOn..endsOn) { "City departure date must be inside the trip date range" }
-            require(stop.arrivalOn == null || stop.departureOn == null || !stop.departureOn.isBefore(stop.arrivalOn)) {
-                "City departure must not be before arrival"
-            }
-        }
-        val placeholders = cityStops.joinToString(",") { "?" }
-        val cityTypes = jdbc.query(
-            "SELECT id, entity_type FROM geo_entity WHERE id IN ($placeholders)",
-            { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("entity_type") },
-            *cityStops.map { it.geoEntityId }.toTypedArray()
-        ).toMap()
-        require(cityStops.all { cityTypes[it.geoEntityId] == "CITY" }) { "Every road trip stop must reference a canonical city" }
+        validateCityStopDates(cityStops, startsOn, endsOn)
+        val cityRows = loadAndRequireCities(cityStops)
+        val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
 
         val id = UUID.randomUUID()
         val activityId = UUID.randomUUID()
@@ -119,16 +107,95 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
         jdbc.update(
             """INSERT INTO road_trip_entry(id, user_id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, notes)
                VALUES (?, ?, ?, ?, 'HISTORICAL_CITIES', ?, 'COMPLETED', ?, ?, ?)""".trimIndent(),
-            id, userId, activityId, title.trim(), travelMode.name, startsOn, endsOn, notes
+            id, userId, activityId, resolvedTitle, travelMode.name, startsOn, endsOn, notes
         )
+        insertCityStops(id, userId, cityStops)
+        return get(userId, id, languageTag = languageTag)
+    }
+
+    @Transactional
+    fun updateHistorical(
+        userId: UUID,
+        tripId: UUID,
+        title: String?,
+        startsOn: LocalDate?,
+        endsOn: LocalDate?,
+        cityStops: List<HistoricalCityStopInput>,
+        notes: String?,
+        travelMode: TravelMode,
+        languageTag: String = "en"
+    ): RoadTripDetails {
+        RoadTripRules.validateHistorical(title, startsOn, endsOn, cityStops.map { it.geoEntityId }, notes)
+        validateCityStopDates(cityStops, startsOn, endsOn)
+        val cityRows = loadAndRequireCities(cityStops)
+        val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
+
+        val (activityId, captureMode) = jdbc.query(
+            "SELECT activity_id, capture_mode FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
+            { rs, _ -> rs.getObject("activity_id", UUID::class.java) to rs.getString("capture_mode") },
+            tripId, userId
+        ).firstOrNull() ?: throw NoSuchElementException("Road trip not found")
+        require(captureMode == "HISTORICAL_CITIES") { "Only historical city trips can be updated via this endpoint" }
+
+        jdbc.update(
+            "UPDATE activity SET activity_type = ?, updated_at = now() WHERE id = ? AND user_id = ?",
+            travelMode.activityKind.name, activityId, userId
+        )
+        jdbc.update(
+            """UPDATE road_trip_entry
+               SET title = ?, travel_mode = ?, starts_on = ?, ends_on = ?, notes = ?, updated_at = now()
+               WHERE id = ? AND user_id = ?""".trimIndent(),
+            resolvedTitle, travelMode.name, startsOn, endsOn, notes, tripId, userId
+        )
+        jdbc.update("DELETE FROM road_trip_city_stop WHERE road_trip_id = ? AND user_id = ?", tripId, userId)
+        insertCityStops(tripId, userId, cityStops)
+        return get(userId, tripId, languageTag = languageTag)
+    }
+
+    private fun validateCityStopDates(cityStops: List<HistoricalCityStopInput>, startsOn: LocalDate?, endsOn: LocalDate?) {
+        cityStops.forEach { stop ->
+            require(stop.note == null || stop.note.length <= 1000) { "A city stop note is too long" }
+            if (startsOn != null && endsOn != null) {
+                require(stop.arrivalOn == null || stop.arrivalOn in startsOn..endsOn) { "City arrival date must be inside the trip date range" }
+                require(stop.departureOn == null || stop.departureOn in startsOn..endsOn) { "City departure date must be inside the trip date range" }
+            } else {
+                require(stop.arrivalOn == null && stop.departureOn == null) { "City stop dates require trip start and end dates" }
+            }
+            require(stop.arrivalOn == null || stop.departureOn == null || !stop.departureOn.isBefore(stop.arrivalOn)) {
+                "City departure must not be before arrival"
+            }
+        }
+    }
+
+    private fun loadAndRequireCities(cityStops: List<HistoricalCityStopInput>): Map<UUID, String> {
+        val placeholders = cityStops.joinToString(",") { "?" }
+        val rows = jdbc.query(
+            "SELECT id, entity_type, canonical_name FROM geo_entity WHERE id IN ($placeholders)",
+            { rs, _ -> rs.getObject("id", UUID::class.java) to (rs.getString("entity_type") to rs.getString("canonical_name")) },
+            *cityStops.map { it.geoEntityId }.toTypedArray()
+        ).toMap()
+        require(cityStops.all { rows[it.geoEntityId]?.first == "CITY" }) { "Every road trip stop must reference a canonical city" }
+        return rows.mapValues { it.value.second }
+    }
+
+    private fun resolveHistoricalTitle(
+        title: String?,
+        cityStops: List<HistoricalCityStopInput>,
+        cityNames: Map<UUID, String>
+    ): String {
+        val explicit = title?.trim()?.takeIf { it.isNotEmpty() }
+        if (explicit != null) return explicit.take(160)
+        return cityStops.mapNotNull { cityNames[it.geoEntityId] }.joinToString(" → ").ifBlank { "Trip" }.take(160)
+    }
+
+    private fun insertCityStops(tripId: UUID, userId: UUID, cityStops: List<HistoricalCityStopInput>) {
         cityStops.forEachIndexed { index, stop ->
             jdbc.update(
                 """INSERT INTO road_trip_city_stop(id, road_trip_id, user_id, ordinal, city_geo_entity_id, arrival_on, departure_on, note)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
-                UUID.randomUUID(), id, userId, index, stop.geoEntityId, stop.arrivalOn, stop.departureOn, stop.note
+                UUID.randomUUID(), tripId, userId, index, stop.geoEntityId, stop.arrivalOn, stop.departureOn, stop.note
             )
         }
-        return get(userId, id, languageTag = languageTag)
     }
 
     @Transactional

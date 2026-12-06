@@ -25,14 +25,14 @@ class AddFlightScreenSmokeTest {
     fun addFlightScreenAndAccessibleFieldsAreVisible() {
         composeRule.onNodeWithText("Add a flight").assertIsDisplayed()
         composeRule.onNodeWithText("Origin airport").fetchSemanticsNode()
-        composeRule.onNodeWithText("Destination airport").fetchSemanticsNode()
         composeRule.onNodeWithText("Departure date").fetchSemanticsNode()
-        composeRule.onNodeWithText("Search flights").assertIsDisplayed()
+        composeRule.onNodeWithTag("origin-airport-field").performTextInput("KRK")
+        composeRule.onNodeWithText("Destination airport").fetchSemanticsNode()
     }
 
     @Test
     fun addFlightReturnsToCaptureFormAfterScrolling() {
-        composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasText("Search airports"))
+        composeRule.onNodeWithTag("navigation-overview").performClick()
         composeRule.onNodeWithTag("global-add-flight").performClick()
         composeRule.onNodeWithTag("origin-airport-field").assertIsDisplayed()
     }
@@ -44,7 +44,7 @@ class AddFlightScreenSmokeTest {
         composeRule.onAllNodesWithText("Trips").get(0).assertIsDisplayed()
         composeRule.onNodeWithTag("road-trip-record-button").fetchSemanticsNode()
         composeRule.onNodeWithTag("road-trip-city-search").fetchSemanticsNode()
-        composeRule.onNodeWithTag("road-trip-save-historical").fetchSemanticsNode()
+        composeRule.onNodeWithTag("road-trip-add-dates").fetchSemanticsNode()
         composeRule.onNodeWithTag("trip-travel-mode-picker").performClick()
         composeRule.onNodeWithText("Ferry").assertIsDisplayed()
         composeRule.onNodeWithText("On foot").assertIsDisplayed()

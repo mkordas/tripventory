@@ -38,8 +38,6 @@ internal fun FlightStatisticsCard(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var showMethodology by remember { mutableStateOf(false) }
-
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -99,16 +97,9 @@ internal fun FlightStatisticsCard(
                     Text(
                         text = strings.text(UiText.FLIGHT_STATS_EMPTY),
                         style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("flight-stats-empty")
                     )
-                    uiState.statistics?.let { stats ->
-                        MethodologySection(
-                            stats = stats,
-                            strings = strings,
-                            expanded = showMethodology,
-                            onToggle = { showMethodology = !showMethodology }
-                        )
-                    }
                 }
 
                 FlightStatisticsDisplayState.READY,
@@ -227,12 +218,6 @@ internal fun FlightStatisticsCard(
                         }
                     }
 
-                    MethodologySection(
-                        stats = stats,
-                        strings = strings,
-                        expanded = showMethodology,
-                        onToggle = { showMethodology = !showMethodology }
-                    )
                 }
             }
         }
@@ -276,35 +261,6 @@ private fun DistanceMetricTile(
                     color = MaterialTheme.colorScheme.secondary
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun MethodologySection(
-    stats: FlightStatisticsDto,
-    strings: UiStrings,
-    expanded: Boolean,
-    onToggle: () -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        TextButton(
-            onClick = onToggle,
-            modifier = Modifier.testTag("flight-stats-methodology-toggle")
-        ) {
-            Text(strings.text(UiText.FLIGHT_STATS_METHODOLOGY_TOGGLE))
-        }
-        if (expanded) {
-            Text(
-                text = strings.text(
-                    UiText.FLIGHT_STATS_METHODOLOGY_DETAIL,
-                    stats.referenceYear,
-                    stats.timeZoneId
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("flight-stats-methodology-detail")
-            )
         }
     }
 }

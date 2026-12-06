@@ -16,6 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -317,7 +319,11 @@ private fun SightCatalogDialogRow(
                 )
                 if (sight.visited) {
                     Spacer(Modifier.width(8.dp))
-                    Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    androidx.compose.material3.Icon(
+                        androidx.compose.material.icons.Icons.Filled.Check,
+                        contentDescription = strings.text(UiText.VISITED),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
             val meta = listOfNotNull(sight.countryName, categoryLabel).joinToString(" · ")

@@ -250,9 +250,9 @@ data class HistoricalCityStopRequestDto(
 
 @Serializable
 data class HistoricalRoadTripRequestDto(
-    val title: String,
-    val startsOn: String,
-    val endsOn: String,
+    val title: String? = null,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
     val cityStops: List<HistoricalCityStopRequestDto>,
     val notes: String? = null,
     val travelMode: String = "CAR"

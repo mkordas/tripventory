@@ -37,7 +37,18 @@ import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -161,6 +172,8 @@ fun App(
     val latestStrings by androidx.compose.runtime.rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
     val mainListState = rememberLazyListState()
+    var showOptionsDialog by remember { mutableStateOf(false) }
+    var countryPrefsVersion by remember { mutableIntStateOf(0) }
     val uriHandler = LocalUriHandler.current
     var googleAccount by remember(googleAuthProvider) { mutableStateOf(googleAuthProvider?.currentAccountOrNull()) }
     var googleAuthRestoring by remember(googleAuthProvider) {
@@ -576,6 +589,12 @@ fun App(
         syncPendingMutations()
     }
 
+    androidx.compose.runtime.LaunchedEffect(state.selectedOrigin, state.selectedDestination, state.departureDate) {
+        if (state.canSearch) {
+            executeSearch()
+        }
+    }
+
     androidx.compose.runtime.LaunchedEffect(selectedDestination, activeFlightApi, accountNamespace) {
         if (selectedDestination == AppDestination.OVERVIEW) {
             loadDashboardSummary()
@@ -612,6 +631,15 @@ fun App(
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                 )
                             }
+                            Spacer(Modifier.weight(1f))
+                            NavigationRailItem(
+                                selected = showOptionsDialog,
+                                onClick = { showOptionsDialog = true },
+                                icon = { Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE)) },
+                                label = { Text(strings.text(UiText.SETTINGS_TITLE)) },
+                                alwaysShowLabel = true,
+                                modifier = Modifier.testTag("navigation-options")
+                            )
                         }
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
@@ -623,22 +651,28 @@ fun App(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (selectedDestination == AppDestination.OVERVIEW) {
-                            Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                            Text(strings.text(UiText.APP_TAGLINE), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                            Text(strings.text(UiText.APP_DESCRIPTION), style = MaterialTheme.typography.bodyMedium)
-                            LanguagePicker(
-                                selectedCode = preferredLanguage,
-                                displayLanguage = displayLanguage,
-                                strings = strings,
-                                onSelected = { code ->
-                                    preferences.putString("tripventory.ui.language", code)
-                                    preferredLanguage = code
-                                    state = state.copy(noticeMessage = null, errorMessage = null)
-                                    syncMessage = null
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (selectedDestination == AppDestination.OVERVIEW) {
+                                Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                            } else {
+                                Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                            }
+                            if (!expandedLayout) {
+                                IconButton(
+                                    onClick = { showOptionsDialog = true },
+                                    modifier = Modifier.testTag("navigation-options")
+                                ) {
+                                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
                                 }
-                            )
+                            }
+                        }
+                        if (selectedDestination == AppDestination.OVERVIEW) {
+                            Text(strings.text(UiText.APP_TAGLINE), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                             if (googleAuthProvider != null && googleAccount != null) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
@@ -650,8 +684,6 @@ fun App(
                                     }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
                                 }
                             }
-                        } else {
-                            Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -695,66 +727,117 @@ fun App(
                 }
                 if (selectedDestination == AppDestination.FLIGHTS) {
                 item {
-                    Text(strings.text(UiText.FLIGHT_ADD), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                    Text(strings.text(UiText.FLIGHT_HELP), style = MaterialTheme.typography.bodyMedium)
-                }
-                item {
-                    OutlinedTextField(
-                        value = state.originInput,
-                        onValueChange = { value ->
-                            flightSearchJob?.cancel()
-                            dispatch(OriginInputChanged(value))
-                            searchAirports(value, true)
-                        },
-                        modifier = Modifier.fillMaxWidth().testTag("origin-airport-field"),
-                        label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
-                        placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
-                        singleLine = true
-                    )
-                }
-                if (state.originOptions.isNotEmpty()) {
-                    items(state.originOptions, key = { "origin-${it.iataCode}" }) { airport ->
-                        AirportSuggestion(airport) { dispatch(OriginSelected(airport)) }
-                    }
-                }
-                item {
-                    OutlinedTextField(
-                        value = state.destinationInput,
-                        onValueChange = { value ->
-                            flightSearchJob?.cancel()
-                            dispatch(DestinationInputChanged(value))
-                            searchAirports(value, false)
-                        },
-                        modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
-                        label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
-                        placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
-                        singleLine = true
-                    )
-                }
-                if (state.destinationOptions.isNotEmpty()) {
-                    items(state.destinationOptions, key = { "destination-${it.iataCode}" }) { airport ->
-                        AirportSuggestion(airport) { dispatch(DestinationSelected(airport)) }
-                    }
-                }
-                item {
-                    DatePickerField(
-                        value = state.departureDate,
-                        onValueChange = {
-                            flightSearchJob?.cancel()
-                            dispatch(DepartureDateChanged(it))
-                        },
-                        label = strings.text(UiText.DEPARTURE_DATE),
-                        modifier = Modifier.fillMaxWidth().testTag("departure-date-field")
-                    )
-                }
-                item {
-                    Button(
-                        onClick = ::executeSearch,
-                        enabled = state.canSearch,
+                    val showDestination = state.originInput.isNotBlank() || state.selectedOrigin != null
+                    Card(
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        if (state.phase == FlightSearchPhase.SEARCHING) CircularProgressIndicator()
-                        else Text(strings.text(UiText.SEARCH_FLIGHTS))
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(strings.text(UiText.FLIGHT_ADD), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                            if (expandedLayout) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    OutlinedTextField(
+                                        value = state.originInput,
+                                        onValueChange = { value ->
+                                            flightSearchJob?.cancel()
+                                            dispatch(OriginInputChanged(value))
+                                            searchAirports(value, true)
+                                        },
+                                        modifier = Modifier.weight(1f).testTag("origin-airport-field"),
+                                        label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
+                                        placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                                        singleLine = true
+                                    )
+                                    AnimatedVisibility(
+                                        visible = showDestination,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        OutlinedTextField(
+                                            value = state.destinationInput,
+                                            onValueChange = { value ->
+                                                flightSearchJob?.cancel()
+                                                dispatch(DestinationInputChanged(value))
+                                                searchAirports(value, false)
+                                            },
+                                            modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
+                                            label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
+                                            placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                                            singleLine = true
+                                        )
+                                    }
+                                    DatePickerField(
+                                        value = state.departureDate,
+                                        onValueChange = {
+                                            flightSearchJob?.cancel()
+                                            dispatch(DepartureDateChanged(it))
+                                        },
+                                        label = strings.text(UiText.DEPARTURE_DATE),
+                                        modifier = Modifier.weight(0.85f).testTag("departure-date-field")
+                                    )
+                                }
+                            } else {
+                                OutlinedTextField(
+                                    value = state.originInput,
+                                    onValueChange = { value ->
+                                        flightSearchJob?.cancel()
+                                        dispatch(OriginInputChanged(value))
+                                        searchAirports(value, true)
+                                    },
+                                    modifier = Modifier.fillMaxWidth().testTag("origin-airport-field"),
+                                    label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
+                                    placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                                    singleLine = true
+                                )
+                                AnimatedVisibility(visible = showDestination) {
+                                    OutlinedTextField(
+                                        value = state.destinationInput,
+                                        onValueChange = { value ->
+                                            flightSearchJob?.cancel()
+                                            dispatch(DestinationInputChanged(value))
+                                            searchAirports(value, false)
+                                        },
+                                        modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
+                                        label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
+                                        placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                                        singleLine = true
+                                    )
+                                }
+                                DatePickerField(
+                                    value = state.departureDate,
+                                    onValueChange = {
+                                        flightSearchJob?.cancel()
+                                        dispatch(DepartureDateChanged(it))
+                                    },
+                                    label = strings.text(UiText.DEPARTURE_DATE),
+                                    modifier = Modifier.fillMaxWidth().testTag("departure-date-field")
+                                )
+                            }
+                            if (state.originOptions.isNotEmpty()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    state.originOptions.forEach { airport ->
+                                        AirportSuggestion(airport) { dispatch(OriginSelected(airport)) }
+                                    }
+                                }
+                            }
+                            if (state.destinationOptions.isNotEmpty()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    state.destinationOptions.forEach { airport ->
+                                        AirportSuggestion(airport) { dispatch(DestinationSelected(airport)) }
+                                    }
+                                }
+                            }
+                            if (state.phase == FlightSearchPhase.SEARCHING) {
+                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            }
+                        }
                     }
                 }
                 state.errorMessage?.let { message ->
@@ -813,10 +896,6 @@ fun App(
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS) {
-                    item {
-                        Text(strings.text(UiText.ROAD_TITLE), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text(strings.text(UiText.ROAD_DESCRIPTION), style = MaterialTheme.typography.bodyMedium)
-                    }
                     item { RoadTripPanel(activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace) { performOfflineSync() } }
                 }
                 if (selectedDestination == AppDestination.PLACES) {
@@ -825,6 +904,7 @@ fun App(
                             api = activeTravelDataApi,
                             offlineOutbox = offlineOutbox,
                             accountNamespace = accountNamespace,
+                            countryPrefsVersion = countryPrefsVersion,
                             onOpenRoadTrips = { selectedDestination = AppDestination.ROAD_TRIPS },
                             onOpenFlights = { selectedDestination = AppDestination.FLIGHTS }
                         ) { refreshPendingMutations() }
@@ -840,17 +920,19 @@ fun App(
                     }
                 }
             }
-                            FloatingActionButton(
-                                onClick = {
-                                    selectedDestination = AppDestination.FLIGHTS
-                                    scope.launch { mainListState.scrollToItem(0) }
-                                },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(20.dp)
-                                    .testTag("global-add-flight")
-                            ) {
-                                androidx.compose.material3.Icon(Icons.Filled.Add, contentDescription = strings.text(UiText.FLIGHT_ADD))
+                            if (selectedDestination != AppDestination.FLIGHTS) {
+                                FloatingActionButton(
+                                    onClick = {
+                                        selectedDestination = AppDestination.FLIGHTS
+                                        scope.launch { mainListState.scrollToItem(0) }
+                                    },
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(20.dp)
+                                        .testTag("global-add-flight")
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiText.FLIGHT_ADD))
+                                }
                             }
                         }
                         if (!expandedLayout) {
@@ -869,6 +951,45 @@ fun App(
                         }
                     }
                 }
+            }
+            if (showOptionsDialog) {
+                AlertDialog(
+                    onDismissRequest = { showOptionsDialog = false },
+                    title = { Text(strings.text(UiText.SETTINGS_TITLE)) },
+                    text = {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            LanguagePicker(
+                                selectedCode = preferredLanguage,
+                                displayLanguage = displayLanguage,
+                                strings = strings,
+                                onSelected = { code ->
+                                    preferences.putString("tripventory.ui.language", code)
+                                    preferredLanguage = code
+                                    state = state.copy(noticeMessage = null, errorMessage = null)
+                                    syncMessage = null
+                                }
+                            )
+                            HorizontalDivider()
+                            CountryCountingPreferencesSection(
+                                api = activeTravelDataApi,
+                                offlineOutbox = offlineOutbox,
+                                accountNamespace = accountNamespace,
+                                refreshOfflineQueue = { refreshPendingMutations() },
+                                onPreferencesUpdated = {
+                                    countryPrefsVersion++
+                                }
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showOptionsDialog = false }) {
+                            Text(strings.text(UiText.COUNTRY_CLOSE))
+                        }
+                    }
+                )
             }
         }
     }

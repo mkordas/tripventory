@@ -93,13 +93,34 @@ private val TripventoryShapes = Shapes(
 
 private val TripventoryTypography = Typography().let { base ->
     base.copy(
-        displayLarge = base.displayLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-1.1).sp),
-        displayMedium = base.displayMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.7).sp),
-        headlineLarge = base.headlineLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
-        headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.25).sp),
-        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        displayLarge = base.displayLarge.copy(
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = (-1.4).sp,
+            fontFeatureSettings = "tnum"
+        ),
+        displayMedium = base.displayMedium.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.9).sp,
+            fontFeatureSettings = "tnum"
+        ),
+        displaySmall = base.displaySmall.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.5).sp,
+            fontFeatureSettings = "tnum"
+        ),
+        headlineLarge = base.headlineLarge.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.6).sp,
+            fontFeatureSettings = "tnum"
+        ),
+        headlineMedium = base.headlineMedium.copy(
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.3).sp,
+            fontFeatureSettings = "tnum"
+        ),
+        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp),
         titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp)
     )
 }
 

@@ -154,47 +154,49 @@ internal fun MonthlyFlightActivityCard(
                 )
             }
 
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = chartSummaryA11y }
-                    .testTag("monthly-flight-chart")
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+            if (period.completedFlightCount > 0) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = chartSummaryA11y }
+                        .testTag("monthly-flight-chart")
                 ) {
-                    Text(
-                        text = strings.text(UiText.MONTHLY_CHART_TITLE, year),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = strings.text(UiText.MONTHLY_CHART_TITLE, year),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
 
-                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                        val singleRow = maxWidth >= 500.dp
-                        if (singleRow) {
-                            MonthlyBarRow(
-                                months = allTwelveMonths,
-                                maxFlights = maxFlights,
-                                maxDistance = maxDistance,
-                                strings = strings
-                            )
-                        } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                            val singleRow = maxWidth >= 500.dp
+                            if (singleRow) {
                                 MonthlyBarRow(
-                                    months = allTwelveMonths.take(6),
+                                    months = allTwelveMonths,
                                     maxFlights = maxFlights,
                                     maxDistance = maxDistance,
                                     strings = strings
                                 )
-                                MonthlyBarRow(
-                                    months = allTwelveMonths.drop(6),
-                                    maxFlights = maxFlights,
-                                    maxDistance = maxDistance,
-                                    strings = strings
-                                )
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    MonthlyBarRow(
+                                        months = allTwelveMonths.take(6),
+                                        maxFlights = maxFlights,
+                                        maxDistance = maxDistance,
+                                        strings = strings
+                                    )
+                                    MonthlyBarRow(
+                                        months = allTwelveMonths.drop(6),
+                                        maxFlights = maxFlights,
+                                        maxDistance = maxDistance,
+                                        strings = strings
+                                    )
+                                }
                             }
                         }
                     }
