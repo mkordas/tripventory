@@ -38,6 +38,9 @@ class RoadTripScheduleTest {
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(day, day, LocalTime.of(8, 0), LocalTime.of(9, 0), null) }
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(null, null, LocalTime.of(8, 0), LocalTime.of(9, 0), "Europe/Warsaw") }
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(day, day, LocalTime.of(8, 0), LocalTime.of(9, 0), "Not/AZone") }
+        listOf("+02:00", "UTC+1", "Z", "GMT").forEach { zone ->
+            assertThrows<IllegalArgumentException>(zone) { RoadTripSchedule.resolve(day, day, LocalTime.of(8, 0), LocalTime.of(9, 0), zone) }
+        }
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(day, day, LocalTime.of(9, 0), LocalTime.of(9, 0), "Europe/Warsaw") }
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(day, day, LocalTime.of(10, 0), LocalTime.of(9, 0), "Europe/Warsaw") }
     }

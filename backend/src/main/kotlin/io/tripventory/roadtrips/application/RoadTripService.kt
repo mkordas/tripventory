@@ -85,7 +85,7 @@ data class RoadTripDetails(
 data class TrackAppendResult(val accepted: Int, val alreadyStored: Int, val lastSequenceNo: Long?)
 
 @Service
-class RoadTripService(private val jdbc: JdbcTemplate) {
+class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: io.tripventory.common.UserTimelineLock) {
     @Transactional
     fun createHistorical(
         userId: UUID,
@@ -109,7 +109,7 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
         val id = UUID.randomUUID()
         val activityId = UUID.randomUUID()
         if (schedule != null) {
-            lockUserTimeline(userId)
+            timelineLock.lock(userId)
             requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range)
         }
         jdbc.update(
@@ -145,7 +145,7 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
         val cityRows = loadAndRequireCities(cityStops)
         val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
         val schedule = RoadTripSchedule.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
-        lockUserTimeline(userId)
+        timelineLock.lock(userId)
 
         val (activityId, captureMode) = jdbc.query(
             "SELECT activity_id, capture_mode FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
@@ -168,11 +168,6 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
         jdbc.update("DELETE FROM road_trip_city_stop WHERE road_trip_id = ? AND user_id = ?", tripId, userId)
         insertCityStops(tripId, userId, cityStops)
         return get(userId, tripId, languageTag = languageTag)
-    }
-
-    /** Same per-user lock the flight writers take, so two concurrent writes cannot both pass the overlap check. */
-    private fun lockUserTimeline(userId: UUID) {
-        jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject(1, UUID::class.java) }, userId)
     }
 
     /** A trip with a time range may not overlap any other dated activity; a layover between flights is free time, so it is allowed. */
@@ -342,7 +337,7 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
     @Transactional
     fun stopRecording(userId: UUID, tripId: UUID, languageTag: String = "en"): RoadTripDetails {
         // Match the same per-user lock used by flight writes before checking the shared timeline.
-        jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject(1, UUID::class.java) }, userId)
+        timelineLock.lock(userId)
         val active = jdbc.query(
             "SELECT status, capture_mode, travel_mode, started_at, activity_id FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
             { rs, _ -> ActiveRecording(

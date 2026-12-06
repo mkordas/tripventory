@@ -26,10 +26,9 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 @Repository
-class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate) : FlightActivityRepository {
+class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val timelineLock: io.tripventory.common.UserTimelineLock) : FlightActivityRepository {
     override fun lockUserTimeline(userId: UUID) {
-        val locked = jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject("id", UUID::class.java) }, userId)
-        if (locked.isEmpty()) throw NotFoundException("User account was not found")
+        timelineLock.lock(userId)
     }
 
     override fun findByProviderCandidate(userId: UUID, providerCode: String, candidateId: String): FlightActivity? =

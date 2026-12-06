@@ -43,9 +43,18 @@ internal class MapStorage : OfflineCacheStorage {
     fun failNthPutFromNow(n: Int) { puts = 0; failOnPutNumber = n }
 
     override fun getStringOrNull(key: String): String? = data[key]
+    /** Total characters (keys and values) the storage can hold, like a browser quota; null means unlimited. */
+    var capacityChars: Int? = null
+
+    fun usedChars(): Int = data.entries.sumOf { it.key.length + it.value.length }
+
     override fun putString(key: String, value: String) {
         puts++
         if (puts == failOnPutNumber) throw IllegalStateException("storage full")
+        val limit = capacityChars
+        if (limit != null && usedChars() - (data[key]?.let { key.length + it.length } ?: 0) + key.length + value.length > limit) {
+            throw IllegalStateException("quota exceeded")
+        }
         data[key] = value
     }
     override fun remove(key: String) {

@@ -8,23 +8,38 @@ import org.springframework.core.io.ClassPathResource
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
 
-/** Applies `catalogue/airport-passengers.tsv` to `airport_detail`; runs after airports are seeded. Idempotent. */
+/**
+ * Makes `airport_detail` passenger figures match `catalogue/airport-passengers.tsv` exactly: listed airports get their figure
+ * (one entity per IATA code, ACTIVE first), every other airport has its figure cleared, and unchanged rows are not rewritten.
+ */
 @Component
 @Order(20)
 class AirportPassengerSeeder(private val jdbc: JdbcTemplate) : ApplicationRunner {
     @Transactional
     override fun run(args: ApplicationArguments) {
         val text = ClassPathResource("catalogue/airport-passengers.tsv").inputStream.use { String(it.readBytes(), Charsets.UTF_8) }
+        val seeded = mutableListOf<UUID>()
         AirportPassengerCatalog.parse(text).forEach { f ->
+            val id = jdbc.query(
+                """SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
+                    WHERE upper(btrim(a.current_iata_code)) = ?
+                    ORDER BY (e.lifecycle_status = 'ACTIVE') DESC, a.geo_entity_id LIMIT 1""",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, f.iataCode
+            ).firstOrNull() ?: return@forEach
+            seeded += id
             jdbc.update(
                 """UPDATE airport_detail SET annual_passengers = ?, passengers_year = ?, passengers_source = ?
-                    WHERE geo_entity_id = (
-                        SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
-                         WHERE upper(btrim(a.current_iata_code)) = ?
-                         ORDER BY (e.lifecycle_status = 'ACTIVE') DESC, a.geo_entity_id LIMIT 1)""",
-                f.passengers, f.year, f.source, f.iataCode
+                    WHERE geo_entity_id = ?
+                      AND (annual_passengers, passengers_year, passengers_source) IS DISTINCT FROM (?::bigint, ?::integer, ?::text)""",
+                f.passengers, f.year, f.source, id, f.passengers, f.year, f.source
             )
         }
+        jdbc.update(
+            """UPDATE airport_detail SET annual_passengers = NULL, passengers_year = NULL, passengers_source = NULL
+                WHERE annual_passengers IS NOT NULL AND geo_entity_id <> ALL (?::uuid[])""",
+            seeded.map { it.toString() }.toTypedArray()
+        )
     }
 }

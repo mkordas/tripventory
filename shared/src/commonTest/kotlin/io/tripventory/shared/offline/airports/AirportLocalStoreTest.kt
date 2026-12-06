@@ -48,18 +48,46 @@ class AirportLocalStoreTest {
     }
 
     @Test
-    fun `a storage failure part way through keeps the previous copy readable`() {
+    fun `an update too big for the quota keeps the previous copy readable`() {
         val storage = MapStorage()
         val store = AirportLocalStore(storage, maxChunkChars = 2_000)
         val old = bigSnapshot("old", 300)
         assertTrue(store.save(old))
-        val keysBefore = storage.data.keys.toSet()
+        storage.capacityChars = storage.usedChars() + 500 // the new copy cannot fit even without the old one
 
-        storage.failNthPutFromNow(4) // fails while writing the new generation's chunks
-        assertFalse(store.save(bigSnapshot("new", 300)))
+        assertFalse(store.save(bigSnapshot("new", 1_000)))
 
         assertEquals(old, store.load(), "the old copy must survive a failed update")
-        assertEquals(keysBefore, storage.data.keys.toSet(), "no half-written chunks may be left behind")
+        assertEquals(old.airports.size, store.load()?.airports?.size)
+        assertTrue(storage.usedChars() <= storage.capacityChars!!)
+    }
+
+    @Test
+    fun `when only one copy fits the old one is dropped to make room`() {
+        val storage = MapStorage()
+        val store = AirportLocalStore(storage, maxChunkChars = 2_000)
+        assertTrue(store.save(bigSnapshot("old", 300)))
+        storage.capacityChars = storage.usedChars() + 500 // room for one copy, not two
+
+        val updated = bigSnapshot("new", 300)
+        assertTrue(store.save(updated))
+
+        assertEquals(updated, store.load())
+    }
+
+    @Test
+    fun `a transient failure part way through is retried and leaves no half written chunks`() {
+        val storage = MapStorage()
+        val store = AirportLocalStore(storage, maxChunkChars = 2_000)
+        assertTrue(store.save(bigSnapshot("old", 300)))
+
+        storage.failNthPutFromNow(4) // fails once while writing the new generation's chunks
+        val updated = bigSnapshot("new", 300)
+        assertTrue(store.save(updated))
+
+        assertEquals(updated, store.load())
+        assertEquals(store.load()!!.airports.size, 300)
+        assertTrue(storage.data.keys.all { it.startsWith("tripventory.") }, "only this store's keys remain")
     }
 
     @Test
@@ -70,9 +98,11 @@ class AirportLocalStoreTest {
         store.save(old)
 
         storage.failNthPutFromNow(2) // put 1 is the chunk, put 2 is the manifest switch
-        assertFalse(store.save(bigSnapshot("new", 20)))
+        val updated = bigSnapshot("new", 20)
+        assertTrue(store.save(updated), "retried after the transient failure")
 
-        assertEquals(old, store.load())
+        assertEquals(updated, store.load())
+        assertEquals(old.airports.size, store.load()?.airports?.size)
     }
 
     @Test

@@ -12,10 +12,11 @@ data class FlightEndpoints(val status: String, val originIata: String, val desti
  */
 object VisitedAirports {
     fun ids(airports: List<AirportSnapshotEntryDto>, flights: List<FlightEndpoints>, visitedEntityIds: Collection<String>): Set<String> {
-        val byIata = airports.associateBy { it.iataCode.uppercase() }
+        // A code can belong to several entities (a closed airport and a newer one that reuses it); a flight cannot tell which, so all count.
+        val byIata = airports.groupBy({ it.iataCode.uppercase() }, { it.geoEntityId })
         val fromFlights = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
             .flatMap { listOfNotNull(it.originIata, it.actualDestinationIata ?: it.destinationIata) }
-            .mapNotNull { byIata[it.trim().uppercase()]?.geoEntityId }
+            .flatMap { byIata[it.trim().uppercase()].orEmpty() }
         return (fromFlights + visitedEntityIds).toSet()
     }
 }

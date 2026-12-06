@@ -83,6 +83,8 @@ fun RoadTripPanel(
     var endsOn by remember { mutableStateOf("") }
     var startTime by remember { mutableStateOf("") }
     var endTime by remember { mutableStateOf("") }
+    // The zone stored with a loaded trip is kept, so editing from another device never moves its UTC interval.
+    var tripZoneId by remember { mutableStateOf<String?>(null) }
     var cityQuery by remember { mutableStateOf("") }
     var cityOptions by remember { mutableStateOf(emptyList<PlaceDto>()) }
     val selectedCities = remember { mutableStateListOf<PlaceDto>() }
@@ -231,18 +233,19 @@ fun RoadTripPanel(
         modeSnapshot: TravelMode = travelMode,
         fromSnapshot: String = startsOn.trim(),
         toSnapshot: String = endsOn.trim(),
-        startTimeSnapshot: String = startTime.trim(),
-        endTimeSnapshot: String = endTime.trim()
+        startTimeRaw: String = startTime,
+        endTimeRaw: String = endTime
     ) {
+        val startTimeSnapshot = normalizeClockTime(startTimeRaw)
+        val endTimeSnapshot = normalizeClockTime(endTimeRaw)
         val dateRegex = Regex("""\d{4}-\d{2}-\d{2}""")
-        val timeRegex = Regex("""([01]\d|2[0-3]):[0-5]\d""")
         val hasDates = fromSnapshot.isNotEmpty() || toSnapshot.isNotEmpty()
         if (hasDates && (!dateRegex.matches(fromSnapshot) || !dateRegex.matches(toSnapshot))) {
             return
         }
         // Hours are saved only as a complete pair on a dated trip; a half-typed time waits.
         val hasTimes = startTimeSnapshot.isNotEmpty() || endTimeSnapshot.isNotEmpty()
-        if (hasTimes && (!hasDates || !timeRegex.matches(startTimeSnapshot) || !timeRegex.matches(endTimeSnapshot))) {
+        if (hasTimes && (!hasDates || !isClockTime(startTimeSnapshot) || !isClockTime(endTimeSnapshot))) {
             return
         }
         scope.launch {
@@ -262,7 +265,7 @@ fun RoadTripPanel(
                     endsOn = toSnapshot.takeIf { it.isNotEmpty() },
                     startTime = startTimeSnapshot.takeIf { hasTimes },
                     endTime = endTimeSnapshot.takeIf { hasTimes },
-                    timeZoneId = io.tripventory.shared.DeviceTimeZone.id().takeIf { hasTimes },
+                    timeZoneId = (tripZoneId ?: io.tripventory.shared.DeviceTimeZone.id()).takeIf { hasTimes },
                     cityStops = citiesSnapshot.map { HistoricalCityStopRequestDto(geoEntityId = it.geoEntityId) },
                     travelMode = modeSnapshot.name
                 )
@@ -415,6 +418,9 @@ fun RoadTripPanel(
                                 title = ""
                                 startsOn = ""
                                 endsOn = ""
+                                startTime = ""
+                                endTime = ""
+                                tripZoneId = null
                                 showDates = false
                                 cityQuery = ""
                                 selectedCities.clear()
@@ -457,8 +463,9 @@ fun RoadTripPanel(
                         endsOn = ""
                         startTime = ""
                         endTime = ""
+                        tripZoneId = null
                         showDates = false
-                        if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeSnapshot = "", endTimeSnapshot = "")
+                        if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeRaw = "", endTimeRaw = "")
                     }) {
                         Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL))
                     }
@@ -468,9 +475,10 @@ fun RoadTripPanel(
                         value = startTime,
                         onValueChange = {
                             startTime = it
-                            if (selectedCities.isNotEmpty()) autosavePastTrip(startTimeSnapshot = it.trim())
+                            if (selectedCities.isNotEmpty()) autosavePastTrip(startTimeRaw = it)
                         },
                         label = { Text(strings.text(UiText.RT_BEGINS_AT)) },
+                        isError = startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime)),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("road-trip-start-time")
                     )
@@ -478,9 +486,10 @@ fun RoadTripPanel(
                         value = endTime,
                         onValueChange = {
                             endTime = it
-                            if (selectedCities.isNotEmpty()) autosavePastTrip(endTimeSnapshot = it.trim())
+                            if (selectedCities.isNotEmpty()) autosavePastTrip(endTimeRaw = it)
                         },
                         label = { Text(strings.text(UiText.RT_ENDS_AT)) },
+                        isError = endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime)),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("road-trip-end-time")
                     )
@@ -567,6 +576,7 @@ fun RoadTripPanel(
                                         endsOn = trip.endsOn.orEmpty()
                                         startTime = trip.startTime?.take(5).orEmpty()
                                         endTime = trip.endTime?.take(5).orEmpty()
+                                        tripZoneId = trip.timeZoneId
                                         showDates = trip.startsOn != null || trip.endsOn != null
                                         selectedCities.clear()
                                         selectedCities.addAll(
@@ -598,6 +608,9 @@ fun RoadTripPanel(
                                                     selectedCities.clear()
                                                     startsOn = ""
                                                     endsOn = ""
+                                                    startTime = ""
+                                                    endTime = ""
+                                                    tripZoneId = null
                                                     showDates = false
                                                 }
                                                 refresh()
@@ -626,4 +639,14 @@ fun RoadTripPanel(
             }
         }
     }
+}
+
+private val clockTimeRegex = Regex("""([01]\d|2[0-3]):[0-5]\d""")
+
+internal fun isClockTime(value: String): Boolean = clockTimeRegex.matches(value)
+
+/** "9:30" and " 09:30 " become "09:30"; anything else is returned trimmed and stays invalid. */
+internal fun normalizeClockTime(value: String): String {
+    val trimmed = value.trim()
+    return if (Regex("""\d:[0-5]\d""").matches(trimmed)) "0$trimmed" else trimmed
 }

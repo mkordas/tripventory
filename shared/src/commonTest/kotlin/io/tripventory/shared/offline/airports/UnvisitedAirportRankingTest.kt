@@ -76,6 +76,13 @@ class VisitedAirportsTest {
     }
 
     @Test
+    fun everyEntitySharingAnIataCodeCountsAsVisited() {
+        val closed = airport("AAA", status = "CLOSED").copy(geoEntityId = "closed-aaa")
+        val ids = VisitedAirports.ids(listOf(a, closed, b), listOf(FlightEndpoints("COMPLETED", "AAA", "BBB")), emptyList())
+        assertEquals(setOf(a.geoEntityId, "closed-aaa", b.geoEntityId), ids)
+    }
+
+    @Test
     fun plannedAndCancelledFlightsDoNotCount() {
         val flights = listOf(FlightEndpoints("PLANNED", "AAA", "BBB"), FlightEndpoints("CANCELLED", "BBB", "CCC"))
         assertEquals(emptySet(), VisitedAirports.ids(all, flights, emptyList()))
