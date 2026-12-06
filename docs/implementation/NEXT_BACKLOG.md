@@ -187,7 +187,7 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - `MonthlyFlightActivityCard` renders proportional bars for all 12 months with localized short month labels in all 7 languages and accessible `contentDescription` text alternatives.
 
 ### TV-056 - Flight route map
-**PLANNED**
+**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)** — great-circle and antimeridian-safe geometry plus the route builder are pure shared code (`FlightRouteGeometry`, `FlightRouteMapBuilder`, 9 tests); the offline "Flight route map" card draws on the bundled world atlas from cached and queued flights and the on-device airport copy. Completed/diverted solid, planned dashed, unconfirmed dotted, cancelled not drawn; a diverted flight goes to its actual destination. Lines and dots never mark visits. Known limits: no per-route tap/labels yet, no Playwright E2E, airports without coordinates are counted but not drawn.
 - Antimeridian-safe great-circle geometry; distinguish completed/planned/unconfirmed.
 - Airport markers and overflight lines never infer visits.
 - Add geometry/render tests.

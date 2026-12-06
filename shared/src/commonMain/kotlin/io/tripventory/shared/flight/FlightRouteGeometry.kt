@@ -1,0 +1,142 @@
+package io.tripventory.shared.flight
+
+import io.tripventory.shared.domain.GeoCoordinate
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.acos
+import kotlin.math.atan2
+import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * Great-circle geometry for the flight route map. Pure and offline; the renderer only projects the points.
+ * The line is the shortest path between two airports. It is a drawing aid, not the flown track, and says nothing about
+ * what lies beneath it: an overflown country is never a visit (domain rule 6).
+ */
+object FlightRouteGeometry {
+    /** Points of the great circle from [origin] to [destination], at most [maxStepDegrees] apart, endpoints exact. */
+    fun greatCircle(origin: GeoCoordinate, destination: GeoCoordinate, maxStepDegrees: Double = 2.0): List<GeoCoordinate> {
+        require(maxStepDegrees > 0.0) { "Step must be positive" }
+        val a = unit(origin)
+        val b = unit(destination)
+        val angle = acos(min(1.0, max(-1.0, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])))
+        if (angle < 1e-9) return listOf(origin)
+        // Antipodal airports have no unique great circle; a straight line between them is as good as any.
+        if (PI - angle < 1e-6) return listOf(origin, destination)
+        val steps = max(1, ceil(angle * 180.0 / PI / maxStepDegrees).toInt())
+        val sinAngle = sin(angle)
+        return (0..steps).map { i ->
+            when (i) {
+                0 -> origin
+                steps -> destination
+                else -> {
+                    val f = i.toDouble() / steps
+                    val wa = sin((1 - f) * angle) / sinAngle
+                    val wb = sin(f * angle) / sinAngle
+                    val x = wa * a[0] + wb * b[0]
+                    val y = wa * a[1] + wb * b[1]
+                    val z = wa * a[2] + wb * b[2]
+                    GeoCoordinate(radiansToDegrees(atan2(z, sqrt(x * x + y * y))), radiansToDegrees(atan2(y, x)))
+                }
+            }
+        }
+    }
+
+    /**
+     * The same path cut wherever it crosses the antimeridian (longitude ±180), so a flat map never draws a line across the
+     * whole world. Each piece stays inside [-180, 180]; neighbouring pieces meet at the crossing latitude on both edges.
+     */
+    fun segments(origin: GeoCoordinate, destination: GeoCoordinate, maxStepDegrees: Double = 2.0): List<List<GeoCoordinate>> {
+        val points = greatCircle(origin, destination, maxStepDegrees)
+        val result = mutableListOf<MutableList<GeoCoordinate>>()
+        var current = mutableListOf(points.first())
+        for (i in 1 until points.size) {
+            val previous = points[i - 1]
+            val next = points[i]
+            if (abs(next.longitude - previous.longitude) > 180.0) {
+                val eastward = previous.longitude > 0.0 // +170 -> -170 means moving east across +180
+                val unwrapped = if (eastward) next.longitude + 360.0 else next.longitude - 360.0
+                val edge = if (eastward) 180.0 else -180.0
+                val t = (edge - previous.longitude) / (unwrapped - previous.longitude)
+                val latitude = previous.latitude + t * (next.latitude - previous.latitude)
+                current.add(GeoCoordinate(latitude, edge))
+                result.add(current)
+                current = mutableListOf(GeoCoordinate(latitude, -edge))
+            }
+            current.add(next)
+        }
+        result.add(current)
+        return result
+    }
+
+    private fun radiansToDegrees(radians: Double): Double = radians * 180.0 / PI
+
+    private fun unit(c: GeoCoordinate): DoubleArray {
+        val lat = c.latitude * PI / 180.0
+        val lon = c.longitude * PI / 180.0
+        return doubleArrayOf(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat))
+    }
+
+}
+
+/** How a route is drawn: completed solid, planned dashed, unconfirmed dotted. Cancelled flights are not drawn. */
+enum class FlightRouteStyle { UNCONFIRMED, PLANNED, COMPLETED } // draw order: later entries are drawn on top
+
+/** A flight reduced to what the map needs. For a diverted flight the line goes to [actualDestinationIata] when known. */
+data class FlightRouteInput(val status: String, val originIata: String, val destinationIata: String, val actualDestinationIata: String? = null)
+
+data class FlightRoute(
+    val originIata: String,
+    val destinationIata: String,
+    val style: FlightRouteStyle,
+    val flightCount: Int,
+    val segments: List<List<GeoCoordinate>>
+)
+
+data class FlightRouteMap(
+    val routes: List<FlightRoute>,
+    /** Endpoints of the drawn routes; these are labels for the lines, never a record of visits. */
+    val airports: Map<String, GeoCoordinate>,
+    /** Flights that would be drawn but have an airport without coordinates. */
+    val unplottableFlights: Int
+)
+
+object FlightRouteMapBuilder {
+    fun build(flights: List<FlightRouteInput>, coordinateOf: (String) -> GeoCoordinate?): FlightRouteMap {
+        data class Key(val a: String, val b: String, val style: FlightRouteStyle)
+        val counts = linkedMapOf<Key, Pair<Pair<String, String>, Int>>()
+        var unplottable = 0
+        for (flight in flights) {
+            val style = when (flight.status) {
+                "COMPLETED", "DIVERTED" -> FlightRouteStyle.COMPLETED
+                "PLANNED" -> FlightRouteStyle.PLANNED
+                "UNCONFIRMED" -> FlightRouteStyle.UNCONFIRMED
+                else -> continue
+            }
+            val origin = flight.originIata.trim().uppercase()
+            val destination = (if (flight.status == "DIVERTED") flight.actualDestinationIata ?: flight.destinationIata else flight.destinationIata)
+                .trim().uppercase()
+            if (origin == destination) continue
+            if (coordinateOf(origin) == null || coordinateOf(destination) == null) {
+                unplottable++
+                continue
+            }
+            // One line per airport pair and style, whichever direction was flown, so repeats are counted, not stacked.
+            val key = Key(minOf(origin, destination), maxOf(origin, destination), style)
+            val existing = counts[key]
+            counts[key] = (existing?.first ?: (origin to destination)) to ((existing?.second ?: 0) + 1)
+        }
+        val routes = counts.entries
+            .map { (key, value) ->
+                val (origin, destination) = value.first
+                FlightRoute(origin, destination, key.style, value.second, FlightRouteGeometry.segments(coordinateOf(origin)!!, coordinateOf(destination)!!))
+            }
+            .sortedWith(compareBy({ it.style }, { it.originIata }, { it.destinationIata }))
+        val airports = routes.flatMap { listOf(it.originIata, it.destinationIata) }.distinct().associateWith { coordinateOf(it)!! }
+        return FlightRouteMap(routes, airports, unplottable)
+    }
+}

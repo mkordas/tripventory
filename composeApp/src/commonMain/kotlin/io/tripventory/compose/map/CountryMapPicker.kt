@@ -325,16 +325,16 @@ private fun MapLegendDot(color: Color, label: String, borderColor: Color? = null
     }
 }
 
-private data class ProjectedRing(val countryKey: String, val path: Path)
-private data class ProjectedParallel(val isEquator: Boolean, val start: Offset, val end: Offset)
-private data class ProjectedAtlas(
+internal data class ProjectedRing(val countryKey: String, val path: Path)
+internal data class ProjectedParallel(val isEquator: Boolean, val start: Offset, val end: Offset)
+internal data class ProjectedAtlas(
     val globePath: Path,
     val parallels: List<ProjectedParallel>,
     val meridians: List<Path>,
     val rings: List<ProjectedRing>
 )
 
-private fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float): ProjectedAtlas {
+internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float): ProjectedAtlas {
     val globePath = Path().apply {
         var lat = 90
         while (lat >= -90) {
