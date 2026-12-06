@@ -19,7 +19,10 @@ class AirportPassengerSeeder(private val jdbc: JdbcTemplate) : ApplicationRunner
         AirportPassengerCatalog.parse(text).forEach { f ->
             jdbc.update(
                 """UPDATE airport_detail SET annual_passengers = ?, passengers_year = ?, passengers_source = ?
-                    WHERE upper(btrim(current_iata_code)) = ?""",
+                    WHERE geo_entity_id = (
+                        SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
+                         WHERE upper(btrim(a.current_iata_code)) = ?
+                         ORDER BY (e.lifecycle_status = 'ACTIVE') DESC, a.geo_entity_id LIMIT 1)""",
                 f.passengers, f.year, f.source, f.iataCode
             )
         }

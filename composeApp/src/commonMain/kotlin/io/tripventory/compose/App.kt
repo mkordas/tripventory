@@ -904,7 +904,7 @@ fun App(
                     )
                 }
                 item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings) { pendingMutations = offlineOutbox.pending(); performOfflineSync() } }
-                item { UnvisitedAirportsPanel(airportCatalogue, readCache, offlineOutbox, strings) }
+                item { UnvisitedAirportsPanel(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS) {

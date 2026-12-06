@@ -42,11 +42,12 @@ internal fun UnvisitedAirportsPanel(
     catalogue: AirportOfflineCatalogue,
     readCache: OfflineReadCache,
     outbox: OfflineOutbox,
-    strings: UiStrings
+    strings: UiStrings,
+    refreshKey: Any? = null
 ) {
     var limit by remember { mutableStateOf(UnvisitedAirportRanking.DEFAULT_LIMIT) }
     var ranked by remember { mutableStateOf<List<AirportSnapshotEntryDto>?>(null) }
-    LaunchedEffect(catalogue, readCache, outbox, limit) {
+    LaunchedEffect(catalogue, readCache, outbox, limit, refreshKey) {
         val airports = catalogue.all()
         val flights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
             .map { FlightEndpoints(it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata) }

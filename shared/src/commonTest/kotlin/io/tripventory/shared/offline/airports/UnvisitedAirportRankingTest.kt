@@ -70,6 +70,12 @@ class VisitedAirportsTest {
     }
 
     @Test
+    fun divertedFlightCountsLikeCompleted() {
+        val ids = VisitedAirports.ids(all, listOf(FlightEndpoints("DIVERTED", "AAA", "BBB", actualDestinationIata = "CCC")), emptyList())
+        assertEquals(setOf(a.geoEntityId, c.geoEntityId), ids)
+    }
+
+    @Test
     fun plannedAndCancelledFlightsDoNotCount() {
         val flights = listOf(FlightEndpoints("PLANNED", "AAA", "BBB"), FlightEndpoints("CANCELLED", "BBB", "CCC"))
         assertEquals(emptySet(), VisitedAirports.ids(all, flights, emptyList()))

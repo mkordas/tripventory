@@ -7,13 +7,13 @@ data class FlightEndpoints(val status: String, val originIata: String, val desti
 
 /**
  * Airports the user counts as visited. Sources, and nothing else (domain rule 7: a city or country visit never counts):
- *  - the origin and the (actual, if diverted) destination of every COMPLETED flight; PLANNED and cancelled flights do not count;
+ *  - the origin and the (actual, if diverted) destination of every COMPLETED or DIVERTED flight; PLANNED and cancelled flights do not count;
  *  - explicit visit episodes recorded on an airport entity itself ([visitedEntityIds] only ever match airport ids here).
  */
 object VisitedAirports {
     fun ids(airports: List<AirportSnapshotEntryDto>, flights: List<FlightEndpoints>, visitedEntityIds: Collection<String>): Set<String> {
         val byIata = airports.associateBy { it.iataCode.uppercase() }
-        val fromFlights = flights.filter { it.status == "COMPLETED" }
+        val fromFlights = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
             .flatMap { listOfNotNull(it.originIata, it.actualDestinationIata ?: it.destinationIata) }
             .mapNotNull { byIata[it.trim().uppercase()]?.geoEntityId }
         return (fromFlights + visitedEntityIds).toSet()

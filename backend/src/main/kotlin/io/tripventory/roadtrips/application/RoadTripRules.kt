@@ -20,9 +20,8 @@ object RoadTripRules {
         notes: String?
     ) {
         require(title == null || title.trim().length <= 160) { "Trip title must contain at most 160 characters" }
-        require((startsOn == null && endsOn == null) || (startsOn != null && endsOn != null && !startsOn.isAfter(endsOn))) {
-            "Trip start date must not be after end date"
-        }
+        require((startsOn == null) == (endsOn == null)) { "Give both the trip start and end date, or neither" }
+        require(startsOn == null || endsOn == null || !startsOn.isAfter(endsOn)) { "Trip start date must not be after end date" }
         require(cityIds.isNotEmpty() && cityIds.size <= 200) { "Add between 1 and 200 cities in the order you visited them" }
         require(notes == null || notes.length <= 2000) { "Trip notes are too long" }
     }
