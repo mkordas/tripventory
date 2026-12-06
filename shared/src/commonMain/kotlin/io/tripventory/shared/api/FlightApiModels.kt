@@ -32,7 +32,9 @@ data class AirportSnapshotEntryDto(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val timeZoneId: String? = null,
-    val lifecycleStatus: String
+    val lifecycleStatus: String,
+    val annualPassengers: Long? = null,
+    val passengersYear: Int? = null
 )
 
 /** Local airport time; [utcOffset] is only sent when the local time is ambiguous because of a clock change. */
@@ -273,7 +275,11 @@ data class HistoricalRoadTripRequestDto(
     val endsOn: String? = null,
     val cityStops: List<HistoricalCityStopRequestDto>,
     val notes: String? = null,
-    val travelMode: String = "CAR"
+    val travelMode: String = "CAR",
+    /** Optional local clock times (HH:mm) with an IANA zone; with them the trip occupies the timeline and may not overlap other activities. */
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val timeZoneId: String? = null
 )
 
 @Serializable
@@ -346,7 +352,10 @@ data class RoadTripDto(
     val travelMode: String = "CAR",
     val countriesVisited: List<String> = emptyList(),
     val distanceKm: Double? = null,
-    val distanceDescription: String = "Unavailable"
+    val distanceDescription: String = "Unavailable",
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val timeZoneId: String? = null
 )
 
 @Serializable

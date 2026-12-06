@@ -15,7 +15,9 @@ data class Airport(
     val timeZoneId: String? = null,
     val sourceIdent: String? = null,
     val websiteUrl: String? = null,
-    val wikipediaUrl: String? = null
+    val wikipediaUrl: String? = null,
+    val annualPassengers: Long? = null,
+    val passengersYear: Int? = null
 ) {
     init {
         require(iataCode == null || iataCode.matches(Regex("[A-Z0-9]{3}")))

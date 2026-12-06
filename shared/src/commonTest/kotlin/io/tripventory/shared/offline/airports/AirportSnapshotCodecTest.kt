@@ -37,7 +37,7 @@ class AirportSnapshotCodecTest {
         assertNotNull(AirportSnapshotCodec.decode(good))
 
         assertNull(AirportSnapshotCodec.decode(""))
-        assertNull(AirportSnapshotCodec.decode("TVAP2\tv\t0\n"), "unknown format version")
+        assertNull(AirportSnapshotCodec.decode("TVAP9\tv\t0\n"), "unknown format version")
         assertNull(AirportSnapshotCodec.decode(good.replace("\t2\n", "\t3\n")), "row count does not match the header")
         assertNull(AirportSnapshotCodec.decode(good.substringBeforeLast("\n").substringBeforeLast("\n") + "\n"), "a row is missing")
         assertNull(AirportSnapshotCodec.decode(good.replace("50.0", "fifty")), "latitude is not a number")

@@ -21,6 +21,8 @@ class AirportSearchIndex(airports: List<AirportSnapshotEntryDto>) {
 
     val size: Int get() = rows.size
 
+    fun all(): List<AirportSnapshotEntryDto> = rows.map { it.airport }
+
     fun search(query: String, limit: Int = 8): List<AirportSnapshotEntryDto> {
         val q = foldForSearch(query).trim()
         if (q.isEmpty() || limit <= 0) return emptyList()

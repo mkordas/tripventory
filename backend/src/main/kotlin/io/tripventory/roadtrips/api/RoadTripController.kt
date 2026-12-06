@@ -37,7 +37,7 @@ class RoadTripController(private val roadTrips: RoadTripService, private val cur
     ) = roadTrips.createHistorical(
         currentUser.requireUserId(), request.title, request.startsOn, request.endsOn,
         request.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note) }, request.notes,
-        request.travelMode, acceptLanguage ?: "en"
+        request.travelMode, acceptLanguage ?: "en", request.startTime, request.endTime, request.timeZoneId
     )
 
     @PutMapping("/{tripId}/historical")
@@ -48,7 +48,7 @@ class RoadTripController(private val roadTrips: RoadTripService, private val cur
     ) = roadTrips.updateHistorical(
         currentUser.requireUserId(), tripId, request.title, request.startsOn, request.endsOn,
         request.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note) }, request.notes,
-        request.travelMode, acceptLanguage ?: "en"
+        request.travelMode, acceptLanguage ?: "en", request.startTime, request.endTime, request.timeZoneId
     )
 
     /** Starts a foreground GPS capture. The device sends timestamped points in small idempotent batches. */
@@ -92,6 +92,9 @@ data class HistoricalRoadTripRequest(
     @field:Size(max = 160) val title: String? = null,
     val startsOn: LocalDate? = null,
     val endsOn: LocalDate? = null,
+    val startTime: java.time.LocalTime? = null,
+    val endTime: java.time.LocalTime? = null,
+    val timeZoneId: String? = null,
     @field:NotEmpty @field:Size(max = 200) val cityStops: List<HistoricalCityStopRequest>,
     @field:Size(max = 2000) val notes: String? = null,
     val travelMode: TravelMode = TravelMode.CAR

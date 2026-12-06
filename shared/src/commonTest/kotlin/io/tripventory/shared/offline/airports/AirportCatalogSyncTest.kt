@@ -121,7 +121,7 @@ class AirportCatalogSyncTest {
     fun `a storage failure is reported and the old copy survives`() = runTest {
         val storage = MapStorage()
         val store = AirportLocalStore(storage).also { it.save(v1) }
-        storage.failNthPutFromNow(2)
+        storage.capacityChars = storage.usedChars() + 10 // v2 is bigger and cannot fit even alone
 
         val result = AirportCatalogSync(Source { AirportSnapshotFetch.Updated(v2) }, store).refresh()
 

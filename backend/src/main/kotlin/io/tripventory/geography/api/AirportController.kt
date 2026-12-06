@@ -90,7 +90,9 @@ data class AirportSnapshotEntryResponse(
     val latitude: Double?,
     val longitude: Double?,
     val timeZoneId: String?,
-    val lifecycleStatus: String
+    val lifecycleStatus: String,
+    val annualPassengers: Long?,
+    val passengersYear: Int?
 )
 
 private fun AirportSnapshot.toResponse() = AirportSnapshotResponse(
@@ -98,7 +100,7 @@ private fun AirportSnapshot.toResponse() = AirportSnapshotResponse(
     airports.map {
         AirportSnapshotEntryResponse(
             it.geoEntityId, requireNotNull(it.iataCode), it.icaoCode, it.name, it.cityName, it.countryName,
-            it.latitude, it.longitude, it.timeZoneId, it.lifecycleStatus
+            it.latitude, it.longitude, it.timeZoneId, it.lifecycleStatus, it.annualPassengers, it.passengersYear
         )
     }
 )

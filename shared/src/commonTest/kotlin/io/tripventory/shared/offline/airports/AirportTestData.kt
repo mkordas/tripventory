@@ -13,11 +13,14 @@ internal fun airport(
     status: String = "ACTIVE",
     lat: Double? = 50.0,
     lon: Double? = 19.0,
-    zone: String? = "Europe/Warsaw"
+    zone: String? = "Europe/Warsaw",
+    passengers: Long? = null,
+    year: Int? = null
 ) = AirportSnapshotEntryDto(
     geoEntityId = "00000000-0000-4000-8000-${iata.hashCode().toLong().and(0xffffffffffffL).toString(16).padStart(12, '0')}",
     iataCode = iata, icaoCode = icao, name = name, cityName = city, countryName = country,
-    latitude = lat, longitude = lon, timeZoneId = zone, lifecycleStatus = status
+    latitude = lat, longitude = lon, timeZoneId = zone, lifecycleStatus = status,
+    annualPassengers = passengers, passengersYear = year
 )
 
 internal fun snapshot(version: String, vararg airports: AirportSnapshotEntryDto) = AirportSnapshotDto(version, airports.toList())
@@ -40,9 +43,18 @@ internal class MapStorage : OfflineCacheStorage {
     fun failNthPutFromNow(n: Int) { puts = 0; failOnPutNumber = n }
 
     override fun getStringOrNull(key: String): String? = data[key]
+    /** Total characters (keys and values) the storage can hold, like a browser quota; null means unlimited. */
+    var capacityChars: Int? = null
+
+    fun usedChars(): Int = data.entries.sumOf { it.key.length + it.value.length }
+
     override fun putString(key: String, value: String) {
         puts++
         if (puts == failOnPutNumber) throw IllegalStateException("storage full")
+        val limit = capacityChars
+        if (limit != null && usedChars() - (data[key]?.let { key.length + it.length } ?: 0) + key.length + value.length > limit) {
+            throw IllegalStateException("quota exceeded")
+        }
         data[key] = value
     }
     override fun remove(key: String) {

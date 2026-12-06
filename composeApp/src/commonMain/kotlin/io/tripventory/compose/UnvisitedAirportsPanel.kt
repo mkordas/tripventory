@@ -1,0 +1,95 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.ManualFlightDto
+import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import io.tripventory.shared.offline.airports.FlightEndpoints
+import io.tripventory.shared.offline.airports.UnvisitedAirportRanking
+import io.tripventory.shared.offline.airports.VisitedAirports
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+
+/**
+ * The largest airports the user has not visited yet. Everything comes from the on-device airport copy, the offline read
+ * cache and the pending queue, so it works without a connection and a flight or visit queued offline counts at once.
+ */
+@Composable
+internal fun UnvisitedAirportsPanel(
+    catalogue: AirportOfflineCatalogue,
+    readCache: OfflineReadCache,
+    outbox: OfflineOutbox,
+    strings: UiStrings,
+    refreshKey: Any? = null
+) {
+    var limit by remember { mutableStateOf(UnvisitedAirportRanking.DEFAULT_LIMIT) }
+    var ranked by remember { mutableStateOf<List<AirportSnapshotEntryDto>?>(null) }
+    var hasFigures by remember { mutableStateOf(false) }
+    LaunchedEffect(catalogue, readCache, outbox, limit, refreshKey) {
+        val airports = catalogue.all()
+        val flights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
+            .map { FlightEndpoints(it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata) }
+        val visits = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
+            .filter { it.eventType == "VISIT" }.map { it.geoEntityId }
+        val pending = outbox.pending()
+        val queuedFlights = pending.filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
+            .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
+            .map { f: ManualFlightDto -> FlightEndpoints(f.status, f.originIata, f.destinationIata) }
+        val queuedVisits = pending.filter { it.mutationType == "VISIT_CREATE" }
+            .mapNotNull { runCatching { Json.decodeFromString<VisitCreateOfflinePayload>(it.payloadJson).visit.geoEntityId }.getOrNull() }
+        val visited = VisitedAirports.ids(airports, flights + queuedFlights, visits + queuedVisits)
+        hasFigures = airports.any { (it.annualPassengers ?: 0L) > 0L }
+        ranked = UnvisitedAirportRanking.top(airports, visited, limit)
+    }
+    val rows = ranked ?: return
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("unvisited-airports"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(strings.text(UiText.UV_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiText.UV_INTRO), style = MaterialTheme.typography.bodySmall)
+            if (rows.isEmpty()) {
+                Text(strings.text(if (hasFigures) UiText.UV_ALL_VISITED else UiText.UV_NO_DATA), style = MaterialTheme.typography.bodyMedium)
+            }
+            rows.forEachIndexed { index, airport ->
+                Text("${index + 1}. ${airport.iataCode} · ${airport.name}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                Text(
+                    listOfNotNull(airport.cityName, airport.countryName).joinToString(" · ") + "\n" +
+                        strings.text(UiText.UV_PASSENGERS, groupDigits(airport.annualPassengers ?: 0), airport.passengersYear),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            val next = if (limit == UnvisitedAirportRanking.DEFAULT_LIMIT) UnvisitedAirportRanking.MAX_LIMIT else UnvisitedAirportRanking.DEFAULT_LIMIT
+            if (rows.size >= UnvisitedAirportRanking.DEFAULT_LIMIT || limit != UnvisitedAirportRanking.DEFAULT_LIMIT) {
+                TextButton(onClick = { limit = next }) { Text(strings.text(UiText.UV_SHOW_TOP, next)) }
+            }
+        }
+    }
+}
+
+private fun groupDigits(value: Long): String = value.toString().reversed().chunked(3).joinToString(" ").reversed()

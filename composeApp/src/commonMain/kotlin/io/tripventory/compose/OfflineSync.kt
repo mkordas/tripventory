@@ -56,8 +56,10 @@ class KtorOfflineMutationTransport(
             val body = runCatching { error.response.bodyAsText() }.getOrNull().orEmpty()
             val message = runCatching { json.parseToJsonElement(body).jsonObject["detail"]?.toString()?.trim('"') }.getOrNull()
                 ?: "Server rejected an offline edit (${error.response.status.value})"
-            if (error.response.status.value == 409 || error.response.status.value in 400..499 && error.response.status.value != 401 && error.response.status.value != 403) {
-                MutationSendResult.Conflict(message)
+            val status = error.response.status.value
+            if (status == 409 || status in 400..499 && status != 401 && status != 403) {
+                // 400 means the server refused the content itself (not a merge conflict); say so, the detail names what to fix.
+                MutationSendResult.Conflict(if (status == 400 || status == 422) "Rejected, needs a corrected entry: $message" else message)
             } else MutationSendResult.RetryableFailure(message)
         } catch (error: ServerResponseException) {
             MutationSendResult.RetryableFailure("Server is temporarily unavailable (${error.response.status.value})")

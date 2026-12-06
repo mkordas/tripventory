@@ -19,10 +19,11 @@ import org.springframework.transaction.annotation.Transactional
 import java.sql.Timestamp
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, started_at, ended_at, notes, row_version, created_at"
+private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, started_at, ended_at, notes, row_version, created_at"
 
 data class HistoricalCityStopInput(
     val geoEntityId: UUID,
@@ -75,13 +76,16 @@ data class RoadTripDetails(
     val trackPoints: List<RoadTripTrackPoint> = emptyList(),
     val countriesVisited: List<String> = emptyList(),
     val distanceKm: Double? = null,
-    val distanceDescription: String = "Unavailable"
+    val distanceDescription: String = "Unavailable",
+    val startTime: LocalTime? = null,
+    val endTime: LocalTime? = null,
+    val timeZoneId: String? = null
 )
 
 data class TrackAppendResult(val accepted: Int, val alreadyStored: Int, val lastSequenceNo: Long?)
 
 @Service
-class RoadTripService(private val jdbc: JdbcTemplate) {
+class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: io.tripventory.common.UserTimelineLock) {
     @Transactional
     fun createHistorical(
         userId: UUID,
@@ -91,23 +95,31 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
         cityStops: List<HistoricalCityStopInput>,
         notes: String?,
         travelMode: TravelMode,
-        languageTag: String = "en"
+        languageTag: String = "en",
+        startTime: LocalTime? = null,
+        endTime: LocalTime? = null,
+        timeZoneId: String? = null
     ): RoadTripDetails {
         RoadTripRules.validateHistorical(title, startsOn, endsOn, cityStops.map { it.geoEntityId }, notes)
         validateCityStopDates(cityStops, startsOn, endsOn)
         val cityRows = loadAndRequireCities(cityStops)
         val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
+        val schedule = RoadTripSchedule.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
 
         val id = UUID.randomUUID()
         val activityId = UUID.randomUUID()
+        if (schedule != null) {
+            timelineLock.lock(userId)
+            requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range)
+        }
         jdbc.update(
-            "INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, ?, 'COMPLETED')",
-            activityId, userId, travelMode.activityKind.name
+            "INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at) VALUES (?, ?, ?, 'COMPLETED', ?, ?)",
+            activityId, userId, travelMode.activityKind.name, schedule?.let { Timestamp(it.range.startEpochMillis) }, schedule?.let { Timestamp(it.range.endEpochMillis) }
         )
         jdbc.update(
-            """INSERT INTO road_trip_entry(id, user_id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, notes)
-               VALUES (?, ?, ?, ?, 'HISTORICAL_CITIES', ?, 'COMPLETED', ?, ?, ?)""".trimIndent(),
-            id, userId, activityId, resolvedTitle, travelMode.name, startsOn, endsOn, notes
+            """INSERT INTO road_trip_entry(id, user_id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, notes)
+               VALUES (?, ?, ?, ?, 'HISTORICAL_CITIES', ?, 'COMPLETED', ?, ?, ?, ?, ?, ?)""".trimIndent(),
+            id, userId, activityId, resolvedTitle, travelMode.name, startsOn, endsOn, schedule?.startTime, schedule?.endTime, schedule?.zone?.id, notes
         )
         insertCityStops(id, userId, cityStops)
         return get(userId, id, languageTag = languageTag)
@@ -123,12 +135,17 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
         cityStops: List<HistoricalCityStopInput>,
         notes: String?,
         travelMode: TravelMode,
-        languageTag: String = "en"
+        languageTag: String = "en",
+        startTime: LocalTime? = null,
+        endTime: LocalTime? = null,
+        timeZoneId: String? = null
     ): RoadTripDetails {
         RoadTripRules.validateHistorical(title, startsOn, endsOn, cityStops.map { it.geoEntityId }, notes)
         validateCityStopDates(cityStops, startsOn, endsOn)
         val cityRows = loadAndRequireCities(cityStops)
         val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
+        val schedule = RoadTripSchedule.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
+        timelineLock.lock(userId)
 
         val (activityId, captureMode) = jdbc.query(
             "SELECT activity_id, capture_mode FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
@@ -137,19 +154,48 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
         ).firstOrNull() ?: throw NoSuchElementException("Road trip not found")
         require(captureMode == "HISTORICAL_CITIES") { "Only historical city trips can be updated via this endpoint" }
 
+        if (schedule != null) requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range)
         jdbc.update(
-            "UPDATE activity SET activity_type = ?, updated_at = now() WHERE id = ? AND user_id = ?",
-            travelMode.activityKind.name, activityId, userId
+            "UPDATE activity SET activity_type = ?, occupied_start_at = ?, occupied_end_at = ?, updated_at = now() WHERE id = ? AND user_id = ?",
+            travelMode.activityKind.name, schedule?.let { Timestamp(it.range.startEpochMillis) }, schedule?.let { Timestamp(it.range.endEpochMillis) }, activityId, userId
         )
         jdbc.update(
             """UPDATE road_trip_entry
-               SET title = ?, travel_mode = ?, starts_on = ?, ends_on = ?, notes = ?, updated_at = now()
+               SET title = ?, travel_mode = ?, starts_on = ?, ends_on = ?, start_time = ?, end_time = ?, time_zone_id = ?, notes = ?, updated_at = now()
                WHERE id = ? AND user_id = ?""".trimIndent(),
-            resolvedTitle, travelMode.name, startsOn, endsOn, notes, tripId, userId
+            resolvedTitle, travelMode.name, startsOn, endsOn, schedule?.startTime, schedule?.endTime, schedule?.zone?.id, notes, tripId, userId
         )
         jdbc.update("DELETE FROM road_trip_city_stop WHERE road_trip_id = ? AND user_id = ?", tripId, userId)
         insertCityStops(tripId, userId, cityStops)
         return get(userId, tripId, languageTag = languageTag)
+    }
+
+    /** A trip with a time range may not overlap any other dated activity; a layover between flights is free time, so it is allowed. */
+    private fun requireNoTimelineOverlap(
+        userId: UUID, activityId: UUID, mode: TravelMode, range: TemporalRange,
+        message: String = "This road trip overlaps another activity in your timeline. Review the dates and times before saving it."
+    ) {
+        val candidate = ActivityInterval(ActivityId(activityId.toString()), UserId(userId.toString()), mode.activityKind, ActivityStatus.COMPLETED, range)
+        val existing = jdbc.query(
+            """SELECT id, activity_type, status, occupied_start_at, occupied_end_at
+                 FROM activity WHERE user_id = ? AND id <> ? AND deleted_at IS NULL
+                   AND status NOT IN ('CANCELLED','SOFT_DELETED')
+                   AND occupied_start_at IS NOT NULL AND occupied_end_at IS NOT NULL""".trimIndent(),
+            { rs, _ -> ActivityInterval(
+                ActivityId(rs.getObject("id", UUID::class.java).toString()), UserId(userId.toString()),
+                ActivityKind.valueOf(rs.getString("activity_type")), ActivityStatus.valueOf(rs.getString("status")),
+                TemporalRange(rs.getTimestamp("occupied_start_at").toInstant().toEpochMilli(), rs.getTimestamp("occupied_end_at").toInstant().toEpochMilli())
+            ) }, userId, activityId
+        )
+        val relations = jdbc.query(
+            "SELECT activity_id, related_activity_id, relation_type FROM activity_relation WHERE user_id = ?",
+            { rs, _ -> ActivityRelation(
+                ActivityId(rs.getObject("activity_id", UUID::class.java).toString()),
+                ActivityId(rs.getObject("related_activity_id", UUID::class.java).toString()),
+                ActivityRelationKind.valueOf(rs.getString("relation_type"))
+            ) }, userId
+        )
+        if (TimelineValidator.findUnexplainedOverlaps(candidate, existing, relations).isNotEmpty()) throw ConflictException(message)
     }
 
     private fun validateCityStopDates(cityStops: List<HistoricalCityStopInput>, startsOn: LocalDate?, endsOn: LocalDate?) {
@@ -203,7 +249,7 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
         require(title.trim().isNotEmpty() && title.trim().length <= 160) { "Trip title must contain 1 to 160 characters" }
         require(notes == null || notes.length <= 2000) { "Trip notes are too long" }
         // Serialize start requests per user. The partial unique index is a second line of defence.
-        jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject(1, UUID::class.java) }, userId)
+        timelineLock.lock(userId)
         val existing = jdbc.queryForObject(
             "SELECT EXISTS(SELECT 1 FROM road_trip_entry WHERE user_id = ? AND capture_mode = 'GPS_RECORDING' AND status = 'RECORDING')",
             Boolean::class.java, userId
@@ -291,7 +337,7 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
     @Transactional
     fun stopRecording(userId: UUID, tripId: UUID, languageTag: String = "en"): RoadTripDetails {
         // Match the same per-user lock used by flight writes before checking the shared timeline.
-        jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject(1, UUID::class.java) }, userId)
+        timelineLock.lock(userId)
         val active = jdbc.query(
             "SELECT status, capture_mode, travel_mode, started_at, activity_id FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
             { rs, _ -> ActiveRecording(
@@ -310,32 +356,10 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
         val endedAt = Instant.now()
         val startedAt = active.startedAt
         val finalEnd = if (endedAt.isBefore(startedAt)) startedAt.plusMillis(1) else endedAt
-        val candidate = ActivityInterval(
-            ActivityId(active.activityId.toString()), UserId(userId.toString()), active.travelMode.activityKind,
-            ActivityStatus.COMPLETED, TemporalRange(startedAt.toEpochMilli(), finalEnd.toEpochMilli())
+        requireNoTimelineOverlap(
+            userId, active.activityId, active.travelMode, TemporalRange(startedAt.toEpochMilli(), finalEnd.toEpochMilli()),
+            "This recorded road trip overlaps another activity in your timeline. Review the conflicting activity before saving it."
         )
-        val existing = jdbc.query(
-            """SELECT id, activity_type, status, occupied_start_at, occupied_end_at
-                 FROM activity WHERE user_id = ? AND id <> ? AND deleted_at IS NULL
-                   AND status NOT IN ('CANCELLED','SOFT_DELETED')
-                   AND occupied_start_at IS NOT NULL AND occupied_end_at IS NOT NULL""".trimIndent(),
-            { rs, _ -> ActivityInterval(
-                ActivityId(rs.getObject("id", UUID::class.java).toString()), UserId(userId.toString()),
-                ActivityKind.valueOf(rs.getString("activity_type")), ActivityStatus.valueOf(rs.getString("status")),
-                TemporalRange(rs.getTimestamp("occupied_start_at").toInstant().toEpochMilli(), rs.getTimestamp("occupied_end_at").toInstant().toEpochMilli())
-            ) }, userId, active.activityId
-        )
-        val relations = jdbc.query(
-            "SELECT activity_id, related_activity_id, relation_type FROM activity_relation WHERE user_id = ?",
-            { rs, _ -> ActivityRelation(
-                ActivityId(rs.getObject("activity_id", UUID::class.java).toString()),
-                ActivityId(rs.getObject("related_activity_id", UUID::class.java).toString()),
-                ActivityRelationKind.valueOf(rs.getString("relation_type"))
-            ) }, userId
-        )
-        if (TimelineValidator.findUnexplainedOverlaps(candidate, existing, relations).isNotEmpty()) {
-            throw ConflictException("This recorded road trip overlaps another activity in your timeline. Review the conflicting activity before saving it.")
-        }
         val updated = jdbc.update(
             """UPDATE road_trip_entry SET status = 'COMPLETED', ended_at = ?,
                       updated_at = now(), row_version = row_version + 1
@@ -365,6 +389,7 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
             { rs, _ -> RoadTripRow(
                 rs.getObject("id", UUID::class.java), rs.getObject("activity_id", UUID::class.java), rs.getString("title"), rs.getString("capture_mode"), rs.getString("travel_mode"), rs.getString("status"),
                 rs.getDate("starts_on")?.toLocalDate(), rs.getDate("ends_on")?.toLocalDate(),
+                rs.getTime("start_time")?.toLocalTime(), rs.getTime("end_time")?.toLocalTime(), rs.getString("time_zone_id"),
                 rs.getTimestamp("started_at")?.toInstant(), rs.getTimestamp("ended_at")?.toInstant(), rs.getString("notes"),
                 rs.getLong("row_version"), rs.getTimestamp("created_at").toInstant()
             ) }, tripId, userId
@@ -448,7 +473,8 @@ class RoadTripService(private val jdbc: JdbcTemplate) {
                 cityDistance != null -> cityDistance.second
                 language.baseTag == "pl" -> "Brak danych: współrzędne miasta są niedostępne"
                 else -> "Distance unavailable: city coordinates are missing"
-            }
+            },
+            trip.startTime, trip.endTime, trip.timeZoneId
         )
     }
 
@@ -512,6 +538,9 @@ private data class RoadTripRow(
     val status: String,
     val startsOn: LocalDate?,
     val endsOn: LocalDate?,
+    val startTime: LocalTime?,
+    val endTime: LocalTime?,
+    val timeZoneId: String?,
     val startedAt: Instant?,
     val endedAt: Instant?,
     val notes: String?,

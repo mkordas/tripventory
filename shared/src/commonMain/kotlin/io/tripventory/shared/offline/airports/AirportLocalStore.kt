@@ -42,8 +42,23 @@ class AirportLocalStore(
         return snapshot.takeIf { it.version == manifest.version && it.airports.size == manifest.count }
     }
 
-    /** Returns true when the new copy is stored; on false the previous copy (if any) is untouched. */
+    /**
+     * Returns true when the new copy is stored; on false the previous copy (if any) is still readable.
+     * Normally both generations exist for a moment. When that does not fit (a small browser quota), the old copy is
+     * loaded, dropped to free its space, and the new one is written; if even that fails the old copy is written back.
+     */
     fun save(snapshot: AirportSnapshotDto): Boolean {
+        if (writeGeneration(snapshot)) return true
+        val old = load() ?: return false
+        clear()
+        if (writeGeneration(snapshot)) return true
+        // Restoring is best effort: the old copy fit before, so this normally works. If it somehow does not, the caller
+        // sees false and the next online refresh downloads a copy again; nothing half-written is ever readable.
+        writeGeneration(old)
+        return false
+    }
+
+    private fun writeGeneration(snapshot: AirportSnapshotDto): Boolean {
         val previous = manifest()
         // A random generation id means two writers can never overwrite each other's chunks; the last manifest write wins
         // and always points at a complete, self-consistent generation.
