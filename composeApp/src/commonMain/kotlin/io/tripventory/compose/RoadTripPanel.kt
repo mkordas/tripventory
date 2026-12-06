@@ -85,6 +85,8 @@ fun RoadTripPanel(
     var endTime by remember { mutableStateOf("") }
     // The zone stored with a loaded trip is kept, so editing from another device never moves its UTC interval.
     var tripZoneId by remember { mutableStateOf<String?>(null) }
+    var timeSaveJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    // Typing a time passes through valid-looking values ("01:00" on the way to "11:00"); save once typing pauses.
     var cityQuery by remember { mutableStateOf("") }
     var cityOptions by remember { mutableStateOf(emptyList<PlaceDto>()) }
     val selectedCities = remember { mutableStateListOf<PlaceDto>() }
@@ -287,6 +289,14 @@ fun RoadTripPanel(
         }
     }
 
+    fun saveTimesSoon() {
+        timeSaveJob?.cancel()
+        timeSaveJob = scope.launch {
+            kotlinx.coroutines.delay(800)
+            if (selectedCities.isNotEmpty()) autosavePastTrip()
+        }
+    }
+
     LaunchedEffect(api) { refresh() }
 
     Card(
@@ -475,7 +485,7 @@ fun RoadTripPanel(
                         value = startTime,
                         onValueChange = {
                             startTime = it
-                            if (selectedCities.isNotEmpty()) autosavePastTrip(startTimeRaw = it)
+                            saveTimesSoon()
                         },
                         label = { Text(strings.text(UiText.RT_BEGINS_AT)) },
                         isError = startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime)),
@@ -486,7 +496,7 @@ fun RoadTripPanel(
                         value = endTime,
                         onValueChange = {
                             endTime = it
-                            if (selectedCities.isNotEmpty()) autosavePastTrip(endTimeRaw = it)
+                            saveTimesSoon()
                         },
                         label = { Text(strings.text(UiText.RT_ENDS_AT)) },
                         isError = endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime)),

@@ -47,6 +47,7 @@ internal fun UnvisitedAirportsPanel(
 ) {
     var limit by remember { mutableStateOf(UnvisitedAirportRanking.DEFAULT_LIMIT) }
     var ranked by remember { mutableStateOf<List<AirportSnapshotEntryDto>?>(null) }
+    var hasFigures by remember { mutableStateOf(false) }
     LaunchedEffect(catalogue, readCache, outbox, limit, refreshKey) {
         val airports = catalogue.all()
         val flights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
@@ -60,6 +61,7 @@ internal fun UnvisitedAirportsPanel(
         val queuedVisits = pending.filter { it.mutationType == "VISIT_CREATE" }
             .mapNotNull { runCatching { Json.decodeFromString<VisitCreateOfflinePayload>(it.payloadJson).visit.geoEntityId }.getOrNull() }
         val visited = VisitedAirports.ids(airports, flights + queuedFlights, visits + queuedVisits)
+        hasFigures = airports.any { (it.annualPassengers ?: 0L) > 0L }
         ranked = UnvisitedAirportRanking.top(airports, visited, limit)
     }
     val rows = ranked ?: return
@@ -72,7 +74,7 @@ internal fun UnvisitedAirportsPanel(
             Text(strings.text(UiText.UV_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(strings.text(UiText.UV_INTRO), style = MaterialTheme.typography.bodySmall)
             if (rows.isEmpty()) {
-                Text(strings.text(UiText.UV_NO_DATA), style = MaterialTheme.typography.bodyMedium)
+                Text(strings.text(if (hasFigures) UiText.UV_ALL_VISITED else UiText.UV_NO_DATA), style = MaterialTheme.typography.bodyMedium)
             }
             rows.forEachIndexed { index, airport ->
                 Text("${index + 1}. ${airport.iataCode} · ${airport.name}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)

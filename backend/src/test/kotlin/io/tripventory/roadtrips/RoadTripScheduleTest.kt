@@ -33,16 +33,32 @@ class RoadTripScheduleTest {
     }
 
     @Test
+    fun multiDayTripOccupiesTheWholeSpanSoNoFlightFitsInside() {
+        val trip = RoadTripSchedule.resolve(day, LocalDate.parse("2026-05-14"), LocalTime.of(9, 0), LocalTime.of(18, 0), "UTC")!!
+        val flightInside = io.tripventory.shared.domain.TemporalRange(
+            Instant.parse("2026-05-07T08:00:00Z").toEpochMilli(), Instant.parse("2026-05-07T10:00:00Z").toEpochMilli()
+        )
+        assertEquals(true, trip.range.overlaps(flightInside))
+    }
+
+    @Test
     fun rejectsPartialOrInvalidInput() {
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(day, day, LocalTime.of(8, 0), null, "Europe/Warsaw") }
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(day, day, LocalTime.of(8, 0), LocalTime.of(9, 0), null) }
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(null, null, LocalTime.of(8, 0), LocalTime.of(9, 0), "Europe/Warsaw") }
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(day, day, LocalTime.of(8, 0), LocalTime.of(9, 0), "Not/AZone") }
-        listOf("+02:00", "UTC+1", "Z", "GMT").forEach { zone ->
+        listOf("+02:00", "UTC+1", "Z", "UTC+00:00").forEach { zone ->
             assertThrows<IllegalArgumentException>(zone) { RoadTripSchedule.resolve(day, day, LocalTime.of(8, 0), LocalTime.of(9, 0), zone) }
         }
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(day, day, LocalTime.of(9, 0), LocalTime.of(9, 0), "Europe/Warsaw") }
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(day, day, LocalTime.of(10, 0), LocalTime.of(9, 0), "Europe/Warsaw") }
+    }
+
+    @Test
+    fun acceptsTzDatabaseIdsIncludingGmtAndUtc() {
+        listOf("UTC", "GMT", "Europe/Warsaw", "Etc/GMT+5").forEach { zone ->
+            RoadTripSchedule.resolve(day, day, LocalTime.of(8, 0), LocalTime.of(9, 0), zone)
+        }
     }
 
     @Test

@@ -49,7 +49,8 @@ class FirstPartySessionService(
     private val googleVerifier: GoogleIdTokenVerifier,
     private val identities: OidcIdentityRepository,
     private val properties: FirstPartySessionProperties,
-    private val metrics: MeterRegistry
+    private val metrics: MeterRegistry,
+    private val timelineLock: io.tripventory.common.UserTimelineLock
 ) {
     private val secureRandom = SecureRandom()
     private val clock: Clock = Clock.systemUTC()
@@ -70,7 +71,7 @@ class FirstPartySessionService(
         val sessionExpiresAt = now.plus(properties.maxSessionLifetime)
 
         // Serialize per-user session creation so active-session limits cannot be bypassed by races.
-        jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject(1, UUID::class.java) }, userId)
+        timelineLock.lock(userId)
         enforceActiveSessionLimit(userId, now)
 
         jdbc.update(

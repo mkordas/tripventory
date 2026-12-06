@@ -29,6 +29,13 @@ class AirportPassengerCatalogTest {
     }
 
     @Test
+    fun errorsReportTheRealFileLineEvenWithCommentsAndBlanks() {
+        val text = "# source: synthetic\n\n" + header + "# note\nATL\t5\t2023\ts\nBAD\t0\t2023\ts\n"
+        val error = assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(text) }
+        assertTrue(error.message!!.contains("row 6"), error.message)
+    }
+
+    @Test
     fun shippedCatalogueFileParses() {
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         AirportPassengerCatalog.parse(text)

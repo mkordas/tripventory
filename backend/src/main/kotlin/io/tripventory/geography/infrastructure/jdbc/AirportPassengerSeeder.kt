@@ -15,10 +15,9 @@ import java.util.UUID
  * (one entity per IATA code, ACTIVE first), every other airport has its figure cleared, and unchanged rows are not rewritten.
  */
 @Component
-@Order(20)
-class AirportPassengerSeeder(private val jdbc: JdbcTemplate) : ApplicationRunner {
+class AirportPassengerReconciler(private val jdbc: JdbcTemplate) {
     @Transactional
-    override fun run(args: ApplicationArguments) {
+    fun reconcile() {
         val text = ClassPathResource("catalogue/airport-passengers.tsv").inputStream.use { String(it.readBytes(), Charsets.UTF_8) }
         val seeded = mutableListOf<UUID>()
         AirportPassengerCatalog.parse(text).forEach { f ->
@@ -42,4 +41,11 @@ class AirportPassengerSeeder(private val jdbc: JdbcTemplate) : ApplicationRunner
             seeded.map { it.toString() }.toTypedArray()
         )
     }
+}
+
+/** Applies the figures at startup; the airport import calls [AirportPassengerReconciler] again so late-added airports get theirs. */
+@Component
+@Order(20)
+class AirportPassengerSeeder(private val reconciler: AirportPassengerReconciler) : ApplicationRunner {
+    override fun run(args: ApplicationArguments) = reconciler.reconcile()
 }

@@ -52,6 +52,8 @@ class AirportLocalStore(
         val old = load() ?: return false
         clear()
         if (writeGeneration(snapshot)) return true
+        // Restoring is best effort: the old copy fit before, so this normally works. If it somehow does not, the caller
+        // sees false and the next online refresh downloads a copy again; nothing half-written is ever readable.
         writeGeneration(old)
         return false
     }

@@ -19,8 +19,8 @@ data class RoadTripSchedule(val startTime: LocalTime, val endTime: LocalTime, va
             require(startTime != null && endTime != null) { "Give both a start time and an end time, or neither" }
             require(startsOn != null && endsOn != null) { "Trip times require trip start and end dates" }
             val zoneId = requireNotNull(timeZoneId?.takeIf { it.isNotBlank() }) { "Trip times require a time zone" }
-            // Only region ids such as Europe/Warsaw: a fixed offset ("+02:00", "UTC+1", "Z") cannot follow later clock changes.
-            require(zoneId in ZoneId.getAvailableZoneIds() && '/' in zoneId || zoneId == "UTC") { "The trip time zone must be an IANA region such as Europe/Warsaw" }
+            // Only tz database ids (Europe/Warsaw, UTC, GMT, Etc/GMT+5): offset strings such as "+02:00", "UTC+1" or "Z" are refused.
+            require(zoneId in ZoneId.getAvailableZoneIds()) { "The trip time zone must be an IANA zone id such as Europe/Warsaw" }
             val zone = ZoneId.of(zoneId)
             val start = instantOf(LocalDateTime.of(startsOn, startTime), zone, "start")
             val end = instantOf(LocalDateTime.of(endsOn, endTime), zone, "end")

@@ -15,7 +15,10 @@ data class AirportImportSummary(val processedRows: Int, val importedAirports: In
  * If absent, the airport remains usable in autocomplete but schedule search fails closed.
  */
 @Service
-class OurAirportsImportService(private val jdbc: JdbcTemplate) {
+class OurAirportsImportService(
+    private val jdbc: JdbcTemplate,
+    private val passengers: io.tripventory.geography.infrastructure.jdbc.AirportPassengerReconciler
+) {
     @Transactional
     fun import(csv: String): AirportImportSummary {
         require(csv.length <= 50_000_000) { "Airport catalogue CSV exceeds 50 MB" }
@@ -149,6 +152,7 @@ class OurAirportsImportService(private val jdbc: JdbcTemplate) {
             }
             imported++
         }
+        passengers.reconcile() // airports added now get their curated passenger figure without a restart
         return AirportImportSummary(dataRows.size, imported, skipped, duplicateIata)
     }
 

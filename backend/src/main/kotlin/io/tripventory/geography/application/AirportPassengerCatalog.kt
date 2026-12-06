@@ -9,21 +9,22 @@ data class AirportPassengerFigure(val iataCode: String, val passengers: Long, va
  */
 object AirportPassengerCatalog {
     fun parse(text: String): List<AirportPassengerFigure> {
-        val lines = text.lineSequence().map { it.trimEnd('\r') }.filter { it.isNotBlank() && !it.startsWith("#") }.toList()
+        val lines = text.lineSequence().mapIndexed { i, line -> (i + 1) to line.trimEnd('\r') }
+            .filter { it.second.isNotBlank() && !it.second.startsWith("#") }.toList() // keep the real file line numbers for messages
         if (lines.isEmpty()) return emptyList()
-        require(lines.first().split('\t') == listOf("iata", "passengers", "year", "source")) { "Unexpected airport-passengers.tsv header" }
+        require(lines.first().second.split('\t') == listOf("iata", "passengers", "year", "source")) { "Unexpected airport-passengers.tsv header" }
         val seen = mutableSetOf<String>()
-        return lines.drop(1).mapIndexed { index, line ->
+        return lines.drop(1).map { (lineNo, line) ->
             val row = line.split('\t')
-            require(row.size == 4) { "airport-passengers.tsv row ${index + 2}: expected 4 columns" }
+            require(row.size == 4) { "airport-passengers.tsv row $lineNo: expected 4 columns" }
             val iata = row[0].trim().uppercase()
-            require(Regex("[A-Z0-9]{3}").matches(iata)) { "airport-passengers.tsv row ${index + 2}: bad IATA code" }
-            require(seen.add(iata)) { "airport-passengers.tsv row ${index + 2}: duplicate $iata" }
+            require(Regex("[A-Z0-9]{3}").matches(iata)) { "airport-passengers.tsv row $lineNo: bad IATA code" }
+            require(seen.add(iata)) { "airport-passengers.tsv row $lineNo: duplicate $iata" }
             val passengers = row[1].trim().toLongOrNull()?.takeIf { it > 0 }
-                ?: throw IllegalArgumentException("airport-passengers.tsv row ${index + 2}: bad passenger count")
+                ?: throw IllegalArgumentException("airport-passengers.tsv row $lineNo: bad passenger count")
             val year = row[2].trim().toIntOrNull()?.takeIf { it in 1990..2100 }
-                ?: throw IllegalArgumentException("airport-passengers.tsv row ${index + 2}: bad year")
-            val source = row[3].trim().also { require(it.isNotEmpty()) { "airport-passengers.tsv row ${index + 2}: missing source" } }
+                ?: throw IllegalArgumentException("airport-passengers.tsv row $lineNo: bad year")
+            val source = row[3].trim().also { require(it.isNotEmpty()) { "airport-passengers.tsv row $lineNo: missing source" } }
             AirportPassengerFigure(iata, passengers, year, source)
         }
     }

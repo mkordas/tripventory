@@ -249,7 +249,7 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
         require(title.trim().isNotEmpty() && title.trim().length <= 160) { "Trip title must contain 1 to 160 characters" }
         require(notes == null || notes.length <= 2000) { "Trip notes are too long" }
         // Serialize start requests per user. The partial unique index is a second line of defence.
-        jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject(1, UUID::class.java) }, userId)
+        timelineLock.lock(userId)
         val existing = jdbc.queryForObject(
             "SELECT EXISTS(SELECT 1 FROM road_trip_entry WHERE user_id = ? AND capture_mode = 'GPS_RECORDING' AND status = 'RECORDING')",
             Boolean::class.java, userId

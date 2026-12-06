@@ -25,13 +25,13 @@ data class CreateVisitCommand(
 )
 
 @Service
-class VisitEpisodeService(private val jdbc: JdbcTemplate) {
+class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLock: io.tripventory.common.UserTimelineLock) {
     @Transactional
     fun create(userId: UUID, command: CreateVisitCommand): VisitEpisode {
         val (start, end) = VisitDateRange.normalize(command.precision, command.startsOn, command.endsOn)
         require(command.notes == null || command.notes.length <= 2000) { "Visit notes are too long" }
         // Serialize visit creation per user so a stay-group/entity retry cannot race its unique index.
-        jdbc.query("SELECT id FROM app_user WHERE id = ? FOR UPDATE", { rs, _ -> rs.getObject(1, UUID::class.java) }, userId)
+        timelineLock.lock(userId)
         entityType(command.geoEntityId)
         val existing = command.stayGroupId?.let { stayGroup ->
             jdbc.query(
