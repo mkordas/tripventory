@@ -8,15 +8,19 @@ import org.junit.jupiter.api.Test
 import java.util.regex.Pattern
 
 class RoadTripsWebE2ETest : WebE2ESupport() {
+    private fun pickTripDate(label: String, isoDate: String) {
+        page.enterDateInPicker(label, isoDate)
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
+    }
+
     @Test
     fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByLabel("Search a place you visited").waitFor()
         page.locator("#trip-mode-FERRY").clickCompose()
-        page.locator("#road-trip-add-dates").clickCompose()
-        page.fillCompose("From (YYYY-MM-DD)", "2026-07-01")
-        page.fillCompose("To (YYYY-MM-DD)", "2026-07-04")
+        pickTripDate("From (YYYY-MM-DD)", "2026-07-01")
+        pickTripDate("To (YYYY-MM-DD)", "2026-07-04")
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
@@ -39,9 +43,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByLabel("Search a place you visited").waitFor()
         page.locator("#trip-mode-HIKING").clickCompose()
-        page.locator("#road-trip-add-dates").clickCompose()
-        page.fillCompose("From (YYYY-MM-DD)", "2026-10-10")
-        page.fillCompose("To (YYYY-MM-DD)", "2026-10-10")
+        // The end date follows the start date, so a one-day trip needs one pick.
+        pickTripDate("From (YYYY-MM-DD)", "2026-10-10")
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()

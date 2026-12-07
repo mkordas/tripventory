@@ -87,4 +87,16 @@ class RoadTripNamesTest {
         assertTrue(TravelMode.HIKING in selectableTravelModes)
         assertEquals(9, selectableTravelModes.size)
     }
+
+    @Test
+    fun `trips are grouped by year newest first with undated trips last`() {
+        val groups = groupTripsByYear(listOf(
+            trip(startsOn = "2025-03-01", endsOn = "2025-03-02"),
+            trip(startsOn = "2026-07-01", endsOn = "2026-07-04").copy(id = "b"),
+            trip().copy(id = "c"),
+            trip(startsOn = "2026-09-10", endsOn = "2026-09-10").copy(id = "d")
+        ))
+        assertEquals(listOf("2026", "2025", null), groups.map { it.year })
+        assertEquals(listOf("d", "b"), groups[0].trips.map { it.id })
+    }
 }

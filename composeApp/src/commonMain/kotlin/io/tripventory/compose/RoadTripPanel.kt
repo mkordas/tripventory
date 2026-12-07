@@ -132,7 +132,6 @@ fun RoadTripPanel(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(strings.language.code) { statusMessage = null; errorMessage = null }
     var busy by remember { mutableStateOf(false) }
-    var showDates by remember { mutableStateOf(false) }
     // One DraftRef per editing session: a save that is still queued when the user opens another trip keeps writing to its own draft.
     var draft by remember { mutableStateOf(DraftRef()) }
     val autosaveMutex = remember { Mutex() }
@@ -295,7 +294,6 @@ fun RoadTripPanel(
         startTime = ""
         endTime = ""
         tripZoneId = null
-        showDates = false
         cityQuery = ""
         cityOptions = emptyList()
         selectedCities.clear()
@@ -405,7 +403,6 @@ fun RoadTripPanel(
         startTime = trip.startTime?.take(5).orEmpty()
         endTime = trip.endTime?.take(5).orEmpty()
         tripZoneId = trip.timeZoneId
-        showDates = trip.startsOn != null || trip.endsOn != null
         cityQuery = ""
         cityOptions = emptyList()
         selectedCities.clear()
@@ -550,38 +547,37 @@ fun RoadTripPanel(
             modifier = Modifier.fillMaxWidth().bringIntoViewRequester(editorPosition).testTag("road-trip-editor")
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.text(UiText.ADD_PAST_TRIP), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    if (!showDates) {
-                        TextButton(onClick = { showDates = true }, modifier = Modifier.testTag("road-trip-add-dates")) {
-                            Icon(Icons.Filled.DateRange, contentDescription = null)
-                            Text(" ${strings.text(UiText.ADD_DATES)}")
-                        }
-                    }
-                }
+                Text(strings.text(UiText.ADD_PAST_TRIP), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 TravelModeSelector(
                     travelMode, strings, enabled = true, tagPrefix = "trip-mode",
                     onSelect = { travelMode = it; if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = it) }
                 )
-                if (showDates) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        DatePickerField(
-                            value = startsOn,
-                            onValueChange = { startsOn = it; if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = it) },
-                            label = strings.text(UiText.FROM_DATE),
-                            modifier = Modifier.weight(1f).testTag("road-trip-start-date")
-                        )
-                        DatePickerField(
-                            value = endsOn,
-                            onValueChange = { endsOn = it; if (selectedCities.isNotEmpty()) autosavePastTrip(toSnapshot = it) },
-                            label = strings.text(UiText.TO_DATE),
-                            modifier = Modifier.weight(1f).testTag("road-trip-end-date")
-                        )
-                        IconButton(onClick = {
-                            startsOn = ""; endsOn = ""; startTime = ""; endTime = ""; tripZoneId = null; showDates = false
-                            if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeRaw = "", endTimeRaw = "")
-                        }) { Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL)) }
+                // Dates and hours are optional extras: two small chips, and the hours only once there is a dated trip.
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    Text(strings.text(UiText.ROAD_DATES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    CompactDateChip(startsOn, strings.text(UiText.ROAD_DATE_FROM), strings.text(UiText.FROM_DATE), "road-trip-start-date") { picked ->
+                        startsOn = picked
+                        // A one-day trip is the common case: the end follows the start until the user moves it.
+                        if (endsOn.isBlank() || endsOn < picked) endsOn = picked
+                        if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = picked, toSnapshot = endsOn)
                     }
+                    Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    CompactDateChip(endsOn, strings.text(UiText.ROAD_DATE_TO), strings.text(UiText.TO_DATE), "road-trip-end-date") { picked ->
+                        endsOn = picked
+                        if (startsOn.isBlank() || startsOn > picked) startsOn = picked
+                        if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = startsOn, toSnapshot = picked)
+                    }
+                    if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
+                        IconButton(onClick = {
+                            startsOn = ""; endsOn = ""; startTime = ""; endTime = ""; tripZoneId = null
+                            if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeRaw = "", endTimeRaw = "")
+                        }, modifier = Modifier.size(28.dp).testTag("road-trip-clear-dates")) {
+                            Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL), modifier = Modifier.size(16.dp))
+                        }
+                    }
+                }
+                if (startsOn.isNotEmpty() && endsOn.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Filled.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         Text(strings.text(UiText.ROAD_TIMES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
@@ -695,11 +691,19 @@ fun RoadTripPanel(
                 }
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                listed.forEach { trip ->
-                    if (trip.id in pendingDeletes) {
-                        RoadTripUndoRow(strings) { undoDelete(trip.id) }
-                    } else {
-                        RoadTripListItem(trip, strings, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) })
+                groupTripsByYear(listed).forEach { group ->
+                    val km = if (group.totalKm > 0) " · ${strings.decimal(group.totalKm, 0)} km" else ""
+                    Text(
+                        (group.year ?: strings.text(UiText.ROAD_UNDATED)) + km,
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp, start = 4.dp)
+                    )
+                    group.trips.forEach { trip ->
+                        if (trip.id in pendingDeletes) {
+                            RoadTripUndoRow(strings) { undoDelete(trip.id) }
+                        } else {
+                            RoadTripListItem(trip, strings, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) })
+                        }
                     }
                 }
             }

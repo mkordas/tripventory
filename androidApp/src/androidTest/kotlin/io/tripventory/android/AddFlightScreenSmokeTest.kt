@@ -46,10 +46,9 @@ class AddFlightScreenSmokeTest {
         composeRule.onAllNodesWithText("Trips").get(0).assertIsDisplayed()
         composeRule.onNodeWithTag("road-trip-record-button").fetchSemanticsNode()
         composeRule.onNodeWithTag("road-trip-city-search").fetchSemanticsNode()
-        composeRule.onNodeWithTag("road-trip-add-dates").fetchSemanticsNode()
-        composeRule.onNodeWithTag("trip-travel-mode-picker").performClick()
-        composeRule.onNodeWithText("Ferry").assertIsDisplayed()
-        composeRule.onNodeWithText("On foot").assertIsDisplayed()
+        composeRule.onNodeWithTag("road-trip-start-date").fetchSemanticsNode()
+        composeRule.onNodeWithTag("trip-mode-FERRY").performClick()
+        composeRule.onNodeWithText("Hiking").assertIsDisplayed()
     }
 
     @Test
