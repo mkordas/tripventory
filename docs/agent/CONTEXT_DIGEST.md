@@ -34,6 +34,7 @@ Canonical entity identity · visit propagation · temporal-overlap semantics · 
 - Flyway forward-only; Testcontainers PostgreSQL/PostGIS (no H2); parameterized SQL; static data per `docs/architecture/STATIC_DATA_STORAGE.md`.
 - Tests: pure common-domain tests first; Ktor client via `MockEngine`; fakes for services; Playwright web E2E (PRs: `smoke` tests on Chromium; full Chromium/Firefox/WebKit suite nightly and before release); CORS preflight test when routes/origins change.
 - Never commit secrets, dumps, booking emails or personal travel data.
+- Maintainability: `docs/architecture/REFACTOR_PLAN.md` (proposed 2026-12-07) — App.kt is at the 64 KB guardrail; do refactor steps as separate behaviour-preserving PRs, never mixed with features.
 
 ## Token-efficient workflow
 1. One backlog item per session; read the digest + that item only.

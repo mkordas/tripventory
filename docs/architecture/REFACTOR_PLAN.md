@@ -1,0 +1,152 @@
+# Maintainability refactor plan (client-first)
+
+Status: **proposed** (architecture review, 2026-12-07). Docs only; no product behaviour changes.
+Scope: behaviour-preserving structure work. Every step is a separate, small PR.
+
+## Verdict
+
+**Yes — pause feature work for one short, bounded refactor pass (steps 1–6), then resume.**
+This is not a rewrite. The domain, backend and expect/actual layers are in reasonable shape; the
+pressure is concentrated in a few Compose files that every feature PR touches.
+
+Evidence (measured on `main` at `80e079b`, 244 commits):
+
+| Signal | Value |
+| --- | --- |
+| `composeApp/.../compose/App.kt` | **65,112 B of the 65,536 B** `verifyStaticDataPolicy` limit (424 B headroom). `App()` is one ~910-line composable (lines 147–1056) with ~45 `remember`/state holders, 26 effects/launches, 3 search jobs, auth, offline sync and all screen loads. Touched by 42 commits. |
+| `WorldCountriesCard.kt` | 58,098 B (7.4 KB headroom). ~250 lines are custom flag painting (`drawCustomFlag`, lines 693–938). Contains a **dead, diverged** `updatePreferences` (line 199): no caller, drops `transitThresholdMinutes`/`allowManualCountryMarking`, skips the `UN_MEMBER_STATE` normalisation done in `CountryCountingSettings.kt:97`. |
+| `UiStrings.kt` | 49,029 B, 28 commits; `object UiText` (~630 `const val` keys) and the `UiStrings` class live in one file and grow with every feature. |
+| `e2eTest/.../AddFlightWebE2ETest.kt` | 52,129 B, **51 commits — the most-churned file in the repo**. One class holds all 25 web E2E tests (3 `smoke`), browser lifecycle, diagnostics and ~20 Compose locator helpers. |
+| Change coupling (`git log`) | Of the 46 commits (incl. merges) touching App.kt: 21 also touch `UiStrings.kt`, 18 the E2E file, 12 `FlightApiModels.kt`, 11 `WorldCountriesCard.kt`. 11 of 17 `WorldCountriesCard.kt` commits also touch App.kt. Features cannot land without editing the same 3–4 hot files. |
+| Duplicated country-category logic | Included-codes → map overlay flags copy-pasted in `OverviewTravelCard.kt:170-172` and `WorldCountriesCard.kt:368-371` with string literals (`"UK_CONSTITUENT_COUNTRY"`, `startsWith("DE_FACTO")`, `"DISPUTED_AREA"`); `CountryMapPicker` then takes both the derived booleans **and** `includedCategoryCodes` (redundant inputs). Optimistic preview-count/outbox block copy-pasted between `CountryCountingSettings.kt:115-135` and `WorldCountriesCard.kt:218-240`. |
+| Duplicated error policy | `statusCode == null \|\| 408 \|\| 429 \|\| >= 500` retry classification copied in `App.kt`, `TravelDataPanel.kt`, `CountryCountingSettings.kt`, `WorldCountriesCard.kt`. |
+| Client test density | `composeApp` ≈ 11.6k main lines vs ≈ 2.0k test lines; no unit test covers the client-side category/overlay/optimistic-count logic. |
+| Backend layering | `RoadTripService.kt` (553 lines, 61 JDBC/SQL usages) and `CountryCatalogService.kt` (27) sit in `application` packages but run SQL directly, against the "explicit domain/application/infrastructure boundaries" rule. Well covered by Testcontainers, so lower urgency. |
+| expect/actual | Healthy: 5 small bridges × 4 targets (`PlatformBridge` 182 lines total). **No action.** |
+
+### Top risks if we do nothing
+
+1. **Next feature PR that touches App.kt fails `verifyJvm`** (424 B headroom); the likely "fix" is
+   ad-hoc code dumping into whichever file still fits, worsening coupling.
+2. **Country-counting drift between screens.** Overview, Places → Countries, Settings and the map
+   derive "what counts" separately with string literals; TV-100/102 rules can silently diverge per
+   screen (the dead `updatePreferences` copy already has).
+3. **E2E merge conflicts and flaky churn**: every UI PR edits the same 52 KB test file.
+4. **Untestable orchestration**: load/sync/search logic inside `App()` can only be tested via E2E.
+5. `WorldCountriesCard.kt` and `UiStrings.kt` hit the 64 KB guardrail within 1–3 features.
+
+## Steps (priority order)
+
+Size: XS < 150 changed lines, S < 400, M < 800 (split if bigger). Each PR keeps
+`./gradlew -q verifyStaticDataPolicy`, `scripts/check.sh composeApp`, `scripts/check.sh shared`
+green; "+ Wasm" means also `TASK=compileKotlinWasmJs scripts/check.sh composeApp`, "+ Android"
+means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in PR CI.
+
+### 1. Buy App.kt headroom by moving leaf composables out — XS, **Haiku**
+- Goal: ≥ 8 KB headroom without touching `App()` logic.
+- Files: `App.kt` → new `AppChrome.kt` (`AppDestination`, `AppDestinationIcon`, `LanguagePicker`,
+  `MessageCard`) and `FlightSearchUi.kt` (`AirportSuggestion`, `FlightCandidateCard`,
+  `FlightCompletionInput`, DTO→option mappers, lines 1083–end).
+- Characterization first: none new (pure move); record test count before/after.
+- Acceptance: guardrail + composeApp + Wasm + Android green; identical test count; E2E smoke green;
+  `App.kt` < 57 KB. Visibility only widened `private` → `internal`, nothing else.
+
+### 2. Pin country-category client logic with tests, then centralise it — S, **Sonnet**
+- Goal: one pure helper decides overlay flags and counted state for every screen.
+- Characterization tests FIRST (`composeApp/src/commonTest/.../countries/`), against today's code:
+  `CountryItemDto.counts()` incl. `replacedByCategories` (UK constituents replace GB), empty set =
+  everything counts, overlay flags for `UK_CONSTITUENT_COUNTRY`, `ISO_EXPANDED`, each `DE_FACTO_*`,
+  `DISPUTED_AREA`; optimistic visited count after a toggle (distinct by `geoEntityId`).
+- Then: add `CountryCategorySelection` (included codes + derived flags + `isCounted(item)`), named
+  constants for the category codes and `EXPANSION_TREE`; use it in `OverviewTravelCard`,
+  `WorldCountriesCard`, `CountryCountingSettings`; `CountryMapPicker` takes the selection instead of
+  three booleans + codes.
+- Acceptance: new tests green before and after the switch; guardrail + composeApp + Wasm; E2E smoke.
+- Must NOT change which categories count, defaults, or the backend `CountryCategoryRules`.
+
+### 3. Remove the dead preference updater; one optimistic-update function — XS, **Sonnet**
+- Goal: delete `WorldCountriesCard.updatePreferences` (unused, diverged) and extract the optimistic
+  fallback in `CountryCountingSettings` into a pure `CountryProgressDto.withPendingPreferences(...)`.
+- Characterization FIRST: test the existing optimistic result (codes normalised with
+  `UN_MEMBER_STATE`, transit/manual-mode fields carried over, outbox payload type
+  `COUNTRY_PREFERENCES_UPDATE` unchanged).
+- Acceptance: composeApp green; `ManualFlightOfflineSyncTest` unchanged and green; E2E smoke.
+
+### 4. One retry/offline classification — XS, **Sonnet**
+- Goal: `ApiCallException.isRetryableForOffline()` (or a top-level fun on `Throwable`) replaces the 4 copies.
+- Characterization FIRST: table test (null, 400, 404, 408, 409, 429, 500, 503).
+- Acceptance: composeApp + Wasm green; outbox behaviour unchanged.
+
+### 5. Split WorldCountriesCard and UiStrings files — XS, **Haiku**
+- Goal: mechanical file moves only.
+- Files: `WorldCountriesCard.kt` → `CountryFlag.kt` (`CountryFlag`, `drawCustomFlag`, `drawStar`),
+  `CountryReasonLines.kt`; `UiStrings.kt` → `UiText.kt` (the `object UiText` keys) and
+  `UiLocalizers.kt` (`localized*` helpers). No renames of keys or functions.
+- Characterization: existing `UiStringsTest` (pack completeness) and `WorldMapDataTest`.
+- Acceptance: guardrail + composeApp + Wasm + Android green; every product `.kt` < 48 KB.
+
+### 6. Extract App() orchestration into a testable state holder — M (2 PRs), **Sonnet**
+- 6a (S): pure pieces first — sync-summary → message mapping, "what to reload after sync/save",
+  destination → loads map (`LaunchedEffect(selectedDestination…)`, line 658). Tests first in
+  `commonTest`.
+- 6b (M): `AppSessionController` (plain class: `FlightApi`, outbox, read cache, `CoroutineScope`,
+  exposes `StateFlow`s) owning `loadDashboardSummary`, `loadFlightStatistics`, `loadFlightTimeline`,
+  `loadMyFlights`, search jobs, `performOfflineSync`, `saveFlightCorrection`. `App()` collects state
+  and wires callbacks only. Add jvmTest with fakes: debounce/cancel of airport search, sync reload
+  fan-out, account-namespace switch resets state, startup loads run concurrently once
+  (guards the `52ba2cb` "no duplicate Overview requests" fix).
+- Acceptance: composeApp + Wasm + Android green; Android `androidTest` smoke and E2E smoke green;
+  `App.kt` < 40 KB; no change in network requests on startup (assert in the fake).
+
+### 7. Split the E2E file by feature — S, **Sonnet**
+- Goal: `WebE2ESupport.kt` (browser lifecycle, `withFailureArtifact`, diagnostics, Compose locator
+  helpers lines 679–960) + `OverviewWebE2ETest`, `FlightsWebE2ETest`, `CountriesWebE2ETest`,
+  `RoadTripsWebE2ETest`.
+- Characterization: list of test names and `smoke` tags before/after must be identical (25 / 3);
+  fresh browser context per test preserved; no new sleeps.
+- Acceptance: E2E smoke green in PR CI; trigger the full nightly matrix once by manual dispatch.
+
+### 8. Backend: SQL out of application services — M per service, **Sonnet** (can follow later)
+- Goal: `roadtrips/infrastructure/jdbc/JdbcRoadTripRepository`, `countries/infrastructure/jdbc/...`;
+  services keep rules, lock usage and validation; repositories keep parameterized SQL only.
+- Characterization FIRST: existing Testcontainers integration tests for road trips and countries
+  must pass unchanged; add repository-level tests for any query not covered.
+- Acceptance: `scripts/check.sh backend '*RoadTrip*'`, `'*Country*'`, `'*Timeline*'` green; no
+  migration added; `UserTimelineLock` acquisition order unchanged.
+
+### 9. Optional: early-warning for the size guardrail — XS, **Haiku**
+- `verifyStaticDataPolicy` prints a warning (not a failure) for product files > 56 KB, so the next
+  squeeze is visible before it blocks a feature. Build logic only; limit itself unchanged.
+
+## Out of scope
+
+- Any change to counting semantics (TV-100 transit limit, TV-102 de facto toggles/UK replacement),
+  category codes, defaults, or the backend `CountryCategoryRules`/catalogue files.
+- New features, UI redesign, string changes or translations; Flyway migrations; API contract changes
+  in `FlightApiModels.kt` (only moving logic *out* of DTOs is allowed, and only in step 2).
+- expect/actual platform bridges, Swift host, Gradle/Kotlin/AGP/Compose versions.
+- Splitting modules or services; introducing DI frameworks or new libraries.
+- Rewriting `FlightApiIntegrationTest.kt` (106 KB test, not guardrailed) — follow-up only.
+
+### Owner-decision areas that must not change (AGENTS.md)
+Canonical entity identity · visit propagation (incl. derived countries from flights/trips) ·
+temporal-overlap semantics (timeline locks, overlap checks) · achievement rules · privacy defaults
+(manual country marking stays opt-in/off) · deletion semantics (soft delete of flights). If a step
+appears to require touching one of these, stop and ask the owner.
+
+## Order constraints and PR rules
+
+- Step 1 goes first and alone: it unblocks every other PR (guardrail headroom).
+- Steps 2 → 3 in order (3 relies on the constants/tests from 2). Step 4 is independent.
+- Step 5 after 2–3 (they edit `WorldCountriesCard.kt`); avoid parallel PRs on the same file.
+- Step 6a before 6b; 6b only after 1 and 4. Step 7 after 6b (6b may need locator-stable test tags).
+- Step 8 is independent of client work and may be scheduled after feature work resumes.
+- **Never combine** a mechanical move (Haiku steps) with a logic change in one PR — moves must be
+  reviewable as pure diffs. Never combine a refactor PR with a feature, string, migration or
+  backlog item. Characterization tests land in the same PR as the refactor but in a commit before it.
+- Each PR description: files moved/changed, test count before/after, commands run, file sizes.
+
+## Exit criteria (resume feature work)
+
+Steps 1–6 merged; no product `.kt` above 48 KB; App.kt < 40 KB; category logic in one tested helper;
+CI green including one full nightly E2E matrix.
