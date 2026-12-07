@@ -32,7 +32,7 @@ class LocalDemoDataTest {
     @Test
     fun flightsReferenceKnownAirportsAndNeverOverlapOrTeleport() {
         val flights = LocalDemoData.flights()
-        assertTrue(flights.size >= 70)
+        assertTrue(flights.size >= 90)
         val legs = flights.map { f ->
             val from = airports[f.origin] ?: error("unknown ${f.origin}")
             val to = airports[f.destination] ?: error("unknown ${f.destination}")
@@ -54,7 +54,7 @@ class LocalDemoDataTest {
         val flightDays = LocalDemoData.flights().filter { !it.date.startsWith("+") }.map { it.departureDate(today) }.toSet()
         LocalDemoData.roadTrips().forEach { trip ->
             TravelMode.valueOf(trip.travelMode)
-            assertTrue(trip.cities.all { it in cities }, trip.cities.toString())
+            assertTrue(trip.cities.all { it.city in cities }, trip.cities.toString())
             if (trip.startTime != null) assertTrue(trip.startsOn !in flightDays && trip.endsOn !in flightDays)
         }
     }

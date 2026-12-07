@@ -23,6 +23,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CountryCategoryProgressDto
@@ -80,14 +84,18 @@ internal fun CountryCountingPreferencesSection(
     fun updatePreferences(
         includedCodes: List<String>,
         westernSaharaCityVisits: Boolean?,
-        integralOverseasInSovereign: Boolean?
+        integralOverseasInSovereign: Boolean?,
+        transitMinutes: Int? = null,
+        allowManual: Boolean? = null
     ) {
         val allowedTreeCodes = EXPANSION_TREE.mapTo(hashSetOf()) { it.code } + "UN_MEMBER_STATE"
         val normalizedCodes = (includedCodes.filter { it in allowedTreeCodes } + "UN_MEMBER_STATE").distinct()
         val dto = UpdateCountryCategoryPreferencesDto(
             includedCategoryCodes = normalizedCodes,
             countWesternSaharaCityVisits = westernSaharaCityVisits,
-            countIntegralOverseasInSovereign = integralOverseasInSovereign
+            countIntegralOverseasInSovereign = integralOverseasInSovereign,
+            transitThresholdMinutes = transitMinutes,
+            allowManualCountryMarking = allowManual
         )
         busy = true
         scope.launch {
@@ -113,7 +121,9 @@ internal fun CountryCountingPreferencesSection(
                             visitedCount = nextVisitedCount,
                             categoryProgress = updatedCategories,
                             countWesternSaharaCityVisits = westernSaharaCityVisits ?: current.countWesternSaharaCityVisits,
-                            countIntegralOverseasInSovereign = integralOverseasInSovereign ?: current.countIntegralOverseasInSovereign
+                            countIntegralOverseasInSovereign = integralOverseasInSovereign ?: current.countIntegralOverseasInSovereign,
+                            transitThresholdMinutes = transitMinutes ?: current.transitThresholdMinutes,
+                            allowManualCountryMarking = allowManual ?: current.allowManualCountryMarking
                         )
                         progress = optimistic
                         readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
@@ -294,6 +304,49 @@ internal fun CountryCountingPreferencesSection(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(strings.text(UiText.COUNTRY_WESTERN_SAHARA_CITY_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                     Text(strings.text(UiText.COUNTRY_WESTERN_SAHARA_CITY_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            HorizontalDivider()
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(strings.text(UiText.SETTINGS_TRANSIT_TITLE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                    Text(strings.text(UiText.SETTINGS_TRANSIT_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(
+                    onClick = { updatePreferences(activeCodes.toList(), current.countWesternSaharaCityVisits, current.countIntegralOverseasInSovereign, transitMinutes = (current.transitThresholdMinutes - 30).coerceAtLeast(30)) },
+                    enabled = !busy && current.transitThresholdMinutes > 30,
+                    modifier = Modifier.semantics { contentDescription = strings.text(UiText.SETTINGS_TRANSIT_LESS) }
+                ) { Text("−") }
+                Text(
+                    "${current.transitThresholdMinutes / 60}:${(current.transitThresholdMinutes % 60).toString().padStart(2, '0')} h",
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("transit-threshold-value")
+                )
+                TextButton(
+                    onClick = { updatePreferences(activeCodes.toList(), current.countWesternSaharaCityVisits, current.countIntegralOverseasInSovereign, transitMinutes = (current.transitThresholdMinutes + 30).coerceAtMost(1440)) },
+                    enabled = !busy && current.transitThresholdMinutes < 1440,
+                    modifier = Modifier.semantics { contentDescription = strings.text(UiText.SETTINGS_TRANSIT_MORE) }
+                ) { Text("+") }
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Checkbox(
+                    checked = current.allowManualCountryMarking,
+                    onCheckedChange = { checked ->
+                        updatePreferences(activeCodes.toList(), current.countWesternSaharaCityVisits, current.countIntegralOverseasInSovereign, allowManual = checked)
+                    },
+                    enabled = !busy
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(strings.text(UiText.SETTINGS_MANUAL_MARKING_TITLE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                    Text(strings.text(UiText.SETTINGS_MANUAL_MARKING_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

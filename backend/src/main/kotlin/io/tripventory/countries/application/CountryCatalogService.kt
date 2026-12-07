@@ -35,8 +35,46 @@ data class CountryProgress(
     val categoryProgress: List<CountryCategoryProgress>,
     val countries: List<CountryItem>,
     val countWesternSaharaCityVisits: Boolean,
-    val countIntegralOverseasInSovereign: Boolean = false
+    val countIntegralOverseasInSovereign: Boolean = false,
+    val transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES,
+    val allowManualCountryMarking: Boolean = false
 )
+
+const val DEFAULT_TRANSIT_THRESHOLD_MINUTES = 360
+
+/**
+ * One row per completed flight whose arrival country counts as visited: the traveller stayed (no onward flight from the same
+ * airport, or the onward flight leaves at least the user's transit limit after landing). A shorter connection is transit and
+ * counts nothing; planned, cancelled and deleted flights never count. A diverted flight counts where it actually landed.
+ * Binds: user id, transit limit in minutes.
+ */
+private const val FLIGHT_STAY_SQL = """
+                       SELECT airport.country_geo_entity_id AS geo_entity_id,
+                              COALESCE(f.actual_arrival_local, f.scheduled_arrival_local)::date AS visited_on,
+                              'AIRPORT'::varchar AS origin_entity_type
+                         FROM flight_activity f
+                         JOIN activity fa ON fa.id = f.activity_id AND fa.status <> 'SOFT_DELETED' AND fa.deleted_at IS NULL
+                         JOIN airport_detail airport
+                           ON airport.geo_entity_id = CASE WHEN f.flight_status = 'DIVERTED'
+                                  THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END
+                         LEFT JOIN LATERAL (
+                              SELECT n.origin_airport_id,
+                                     COALESCE(n.actual_departure_at, n.scheduled_departure_at) AS departs_at
+                                FROM flight_activity n
+                                JOIN activity na ON na.id = n.activity_id AND na.status <> 'SOFT_DELETED' AND na.deleted_at IS NULL
+                               WHERE n.user_id = f.user_id AND n.activity_id <> f.activity_id
+                                 AND n.flight_status IN ('COMPLETED','DIVERTED','PLANNED')
+                                 AND COALESCE(n.actual_departure_at, n.scheduled_departure_at) >= COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)
+                               ORDER BY 2, n.activity_id
+                               LIMIT 1
+                         ) nxt ON TRUE
+                        WHERE f.user_id = ?
+                          AND f.flight_status IN ('COMPLETED','DIVERTED')
+                          AND airport.country_geo_entity_id IS NOT NULL
+                          AND (nxt.origin_airport_id IS NULL
+                               OR nxt.origin_airport_id <> airport.geo_entity_id
+                               OR nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) >= make_interval(mins => ?))
+"""
 
 fun interface VisitedCountryCounter {
     fun visitedCount(userId: UUID): Int
@@ -46,20 +84,28 @@ fun interface VisitedCountryCounter {
 class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCounter {
     private data class UserCountingOptions(
         val countWesternSaharaCityVisits: Boolean = true,
-        val countIntegralOverseasInSovereign: Boolean = false
+        val countIntegralOverseasInSovereign: Boolean = false,
+        val transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES,
+        val allowManualCountryMarking: Boolean = false
     )
 
     private fun loadCountingOptions(userId: UUID): UserCountingOptions = jdbc.query(
-        """SELECT count_western_sahara_city_visits, count_integral_overseas_in_sovereign
+        """SELECT count_western_sahara_city_visits, count_integral_overseas_in_sovereign,
+                  transit_threshold_minutes, allow_manual_country_marking
              FROM user_country_counting_options WHERE user_id = ?""".trimIndent(),
         { rs, _ ->
             UserCountingOptions(
                 countWesternSaharaCityVisits = rs.getBoolean(1),
-                countIntegralOverseasInSovereign = rs.getBoolean(2)
+                countIntegralOverseasInSovereign = rs.getBoolean(2),
+                transitThresholdMinutes = rs.getInt(3),
+                allowManualCountryMarking = rs.getBoolean(4)
             )
         },
         userId
     ).firstOrNull() ?: UserCountingOptions()
+
+    /** Whether the user may mark a country as visited by hand (profile setting, off by default). */
+    fun allowsManualCountryMarking(userId: UUID): Boolean = loadCountingOptions(userId).allowManualCountryMarking
 
     @Transactional(readOnly = true)
     override fun visitedCount(userId: UUID): Int {
@@ -78,6 +124,8 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
         val args = buildList<Any> {
             add(userId)
             add(userId)
+            add(userId)
+            add(options.transitThresholdMinutes)
             add(options.countIntegralOverseasInSovereign)
             addAll(includedCodes)
             add(options.countWesternSaharaCityVisits)
@@ -99,6 +147,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                         WHERE stop.user_id = ?
                           AND trip.capture_mode = 'HISTORICAL_CITIES'
                           AND trip.status = 'COMPLETED'
+                          AND NOT stop.is_transit
+                       UNION ALL
+                       SELECT geo_entity_id, origin_entity_type FROM ($FLIGHT_STAY_SQL) flight_stay
                    ),
                    user_visit_locations AS (
                        SELECT geo_entity_id, origin_entity_type FROM raw_user_visit_locations
@@ -160,6 +211,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                         WHERE stop.user_id = ?
                           AND trip.capture_mode = 'HISTORICAL_CITIES'
                           AND trip.status = 'COMPLETED'
+                          AND NOT stop.is_transit
+                       UNION ALL
+                       $FLIGHT_STAY_SQL
                    ),
                    user_visit_locations AS (
                        SELECT geo_entity_id, visited_on, origin_entity_type FROM raw_user_visit_locations
@@ -219,7 +273,7 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                     lastVisitedOn = rs.getDate("last_visited_on")?.toLocalDate()?.toString()
                 )
             },
-            userId, userId, options.countIntegralOverseasInSovereign,
+            userId, userId, userId, options.transitThresholdMinutes, options.countIntegralOverseasInSovereign,
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,
             options.countWesternSaharaCityVisits, options.countWesternSaharaCityVisits
         )
@@ -240,7 +294,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
             categoryProgress = categoryProgress,
             countries = countries,
             countWesternSaharaCityVisits = options.countWesternSaharaCityVisits,
-            countIntegralOverseasInSovereign = options.countIntegralOverseasInSovereign
+            countIntegralOverseasInSovereign = options.countIntegralOverseasInSovereign,
+            transitThresholdMinutes = options.transitThresholdMinutes,
+            allowManualCountryMarking = options.allowManualCountryMarking
         )
     }
 
@@ -250,25 +306,35 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
         includedCategoryCodes: Set<String>,
         countWesternSaharaCityVisits: Boolean?,
         acceptLanguage: String?,
-        countIntegralOverseasInSovereign: Boolean? = null
+        countIntegralOverseasInSovereign: Boolean? = null,
+        transitThresholdMinutes: Int? = null,
+        allowManualCountryMarking: Boolean? = null
     ): CountryProgress {
+        require(transitThresholdMinutes == null || transitThresholdMinutes in 30..1440) {
+            "The transit limit must be between 30 minutes and 24 hours"
+        }
         val knownCodes = jdbc.query("SELECT category_code FROM country_category") { rs, _ -> rs.getString(1) }.toSet()
         val unknown = includedCategoryCodes - knownCodes
         require(unknown.isEmpty()) { "Unknown country categories: ${unknown.sorted().joinToString()}" }
-        if (countWesternSaharaCityVisits != null || countIntegralOverseasInSovereign != null) {
+        if (countWesternSaharaCityVisits != null || countIntegralOverseasInSovereign != null || transitThresholdMinutes != null || allowManualCountryMarking != null) {
             val current = loadCountingOptions(userId)
             val nextWs = countWesternSaharaCityVisits ?: current.countWesternSaharaCityVisits
             val nextOverseas = countIntegralOverseasInSovereign ?: current.countIntegralOverseasInSovereign
+            val nextTransit = transitThresholdMinutes ?: current.transitThresholdMinutes
+            val nextManual = allowManualCountryMarking ?: current.allowManualCountryMarking
             jdbc.update(
                 """INSERT INTO user_country_counting_options(
-                       user_id, count_western_sahara_city_visits, count_integral_overseas_in_sovereign, updated_at
+                       user_id, count_western_sahara_city_visits, count_integral_overseas_in_sovereign,
+                       transit_threshold_minutes, allow_manual_country_marking, updated_at
                    )
-                   VALUES (?, ?, ?, now())
+                   VALUES (?, ?, ?, ?, ?, now())
                    ON CONFLICT (user_id) DO UPDATE SET
                      count_western_sahara_city_visits = EXCLUDED.count_western_sahara_city_visits,
                      count_integral_overseas_in_sovereign = EXCLUDED.count_integral_overseas_in_sovereign,
+                     transit_threshold_minutes = EXCLUDED.transit_threshold_minutes,
+                     allow_manual_country_marking = EXCLUDED.allow_manual_country_marking,
                      updated_at = now()""".trimIndent(),
-                userId, nextWs, nextOverseas
+                userId, nextWs, nextOverseas, nextTransit, nextManual
             )
         }
         jdbc.batchUpdate(

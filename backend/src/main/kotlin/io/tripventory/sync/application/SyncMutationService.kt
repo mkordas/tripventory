@@ -62,7 +62,9 @@ data class SyncVisitPayload(
 data class SyncCountryPreferencesPayload(
     val includedCategoryCodes: Set<String>,
     val countWesternSaharaCityVisits: Boolean? = null,
-    val countIntegralOverseasInSovereign: Boolean? = null
+    val countIntegralOverseasInSovereign: Boolean? = null,
+    val transitThresholdMinutes: Int? = null,
+    val allowManualCountryMarking: Boolean? = null
 )
 
 @Service
@@ -158,7 +160,9 @@ class SyncMutationService(
                     includedCategoryCodes = prefs.includedCategoryCodes,
                     countWesternSaharaCityVisits = prefs.countWesternSaharaCityVisits,
                     acceptLanguage = null,
-                    countIntegralOverseasInSovereign = prefs.countIntegralOverseasInSovereign
+                    countIntegralOverseasInSovereign = prefs.countIntegralOverseasInSovereign,
+                    transitThresholdMinutes = prefs.transitThresholdMinutes,
+                    allowManualCountryMarking = prefs.allowManualCountryMarking
                 )
                 mapOf(
                     "visitedCount" to updated.visitedCount,

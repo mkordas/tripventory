@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenuItem
@@ -90,6 +91,8 @@ fun RoadTripPanel(
     var cityQuery by remember { mutableStateOf("") }
     var cityOptions by remember { mutableStateOf(emptyList<PlaceDto>()) }
     val selectedCities = remember { mutableStateListOf<PlaceDto>() }
+    // Cities that are only passed through; their country is not counted as visited.
+    val transitCityIds = remember { mutableStateListOf<String>() }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(strings.language.code) { statusMessage = null; errorMessage = null }
@@ -236,7 +239,8 @@ fun RoadTripPanel(
         fromSnapshot: String = startsOn.trim(),
         toSnapshot: String = endsOn.trim(),
         startTimeRaw: String = startTime,
-        endTimeRaw: String = endTime
+        endTimeRaw: String = endTime,
+        transitSnapshot: Set<String> = transitCityIds.toSet()
     ) {
         val startTimeSnapshot = normalizeClockTime(startTimeRaw)
         val endTimeSnapshot = normalizeClockTime(endTimeRaw)
@@ -268,7 +272,7 @@ fun RoadTripPanel(
                     startTime = startTimeSnapshot.takeIf { hasTimes },
                     endTime = endTimeSnapshot.takeIf { hasTimes },
                     timeZoneId = (tripZoneId ?: io.tripventory.shared.DeviceTimeZone.id()).takeIf { hasTimes },
-                    cityStops = citiesSnapshot.map { HistoricalCityStopRequestDto(geoEntityId = it.geoEntityId) },
+                    cityStops = citiesSnapshot.map { HistoricalCityStopRequestDto(geoEntityId = it.geoEntityId, transit = it.geoEntityId in transitSnapshot) },
                     travelMode = modeSnapshot.name
                 )
                 val result = if (tripIdToUpdate == null) {
@@ -434,6 +438,7 @@ fun RoadTripPanel(
                                 showDates = false
                                 cityQuery = ""
                                 selectedCities.clear()
+                                transitCityIds.clear()
                                 statusMessage = null
                             },
                             modifier = Modifier.testTag("road-trip-new-trip")
@@ -532,6 +537,15 @@ fun RoadTripPanel(
                             Text("${index + 1}. ${place.name}")
                             place.countryName?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                         }
+                        FilterChip(
+                            selected = place.geoEntityId in transitCityIds,
+                            onClick = {
+                                if (place.geoEntityId in transitCityIds) transitCityIds.remove(place.geoEntityId) else transitCityIds.add(place.geoEntityId)
+                                autosavePastTrip()
+                            },
+                            label = { Text(strings.text(UiText.STOP_TRANSIT), style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.semantics { contentDescription = strings.text(UiText.STOP_TRANSIT_DESC, place.name) }
+                        )
                         TextButton(onClick = {
                             if (index > 0) {
                                 val previous = selectedCities[index - 1]
@@ -589,6 +603,8 @@ fun RoadTripPanel(
                                         tripZoneId = trip.timeZoneId
                                         showDates = trip.startsOn != null || trip.endsOn != null
                                         selectedCities.clear()
+                                        transitCityIds.clear()
+                                        transitCityIds.addAll(trip.cityStops.filter { it.transit }.map { it.geoEntityId })
                                         selectedCities.addAll(
                                             trip.cityStops.map { stop ->
                                                 PlaceDto(
@@ -616,6 +632,7 @@ fun RoadTripPanel(
                                                 if (activeDraftTripId == trip.id) {
                                                     activeDraftTripId = null
                                                     selectedCities.clear()
+                                                    transitCityIds.clear()
                                                     startsOn = ""
                                                     endsOn = ""
                                                     startTime = ""

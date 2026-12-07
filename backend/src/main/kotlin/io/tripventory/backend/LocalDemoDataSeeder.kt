@@ -58,9 +58,13 @@ class LocalDemoDataSeeder(
         log.info("Local demo data ready: {} places, {} flights, {} visits, {} road trips", places.size, flightCount, visitCount, tripCount)
     }
 
-    private fun countryId(iso2: String): UUID? =
-        jdbc.query("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ? LIMIT 1", { rs, _ -> rs.getObject(1, UUID::class.java) }, iso2)
-            .firstOrNull()
+    /** A two-letter code is an ISO 3166-1 alpha-2 country; anything longer is the map key of a curated territory (SABA, TRANSNISTRIA). */
+    private fun countryId(code: String): UUID? =
+        jdbc.query(
+            if (code.length == 2) "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ? LIMIT 1"
+            else "SELECT geo_entity_id FROM territorial_unit_detail WHERE map_key = ? LIMIT 1",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, code
+        ).firstOrNull()
 
     /** Inserts missing cities and airports; returns city id by name. Existing entities (including the three fixture cities) are reused. */
     private fun seedPlaces(places: List<DemoPlace>): Map<String, UUID> {
@@ -145,6 +149,12 @@ class LocalDemoDataSeeder(
     }
 
     private fun seedVisits(cityIds: Map<String, UUID>): Int {
+        // Marking countries by hand is a profile mode (off by default); the demo switches it on so both ways can be tried.
+        jdbc.update(
+            """INSERT INTO user_country_counting_options(user_id, allow_manual_country_marking) VALUES (?, TRUE)
+               ON CONFLICT (user_id) DO UPDATE SET allow_manual_country_marking = TRUE, updated_at = now()""",
+            userId
+        )
         var created = 0
         LocalDemoData.visits().forEach { visit ->
             val entity = if (visit.kind == 'C') countryId(visit.key) else cityIds[visit.key]
@@ -168,8 +178,11 @@ class LocalDemoDataSeeder(
         LocalDemoData.roadTrips().forEach { trip ->
             val mode = TravelMode.valueOf(trip.travelMode)
             if ((trip.startsOn to mode.name) in existingTitles) return@forEach
-            val stops = trip.cities.map { name ->
-                HistoricalCityStopInput(cityIds[name] ?: run { log.warn("Demo road trip skipped: unknown city {}", name); return@forEach })
+            val stops = trip.cities.map { stop ->
+                HistoricalCityStopInput(
+                    cityIds[stop.city] ?: run { log.warn("Demo road trip skipped: unknown city {}", stop.city); return@forEach },
+                    transit = stop.transit
+                )
             }
             try {
                 roadTrips.createHistorical(

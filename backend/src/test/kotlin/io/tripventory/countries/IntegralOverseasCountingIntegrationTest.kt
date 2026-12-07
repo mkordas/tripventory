@@ -43,6 +43,8 @@ class IntegralOverseasCountingIntegrationTest {
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_country_category_preference WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+        // These tests mark countries by hand, which is an opt-in profile mode.
+        jdbc.update("INSERT INTO user_country_counting_options(user_id, allow_manual_country_marking) VALUES (?, TRUE)", userId)
     }
 
     @Test

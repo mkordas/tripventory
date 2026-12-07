@@ -30,8 +30,11 @@ data class DemoVisit(
 
 data class DemoRoadTrip(
     val travelMode: String, val startsOn: LocalDate, val endsOn: LocalDate, val startTime: LocalTime?, val endTime: LocalTime?,
-    val timeZone: String?, val title: String?, val cities: List<String>
+    val timeZone: String?, val title: String?, val cities: List<DemoStop>
 )
+
+/** A city stop of a demo road trip; [transit] marks a stop that is only passed through. */
+data class DemoStop(val city: String, val transit: Boolean)
 
 /** Pure parsing of the demo catalogue plus the block-time estimate the seeder uses to derive arrival times. */
 object LocalDemoData {
@@ -56,7 +59,7 @@ object LocalDemoData {
         DemoRoadTrip(
             c[0], LocalDate.parse(c[1]), LocalDate.parse(c[2]), c[3].takeIf { it.isNotBlank() }?.let(LocalTime::parse),
             c[4].takeIf { it.isNotBlank() }?.let(LocalTime::parse), c[5].ifBlank { null }, c[6].ifBlank { null },
-            c[7].split(';').map { it.trim() }.filter { it.isNotEmpty() }
+            c[7].split(';').map { it.trim() }.filter { it.isNotEmpty() }.map { DemoStop(it.removeSuffix(":transit"), it.endsWith(":transit")) }
         )
     }
 

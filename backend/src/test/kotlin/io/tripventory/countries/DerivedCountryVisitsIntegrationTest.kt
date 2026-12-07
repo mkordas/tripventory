@@ -1,0 +1,147 @@
+package io.tripventory.countries
+
+import io.tripventory.aviation.application.ManualFlightCommand
+import io.tripventory.aviation.application.ManualFlightMoment
+import io.tripventory.aviation.application.ManualFlightService
+import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.common.ConflictException
+import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.roadtrips.application.HistoricalCityStopInput
+import io.tripventory.roadtrips.application.RoadTripService
+import io.tripventory.shared.domain.TravelMode
+import io.tripventory.testing.SharedPostgisContainer
+import io.tripventory.visits.application.CreateVisitCommand
+import io.tripventory.visits.application.VisitEpisodeService
+import io.tripventory.visits.domain.VisitDatePrecision
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.LocalDate
+import java.util.UUID
+
+/**
+ * Countries come from flights (a stay longer than the transit limit) and from road-trip stops that are not transit.
+ * The local profile provides KRK (Poland), FRA (Germany) and CDG (France), and a city in each country.
+ */
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+class DerivedCountryVisitsIntegrationTest {
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var countries: CountryCatalogService
+    @Autowired private lateinit var flights: ManualFlightService
+    @Autowired private lateinit var roadTrips: RoadTripService
+    @Autowired private lateinit var visits: VisitEpisodeService
+
+    private val userId: UUID = UUID.fromString("44444444-4444-4444-8444-444444444444")
+
+    @BeforeEach
+    fun resetUser() {
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
+        jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+    }
+
+    private fun fly(origin: String, destination: String, dep: String, arr: String, status: FlightStatus = FlightStatus.COMPLETED) {
+        flights.create(userId, ManualFlightCommand(UUID.randomUUID(), "XX100", origin, destination, ManualFlightMoment(dep), ManualFlightMoment(arr), status))
+    }
+
+    private fun visited(iso2: String): Boolean =
+        countries.progress(userId, "en").countries.single { it.isoAlpha2 == iso2 }.visited
+
+    @Test
+    fun `the last landing counts its country but the take-off country does not`() {
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        assertTrue(visited("DE"))
+        assertFalse(visited("PL"))
+    }
+
+    @Test
+    fun `a connection shorter than the limit counts nothing and a stay of exactly the limit counts`() {
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        fly("FRA", "CDG", "2020-05-01T15:40", "2020-05-01T17:10") // exactly 6 h in Frankfurt: a stay
+        assertTrue(visited("DE"))
+        assertTrue(visited("FR"))
+
+        resetUser()
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        fly("FRA", "CDG", "2020-05-01T15:30", "2020-05-01T17:00") // 5 h 50 min: transit
+        assertFalse(visited("DE"))
+        assertTrue(visited("FR"))
+    }
+
+    @Test
+    fun `the transit limit is configurable per user`() {
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        fly("FRA", "CDG", "2020-05-01T17:40", "2020-05-01T19:10") // 8 h
+        assertTrue(visited("DE"))
+        countries.updateIncludedCategories(userId, setOf("UN_MEMBER_STATE"), null, "en", transitThresholdMinutes = 720)
+        assertFalse(visited("DE"))
+        assertThrows(IllegalArgumentException::class.java) {
+            countries.updateIncludedCategories(userId, setOf("UN_MEMBER_STATE"), null, "en", transitThresholdMinutes = 5)
+        }
+    }
+
+    @Test
+    fun `planned flights do not count until they happen`() {
+        fly("KRK", "FRA", "2099-05-01T08:00", "2099-05-01T09:40", FlightStatus.PLANNED)
+        assertFalse(visited("DE"))
+    }
+
+    @Test
+    fun `a transit road-trip stop keeps its place on the trip but does not count its country`() {
+        val frankfurt = cityId("Frankfurt")
+        val paris = cityId("Paris")
+        roadTrips.createHistorical(
+            userId, "Through Germany", LocalDate.of(2021, 3, 1), LocalDate.of(2021, 3, 2),
+            listOf(HistoricalCityStopInput(frankfurt, transit = true), HistoricalCityStopInput(paris)), null, TravelMode.CAR
+        )
+        assertFalse(visited("DE"))
+        assertTrue(visited("FR"))
+        val trip = roadTrips.list(userId).single()
+        assertEquals(listOf(true, false), trip.cityStops.map { it.transit })
+    }
+
+    @Test
+    fun `marking a country by hand is refused until the profile mode is switched on`() {
+        val germany = countryId("DE")
+        assertThrows(ConflictException::class.java) {
+            visits.create(userId, CreateVisitCommand(germany, VisitDatePrecision.UNKNOWN))
+        }
+        countries.updateIncludedCategories(userId, setOf("UN_MEMBER_STATE"), null, "en", allowManualCountryMarking = true)
+        visits.create(userId, CreateVisitCommand(germany, VisitDatePrecision.UNKNOWN))
+        assertTrue(visited("DE"))
+    }
+
+    private fun countryId(iso2: String): UUID =
+        jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ?", UUID::class.java, iso2)
+            ?: error("Missing country $iso2")
+
+    private fun cityId(name: String): UUID =
+        jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, name)
+            ?: error("Missing city $name")
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_derived_visits_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}

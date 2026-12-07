@@ -36,7 +36,7 @@ class RoadTripController(private val roadTrips: RoadTripService, private val cur
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
     ) = roadTrips.createHistorical(
         currentUser.requireUserId(), request.title, request.startsOn, request.endsOn,
-        request.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note) }, request.notes,
+        request.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit) }, request.notes,
         request.travelMode, acceptLanguage ?: "en", request.startTime, request.endTime, request.timeZoneId
     )
 
@@ -47,7 +47,7 @@ class RoadTripController(private val roadTrips: RoadTripService, private val cur
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
     ) = roadTrips.updateHistorical(
         currentUser.requireUserId(), tripId, request.title, request.startsOn, request.endsOn,
-        request.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note) }, request.notes,
+        request.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit) }, request.notes,
         request.travelMode, acceptLanguage ?: "en", request.startTime, request.endTime, request.timeZoneId
     )
 
@@ -104,7 +104,8 @@ data class HistoricalCityStopRequest(
     val geoEntityId: UUID,
     val arrivalOn: LocalDate? = null,
     val departureOn: LocalDate? = null,
-    @field:Size(max = 1000) val note: String? = null
+    @field:Size(max = 1000) val note: String? = null,
+    val transit: Boolean = false
 )
 
 data class StartRoadTripRecordingRequest(

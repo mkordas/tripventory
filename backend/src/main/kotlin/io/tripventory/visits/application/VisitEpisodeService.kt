@@ -32,7 +32,12 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
         require(command.notes == null || command.notes.length <= 2000) { "Visit notes are too long" }
         // Serialize visit creation per user so a stay-group/entity retry cannot race its unique index.
         timelineLock.lockIfExists(userId)
-        entityType(command.geoEntityId)
+        val placeType = entityType(command.geoEntityId)
+        if (command.source == VisitSource.MANUAL_USER && placeType == "TERRITORIAL_UNIT" && !manualCountryMarkingAllowed(userId)) {
+            throw io.tripventory.common.ConflictException(
+                "Countries are counted from your flights and trips. Turn on marking countries by hand in your profile settings to add one directly."
+            )
+        }
         val existing = command.stayGroupId?.let { stayGroup ->
             jdbc.query(
                 """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
@@ -101,6 +106,11 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
     }
 
     @Transactional(readOnly = true)
+    private fun manualCountryMarkingAllowed(userId: UUID): Boolean = jdbc.query(
+        "SELECT allow_manual_country_marking FROM user_country_counting_options WHERE user_id = ?",
+        { rs, _ -> rs.getBoolean(1) }, userId
+    ).firstOrNull() ?: false
+
     fun list(userId: UUID): List<VisitEpisode> = jdbc.query(
         """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
                   parent_episode_id, source, notes, row_version
