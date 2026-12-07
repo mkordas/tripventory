@@ -4,6 +4,9 @@
 #   scripts/run-local-demo.sh            build (first run only) and start everything, print the link
 #   scripts/run-local-demo.sh --fresh    throw the demo database away and start from scratch
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
+#   scripts/run-local-demo.sh --clean    delete stale build output first (backend, shared, web UI, Kotlin caches), stop Gradle daemons
+#   scripts/run-local-demo.sh --verbose  show every Gradle line while building (default: step lines plus a live progress ticker)
+#   (flags combine: --clean --verbose --fresh)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
 # everything it provisions lives in .local/demo/ inside the checkout (delete that folder to uninstall).
@@ -19,11 +22,15 @@ cd "$ROOT_DIR"
 
 FRESH=false
 SMOKE=false
+CLEAN=false
+VERBOSE=false
 for arg in "$@"; do
   case "$arg" in
     --fresh) FRESH=true ;;
     --smoke) SMOKE=true ;;
-    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --clean) CLEAN=true ;;
+    -v|--verbose) VERBOSE=true ;;
+    -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -168,8 +175,51 @@ else
 fi
 
 # ---------------------------------------------------------------- build (Gradle skips what is up to date)
-say "Building the backend and the web UI (the first build downloads dependencies and takes several minutes)"
-./gradlew --console=plain -q :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+elapsed() { local t=$((SECONDS - $1)); printf '%dm%02ds' $((t / 60)) $((t % 60)); }
+
+if $CLEAN; then
+  say "Cleaning stale build output (--clean)"
+  ./gradlew --stop >/dev/null 2>&1 || true
+  echo "Stopped Gradle daemons."
+  for d in backend/build shared/build composeApp/build androidApp/build build .kotlin; do
+    if [[ -e "$d" ]]; then echo "Removing $d"; rm -rf "$d"; fi
+  done
+  # Stray copies such as "V1__flight_vertical_slice 2.sql" (macOS Finder/sync duplicates) break Flyway and the build.
+  stray="$(find backend/src shared/src composeApp/src -name '* 2.*' 2>/dev/null || true)"
+  if [[ -n "$stray" ]]; then
+    echo "WARNING: these look like accidental duplicates in the sources; delete them if you did not create them:" >&2
+    echo "$stray" >&2
+  fi
+fi
+
+# Runs one Gradle step. Quiet mode keeps the full output in a log and prints a ticker with the latest task every few seconds, so a
+# long first build (dependency downloads, Kotlin/Wasm compilation) is visibly alive; --verbose streams every line instead.
+gradle_step() { # description log task...
+  local desc="$1" log="$2" started=$SECONDS pid last="" now; shift 2
+  say "$desc"
+  if $VERBOSE; then
+    ./gradlew --console=plain "$@" 2>&1 | tee "$log"
+    return "${PIPESTATUS[0]}"
+  fi
+  ./gradlew --console=plain "$@" >"$log" 2>&1 &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 5
+    now="$(grep -E '^(> Task|Downloading|Download |> Configure)' "$log" 2>/dev/null | tail -n 1 | cut -c1-110 || true)"
+    printf '   [%s] %s\n' "$(elapsed "$started")" "${now:-starting Gradle (first run: unpacking the wrapper and resolving dependencies)...}"
+  done
+  if wait "$pid"; then
+    echo "   done in $(elapsed "$started")"
+  else
+    echo "--- last 60 lines of $log ---" >&2; tail -n 60 "$log" >&2
+    die "Gradle step failed (full log: $log). Try: $0 --clean"
+  fi
+}
+
+mkdir -p "$LOG_DIR"
+say "Building (the first build downloads dependencies and takes several minutes; logs in .local/demo/logs/)"
+gradle_step "Step 1/2: backend jar" "$LOG_DIR/build-backend.log" :backend:bootJar
+gradle_step "Step 2/2: web UI (Kotlin/Wasm - the slow one)" "$LOG_DIR/build-web.log" :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
 
 BACKEND_JAR="$(find "$ROOT_DIR/backend/build/libs" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' | head -n 1)"
 WEB_DIST_DIR="$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
