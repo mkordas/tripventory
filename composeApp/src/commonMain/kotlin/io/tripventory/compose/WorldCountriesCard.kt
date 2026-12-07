@@ -309,7 +309,8 @@ internal fun WorldCountriesCard(
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
                 }
-                val categoryStats = progress?.categoryProgress.orEmpty()
+                // ISO_EXPANDED is only the label of the "all four groups" switch; the four group chips carry the numbers.
+                val categoryStats = progress?.categoryProgress.orEmpty().filter { it.code != "ISO_EXPANDED" }
                 if (categoryStats.isNotEmpty()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),

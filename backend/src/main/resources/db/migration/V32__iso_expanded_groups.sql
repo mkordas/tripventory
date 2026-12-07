@@ -46,6 +46,7 @@ SELECT old.user_id, grp.category_code, old.included, now()
   CROSS JOIN (VALUES ('ISO_EXPANDED_BQ'),('ISO_EXPANDED_GG'),('ISO_EXPANDED_SH'),('ISO_EXPANDED_SJ')) AS grp(category_code)
  WHERE old.category_code = 'ISO_EXPANDED'
 ON CONFLICT (user_id, category_code) DO NOTHING;
+DELETE FROM user_country_category_preference WHERE category_code = 'ISO_EXPANDED';
 
 -- Each group replaces its composite ISO entity (found by ISO code; on a fresh database the catalogue sync writes the same rows).
 INSERT INTO country_category_replacement(category_code, geo_entity_id)
