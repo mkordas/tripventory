@@ -55,3 +55,25 @@ K	Las Vegas	UNKNOWN
 K	Tbilisi	UNKNOWN			
 K	Marrakesh	UNKNOWN			
 K	Kraków	EXACT_DAY	2018-09-08		Day trip, one of the few dated ones
+# By-hand marks for the rarest places that have no airport (no flight can derive them)
+C	PN	UNKNOWN			
+C	TK	UNKNOWN			
+C	BV	UNKNOWN			
+C	HM	UNKNOWN			
+C	TF	UNKNOWN			
+C	GS	UNKNOWN			
+C	AQ	UNKNOWN			
+C	CC	UNKNOWN			
+C	CX	UNKNOWN			
+C	NF	UNKNOWN			
+C	FK	UNKNOWN			
+C	UM	UNKNOWN			
+C	IO	UNKNOWN			
+C	WF	UNKNOWN			
+C	NC	UNKNOWN			
+C	MS	UNKNOWN			
+C	VA	UNKNOWN			
+C	SM	UNKNOWN			
+C	MC	UNKNOWN			
+C	LI	UNKNOWN			
+C	AD	UNKNOWN			

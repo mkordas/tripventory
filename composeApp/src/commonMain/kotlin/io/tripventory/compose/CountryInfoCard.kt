@@ -1,0 +1,143 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.domain.CountryRarity
+
+/** What the card offers below the country's facts. */
+internal sealed interface CountryCardActions {
+    /** A country already in the flag collection: facts only. */
+    data object None : CountryCardActions
+
+    /**
+     * A country picked on the map: it explains that visits are best recorded through flights and trips and links to both. When
+     * [onMarkVisited] is set (marking by hand is on and the country is not counted yet) a small secondary action marks it directly.
+     */
+    class Record(
+        val onAddFlight: () -> Unit,
+        val onAddTrip: () -> Unit,
+        val onMarkVisited: (() -> Unit)?,
+        val marking: Boolean,
+        val onOpenSettings: (() -> Unit)?
+    ) : CountryCardActions
+}
+
+/**
+ * The card for one country, shared by the flag collection and the map: the flag, name, rarity tier, how many tourists
+ * reach it a year, whether it is on the user's map, and (map only) how best to record a visit.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CountryInfoCard(
+    country: CountryItemDto,
+    actions: CountryCardActions,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalUiStrings.current
+    val rarity = CountryRarity.of(country.annualVisitors)
+    val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
+    val shape = RoundedCornerShape(22.dp)
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
+        modifier = modifier.fillMaxWidth().testTag("overview-country-panel")
+    ) {
+        Column(Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0.0f)))).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(
+                    Modifier.size(width = 64.dp, height = 52.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) { CountryFlag(country, Modifier.size(width = 36.dp, height = 24.dp)) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(country.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("overview-country-name"))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (rarity != null) RarityBadge(rarity)
+                        StatusPill(visited = country.visited, strings = strings)
+                    }
+                }
+                TextButton(onClick = onClose, modifier = Modifier.semantics { contentDescription = strings.text(UiText.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
+            }
+            Text(
+                "👥  " + strings.visitorsLine(country.annualVisitors),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("overview-country-visitors")
+            )
+            if (country.visited) {
+                Text(
+                    strings.text(UiText.COUNTRY_ALREADY_VISITED, country.lastVisitedOn?.let { strings.date(it) } ?: strings.text(UiText.UNKNOWN_DATE)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            if (actions is CountryCardActions.Record) {
+                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                        Text("💡")
+                        Text(
+                            strings.text(UiText.OVERVIEW_COUNTRY_RECORD_TIP),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.testTag("overview-country-record-tip")
+                        )
+                    }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalButton(onClick = actions.onAddFlight, modifier = Modifier.testTag("overview-add-flight")) { Text("✈️  " + strings.text(UiText.OVERVIEW_COUNTRY_ADD_FLIGHT)) }
+                    OutlinedButton(onClick = actions.onAddTrip, modifier = Modifier.testTag("overview-add-trip")) { Text("🧭  " + strings.text(UiText.OVERVIEW_COUNTRY_ADD_TRIP)) }
+                    actions.onMarkVisited?.let { mark ->
+                        TextButton(onClick = mark, enabled = !actions.marking, modifier = Modifier.testTag("overview-mark-visited")) {
+                            Text(strings.text(UiText.OVERVIEW_COUNTRY_MARK_MANUAL), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                }
+                actions.onOpenSettings?.let { open ->
+                    Text(strings.text(UiText.COUNTRY_DERIVED_NOTE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = open, modifier = Modifier.testTag("overview-open-settings")) { Text(strings.text(UiText.OVERVIEW_OPEN_SETTINGS)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusPill(visited: Boolean, strings: UiStrings) {
+    val color = if (visited) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.12f)) {
+        Text(
+            (if (visited) "✓ " else "") + strings.text(if (visited) UiText.OVERVIEW_COUNTRY_VISITED else UiText.OVERVIEW_COUNTRY_NOT_VISITED),
+            style = MaterialTheme.typography.labelMedium,
+            color = color,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+        )
+    }
+}

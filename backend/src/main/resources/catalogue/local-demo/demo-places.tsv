@@ -80,3 +80,40 @@ Andorra la Vella	AD	42.5063	1.5218
 Monaco	MC	43.7384	7.4246					
 Vaduz	LI	47.1410	9.5209					
 Genoa	IT	44.4056	8.9463					
+Funafuti	TV	-8.5256	179.1964	FUN	NGFU	Funafuti International Airport	Pacific/Funafuti	10000	2019
+Yaren	NR	-0.5477	166.9190	INU	ANYN	Nauru International Airport	Pacific/Nauru	30000	2019
+South Tarawa	KI	1.3816	173.1470	TRW	NGTA	Bonriki International Airport	Pacific/Tarawa	60000	2019
+Majuro	MH	7.0648	171.2720	MAJ	PKMJ	Amata Kabua International Airport	Pacific/Majuro	70000	2019
+Pohnpei	FM	6.9851	158.2090	PNI	PTPN	Pohnpei International Airport	Pacific/Pohnpei	40000	2019
+Koror	PW	7.3673	134.5443	ROR	PTRO	Roman Tmetuchl International Airport	Pacific/Palau	130000	2019
+Honiara	SB	-9.4280	160.0548	HIR	AGGH	Honiara International Airport	Pacific/Guadalcanal	400000	2019
+Port Vila	VU	-17.6993	168.3198	VLI	NVVV	Bauerfield International Airport	Pacific/Efate	300000	2019
+Nuku'alofa	TO	-21.2411	-175.1497	TBU	NFTF	Fua'amotu International Airport	Pacific/Tongatapu	150000	2019
+Avarua	CK	-21.2027	-159.8058	RAR	NCRG	Rarotonga International Airport	Pacific/Rarotonga	250000	2019
+Alofi	NU	-19.0903	-169.9256	IUE	NIUE	Niue International Airport	Pacific/Niue	12000	2019
+Ashgabat	TM	37.9868	58.3610	ASB	UTAA	Ashgabat International Airport	Asia/Ashgabat	3000000	2019
+Pyongyang	KP	39.2241	125.6701	FNJ	ZKPY	Pyongyang Sunan International Airport	Asia/Pyongyang	500000	2019
+Beijing	CN	40.0799	116.6031	PEK	ZBAA	Beijing Capital International Airport	Asia/Shanghai	100000000	2019
+Kabul	AF	34.5659	69.2123	KBL	OAKB	Hamid Karzai International Airport	Asia/Kabul	2000000	2019
+Maseru	LS	-29.4623	27.5525	MSU	FXMM	Moshoeshoe I International Airport	Africa/Maseru	150000	2019
+Moroni	KM	-11.5337	43.2719	HAH	FMCH	Prince Said Ibrahim International Airport	Indian/Comoro	150000	2019
+Mogadishu	SO	2.0144	45.3047	MGQ	HCMM	Aden Adde International Airport	Africa/Mogadishu	1500000	2019
+Hargeisa	SOMALILAND	9.5182	44.0888	HGA	HCMH	Egal International Airport	Africa/Mogadishu	500000	2019
+Juba	SS	4.8720	31.6011	JUB	HJJJ	Juba International Airport	Africa/Juba	300000	2019
+Jamestown	SH	-15.9558	-5.6477	HLE	FHSH	Saint Helena Airport	Atlantic/St_Helena	4000	2019
+Paro	BT	27.4032	89.4246	PBH	VQPR	Paro International Airport	Asia/Thimphu	300000	2019
+Nuuk	GL	64.1909	-51.6781	GOH	BGGH	Nuuk Airport	America/Nuuk	150000	2019
+Asmara	ER	15.2919	38.9107	ASM	HHAS	Asmara International Airport	Africa/Asmara	300000	2019
+Lefkoşa	NORTHERN_CYPRUS	35.1547	33.4961	ECN	LCEN	Ercan International Airport	Asia/Nicosia	4000000	2019
+Pristina	KOSOVO	42.5728	21.0358	PRN	BKPR	Pristina International Airport	Europe/Belgrade	3000000	2019
+Taipei	TW	25.0777	121.2328	TPE	RCTP	Taiwan Taoyuan International Airport	Asia/Taipei	48000000	2019
+N'Djamena	TD	12.1337	15.0340	NDJ	FTTJ	N'Djamena International Airport	Africa/Ndjamena	400000	2019
+Bissau	GW	11.8948	-15.6537	OXB	GGOV	Osvaldo Vieira International Airport	Africa/Bissau	100000	2019
+Malabo	GQ	3.7553	8.7087	SSG	FGSL	Malabo International Airport	Africa/Malabo	300000	2019
+São Tomé	ST	0.3782	6.7121	TMS	FPST	São Tomé International Airport	Africa/Sao_Tome	200000	2019
+Bujumbura	BI	-3.3240	29.3185	BJM	HBBA	Melchior Ndadaye International Airport	Africa/Bujumbura	200000	2019
+Djibouti	DJ	11.5473	43.1595	JIB	HDAM	Djibouti–Ambouli International Airport	Africa/Djibouti	300000	2019
+The Valley	AI	18.2048	-63.0551	AXA	TQPF	Clayton J. Lloyd International Airport	America/Anguilla	150000	2019
+Laayoune	EH	27.1517	-13.2192	EUN	GMML	Hassan I Airport	Africa/El_Aaiun	250000	2019
+Oslo	NO	60.1976	11.1004	OSL	ENGM	Oslo Airport, Gardermoen	Europe/Oslo	28000000	2019
+Longyearbyen	SVALBARD	78.2461	15.4656	LYR	ENSB	Svalbard Airport, Longyear	Arctic/Longyearbyen	200000	2019

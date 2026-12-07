@@ -14,7 +14,7 @@ Personal Logbook · Global Explorer (curated catalogue, collections, UNESCO/Top 
 Route planning/navigation/route search/POI suggestions · passive or always-on GPS · home/base, days away · expenses/budgets/payments · full user photo gallery · booking marketplace · AI dedup/merge/mutation of records.
 
 ## Priorities (backlog)
-P0 dashboard + flight air-distance stats (TV-030..035) → P1 flight history/imports (TV-036..042), visits/countries (TV-043..048), transport capture (TV-049..053) → statistics/exports (TV-054..061) → UX/Material 3/a11y (TV-062..067) → platform/ops/privacy (TV-068..TV-080) → P4 long-term vision (TV-081..TV-107).
+P0 dashboard + flight air-distance stats (TV-030..035) → P1 flight history/imports (TV-036..042), visits/countries (TV-043..048), transport capture (TV-049..053) → statistics/exports (TV-054..061) → UX/Material 3/a11y (TV-062..067) → platform/ops/privacy (TV-068..TV-080) → P4 long-term vision (TV-081..TV-108).
 Missing historical transport data is normal; never let zero non-flight distance dominate the dashboard. Air distance is a labelled estimate, never mixed with other modes; cancelled flights excluded; planned/unconfirmed visibly distinguished.
 
 ## Domain rules that most often matter

@@ -4,20 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -41,13 +34,12 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.coroutines.launch
-import kotlin.math.roundToLong
 
 /**
- * The Overview's one travel card: the figures (share of the world, countries, flights, distance, airports, time in the air,
- * airlines; all time or one year), the flags and one interactive map with every flight. Selecting a country on the map shows
- * what it is and, depending on the profile choice, either a link to the settings that unlock marking by hand or a button to
- * mark it. Everything is cached, so the card also works offline.
+ * The Overview's one travel card: the world-explored banner, the figures as tiles (all time or one year), the months chart, the
+ * flag collection (rarest first) and one interactive map with the flights of the chosen period. Selecting a country on the map
+ * shows what it is and how to record a visit properly (flights and trips); marking by hand stays a small secondary action when
+ * the profile allows it. Everything is cached, so the card also works offline.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -60,12 +52,15 @@ internal fun OverviewTravelCard(
     year: Int?,
     onYearSelected: (Int?) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenFlights: () -> Unit,
+    onOpenTrips: () -> Unit,
     refreshKey: Any? = null
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var years by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
-    var stats by remember(accountNamespace) { mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(null), OverviewStatsDto.serializer())) }
+    // Figures of another period are never shown for the chosen one: the state restarts from this period's cache on a year change.
+    var stats by remember(accountNamespace, year) { mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year), OverviewStatsDto.serializer())) }
     var progress by remember(readCache) { mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())) }
     var reload by remember { mutableIntStateOf(0) }
     var selectedId by remember { mutableStateOf<String?>(null) }
@@ -79,7 +74,7 @@ internal fun OverviewTravelCard(
             cache(readCache, year, fresh)
             if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
         } else {
-            stats = readCache.load(statsKey(year), OverviewStatsDto.serializer()) ?: stats
+            stats = readCache.load(statsKey(year), OverviewStatsDto.serializer()) ?: stats?.takeIf { it.year == year }
         }
     }
     LaunchedEffect(api, readCache, refreshKey, reload) {
@@ -89,7 +84,8 @@ internal fun OverviewTravelCard(
         }
     }
 
-    val routes = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey)
+    // Only the flights of the chosen year are drawn, like the figures above them.
+    val routes = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey, year)
     val selection = remember(progress) { CountryCategorySelection.fromProgress(progress) }
     val current = stats
     // In a single-year view the map highlights the countries of that year, not everything ever visited.
@@ -110,7 +106,7 @@ internal fun OverviewTravelCard(
         shape = RoundedCornerShape(22.dp),
         modifier = Modifier.fillMaxWidth().testTag("overview-stats")
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(strings.text(UiText.OVERVIEW_STATS_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 FilterChip(
@@ -129,40 +125,11 @@ internal fun OverviewTravelCard(
                 }
             }
             if (current != null) {
-                Text(
-                    strings.text(UiText.OVERVIEW_STATS_WORLD, strings.decimal(current.worldPercent, 1)),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.testTag("overview-stats-world")
-                )
-                LinearProgressIndicator(
-                    progress = { if (current.totalCountries == 0) 0f else (current.visitedCountries.toFloat() / current.totalCountries).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Text(
-                    strings.text(UiText.OVERVIEW_STATS_COUNTRIES_OF, strings.integer(current.visitedCountries.toLong()), strings.integer(current.totalCountries.toLong())),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.testTag("overview-stats-countries")
-                )
-                if (current.countries.isNotEmpty()) {
-                    // One text run, not one composable per flag: a long list of emoji is expensive to lay out on the web.
-                    Text(
-                        current.countries.joinToString(" ") { it.flagEmoji ?: "\uD83C\uDFF3" },
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.testTag("overview-stats-flags")
-                    )
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile(strings.text(UiText.OVERVIEW_STATS_FLIGHTS), strings.integer(current.flights.toLong()), "overview-stats-flights")
-                    StatTile(
-                        strings.text(UiText.OVERVIEW_STATS_DISTANCE),
-                        strings.text(UiText.OVERVIEW_STATS_KM, strings.integer(current.distanceKm.roundToLong())),
-                        "overview-stats-distance"
-                    )
-                    StatTile(strings.text(UiText.OVERVIEW_STATS_AIRPORTS), strings.integer(current.airports.toLong()), "overview-stats-airports")
-                    StatTile(strings.text(UiText.OVERVIEW_STATS_TIME_IN_AIR), airTime(strings, current.minutesInAir), "overview-stats-air-time")
-                    StatTile(strings.text(UiText.OVERVIEW_STATS_AIRLINES), strings.integer(current.airlines.toLong()), "overview-stats-airlines")
-                }
+                WorldHero(current)
+                OverviewStatTiles(current)
+                // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
+                if (current.monthly.isNotEmpty() || current.flights == 0) OverviewMonthlyChart(current.monthly, year)
+                FlagCollection(current.countries)
             }
             CountryMapPicker(
                 countries = mapCountries,
@@ -173,55 +140,29 @@ internal fun OverviewTravelCard(
                 onSelect = { selectedId = it.geoEntityId }
             )
             selected?.let { country ->
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth().testTag("overview-country-panel")) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            CountryFlag(country, Modifier.size(width = 36.dp, height = 24.dp))
-                            Text(country.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        }
-                        if (country.visited) {
-                            Text(
-                                strings.text(UiText.COUNTRY_ALREADY_VISITED, country.lastVisitedOn?.let { strings.date(it) } ?: strings.text(UiText.UNKNOWN_DATE)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        if (!manualMarking) {
-                            Text(strings.text(UiText.COUNTRY_DERIVED_NOTE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton(onClick = onOpenSettings, modifier = Modifier.testTag("overview-open-settings")) { Text(strings.text(UiText.OVERVIEW_OPEN_SETTINGS)) }
-                        } else if (!country.visited) {
-                            Button(
-                                onClick = {
-                                    marking = true
-                                    scope.launch {
-                                        runCatching { api.createVisit(CreateVisitRequestDto(geoEntityId = country.geoEntityId, precision = "UNKNOWN")) }
-                                        marking = false
-                                        reload++
-                                    }
-                                },
-                                enabled = !marking,
-                                modifier = Modifier.testTag("overview-mark-visited")
-                            ) { Text(strings.text(UiText.COUNTRY_MARK_VISITED)) }
-                        }
-                    }
-                }
+                CountryInfoCard(
+                    country = country,
+                    actions = CountryCardActions.Record(
+                        onAddFlight = onOpenFlights,
+                        onAddTrip = onOpenTrips,
+                        onMarkVisited = if (manualMarking && !country.visited) {
+                            {
+                                marking = true
+                                scope.launch {
+                                    runCatching { api.createVisit(CreateVisitRequestDto(geoEntityId = country.geoEntityId, precision = "UNKNOWN")) }
+                                    marking = false
+                                    reload++
+                                }
+                            }
+                        } else null,
+                        marking = marking,
+                        onOpenSettings = if (!manualMarking) onOpenSettings else null
+                    ),
+                    onClose = { selectedId = null }
+                )
             }
         }
     }
-}
-
-@Composable
-private fun StatTile(label: String, value: String, tag: String) {
-    Column(Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-private fun airTime(strings: UiStrings, minutes: Long): String {
-    val hours = minutes / 60
-    return if (hours >= 48) strings.text(UiText.OVERVIEW_STATS_DURATION_DH, strings.integer(hours / 24), hours % 24)
-    else strings.text(UiText.OVERVIEW_STATS_DURATION_HM, hours, minutes % 60)
 }
 
 private fun statsKey(year: Int?) = "overview_stats_${year ?: "all"}"

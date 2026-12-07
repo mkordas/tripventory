@@ -29,7 +29,9 @@ data class CountryItem(
     val visited: Boolean,
     val lastVisitedOn: String?,
     /** Switching any of these categories on removes this entry from the list (for example England etc. replace the United Kingdom). */
-    val replacedByCategories: List<String> = emptyList()
+    val replacedByCategories: List<String> = emptyList(),
+    /** Estimated international tourist arrivals per year (rounded catalogue estimate); null when unknown. */
+    val annualVisitors: Long? = null
 ) {
     /** Whether this entry is part of the list when [included] categories are switched on. */
     fun counts(included: Set<String>): Boolean = categoryCodes.any(included::contains) && replacedByCategories.none(included::contains)
@@ -365,7 +367,8 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                     categoryCodes = rs.getString("category_codes").split(',').filter(String::isNotBlank),
                     visited = rs.getBoolean("visited"),
                     lastVisitedOn = rs.getDate("last_visited_on")?.toLocalDate()?.toString(),
-                    replacedByCategories = rs.getString("replaced_by").split(',').filter(String::isNotBlank)
+                    replacedByCategories = rs.getString("replaced_by").split(',').filter(String::isNotBlank),
+                    annualVisitors = TouristArrivals.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank))
                 )
             },
             userId, userId, userId, options.transitThresholdMinutes, options.countIntegralOverseasInSovereign,
