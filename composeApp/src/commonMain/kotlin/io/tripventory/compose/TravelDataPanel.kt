@@ -36,9 +36,6 @@ import io.tripventory.shared.api.CollectionDto
 import io.tripventory.shared.api.CollectionMemberDto
 import io.tripventory.shared.api.CreateCollectionRequestDto
 import io.tripventory.shared.api.CreateVisitRequestDto
-import io.tripventory.shared.api.CsvImportPreviewDto
-import io.tripventory.shared.api.CsvReviewRequestDto
-import io.tripventory.shared.api.CsvRowDecisionDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
@@ -128,7 +125,7 @@ fun TravelDataPanel(
                             ) { refreshOfflineQueue() }
                             PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, refreshOfflineQueue)
                             PlacesSection.COLLECTIONS -> CollectionsCard(api, accountNamespace, section == selectedSection)
-                            PlacesSection.IMPORT -> CsvFlightImportCard(api)
+                            PlacesSection.IMPORT -> CsvFlightImportCard(api, accountNamespace)
                         }
                     }
                 }
@@ -136,94 +133,6 @@ fun TravelDataPanel(
         }) { measurables, constraints ->
             val placeable = measurables[sections.indexOf(selectedSection)].measure(constraints)
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-        }
-    }
-}
-
-@Composable
-private fun CsvFlightImportCard(api: TravelDataApi) {
-    val strings = LocalUiStrings.current
-    val scope = rememberCoroutineScope()
-    var csvText by remember { mutableStateOf("") }
-    var preview by remember { mutableStateOf<CsvImportPreviewDto?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(strings.language.code) { message = null }
-
-    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(strings.text(UiText.IMPORT_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.text(UiText.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(
-                value = csvText,
-                onValueChange = { csvText = it },
-                modifier = Modifier.fillMaxWidth().testTag("flight-csv-input"),
-                label = { Text(strings.text(UiText.CSV_CONTENT)) },
-                placeholder = { Text("flight_number,origin_iata,destination_iata,...") },
-                minLines = 4,
-                maxLines = 8
-            )
-            Button(
-                onClick = {
-                    busy = true
-                    message = null
-                    scope.launch {
-                        runCatching { api.previewFlightCsv(csvText) }
-                            .onSuccess { preview = it; message = strings.text(UiText.PREVIEW_CREATED) }
-                            .onFailure { message = strings.text(UiText.PREVIEW_FAILED) }
-                        busy = false
-                    }
-                },
-                enabled = !busy && csvText.isNotBlank(),
-                modifier = Modifier.fillMaxWidth().testTag("flight-csv-preview")
-            ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiText.PREVIEW_CSV)) }
-            message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-            preview?.let { current ->
-                Text(strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)), fontWeight = FontWeight.SemiBold)
-                current.rows.forEach { row ->
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(strings.text(UiText.ROW, row.rowNumber, row.flightNumber ?: strings.text(UiText.NO_FLIGHT_NUMBER), localizedCsvStatus(strings, row.state)), fontWeight = FontWeight.SemiBold)
-                            Text(row.originalRow, style = MaterialTheme.typography.bodySmall)
-                            row.issues.forEach { issue ->
-                                Text(UiStrings.csvIssue(strings, issue.code, issue.message), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                            }
-                            if (row.state == "REQUIRES_REVIEW") {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    TextButton(onClick = {
-                                        scope.launch {
-                                            runCatching { api.reviewFlightCsv(current.batchId, CsvReviewRequestDto(listOf(CsvRowDecisionDto(row.rowNumber, true)))) }
-                                                .onSuccess { preview = it }
-                                                .onFailure { message = strings.text(UiText.KEEP_ROW_FAILED) }
-                                        }
-                                    }) { Text(strings.text(UiText.KEEP_ROW)) }
-                                    TextButton(onClick = {
-                                        scope.launch {
-                                            runCatching { api.reviewFlightCsv(current.batchId, CsvReviewRequestDto(listOf(CsvRowDecisionDto(row.rowNumber, false)))) }
-                                                .onSuccess { preview = it }
-                                                .onFailure { message = strings.text(UiText.SKIP_ROW_FAILED) }
-                                        }
-                                    }) { Text(strings.text(UiText.SKIP_ROW)) }
-                                }
-                            }
-                        }
-                    }
-                }
-                val readyCount = current.rows.count { it.state == "READY" }
-                Button(
-                    onClick = {
-                        busy = true
-                        scope.launch {
-                            runCatching { api.commitFlightCsv(current.batchId) }
-                                .onSuccess { preview = it; message = strings.text(UiText.IMPORT_COMMITTED) }
-                                .onFailure { message = strings.text(UiText.IMPORT_FAILED) }
-                            busy = false
-                        }
-                    },
-                    enabled = !busy && readyCount > 0 && current.status != "COMMITTED",
-                    modifier = Modifier.fillMaxWidth().testTag("flight-csv-commit")
-                ) { Text(strings.text(UiText.IMPORT_REVIEWED, readyCount)) }
-            }
         }
     }
 }

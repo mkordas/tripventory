@@ -81,10 +81,10 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Imported flights are not silently marked completed.
 
 ### TV-039 - Import review quality
-**PLANNED**
-- Explain duplicate/overlap issues with source row references.
-- Batch keep/skip, accessible keyboard navigation and idempotent retry/restart.
-- Test large files and repeated commit.
+**IMPLEMENTED (JVM/POSTGIS/WASM VERIFIED; FULL CI MATRIX PENDING PR)**
+- Structured source-row references (`sourceRowNumber`, `relatedRowNumbers`, `relatedActivityId`) on `CsvImportIssue` / `CsvImportIssueDto` for duplicate-in-file, already-imported, ambiguous and timeline-overlap issues, with localized explanations across all 7 UI locales and jump-to-row chips (`docs/api/CSV_FLIGHT_IMPORT.md`).
+- Batch keep/skip (all pending or multi-selected rows), paged/filtered preview (`CsvFlightImportCard`, `CsvImportReviewLogic`), accessible keyboard navigation (`Up`/`Down`/`J`/`K`, `Space`/`X`, `Enter`/`Y`, `Del`/`S`), active batch resumption via `OfflineReadCache`, idempotent retry of `review`/`commit`, and `POST /api/v1/imports/flights/csv/{batchId}/reset-review` for restarting review before commit.
+- Optimized large-file preview (cached airport lookups, single flight lookup query, batched row inserts) and verified 1,000-row CSV preview/commit, concurrent & repeated commits, idempotent review/reset, and CORS preflight in PostGIS integration tests (`FlightCsvImportIntegrationTest`) plus client unit tests (`CsvImportReviewLogicTest`).
 
 ### TV-040 - Flight data quality inbox
 **PLANNED**
