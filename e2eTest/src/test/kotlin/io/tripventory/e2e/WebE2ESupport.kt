@@ -1,0 +1,385 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Browser
+import com.microsoft.playwright.BrowserContext
+import com.microsoft.playwright.BrowserType
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Playwright
+import com.microsoft.playwright.Route
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.util.regex.Pattern
+
+/**
+ * Browser E2E for the actual Compose Multiplatform Wasm UI. Android and iOS reuse this same App()
+ * composable and shared reducer/API client; this suite verifies the shared UI flow through a real browser.
+ */
+abstract class WebE2ESupport {
+    protected lateinit var context: BrowserContext
+    protected lateinit var page: Page
+    protected var currentTestName = "unnamed"
+    protected val pageErrors = mutableListOf<String>()
+    protected val consoleErrors = mutableListOf<String>()
+    protected val failedApiRequests = mutableListOf<String>()
+    protected val serverErrorResponses = mutableListOf<String>()
+    protected var allowExpectedConflictConsoleError = false
+
+    @BeforeEach
+    fun openBrowserContext() {
+        resetDemoTravelData()
+        pageErrors.clear()
+        consoleErrors.clear()
+        failedApiRequests.clear()
+        serverErrorResponses.clear()
+        allowExpectedConflictConsoleError = false
+        currentTestName = "add-flight-${System.nanoTime()}"
+        val artifacts = artifactsDirectory().resolve(currentTestName)
+        Files.createDirectories(artifacts.resolve("video"))
+        context = browser.newContext(
+            Browser.NewContextOptions()
+                .setViewportSize(1440, 1000)
+                .setLocale("en-GB")
+                .setTimezoneId("Europe/Warsaw")
+                .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
+                .setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE)
+                .setRecordVideoDir(artifacts.resolve("video"))
+        )
+        context.tracing().start(
+            com.microsoft.playwright.Tracing.StartOptions()
+                .setScreenshots(true)
+                .setSnapshots(true)
+                .setSources(true)
+        )
+        page = context.newPage()
+        attachBrowserDiagnostics(page, artifacts)
+    }
+
+    @AfterEach
+    fun closeBrowserContext() {
+        val artifacts = artifactsDirectory().resolve(currentTestName)
+        runCatching { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
+        runCatching { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
+        val capturedPageErrors = pageErrors.toList()
+        val capturedConsoleErrors = consoleErrors.toList()
+        val capturedFailedApiRequests = failedApiRequests.toList()
+        val capturedServerErrorResponses = serverErrorResponses.toList()
+        context.close()
+        val unexpectedConsoleErrors = capturedConsoleErrors.filterNot {
+            allowExpectedConflictConsoleError && it.contains("409")
+        }
+        assertTrue(capturedPageErrors.isEmpty(), "Uncaught browser page errors: ${capturedPageErrors.joinToString(" | ")}")
+        assertTrue(unexpectedConsoleErrors.isEmpty(), "Browser console errors: ${unexpectedConsoleErrors.joinToString(" | ")}")
+        assertTrue(capturedFailedApiRequests.isEmpty(), "Failed API requests: ${capturedFailedApiRequests.joinToString(" | ")}")
+        assertTrue(capturedServerErrorResponses.isEmpty(), "API 5xx responses: ${capturedServerErrorResponses.joinToString(" | ")}")
+    }
+
+
+    /**
+     * Compose Web exposes accessibility/semantics nodes as DOM overlays while pointer input is
+     * delivered through the Compose canvas. Scrolling via DOM `scrollIntoViewIfNeeded()` moves
+     * the overlay immediately while Compose smoothly animates the canvas ~350ms behind, causing
+     * forced clicks to miss on slower runners. Wheel-scrolling the canvas instead updates Compose
+     * first and flushes the overlay coordinates afterward, keeping canvas and overlay aligned.
+     */
+    protected fun Locator.scrollComposeIntoView() {
+        waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        val viewportWidth = (page().viewportSize()?.width ?: 1440).toDouble()
+        val viewportHeight = (page().viewportSize()?.height ?: 1000).toDouble()
+        for (step in 1..25) {
+            val box = boundingBox() ?: return
+            if (box.y >= 20.0 && box.y + box.height <= viewportHeight - 10.0) {
+                return
+            }
+            val targetDelta = if (box.y + box.height > viewportHeight - 10.0) {
+                ((box.y + box.height) - (viewportHeight - 160.0)).coerceAtLeast(120.0)
+            } else {
+                (box.y - 160.0).coerceAtMost(-120.0)
+            }
+            val prevY = box.y
+            page().mouse().move(viewportWidth / 2.0, viewportHeight / 2.0)
+            page().mouse().wheel(0.0, targetDelta)
+            val moved = runCatching {
+                page().waitForCondition(
+                    {
+                        val current = boundingBox()
+                        current != null && kotlin.math.abs(current.y - prevY) >= 1.0
+                    },
+                    Page.WaitForConditionOptions().setTimeout(500.0)
+                )
+            }.isSuccess
+            if (!moved) {
+                return
+            }
+        }
+    }
+
+    protected fun Locator.clickCompose() {
+        scrollComposeIntoView()
+        page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        click(Locator.ClickOptions().setForce(true))
+    }
+
+    /**
+     * Clicks a transient Compose suggestion or dropdown option and waits for it to disappear from
+     * the accessibility DOM so post-collapse sibling coordinates are flushed before the next click.
+     */
+    protected fun Locator.clickComposeAndDismiss() {
+        clickCompose()
+        waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+    }
+
+    protected fun Page.selectAirportSuggestion(label: String) {
+        getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName(label))
+            .clickComposeAndDismiss()
+    }
+
+    protected fun Page.selectPlacesTab(label: String) {
+        getByRole(com.microsoft.playwright.options.AriaRole.TAB, Page.GetByRoleOptions().setName(label).setExact(true))
+            .clickCompose()
+    }
+
+    protected fun Page.enterDateInPicker(label: String, isoDate: String) {
+        getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName(label).setExact(true))
+            .clickCompose()
+        getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName(Pattern.compile(".*input.*", Pattern.CASE_INSENSITIVE))).clickCompose()
+        val input = getByRole(com.microsoft.playwright.options.AriaRole.DIALOG)
+            .getByRole(com.microsoft.playwright.options.AriaRole.TEXTBOX)
+        input.clickCompose()
+        keyboard().press("Control+A")
+        val parts = isoDate.split("-")
+        val accessibleLabel = input.evaluate("""element => [
+            element.getAttribute('aria-label'),
+            element.getAttribute('placeholder'),
+            ...(element.getAttribute('aria-labelledby') || '').split(' ').map(id => document.getElementById(id)?.textContent)
+        ].filter(Boolean).join(' ')""").toString().uppercase()
+        val digits = if (accessibleLabel.contains("MM/DD")) {
+            parts[1] + parts[2] + parts[0]
+        } else {
+            parts[2] + parts[1] + parts[0]
+        }
+        keyboard().insertText(digits)
+    }
+
+    protected fun Page.selectDate(label: String, isoDate: String) {
+        enterDateInPicker(label, isoDate)
+        getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
+        val tag = when (label) {
+            "Departure date" -> "departure-date-field"
+            "Start date (YYYY-MM-DD)" -> "visit-start-date"
+            "End date (same as start for exact day)" -> "visit-end-date"
+            else -> error("No date field mapped for '$label'")
+        }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#$tag")).hasText(isoDate)
+    }
+
+    protected fun Locator.containsActiveElement(): Boolean =
+        evaluate(
+            "element => element === document.activeElement || element.contains(document.activeElement) || " +
+                "element.getAttribute('aria-label') === document.activeElement?.getAttribute('aria-label')"
+        ) as Boolean
+
+    /** Compose Web routes keyboard input through the focused backing input, not the
+     * accessibility mirror itself. Click the semantic node to focus Compose, then send
+     * keyboard events through the page so focus remains on Compose's backing input.
+     */
+    protected fun Page.fillCompose(label: String, value: String) {
+        // Stable Compose testTag values render as DOM id attributes inside the shadow tree.
+        val testTag = when (label) {
+            "Origin airport" -> "origin-airport-field"
+            "Destination airport" -> "destination-airport-field"
+            "Trip name" -> "road-trip-title-field"
+            "From (YYYY-MM-DD)" -> "road-trip-start-date"
+            "To (YYYY-MM-DD)" -> "road-trip-end-date"
+            "Search a city you visited" -> "road-trip-city-search"
+            "Search country or territory" -> "country-search"
+            "Year · optional" -> "country-visit-year"
+            "Month · optional" -> "country-visit-month"
+            "Day · optional" -> "country-visit-day"
+            "CSV content" -> "flight-csv-input"
+            "Search a city, attraction or place" -> "visit-place-search"
+            "New collection" -> "collection-name"
+            "Add a place" -> "collection-place-search"
+            "Local departure (YYYY-MM-DDTHH:MM:SS)" -> "flight-actual-departure-local"
+            "Actual departure UTC offset" -> "flight-actual-departure-offset"
+            "Local arrival (YYYY-MM-DDTHH:MM:SS)" -> "flight-actual-arrival-local"
+            "Actual arrival UTC offset" -> "flight-actual-arrival-offset"
+            "Search airports" -> "airport-search"
+            "Search flights" -> "flight-filter-search"
+            else -> error("No stable Compose test tag mapped for field '$label'")
+        }
+        val field = locator("#$testTag")
+        val expected = value.trim()
+        val browserName = context().browser()?.browserType()?.name()
+        for (attempt in 1..3) {
+            if (field.textContent().orEmpty().trim() == expected) return
+            field.clickCompose()
+            evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val existing = field.textContent().orEmpty()
+            if (existing.isNotEmpty()) {
+                keyboard().press("Control+A")
+                evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                // WebKit and Firefox replace the Control+A selection atomically on insertText without
+                // emptying Compose's contenteditable SPAN (Backspace empties it and drops focus on
+                // Firefox, while Chromium clears cleanly with Backspace).
+                if (browserName != "webkit" && browserName != "firefox") {
+                    keyboard().press("Backspace")
+                    evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                }
+                keyboard().insertText(value)
+            } else {
+                keyboard().insertText(value)
+            }
+            val synced = runCatching {
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(
+                    expected,
+                    com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(3000.0)
+                )
+            }.isSuccess
+            if (synced) return
+        }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(expected)
+    }
+
+    protected fun enableManualCountryMarking() {
+        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/manual-country-marking"))
+            .timeout(Duration.ofSeconds(5))
+            .POST(HttpRequest.BodyPublishers.noBody())
+            .build()
+        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding())
+        assertEquals(204, response.statusCode(), "Local test hook must switch on marking countries by hand")
+    }
+
+    /** Seeds one flight through the real API so list and detail tests do not depend on provider search. */
+    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String) {
+        val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"COMPLETED"}}"""
+        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/flights/manual"))
+            .timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build()
+        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
+        assertEquals(201, response.statusCode(), "Seeding a flight must succeed: ${response.body()}")
+    }
+
+    protected fun resetDemoTravelData() {
+        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/reset"))
+            .timeout(Duration.ofSeconds(5))
+            .POST(HttpRequest.BodyPublishers.noBody())
+            .build()
+        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding())
+        assertEquals(204, response.statusCode(), "E2E test isolation endpoint must clear the local demo user's travel data")
+    }
+
+    protected fun attachBrowserDiagnostics(targetPage: Page, artifacts: Path) {
+        targetPage.onPageError { errorMessage ->
+            pageErrors += errorMessage
+            Files.writeString(artifacts.resolve("page-errors.log"), errorMessage + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
+        }
+        targetPage.onConsoleMessage { message ->
+            if (message.type() == "error") {
+                consoleErrors += message.text()
+                Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
+            }
+        }
+        targetPage.onRequestFailed { request ->
+            // Superseded in-flight GETs are cancelled by the app on purpose (coroutine cancellation); they are not failures.
+            val supersededRead = request.method() == "GET" &&
+                (request.failure() == "net::ERR_ABORTED" || request.failure() == "Load request cancelled")
+            if (request.url().contains("/api/") && !supersededRead) {
+                val detail = "${request.method()} ${request.url()}: ${request.failure()}"
+                failedApiRequests += detail
+                Files.writeString(artifacts.resolve("failed-api-requests.log"), detail + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
+            }
+        }
+        targetPage.onResponse { response ->
+            if (response.url().contains("/api/") && response.status() >= 500) {
+                val detail = "${response.status()} ${response.request().method()} ${response.url()}"
+                serverErrorResponses += detail
+                Files.writeString(artifacts.resolve("api-5xx-responses.log"), detail + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
+            }
+        }
+    }
+
+    protected fun withFailureArtifact(block: () -> Unit) {
+        try {
+            block()
+        } catch (failure: Throwable) {
+            runCatching { page.screenshot(Page.ScreenshotOptions().setFullPage(true).setPath(artifactsDirectory().resolve(currentTestName).resolve("failure.png"))) }
+            // Printed so the CI job log alone shows what was on screen when the test failed.
+            runCatching {
+                println("FAILURE-DIAG [$currentTestName] url=${page.url()}")
+                println("FAILURE-DIAG visible text: " + page.locator("body").innerText().replace('\n', '|').take(1500))
+            }
+            throw failure
+        }
+    }
+
+    protected fun artifactsDirectory(): Path = Paths.get(
+        System.getProperty("tripventory.e2e.artifacts", "build/e2e-artifacts")
+    ).toAbsolutePath().normalize()
+
+    companion object {
+        private lateinit var playwright: Playwright
+        internal lateinit var browser: Browser
+        internal val webBaseUrl = System.getProperty("tripventory.web.baseUrl", "http://127.0.0.1:8080")
+        private val backendBaseUrl = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
+
+        @JvmStatic
+        @BeforeAll
+        fun launchBrowser() {
+            playwright = Playwright.create()
+            val browserName = System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium"
+            val executable = System.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
+            val options = BrowserType.LaunchOptions().setHeadless(true)
+            if (!executable.isNullOrBlank()) options.setExecutablePath(Paths.get(executable))
+            if (System.getProperty("os.name").lowercase().contains("linux") &&
+                System.getProperty("user.name") == "root" &&
+                browserName.equals("chromium", ignoreCase = true)
+            ) {
+                options.setArgs(listOf("--no-sandbox", "--disable-dev-shm-usage"))
+            }
+            if (browserName.equals("firefox", ignoreCase = true)) {
+                options.setFirefoxUserPrefs(
+                    mapOf(
+                        "webgl.force-enabled" to true,
+                        "webgl.disabled" to false,
+                        "layers.acceleration.force-enabled" to true,
+                        "gfx.webrender.software" to true
+                    )
+                )
+            }
+            browser = browserType(playwright, browserName).launch(options)
+        }
+
+        private fun browserType(playwright: Playwright, name: String): BrowserType = when (name.lowercase()) {
+            "chromium" -> playwright.chromium()
+            "firefox" -> playwright.firefox()
+            "webkit" -> playwright.webkit()
+            else -> error("Unsupported E2E browser '$name'. Use chromium, firefox or webkit.")
+        }
+
+        @JvmStatic
+        @AfterAll
+        fun closeBrowser() {
+            if (::browser.isInitialized) browser.close()
+            if (::playwright.isInitialized) playwright.close()
+        }
+    }
+}
