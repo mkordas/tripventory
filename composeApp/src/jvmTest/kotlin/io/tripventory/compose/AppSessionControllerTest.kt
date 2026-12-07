@@ -117,8 +117,7 @@ class AppSessionControllerTest {
     private class Setup(
         val controller: AppSessionController,
         val api: FakeFlightApi,
-        val outbox: OfflineOutbox,
-        val cache: OfflineReadCache
+        val outbox: OfflineOutbox
     )
 
     private fun TestScope.setup(
@@ -132,7 +131,7 @@ class AppSessionControllerTest {
         val outbox = OfflineOutbox(settings, namespace)
         val cache = OfflineReadCache(storage, namespace)
         val controller = AppSessionController(api, outbox, cache, OfflineSyncEngine(outbox, transport), this, { strings }, fallback)
-        return Setup(controller, api, outbox, cache)
+        return Setup(controller, api, outbox)
     }
 
     private suspend fun OfflineOutbox.enqueueOne() {

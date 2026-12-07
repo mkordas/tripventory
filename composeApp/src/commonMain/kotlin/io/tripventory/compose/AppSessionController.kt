@@ -37,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.encodeToString
@@ -135,7 +136,7 @@ internal class AppSessionController(
     }
 
     fun dispatch(event: AddFlightEvent) {
-        _state.value = AddFlightReducer.reduce(_state.value, event)
+        _state.update { AddFlightReducer.reduce(it, event) }
     }
 
     fun dismissMessages() {

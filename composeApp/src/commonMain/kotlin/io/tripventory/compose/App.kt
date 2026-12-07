@@ -249,7 +249,7 @@ fun App(
     val flightStatsState by controller.flightStats.collectAsState()
     val pendingMutations by controller.pendingMutations.collectAsState()
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
-    var flightFilter by remember(accountNamespace) { mutableStateOf(SavedFlightFilter()) }
+    var flightFilter by remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
     val selectedDestination = route.destination()
     fun navigate(target: AppRoute) {
