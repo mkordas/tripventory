@@ -1,0 +1,112 @@
+package io.tripventory.dashboard.application
+
+import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.shared.domain.FlightDistanceCalculator
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Service
+import java.time.DateTimeException
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.UUID
+
+data class OverviewStatsCountry(val isoAlpha2: String?, val name: String, val flagEmoji: String?)
+
+data class OverviewStats(
+    /** Calendar year of the figures, or null for all time. */
+    val year: Int?,
+    val availableYears: List<Int>,
+    val visitedCountries: Int,
+    val totalCountries: Int,
+    val worldPercent: Double,
+    val countries: List<OverviewStatsCountry>,
+    val flights: Int,
+    val distanceKm: Double,
+    val airports: Int,
+    val minutesInAir: Long,
+    val airlines: Int
+)
+
+/**
+ * Figures for the Overview strip under the map. Flights counted are the flown ones (COMPLETED, DIVERTED); a flight belongs to the
+ * calendar year of its effective departure in the caller's time zone (same policy as the other statistics). Distance is the
+ * airport-to-airport great-circle estimate; time in air is effective arrival minus effective departure. Countries follow the
+ * user's counting rules: all time uses the visited countries, a single year only those whose counted landing was in that year.
+ */
+@Service
+class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries: CountryCatalogService) {
+    private data class Flown(
+        val departure: Instant, val arrival: Instant, val originId: UUID, val destinationId: UUID,
+        val km: Double, val carrier: String?
+    )
+
+    fun stats(userId: UUID, requestedTimeZone: String?, year: Int?, acceptLanguage: String?): OverviewStats {
+        require(year == null || year in 1900..2200) { "Year must be between 1900 and 2200" }
+        val zone = zone(requestedTimeZone)
+        val flown = jdbc.query(
+            """SELECT COALESCE(f.actual_departure_at, f.scheduled_departure_at) AS dep,
+                      COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) AS arr,
+                      f.origin_airport_id, dest.geo_entity_id AS dest_id,
+                      o.latitude AS o_lat, o.longitude AS o_lon, dest.latitude AS d_lat, dest.longitude AS d_lon,
+                      UPPER(COALESCE(NULLIF(f.operating_carrier_code, ''), NULLIF(f.marketing_carrier_code, ''),
+                                     SUBSTRING(f.flight_number FROM 1 FOR 2))) AS carrier
+                 FROM activity a
+                 JOIN flight_activity f ON f.activity_id = a.id
+                 JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
+                 JOIN airport_detail dest ON dest.geo_entity_id = COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
+                WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+                  AND f.flight_status IN ('COMPLETED', 'DIVERTED')""".trimIndent(),
+            { rs, _ ->
+                Flown(
+                    departure = rs.getTimestamp("dep").toInstant(),
+                    arrival = rs.getTimestamp("arr").toInstant(),
+                    originId = rs.getObject("origin_airport_id", UUID::class.java),
+                    destinationId = rs.getObject("dest_id", UUID::class.java),
+                    km = FlightDistanceCalculator.tryGreatCircleKm(
+                        num(rs.getObject("o_lat")), num(rs.getObject("o_lon")),
+                        num(rs.getObject("d_lat")), num(rs.getObject("d_lon"))
+                    ) ?: 0.0,
+                    carrier = rs.getString("carrier")?.takeIf(String::isNotBlank)
+                )
+            },
+            userId
+        )
+        val years = flown.map { it.departure.atZone(zone).year }.distinct().sortedDescending()
+        val selected = if (year == null) flown else flown.filter { it.departure.atZone(zone).year == year }
+
+        val progress = countries.progress(userId, acceptLanguage)
+        val included = progress.categoryProgress.filter { it.included }.map { it.code }.toSet()
+        val counting = progress.countries.filter { it.counts(included) }
+        val visited = if (year == null) {
+            counting.filter { it.visited }
+        } else {
+            val ids = countries.flightLandings(userId).filter { it.counted && it.arrivedOn.startsWith("$year-") }.map { it.countryId }.toSet()
+            counting.filter { it.geoEntityId in ids }
+        }.distinctBy { it.geoEntityId }
+        val total = counting.distinctBy { it.geoEntityId }.size
+
+        return OverviewStats(
+            year = year,
+            availableYears = years,
+            visitedCountries = visited.size,
+            totalCountries = total,
+            worldPercent = if (total == 0) 0.0 else Math.round(visited.size * 1000.0 / total) / 10.0,
+            countries = visited.sortedBy { it.name }.map { OverviewStatsCountry(it.isoAlpha2, it.name, it.flagEmoji) },
+            flights = selected.size,
+            distanceKm = selected.sumOf { it.km },
+            airports = selected.flatMap { listOf(it.originId, it.destinationId) }.distinct().size,
+            minutesInAir = selected.sumOf { Duration.between(it.departure, it.arrival).toMinutes().coerceAtLeast(0) },
+            airlines = selected.mapNotNull { it.carrier }.distinct().size
+        )
+    }
+
+    private fun num(value: Any?): Double? = (value as? Number)?.toDouble()
+
+    private fun zone(requested: String?): ZoneId {
+        val trimmed = requested?.trim()
+        if (trimmed.isNullOrEmpty()) return ZoneOffset.UTC
+        require(trimmed.length <= 80) { "Time zone identifier is too long" }
+        return try { ZoneId.of(trimmed) } catch (_: DateTimeException) { throw IllegalArgumentException("Unsupported IANA time zone: $trimmed") }
+    }
+}

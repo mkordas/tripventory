@@ -108,6 +108,18 @@ class AddFlightWebE2ETest {
     }
 
     @Test
+    fun `overview shows travel figures for all time and narrows them to a chosen year`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate(webBaseUrl)
+        page.getByText("Your travel in numbers").waitFor()
+        page.getByText("All time", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.getByText("Time in the air").waitFor()
+        page.getByText("Airlines", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.getByText("2020", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
+    }
+
+    @Test
     fun `flight list is compact and its page shows route time zones aircraft weather and actions without a history button`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")

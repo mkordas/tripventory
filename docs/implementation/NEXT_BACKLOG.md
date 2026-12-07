@@ -500,3 +500,10 @@ See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [BUILD_VERIFICATION.md
 - A category may *replace* entities (`country_category_replacement`, V31): switching on the UK constituent countries adds England, Scotland, Wales and Northern Ireland and removes the United Kingdom, so the net is +3 and the UI states it. Every added and removed country is listed, not a sample.
 - Known limit: while the constituents are on, a flight landing in GB counts nothing, because an airport cannot tell which constituent it belongs to.
 - All web screens allow mouse text selection (`SelectionContainer` around the main list; dropdown menus opt out so clicks work).
+
+### TV-103 - Overview figures under the map
+
+- `GET /api/v1/dashboard/overview-stats?year=&timeZone=` returns share of the world visited, visited countries (with flags), flown flights, great-circle distance, distinct airports, time in the air and distinct airlines. All time by default; a year chip narrows every figure to that calendar year (year of effective departure in the caller's time zone).
+- Flown = COMPLETED or DIVERTED, not deleted. Airlines = distinct operating carrier, else marketing carrier, else the flight-number prefix. Time in the air = effective arrival minus effective departure.
+- Countries follow the user's counting rules: all time uses the visited list; a single year uses only countries whose counted landing was in that year (road-trip countries are not yet attributed to a year). The percentage is visited over the countries in the user's current counting set.
+- The last answer per year is cached for offline use.

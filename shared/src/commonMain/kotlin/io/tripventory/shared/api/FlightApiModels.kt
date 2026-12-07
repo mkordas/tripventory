@@ -625,3 +625,22 @@ data class FlightBookingDto(val bookingCode: String? = null)
 
 @Serializable
 data class FlightStayOverrideRequestDto(val mode: String)
+
+@Serializable
+data class OverviewStatsCountryDto(val isoAlpha2: String? = null, val name: String, val flagEmoji: String? = null)
+
+/** Figures under the Overview map; [year] null means all time. */
+@Serializable
+data class OverviewStatsDto(
+    val year: Int? = null,
+    val availableYears: List<Int> = emptyList(),
+    val visitedCountries: Int = 0,
+    val totalCountries: Int = 0,
+    val worldPercent: Double = 0.0,
+    val countries: List<OverviewStatsCountryDto> = emptyList(),
+    val flights: Int = 0,
+    val distanceKm: Double = 0.0,
+    val airports: Int = 0,
+    val minutesInAir: Long = 0,
+    val airlines: Int = 0
+)

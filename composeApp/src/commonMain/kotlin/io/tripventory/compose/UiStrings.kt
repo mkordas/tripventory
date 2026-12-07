@@ -654,6 +654,20 @@ object UiText {
     const val SETTINGS_RULE_REMOVES = "settings.rule_removes"
     const val SETTINGS_RULE_REPLACES_NOTE = "settings.rule_replaces_note"
     const val SETTINGS_RULE_NET = "settings.rule_net"
+    const val OVERVIEW_STATS_TITLE = "overview.stats_title"
+    const val OVERVIEW_STATS_ALL_TIME = "overview.stats_all_time"
+    const val OVERVIEW_STATS_WORLD = "overview.stats_world"
+    const val OVERVIEW_STATS_COUNTRIES_OF = "overview.stats_countries_of"
+    const val OVERVIEW_STATS_FLIGHTS = "overview.stats_flights"
+    const val OVERVIEW_STATS_DISTANCE = "overview.stats_distance"
+    const val OVERVIEW_STATS_AIRPORTS = "overview.stats_airports"
+    const val OVERVIEW_STATS_TIME_IN_AIR = "overview.stats_time_in_air"
+    const val OVERVIEW_STATS_AIRLINES = "overview.stats_airlines"
+    const val OVERVIEW_STATS_KM = "overview.stats_km"
+    const val OVERVIEW_STATS_DURATION_HM = "overview.stats_duration_hm"
+    const val OVERVIEW_STATS_DURATION_DH = "overview.stats_duration_dh"
+    const val OVERVIEW_STATS_NO_COUNTRIES = "overview.stats_no_countries"
+    const val OVERVIEW_STATS_FLIGHTS_NOTE = "overview.stats_flights_note"
 }
 
 /**

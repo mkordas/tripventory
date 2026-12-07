@@ -1,6 +1,8 @@
 package io.tripventory.dashboard.api
 
 import io.tripventory.dashboard.application.DashboardSummaryService
+import io.tripventory.dashboard.application.OverviewStats
+import io.tripventory.dashboard.application.OverviewStatsService
 import io.tripventory.identity.CurrentUserProvider
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -18,8 +20,17 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/dashboard")
 class DashboardController(
     private val summaryService: DashboardSummaryService,
+    private val overviewStats: OverviewStatsService,
     private val currentUser: CurrentUserProvider
 ) {
+    /** Strip under the Overview map: all time by default, or one calendar year. */
+    @GetMapping("/overview-stats")
+    fun overviewStats(
+        @RequestParam(name = "timeZone", required = false) timeZone: String?,
+        @RequestParam(name = "year", required = false) year: Int?,
+        @org.springframework.web.bind.annotation.RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ): OverviewStats = overviewStats.stats(currentUser.requireUserId(), timeZone, year, acceptLanguage)
+
     @GetMapping("/summary")
     fun summary(
         @RequestParam(name = "timeZone", required = false) timeZone: String?,

@@ -765,6 +765,7 @@ fun App(
                         )
                     }
                     item { GlobalTravelMapCard(activeTravelDataApi, airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
+                    item { OverviewStatsStrip(activeTravelDataApi, accountNamespace, state.savedFlights.size) }
                     item {
                         HomeWorldCollections(
                             api = activeTravelDataApi,

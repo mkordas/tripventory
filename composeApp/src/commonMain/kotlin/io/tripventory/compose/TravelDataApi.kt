@@ -22,6 +22,7 @@ import io.tripventory.shared.api.ApiProblemDto
 import io.tripventory.shared.api.CollectionDto
 import io.tripventory.shared.api.CountryFlightReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.api.CollectionMemberDto
 import io.tripventory.shared.api.CreateCollectionRequestDto
@@ -41,6 +42,8 @@ interface TravelDataApi {
     /** Why each visited country counts (the landings behind it); empty when unavailable. */
     suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
     suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto
+    /** Overview strip figures for all time (`year` null) or one calendar year. */
+    suspend fun overviewStats(year: Int?, timeZoneId: String?): OverviewStatsDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
@@ -71,6 +74,14 @@ class KtorTravelDataApi(
 
     override suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = call { token ->
         http.get("$baseUrl/api/v1/countries/flight-reasons") { auth(token) }.body()
+    }
+
+    override suspend fun overviewStats(year: Int?, timeZoneId: String?): OverviewStatsDto? = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/overview-stats") {
+            auth(token)
+            year?.let { parameter("year", it) }
+            timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
+        }.body<OverviewStatsDto>()
     }
 
     override suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto = call { token ->
