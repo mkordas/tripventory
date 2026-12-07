@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -50,17 +52,7 @@ internal fun UnvisitedAirportsPanel(
     var hasFigures by remember { mutableStateOf(false) }
     LaunchedEffect(catalogue, readCache, outbox, limit, refreshKey) {
         val airports = catalogue.all()
-        val flights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
-            .map { FlightEndpoints(it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata) }
-        val visits = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
-            .filter { it.eventType == "VISIT" }.map { it.geoEntityId }
-        val pending = outbox.pending()
-        val queuedFlights = pending.filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
-            .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
-            .map { f: ManualFlightDto -> FlightEndpoints(f.status, f.originIata, f.destinationIata) }
-        val queuedVisits = pending.filter { it.mutationType == "VISIT_CREATE" }
-            .mapNotNull { runCatching { Json.decodeFromString<VisitCreateOfflinePayload>(it.payloadJson).visit.geoEntityId }.getOrNull() }
-        val visited = VisitedAirports.ids(airports, flights + queuedFlights, visits + queuedVisits)
+        val visited = loadVisitedAirportIds(airports, readCache, outbox)
         hasFigures = airports.any { (it.annualPassengers ?: 0L) > 0L }
         ranked = UnvisitedAirportRanking.top(airports, visited, limit)
     }
@@ -77,7 +69,10 @@ internal fun UnvisitedAirportsPanel(
                 Text(strings.text(if (hasFigures) UiText.UV_ALL_VISITED else UiText.UV_NO_DATA), style = MaterialTheme.typography.bodyMedium)
             }
             rows.forEachIndexed { index, airport ->
-                Text("${index + 1}. ${airport.iataCode} · ${airport.name}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${index + 1}. ${airport.iataCode} · ${airport.name}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f, fill = false))
+                    AirportRarityTag(airport, strings)
+                }
                 Text(
                     listOfNotNull(airport.cityName, airport.countryName).joinToString(" · ") + "\n" +
                         strings.text(UiText.UV_PASSENGERS, groupDigits(airport.annualPassengers ?: 0), airport.passengersYear),
@@ -92,4 +87,19 @@ internal fun UnvisitedAirportsPanel(
     }
 }
 
-private fun groupDigits(value: Long): String = value.toString().reversed().chunked(3).joinToString(" ").reversed()
+/** Airports the user counts as visited: synced and still-queued completed flights plus airport visits (never city/country visits). */
+internal suspend fun loadVisitedAirportIds(airports: List<AirportSnapshotEntryDto>, readCache: OfflineReadCache, outbox: OfflineOutbox): Set<String> {
+    val flights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
+        .map { FlightEndpoints(it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata) }
+    val visits = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
+        .filter { it.eventType == "VISIT" }.map { it.geoEntityId }
+    val pending = outbox.pending()
+    val queuedFlights = pending.filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
+        .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
+        .map { f: ManualFlightDto -> FlightEndpoints(f.status, f.originIata, f.destinationIata) }
+    val queuedVisits = pending.filter { it.mutationType == "VISIT_CREATE" }
+        .mapNotNull { runCatching { Json.decodeFromString<VisitCreateOfflinePayload>(it.payloadJson).visit.geoEntityId }.getOrNull() }
+    return VisitedAirports.ids(airports, flights + queuedFlights, visits + queuedVisits)
+}
+
+internal fun groupDigits(value: Long): String = value.toString().reversed().chunked(3).joinToString(" ").reversed()

@@ -74,6 +74,7 @@ internal fun AirportInsights(
             Text(strings.text(if (showRoutes) UiText.FM_HIDE else UiText.FM_SHOW))
         }
         if (showRoutes) FlightRouteMapPanel(routeMap)
+        RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
         UnvisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
     }
 }

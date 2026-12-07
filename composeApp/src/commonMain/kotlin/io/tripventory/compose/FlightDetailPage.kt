@@ -144,6 +144,7 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
         Text(iata, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
         Text(airport?.cityName ?: airport?.name ?: "", style = MaterialTheme.typography.bodyMedium)
         airport?.let { Text(it.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        AirportRarityTag(airport, LocalUiStrings.current, Modifier.padding(top = 4.dp))
         Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
     }
 }
