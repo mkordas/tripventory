@@ -654,6 +654,7 @@ object UiText {
     const val SETTINGS_RULE_REMOVES = "settings.rule_removes"
     const val SETTINGS_RULE_REPLACES_NOTE = "settings.rule_replaces_note"
     const val SETTINGS_RULE_NET = "settings.rule_net"
+    const val OVERVIEW_OPEN_SETTINGS = "overview.open_settings"
     const val OVERVIEW_STATS_TITLE = "overview.stats_title"
     const val OVERVIEW_STATS_ALL_TIME = "overview.stats_all_time"
     const val OVERVIEW_STATS_WORLD = "overview.stats_world"
@@ -666,8 +667,6 @@ object UiText {
     const val OVERVIEW_STATS_KM = "overview.stats_km"
     const val OVERVIEW_STATS_DURATION_HM = "overview.stats_duration_hm"
     const val OVERVIEW_STATS_DURATION_DH = "overview.stats_duration_dh"
-    const val OVERVIEW_STATS_NO_COUNTRIES = "overview.stats_no_countries"
-    const val OVERVIEW_STATS_FLIGHTS_NOTE = "overview.stats_flights_note"
     const val FLIGHT_ORIGIN_SEARCH = "flight.origin_search"
     const val FLIGHT_NUMBER_MODE_HINT = "flight.number_mode_hint"
 }
@@ -709,17 +708,22 @@ class UiStrings(val language: UiLanguage) {
         val safeDecimals = decimals.coerceIn(0, 3)
         val scale = when (safeDecimals) { 0 -> 1L; 1 -> 10L; 2 -> 100L; else -> 1000L }
         val scaled = kotlin.math.round(value * scale.toDouble()).toLong()
-        val raw = if (safeDecimals == 0) {
-            scaled.toString()
-        } else {
-            val sign = if (scaled < 0L) "-" else ""
-            val absScaled = kotlin.math.abs(scaled)
-            val whole = absScaled / scale
-            val fraction = (absScaled % scale).toString().padStart(safeDecimals, '0')
-            "$sign$whole.$fraction"
-        }
-        val separator = if (language.code == "en") '.' else ','
-        return if (separator == '.') raw else raw.replace('.', separator)
+        val sign = if (scaled < 0L) "-" else ""
+        val absScaled = kotlin.math.abs(scaled)
+        val whole = grouped(absScaled / scale)
+        if (safeDecimals == 0) return sign + whole
+        val fraction = (absScaled % scale).toString().padStart(safeDecimals, '0')
+        return "$sign$whole${if (language.code == "en") '.' else ','}$fraction"
+    }
+
+    /** A whole number with thousands separators for the display language (12,345 / 12.345 / 12 345). */
+    fun integer(value: Long): String = (if (value < 0) "-" else "") + grouped(kotlin.math.abs(value))
+
+    private fun grouped(value: Long): String {
+        val digits = value.toString()
+        if (digits.length <= 3) return digits
+        val separator = when (language.code) { "en" -> ','; "de", "es", "it" -> '.'; else -> '\u00A0' }
+        return digits.reversed().chunked(3).joinToString(separator.toString()).reversed()
     }
 
     /** Formats a stored ISO date for display. Inputs and API payloads remain ISO-8601. */

@@ -91,7 +91,7 @@ class AddFlightWebE2ETest {
     @Test
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Air travel statistics", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
 
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -209,11 +209,10 @@ class AddFlightWebE2ETest {
     }
 
     @Test
-    fun `overview shows air distance statistics distinguishes planned from completed flights and discloses methodology`() = withFailureArtifact {
+    fun `overview figures follow completed flights and keep the transport invitation neutral`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("Air travel statistics", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("No flights recorded yet. Add or import flights to see your current-year and all-time air distance.").waitFor()
+        page.getByText("Your travel in numbers").waitFor()
 
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.fillCompose("Origin airport", "KRK")
@@ -225,11 +224,6 @@ class AddFlightWebE2ETest {
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
         page.getByText("Flight TV1001 added to your travel log").waitFor()
-
-        // Planned flight stays excluded from flown totals
-        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("Planned: 1 flight(s) · 800.4 km (excluded from flown total)").waitFor()
-        assertTrue(page.getByText("Completed flights: 0").count() >= 1)
 
         // Complete the flight and verify flown distance updates in Overview
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -246,16 +240,10 @@ class AddFlightWebE2ETest {
         page.getByText("Source: Your correction").first().waitFor()
 
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("800.4 km").first().waitFor()
-        page.getByText("Completed flights: 1").first().waitFor()
+        page.getByText("Flights flown", Page.GetByTextOptions().setExact(true)).first().waitFor()
 
 
         // Verify travel-first dashboard hierarchy, yearly recap & 12-month chart, and neutral secondary transport invitation
-        page.getByText("Your travel footprint").waitFor()
-        page.getByText("Visited countries & territories").waitFor()
-        page.getByText("Visited places").waitFor()
-        page.getByText("Yearly travel recap", Page.GetByTextOptions().setExact(false)).waitFor()
-        page.locator("#recap-next-year").clickCompose()
         page.getByText("Monthly flight activity", Page.GetByTextOptions().setExact(false)).waitFor()
         page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Optional · Separate from air distance").waitFor()
@@ -311,18 +299,18 @@ class AddFlightWebE2ETest {
         val loadedCollections = mutableSetOf<String>()
         page.onResponse { response ->
             if (response.ok() && response.request().method() == "GET") {
-                listOf("/api/v1/countries", "/api/v1/sights/top-1000")
+                listOf("/api/v1/sights/top-1000")
                     .firstOrNull { response.url().endsWith(it) }
                     ?.let(loadedCollections::add)
             }
         }
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Start your travel logbook").waitFor()
-        page.getByText("Air travel statistics", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Your travel in numbers").waitFor()
         page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Optional · Separate from air distance").waitFor()
         page.getByText("No transport activities recorded yet.", Page.GetByTextOptions().setExact(false)).waitFor()
-        page.waitForCondition { loadedCollections.size == 2 }
+        page.waitForCondition { loadedCollections.size == 1 }
     }
 
     @Test

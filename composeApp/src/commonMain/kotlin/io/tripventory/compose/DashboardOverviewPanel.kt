@@ -44,17 +44,12 @@ internal fun DashboardOverviewPanel(
     dashboardState: DashboardUiState,
     flightStatsState: FlightStatisticsUiState,
     selectedRecapYear: Int?,
-    pendingMutations: List<PendingMutation>,
-    syncMessage: String?,
     strings: UiStrings,
     onRetryDashboard: () -> Unit,
-    onRetryFlightStats: () -> Unit,
     onSelectRecapYear: (Int?) -> Unit,
     onOpenPlaces: () -> Unit,
     onOpenFlights: () -> Unit,
     onOpenTransport: () -> Unit,
-    onSyncNow: () -> Unit,
-    onDiscardMutation: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -105,106 +100,23 @@ internal fun DashboardOverviewPanel(
         }
 
         val summary = dashboardState.summary
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val wideDashboard = maxWidth >= 720.dp
-            if (wideDashboard && summary != null && !summary.isGenuinelyEmpty) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().testTag("dashboard-hero-grid"),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    VisitedFootprintCard(
-                        summary = summary,
-                        strings = strings,
-                        onOpenPlaces = onOpenPlaces,
-                        onOpenFlights = onOpenFlights,
-                        modifier = Modifier.weight(0.44f)
-                    )
-                    FlightStatisticsCard(
-                        uiState = flightStatsState,
-                        strings = strings,
-                        onRetry = onRetryFlightStats,
-                        modifier = Modifier.weight(0.56f)
-                    )
-                }
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxWidth().testTag("dashboard-hero-stack"),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    if (summary != null && !summary.isGenuinelyEmpty) {
-                        VisitedFootprintCard(
-                            summary = summary,
-                            strings = strings,
-                            onOpenPlaces = onOpenPlaces,
-                            onOpenFlights = onOpenFlights
-                        )
-                    }
-                    FlightStatisticsCard(
-                        uiState = flightStatsState,
-                        strings = strings,
-                        onRetry = onRetryFlightStats
-                    )
-                }
-            }
-        }
-
         flightStatsState.statistics?.let { stats ->
             MonthlyFlightActivityCard(
                 statistics = stats,
                 selectedYearOverride = selectedRecapYear,
                 loading = flightStatsState.loading,
                 strings = strings,
-                onSelectYear = onSelectRecapYear
+                onSelectYear = onSelectRecapYear,
+                showYearControls = false
             )
         }
 
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val wideSecondary = maxWidth >= 720.dp
-            if (wideSecondary) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().testTag("dashboard-secondary-grid"),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    if (summary != null) {
-                        TransportActivitiesSecondaryCard(
-                            summary = summary,
-                            strings = strings,
-                            onOpenTransport = onOpenTransport,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    OfflineSyncStatusCard(
-                        pendingMutations = pendingMutations,
-                        syncMessage = syncMessage,
-                        strings = strings,
-                        onSyncNow = onSyncNow,
-                        onDiscardMutation = onDiscardMutation,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    if (summary != null) {
-                        TransportActivitiesSecondaryCard(
-                            summary = summary,
-                            strings = strings,
-                            onOpenTransport = onOpenTransport
-                        )
-                    }
-                    OfflineSyncStatusCard(
-                        pendingMutations = pendingMutations,
-                        syncMessage = syncMessage,
-                        strings = strings,
-                        onSyncNow = onSyncNow,
-                        onDiscardMutation = onDiscardMutation
-                    )
-                }
-            }
+        if (summary != null && !summary.isGenuinelyEmpty) {
+            TransportActivitiesSecondaryCard(
+                summary = summary,
+                strings = strings,
+                onOpenTransport = onOpenTransport
+            )
         }
     }
 }
@@ -352,96 +264,6 @@ private fun DashboardEmptyCard(
 }
 
 @Composable
-private fun VisitedFootprintCard(
-    summary: DashboardSummaryDto,
-    strings: UiStrings,
-    onOpenPlaces: () -> Unit,
-    onOpenFlights: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = modifier.fillMaxWidth().testTag("dashboard-footprint-card")
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = strings.text(UiText.DASHBOARD_FOOTPRINT_TITLE),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                FootprintCounterTile(
-                    label = strings.text(UiText.DASHBOARD_VISITED_COUNTRIES),
-                    value = summary.visitedCountries.toString(),
-                    modifier = Modifier.weight(1f).testTag("dashboard-visited-countries")
-                )
-                FootprintCounterTile(
-                    label = strings.text(UiText.DASHBOARD_VISITED_PLACES),
-                    value = summary.visitedPlaces.toString(),
-                    modifier = Modifier.weight(1f).testTag("dashboard-visited-places")
-                )
-            }
-            Text(
-                text = strings.text(UiText.FLIGHT_COUNT, summary.totalFlights),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.testTag("dashboard-total-flights")
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = onOpenPlaces,
-                    modifier = Modifier.testTag("dashboard-open-places")
-                ) {
-                    Text(strings.text(UiText.DASHBOARD_OPEN_PLACES))
-                }
-                TextButton(
-                    onClick = onOpenFlights,
-                    modifier = Modifier.testTag("dashboard-open-flights")
-                ) {
-                    Text(strings.text(UiText.DASHBOARD_OPEN_FLIGHTS))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun FootprintCounterTile(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
 private fun TransportActivitiesSecondaryCard(
     summary: DashboardSummaryDto,
     strings: UiStrings,
@@ -519,38 +341,3 @@ private fun TransportActivitiesSecondaryCard(
     }
 }
 
-@Composable
-private fun OfflineSyncStatusCard(
-    pendingMutations: List<PendingMutation>,
-    syncMessage: String?,
-    strings: UiStrings,
-    onSyncNow: () -> Unit,
-    onDiscardMutation: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        modifier = modifier.fillMaxWidth().testTag("dashboard-offline-sync-card")
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(strings.text(UiText.OFFLINE_QUEUED, pendingMutations.size), fontWeight = FontWeight.SemiBold)
-            syncMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            Button(onClick = onSyncNow, enabled = pendingMutations.isNotEmpty()) {
-                Text(strings.text(UiText.SYNC_NOW))
-            }
-            pendingMutations.filter { it.state == MutationState.CONFLICT }.forEach { mutation ->
-                Text(
-                    strings.text(UiText.OFFLINE_CONFLICT, mutation.clientMutationId.take(8), strings.text(UiText.CONFLICT_REVIEW)),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
-                )
-                TextButton(onClick = { onDiscardMutation(mutation.clientMutationId) }) {
-                    Text(strings.text(UiText.DISCARD_QUEUED))
-                }
-            }
-        }
-    }
-}

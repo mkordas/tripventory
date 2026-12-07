@@ -752,43 +752,31 @@ fun App(
                 }
                 if (selectedDestination == AppDestination.OVERVIEW) {
                     item {
+                        OverviewTravelCard(
+                            api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
+                            accountNamespace = accountNamespace, year = selectedRecapYear,
+                            onYearSelected = { year ->
+                                selectedRecapYear = year
+                                scope.launch { loadFlightStatistics(yearOverride = year); loadDashboardSummary(yearOverride = year) }
+                            },
+                            onOpenSettings = { showOptionsDialog = true },
+                            refreshKey = state.savedFlights.size + pendingMutations.size
+                        )
+                    }
+                    item {
                         DashboardOverviewPanel(
                             dashboardState = dashboardState,
                             flightStatsState = flightStatsState,
                             selectedRecapYear = selectedRecapYear,
-                            pendingMutations = pendingMutations,
-                            syncMessage = syncMessage,
                             strings = strings,
                             onRetryDashboard = { scope.launch { loadDashboardSummary() } },
-                            onRetryFlightStats = { scope.launch { loadFlightStatistics() } },
-                            onSelectRecapYear = { year ->
-                                selectedRecapYear = year
-                                scope.launch {
-                                    loadFlightStatistics(yearOverride = year)
-                                    loadDashboardSummary(yearOverride = year)
-                                }
-                            },
+                            onSelectRecapYear = {},
                             onOpenPlaces = { navigateTo(AppDestination.PLACES) },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                            onOpenTransport = { navigateTo(AppDestination.ROAD_TRIPS) },
-                            onSyncNow = ::syncPendingMutations,
-                            onDiscardMutation = { mutationId ->
-                                scope.launch {
-                                    offlineOutbox.discard(mutationId)
-                                    refreshPendingMutations()
-                                }
-                            }
+                            onOpenTransport = { navigateTo(AppDestination.ROAD_TRIPS) }
                         )
                     }
-                    item { GlobalTravelMapCard(activeTravelDataApi, airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
-                    item { OverviewStatsStrip(activeTravelDataApi, accountNamespace, state.savedFlights.size) }
-                    item {
-                        HomeWorldCollections(
-                            api = activeTravelDataApi,
-                            languageTag = activeLanguageTag,
-                            accountNamespace = accountNamespace
-                        )
-                    }
+                    item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {

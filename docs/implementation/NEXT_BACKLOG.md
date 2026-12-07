@@ -513,3 +513,10 @@ See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [BUILD_VERIFICATION.md
 - The first Add Flight box accepts an origin airport or a flight number (two letters/digits, two to four digits, optional letter: `LH1363`, `DS 1283`). Airports, cities and IATA codes keep the airport flow and show the destination box; a flight number hides it and lists the legs that number flies on the chosen local departure date, each addable as a planned flight through the existing candidate selection.
 - `POST /api/v1/flights/search-by-number` `{flightNumber, departureDate}` queries the configured real schedule source (AeroDataBox `GET /flights/number/{number}/{date}?dateLocalRole=Departure`; every local/UTC pair is validated against the airport's IANA zone, legs with airports outside the catalogue are skipped). With no provider configured it answers 503 and never invents a flight; the local profile uses the synthetic demo fixture only.
 - Known limits: needs the provider enabled with a licensed key (TV-022/TV-042) and a connection; the offline path still only supports manual entry; codeshare numbers return what the provider returns.
+
+### TV-105 - One clean Overview: unified travel card and interactive map
+
+- The Overview holds one travel card instead of repeated widgets: figures (world %, countries + flags, flights flown, distance, airports, time in the air, airlines; all time or one year), the world map with every flown route, then the monthly activity and the neutral transport invitation. The separate visited-countries, air-statistics and offline-sync widgets and the map captions were removed; nothing is shown twice.
+- The map is fully interactive: the mouse wheel zooms while hovering (no click needed, point under the cursor stays fixed), pinch/drag as before. Selecting a country shows a small panel; with manual country marking off it links to Settings to unlock it, with it on a country can be marked visited directly from the Overview.
+- Large numbers are grouped by locale (`12,345` en, `12.345` de/es/it, no-break space elsewhere).
+- Known limits: wheel zoom is applied to the country map; the single-flight route maps keep their current gestures.

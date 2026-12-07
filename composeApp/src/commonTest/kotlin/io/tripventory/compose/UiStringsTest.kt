@@ -63,6 +63,10 @@ class UiStringsTest {
         assertEquals("800.4", UiStrings(UiLanguages.fromTag("en")).decimal(800.426889))
         assertEquals("800,4", UiStrings(UiLanguages.fromTag("pl")).decimal(800.426889))
         assertEquals("-0.4", UiStrings(UiLanguages.fromTag("en")).decimal(-0.42))
+        assertEquals("12,345.6", UiStrings(UiLanguages.fromTag("en")).decimal(12345.6))
+        assertEquals("12.345", UiStrings(UiLanguages.fromTag("de")).integer(12345L))
+        assertEquals("1,234,567", UiStrings(UiLanguages.fromTag("en")).integer(1234567L))
+        assertEquals("12\u00A0345", UiStrings(UiLanguages.fromTag("pl")).integer(12345L))
         assertTrue(UiStrings(UiLanguages.fromTag("en")).date("not-a-date") == "not-a-date")
     }
 
