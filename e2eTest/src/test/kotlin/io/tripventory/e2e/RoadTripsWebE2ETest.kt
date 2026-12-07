@@ -68,7 +68,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         }
         page.getByText("Past trip saved").waitFor()
         page.locator("#road-trip-done").clickCompose()
-        page.getByText("First time: France, Germany").first().waitFor()
+        page.locator("[id^='road-trip-first-time-']").first().waitFor()
         page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.locator("#road-trip-detail-page").waitFor()
         page.locator("#road-trip-detail-map").waitFor()

@@ -73,4 +73,12 @@ class RoadTripRulesTest {
         assertEquals(null, flagEmoji("1A"))
         assertEquals(null, flagEmoji(null))
     }
+
+    @Test
+    fun `a territory without an iso code gets an asset flag token`() {
+        assertEquals("\uD83C\uDDEB\uD83C\uDDF7", flagToken("FR"))
+        assertEquals("asset:TRANSNISTRIA", flagToken("TRANSNISTRIA"))
+        assertEquals(null, flagToken(null))
+        assertEquals(null, flagToken(" "))
+    }
 }

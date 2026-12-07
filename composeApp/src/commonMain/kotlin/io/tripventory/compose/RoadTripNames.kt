@@ -68,7 +68,7 @@ internal fun roadTripSummary(trip: RoadTripDto, strings: UiStrings): String {
     val lines = mutableListOf<String>()
     lines += roadTripDisplayName(trip, strings)
     lines += listOf(localizedTravelMode(strings, mode), roadTripDateLabel(trip, strings)).filter { it.isNotBlank() }.joinToString(" · ")
-    if (trip.countriesVisited.isNotEmpty()) lines += (trip.countryFlags + trip.countriesVisited.joinToString()).joinToString(" ")
+    if (trip.countriesVisited.isNotEmpty()) lines += (trip.countryFlags.filter { !it.startsWith("asset:") } + trip.countriesVisited.joinToString()).joinToString(" ")
     trip.distanceKm?.let { lines += "${strings.decimal(it)} km · ${localizedTripDistance(strings, trip.captureMode)}" }
     if (trip.cityStops.isNotEmpty()) {
         lines += ""
@@ -78,3 +78,16 @@ internal fun roadTripSummary(trip: RoadTripDto, strings: UiStrings): String {
     lines += "Tripventory"
     return lines.joinToString("\n")
 }
+
+/** "Italy, ★ Vatican City": every country once, the ones reached for the first time on this trip starred and tinted. */
+internal fun tripCountriesLabel(trip: RoadTripDto, highlight: androidx.compose.ui.graphics.Color): androidx.compose.ui.text.AnnotatedString =
+    androidx.compose.ui.text.buildAnnotatedString {
+        trip.countriesVisited.forEachIndexed { index, name ->
+            if (index > 0) append(", ")
+            if (name in trip.firstTimeCountries) {
+                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = highlight))
+                append("★ $name")
+                pop()
+            } else append(name)
+        }
+    }

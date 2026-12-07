@@ -465,18 +465,20 @@ fun RoadTripPanel(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
 
         // 1. Record now: the one visually distinct action of this screen.
-        val recordContainer = MaterialTheme.colorScheme.primaryContainer
+        // On the web there is no GPS: the card is greyed out instead of looking like an available action.
+        val gpsAvailable = locationRecorder != null
+        val recordContainer = if (gpsAvailable) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
         Card(
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = recordContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+            colors = CardDefaults.cardColors(containerColor = recordContainer, contentColor = if (gpsAvailable) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant),
             modifier = Modifier.fillMaxWidth().testTag("road-trip-record-card")
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).background(if (gpsAvailable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape), contentAlignment = Alignment.Center) {
                         Icon(
                             if (activeRecordingId != null) Icons.Filled.FiberManualRecord else Icons.Filled.MyLocation, contentDescription = null,
-                            tint = if (activeRecordingId != null) Color(0xFFFFB4AB) else MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp)
+                            tint = if (activeRecordingId != null) Color(0xFFFFB4AB) else if (gpsAvailable) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.surface, modifier = Modifier.size(22.dp)
                         )
                     }
                     Text(strings.text(UiText.RECORD_CURRENT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -611,7 +613,7 @@ fun RoadTripPanel(
                             cityOptions = emptyList()
                             autosavePastTrip()
                         }, modifier = Modifier.fillMaxWidth()
-                    ) { Text("+ ${place.name}${place.countryName?.let { " · $it" } ?: ""}" + (previewKm?.let { " · +${strings.decimal(it, 0)} km" } ?: "")) }
+                    ) { Text("+ ${place.name}${place.countryName?.takeUnless { it.equals(place.name, true) }?.let { " · $it" } ?: ""}" + (previewKm?.let { " · +${strings.decimal(it, 0)} km" } ?: "")) }
                 }
                 if (selectedCities.isNotEmpty()) {
                     Text(strings.text(UiText.STOP_ORDER), fontWeight = FontWeight.SemiBold)
@@ -622,7 +624,7 @@ fun RoadTripPanel(
                             Column(Modifier.weight(1f)) {
                                 Text("${index + 1}. ${place.name}")
                                 val leg = route.legsKm.getOrNull(index - 1)
-                                val detail = listOfNotNull(place.countryName, leg?.let { "+${strings.decimal(it, 0)} km" }).joinToString(" · ")
+                                val detail = listOfNotNull(place.countryName?.takeUnless { it.equals(place.name, true) }, leg?.let { "+${strings.decimal(it, 0)} km" }).joinToString(" · ")
                                 if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             FilterChip(

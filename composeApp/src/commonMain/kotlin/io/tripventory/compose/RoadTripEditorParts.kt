@@ -6,13 +6,18 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,27 +50,56 @@ internal fun routeDistance(places: List<PlaceDto>): RouteDistance {
     return RouteDistance(legs, legs.sumOf { it ?: 0.0 })
 }
 
-/** A tiny optional HH:MM box; the surrounding row says that times are optional. */
+/** "HH:MM" from a typed or stored value, or null when it is not a clock time. */
+internal fun clockParts(value: String): Pair<Int, Int>? {
+    val match = Regex("""^(\d{1,2}):(\d{2})$""").matchEntire(normalizeClockTime(value).trim()) ?: return null
+    val hour = match.groupValues[1].toInt(); val minute = match.groupValues[2].toInt()
+    return if (hour in 0..23 && minute in 0..59) hour to minute else null
+}
+
+internal fun formatClock(hour: Int, minute: Int): String = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
+
+/** A small optional time pill ("--:--" until chosen) that opens the Material time picker; the stored value stays "HH:MM". */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CompactTimeField(value: String, description: String, tag: String, isError: Boolean, onChange: (String) -> Unit) {
-    BasicTextField(
-        value = value,
-        onValueChange = onChange,
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        modifier = Modifier
-            .width(72.dp).height(34.dp)
-            .border(1.dp, if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
-            .semantics { contentDescription = description }
-            .testTag(tag),
-        decorationBox = { inner ->
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                if (value.isEmpty()) Text("--:--", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
-                inner()
-            }
+    val strings = LocalUiStrings.current
+    var open by remember { mutableStateOf(false) }
+    val chosen = clockParts(value) != null
+    Surface(
+        onClick = { open = true },
+        shape = RoundedCornerShape(50),
+        color = if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+        border = if (isError) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error) else null,
+        modifier = Modifier.height(32.dp).semantics { contentDescription = description }.testTag(tag)
+    ) {
+        Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text(
+                if (chosen) formatClock(clockParts(value)!!.first, clockParts(value)!!.second) else "--:--",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
+            )
         }
-    )
+    }
+    if (open) {
+        val initial = clockParts(value)
+        val state = rememberTimePickerState(initialHour = initial?.first ?: 12, initialMinute = initial?.second ?: 0, is24Hour = true)
+        androidx.compose.foundation.text.selection.DisableSelection {
+            AlertDialog(
+                onDismissRequest = { open = false },
+                title = { Text(description) },
+                text = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { TimePicker(state = state) } },
+                confirmButton = { TextButton(onClick = { onChange(formatClock(state.hour, state.minute)); open = false }) { Text(strings.text(UiText.COMMON_OK)) } },
+                dismissButton = {
+                    Row {
+                        if (chosen) TextButton(onClick = { onChange(""); open = false }) { Text(strings.text(UiText.ROAD_CLEAR_TIME)) }
+                        TextButton(onClick = { open = false }) { Text(strings.text(UiText.COMMON_CANCEL)) }
+                    }
+                }
+            )
+        }
+    }
 }
 
 /** The running total while stops are added; the number counts up to its new value. */

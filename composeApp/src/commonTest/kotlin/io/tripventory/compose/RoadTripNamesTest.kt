@@ -144,4 +144,19 @@ class RoadTripNamesTest {
         assertEquals(track.last(), thin.last())
         assertEquals(track.take(10), io.tripventory.compose.map.thinTrack(track.take(10), 600))
     }
+
+    @Test
+    fun `clock values round trip through the time picker format`() {
+        assertEquals(9 to 5, clockParts("09:05"))
+        assertEquals(null, clockParts("25:00"))
+        assertEquals(null, clockParts(""))
+        assertEquals("07:30", formatClock(7, 30))
+    }
+
+    @Test
+    fun `each country appears once and only first-time ones are starred`() {
+        val trip = trip(stops = listOf(stop("Rome", 0), stop("Vatican", 1))).copy(countriesVisited = listOf("Italy", "Vatican City"), firstTimeCountries = listOf("Vatican City"))
+        val label = tripCountriesLabel(trip, androidx.compose.ui.graphics.Color.Red)
+        assertEquals("Italy, ★ Vatican City", label.text)
+    }
 }

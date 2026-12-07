@@ -87,7 +87,7 @@ internal fun RoadTripDetailPage(
                 val mode = TravelMode.fromApi(trip.travelMode)
                 val isGps = trip.captureMode == "GPS_RECORDING"
                 val name = roadTripDisplayName(trip, strings)
-                val meta = listOf(localizedTravelMode(strings, mode), roadTripDateLabel(trip, strings)).filter { it.isNotBlank() }.joinToString(" · ")
+                val meta = roadTripDateLabel(trip, strings)
                 Card(
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -101,16 +101,18 @@ internal fun RoadTripDetailPage(
                                 Text(meta, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
-                        if (trip.countriesVisited.isNotEmpty()) {
-                            Text(
-                                (trip.countryFlags.take(8) + trip.countriesVisited.joinToString()).joinToString(" "),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
+                        // The mode in words, not only as an icon.
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("road-trip-detail-mode")) {
+                            Text(strings.text(UiText.ROAD_BY_MODE) + ":", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(localizedTravelMode(strings, mode), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         }
-                        val firstTime = trip.firstTimeCountries
-                        if (firstTime.isNotEmpty()) {
-                            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.testTag("road-trip-detail-first-time")) {
-                                Text(strings.text(UiText.ROAD_FIRST_TIME, firstTime.joinToString()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
+                        if (trip.countriesVisited.isNotEmpty()) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TripFlagRow(trip.countryFlags.take(8))
+                                Text(tripCountriesLabel(trip, MaterialTheme.colorScheme.tertiary), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            }
+                            if (trip.firstTimeCountries.isNotEmpty()) {
+                                Text(strings.text(UiText.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("road-trip-detail-first-time"))
                             }
                         }
                         trip.distanceKm?.let { km ->
@@ -125,7 +127,7 @@ internal fun RoadTripDetailPage(
 
                 val stops = trip.cityStops.mapNotNull { stop ->
                     val lat = stop.latitude; val lon = stop.longitude
-                    if (lat == null || lon == null) null else RoadTripMapStop(GeoCoordinate(lat, lon), stop.transit)
+                    if (lat == null || lon == null) null else RoadTripMapStop(GeoCoordinate(lat, lon), stop.transit, stop.cityName)
                 }
                 val track = (withTrack?.trackPoints ?: emptyList()).map { GeoCoordinate(it.latitude, it.longitude) }
                 if (stops.isNotEmpty() || track.isNotEmpty()) {

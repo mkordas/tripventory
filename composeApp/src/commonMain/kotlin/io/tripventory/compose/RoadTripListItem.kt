@@ -62,21 +62,16 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
                 }
             }
             if (trip.cityStops.size >= 2) RoadTripRouteStrip(trip.cityStops, Modifier.fillMaxWidth().padding(end = 8.dp))
-            if (trip.firstTimeCountries.isNotEmpty()) {
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.testTag("road-trip-first-time-${trip.id}")) {
-                    Text(strings.text(UiText.ROAD_FIRST_TIME, trip.firstTimeCountries.joinToString()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
-                }
-            }
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val secondary = when {
-                    trip.countriesVisited.isNotEmpty() -> trip.countriesVisited.joinToString()
-                    isGps -> strings.text(UiText.GPS_POINTS_SAVED, trip.trackPointCount)
-                    else -> ""
+                if (trip.countryFlags.isNotEmpty()) TripFlagRow(trip.countryFlags.take(6), Modifier.testTag("road-trip-flags-${trip.id}"))
+                // Each country appears once; a "★" marks the ones this trip reached for the first time.
+                val countries = tripCountriesLabel(trip, MaterialTheme.colorScheme.tertiary)
+                val fresh = if (trip.firstTimeCountries.isNotEmpty()) Modifier.testTag("road-trip-first-time-${trip.id}") else Modifier
+                if (countries.isNotEmpty()) {
+                    Text(countries, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).then(fresh))
+                } else {
+                    Text(if (isGps) strings.text(UiText.GPS_POINTS_SAVED, trip.trackPointCount) else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
                 }
-                if (trip.countryFlags.isNotEmpty()) {
-                    Text(trip.countryFlags.take(6).joinToString(" "), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("road-trip-flags-${trip.id}"))
-                }
-                Text(secondary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 trip.distanceKm?.let { km ->
                     Text("${strings.decimal(km)} km", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("road-trip-distance-${trip.id}"))
                     InfoHint(localizedTripDistance(strings, trip.captureMode), tag = "road-trip-distance-hint-${trip.id}")

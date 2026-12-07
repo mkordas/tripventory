@@ -88,7 +88,7 @@ data class RoadTripDetails(
     val timeZoneId: String? = null,
     /** True only when the user typed the name; otherwise clients show a name calculated from the stops. */
     val customTitle: Boolean = false,
-    /** Flag emoji of the countries on the trip (ISO 3166-1 alpha-2), for a compact display. */
+    /** Flags of the countries on the trip: an emoji, or "asset:KEY" for a territory that has none. */
     val countryFlags: List<String> = emptyList(),
     /** Names of the countries this trip reached for the first time in the user's whole history (visits, flights and other trips), in route order. */
     val firstTimeCountries: List<String> = emptyList()
@@ -100,6 +100,9 @@ internal fun flagEmoji(alpha2: String?): String? {
     if (code.length != 2 || code.any { it !in 'A'..'Z' }) return null
     return code.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
 }
+
+/** Flag emoji for an ISO alpha-2 code, or "asset:KEY" for a territory without one (Transnistria, Kosovo...) that clients draw themselves. */
+internal fun flagToken(code: String?): String? = flagEmoji(code) ?: code?.trim()?.takeIf { it.length > 2 }?.let { "asset:$it" }
 
 data class TrackAppendResult(val accepted: Int, val alreadyStored: Int, val lastSequenceNo: Long?)
 
@@ -466,7 +469,7 @@ class RoadTripService(
                                        AND country.entity_type = 'TERRITORIAL_UNIT'
                                        AND unit_detail.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
                                   ) country_labels), ARRAY[]::text[]) AS country_names,
-                      COALESCE((SELECT array_agg(DISTINCT unit_detail.iso_3166_1_alpha2::text ORDER BY unit_detail.iso_3166_1_alpha2::text)
+                      COALESCE((SELECT array_agg(DISTINCT COALESCE(unit_detail.iso_3166_1_alpha2, NULLIF(unit_detail.flag_asset_key, ''))::text ORDER BY COALESCE(unit_detail.iso_3166_1_alpha2, NULLIF(unit_detail.flag_asset_key, ''))::text)
                                   FROM geo_entity_relationship rel
                                   JOIN geo_entity country ON country.id = rel.parent_geo_entity_id
                                   JOIN territorial_unit_detail unit_detail ON unit_detail.geo_entity_id = country.id
@@ -474,7 +477,7 @@ class RoadTripService(
                                    AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
                                    AND country.entity_type = 'TERRITORIAL_UNIT'
                                    AND unit_detail.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
-                                   AND unit_detail.iso_3166_1_alpha2 IS NOT NULL), ARRAY[]::text[]) AS country_codes,
+                                   AND COALESCE(unit_detail.iso_3166_1_alpha2, NULLIF(unit_detail.flag_asset_key, '')) IS NOT NULL), ARRAY[]::text[]) AS country_codes,
                       (SELECT ST_Y(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS latitude,
                       (SELECT ST_X(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS longitude
                  FROM road_trip_city_stop s JOIN geo_entity e ON e.id = s.city_geo_entity_id
@@ -537,7 +540,7 @@ class RoadTripService(
                 else -> "Distance unavailable: city coordinates are missing"
             },
             trip.startTime, trip.endTime, trip.timeZoneId, trip.titleIsCustom,
-            stops.flatMap { it.countryCodes }.distinct().sorted().mapNotNull { flagEmoji(it) }
+            stops.flatMap { it.countryCodes }.distinct().sorted().mapNotNull { flagToken(it) }
         )
     }
 
