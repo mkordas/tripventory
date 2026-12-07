@@ -66,7 +66,6 @@ import io.tripventory.shared.api.CountryFlightReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.PlaceDto
-import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.delay
@@ -195,63 +194,6 @@ internal fun WorldCountriesCard(
         else (remoteMatches.mapNotNull { place -> countries.firstOrNull { it.geoEntityId == place.geoEntityId } } + localMatches)
             .distinctBy { it.geoEntityId }
             .take(10)
-    }
-
-    fun updatePreferences(
-        includedCodes: List<String>,
-        westernSaharaCityVisits: Boolean?,
-        integralOverseasInSovereign: Boolean?
-    ) {
-        val dto = UpdateCountryCategoryPreferencesDto(
-            includedCategoryCodes = includedCodes,
-            countWesternSaharaCityVisits = westernSaharaCityVisits,
-            countIntegralOverseasInSovereign = integralOverseasInSovereign
-        )
-        busy = true
-        scope.launch {
-            runCatching { api.updateCountryCategoryPreferences(dto) }
-                .onSuccess {
-                    progress = it
-                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
-                    message = null
-                }
-                .onFailure { error ->
-                    val statusCode = (error as? ApiCallException)?.statusCode
-                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
-                    val current = progress
-                    if (retryable && current != null) {
-                        val nextSet = includedCodes.toSet()
-                        val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
-                        val nextVisitedCount = current.countries
-                            .filter { it.visited && it.counts(nextSet) }
-                            .distinctBy { it.geoEntityId }
-                            .size
-                        val optimistic = current.copy(
-                            visitedCount = nextVisitedCount,
-                            categoryProgress = updatedCategories,
-                            countWesternSaharaCityVisits = westernSaharaCityVisits ?: current.countWesternSaharaCityVisits,
-                            countIntegralOverseasInSovereign = integralOverseasInSovereign ?: current.countIntegralOverseasInSovereign
-                        )
-                        progress = optimistic
-                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
-                        runCatching {
-                            offlineOutbox.enqueue(
-                                mutationType = "COUNTRY_PREFERENCES_UPDATE",
-                                payloadJson = Json.encodeToString(CountryPreferencesOfflinePayload(dto)),
-                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-                            )
-                        }.onSuccess {
-                            message = strings.text(UiText.VISIT_SAVED_OFFLINE)
-                            refreshOfflineQueue()
-                        }.onFailure {
-                            message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
-                        }
-                    } else {
-                        message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
-                    }
-                }
-            busy = false
-        }
     }
 
     fun applyOptimisticVisit(countryId: String, visitedOn: String?) {

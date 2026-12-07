@@ -10,27 +10,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CountryPendingPreferencesTest {
-    // Oracle: verbatim copy of the optimistic branch in CountryCountingSettings.updatePreferences (.onFailure).
-    private fun oracleNormalize(includedCodes: List<String>, allowed: Set<String>) =
-        (includedCodes.filter { it in allowed } + "UN_MEMBER_STATE").distinct()
-
-    private fun oracle(current: CountryProgressDto, normalizedCodes: List<String>, dto: UpdateCountryCategoryPreferencesDto): CountryProgressDto {
-        val nextSet = normalizedCodes.toSet()
-        val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
-        val nextVisitedCount = current.countries
-            .filter { it.visited && it.counts(nextSet) }
-            .distinctBy { it.geoEntityId }
-            .size
-        return current.copy(
-            visitedCount = nextVisitedCount,
-            categoryProgress = updatedCategories,
-            countWesternSaharaCityVisits = dto.countWesternSaharaCityVisits ?: current.countWesternSaharaCityVisits,
-            countIntegralOverseasInSovereign = dto.countIntegralOverseasInSovereign ?: current.countIntegralOverseasInSovereign,
-            transitThresholdMinutes = dto.transitThresholdMinutes ?: current.transitThresholdMinutes,
-            allowManualCountryMarking = dto.allowManualCountryMarking ?: current.allowManualCountryMarking
-        )
-    }
-
     private fun country(id: String, categories: List<String>, visited: Boolean, key: String = id) =
         CountryItemDto(geoEntityId = id, name = id, mapKey = key, categoryCodes = categories, visited = visited)
 
@@ -51,12 +30,11 @@ class CountryPendingPreferencesTest {
         transitThresholdMinutes = 240,
         allowManualCountryMarking = true
     )
-    private val allowed = setOf("UN_MEMBER_STATE", "ISO_EXPANDED", "DE_FACTO_TAIWAN", "UK_CONSTITUENT_COUNTRY")
-
+    
     private fun dto(vararg codes: String, ws: Boolean? = null, overseas: Boolean? = null, transit: Int? = null, manual: Boolean? = null) =
         UpdateCountryCategoryPreferencesDto(codes.toList(), ws, overseas, transit, manual)
 
-    private fun pending(codes: List<String>, dto: UpdateCountryCategoryPreferencesDto) = oracle(current, codes, dto)
+    private fun pending(codes: List<String>, dto: UpdateCountryCategoryPreferencesDto) = current.withPendingPreferences(codes, dto)
 
     @Test
     fun `visited count is distinct by geoEntityId over the counted entries`() {
@@ -77,9 +55,9 @@ class CountryPendingPreferencesTest {
 
     @Test
     fun `UN member state is always in the normalized codes`() {
-        assertEquals(listOf("UN_MEMBER_STATE"), oracleNormalize(emptyList(), allowed))
-        assertEquals(listOf("ISO_EXPANDED", "UN_MEMBER_STATE"), oracleNormalize(listOf("ISO_EXPANDED", "BOGUS", "UN_MEMBER_STATE"), allowed))
-        val next = pending(oracleNormalize(emptyList(), allowed), dto())
+        assertEquals(listOf("UN_MEMBER_STATE"), normalizedPreferenceCodes(emptyList()))
+        assertEquals(listOf("ISO_EXPANDED", "UN_MEMBER_STATE"), normalizedPreferenceCodes(listOf("ISO_EXPANDED", "BOGUS", "UN_MEMBER_STATE")))
+        val next = pending(normalizedPreferenceCodes(emptyList()), dto())
         assertTrue(next.categoryProgress.first { it.code == "UN_MEMBER_STATE" }.included)
     }
 

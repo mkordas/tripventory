@@ -59,6 +59,33 @@ private val EXPANSION_TREE = listOf(
     ExpansionOption(code = CountryCategoryCodes.UK_CONSTITUENT_COUNTRY)
 )
 
+/** Keeps only selectable tree codes and always adds the UN member base category. */
+internal fun normalizedPreferenceCodes(includedCodes: List<String>): List<String> {
+    val allowedTreeCodes = EXPANSION_TREE.mapTo(hashSetOf()) { it.code } + CountryCategoryCodes.UN_MEMBER_STATE
+    return (includedCodes.filter { it in allowedTreeCodes } + CountryCategoryCodes.UN_MEMBER_STATE).distinct()
+}
+
+/** Optimistic progress shown while [dto] is queued offline; fields [dto] leaves null keep their current value. */
+internal fun CountryProgressDto.withPendingPreferences(
+    normalizedCodes: List<String>,
+    dto: UpdateCountryCategoryPreferencesDto
+): CountryProgressDto {
+    val nextSet = normalizedCodes.toSet()
+    val updatedCategories = categoryProgress.map { it.copy(included = it.code in nextSet) }
+    val nextVisitedCount = countries
+        .filter { it.visited && it.counts(nextSet) }
+        .distinctBy { it.geoEntityId }
+        .size
+    return copy(
+        visitedCount = nextVisitedCount,
+        categoryProgress = updatedCategories,
+        countWesternSaharaCityVisits = dto.countWesternSaharaCityVisits ?: countWesternSaharaCityVisits,
+        countIntegralOverseasInSovereign = dto.countIntegralOverseasInSovereign ?: countIntegralOverseasInSovereign,
+        transitThresholdMinutes = dto.transitThresholdMinutes ?: transitThresholdMinutes,
+        allowManualCountryMarking = dto.allowManualCountryMarking ?: allowManualCountryMarking
+    )
+}
+
 /**
  * Non-overlapping, additive country-counting tree rendered inside User Options.
  * UN member states (193) are always included as the base; each toggle adds a distinct set
@@ -96,8 +123,7 @@ internal fun CountryCountingPreferencesSection(
         transitMinutes: Int? = null,
         allowManual: Boolean? = null
     ) {
-        val allowedTreeCodes = EXPANSION_TREE.mapTo(hashSetOf()) { it.code } + CountryCategoryCodes.UN_MEMBER_STATE
-        val normalizedCodes = (includedCodes.filter { it in allowedTreeCodes } + CountryCategoryCodes.UN_MEMBER_STATE).distinct()
+        val normalizedCodes = normalizedPreferenceCodes(includedCodes)
         val dto = UpdateCountryCategoryPreferencesDto(
             includedCategoryCodes = normalizedCodes,
             countWesternSaharaCityVisits = westernSaharaCityVisits,
@@ -119,20 +145,7 @@ internal fun CountryCountingPreferencesSection(
                     val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
                     val current = progress
                     if (retryable && current != null) {
-                        val nextSet = normalizedCodes.toSet()
-                        val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
-                        val nextVisitedCount = current.countries
-                            .filter { it.visited && it.counts(nextSet) }
-                            .distinctBy { it.geoEntityId }
-                            .size
-                        val optimistic = current.copy(
-                            visitedCount = nextVisitedCount,
-                            categoryProgress = updatedCategories,
-                            countWesternSaharaCityVisits = westernSaharaCityVisits ?: current.countWesternSaharaCityVisits,
-                            countIntegralOverseasInSovereign = integralOverseasInSovereign ?: current.countIntegralOverseasInSovereign,
-                            transitThresholdMinutes = transitMinutes ?: current.transitThresholdMinutes,
-                            allowManualCountryMarking = allowManual ?: current.allowManualCountryMarking
-                        )
+                        val optimistic = current.withPendingPreferences(normalizedCodes, dto)
                         progress = optimistic
                         readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
                         runCatching {
