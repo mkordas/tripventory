@@ -531,6 +531,7 @@ object UiText {
     const val GM_INTRO = "global_map.intro"
     const val FM_SHOW = "flight_map.show"
     const val FM_HIDE = "flight_map.hide"
+    const val DISTANCE_INFO = "road.distance_info"
     const val COUNTRY_DERIVED_NOTE = "country.derived_note"
     const val COUNTRY_ADD_DATE = "country.add_date"
     const val SETTINGS_TRANSIT_TITLE = "settings.transit_title"
