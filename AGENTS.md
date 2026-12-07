@@ -49,7 +49,7 @@
 - Test the shared Ktor client with `MockEngine`, never a live provider.
 - Use fakes for focused application-service unit tests.
 - Use Testcontainers with real PostgreSQL/PostGIS for repository, transaction, migration and HTTP integration tests. Do not substitute H2 for PostGIS.
-- Use Kotlin Playwright on the real Compose Wasm UI as the primary cross-platform E2E surface. Keep it in the Chromium/Firefox/WebKit CI matrix. Android/iOS use the same UI composable, but platform-specific APIs still need platform-specific verification.
+- Use Kotlin Playwright on the real Compose Wasm UI as the primary cross-platform E2E surface. Pull requests and pushes run only the `smoke`-tagged tests on Chromium; the full suite runs on Chromium/Firefox/WebKit nightly, on manual dispatch, and must be green before a release. Android/iOS use the same UI composable, but platform-specific APIs still need platform-specific verification.
 - Keep Android host coverage in `androidTest` with Compose UI testing on an emulator. Keep the Xcode project as a thin SwiftUI host that links `ComposeApp.framework` through `embedAndSignAppleFrameworkForXcode`; XCTest is host smoke-test glue only.
 - Test browser CORS preflight explicitly whenever API routes, methods, headers, or allowed origins change. Never use wildcard origins in production configuration.
 - E2E tests must use locators/auto-waiting, fresh browser contexts, no arbitrary fixed sleeps, and retain traces/screenshots/videos on failure.

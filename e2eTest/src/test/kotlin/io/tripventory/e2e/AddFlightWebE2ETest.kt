@@ -89,6 +89,7 @@ class AddFlightWebE2ETest {
     }
 
     @Test
+    @Tag("smoke")
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Your travel in numbers").waitFor()
@@ -179,6 +180,7 @@ class AddFlightWebE2ETest {
     }
 
     @Test
+    @Tag("smoke")
     fun `a flight number in the first box finds the flight on a date without asking for a destination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
         page.fillCompose("Origin airport", "TV1001")
@@ -294,6 +296,7 @@ class AddFlightWebE2ETest {
     }
 
     @Test
+    @Tag("smoke")
     @Tag("cross-browser")
     fun `overview dashboard loads live summary and neutral transport invitation without errors`() = withFailureArtifact {
         page.navigate(webBaseUrl)

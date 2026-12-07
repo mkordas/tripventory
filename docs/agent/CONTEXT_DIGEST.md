@@ -32,7 +32,7 @@ Canonical entity identity · visit propagation · temporal-overlap semantics · 
 ## Engineering quick reference
 - Kotlin only; Gradle Kotlin DSL; versions pinned in the catalog; modular monolith (`:backend :shared :composeApp :androidApp :e2eTest`); package-by-feature.
 - Flyway forward-only; Testcontainers PostgreSQL/PostGIS (no H2); parameterized SQL; static data per `docs/architecture/STATIC_DATA_STORAGE.md`.
-- Tests: pure common-domain tests first; Ktor client via `MockEngine`; fakes for services; Playwright (Chromium/Firefox/WebKit) for web E2E in CI; CORS preflight test when routes/origins change.
+- Tests: pure common-domain tests first; Ktor client via `MockEngine`; fakes for services; Playwright web E2E (PRs: `smoke` tests on Chromium; full Chromium/Firefox/WebKit suite nightly and before release); CORS preflight test when routes/origins change.
 - Never commit secrets, dumps, booking emails or personal travel data.
 
 ## Token-efficient workflow
