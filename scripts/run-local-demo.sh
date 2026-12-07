@@ -28,16 +28,12 @@ for arg in "$@"; do
   esac
 done
 
-HOME_DIR="$ROOT_DIR/.local/demo"
-MM_BIN="$HOME_DIR/bin/micromamba"
-ENV_DIR="$HOME_DIR/env"
-PGDATA="$HOME_DIR/pgdata"
-LOG_DIR="$HOME_DIR/logs"
-DB_PORT="${TRIPVENTORY_DEMO_DB_PORT:-54329}"
 BACKEND_PORT=8081 # fixed: the web build calls http://127.0.0.1:8081
 WEB_PORT=8080     # fixed: the local profile's CORS allows http://127.0.0.1:8080
-MICROMAMBA_VERSION="${MICROMAMBA_VERSION:-latest}"
-mkdir -p "$HOME_DIR/bin" "$LOG_DIR"
+
+# shellcheck source=lib/local-postgis.sh
+source "$ROOT_DIR/scripts/lib/local-postgis.sh"
+local_postgis_init "$ROOT_DIR"
 
 # Never fail silently: name the line and command that stopped the script.
 trap 'printf "\nERROR: line %s failed (exit %s): %s\n" "$LINENO" "$?" "$BASH_COMMAND" >&2' ERR
@@ -47,19 +43,15 @@ say() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-have curl || die "curl is required (it ships with macOS and every common Linux)."
-have tar || die "tar is required."
-
 # ---------------------------------------------------------------- process management
 BACKEND_PID=""
 WEB_PID=""
-PG_STARTED=false
 cleanup() {
   local code=$?
   trap - EXIT INT TERM
   [[ -n "$WEB_PID" ]] && kill "$WEB_PID" 2>/dev/null || true
   [[ -n "$BACKEND_PID" ]] && kill "$BACKEND_PID" 2>/dev/null && wait "$BACKEND_PID" 2>/dev/null || true
-  if $PG_STARTED; then "$ENV_DIR/bin/pg_ctl" -D "$PGDATA" -m fast stop >/dev/null 2>&1 || true; fi
+  local_postgis_stop
   exit "$code"
 }
 trap cleanup EXIT INT TERM
@@ -70,101 +62,14 @@ for port in "$WEB_PORT" "$BACKEND_PORT"; do
 done
 
 # ---------------------------------------------------------------- toolchain (micromamba)
-platform() {
-  local os arch
-  os="$(uname -s)"; arch="$(uname -m)"
-  case "$os-$arch" in
-    Darwin-arm64) echo osx-arm64 ;;
-    Darwin-x86_64) echo osx-64 ;;
-    Linux-x86_64) echo linux-64 ;;
-    Linux-aarch64|Linux-arm64) echo linux-aarch64 ;;
-    *) die "Unsupported platform $os $arch" ;;
-  esac
-}
-
-java_major() { "$1" -version 2>&1 | sed -n 's/.*version "\([0-9][0-9]*\).*/\1/p' | head -n1; }
-
-system_java_ok() {
-  have java && [[ "$(java_major java)" -ge 21 ]] 2>/dev/null && have jwebserver
-}
-
-need_packages=()
-[[ -x "$ENV_DIR/bin/postgres" && -f "$(ls "$ENV_DIR"/share/extension/postgis.control "$ENV_DIR"/share/postgresql/extension/postgis.control 2>/dev/null | head -n1)" ]] \
-  || need_packages+=("postgresql=18" "postgis")
-if ! system_java_ok && [[ ! -x "$ENV_DIR/bin/jwebserver" ]]; then
-  need_packages+=("openjdk=21")
-fi
-
-if (( ${#need_packages[@]} > 0 )); then
-  say "Installing ${need_packages[*]} into .local/demo (one-time, no admin rights needed)"
-  if [[ ! -x "$MM_BIN" ]]; then
-    MM_ARCHIVE="$HOME_DIR/micromamba.tar.bz2"
-    echo "Downloading micromamba ($(platform))..."
-    curl -fL --progress-bar -o "$MM_ARCHIVE" "https://micro.mamba.pm/api/micromamba/$(platform)/$MICROMAMBA_VERSION"
-    tar -xjf "$MM_ARCHIVE" -C "$HOME_DIR" bin/micromamba
-    rm -f "$MM_ARCHIVE"
-    [[ -x "$MM_BIN" ]] || die "micromamba was not unpacked to $MM_BIN"
-  fi
-  echo "micromamba $("$MM_BIN" --version)"
-  export MAMBA_ROOT_PREFIX="$HOME_DIR/mamba"
-  if [[ -d "$ENV_DIR/conda-meta" ]]; then
-    "$MM_BIN" install -y -p "$ENV_DIR" -c conda-forge "${need_packages[@]}"
-  else
-    "$MM_BIN" create -y -p "$ENV_DIR" -c conda-forge "${need_packages[@]}"
-  fi
-fi
-
-find_private_java() {
-  local c
-  for c in "$ENV_DIR/bin/java" "$ENV_DIR/lib/jvm/bin/java" "$ENV_DIR"/lib/jvm/*/bin/java "$ENV_DIR"/jre/bin/java; do
-    [[ -x "$c" ]] && { echo "$c"; return 0; }
-  done
-  return 1
-}
-
-if system_java_ok; then
-  JAVA_BIN="$(command -v java)"
-else
-  JAVA_BIN="$(find_private_java)" || {
-    echo "No JDK found in $ENV_DIR (looked for java in bin/ and lib/jvm/). Installing it now..." >&2
-    export MAMBA_ROOT_PREFIX="$HOME_DIR/mamba"
-    "$MM_BIN" install -y -p "$ENV_DIR" -c conda-forge "openjdk=21"
-    JAVA_BIN="$(find_private_java)" || die "openjdk was installed but no java executable was found under $ENV_DIR"
-  }
-fi
-JAVA_HOME_DIR="$("$JAVA_BIN" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.home = //p' | head -n1 || true)"
-[[ -n "$JAVA_HOME_DIR" ]] || die "Could not determine JAVA_HOME from $JAVA_BIN"
-export JAVA_HOME="$JAVA_HOME_DIR"
-export PATH="$JAVA_HOME/bin:$ENV_DIR/bin:$PATH"
-say "Using $(java -version 2>&1 | head -n1)"
+local_postgis_toolchain
 
 # ---------------------------------------------------------------- database
 if [[ -n "${DB_URL:-}" ]]; then
   say "Using the database from DB_URL"
   : "${DB_USERNAME:?DB_USERNAME is required with DB_URL}" "${DB_PASSWORD:?DB_PASSWORD is required with DB_URL}"
 else
-  if $FRESH && [[ -d "$PGDATA" ]]; then
-    say "Removing the previous demo database"
-    "$ENV_DIR/bin/pg_ctl" -D "$PGDATA" -m immediate stop >/dev/null 2>&1 || true
-    rm -rf "$PGDATA"
-  fi
-  if [[ ! -f "$PGDATA/PG_VERSION" ]]; then
-    say "Creating the demo PostgreSQL/PostGIS database"
-    "$ENV_DIR/bin/initdb" -D "$PGDATA" -U tripventory --auth=trust --encoding=UTF8 --locale=C >"$LOG_DIR/initdb.log" 2>&1 \
-      || { cat "$LOG_DIR/initdb.log" >&2; die "initdb failed"; }
-  fi
-  say "Starting PostgreSQL on 127.0.0.1:$DB_PORT"
-  # No unix socket (avoids macOS path-length limits); loopback only, trust auth, so nothing outside this machine can connect.
-  "$ENV_DIR/bin/pg_ctl" -D "$PGDATA" -l "$LOG_DIR/postgres.log" -w \
-    -o "-p $DB_PORT -c listen_addresses=127.0.0.1 -c unix_socket_directories= -c fsync=off -c synchronous_commit=off" start >/dev/null \
-    || { tail -n 30 "$LOG_DIR/postgres.log" >&2; die "PostgreSQL did not start"; }
-  PG_STARTED=true
-  if ! "$ENV_DIR/bin/psql" -h 127.0.0.1 -p "$DB_PORT" -U tripventory -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname='tripventory'" | grep -q 1; then
-    "$ENV_DIR/bin/createdb" -h 127.0.0.1 -p "$DB_PORT" -U tripventory tripventory
-  fi
-  export DB_URL="jdbc:postgresql://127.0.0.1:$DB_PORT/tripventory"
-  export DB_USERNAME="tripventory"
-  export DB_PASSWORD="demo-local-only"
+  if $FRESH; then local_postgis_start --fresh; else local_postgis_start; fi
 fi
 
 # ---------------------------------------------------------------- build (Gradle skips what is up to date)
