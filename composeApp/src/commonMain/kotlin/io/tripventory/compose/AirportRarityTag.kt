@@ -20,8 +20,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,7 +67,7 @@ internal fun AirportRarityTag(rarity: AirportRarity, strings: UiStrings, modifie
             .height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(6.dp))
             .background(look.accent.copy(alpha = 0.12f))
-            .semantics { contentDescription = strings.text(UiText.RARITY_CONTENT_DESCRIPTION, label) }
+            .clearAndSetSemantics { contentDescription = strings.text(UiText.RARITY_CONTENT_DESCRIPTION, label) }
             .testTag("airport-rarity-${rarity.name}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start

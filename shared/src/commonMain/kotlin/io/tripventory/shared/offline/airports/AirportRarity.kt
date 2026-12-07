@@ -15,6 +15,11 @@ object AirportRarityTiers {
     /** Lower passenger bounds (inclusive) of COMMON, UNCOMMON, RARE and ELITE; anything below the last is MYTHIC. One place to tune. */
     internal val LOWER_BOUNDS: List<Long> = listOf(5_000_000L, 1_000_000L, 200_000L, 20_000L)
 
+    init {
+        // `of` maps a bound's index to the enum entry at the same position, so both must stay in step and in descending order.
+        require(LOWER_BOUNDS.size == AirportRarity.entries.size - 1 && LOWER_BOUNDS.zipWithNext().all { (a, b) -> a > b }) { "AirportRarity bounds out of step with tiers" }
+    }
+
     /** A closed airport is historic, not rare: its traffic figure is stale, so it gets no tier. No figure also means no tier, never a guess. */
     fun of(airport: AirportSnapshotEntryDto): AirportRarity? {
         if (airport.lifecycleStatus != "ACTIVE") return null
