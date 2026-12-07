@@ -587,7 +587,6 @@ object UiText {
     const val FLIGHTD_PLANE_REGISTRATION = "flightd.plane_registration"
     const val FLIGHTD_PLANE_UNKNOWN = "flightd.plane_unknown"
     const val FLIGHTD_WEATHER_TITLE = "flightd.weather_title"
-    const val FLIGHTD_WEATHER_SHOW = "flightd.weather_show"
     const val FLIGHTD_WEATHER_NOTE = "flightd.weather_note"
     const val FLIGHTD_WEATHER_LOADING = "flightd.weather_loading"
     const val FLIGHTD_WEATHER_UNAVAILABLE = "flightd.weather_unavailable"

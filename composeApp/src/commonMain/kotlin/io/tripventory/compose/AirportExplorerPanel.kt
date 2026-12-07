@@ -182,7 +182,7 @@ private fun AirportProfileContent(
             }
         }
 
-        AirportWeatherCard(profile.weather)
+        AirportWeatherCard(profile.weather, profile.airport.latitude, profile.airport.longitude, profile.airport.iataCode ?: profile.airport.name)
 
         val board = profile.flightBoard
         if (board == null) {
@@ -265,12 +265,9 @@ private fun AirportProfileContent(
 }
 
 @Composable
-private fun AirportWeatherCard(weather: AirportWeatherDto?) {
+private fun AirportWeatherCard(weather: AirportWeatherDto?, latitude: Double?, longitude: Double?, label: String) {
     val strings = LocalUiStrings.current
-    if (weather == null) {
-        InfoCard(strings.text(UiText.AIRPORT_WEATHER), strings.text(UiText.AIRPORT_WEATHER_UNAVAILABLE))
-        return
-    }
+    val source = remember { OpenMeteoWeatherSource() }
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(18.dp),
@@ -278,20 +275,25 @@ private fun AirportWeatherCard(weather: AirportWeatherDto?) {
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(strings.text(UiText.AIRPORT_WEATHER), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            val facts = buildList {
-                weather.temperatureC?.let { add("${strings.decimal(it, 0)}°C") }
-                weather.flightCategory?.let { add(it) }
-                if (weather.windSpeedKnots != null) {
-                    val direction = weather.windDirectionDegrees?.let { "${it.toString().padStart(3, '0')}° " }.orEmpty()
-                    add("${strings.text(UiText.AIRPORT_WIND)} $direction${weather.windSpeedKnots} kt")
+            // Open-Meteo is fetched on its own as the page opens, so there is a reading even without a METAR.
+            AutoWeatherLine(label, latitude, longitude, source, strings, tag = "airport-weather-open-meteo")
+            weather?.let {
+                val facts = buildList {
+                    it.temperatureC?.let { t -> add("${strings.decimal(t, 0)}°C") }
+                    it.flightCategory?.let { c -> add(c) }
+                    if (it.windSpeedKnots != null) {
+                        val direction = it.windDirectionDegrees?.let { d -> "${d.toString().padStart(3, '0')}° " }.orEmpty()
+                        add("${strings.text(UiText.AIRPORT_WIND)} $direction${it.windSpeedKnots} kt")
+                    }
+                    it.visibilityStatuteMiles?.let { v -> add("${strings.text(UiText.AIRPORT_VISIBILITY)} $v SM") }
                 }
-                weather.visibilityStatuteMiles?.let { add("${strings.text(UiText.AIRPORT_VISIBILITY)} $it SM") }
+                if (facts.isNotEmpty()) Text(facts.joinToString(" · "))
+                it.observedAt?.let { t -> Text("${strings.text(UiText.AIRPORT_OBSERVED)} ${strings.dateTime(t)}", style = MaterialTheme.typography.labelSmall) }
+                it.metarRaw?.let { m -> Text("METAR · $m", style = MaterialTheme.typography.bodySmall) }
+                it.tafRaw?.let { t -> Text("TAF · $t", style = MaterialTheme.typography.bodySmall) }
+                Text("NOAA Aviation Weather", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(facts.ifEmpty { listOf(strings.text(UiText.AIRPORT_WEATHER_UNAVAILABLE)) }.joinToString(" · "))
-            weather.observedAt?.let { Text("${strings.text(UiText.AIRPORT_OBSERVED)} ${strings.dateTime(it)}", style = MaterialTheme.typography.labelSmall) }
-            weather.metarRaw?.let { Text("METAR · $it", style = MaterialTheme.typography.bodySmall) }
-            weather.tafRaw?.let { Text("TAF · $it", style = MaterialTheme.typography.bodySmall) }
-            Text("NOAA Aviation Weather", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(strings.text(UiText.FLIGHTD_WEATHER_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

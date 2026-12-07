@@ -222,37 +222,19 @@ private fun FlightAircraftCard(flight: SavedFlightOption, strings: UiStrings, na
 
 @Composable
 private fun FlightWeatherCard(origin: String, destination: String, airports: Map<String, AirportSnapshotEntryDto>, source: AirportWeatherSource, strings: UiStrings) {
-    val scope = rememberCoroutineScope()
-    var requested by remember(origin, destination) { mutableStateOf(false) }
-    var loading by remember(origin, destination) { mutableStateOf(false) }
-    var results by remember(origin, destination) { mutableStateOf<Map<String, AirportWeather?>>(emptyMap()) }
     Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.testTag("flight-detail-weather")) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(strings.text(UiText.FLIGHTD_WEATHER_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            if (!requested) {
-                OutlinedButton(onClick = {
-                    requested = true; loading = true
-                    scope.launch {
-                        results = listOf(origin, destination).distinct().associateWith { code ->
-                            airports[code]?.let { a -> if (a.latitude != null && a.longitude != null) source.current(a.latitude!!, a.longitude!!) else null }
-                        }
-                        loading = false
-                    }
-                }, modifier = Modifier.testTag("flight-detail-weather-show")) { Text(strings.text(UiText.FLIGHTD_WEATHER_SHOW)) }
-                Text(strings.text(UiText.FLIGHTD_WEATHER_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else if (loading) {
-                Text(strings.text(UiText.FLIGHTD_WEATHER_LOADING))
-            } else {
-                listOf(origin, destination).distinct().forEach { code ->
-                    val weather = results[code]
-                    val city = airports[code]?.cityName ?: code
-                    Text(
-                        if (weather == null) "$city ($code): ${strings.text(UiText.FLIGHTD_WEATHER_UNAVAILABLE)}"
-                        else "$city ($code): " + strings.text(UiText.FLIGHTD_WEATHER_LINE, weather.temperatureC.toInt(), strings.text(weather.conditionKey), weather.windKmh.toInt()),
-                        modifier = Modifier.testTag("flight-detail-weather-$code")
-                    )
-                }
+            // Fetched automatically; only the airports' public coordinates leave the device.
+            listOf(origin, destination).distinct().forEach { code ->
+                val airport = airports[code]
+                AutoWeatherLine(
+                    label = "${airport?.cityName ?: code} ($code)",
+                    latitude = airport?.latitude, longitude = airport?.longitude,
+                    source = source, strings = strings, tag = "flight-detail-weather-$code"
+                )
             }
+            Text(strings.text(UiText.FLIGHTD_WEATHER_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -304,6 +286,12 @@ private fun FlightActionsRow(
     val scope = rememberCoroutineScope()
     var notice by remember(flight.id) { mutableStateOf<String?>(null) }
     var shareText by remember(flight.id) { mutableStateOf<String?>(null) }
+    val saveFile = rememberSaveTextFile()
+    @Suppress("DEPRECATION")
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    // The browser call first (it needs the click's gesture), then the Compose clipboard used by Android and iOS.
+    suspend fun copyText(text: String): Boolean = platformCopyText(text) ||
+        runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(text)); true }.getOrDefault(false)
     var confirmRemove by remember(flight.id) { mutableStateOf(false) }
     suspend fun facts() = FlightShareFacts(
         flightId = flight.id, flightNumber = flight.flightNumber, originIata = origin, destinationIata = destination,
@@ -318,7 +306,7 @@ private fun FlightActionsRow(
         OutlinedButton(onClick = {
             scope.launch {
                 val ics = FlightCalendarFile.build(facts())
-                notice = if (ics != null && platformSaveTextFile("${flight.flightNumber}.ics", "text/calendar", ics)) strings.text(UiText.FLIGHTD_CALENDAR_SAVED)
+                notice = if (ics != null && saveFile("${flight.flightNumber}.ics", "text/calendar", ics)) strings.text(UiText.FLIGHTD_CALENDAR_SAVED)
                 else strings.text(UiText.FLIGHTD_CALENDAR_UNAVAILABLE)
             }
         }, modifier = Modifier.weight(1f).testTag("flight-detail-calendar")) { Text(strings.text(UiText.FLIGHTD_CALENDAR)) }
@@ -334,7 +322,7 @@ private fun FlightActionsRow(
             title = { Text(strings.text(UiText.FLIGHTD_SHARE_TITLE)) },
             text = { SelectionContainer { Text(text, modifier = Modifier.testTag("flight-detail-share-text")) } },
             confirmButton = {
-                TextButton(onClick = { if (platformCopyText(text)) notice = strings.text(UiText.FLIGHTD_COPIED); shareText = null }, modifier = Modifier.testTag("flight-detail-share-copy")) {
+                TextButton(onClick = { scope.launch { if (copyText(text)) notice = strings.text(UiText.FLIGHTD_COPIED) }; shareText = null }, modifier = Modifier.testTag("flight-detail-share-copy")) {
                     Text(strings.text(UiText.FLIGHTD_SHARE))
                 }
             },

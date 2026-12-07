@@ -9,7 +9,19 @@ private external fun browserHash(): String
 private external fun setBrowserHash(hash: String)
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("(t) => { try { if (!navigator.clipboard) return false; navigator.clipboard.writeText(t).catch(() => {}); return true; } catch (e) { return false; } }")
+@JsFun("""(t) => {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).catch(() => {}); return true; }
+  } catch (e) { }
+  try {
+    const area = document.createElement('textarea');
+    area.value = t; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+    document.body.appendChild(area); area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch (e) { return false; }
+}""")
 private external fun browserCopy(text: String): Boolean
 
 @OptIn(ExperimentalWasmJsInterop::class)
@@ -29,7 +41,8 @@ actual fun platformSetRouteHash(hash: String) = setBrowserHash(hash)
 
 actual fun platformCopyText(text: String): Boolean = browserCopy(text)
 
-actual fun platformSaveTextFile(fileName: String, mimeType: String, content: String): Boolean {
+@androidx.compose.runtime.Composable
+actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { fileName, mimeType, content ->
     browserDownload(fileName, mimeType, content)
-    return true
+    true
 }

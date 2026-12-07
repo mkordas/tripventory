@@ -4,6 +4,15 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -51,7 +60,7 @@ internal fun weatherConditionKey(code: Int): String = when (code) {
 
 /**
  * Open-Meteo (no key, CORS enabled). Only the airport's public coordinates are sent: no account, flight or booking data.
- * It is called only when the user asks for the weather.
+ * It is called automatically when a flight or airport page opens; the result is not stored.
  */
 internal class OpenMeteoWeatherSource(
     private val client: HttpClient = HttpClient(),
@@ -65,4 +74,28 @@ internal class OpenMeteoWeatherSource(
         }.bodyAsText()
         parseOpenMeteo(body)
     }.getOrNull()
+}
+
+/** One "label: 12°C · Clear · wind 8 km/h" line that loads itself from [source] when shown. */
+@Composable
+internal fun AutoWeatherLine(
+    label: String,
+    latitude: Double?,
+    longitude: Double?,
+    source: AirportWeatherSource,
+    strings: UiStrings,
+    tag: String
+) {
+    // null = still loading; a present value with null weather = unavailable.
+    var result by remember(latitude, longitude) { mutableStateOf<Pair<AirportWeather?, Boolean>?>(null) }
+    LaunchedEffect(latitude, longitude, source) {
+        result = if (latitude != null && longitude != null) source.current(latitude, longitude) to true else null to true
+    }
+    val done = result
+    val text = when {
+        done == null -> "$label: ${strings.text(UiText.FLIGHTD_WEATHER_LOADING)}"
+        done.first == null -> "$label: ${strings.text(UiText.FLIGHTD_WEATHER_UNAVAILABLE)}"
+        else -> "$label: " + strings.text(UiText.FLIGHTD_WEATHER_LINE, done.first!!.temperatureC.toInt(), strings.text(done.first!!.conditionKey), done.first!!.windKmh.toInt())
+    }
+    Text(text, modifier = Modifier.testTag(tag))
 }

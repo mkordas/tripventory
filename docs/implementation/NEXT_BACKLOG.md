@@ -520,3 +520,9 @@ See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [BUILD_VERIFICATION.md
 - The map is fully interactive: the mouse wheel zooms while hovering (no click needed, point under the cursor stays fixed), pinch/drag as before. Selecting a country shows a small panel; with manual country marking off it links to Settings to unlock it, with it on a country can be marked visited directly from the Overview.
 - Large numbers are grouped by locale (`12,345` en, `12.345` de/es/it, no-break space elsewhere).
 - Known limits: wheel zoom is applied to the country map; the single-flight route maps keep their current gestures.
+
+### TV-106 - Weather without a tap; calendar and copy on every platform
+
+- Current weather from Open-Meteo loads by itself on the flight page (both airports) and on the airport page; only the airport's public coordinates are sent and nothing is stored. The "show weather" button is gone.
+- "Add to calendar" hands the `.ics` file to the platform: a download on the web, the system share sheet on Android (FileProvider, cache only) and iOS (`UIActivityViewController`). Copying flight text uses the browser clipboard (with a fallback for non-secure pages) and the Compose clipboard on Android/iOS.
+- Known limits: the Android and iOS paths are compiled in CI but not exercised by a device test yet; weather needs a connection and says so when offline.

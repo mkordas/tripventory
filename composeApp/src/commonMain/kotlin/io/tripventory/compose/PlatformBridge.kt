@@ -6,8 +6,12 @@ expect fun platformRouteHash(): String
 /** Puts [hash] in the address bar as a new history entry so Back works and a refresh returns to the same screen. */
 expect fun platformSetRouteHash(hash: String)
 
-/** Copies [text] to the system clipboard; false when the platform cannot do it silently (the UI then shows the text to copy). */
+/** Copies [text] with the browser's own clipboard call; false where there is none (native apps use the Compose clipboard). */
 expect fun platformCopyText(text: String): Boolean
 
-/** Saves [content] as a file the user can open (a browser download); false where the platform has no such action. */
-expect fun platformSaveTextFile(fileName: String, mimeType: String, content: String): Boolean
+/**
+ * Returns the action that hands [content] to the user as a file: a browser download on the web, the system share sheet on
+ * Android and iOS (so it can go to a calendar app, mail or Files). False when nothing could take it.
+ */
+@androidx.compose.runtime.Composable
+expect fun rememberSaveTextFile(): (fileName: String, mimeType: String, content: String) -> Boolean
