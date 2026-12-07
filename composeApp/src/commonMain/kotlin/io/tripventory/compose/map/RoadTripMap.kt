@@ -48,7 +48,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -71,7 +70,6 @@ internal fun thinTrack(track: List<GeoCoordinate>, limit: Int = 600): List<GeoCo
  * The places of one trip on the offline world map, zoomed to fit: a dashed straight line from place to place for a
  * remembered trip (never the road taken), or the recorded GPS track as a solid line with its start and end.
  */
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate>, description: String, modifier: Modifier = Modifier) {
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
@@ -139,10 +137,18 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
             Canvas(
                 Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).background(ocean).semantics { contentDescription = description }
                     .pointerInput(viewport) { detectTransformGestures { focus, panChange, zoomChange, _ -> zoomAt(focus, zoomChange); pan += panChange } }
-                    .onPointerEvent(PointerEventType.Scroll) { event ->
-                        val change = event.changes.firstOrNull() ?: return@onPointerEvent
-                        zoomAt(change.position, if (change.scrollDelta.y < 0f) 1.25f else 0.8f)
-                        change.consume()
+                    .pointerInput(viewport) {
+                        // Mouse wheel (web and desktop); touch devices use pinch above.
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                if (event.type == PointerEventType.Scroll) {
+                                    val change = event.changes.firstOrNull() ?: continue
+                                    zoomAt(change.position, if (change.scrollDelta.y < 0f) 1.25f else 0.8f)
+                                    change.consume()
+                                }
+                            }
+                        }
                     }
             ) {
                 clipRect {
