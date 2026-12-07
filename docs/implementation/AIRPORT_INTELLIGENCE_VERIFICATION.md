@@ -19,7 +19,7 @@ Implemented test coverage across the stack:
   - Flyway migration `V20__airport_reference_enrichment.sql` and repeatable `OurAirportsImportService` re-import stability;
   - `/api/v1/airports` IATA-only flight search vs `/api/v1/airports/directory` & `/api/v1/airports/{identifier}`;
   - external link sanitization, offline weather handling, and production OIDC `401`/`200` enforcement.
-- **Shared Ktor client & Web Wasm E2E tests** (`KtorAirportDirectoryApiTest`, `AddFlightWebE2ETest`):
+- **Shared Ktor client & Web Wasm E2E tests** (`KtorAirportDirectoryApiTest`, `FlightsWebE2ETest` and siblings):
   - Ktor `MockEngine` contract tests and `Accept-Language` header propagation;
   - Playwright Web E2E directory search (`EPKK`) opening the canonical `KRK` airport profile.
 
