@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.compose.map.OptionalVisitDateParser
 import io.tripventory.compose.map.TerritoryNames
@@ -65,7 +66,6 @@ import io.tripventory.shared.api.CountryFlightReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.PlaceDto
-import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.delay
@@ -196,63 +196,6 @@ internal fun WorldCountriesCard(
             .take(10)
     }
 
-    fun updatePreferences(
-        includedCodes: List<String>,
-        westernSaharaCityVisits: Boolean?,
-        integralOverseasInSovereign: Boolean?
-    ) {
-        val dto = UpdateCountryCategoryPreferencesDto(
-            includedCategoryCodes = includedCodes,
-            countWesternSaharaCityVisits = westernSaharaCityVisits,
-            countIntegralOverseasInSovereign = integralOverseasInSovereign
-        )
-        busy = true
-        scope.launch {
-            runCatching { api.updateCountryCategoryPreferences(dto) }
-                .onSuccess {
-                    progress = it
-                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
-                    message = null
-                }
-                .onFailure { error ->
-                    val statusCode = (error as? ApiCallException)?.statusCode
-                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
-                    val current = progress
-                    if (retryable && current != null) {
-                        val nextSet = includedCodes.toSet()
-                        val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
-                        val nextVisitedCount = current.countries
-                            .filter { it.visited && it.counts(nextSet) }
-                            .distinctBy { it.geoEntityId }
-                            .size
-                        val optimistic = current.copy(
-                            visitedCount = nextVisitedCount,
-                            categoryProgress = updatedCategories,
-                            countWesternSaharaCityVisits = westernSaharaCityVisits ?: current.countWesternSaharaCityVisits,
-                            countIntegralOverseasInSovereign = integralOverseasInSovereign ?: current.countIntegralOverseasInSovereign
-                        )
-                        progress = optimistic
-                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
-                        runCatching {
-                            offlineOutbox.enqueue(
-                                mutationType = "COUNTRY_PREFERENCES_UPDATE",
-                                payloadJson = Json.encodeToString(CountryPreferencesOfflinePayload(dto)),
-                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-                            )
-                        }.onSuccess {
-                            message = strings.text(UiText.VISIT_SAVED_OFFLINE)
-                            refreshOfflineQueue()
-                        }.onFailure {
-                            message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
-                        }
-                    } else {
-                        message = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
-                    }
-                }
-            busy = false
-        }
-    }
-
     fun applyOptimisticVisit(countryId: String, visitedOn: String?) {
         val current = progress ?: return
         var newlyVisited = false
@@ -364,28 +307,19 @@ internal fun WorldCountriesCard(
                 if (query.trim().length >= 2 && suggestions.isEmpty()) {
                     Text(strings.text(UiText.COUNTRY_SEARCH_EMPTY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                val includedCategoryCodes = remember(progress) {
-                    progress?.categoryProgress.orEmpty().filter { it.included }.mapTo(hashSetOf()) { it.code }
-                }
-                val includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in includedCategoryCodes
-                val isoExpandedGroups = WorldMapData.isoExpandedGroups(includedCategoryCodes)
-                val includeDisputedOverlays = includedCategoryCodes.any { it.startsWith("DE_FACTO") } || "DISPUTED_AREA" in includedCategoryCodes
+                val selection = remember(progress) { CountryCategorySelection.fromProgress(progress) }
                 CountryMapPicker(
                     countries = countries,
                     selectedCountryId = selectedCountryId,
                     description = strings.text(UiText.COUNTRY_MAP_HELP),
-                    includeUkConstituents = includeUkConstituents,
-                    isoExpandedGroups = isoExpandedGroups,
-                    includeDisputedOverlays = includeDisputedOverlays,
-                    includedCategoryCodes = includedCategoryCodes
+                    selection = selection
                 ) { item ->
                     selectedCountryId = item.geoEntityId
                     query = item.name
                 }
 
                 selectedCountry?.let { country ->
-                    val isCountedByCurrentDefinitions = includedCategoryCodes.isEmpty() ||
-                        country.counts(includedCategoryCodes)
+                    val isCountedByCurrentDefinitions = selection.isCounted(country)
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surface,
@@ -563,8 +497,7 @@ internal fun WorldCountriesCard(
                                                     message = strings.text(UiText.COUNTRY_SAVED)
                                                 }
                                                 .onFailure { error ->
-                                                    val statusCode = (error as? ApiCallException)?.statusCode
-                                                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                                                    val retryable = isRetryableForOffline(error)
                                                     if (retryable) {
                                                         runCatching {
                                                             offlineOutbox.enqueue(

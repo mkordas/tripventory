@@ -294,4 +294,13 @@ class KtorFlightApi(
 
 class ApiCallException(val statusCode: Int, override val message: String) : RuntimeException(message)
 
+/**
+ * Whether a failed mutation should be queued for offline replay: transport failures (anything that is not an
+ * [ApiCallException]), request timeout, rate limiting and server errors. Other 4xx responses are final.
+ */
+fun isRetryableForOffline(error: Throwable): Boolean {
+    val statusCode = (error as? ApiCallException)?.statusCode
+    return statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+}
+
 expect fun platformApiBaseUrl(): String
