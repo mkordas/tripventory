@@ -181,9 +181,17 @@ if $CLEAN; then
   say "Cleaning stale build output (--clean)"
   ./gradlew --stop >/dev/null 2>&1 || true
   echo "Stopped Gradle daemons."
+  # Deleting hundreds of thousands of small files can take minutes (macOS, or a folder synced by iCloud/Dropbox). So each folder is
+  # renamed aside (instant) and the real deletion runs in the background; the build starts straight away on a fresh, empty tree.
+  TRASH="$HOME_DIR/trash-$$"
+  mkdir -p "$TRASH"
   for d in backend/build shared/build composeApp/build androidApp/build build .kotlin; do
-    if [[ -e "$d" ]]; then echo "Removing $d"; rm -rf "$d"; fi
+    if [[ -e "$d" ]]; then
+      echo "Clearing $d (deleting in the background)"
+      mv "$d" "$TRASH/$(echo "$d" | tr '/' '_')" || { echo "  rename failed, deleting in place..."; rm -rf "$d"; }
+    fi
   done
+  (rm -rf "$TRASH" >/dev/null 2>&1 &)
   # Stray copies such as "V1__flight_vertical_slice 2.sql" (macOS Finder/sync duplicates) break Flyway and the build.
   stray="$(find backend/src shared/src composeApp/src -name '* 2.*' 2>/dev/null || true)"
   if [[ -n "$stray" ]]; then
