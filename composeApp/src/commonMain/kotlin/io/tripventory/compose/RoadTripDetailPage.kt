@@ -55,7 +55,8 @@ internal fun RoadTripDetailPage(
         mutableStateOf(readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty())
     }
     var withTrack by remember(tripId) { mutableStateOf<RoadTripDto?>(null) }
-    var loaded by remember(tripId) { mutableStateOf(trips.isNotEmpty()) }
+    // "Not found" is only said after the list was asked for: a stale cache may not hold a trip created on another device.
+    var loaded by remember(tripId) { mutableStateOf(false) }
     var notice by remember(tripId) { mutableStateOf<String?>(null) }
     var shareText by remember(tripId) { mutableStateOf<String?>(null) }
     @Suppress("DEPRECATION")
