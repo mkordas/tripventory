@@ -144,6 +144,18 @@ class AddFlightWebE2ETest {
     }
 
     @Test
+    fun `my flights has its filters on top and no separate history timeline`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertEquals(0, page.getByText("Flight history timeline").count(), "The separate timeline was removed")
+        page.fillCompose("Search flights", "ZZZ")
+        page.getByText("No flights match the selected filters.").waitFor()
+        page.getByText("Clear filters", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
+    }
+
+    @Test
     fun `removing a flight from its page takes it out of the list`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")

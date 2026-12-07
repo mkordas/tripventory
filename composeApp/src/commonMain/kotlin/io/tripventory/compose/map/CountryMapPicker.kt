@@ -60,7 +60,7 @@ internal fun CountryMapPicker(
     selectedCountryId: String?,
     description: String,
     includeUkConstituents: Boolean = false,
-    includeIsoExpanded: Boolean = false,
+    isoExpandedGroups: Set<String> = emptySet(),
     includeDisputedOverlays: Boolean = false,
     includedCategoryCodes: Set<String> = emptySet(),
     flightRoutes: io.tripventory.shared.flight.FlightRouteMap? = null,
@@ -74,10 +74,10 @@ internal fun CountryMapPicker(
             allRings = WorldMapData.ensureLoaded()
         }
     }
-    val mapRings = remember(allRings, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) {
+    val mapRings = remember(allRings, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays) {
         WorldMapData.visibleRings(
             includeUkConstituents = includeUkConstituents,
-            includeIsoExpanded = includeIsoExpanded,
+            expandedGroups = isoExpandedGroups,
             sourceRings = allRings,
             includeDisputedOverlays = includeDisputedOverlays
         ).sortedBy { ring ->
@@ -122,9 +122,9 @@ internal fun CountryMapPicker(
         countries.associate { it.mapKey to (includedCategoryCodes.isEmpty() || it.counts(includedCategoryCodes)) }
     }
     fun isCounted(item: CountryItemDto?): Boolean = item == null || countedByKey[item.mapKey] != false
-    val markerItems = remember(countries, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) {
+    val markerItems = remember(countries, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays) {
         countries.filter {
-            WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
+            WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, false, includeDisputedOverlays, isoExpandedGroups) &&
                 (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys)
         }.mapNotNull { item ->
             val lat = item.mapLatitude ?: return@mapNotNull null
@@ -183,7 +183,7 @@ internal fun CountryMapPicker(
                                 panY = (panY + pan.y).coerceIn(-maxPanY, maxPanY)
                             }
                         }
-                        .pointerInput(countries, mapRings, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, flightRoutes, zoom, panX, panY) {
+                        .pointerInput(countries, mapRings, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays, flightRoutes, zoom, panX, panY) {
                             detectTapGestures { tap ->
                                 val cx = size.width * 0.5f
                                 val cy = size.height * 0.5f
@@ -199,7 +199,7 @@ internal fun CountryMapPicker(
                                 tappedRoute = route
                                 val marker = countries.asSequence()
                                     .filter {
-                                        WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
+                                        WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, false, includeDisputedOverlays, isoExpandedGroups) &&
                                             (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys) &&
                                             it.mapLatitude != null && it.mapLongitude != null
                                     }
@@ -219,7 +219,7 @@ internal fun CountryMapPicker(
                                         longitude = longitude,
                                         latitude = latitude,
                                         includeUkConstituents = includeUkConstituents,
-                                        includeIsoExpanded = includeIsoExpanded,
+                                        expandedGroups = isoExpandedGroups,
                                         includeDisputedOverlays = includeDisputedOverlays
                                     ).firstNotNullOfOrNull { key -> countries.firstOrNull { it.mapKey == key } }
                                 }
