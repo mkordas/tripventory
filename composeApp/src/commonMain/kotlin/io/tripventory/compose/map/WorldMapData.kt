@@ -50,6 +50,18 @@ internal object WorldMapData {
         "SVALBARD", "JAN_MAYEN"
     )
 
+    /** ISO Expanded groups by ISO code: the composite ISO entity's map key and the units it is split into. */
+    internal val ISO_EXPANDED_GROUPS: Map<String, Pair<String, Set<String>>> = mapOf(
+        "BQ" to ("BES" to setOf("BONAIRE", "SINT_EUSTATIUS", "SABA")),
+        "GG" to ("GGY" to setOf("GUERNSEY_ISLAND", "ALDERNEY", "SARK")),
+        "SH" to ("SHN" to setOf("SAINT_HELENA_ISLAND", "ASCENSION_ISLAND", "TRISTAN_DA_CUNHA")),
+        "SJ" to ("SJM" to setOf("SVALBARD", "JAN_MAYEN"))
+    )
+
+    /** The ISO Expanded groups (`BQ`, `GG`, `SH`, `SJ`) switched on in [includedCategoryCodes] (`ISO_EXPANDED_BQ`, ...). */
+    fun isoExpandedGroups(includedCategoryCodes: Set<String>): Set<String> =
+        ISO_EXPANDED_GROUPS.keys.filterTo(hashSetOf()) { "ISO_EXPANDED_$it" in includedCategoryCodes }
+
     internal val OVERLAPPING_DISPUTED_KEYS: Set<String> = setOf(
         "NORTHERN_CYPRUS", "SOMALILAND", "ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA", "ESH"
     )
@@ -112,17 +124,19 @@ internal object WorldMapData {
         key: String,
         includeUkConstituents: Boolean = false,
         includeIsoExpanded: Boolean = false,
-        includeDisputedOverlays: Boolean = true
+        includeDisputedOverlays: Boolean = true,
+        expandedGroups: Set<String> = emptySet()
     ): Boolean {
         if (includeUkConstituents) {
             if (key == UK_PARENT_KEY) return false
         } else {
             if (key in UK_CONSTITUENT_KEYS) return false
         }
-        if (includeIsoExpanded) {
-            if (key in ISO_EXPANDED_PARENT_KEYS) return false
-        } else {
-            if (key in ISO_EXPANDED_KEYS) return false
+        // `includeIsoExpanded` expands every group; otherwise only the listed groups are split into their units.
+        for ((group, entry) in ISO_EXPANDED_GROUPS) {
+            val expanded = includeIsoExpanded || group in expandedGroups
+            if (key == entry.first && expanded) return false
+            if (key in entry.second && !expanded) return false
         }
         if (!includeDisputedOverlays && key in OVERLAPPING_DISPUTED_KEYS) {
             return false
@@ -134,9 +148,10 @@ internal object WorldMapData {
         includeUkConstituents: Boolean = false,
         includeIsoExpanded: Boolean = false,
         sourceRings: List<WorldMapRing> = rings,
-        includeDisputedOverlays: Boolean = true
+        includeDisputedOverlays: Boolean = true,
+        expandedGroups: Set<String> = emptySet()
     ): List<WorldMapRing> = sourceRings.filter {
-        isVisibleKey(it.countryKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays)
+        isVisibleKey(it.countryKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, expandedGroups)
     }
 
     /**
@@ -148,13 +163,14 @@ internal object WorldMapData {
         latitude: Double,
         includeUkConstituents: Boolean = false,
         includeIsoExpanded: Boolean = false,
-        includeDisputedOverlays: Boolean = true
+        includeDisputedOverlays: Boolean = true,
+        expandedGroups: Set<String> = emptySet()
     ): List<String> {
         if (longitude !in -180.0..180.0 || latitude !in -90.0..90.0) return emptyList()
         val loadedRings = rings
         val hits = linkedSetOf<String>()
         for (ring in loadedRings) {
-            if (!isVisibleKey(ring.countryKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays)) continue
+            if (!isVisibleKey(ring.countryKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, expandedGroups)) continue
             if (longitude < ring.minLon || longitude > ring.maxLon || latitude < ring.minLat || latitude > ring.maxLat) {
                 continue
             }
@@ -176,13 +192,15 @@ internal object WorldMapData {
         latitude: Double,
         includeUkConstituents: Boolean = false,
         includeIsoExpanded: Boolean = false,
-        includeDisputedOverlays: Boolean = true
+        includeDisputedOverlays: Boolean = true,
+        expandedGroups: Set<String> = emptySet()
     ): String? = countriesAt(
         longitude,
         latitude,
         includeUkConstituents,
         includeIsoExpanded,
-        includeDisputedOverlays
+        includeDisputedOverlays,
+        expandedGroups
     ).firstOrNull()
 
     internal fun decodeBinary(bytes: ByteArray): List<WorldMapRing> {
