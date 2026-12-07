@@ -98,13 +98,10 @@ import io.tripventory.shared.domain.FlightSearchQuery
 import io.tripventory.shared.domain.FlightStatisticsEvent
 import io.tripventory.shared.domain.FlightStatisticsReducer
 import io.tripventory.shared.domain.FlightStatisticsUiState
-import io.tripventory.shared.domain.FlightTimelineEvent
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.AppRoutes
-import io.tripventory.shared.domain.FlightTimelineFilter
-import io.tripventory.shared.domain.FlightTimelineReducer
-import io.tripventory.shared.domain.FlightTimelineUiState
+import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -302,7 +299,7 @@ fun App(
         )
     }
     var selectedRecapYear by remember { mutableStateOf<Int?>(null) }
-    var flightTimelineState by remember { mutableStateOf(FlightTimelineUiState(loading = true)) }
+    var flightFilter by remember { mutableStateOf(SavedFlightFilter()) }
     var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
     val selectedDestination = route.destination()
     fun navigate(target: AppRoute) {
@@ -369,43 +366,6 @@ fun App(
                 flightStatsState = FlightStatisticsReducer.reduce(
                     flightStatsState,
                     FlightStatisticsEvent.LoadFailed(latestStrings.text(UiText.FLIGHT_STATS_ERROR))
-                )
-            }
-    }
-
-    suspend fun loadFlightTimeline(
-        page: Int = 0,
-        append: Boolean = false,
-        filterOverride: FlightTimelineFilter? = null
-    ) {
-        val activeFilter = (filterOverride ?: flightTimelineState.filter).copy(
-            timeZoneId = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        )
-        flightTimelineState = FlightTimelineReducer.reduce(
-            flightTimelineState,
-            if (append) FlightTimelineEvent.LoadMoreStarted else FlightTimelineEvent.LoadStarted
-        )
-        runCatching {
-            activeFlightApi.flightTimeline(
-                page = page,
-                size = flightTimelineState.pageSize,
-                year = activeFilter.year,
-                timeZoneId = activeFilter.timeZoneId,
-                airline = activeFilter.airline,
-                airport = activeFilter.airport,
-                status = activeFilter.status?.name
-            )
-        }
-            .onSuccess { timelinePage ->
-                flightTimelineState = FlightTimelineReducer.reduce(
-                    flightTimelineState,
-                    FlightTimelineEvent.PageLoaded(timelinePage, append = append)
-                )
-            }
-            .onFailure {
-                flightTimelineState = FlightTimelineReducer.reduce(
-                    flightTimelineState,
-                    FlightTimelineEvent.LoadFailed(latestStrings.text(UiText.FLIGHT_TIMELINE_ERROR), append = append)
                 )
             }
     }
@@ -510,7 +470,6 @@ fun App(
                     loadMyFlights()
                     loadDashboardSummary()
                     loadFlightStatistics()
-                    loadFlightTimeline()
                 }
                 .onFailure { error ->
                     val apiError = error as? ApiCallException
@@ -554,7 +513,6 @@ fun App(
             loadMyFlights()
             loadDashboardSummary()
             loadFlightStatistics()
-            loadFlightTimeline()
         }
     }
 
@@ -579,7 +537,6 @@ fun App(
                     loadMyFlights()
                     loadDashboardSummary()
                     loadFlightStatistics()
-                    loadFlightTimeline()
                 }
                 .onFailure { error ->
                     val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
@@ -606,7 +563,6 @@ fun App(
                     loadMyFlights()
                     loadDashboardSummary()
                     loadFlightStatistics()
-                    loadFlightTimeline()
                     state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CANCELLED), errorMessage = null)
                 }
                 .onFailure { error ->
@@ -638,7 +594,7 @@ fun App(
         readCache.load(OfflineReadCache.KEY_FLIGHT_STATISTICS, FlightStatisticsDto.serializer())?.let { cached ->
             flightStatsState = FlightStatisticsReducer.reduce(flightStatsState, FlightStatisticsEvent.LoadSucceeded(cached))
         }
-        flightTimelineState = FlightTimelineReducer.reduce(flightTimelineState, FlightTimelineEvent.AccountReset)
+        flightFilter = SavedFlightFilter()
         pendingMutations = emptyList()
         syncMessage = null
         // Independent requests run side by side; the Overview and Flights screens load their own extras when opened.
@@ -661,7 +617,6 @@ fun App(
                 launch { loadDashboardSummary() }
                 launch { loadFlightStatistics() }
             }
-            AppDestination.FLIGHTS -> loadFlightTimeline()
             else -> Unit
         }
     }
@@ -788,7 +743,7 @@ fun App(
                             onComplete = ::saveFlightCorrection, onCancel = ::cancelFlight,
                             onRemoved = {
                                 navigate(AppRoute.Flights)
-                                scope.launch { loadMyFlights(); loadDashboardSummary(); loadFlightStatistics(); loadFlightTimeline() }
+                                scope.launch { loadMyFlights(); loadDashboardSummary(); loadFlightStatistics() }
                             },
                             onCountriesChanged = { scope.launch { loadDashboardSummary() } }
                         )
@@ -908,42 +863,16 @@ fun App(
                     }
                 }
                 if (state.savedFlights.isNotEmpty()) {
+                    val countryOf = { iata: String -> airportsByIata[iata]?.countryName }
+                    val shown = flightFilter.apply(state.savedFlights, countryOf)
                     item { Text(strings.text(UiText.MY_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
-                    items(state.savedFlights, key = { it.id }) { flight ->
+                    item { FlightListFilterBar(state.savedFlights, flightFilter, countryOf, strings) { flightFilter = it } }
+                    if (flightFilter.hasActiveFilters) {
+                        item { Text(if (shown.isEmpty()) strings.text(UiText.FLIGHT_TIMELINE_EMPTY_FILTERED) else strings.text(UiText.FLIGHT_TIMELINE_COUNT_SUMMARY, shown.size, state.savedFlights.size), style = MaterialTheme.typography.labelMedium) }
+                    }
+                    items(shown, key = { it.id }) { flight ->
                         FlightListItem(flight, airportsByIata, strings) { navigate(AppRoute.FlightDetail(flight.id)) }
                     }
-                }
-                item {
-                    FlightTimelinePanel(
-                        uiState = flightTimelineState,
-                        strings = strings,
-                        onFilterChanged = { updatedFilter ->
-                            flightTimelineState = FlightTimelineReducer.reduce(
-                                flightTimelineState,
-                                FlightTimelineEvent.FilterChanged(updatedFilter)
-                            )
-                            scope.launch { loadFlightTimeline(page = 0, append = false, filterOverride = updatedFilter) }
-                        },
-                        onClearFilters = {
-                            flightTimelineState = FlightTimelineReducer.reduce(
-                                flightTimelineState,
-                                FlightTimelineEvent.FiltersCleared
-                            )
-                            scope.launch {
-                                loadFlightTimeline(
-                                    page = 0,
-                                    append = false,
-                                    filterOverride = flightTimelineState.filter
-                                )
-                            }
-                        },
-                        onLoadMore = {
-                            scope.launch { loadFlightTimeline(page = flightTimelineState.page + 1, append = true) }
-                        },
-                        onRetry = {
-                            scope.launch { loadFlightTimeline(page = 0, append = false) }
-                        }
-                    )
                 }
                 item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { pendingMutations = offlineOutbox.pending(); performOfflineSync() } }
                 item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }

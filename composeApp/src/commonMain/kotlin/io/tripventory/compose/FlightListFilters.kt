@@ -1,0 +1,99 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.domain.SavedFlightFilter
+import io.tripventory.shared.domain.SavedFlightOption
+
+/**
+ * Filters at the top of "My flights": free-text search plus year, airline, from, to, any airport, country, status and
+ * aircraft. They narrow the flights already on the device, so they work offline and need no request.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun FlightListFilterBar(
+    flights: List<SavedFlightOption>,
+    filter: SavedFlightFilter,
+    countryOf: (String) -> String?,
+    strings: UiStrings,
+    onChange: (SavedFlightFilter) -> Unit
+) {
+    val all = strings.text(UiText.FLIGHT_TIMELINE_FILTER_ALL)
+    val countries = remember(flights, countryOf) {
+        SavedFlightFilter.airports(flights).mapNotNull(countryOf).distinct().sorted()
+    }
+    androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().testTag("flight-filters")) {
+        OutlinedTextField(
+            value = filter.query,
+            onValueChange = { onChange(filter.copy(query = it)) },
+            label = { Text(strings.text(UiText.FLIGHT_FILTER_SEARCH)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("flight-filter-search")
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            FilterDropdown(strings.text(UiText.FLIGHT_TIMELINE_FILTER_YEAR), filter.year, SavedFlightFilter.years(flights), all, "flight-filter-year") { onChange(filter.copy(year = it)) }
+            FilterDropdown(strings.text(UiText.FLIGHT_TIMELINE_FILTER_AIRLINE), filter.airline, SavedFlightFilter.airlines(flights), all, "flight-filter-airline") { onChange(filter.copy(airline = it)) }
+            FilterDropdown(strings.text(UiText.FLIGHT_FILTER_FROM), filter.from, SavedFlightFilter.origins(flights), all, "flight-filter-from") { onChange(filter.copy(from = it)) }
+            FilterDropdown(strings.text(UiText.FLIGHT_FILTER_TO), filter.to, SavedFlightFilter.destinations(flights), all, "flight-filter-to") { onChange(filter.copy(to = it)) }
+            FilterDropdown(strings.text(UiText.FLIGHT_TIMELINE_FILTER_AIRPORT), filter.airport, SavedFlightFilter.airports(flights), all, "flight-filter-airport") { onChange(filter.copy(airport = it)) }
+            if (countries.isNotEmpty()) {
+                FilterDropdown(strings.text(UiText.FLIGHT_FILTER_COUNTRY), filter.country, countries, all, "flight-filter-country") { onChange(filter.copy(country = it)) }
+            }
+            FilterDropdown(strings.text(UiText.FLIGHT_TIMELINE_FILTER_STATUS), filter.status, SavedFlightFilter.statuses(flights), all, "flight-filter-status", label = { localizedFlightStatus(strings, it) }) { onChange(filter.copy(status = it)) }
+            if (SavedFlightFilter.aircraft(flights).isNotEmpty()) {
+                FilterDropdown(strings.text(UiText.FLIGHT_FILTER_AIRCRAFT), filter.aircraft, SavedFlightFilter.aircraft(flights), all, "flight-filter-aircraft") { onChange(filter.copy(aircraft = it)) }
+            }
+            if (filter.hasActiveFilters) {
+                TextButton(onClick = { onChange(SavedFlightFilter()) }, modifier = Modifier.testTag("flight-filter-clear")) {
+                    Text(strings.text(UiText.FLIGHT_TIMELINE_CLEAR_FILTERS))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun <T : Any> FilterDropdown(
+    name: String,
+    selected: T?,
+    options: List<T>,
+    allLabel: String,
+    testTag: String,
+    label: (T) -> String = { it.toString() },
+    onSelect: (T?) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = selected != null,
+            onClick = { expanded = true },
+            label = { Text("$name: ${selected?.let(label) ?: allLabel}") },
+            modifier = Modifier.testTag(testTag)
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            androidx.compose.foundation.text.selection.DisableSelection {
+                DropdownMenuItem(text = { Text(allLabel) }, onClick = { expanded = false; onSelect(null) })
+                options.forEach { option ->
+                    DropdownMenuItem(text = { Text(label(option)) }, onClick = { expanded = false; onSelect(option) })
+                }
+            }
+        }
+    }
+}
