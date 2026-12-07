@@ -510,6 +510,15 @@ fun App(
                         FlightCandidateCard(option, state.phase == FlightSearchPhase.SELECTING, strings) { controller.addFlight(option) }
                     }
                 }
+                item {
+                    FlightQualityInboxCard(
+                        api = activeFlightApi,
+                        refreshKey = state.savedFlights.size + pendingMutations.size,
+                        strings = strings,
+                        onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
+                        onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
+                    )
+                }
                 if (state.savedFlights.isNotEmpty()) {
                     val countryOf = { iata: String -> airportsByIata[iata]?.countryName }
                     val shown = flightFilter.apply(state.savedFlights, countryOf)

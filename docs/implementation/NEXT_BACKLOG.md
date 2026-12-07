@@ -87,10 +87,10 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Optimized large-file preview (cached airport lookups, single flight lookup query, batched row inserts) and verified 1,000-row CSV preview/commit, concurrent & repeated commits, idempotent review/reset, and CORS preflight in PostGIS integration tests (`FlightCsvImportIntegrationTest`) plus client unit tests (`CsvImportReviewLogicTest`).
 
 ### TV-040 - Flight data quality inbox
-**PLANNED**
-- Surface missing airports, impossible durations, ambiguous zones and unconfirmed imports.
-- Proposed corrections remain separate until user confirms; deterministic localized rule IDs.
-- Add resolve/dismiss lifecycle tests.
+**IMPLEMENTED (JVM/POSTGIS/WASM VERIFIED; FULL CI MATRIX PENDING PR)**
+- Deterministic flight data quality evaluator (`FlightQualityRuleEvaluator` in `:shared`) with stable rule IDs (`MISSING_AIRPORT`, `IMPOSSIBLE_DURATION`, `AMBIGUOUS_ZONE`, `UNCONFIRMED_IMPORT`), detail codes and proposed-correction codes localized across all 7 UI locales (`FlightQualityInboxLogic`, `FlightQualityInboxCard`, `docs/api/FLIGHT_DATA_QUALITY_INBOX.md`).
+- Persisted `flight_quality_issue` table (`V33__flight_data_quality_inbox.sql`) keeping `proposed_correction` separate from `flight_activity` until explicit user confirmation, with `GET /api/v1/flights/quality-inbox`, `POST .../resolve`, `POST .../dismiss`, and `POST .../reopen` endpoints (`FlightQualityInboxService`, `FlightQualityInboxController`).
+- Verified rule detection, separate proposed corrections, confirm/resolve with `MANUAL_USER` audit trail, resolve-without-applying, dismiss/reopen lifecycle, external-fix auto-resolution, invalid state transitions, user isolation and CORS preflight in PostGIS integration tests (`FlightQualityInboxIntegrationTest`), pure domain tests (`FlightQualityInboxTest`), and client/MockEngine tests (`FlightQualityInboxLogicTest`).
 
 ### TV-041 - Airline and aircraft reference enrichment
 **PLANNED**
