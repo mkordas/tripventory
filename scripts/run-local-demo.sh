@@ -39,6 +39,10 @@ WEB_PORT=8080     # fixed: the local profile's CORS allows http://127.0.0.1:8080
 MICROMAMBA_VERSION="${MICROMAMBA_VERSION:-latest}"
 mkdir -p "$HOME_DIR/bin" "$LOG_DIR"
 
+# Never fail silently: name the line and command that stopped the script.
+trap 'printf "\nERROR: line %s failed (exit %s): %s\n" "$LINENO" "$?" "$BASH_COMMAND" >&2' ERR
+set -o errtrace
+
 say() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -94,13 +98,19 @@ fi
 if (( ${#need_packages[@]} > 0 )); then
   say "Installing ${need_packages[*]} into .local/demo (one-time, no admin rights needed)"
   if [[ ! -x "$MM_BIN" ]]; then
-    curl -fsSL "https://micro.mamba.pm/api/micromamba/$(platform)/$MICROMAMBA_VERSION" | tar -xj -C "$HOME_DIR" bin/micromamba
+    MM_ARCHIVE="$HOME_DIR/micromamba.tar.bz2"
+    echo "Downloading micromamba ($(platform))..."
+    curl -fL --progress-bar -o "$MM_ARCHIVE" "https://micro.mamba.pm/api/micromamba/$(platform)/$MICROMAMBA_VERSION"
+    tar -xjf "$MM_ARCHIVE" -C "$HOME_DIR" bin/micromamba
+    rm -f "$MM_ARCHIVE"
+    [[ -x "$MM_BIN" ]] || die "micromamba was not unpacked to $MM_BIN"
   fi
+  echo "micromamba $("$MM_BIN" --version)"
   export MAMBA_ROOT_PREFIX="$HOME_DIR/mamba"
   if [[ -d "$ENV_DIR/conda-meta" ]]; then
-    "$MM_BIN" install -y -q -p "$ENV_DIR" -c conda-forge "${need_packages[@]}"
+    "$MM_BIN" install -y -p "$ENV_DIR" -c conda-forge "${need_packages[@]}"
   else
-    "$MM_BIN" create -y -q -p "$ENV_DIR" -c conda-forge "${need_packages[@]}"
+    "$MM_BIN" create -y -p "$ENV_DIR" -c conda-forge "${need_packages[@]}"
   fi
 fi
 
