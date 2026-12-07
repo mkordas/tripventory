@@ -12,7 +12,7 @@ class FlightRouteHitTestTest {
     private val coords = mapOf("KRK" to GeoCoordinate(50.07, 19.78), "JFK" to GeoCoordinate(40.64, -73.78))
     private val map = FlightRouteMapBuilder.build(
         listOf(FlightRouteInput("COMPLETED", "KRK", "JFK")),
-        labelOf = { if (it == "KRK") "Kraków · John Paul II" else null }
+        labelOf = { if (it == "KRK") "John Paul II" else null }
     ) { coords[it] }
     private val w = 1000f
     private val h = 1000f / WorldMapProjection.ASPECT_RATIO.toFloat()
@@ -30,7 +30,7 @@ class FlightRouteHitTestTest {
 
     @Test
     fun labelsAreKeptOnlyForDrawnAirports() {
-        assertEquals(mapOf("KRK" to "Kraków · John Paul II"), map.airportLabels)
+        assertEquals(mapOf("KRK" to "John Paul II"), map.airportLabels)
     }
 
     @Test

@@ -25,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import io.tripventory.shared.flight.FlightRoute
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
 import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.flight.FlightRoute
 
 /**
  * Interactive, 100% offline world atlas rendered with Compose Canvas from bundled
@@ -90,6 +90,7 @@ internal fun CountryMapPicker(
     var panX by remember { mutableFloatStateOf(0f) }
     var panY by remember { mutableFloatStateOf(0f) }
     var tappedRoute by remember(flightRoutes) { mutableStateOf<FlightRoute?>(null) }
+    LaunchedEffect(zoom, panX, panY, selectedCountryId) { tappedRoute = null }
 
     val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -161,7 +162,6 @@ internal fun CountryMapPicker(
                                     FlightRouteHitTest.nearest(it, mapX, mapY, size.width.toFloat(), size.height.toFloat(), 8.dp.toPx() / zoom)
                                 }
                                 tappedRoute = route
-                                if (route != null) return@detectTapGestures
                                 val marker = countries.asSequence()
                                     .filter {
                                         WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&

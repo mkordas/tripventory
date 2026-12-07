@@ -37,14 +37,16 @@ internal fun rememberFlightRouteMap(
 ): FlightRouteMap? {
     var routeMap by remember { mutableStateOf<FlightRouteMap?>(null) }
     LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
-        val all = catalogue.all()
-        val labels = all.associate { a ->
-            a.iataCode.uppercase() to listOfNotNull(a.cityName?.takeIf { it.isNotBlank() }, a.name).distinct().joinToString(" · ")
-        }
-        val coordinates = all.mapNotNull { a ->
+        // One entry per IATA code; an active airport wins over a closed one that used the same code.
+        val byIata = catalogue.all()
+            .filter { it.iataCode.isNotBlank() }
+            .groupBy { it.iataCode.trim().uppercase() }
+            .mapValues { (_, entries) -> entries.firstOrNull { it.lifecycleStatus != "CLOSED" } ?: entries.first() }
+        val labels = byIata.mapValues { (_, a) -> a.name }
+        val coordinates = byIata.mapNotNull { (iata, a) ->
             val lat = a.latitude ?: return@mapNotNull null
             val lon = a.longitude ?: return@mapNotNull null
-            runCatching { a.iataCode.uppercase() to GeoCoordinate(lat, lon) }.getOrNull()
+            runCatching { iata to GeoCoordinate(lat, lon) }.getOrNull()
         }.toMap()
         val synced = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
             .map { FlightRouteInput(it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata) }
