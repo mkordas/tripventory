@@ -6,12 +6,15 @@ import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.dashboard.application.OverviewStatsService
+import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -64,5 +67,15 @@ class OverviewStatsIntegrationTest {
         assertEquals(2, y2020.flights)
         assertTrue(y2020.visitedCountries <= all.visitedCountries)
         assertEquals(0, stats.stats(userId, "UTC", 2018, "en").flights)
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_overview_stats_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
     }
 }

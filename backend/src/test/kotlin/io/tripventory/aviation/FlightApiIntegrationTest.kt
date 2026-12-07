@@ -854,7 +854,8 @@ class FlightApiIntegrationTest {
             "UN_MEMBER_STATE", "UN_OBSERVER_STATE", "SOVEREIGN_STATE", "ISO_3166_1_ENTITY",
             "UK_CONSTITUENT_COUNTRY", "ISO_EXPANDED", "DEPENDENT_TERRITORY", "DE_FACTO_ENTITY",
             "DISPUTED_AREA", "SPECIAL_AREA", "CROWN_DEPENDENCY", "ASSOCIATED_STATE",
-            "SPECIAL_ADMINISTRATIVE_REGION"
+            "SPECIAL_ADMINISTRATIVE_REGION", "DE_FACTO_KOSOVO", "DE_FACTO_NORTHERN_CYPRUS", "DE_FACTO_CAUCASUS",
+            "DE_FACTO_TAIWAN", "DE_FACTO_TRANSNISTRIA", "DE_FACTO_SOMALILAND"
         )
         countryCatalogService.updateIncludedCategories(demoUser, setOf("DE_FACTO_ENTITY"), null, "en")
         val progress = countryCatalogService.progress(demoUser, "en")
