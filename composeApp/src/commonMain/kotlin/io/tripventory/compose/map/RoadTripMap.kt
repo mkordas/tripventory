@@ -59,9 +59,15 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
     val ring = MaterialTheme.colorScheme.surface
     val thinned = remember(track) { thinTrack(track) }
     // One continuous line even when the trip crosses the antimeridian: longitudes run past ±180 and a second copy of the land is drawn there.
-    val unwrapped = remember(stops, thinned) { unwrapLongitudes(stops.map { it.coordinate } + thinned) }
-    val unwrappedStops = remember(unwrapped, stops) { stops.indices.map { unwrapped[it] } }
-    val unwrappedTrack = remember(unwrapped, stops) { unwrapped.drop(stops.size) }
+    val unwrappedStops = remember(stops) { unwrapLongitudes(stops.map { it.coordinate }) }
+    val unwrappedTrack = remember(unwrappedStops, thinned) {
+        val own = unwrapLongitudes(thinned)
+        // Put the track on the same turn of the world as the stops.
+        val turns = if (own.isEmpty() || unwrappedStops.isEmpty()) 0.0
+        else kotlin.math.round((unwrappedStops.map { it.longitude }.average() - own.map { it.longitude }.average()) / 360.0) * 360.0
+        own.map { it.copy(longitude = it.longitude + turns) }
+    }
+    val unwrapped = remember(unwrappedStops, unwrappedTrack) { unwrappedStops + unwrappedTrack }
     androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(modifier.fillMaxWidth()) {
         val height = (maxWidth * 0.62f).coerceIn(220.dp, 380.dp)
         val density = LocalDensity.current

@@ -486,7 +486,7 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                          WHERE replaced.geo_entity_id = e.id AND replaced.category_code IN ($placeholders)
                     )
                     AND (unit.iso_3166_1_alpha2 IS DISTINCT FROM 'EH' OR ? = TRUE OR visit.origin_entity_type <> 'CITY')
-                  ORDER BY e.id, visit.visited_on ASC NULLS LAST, visit.source_rank ASC,
+                  ORDER BY e.id, (visit.source_rank = 0 AND visit.visited_on IS NULL) DESC, visit.visited_on ASC NULLS LAST, visit.source_rank ASC,
                            visit.source_created_at ASC NULLS LAST, visit.source_id ASC NULLS LAST""".trimIndent(),
             { rs, _ ->
                 Winner(
