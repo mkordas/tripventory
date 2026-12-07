@@ -33,7 +33,7 @@ class PlaceController(private val jdbc: JdbcTemplate) {
                                    n.is_preferred_name DESC, n.name_type, n.name
                           LIMIT 1), e.canonical_name) AS display_name,
                       e.lifecycle_status,
-                      ST_X(g.geom) AS longitude, ST_Y(g.geom) AS latitude,
+                      ST_X(ST_PointOnSurface(g.geom)) AS longitude, ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
                       (SELECT string_agg(country_label, ', ' ORDER BY country_label)
                          FROM (
                            SELECT DISTINCT COALESCE(

@@ -475,8 +475,8 @@ class RoadTripService(
                                    AND country.entity_type = 'TERRITORIAL_UNIT'
                                    AND unit_detail.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
                                    AND unit_detail.iso_3166_1_alpha2 IS NOT NULL), ARRAY[]::text[]) AS country_codes,
-                      (SELECT ST_Y(g.geom) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS latitude,
-                      (SELECT ST_X(g.geom) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS longitude
+                      (SELECT ST_Y(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS latitude,
+                      (SELECT ST_X(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS longitude
                  FROM road_trip_city_stop s JOIN geo_entity e ON e.id = s.city_geo_entity_id
                  LEFT JOIN LATERAL (
                     SELECT n.name FROM geo_entity_name n
@@ -549,9 +549,9 @@ class RoadTripService(
         stops.drop(1).forEach { stop ->
             val straightLineKm = jdbc.query(
                 """SELECT 2.0 * 6371.0088 * asin(sqrt(least(1.0,
-                           power(sin(radians(ST_Y(b.geom) - ST_Y(a.geom)) / 2.0), 2) +
-                           cos(radians(ST_Y(a.geom))) * cos(radians(ST_Y(b.geom))) *
-                           power(sin(radians(ST_X(b.geom) - ST_X(a.geom)) / 2.0), 2))))
+                           power(sin(radians(ST_Y(ST_PointOnSurface(b.geom)) - ST_Y(ST_PointOnSurface(a.geom))) / 2.0), 2) +
+                           cos(radians(ST_Y(ST_PointOnSurface(a.geom)))) * cos(radians(ST_Y(ST_PointOnSurface(b.geom)))) *
+                           power(sin(radians(ST_X(ST_PointOnSurface(b.geom)) - ST_X(ST_PointOnSurface(a.geom))) / 2.0), 2))))
                      FROM road_trip_city_stop current
                      JOIN geo_entity_geometry b ON b.geo_entity_id = current.city_geo_entity_id AND b.geometry_role = 'PRIMARY'
                      JOIN road_trip_city_stop previous ON previous.road_trip_id = current.road_trip_id AND previous.ordinal = current.ordinal - 1

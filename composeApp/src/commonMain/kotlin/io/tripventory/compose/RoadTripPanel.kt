@@ -602,6 +602,8 @@ fun RoadTripPanel(
                     placeholder = { Text(strings.text(UiText.CITY_ORDER_HELP)) }, singleLine = true
                 )
                 cityOptions.forEach { place ->
+                    // Live preview: how far this place is from the last one on the route.
+                    val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it, place)).legsKm.firstOrNull() }
                     OutlinedButton(
                         onClick = {
                             selectedCities += place
@@ -609,7 +611,7 @@ fun RoadTripPanel(
                             cityOptions = emptyList()
                             autosavePastTrip()
                         }, modifier = Modifier.fillMaxWidth()
-                    ) { Text("+ ${place.name}${place.countryName?.let { " · $it" } ?: ""}") }
+                    ) { Text("+ ${place.name}${place.countryName?.let { " · $it" } ?: ""}" + (previewKm?.let { " · +${strings.decimal(it, 0)} km" } ?: "")) }
                 }
                 if (selectedCities.isNotEmpty()) {
                     Text(strings.text(UiText.STOP_ORDER), fontWeight = FontWeight.SemiBold)
