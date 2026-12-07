@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.CountryMapPicker
+import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
@@ -168,7 +169,7 @@ internal fun OverviewTravelCard(
                 selectedCountryId = selectedId,
                 description = strings.text(UiText.GM_TITLE),
                 includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in included,
-                includeIsoExpanded = "ISO_EXPANDED" in included,
+                isoExpandedGroups = WorldMapData.isoExpandedGroups(included),
                 includeDisputedOverlays = included.any { it.startsWith("DE_FACTO") } || "DISPUTED_AREA" in included,
                 includedCategoryCodes = included,
                 flightRoutes = routes?.takeIf { it.routes.isNotEmpty() },

@@ -79,6 +79,15 @@ class WorldMapDataTest {
     }
 
     @Test
+    fun `ISO Expanded groups split only the chosen composite entities`() {
+        val keys = WorldMapData.visibleRings(expandedGroups = setOf("SJ")).mapTo(hashSetOf()) { it.countryKey }
+        assertTrue("SJM" !in keys && "SVALBARD" in keys && "JAN_MAYEN" in keys)
+        assertTrue("BES" in keys && "BONAIRE" !in keys && "GGY" in keys && "SHN" in keys)
+        assertEquals("SVALBARD", WorldMapData.countryAt(15.60, 78.20, expandedGroups = setOf("SJ")))
+        assertEquals(setOf("BQ", "SH"), WorldMapData.isoExpandedGroups(setOf("ISO_EXPANDED_BQ", "ISO_EXPANDED_SH", "UN_MEMBER_STATE")))
+    }
+
+    @Test
     fun `binary decoder rejects invalid header or truncated payloads`() {
         assertFailsWith<IllegalArgumentException> {
             WorldMapData.decodeBinary(byteArrayOf(0, 1, 2, 3, 0, 0))
