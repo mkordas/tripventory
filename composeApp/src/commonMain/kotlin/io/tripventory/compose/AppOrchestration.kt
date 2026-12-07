@@ -1,28 +1,6 @@
 package io.tripventory.compose
 
-import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.SyncSummary
-
-internal enum class AppDestination(val labelKey: String) {
-    OVERVIEW(UiText.NAV_OVERVIEW),
-    FLIGHTS(UiText.NAV_FLIGHTS),
-    ROAD_TRIPS(UiText.NAV_ROAD_TRIPS),
-    PLACES(UiText.NAV_PLACES);
-}
-
-internal fun AppDestination.route(): AppRoute = when (this) {
-    AppDestination.OVERVIEW -> AppRoute.Overview
-    AppDestination.FLIGHTS -> AppRoute.Flights
-    AppDestination.ROAD_TRIPS -> AppRoute.RoadTrips
-    AppDestination.PLACES -> AppRoute.Places()
-}
-
-internal fun AppRoute.destination(): AppDestination = when (this) {
-    AppRoute.Overview -> AppDestination.OVERVIEW
-    AppRoute.Flights, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
-    AppRoute.RoadTrips -> AppDestination.ROAD_TRIPS
-    is AppRoute.Places -> AppDestination.PLACES
-}
 
 /** The account-scoped server reads the shell keeps fresh. */
 internal enum class AppLoad { FLIGHTS, DASHBOARD, STATISTICS }
