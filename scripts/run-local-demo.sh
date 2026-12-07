@@ -90,7 +90,7 @@ system_java_ok() {
 
 need_packages=()
 [[ -x "$ENV_DIR/bin/postgres" && -f "$(ls "$ENV_DIR"/share/extension/postgis.control "$ENV_DIR"/share/postgresql/extension/postgis.control 2>/dev/null | head -n1)" ]] \
-  || need_packages+=("postgresql=17" "postgis")
+  || need_packages+=("postgresql=18" "postgis")
 if ! system_java_ok && [[ ! -x "$ENV_DIR/bin/jwebserver" ]]; then
   need_packages+=("openjdk=21")
 fi
