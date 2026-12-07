@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.runtime.Composable
 import platform.Foundation.NSString
+import platform.Foundation.create
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
@@ -10,6 +11,7 @@ import platform.Foundation.dataUsingEncoding
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
+import platform.UIKit.popoverPresentationController
 import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
 import kotlinx.cinterop.ExperimentalForeignApi
