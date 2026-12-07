@@ -1,5 +1,6 @@
 package io.tripventory.compose.map
 
+import io.tripventory.compose.countries.CountryCategorySelection
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -59,13 +60,13 @@ internal fun CountryMapPicker(
     countries: List<CountryItemDto>,
     selectedCountryId: String?,
     description: String,
-    includeUkConstituents: Boolean = false,
-    isoExpandedGroups: Set<String> = emptySet(),
-    includeDisputedOverlays: Boolean = false,
-    includedCategoryCodes: Set<String> = emptySet(),
+    selection: CountryCategorySelection = CountryCategorySelection(emptySet()),
     flightRoutes: io.tripventory.shared.flight.FlightRouteMap? = null,
     onSelect: (CountryItemDto) -> Unit
 ) {
+    val includeUkConstituents = selection.includeUkConstituents
+    val isoExpandedGroups = selection.isoExpandedGroups
+    val includeDisputedOverlays = selection.includeDisputedOverlays
     val routePalette = rememberFlightRoutePalette()
     val strings = LocalUiStrings.current
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
@@ -118,8 +119,8 @@ internal fun CountryMapPicker(
     val countryByKey = remember(countries) { countries.associateBy { it.mapKey } }
 
     // Evaluated once per data change, not once per territory per drawn frame.
-    val countedByKey = remember(countries, includedCategoryCodes) {
-        countries.associate { it.mapKey to (includedCategoryCodes.isEmpty() || it.counts(includedCategoryCodes)) }
+    val countedByKey = remember(countries, selection) {
+        countries.associate { it.mapKey to selection.isCounted(it) }
     }
     fun isCounted(item: CountryItemDto?): Boolean = item == null || countedByKey[item.mapKey] != false
     val markerItems = remember(countries, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays) {

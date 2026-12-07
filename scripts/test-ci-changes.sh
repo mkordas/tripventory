@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Table test for scripts/ci-changes.sh. Each case: name | expected "jvm web android ios" | newline-separated files.
+# Written before the script; run it locally and in CI (the `changes` job).
+set -u
+root="$(cd "$(dirname "$0")/.." && pwd)"
+fail=0
+
+run_case() { # name expected files
+  local name="$1" expected="$2" files="$3" out got
+  out="$(printf '%s' "$files" | bash "$root/scripts/ci-changes.sh" --stdin)" || { echo "FAIL $name: script error"; fail=1; return; }
+  got="$(printf '%s\n' "$out" | sed -E 's/^[a-z]+=//' | paste -sd' ' -)"
+  keys="$(printf '%s\n' "$out" | sed -E 's/=.*//' | paste -sd' ' -)"
+  if [ "$keys" != "jvm web android ios" ]; then echo "FAIL $name: keys '$keys'"; fail=1; return; fi
+  if [ "$got" = "$expected" ]; then echo "ok   $name"; else echo "FAIL $name: expected '$expected' got '$got'"; fail=1; fi
+}
+
+#        name                 jvm   web   android ios
+run_case "empty diff"         "false false false false" ""
+run_case "docs only"          "false false false false" $'docs/architecture/REFACTOR_PLAN.md\nREADME.md\nAGENTS.md\n.github/PULL_REQUEST_TEMPLATE.md'
+run_case "nested markdown"    "false false false false" $'backend/README.md'
+run_case "backend"            "true true false false"   $'backend/src/main/kotlin/A.kt'
+run_case "backend resource"   "true true false false"   $'backend/src/main/resources/catalogue/x.tsv'
+run_case "shared"             "true true true true"     $'shared/src/commonMain/kotlin/A.kt'
+run_case "compose common"     "true true true true"     $'composeApp/src/commonMain/kotlin/App.kt'
+run_case "compose resources"  "true true true true"     $'composeApp/src/commonMain/composeResources/files/x.bin'
+run_case "androidMain"        "true false true false"   $'composeApp/src/androidMain/kotlin/A.kt'
+run_case "androidApp"         "true false true false"   $'androidApp/src/main/AndroidManifest.xml'
+run_case "iosMain"            "true false false true"   $'composeApp/src/iosMain/kotlin/A.kt'
+run_case "iosApp"             "true false false true"   $'iosApp/Tripventory/App.swift'
+run_case "wasmJsMain"         "true true false false"   $'composeApp/src/wasmJsMain/kotlin/A.kt'
+run_case "e2eTest"            "true true false false"   $'e2eTest/src/test/kotlin/A.kt'
+run_case "module gradle.kts"  "true true true true"     $'backend/build.gradle.kts'
+run_case "settings gradle"    "true true true true"     $'settings.gradle.kts'
+run_case "version catalog"    "true true true true"     $'gradle/libs.versions.toml'
+run_case "workflow edit"      "true true true true"     $'.github/workflows/ci.yml'
+run_case "scripts edit"       "true true true true"     $'scripts/check.sh'
+run_case "unknown path"       "true true true true"     $'gradle.properties'
+run_case "docs + backend"     "true true false false"   $'docs/x.md\nbackend/src/A.kt'
+run_case "android + ios"      "true false true true"    $'composeApp/src/androidMain/A.kt\niosApp/B.swift'
+run_case "android + web"      "true true true false"    $'androidApp/A.kt\ne2eTest/B.kt'
+run_case "docs + workflow"    "true true true true"     $'docs/x.md\n.github/workflows/ci.yml'
+run_case "path with spaces"   "true false true false"   $'androidApp/src/My File.kt'
+
+# Real git: rename (old and new path both count), empty diff, docs-only, three-dot base.
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+git_run() { git -C "$tmp" -c user.email=t@example.invalid -c user.name=t -c commit.gpgsign=false "$@"; }
+git_run init -q -b main
+mkdir -p "$tmp/docs" "$tmp/composeApp/src/androidMain" "$tmp/composeApp/src/commonMain"
+echo a > "$tmp/docs/a.md"; echo b > "$tmp/composeApp/src/androidMain/B.kt"
+git_run add -A; git_run commit -q -m base
+base="$(git_run rev-parse HEAD)"
+
+check_git() { # name expected
+  local out got
+  out="$(cd "$tmp" && bash "$root/scripts/ci-changes.sh" "$base")" || { echo "FAIL $1: script error"; fail=1; return; }
+  got="$(printf '%s\n' "$out" | sed -E 's/^[a-z]+=//' | paste -sd' ' -)"
+  if [ "$got" = "$2" ]; then echo "ok   $1"; else echo "FAIL $1: expected '$2' got '$got'"; fail=1; fi
+}
+check_git "git: empty diff" "false false false false"
+echo more >> "$tmp/docs/a.md"; git_run commit -qam docs
+check_git "git: docs only" "false false false false"
+git_run mv composeApp/src/androidMain/B.kt composeApp/src/commonMain/B.kt; git_run commit -qm rename
+check_git "git: rename android->common" "true true true true"
+git_run checkout -q -b side "$base"; git_run mv docs/a.md docs/c.md; git_run commit -qm docrename
+git_run checkout -q main; git_run reset -q --hard "$base"; git_run merge -q --ff-only side 2>/dev/null
+check_git "git: docs rename" "false false false false"
+
+[ "$fail" -eq 0 ] && echo "all ci-changes cases passed" || { echo "ci-changes tests FAILED" >&2; exit 1; }

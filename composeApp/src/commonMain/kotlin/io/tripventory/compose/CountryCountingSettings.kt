@@ -31,6 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.countries.CountryCategoryCodes
+import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.shared.api.CountryCategoryProgressDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
@@ -47,20 +49,47 @@ private data class ExpansionOption(
 )
 
 private val EXPANSION_TREE = listOf(
-    ExpansionOption(code = "UN_OBSERVER_STATE"),
-    ExpansionOption(code = "DE_FACTO_KOSOVO", indented = true, deFacto = true),
-    ExpansionOption(code = "DE_FACTO_NORTHERN_CYPRUS", indented = true),
-    ExpansionOption(code = "DE_FACTO_CAUCASUS", indented = true),
-    ExpansionOption(code = "DE_FACTO_TAIWAN", indented = true),
-    ExpansionOption(code = "DE_FACTO_TRANSNISTRIA", indented = true),
-    ExpansionOption(code = "DE_FACTO_SOMALILAND", indented = true),
-    ExpansionOption(code = "ISO_3166_1_ENTITY"),
-    ExpansionOption(code = "ISO_EXPANDED", indented = true),
-    ExpansionOption(code = "UK_CONSTITUENT_COUNTRY")
+    ExpansionOption(code = CountryCategoryCodes.UN_OBSERVER_STATE),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_KOSOVO, indented = true, deFacto = true),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_NORTHERN_CYPRUS, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_CAUCASUS, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_TAIWAN, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_TRANSNISTRIA, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_SOMALILAND, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.ISO_3166_1_ENTITY),
+    ExpansionOption(code = CountryCategoryCodes.ISO_EXPANDED, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.UK_CONSTITUENT_COUNTRY)
 )
 
 /** The ISO Expanded groups that the single "ISO Expanded" row switches together (+7) or one by one (the + button). */
 private val ISO_EXPANDED_GROUP_CODES = listOf("ISO_EXPANDED_BQ", "ISO_EXPANDED_GG", "ISO_EXPANDED_SH", "ISO_EXPANDED_SJ")
+
+/** Keeps only selectable tree codes and always adds the UN member base category. */
+internal fun normalizedPreferenceCodes(includedCodes: List<String>): List<String> {
+    val allowedTreeCodes = EXPANSION_TREE.mapTo(hashSetOf()) { it.code } + ISO_EXPANDED_GROUP_CODES + CountryCategoryCodes.UN_MEMBER_STATE
+    return (includedCodes.filter { it in allowedTreeCodes } + CountryCategoryCodes.UN_MEMBER_STATE).distinct()
+}
+
+/** Optimistic progress shown while [dto] is queued offline; fields [dto] leaves null keep their current value. */
+internal fun CountryProgressDto.withPendingPreferences(
+    normalizedCodes: List<String>,
+    dto: UpdateCountryCategoryPreferencesDto
+): CountryProgressDto {
+    val nextSet = normalizedCodes.toSet()
+    val updatedCategories = categoryProgress.map { it.copy(included = it.code in nextSet) }
+    val nextVisitedCount = countries
+        .filter { it.visited && it.counts(nextSet) }
+        .distinctBy { it.geoEntityId }
+        .size
+    return copy(
+        visitedCount = nextVisitedCount,
+        categoryProgress = updatedCategories,
+        countWesternSaharaCityVisits = dto.countWesternSaharaCityVisits ?: countWesternSaharaCityVisits,
+        countIntegralOverseasInSovereign = dto.countIntegralOverseasInSovereign ?: countIntegralOverseasInSovereign,
+        transitThresholdMinutes = dto.transitThresholdMinutes ?: transitThresholdMinutes,
+        allowManualCountryMarking = dto.allowManualCountryMarking ?: allowManualCountryMarking
+    )
+}
 
 /**
  * Non-overlapping, additive country-counting tree rendered inside User Options.
@@ -99,8 +128,7 @@ internal fun CountryCountingPreferencesSection(
         transitMinutes: Int? = null,
         allowManual: Boolean? = null
     ) {
-        val allowedTreeCodes = EXPANSION_TREE.mapTo(hashSetOf()) { it.code } + ISO_EXPANDED_GROUP_CODES + "UN_MEMBER_STATE"
-        val normalizedCodes = (includedCodes.filter { it in allowedTreeCodes } + "UN_MEMBER_STATE").distinct()
+        val normalizedCodes = normalizedPreferenceCodes(includedCodes)
         val dto = UpdateCountryCategoryPreferencesDto(
             includedCategoryCodes = normalizedCodes,
             countWesternSaharaCityVisits = westernSaharaCityVisits,
@@ -118,24 +146,10 @@ internal fun CountryCountingPreferencesSection(
                     onPreferencesUpdated()
                 }
                 .onFailure { error ->
-                    val statusCode = (error as? ApiCallException)?.statusCode
-                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                    val retryable = isRetryableForOffline(error)
                     val current = progress
                     if (retryable && current != null) {
-                        val nextSet = normalizedCodes.toSet()
-                        val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
-                        val nextVisitedCount = current.countries
-                            .filter { it.visited && it.counts(nextSet) }
-                            .distinctBy { it.geoEntityId }
-                            .size
-                        val optimistic = current.copy(
-                            visitedCount = nextVisitedCount,
-                            categoryProgress = updatedCategories,
-                            countWesternSaharaCityVisits = westernSaharaCityVisits ?: current.countWesternSaharaCityVisits,
-                            countIntegralOverseasInSovereign = integralOverseasInSovereign ?: current.countIntegralOverseasInSovereign,
-                            transitThresholdMinutes = transitMinutes ?: current.transitThresholdMinutes,
-                            allowManualCountryMarking = allowManual ?: current.allowManualCountryMarking
-                        )
+                        val optimistic = current.withPendingPreferences(normalizedCodes, dto)
                         progress = optimistic
                         readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
                         runCatching {
@@ -166,12 +180,12 @@ internal fun CountryCountingPreferencesSection(
         } else {
             val byCode = current.categoryProgress.associateBy { it.code }
             val activeCodes = remember(current) {
-                (current.categoryProgress.filter { it.included }.map { it.code } + "UN_MEMBER_STATE").toSet()
+                CountryCategorySelection.fromProgress(current).includedCodes + CountryCategoryCodes.UN_MEMBER_STATE
             }
             val totalTargetCount = remember(current, activeCodes) {
                 current.countries.count { item -> item.categoryCodes.any { it in activeCodes } }
             }
-            val baseCategory = byCode["UN_MEMBER_STATE"]
+            val baseCategory = byCode[CountryCategoryCodes.UN_MEMBER_STATE]
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -273,7 +287,7 @@ internal fun CountryCountingPreferencesSection(
                     Checkbox(
                         checked = category.included,
                         onCheckedChange = { checked ->
-                            val next = (activeCodes.let { if (checked) it + node.code else it - node.code } + "UN_MEMBER_STATE")
+                            val next = (activeCodes.let { if (checked) it + node.code else it - node.code } + CountryCategoryCodes.UN_MEMBER_STATE)
                                 .toList()
                             updatePreferences(
                                 includedCodes = next,
