@@ -1575,7 +1575,8 @@ TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         assertFalse(utcJson["partialAirDistance"].asBoolean())
         assertEquals(2, utcJson["visitedPlaces"].asInt())
         assertEquals(countryCatalogService.progress(demoUser, null).visitedCount, utcJson["visitedCountries"].asInt())
-        assertEquals(2, utcJson["visitedCountries"].asInt())
+        // Poland and Germany from the road trip stops, France from the last landing (a country is derived from stays after landing).
+        assertEquals(3, utcJson["visitedCountries"].asInt())
         assertEquals(2, utcJson["totalRoadTrips"].asInt())
         assertEquals(1, utcJson["completedRoadTrips"].asInt())
         assertEquals(1, utcJson["activeRecordings"].asInt())

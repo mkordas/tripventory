@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
@@ -329,11 +330,13 @@ fun RoadTripPanel(
                             expanded = travelModeMenuExpanded,
                             onDismissRequest = { travelModeMenuExpanded = false }
                         ) {
+                            DisableSelection {
                             TravelMode.entries.forEach { option ->
                                 DropdownMenuItem(
                                     text = { Text(localizedTravelMode(strings, option)) },
                                     onClick = { travelMode = option; travelModeMenuExpanded = false; if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = option) }
                                 )
+                            }
                             }
                         }
                     }
