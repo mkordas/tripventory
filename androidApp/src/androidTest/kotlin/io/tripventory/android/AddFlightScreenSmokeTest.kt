@@ -26,7 +26,7 @@ class AddFlightScreenSmokeTest {
         // Overview is the default screen (TV-101); the add-flight form opens from the global button.
         composeRule.onNodeWithTag("global-add-flight").performClick()
         composeRule.onNodeWithText("Add a flight").assertIsDisplayed()
-        composeRule.onNodeWithText("Origin airport").fetchSemanticsNode()
+        composeRule.onNodeWithText("Origin airport", substring = true).fetchSemanticsNode()
         composeRule.onNodeWithText("Departure date").fetchSemanticsNode()
         composeRule.onNodeWithTag("origin-airport-field").performTextInput("KRK")
         composeRule.onNodeWithText("Destination airport").fetchSemanticsNode()

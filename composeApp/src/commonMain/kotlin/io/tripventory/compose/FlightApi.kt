@@ -35,6 +35,7 @@ import io.tripventory.shared.api.FlightLandingDto
 import io.tripventory.shared.api.FlightCountryImpactDto
 import io.tripventory.shared.api.FlightStayOverrideRequestDto
 import io.tripventory.shared.api.FlightCorrectionHistoryEntryDto
+import io.tripventory.shared.api.FlightNumberSearchRequest
 import io.tripventory.shared.api.FlightSearchRequest
 import io.tripventory.shared.api.FlightStatisticsDto
 import io.tripventory.shared.api.FlightTimelinePageDto
@@ -47,6 +48,9 @@ interface FlightApi {
     suspend fun airportSnapshot(knownVersion: String?): AirportSnapshotFetch =
         throw UnsupportedOperationException("Airport snapshot is not supported by this FlightApi")
     suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto>
+    /** Real schedule lookup by flight number and date; no destination needed. */
+    suspend fun searchFlightsByNumber(request: FlightNumberSearchRequest): List<FlightCandidateDto> =
+        throw UnsupportedOperationException("Flight number search is not supported by this FlightApi")
     suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto
     suspend fun myFlights(): List<FlightActivityDto>
     suspend fun flightTimeline(
@@ -124,6 +128,15 @@ class KtorFlightApi(
             // expectSuccess turns every 3xx into an exception; 304 is the normal "unchanged" answer here.
             if (error.response.status == HttpStatusCode.NotModified) AirportSnapshotFetch.NotModified else throw error
         }
+    }
+
+    override suspend fun searchFlightsByNumber(request: FlightNumberSearchRequest): List<FlightCandidateDto> = call { token ->
+        http.post("$baseUrl/api/v1/flights/search-by-number") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            header(HttpHeaders.AcceptLanguage, languageTag)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
     }
 
     override suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto> = call { token ->

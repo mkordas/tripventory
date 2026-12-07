@@ -80,6 +80,28 @@ class FlightSearchServiceTest {
         assertTrue(!provider.searched)
     }
 
+    @Test
+    fun `flight number search normalises the number, keeps only the requested local date and fails closed without a provider`() {
+        val onDate = candidate("a", "TV1001", "KRK", "FRA", "2027-06-15T06:30:00", "2027-06-15T08:05:00")
+        val otherDay = candidate("b", "TV1001", "KRK", "FRA", "2027-06-16T06:30:00", "2027-06-16T08:05:00")
+        val seen = mutableListOf<String>()
+        val provider = object : FlightSearchProvider {
+            override val providerCode = "TEST"
+            override fun search(criteria: FlightSearchCriteria) = emptyList<FlightCandidate>()
+            override fun resolve(candidateId: String): FlightCandidate? = null
+            override fun searchByNumber(flightNumber: String, date: LocalDate): List<FlightCandidate> {
+                seen += flightNumber
+                return listOf(otherDay, onDate)
+            }
+        }
+        val result = FlightSearchService(airportCatalog, listOf(provider)).searchByNumber(" tv 1001 ", LocalDate.parse("2027-06-15"))
+
+        assertEquals(listOf("TV1001"), seen)
+        assertEquals(listOf("a"), result.map { it.candidateId })
+        assertFailsWith<IllegalArgumentException> { FlightSearchService(airportCatalog, listOf(provider)).searchByNumber("KRK", LocalDate.parse("2027-06-15")) }
+        assertFailsWith<ServiceUnavailableException> { FlightSearchService(airportCatalog, emptyList()).searchByNumber("TV1001", LocalDate.parse("2027-06-15")) }
+    }
+
     private fun airport(code: String) = Airport(
         geoEntityId = UUID.nameUUIDFromBytes(code.encodeToByteArray()),
         iataCode = code,

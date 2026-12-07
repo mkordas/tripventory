@@ -68,7 +68,9 @@ import io.tripventory.shared.api.AirportDto
 import io.tripventory.shared.api.DashboardSummaryDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
+import io.tripventory.shared.api.FlightNumberSearchRequest
 import io.tripventory.shared.api.FlightSearchRequest
+import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.api.FlightStatisticsDto
 import io.tripventory.shared.api.SelectFlightRequest
 import io.tripventory.shared.api.FlightCorrectionRequestDto
@@ -421,9 +423,23 @@ fun App(
             }
     }
 
+    fun searchByNumber() {
+        flightSearchJob?.cancel()
+        val number = state.originInput
+        if (state.departureDate.isBlank()) return // the number is looked up as soon as a date is chosen
+        dispatch(SearchStarted)
+        flightSearchJob = scope.launch {
+            delay(300)
+            runCatching { activeFlightApi.searchFlightsByNumber(FlightNumberSearchRequest(FlightNumberInput.normalize(number), state.departureDate)) }
+                .onSuccess { found -> if (state.originInput == number) dispatch(SearchCompleted(found.map { it.toOption(strings) })) }
+                .onFailure { if (it !is kotlinx.coroutines.CancellationException) dispatch(SearchFailed(strings.text(UiText.GENERIC_ERROR))) }
+        }
+    }
+
     fun searchAirports(query: String, origin: Boolean) {
         val normalized = query.trim()
         if (origin) originSearchJob?.cancel() else destinationSearchJob?.cancel()
+        if (origin && FlightNumberInput.isFlightNumber(normalized)) { searchByNumber(); return }
         if (normalized.length < 2) return
         val job = scope.launch {
             delay(220) // Debounce keystrokes; the server remains the source of truth.
@@ -791,7 +807,11 @@ fun App(
                 }
                 if (selectedDestination == AppDestination.FLIGHTS && route !is AppRoute.FlightDetail) {
                 item {
-                    val showDestination = state.originInput.isNotBlank() || state.selectedOrigin != null
+                    val numberMode = FlightNumberInput.isFlightNumber(state.originInput)
+                    val showDestination = !numberMode && (state.originInput.isNotBlank() || state.selectedOrigin != null)
+                    val onOriginChange = { value: String -> flightSearchJob?.cancel(); dispatch(OriginInputChanged(value)); searchAirports(value, true) }
+                    val onDestinationChange = { value: String -> flightSearchJob?.cancel(); dispatch(DestinationInputChanged(value)); searchAirports(value, false) }
+                    val onDateChange = { value: String -> flightSearchJob?.cancel(); dispatch(DepartureDateChanged(value)); if (numberMode) searchByNumber() }
                     Card(
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -810,14 +830,10 @@ fun App(
                                 ) {
                                     OutlinedTextField(
                                         value = state.originInput,
-                                        onValueChange = { value ->
-                                            flightSearchJob?.cancel()
-                                            dispatch(OriginInputChanged(value))
-                                            searchAirports(value, true)
-                                        },
+                                        onValueChange = onOriginChange,
                                         modifier = Modifier.weight(1f).testTag("origin-airport-field"),
                                         label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
-                                        placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                                        placeholder = { Text(strings.text(UiText.FLIGHT_ORIGIN_SEARCH)) },
                                         singleLine = true
                                     )
                                     AnimatedVisibility(
@@ -826,11 +842,7 @@ fun App(
                                     ) {
                                         OutlinedTextField(
                                             value = state.destinationInput,
-                                            onValueChange = { value ->
-                                                flightSearchJob?.cancel()
-                                                dispatch(DestinationInputChanged(value))
-                                                searchAirports(value, false)
-                                            },
+                                            onValueChange = onDestinationChange,
                                             modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
                                             label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
                                             placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
@@ -839,10 +851,7 @@ fun App(
                                     }
                                     DatePickerField(
                                         value = state.departureDate,
-                                        onValueChange = {
-                                            flightSearchJob?.cancel()
-                                            dispatch(DepartureDateChanged(it))
-                                        },
+                                        onValueChange = onDateChange,
                                         label = strings.text(UiText.DEPARTURE_DATE),
                                         modifier = Modifier.weight(0.85f).testTag("departure-date-field")
                                     )
@@ -850,24 +859,16 @@ fun App(
                             } else {
                                 OutlinedTextField(
                                     value = state.originInput,
-                                    onValueChange = { value ->
-                                        flightSearchJob?.cancel()
-                                        dispatch(OriginInputChanged(value))
-                                        searchAirports(value, true)
-                                    },
+                                    onValueChange = onOriginChange,
                                     modifier = Modifier.fillMaxWidth().testTag("origin-airport-field"),
                                     label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
-                                    placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                                    placeholder = { Text(strings.text(UiText.FLIGHT_ORIGIN_SEARCH)) },
                                     singleLine = true
                                 )
                                 AnimatedVisibility(visible = showDestination) {
                                     OutlinedTextField(
                                         value = state.destinationInput,
-                                        onValueChange = { value ->
-                                            flightSearchJob?.cancel()
-                                            dispatch(DestinationInputChanged(value))
-                                            searchAirports(value, false)
-                                        },
+                                        onValueChange = onDestinationChange,
                                         modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
                                         label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
                                         placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
@@ -876,14 +877,12 @@ fun App(
                                 }
                                 DatePickerField(
                                     value = state.departureDate,
-                                    onValueChange = {
-                                        flightSearchJob?.cancel()
-                                        dispatch(DepartureDateChanged(it))
-                                    },
+                                    onValueChange = onDateChange,
                                     label = strings.text(UiText.DEPARTURE_DATE),
                                     modifier = Modifier.fillMaxWidth().testTag("departure-date-field")
                                 )
                             }
+                            if (numberMode) Text(strings.text(UiText.FLIGHT_NUMBER_MODE_HINT), style = MaterialTheme.typography.bodySmall)
                             if (state.originOptions.isNotEmpty()) {
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     state.originOptions.forEach { airport ->

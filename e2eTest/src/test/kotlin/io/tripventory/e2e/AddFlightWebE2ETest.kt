@@ -179,6 +179,17 @@ class AddFlightWebE2ETest {
     }
 
     @Test
+    fun `a flight number in the first box finds the flight on a date without asking for a destination`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.fillCompose("Origin airport", "TV1001")
+        page.getByText("No destination needed", Page.GetByTextOptions().setExact(false)).waitFor()
+        assertEquals(0, page.getByLabel("Destination airport").count(), "A flight number needs no destination field")
+        page.selectDate("Departure date", "2027-06-15")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Add TV1001 to my flights")).waitFor()
+    }
+
+    @Test
     fun `planned flight remains visible after a full browser reload`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
         page.fillCompose("Origin airport", "KRK")

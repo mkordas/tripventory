@@ -668,6 +668,8 @@ object UiText {
     const val OVERVIEW_STATS_DURATION_DH = "overview.stats_duration_dh"
     const val OVERVIEW_STATS_NO_COUNTRIES = "overview.stats_no_countries"
     const val OVERVIEW_STATS_FLIGHTS_NOTE = "overview.stats_flights_note"
+    const val FLIGHT_ORIGIN_SEARCH = "flight.origin_search"
+    const val FLIGHT_NUMBER_MODE_HINT = "flight.number_mode_hint"
 }
 
 /**

@@ -55,6 +55,10 @@ data class ManualFlightDto(
 @Serializable
 data class ManualFlightRequestDto(val clientMutationId: String, val flight: ManualFlightDto)
 
+/** Looks a flight up by its number on a local departure date (`YYYY-MM-DD`). */
+@Serializable
+data class FlightNumberSearchRequest(val flightNumber: String, val departureDate: String)
+
 @Serializable
 data class FlightSearchRequest(
     val originIata: String,

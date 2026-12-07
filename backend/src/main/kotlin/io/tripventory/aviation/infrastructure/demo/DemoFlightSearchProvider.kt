@@ -40,6 +40,9 @@ class DemoFlightSearchProvider : FlightSearchProvider {
         ).also { results -> results.forEach { resolvedCandidates[it.candidateId] = it } }
     }
 
+    override fun searchByNumber(flightNumber: String, date: java.time.LocalDate): List<FlightCandidate> =
+        search(FlightSearchCriteria("KRK", "FRA", date)).filter { it.flightNumber == flightNumber }
+
     override fun resolve(candidateId: String): FlightCandidate? = resolvedCandidates[candidateId]
 
     private fun candidate(candidateId: String, flightNumber: String, departureLocal: String, arrivalLocal: String) =

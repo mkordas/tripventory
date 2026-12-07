@@ -98,7 +98,7 @@ class UiStringsTest {
         val english = UiStrings(UiLanguages.fromTag("en"))
         assertEquals("Collect the world.", english.text(UiText.APP_TAGLINE))
         assertEquals("Add a flight", english.text(UiText.FLIGHT_ADD))
-        assertEquals("Origin airport", english.text(UiText.ORIGIN_AIRPORT))
+        assertEquals("Origin airport or flight number", english.text(UiText.ORIGIN_AIRPORT))
         assertEquals("Destination airport", english.text(UiText.DESTINATION_AIRPORT))
         assertEquals("Search city, airport or IATA code", english.text(UiText.AIRPORT_SEARCH))
         assertEquals("Departure date", english.text(UiText.DEPARTURE_DATE))

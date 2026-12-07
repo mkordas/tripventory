@@ -507,3 +507,9 @@ See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [BUILD_VERIFICATION.md
 - Flown = COMPLETED or DIVERTED, not deleted. Airlines = distinct operating carrier, else marketing carrier, else the flight-number prefix. Time in the air = effective arrival minus effective departure.
 - Countries follow the user's counting rules: all time uses the visited list; a single year uses only countries whose counted landing was in that year (road-trip countries are not yet attributed to a year). The percentage is visited over the countries in the user's current counting set.
 - The last answer per year is cached for offline use.
+
+### TV-104 - Add a flight by flight number
+
+- The first Add Flight box accepts an origin airport or a flight number (two letters/digits, two to four digits, optional letter: `LH1363`, `DS 1283`). Airports, cities and IATA codes keep the airport flow and show the destination box; a flight number hides it and lists the legs that number flies on the chosen local departure date, each addable as a planned flight through the existing candidate selection.
+- `POST /api/v1/flights/search-by-number` `{flightNumber, departureDate}` queries the configured real schedule source (AeroDataBox `GET /flights/number/{number}/{date}?dateLocalRole=Departure`; every local/UTC pair is validated against the airport's IANA zone, legs with airports outside the catalogue are skipped). With no provider configured it answers 503 and never invents a flight; the local profile uses the synthetic demo fixture only.
+- Known limits: needs the provider enabled with a licensed key (TV-022/TV-042) and a connection; the offline path still only supports manual entry; codeshare numbers return what the provider returns.

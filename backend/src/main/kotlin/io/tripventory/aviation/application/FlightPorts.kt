@@ -11,6 +11,8 @@ interface FlightSearchProvider {
     val providerCode: String
     fun search(criteria: FlightSearchCriteria): List<FlightCandidate>
     fun resolve(candidateId: String): FlightCandidate?
+    /** Every leg this flight number operates on [date] (local departure date). Providers without a number lookup return nothing. */
+    fun searchByNumber(flightNumber: String, date: java.time.LocalDate): List<FlightCandidate> = emptyList()
 }
 
 interface FlightActivityRepository {
