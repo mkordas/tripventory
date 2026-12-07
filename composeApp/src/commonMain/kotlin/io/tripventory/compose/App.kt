@@ -319,8 +319,8 @@ fun App(
             if (current != route) route = current
         }
     }
-    val airportsByIata by androidx.compose.runtime.produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, pendingMutations.size) {
-        value = runCatching { airportCatalogue.all().associateBy { it.iataCode } }.getOrDefault(emptyMap())
+    val airportsByIata by androidx.compose.runtime.produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, pendingMutations.size, selectedDestination == AppDestination.FLIGHTS) {
+        if (selectedDestination == AppDestination.FLIGHTS) value = runCatching { airportCatalogue.all().associateBy { it.iataCode } }.getOrDefault(emptyMap())
     }
     val weatherSource = remember { OpenMeteoWeatherSource() }
     var originSearchJob by remember { mutableStateOf<Job?>(null) }

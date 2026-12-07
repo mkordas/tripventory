@@ -66,7 +66,7 @@ internal fun FlightRouteMapPanel(map: FlightRouteMap?) {
                 Text(strings.text(UiText.FM_EMPTY), style = MaterialTheme.typography.bodyMedium)
             } else {
                 val summary = strings.text(UiText.FM_SUMMARY, map.routes.size, map.airports.size)
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val mapWidth = maxWidth.coerceAtMost(640.dp)
                     val mapHeight = mapWidth / WorldMapProjection.ASPECT_RATIO
                     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -91,7 +91,7 @@ internal fun FlightRouteMapPanel(map: FlightRouteMap?) {
                         }
                         tapped?.let { FlightRoutePopup(it, map, onDismiss = { tapped = null }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) }
                     }
-                }
+                } }
                 Text(summary, style = MaterialTheme.typography.bodySmall)
                 Text(strings.text(UiText.FM_LEGEND), style = MaterialTheme.typography.bodySmall)
             }

@@ -38,7 +38,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
     val land = if (dark) Color(0xFF2B3A4F) else Color(0xFFD7DEE8)
     val ocean = if (dark) Color(0xFF091524) else Color(0xFFEAF4FB)
     val palette = rememberFlightRoutePalette()
-    BoxWithConstraints(modifier.fillMaxWidth()) {
+    androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(modifier.fillMaxWidth()) {
         val height = (maxWidth * 0.62f).coerceIn(220.dp, 380.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
@@ -63,5 +63,5 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                 }
             }
         }
-    }
+    } }
 }

@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -160,11 +161,11 @@ internal fun HomeWorldCollections(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    androidx.compose.foundation.lazy.LazyRow(
+                        Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        visitedCountries.forEach { country ->
+                        items(visitedCountries, key = { it.geoEntityId }) { country ->
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.width(64.dp),

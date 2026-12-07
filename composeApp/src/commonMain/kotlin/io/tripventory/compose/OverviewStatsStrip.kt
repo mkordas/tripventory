@@ -94,11 +94,12 @@ internal fun OverviewStatsStrip(api: TravelDataApi, accountNamespace: String, re
             if (current.countries.isEmpty()) {
                 Text(strings.text(UiText.OVERVIEW_STATS_NO_COUNTRIES), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    current.countries.forEach { country ->
-                        Text(country.flagEmoji ?: "🏳", style = MaterialTheme.typography.headlineSmall)
-                    }
-                }
+                // One text run, not one composable per flag: a long list of emoji is expensive to lay out on the web.
+                Text(
+                    current.countries.joinToString(" ") { it.flagEmoji ?: "🏳" },
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.testTag("overview-stats-flags")
+                )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatTile(strings.text(UiText.OVERVIEW_STATS_FLIGHTS), current.flights.toString(), "overview-stats-flights")
