@@ -98,7 +98,7 @@ means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in
 - Acceptance: composeApp + Wasm + Android green; Android `androidTest` smoke and E2E smoke green;
   `App.kt` < 40 KB; no change in network requests on startup (assert in the fake).
 
-### 7. Split the E2E file by feature — S, **Sonnet**
+### 7. Split the E2E file by feature — S, **Sonnet** — done (#36)
 - Goal: `WebE2ESupport.kt` (browser lifecycle, `withFailureArtifact`, diagnostics, Compose locator
   helpers lines 679–960) + `OverviewWebE2ETest`, `FlightsWebE2ETest`, `CountriesWebE2ETest`,
   `RoadTripsWebE2ETest`.
@@ -117,6 +117,56 @@ means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in
 ### 9. Optional: early-warning for the size guardrail — XS, **Haiku**
 - `verifyStaticDataPolicy` prints a warning (not a failure) for product files > 56 KB, so the next
   squeeze is visible before it blocks a feature. Build logic only; limit itself unchanged.
+
+### 10. Fast, cheap build and feedback loop — L (3 PRs), **Sonnet**
+Evidence (`gh api .../actions/runs`, 2026-12-07):
+- The repo is public, so standard hosted CI minutes are free; the cost is agent sessions waiting on,
+  reading and re-running CI. `claude/flight-detail-and-routes` needed 13 CI runs (4 failed,
+  8 cancelled); every failure was `Web E2E (chromium)`. `scripts/run-web-e2e.sh` hard-requires
+  Docker, which cloud agent sessions lack, so agents debug E2E by push-and-wait.
+  `scripts/run-local-demo.sh` already runs PostGIS without Docker (micromamba).
+- No path filters: docs-only #34 ran all 5 jobs, and its merge push ran them all again.
+- The macOS `verify-ios` job is the long pole (6–18 min; 824 s in the build step), and its
+  `~/.konan` cache post-step spent 172 s saving a cache, i.e. the cache missed or was evicted.
+  If the `xcode-27` label is a larger runner, it is billed even on a public repo: owner to check billing.
+
+10a (S) Path-filtered CI (`.github/workflows/ci.yml`, new `scripts/ci-changes.sh`).
+- Goal: a PR runs only the jobs its changes can affect; schedule/dispatch keep the full matrix.
+- `scripts/ci-changes.sh <base>` reads `git diff --name-only <base>...HEAD` and prints
+  `jvm|web|android|ios=true|false` for `$GITHUB_OUTPUT`; a `changes` job feeds `if:` on each job
+  (skipped jobs satisfy required checks; read the branch-protection check names first).
+- Rules: only `docs/**`, `*.md`, `.github/*TEMPLATE*` → digest check only. `backend/**` → JVM + web.
+  `shared/**`, `composeApp/src/commonMain/**` → all. `androidMain`/`androidApp` → JVM + Android.
+  `iosMain`/`iosApp` → JVM + iOS. `wasmJsMain`/`e2eTest` → JVM + web. Build files (`*.gradle.kts`,
+  `gradle/**`, `.github/workflows/**`, `scripts/**`) → all.
+- Push to `main`: JVM + web smoke only; Android device and iOS run nightly (the PR already ran them).
+- Tests FIRST: `scripts/test-ci-changes.sh`, a table of file lists → expected flags (empty diff,
+  docs-only, mixed, rename, workflow edit = all).
+- Acceptance: test script green; this PR's own run shows the expected jobs; a docs-only PR shows
+  only the digest job; nightly job list unchanged.
+
+10b (S) iOS job cost (after 10a).
+- Measure first: log `cache-hit` for `~/.konan`; `gh api repos/{owner}/{repo}/actions/cache/usage`
+  to check for eviction (10 GB repo limit).
+- Use `actions/cache/restore` on every run and `actions/cache/save` only on `main`. Confirm that only
+  the `iosSimulatorArm64` debug framework is built on PRs, not `iosArm64` as well.
+- Acceptance: median of 3 warm-cache iOS jobs ≤ 8 min, with before/after timings in the PR.
+
+10c (M) Agent feedback loop without CI round-trips (after 10a; never in the same PR as 10a).
+- `run-web-e2e.sh`: if `docker` is missing, start PostGIS the way `run-local-demo.sh` does, via a
+  shared `scripts/lib/local-postgis.sh`. The Docker path stays byte-for-byte the same in CI.
+- `scripts/check-changed.sh`: runs the `scripts/check.sh` subset that `ci-changes.sh` selects for the
+  working tree vs `origin/main` (one rule source).
+- `scripts/ci-failures.sh <pr|run-id>`: failed job names, failing test names and the first assertion
+  line from the JUnit XML artifacts, ≤ 60 lines; never raw logs. Test it on run 47881896958.
+- AGENTS.md testing rules and the digest's "Token-efficient workflow": run `check-changed.sh` (and
+  web smoke E2E for UI changes) before pushing; read CI failures only via `ci-failures.sh`.
+- Acceptance: smoke E2E green in CI and in a cloud session without Docker, with the local output
+  in the PR. If the session network blocks the micromamba/conda hosts, list them for the owner
+  instead of working around it.
+- Out of scope for 10: removing or weakening any test layer or the nightly full matrix
+  (Chromium/Firefox/WebKit, Android device, iOS XCUITest); self-hosted runners; Gradle JVM-arg
+  tuning without measurements; replacing Testcontainers (backend DB tests stay CI-only without Docker).
 
 ## Out of scope
 
@@ -139,7 +189,9 @@ appears to require touching one of these, stop and ask the owner.
 - Step 1 goes first and alone: it unblocks every other PR (guardrail headroom).
 - Steps 2 → 3 in order (3 relies on the constants/tests from 2). Step 4 is independent.
 - Step 5 after 2–3 (they edit `WorldCountriesCard.kt`); avoid parallel PRs on the same file.
-- Step 6a before 6b; 6b only after 1 and 4. Step 7 after 6b (6b may need locator-stable test tags).
+- Step 6a before 6b; 6b only after 1 and 4. Step 7 is done (#36).
+- Step 10 is independent of 1–9 and should go first: every later PR gets cheaper CI and local E2E.
+  10a → 10b; 10c after 10a. Never put workflow changes (10a/10b) in the same PR as scripts/docs (10c).
 - Step 8 is independent of client work and may be scheduled after feature work resumes.
 - **Never combine** a mechanical move (Haiku steps) with a logic change in one PR — moves must be
   reviewable as pure diffs. Never combine a refactor PR with a feature, string, migration or
