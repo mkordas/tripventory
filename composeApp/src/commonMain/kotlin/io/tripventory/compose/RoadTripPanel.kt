@@ -1,35 +1,38 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.foundation.text.selection.DisableSelection
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.AlertDialog
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,7 +44,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -54,19 +59,38 @@ import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.RoadTripTrackPointRequestDto
 import io.tripventory.shared.api.StartRoadTripRecordingRequestDto
 import io.tripventory.shared.domain.TravelMode
-import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.MutationState
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
-import kotlinx.serialization.builtins.ListSerializer
-import kotlin.time.Clock
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlin.time.Clock
 
+/** How long a deleted trip can be brought back before the delete is sent to the server. */
+internal const val DELETE_UNDO_WINDOW_MS = 6_000L
+
+private val isoDateRegex = Regex("""\d{4}-\d{2}-\d{2}""")
+
+/**
+ * True when a draft can be sent: dates are both empty or both complete, and hours exist only as a complete pair on a dated trip.
+ * Half-typed values wait instead of being saved.
+ */
+internal fun isDraftSavable(from: String, to: String, startTime: String, endTime: String): Boolean {
+    val hasDates = from.isNotEmpty() || to.isNotEmpty()
+    if (hasDates && (!isoDateRegex.matches(from) || !isoDateRegex.matches(to))) return false
+    val hasTimes = startTime.isNotEmpty() || endTime.isNotEmpty()
+    return !hasTimes || (hasDates && isClockTime(startTime) && isClockTime(endTime))
+}
+
+@OptIn(ExperimentalFoundationApi::class, DelicateCoroutinesApi::class)
 @Composable
 fun RoadTripPanel(
     api: RoadTripApi,
@@ -82,23 +106,22 @@ fun RoadTripPanel(
     var trips by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty())
     }
+    // The past-trip form and the GPS recording each have their own transport mode, so both can be used at the same time.
     var title by remember { mutableStateOf("") }
     var travelMode by remember { mutableStateOf(TravelMode.CAR) }
-    var travelModeMenuExpanded by remember { mutableStateOf(false) }
+    var recordMode by remember { mutableStateOf(TravelMode.CAR) }
     var startsOn by remember { mutableStateOf("") }
     var endsOn by remember { mutableStateOf("") }
     var startTime by remember { mutableStateOf("") }
     var endTime by remember { mutableStateOf("") }
     // The zone stored with a loaded trip is kept, so editing from another device never moves its UTC interval.
     var tripZoneId by remember { mutableStateOf<String?>(null) }
-    var timeSaveJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    // Typing a time passes through valid-looking values ("01:00" on the way to "11:00"); save once typing pauses.
+    var timeSaveJob by remember { mutableStateOf<Job?>(null) }
     var cityQuery by remember { mutableStateOf("") }
     var cityOptions by remember { mutableStateOf(emptyList<PlaceDto>()) }
     val selectedCities = remember { mutableStateListOf<PlaceDto>() }
     // Cities that are only passed through; their country is not counted as visited.
     val transitCityIds = remember { mutableStateListOf<String>() }
-    var showDistanceNote by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(strings.language.code) { statusMessage = null; errorMessage = null }
@@ -111,11 +134,24 @@ fun RoadTripPanel(
     var citySearchJob by remember { mutableStateOf<Job?>(null) }
     val sampleMutex = remember { Mutex() }
     val offlineJson = remember { Json { ignoreUnknownKeys = true; explicitNulls = false } }
+    // A delete is only sent once its undo window has passed; until then the card is replaced by an Undo row.
+    val pendingDeletes = remember { mutableStateListOf<String>() }
+    val deleteJobs = remember { mutableMapOf<String, Job>() }
+    val editorPosition = remember { BringIntoViewRequester() }
+    var editRequests by remember { mutableStateOf(0) }
+    LaunchedEffect(editRequests) { if (editRequests > 0) editorPosition.bringIntoView() }
 
     // If the authenticated app surface is removed (for example on sign-out/account switch),
     // stop native GPS collection. Pending samples remain in the old account's outbox.
+    // Leaving the screen also accepts every delete that is still inside its undo window.
     DisposableEffect(locationRecorder) {
-        onDispose { locationRecorder?.stop() }
+        onDispose {
+            locationRecorder?.stop()
+            pendingDeletes.toList().forEach { id ->
+                deleteJobs.remove(id)?.cancel()
+                GlobalScope.launch { runCatching { api.delete(id) } }
+            }
+        }
     }
 
     suspend fun queuedTrackPoints(tripId: String): List<RoadTripTrackPointRequestDto> = offlineOutbox.pending()
@@ -153,7 +189,7 @@ fun RoadTripPanel(
                 readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), loaded)
                 val active = loaded.firstOrNull { it.captureMode == "GPS_RECORDING" && it.status == "RECORDING" }
                 activeRecordingId = active?.id
-                active?.let { travelMode = TravelMode.fromApi(it.travelMode) }
+                active?.let { recordMode = TravelMode.fromApi(it.travelMode) }
                 val queuedLastSequence = active?.let { queuedLastSequence(it.id) }
                 val serverLastSequence = active?.lastSequenceNo ?: -1L
                 sampleSequence = maxOf(serverLastSequence, queuedLastSequence ?: -1L) + 1L
@@ -239,6 +275,61 @@ fun RoadTripPanel(
         )
     }
 
+    fun resetEditor() {
+        timeSaveJob?.cancel()
+        activeDraftTripId = null
+        title = ""
+        startsOn = ""
+        endsOn = ""
+        startTime = ""
+        endTime = ""
+        tripZoneId = null
+        showDates = false
+        cityQuery = ""
+        cityOptions = emptyList()
+        selectedCities.clear()
+        transitCityIds.clear()
+    }
+
+    /** Saves the draft (create or update) under the autosave lock. Returns false when the server refused it. */
+    suspend fun persistDraft(
+        cities: List<PlaceDto>, mode: TravelMode, from: String, to: String, startRaw: String, endRaw: String,
+        transit: Set<String>, name: String
+    ): Boolean = autosaveMutex.withLock {
+        val tripIdToUpdate = activeDraftTripId
+        if (cities.isEmpty()) {
+            if (tripIdToUpdate != null) {
+                runCatching { api.delete(tripIdToUpdate) }
+                    .onSuccess { activeDraftTripId = null; refresh() }
+            }
+            return@withLock true
+        }
+        val hasDates = from.isNotEmpty() || to.isNotEmpty()
+        val hasTimes = startRaw.isNotEmpty() || endRaw.isNotEmpty()
+        busy = true
+        val request = HistoricalRoadTripRequestDto(
+            title = name.trim().takeIf { it.isNotEmpty() },
+            startsOn = from.takeIf { hasDates },
+            endsOn = to.takeIf { hasDates },
+            startTime = startRaw.takeIf { hasTimes },
+            endTime = endRaw.takeIf { hasTimes },
+            timeZoneId = (tripZoneId ?: io.tripventory.shared.DeviceTimeZone.id()).takeIf { hasTimes },
+            cityStops = cities.map { HistoricalCityStopRequestDto(geoEntityId = it.geoEntityId, transit = it.geoEntityId in transit) },
+            travelMode = mode.name
+        )
+        val result = runCatching {
+            if (tripIdToUpdate == null) api.createHistorical(request) else api.updateHistorical(tripIdToUpdate, request)
+        }
+        busy = false
+        result.onSuccess { saved ->
+            activeDraftTripId = saved.id
+            errorMessage = null
+            statusMessage = strings.text(UiText.TRIP_SAVED)
+            refresh()
+        }.onFailure { errorMessage = strings.text(UiText.SAVE_TRIP_FAILED) }
+        result.isSuccess
+    }
+
     fun autosavePastTrip(
         citiesSnapshot: List<PlaceDto> = selectedCities.toList(),
         modeSnapshot: TravelMode = travelMode,
@@ -246,452 +337,366 @@ fun RoadTripPanel(
         toSnapshot: String = endsOn.trim(),
         startTimeRaw: String = startTime,
         endTimeRaw: String = endTime,
-        transitSnapshot: Set<String> = transitCityIds.toSet()
+        transitSnapshot: Set<String> = transitCityIds.toSet(),
+        nameSnapshot: String = title
     ) {
         val startTimeSnapshot = normalizeClockTime(startTimeRaw)
         val endTimeSnapshot = normalizeClockTime(endTimeRaw)
-        val dateRegex = Regex("""\d{4}-\d{2}-\d{2}""")
-        val hasDates = fromSnapshot.isNotEmpty() || toSnapshot.isNotEmpty()
-        if (hasDates && (!dateRegex.matches(fromSnapshot) || !dateRegex.matches(toSnapshot))) {
-            return
-        }
-        // Hours are saved only as a complete pair on a dated trip; a half-typed time waits.
-        val hasTimes = startTimeSnapshot.isNotEmpty() || endTimeSnapshot.isNotEmpty()
-        if (hasTimes && (!hasDates || !isClockTime(startTimeSnapshot) || !isClockTime(endTimeSnapshot))) {
-            return
-        }
-        scope.launch {
-            autosaveMutex.withLock {
-                val tripIdToUpdate = activeDraftTripId
-                if (citiesSnapshot.isEmpty()) {
-                    if (tripIdToUpdate != null) {
-                        runCatching { api.delete(tripIdToUpdate) }
-                            .onSuccess { activeDraftTripId = null; refresh() }
-                    }
-                    return@withLock
-                }
-                busy = true
-                val request = HistoricalRoadTripRequestDto(
-                    title = title.trim().takeIf { it.isNotEmpty() },
-                    startsOn = fromSnapshot.takeIf { it.isNotEmpty() },
-                    endsOn = toSnapshot.takeIf { it.isNotEmpty() },
-                    startTime = startTimeSnapshot.takeIf { hasTimes },
-                    endTime = endTimeSnapshot.takeIf { hasTimes },
-                    timeZoneId = (tripZoneId ?: io.tripventory.shared.DeviceTimeZone.id()).takeIf { hasTimes },
-                    cityStops = citiesSnapshot.map { HistoricalCityStopRequestDto(geoEntityId = it.geoEntityId, transit = it.geoEntityId in transitSnapshot) },
-                    travelMode = modeSnapshot.name
-                )
-                val result = if (tripIdToUpdate == null) {
-                    runCatching { api.createHistorical(request) }
-                } else {
-                    runCatching { api.updateHistorical(tripIdToUpdate, request) }
-                }
-                result.onSuccess { saved ->
-                    activeDraftTripId = saved.id
-                    errorMessage = null
-                    statusMessage = strings.text(UiText.TRIP_SAVED)
-                    refresh()
-                }.onFailure {
-                    errorMessage = strings.text(UiText.SAVE_TRIP_FAILED)
-                }
-                busy = false
-            }
-        }
+        if (!isDraftSavable(fromSnapshot, toSnapshot, startTimeSnapshot, endTimeSnapshot)) return
+        scope.launch { persistDraft(citiesSnapshot, modeSnapshot, fromSnapshot, toSnapshot, startTimeSnapshot, endTimeSnapshot, transitSnapshot, nameSnapshot) }
     }
 
-    fun saveTimesSoon() {
+    fun saveSoon() {
         timeSaveJob?.cancel()
+        // Typing a time or a name passes through valid-looking values ("01:00" on the way to "11:00"); save once typing pauses.
         timeSaveJob = scope.launch {
-            kotlinx.coroutines.delay(800)
+            delay(800)
             if (selectedCities.isNotEmpty()) autosavePastTrip()
         }
     }
 
+    /** Done: save whatever is in the form, then close the editor so the trip sits with the saved ones below. */
+    fun finishEditing() {
+        timeSaveJob?.cancel()
+        val cities = selectedCities.toList()
+        val from = startsOn.trim()
+        val to = endsOn.trim()
+        val startRaw = normalizeClockTime(startTime)
+        val endRaw = normalizeClockTime(endTime)
+        if (cities.isEmpty()) { resetEditor(); return }
+        if (!isDraftSavable(from, to, startRaw, endRaw)) {
+            errorMessage = strings.text(UiText.SAVE_TRIP_FAILED)
+            return
+        }
+        val mode = travelMode
+        val transit = transitCityIds.toSet()
+        val name = title
+        scope.launch {
+            if (persistDraft(cities, mode, from, to, startRaw, endRaw, transit, name)) {
+                resetEditor()
+                statusMessage = strings.text(UiText.TRIP_SAVED)
+            }
+        }
+    }
+
+    fun startEditing(trip: RoadTripDto) {
+        timeSaveJob?.cancel()
+        activeDraftTripId = trip.id
+        title = if (trip.customTitle) trip.title else ""
+        travelMode = TravelMode.fromApi(trip.travelMode)
+        startsOn = trip.startsOn.orEmpty()
+        endsOn = trip.endsOn.orEmpty()
+        startTime = trip.startTime?.take(5).orEmpty()
+        endTime = trip.endTime?.take(5).orEmpty()
+        tripZoneId = trip.timeZoneId
+        showDates = trip.startsOn != null || trip.endsOn != null
+        cityQuery = ""
+        cityOptions = emptyList()
+        selectedCities.clear()
+        transitCityIds.clear()
+        transitCityIds.addAll(trip.cityStops.filter { it.transit }.map { it.geoEntityId })
+        selectedCities.addAll(trip.cityStops.map { stop ->
+            PlaceDto(
+                geoEntityId = stop.geoEntityId, name = stop.cityName, entityType = "CITY",
+                lifecycleStatus = "ACTIVE", countryName = stop.countryNames.firstOrNull()
+            )
+        })
+        statusMessage = null
+        errorMessage = null
+        editRequests++
+    }
+
+    suspend fun commitDelete(tripId: String) {
+        runCatching { api.delete(tripId) }
+            .onSuccess {
+                if (activeRecordingId == tripId) { locationRecorder?.stop(); activeRecordingId = null }
+                pendingDeletes.remove(tripId)
+                deleteJobs.remove(tripId)
+                refresh()
+            }
+            .onFailure {
+                pendingDeletes.remove(tripId)
+                deleteJobs.remove(tripId)
+                errorMessage = strings.text(UiText.DELETE_TRIP_FAILED)
+            }
+    }
+
+    fun requestDelete(trip: RoadTripDto) {
+        if (activeDraftTripId == trip.id) resetEditor()
+        pendingDeletes.add(trip.id)
+        deleteJobs[trip.id] = scope.launch {
+            delay(DELETE_UNDO_WINDOW_MS)
+            commitDelete(trip.id)
+        }
+    }
+
+    fun undoDelete(tripId: String) {
+        deleteJobs.remove(tripId)?.cancel()
+        pendingDeletes.remove(tripId)
+    }
+
     LaunchedEffect(api) { refresh() }
 
+    // Trips the user just deleted no longer count, even while they can still be brought back.
+    val liveTrips = trips.filter { it.id !in pendingDeletes }
+
     SelectionContainer {
-    Card(
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
-                    Text(strings.text(UiText.TRAVEL_MODE), style = MaterialTheme.typography.labelMedium)
-                    androidx.compose.foundation.layout.Box {
-                        OutlinedButton(
-                            onClick = { travelModeMenuExpanded = true },
-                            enabled = activeRecordingId == null,
-                            modifier = Modifier.fillMaxWidth().testTag("trip-travel-mode-picker")
-                        ) { Text("${localizedTravelMode(strings, travelMode)} ▾") }
-                        DropdownMenu(
-                            expanded = travelModeMenuExpanded,
-                            onDismissRequest = { travelModeMenuExpanded = false }
-                        ) {
-androidx.compose.foundation.text.selection.DisableSelection {                            DisableSelection {
-                            TravelMode.entries.forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(localizedTravelMode(strings, option)) },
-                                    onClick = { travelMode = option; travelModeMenuExpanded = false; if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = option) }
-                                )
-                            }
-                            }
-                        }}
+        // 1. Record now: the one visually distinct action of this screen.
+        val recordContainer = MaterialTheme.colorScheme.primaryContainer
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = recordContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+            modifier = Modifier.fillMaxWidth().testTag("road-trip-record-card")
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(
+                            if (activeRecordingId != null) Icons.Filled.FiberManualRecord else Icons.Filled.MyLocation, contentDescription = null,
+                            tint = if (activeRecordingId != null) Color(0xFFFFB4AB) else MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp)
+                        )
                     }
+                    Text(strings.text(UiText.RECORD_CURRENT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
-            }
-
-            Text(strings.text(UiText.RECORD_CURRENT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            if (activeRecordingId != null) {
-                Text(strings.text(UiText.RECORDING_MODE, localizedTravelMode(strings, travelMode)), style = MaterialTheme.typography.bodySmall)
-            }
-            if (activeRecordingId == null) {
-                Button(
-                    onClick = {
-                        if (locationRecorder == null) {
-                            errorMessage = strings.text(UiText.GPS_MOBILE_ONLY)
-                        } else {
+                if (activeRecordingId != null) {
+                    Text(strings.text(UiText.RECORDING_MODE, localizedTravelMode(strings, recordMode)), style = MaterialTheme.typography.bodySmall)
+                    Text(strings.text(UiText.RECORDING_ACTIVE, trips.firstOrNull { it.id == activeRecordingId }?.trackPointCount ?: sampleSequence), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedButton(
+                        onClick = { beginDeviceCapture(activeRecordingId!!) },
+                        enabled = locationRecorder != null && !busy,
+                        modifier = Modifier.fillMaxWidth().testTag("road-trip-resume-record-button")
+                    ) { Text(strings.text(UiText.RESUME_GPS)) }
+                    Button(
+                        onClick = {
                             busy = true
+                            locationRecorder?.stop()
                             scope.launch {
-                                runCatching { api.startRecording(StartRoadTripRecordingRequestDto(title.ifBlank { strings.text(UiText.TRIP_NAME) }, travelMode = travelMode.name)) }
-                                    .onSuccess { trip ->
-                                        activeRecordingId = trip.id
-                                        statusMessage = strings.text(UiText.RECORDING_STARTED)
-                                        // Refresh accounts for any earlier local samples before the recorder
-                                        // can emit the first new sequence number.
-                                        refresh()
-                                        beginDeviceCapture(trip.id, newlyCreated = true)
-                                    }
-                                    .onFailure { errorMessage = strings.text(UiText.START_RECORDING_FAILED) }
+                                val tripId = activeRecordingId!!
+                                runCatching {
+                                    flushOfflineQueue()
+                                    if (hasQueuedPoints(tripId)) error(strings.text(UiText.GPS_QUEUE_WAITING))
+                                    api.stopRecording(tripId)
+                                }.onSuccess {
+                                    statusMessage = strings.text(UiText.GPS_TRACK_SAVED)
+                                    activeRecordingId = null
+                                    refresh()
+                                }.onFailure { errorMessage = strings.text(UiText.STOP_RECORDING_FAILED) }
                                 busy = false
                             }
-                        }
-                    },
-                    enabled = !busy && locationRecorder != null,
-                    modifier = Modifier.fillMaxWidth().testTag("road-trip-record-button")
-                ) { Text(strings.text(UiText.RECORD_GPS)) }
-                if (locationRecorder == null) {
-                    Text("${strings.text(UiText.GPS_MOBILE_ONLY)} ${strings.text(UiText.WEB_PAST_ONLY)}", style = MaterialTheme.typography.bodySmall)
-                }
-            } else {
-                Text(strings.text(UiText.RECORDING_ACTIVE, trips.firstOrNull { it.id == activeRecordingId }?.trackPointCount ?: sampleSequence))
-                OutlinedButton(
-                    onClick = { beginDeviceCapture(activeRecordingId!!) },
-                    enabled = locationRecorder != null && !busy,
-                    modifier = Modifier.fillMaxWidth().testTag("road-trip-resume-record-button")
-                ) { Text(strings.text(UiText.RESUME_GPS)) }
-                Button(
-                    onClick = {
-                        busy = true
-                        locationRecorder?.stop()
-                        scope.launch {
-                            val tripId = activeRecordingId!!
-                            runCatching {
-                                flushOfflineQueue()
-                                if (hasQueuedPoints(tripId)) error(strings.text(UiText.GPS_QUEUE_WAITING))
-                                api.stopRecording(tripId)
-                            }.onSuccess {
-                                statusMessage = strings.text(UiText.GPS_TRACK_SAVED)
-                                activeRecordingId = null
-                                refresh()
-                            }.onFailure { errorMessage = strings.text(UiText.STOP_RECORDING_FAILED) }
-                            busy = false
-                        }
-                    },
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().testTag("road-trip-stop-record-button")
-                ) { Text(strings.text(UiText.STOP_SAVE)) }
-            }
-
-            val uniqueCountries = trips.flatMap { it.countriesVisited }.toSet().size
-            val uniqueCities = trips.flatMap { trip -> trip.cityStops.map { it.geoEntityId } }.toSet().size
-            val totalKm = trips.mapNotNull { it.distanceKm }.sum()
-            val measuredTrips = trips.count { it.distanceKm != null }
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(strings.text(UiText.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { showDistanceNote = true }, modifier = Modifier.size(28.dp).testTag("road-trip-distance-info")) {
-                            Icon(Icons.Filled.Info, contentDescription = strings.text(UiText.DISTANCE_INFO), modifier = Modifier.size(18.dp))
-                        }
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().testTag("road-trip-stop-record-button")
+                    ) { Text(strings.text(UiText.STOP_SAVE)) }
+                } else {
+                    if (locationRecorder != null) {
+                        TravelModePicker(recordMode, strings, enabled = true, tag = "road-trip-record-mode-picker", onSelect = { recordMode = it })
                     }
-                    Text(strings.text(UiText.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0)), style = MaterialTheme.typography.headlineSmall)
-                    Text(strings.text(UiText.CITY_TRIPS, uniqueCities, trips.size, measuredTrips), style = MaterialTheme.typography.bodySmall)
+                    Button(
+                        onClick = {
+                            if (locationRecorder == null) {
+                                errorMessage = strings.text(UiText.GPS_MOBILE_ONLY)
+                            } else {
+                                busy = true
+                                scope.launch {
+                                    runCatching { api.startRecording(StartRoadTripRecordingRequestDto(travelMode = recordMode.name)) }
+                                        .onSuccess { trip ->
+                                            activeRecordingId = trip.id
+                                            statusMessage = strings.text(UiText.RECORDING_STARTED)
+                                            // Refresh accounts for any earlier local samples before the recorder
+                                            // can emit the first new sequence number.
+                                            refresh()
+                                            beginDeviceCapture(trip.id, newlyCreated = true)
+                                        }
+                                        .onFailure { errorMessage = strings.text(UiText.START_RECORDING_FAILED) }
+                                    busy = false
+                                }
+                            }
+                        },
+                        enabled = !busy && locationRecorder != null,
+                        modifier = Modifier.fillMaxWidth().testTag("road-trip-record-button")
+                    ) {
+                        Icon(Icons.Filled.FiberManualRecord, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Text("  ${strings.text(UiText.RECORD_GPS)}")
+                    }
+                    if (locationRecorder == null) {
+                        Text("${strings.text(UiText.GPS_MOBILE_ONLY)} ${strings.text(UiText.WEB_PAST_ONLY)}", style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
+        }
 
-        Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-            ) {
-                Text(strings.text(UiText.ADD_PAST_TRIP), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        // 2. Add a trip that already happened. Works while a recording is running.
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(editorPosition).testTag("road-trip-editor")
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(strings.text(UiText.ADD_PAST_TRIP), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     if (!showDates) {
-                        TextButton(
-                            onClick = { showDates = true },
-                            modifier = Modifier.testTag("road-trip-add-dates")
-                        ) {
+                        TextButton(onClick = { showDates = true }, modifier = Modifier.testTag("road-trip-add-dates")) {
                             Icon(Icons.Filled.DateRange, contentDescription = null)
                             Text(" ${strings.text(UiText.ADD_DATES)}")
                         }
                     }
-                    if (selectedCities.isNotEmpty()) {
-                        TextButton(
-                            onClick = {
-                                activeDraftTripId = null
-                                title = ""
-                                startsOn = ""
-                                endsOn = ""
-                                startTime = ""
-                                endTime = ""
-                                tripZoneId = null
-                                showDates = false
-                                cityQuery = ""
-                                selectedCities.clear()
-                                transitCityIds.clear()
-                                statusMessage = null
-                            },
-                            modifier = Modifier.testTag("road-trip-new-trip")
-                        ) {
-                            Icon(Icons.Filled.Add, contentDescription = null)
-                            Text(" ${strings.text(UiText.NEW_TRIP)}")
-                        }
-                    }
                 }
-            }
-            if (showDates) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    DatePickerField(
-                        value = startsOn,
-                        onValueChange = {
-                            startsOn = it
-                            if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = it)
-                        },
-                        label = strings.text(UiText.FROM_DATE),
-                        modifier = Modifier.weight(1f).testTag("road-trip-start-date")
-                    )
-                    DatePickerField(
-                        value = endsOn,
-                        onValueChange = {
-                            endsOn = it
-                            if (selectedCities.isNotEmpty()) autosavePastTrip(toSnapshot = it)
-                        },
-                        label = strings.text(UiText.TO_DATE),
-                        modifier = Modifier.weight(1f).testTag("road-trip-end-date")
-                    )
-                    IconButton(onClick = {
-                        startsOn = ""
-                        endsOn = ""
-                        startTime = ""
-                        endTime = ""
-                        tripZoneId = null
-                        showDates = false
-                        if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeRaw = "", endTimeRaw = "")
-                    }) {
-                        Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL))
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedTextField(
-                        value = startTime,
-                        onValueChange = {
-                            startTime = it
-                            saveTimesSoon()
-                        },
-                        label = { Text(strings.text(UiText.RT_BEGINS_AT)) },
-                        isError = startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime)),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f).testTag("road-trip-start-time")
-                    )
-                    OutlinedTextField(
-                        value = endTime,
-                        onValueChange = {
-                            endTime = it
-                            saveTimesSoon()
-                        },
-                        label = { Text(strings.text(UiText.RT_ENDS_AT)) },
-                        isError = endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime)),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f).testTag("road-trip-end-time")
-                    )
-                }
-                Text(strings.text(UiText.RT_TIMES_HINT), style = MaterialTheme.typography.bodySmall)
-            }
-            OutlinedTextField(
-                value = cityQuery,
-                onValueChange = { cityQuery = it; searchCities(it) },
-                modifier = Modifier.fillMaxWidth().testTag("road-trip-city-search"),
-                label = { Text(strings.text(UiText.CITY_SEARCH)) },
-                placeholder = { Text(strings.text(UiText.CITY_ORDER_HELP)) }, singleLine = true
-            )
-            cityOptions.forEach { place ->
-                OutlinedButton(
-                    onClick = {
-                        selectedCities += place
-                        cityQuery = ""
-                        cityOptions = emptyList()
-                        autosavePastTrip()
-                    }, modifier = Modifier.fillMaxWidth()
-                ) { Text("+ ${place.name}${place.countryName?.let { " · $it" } ?: ""}") }
-            }
-            if (selectedCities.isNotEmpty()) {
-                Text(strings.text(UiText.STOP_ORDER), fontWeight = FontWeight.SemiBold)
-                selectedCities.forEachIndexed { index, place ->
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(Modifier.weight(1f)) {
-                            Text("${index + 1}. ${place.name}")
-                            place.countryName?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                        }
-                        FilterChip(
-                            selected = place.geoEntityId in transitCityIds,
-                            onClick = {
-                                if (place.geoEntityId in transitCityIds) transitCityIds.remove(place.geoEntityId) else transitCityIds.add(place.geoEntityId)
-                                autosavePastTrip()
-                            },
-                            label = { Text(strings.text(UiText.STOP_TRANSIT), style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.semantics { contentDescription = strings.text(UiText.STOP_TRANSIT_DESC, place.name) }
+                TravelModePicker(
+                    travelMode, strings, enabled = true, tag = "trip-travel-mode-picker",
+                    onSelect = { travelMode = it; if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = it) }
+                )
+                if (showDates) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        DatePickerField(
+                            value = startsOn,
+                            onValueChange = { startsOn = it; if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = it) },
+                            label = strings.text(UiText.FROM_DATE),
+                            modifier = Modifier.weight(1f).testTag("road-trip-start-date")
                         )
-                        TextButton(onClick = {
-                            if (index > 0) {
-                                val previous = selectedCities[index - 1]
-                                selectedCities[index - 1] = place
-                                selectedCities[index] = previous
-                                autosavePastTrip()
-                            }
-                        }, enabled = index > 0) { Text("↑", modifier = Modifier.semantics { contentDescription = strings.text(UiText.MOVE_STOP_UP) }) }
-                        TextButton(onClick = {
-                            if (index < selectedCities.lastIndex) {
-                                val next = selectedCities[index + 1]
-                                selectedCities[index + 1] = place
-                                selectedCities[index] = next
-                                autosavePastTrip()
-                            }
-                        }, enabled = index < selectedCities.lastIndex) { Text("↓", modifier = Modifier.semantics { contentDescription = strings.text(UiText.MOVE_STOP_DOWN) }) }
+                        DatePickerField(
+                            value = endsOn,
+                            onValueChange = { endsOn = it; if (selectedCities.isNotEmpty()) autosavePastTrip(toSnapshot = it) },
+                            label = strings.text(UiText.TO_DATE),
+                            modifier = Modifier.weight(1f).testTag("road-trip-end-date")
+                        )
                         IconButton(onClick = {
-                            selectedCities.removeAt(index)
+                            startsOn = ""; endsOn = ""; startTime = ""; endTime = ""; tripZoneId = null; showDates = false
+                            if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeRaw = "", endTimeRaw = "")
+                        }) { Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL)) }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = startTime,
+                            onValueChange = { startTime = it; saveSoon() },
+                            label = { Text(strings.text(UiText.RT_BEGINS_AT)) },
+                            isError = startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime)),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f).testTag("road-trip-start-time")
+                        )
+                        OutlinedTextField(
+                            value = endTime,
+                            onValueChange = { endTime = it; saveSoon() },
+                            label = { Text(strings.text(UiText.RT_ENDS_AT)) },
+                            isError = endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime)),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f).testTag("road-trip-end-time")
+                        )
+                    }
+                    Text(strings.text(UiText.RT_TIMES_HINT), style = MaterialTheme.typography.bodySmall)
+                }
+                OutlinedTextField(
+                    value = cityQuery,
+                    onValueChange = { cityQuery = it; searchCities(it) },
+                    modifier = Modifier.fillMaxWidth().testTag("road-trip-city-search"),
+                    label = { Text(strings.text(UiText.CITY_SEARCH)) },
+                    placeholder = { Text(strings.text(UiText.CITY_ORDER_HELP)) }, singleLine = true
+                )
+                cityOptions.forEach { place ->
+                    OutlinedButton(
+                        onClick = {
+                            selectedCities += place
+                            cityQuery = ""
+                            cityOptions = emptyList()
                             autosavePastTrip()
-                        }) {
-                            Icon(Icons.Filled.Delete, contentDescription = strings.text(UiText.REMOVE))
-                        }
-                    }
-                    }
+                        }, modifier = Modifier.fillMaxWidth()
+                    ) { Text("+ ${place.name}${place.countryName?.let { " · $it" } ?: ""}") }
                 }
-            }
-
-            statusMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
-            errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-        }
-    }
-
-    }
-
-    if (showDistanceNote) {
-        androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
-            onDismissRequest = { showDistanceNote = false },
-            confirmButton = { TextButton(onClick = { showDistanceNote = false }) { Text(strings.text(UiText.COMMON_OK)) } },
-            text = { Text(strings.text(UiText.DISTANCE_NOTE), style = MaterialTheme.typography.bodyMedium) }
-        ) }
-    }
-
-    if (trips.isNotEmpty()) {
-        Text(strings.text(UiText.MY_TRIPS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-        SelectionContainer {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        trips.forEach { trip ->
-            Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        Text(trip.title, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        Row {
-                            if (trip.captureMode != "GPS_RECORDING") {
-                                IconButton(
-                                    onClick = {
-                                        activeDraftTripId = trip.id
-                                        title = trip.title
-                                        travelMode = TravelMode.fromApi(trip.travelMode)
-                                        startsOn = trip.startsOn.orEmpty()
-                                        endsOn = trip.endsOn.orEmpty()
-                                        startTime = trip.startTime?.take(5).orEmpty()
-                                        endTime = trip.endTime?.take(5).orEmpty()
-                                        tripZoneId = trip.timeZoneId
-                                        showDates = trip.startsOn != null || trip.endsOn != null
-                                        selectedCities.clear()
-                                        transitCityIds.clear()
-                                        transitCityIds.addAll(trip.cityStops.filter { it.transit }.map { it.geoEntityId })
-                                        selectedCities.addAll(
-                                            trip.cityStops.map { stop ->
-                                                PlaceDto(
-                                                    geoEntityId = stop.geoEntityId,
-                                                    name = stop.cityName,
-                                                    entityType = "CITY",
-                                                    lifecycleStatus = "ACTIVE",
-                                                    countryName = stop.countryNames.firstOrNull()
-                                                )
-                                            }
-                                        )
-                                        statusMessage = null
-                                        errorMessage = null
-                                    }
-                                ) {
-                                    Icon(Icons.Filled.Edit, contentDescription = strings.text(UiText.EDIT))
-                                }
+                if (selectedCities.isNotEmpty()) {
+                    Text(strings.text(UiText.STOP_ORDER), fontWeight = FontWeight.SemiBold)
+                    selectedCities.forEachIndexed { index, place ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                Text("${index + 1}. ${place.name}")
+                                place.countryName?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                             }
-                            IconButton(
+                            FilterChip(
+                                selected = place.geoEntityId in transitCityIds,
                                 onClick = {
-                                    scope.launch {
-                                        runCatching { api.delete(trip.id) }
-                                            .onSuccess {
-                                                if (activeRecordingId == trip.id) { locationRecorder?.stop(); activeRecordingId = null }
-                                                if (activeDraftTripId == trip.id) {
-                                                    activeDraftTripId = null
-                                                    selectedCities.clear()
-                                                    transitCityIds.clear()
-                                                    startsOn = ""
-                                                    endsOn = ""
-                                                    startTime = ""
-                                                    endTime = ""
-                                                    tripZoneId = null
-                                                    showDates = false
-                                                }
-                                                refresh()
-                                            }
-                                            .onFailure { errorMessage = strings.text(UiText.DELETE_TRIP_FAILED) }
-                                    }
+                                    if (place.geoEntityId in transitCityIds) transitCityIds.remove(place.geoEntityId) else transitCityIds.add(place.geoEntityId)
+                                    autosavePastTrip()
+                                },
+                                label = { Text(strings.text(UiText.STOP_TRANSIT), style = MaterialTheme.typography.labelSmall) },
+                                modifier = Modifier.semantics { contentDescription = strings.text(UiText.STOP_TRANSIT_DESC, place.name) }
+                            )
+                            TextButton(onClick = {
+                                if (index > 0) {
+                                    val previous = selectedCities[index - 1]
+                                    selectedCities[index - 1] = place
+                                    selectedCities[index] = previous
+                                    autosavePastTrip()
                                 }
-                            ) {
-                                Icon(Icons.Filled.Delete, contentDescription = strings.text(UiText.DELETE_TRIP))
+                            }, enabled = index > 0) { Text("↑", modifier = Modifier.semantics { contentDescription = strings.text(UiText.MOVE_STOP_UP) }) }
+                            TextButton(onClick = {
+                                if (index < selectedCities.lastIndex) {
+                                    val next = selectedCities[index + 1]
+                                    selectedCities[index + 1] = place
+                                    selectedCities[index] = next
+                                    autosavePastTrip()
+                                }
+                            }, enabled = index < selectedCities.lastIndex) { Text("↓", modifier = Modifier.semantics { contentDescription = strings.text(UiText.MOVE_STOP_DOWN) }) }
+                            IconButton(onClick = { selectedCities.removeAt(index); autosavePastTrip() }) {
+                                Icon(Icons.Filled.Delete, contentDescription = strings.text(UiText.REMOVE))
                             }
                         }
                     }
-                    val datePart = if (trip.startsOn != null && trip.endsOn != null) {
-                        " · ${strings.date(trip.startsOn!!)} – ${strings.date(trip.endsOn!!)}"
-                    } else ""
-                    val detail = when (trip.captureMode) {
-                        "GPS_RECORDING" -> "${localizedTravelMode(strings, TravelMode.fromApi(trip.travelMode))} · ${strings.text(UiText.GPS_POINTS_SAVED, trip.trackPointCount)}"
-                        else -> "${localizedTravelMode(strings, TravelMode.fromApi(trip.travelMode))} · ${trip.cityStops.joinToString(" → ") { stop -> stop.cityName + (stop.countryNames.firstOrNull()?.let { " ($it)" } ?: "") }}$datePart"
-                    }
-                    Text(detail, style = MaterialTheme.typography.bodySmall)
-                    if (trip.countriesVisited.isNotEmpty()) Text(strings.text(UiText.COUNTRIES, trip.countriesVisited.joinToString()), style = MaterialTheme.typography.bodySmall)
-                    trip.distanceKm?.let { km ->
-                        Text("${strings.decimal(km)} km · ${localizedTripDistance(strings, trip.captureMode)}", style = MaterialTheme.typography.bodySmall)
+                    // The name is optional: left empty, it is calculated from the stops and follows them when they change.
+                    OutlinedTextField(
+                        value = title,
+                        onValueChange = { title = it; saveSoon() },
+                        label = { Text(strings.text(UiText.TRIP_NAME_OPTIONAL)) },
+                        placeholder = { Text(selectedCities.joinToString(" → ") { it.name }) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("road-trip-title")
+                    )
+                    Button(onClick = { finishEditing() }, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("road-trip-done")) {
+                        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("  ${strings.text(UiText.ROAD_DONE)}")
                     }
                 }
             }
         }
+
+        statusMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
+        errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+
+        // 3. Stats.
+        val uniqueCountries = liveTrips.flatMap { it.countriesVisited }.toSet().size
+        val uniqueCities = liveTrips.flatMap { trip -> trip.cityStops.map { it.geoEntityId } }.toSet().size
+        val totalKm = liveTrips.mapNotNull { it.distanceKm }.sum()
+        val measuredTrips = liveTrips.count { it.distanceKm != null }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(strings.text(UiText.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    InfoHint(strings.text(UiText.DISTANCE_NOTE), tag = "road-trip-distance-info")
+                }
+                Text(strings.text(UiText.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0)), style = MaterialTheme.typography.headlineSmall)
+                Text(strings.text(UiText.CITY_TRIPS, uniqueCities, liveTrips.size, measuredTrips), style = MaterialTheme.typography.bodySmall)
+            }
         }
+
+        // 4. Saved trips. A trip that is being edited sits in the editor above until Done moves it back here.
+        val listed = trips.filter { it.id != activeDraftTripId }
+        if (listed.isNotEmpty()) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(strings.text(UiText.MY_TRIPS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Text("${listed.count { it.id !in pendingDeletes }}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
+                }
+            }
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                listed.forEach { trip ->
+                    if (trip.id in pendingDeletes) {
+                        RoadTripUndoRow(strings) { undoDelete(trip.id) }
+                    } else {
+                        RoadTripListItem(trip, strings, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) })
+                    }
+                }
+            }
         }
+    }
     }
 }
 

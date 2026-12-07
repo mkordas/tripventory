@@ -13,8 +13,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByLabel("Search a city you visited").waitFor()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Car ▾")).clickCompose()
+        page.locator("#trip-travel-mode-picker").clickCompose()
         page.getByText("Ferry", Page.GetByTextOptions().setExact(true)).clickComposeAndDismiss()
         page.locator("#road-trip-add-dates").clickCompose()
         page.fillCompose("From (YYYY-MM-DD)", "2026-07-01")
@@ -26,9 +25,12 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Frankfurt · Germany")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
-        page.getByText("Ferry · Paris (France) → Frankfurt (Germany)").waitFor()
+        // Done moves the trip out of the editor and into the saved list, named after its stops.
+        page.locator("#road-trip-done").clickCompose()
+        page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Ferry · July 1, 2026 – July 4, 2026").waitFor()
         page.getByText("Countries: France, Germany").waitFor()
-        page.getByText("477.9 km · Straight-line estimate, not road distance").waitFor()
+        page.getByText("477.9 km", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("2 countries · 478 known km").waitFor()
     }
 
@@ -37,8 +39,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByLabel("Search a city you visited").waitFor()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Car ▾")).clickCompose()
+        page.locator("#trip-travel-mode-picker").clickCompose()
         page.getByText("On foot", Page.GetByTextOptions().setExact(true)).clickComposeAndDismiss()
         page.locator("#road-trip-add-dates").clickCompose()
         page.fillCompose("From (YYYY-MM-DD)", "2026-10-10")
@@ -47,7 +48,29 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
-        page.getByText("On foot · Paris (France) · October 10, 2026 – October 10, 2026").waitFor()
+        page.locator("#road-trip-done").clickCompose()
+        page.getByText("On foot · October 10, 2026").waitFor()
+    }
+
+    @Test
+    fun `a trip can be named, and a deleted trip comes back with undo`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByLabel("Search a city you visited").waitFor()
+        page.fillCompose("Search a city you visited", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
+        page.getByText("Past trip saved").waitFor()
+        page.fillCompose("Trip name (optional)", "Weekend away")
+        page.locator("#road-trip-done").clickCompose()
+        page.getByText("Weekend away", Page.GetByTextOptions().setExact(true)).waitFor()
+
+        page.locator("[id^=road-trip-delete-]").first().clickCompose()
+        page.getByText("Trip deleted").waitFor()
+        page.getByText("Weekend away", Page.GetByTextOptions().setExact(true)).waitFor(
+            com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#road-trip-undo-delete").clickCompose()
+        page.getByText("Weekend away", Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     @Test

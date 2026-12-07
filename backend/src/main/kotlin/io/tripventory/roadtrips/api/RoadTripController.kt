@@ -6,7 +6,6 @@ import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.roadtrips.application.TrackPointInput
 import io.tripventory.shared.domain.TravelMode
 import jakarta.validation.Valid
-import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotEmpty
 import jakarta.validation.constraints.Size
 import org.springframework.http.HttpStatus
@@ -109,7 +108,7 @@ data class HistoricalCityStopRequest(
 )
 
 data class StartRoadTripRecordingRequest(
-    @field:NotBlank @field:Size(max = 160) val title: String,
+    @field:Size(max = 160) val title: String? = null,
     @field:Size(max = 2000) val notes: String? = null,
     val travelMode: TravelMode = TravelMode.CAR
 )

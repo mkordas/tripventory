@@ -301,7 +301,8 @@ data class HistoricalRoadTripRequestDto(
 
 @Serializable
 data class StartRoadTripRecordingRequestDto(
-    val title: String,
+    /** Optional: an unnamed recording is shown as "<mode> · <date>". */
+    val title: String? = null,
     val notes: String? = null,
     val travelMode: String = "CAR"
 )
@@ -373,7 +374,9 @@ data class RoadTripDto(
     val distanceDescription: String = "Unavailable",
     val startTime: String? = null,
     val endTime: String? = null,
-    val timeZoneId: String? = null
+    val timeZoneId: String? = null,
+    /** True only when the user typed the name; otherwise show a name calculated from the stops. */
+    val customTitle: Boolean = false
 )
 
 @Serializable

@@ -23,7 +23,7 @@ import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, started_at, ended_at, notes, row_version, created_at"
+private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, started_at, ended_at, notes, row_version, created_at, title_is_custom"
 
 data class HistoricalCityStopInput(
     val geoEntityId: UUID,
@@ -82,7 +82,9 @@ data class RoadTripDetails(
     val distanceDescription: String = "Unavailable",
     val startTime: LocalTime? = null,
     val endTime: LocalTime? = null,
-    val timeZoneId: String? = null
+    val timeZoneId: String? = null,
+    /** True only when the user typed the name; otherwise clients show a name calculated from the stops. */
+    val customTitle: Boolean = false
 )
 
 data class TrackAppendResult(val accepted: Int, val alreadyStored: Int, val lastSequenceNo: Long?)
@@ -120,9 +122,9 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
             activityId, userId, travelMode.activityKind.name, schedule?.let { Timestamp(it.range.startEpochMillis) }, schedule?.let { Timestamp(it.range.endEpochMillis) }
         )
         jdbc.update(
-            """INSERT INTO road_trip_entry(id, user_id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, notes)
-               VALUES (?, ?, ?, ?, 'HISTORICAL_CITIES', ?, 'COMPLETED', ?, ?, ?, ?, ?, ?)""".trimIndent(),
-            id, userId, activityId, resolvedTitle, travelMode.name, startsOn, endsOn, schedule?.startTime, schedule?.endTime, schedule?.zone?.id, notes
+            """INSERT INTO road_trip_entry(id, user_id, activity_id, title, title_is_custom, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, notes)
+               VALUES (?, ?, ?, ?, ?, 'HISTORICAL_CITIES', ?, 'COMPLETED', ?, ?, ?, ?, ?, ?)""".trimIndent(),
+            id, userId, activityId, resolvedTitle, isCustomTitle(title), travelMode.name, startsOn, endsOn, schedule?.startTime, schedule?.endTime, schedule?.zone?.id, notes
         )
         insertCityStops(id, userId, cityStops)
         return get(userId, id, languageTag = languageTag)
@@ -164,9 +166,9 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
         )
         jdbc.update(
             """UPDATE road_trip_entry
-               SET title = ?, travel_mode = ?, starts_on = ?, ends_on = ?, start_time = ?, end_time = ?, time_zone_id = ?, notes = ?, updated_at = now()
+               SET title = ?, title_is_custom = ?, travel_mode = ?, starts_on = ?, ends_on = ?, start_time = ?, end_time = ?, time_zone_id = ?, notes = ?, updated_at = now()
                WHERE id = ? AND user_id = ?""".trimIndent(),
-            resolvedTitle, travelMode.name, startsOn, endsOn, schedule?.startTime, schedule?.endTime, schedule?.zone?.id, notes, tripId, userId
+            resolvedTitle, isCustomTitle(title), travelMode.name, startsOn, endsOn, schedule?.startTime, schedule?.endTime, schedule?.zone?.id, notes, tripId, userId
         )
         jdbc.update("DELETE FROM road_trip_city_stop WHERE road_trip_id = ? AND user_id = ?", tripId, userId)
         insertCityStops(tripId, userId, cityStops)
@@ -227,6 +229,8 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
         return rows.mapValues { it.value.second }
     }
 
+    private fun isCustomTitle(title: String?): Boolean = !title.isNullOrBlank()
+
     private fun resolveHistoricalTitle(
         title: String?,
         cityStops: List<HistoricalCityStopInput>,
@@ -248,8 +252,8 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
     }
 
     @Transactional
-    fun startRecording(userId: UUID, title: String, notes: String?, travelMode: TravelMode, languageTag: String = "en"): RoadTripDetails {
-        require(title.trim().isNotEmpty() && title.trim().length <= 160) { "Trip title must contain 1 to 160 characters" }
+    fun startRecording(userId: UUID, title: String?, notes: String?, travelMode: TravelMode, languageTag: String = "en"): RoadTripDetails {
+        require(title == null || title.trim().length <= 160) { "Trip title must contain at most 160 characters" }
         require(notes == null || notes.length <= 2000) { "Trip notes are too long" }
         // Serialize start requests per user. The partial unique index is a second line of defence.
         timelineLock.lockIfExists(userId)
@@ -261,14 +265,16 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
         val now = Instant.now()
         val id = UUID.randomUUID()
         val activityId = UUID.randomUUID()
+        // Without a typed name the stored title is only a fallback; clients show "<mode> · <date>" for an unnamed recording.
+        val typedTitle = title?.trim()?.takeIf { it.isNotEmpty() }
         jdbc.update(
             "INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, ?, 'CONFIRMED')",
             activityId, userId, travelMode.activityKind.name
         )
         jdbc.update(
-            """INSERT INTO road_trip_entry(id, user_id, activity_id, title, capture_mode, travel_mode, status, started_at, notes)
-               VALUES (?, ?, ?, ?, 'GPS_RECORDING', ?, 'RECORDING', ?, ?)""".trimIndent(),
-            id, userId, activityId, title.trim(), travelMode.name, Timestamp.from(now), notes
+            """INSERT INTO road_trip_entry(id, user_id, activity_id, title, title_is_custom, capture_mode, travel_mode, status, started_at, notes)
+               VALUES (?, ?, ?, ?, ?, 'GPS_RECORDING', ?, 'RECORDING', ?, ?)""".trimIndent(),
+            id, userId, activityId, typedTitle ?: "GPS recording", typedTitle != null, travelMode.name, Timestamp.from(now), notes
         )
         return get(userId, id, languageTag = languageTag)
     }
@@ -394,7 +400,7 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
                 rs.getDate("starts_on")?.toLocalDate(), rs.getDate("ends_on")?.toLocalDate(),
                 rs.getTime("start_time")?.toLocalTime(), rs.getTime("end_time")?.toLocalTime(), rs.getString("time_zone_id"),
                 rs.getTimestamp("started_at")?.toInstant(), rs.getTimestamp("ended_at")?.toInstant(), rs.getString("notes"),
-                rs.getLong("row_version"), rs.getTimestamp("created_at").toInstant()
+                rs.getLong("row_version"), rs.getTimestamp("created_at").toInstant(), rs.getBoolean("title_is_custom")
             ) }, tripId, userId
         ).firstOrNull() ?: throw NotFoundException("Road trip was not found")
 
@@ -478,7 +484,7 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
                 language.baseTag == "pl" -> "Brak danych: współrzędne miasta są niedostępne"
                 else -> "Distance unavailable: city coordinates are missing"
             },
-            trip.startTime, trip.endTime, trip.timeZoneId
+            trip.startTime, trip.endTime, trip.timeZoneId, trip.titleIsCustom
         )
     }
 
@@ -549,5 +555,6 @@ private data class RoadTripRow(
     val endedAt: Instant?,
     val notes: String?,
     val rowVersion: Long,
-    val createdAt: Instant
+    val createdAt: Instant,
+    val titleIsCustom: Boolean
 )

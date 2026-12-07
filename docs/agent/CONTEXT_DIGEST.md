@@ -25,6 +25,7 @@ Missing historical transport data is normal; never let zero non-flight distance 
 - Manual correction beats import; keep field provenance. Deletion reversible by default.
 - Offline-first on mobile; sync idempotent, FIFO, conflict-aware.
 - Transport activity capture: (1) retrospective ordered city stops + mode, (2) explicit user-started GPS recording. Modes: car, motorcycle, campervan, train, bus, ferry, bicycle, walking, hiking, other.
+  Trips screen: Record GPS is the first, visually distinct card and has its own mode; Add a past trip (own mode) works while recording, autosaves and ends with Done (the trip then sits in the saved list). The trip name is optional: only a typed name is `customTitle`, otherwise clients show the stops ("A → B") or "<mode> · <date>". Delete is sent after a 6 s undo window (client-side; server delete semantics unchanged). Distance caveats live in a small (i) hint.
 
 ## Stop and ask the owner before changing
 Canonical entity identity · visit propagation · temporal-overlap semantics · achievement rules · privacy defaults · deletion semantics.

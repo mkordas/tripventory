@@ -204,7 +204,7 @@ abstract class WebE2ESupport {
         val testTag = when (label) {
             "Origin airport" -> "origin-airport-field"
             "Destination airport" -> "destination-airport-field"
-            "Trip name" -> "road-trip-title-field"
+            "Trip name (optional)" -> "road-trip-title"
             "From (YYYY-MM-DD)" -> "road-trip-start-date"
             "To (YYYY-MM-DD)" -> "road-trip-end-date"
             "Search a city you visited" -> "road-trip-city-search"
