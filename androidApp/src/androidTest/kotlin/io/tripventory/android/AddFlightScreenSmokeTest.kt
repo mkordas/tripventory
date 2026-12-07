@@ -23,8 +23,8 @@ class AddFlightScreenSmokeTest {
 
     @Test
     fun addFlightScreenAndAccessibleFieldsAreVisible() {
-        // Overview is the default screen (TV-101); the add-flight form opens from the global button.
-        composeRule.onNodeWithTag("global-add-flight").performClick()
+        // The route is kept in memory for the whole test process, so every test selects its own screen first.
+        composeRule.onNodeWithTag("navigation-flights").performClick()
         composeRule.onNodeWithText("Add a flight").assertIsDisplayed()
         composeRule.onNodeWithText("Origin airport", substring = true).fetchSemanticsNode()
         composeRule.onNodeWithText("Departure date").fetchSemanticsNode()
@@ -54,7 +54,7 @@ class AddFlightScreenSmokeTest {
 
     @Test
     fun originFieldAcceptsTextWithoutCrashingTheHost() {
-        composeRule.onNodeWithTag("global-add-flight").performClick()
+        composeRule.onNodeWithTag("navigation-flights").performClick()
         composeRule.onNodeWithTag("origin-airport-field").performTextInput("KRK")
         composeRule.onNodeWithText("KRK").fetchSemanticsNode()
     }
