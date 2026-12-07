@@ -80,7 +80,7 @@ class RoadTripController(private val roadTrips: RoadTripService, private val cur
         @PathVariable tripId: UUID,
         @RequestParam(defaultValue = "true") includePoints: Boolean,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ) = roadTrips.get(currentUser.requireUserId(), tripId, includePoints, acceptLanguage ?: "en")
+    ) = roadTrips.get(currentUser.requireUserId(), tripId, includePoints, acceptLanguage ?: "en", withFirstTime = true)
 
     @DeleteMapping("/{tripId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

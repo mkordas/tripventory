@@ -43,20 +43,6 @@ internal fun routeName(places: List<String>): String = when {
     else -> "${places.first()} → ${places.last()} +${places.size - 2}"
 }
 
-/** Countries a trip reached for the first time among the saved trips (transit stops never count). Trips without any date come last. */
-internal fun firstTimeCountries(trips: List<RoadTripDto>): Map<String, List<String>> {
-    fun countriesOf(trip: RoadTripDto) = trip.cityStops.filter { !it.transit }.flatMap { it.countryNames }.distinct()
-    // An undated trip sorts after every dated one, so it is "first" only for a country no dated trip reached.
-    val ordered = trips.sortedWith(compareBy<RoadTripDto> { tripDay(it).ifEmpty { "9999-99-99" } }.thenBy { it.createdAt })
-    val seen = mutableSetOf<String>()
-    val result = mutableMapOf<String, List<String>>()
-    ordered.forEach { trip ->
-        val fresh = countriesOf(trip).filter { seen.add(it) }
-        if (fresh.isNotEmpty()) result[trip.id] = fresh
-    }
-    return result
-}
-
 internal data class TripHighlights(
     val longest: RoadTripDto?,
     val favouriteMode: TravelMode?,

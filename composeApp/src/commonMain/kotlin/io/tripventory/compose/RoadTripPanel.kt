@@ -460,7 +460,6 @@ fun RoadTripPanel(
 
     // Trips the user just deleted no longer count, even while they can still be brought back.
     val liveTrips = trips.filter { it.id !in pendingDeletes }
-    val firstTime = firstTimeCountries(liveTrips)
 
     SelectionContainer {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -712,7 +711,7 @@ fun RoadTripPanel(
                         if (trip.id in pendingDeletes) {
                             RoadTripUndoRow(strings) { undoDelete(trip.id) }
                         } else {
-                            RoadTripListItem(trip, strings, firstTime = firstTime[trip.id].orEmpty(), onOpen = { onOpenTrip(trip.id) }, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) })
+                            RoadTripListItem(trip, strings, onOpen = { onOpenTrip(trip.id) }, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) })
                         }
                     }
                 }

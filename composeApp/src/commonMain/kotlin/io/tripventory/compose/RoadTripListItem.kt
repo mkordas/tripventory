@@ -33,7 +33,7 @@ import io.tripventory.shared.domain.TravelMode
 
 /** One saved trip: mode badge, name, mode and dates, countries and distance. Kept as compact as the flight list. */
 @Composable
-internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, firstTime: List<String>, onOpen: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val mode = TravelMode.fromApi(trip.travelMode)
     val isGps = trip.captureMode == "GPS_RECORDING"
     val name = roadTripDisplayName(trip, strings)
@@ -62,9 +62,9 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, firstTime: 
                 }
             }
             if (trip.cityStops.size >= 2) RoadTripRouteStrip(trip.cityStops, Modifier.fillMaxWidth().padding(end = 8.dp))
-            if (firstTime.isNotEmpty()) {
+            if (trip.firstTimeCountries.isNotEmpty()) {
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.testTag("road-trip-first-time-${trip.id}")) {
-                    Text(strings.text(UiText.ROAD_FIRST_TIME, firstTime.joinToString()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
+                    Text(strings.text(UiText.ROAD_FIRST_TIME, trip.firstTimeCountries.joinToString()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
                 }
             }
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

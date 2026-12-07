@@ -89,7 +89,9 @@ data class RoadTripDetails(
     /** True only when the user typed the name; otherwise clients show a name calculated from the stops. */
     val customTitle: Boolean = false,
     /** Flag emoji of the countries on the trip (ISO 3166-1 alpha-2), for a compact display. */
-    val countryFlags: List<String> = emptyList()
+    val countryFlags: List<String> = emptyList(),
+    /** Names of the countries this trip reached for the first time in the user's whole history (visits, flights and other trips), in route order. */
+    val firstTimeCountries: List<String> = emptyList()
 )
 
 /** Regional-indicator pair for an ISO alpha-2 code, e.g. "FR" -> the French flag emoji. Null for anything that is not two A-Z letters. */
@@ -102,7 +104,11 @@ internal fun flagEmoji(alpha2: String?): String? {
 data class TrackAppendResult(val accepted: Int, val alreadyStored: Int, val lastSequenceNo: Long?)
 
 @Service
-class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: io.tripventory.common.UserTimelineLock) {
+class RoadTripService(
+    private val jdbc: JdbcTemplate,
+    private val timelineLock: io.tripventory.common.UserTimelineLock,
+    private val countries: io.tripventory.countries.application.CountryCatalogService
+) {
     @Transactional
     fun createHistorical(
         userId: UUID,
@@ -398,13 +404,34 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
     }
 
     @Transactional(readOnly = true)
-    fun list(userId: UUID, languageTag: String = "en"): List<RoadTripDetails> = jdbc.query(
-        "SELECT id FROM road_trip_entry WHERE user_id = ? ORDER BY created_at DESC",
-        { rs, _ -> rs.getObject(1, UUID::class.java) }, userId
-    ).map { get(userId, it, includePoints = false, languageTag = languageTag) }
+    fun list(userId: UUID, languageTag: String = "en"): List<RoadTripDetails> {
+        val ids = jdbc.query(
+            "SELECT id FROM road_trip_entry WHERE user_id = ? ORDER BY created_at DESC",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, userId
+        )
+        val firstTime = countries.firstTimeCountriesByTrip(userId, languageTag)
+        return ids.map { withFirstTime(load(userId, it, includePoints = false, languageTag = languageTag), firstTime) }
+    }
 
     @Transactional(readOnly = true)
-    fun get(userId: UUID, tripId: UUID, includePoints: Boolean = true, languageTag: String = "en"): RoadTripDetails {
+    fun get(userId: UUID, tripId: UUID, includePoints: Boolean = true, languageTag: String = "en", withFirstTime: Boolean = false): RoadTripDetails {
+        val details = load(userId, tripId, includePoints, languageTag)
+        // The first-time lookup scans the whole history, so mutations (autosave) skip it; read endpoints ask for it.
+        return if (withFirstTime) withFirstTime(details, countries.firstTimeCountriesByTrip(userId, languageTag)) else details
+    }
+
+    /** Orders the first-time countries the way the route visits them; a country the stops do not name (a parent unit) follows by name. */
+    private fun withFirstTime(
+        details: RoadTripDetails,
+        firstTime: Map<UUID, List<io.tripventory.countries.application.FirstTimeCountry>>
+    ): RoadTripDetails {
+        val fresh = firstTime[details.id] ?: return details
+        val routeOrder = details.cityStops.filter { !it.transit }.flatMap { it.countryCodes }.distinct()
+        val ordered = fresh.sortedWith(compareBy({ routeOrder.indexOf(it.isoAlpha2).let { i -> if (i < 0) Int.MAX_VALUE else i } }, { it.name }))
+        return details.copy(firstTimeCountries = ordered.map { it.name })
+    }
+
+    private fun load(userId: UUID, tripId: UUID, includePoints: Boolean, languageTag: String): RoadTripDetails {
         val trip = jdbc.query(
             """SELECT $ROAD_TRIP_COLUMNS FROM road_trip_entry WHERE id = ? AND user_id = ?""".trimIndent(),
             { rs, _ -> RoadTripRow(

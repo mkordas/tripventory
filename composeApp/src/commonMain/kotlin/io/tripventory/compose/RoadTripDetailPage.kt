@@ -107,7 +107,7 @@ internal fun RoadTripDetailPage(
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
-                        val firstTime = firstTimeCountries(trips)[trip.id].orEmpty()
+                        val firstTime = trip.firstTimeCountries
                         if (firstTime.isNotEmpty()) {
                             Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.testTag("road-trip-detail-first-time")) {
                                 Text(strings.text(UiText.ROAD_FIRST_TIME, firstTime.joinToString()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))

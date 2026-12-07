@@ -380,7 +380,9 @@ data class RoadTripDto(
     /** True only when the user typed the name; otherwise show a name calculated from the stops. */
     val customTitle: Boolean = false,
     /** Flag emoji of the countries on the trip. */
-    val countryFlags: List<String> = emptyList()
+    val countryFlags: List<String> = emptyList(),
+    /** Countries this trip reached for the first time in the whole history (visits, flights, other trips), decided by the server. */
+    val firstTimeCountries: List<String> = emptyList()
 )
 
 @Serializable

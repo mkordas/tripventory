@@ -58,23 +58,31 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
     val line = MaterialTheme.colorScheme.primary
     val ring = MaterialTheme.colorScheme.surface
     val thinned = remember(track) { thinTrack(track) }
+    // One continuous line even when the trip crosses the antimeridian: longitudes run past ±180 and a second copy of the land is drawn there.
+    val unwrapped = remember(stops, thinned) { unwrapLongitudes(stops.map { it.coordinate } + thinned) }
+    val unwrappedStops = remember(unwrapped, stops) { stops.indices.map { unwrapped[it] } }
+    val unwrappedTrack = remember(unwrapped, stops) { unwrapped.drop(stops.size) }
     androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(modifier.fillMaxWidth()) {
         val height = (maxWidth * 0.62f).coerceIn(220.dp, 380.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
         val heightPx = with(density) { height.toPx() }.coerceAtLeast(1f)
-        val viewport = remember(stops, thinned, widthPx, heightPx) {
-            val points = stops.map { it.coordinate } + thinned
+        val viewport = remember(unwrapped, widthPx, heightPx) {
             // One lone place would zoom in to street level; frame a few degrees around it instead.
-            val framed = if (points.size == 1) {
-                val p = points.first()
-                listOf(p, GeoCoordinate((p.latitude + 2.0).coerceAtMost(89.0), (p.longitude + 2.0).coerceAtMost(179.0)),
-                    GeoCoordinate((p.latitude - 2.0).coerceAtLeast(-89.0), (p.longitude - 2.0).coerceAtLeast(-179.0)))
-            } else points
-            FlightRouteViewport.fit(framed, widthPx, heightPx)
+            val framed = if (unwrapped.size == 1) {
+                val p = unwrapped.first()
+                listOf(p, UnwrappedPoint((p.latitude + 2.0).coerceAtMost(89.0), p.longitude + 2.0), UnwrappedPoint((p.latitude - 2.0).coerceAtLeast(-89.0), p.longitude - 2.0))
+            } else unwrapped
+            FlightRouteViewport.fitProjected(framed.map { WorldMapProjection.projectUnwrapped(it.longitude, it.latitude) }, widthPx, heightPx)
         }
         val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
-        val atlas = remember(allRings, widthPx) { buildProjectedAtlas(WorldMapData.visibleRings(sourceRings = allRings), widthPx, baseHeight) }
+        val copies = remember(unwrapped) {
+            if (unwrapped.isEmpty()) listOf(0) else worldCopiesFor(unwrapped.minOf { it.longitude }, unwrapped.maxOf { it.longitude }).ifEmpty { listOf(0) }
+        }
+        val atlases = remember(allRings, widthPx, copies) {
+            val visible = WorldMapData.visibleRings(sourceRings = allRings)
+            copies.map { buildProjectedAtlas(visible, widthPx, baseHeight, lonOffsetDegrees = 360.0 * it) }
+        }
         Box(Modifier.fillMaxWidth().height(height).testTag("road-trip-detail-map")) {
             Canvas(Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).background(ocean).semantics { contentDescription = description }) {
                 clipRect {
@@ -83,8 +91,8 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
                         scale(viewport.zoom, viewport.zoom, pivot = Offset.Zero)
                     }) {
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
-                            atlas.rings.forEach { drawPath(it.path, land) }
-                            drawRoadTrip(stops, thinned, line, ring, scale = 1f / viewport.zoom)
+                            atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, land) } }
+                            drawRoadTrip(stops.map { it.transit }, unwrappedStops, unwrappedTrack, line, ring, scale = 1f / viewport.zoom)
                         }
                     }
                 }
@@ -93,9 +101,9 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
     } }
 }
 
-private fun DrawScope.drawRoadTrip(stops: List<RoadTripMapStop>, track: List<GeoCoordinate>, line: Color, ring: Color, scale: Float) {
-    fun at(c: GeoCoordinate): Offset {
-        val (nx, ny) = WorldMapProjection.project(c.longitude, c.latitude)
+private fun DrawScope.drawRoadTrip(transit: List<Boolean>, stops: List<UnwrappedPoint>, track: List<UnwrappedPoint>, line: Color, ring: Color, scale: Float) {
+    fun at(c: UnwrappedPoint): Offset {
+        val (nx, ny) = WorldMapProjection.projectUnwrapped(c.longitude, c.latitude)
         return Offset(nx * size.width, ny * size.height)
     }
     val width = 2.dp.toPx() * scale
@@ -108,13 +116,13 @@ private fun DrawScope.drawRoadTrip(stops: List<RoadTripMapStop>, track: List<Geo
     }
     if (stops.size >= 2) {
         val path = Path()
-        stops.forEachIndexed { i, s -> val o = at(s.coordinate); if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
+        stops.forEachIndexed { i, s -> val o = at(s); if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
         drawPath(path, line, style = Stroke(width = width, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx() * scale, 6.dp.toPx() * scale))))
     }
-    stops.forEach { stop ->
-        val center = at(stop.coordinate)
+    stops.forEachIndexed { index, stop ->
+        val center = at(stop)
         drawCircle(ring, 6.dp.toPx() * scale, center)
-        if (stop.transit) drawCircle(line, 4.dp.toPx() * scale, center, style = Stroke(width = 1.6.dp.toPx() * scale))
+        if (transit.getOrElse(index) { false }) drawCircle(line, 4.dp.toPx() * scale, center, style = Stroke(width = 1.6.dp.toPx() * scale))
         else drawCircle(line, 4.dp.toPx() * scale, center)
     }
 }

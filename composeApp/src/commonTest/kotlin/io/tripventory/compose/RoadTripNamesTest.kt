@@ -112,17 +112,6 @@ class RoadTripNamesTest {
     }
 
     @Test
-    fun `the first dated trip to a country gets the first-time mark and transit never counts`() {
-        val early = trip(startsOn = "2024-05-01", endsOn = "2024-05-03", stops = listOf(stopIn("Paris", "France", 0), stopIn("Basel", "Switzerland", 1, transit = true))).copy(id = "early")
-        val late = trip(startsOn = "2025-06-01", endsOn = "2025-06-02", stops = listOf(stopIn("Lyon", "France", 0), stopIn("Basel", "Switzerland", 1), stopIn("Berlin", "Germany", 2))).copy(id = "late")
-        val undated = trip(stops = listOf(stopIn("Rome", "Italy", 0), stopIn("Nice", "France", 1))).copy(id = "undated")
-        val first = firstTimeCountries(listOf(late, undated, early))
-        assertEquals(listOf("France"), first["early"])
-        assertEquals(listOf("Switzerland", "Germany"), first["late"])
-        assertEquals(listOf("Italy"), first["undated"])
-    }
-
-    @Test
     fun `highlights pick the longest trip, the favourite mode and the best year`() {
         val a = trip(startsOn = "2025-01-01", endsOn = "2025-01-02", mode = "TRAIN", stops = listOf(stopIn("Paris", "France", 0))).copy(id = "a", distanceKm = 300.0)
         val b = trip(startsOn = "2026-01-01", endsOn = "2026-01-02", mode = "TRAIN", stops = listOf(stopIn("Berlin", "Germany", 0), stopIn("Prague", "Czechia", 1))).copy(id = "b", distanceKm = 900.0)

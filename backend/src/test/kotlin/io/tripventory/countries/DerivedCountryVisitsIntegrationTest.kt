@@ -117,6 +117,48 @@ class DerivedCountryVisitsIntegrationTest {
     }
 
     @Test
+    fun `a trip is first-time only for countries nothing earlier reached, whatever the source`() {
+        val frankfurt = cityId("Frankfurt")
+        val paris = cityId("Paris")
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40") // Germany by air, a stay, so it counts
+        roadTrips.createHistorical(
+            userId, null, LocalDate.of(2021, 3, 1), LocalDate.of(2021, 3, 2),
+            listOf(HistoricalCityStopInput(frankfurt), HistoricalCityStopInput(paris)), null, TravelMode.CAR
+        )
+        val later = roadTrips.list(userId).single()
+        assertEquals(listOf("France"), later.firstTimeCountries) // Germany was reached by the flight first
+
+        roadTrips.createHistorical(
+            userId, null, LocalDate.of(2018, 7, 1), LocalDate.of(2018, 7, 3),
+            listOf(HistoricalCityStopInput(paris)), null, TravelMode.TRAIN
+        )
+        val trips = roadTrips.list(userId).associateBy { it.startsOn }
+        assertEquals(listOf("France"), trips.getValue(LocalDate.of(2018, 7, 1)).firstTimeCountries)
+        assertEquals(emptyList<String>(), trips.getValue(LocalDate.of(2021, 3, 1)).firstTimeCountries) // France now belongs to 2018
+        assertEquals(emptyList<String>(), roadTrips.get(userId, trips.getValue(LocalDate.of(2021, 3, 1)).id, withFirstTime = true).firstTimeCountries)
+        assertEquals(listOf("France"), roadTrips.get(userId, trips.getValue(LocalDate.of(2018, 7, 1)).id, withFirstTime = true).firstTimeCountries)
+    }
+
+    @Test
+    fun `a transit stop never makes a trip first-time and an undated trip yields to a dated one`() {
+        val frankfurt = cityId("Frankfurt")
+        val paris = cityId("Paris")
+        roadTrips.createHistorical(
+            userId, null, null, null,
+            listOf(HistoricalCityStopInput(paris)), null, TravelMode.CAR
+        )
+        roadTrips.createHistorical(
+            userId, null, LocalDate.of(2022, 1, 1), LocalDate.of(2022, 1, 2),
+            listOf(HistoricalCityStopInput(frankfurt, transit = true), HistoricalCityStopInput(paris)), null, TravelMode.CAR
+        )
+        val trips = roadTrips.list(userId)
+        val dated = trips.single { it.startsOn != null }
+        val undated = trips.single { it.startsOn == null }
+        assertEquals(listOf("France"), dated.firstTimeCountries) // Germany was transit only
+        assertEquals(emptyList<String>(), undated.firstTimeCountries)
+    }
+
+    @Test
     fun `marking a country by hand is refused until the profile mode is switched on`() {
         val germany = countryId("DE")
         assertThrows(ConflictException::class.java) {
