@@ -1,0 +1,20 @@
+name: PR title
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  title:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check Conventional Commit title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          re='^(feat|fix|perf|refactor|test|docs|ci|build|style|chore)(\([a-z0-9,-]+\))?!?: [^ ].{0,100}$'
+          if ! [[ "$TITLE" =~ $re ]]; then
+            echo "PR title must match: <type>(<scope>): <summary> (TV-xxx) — see CONTRIBUTING.md"
+            echo "Got: $TITLE"
+            exit 1
+          fi

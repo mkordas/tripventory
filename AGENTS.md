@@ -71,6 +71,10 @@
 - Never commit secrets, database dumps, booking emails or identifiable travel data.
 - Follow `docs/architecture/STATIC_DATA_STORAGE.md`: do not embed large static datasets (UI translation packs, country/airline/aircraft tables, polygon coordinates) as Kotlin source literals or inline Flyway `V*__.sql` catalogue dumps. Use UTF-8 `.properties` (parsed via `Utf8Properties`, never `java.util.Properties`) for flat 1:1 maps and UI locales, `.tsv`/`.json` manifests in `backend/src/main/resources/catalogue/` for structured curated catalogues seeded into PostGIS, compact binary/vector files in `composeResources` for client map geometry/artwork, and out-of-git streaming importers for bulk gazetteers.
 
+## Commit and PR conventions
+
+- Follow `CONTRIBUTING.md`: Conventional Commit subjects `<type>(<scope>): <summary> (TV-xxx)` for every commit and for the PR title (CI-enforced), PR body from `.github/PULL_REQUEST_TEMPLATE.md`, merge commits on merge.
+
 ## Definition of done
 
 1. Acceptance criteria and product-owner decisions are clear.
