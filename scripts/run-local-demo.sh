@@ -114,12 +114,25 @@ if (( ${#need_packages[@]} > 0 )); then
   fi
 fi
 
+find_private_java() {
+  local c
+  for c in "$ENV_DIR/bin/java" "$ENV_DIR/lib/jvm/bin/java" "$ENV_DIR"/lib/jvm/*/bin/java "$ENV_DIR"/jre/bin/java; do
+    [[ -x "$c" ]] && { echo "$c"; return 0; }
+  done
+  return 1
+}
+
 if system_java_ok; then
   JAVA_BIN="$(command -v java)"
 else
-  JAVA_BIN="$ENV_DIR/bin/java"
+  JAVA_BIN="$(find_private_java)" || {
+    echo "No JDK found in $ENV_DIR (looked for java in bin/ and lib/jvm/). Installing it now..." >&2
+    export MAMBA_ROOT_PREFIX="$HOME_DIR/mamba"
+    "$MM_BIN" install -y -p "$ENV_DIR" -c conda-forge "openjdk=21"
+    JAVA_BIN="$(find_private_java)" || die "openjdk was installed but no java executable was found under $ENV_DIR"
+  }
 fi
-JAVA_HOME_DIR="$("$JAVA_BIN" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.home = //p' | head -n1)"
+JAVA_HOME_DIR="$("$JAVA_BIN" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.home = //p' | head -n1 || true)"
 [[ -n "$JAVA_HOME_DIR" ]] || die "Could not determine JAVA_HOME from $JAVA_BIN"
 export JAVA_HOME="$JAVA_HOME_DIR"
 export PATH="$JAVA_HOME/bin:$ENV_DIR/bin:$PATH"
