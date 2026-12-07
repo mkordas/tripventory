@@ -594,11 +594,11 @@ androidx.compose.foundation.text.selection.DisableSelection {                   
     }
 
     if (showDistanceNote) {
-        AlertDialog(
+        androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { showDistanceNote = false },
             confirmButton = { TextButton(onClick = { showDistanceNote = false }) { Text(strings.text(UiText.COMMON_OK)) } },
             text = { Text(strings.text(UiText.DISTANCE_NOTE), style = MaterialTheme.typography.bodyMedium) }
-        )
+        ) }
     }
 
     if (trips.isNotEmpty()) {

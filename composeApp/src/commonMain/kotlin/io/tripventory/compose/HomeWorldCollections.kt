@@ -251,7 +251,7 @@ internal fun HomeWorldCollections(
 
     if (expanded) {
         val visibleSights = if (showVisitedOnly) visitedSights else sights
-        AlertDialog(
+        androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { expanded = false },
             title = { Text(strings.text(UiText.HOME_SIGHTS_DIALOG_TITLE)) },
             text = {
@@ -286,7 +286,7 @@ internal fun HomeWorldCollections(
                     Text(strings.text(UiText.COUNTRY_CLOSE))
                 }
             }
-        )
+        ) }
     }
 }
 

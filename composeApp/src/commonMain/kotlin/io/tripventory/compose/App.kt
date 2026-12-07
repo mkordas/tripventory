@@ -1021,7 +1021,7 @@ fun App(
                 }
             }
             if (showOptionsDialog) {
-                AlertDialog(
+                androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
                     onDismissRequest = { showOptionsDialog = false },
                     title = { Text(strings.text(UiText.SETTINGS_TITLE)) },
                     text = {
@@ -1057,7 +1057,7 @@ fun App(
                             Text(strings.text(UiText.COUNTRY_CLOSE))
                         }
                     }
-                )
+                ) }
             }
         }
     }

@@ -329,7 +329,7 @@ private fun FlightActionsRow(
         modifier = Modifier.fillMaxWidth().testTag("flight-detail-remove")
     ) { Text(strings.text(UiText.FLIGHTD_REMOVE)) }
     shareText?.let { text ->
-        AlertDialog(
+        androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { shareText = null },
             title = { Text(strings.text(UiText.FLIGHTD_SHARE_TITLE)) },
             text = { SelectionContainer { Text(text, modifier = Modifier.testTag("flight-detail-share-text")) } },
@@ -339,10 +339,10 @@ private fun FlightActionsRow(
                 }
             },
             dismissButton = { TextButton(onClick = { shareText = null }) { Text(strings.text(UiText.FLIGHTD_CLOSE)) } }
-        )
+        ) }
     }
     if (confirmRemove) {
-        AlertDialog(
+        androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { confirmRemove = false },
             title = { Text(strings.text(UiText.FLIGHTD_REMOVE_TITLE)) },
             text = { Text(strings.text(UiText.FLIGHTD_REMOVE_BODY)) },
@@ -353,6 +353,6 @@ private fun FlightActionsRow(
                 }, modifier = Modifier.testTag("flight-detail-remove-confirm")) { Text(strings.text(UiText.FLIGHTD_REMOVE_CONFIRM)) }
             },
             dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(strings.text(UiText.FLIGHTD_KEEP)) } }
-        )
+        ) }
     }
 }

@@ -505,7 +505,7 @@ internal fun WorldCountriesCard(
                                             initialDisplayedMonthMillis = selectedMillis
                                         )
                                         @OptIn(ExperimentalMaterial3Api::class)
-                                        DatePickerDialog(
+                                        androidx.compose.foundation.text.selection.DisableSelection { DatePickerDialog(
                                             onDismissRequest = { showVisitDatePicker = false },
                                             confirmButton = {
                                                 TextButton(onClick = {
@@ -523,7 +523,7 @@ internal fun WorldCountriesCard(
                                                     Text(strings.text(UiText.COMMON_CANCEL))
                                                 }
                                             }
-                                        ) { DatePicker(state = pickerState) }
+                                        ) { DatePicker(state = pickerState) } }
                                     }
                                     if (parsedVisitDate == null) {
                                         Text(

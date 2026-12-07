@@ -91,7 +91,7 @@ class AddFlightWebE2ETest {
     @Test
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Air travel statistics").waitFor()
+        page.getByText("Air travel statistics", Page.GetByTextOptions().setExact(true)).waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
 
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -212,7 +212,7 @@ class AddFlightWebE2ETest {
     fun `overview shows air distance statistics distinguishes planned from completed flights and discloses methodology`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("Air travel statistics").waitFor()
+        page.getByText("Air travel statistics", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("No flights recorded yet. Add or import flights to see your current-year and all-time air distance.").waitFor()
 
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -318,7 +318,7 @@ class AddFlightWebE2ETest {
         }
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Start your travel logbook").waitFor()
-        page.getByText("Air travel statistics").waitFor()
+        page.getByText("Air travel statistics", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Optional · Separate from air distance").waitFor()
         page.getByText("No transport activities recorded yet.", Page.GetByTextOptions().setExact(false)).waitFor()
