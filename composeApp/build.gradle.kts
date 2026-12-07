@@ -65,6 +65,7 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(libs.kotlin.test.junit5)
+            implementation(libs.kotlinx.coroutines.test)
             implementation(libs.junit.jupiter.api)
             runtimeOnly(libs.junit.jupiter.engine)
             runtimeOnly(libs.junit.platform.launcher)

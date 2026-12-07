@@ -1,0 +1,294 @@
+package io.tripventory.compose
+
+import com.russhwolf.settings.Settings
+import io.tripventory.shared.api.AirportDto
+import io.tripventory.shared.api.DashboardSummaryDto
+import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.FlightCandidateDto
+import io.tripventory.shared.api.FlightCorrectionRequestDto
+import io.tripventory.shared.api.FlightNumberSearchRequest
+import io.tripventory.shared.api.FlightSearchRequest
+import io.tripventory.shared.api.FlightStatisticsDto
+import io.tripventory.shared.api.FlightTimeDto
+import io.tripventory.shared.api.FlightTimelinePageDto
+import io.tripventory.shared.api.SelectFlightRequest
+import io.tripventory.shared.domain.AirportOption
+import io.tripventory.shared.offline.MutationSendResult
+import io.tripventory.shared.offline.MutationTransport
+import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.OfflineSyncEngine
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.builtins.ListSerializer
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AppSessionControllerTest {
+    private val strings = UiStrings(UiLanguages.fromCode("en", "en"))
+
+    private class MapStorage : OfflineCacheStorage {
+        private val values = mutableMapOf<String, String>()
+        override fun getStringOrNull(key: String) = values[key]
+        override fun putString(key: String, value: String) { values[key] = value }
+        override fun remove(key: String) { values.remove(key) }
+    }
+
+    /** In-memory [Settings] so the outbox never touches the machine's real preferences. */
+    private class MapSettings : Settings {
+        private val values = mutableMapOf<String, Any>()
+        override val keys: Set<String> get() = values.keys
+        override val size: Int get() = values.size
+        override fun clear() = values.clear()
+        override fun remove(key: String) { values.remove(key) }
+        override fun hasKey(key: String) = key in values
+        override fun putInt(key: String, value: Int) { values[key] = value }
+        override fun getInt(key: String, defaultValue: Int) = values[key] as? Int ?: defaultValue
+        override fun getIntOrNull(key: String) = values[key] as? Int
+        override fun putLong(key: String, value: Long) { values[key] = value }
+        override fun getLong(key: String, defaultValue: Long) = values[key] as? Long ?: defaultValue
+        override fun getLongOrNull(key: String) = values[key] as? Long
+        override fun putString(key: String, value: String) { values[key] = value }
+        override fun getString(key: String, defaultValue: String) = values[key] as? String ?: defaultValue
+        override fun getStringOrNull(key: String) = values[key] as? String
+        override fun putFloat(key: String, value: Float) { values[key] = value }
+        override fun getFloat(key: String, defaultValue: Float) = values[key] as? Float ?: defaultValue
+        override fun getFloatOrNull(key: String) = values[key] as? Float
+        override fun putDouble(key: String, value: Double) { values[key] = value }
+        override fun getDouble(key: String, defaultValue: Double) = values[key] as? Double ?: defaultValue
+        override fun getDoubleOrNull(key: String) = values[key] as? Double
+        override fun putBoolean(key: String, value: Boolean) { values[key] = value }
+        override fun getBoolean(key: String, defaultValue: Boolean) = values[key] as? Boolean ?: defaultValue
+        override fun getBooleanOrNull(key: String) = values[key] as? Boolean
+    }
+
+    /** Records every request. Dashboard and statistics fail (their DTOs are large); only the requests matter here. */
+    private class FakeFlightApi : FlightApi {
+        val calls = mutableListOf<String>()
+        var flights: List<FlightActivityDto> = emptyList()
+        val airportGates = mutableMapOf<String, CompletableDeferred<List<AirportDto>>>()
+
+        fun airportGate(query: String) = airportGates.getOrPut(query) { CompletableDeferred() }
+
+        override suspend fun searchAirports(query: String): List<AirportDto> {
+            calls += "searchAirports:$query"
+            return airportGate(query).await()
+        }
+        override suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto> { calls += "searchFlights"; return emptyList() }
+        override suspend fun searchFlightsByNumber(request: FlightNumberSearchRequest): List<FlightCandidateDto> { calls += "searchFlightsByNumber"; return emptyList() }
+        override suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto = error("not used")
+        override suspend fun myFlights(): List<FlightActivityDto> { calls += "myFlights"; return flights }
+        override suspend fun flightTimeline(page: Int, size: Int, year: Int?, timeZoneId: String?, airline: String?, airport: String?, status: String?): FlightTimelinePageDto =
+            error("not used")
+        override suspend fun flightStatistics(timeZoneId: String?, year: Int?): FlightStatisticsDto {
+            calls += "flightStatistics"; error("offline")
+        }
+        override suspend fun dashboardSummary(timeZoneId: String?, year: Int?): DashboardSummaryDto {
+            calls += "dashboardSummary"; error("offline")
+        }
+        override suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto) { calls += "correctFlight" }
+    }
+
+    private fun flight(id: String) = FlightActivityDto(
+        id = id,
+        status = "PLANNED",
+        flight = FlightCandidateDto(
+            "synthetic", "cand-$id", "ZZ100", "ZZ", "ZZ", "AAA", "BBB",
+            FlightTimeDto("2026-06-10T06:30", "Europe/Warsaw", "+02:00", "2026-06-10T04:30:00Z"),
+            FlightTimeDto("2026-06-10T08:05", "Europe/Paris", "+02:00", "2026-06-10T06:05:00Z"),
+            null, "SYNTHETIC"
+        ),
+        createdAt = "2026-06-01T00:00:00Z"
+    )
+
+    private fun airport(iata: String) = AirportDto("geo-$iata", iata, null, "Airport $iata", "City $iata", "Country", "ACTIVE")
+
+    private class Setup(
+        val controller: AppSessionController,
+        val api: FakeFlightApi,
+        val outbox: OfflineOutbox
+    )
+
+    private fun TestScope.setup(
+        api: FakeFlightApi = FakeFlightApi(),
+        settings: Settings = MapSettings(),
+        storage: OfflineCacheStorage = MapStorage(),
+        namespace: String = "acct-a",
+        transport: MutationTransport = MutationTransport { MutationSendResult.Applied },
+        fallback: suspend (String) -> List<AirportOption> = { emptyList() }
+    ): Setup {
+        val outbox = OfflineOutbox(settings, namespace)
+        val cache = OfflineReadCache(storage, namespace)
+        val controller = AppSessionController(api, outbox, cache, OfflineSyncEngine(outbox, transport), this, { strings }, fallback)
+        return Setup(controller, api, outbox)
+    }
+
+    private suspend fun OfflineOutbox.enqueueOne() {
+        enqueue("FLIGHT_SELECT", "{}", createdAtEpochMillis = 1L)
+    }
+
+    @Test
+    fun `a new airport search cancels the previous one that is still waiting on the server`() = runTest {
+        val s = setup()
+        s.controller.onOriginChanged("par")
+        advanceTimeBy(221); runCurrent() // first request is now in flight
+        s.controller.onOriginChanged("PAR") // same text ignoring case, so a stale answer would pass the "still current" check
+        advanceTimeBy(221); runCurrent()
+        assertEquals(listOf("searchAirports:par", "searchAirports:PAR"), s.api.calls)
+
+        s.api.airportGate("PAR").complete(listOf(airport("CDG")))
+        advanceUntilIdle()
+        s.api.airportGate("par").complete(listOf(airport("ORY"))) // late answer from the cancelled search
+        advanceUntilIdle()
+
+        assertEquals(listOf("CDG"), s.controller.state.value.originOptions.map { it.iataCode })
+    }
+
+    @Test
+    fun `typing faster than the debounce sends only the last query`() = runTest {
+        val s = setup()
+        s.controller.onOriginChanged("pa")
+        advanceTimeBy(100)
+        s.controller.onOriginChanged("par")
+        advanceTimeBy(100)
+        s.controller.onOriginChanged("pari")
+        advanceTimeBy(221); runCurrent()
+        assertEquals(listOf("searchAirports:pari"), s.api.calls)
+        s.api.airportGate("pari").complete(emptyList())
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `origin and destination searches do not cancel each other`() = runTest {
+        val s = setup()
+        s.controller.onOriginChanged("war")
+        s.controller.onDestinationChanged("par")
+        advanceTimeBy(221); runCurrent()
+        s.api.airportGate("war").complete(listOf(airport("WAW")))
+        s.api.airportGate("par").complete(listOf(airport("CDG")))
+        advanceUntilIdle()
+        assertEquals(listOf("WAW"), s.controller.state.value.originOptions.map { it.iataCode })
+        assertEquals(listOf("CDG"), s.controller.state.value.destinationOptions.map { it.iataCode })
+    }
+
+    @Test
+    fun `a failed server search falls back to the on-device airports`() = runTest {
+        val s = setup(fallback = { listOf(AirportOption("WAW", "Chopin", "Warsaw", "Poland")) })
+        s.controller.onOriginChanged("waw")
+        advanceTimeBy(221); runCurrent()
+        s.api.airportGate("waw").completeExceptionally(RuntimeException("offline"))
+        advanceUntilIdle()
+        assertEquals(listOf("WAW"), s.controller.state.value.originOptions.map { it.iataCode })
+    }
+
+    @Test
+    fun `close cancels a pending search`() = runTest {
+        val s = setup()
+        s.controller.onOriginChanged("par")
+        s.controller.close()
+        advanceUntilIdle()
+        assertEquals(emptyList(), s.api.calls)
+    }
+
+    @Test
+    fun `sync that applied something reloads flights, dashboard and statistics once each, in order`() = runTest {
+        val s = setup()
+        s.outbox.enqueueOne()
+        s.controller.performOfflineSync()
+        assertEquals(listOf("myFlights", "dashboardSummary", "flightStatistics"), s.api.calls)
+        assertEquals(emptyList(), s.controller.pendingMutations.value)
+        assertEquals(strings.text(UiText.SYNC_APPLIED, 1), s.controller.syncMessage.value)
+    }
+
+    @Test
+    fun `sync that applied nothing reloads nothing`() = runTest {
+        val s = setup(transport = { MutationSendResult.RetryableFailure("offline") })
+        s.outbox.enqueueOne()
+        s.controller.performOfflineSync()
+        assertEquals(emptyList(), s.api.calls)
+        assertEquals(1, s.controller.pendingMutations.value.size)
+        assertEquals(strings.text(UiText.SYNC_REMAINING, 1), s.controller.syncMessage.value)
+    }
+
+    @Test
+    fun `sync with a conflict and nothing applied reloads nothing`() = runTest {
+        val s = setup(transport = { MutationSendResult.Conflict("version") })
+        s.outbox.enqueueOne()
+        s.controller.performOfflineSync()
+        assertEquals(emptyList(), s.api.calls)
+        assertEquals(strings.text(UiText.SYNC_CONFLICTS, 1), s.controller.syncMessage.value)
+    }
+
+    @Test
+    fun `a new account starts from its own cache, not the previous account's state`() = runTest {
+        val settings = MapSettings()
+        val storage = MapStorage()
+        OfflineReadCache(storage, "acct-a").save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(flight("f1")))
+
+        val a = setup(settings = settings, storage = storage, namespace = "acct-a")
+        val b = setup(settings = settings, storage = storage, namespace = "acct-b")
+
+        assertEquals(listOf("f1"), a.controller.state.value.savedFlights.map { it.id })
+        assertEquals(emptyList(), b.controller.state.value.savedFlights)
+        assertTrue(b.controller.dashboard.value.loading)
+        assertNull(b.controller.dashboard.value.summary)
+    }
+
+    @Test
+    fun `start resets in-memory account state back to the cache and drops queued searches`() = runTest {
+        val storage = MapStorage()
+        OfflineReadCache(storage, "acct-a").save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(flight("f1")))
+        val s = setup(storage = storage)
+        s.controller.onOriginChanged("par") // typed under the previous session
+        s.controller.selectRecapYear(2024)
+        s.controller.dispatch(io.tripventory.shared.domain.AddFlightEvent.DepartureDateChanged("2026-06-10"))
+        s.api.calls.clear()
+
+        launch { s.controller.start() }
+        advanceUntilIdle()
+
+        assertEquals("", s.controller.state.value.originInput)
+        assertEquals("", s.controller.state.value.departureDate)
+        assertNull(s.controller.selectedRecapYear.value)
+        assertTrue("searchAirports:par" !in s.api.calls, "the stale search must not reach the server")
+    }
+
+    @Test
+    fun `opening Overview at startup sends each request exactly once`() = runTest {
+        val s = setup()
+        launch { s.controller.start() }
+        launch { s.controller.loadForDestination(AppDestination.OVERVIEW) }
+        advanceUntilIdle()
+        assertEquals(1, s.api.calls.count { it == "myFlights" }, s.api.calls.toString())
+        assertEquals(1, s.api.calls.count { it == "dashboardSummary" }, s.api.calls.toString())
+        assertEquals(1, s.api.calls.count { it == "flightStatistics" }, s.api.calls.toString())
+        assertEquals(3, s.api.calls.size, s.api.calls.toString())
+    }
+
+    @Test
+    fun `startup without opening Overview does not load dashboard or statistics`() = runTest {
+        val s = setup()
+        launch { s.controller.start() }
+        launch { s.controller.loadForDestination(AppDestination.FLIGHTS) }
+        advanceUntilIdle()
+        assertEquals(listOf("myFlights"), s.api.calls)
+    }
+
+    @Test
+    fun `failed dashboard load leaves an error and keeps the controller usable`() = runTest {
+        val s = setup()
+        s.controller.loadDashboardSummary()
+        assertNotNull(s.controller.dashboard.value.errorMessage)
+    }
+}
