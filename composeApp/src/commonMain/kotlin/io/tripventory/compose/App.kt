@@ -109,27 +109,6 @@ import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
 
-private enum class AppDestination(val labelKey: String) {
-    OVERVIEW(UiText.NAV_OVERVIEW),
-    FLIGHTS(UiText.NAV_FLIGHTS),
-    ROAD_TRIPS(UiText.NAV_ROAD_TRIPS),
-    PLACES(UiText.NAV_PLACES);
-}
-
-private fun AppDestination.route(): AppRoute = when (this) {
-    AppDestination.OVERVIEW -> AppRoute.Overview
-    AppDestination.FLIGHTS -> AppRoute.Flights
-    AppDestination.ROAD_TRIPS -> AppRoute.RoadTrips
-    AppDestination.PLACES -> AppRoute.Places()
-}
-
-private fun AppRoute.destination(): AppDestination = when (this) {
-    AppRoute.Overview -> AppDestination.OVERVIEW
-    AppRoute.Flights, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
-    AppRoute.RoadTrips -> AppDestination.ROAD_TRIPS
-    is AppRoute.Places -> AppDestination.PLACES
-}
-
 @Composable
 private fun AppDestinationIcon(destination: AppDestination) {
     when (destination) {
