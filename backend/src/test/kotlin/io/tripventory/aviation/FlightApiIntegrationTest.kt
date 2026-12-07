@@ -855,7 +855,8 @@ class FlightApiIntegrationTest {
             "UK_CONSTITUENT_COUNTRY", "ISO_EXPANDED", "DEPENDENT_TERRITORY", "DE_FACTO_ENTITY",
             "DISPUTED_AREA", "SPECIAL_AREA", "CROWN_DEPENDENCY", "ASSOCIATED_STATE",
             "SPECIAL_ADMINISTRATIVE_REGION", "DE_FACTO_KOSOVO", "DE_FACTO_NORTHERN_CYPRUS", "DE_FACTO_CAUCASUS",
-            "DE_FACTO_TAIWAN", "DE_FACTO_TRANSNISTRIA", "DE_FACTO_SOMALILAND"
+            "DE_FACTO_TAIWAN", "DE_FACTO_TRANSNISTRIA", "DE_FACTO_SOMALILAND",
+            "ISO_EXPANDED_BQ", "ISO_EXPANDED_GG", "ISO_EXPANDED_SH", "ISO_EXPANDED_SJ"
         )
         countryCatalogService.updateIncludedCategories(demoUser, setOf("DE_FACTO_ENTITY"), null, "en")
         val progress = countryCatalogService.progress(demoUser, "en")
@@ -864,6 +865,19 @@ class FlightApiIntegrationTest {
         assertFalse(progress.categoryProgress.single { it.code == "ISO_3166_1_ENTITY" }.included)
         assertTrue(progress.categoryProgress.single { it.code == "DE_FACTO_ENTITY" }.included)
         assertEquals(1, progress.categoryProgress.count { it.included })
+    }
+
+    @Test
+    fun `ISO Expanded groups each replace their composite entity and add seven entries together`() {
+        val progress = countryCatalogService.progress(demoUser, "en")
+        val base = setOf("UN_MEMBER_STATE", "ISO_3166_1_ENTITY")
+        fun total(extra: Set<String>) = progress.countries.count { it.counts(base + extra) }
+        val baseline = total(emptySet())
+        assertEquals(2, total(setOf("ISO_EXPANDED_BQ")) - baseline)
+        assertEquals(2, total(setOf("ISO_EXPANDED_GG")) - baseline)
+        assertEquals(2, total(setOf("ISO_EXPANDED_SH")) - baseline)
+        assertEquals(1, total(setOf("ISO_EXPANDED_SJ")) - baseline)
+        assertEquals(7, total(setOf("ISO_EXPANDED_BQ", "ISO_EXPANDED_GG", "ISO_EXPANDED_SH", "ISO_EXPANDED_SJ")) - baseline)
     }
 
     @Test

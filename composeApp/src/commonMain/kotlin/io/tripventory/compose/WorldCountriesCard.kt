@@ -367,14 +367,14 @@ internal fun WorldCountriesCard(
                     progress?.categoryProgress.orEmpty().filter { it.included }.mapTo(hashSetOf()) { it.code }
                 }
                 val includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in includedCategoryCodes
-                val includeIsoExpanded = "ISO_EXPANDED" in includedCategoryCodes
+                val isoExpandedGroups = WorldMapData.isoExpandedGroups(includedCategoryCodes)
                 val includeDisputedOverlays = includedCategoryCodes.any { it.startsWith("DE_FACTO") } || "DISPUTED_AREA" in includedCategoryCodes
                 CountryMapPicker(
                     countries = countries,
                     selectedCountryId = selectedCountryId,
                     description = strings.text(UiText.COUNTRY_MAP_HELP),
                     includeUkConstituents = includeUkConstituents,
-                    includeIsoExpanded = includeIsoExpanded,
+                    isoExpandedGroups = isoExpandedGroups,
                     includeDisputedOverlays = includeDisputedOverlays,
                     includedCategoryCodes = includedCategoryCodes
                 ) { item ->

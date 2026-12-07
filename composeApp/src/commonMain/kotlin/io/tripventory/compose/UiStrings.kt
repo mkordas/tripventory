@@ -347,6 +347,8 @@ object UiText {
     const val COUNTRY_CATEGORY_UK_CONSTITUENT_DESC = "country.category.uk_constituent_desc"
     const val COUNTRY_CATEGORY_ISO_EXPANDED = "country.category.iso_expanded"
     const val COUNTRY_CATEGORY_ISO_EXPANDED_DESC = "country.category.iso_expanded_desc"
+    const val COUNTRY_ISO_EXPANDED_OPEN = "country.iso_expanded_open"
+    const val COUNTRY_ISO_EXPANDED_CLOSE = "country.iso_expanded_close"
     const val COUNTRY_SETTINGS = "country.settings"
     const val COUNTRY_SETTINGS_HELP = "country.settings_help"
     const val COUNTRY_WESTERN_SAHARA_CITY_RULE = "country.western_sahara_city_rule"

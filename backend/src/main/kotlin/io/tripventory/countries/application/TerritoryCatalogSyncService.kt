@@ -138,6 +138,13 @@ class TerritoryCatalogSyncService(private val jdbc: JdbcTemplate) : ApplicationR
                SELECT 'UK_CONSTITUENT_COUNTRY', geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'GB'
                ON CONFLICT DO NOTHING""".trimIndent()
         )
+        // Each ISO Expanded group (BQ, GG, SH, SJ) replaces the composite ISO entity it splits into units (migration V32).
+        jdbc.update(
+            """INSERT INTO country_category_replacement(category_code, geo_entity_id)
+               SELECT 'ISO_EXPANDED_' || iso_3166_1_alpha2, geo_entity_id FROM territorial_unit_detail
+                WHERE iso_3166_1_alpha2 IN ('BQ','GG','SH','SJ')
+               ON CONFLICT DO NOTHING""".trimIndent()
+        )
 
         // 2. Upsert complete 7-language localized names for all 270 territories (249 ISO + 21 curated).
         englishNames.keys.forEach { mapKey ->
