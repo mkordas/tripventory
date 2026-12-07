@@ -65,5 +65,6 @@ class OfflineReadCache(
         const val KEY_VISIT_TIMELINE = "visit_timeline"
         const val KEY_COLLECTIONS = "collections"
         const val KEY_ROAD_TRIPS = "road_trips"
+        const val KEY_CSV_IMPORT_BATCH_ID = "csv_import_active_batch_id"
     }
 }
