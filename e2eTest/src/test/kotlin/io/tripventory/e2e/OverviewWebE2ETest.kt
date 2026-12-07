@@ -16,10 +16,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/overview") }
 
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a city you visited").waitFor()
+        page.getByLabel("Search a place you visited").waitFor()
         page.waitForCondition { page.url().endsWith("#/trips") }
         page.reload()
-        page.getByLabel("Search a city you visited").waitFor()
+        page.getByLabel("Search a place you visited").waitFor()
 
         page.navigate("$webBaseUrl/#/places/visits")
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()

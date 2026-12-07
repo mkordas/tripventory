@@ -64,4 +64,13 @@ class RoadTripRulesTest {
         latitude = 49.0 + sequence / 1000.0, longitude = 19.0 + sequence / 1000.0,
         accuracyMeters = 8.0, speedMetersPerSecond = 12.0, headingDegrees = 180.0
     )
+
+    @Test
+    fun `country codes become flag emoji and anything else is ignored`() {
+        assertEquals("\uD83C\uDDEB\uD83C\uDDF7", flagEmoji("fr"))
+        assertEquals("\uD83C\uDDE9\uD83C\uDDEA", flagEmoji(" DE "))
+        assertEquals(null, flagEmoji("FRA"))
+        assertEquals(null, flagEmoji("1A"))
+        assertEquals(null, flagEmoji(null))
+    }
 }

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -402,7 +403,7 @@ fun RoadTripPanel(
         selectedCities.addAll(trip.cityStops.map { stop ->
             PlaceDto(
                 geoEntityId = stop.geoEntityId, name = stop.cityName, entityType = "CITY",
-                lifecycleStatus = "ACTIVE", countryName = stop.countryNames.firstOrNull()
+                lifecycleStatus = "ACTIVE", latitude = stop.latitude, longitude = stop.longitude, countryName = stop.countryNames.firstOrNull()
             )
         })
         statusMessage = null
@@ -495,7 +496,7 @@ fun RoadTripPanel(
                     ) { Text(strings.text(UiText.STOP_SAVE)) }
                 } else {
                     if (locationRecorder != null) {
-                        TravelModePicker(recordMode, strings, enabled = true, tag = "road-trip-record-mode-picker", onSelect = { recordMode = it })
+                        TravelModeSelector(recordMode, strings, enabled = true, tagPrefix = "road-trip-record-mode", onSelect = { recordMode = it })
                     }
                     Button(
                         onClick = {
@@ -547,8 +548,8 @@ fun RoadTripPanel(
                         }
                     }
                 }
-                TravelModePicker(
-                    travelMode, strings, enabled = true, tag = "trip-travel-mode-picker",
+                TravelModeSelector(
+                    travelMode, strings, enabled = true, tagPrefix = "trip-mode",
                     onSelect = { travelMode = it; if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = it) }
                 )
                 if (showDates) {
@@ -570,25 +571,13 @@ fun RoadTripPanel(
                             if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeRaw = "", endTimeRaw = "")
                         }) { Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL)) }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedTextField(
-                            value = startTime,
-                            onValueChange = { startTime = it; saveSoon() },
-                            label = { Text(strings.text(UiText.RT_BEGINS_AT)) },
-                            isError = startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime)),
-                            singleLine = true,
-                            modifier = Modifier.weight(1f).testTag("road-trip-start-time")
-                        )
-                        OutlinedTextField(
-                            value = endTime,
-                            onValueChange = { endTime = it; saveSoon() },
-                            label = { Text(strings.text(UiText.RT_ENDS_AT)) },
-                            isError = endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime)),
-                            singleLine = true,
-                            modifier = Modifier.weight(1f).testTag("road-trip-end-time")
-                        )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Filled.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        Text(strings.text(UiText.ROAD_TIMES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                        CompactTimeField(startTime, strings.text(UiText.RT_BEGINS_AT), "road-trip-start-time", startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime))) { startTime = it; saveSoon() }
+                        Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        CompactTimeField(endTime, strings.text(UiText.RT_ENDS_AT), "road-trip-end-time", endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime))) { endTime = it; saveSoon() }
                     }
-                    Text(strings.text(UiText.RT_TIMES_HINT), style = MaterialTheme.typography.bodySmall)
                 }
                 OutlinedTextField(
                     value = cityQuery,
@@ -609,11 +598,15 @@ fun RoadTripPanel(
                 }
                 if (selectedCities.isNotEmpty()) {
                     Text(strings.text(UiText.STOP_ORDER), fontWeight = FontWeight.SemiBold)
+                    val route = routeDistance(selectedCities.toList())
+                    if (route.measuredLegs > 0) LiveDistanceBadge(route, strings, strings.text(UiText.DISTANCE_STRAIGHT))
                     selectedCities.forEachIndexed { index, place ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Column(Modifier.weight(1f)) {
                                 Text("${index + 1}. ${place.name}")
-                                place.countryName?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                                val leg = route.legsKm.getOrNull(index - 1)
+                                val detail = listOfNotNull(place.countryName, leg?.let { "+${strings.decimal(it, 0)} km" }).joinToString(" · ")
+                                if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             FilterChip(
                                 selected = place.geoEntityId in transitCityIds,

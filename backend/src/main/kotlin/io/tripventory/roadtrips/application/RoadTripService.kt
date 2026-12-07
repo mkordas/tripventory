@@ -43,7 +43,10 @@ data class RoadTripCityStop(
     val departureOn: LocalDate?,
     val note: String?,
     val countryNames: List<String>,
-    val transit: Boolean = false
+    val transit: Boolean = false,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val countryCodes: List<String> = emptyList()
 )
 
 data class RoadTripTrackPoint(
@@ -84,8 +87,17 @@ data class RoadTripDetails(
     val endTime: LocalTime? = null,
     val timeZoneId: String? = null,
     /** True only when the user typed the name; otherwise clients show a name calculated from the stops. */
-    val customTitle: Boolean = false
+    val customTitle: Boolean = false,
+    /** Flag emoji of the countries on the trip (ISO 3166-1 alpha-2), for a compact display. */
+    val countryFlags: List<String> = emptyList()
 )
+
+/** Regional-indicator pair for an ISO alpha-2 code, e.g. "FR" -> the French flag emoji. Null for anything that is not two A-Z letters. */
+internal fun flagEmoji(alpha2: String?): String? {
+    val code = alpha2?.trim()?.uppercase() ?: return null
+    if (code.length != 2 || code.any { it !in 'A'..'Z' }) return null
+    return code.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
+}
 
 data class TrackAppendResult(val accepted: Int, val alreadyStored: Int, val lastSequenceNo: Long?)
 
@@ -426,7 +438,18 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
                                        AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
                                        AND country.entity_type = 'TERRITORIAL_UNIT'
                                        AND unit_detail.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
-                                  ) country_labels), ARRAY[]::text[]) AS country_names
+                                  ) country_labels), ARRAY[]::text[]) AS country_names,
+                      COALESCE((SELECT array_agg(DISTINCT unit_detail.iso_3166_1_alpha2::text ORDER BY unit_detail.iso_3166_1_alpha2::text)
+                                  FROM geo_entity_relationship rel
+                                  JOIN geo_entity country ON country.id = rel.parent_geo_entity_id
+                                  JOIN territorial_unit_detail unit_detail ON unit_detail.geo_entity_id = country.id
+                                 WHERE rel.child_geo_entity_id = e.id
+                                   AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                                   AND country.entity_type = 'TERRITORIAL_UNIT'
+                                   AND unit_detail.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
+                                   AND unit_detail.iso_3166_1_alpha2 IS NOT NULL), ARRAY[]::text[]) AS country_codes,
+                      (SELECT ST_Y(g.geom) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS latitude,
+                      (SELECT ST_X(g.geom) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS longitude
                  FROM road_trip_city_stop s JOIN geo_entity e ON e.id = s.city_geo_entity_id
                  LEFT JOIN LATERAL (
                     SELECT n.name FROM geo_entity_name n
@@ -440,7 +463,9 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
                 rs.getObject("id", UUID::class.java), rs.getInt("ordinal"), rs.getObject("city_geo_entity_id", UUID::class.java),
                 rs.getString("city_name"), rs.getDate("arrival_on")?.toLocalDate(), rs.getDate("departure_on")?.toLocalDate(), rs.getString("note"),
                 (rs.getArray("country_names")?.array as? Array<*>)?.filterIsInstance<String>().orEmpty(),
-                rs.getBoolean("is_transit")
+                rs.getBoolean("is_transit"),
+                rs.getObject("latitude")?.let { (it as Number).toDouble() }, rs.getObject("longitude")?.let { (it as Number).toDouble() },
+                (rs.getArray("country_codes")?.array as? Array<*>)?.filterIsInstance<String>().orEmpty()
             ) },
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,
@@ -484,7 +509,8 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
                 language.baseTag == "pl" -> "Brak danych: współrzędne miasta są niedostępne"
                 else -> "Distance unavailable: city coordinates are missing"
             },
-            trip.startTime, trip.endTime, trip.timeZoneId, trip.titleIsCustom
+            trip.startTime, trip.endTime, trip.timeZoneId, trip.titleIsCustom,
+            stops.flatMap { it.countryCodes }.distinct().sorted().mapNotNull { flagEmoji(it) }
         )
     }
 

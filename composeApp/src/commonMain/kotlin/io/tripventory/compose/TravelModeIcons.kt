@@ -3,11 +3,21 @@ package io.tripventory.compose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
@@ -20,16 +30,10 @@ import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.PedalBike
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.TwoWheeler
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -75,34 +79,46 @@ internal fun TravelModeBadge(mode: TravelMode, modifier: Modifier = Modifier, si
     }
 }
 
-/** Drop-down of all modes; every entry shows its vector next to the localized name. */
+/** Modes offered when adding a trip. On foot is covered by hiking; older walking trips still display fine. */
+internal val selectableTravelModes: List<TravelMode> = TravelMode.entries.filter { it != TravelMode.WALKING }
+
+/**
+ * A compact wrapping row of icon tiles instead of a wide drop-down: the vector carries the meaning, the name sits under it,
+ * and the chosen mode is filled with its own colour.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TravelModePicker(
+internal fun TravelModeSelector(
     selected: TravelMode,
     strings: UiStrings,
     enabled: Boolean,
-    tag: String,
+    tagPrefix: String,
     onSelect: (TravelMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    Box(modifier) {
-        OutlinedButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.fillMaxWidth().testTag(tag)) {
-            Icon(selected.icon(), contentDescription = null, modifier = Modifier.size(18.dp))
-            Text("  ${localizedTravelMode(strings, selected)} ▾")
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DisableSelection {
-                TravelMode.entries.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(localizedTravelMode(strings, option)) },
-                        leadingIcon = {
-                            val (_, content) = option.accent()
-                            Icon(option.icon(), contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
-                        },
-                        onClick = { expanded = false; onSelect(option) }
-                    )
-                }
+    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        selectableTravelModes.forEach { option ->
+            val isSelected = option == selected || (selected == TravelMode.WALKING && option == TravelMode.HIKING)
+            val (container, content) = option.accent()
+            val name = localizedTravelMode(strings, option)
+            Column(
+                Modifier
+                    .width(62.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (isSelected) container else Color.Transparent)
+                    .border(1.dp, if (isSelected) content else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+                    .selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = { onSelect(option) })
+                    .padding(vertical = 8.dp, horizontal = 2.dp)
+                    .testTag("$tagPrefix-${option.name}"),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Icon(option.icon(), contentDescription = null, tint = if (isSelected) content else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
+                Text(
+                    name, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                    color = if (isSelected) content else MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

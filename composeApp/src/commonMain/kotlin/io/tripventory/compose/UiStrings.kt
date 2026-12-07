@@ -530,7 +530,7 @@ object UiText {
     const val MF_VISIT_PICK = "manual_flight.visit_pick"
     const val RT_BEGINS_AT = "road_trip.begins_at"
     const val RT_ENDS_AT = "road_trip.ends_at"
-    const val RT_TIMES_HINT = "road_trip.times_hint"
+    const val ROAD_TIMES_OPTIONAL = "road.times_optional"
     const val GM_TITLE = "global_map.title"
     const val GM_INTRO = "global_map.intro"
     const val FM_SHOW = "flight_map.show"

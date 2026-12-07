@@ -12,16 +12,15 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a city you visited").waitFor()
-        page.locator("#trip-travel-mode-picker").clickCompose()
-        page.getByText("Ferry", Page.GetByTextOptions().setExact(true)).clickComposeAndDismiss()
+        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#trip-mode-FERRY").clickCompose()
         page.locator("#road-trip-add-dates").clickCompose()
         page.fillCompose("From (YYYY-MM-DD)", "2026-07-01")
         page.fillCompose("To (YYYY-MM-DD)", "2026-07-04")
-        page.fillCompose("Search a city you visited", "Paris")
+        page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
-        page.fillCompose("Search a city you visited", "Frankfurt")
+        page.fillCompose("Search a place you visited", "Frankfurt")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Frankfurt · Germany")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
@@ -29,35 +28,34 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-done").clickCompose()
         page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Ferry · July 1, 2026 – July 4, 2026").waitFor()
-        page.getByText("Countries: France, Germany").waitFor()
+        page.getByText("France, Germany", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("477.9 km", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("2 countries · 478 known km").waitFor()
     }
 
     @Test
-    fun `walking is a selectable mode and is retained for a historical trip`() = withFailureArtifact {
+    fun `hiking is a selectable mode and is retained for a historical trip`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a city you visited").waitFor()
-        page.locator("#trip-travel-mode-picker").clickCompose()
-        page.getByText("On foot", Page.GetByTextOptions().setExact(true)).clickComposeAndDismiss()
+        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#trip-mode-HIKING").clickCompose()
         page.locator("#road-trip-add-dates").clickCompose()
         page.fillCompose("From (YYYY-MM-DD)", "2026-10-10")
         page.fillCompose("To (YYYY-MM-DD)", "2026-10-10")
-        page.fillCompose("Search a city you visited", "Paris")
+        page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
         page.locator("#road-trip-done").clickCompose()
-        page.getByText("On foot · October 10, 2026").waitFor()
+        page.getByText("Hiking · October 10, 2026").waitFor()
     }
 
     @Test
     fun `a trip can be named, and a deleted trip comes back with undo`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a city you visited").waitFor()
-        page.fillCompose("Search a city you visited", "Paris")
+        page.getByLabel("Search a place you visited").waitFor()
+        page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
@@ -85,6 +83,6 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         )
         org.junit.jupiter.api.Assertions.assertTrue(recordButton.isDisabled())
         page.getByText("Add a past trip").waitFor()
-        page.getByLabel("Search a city you visited").waitFor()
+        page.getByLabel("Search a place you visited").waitFor()
     }
 }

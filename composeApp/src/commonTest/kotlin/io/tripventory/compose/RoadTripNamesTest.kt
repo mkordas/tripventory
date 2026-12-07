@@ -63,4 +63,28 @@ class RoadTripNamesTest {
         assertFalse(isDraftSavable("2026-07-01", "2026-07-04", "09:00", ""))
         assertFalse(isDraftSavable("", "", "09:00", "17:30"))
     }
+
+    private fun place(name: String, lat: Double?, lon: Double?) =
+        io.tripventory.shared.api.PlaceDto(geoEntityId = name, entityType = "CITY", name = name, lifecycleStatus = "ACTIVE", latitude = lat, longitude = lon)
+
+    @Test
+    fun `live distance sums straight-line legs and skips places without coordinates`() {
+        val paris = place("Paris", 48.8566, 2.3522)
+        val frankfurt = place("Frankfurt", 50.1109, 8.6821)
+        val unknown = place("Unknown", null, null)
+        val two = routeDistance(listOf(paris, frankfurt))
+        assertEquals(1, two.measuredLegs)
+        assertTrue(two.totalKm in 460.0..490.0, "Paris-Frankfurt is about 478 km, was ${two.totalKm}")
+        val gap = routeDistance(listOf(paris, unknown, frankfurt))
+        assertEquals(0, gap.measuredLegs)
+        assertEquals(0.0, gap.totalKm)
+        assertEquals(0.0, routeDistance(listOf(paris)).totalKm)
+    }
+
+    @Test
+    fun `on foot is not offered because hiking covers it`() {
+        assertFalse(TravelMode.WALKING in selectableTravelModes)
+        assertTrue(TravelMode.HIKING in selectableTravelModes)
+        assertEquals(9, selectableTravelModes.size)
+    }
 }

@@ -71,11 +71,14 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onEdit: () 
             }
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val secondary = when {
-                    trip.countriesVisited.isNotEmpty() -> strings.text(UiText.COUNTRIES, trip.countriesVisited.joinToString())
+                    trip.countriesVisited.isNotEmpty() -> trip.countriesVisited.joinToString()
                     isGps -> strings.text(UiText.GPS_POINTS_SAVED, trip.trackPointCount)
                     else -> ""
                 }
-                Text(secondary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                if (trip.countryFlags.isNotEmpty()) {
+                    Text(trip.countryFlags.take(6).joinToString(" "), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("road-trip-flags-${trip.id}"))
+                }
+                Text(secondary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 trip.distanceKm?.let { km ->
                     Text("${strings.decimal(km)} km", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("road-trip-distance-${trip.id}"))
                     InfoHint(localizedTripDistance(strings, trip.captureMode), tag = "road-trip-distance-hint-${trip.id}")

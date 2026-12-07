@@ -207,7 +207,7 @@ abstract class WebE2ESupport {
             "Trip name (optional)" -> "road-trip-title"
             "From (YYYY-MM-DD)" -> "road-trip-start-date"
             "To (YYYY-MM-DD)" -> "road-trip-end-date"
-            "Search a city you visited" -> "road-trip-city-search"
+            "Search a place you visited" -> "road-trip-city-search"
             "Search country or territory" -> "country-search"
             "Year · optional" -> "country-visit-year"
             "Month · optional" -> "country-visit-month"
