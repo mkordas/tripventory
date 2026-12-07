@@ -1,0 +1,107 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.domain.AppRoute
+
+
+
+internal enum class AppDestination(val labelKey: String) {
+    OVERVIEW(UiText.NAV_OVERVIEW),
+    FLIGHTS(UiText.NAV_FLIGHTS),
+    ROAD_TRIPS(UiText.NAV_ROAD_TRIPS),
+    PLACES(UiText.NAV_PLACES);
+}
+
+internal fun AppDestination.route(): AppRoute = when (this) {
+    AppDestination.OVERVIEW -> AppRoute.Overview
+    AppDestination.FLIGHTS -> AppRoute.Flights
+    AppDestination.ROAD_TRIPS -> AppRoute.RoadTrips
+    AppDestination.PLACES -> AppRoute.Places()
+}
+
+internal fun AppRoute.destination(): AppDestination = when (this) {
+    AppRoute.Overview -> AppDestination.OVERVIEW
+    AppRoute.Flights, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
+    AppRoute.RoadTrips -> AppDestination.ROAD_TRIPS
+    is AppRoute.Places -> AppDestination.PLACES
+}
+
+
+@Composable
+internal fun AppDestinationIcon(destination: AppDestination) {
+    when (destination) {
+        AppDestination.OVERVIEW -> androidx.compose.material3.Icon(Icons.Filled.Dashboard, contentDescription = null)
+        AppDestination.FLIGHTS -> androidx.compose.material3.Icon(Icons.Filled.Flight, contentDescription = null)
+        AppDestination.ROAD_TRIPS -> androidx.compose.material3.Icon(Icons.Filled.Route, contentDescription = null)
+        AppDestination.PLACES -> androidx.compose.material3.Icon(Icons.Filled.Place, contentDescription = null)
+    }
+}
+
+@Composable
+internal fun LanguagePicker(
+    selectedCode: String,
+    displayLanguage: UiLanguage,
+    strings: UiStrings,
+    onSelected: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box {
+        OutlinedButton(onClick = { expanded = true }) {
+            Text("${strings.text(UiText.LANGUAGE)}: ${if (selectedCode == UiLanguages.SYSTEM) strings.text(UiText.LANGUAGE_SYSTEM) else displayLanguage.nativeName}")
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {androidx.compose.foundation.text.selection.DisableSelection {
+            DropdownMenuItem(
+                text = { Text(strings.text(UiText.LANGUAGE_SYSTEM)) },
+                onClick = { onSelected(UiLanguages.SYSTEM); expanded = false }
+            )
+            UiLanguages.supported.forEach { language ->
+                DropdownMenuItem(
+                    text = { Text(language.nativeName) },
+                    onClick = { onSelected(language.code); expanded = false }
+                )
+            }
+        }}
+    }
+}
+
+@Composable
+internal fun MessageCard(message: String, strings: UiStrings, isError: Boolean, onDismiss: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+        )
+    ) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(message, modifier = Modifier.weight(1f), color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer)
+            TextButton(onClick = onDismiss) { Text(uiText(UiText.DISMISS)) }
+        }
+    }
+}
