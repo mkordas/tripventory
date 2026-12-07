@@ -641,12 +641,9 @@ fun App(
         flightTimelineState = FlightTimelineReducer.reduce(flightTimelineState, FlightTimelineEvent.AccountReset)
         pendingMutations = emptyList()
         syncMessage = null
-        loadMyFlights()
-        loadDashboardSummary(yearOverride = null)
-        loadFlightStatistics(yearOverride = null)
-        loadFlightTimeline()
-        refreshPendingMutations()
-        syncPendingMutations()
+        // Independent requests run side by side; the Overview and Flights screens load their own extras when opened.
+        launch { loadMyFlights() }
+        launch { refreshPendingMutations(); syncPendingMutations() }
     }
 
     androidx.compose.runtime.LaunchedEffect(state.selectedOrigin, state.selectedDestination, state.departureDate) {
@@ -659,9 +656,13 @@ fun App(
     androidx.compose.runtime.LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
 
     androidx.compose.runtime.LaunchedEffect(selectedDestination, activeFlightApi, accountNamespace) {
-        if (selectedDestination == AppDestination.OVERVIEW) {
-            loadDashboardSummary()
-            loadFlightStatistics()
+        when (selectedDestination) {
+            AppDestination.OVERVIEW -> {
+                launch { loadDashboardSummary() }
+                launch { loadFlightStatistics() }
+            }
+            AppDestination.FLIGHTS -> loadFlightTimeline()
+            else -> Unit
         }
     }
 
