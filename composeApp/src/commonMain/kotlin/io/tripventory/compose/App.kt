@@ -515,7 +515,7 @@ fun App(
                 .onFailure { error ->
                     val apiError = error as? ApiCallException
                     val statusCode = apiError?.statusCode
-                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                    val retryable = isRetryableForOffline(error)
                     if (retryable) {
                         val payload = FlightSelectionOfflinePayload(option.providerCode, option.candidateId)
                         offlineOutbox.enqueue(

@@ -141,8 +141,7 @@ internal fun CountryCountingPreferencesSection(
                     onPreferencesUpdated()
                 }
                 .onFailure { error ->
-                    val statusCode = (error as? ApiCallException)?.statusCode
-                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                    val retryable = isRetryableForOffline(error)
                     val current = progress
                     if (retryable && current != null) {
                         val optimistic = current.withPendingPreferences(normalizedCodes, dto)

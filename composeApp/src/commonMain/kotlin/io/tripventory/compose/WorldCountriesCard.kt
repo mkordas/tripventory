@@ -496,8 +496,7 @@ internal fun WorldCountriesCard(
                                                     message = strings.text(UiText.COUNTRY_SAVED)
                                                 }
                                                 .onFailure { error ->
-                                                    val statusCode = (error as? ApiCallException)?.statusCode
-                                                    val retryable = statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
+                                                    val retryable = isRetryableForOffline(error)
                                                     if (retryable) {
                                                         runCatching {
                                                             offlineOutbox.enqueue(

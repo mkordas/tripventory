@@ -4,12 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class RetryPolicyTest {
-    // Oracle: verbatim copy of the inline check in App, TravelDataPanel, CountryCountingSettings, WorldCountriesCard.
-    private fun isRetryableForOffline(error: Throwable): Boolean {
-        val statusCode = (error as? ApiCallException)?.statusCode
-        return statusCode == null || statusCode == 408 || statusCode == 429 || statusCode >= 500
-    }
-
     @Test
     fun `non-API errors are retryable (offline, timeout, serialization of transport)`() {
         assertEquals(true, isRetryableForOffline(RuntimeException("boom")))
