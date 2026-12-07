@@ -39,4 +39,6 @@ Canonical entity identity · visit propagation · temporal-overlap semantics · 
 ## Token-efficient workflow
 1. One backlog item per session; read the digest + that item only.
 2. Run focused tests with `scripts/check.sh <module> [test-filter]` (quiet output). Leave the full target matrix to CI.
-3. Do not re-read files you just edited; do not dump full Gradle logs.
+3. Before pushing run `scripts/check-changed.sh` (checks selected by `scripts/ci-changes.sh` vs `origin/main`); for UI changes also `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` (Docker-free PostGIS fallback via `scripts/lib/local-postgis.sh`).
+4. Read CI failures only via `scripts/ci-failures.sh <pr|run-id>` (job names, failing tests, first assertion line; max 60 lines).
+5. Do not re-read files you just edited; do not dump full Gradle logs.
