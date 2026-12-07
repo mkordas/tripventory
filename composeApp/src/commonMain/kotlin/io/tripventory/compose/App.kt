@@ -362,6 +362,16 @@ fun App(
             }
     }
 
+    suspend fun runLoads(loads: List<AppLoad>) {
+        loads.forEach { load ->
+            when (load) {
+                AppLoad.FLIGHTS -> loadMyFlights()
+                AppLoad.DASHBOARD -> loadDashboardSummary()
+                AppLoad.STATISTICS -> loadFlightStatistics()
+            }
+        }
+    }
+
     fun searchByNumber() {
         flightSearchJob?.cancel()
         val number = state.originInput
@@ -446,9 +456,7 @@ fun App(
                     state = AddFlightReducer.reduce(state, FlightSaved(savedFlight)).copy(
                         noticeMessage = strings.text(UiText.FLIGHT_ADDED, savedFlight.flightNumber)
                     )
-                    loadMyFlights()
-                    loadDashboardSummary()
-                    loadFlightStatistics()
+                    runLoads(reloadsAfterFlightChange())
                 }
                 .onFailure { error ->
                     val apiError = error as? ApiCallException
@@ -482,17 +490,8 @@ fun App(
     suspend fun performOfflineSync() {
         val summary = offlineSync.syncOnce()
         refreshPendingMutations()
-        syncMessage = when {
-            summary.conflicts > 0 -> strings.text(UiText.SYNC_CONFLICTS, summary.conflicts)
-            summary.applied > 0 -> strings.text(UiText.SYNC_APPLIED, summary.applied)
-            summary.remaining > 0 -> strings.text(UiText.SYNC_REMAINING, summary.remaining)
-            else -> strings.text(UiText.SYNC_DONE)
-        }
-        if (summary.applied > 0) {
-            loadMyFlights()
-            loadDashboardSummary()
-            loadFlightStatistics()
-        }
+        syncMessage = syncMessage(summary).render(strings)
+        runLoads(reloadsAfterSync(summary))
     }
 
     fun syncPendingMutations() {
@@ -513,9 +512,7 @@ fun App(
             runCatching { activeFlightApi.correctFlight(flight.id, request) }
                 .onSuccess {
                     state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CORRECTION_SAVED), errorMessage = null)
-                    loadMyFlights()
-                    loadDashboardSummary()
-                    loadFlightStatistics()
+                    runLoads(reloadsAfterFlightChange())
                 }
                 .onFailure { error ->
                     val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
@@ -539,9 +536,7 @@ fun App(
         scope.launch {
             runCatching { activeFlightApi.correctFlight(flight.id, request) }
                 .onSuccess {
-                    loadMyFlights()
-                    loadDashboardSummary()
-                    loadFlightStatistics()
+                    runLoads(reloadsAfterFlightChange())
                     state = state.copy(noticeMessage = strings.text(UiText.FLIGHT_CANCELLED), errorMessage = null)
                 }
                 .onFailure { error ->
@@ -591,13 +586,7 @@ fun App(
     androidx.compose.runtime.LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
 
     androidx.compose.runtime.LaunchedEffect(selectedDestination, activeFlightApi, accountNamespace) {
-        when (selectedDestination) {
-            AppDestination.OVERVIEW -> {
-                launch { loadDashboardSummary() }
-                launch { loadFlightStatistics() }
-            }
-            else -> Unit
-        }
+        loadsOnOpen(selectedDestination).forEach { load -> launch { runLoads(listOf(load)) } }
     }
 
     CompositionLocalProvider(LocalUiStrings provides uiStrings) {
@@ -722,7 +711,7 @@ fun App(
                             onComplete = ::saveFlightCorrection, onCancel = ::cancelFlight,
                             onRemoved = {
                                 navigate(AppRoute.Flights)
-                                scope.launch { loadMyFlights(); loadDashboardSummary(); loadFlightStatistics() }
+                                scope.launch { runLoads(reloadsAfterFlightChange()) }
                             },
                             onCountriesChanged = { scope.launch { loadDashboardSummary() } }
                         )
