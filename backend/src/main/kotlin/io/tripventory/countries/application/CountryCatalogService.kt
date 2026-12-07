@@ -57,6 +57,7 @@ private const val FLIGHT_STAY_SQL = """
                          JOIN airport_detail airport
                            ON airport.geo_entity_id = CASE WHEN f.flight_status = 'DIVERTED'
                                   THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END
+                         LEFT JOIN flight_country_stay_override stay_override ON stay_override.activity_id = f.activity_id
                          LEFT JOIN LATERAL (
                               SELECT n.origin_airport_id,
                                      COALESCE(n.actual_departure_at, n.scheduled_departure_at) AS departs_at
@@ -71,10 +72,31 @@ private const val FLIGHT_STAY_SQL = """
                         WHERE f.user_id = ?
                           AND f.flight_status IN ('COMPLETED','DIVERTED')
                           AND airport.country_geo_entity_id IS NOT NULL
-                          AND (nxt.origin_airport_id IS NULL
-                               OR nxt.origin_airport_id <> airport.geo_entity_id
-                               OR nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) >= make_interval(mins => ?))
+                          AND (stay_override.mode = 'COUNT'
+                               OR (stay_override.mode IS NULL
+                                   AND (nxt.origin_airport_id IS NULL
+                                        OR nxt.origin_airport_id <> airport.geo_entity_id
+                                        OR nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) >= make_interval(mins => ?))))
 """
+
+/** One completed landing and whether the stay after it reaches the transit limit (so its country counts). */
+data class FlightLanding(
+    val flightId: UUID,
+    val flightNumber: String,
+    val originIata: String?,
+    val destinationIata: String?,
+    val countryId: UUID,
+    val countryName: String,
+    val countryIsoAlpha2: String?,
+    val arrivedOn: String,
+    /** Minutes between landing and the next flight leaving the same airport; null when no onward flight from it follows. */
+    val stayMinutes: Long?,
+    val counted: Boolean,
+    /** COUNT or TRANSIT when the user overrode the rule for this landing, otherwise null. */
+    val overrideMode: String? = null,
+    /** The user's transit limit used for this decision, in minutes. */
+    val transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES
+)
 
 fun interface VisitedCountryCounter {
     fun visitedCount(userId: UUID): Int
@@ -103,6 +125,66 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
         },
         userId
     ).firstOrNull() ?: UserCountingOptions()
+
+    /**
+     * Every completed or diverted landing with its stay and whether it counts, using the same rule as the country count
+     * ([FLIGHT_STAY_SQL]). Used to explain why a country counts and what a new flight changes.
+     */
+    @Transactional(readOnly = true)
+    fun flightLandings(userId: UUID): List<FlightLanding> {
+        val threshold = loadCountingOptions(userId).transitThresholdMinutes
+        return jdbc.query(
+            """SELECT f.activity_id, f.flight_number,
+                      origin.current_iata_code AS origin_iata, airport.current_iata_code AS destination_iata,
+                      country.id AS country_id, country.canonical_name AS country_name, unit.iso_3166_1_alpha2,
+                      COALESCE(f.actual_arrival_local, f.scheduled_arrival_local)::date AS arrived_on,
+                      CASE WHEN nxt.origin_airport_id = airport.geo_entity_id
+                           THEN (EXTRACT(EPOCH FROM (nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at))) / 60)::bigint
+                      END AS stay_minutes,
+                      stay_override.mode AS override_mode,
+                      COALESCE(stay_override.mode = 'COUNT',
+                               nxt.origin_airport_id IS NULL OR nxt.origin_airport_id <> airport.geo_entity_id
+                               OR nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) >= make_interval(mins => ?)) AS counted
+                 FROM flight_activity f
+                 JOIN activity fa ON fa.id = f.activity_id AND fa.status <> 'SOFT_DELETED' AND fa.deleted_at IS NULL
+                 JOIN airport_detail airport
+                   ON airport.geo_entity_id = CASE WHEN f.flight_status = 'DIVERTED'
+                          THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END
+                 JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
+                 JOIN geo_entity country ON country.id = airport.country_geo_entity_id
+                 LEFT JOIN territorial_unit_detail unit ON unit.geo_entity_id = country.id
+                 LEFT JOIN flight_country_stay_override stay_override ON stay_override.activity_id = f.activity_id
+                 LEFT JOIN LATERAL (
+                      SELECT n.origin_airport_id, COALESCE(n.actual_departure_at, n.scheduled_departure_at) AS departs_at
+                        FROM flight_activity n
+                        JOIN activity na ON na.id = n.activity_id AND na.status <> 'SOFT_DELETED' AND na.deleted_at IS NULL
+                       WHERE n.user_id = f.user_id AND n.activity_id <> f.activity_id
+                         AND n.flight_status IN ('COMPLETED','DIVERTED','PLANNED')
+                         AND COALESCE(n.actual_departure_at, n.scheduled_departure_at) >= COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)
+                       ORDER BY 2, n.activity_id
+                       LIMIT 1
+                 ) nxt ON TRUE
+                WHERE f.user_id = ? AND f.flight_status IN ('COMPLETED','DIVERTED')
+                ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at), f.activity_id""".trimIndent(),
+            { rs, _ ->
+                FlightLanding(
+                    flightId = UUID.fromString(rs.getString("activity_id")),
+                    flightNumber = rs.getString("flight_number"),
+                    originIata = rs.getString("origin_iata"),
+                    destinationIata = rs.getString("destination_iata"),
+                    countryId = UUID.fromString(rs.getString("country_id")),
+                    countryName = rs.getString("country_name"),
+                    countryIsoAlpha2 = rs.getString("iso_3166_1_alpha2"),
+                    arrivedOn = rs.getString("arrived_on"),
+                    stayMinutes = rs.getLong("stay_minutes").takeUnless { rs.wasNull() },
+                    counted = rs.getBoolean("counted"),
+                    overrideMode = rs.getString("override_mode"),
+                    transitThresholdMinutes = threshold
+                )
+            },
+            threshold, userId
+        )
+    }
 
     /** Whether the user may mark a country as visited by hand (profile setting, off by default). */
     fun allowsManualCountryMarking(userId: UUID): Boolean = loadCountingOptions(userId).allowManualCountryMarking

@@ -20,6 +20,7 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.ApiProblemDto
 import io.tripventory.shared.api.CollectionDto
+import io.tripventory.shared.api.CountryFlightReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.api.CollectionMemberDto
@@ -37,6 +38,8 @@ import kotlinx.serialization.json.Json
 
 interface TravelDataApi {
     suspend fun countriesProgress(): CountryProgressDto
+    /** Why each visited country counts (the landings behind it); empty when unavailable. */
+    suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
     suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
@@ -64,6 +67,10 @@ class KtorTravelDataApi(
 
     override suspend fun countriesProgress(): CountryProgressDto = call { token ->
         http.get("$baseUrl/api/v1/countries") { auth(token) }.body()
+    }
+
+    override suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = call { token ->
+        http.get("$baseUrl/api/v1/countries/flight-reasons") { auth(token) }.body()
     }
 
     override suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto = call { token ->

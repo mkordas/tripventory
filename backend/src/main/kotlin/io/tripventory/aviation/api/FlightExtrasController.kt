@@ -1,0 +1,67 @@
+package io.tripventory.aviation.api
+
+import io.tripventory.aviation.application.CountryFlightReasons
+import io.tripventory.aviation.application.FlightCountryImpact
+import io.tripventory.aviation.application.FlightCountryImpactService
+import io.tripventory.aviation.application.FlightExtrasService
+import io.tripventory.common.NotFoundException
+import io.tripventory.countries.application.FlightLanding
+import io.tripventory.identity.CurrentUserProvider
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Size
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
+
+/** TV-101: country-counting explanations/preview, per-landing override, booking code and flight removal. */
+@RestController
+class FlightExtrasController(
+    private val impact: FlightCountryImpactService,
+    private val extras: FlightExtrasService,
+    private val currentUser: CurrentUserProvider
+) {
+    @GetMapping("/api/v1/countries/flight-reasons")
+    fun reasons(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?): List<CountryFlightReasons> =
+        impact.reasons(currentUser.requireUserId(), acceptLanguage)
+
+    /** Dry run: what adding this flight would add to or remove from the visited countries. Persists nothing. */
+    @PostMapping("/api/v1/flights/country-impact")
+    fun preview(
+        @Valid @RequestBody request: ManualFlightRequest,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ): FlightCountryImpact = impact.preview(currentUser.requireUserId(), request.toCommand(), acceptLanguage)
+
+    /** How this flight's landing is treated for country counting; 404 until the flight has landed. */
+    @GetMapping("/api/v1/flights/{flightId}/country-stay")
+    fun landing(@PathVariable flightId: UUID): FlightLanding =
+        impact.landing(currentUser.requireUserId(), flightId) ?: throw NotFoundException("This flight has no counted landing yet")
+
+    @GetMapping("/api/v1/flights/{flightId}/booking")
+    fun booking(@PathVariable flightId: UUID) = BookingResponse(extras.bookingCode(currentUser.requireUserId(), flightId))
+
+    @PutMapping("/api/v1/flights/{flightId}/booking")
+    fun setBooking(@PathVariable flightId: UUID, @Valid @RequestBody request: BookingRequest) =
+        BookingResponse(extras.setBookingCode(currentUser.requireUserId(), flightId, request.bookingCode))
+
+    /** COUNT forces the landing country to count, TRANSIT forces it not to, AUTO restores the transit-limit rule. */
+    @PutMapping("/api/v1/flights/{flightId}/country-stay")
+    fun setStay(@PathVariable flightId: UUID, @Valid @RequestBody request: StayOverrideRequest) =
+        StayOverrideResponse(extras.setStayOverride(currentUser.requireUserId(), flightId, request.mode))
+
+    @DeleteMapping("/api/v1/flights/{flightId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun remove(@PathVariable flightId: UUID) = extras.remove(currentUser.requireUserId(), flightId)
+}
+
+data class BookingRequest(@field:Size(max = 16) val bookingCode: String? = null)
+data class BookingResponse(val bookingCode: String?)
+data class StayOverrideRequest(@field:Size(min = 4, max = 12) val mode: String)
+data class StayOverrideResponse(val overrideMode: String?)

@@ -97,6 +97,9 @@ import io.tripventory.shared.domain.FlightStatisticsEvent
 import io.tripventory.shared.domain.FlightStatisticsReducer
 import io.tripventory.shared.domain.FlightStatisticsUiState
 import io.tripventory.shared.domain.FlightTimelineEvent
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.domain.FlightTimelineFilter
 import io.tripventory.shared.domain.FlightTimelineReducer
 import io.tripventory.shared.domain.FlightTimelineUiState
@@ -112,6 +115,20 @@ private enum class AppDestination(val labelKey: String) {
     FLIGHTS(UiText.NAV_FLIGHTS),
     ROAD_TRIPS(UiText.NAV_ROAD_TRIPS),
     PLACES(UiText.NAV_PLACES);
+}
+
+private fun AppDestination.route(): AppRoute = when (this) {
+    AppDestination.OVERVIEW -> AppRoute.Overview
+    AppDestination.FLIGHTS -> AppRoute.Flights
+    AppDestination.ROAD_TRIPS -> AppRoute.RoadTrips
+    AppDestination.PLACES -> AppRoute.Places()
+}
+
+private fun AppRoute.destination(): AppDestination = when (this) {
+    AppRoute.Overview -> AppDestination.OVERVIEW
+    AppRoute.Flights, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
+    AppRoute.RoadTrips -> AppDestination.ROAD_TRIPS
+    is AppRoute.Places -> AppDestination.PLACES
 }
 
 @Composable
@@ -284,7 +301,26 @@ fun App(
     }
     var selectedRecapYear by remember { mutableStateOf<Int?>(null) }
     var flightTimelineState by remember { mutableStateOf(FlightTimelineUiState(loading = true)) }
-    var selectedDestination by remember { mutableStateOf(AppDestination.FLIGHTS) }
+    var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
+    val selectedDestination = route.destination()
+    fun navigate(target: AppRoute) {
+        route = target
+        platformSetRouteHash(AppRoutes.toHash(target))
+    }
+    fun navigateTo(destination: AppDestination) = navigate(destination.route())
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        // The address bar is the source of truth, so Back/Forward, a pasted link and a refresh all land on the same screen.
+        if (platformRouteHash().isBlank()) platformSetRouteHash(AppRoutes.toHash(route))
+        while (true) {
+            delay(250)
+            val current = AppRoutes.parse(platformRouteHash())
+            if (current != route) route = current
+        }
+    }
+    val airportsByIata by androidx.compose.runtime.produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, pendingMutations.size) {
+        value = runCatching { airportCatalogue.all().associateBy { it.iataCode } }.getOrDefault(emptyMap())
+    }
+    val weatherSource = remember { OpenMeteoWeatherSource() }
     var originSearchJob by remember { mutableStateOf<Job?>(null) }
     var destinationSearchJob by remember { mutableStateOf<Job?>(null) }
     var flightSearchJob by remember { mutableStateOf<Job?>(null) }
@@ -635,7 +671,7 @@ fun App(
                             AppDestination.entries.forEach { destination ->
                                 NavigationRailItem(
                                     selected = selectedDestination == destination,
-                                    onClick = { selectedDestination = destination },
+                                    onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
                                     label = { Text(strings.text(destination.labelKey)) },
                                     alwaysShowLabel = true,
@@ -716,9 +752,9 @@ fun App(
                                     loadDashboardSummary(yearOverride = year)
                                 }
                             },
-                            onOpenPlaces = { selectedDestination = AppDestination.PLACES },
-                            onOpenFlights = { selectedDestination = AppDestination.FLIGHTS },
-                            onOpenTransport = { selectedDestination = AppDestination.ROAD_TRIPS },
+                            onOpenPlaces = { navigateTo(AppDestination.PLACES) },
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                            onOpenTransport = { navigateTo(AppDestination.ROAD_TRIPS) },
                             onSyncNow = ::syncPendingMutations,
                             onDiscardMutation = { mutationId ->
                                 scope.launch {
@@ -737,7 +773,22 @@ fun App(
                         )
                     }
                 }
-                if (selectedDestination == AppDestination.FLIGHTS) {
+                (route as? AppRoute.FlightDetail)?.let { detail ->
+                    item {
+                        FlightDetailPage(
+                            flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
+                            airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
+                            onBack = { navigate(AppRoute.Flights) },
+                            onComplete = ::saveFlightCorrection, onCancel = ::cancelFlight,
+                            onRemoved = {
+                                navigate(AppRoute.Flights)
+                                scope.launch { loadMyFlights(); loadDashboardSummary(); loadFlightStatistics(); loadFlightTimeline() }
+                            },
+                            onCountriesChanged = { scope.launch { loadDashboardSummary() } }
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.FLIGHTS && route !is AppRoute.FlightDetail) {
                 item {
                     val showDestination = state.originInput.isNotBlank() || state.selectedOrigin != null
                     Card(
@@ -870,7 +921,7 @@ fun App(
                 if (state.savedFlights.isNotEmpty()) {
                     item { Text(strings.text(UiText.MY_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
                     items(state.savedFlights, key = { it.id }) { flight ->
-                        SavedFlightCard(flight, strings, activeFlightApi, ::saveFlightCorrection, ::cancelFlight)
+                        FlightListItem(flight, airportsByIata, strings) { navigate(AppRoute.FlightDetail(flight.id)) }
                     }
                 }
                 item {
@@ -905,7 +956,7 @@ fun App(
                         }
                     )
                 }
-                item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings) { pendingMutations = offlineOutbox.pending(); performOfflineSync() } }
+                item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { pendingMutations = offlineOutbox.pending(); performOfflineSync() } }
                 item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
@@ -919,8 +970,11 @@ fun App(
                             offlineOutbox = offlineOutbox,
                             accountNamespace = accountNamespace,
                             countryPrefsVersion = countryPrefsVersion,
-                            onOpenRoadTrips = { selectedDestination = AppDestination.ROAD_TRIPS },
-                            onOpenFlights = { selectedDestination = AppDestination.FLIGHTS }
+                            onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                            onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
+                            section = (route as? AppRoute.Places)?.section,
+                            onSectionChanged = { navigate(AppRoute.Places(it)) }
                         ) { refreshPendingMutations() }
                     }
                 }
@@ -937,7 +991,7 @@ fun App(
                             if (selectedDestination != AppDestination.FLIGHTS) {
                                 FloatingActionButton(
                                     onClick = {
-                                        selectedDestination = AppDestination.FLIGHTS
+                                        navigateTo(AppDestination.FLIGHTS)
                                         scope.launch { mainListState.scrollToItem(0) }
                                     },
                                     modifier = Modifier
@@ -954,7 +1008,7 @@ fun App(
                                 AppDestination.entries.forEach { destination ->
                                     NavigationBarItem(
                                         selected = selectedDestination == destination,
-                                        onClick = { selectedDestination = destination },
+                                        onClick = { navigateTo(destination) },
                                         icon = { AppDestinationIcon(destination) },
                                         label = { Text(strings.text(destination.labelKey), maxLines = 1) },
                                         alwaysShowLabel = true,
@@ -1124,5 +1178,12 @@ private fun FlightActivityDto.toSavedOption() = SavedFlightOption(
     arrivalSource = provenance.actualArrival,
     aircraftSource = provenance.aircraftRegistration,
     destinationSource = provenance.actualDestination,
-    manualCorrectionAt = manualCorrectionAt
+    manualCorrectionAt = manualCorrectionAt,
+    originIata = flight.originIata,
+    destinationIata = flight.destinationIata,
+    scheduledDepartureOffset = flight.scheduledDeparture.utcOffset,
+    scheduledArrivalOffset = flight.scheduledArrival.utcOffset,
+    scheduledDepartureInstant = flight.scheduledDeparture.instantUtc,
+    scheduledArrivalInstant = flight.scheduledArrival.instantUtc,
+    carrierCode = flight.marketingCarrierCode ?: flight.operatingCarrierCode
 )

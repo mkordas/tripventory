@@ -566,3 +566,57 @@ data class TopSightsProgressDto(
     val totalCount: Int,
     val visitedGeoEntityIds: List<String>
 )
+
+/** One completed landing and whether its country counts (stay reaches the transit limit, or the user overrode it). */
+@Serializable
+data class FlightLandingDto(
+    val flightId: String,
+    val flightNumber: String,
+    val originIata: String? = null,
+    val destinationIata: String? = null,
+    val countryId: String,
+    val countryName: String,
+    val countryIsoAlpha2: String? = null,
+    val arrivedOn: String,
+    val stayMinutes: Long? = null,
+    val counted: Boolean,
+    /** COUNT or TRANSIT when the user overrode the rule for this landing. */
+    val overrideMode: String? = null,
+    /** The user's transit limit that applied to this decision, in minutes. */
+    val transitThresholdMinutes: Int = 360
+)
+
+/** Why a country counts. No flights means trips or a manual mark count it. */
+@Serializable
+data class CountryFlightReasonsDto(
+    val countryId: String,
+    val flights: List<FlightLandingDto> = emptyList(),
+    val otherSources: Boolean = false
+)
+
+@Serializable
+data class ImpactCountryDto(
+    val countryId: String,
+    val name: String,
+    val isoAlpha2: String? = null,
+    val causes: List<FlightLandingDto> = emptyList()
+)
+
+/** Dry-run result of adding a flight: countries it would add and countries it would stop counting. Nothing is saved. */
+@Serializable
+data class FlightCountryImpactDto(
+    val transitThresholdMinutes: Int,
+    val gained: List<ImpactCountryDto> = emptyList(),
+    val lost: List<ImpactCountryDto> = emptyList(),
+    val newFlightStayMinutes: Long? = null,
+    val newFlightCounted: Boolean? = null,
+    val newFlightCountryName: String? = null,
+    /** Why the flight could not be added (overlap, bad times); the lists are then empty. */
+    val problem: String? = null
+)
+
+@Serializable
+data class FlightBookingDto(val bookingCode: String? = null)
+
+@Serializable
+data class FlightStayOverrideRequestDto(val mode: String)

@@ -9,6 +9,8 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
+import io.ktor.client.request.put
+import io.ktor.client.request.delete
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -26,6 +28,12 @@ import io.tripventory.shared.api.DashboardSummaryDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
 import io.tripventory.shared.api.FlightCorrectionRequestDto
+import io.tripventory.shared.api.CountryFlightReasonsDto
+import io.tripventory.shared.api.FlightBookingDto
+import io.tripventory.shared.api.ManualFlightRequestDto
+import io.tripventory.shared.api.FlightLandingDto
+import io.tripventory.shared.api.FlightCountryImpactDto
+import io.tripventory.shared.api.FlightStayOverrideRequestDto
 import io.tripventory.shared.api.FlightCorrectionHistoryEntryDto
 import io.tripventory.shared.api.FlightSearchRequest
 import io.tripventory.shared.api.FlightStatisticsDto
@@ -54,6 +62,16 @@ interface FlightApi {
     suspend fun dashboardSummary(timeZoneId: String? = null, year: Int? = null): DashboardSummaryDto
     suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto)
     suspend fun flightCorrectionHistory(flightId: String): List<FlightCorrectionHistoryEntryDto> = emptyList()
+    /** Dry run of adding a manual flight; null when the server cannot answer (offline), so the add is never blocked. */
+    suspend fun flightCountryImpact(request: ManualFlightRequestDto): FlightCountryImpactDto? = null
+    suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
+    /** null when the flight has not landed yet or the server cannot answer. */
+    suspend fun flightLanding(flightId: String): FlightLandingDto? = null
+    suspend fun flightBooking(flightId: String): String? = null
+    suspend fun setFlightBooking(flightId: String, bookingCode: String?): String? = bookingCode
+    /** [mode] is COUNT, TRANSIT or AUTO. */
+    suspend fun setFlightStayOverride(flightId: String, mode: String) {}
+    suspend fun removeFlight(flightId: String) {}
 }
 
 fun interface AccessTokenProvider {
@@ -188,6 +206,49 @@ class KtorFlightApi(
             setBody(request)
         }
         Unit
+    }
+
+    override suspend fun flightCountryImpact(request: ManualFlightRequestDto): FlightCountryImpactDto? = call { token ->
+        http.post("$baseUrl/api/v1/flights/country-impact") {
+            authed(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body<FlightCountryImpactDto>()
+    }
+
+    override suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = call { token ->
+        http.get("$baseUrl/api/v1/countries/flight-reasons") { authed(token) }.body()
+    }
+
+    override suspend fun flightLanding(flightId: String): FlightLandingDto? = try {
+        call { token -> http.get("$baseUrl/api/v1/flights/$flightId/country-stay") { authed(token) }.body<FlightLandingDto>() }
+    } catch (error: ApiCallException) {
+        if (error.statusCode == 404) null else throw error
+    }
+
+    override suspend fun flightBooking(flightId: String): String? = call { token ->
+        http.get("$baseUrl/api/v1/flights/$flightId/booking") { authed(token) }.body<FlightBookingDto>().bookingCode
+    }
+
+    override suspend fun setFlightBooking(flightId: String, bookingCode: String?): String? = call { token ->
+        http.put("$baseUrl/api/v1/flights/$flightId/booking") {
+            authed(token); contentType(ContentType.Application.Json); setBody(FlightBookingDto(bookingCode))
+        }.body<FlightBookingDto>().bookingCode
+    }
+
+    override suspend fun setFlightStayOverride(flightId: String, mode: String) = call { token ->
+        http.put("$baseUrl/api/v1/flights/$flightId/country-stay") {
+            authed(token); contentType(ContentType.Application.Json); setBody(FlightStayOverrideRequestDto(mode))
+        }
+        Unit
+    }
+
+    override suspend fun removeFlight(flightId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/flights/$flightId") { authed(token) }
+        Unit
+    }
+
+    private fun io.ktor.client.request.HttpRequestBuilder.authed(token: String?) {
+        token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+        header(HttpHeaders.AcceptLanguage, languageTag)
     }
 
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {

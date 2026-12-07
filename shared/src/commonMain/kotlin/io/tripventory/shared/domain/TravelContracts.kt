@@ -211,7 +211,14 @@ data class SavedFlightOption(
     val arrivalSource: String? = null,
     val aircraftSource: String? = null,
     val destinationSource: String? = null,
-    val manualCorrectionAt: String? = null
+    val manualCorrectionAt: String? = null,
+    val originIata: String? = null,
+    val destinationIata: String? = null,
+    val scheduledDepartureOffset: String? = null,
+    val scheduledArrivalOffset: String? = null,
+    val scheduledDepartureInstant: String? = null,
+    val scheduledArrivalInstant: String? = null,
+    val carrierCode: String? = null
 )
 
 sealed interface AddFlightEvent {

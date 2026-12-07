@@ -31,3 +31,14 @@ Manual values take precedence over imported ones and are recorded as `MANUAL_USE
 ### Time zone of a diverted arrival
 
 For a `DIVERTED` flight the actual arrival is labelled with the IANA zone of the airport where the flight landed, taken from the airport catalogue; the `timeZoneId` sent in `actualArrival` is ignored. The `utcOffset` must be valid in that zone at the given local time, otherwise the request fails with `400` and nothing changes. The UTC instant is always computed from the local time and the explicit offset. If the catalogue has no zone for that airport, the zone sent by the client is stored without this check. Departure and non-diverted arrivals keep the client-sent zone.
+
+## TV-101 additions
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/v1/countries/flight-reasons` | Per visited country: the counted landings behind it (`flights`) or `otherSources: true`. |
+| `POST /api/v1/flights/country-impact` | Dry run of `POST /flights/manual`: `gained`, `lost` (each with `causes`), `newFlightStayMinutes`, `newFlightCounted`, `problem`. Persists nothing. |
+| `GET /api/v1/flights/{id}/country-stay` | The landing of one flight: `stayMinutes`, `counted`, `overrideMode`, `transitThresholdMinutes`. 404 until the flight has landed. |
+| `PUT /api/v1/flights/{id}/country-stay` | `{ "mode": "COUNT" \| "TRANSIT" \| "AUTO" }`; `AUTO` removes the override. |
+| `GET/PUT /api/v1/flights/{id}/booking` | Booking code (5-8 letters or digits, upper-cased); blank clears it. |
+| `DELETE /api/v1/flights/{id}` | Soft delete (204); 404 for an unknown or already removed flight. |

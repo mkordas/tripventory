@@ -1,0 +1,30 @@
+package io.tripventory.compose.map
+
+import io.tripventory.shared.domain.GeoCoordinate
+import kotlin.math.min
+
+/** Zoom and translation that frame a set of points inside a viewport, for the single-flight map. */
+internal data class FlightRouteViewport(val zoom: Float, val translateX: Float, val translateY: Float) {
+    companion object {
+        private const val MAX_ZOOM = 40f
+        private const val FILL = 0.62f
+
+        /** The world is drawn [viewportWidth] wide and [viewportWidth] / aspect tall before zoom. */
+        fun fit(points: List<GeoCoordinate>, viewportWidth: Float, viewportHeight: Float): FlightRouteViewport {
+            if (points.isEmpty() || viewportWidth <= 0f || viewportHeight <= 0f) return FlightRouteViewport(1f, 0f, 0f)
+            val projected = points.map { WorldMapProjection.project(it.longitude, it.latitude) }
+            val baseW = viewportWidth
+            val baseH = viewportWidth / WorldMapProjection.ASPECT_RATIO
+            val minX = projected.minOf { it.first } * baseW
+            val maxX = projected.maxOf { it.first } * baseW
+            val minY = projected.minOf { it.second } * baseH
+            val maxY = projected.maxOf { it.second } * baseH
+            val spanX = (maxX - minX).coerceAtLeast(1f)
+            val spanY = (maxY - minY).coerceAtLeast(1f)
+            val zoom = min(viewportWidth * FILL / spanX, viewportHeight * FILL / spanY).coerceIn(1f, MAX_ZOOM)
+            val centerX = (minX + maxX) / 2f
+            val centerY = (minY + maxY) / 2f
+            return FlightRouteViewport(zoom, viewportWidth / 2f - centerX * zoom, viewportHeight / 2f - centerY * zoom)
+        }
+    }
+}
