@@ -111,7 +111,7 @@ internal fun DashboardOverviewPanel(
             )
         }
 
-        if (summary != null && !summary.isGenuinelyEmpty) {
+        if (summary != null) {
             TransportActivitiesSecondaryCard(
                 summary = summary,
                 strings = strings,
