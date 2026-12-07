@@ -40,15 +40,21 @@ import kotlinx.serialization.json.Json
 
 private data class ExpansionOption(
     val code: String,
-    val indented: Boolean = false
+    val indented: Boolean = false,
+    val deFacto: Boolean = false
 )
 
 private val EXPANSION_TREE = listOf(
     ExpansionOption(code = "UN_OBSERVER_STATE"),
+    ExpansionOption(code = "DE_FACTO_KOSOVO", indented = true, deFacto = true),
+    ExpansionOption(code = "DE_FACTO_NORTHERN_CYPRUS", indented = true),
+    ExpansionOption(code = "DE_FACTO_CAUCASUS", indented = true),
+    ExpansionOption(code = "DE_FACTO_TAIWAN", indented = true),
+    ExpansionOption(code = "DE_FACTO_TRANSNISTRIA", indented = true),
+    ExpansionOption(code = "DE_FACTO_SOMALILAND", indented = true),
     ExpansionOption(code = "ISO_3166_1_ENTITY"),
     ExpansionOption(code = "ISO_EXPANDED", indented = true),
-    ExpansionOption(code = "UK_CONSTITUENT_COUNTRY"),
-    ExpansionOption(code = "DE_FACTO_ENTITY")
+    ExpansionOption(code = "UK_CONSTITUENT_COUNTRY")
 )
 
 /**
@@ -114,7 +120,7 @@ internal fun CountryCountingPreferencesSection(
                         val nextSet = normalizedCodes.toSet()
                         val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
                         val nextVisitedCount = current.countries
-                            .filter { it.visited && it.categoryCodes.any { code -> code in nextSet } }
+                            .filter { it.visited && it.counts(nextSet) }
                             .distinctBy { it.geoEntityId }
                             .size
                         val optimistic = current.copy(
@@ -218,16 +224,24 @@ internal fun CountryCountingPreferencesSection(
             EXPANSION_TREE.forEach { node ->
                 val category: CountryCategoryProgressDto = byCode[node.code] ?: return@forEach
                 val otherCodes = activeCodes - node.code
-                val deltaCount = remember(current, node.code, otherCodes) {
-                    current.countries.count { item ->
-                        node.code in item.categoryCodes && item.categoryCodes.none { it in otherCodes }
-                    }
-                }
-                val exampleNames = remember(current, node.code, otherCodes) {
+                val addedNames = remember(current, node.code, otherCodes) {
                     current.countries
                         .filter { item -> node.code in item.categoryCodes && item.categoryCodes.none { it in otherCodes } }
-                        .take(4)
-                        .joinToString(", ") { it.name }
+                        .map { it.name }
+                }
+                val removedNames = remember(current, node.code, otherCodes) {
+                    current.countries
+                        .filter { item -> node.code in item.replacedByCategories && item.categoryCodes.any { it in otherCodes } }
+                        .map { it.name }
+                }
+                val deltaCount = addedNames.size - removedNames.size
+                if (node.deFacto) {
+                    Text(
+                        strings.text(UiText.COUNTRY_DE_FACTO_SECTION),
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
                 }
                 Row(
                     Modifier
@@ -251,11 +265,30 @@ internal fun CountryCountingPreferencesSection(
                     )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(strings.text(category.nameKey), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                        val detail = if (exampleNames.isNotEmpty()) exampleNames else strings.text(category.descriptionKey)
-                        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(strings.text(category.descriptionKey), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (addedNames.isNotEmpty()) {
+                            Text(
+                                strings.text(UiText.SETTINGS_RULE_ADDS, addedNames.joinToString(", ")),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (removedNames.isNotEmpty()) {
+                            val removed = removedNames.joinToString(", ")
+                            Text(
+                                strings.text(UiText.SETTINGS_RULE_REMOVES, removed),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Text(
+                                strings.text(UiText.SETTINGS_RULE_REPLACES_NOTE, removed),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     Text(
-                        "+$deltaCount",
+                        if (deltaCount >= 0) "+$deltaCount" else "$deltaCount",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = if (category.included) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant

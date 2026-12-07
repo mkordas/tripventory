@@ -117,7 +117,7 @@ internal fun CountryMapPicker(
 
     fun isCounted(item: CountryItemDto?): Boolean {
         if (item == null || includedCategoryCodes.isEmpty()) return true
-        return item.categoryCodes.any { it in includedCategoryCodes }
+        return item.counts(includedCategoryCodes)
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {

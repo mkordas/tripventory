@@ -102,7 +102,7 @@ internal fun HomeWorldCollections(
             val namesLoaded = io.tripventory.compose.map.TerritoryNames.isLoaded(strings.language)
             currentCountries.countries
                 .filter { country ->
-                    country.visited && (includedCodes.isEmpty() || country.categoryCodes.any { it in includedCodes })
+                    country.visited && (includedCodes.isEmpty() || country.counts(includedCodes))
                 }
                 .map { country ->
                     if (!namesLoaded) country

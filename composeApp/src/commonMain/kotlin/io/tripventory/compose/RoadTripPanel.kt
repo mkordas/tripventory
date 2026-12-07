@@ -330,7 +330,7 @@ fun RoadTripPanel(
                             expanded = travelModeMenuExpanded,
                             onDismissRequest = { travelModeMenuExpanded = false }
                         ) {
-                            DisableSelection {
+androidx.compose.foundation.text.selection.DisableSelection {                            DisableSelection {
                             TravelMode.entries.forEach { option ->
                                 DropdownMenuItem(
                                     text = { Text(localizedTravelMode(strings, option)) },
@@ -338,7 +338,7 @@ fun RoadTripPanel(
                                 )
                             }
                             }
-                        }
+                        }}
                     }
                 }
             }

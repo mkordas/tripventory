@@ -68,7 +68,7 @@ internal fun GlobalTravelMapCard(
                 description = strings.text(UiText.GM_TITLE),
                 includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in included,
                 includeIsoExpanded = "ISO_EXPANDED" in included,
-                includeDisputedOverlays = "DE_FACTO_ENTITY" in included || "DISPUTED_AREA" in included,
+                includeDisputedOverlays = included.any { it.startsWith("DE_FACTO") } || "DISPUTED_AREA" in included,
                 includedCategoryCodes = included,
                 flightRoutes = routes?.takeIf { it.routes.isNotEmpty() },
                 onSelect = {}

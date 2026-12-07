@@ -637,6 +637,23 @@ object UiText {
     const val COUNTRIES_REASON_FLIGHT = "countries.reason_flight"
     const val COUNTRIES_REASON_MORE = "countries.reason_more"
     const val COUNTRIES_REASON_OTHER = "countries.reason_other"
+    const val COUNTRY_CATEGORY_DE_FACTO_KOSOVO = "country.category.de_facto_kosovo"
+    const val COUNTRY_CATEGORY_DE_FACTO_KOSOVO_DESC = "country.category.de_facto_kosovo_desc"
+    const val COUNTRY_CATEGORY_DE_FACTO_NORTHERN_CYPRUS = "country.category.de_facto_northern_cyprus"
+    const val COUNTRY_CATEGORY_DE_FACTO_NORTHERN_CYPRUS_DESC = "country.category.de_facto_northern_cyprus_desc"
+    const val COUNTRY_CATEGORY_DE_FACTO_CAUCASUS = "country.category.de_facto_caucasus"
+    const val COUNTRY_CATEGORY_DE_FACTO_CAUCASUS_DESC = "country.category.de_facto_caucasus_desc"
+    const val COUNTRY_CATEGORY_DE_FACTO_TAIWAN = "country.category.de_facto_taiwan"
+    const val COUNTRY_CATEGORY_DE_FACTO_TAIWAN_DESC = "country.category.de_facto_taiwan_desc"
+    const val COUNTRY_CATEGORY_DE_FACTO_TRANSNISTRIA = "country.category.de_facto_transnistria"
+    const val COUNTRY_CATEGORY_DE_FACTO_TRANSNISTRIA_DESC = "country.category.de_facto_transnistria_desc"
+    const val COUNTRY_CATEGORY_DE_FACTO_SOMALILAND = "country.category.de_facto_somaliland"
+    const val COUNTRY_CATEGORY_DE_FACTO_SOMALILAND_DESC = "country.category.de_facto_somaliland_desc"
+    const val COUNTRY_DE_FACTO_SECTION = "country.de_facto_section"
+    const val SETTINGS_RULE_ADDS = "settings.rule_adds"
+    const val SETTINGS_RULE_REMOVES = "settings.rule_removes"
+    const val SETTINGS_RULE_REPLACES_NOTE = "settings.rule_replaces_note"
+    const val SETTINGS_RULE_NET = "settings.rule_net"
 }
 
 /**

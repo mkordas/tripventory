@@ -79,6 +79,8 @@ internal object CountryCategoryRules {
         if (iso2 in associatedStateIsoCodes) add("ASSOCIATED_STATE")
         if (iso2 in specialAdminRegionIsoCodes) add("SPECIAL_ADMINISTRATIVE_REGION")
         if (iso2 in deFactoIsoCodes) add("DE_FACTO_ENTITY")
+        if (iso2 == "TW") add("DE_FACTO_TAIWAN")
+        if (iso2 == "XK") add("DE_FACTO_KOSOVO")
         if (iso2 in disputedIsoCodes) add("DISPUTED_AREA")
         if (iso2 in specialAreaIsoCodes) add("SPECIAL_AREA")
     }
@@ -217,7 +219,7 @@ internal object CountryCategoryRules {
 
     fun uniqueVisitedCount(countries: Iterable<CountryItem>, includedCodes: Set<String>): Int =
         countries.asSequence()
-            .filter { it.visited && it.categoryCodes.any(includedCodes::contains) }
+            .filter { it.visited && it.counts(includedCodes) }
             .distinctBy(CountryItem::geoEntityId)
             .count()
 }

@@ -241,8 +241,13 @@ data class CountryItemDto(
     val mapLongitude: Double? = null,
     val categoryCodes: List<String> = emptyList(),
     val visited: Boolean = false,
-    val lastVisitedOn: String? = null
-)
+    val lastVisitedOn: String? = null,
+    /** Switching any of these categories on removes this entry from the list (England etc. replace the United Kingdom). */
+    val replacedByCategories: List<String> = emptyList()
+) {
+    /** Whether this entry belongs to the list when [included] categories are on. */
+    fun counts(included: Set<String>): Boolean = categoryCodes.any(included::contains) && replacedByCategories.none(included::contains)
+}
 
 @Serializable
 data class CountryProgressDto(

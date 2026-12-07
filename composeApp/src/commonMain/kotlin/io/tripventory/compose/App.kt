@@ -691,7 +691,7 @@ fun App(
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            LazyColumn(
+            androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = 1040.dp).fillMaxSize().testTag("main-scroll-list"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
@@ -987,7 +987,7 @@ fun App(
                         }
                     }
                 }
-            }
+            }}
                             if (selectedDestination != AppDestination.FLIGHTS) {
                                 FloatingActionButton(
                                     onClick = {
@@ -1076,7 +1076,7 @@ private fun LanguagePicker(
         OutlinedButton(onClick = { expanded = true }) {
             Text("${strings.text(UiText.LANGUAGE)}: ${if (selectedCode == UiLanguages.SYSTEM) strings.text(UiText.LANGUAGE_SYSTEM) else displayLanguage.nativeName}")
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {androidx.compose.foundation.text.selection.DisableSelection {
             DropdownMenuItem(
                 text = { Text(strings.text(UiText.LANGUAGE_SYSTEM)) },
                 onClick = { onSelected(UiLanguages.SYSTEM); expanded = false }
@@ -1087,7 +1087,7 @@ private fun LanguagePicker(
                     onClick = { onSelected(language.code); expanded = false }
                 )
             }
-        }
+        }}
     }
 }
 

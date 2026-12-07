@@ -27,8 +27,13 @@ data class CountryItem(
     val mapLongitude: Double?,
     val categoryCodes: List<String>,
     val visited: Boolean,
-    val lastVisitedOn: String?
-)
+    val lastVisitedOn: String?,
+    /** Switching any of these categories on removes this entry from the list (for example England etc. replace the United Kingdom). */
+    val replacedByCategories: List<String> = emptyList()
+) {
+    /** Whether this entry is part of the list when [included] categories are switched on. */
+    fun counts(included: Set<String>): Boolean = categoryCodes.any(included::contains) && replacedByCategories.none(included::contains)
+}
 
 data class CountryProgress(
     val visitedCount: Int,
@@ -210,6 +215,7 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
             add(options.transitThresholdMinutes)
             add(options.countIntegralOverseasInSovereign)
             addAll(includedCodes)
+            addAll(includedCodes) // second IN list: categories that replace an entry
             add(options.countWesternSaharaCityVisits)
         }
         return jdbc.queryForObject(
@@ -250,6 +256,10 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                   WHERE e.entity_type = 'TERRITORIAL_UNIT'
                     AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
                     AND m.category_code IN ($placeholders)
+                    AND NOT EXISTS(
+                        SELECT 1 FROM country_category_replacement replaced
+                         WHERE replaced.geo_entity_id = e.id AND replaced.category_code IN ($placeholders)
+                    )
                     AND EXISTS(
                         SELECT 1 FROM user_visit_locations visit
                          WHERE visit.geo_entity_id = e.id
@@ -316,6 +326,8 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                                           n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
                       COALESCE((SELECT string_agg(m.category_code, ',' ORDER BY m.category_code)
                                   FROM geo_entity_country_category m WHERE m.geo_entity_id = e.id), '') AS category_codes,
+                      COALESCE((SELECT string_agg(r.category_code, ',' ORDER BY r.category_code)
+                                  FROM country_category_replacement r WHERE r.geo_entity_id = e.id), '') AS replaced_by,
                       EXISTS(
                         SELECT 1 FROM user_visit_locations visit
                          WHERE visit.geo_entity_id = e.id
@@ -352,7 +364,8 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                     mapLongitude = rs.getObject("center_longitude", java.lang.Double::class.java)?.toDouble(),
                     categoryCodes = rs.getString("category_codes").split(',').filter(String::isNotBlank),
                     visited = rs.getBoolean("visited"),
-                    lastVisitedOn = rs.getDate("last_visited_on")?.toLocalDate()?.toString()
+                    lastVisitedOn = rs.getDate("last_visited_on")?.toLocalDate()?.toString(),
+                    replacedByCategories = rs.getString("replaced_by").split(',').filter(String::isNotBlank)
                 )
             },
             userId, userId, userId, options.transitThresholdMinutes, options.countIntegralOverseasInSovereign,

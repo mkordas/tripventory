@@ -222,7 +222,7 @@ internal fun WorldCountriesCard(
                         val nextSet = includedCodes.toSet()
                         val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
                         val nextVisitedCount = current.countries
-                            .filter { it.visited && it.categoryCodes.any { code -> code in nextSet } }
+                            .filter { it.visited && it.counts(nextSet) }
                             .distinctBy { it.geoEntityId }
                             .size
                         val optimistic = current.copy(
@@ -368,7 +368,7 @@ internal fun WorldCountriesCard(
                 }
                 val includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in includedCategoryCodes
                 val includeIsoExpanded = "ISO_EXPANDED" in includedCategoryCodes
-                val includeDisputedOverlays = "DE_FACTO_ENTITY" in includedCategoryCodes || "DISPUTED_AREA" in includedCategoryCodes
+                val includeDisputedOverlays = includedCategoryCodes.any { it.startsWith("DE_FACTO") } || "DISPUTED_AREA" in includedCategoryCodes
                 CountryMapPicker(
                     countries = countries,
                     selectedCountryId = selectedCountryId,
@@ -384,7 +384,7 @@ internal fun WorldCountriesCard(
 
                 selectedCountry?.let { country ->
                     val isCountedByCurrentDefinitions = includedCategoryCodes.isEmpty() ||
-                        country.categoryCodes.any { it in includedCategoryCodes }
+                        country.counts(includedCategoryCodes)
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surface,

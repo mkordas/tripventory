@@ -252,7 +252,7 @@ private fun <T> TimelineFilterDropdown(
             label = { Text("$label: $selectedLabel") },
             modifier = Modifier.testTag(testTag)
         )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {androidx.compose.foundation.text.selection.DisableSelection {
             options.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(optionLabel(option)) },
@@ -262,7 +262,7 @@ private fun <T> TimelineFilterDropdown(
                     }
                 )
             }
-        }
+        }}
     }
 }
 
