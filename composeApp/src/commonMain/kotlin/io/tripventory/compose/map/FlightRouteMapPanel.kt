@@ -3,6 +3,8 @@ package io.tripventory.compose.map
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,10 +22,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
+import io.tripventory.shared.flight.FlightRoute
 import io.tripventory.shared.flight.FlightRouteMap
 
 /**
@@ -70,12 +75,21 @@ internal fun FlightRouteMapPanel(map: FlightRouteMap?) {
                     val atlas = remember(allRings, widthPx, heightPx) {
                         buildProjectedAtlas(WorldMapData.visibleRings(sourceRings = allRings), widthPx, heightPx)
                     }
-                    Canvas(
-                        Modifier.width(mapWidth).height(mapHeight).clip(RoundedCornerShape(12.dp)).background(ocean)
-                            .semantics { contentDescription = summary }
-                    ) {
-                        atlas.rings.forEach { drawPath(it.path, land) }
-                        drawFlightRoutes(map, palette)
+                    var tapped by remember(map) { mutableStateOf<FlightRoute?>(null) }
+                    Box(Modifier.width(mapWidth).height(mapHeight)) {
+                        Canvas(
+                            Modifier.matchParentSize().clip(RoundedCornerShape(12.dp)).background(ocean)
+                                .semantics { contentDescription = summary }
+                                .pointerInput(map) {
+                                    detectTapGestures { tap ->
+                                        tapped = FlightRouteHitTest.nearest(map, tap.x, tap.y, size.width.toFloat(), size.height.toFloat(), 10.dp.toPx())
+                                    }
+                                }
+                        ) {
+                            atlas.rings.forEach { drawPath(it.path, land) }
+                            drawFlightRoutes(map, palette)
+                        }
+                        tapped?.let { FlightRoutePopup(it, map, onDismiss = { tapped = null }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) }
                     }
                 }
                 Text(summary, style = MaterialTheme.typography.bodySmall)

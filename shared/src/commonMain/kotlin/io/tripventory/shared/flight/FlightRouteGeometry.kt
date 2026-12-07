@@ -105,11 +105,17 @@ data class FlightRouteMap(
     /** Endpoints of the drawn routes; these are labels for the lines, never a record of visits. */
     val airports: Map<String, GeoCoordinate>,
     /** Flights that would be drawn but have an airport without coordinates. */
-    val unplottableFlights: Int
+    val unplottableFlights: Int,
+    /** Human-readable airport labels by IATA code, used by route popups; a missing entry falls back to the code. */
+    val airportLabels: Map<String, String> = emptyMap()
 )
 
 object FlightRouteMapBuilder {
-    fun build(flights: List<FlightRouteInput>, coordinateOf: (String) -> GeoCoordinate?): FlightRouteMap {
+    fun build(
+        flights: List<FlightRouteInput>,
+        labelOf: (String) -> String? = { null },
+        coordinateOf: (String) -> GeoCoordinate?
+    ): FlightRouteMap {
         data class Key(val a: String, val b: String, val style: FlightRouteStyle)
         val counts = linkedMapOf<Key, Pair<Pair<String, String>, Int>>()
         var unplottable = 0
@@ -140,6 +146,7 @@ object FlightRouteMapBuilder {
             }
             .sortedWith(compareBy({ it.style }, { it.originIata }, { it.destinationIata }))
         val airports = routes.flatMap { listOf(it.originIata, it.destinationIata) }.distinct().associateWith { coordinateOf(it)!! }
-        return FlightRouteMap(routes, airports, unplottable)
+        val labels = airports.keys.mapNotNull { iata -> labelOf(iata)?.let { iata to it } }.toMap()
+        return FlightRouteMap(routes, airports, unplottable, labels)
     }
 }

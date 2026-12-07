@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import io.tripventory.shared.flight.FlightRoute
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -88,6 +89,7 @@ internal fun CountryMapPicker(
     var zoom by remember { mutableFloatStateOf(1f) }
     var panX by remember { mutableFloatStateOf(0f) }
     var panY by remember { mutableFloatStateOf(0f) }
+    var tappedRoute by remember(flightRoutes) { mutableStateOf<FlightRoute?>(null) }
 
     val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -145,7 +147,7 @@ internal fun CountryMapPicker(
                                 panY = (panY + pan.y).coerceIn(-maxPanY, maxPanY)
                             }
                         }
-                        .pointerInput(countries, mapRings, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, zoom, panX, panY) {
+                        .pointerInput(countries, mapRings, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, flightRoutes, zoom, panX, panY) {
                             detectTapGestures { tap ->
                                 val cx = size.width * 0.5f
                                 val cy = size.height * 0.5f
@@ -155,6 +157,11 @@ internal fun CountryMapPicker(
                                 val ny = mapY / size.height
                                 val hitRadius = (10.dp.toPx() / zoom)
                                 val hitRadiusSq = hitRadius * hitRadius
+                                val route = flightRoutes?.let {
+                                    FlightRouteHitTest.nearest(it, mapX, mapY, size.width.toFloat(), size.height.toFloat(), 8.dp.toPx() / zoom)
+                                }
+                                tappedRoute = route
+                                if (route != null) return@detectTapGestures
                                 val marker = countries.asSequence()
                                     .filter {
                                         WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
@@ -261,6 +268,11 @@ internal fun CountryMapPicker(
                             drawCircle(markerOutline, radius = radius + 0.8.dp.toPx() * invZoom, center = point, style = Stroke(width = 0.8.dp.toPx() * invZoom))
                         }
                     }
+                }
+
+                val popupRoute = tappedRoute
+                if (popupRoute != null && flightRoutes != null) {
+                    FlightRoutePopup(popupRoute, flightRoutes, onDismiss = { tappedRoute = null }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp))
                 }
 
                 // Compact overlay zoom controls for both touch and mouse/desktop/web users

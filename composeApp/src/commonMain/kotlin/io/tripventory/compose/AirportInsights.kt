@@ -37,7 +37,11 @@ internal fun rememberFlightRouteMap(
 ): FlightRouteMap? {
     var routeMap by remember { mutableStateOf<FlightRouteMap?>(null) }
     LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
-        val coordinates = catalogue.all().mapNotNull { a ->
+        val all = catalogue.all()
+        val labels = all.associate { a ->
+            a.iataCode.uppercase() to listOfNotNull(a.cityName?.takeIf { it.isNotBlank() }, a.name).distinct().joinToString(" · ")
+        }
+        val coordinates = all.mapNotNull { a ->
             val lat = a.latitude ?: return@mapNotNull null
             val lon = a.longitude ?: return@mapNotNull null
             runCatching { a.iataCode.uppercase() to GeoCoordinate(lat, lon) }.getOrNull()
@@ -47,7 +51,7 @@ internal fun rememberFlightRouteMap(
         val queued = outbox.pending().filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
             .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
             .map { f: ManualFlightDto -> FlightRouteInput(f.status, f.originIata, f.destinationIata) }
-        routeMap = FlightRouteMapBuilder.build(synced + queued) { coordinates[it] }
+        routeMap = FlightRouteMapBuilder.build(synced + queued, labelOf = { labels[it] }) { coordinates[it] }
     }
     return routeMap
 }
