@@ -526,3 +526,9 @@ See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [BUILD_VERIFICATION.md
 - Current weather from Open-Meteo loads by itself on the flight page (both airports) and on the airport page; only the airport's public coordinates are sent and nothing is stored. The "show weather" button is gone.
 - "Add to calendar" hands the `.ics` file to the platform: a download on the web, the system share sheet on Android (FileProvider, cache only) and iOS (`UIActivityViewController`). Copying flight text uses the browser clipboard (with a fallback for non-secure pages) and the Compose clipboard on Android/iOS.
 - Known limits: the Android and iOS paths are compiled in CI but not exercised by a device test yet; weather needs a connection and says so when offline.
+
+### TV-107 - Flight list filters on top, ISO Expanded groups
+
+- The Flights screen no longer has the separate "Flight history timeline". "My flights" is the only list; its filters sit at the top (search by number, route or airline; year, airline, from, to, any airport, country, status, aircraft; clear). They are applied on the device to the flights already loaded, so they work offline and send no request.
+- ISO Expanded is four groups, each replacing the composite ISO entity it splits: Caribbean Netherlands BQ (+2: Bonaire, Sint Eustatius, Saba), Bailiwick of Guernsey GG (+2: Guernsey, Alderney, Sark), Saint Helena SH (+2: Saint Helena, Ascension, Tristan da Cunha), Svalbard and Jan Mayen SJ (+1) — +7 together. One "ISO Expanded" row switches all four; its + button lists the groups so only some can be split. The map draws exactly the split groups. Migration V32 moves the units to the group categories, adds the replacements and keeps anyone who had ISO Expanded on with all four groups on.
+- Known limits: the old `/flights/timeline` API endpoint stays but the client no longer calls it; backend counting of the new groups is covered by an integration test that runs in CI only.

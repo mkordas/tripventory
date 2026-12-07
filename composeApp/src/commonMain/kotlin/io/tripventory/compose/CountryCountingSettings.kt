@@ -9,6 +9,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.TriStateCheckbox
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,9 +61,12 @@ private val EXPANSION_TREE = listOf(
     ExpansionOption(code = CountryCategoryCodes.UK_CONSTITUENT_COUNTRY)
 )
 
+/** The ISO Expanded groups that the single "ISO Expanded" row switches together (+7) or one by one (the + button). */
+private val ISO_EXPANDED_GROUP_CODES = listOf("ISO_EXPANDED_BQ", "ISO_EXPANDED_GG", "ISO_EXPANDED_SH", "ISO_EXPANDED_SJ")
+
 /** Keeps only selectable tree codes and always adds the UN member base category. */
 internal fun normalizedPreferenceCodes(includedCodes: List<String>): List<String> {
-    val allowedTreeCodes = EXPANSION_TREE.mapTo(hashSetOf()) { it.code } + CountryCategoryCodes.UN_MEMBER_STATE
+    val allowedTreeCodes = EXPANSION_TREE.mapTo(hashSetOf()) { it.code } + ISO_EXPANDED_GROUP_CODES + CountryCategoryCodes.UN_MEMBER_STATE
     return (includedCodes.filter { it in allowedTreeCodes } + CountryCategoryCodes.UN_MEMBER_STATE).distinct()
 }
 
@@ -236,6 +241,21 @@ internal fun CountryCountingPreferencesSection(
             }
 
             EXPANSION_TREE.forEach { node ->
+                if (node.code == "ISO_EXPANDED") {
+                    IsoExpandedBlock(
+                        progress = current,
+                        activeCodes = activeCodes,
+                        busy = busy,
+                        onChange = { codes ->
+                            updatePreferences(
+                                includedCodes = codes.toList(),
+                                westernSaharaCityVisits = current.countWesternSaharaCityVisits,
+                                integralOverseasInSovereign = current.countIntegralOverseasInSovereign
+                            )
+                        }
+                    )
+                    return@forEach
+                }
                 val category: CountryCategoryProgressDto = byCode[node.code] ?: return@forEach
                 val otherCodes = activeCodes - node.code
                 val addedNames = remember(current, node.code, otherCodes) {
@@ -399,6 +419,99 @@ internal fun CountryCountingPreferencesSection(
         }
         statusMessage?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+/** Entries the given categories add minus the entries they replace, judged against all other switched-on categories. */
+private fun categoryDelta(progress: CountryProgressDto, codes: Set<String>, activeCodes: Set<String>): Pair<List<String>, List<String>> {
+    val others = activeCodes - codes
+    val added = progress.countries
+        .filter { item -> item.categoryCodes.any { it in codes } && item.categoryCodes.none { it in others } }
+        .map { it.name }
+    val removed = progress.countries
+        .filter { item -> item.replacedByCategories.any { it in codes } && item.categoryCodes.any { it in others } }
+        .map { it.name }
+    return added to removed
+}
+
+/**
+ * ISO Expanded as one row: ticking it splits all four composite ISO entries (BQ, GG, SH, SJ; +7 together); the + button
+ * opens one row per group to split only some of them.
+ */
+@Composable
+private fun IsoExpandedBlock(
+    progress: CountryProgressDto,
+    activeCodes: Set<String>,
+    busy: Boolean,
+    onChange: (Set<String>) -> Unit
+) {
+    val strings = LocalUiStrings.current
+    var open by remember { mutableStateOf(false) }
+    val groups = ISO_EXPANDED_GROUP_CODES
+    val on = groups.count { it in activeCodes }
+    val state = when (on) {
+        0 -> ToggleableState.Off
+        groups.size -> ToggleableState.On
+        else -> ToggleableState.Indeterminate
+    }
+    val all = groups.toSet()
+    val (allAdded, allRemoved) = categoryDelta(progress, all, activeCodes)
+    val total = allAdded.size - allRemoved.size
+    Row(
+        Modifier.fillMaxWidth().padding(start = 24.dp).testTag("country-iso-expanded"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        TriStateCheckbox(
+            state = state,
+            onClick = { onChange(if (state == ToggleableState.On) activeCodes - all else activeCodes + all) },
+            enabled = !busy,
+            modifier = Modifier.testTag("country-iso-expanded-all")
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(strings.text(UiText.COUNTRY_CATEGORY_ISO_EXPANDED), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+            Text(strings.text(UiText.COUNTRY_CATEGORY_ISO_EXPANDED_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        TextButton(onClick = { open = !open }, modifier = Modifier.testTag("country-iso-expanded-toggle").semantics {
+            contentDescription = strings.text(if (open) UiText.COUNTRY_ISO_EXPANDED_CLOSE else UiText.COUNTRY_ISO_EXPANDED_OPEN)
+        }) { Text(if (open) "−" else "+", style = MaterialTheme.typography.titleMedium) }
+        Text(
+            if (total >= 0) "+$total" else "$total",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = if (state != ToggleableState.Off) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    if (open) {
+        val byCode = progress.categoryProgress.associateBy { it.code }
+        groups.forEach { code ->
+            val category = byCode[code] ?: return@forEach
+            val (added, removed) = categoryDelta(progress, setOf(code), activeCodes)
+            val delta = added.size - removed.size
+            Row(
+                Modifier.fillMaxWidth().padding(start = 56.dp).testTag("country-$code"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Checkbox(
+                    checked = code in activeCodes,
+                    onCheckedChange = { checked -> onChange(if (checked) activeCodes + code else activeCodes - code) },
+                    enabled = !busy
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(strings.text(category.nameKey), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                    Text(strings.text(category.descriptionKey), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (added.isNotEmpty()) Text(strings.text(UiText.SETTINGS_RULE_ADDS, added.joinToString(", ")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (removed.isNotEmpty()) Text(strings.text(UiText.SETTINGS_RULE_REMOVES, removed.joinToString(", ")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+                Text(
+                    if (delta >= 0) "+$delta" else "$delta",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = if (code in activeCodes) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

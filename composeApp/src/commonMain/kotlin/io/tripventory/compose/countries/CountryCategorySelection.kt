@@ -1,5 +1,6 @@
 package io.tripventory.compose.countries
 
+import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
 
@@ -28,7 +29,8 @@ internal object CountryCategoryCodes {
  */
 internal class CountryCategorySelection(val includedCodes: Set<String>) {
     val includeUkConstituents: Boolean = CountryCategoryCodes.UK_CONSTITUENT_COUNTRY in includedCodes
-    val includeIsoExpanded: Boolean = CountryCategoryCodes.ISO_EXPANDED in includedCodes
+    /** ISO Expanded groups (`BQ`, `GG`, `SH`, `SJ`) switched on via their `ISO_EXPANDED_*` category codes. */
+    val isoExpandedGroups: Set<String> = WorldMapData.isoExpandedGroups(includedCodes)
     val includeDisputedOverlays: Boolean =
         includedCodes.any { it.startsWith(CountryCategoryCodes.DE_FACTO_PREFIX) } || CountryCategoryCodes.DISPUTED_AREA in includedCodes
 

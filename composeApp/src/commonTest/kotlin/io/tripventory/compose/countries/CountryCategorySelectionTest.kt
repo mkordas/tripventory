@@ -7,10 +7,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CountryCategorySelectionTest {
-    private data class Flags(val uk: Boolean, val iso: Boolean, val disputed: Boolean)
+    private data class Flags(val uk: Boolean, val isoGroups: Set<String>, val disputed: Boolean)
 
     private fun flags(included: Set<String>) = CountryCategorySelection(included).let {
-        Flags(it.includeUkConstituents, it.includeIsoExpanded, it.includeDisputedOverlays)
+        Flags(it.includeUkConstituents, it.isoExpandedGroups, it.includeDisputedOverlays)
     }
 
     private fun counted(item: CountryItemDto, included: Set<String>) = CountryCategorySelection(included).isCounted(item)
@@ -54,40 +54,41 @@ class CountryCategorySelectionTest {
         )
         val selection = CountryCategorySelection.fromProgress(progress)
         assertEquals(setOf("UN_MEMBER_STATE", "DE_FACTO_TAIWAN"), selection.includedCodes)
-        assertEquals(Flags(false, false, true), Flags(selection.includeUkConstituents, selection.includeIsoExpanded, selection.includeDisputedOverlays))
+        assertEquals(Flags(false, emptySet(), true), Flags(selection.includeUkConstituents, selection.isoExpandedGroups, selection.includeDisputedOverlays))
     }
 
     @Test
     fun `empty set means no overlays and everything counts`() {
-        assertEquals(Flags(false, false, false), flags(emptySet()))
+        assertEquals(Flags(false, emptySet(), false), flags(emptySet()))
         assertEquals(true, counted(item(emptyList()), emptySet()))
         assertEquals(true, counted(item(listOf("ISO_EXPANDED")), emptySet()))
     }
 
     @Test
     fun `UN member state alone sets no overlay`() {
-        assertEquals(Flags(false, false, false), flags(setOf("UN_MEMBER_STATE")))
+        assertEquals(Flags(false, emptySet(), false), flags(setOf("UN_MEMBER_STATE")))
     }
 
     @Test
     fun `UK constituent code sets only the UK flag and replaces GB`() {
         val on = setOf("UN_MEMBER_STATE", "UK_CONSTITUENT_COUNTRY")
-        assertEquals(Flags(true, false, false), flags(on))
+        assertEquals(Flags(true, emptySet(), false), flags(on))
         val gb = item(listOf("UN_MEMBER_STATE"), listOf("UK_CONSTITUENT_COUNTRY"))
         assertEquals(true, counted(gb, setOf("UN_MEMBER_STATE")))
         assertEquals(false, counted(gb, on))
     }
 
     @Test
-    fun `ISO expanded sets only the ISO flag`() {
-        assertEquals(Flags(false, true, false), flags(setOf("UN_MEMBER_STATE", "ISO_EXPANDED")))
+    fun `ISO expanded groups come from the per-group codes only`() {
+        assertEquals(Flags(false, setOf("BQ", "SH"), false), flags(setOf("UN_MEMBER_STATE", "ISO_EXPANDED_BQ", "ISO_EXPANDED_SH")))
+        assertEquals(Flags(false, emptySet(), false), flags(setOf("UN_MEMBER_STATE", "ISO_EXPANDED")))
     }
 
     @Test
     fun `every DE_FACTO code and DISPUTED_AREA set the disputed flag only`() {
-        deFacto.forEach { assertEquals(Flags(false, false, true), flags(setOf("UN_MEMBER_STATE", it)), it) }
-        assertEquals(Flags(false, false, true), flags(setOf("DISPUTED_AREA")))
-        assertEquals(Flags(false, false, false), flags(setOf("UN_OBSERVER_STATE", "ISO_3166_1_ENTITY")))
+        deFacto.forEach { assertEquals(Flags(false, emptySet(), true), flags(setOf("UN_MEMBER_STATE", it)), it) }
+        assertEquals(Flags(false, emptySet(), true), flags(setOf("DISPUTED_AREA")))
+        assertEquals(Flags(false, emptySet(), false), flags(setOf("UN_OBSERVER_STATE", "ISO_3166_1_ENTITY")))
     }
 
     @Test
