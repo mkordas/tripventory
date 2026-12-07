@@ -32,3 +32,7 @@ replay_pid*
 
 # Claude Code personal overrides
 .claude/settings.local.json
+
+# Local demo toolchain and database (scripts/run-local-demo.sh)
+.local/
+

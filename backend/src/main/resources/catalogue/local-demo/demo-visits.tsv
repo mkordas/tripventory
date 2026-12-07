@@ -1,0 +1,57 @@
+# kind(C=country by ISO2, K=city by name)	key	precision	startsOn	endsOn	notes
+# Countries are normally derived from flights and trips; these are the by-hand marks (a profile mode), mostly without dates.
+C	GE	UNKNOWN			
+C	CZ	UNKNOWN			
+C	NO	UNKNOWN			
+C	LT	UNKNOWN			
+C	LV	UNKNOWN			
+C	EE	UNKNOWN			
+C	RO	UNKNOWN			
+C	BG	UNKNOWN			
+C	RS	UNKNOWN			
+C	AL	UNKNOWN			
+C	ME	UNKNOWN			
+C	MK	UNKNOWN			
+C	BA	UNKNOWN			
+C	SI	UNKNOWN			
+C	MT	UNKNOWN			
+C	CY	UNKNOWN			
+C	JO	UNKNOWN			
+C	OM	UNKNOWN			
+C	VN	UNKNOWN			
+C	KH	UNKNOWN			
+C	ID	UNKNOWN			
+C	MY	UNKNOWN			
+C	PH	UNKNOWN			
+C	CL	UNKNOWN			
+C	UY	UNKNOWN			
+C	EC	UNKNOWN			
+C	BO	UNKNOWN			
+C	CU	UNKNOWN			
+C	DO	UNKNOWN			
+C	BY	UNKNOWN			
+C	LU	UNKNOWN			
+C	IE	YEAR	2012-01-01		Year only
+C	BE	MONTH	2015-05-01		Month only
+C	UA	DATE_RANGE	2013-07-01	2013-07-10	Rare dated entry
+K	Kraków	UNKNOWN			
+K	Warsaw	UNKNOWN			
+K	Bangkok	UNKNOWN			
+K	Tokyo	UNKNOWN			
+K	Mexico City	UNKNOWN			
+K	Buenos Aires	UNKNOWN			
+K	Cape Town	UNKNOWN			
+K	Sydney	UNKNOWN			
+K	Berlin	UNKNOWN			
+K	Munich	UNKNOWN			
+K	Lyon	UNKNOWN			
+K	Venice	UNKNOWN			
+K	Florence	UNKNOWN			
+K	Porto	UNKNOWN			
+K	Seville	UNKNOWN			
+K	Osaka	UNKNOWN			
+K	Kyoto	UNKNOWN			
+K	Las Vegas	UNKNOWN			
+K	Tbilisi	UNKNOWN			
+K	Marrakesh	UNKNOWN			
+K	Kraków	EXACT_DAY	2018-09-08		Day trip, one of the few dated ones

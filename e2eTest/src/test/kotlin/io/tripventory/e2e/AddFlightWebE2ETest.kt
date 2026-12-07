@@ -345,10 +345,12 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
     @Test
     fun `country visit dates retain partial precision and can be cleared`() = withFailureArtifact {
+        enableManualCountryMarking()
         page.navigate(webBaseUrl)
         page.getByText("Places", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
+        page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()
 
         fun saveVisit(buttonLabel: String): String {
             val response = page.waitForResponse(
@@ -762,6 +764,15 @@ private fun Locator.containsActiveElement(): Boolean =
             if (synced) return
         }
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasText(expected)
+    }
+
+    private fun enableManualCountryMarking() {
+        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/manual-country-marking"))
+            .timeout(Duration.ofSeconds(5))
+            .POST(HttpRequest.BodyPublishers.noBody())
+            .build()
+        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding())
+        assertEquals(204, response.statusCode(), "Local test hook must switch on marking countries by hand")
     }
 
     private fun resetDemoTravelData() {

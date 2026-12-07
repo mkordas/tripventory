@@ -31,5 +31,18 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+        // Counting options back to their defaults too (manual country marking off, transit limit 6 h).
+        jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+    }
+
+    /** Test shortcut for the profile setting that lets a country be marked on the map without a flight or trip. */
+    @PostMapping("/manual-country-marking")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun enableManualCountryMarking() {
+        jdbc.update(
+            """INSERT INTO user_country_counting_options(user_id, allow_manual_country_marking) VALUES (?, TRUE)
+               ON CONFLICT (user_id) DO UPDATE SET allow_manual_country_marking = TRUE, updated_at = now()""",
+            currentUser.requireUserId()
+        )
     }
 }

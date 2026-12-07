@@ -1,0 +1,92 @@
+package io.tripventory.backend
+
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import kotlin.math.PI
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.roundToLong
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/** One city, optionally with an airport, of the synthetic local demo catalogue (`catalogue/local-demo/demo-places.tsv`). */
+data class DemoPlace(
+    val city: String, val iso2: String, val latitude: Double, val longitude: Double,
+    val iata: String?, val icao: String?, val airportName: String?, val timeZone: String?,
+    val annualPassengers: Long?, val passengersYear: Int?
+)
+
+data class DemoFlight(val date: String, val time: LocalTime, val origin: String, val destination: String, val flightNumber: String) {
+    /** `+Nd` means N days after [today]; otherwise an ISO date. */
+    fun departureDate(today: LocalDate): LocalDate =
+        if (date.startsWith("+")) today.plusDays(date.drop(1).removeSuffix("d").toLong()) else LocalDate.parse(date)
+    fun departureLocal(today: LocalDate): LocalDateTime = LocalDateTime.of(departureDate(today), time)
+}
+
+data class DemoVisit(
+    val kind: Char, val key: String, val precision: String, val startsOn: LocalDate?, val endsOn: LocalDate?, val notes: String?
+)
+
+data class DemoRoadTrip(
+    val travelMode: String, val startsOn: LocalDate, val endsOn: LocalDate, val startTime: LocalTime?, val endTime: LocalTime?,
+    val timeZone: String?, val title: String?, val cities: List<DemoStop>
+)
+
+/** A city stop of a demo road trip; [transit] marks a stop that is only passed through. */
+data class DemoStop(val city: String, val transit: Boolean)
+
+/** Pure parsing of the demo catalogue plus the block-time estimate the seeder uses to derive arrival times. */
+object LocalDemoData {
+    private const val DIR = "catalogue/local-demo/"
+
+    fun places(text: String = resource("demo-places.tsv")): List<DemoPlace> = rows(text, 3).map { c ->
+        DemoPlace(
+            c[0], c[1], c[2].toDouble(), c[3].toDouble(), c[4].ifBlank { null }, c[5].ifBlank { null },
+            c[6].ifBlank { null }, c[7].ifBlank { null }, c[8].toLongOrNull(), c[9].toIntOrNull()
+        )
+    }
+
+    fun flights(text: String = resource("demo-flights.tsv")): List<DemoFlight> = rows(text, 5).map { c ->
+        DemoFlight(c[0], LocalTime.parse(c[1]), c[2], c[3], c[4])
+    }
+
+    fun visits(text: String = resource("demo-visits.tsv")): List<DemoVisit> = rows(text, 6).map { c ->
+        DemoVisit(c[0].single(), c[1], c[2], c[3].takeIf { it.isNotBlank() }?.let(LocalDate::parse), c[4].takeIf { it.isNotBlank() }?.let(LocalDate::parse), c[5].ifBlank { null })
+    }
+
+    fun roadTrips(text: String = resource("demo-road-trips.tsv")): List<DemoRoadTrip> = rows(text, 8).map { c ->
+        DemoRoadTrip(
+            c[0], LocalDate.parse(c[1]), LocalDate.parse(c[2]), c[3].takeIf { it.isNotBlank() }?.let(LocalTime::parse),
+            c[4].takeIf { it.isNotBlank() }?.let(LocalTime::parse), c[5].ifBlank { null }, c[6].ifBlank { null },
+            c[7].split(';').map { it.trim() }.filter { it.isNotEmpty() }.map { DemoStop(it.removeSuffix(":transit"), it.endsWith(":transit")) }
+        )
+    }
+
+    /** Block time: great-circle distance at 830 km/h plus 35 minutes for taxi, climb and approach, rounded to 5 minutes. */
+    fun blockMinutes(from: DemoPlace, to: DemoPlace): Long {
+        val minutes = distanceKm(from.latitude, from.longitude, to.latitude, to.longitude) / 830.0 * 60.0 + 35.0
+        return (minutes / 5.0).roundToLong() * 5
+    }
+
+    fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val r = 6371.0
+        val p1 = lat1 * PI / 180
+        val p2 = lat2 * PI / 180
+        val dp = p2 - p1
+        val dl = (lon2 - lon1) * PI / 180
+        val a = sin(dp / 2) * sin(dp / 2) + cos(p1) * cos(p2) * sin(dl / 2) * sin(dl / 2)
+        return 2 * r * asin(sqrt(a))
+    }
+
+    /** Splits tab-separated data rows (comment and blank lines skipped), padding short rows with empty cells up to [minimum]. */
+    private fun rows(text: String, minimum: Int): List<List<String>> =
+        text.lineSequence().filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
+            val cells = line.split('\t').map { it.trim() }
+            if (cells.size >= minimum) cells else cells + List(minimum - cells.size) { "" }
+        }.map { if (it.size < 10 && minimum == 3) it + List(10 - it.size) { "" } else it }.toList()
+
+    private fun resource(name: String): String =
+        checkNotNull(LocalDemoData::class.java.classLoader.getResourceAsStream(DIR + name)) { "Missing $DIR$name" }
+            .use { String(it.readBytes(), Charsets.UTF_8) }
+}

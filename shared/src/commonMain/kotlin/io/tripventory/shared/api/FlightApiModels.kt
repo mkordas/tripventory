@@ -250,14 +250,20 @@ data class CountryProgressDto(
     val categoryProgress: List<CountryCategoryProgressDto>,
     val countries: List<CountryItemDto>,
     val countWesternSaharaCityVisits: Boolean = true,
-    val countIntegralOverseasInSovereign: Boolean = false
+    val countIntegralOverseasInSovereign: Boolean = false,
+    /** A stay after landing shorter than this is a connection (transit) and counts no country. */
+    val transitThresholdMinutes: Int = 360,
+    /** Off by default: countries are derived from flights and trips; true lets the user mark one on the map by hand. */
+    val allowManualCountryMarking: Boolean = false
 )
 
 @Serializable
 data class UpdateCountryCategoryPreferencesDto(
     val includedCategoryCodes: List<String>,
     val countWesternSaharaCityVisits: Boolean? = null,
-    val countIntegralOverseasInSovereign: Boolean? = null
+    val countIntegralOverseasInSovereign: Boolean? = null,
+    val transitThresholdMinutes: Int? = null,
+    val allowManualCountryMarking: Boolean? = null
 )
 
 @Serializable
@@ -265,7 +271,9 @@ data class HistoricalCityStopRequestDto(
     val geoEntityId: String,
     val arrivalOn: String? = null,
     val departureOn: String? = null,
-    val note: String? = null
+    val note: String? = null,
+    /** Just passing through: the stop stays on the trip but its country is not counted. */
+    val transit: Boolean = false
 )
 
 @Serializable
@@ -314,7 +322,8 @@ data class RoadTripCityStopDto(
     val arrivalOn: String? = null,
     val departureOn: String? = null,
     val note: String? = null,
-    val countryNames: List<String> = emptyList()
+    val countryNames: List<String> = emptyList(),
+    val transit: Boolean = false
 )
 
 @Serializable

@@ -29,7 +29,9 @@ data class HistoricalCityStopInput(
     val geoEntityId: UUID,
     val arrivalOn: LocalDate? = null,
     val departureOn: LocalDate? = null,
-    val note: String? = null
+    val note: String? = null,
+    /** Just passing through: the stop is kept on the trip, but its country is not counted as visited. */
+    val transit: Boolean = false
 )
 
 data class RoadTripCityStop(
@@ -40,7 +42,8 @@ data class RoadTripCityStop(
     val arrivalOn: LocalDate?,
     val departureOn: LocalDate?,
     val note: String?,
-    val countryNames: List<String>
+    val countryNames: List<String>,
+    val transit: Boolean = false
 )
 
 data class RoadTripTrackPoint(
@@ -237,9 +240,9 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
     private fun insertCityStops(tripId: UUID, userId: UUID, cityStops: List<HistoricalCityStopInput>) {
         cityStops.forEachIndexed { index, stop ->
             jdbc.update(
-                """INSERT INTO road_trip_city_stop(id, road_trip_id, user_id, ordinal, city_geo_entity_id, arrival_on, departure_on, note)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
-                UUID.randomUUID(), tripId, userId, index, stop.geoEntityId, stop.arrivalOn, stop.departureOn, stop.note
+                """INSERT INTO road_trip_city_stop(id, road_trip_id, user_id, ordinal, city_geo_entity_id, arrival_on, departure_on, note, is_transit)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
+                UUID.randomUUID(), tripId, userId, index, stop.geoEntityId, stop.arrivalOn, stop.departureOn, stop.note, stop.transit
             )
         }
     }
@@ -399,7 +402,7 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
         val stops = jdbc.query(
             """SELECT s.id, s.ordinal, s.city_geo_entity_id,
                       COALESCE(city_label.name, e.canonical_name) AS city_name,
-                      s.arrival_on, s.departure_on, s.note,
+                      s.arrival_on, s.departure_on, s.note, s.is_transit,
                       COALESCE((SELECT array_agg(DISTINCT country_labels.name ORDER BY country_labels.name)
                                   FROM (
                                     SELECT COALESCE(country_label.name, country.canonical_name) AS name
@@ -430,7 +433,8 @@ class RoadTripService(private val jdbc: JdbcTemplate, private val timelineLock: 
             { rs, _ -> RoadTripCityStop(
                 rs.getObject("id", UUID::class.java), rs.getInt("ordinal"), rs.getObject("city_geo_entity_id", UUID::class.java),
                 rs.getString("city_name"), rs.getDate("arrival_on")?.toLocalDate(), rs.getDate("departure_on")?.toLocalDate(), rs.getString("note"),
-                (rs.getArray("country_names")?.array as? Array<*>)?.filterIsInstance<String>().orEmpty()
+                (rs.getArray("country_names")?.array as? Array<*>)?.filterIsInstance<String>().orEmpty(),
+                rs.getBoolean("is_transit")
             ) },
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,

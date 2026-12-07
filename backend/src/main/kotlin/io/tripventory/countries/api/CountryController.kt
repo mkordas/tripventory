@@ -30,12 +30,16 @@ class CountryController(
         includedCategoryCodes = request.includedCategoryCodes,
         countWesternSaharaCityVisits = request.countWesternSaharaCityVisits,
         acceptLanguage = acceptLanguage,
-        countIntegralOverseasInSovereign = request.countIntegralOverseasInSovereign
+        countIntegralOverseasInSovereign = request.countIntegralOverseasInSovereign,
+        transitThresholdMinutes = request.transitThresholdMinutes,
+        allowManualCountryMarking = request.allowManualCountryMarking
     )
 }
 
 data class CountryCategoryPreferenceRequest(
     @field:Size(max = 32) val includedCategoryCodes: Set<String>,
     val countWesternSaharaCityVisits: Boolean? = null,
-    val countIntegralOverseasInSovereign: Boolean? = null
+    val countIntegralOverseasInSovereign: Boolean? = null,
+    val transitThresholdMinutes: Int? = null,
+    val allowManualCountryMarking: Boolean? = null
 )

@@ -108,6 +108,14 @@ tripventory/
 - Android SDK 36 for Android builds
 - macOS + Xcode for iOS framework/app builds
 
+## Try the web app with demo data (one command)
+
+```bash
+scripts/run-local-demo.sh
+```
+
+Starts the backend and the Compose web UI against a private PostgreSQL/PostGIS and prints the link to open (`http://127.0.0.1:8080/`). The app opens already signed in (the `local` profile's fixed development user) with a large synthetic history: about 100 flights, countries derived from them, undated by-hand marks, city visits and 18 road trips across all continents, plus corner cases: Aruba, Saba, Sint Maarten, Transnistria, Vatican City, San Marino, Andorra, Monaco, Liechtenstein, short and exact-limit layovers. It works on macOS and Linux with no Docker, Homebrew or admin rights: a ~10 MB `micromamba` binary installs PostgreSQL + PostGIS (and a JDK 21 only if none is found) into `.local/demo/`, which is git-ignored and safe to delete. Android and iOS are not built. Options: `--fresh` resets the database, `--smoke` starts, checks the demo data and exits (usable in CI). The demo data is opt-in (`tripventory.local.demo-data.enabled`), local profile only, and invented; it describes nobody.
+
 ## Run locally
 
 Start the database:

@@ -17,7 +17,13 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenuItem
@@ -90,6 +96,9 @@ fun RoadTripPanel(
     var cityQuery by remember { mutableStateOf("") }
     var cityOptions by remember { mutableStateOf(emptyList<PlaceDto>()) }
     val selectedCities = remember { mutableStateListOf<PlaceDto>() }
+    // Cities that are only passed through; their country is not counted as visited.
+    val transitCityIds = remember { mutableStateListOf<String>() }
+    var showDistanceNote by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(strings.language.code) { statusMessage = null; errorMessage = null }
@@ -236,7 +245,8 @@ fun RoadTripPanel(
         fromSnapshot: String = startsOn.trim(),
         toSnapshot: String = endsOn.trim(),
         startTimeRaw: String = startTime,
-        endTimeRaw: String = endTime
+        endTimeRaw: String = endTime,
+        transitSnapshot: Set<String> = transitCityIds.toSet()
     ) {
         val startTimeSnapshot = normalizeClockTime(startTimeRaw)
         val endTimeSnapshot = normalizeClockTime(endTimeRaw)
@@ -268,7 +278,7 @@ fun RoadTripPanel(
                     startTime = startTimeSnapshot.takeIf { hasTimes },
                     endTime = endTimeSnapshot.takeIf { hasTimes },
                     timeZoneId = (tripZoneId ?: io.tripventory.shared.DeviceTimeZone.id()).takeIf { hasTimes },
-                    cityStops = citiesSnapshot.map { HistoricalCityStopRequestDto(geoEntityId = it.geoEntityId) },
+                    cityStops = citiesSnapshot.map { HistoricalCityStopRequestDto(geoEntityId = it.geoEntityId, transit = it.geoEntityId in transitSnapshot) },
                     travelMode = modeSnapshot.name
                 )
                 val result = if (tripIdToUpdate == null) {
@@ -299,12 +309,13 @@ fun RoadTripPanel(
 
     LaunchedEffect(api) { refresh() }
 
+    SelectionContainer {
     Card(
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
@@ -319,11 +330,13 @@ fun RoadTripPanel(
                             expanded = travelModeMenuExpanded,
                             onDismissRequest = { travelModeMenuExpanded = false }
                         ) {
+                            DisableSelection {
                             TravelMode.entries.forEach { option ->
                                 DropdownMenuItem(
                                     text = { Text(localizedTravelMode(strings, option)) },
                                     onClick = { travelMode = option; travelModeMenuExpanded = false; if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = option) }
                                 )
+                            }
                             }
                         }
                     }
@@ -397,11 +410,15 @@ fun RoadTripPanel(
             val totalKm = trips.mapNotNull { it.distanceKm }.sum()
             val measuredTrips = trips.count { it.distanceKm != null }
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(strings.text(UiText.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text(strings.text(UiText.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { showDistanceNote = true }, modifier = Modifier.size(28.dp).testTag("road-trip-distance-info")) {
+                            Icon(Icons.Filled.Info, contentDescription = strings.text(UiText.DISTANCE_INFO), modifier = Modifier.size(18.dp))
+                        }
+                    }
                     Text(strings.text(UiText.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0)), style = MaterialTheme.typography.headlineSmall)
                     Text(strings.text(UiText.CITY_TRIPS, uniqueCities, trips.size, measuredTrips), style = MaterialTheme.typography.bodySmall)
-                    Text(strings.text(UiText.DISTANCE_NOTE), style = MaterialTheme.typography.bodySmall)
                 }
             }
 
@@ -434,6 +451,7 @@ fun RoadTripPanel(
                                 showDates = false
                                 cityQuery = ""
                                 selectedCities.clear()
+                                transitCityIds.clear()
                                 statusMessage = null
                             },
                             modifier = Modifier.testTag("road-trip-new-trip")
@@ -532,6 +550,15 @@ fun RoadTripPanel(
                             Text("${index + 1}. ${place.name}")
                             place.countryName?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                         }
+                        FilterChip(
+                            selected = place.geoEntityId in transitCityIds,
+                            onClick = {
+                                if (place.geoEntityId in transitCityIds) transitCityIds.remove(place.geoEntityId) else transitCityIds.add(place.geoEntityId)
+                                autosavePastTrip()
+                            },
+                            label = { Text(strings.text(UiText.STOP_TRANSIT), style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.semantics { contentDescription = strings.text(UiText.STOP_TRANSIT_DESC, place.name) }
+                        )
                         TextButton(onClick = {
                             if (index > 0) {
                                 val previous = selectedCities[index - 1]
@@ -564,11 +591,23 @@ fun RoadTripPanel(
         }
     }
 
+    }
+
+    if (showDistanceNote) {
+        AlertDialog(
+            onDismissRequest = { showDistanceNote = false },
+            confirmButton = { TextButton(onClick = { showDistanceNote = false }) { Text(strings.text(UiText.COMMON_OK)) } },
+            text = { Text(strings.text(UiText.DISTANCE_NOTE), style = MaterialTheme.typography.bodyMedium) }
+        )
+    }
+
     if (trips.isNotEmpty()) {
         Text(strings.text(UiText.MY_TRIPS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        SelectionContainer {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         trips.forEach { trip ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -589,6 +628,8 @@ fun RoadTripPanel(
                                         tripZoneId = trip.timeZoneId
                                         showDates = trip.startsOn != null || trip.endsOn != null
                                         selectedCities.clear()
+                                        transitCityIds.clear()
+                                        transitCityIds.addAll(trip.cityStops.filter { it.transit }.map { it.geoEntityId })
                                         selectedCities.addAll(
                                             trip.cityStops.map { stop ->
                                                 PlaceDto(
@@ -616,6 +657,7 @@ fun RoadTripPanel(
                                                 if (activeDraftTripId == trip.id) {
                                                     activeDraftTripId = null
                                                     selectedCities.clear()
+                                                    transitCityIds.clear()
                                                     startsOn = ""
                                                     endsOn = ""
                                                     startTime = ""
@@ -647,6 +689,8 @@ fun RoadTripPanel(
                     }
                 }
             }
+        }
+        }
         }
     }
 }

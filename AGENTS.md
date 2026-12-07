@@ -27,7 +27,7 @@
 4. A `GeoEntity` has one canonical identity. Collections point to it; they do not duplicate it.
 5. A visit belongs to an entity, never to a collection membership.
 6. Geographic containment does not automatically imply a visit. Propagation uses explicit policy.
-7. Airport visit/arrival does not automatically count as a city or country visit.
+7. Airport arrival never counts as a city visit. A country is derived from a completed flight only when the stay after landing reaches the user's transit limit (default 6 h, owner decision 2026-12-07, TV-100); a shorter connection counts nothing. Marking a country by hand is an opt-in profile mode.
 8. Historical airports may have no current IATA code; they remain catalogue entities but cannot be chosen as flight endpoints in this Add Flight flow. Airports that had an IATA code within roughly the last 40 years stay in the catalogue and the offline snapshot with their lifecycle status (for example `CLOSED`) and remain selectable, because users import old flights. Reject a flight for a closed airport only when a confirmed closure date and source exist; without one, never block (owner decision 2026-12-05, TV-098).
 9. Large/distributed places can have multiple geometries. A qualifying visit to one accepted component may mark the collection item visited.
 10. Do not create every sub-attraction inside a park, city or UNESCO property.
