@@ -104,6 +104,9 @@ fun RoadTripPanel(
     offlineOutbox: OfflineOutbox,
     languageTag: String = "en",
     accountNamespace: String = "local",
+    onOpenTrip: (String) -> Unit = {},
+    editTripId: String? = null,
+    onEditHandled: () -> Unit = {},
     flushOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -449,9 +452,15 @@ fun RoadTripPanel(
     }
 
     LaunchedEffect(api) { refresh() }
+    // "Edit" on a trip's page opens that trip in the editor here.
+    LaunchedEffect(editTripId, trips) {
+        val wanted = editTripId ?: return@LaunchedEffect
+        trips.firstOrNull { it.id == wanted }?.let { startEditing(it); onEditHandled() }
+    }
 
     // Trips the user just deleted no longer count, even while they can still be brought back.
     val liveTrips = trips.filter { it.id !in pendingDeletes }
+    val firstTime = firstTimeCountries(liveTrips)
 
     SelectionContainer {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -678,6 +687,7 @@ fun RoadTripPanel(
                 }
                 Text(strings.text(UiText.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0)), style = MaterialTheme.typography.headlineSmall)
                 Text(strings.text(UiText.CITY_TRIPS, uniqueCities, liveTrips.size, measuredTrips), style = MaterialTheme.typography.bodySmall)
+                if (liveTrips.isNotEmpty()) RoadTripHighlightsRow(tripHighlights(liveTrips), strings)
             }
         }
 
@@ -702,7 +712,7 @@ fun RoadTripPanel(
                         if (trip.id in pendingDeletes) {
                             RoadTripUndoRow(strings) { undoDelete(trip.id) }
                         } else {
-                            RoadTripListItem(trip, strings, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) })
+                            RoadTripListItem(trip, strings, firstTime = firstTime[trip.id].orEmpty(), onOpen = { onOpenTrip(trip.id) }, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) })
                         }
                     }
                 }

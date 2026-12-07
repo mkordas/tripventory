@@ -54,6 +54,29 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    fun `a trip opens on its own page with a map and a shareable summary`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByLabel("Search a place you visited").waitFor()
+        pickTripDate("From (YYYY-MM-DD)", "2026-07-01")
+        for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
+            page.fillCompose("Search a place you visited", query)
+            page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName(label)).clickComposeAndDismiss()
+        }
+        page.getByText("Past trip saved").waitFor()
+        page.locator("#road-trip-done").clickCompose()
+        page.getByText("First time: France, Germany").first().waitFor()
+        page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#road-trip-detail-page").waitFor()
+        page.locator("#road-trip-detail-map").waitFor()
+        page.locator("#road-trip-detail-share").clickCompose()
+        page.locator("#road-trip-detail-share-text").waitFor()
+        page.getByText("1. Paris (France)").waitFor()
+        page.locator("#road-trip-detail-back").clickCompose()
+        page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).waitFor()
+    }
+
+    @Test
     fun `a trip can be named, and a deleted trip comes back with undo`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()

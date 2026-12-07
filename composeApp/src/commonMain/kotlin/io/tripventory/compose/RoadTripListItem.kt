@@ -33,7 +33,7 @@ import io.tripventory.shared.domain.TravelMode
 
 /** One saved trip: mode badge, name, mode and dates, countries and distance. Kept as compact as the flight list. */
 @Composable
-internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onEdit: () -> Unit, onDelete: () -> Unit) {
+internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, firstTime: List<String>, onOpen: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val mode = TravelMode.fromApi(trip.travelMode)
     val isGps = trip.captureMode == "GPS_RECORDING"
     val name = roadTripDisplayName(trip, strings)
@@ -42,7 +42,7 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onEdit: () 
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().let { if (isGps) it else it.clickable(onClick = onEdit) }.testTag("road-trip-item-${trip.id}")
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).testTag("road-trip-item-${trip.id}")
     ) {
         Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -61,13 +61,11 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onEdit: () 
                     Icon(Icons.Filled.Delete, contentDescription = strings.text(UiText.DELETE_TRIP), modifier = Modifier.size(20.dp))
                 }
             }
-            // A typed name hides the route, so the stops stay visible under it.
-            if (trip.customTitle && trip.cityStops.isNotEmpty()) {
-                Text(
-                    trip.cityStops.joinToString(" → ") { it.cityName },
-                    style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
+            if (trip.cityStops.size >= 2) RoadTripRouteStrip(trip.cityStops, Modifier.fillMaxWidth().padding(end = 8.dp))
+            if (firstTime.isNotEmpty()) {
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.testTag("road-trip-first-time-${trip.id}")) {
+                    Text(strings.text(UiText.ROAD_FIRST_TIME, firstTime.joinToString()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
+                }
             }
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val secondary = when {

@@ -80,3 +80,27 @@ internal fun LiveDistanceBadge(distance: RouteDistance, strings: UiStrings, hint
         }
     }
 }
+
+/** Three small facts under the totals: the longest trip, the mode used most, and the year with the most countries. */
+@Composable
+internal fun RoadTripHighlightsRow(highlights: TripHighlights, strings: UiStrings) {
+    val tiles = buildList<Pair<String, String>> {
+        highlights.longest?.let { add(strings.text(UiText.ROAD_HL_LONGEST) to "${strings.decimal(it.distanceKm ?: 0.0, 0)} km · ${roadTripDisplayName(it, strings)}") }
+        highlights.favouriteMode?.let { add(strings.text(UiText.ROAD_HL_MODE) to strings.text(UiText.ROAD_HL_MODE_VALUE, localizedTravelMode(strings, it), highlights.favouriteModeTrips)) }
+        highlights.bestYear?.let { add(strings.text(UiText.ROAD_HL_YEAR) to strings.text(UiText.ROAD_HL_YEAR_VALUE, it, highlights.bestYearCountries)) }
+    }
+    if (tiles.isEmpty()) return
+    androidx.compose.foundation.layout.Column(
+        Modifier.fillMaxWidth().padding(top = 8.dp).testTag("road-trip-highlights"),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        tiles.forEach { (label, value) ->
+            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.4f))
+                    Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.weight(0.6f))
+                }
+            }
+        }
+    }
+}

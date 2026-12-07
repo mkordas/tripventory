@@ -99,4 +99,60 @@ class RoadTripNamesTest {
         assertEquals(listOf("2026", "2025", null), groups.map { it.year })
         assertEquals(listOf("d", "b"), groups[0].trips.map { it.id })
     }
+
+    private fun stopIn(city: String, country: String, ordinal: Int, transit: Boolean = false) =
+        RoadTripCityStopDto(id = "s$ordinal$city", ordinal = ordinal, geoEntityId = "g$city", cityName = city, countryNames = listOf(country), transit = transit)
+
+    @Test
+    fun `a long route keeps its ends and counts the places between`() {
+        assertEquals("Paris → Lyon", routeName(listOf("Paris", "Lyon")))
+        assertEquals("Paris → Nice +2", routeName(listOf("Paris", "Lyon", "Aix", "Nice")))
+        val unnamed = trip(stops = listOf(stop("Paris", 0), stop("Lyon", 1), stop("Nice", 2)))
+        assertEquals("Paris → Nice +1", roadTripDisplayName(unnamed, en))
+    }
+
+    @Test
+    fun `the first dated trip to a country gets the first-time mark and transit never counts`() {
+        val early = trip(startsOn = "2024-05-01", endsOn = "2024-05-03", stops = listOf(stopIn("Paris", "France", 0), stopIn("Basel", "Switzerland", 1, transit = true))).copy(id = "early")
+        val late = trip(startsOn = "2025-06-01", endsOn = "2025-06-02", stops = listOf(stopIn("Lyon", "France", 0), stopIn("Basel", "Switzerland", 1), stopIn("Berlin", "Germany", 2))).copy(id = "late")
+        val undated = trip(stops = listOf(stopIn("Rome", "Italy", 0), stopIn("Nice", "France", 1))).copy(id = "undated")
+        val first = firstTimeCountries(listOf(late, undated, early))
+        assertEquals(listOf("France"), first["early"])
+        assertEquals(listOf("Switzerland", "Germany"), first["late"])
+        assertEquals(listOf("Italy"), first["undated"])
+    }
+
+    @Test
+    fun `highlights pick the longest trip, the favourite mode and the best year`() {
+        val a = trip(startsOn = "2025-01-01", endsOn = "2025-01-02", mode = "TRAIN", stops = listOf(stopIn("Paris", "France", 0))).copy(id = "a", distanceKm = 300.0)
+        val b = trip(startsOn = "2026-01-01", endsOn = "2026-01-02", mode = "TRAIN", stops = listOf(stopIn("Berlin", "Germany", 0), stopIn("Prague", "Czechia", 1))).copy(id = "b", distanceKm = 900.0)
+        val c = trip(startsOn = "2026-03-01", endsOn = "2026-03-02", mode = "CAR", stops = listOf(stopIn("Vienna", "Austria", 0))).copy(id = "c")
+        val result = tripHighlights(listOf(a, b, c))
+        assertEquals("b", result.longest?.id)
+        assertEquals(TravelMode.TRAIN, result.favouriteMode)
+        assertEquals(2, result.favouriteModeTrips)
+        assertEquals("2026", result.bestYear)
+        assertEquals(3, result.bestYearCountries)
+        assertEquals(null, tripHighlights(emptyList()).favouriteMode)
+    }
+
+    @Test
+    fun `the share summary lists name, dates, countries, distance and the places in order`() {
+        val t = trip(mode = "FERRY", startsOn = "2026-07-01", endsOn = "2026-07-04", stops = listOf(stopIn("Paris", "France", 0), stopIn("Frankfurt", "Germany", 1)))
+            .copy(distanceKm = 477.9, countriesVisited = listOf("France", "Germany"), countryFlags = listOf("F", "G"))
+        val text = roadTripSummary(t, en)
+        assertTrue(text.startsWith("Paris → Frankfurt\nFerry · July 1, 2026 – July 4, 2026\nF G France, Germany\n"), text)
+        assertTrue("1. Paris (France)" in text && "2. Frankfurt (Germany)" in text)
+        assertTrue(text.trimEnd().endsWith("Tripventory"))
+    }
+
+    @Test
+    fun `a long GPS track is thinned but keeps both ends`() {
+        val track = (0 until 5000).map { io.tripventory.shared.domain.GeoCoordinate(it / 100.0 % 80, it / 50.0 % 170) }
+        val thin = io.tripventory.compose.map.thinTrack(track, 600)
+        assertEquals(600, thin.size)
+        assertEquals(track.first(), thin.first())
+        assertEquals(track.last(), thin.last())
+        assertEquals(track.take(10), io.tripventory.compose.map.thinTrack(track.take(10), 600))
+    }
 }

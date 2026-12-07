@@ -126,7 +126,7 @@ private fun AppDestination.route(): AppRoute = when (this) {
 private fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Overview -> AppDestination.OVERVIEW
     AppRoute.Flights, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
-    AppRoute.RoadTrips -> AppDestination.ROAD_TRIPS
+    AppRoute.RoadTrips, is AppRoute.RoadTripDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Places -> AppDestination.PLACES
 }
 
@@ -301,6 +301,7 @@ fun App(
     var selectedRecapYear by remember { mutableStateOf<Int?>(null) }
     var flightFilter by remember { mutableStateOf(SavedFlightFilter()) }
     var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
+    var roadTripToEdit by remember { mutableStateOf<String?>(null) }
     val selectedDestination = route.destination()
     fun navigate(target: AppRoute) {
         route = target
@@ -878,8 +879,22 @@ fun App(
                 item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
-                if (selectedDestination == AppDestination.ROAD_TRIPS) {
-                    item { RoadTripPanel(activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace) { performOfflineSync() } }
+                (route as? AppRoute.RoadTripDetail)?.let { detail ->
+                    item {
+                        RoadTripDetailPage(
+                            activeRoadTripApi, detail.tripId, accountNamespace, strings,
+                            onBack = { navigate(AppRoute.RoadTrips) },
+                            onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) }
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail) {
+                    item {
+                        RoadTripPanel(
+                            activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
+                            onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null }
+                        ) { performOfflineSync() }
+                    }
                 }
                 if (selectedDestination == AppDestination.PLACES) {
                     item {
