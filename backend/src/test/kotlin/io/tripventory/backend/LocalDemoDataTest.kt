@@ -1,0 +1,69 @@
+package io.tripventory.backend
+
+import io.tripventory.shared.domain.TravelMode
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class LocalDemoDataTest {
+    private val today = LocalDate.of(2026, 12, 7)
+    private val places = LocalDemoData.places()
+    private val airports = places.filter { it.iata != null }.associateBy { it.iata!! } + mapOf(
+        "KRK" to DemoPlace("Kraków", "PL", 50.0777, 19.7848, "KRK", "EPKK", null, "Europe/Warsaw", null, null),
+        "FRA" to DemoPlace("Frankfurt", "DE", 50.0379, 8.5622, "FRA", "EDDF", null, "Europe/Berlin", null, null),
+        "CDG" to DemoPlace("Paris", "FR", 49.0097, 2.5479, "CDG", "LFPG", null, "Europe/Paris", null, null)
+    )
+
+    @Test
+    fun placesAreWellFormed() {
+        assertTrue(places.size >= 60)
+        assertEquals(places.size, places.map { it.city to it.iso2 }.toSet().size)
+        places.filter { it.iata != null }.forEach {
+            assertTrue(Regex("[A-Z]{3}").matches(it.iata!!), it.iata)
+            assertTrue(Regex("[A-Z]{4}").matches(it.icao!!), it.icao)
+            runCatching { ZoneId.of(it.timeZone!!) }.getOrElse { error -> throw AssertionError("${it.iata}: ${error.message}") }
+        }
+        assertEquals(places.mapNotNull { it.iata }.size, places.mapNotNull { it.iata }.toSet().size)
+    }
+
+    @Test
+    fun flightsReferenceKnownAirportsAndNeverOverlapOrTeleport() {
+        val flights = LocalDemoData.flights()
+        assertTrue(flights.size >= 70)
+        val legs = flights.map { f ->
+            val from = airports[f.origin] ?: error("unknown ${f.origin}")
+            val to = airports[f.destination] ?: error("unknown ${f.destination}")
+            val dep = f.departureLocal(today).atZone(ZoneId.of(from.timeZone!!)).toInstant()
+            Triple(f, dep, dep.plus(Duration.ofMinutes(LocalDemoData.blockMinutes(from, to))))
+        }.sortedBy { it.second }
+        legs.zipWithNext().forEach { (a, b) ->
+            assertTrue(!b.second.isBefore(a.third), "${a.first.flightNumber} overlaps ${b.first.flightNumber}")
+            // A traveller can only take off from where they last landed, unless a non-flight leg (not modelled) bridged the gap.
+            if (Duration.between(a.third, b.second) < Duration.ofHours(24)) {
+                assertEquals(a.first.destination, b.first.origin, "${a.first.flightNumber} -> ${b.first.flightNumber}")
+            }
+        }
+    }
+
+    @Test
+    fun roadTripsUseKnownCitiesAndModesAndAvoidFlights() {
+        val cities = places.map { it.city }.toSet() + setOf("Kraków", "Frankfurt", "Paris")
+        val flightDays = LocalDemoData.flights().filter { !it.date.startsWith("+") }.map { it.departureDate(today) }.toSet()
+        LocalDemoData.roadTrips().forEach { trip ->
+            TravelMode.valueOf(trip.travelMode)
+            assertTrue(trip.cities.all { it in cities }, trip.cities.toString())
+            if (trip.startTime != null) assertTrue(trip.startsOn !in flightDays && trip.endsOn !in flightDays)
+        }
+    }
+
+    @Test
+    fun visitsPointAtKnownPlaces() {
+        val cities = places.map { it.city }.toSet() + setOf("Kraków")
+        LocalDemoData.visits().forEach { v ->
+            if (v.kind == 'K') assertTrue(v.key in cities, v.key) else assertEquals(2, v.key.length)
+        }
+    }
+}

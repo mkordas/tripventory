@@ -1,0 +1,13 @@
+# travelMode	startsOn	endsOn	startTime	endTime	timeZone	title	cities (visited order, ; separated)
+TRAIN	2018-12-29	2018-12-29	08:00	20:00	Europe/Warsaw	Day train to Prague	Kraków;Prague
+CAR	2019-03-12	2019-03-20					Bangkok;Chiang Mai
+CAR	2019-08-02	2019-08-09				Summer road trip	Kraków;Zakopane;Bratislava;Budapest
+CAMPER	2020-08-01	2020-08-14				Adriatic campervan	Kraków;Budapest;Split;Dubrovnik
+MOTORCYCLE	2021-06-05	2021-06-12				Alps by motorbike	Kraków;Salzburg;Venice;Florence;Lyon
+CAR	2022-05-25	2022-05-28				West coast drive	Los Angeles;Las Vegas;San Francisco
+TRAIN	2023-04-29	2023-05-03				Bullet trains	Tokyo;Kyoto;Osaka
+BUS	2023-07-08	2023-07-08	07:00	19:30	Europe/Warsaw		Kraków;Zakopane
+HIKING	2024-07-14	2024-07-14	06:00	17:00	Europe/Warsaw	Tatra day hike	Zakopane
+FERRY	2022-08-14	2022-08-14				Island hop	Split;Dubrovnik
+CAR	2024-09-13	2024-09-17				Morocco loop	Casablanca;Marrakesh
+CAR	2021-10-02	2021-10-09				Iberian autumn	Lisbon;Porto;Seville;Madrid

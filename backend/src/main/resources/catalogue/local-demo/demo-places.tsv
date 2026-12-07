@@ -1,0 +1,64 @@
+# city	iso2	lat	lon	iata	icao	airportName	timeZone	annualPassengers	passengersYear
+Warsaw	PL	52.2297	21.0122	WAW	EPWA	Warsaw Chopin Airport	Europe/Warsaw	18500000	2019
+Gdańsk	PL	54.3520	18.6466	GDN	EPGD	Gdańsk Lech Wałęsa Airport	Europe/Warsaw	5400000	2019
+London	GB	51.5074	-0.1278	LHR	EGLL	London Heathrow Airport	Europe/London	80900000	2019
+Amsterdam	NL	52.3676	4.9041	AMS	EHAM	Amsterdam Airport Schiphol	Europe/Amsterdam	71700000	2019
+Madrid	ES	40.4168	-3.7038	MAD	LEMD	Madrid–Barajas Airport	Europe/Madrid	61700000	2019
+Barcelona	ES	41.3874	2.1686	BCN	LEBL	Barcelona–El Prat Airport	Europe/Madrid	52700000	2019
+Rome	IT	41.9028	12.4964	FCO	LIRF	Rome Fiumicino Airport	Europe/Rome	43500000	2019
+Athens	GR	37.9838	23.7275	ATH	LGAV	Athens International Airport	Europe/Athens	25600000	2019
+Istanbul	TR	41.0082	28.9784	IST	LTFM	Istanbul Airport	Europe/Istanbul	37000000	2019
+Lisbon	PT	38.7223	-9.1393	LIS	LPPT	Lisbon Humberto Delgado Airport	Europe/Lisbon	31200000	2019
+Copenhagen	DK	55.6761	12.5683	CPH	EKCH	Copenhagen Airport	Europe/Copenhagen	30300000	2019
+Stockholm	SE	59.3293	18.0686	ARN	ESSA	Stockholm Arlanda Airport	Europe/Stockholm	27000000	2019
+Prague	CZ	50.0755	14.4378	PRG	LKPR	Václav Havel Airport Prague	Europe/Prague	17800000	2019
+Vienna	AT	48.2082	16.3738	VIE	LOWW	Vienna International Airport	Europe/Vienna	31700000	2019
+Zurich	CH	47.3769	8.5417	ZRH	LSZH	Zurich Airport	Europe/Zurich	31500000	2019
+Reykjavik	IS	64.1466	-21.9426	KEF	BIKF	Keflavík International Airport	Atlantic/Reykjavik	7200000	2019
+New York	US	40.7128	-74.0060	JFK	KJFK	John F. Kennedy International Airport	America/New_York	62500000	2019
+Los Angeles	US	34.0522	-118.2437	LAX	KLAX	Los Angeles International Airport	America/Los_Angeles	88100000	2019
+Chicago	US	41.8781	-87.6298	ORD	KORD	Chicago O'Hare International Airport	America/Chicago	84600000	2019
+Miami	US	25.7617	-80.1918	MIA	KMIA	Miami International Airport	America/New_York	45900000	2019
+Toronto	CA	43.6532	-79.3832	YYZ	CYYZ	Toronto Pearson International Airport	America/Toronto	50500000	2019
+Mexico City	MX	19.4326	-99.1332	MEX	MMMX	Mexico City International Airport	America/Mexico_City	50300000	2019
+São Paulo	BR	-23.5558	-46.6396	GRU	SBGR	São Paulo–Guarulhos International Airport	America/Sao_Paulo	43000000	2019
+Buenos Aires	AR	-34.6037	-58.3816	EZE	SAEZ	Ministro Pistarini International Airport	America/Argentina/Buenos_Aires	10500000	2019
+Lima	PE	-12.0464	-77.0428	LIM	SPJC	Jorge Chávez International Airport	America/Lima	24000000	2019
+Bogotá	CO	4.7110	-74.0721	BOG	SKBO	El Dorado International Airport	America/Bogota	35000000	2019
+Dubai	AE	25.2048	55.2708	DXB	OMDB	Dubai International Airport	Asia/Dubai	86400000	2019
+Doha	QA	25.2854	51.5310	DOH	OTHH	Hamad International Airport	Asia/Qatar	38800000	2019
+Delhi	IN	28.6139	77.2090	DEL	VIDP	Indira Gandhi International Airport	Asia/Kolkata	73900000	2019
+Bangkok	TH	13.7563	100.5018	BKK	VTBS	Suvarnabhumi Airport	Asia/Bangkok	65400000	2019
+Singapore	SG	1.3521	103.8198	SIN	WSSS	Singapore Changi Airport	Asia/Singapore	68300000	2019
+Hong Kong	HK	22.3193	114.1694	HKG	VHHH	Hong Kong International Airport	Asia/Hong_Kong	71300000	2019
+Tokyo	JP	35.6762	139.6503	NRT	RJAA	Narita International Airport	Asia/Tokyo	44300000	2019
+Seoul	KR	37.5665	126.9780	ICN	RKSI	Incheon International Airport	Asia/Seoul	71200000	2019
+Tel Aviv	IL	32.0853	34.7818	TLV	LLBG	Ben Gurion Airport	Asia/Jerusalem	25000000	2019
+Colombo	LK	6.9271	79.8612	CMB	VCBI	Bandaranaike International Airport	Asia/Colombo	10900000	2019
+Cairo	EG	30.0444	31.2357	CAI	HECA	Cairo International Airport	Africa/Cairo	16000000	2019
+Johannesburg	ZA	-26.2041	28.0473	JNB	FAOR	O. R. Tambo International Airport	Africa/Johannesburg	21000000	2019
+Cape Town	ZA	-33.9249	18.4241	CPT	FACT	Cape Town International Airport	Africa/Johannesburg	10800000	2019
+Nairobi	KE	-1.2921	36.8219	NBO	HKJK	Jomo Kenyatta International Airport	Africa/Nairobi	8300000	2019
+Casablanca	MA	33.5731	-7.5898	CMN	GMMN	Mohammed V International Airport	Africa/Casablanca	10700000	2019
+Sydney	AU	-33.8688	151.2093	SYD	YSSY	Sydney Kingsford Smith Airport	Australia/Sydney	44400000	2019
+Auckland	NZ	-36.8509	174.7645	AKL	NZAA	Auckland Airport	Pacific/Auckland	21100000	2019
+Zakopane	PL	49.2992	19.9496					
+Berlin	DE	52.5200	13.4050					
+Munich	DE	48.1351	11.5820					
+Lyon	FR	45.7640	4.8357					
+Salzburg	AT	47.8095	13.0550					
+Venice	IT	45.4408	12.3155					
+Florence	IT	43.7696	11.2558					
+Budapest	HU	47.4979	19.0402					
+Bratislava	SK	48.1486	17.1077					
+Split	HR	43.5081	16.4402					
+Dubrovnik	HR	42.6507	18.0944					
+Kyoto	JP	35.0116	135.7681					
+Osaka	JP	34.6937	135.5023					
+Chiang Mai	TH	18.7883	98.9853					
+San Francisco	US	37.7749	-122.4194					
+Las Vegas	US	36.1699	-115.1398					
+Marrakesh	MA	31.6295	-7.9811					
+Porto	PT	41.1579	-8.6291					
+Seville	ES	37.3891	-5.9845					
+Tbilisi	GE	41.7151	44.8271					
