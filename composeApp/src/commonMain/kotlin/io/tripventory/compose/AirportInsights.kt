@@ -40,7 +40,6 @@ internal fun rememberFlightRouteMap(
 ): FlightRouteMap? {
     var routeMap by remember { mutableStateOf<FlightRouteMap?>(null) }
     LaunchedEffect(catalogue, readCache, outbox, refreshKey, year) {
-        val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
         // One entry per IATA code; an active airport wins over a closed one that used the same code.
         val byIata = catalogue.all()
             .filter { it.iataCode.isNotBlank() }
@@ -57,7 +56,7 @@ internal fun rememberFlightRouteMap(
                 val departure = it.actualDeparture ?: it.flight.scheduledDeparture
                 FlightRouteInput(
                     it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata,
-                    FlightYear.ofInstant(departure.instantUtc, zone) ?: FlightYear.ofLocal(departure.localDateTime)
+                    FlightYear.ofLocal(departure.localDateTime)
                 )
             }
         val queued = outbox.pending().filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }

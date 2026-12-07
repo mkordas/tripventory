@@ -1,18 +1,10 @@
 package io.tripventory.shared.flight
 
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
-
 /**
- * The calendar year a flight belongs to, the same way the Overview figures decide it: the departure instant read in the
- * viewer's time zone. Used to keep the flight map and the year figures on the same set of flights.
+ * The calendar year a flight belongs to on the client's route map: the year of its local departure date-time such as
+ * `2026-05-01T08:00`. Pure string handling on purpose: a time-zone library would pull an extra npm package into the web bundle.
+ * The Overview figures use the viewer's zone, so a flight that departs within hours of New Year can differ by one year.
  */
 object FlightYear {
-    fun ofInstant(instantUtc: String, zoneId: String): Int? = runCatching {
-        Instant.parse(instantUtc).toLocalDateTime(TimeZone.of(zoneId)).year
-    }.getOrNull()
-
-    /** Fallback when only a local date-time such as `2026-05-01T08:00` is known: its own year. */
-    fun ofLocal(localDateTime: String): Int? = localDateTime.take(4).toIntOrNull()
+    fun ofLocal(localDateTime: String): Int? = localDateTime.take(4).takeIf { it.length == 4 }?.toIntOrNull()
 }

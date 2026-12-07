@@ -134,12 +134,10 @@ class FlightRouteGeometryTest {
     }
 
     @Test
-    fun theYearOfAFlightFollowsTheViewersTimeZone() {
-        assertEquals(2025, FlightYear.ofInstant("2025-12-31T23:30:00Z", "UTC"))
-        assertEquals(2026, FlightYear.ofInstant("2025-12-31T23:30:00Z", "Europe/Warsaw"))
-        assertEquals(2025, FlightYear.ofInstant("2026-01-01T03:00:00Z", "America/New_York"))
-        assertEquals(null, FlightYear.ofInstant("not an instant", "UTC"))
+    fun theYearOfAFlightIsTheYearOfItsLocalDeparture() {
         assertEquals(2027, FlightYear.ofLocal("2027-06-15T06:35"))
+        assertEquals(2025, FlightYear.ofLocal("2025-12-31T23:59"))
         assertEquals(null, FlightYear.ofLocal("soon"))
+        assertEquals(null, FlightYear.ofLocal("20"))
     }
 }
