@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.compose.map.OptionalVisitDateParser
 import io.tripventory.compose.map.TerritoryNames
@@ -363,28 +364,19 @@ internal fun WorldCountriesCard(
                 if (query.trim().length >= 2 && suggestions.isEmpty()) {
                     Text(strings.text(UiText.COUNTRY_SEARCH_EMPTY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                val includedCategoryCodes = remember(progress) {
-                    progress?.categoryProgress.orEmpty().filter { it.included }.mapTo(hashSetOf()) { it.code }
-                }
-                val includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in includedCategoryCodes
-                val includeIsoExpanded = "ISO_EXPANDED" in includedCategoryCodes
-                val includeDisputedOverlays = includedCategoryCodes.any { it.startsWith("DE_FACTO") } || "DISPUTED_AREA" in includedCategoryCodes
+                val selection = remember(progress) { CountryCategorySelection.fromProgress(progress) }
                 CountryMapPicker(
                     countries = countries,
                     selectedCountryId = selectedCountryId,
                     description = strings.text(UiText.COUNTRY_MAP_HELP),
-                    includeUkConstituents = includeUkConstituents,
-                    includeIsoExpanded = includeIsoExpanded,
-                    includeDisputedOverlays = includeDisputedOverlays,
-                    includedCategoryCodes = includedCategoryCodes
+                    selection = selection
                 ) { item ->
                     selectedCountryId = item.geoEntityId
                     query = item.name
                 }
 
                 selectedCountry?.let { country ->
-                    val isCountedByCurrentDefinitions = includedCategoryCodes.isEmpty() ||
-                        country.counts(includedCategoryCodes)
+                    val isCountedByCurrentDefinitions = selection.isCounted(country)
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surface,

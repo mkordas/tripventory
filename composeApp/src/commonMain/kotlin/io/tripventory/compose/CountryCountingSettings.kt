@@ -29,6 +29,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.countries.CountryCategoryCodes
+import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.shared.api.CountryCategoryProgressDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
@@ -45,16 +47,16 @@ private data class ExpansionOption(
 )
 
 private val EXPANSION_TREE = listOf(
-    ExpansionOption(code = "UN_OBSERVER_STATE"),
-    ExpansionOption(code = "DE_FACTO_KOSOVO", indented = true, deFacto = true),
-    ExpansionOption(code = "DE_FACTO_NORTHERN_CYPRUS", indented = true),
-    ExpansionOption(code = "DE_FACTO_CAUCASUS", indented = true),
-    ExpansionOption(code = "DE_FACTO_TAIWAN", indented = true),
-    ExpansionOption(code = "DE_FACTO_TRANSNISTRIA", indented = true),
-    ExpansionOption(code = "DE_FACTO_SOMALILAND", indented = true),
-    ExpansionOption(code = "ISO_3166_1_ENTITY"),
-    ExpansionOption(code = "ISO_EXPANDED", indented = true),
-    ExpansionOption(code = "UK_CONSTITUENT_COUNTRY")
+    ExpansionOption(code = CountryCategoryCodes.UN_OBSERVER_STATE),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_KOSOVO, indented = true, deFacto = true),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_NORTHERN_CYPRUS, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_CAUCASUS, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_TAIWAN, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_TRANSNISTRIA, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.DE_FACTO_SOMALILAND, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.ISO_3166_1_ENTITY),
+    ExpansionOption(code = CountryCategoryCodes.ISO_EXPANDED, indented = true),
+    ExpansionOption(code = CountryCategoryCodes.UK_CONSTITUENT_COUNTRY)
 )
 
 /**
@@ -94,8 +96,8 @@ internal fun CountryCountingPreferencesSection(
         transitMinutes: Int? = null,
         allowManual: Boolean? = null
     ) {
-        val allowedTreeCodes = EXPANSION_TREE.mapTo(hashSetOf()) { it.code } + "UN_MEMBER_STATE"
-        val normalizedCodes = (includedCodes.filter { it in allowedTreeCodes } + "UN_MEMBER_STATE").distinct()
+        val allowedTreeCodes = EXPANSION_TREE.mapTo(hashSetOf()) { it.code } + CountryCategoryCodes.UN_MEMBER_STATE
+        val normalizedCodes = (includedCodes.filter { it in allowedTreeCodes } + CountryCategoryCodes.UN_MEMBER_STATE).distinct()
         val dto = UpdateCountryCategoryPreferencesDto(
             includedCategoryCodes = normalizedCodes,
             countWesternSaharaCityVisits = westernSaharaCityVisits,
@@ -161,12 +163,12 @@ internal fun CountryCountingPreferencesSection(
         } else {
             val byCode = current.categoryProgress.associateBy { it.code }
             val activeCodes = remember(current) {
-                (current.categoryProgress.filter { it.included }.map { it.code } + "UN_MEMBER_STATE").toSet()
+                CountryCategorySelection.fromProgress(current).includedCodes + CountryCategoryCodes.UN_MEMBER_STATE
             }
             val totalTargetCount = remember(current, activeCodes) {
                 current.countries.count { item -> item.categoryCodes.any { it in activeCodes } }
             }
-            val baseCategory = byCode["UN_MEMBER_STATE"]
+            val baseCategory = byCode[CountryCategoryCodes.UN_MEMBER_STATE]
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -253,7 +255,7 @@ internal fun CountryCountingPreferencesSection(
                     Checkbox(
                         checked = category.included,
                         onCheckedChange = { checked ->
-                            val next = (activeCodes.let { if (checked) it + node.code else it - node.code } + "UN_MEMBER_STATE")
+                            val next = (activeCodes.let { if (checked) it + node.code else it - node.code } + CountryCategoryCodes.UN_MEMBER_STATE)
                                 .toList()
                             updatePreferences(
                                 includedCodes = next,

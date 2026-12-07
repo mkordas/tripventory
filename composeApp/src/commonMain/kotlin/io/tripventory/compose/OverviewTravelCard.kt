@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -89,7 +90,7 @@ internal fun OverviewTravelCard(
     }
 
     val routes = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey)
-    val included = remember(progress) { progress?.categoryProgress.orEmpty().filter { it.included }.mapTo(hashSetOf()) { it.code } }
+    val selection = remember(progress) { CountryCategorySelection.fromProgress(progress) }
     val current = stats
     // In a single-year view the map highlights the countries of that year, not everything ever visited.
     val mapCountries = remember(progress, current, year) {
@@ -167,10 +168,7 @@ internal fun OverviewTravelCard(
                 countries = mapCountries,
                 selectedCountryId = selectedId,
                 description = strings.text(UiText.GM_TITLE),
-                includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in included,
-                includeIsoExpanded = "ISO_EXPANDED" in included,
-                includeDisputedOverlays = included.any { it.startsWith("DE_FACTO") } || "DISPUTED_AREA" in included,
-                includedCategoryCodes = included,
+                selection = selection,
                 flightRoutes = routes?.takeIf { it.routes.isNotEmpty() },
                 onSelect = { selectedId = it.geoEntityId }
             )
