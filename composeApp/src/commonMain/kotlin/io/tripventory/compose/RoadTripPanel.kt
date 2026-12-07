@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -43,6 +42,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -143,13 +143,17 @@ fun RoadTripPanel(
 
     // If the authenticated app surface is removed (for example on sign-out/account switch),
     // stop native GPS collection. Pending samples remain in the old account's outbox.
-    // Leaving the screen also accepts every delete that is still inside its undo window.
     DisposableEffect(locationRecorder) {
+        onDispose { locationRecorder?.stop() }
+    }
+    // Leaving the screen accepts every delete that is still inside its undo window.
+    val latestApi by rememberUpdatedState(api)
+    DisposableEffect(Unit) {
         onDispose {
-            locationRecorder?.stop()
+            val sender = latestApi
             pendingDeletes.toList().forEach { id ->
                 deleteJobs.remove(id)?.cancel()
-                GlobalScope.launch { runCatching { api.delete(id) } }
+                GlobalScope.launch { runCatching { sender.delete(id) } }
             }
         }
     }
