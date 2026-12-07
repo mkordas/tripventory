@@ -139,7 +139,8 @@ Evidence (`gh api .../actions/runs`, 2026-12-07):
   `shared/**`, `composeApp/src/commonMain/**` → all. `androidMain`/`androidApp` → JVM + Android.
   `iosMain`/`iosApp` → JVM + iOS. `wasmJsMain`/`e2eTest` → JVM + web. Build files (`*.gradle.kts`,
   `gradle/**`, `.github/workflows/**`, `scripts/**`) → all.
-- Push to `main`: JVM + web smoke only; Android device and iOS run nightly (the PR already ran them).
+- Push to `main`: JVM + web smoke only; Android device and iOS run nightly (owner decision
+  2026-12-07). Pull requests still run Android and iOS whenever the rules above select them.
 - Tests FIRST: `scripts/test-ci-changes.sh`, a table of file lists → expected flags (empty diff,
   docs-only, mixed, rename, workflow edit = all).
 - Acceptance: test script green; this PR's own run shows the expected jobs; a docs-only PR shows
