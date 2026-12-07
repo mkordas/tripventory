@@ -81,10 +81,11 @@ class FlightCountryImpactService(
                 .map { ImpactCountry(it.geoEntityId, it.name, it.isoAlpha2) }
             val lostIds = beforeVisited - afterVisited.keys
             val lost = lostIds.map { id ->
+                // The cause is reported with its after-state stay: that is the shortened stay the user needs to see.
                 val causes = beforeLandings.values.filter { before ->
                     before.countryId == id && before.counted &&
                         afterLandings.firstOrNull { it.flightId == before.flightId }?.counted != true
-                }
+                }.map { before -> afterLandings.firstOrNull { it.flightId == before.flightId } ?: before }
                 ImpactCountry(id, beforeItems[id]?.name ?: causes.firstOrNull()?.countryName.orEmpty(), beforeItems[id]?.isoAlpha2, causes)
             }
             FlightCountryImpact(
