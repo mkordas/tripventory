@@ -226,6 +226,7 @@ class AddFlightWebE2ETest {
         page.getByText("Flight TV1001 added to your travel log").waitFor()
 
         // Complete the flight and verify flown distance updates in Overview
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Enter actual flight details")).clickCompose()
