@@ -898,6 +898,11 @@ private fun Locator.containsActiveElement(): Boolean =
             block()
         } catch (failure: Throwable) {
             runCatching { page.screenshot(Page.ScreenshotOptions().setFullPage(true).setPath(artifactsDirectory().resolve(currentTestName).resolve("failure.png"))) }
+            // Printed so the CI job log alone shows what was on screen when the test failed.
+            runCatching {
+                println("FAILURE-DIAG [$currentTestName] url=${page.url()}")
+                println("FAILURE-DIAG visible text: " + page.locator("body").innerText().replace('\n', '|').take(1500))
+            }
             throw failure
         }
     }
