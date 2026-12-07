@@ -19,8 +19,48 @@ concurrency:
 env:
   JAVA_VERSION: "21"
 jobs:
+  changes:
+    name: Select jobs for this change
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      jvm: ${{ steps.flags.outputs.jvm }}
+      web: ${{ steps.flags.outputs.web }}
+      android: ${{ steps.flags.outputs.android }}
+      ios: ${{ steps.flags.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Verify path-rule table test
+        run: bash scripts/test-ci-changes.sh
+      - name: Compute job flags
+        id: flags
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          case "$EVENT" in
+            pull_request) bash scripts/ci-changes.sh "$BASE_SHA" ;;
+            # Owner decision 2026-12-07: pushes to main run JVM + web smoke only; Android device and iOS run nightly.
+            push) printf 'jvm=true\nweb=true\nandroid=false\nios=false\n' ;;
+            # schedule and workflow_dispatch keep the full matrix.
+            *) printf 'jvm=true\nweb=true\nandroid=true\nios=true\n' ;;
+          esac | tee -a "$GITHUB_OUTPUT"
+
+  digest:
+    name: Agent context digest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify agent context digest is current
+        run: bash scripts/check-digest.sh
+
   verify-jvm:
     name: JVM, shared and backend
+    needs: [changes]
+    if: needs.changes.outputs.jvm == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -35,8 +75,6 @@ jobs:
           path: ~/.gradle/tripventory-distributions
           key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
       - uses: gradle/actions/setup-gradle@v4
-      - name: Verify agent context digest is current
-        run: bash scripts/check-digest.sh
       - name: Verify pinned Gradle wrapper
         run: ./gradlew --version
       - name: Run JVM verification
@@ -53,6 +91,8 @@ jobs:
 
   verify-android:
     name: Android build and instrumentation
+    needs: [changes]
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -102,6 +142,8 @@ jobs:
 
   verify-ios:
     name: iOS Simulator framework and XCUITest
+    needs: [changes]
+    if: needs.changes.outputs.ios == 'true'
     runs-on: xcode-27
     timeout-minutes: 75
     steps:
@@ -148,6 +190,8 @@ jobs:
 
   build-web-e2e:
     name: Build web E2E bundle
+    needs: [changes]
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -187,7 +231,8 @@ jobs:
 
   verify-browser:
     name: Web E2E (${{ matrix.browser }})
-    needs: [build-web-e2e]
+    needs: [changes, build-web-e2e]
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:

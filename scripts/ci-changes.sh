@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Decides which CI job groups a change can affect.
+#   scripts/ci-changes.sh <base>     reads `git diff --name-only --no-renames <base>...HEAD`
+#   scripts/ci-changes.sh --stdin    reads newline-separated paths from stdin (used by the table test)
+# Prints jvm=, web=, android=, ios= (true|false), one per line, ready for >> "$GITHUB_OUTPUT".
+# Single source of the path rules: docs/architecture/REFACTOR_PLAN.md step 10a. Unknown paths enable everything.
+set -eu
+if [ "${1:-}" = "--stdin" ]; then
+  files="$(cat)"
+elif [ -n "${1:-}" ]; then
+  # --no-renames lists both the old and the new path of a rename, so neither side can hide a change.
+  files="$(git diff --name-only --no-renames "$1"...HEAD)"
+else
+  echo "usage: $0 <base>|--stdin" >&2; exit 2
+fi
+jvm=false; web=false; android=false; ios=false
+all() { jvm=true; web=true; android=true; ios=true; }
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  case "$f" in
+    docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
+    *.gradle.kts|gradle/*|.github/workflows/*|scripts/*) all ;;        # build and CI plumbing
+    shared/*|composeApp/src/commonMain/*) all ;;
+    composeApp/src/androidMain/*|androidApp/*) jvm=true; android=true ;;
+    composeApp/src/iosMain/*|iosApp/*) jvm=true; ios=true ;;
+    composeApp/src/wasmJsMain/*|e2eTest/*|backend/*) jvm=true; web=true ;;
+    *) all ;;                                                           # unknown: fail safe
+  esac
+done <<EOF2
+$files
+EOF2
+printf 'jvm=%s\nweb=%s\nandroid=%s\nios=%s\n' "$jvm" "$web" "$android" "$ios"
