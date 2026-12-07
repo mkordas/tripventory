@@ -2,6 +2,7 @@ package io.tripventory.aviation.application
 
 import io.tripventory.aviation.domain.FlightActivity
 import io.tripventory.aviation.domain.FlightCandidate
+import io.tripventory.aviation.domain.FlightFieldProvenance
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.common.ConflictException
@@ -86,6 +87,9 @@ class ManualFlightService(
             return ManualFlightResult(existing, created = false)
         }
 
+        if (repository.candidateIdUsed(userId, PROVIDER_CODE, candidateId)) {
+            throw ConflictException("This request id was already used for a flight that has since been deleted")
+        }
         val activityId = UUID.randomUUID()
         val conflicts = TimelineValidator.findUnexplainedOverlaps(
             candidate = ActivityInterval(
@@ -106,7 +110,15 @@ class ManualFlightService(
             scheduledDeparture = departure, scheduledArrival = arrival,
             aircraftTypeCode = null, dataQualityLabel = DATA_QUALITY_LABEL
         )
-        return ManualFlightResult(repository.save(FlightActivity(activityId, userId, candidate, command.status, clock.instant())), created = true)
+        // A flight entered as completed already happened, so the times typed are its actual times (manual provenance);
+        // without them a later correction such as adding the aircraft would be refused as "completed without actual times".
+        val completed = command.status == FlightStatus.COMPLETED
+        val activity = FlightActivity(
+            activityId, userId, candidate, command.status, clock.instant(),
+            actualDeparture = departure.takeIf { completed }, actualArrival = arrival.takeIf { completed },
+            provenance = if (completed) FlightFieldProvenance(actualDeparture = "MANUAL_USER", actualArrival = "MANUAL_USER") else FlightFieldProvenance()
+        )
+        return ManualFlightResult(repository.save(activity), created = true)
     }
 
     private fun resolve(moment: ManualFlightMoment, airport: Airport, label: String): FlightTime {

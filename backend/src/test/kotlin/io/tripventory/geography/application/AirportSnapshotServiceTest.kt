@@ -14,11 +14,32 @@ class AirportSnapshotServiceTest {
         latitude = 50.0, longitude = 19.0, lifecycleStatus = "ACTIVE", timeZoneId = timeZoneId
     )
 
-    private fun service(vararg airports: Airport) = AirportSnapshotService(object : AirportCatalog {
+    private var catalogReads = 0
+
+    private fun service(vararg airports: Airport, cacheSeconds: Long = 0) = AirportSnapshotService(object : AirportCatalog {
         override fun findByIataCode(iataCode: String): Airport? = null
         override fun search(query: String, limit: Int, languageTag: String): List<Airport> = emptyList()
-        override fun listIataAirports(): List<Airport> = airports.toList()
-    })
+        override fun listIataAirports(): List<Airport> { catalogReads++; return airports.toList() }
+    }, cacheSeconds)
+
+    @Test
+    fun `a cached snapshot is reused until it is invalidated`() {
+        val s = service(airport("KRK"), cacheSeconds = 60)
+        val first = s.snapshot()
+        val second = s.snapshot()
+        assertEquals(1, catalogReads)
+        assertEquals(first.version, second.version)
+        s.invalidate()
+        s.snapshot()
+        assertEquals(2, catalogReads)
+    }
+
+    @Test
+    fun `without a cache every call reads the catalogue`() {
+        val s = service(airport("KRK"))
+        s.snapshot(); s.snapshot()
+        assertEquals(2, catalogReads)
+    }
 
     @Test
     fun `snapshot is sorted by IATA code and never lists airports without one`() {

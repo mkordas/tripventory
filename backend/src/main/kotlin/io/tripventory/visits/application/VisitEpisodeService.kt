@@ -31,7 +31,7 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
         val (start, end) = VisitDateRange.normalize(command.precision, command.startsOn, command.endsOn)
         require(command.notes == null || command.notes.length <= 2000) { "Visit notes are too long" }
         // Serialize visit creation per user so a stay-group/entity retry cannot race its unique index.
-        timelineLock.lock(userId)
+        timelineLock.lockIfExists(userId)
         entityType(command.geoEntityId)
         val existing = command.stayGroupId?.let { stayGroup ->
             jdbc.query(

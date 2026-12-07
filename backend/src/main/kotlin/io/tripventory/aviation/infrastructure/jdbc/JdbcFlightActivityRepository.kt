@@ -35,6 +35,12 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
         jdbc.query(selectFlights() + " WHERE a.user_id = ? AND f.provider_code = ? AND f.provider_candidate_id = ? AND a.deleted_at IS NULL",
             { rs, _ -> mapFlight(rs) }, userId, providerCode, candidateId).firstOrNull()
 
+    override fun candidateIdUsed(userId: UUID, providerCode: String, candidateId: String): Boolean =
+        jdbc.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM flight_activity WHERE user_id = ? AND provider_code = ? AND provider_candidate_id = ?)",
+            Boolean::class.java, userId, providerCode, candidateId
+        ) ?: false
+
     override fun findActiveTimelineIntervals(userId: UUID): List<ActivityInterval> = jdbc.query(
         """SELECT id, user_id, activity_type, status, occupied_start_at, occupied_end_at
              FROM activity
@@ -91,6 +97,20 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
             flight.scheduledArrival.localDateTime, flight.scheduledArrival.zoneId.id, flight.scheduledArrival.offset.id,
             Timestamp.from(flight.scheduledArrival.instant), flight.aircraftTypeCode, activity.status.name
         )
+        val actualDeparture = activity.actualDeparture
+        val actualArrival = activity.actualArrival
+        if (actualDeparture != null && actualArrival != null) {
+            jdbc.update(
+                """UPDATE flight_activity SET
+                     actual_departure_local = ?, actual_departure_zone = ?, actual_departure_offset = ?, actual_departure_at = ?,
+                     actual_arrival_local = ?, actual_arrival_zone = ?, actual_arrival_offset = ?, actual_arrival_at = ?,
+                     actual_departure_source = ?, actual_arrival_source = ?
+                   WHERE activity_id = ?""".trimIndent(),
+                actualDeparture.localDateTime, actualDeparture.zoneId.id, actualDeparture.offset.id, Timestamp.from(actualDeparture.instant),
+                actualArrival.localDateTime, actualArrival.zoneId.id, actualArrival.offset.id, Timestamp.from(actualArrival.instant),
+                activity.provenance.actualDeparture, activity.provenance.actualArrival, activity.id
+            )
+        }
         return activity
     }
 

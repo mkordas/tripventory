@@ -65,6 +65,30 @@ class ManualFlightServiceTest {
     }
 
     @Test
+    fun `a completed manual flight records its times as actual times with manual provenance, a planned one does not`() {
+        val f = fixture()
+        val completed = f.service.create(userId, command()).activity
+        assertEquals(completed.candidate.scheduledDeparture.instant, completed.actualDeparture?.instant)
+        assertEquals(completed.candidate.scheduledArrival.instant, completed.actualArrival?.instant)
+        assertEquals("MANUAL_USER", completed.provenance.actualDeparture)
+        assertEquals("MANUAL_USER", completed.provenance.actualArrival)
+
+        val planned = f.service.create(userId, command(id = UUID.randomUUID(), dep = ManualFlightMoment("2027-02-20T06:30"), arr = ManualFlightMoment("2027-02-20T08:05"), status = FlightStatus.PLANNED)).activity
+        assertEquals(null, planned.actualDeparture)
+        assertEquals(null, planned.provenance.actualArrival)
+    }
+
+    @Test
+    fun `a request id whose flight was deleted is a conflict, not a database error`() {
+        val f = fixture()
+        val id = UUID.randomUUID()
+        f.repository.deletedCandidateIds += id.toString()
+
+        assertFailsWith<ConflictException> { f.service.create(userId, command(id = id)) }
+        assertTrue(f.repository.saved.isEmpty())
+    }
+
+    @Test
     fun `the same request id returns the stored flight without a second write`() {
         val f = fixture()
         val id = UUID.randomUUID()
@@ -171,6 +195,9 @@ class ManualFlightServiceTest {
     private class FakeRepository(private val intervals: List<ActivityInterval>) : FlightActivityRepository {
         val saved = mutableListOf<FlightActivity>()
         val locked = mutableListOf<UUID>()
+        val deletedCandidateIds = mutableSetOf<String>()
+        override fun candidateIdUsed(userId: UUID, providerCode: String, candidateId: String) =
+            candidateId in deletedCandidateIds || findByProviderCandidate(userId, providerCode, candidateId) != null
         override fun lockUserTimeline(userId: UUID) { locked += userId }
         override fun findByProviderCandidate(userId: UUID, providerCode: String, candidateId: String) =
             saved.firstOrNull { it.userId == userId && it.candidate.providerCode == providerCode && it.candidate.candidateId == candidateId }

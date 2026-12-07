@@ -15,12 +15,19 @@ import java.util.UUID
  * (one entity per IATA code, ACTIVE first), every other airport has its figure cleared, and unchanged rows are not rewritten.
  */
 @Component
-class AirportPassengerReconciler(private val jdbc: JdbcTemplate) {
+class AirportPassengerReconciler(
+    private val jdbc: JdbcTemplate,
+    private val snapshots: io.tripventory.geography.application.AirportSnapshotService
+) {
+    private val log = org.slf4j.LoggerFactory.getLogger(AirportPassengerReconciler::class.java)
+
     @Transactional
     fun reconcile() {
         val text = ClassPathResource("catalogue/airport-passengers.tsv").inputStream.use { String(it.readBytes(), Charsets.UTF_8) }
         val seeded = mutableListOf<UUID>()
-        AirportPassengerCatalog.parse(text).forEach { f ->
+        val figures = AirportPassengerCatalog.parse(text)
+        if (figures.isEmpty()) log.warn("airport-passengers.tsv has no data rows: every airport passenger figure is cleared and the unvisited-airports page stays empty")
+        figures.forEach { f ->
             val id = jdbc.query(
                 """SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
                     WHERE upper(btrim(a.current_iata_code)) = ?
@@ -40,6 +47,7 @@ class AirportPassengerReconciler(private val jdbc: JdbcTemplate) {
                 WHERE annual_passengers IS NOT NULL AND geo_entity_id <> ALL (?::uuid[])""",
             seeded.map { it.toString() }.toTypedArray()
         )
+        snapshots.invalidate()
     }
 }
 

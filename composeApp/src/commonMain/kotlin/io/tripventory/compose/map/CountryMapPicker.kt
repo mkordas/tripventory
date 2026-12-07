@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
 import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.flight.FlightRoute
 
 /**
  * Interactive, 100% offline world atlas rendered with Compose Canvas from bundled
@@ -60,8 +61,10 @@ internal fun CountryMapPicker(
     includeIsoExpanded: Boolean = false,
     includeDisputedOverlays: Boolean = false,
     includedCategoryCodes: Set<String> = emptySet(),
+    flightRoutes: io.tripventory.shared.flight.FlightRouteMap? = null,
     onSelect: (CountryItemDto) -> Unit
 ) {
+    val routePalette = rememberFlightRoutePalette()
     val strings = LocalUiStrings.current
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) {
@@ -86,6 +89,8 @@ internal fun CountryMapPicker(
     var zoom by remember { mutableFloatStateOf(1f) }
     var panX by remember { mutableFloatStateOf(0f) }
     var panY by remember { mutableFloatStateOf(0f) }
+    var tappedRoute by remember(flightRoutes) { mutableStateOf<FlightRoute?>(null) }
+    LaunchedEffect(zoom, panX, panY, selectedCountryId) { tappedRoute = null }
 
     val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -143,7 +148,7 @@ internal fun CountryMapPicker(
                                 panY = (panY + pan.y).coerceIn(-maxPanY, maxPanY)
                             }
                         }
-                        .pointerInput(countries, mapRings, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, zoom, panX, panY) {
+                        .pointerInput(countries, mapRings, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, flightRoutes, zoom, panX, panY) {
                             detectTapGestures { tap ->
                                 val cx = size.width * 0.5f
                                 val cy = size.height * 0.5f
@@ -153,6 +158,10 @@ internal fun CountryMapPicker(
                                 val ny = mapY / size.height
                                 val hitRadius = (10.dp.toPx() / zoom)
                                 val hitRadiusSq = hitRadius * hitRadius
+                                val route = flightRoutes?.let {
+                                    FlightRouteHitTest.nearest(it, mapX, mapY, size.width.toFloat(), size.height.toFloat(), 8.dp.toPx() / zoom)
+                                }
+                                tappedRoute = route
                                 val marker = countries.asSequence()
                                     .filter {
                                         WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
@@ -234,6 +243,9 @@ internal fun CountryMapPicker(
                             drawPath(projected.path, border, style = Stroke(width = if (isSelected) selectedStroke else baseStroke))
                         }
 
+                        // Optional flight arcs, drawn above the land and below the tap-assist markers
+                        flightRoutes?.let { drawFlightRoutes(it, routePalette, invZoom) }
+
                         // Small islands and micro-territories receive tap-assist markers that stay crisp when zoomed
                         countries.filter {
                             WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
@@ -256,6 +268,11 @@ internal fun CountryMapPicker(
                             drawCircle(markerOutline, radius = radius + 0.8.dp.toPx() * invZoom, center = point, style = Stroke(width = 0.8.dp.toPx() * invZoom))
                         }
                     }
+                }
+
+                val popupRoute = tappedRoute
+                if (popupRoute != null && flightRoutes != null) {
+                    FlightRoutePopup(popupRoute, flightRoutes, onDismiss = { tappedRoute = null }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp))
                 }
 
                 // Compact overlay zoom controls for both touch and mouse/desktop/web users
@@ -325,16 +342,16 @@ private fun MapLegendDot(color: Color, label: String, borderColor: Color? = null
     }
 }
 
-private data class ProjectedRing(val countryKey: String, val path: Path)
-private data class ProjectedParallel(val isEquator: Boolean, val start: Offset, val end: Offset)
-private data class ProjectedAtlas(
+internal data class ProjectedRing(val countryKey: String, val path: Path)
+internal data class ProjectedParallel(val isEquator: Boolean, val start: Offset, val end: Offset)
+internal data class ProjectedAtlas(
     val globePath: Path,
     val parallels: List<ProjectedParallel>,
     val meridians: List<Path>,
     val rings: List<ProjectedRing>
 )
 
-private fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float): ProjectedAtlas {
+internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float): ProjectedAtlas {
     val globePath = Path().apply {
         var lat = 90
         while (lat >= -90) {
