@@ -66,11 +66,20 @@ fun TravelDataPanel(
     countryPrefsVersion: Int = 0,
     onOpenRoadTrips: (() -> Unit)? = null,
     onOpenFlights: (() -> Unit)? = null,
+    onOpenFlight: ((String) -> Unit)? = null,
+    /** Address of the shown section (`countries`, `visits`, `collections`, `import`); null means the first. */
+    section: String? = null,
+    onSectionChanged: ((String) -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
-    var selectedSection by remember(accountNamespace) { mutableStateOf(PlacesSection.COUNTRIES) }
-    var openedSections by remember(accountNamespace) { mutableStateOf(setOf(PlacesSection.COUNTRIES)) }
+    val routedSection = PlacesSection.entries.firstOrNull { it.name.lowercase() == section } ?: PlacesSection.COUNTRIES
+    var selectedSection by remember(accountNamespace) { mutableStateOf(routedSection) }
+    var openedSections by remember(accountNamespace) { mutableStateOf(setOf(PlacesSection.COUNTRIES, routedSection)) }
+    androidx.compose.runtime.LaunchedEffect(routedSection) {
+        // Back/Forward or a pasted link changes the address: follow it.
+        if (selectedSection != routedSection) { openedSections = openedSections + routedSection; selectedSection = routedSection }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         androidx.compose.material3.ScrollableTabRow(
             selectedTabIndex = selectedSection.ordinal,
@@ -84,6 +93,7 @@ fun TravelDataPanel(
                     onClick = {
                         openedSections = openedSections + section
                         selectedSection = section
+                        onSectionChanged?.invoke(section.name.lowercase())
                     },
                     text = {
                         Text(
@@ -113,6 +123,7 @@ fun TravelDataPanel(
                                 countryPrefsVersion = countryPrefsVersion,
                                 onOpenRoadTrips = onOpenRoadTrips,
                                 onOpenFlights = onOpenFlights,
+                                onOpenFlight = onOpenFlight,
                                 active = section == selectedSection
                             ) { refreshOfflineQueue() }
                             PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, refreshOfflineQueue)

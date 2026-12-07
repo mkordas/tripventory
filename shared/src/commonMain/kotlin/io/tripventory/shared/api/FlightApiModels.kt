@@ -55,6 +55,10 @@ data class ManualFlightDto(
 @Serializable
 data class ManualFlightRequestDto(val clientMutationId: String, val flight: ManualFlightDto)
 
+/** Looks a flight up by its number on a local departure date (`YYYY-MM-DD`). */
+@Serializable
+data class FlightNumberSearchRequest(val flightNumber: String, val departureDate: String)
+
 @Serializable
 data class FlightSearchRequest(
     val originIata: String,
@@ -241,8 +245,13 @@ data class CountryItemDto(
     val mapLongitude: Double? = null,
     val categoryCodes: List<String> = emptyList(),
     val visited: Boolean = false,
-    val lastVisitedOn: String? = null
-)
+    val lastVisitedOn: String? = null,
+    /** Switching any of these categories on removes this entry from the list (England etc. replace the United Kingdom). */
+    val replacedByCategories: List<String> = emptyList()
+) {
+    /** Whether this entry belongs to the list when [included] categories are on. */
+    fun counts(included: Set<String>): Boolean = categoryCodes.any(included::contains) && replacedByCategories.none(included::contains)
+}
 
 @Serializable
 data class CountryProgressDto(
@@ -565,4 +574,77 @@ data class TopSightsProgressDto(
     val collectionCode: String,
     val totalCount: Int,
     val visitedGeoEntityIds: List<String>
+)
+
+/** One completed landing and whether its country counts (stay reaches the transit limit, or the user overrode it). */
+@Serializable
+data class FlightLandingDto(
+    val flightId: String,
+    val flightNumber: String,
+    val originIata: String? = null,
+    val destinationIata: String? = null,
+    val countryId: String,
+    val countryName: String,
+    val countryIsoAlpha2: String? = null,
+    val arrivedOn: String,
+    val stayMinutes: Long? = null,
+    val counted: Boolean,
+    /** COUNT or TRANSIT when the user overrode the rule for this landing. */
+    val overrideMode: String? = null,
+    /** The user's transit limit that applied to this decision, in minutes. */
+    val transitThresholdMinutes: Int = 360
+)
+
+/** Why a country counts. No flights means trips or a manual mark count it. */
+@Serializable
+data class CountryFlightReasonsDto(
+    val countryId: String,
+    val flights: List<FlightLandingDto> = emptyList(),
+    val otherSources: Boolean = false
+)
+
+@Serializable
+data class ImpactCountryDto(
+    val countryId: String,
+    val name: String,
+    val isoAlpha2: String? = null,
+    val causes: List<FlightLandingDto> = emptyList()
+)
+
+/** Dry-run result of adding a flight: countries it would add and countries it would stop counting. Nothing is saved. */
+@Serializable
+data class FlightCountryImpactDto(
+    val transitThresholdMinutes: Int,
+    val gained: List<ImpactCountryDto> = emptyList(),
+    val lost: List<ImpactCountryDto> = emptyList(),
+    val newFlightStayMinutes: Long? = null,
+    val newFlightCounted: Boolean? = null,
+    val newFlightCountryName: String? = null,
+    /** Why the flight could not be added (overlap, bad times); the lists are then empty. */
+    val problem: String? = null
+)
+
+@Serializable
+data class FlightBookingDto(val bookingCode: String? = null)
+
+@Serializable
+data class FlightStayOverrideRequestDto(val mode: String)
+
+@Serializable
+data class OverviewStatsCountryDto(val isoAlpha2: String? = null, val name: String, val flagEmoji: String? = null)
+
+/** Figures under the Overview map; [year] null means all time. */
+@Serializable
+data class OverviewStatsDto(
+    val year: Int? = null,
+    val availableYears: List<Int> = emptyList(),
+    val visitedCountries: Int = 0,
+    val totalCountries: Int = 0,
+    val worldPercent: Double = 0.0,
+    val countries: List<OverviewStatsCountryDto> = emptyList(),
+    val flights: Int = 0,
+    val distanceKm: Double = 0.0,
+    val airports: Int = 0,
+    val minutesInAir: Long = 0,
+    val airlines: Int = 0
 )

@@ -76,7 +76,7 @@ internal fun DatePickerField(
             initialSelectedDateMillis = selectedMillis,
             initialDisplayedMonthMillis = selectedMillis
         )
-        DatePickerDialog(
+        androidx.compose.foundation.text.selection.DisableSelection { DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
                 TextButton(onClick = {
@@ -90,6 +90,6 @@ internal fun DatePickerField(
             dismissButton = { TextButton(onClick = { open = false }) { Text(strings.text(UiText.COMMON_CANCEL)) } }
         ) {
             DatePicker(state = pickerState)
-        }
+        } }
     }
 }

@@ -49,6 +49,14 @@ class FlightController(
         return flightSearch.search(criteria).map { it.toResponse() }
     }
 
+    /** Finds the legs of a flight number on a date, e.g. LH1363 on 2027-06-15, from the real schedule source. */
+    @PostMapping("/search-by-number")
+    fun searchByNumber(@Valid @RequestBody request: FlightNumberSearchRequest): List<FlightCandidateResponse> {
+        val date = runCatching { LocalDate.parse(request.departureDate) }
+            .getOrElse { throw IllegalArgumentException("Departure date is not a valid calendar date") }
+        return flightSearch.searchByNumber(request.flightNumber, date).map { it.toResponse() }
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun select(@Valid @RequestBody request: SelectFlightRequest): FlightActivityResponse =
@@ -82,6 +90,15 @@ data class FlightSearchRequest(
     @field:NotBlank
     @field:Pattern(regexp = "(?i)[a-z0-9]{3}", message = "Destination must be a three-character IATA code")
     val destinationIata: String,
+    @field:NotBlank
+    @field:Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}", message = "Departure date must use YYYY-MM-DD")
+    val departureDate: String
+)
+
+data class FlightNumberSearchRequest(
+    @field:NotBlank
+    @field:Pattern(regexp = "(?i)\\s*[a-z0-9]{2}\\s?[0-9]{1,4}[a-z]?\\s*", message = "Flight number must be an airline code followed by digits")
+    val flightNumber: String,
     @field:NotBlank
     @field:Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}", message = "Departure date must use YYYY-MM-DD")
     val departureDate: String

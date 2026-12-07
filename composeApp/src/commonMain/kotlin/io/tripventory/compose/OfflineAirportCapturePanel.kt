@@ -44,7 +44,8 @@ internal fun OfflineAirportCapturePanel(
     catalogue: AirportOfflineCatalogue,
     notice: String?,
     onSaveFlight: (ManualFlightDto) -> Unit,
-    onSaveAirportVisit: (AirportSnapshotEntryDto, String) -> Unit
+    onSaveAirportVisit: (AirportSnapshotEntryDto, String) -> Unit,
+    api: FlightApi? = null
 ) {
     val strings = LocalUiStrings.current
     var available by remember(catalogue) { mutableStateOf<Boolean?>(null) }
@@ -65,7 +66,7 @@ internal fun OfflineAirportCapturePanel(
             Text(strings.text(UiText.MF_INTRO), style = MaterialTheme.typography.bodyMedium)
             notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("offline-capture-notice")) }
             if (available == true) {
-                ManualFlightForm(catalogue, onSaveFlight)
+                ManualFlightForm(catalogue, onSaveFlight, api)
                 AirportVisitForm(catalogue, onSaveAirportVisit)
             } else {
                 Text(strings.text(UiText.MF_NO_CATALOGUE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -75,7 +76,7 @@ internal fun OfflineAirportCapturePanel(
 }
 
 @Composable
-private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (ManualFlightDto) -> Unit) {
+private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (ManualFlightDto) -> Unit, api: FlightApi?) {
     val strings = LocalUiStrings.current
     var number by remember { mutableStateOf("") }
     var origin by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
@@ -119,6 +120,7 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("manual-flight-status")
             )
         }
+        if (plan is ManualFlightPlan.Ready && api != null) FlightCountryImpactCard(plan.flight, api, strings)
         if (showProblems) {
             problems.forEach { problem ->
                 Text(

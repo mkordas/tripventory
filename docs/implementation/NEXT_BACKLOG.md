@@ -482,5 +482,47 @@ See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [BUILD_VERIFICATION.md
 - **Marking a country by hand** (map tap or search) is a profile mode, **off by default**; the server refuses a manual country visit (409) until it is switched on. When on, dates are optional behind a small "+ date" control. Existing manual visits keep counting.
 - Schema V29: `user_country_counting_options.transit_threshold_minutes` / `allow_manual_country_marking`, `road_trip_city_stop.is_transit`. Settings travel with the country preferences (offline outbox `COUNTRY_PREFERENCES_UPDATE`).
 - Local demo data (`catalogue/local-demo`) includes the corner cases: exact-limit and just-under layovers, Aruba, Saba, Sint Maarten, Curaçao, Bonaire, Transnistria, microstates, a transit Liechtenstein pass-through, a planned flight that does not count yet, and mostly undated by-hand marks.
-- Known limits: the client does not yet preview which countries a queued offline flight will add; derived countries have no per-country explanation ("counted because of flight X") yet.
+- Known limits: superseded by TV-101 (per-country explanation and the add-flight preview now exist; a preview of a *queued offline* flight still needs a connection).
 
+### TV-101 - Why a country counts, flight-add preview, override, routed screens and flight page
+**IMPLEMENTED (BACKEND SQL AND BROWSER FLOWS VERIFIED ONLY IN CI).** Owner request (2026-12-07):
+- **Explanation.** `GET /api/v1/countries/flight-reasons` lists, per visited country, the landings that count it; the country card shows "Counted because of flight LX1328 (KRK → ZRH)" (first three, "+N more", each opens the flight). A country with no counted flight is counted by a trip or by hand.
+- **Preview of a flight being added.** `POST /api/v1/flights/country-impact` (same body as `/flights/manual`) runs the real manual-flight create inside a transaction that is always rolled back and returns the countries the flight would **add** and **remove** (a new onward flight can shorten a stay below the transit limit), the causing landings with their stay, and whether the new landing itself is only a connection. A flight that cannot be added returns the same reason as the add would (`problem`) instead of an error. Losses are never silent: the add form shows each with its cause.
+- **Transit is always overridable.** `PUT /api/v1/flights/{id}/country-stay` (`COUNT`, `TRANSIT`, `AUTO`) stores a per-landing override (V30 `flight_country_stay_override`); it wins over the transit limit in every count. The add form offers "Keep counting <country>" (sets `COUNT` on the causing landings, then re-previews); the flight page offers count / transit / use-my-limit. `GET /api/v1/flights/{id}/country-stay` returns the landing, its stay, the limit used and the override.
+- **Routes.** Overview is the default screen. Every screen has a URL fragment that survives refresh, Back/Forward and pasted links: `#/overview`, `#/flights`, `#/flights/<id>`, `#/trips`, `#/places[/countries|visits|collections|import]`. Fragments (not path URLs) because the static web hosts have no server-side fallback; native hosts keep the route in memory.
+- **Flight list and page.** The list item shows date, flight number, a curved status pill (ARRIVED, SCHEDULED, CANCELLED, DIVERTED), IATA codes, city names and local times only. A tap opens the flight page: zoomed route map, "scheduled in N days", airline (offline carrier-code catalogue), booking code (V30 `flight_booking_detail`, `GET/PUT /flights/{id}/booking`), full time-zone change (zones, UTC offsets, "no time change" / clocks ahead or behind), aircraft type and registration, weather now at both airports (Open-Meteo, only on tap, only airport coordinates sent), country-count explanation with override, scheduled-versus-actual details and editor, share as text (selectable dialog, copy), add to calendar (RFC 5545 download, web), and remove flight. The per-flight change-history button was removed (obsolete).
+- **Remove flight** (`DELETE /api/v1/flights/{id}`) is a soft delete with the same semantics as road trips (`activity.status = SOFT_DELETED`, `deleted_at`); the flight leaves lists, statistics, overlap checks and country counts. No new deletion semantics were introduced; the owner asked for the button.
+- Known limits: calendar export and clipboard copy work on the web only (Android/iOS show the text; native share sheet and `.ics` hand-off are follow-ups); the preview needs a connection and covers manual flights (provider-candidate selection creates a planned flight and is not previewed yet); weather needs a connection; a country counted only by a trip or by hand shows a generic reason.
+
+### TV-102 - De facto groups, UK replacement, full rule lists and selectable text
+
+- Settings list the de facto section right after UN observers: Kosovo first, then Northern Cyprus, Abkhazia + South Ossetia (one switch), Taiwan, Transnistria and Somaliland, each toggled independently (V31 categories `DE_FACTO_*`; the old umbrella `DE_FACTO_ENTITY` stays in the database for compatibility but is hidden).
+- A category may *replace* entities (`country_category_replacement`, V31): switching on the UK constituent countries adds England, Scotland, Wales and Northern Ireland and removes the United Kingdom, so the net is +3 and the UI states it. Every added and removed country is listed, not a sample.
+- Known limit: while the constituents are on, a flight landing in GB counts nothing, because an airport cannot tell which constituent it belongs to.
+- All web screens allow mouse text selection (`SelectionContainer` around the main list; dropdown menus opt out so clicks work).
+
+### TV-103 - Overview figures under the map
+
+- `GET /api/v1/dashboard/overview-stats?year=&timeZone=` returns share of the world visited, visited countries (with flags), flown flights, great-circle distance, distinct airports, time in the air and distinct airlines. All time by default; a year chip narrows every figure to that calendar year (year of effective departure in the caller's time zone).
+- Flown = COMPLETED or DIVERTED, not deleted. Airlines = distinct operating carrier, else marketing carrier, else the flight-number prefix. Time in the air = effective arrival minus effective departure.
+- Countries follow the user's counting rules: all time uses the visited list; a single year uses only countries whose counted landing was in that year (road-trip countries are not yet attributed to a year). The percentage is visited over the countries in the user's current counting set.
+- The last answer per year is cached for offline use.
+
+### TV-104 - Add a flight by flight number
+
+- The first Add Flight box accepts an origin airport or a flight number (two letters/digits, two to four digits, optional letter: `LH1363`, `DS 1283`). Airports, cities and IATA codes keep the airport flow and show the destination box; a flight number hides it and lists the legs that number flies on the chosen local departure date, each addable as a planned flight through the existing candidate selection.
+- `POST /api/v1/flights/search-by-number` `{flightNumber, departureDate}` queries the configured real schedule source (AeroDataBox `GET /flights/number/{number}/{date}?dateLocalRole=Departure`; every local/UTC pair is validated against the airport's IANA zone, legs with airports outside the catalogue are skipped). With no provider configured it answers 503 and never invents a flight; the local profile uses the synthetic demo fixture only.
+- Known limits: needs the provider enabled with a licensed key (TV-022/TV-042) and a connection; the offline path still only supports manual entry; codeshare numbers return what the provider returns.
+
+### TV-105 - One clean Overview: unified travel card and interactive map
+
+- The Overview holds one travel card instead of repeated widgets: figures (world %, countries + flags, flights flown, distance, airports, time in the air, airlines; all time or one year), the world map with every flown route, then the monthly activity and the neutral transport invitation. The separate visited-countries, air-statistics and offline-sync widgets and the map captions were removed; nothing is shown twice.
+- The map is fully interactive: the mouse wheel zooms while hovering (no click needed, point under the cursor stays fixed), pinch/drag as before. Selecting a country shows a small panel; with manual country marking off it links to Settings to unlock it, with it on a country can be marked visited directly from the Overview.
+- Large numbers are grouped by locale (`12,345` en, `12.345` de/es/it, no-break space elsewhere).
+- Known limits: wheel zoom is applied to the country map; the single-flight route maps keep their current gestures.
+
+### TV-106 - Weather without a tap; calendar and copy on every platform
+
+- Current weather from Open-Meteo loads by itself on the flight page (both airports) and on the airport page; only the airport's public coordinates are sent and nothing is stored. The "show weather" button is gone.
+- "Add to calendar" hands the `.ics` file to the platform: a download on the web, the system share sheet on Android (FileProvider, cache only) and iOS (`UIActivityViewController`). Copying flight text uses the browser clipboard (with a fallback for non-secure pages) and the Compose clipboard on Android/iOS.
+- Known limits: the Android and iOS paths are compiled in CI but not exercised by a device test yet; weather needs a connection and says so when offline.

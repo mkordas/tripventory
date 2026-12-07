@@ -213,3 +213,9 @@ Country-category tests must cover independent user toggles and per-category prog
 ## Dashboard summary API
 
 `DashboardSummaryServiceTest` covers composition rules without a database (empty history, year/timezone boundary, lifecycle states, missing coordinates, invalid input). The PostGIS-backed `FlightApiIntegrationTest` verifies account isolation, planned/cancelled/unconfirmed/diverted/soft-deleted handling, UTC vs IANA year boundaries, visited places/countries (airport visits excluded), retrospective and GPS road trips, and 400s. `ProductionOidcSecurityIntegrationTest` verifies 401s, account isolation and strict CORS preflight for the endpoint. See [Dashboard summary API](../api/DASHBOARD_SUMMARY.md).
+
+## Web E2E cadence
+
+- Every pull request and push runs the `@Tag("smoke")` Playwright tests on Chromium only (app loads, Overview and its addresses, one add-flight-by-number flow). Keep that set small and stable.
+- The full Playwright suite (every test on Chromium, `cross-browser` tests on Firefox and WebKit) runs nightly (`schedule`), on manual dispatch (`full_e2e`, default on) and must be green before a release.
+- New e2e tests are not tagged `smoke` unless they are stable and cover a release-critical path.

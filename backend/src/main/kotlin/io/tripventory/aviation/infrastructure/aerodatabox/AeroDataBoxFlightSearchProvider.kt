@@ -125,6 +125,42 @@ class AeroDataBoxFlightSearchProvider(
         }
     }
 
+    /** `GET /flights/number/{number}/{date}`: every leg of the flight number whose local departure date is [date]. */
+    override fun searchByNumber(flightNumber: String, date: java.time.LocalDate): List<FlightCandidate> {
+        val started = System.nanoTime()
+        return try {
+            val response = withResilience {
+                client.get()
+                    .uri { builder ->
+                        builder.path("/flights/number/{number}/{date}")
+                            .queryParam("dateLocalRole", "Departure")
+                            .queryParam("withAircraftImage", false)
+                            .queryParam("withLocation", false)
+                            .build(flightNumber, date.toString())
+                    }
+                    .retrieve()
+                    .body(JsonNode::class.java)
+            }
+            val items = response?.takeIf(JsonNode::isArray) ?: response?.path("items")?.takeIf(JsonNode::isArray)
+            val mapped = items?.mapNotNull { item ->
+                val originCode = text(item.path("departure").path("airport"), "iata") ?: return@mapNotNull null
+                val destinationCode = text(item.path("arrival").path("airport"), "iata") ?: return@mapNotNull null
+                val originZone = runCatching { airports.requireByIataCode(originCode) }.getOrNull()?.timeZoneId?.let(ZoneId::of) ?: return@mapNotNull null
+                val destinationZone = runCatching { airports.requireByIataCode(destinationCode) }.getOrNull()?.timeZoneId?.let(ZoneId::of) ?: return@mapNotNull null
+                mapFlight(item, FlightSearchCriteria(originCode, destinationCode, date), originZone, destinationZone)
+            }.orEmpty()
+            metrics.counter("tripventory.flight.provider.results", "provider", providerCode).increment(mapped.size.toDouble())
+            mapped
+        } catch (error: ServiceUnavailableException) {
+            throw error
+        } catch (error: Exception) {
+            throw ServiceUnavailableException("Flight schedule provider is temporarily unavailable")
+        } finally {
+            metrics.timer("tripventory.flight.provider.search", "provider", providerCode)
+                .record(Duration.ofNanos(System.nanoTime() - started))
+        }
+    }
+
     override fun resolve(candidateId: String): FlightCandidate? {
         val decoded = runCatching { String(Base64.getUrlDecoder().decode(candidateId)) }.getOrNull() ?: return null
         val parts = decoded.split('|')
@@ -141,7 +177,7 @@ class AeroDataBoxFlightSearchProvider(
         originZone: ZoneId,
         destinationZone: ZoneId
     ): FlightCandidate? {
-        val number = text(item, "number") ?: return null
+        val number = text(item, "number")?.filterNot(Char::isWhitespace) ?: return null
         val departure = item.path("departure")
         val arrival = item.path("arrival")
         val destinationCode = text(arrival.path("airport"), "iata") ?: text(item.path("arrival"), "iata") ?: return null

@@ -23,8 +23,10 @@ class AddFlightScreenSmokeTest {
 
     @Test
     fun addFlightScreenAndAccessibleFieldsAreVisible() {
+        // The route is kept in memory for the whole test process, so every test selects its own screen first.
+        composeRule.onNodeWithTag("navigation-flights").performClick()
         composeRule.onNodeWithText("Add a flight").assertIsDisplayed()
-        composeRule.onNodeWithText("Origin airport").fetchSemanticsNode()
+        composeRule.onNodeWithText("Origin airport", substring = true).fetchSemanticsNode()
         composeRule.onNodeWithText("Departure date").fetchSemanticsNode()
         composeRule.onNodeWithTag("origin-airport-field").performTextInput("KRK")
         composeRule.onNodeWithText("Destination airport").fetchSemanticsNode()
@@ -52,6 +54,7 @@ class AddFlightScreenSmokeTest {
 
     @Test
     fun originFieldAcceptsTextWithoutCrashingTheHost() {
+        composeRule.onNodeWithTag("navigation-flights").performClick()
         composeRule.onNodeWithTag("origin-airport-field").performTextInput("KRK")
         composeRule.onNodeWithText("KRK").fetchSemanticsNode()
     }

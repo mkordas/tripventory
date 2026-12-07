@@ -63,6 +63,10 @@ class UiStringsTest {
         assertEquals("800.4", UiStrings(UiLanguages.fromTag("en")).decimal(800.426889))
         assertEquals("800,4", UiStrings(UiLanguages.fromTag("pl")).decimal(800.426889))
         assertEquals("-0.4", UiStrings(UiLanguages.fromTag("en")).decimal(-0.42))
+        assertEquals("12,345.6", UiStrings(UiLanguages.fromTag("en")).decimal(12345.6))
+        assertEquals("12.345", UiStrings(UiLanguages.fromTag("de")).integer(12345L))
+        assertEquals("1,234,567", UiStrings(UiLanguages.fromTag("en")).integer(1234567L))
+        assertEquals("12\u00A0345", UiStrings(UiLanguages.fromTag("pl")).integer(12345L))
         assertTrue(UiStrings(UiLanguages.fromTag("en")).date("not-a-date") == "not-a-date")
     }
 
@@ -98,7 +102,7 @@ class UiStringsTest {
         val english = UiStrings(UiLanguages.fromTag("en"))
         assertEquals("Collect the world.", english.text(UiText.APP_TAGLINE))
         assertEquals("Add a flight", english.text(UiText.FLIGHT_ADD))
-        assertEquals("Origin airport", english.text(UiText.ORIGIN_AIRPORT))
+        assertEquals("Origin airport or flight number", english.text(UiText.ORIGIN_AIRPORT))
         assertEquals("Destination airport", english.text(UiText.DESTINATION_AIRPORT))
         assertEquals("Search city, airport or IATA code", english.text(UiText.AIRPORT_SEARCH))
         assertEquals("Departure date", english.text(UiText.DEPARTURE_DATE))

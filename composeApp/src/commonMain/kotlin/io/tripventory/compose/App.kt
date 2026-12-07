@@ -68,7 +68,9 @@ import io.tripventory.shared.api.AirportDto
 import io.tripventory.shared.api.DashboardSummaryDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
+import io.tripventory.shared.api.FlightNumberSearchRequest
 import io.tripventory.shared.api.FlightSearchRequest
+import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.api.FlightStatisticsDto
 import io.tripventory.shared.api.SelectFlightRequest
 import io.tripventory.shared.api.FlightCorrectionRequestDto
@@ -97,6 +99,9 @@ import io.tripventory.shared.domain.FlightStatisticsEvent
 import io.tripventory.shared.domain.FlightStatisticsReducer
 import io.tripventory.shared.domain.FlightStatisticsUiState
 import io.tripventory.shared.domain.FlightTimelineEvent
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.domain.FlightTimelineFilter
 import io.tripventory.shared.domain.FlightTimelineReducer
 import io.tripventory.shared.domain.FlightTimelineUiState
@@ -112,6 +117,20 @@ private enum class AppDestination(val labelKey: String) {
     FLIGHTS(UiText.NAV_FLIGHTS),
     ROAD_TRIPS(UiText.NAV_ROAD_TRIPS),
     PLACES(UiText.NAV_PLACES);
+}
+
+private fun AppDestination.route(): AppRoute = when (this) {
+    AppDestination.OVERVIEW -> AppRoute.Overview
+    AppDestination.FLIGHTS -> AppRoute.Flights
+    AppDestination.ROAD_TRIPS -> AppRoute.RoadTrips
+    AppDestination.PLACES -> AppRoute.Places()
+}
+
+private fun AppRoute.destination(): AppDestination = when (this) {
+    AppRoute.Overview -> AppDestination.OVERVIEW
+    AppRoute.Flights, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
+    AppRoute.RoadTrips -> AppDestination.ROAD_TRIPS
+    is AppRoute.Places -> AppDestination.PLACES
 }
 
 @Composable
@@ -284,7 +303,26 @@ fun App(
     }
     var selectedRecapYear by remember { mutableStateOf<Int?>(null) }
     var flightTimelineState by remember { mutableStateOf(FlightTimelineUiState(loading = true)) }
-    var selectedDestination by remember { mutableStateOf(AppDestination.FLIGHTS) }
+    var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
+    val selectedDestination = route.destination()
+    fun navigate(target: AppRoute) {
+        route = target
+        platformSetRouteHash(AppRoutes.toHash(target))
+    }
+    fun navigateTo(destination: AppDestination) = navigate(destination.route())
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        // The address bar is the source of truth, so Back/Forward, a pasted link and a refresh all land on the same screen.
+        if (platformRouteHash().isBlank()) platformSetRouteHash(AppRoutes.toHash(route))
+        while (true) {
+            delay(250)
+            val current = AppRoutes.parse(platformRouteHash())
+            if (current != route) route = current
+        }
+    }
+    val airportsByIata by androidx.compose.runtime.produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, pendingMutations.size, selectedDestination == AppDestination.FLIGHTS) {
+        if (selectedDestination == AppDestination.FLIGHTS) value = runCatching { airportCatalogue.all().associateBy { it.iataCode } }.getOrDefault(emptyMap())
+    }
+    val weatherSource = remember { OpenMeteoWeatherSource() }
     var originSearchJob by remember { mutableStateOf<Job?>(null) }
     var destinationSearchJob by remember { mutableStateOf<Job?>(null) }
     var flightSearchJob by remember { mutableStateOf<Job?>(null) }
@@ -385,9 +423,23 @@ fun App(
             }
     }
 
+    fun searchByNumber() {
+        flightSearchJob?.cancel()
+        val number = state.originInput
+        if (state.departureDate.isBlank()) return // the number is looked up as soon as a date is chosen
+        dispatch(SearchStarted)
+        flightSearchJob = scope.launch {
+            delay(300)
+            runCatching { activeFlightApi.searchFlightsByNumber(FlightNumberSearchRequest(FlightNumberInput.normalize(number), state.departureDate)) }
+                .onSuccess { found -> if (state.originInput == number) dispatch(SearchCompleted(found.map { it.toOption(strings) })) }
+                .onFailure { if (it !is kotlinx.coroutines.CancellationException) dispatch(SearchFailed(strings.text(UiText.GENERIC_ERROR))) }
+        }
+    }
+
     fun searchAirports(query: String, origin: Boolean) {
         val normalized = query.trim()
         if (origin) originSearchJob?.cancel() else destinationSearchJob?.cancel()
+        if (origin && FlightNumberInput.isFlightNumber(normalized)) { searchByNumber(); return }
         if (normalized.length < 2) return
         val job = scope.launch {
             delay(220) // Debounce keystrokes; the server remains the source of truth.
@@ -589,12 +641,9 @@ fun App(
         flightTimelineState = FlightTimelineReducer.reduce(flightTimelineState, FlightTimelineEvent.AccountReset)
         pendingMutations = emptyList()
         syncMessage = null
-        loadMyFlights()
-        loadDashboardSummary(yearOverride = null)
-        loadFlightStatistics(yearOverride = null)
-        loadFlightTimeline()
-        refreshPendingMutations()
-        syncPendingMutations()
+        // Independent requests run side by side; the Overview and Flights screens load their own extras when opened.
+        launch { loadMyFlights() }
+        launch { refreshPendingMutations(); syncPendingMutations() }
     }
 
     androidx.compose.runtime.LaunchedEffect(state.selectedOrigin, state.selectedDestination, state.departureDate) {
@@ -607,9 +656,13 @@ fun App(
     androidx.compose.runtime.LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
 
     androidx.compose.runtime.LaunchedEffect(selectedDestination, activeFlightApi, accountNamespace) {
-        if (selectedDestination == AppDestination.OVERVIEW) {
-            loadDashboardSummary()
-            loadFlightStatistics()
+        when (selectedDestination) {
+            AppDestination.OVERVIEW -> {
+                launch { loadDashboardSummary() }
+                launch { loadFlightStatistics() }
+            }
+            AppDestination.FLIGHTS -> loadFlightTimeline()
+            else -> Unit
         }
     }
 
@@ -635,7 +688,7 @@ fun App(
                             AppDestination.entries.forEach { destination ->
                                 NavigationRailItem(
                                     selected = selectedDestination == destination,
-                                    onClick = { selectedDestination = destination },
+                                    onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
                                     label = { Text(strings.text(destination.labelKey)) },
                                     alwaysShowLabel = true,
@@ -655,7 +708,7 @@ fun App(
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            LazyColumn(
+            androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = 1040.dp).fillMaxSize().testTag("main-scroll-list"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
@@ -700,46 +753,54 @@ fun App(
                 }
                 if (selectedDestination == AppDestination.OVERVIEW) {
                     item {
+                        OverviewTravelCard(
+                            api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
+                            accountNamespace = accountNamespace, year = selectedRecapYear,
+                            onYearSelected = { year ->
+                                selectedRecapYear = year
+                                scope.launch { loadFlightStatistics(yearOverride = year); loadDashboardSummary(yearOverride = year) }
+                            },
+                            onOpenSettings = { showOptionsDialog = true },
+                            refreshKey = state.savedFlights.size + pendingMutations.size
+                        )
+                    }
+                    item {
                         DashboardOverviewPanel(
                             dashboardState = dashboardState,
                             flightStatsState = flightStatsState,
                             selectedRecapYear = selectedRecapYear,
-                            pendingMutations = pendingMutations,
-                            syncMessage = syncMessage,
                             strings = strings,
                             onRetryDashboard = { scope.launch { loadDashboardSummary() } },
-                            onRetryFlightStats = { scope.launch { loadFlightStatistics() } },
-                            onSelectRecapYear = { year ->
-                                selectedRecapYear = year
-                                scope.launch {
-                                    loadFlightStatistics(yearOverride = year)
-                                    loadDashboardSummary(yearOverride = year)
-                                }
-                            },
-                            onOpenPlaces = { selectedDestination = AppDestination.PLACES },
-                            onOpenFlights = { selectedDestination = AppDestination.FLIGHTS },
-                            onOpenTransport = { selectedDestination = AppDestination.ROAD_TRIPS },
-                            onSyncNow = ::syncPendingMutations,
-                            onDiscardMutation = { mutationId ->
-                                scope.launch {
-                                    offlineOutbox.discard(mutationId)
-                                    refreshPendingMutations()
-                                }
-                            }
+                            onSelectRecapYear = {},
+                            onOpenPlaces = { navigateTo(AppDestination.PLACES) },
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                            onOpenTransport = { navigateTo(AppDestination.ROAD_TRIPS) }
                         )
                     }
-                    item { GlobalTravelMapCard(activeTravelDataApi, airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
+                    item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }
+                }
+                (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
-                        HomeWorldCollections(
-                            api = activeTravelDataApi,
-                            languageTag = activeLanguageTag,
-                            accountNamespace = accountNamespace
+                        FlightDetailPage(
+                            flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
+                            airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
+                            onBack = { navigate(AppRoute.Flights) },
+                            onComplete = ::saveFlightCorrection, onCancel = ::cancelFlight,
+                            onRemoved = {
+                                navigate(AppRoute.Flights)
+                                scope.launch { loadMyFlights(); loadDashboardSummary(); loadFlightStatistics(); loadFlightTimeline() }
+                            },
+                            onCountriesChanged = { scope.launch { loadDashboardSummary() } }
                         )
                     }
                 }
-                if (selectedDestination == AppDestination.FLIGHTS) {
+                if (selectedDestination == AppDestination.FLIGHTS && route !is AppRoute.FlightDetail) {
                 item {
-                    val showDestination = state.originInput.isNotBlank() || state.selectedOrigin != null
+                    val numberMode = FlightNumberInput.isFlightNumber(state.originInput)
+                    val showDestination = !numberMode && (state.originInput.isNotBlank() || state.selectedOrigin != null)
+                    val onOriginChange = { value: String -> flightSearchJob?.cancel(); dispatch(OriginInputChanged(value)); searchAirports(value, true) }
+                    val onDestinationChange = { value: String -> flightSearchJob?.cancel(); dispatch(DestinationInputChanged(value)); searchAirports(value, false) }
+                    val onDateChange = { value: String -> flightSearchJob?.cancel(); dispatch(DepartureDateChanged(value)); if (numberMode) searchByNumber() }
                     Card(
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -758,14 +819,10 @@ fun App(
                                 ) {
                                     OutlinedTextField(
                                         value = state.originInput,
-                                        onValueChange = { value ->
-                                            flightSearchJob?.cancel()
-                                            dispatch(OriginInputChanged(value))
-                                            searchAirports(value, true)
-                                        },
+                                        onValueChange = onOriginChange,
                                         modifier = Modifier.weight(1f).testTag("origin-airport-field"),
                                         label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
-                                        placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                                        placeholder = { Text(strings.text(UiText.FLIGHT_ORIGIN_SEARCH)) },
                                         singleLine = true
                                     )
                                     AnimatedVisibility(
@@ -774,11 +831,7 @@ fun App(
                                     ) {
                                         OutlinedTextField(
                                             value = state.destinationInput,
-                                            onValueChange = { value ->
-                                                flightSearchJob?.cancel()
-                                                dispatch(DestinationInputChanged(value))
-                                                searchAirports(value, false)
-                                            },
+                                            onValueChange = onDestinationChange,
                                             modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
                                             label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
                                             placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
@@ -787,10 +840,7 @@ fun App(
                                     }
                                     DatePickerField(
                                         value = state.departureDate,
-                                        onValueChange = {
-                                            flightSearchJob?.cancel()
-                                            dispatch(DepartureDateChanged(it))
-                                        },
+                                        onValueChange = onDateChange,
                                         label = strings.text(UiText.DEPARTURE_DATE),
                                         modifier = Modifier.weight(0.85f).testTag("departure-date-field")
                                     )
@@ -798,24 +848,16 @@ fun App(
                             } else {
                                 OutlinedTextField(
                                     value = state.originInput,
-                                    onValueChange = { value ->
-                                        flightSearchJob?.cancel()
-                                        dispatch(OriginInputChanged(value))
-                                        searchAirports(value, true)
-                                    },
+                                    onValueChange = onOriginChange,
                                     modifier = Modifier.fillMaxWidth().testTag("origin-airport-field"),
                                     label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
-                                    placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                                    placeholder = { Text(strings.text(UiText.FLIGHT_ORIGIN_SEARCH)) },
                                     singleLine = true
                                 )
                                 AnimatedVisibility(visible = showDestination) {
                                     OutlinedTextField(
                                         value = state.destinationInput,
-                                        onValueChange = { value ->
-                                            flightSearchJob?.cancel()
-                                            dispatch(DestinationInputChanged(value))
-                                            searchAirports(value, false)
-                                        },
+                                        onValueChange = onDestinationChange,
                                         modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
                                         label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
                                         placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
@@ -824,14 +866,12 @@ fun App(
                                 }
                                 DatePickerField(
                                     value = state.departureDate,
-                                    onValueChange = {
-                                        flightSearchJob?.cancel()
-                                        dispatch(DepartureDateChanged(it))
-                                    },
+                                    onValueChange = onDateChange,
                                     label = strings.text(UiText.DEPARTURE_DATE),
                                     modifier = Modifier.fillMaxWidth().testTag("departure-date-field")
                                 )
                             }
+                            if (numberMode) Text(strings.text(UiText.FLIGHT_NUMBER_MODE_HINT), style = MaterialTheme.typography.bodySmall)
                             if (state.originOptions.isNotEmpty()) {
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     state.originOptions.forEach { airport ->
@@ -870,7 +910,7 @@ fun App(
                 if (state.savedFlights.isNotEmpty()) {
                     item { Text(strings.text(UiText.MY_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
                     items(state.savedFlights, key = { it.id }) { flight ->
-                        SavedFlightCard(flight, strings, activeFlightApi, ::saveFlightCorrection, ::cancelFlight)
+                        FlightListItem(flight, airportsByIata, strings) { navigate(AppRoute.FlightDetail(flight.id)) }
                     }
                 }
                 item {
@@ -905,7 +945,7 @@ fun App(
                         }
                     )
                 }
-                item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings) { pendingMutations = offlineOutbox.pending(); performOfflineSync() } }
+                item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { pendingMutations = offlineOutbox.pending(); performOfflineSync() } }
                 item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
@@ -919,8 +959,11 @@ fun App(
                             offlineOutbox = offlineOutbox,
                             accountNamespace = accountNamespace,
                             countryPrefsVersion = countryPrefsVersion,
-                            onOpenRoadTrips = { selectedDestination = AppDestination.ROAD_TRIPS },
-                            onOpenFlights = { selectedDestination = AppDestination.FLIGHTS }
+                            onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                            onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
+                            section = (route as? AppRoute.Places)?.section,
+                            onSectionChanged = { navigate(AppRoute.Places(it)) }
                         ) { refreshPendingMutations() }
                     }
                 }
@@ -933,11 +976,11 @@ fun App(
                         }
                     }
                 }
-            }
+            }}
                             if (selectedDestination != AppDestination.FLIGHTS) {
                                 FloatingActionButton(
                                     onClick = {
-                                        selectedDestination = AppDestination.FLIGHTS
+                                        navigateTo(AppDestination.FLIGHTS)
                                         scope.launch { mainListState.scrollToItem(0) }
                                     },
                                     modifier = Modifier
@@ -954,7 +997,7 @@ fun App(
                                 AppDestination.entries.forEach { destination ->
                                     NavigationBarItem(
                                         selected = selectedDestination == destination,
-                                        onClick = { selectedDestination = destination },
+                                        onClick = { navigateTo(destination) },
                                         icon = { AppDestinationIcon(destination) },
                                         label = { Text(strings.text(destination.labelKey), maxLines = 1) },
                                         alwaysShowLabel = true,
@@ -967,7 +1010,7 @@ fun App(
                 }
             }
             if (showOptionsDialog) {
-                AlertDialog(
+                androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
                     onDismissRequest = { showOptionsDialog = false },
                     title = { Text(strings.text(UiText.SETTINGS_TITLE)) },
                     text = {
@@ -1003,7 +1046,7 @@ fun App(
                             Text(strings.text(UiText.COUNTRY_CLOSE))
                         }
                     }
-                )
+                ) }
             }
         }
     }
@@ -1022,7 +1065,7 @@ private fun LanguagePicker(
         OutlinedButton(onClick = { expanded = true }) {
             Text("${strings.text(UiText.LANGUAGE)}: ${if (selectedCode == UiLanguages.SYSTEM) strings.text(UiText.LANGUAGE_SYSTEM) else displayLanguage.nativeName}")
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {androidx.compose.foundation.text.selection.DisableSelection {
             DropdownMenuItem(
                 text = { Text(strings.text(UiText.LANGUAGE_SYSTEM)) },
                 onClick = { onSelected(UiLanguages.SYSTEM); expanded = false }
@@ -1033,7 +1076,7 @@ private fun LanguagePicker(
                     onClick = { onSelected(language.code); expanded = false }
                 )
             }
-        }
+        }}
     }
 }
 
@@ -1124,5 +1167,12 @@ private fun FlightActivityDto.toSavedOption() = SavedFlightOption(
     arrivalSource = provenance.actualArrival,
     aircraftSource = provenance.aircraftRegistration,
     destinationSource = provenance.actualDestination,
-    manualCorrectionAt = manualCorrectionAt
+    manualCorrectionAt = manualCorrectionAt,
+    originIata = flight.originIata,
+    destinationIata = flight.destinationIata,
+    scheduledDepartureOffset = flight.scheduledDeparture.utcOffset,
+    scheduledArrivalOffset = flight.scheduledArrival.utcOffset,
+    scheduledDepartureInstant = flight.scheduledDeparture.instantUtc,
+    scheduledArrivalInstant = flight.scheduledArrival.instantUtc,
+    carrierCode = flight.marketingCarrierCode ?: flight.operatingCarrierCode
 )

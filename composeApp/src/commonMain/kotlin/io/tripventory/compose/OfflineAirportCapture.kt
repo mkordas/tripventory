@@ -76,6 +76,7 @@ internal fun OfflineAirportCaptureHost(
     catalogue: AirportOfflineCatalogue,
     outbox: OfflineOutbox,
     strings: UiStrings,
+    api: FlightApi? = null,
     afterQueued: suspend () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -90,6 +91,7 @@ internal fun OfflineAirportCaptureHost(
     OfflineAirportCapturePanel(
         catalogue, notice,
         { flight -> queue(strings.text(UiText.MF_SAVED_QUEUED)) { outbox.enqueueManualFlight(flight) } },
-        { airport, date -> queue(strings.text(UiText.MF_VISIT_SAVED_QUEUED)) { outbox.enqueueAirportVisit(airport, date) } }
+        { airport, date -> queue(strings.text(UiText.MF_VISIT_SAVED_QUEUED)) { outbox.enqueueAirportVisit(airport, date) } },
+        api
     )
 }

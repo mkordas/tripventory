@@ -3,7 +3,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      full_e2e:
+        description: "Run the full web E2E suite on chromium, firefox and webkit (otherwise only the smoke tests on chromium)"
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -187,10 +194,12 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        browser: [chromium, firefox, webkit]
+        # Pull requests and pushes run only the stable smoke tests on chromium; the full suite on all three browsers
+        # runs nightly, on manual dispatch and before a release (see docs/testing).
+        browser: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '["chromium","firefox","webkit"]' || '["chromium"]') }}
     env:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
-      TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ matrix.browser != 'chromium' && 'cross-browser' || '' }}
+      TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke' }}
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
       TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web
     steps:

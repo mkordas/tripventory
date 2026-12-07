@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,15 +58,12 @@ internal fun HomeWorldCollections(
 ) {
     val strings = LocalUiStrings.current
     val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
-    var countries by remember(accountNamespace) {
-        mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
-    }
     var sights by remember(accountNamespace) {
         mutableStateOf(
             readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
         )
     }
-    var loading by remember(accountNamespace) { mutableStateOf(countries == null && sights.isEmpty()) }
+    var loading by remember(accountNamespace) { mutableStateOf(sights.isEmpty()) }
     var loadError by remember(accountNamespace) { mutableStateOf(false) }
     var retryTick by remember(accountNamespace) { mutableIntStateOf(0) }
     var expanded by remember(accountNamespace) { mutableStateOf(false) }
@@ -74,45 +72,14 @@ internal fun HomeWorldCollections(
     LaunchedEffect(api, accountNamespace, languageTag, refreshKey, retryTick) {
         loading = true
         // Fetch in parallel; a superseded effect run must cancel cleanly instead of being recorded as a failure.
-        val (countriesResult, sightsResult) = coroutineScope {
-            val countriesCall = async { cancellableRunCatching { api.countriesProgress() } }
-            val sightsCall = async { cancellableRunCatching { api.listTopSights() } }
-            countriesCall.await() to sightsCall.await()
-        }
-        countriesResult.onSuccess {
-            countries = it
-            readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
-        }
+        val sightsResult = cancellableRunCatching { api.listTopSights() }
         sightsResult.onSuccess {
             val sorted = it.sortedBy(SightCatalogItemDto::rank)
             sights = sorted
             readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sorted)
         }
-        loadError = (countriesResult.isFailure && countries == null) || (sightsResult.isFailure && sights.isEmpty())
+        loadError = sightsResult.isFailure && sights.isEmpty()
         loading = false
-    }
-
-    val currentCountries = countries
-    val visitedCountries = remember(currentCountries, strings.language.code) {
-        if (currentCountries == null) emptyList()
-        else {
-            val includedCodes = currentCountries.categoryProgress
-                .filter { it.included }
-                .mapTo(hashSetOf()) { it.code }
-            val namesLoaded = io.tripventory.compose.map.TerritoryNames.isLoaded(strings.language)
-            currentCountries.countries
-                .filter { country ->
-                    country.visited && (includedCodes.isEmpty() || country.categoryCodes.any { it in includedCodes })
-                }
-                .map { country ->
-                    if (!namesLoaded) country
-                    else {
-                        val localized = io.tripventory.compose.map.TerritoryNames.nameFor(country.mapKey, strings.language)
-                        if (localized != country.mapKey && localized != country.name) country.copy(name = localized) else country
-                    }
-                }
-                .sortedBy { it.name }
-        }
     }
 
     val visitedSights = remember(sights) { sights.filter(SightCatalogItemDto::visited) }
@@ -142,47 +109,6 @@ internal fun HomeWorldCollections(
             }
         }
 
-        if (visitedCountries.isNotEmpty() && currentCountries != null) {
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(strings.text(UiText.HOME_VISITED_COUNTRIES_TITLE), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            currentCountries.visitedCount.toString(),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        visitedCountries.forEach { country ->
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.width(64.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                CountryFlag(country, Modifier.size(width = 36.dp, height = 24.dp))
-                                Text(
-                                    country.name,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
 
         Card(
             shape = RoundedCornerShape(22.dp),
@@ -251,7 +177,7 @@ internal fun HomeWorldCollections(
 
     if (expanded) {
         val visibleSights = if (showVisitedOnly) visitedSights else sights
-        AlertDialog(
+        androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { expanded = false },
             title = { Text(strings.text(UiText.HOME_SIGHTS_DIALOG_TITLE)) },
             text = {
@@ -286,7 +212,7 @@ internal fun HomeWorldCollections(
                     Text(strings.text(UiText.COUNTRY_CLOSE))
                 }
             }
-        )
+        ) }
     }
 }
 

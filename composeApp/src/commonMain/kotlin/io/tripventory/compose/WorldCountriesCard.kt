@@ -61,6 +61,7 @@ import io.tripventory.compose.map.OptionalVisitDateParser
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.api.CountryFlightReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.PlaceDto
@@ -82,6 +83,7 @@ internal fun WorldCountriesCard(
     accountNamespace: String = "local",
     onOpenRoadTrips: (() -> Unit)? = null,
     onOpenFlights: (() -> Unit)? = null,
+    onOpenFlight: ((String) -> Unit)? = null,
     countryPrefsVersion: Int = 0,
     active: Boolean = true,
     refreshOfflineQueue: suspend () -> Unit
@@ -99,6 +101,10 @@ internal fun WorldCountriesCard(
     var query by remember { mutableStateOf("") }
     var remoteMatches by remember { mutableStateOf(emptyList<PlaceDto>()) }
     var selectedCountryId by remember { mutableStateOf<String?>(null) }
+    var reasons by remember(accountNamespace) { mutableStateOf<Map<String, CountryFlightReasonsDto>>(emptyMap()) }
+    androidx.compose.runtime.LaunchedEffect(accountNamespace, countryPrefsVersion, progress?.visitedCount, active) {
+        if (active) reasons = runCatching { api.countryFlightReasons() }.getOrDefault(emptyList()).associateBy { it.countryId }
+    }
     var visitYear by remember { mutableStateOf("") }
     var visitMonth by remember { mutableStateOf("") }
     var visitDay by remember { mutableStateOf("") }
@@ -216,7 +222,7 @@ internal fun WorldCountriesCard(
                         val nextSet = includedCodes.toSet()
                         val updatedCategories = current.categoryProgress.map { it.copy(included = it.code in nextSet) }
                         val nextVisitedCount = current.countries
-                            .filter { it.visited && it.categoryCodes.any { code -> code in nextSet } }
+                            .filter { it.visited && it.counts(nextSet) }
                             .distinctBy { it.geoEntityId }
                             .size
                         val optimistic = current.copy(
@@ -362,7 +368,7 @@ internal fun WorldCountriesCard(
                 }
                 val includeUkConstituents = "UK_CONSTITUENT_COUNTRY" in includedCategoryCodes
                 val includeIsoExpanded = "ISO_EXPANDED" in includedCategoryCodes
-                val includeDisputedOverlays = "DE_FACTO_ENTITY" in includedCategoryCodes || "DISPUTED_AREA" in includedCategoryCodes
+                val includeDisputedOverlays = includedCategoryCodes.any { it.startsWith("DE_FACTO") } || "DISPUTED_AREA" in includedCategoryCodes
                 CountryMapPicker(
                     countries = countries,
                     selectedCountryId = selectedCountryId,
@@ -378,7 +384,7 @@ internal fun WorldCountriesCard(
 
                 selectedCountry?.let { country ->
                     val isCountedByCurrentDefinitions = includedCategoryCodes.isEmpty() ||
-                        country.categoryCodes.any { it in includedCategoryCodes }
+                        country.counts(includedCategoryCodes)
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surface,
@@ -416,6 +422,7 @@ internal fun WorldCountriesCard(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
+                            if (country.visited) CountryReasonLines(reasons[country.geoEntityId], strings, onOpenFlight)
                             if (!manualMarking) {
                                 Text(
                                     strings.text(UiText.COUNTRY_DERIVED_NOTE),
@@ -498,7 +505,7 @@ internal fun WorldCountriesCard(
                                             initialDisplayedMonthMillis = selectedMillis
                                         )
                                         @OptIn(ExperimentalMaterial3Api::class)
-                                        DatePickerDialog(
+                                        androidx.compose.foundation.text.selection.DisableSelection { DatePickerDialog(
                                             onDismissRequest = { showVisitDatePicker = false },
                                             confirmButton = {
                                                 TextButton(onClick = {
@@ -516,7 +523,7 @@ internal fun WorldCountriesCard(
                                                     Text(strings.text(UiText.COMMON_CANCEL))
                                                 }
                                             }
-                                        ) { DatePicker(state = pickerState) }
+                                        ) { DatePicker(state = pickerState) } }
                                     }
                                     if (parsedVisitDate == null) {
                                         Text(
@@ -926,4 +933,24 @@ private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
     }
     path.close()
     drawPath(path, color)
+}
+
+/** "Counted because of flight LX1328 (KRK → ZRH)": every flight behind a visited country, the first few shown. */
+@Composable
+private fun CountryReasonLines(reasons: CountryFlightReasonsDto?, strings: UiStrings, onOpenFlight: ((String) -> Unit)?) {
+    if (reasons == null) return
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("country-reasons")) {
+        if (reasons.flights.isEmpty()) {
+            Text(strings.text(UiText.COUNTRIES_REASON_OTHER), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        reasons.flights.take(3).forEach { flight ->
+            val label = strings.text(UiText.COUNTRIES_REASON_FLIGHT, flight.flightNumber, "${flight.originIata.orEmpty()} → ${flight.destinationIata.orEmpty()}")
+            if (onOpenFlight != null) {
+                TextButton(onClick = { onOpenFlight(flight.flightId) }, modifier = Modifier.testTag("country-reason-${flight.flightId}")) {
+                    Text(label, style = MaterialTheme.typography.bodySmall)
+                }
+            } else Text(label, style = MaterialTheme.typography.bodySmall)
+        }
+        if (reasons.flights.size > 3) Text(strings.text(UiText.COUNTRIES_REASON_MORE, reasons.flights.size - 3), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }

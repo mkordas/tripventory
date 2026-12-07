@@ -45,7 +45,8 @@ internal fun MonthlyFlightActivityCard(
     loading: Boolean,
     strings: UiStrings,
     onSelectYear: (Int?) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showYearControls: Boolean = true
 ) {
     val year = statistics.referenceYear
     val period = statistics.currentYear
@@ -85,7 +86,7 @@ internal fun MonthlyFlightActivityCard(
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.testTag("yearly-recap-title")
                         )
-                        YearControls(
+                        if (showYearControls) YearControls(
                             year = year,
                             selectedYearOverride = selectedYearOverride,
                             loading = loading,
@@ -105,7 +106,7 @@ internal fun MonthlyFlightActivityCard(
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.testTag("yearly-recap-title")
                         )
-                        YearControls(
+                        if (showYearControls) YearControls(
                             year = year,
                             selectedYearOverride = selectedYearOverride,
                             loading = loading,

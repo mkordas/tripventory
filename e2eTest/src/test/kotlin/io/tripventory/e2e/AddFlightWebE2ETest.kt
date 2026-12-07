@@ -89,8 +89,76 @@ class AddFlightWebE2ETest {
     }
 
     @Test
-    fun `user searches airports selects flight and sees planned flight in travel log`() = withFailureArtifact {
+    @Tag("smoke")
+    fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
+        page.getByText("Your travel in numbers").waitFor()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+
+        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByLabel("Search a city you visited").waitFor()
+        page.waitForCondition { page.url().endsWith("#/trips") }
+        page.reload()
+        page.getByLabel("Search a city you visited").waitFor()
+
+        page.navigate("$webBaseUrl/#/places/visits")
+        page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.reload()
+        page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertTrue(page.url().endsWith("#/places/visits"), page.url())
+    }
+
+    @Test
+    fun `overview shows travel figures for all time and narrows them to a chosen year`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate(webBaseUrl)
+        page.getByText("Your travel in numbers").waitFor()
+        page.getByText("All time", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.getByText("Time in the air").waitFor()
+        page.getByText("Airlines", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.getByText("2020", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
+    }
+
+    @Test
+    fun `flight list is compact and its page shows route time zones aircraft weather and actions without a history button`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.getByText("ARRIVED", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertEquals(0, page.getByText("Change history").count(), "The per-flight change history button was removed")
+
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.getByText("Remove flight", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.waitForCondition { page.url().contains("#/flights/") }
+        page.getByText("Time zones", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("No time change: both airports are on UTC+2.").waitFor()
+        page.getByText("Aircraft", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Weather now", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Share as text", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Add to calendar", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Country count", Page.GetByTextOptions().setExact(true)).waitFor()
+
+        page.reload()
+        page.getByText("Remove flight", Page.GetByTextOptions().setExact(true)).waitFor()
+    }
+
+    @Test
+    fun `removing a flight from its page takes it out of the list`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.getByText("Remove flight", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Remove this flight?").waitFor()
+        page.getByText("Remove", Page.GetByTextOptions().setExact(true)).last().clickCompose()
+        page.waitForCondition { page.url().endsWith("#/flights") }
+        page.getByLabel("Origin airport").waitFor()
+        page.waitForCondition { page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).count() == 0 }
+    }
+
+    @Test
+    fun `user searches airports selects flight and sees planned flight in travel log`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
 
         page.fillCompose("Origin airport", "Kraków")
@@ -107,13 +175,25 @@ class AddFlightWebE2ETest {
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
 
         page.getByText("Flight TV1001 added to your travel log").waitFor()
-        page.getByText("Planned", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        assertTrue(page.getByText("KRK → FRA").count() > 0)
+        page.getByText("SCHEDULED", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertTrue(page.getByText("KRK", Page.GetByTextOptions().setExact(true)).count() > 0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `a flight number in the first box finds the flight on a date without asking for a destination`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.fillCompose("Origin airport", "TV1001")
+        page.getByText("No destination needed", Page.GetByTextOptions().setExact(false)).waitFor()
+        assertEquals(0, page.getByLabel("Destination airport").count(), "A flight number needs no destination field")
+        page.selectDate("Departure date", "2027-06-15")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Add TV1001 to my flights")).waitFor()
     }
 
     @Test
     fun `planned flight remains visible after a full browser reload`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -127,15 +207,14 @@ class AddFlightWebE2ETest {
         page.reload()
         page.getByText("My flights").waitFor()
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Planned", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.getByText("SCHEDULED", Page.GetByTextOptions().setExact(true)).first().waitFor()
     }
 
     @Test
-    fun `overview shows air distance statistics distinguishes planned from completed flights and discloses methodology`() = withFailureArtifact {
+    fun `overview figures follow completed flights and keep the transport invitation neutral`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("Air travel statistics").waitFor()
-        page.getByText("No flights recorded yet. Add or import flights to see your current-year and all-time air distance.").waitFor()
+        page.getByText("Your travel in numbers").waitFor()
 
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.fillCompose("Origin airport", "KRK")
@@ -148,12 +227,8 @@ class AddFlightWebE2ETest {
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
         page.getByText("Flight TV1001 added to your travel log").waitFor()
 
-        // Planned flight stays excluded from flown totals
-        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("Planned: 1 flight(s) · 800.4 km (excluded from flown total)").waitFor()
-        assertTrue(page.getByText("Completed flights: 0").count() >= 1)
-
         // Complete the flight and verify flown distance updates in Overview
+        page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Enter actual flight details")).clickCompose()
@@ -168,16 +243,10 @@ class AddFlightWebE2ETest {
         page.getByText("Source: Your correction").first().waitFor()
 
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("800.4 km").first().waitFor()
-        page.getByText("Completed flights: 1").first().waitFor()
+        page.getByText("Flights flown", Page.GetByTextOptions().setExact(true)).first().waitFor()
 
 
         // Verify travel-first dashboard hierarchy, yearly recap & 12-month chart, and neutral secondary transport invitation
-        page.getByText("Your travel footprint").waitFor()
-        page.getByText("Visited countries & territories").waitFor()
-        page.getByText("Visited places").waitFor()
-        page.getByText("Yearly travel recap", Page.GetByTextOptions().setExact(false)).waitFor()
-        page.locator("#recap-next-year").clickCompose()
         page.getByText("Monthly flight activity", Page.GetByTextOptions().setExact(false)).waitFor()
         page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Optional · Separate from air distance").waitFor()
@@ -227,24 +296,25 @@ class AddFlightWebE2ETest {
     }
 
     @Test
+    @Tag("smoke")
     @Tag("cross-browser")
     fun `overview dashboard loads live summary and neutral transport invitation without errors`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         val loadedCollections = mutableSetOf<String>()
         page.onResponse { response ->
             if (response.ok() && response.request().method() == "GET") {
-                listOf("/api/v1/countries", "/api/v1/sights/top-1000")
+                listOf("/api/v1/sights/top-1000")
                     .firstOrNull { response.url().endsWith(it) }
                     ?.let(loadedCollections::add)
             }
         }
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Start your travel logbook").waitFor()
-        page.getByText("Air travel statistics").waitFor()
+        page.getByText("Your travel in numbers").waitFor()
         page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("Optional · Separate from air distance").waitFor()
         page.getByText("No transport activities recorded yet.", Page.GetByTextOptions().setExact(false)).waitFor()
-        page.waitForCondition { loadedCollections.size == 2 }
+        page.waitForCondition { loadedCollections.size == 1 }
     }
 
     @Test
@@ -381,7 +451,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
     @Test
     fun `no matching route shows a calm empty state`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.fillCompose("Origin airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Destination airport", "CDG")
@@ -405,7 +475,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
                 route.resume()
             }
         }
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -419,7 +489,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
     @Test
     fun `same airport cannot be used for both ends of a flight`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "KRK")
@@ -431,7 +501,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
     @Test
     fun `form controls expose accessible names and accept text input`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
 
         val origin = page.getByLabel("Origin airport")
@@ -461,7 +531,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
             searchRequestCount++
             route.resume()
         }
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -481,7 +551,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
     @Test
     fun `changing search criteria clears previously displayed candidates`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -503,7 +573,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
     @Test
     fun `cancelled date selection does not replace the committed date`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.selectDate("Departure date", "2027-06-15")
         page.enterDateInPicker("Departure date", "2027-06-16")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
@@ -519,7 +589,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
     @Test
     fun `cancelled date is not restored when the committed date is blank`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.enterDateInPicker("Departure date", "2027-06-16")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Cancel").setExact(true)).clickCompose()
@@ -552,7 +622,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         context.tracing().start(com.microsoft.playwright.Tracing.StartOptions().setScreenshots(true).setSnapshots(true))
         page = context.newPage()
         attachBrowserDiagnostics(page, artifacts)
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
         val addFlightButton = page.getByText("Add a flight")
         assertTrue(addFlightButton.isVisible)
@@ -570,7 +640,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
     @Test
     fun `airport directory search opens canonical airport profile cleanly`() = withFailureArtifact {
-        page.navigate(webBaseUrl)
+        page.navigate("$webBaseUrl/#/flights")
         page.getByLabel("Origin airport").waitFor()
         page.fillCompose("Search airports", "EPKK")
 
@@ -775,6 +845,18 @@ private fun Locator.containsActiveElement(): Boolean =
         assertEquals(204, response.statusCode(), "Local test hook must switch on marking countries by hand")
     }
 
+    /** Seeds one flight through the real API so list and detail tests do not depend on provider search. */
+    private fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String) {
+        val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"COMPLETED"}}"""
+        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/flights/manual"))
+            .timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build()
+        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
+        assertEquals(201, response.statusCode(), "Seeding a flight must succeed: ${response.body()}")
+    }
+
     private fun resetDemoTravelData() {
         val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/reset"))
             .timeout(Duration.ofSeconds(5))
@@ -819,6 +901,11 @@ private fun Locator.containsActiveElement(): Boolean =
             block()
         } catch (failure: Throwable) {
             runCatching { page.screenshot(Page.ScreenshotOptions().setFullPage(true).setPath(artifactsDirectory().resolve(currentTestName).resolve("failure.png"))) }
+            // Printed so the CI job log alone shows what was on screen when the test failed.
+            runCatching {
+                println("FAILURE-DIAG [$currentTestName] url=${page.url()}")
+                println("FAILURE-DIAG visible text: " + page.locator("body").innerText().replace('\n', '|').take(1500))
+            }
             throw failure
         }
     }

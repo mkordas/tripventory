@@ -37,7 +37,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.pow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -115,13 +117,24 @@ internal fun CountryMapPicker(
 
     val countryByKey = remember(countries) { countries.associateBy { it.mapKey } }
 
-    fun isCounted(item: CountryItemDto?): Boolean {
-        if (item == null || includedCategoryCodes.isEmpty()) return true
-        return item.categoryCodes.any { it in includedCategoryCodes }
+    // Evaluated once per data change, not once per territory per drawn frame.
+    val countedByKey = remember(countries, includedCategoryCodes) {
+        countries.associate { it.mapKey to (includedCategoryCodes.isEmpty() || it.counts(includedCategoryCodes)) }
+    }
+    fun isCounted(item: CountryItemDto?): Boolean = item == null || countedByKey[item.mapKey] != false
+    val markerItems = remember(countries, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) {
+        countries.filter {
+            WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
+                (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys)
+        }.mapNotNull { item ->
+            val lat = item.mapLatitude ?: return@mapNotNull null
+            val lon = item.mapLongitude ?: return@mapNotNull null
+            item to WorldMapProjection.project(lon, lat)
+        }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             val mapWidth = maxWidth.coerceAtMost(640.dp)
             val mapHeight = mapWidth / WorldMapProjection.ASPECT_RATIO
             val density = androidx.compose.ui.platform.LocalDensity.current
@@ -138,6 +151,28 @@ internal fun CountryMapPicker(
                 Canvas(
                     Modifier.matchParentSize()
                         .semantics { contentDescription = description }
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    if (event.type != PointerEventType.Scroll) continue
+                                    val change = event.changes.firstOrNull() ?: continue
+                                    val dy = change.scrollDelta.y.coerceIn(-3f, 3f)
+                                    if (dy == 0f) continue
+                                    val nextZoom = (zoom * 1.15f.pow(-dy)).coerceIn(1f, 8f)
+                                    val ratio = nextZoom / zoom
+                                    val cx = size.width * 0.5f
+                                    val cy = size.height * 0.5f
+                                    val maxPanX = size.width * (nextZoom - 1f) * 0.5f
+                                    val maxPanY = size.height * (nextZoom - 1f) * 0.5f
+                                    val at = change.position
+                                    panX = (at.x - cx - (at.x - cx - panX) * ratio).coerceIn(-maxPanX, maxPanX)
+                                    panY = (at.y - cy - (at.y - cy - panY) * ratio).coerceIn(-maxPanY, maxPanY)
+                                    zoom = nextZoom
+                                    change.consume()
+                                }
+                            }
+                        }
                         .pointerInput(Unit) {
                             detectTransformGestures { _, pan, gestureZoom, _ ->
                                 val nextZoom = (zoom * gestureZoom).coerceIn(1f, 8f)
@@ -222,6 +257,8 @@ internal fun CountryMapPicker(
                         // Pre-projected territory polygons (zero per-frame Path allocation)
                         val baseStroke = 0.55.dp.toPx() * invZoom
                         val selectedStroke = 1.35.dp.toPx() * invZoom
+                        val baseStrokeStyle = Stroke(width = baseStroke)
+                        val selectedStrokeStyle = Stroke(width = selectedStroke)
                         cachedAtlas.rings.forEach { projected ->
                             val item = countryByKey[projected.countryKey]
                             val isSelected = item?.geoEntityId == selected?.geoEntityId
@@ -240,20 +277,15 @@ internal fun CountryMapPicker(
                                 else -> normalBorder
                             }
                             drawPath(projected.path, fill)
-                            drawPath(projected.path, border, style = Stroke(width = if (isSelected) selectedStroke else baseStroke))
+                            drawPath(projected.path, border, style = if (isSelected) selectedStrokeStyle else baseStrokeStyle)
                         }
 
                         // Optional flight arcs, drawn above the land and below the tap-assist markers
                         flightRoutes?.let { drawFlightRoutes(it, routePalette, invZoom) }
 
                         // Small islands and micro-territories receive tap-assist markers that stay crisp when zoomed
-                        countries.filter {
-                            WorldMapData.isVisibleKey(it.mapKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays) &&
-                                (it.mapKey !in WorldMapData.selectableKeys || it.mapKey in WorldMapData.microTerritoryKeys)
-                        }.forEach { item ->
-                            val lat = item.mapLatitude ?: return@forEach
-                            val lon = item.mapLongitude ?: return@forEach
-                            val (nx, ny) = WorldMapProjection.project(lon, lat)
+                        markerItems.forEach { (item, projectedPoint) ->
+                            val (nx, ny) = projectedPoint
                             val point = Offset(nx * w, ny * h)
                             val counted = isCounted(item)
                             val color = when {
@@ -295,7 +327,7 @@ internal fun CountryMapPicker(
                     }
                 }
             }
-        }
+        } }
         // Compact cartographic legend
         Row(
             horizontalArrangement = Arrangement.spacedBy(14.dp),

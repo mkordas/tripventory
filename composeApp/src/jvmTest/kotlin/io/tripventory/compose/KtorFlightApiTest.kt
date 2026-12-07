@@ -129,6 +129,27 @@ class KtorFlightApiTest {
     }
 
     @Test
+    fun `flight number search posts the number and local departure date`() = runBlocking {
+        var requestedPath = ""
+        var requestBody = ""
+        val engine = MockEngine { request ->
+            requestedPath = request.url.encodedPath
+            requestBody = request.body.toByteArray().decodeToString()
+            respond("[]", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        val client = testClient(engine)
+        try {
+            val result = KtorFlightApi(client, "https://api.tripventory.test")
+                .searchFlightsByNumber(io.tripventory.shared.api.FlightNumberSearchRequest("LH1363", "2027-06-15"))
+            assertTrue(result.isEmpty())
+            assertEquals("/api/v1/flights/search-by-number", requestedPath)
+            assertTrue(requestBody.contains("\"flightNumber\":\"LH1363\"") && requestBody.contains("\"departureDate\":\"2027-06-15\""), requestBody)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun `selection serializes provider candidate and parses planned activity`() = runBlocking {
         var requestedPath = ""
         var requestBody = ""

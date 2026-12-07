@@ -89,13 +89,6 @@ object UiText {
     const val ADD_FLIGHT_TO_LOG = "flight.add_to_log"
     const val ACTUAL_DETAILS_OPEN = "flight.actual_details_open"
     const val ACTUAL_DETAILS_CLOSE = "flight.actual_details_close"
-    const val FLIGHT_HISTORY_OPEN = "flight.history_open"
-    const val FLIGHT_HISTORY_CLOSE = "flight.history_close"
-    const val FLIGHT_HISTORY_TITLE = "flight.history_title"
-    const val FLIGHT_HISTORY_EMPTY = "flight.history_empty"
-    const val FLIGHT_HISTORY_BEFORE = "flight.history_before"
-    const val FLIGHT_HISTORY_AFTER = "flight.history_after"
-    const val FLIGHT_HISTORY_ERROR = "flight.history_error"
     const val FLIGHT_DETAIL_SCHEDULED = "flight.detail_scheduled"
     const val FLIGHT_DETAIL_ACTUAL = "flight.detail_actual"
     const val FLIGHT_DETAIL_NOT_RECORDED = "flight.detail_not_recorded"
@@ -562,6 +555,119 @@ object UiText {
     const val UV_ALL_VISITED = "unvisited.all_visited"
     const val UV_PASSENGERS = "unvisited.passengers"
     const val UV_SHOW_TOP = "unvisited.show_top"
+    const val FLIGHT_PILL_ARRIVED = "flight.pill_arrived"
+    const val FLIGHT_PILL_SCHEDULED = "flight.pill_scheduled"
+    const val FLIGHTD_BOOKING_EDIT = "flightd.booking_edit"
+    const val WEEKDAY_MON = "weekday.mon"
+    const val WEEKDAY_TUE = "weekday.tue"
+    const val WEEKDAY_WED = "weekday.wed"
+    const val WEEKDAY_THU = "weekday.thu"
+    const val WEEKDAY_FRI = "weekday.fri"
+    const val WEEKDAY_SAT = "weekday.sat"
+    const val WEEKDAY_SUN = "weekday.sun"
+    const val FLIGHTD_BACK = "flightd.back"
+    const val FLIGHTD_IN_DAYS = "flightd.in_days"
+    const val FLIGHTD_TOMORROW = "flightd.tomorrow"
+    const val FLIGHTD_TODAY = "flightd.today"
+    const val FLIGHTD_YESTERDAY = "flightd.yesterday"
+    const val FLIGHTD_DAYS_AGO = "flightd.days_ago"
+    const val FLIGHTD_AIRLINE = "flightd.airline"
+    const val FLIGHTD_BOOKING = "flightd.booking"
+    const val FLIGHTD_BOOKING_ADD = "flightd.booking_add"
+    const val FLIGHTD_BOOKING_HINT = "flightd.booking_hint"
+    const val FLIGHTD_SAVE = "flightd.save"
+    const val FLIGHTD_DURATION = "flightd.duration"
+    const val FLIGHTD_TZ_TITLE = "flightd.tz_title"
+    const val FLIGHTD_TZ_LINE = "flightd.tz_line"
+    const val FLIGHTD_TZ_SAME = "flightd.tz_same"
+    const val FLIGHTD_TZ_AHEAD = "flightd.tz_ahead"
+    const val FLIGHTD_TZ_BEHIND = "flightd.tz_behind"
+    const val FLIGHTD_PLANE_TITLE = "flightd.plane_title"
+    const val FLIGHTD_PLANE_TYPE = "flightd.plane_type"
+    const val FLIGHTD_PLANE_REGISTRATION = "flightd.plane_registration"
+    const val FLIGHTD_PLANE_UNKNOWN = "flightd.plane_unknown"
+    const val FLIGHTD_WEATHER_TITLE = "flightd.weather_title"
+    const val FLIGHTD_WEATHER_NOTE = "flightd.weather_note"
+    const val FLIGHTD_WEATHER_LOADING = "flightd.weather_loading"
+    const val FLIGHTD_WEATHER_UNAVAILABLE = "flightd.weather_unavailable"
+    const val FLIGHTD_WEATHER_LINE = "flightd.weather_line"
+    const val WEATHER_CLEAR = "weather.clear"
+    const val WEATHER_CLOUDY = "weather.cloudy"
+    const val WEATHER_FOG = "weather.fog"
+    const val WEATHER_DRIZZLE = "weather.drizzle"
+    const val WEATHER_RAIN = "weather.rain"
+    const val WEATHER_SNOW = "weather.snow"
+    const val WEATHER_THUNDER = "weather.thunder"
+    const val FLIGHTD_REMOVE = "flightd.remove"
+    const val FLIGHTD_REMOVE_TITLE = "flightd.remove_title"
+    const val FLIGHTD_REMOVE_BODY = "flightd.remove_body"
+    const val FLIGHTD_REMOVE_CONFIRM = "flightd.remove_confirm"
+    const val FLIGHTD_KEEP = "flightd.keep"
+    const val FLIGHTD_REMOVED = "flightd.removed"
+    const val FLIGHTD_SHARE = "flightd.share"
+    const val FLIGHTD_COPIED = "flightd.copied"
+    const val FLIGHTD_SHARE_TITLE = "flightd.share_title"
+    const val FLIGHTD_CLOSE = "flightd.close"
+    const val FLIGHTD_CALENDAR = "flightd.calendar"
+    const val FLIGHTD_CALENDAR_SAVED = "flightd.calendar_saved"
+    const val FLIGHTD_CALENDAR_UNAVAILABLE = "flightd.calendar_unavailable"
+    const val FLIGHTD_NOT_FOUND = "flightd.not_found"
+    const val FLIGHTD_STAY_TITLE = "flightd.stay_title"
+    const val FLIGHTD_STAY_COUNTED = "flightd.stay_counted"
+    const val FLIGHTD_STAY_TRANSIT = "flightd.stay_transit"
+    const val FLIGHTD_STAY_LONG = "flightd.stay_long"
+    const val FLIGHTD_STAY_NO_ONWARD = "flightd.stay_no_onward"
+    const val FLIGHTD_OVERRIDE_FORCED_COUNT = "flightd.override_forced_count"
+    const val FLIGHTD_OVERRIDE_FORCED_TRANSIT = "flightd.override_forced_transit"
+    const val FLIGHTD_OVERRIDE_COUNT = "flightd.override_count"
+    const val FLIGHTD_OVERRIDE_TRANSIT = "flightd.override_transit"
+    const val FLIGHTD_OVERRIDE_AUTO = "flightd.override_auto"
+    const val FLIGHTD_STAY_NOT_COMPLETED = "flightd.stay_not_completed"
+    const val IMPACT_TITLE = "impact.title"
+    const val IMPACT_NONE = "impact.none"
+    const val IMPACT_GAIN = "impact.gain"
+    const val IMPACT_LOSE = "impact.lose"
+    const val IMPACT_LOSE_CAUSE = "impact.lose_cause"
+    const val IMPACT_KEEP = "impact.keep"
+    const val IMPACT_OVERRIDE_NOTE = "impact.override_note"
+    const val IMPACT_THIS_TRANSIT = "impact.this_transit"
+    const val IMPACT_UNAVAILABLE = "impact.unavailable"
+    const val IMPACT_CHECKING = "impact.checking"
+    const val COUNTRIES_REASON_FLIGHT = "countries.reason_flight"
+    const val COUNTRIES_REASON_MORE = "countries.reason_more"
+    const val COUNTRIES_REASON_OTHER = "countries.reason_other"
+    const val COUNTRY_CATEGORY_DE_FACTO_KOSOVO = "country.category.de_facto_kosovo"
+    const val COUNTRY_CATEGORY_DE_FACTO_KOSOVO_DESC = "country.category.de_facto_kosovo_desc"
+    const val COUNTRY_CATEGORY_DE_FACTO_NORTHERN_CYPRUS = "country.category.de_facto_northern_cyprus"
+    const val COUNTRY_CATEGORY_DE_FACTO_NORTHERN_CYPRUS_DESC = "country.category.de_facto_northern_cyprus_desc"
+    const val COUNTRY_CATEGORY_DE_FACTO_CAUCASUS = "country.category.de_facto_caucasus"
+    const val COUNTRY_CATEGORY_DE_FACTO_CAUCASUS_DESC = "country.category.de_facto_caucasus_desc"
+    const val COUNTRY_CATEGORY_DE_FACTO_TAIWAN = "country.category.de_facto_taiwan"
+    const val COUNTRY_CATEGORY_DE_FACTO_TAIWAN_DESC = "country.category.de_facto_taiwan_desc"
+    const val COUNTRY_CATEGORY_DE_FACTO_TRANSNISTRIA = "country.category.de_facto_transnistria"
+    const val COUNTRY_CATEGORY_DE_FACTO_TRANSNISTRIA_DESC = "country.category.de_facto_transnistria_desc"
+    const val COUNTRY_CATEGORY_DE_FACTO_SOMALILAND = "country.category.de_facto_somaliland"
+    const val COUNTRY_CATEGORY_DE_FACTO_SOMALILAND_DESC = "country.category.de_facto_somaliland_desc"
+    const val COUNTRY_DE_FACTO_SECTION = "country.de_facto_section"
+    const val SETTINGS_RULE_ADDS = "settings.rule_adds"
+    const val SETTINGS_RULE_REMOVES = "settings.rule_removes"
+    const val SETTINGS_RULE_REPLACES_NOTE = "settings.rule_replaces_note"
+    const val SETTINGS_RULE_NET = "settings.rule_net"
+    const val OVERVIEW_OPEN_SETTINGS = "overview.open_settings"
+    const val OVERVIEW_STATS_TITLE = "overview.stats_title"
+    const val OVERVIEW_STATS_ALL_TIME = "overview.stats_all_time"
+    const val OVERVIEW_STATS_WORLD = "overview.stats_world"
+    const val OVERVIEW_STATS_COUNTRIES_OF = "overview.stats_countries_of"
+    const val OVERVIEW_STATS_FLIGHTS = "overview.stats_flights"
+    const val OVERVIEW_STATS_DISTANCE = "overview.stats_distance"
+    const val OVERVIEW_STATS_AIRPORTS = "overview.stats_airports"
+    const val OVERVIEW_STATS_TIME_IN_AIR = "overview.stats_time_in_air"
+    const val OVERVIEW_STATS_AIRLINES = "overview.stats_airlines"
+    const val OVERVIEW_STATS_KM = "overview.stats_km"
+    const val OVERVIEW_STATS_DURATION_HM = "overview.stats_duration_hm"
+    const val OVERVIEW_STATS_DURATION_DH = "overview.stats_duration_dh"
+    const val FLIGHT_ORIGIN_SEARCH = "flight.origin_search"
+    const val FLIGHT_NUMBER_MODE_HINT = "flight.number_mode_hint"
 }
 
 /**
@@ -601,17 +707,22 @@ class UiStrings(val language: UiLanguage) {
         val safeDecimals = decimals.coerceIn(0, 3)
         val scale = when (safeDecimals) { 0 -> 1L; 1 -> 10L; 2 -> 100L; else -> 1000L }
         val scaled = kotlin.math.round(value * scale.toDouble()).toLong()
-        val raw = if (safeDecimals == 0) {
-            scaled.toString()
-        } else {
-            val sign = if (scaled < 0L) "-" else ""
-            val absScaled = kotlin.math.abs(scaled)
-            val whole = absScaled / scale
-            val fraction = (absScaled % scale).toString().padStart(safeDecimals, '0')
-            "$sign$whole.$fraction"
-        }
-        val separator = if (language.code == "en") '.' else ','
-        return if (separator == '.') raw else raw.replace('.', separator)
+        val sign = if (scaled < 0L) "-" else ""
+        val absScaled = kotlin.math.abs(scaled)
+        val whole = grouped(absScaled / scale)
+        if (safeDecimals == 0) return sign + whole
+        val fraction = (absScaled % scale).toString().padStart(safeDecimals, '0')
+        return "$sign$whole${if (language.code == "en") '.' else ','}$fraction"
+    }
+
+    /** A whole number with thousands separators for the display language (12,345 / 12.345 / 12 345). */
+    fun integer(value: Long): String = (if (value < 0) "-" else "") + grouped(kotlin.math.abs(value))
+
+    private fun grouped(value: Long): String {
+        val digits = value.toString()
+        if (digits.length <= 3) return digits
+        val separator = when (language.code) { "en" -> ','; "de", "es", "it" -> '.'; else -> '\u00A0' }
+        return digits.reversed().chunked(3).joinToString(separator.toString()).reversed()
     }
 
     /** Formats a stored ISO date for display. Inputs and API payloads remain ISO-8601. */

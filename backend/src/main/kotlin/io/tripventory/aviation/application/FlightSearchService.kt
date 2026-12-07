@@ -26,8 +26,26 @@ class FlightSearchService(
             .toList()
     }
 
+    /** Looks a flight up by its number on a date, from the configured real schedule source. Never invents a flight. */
+    fun searchByNumber(flightNumber: String, date: java.time.LocalDate): List<FlightCandidate> {
+        val normalized = normalizeFlightNumber(flightNumber)
+        require(FLIGHT_NUMBER.matches(normalized)) { "Flight number must be an airline code followed by digits, for example LH1363" }
+        if (providers.isEmpty()) throw ServiceUnavailableException("No licensed flight schedule provider is configured")
+        return providers.asSequence()
+            .flatMap { it.searchByNumber(normalized, date).asSequence() }
+            .filter { it.localDepartureDate() == date }
+            .distinctBy { "${it.providerCode}:${it.candidateId}" }
+            .sortedBy { it.scheduledDeparture.instant }
+            .toList()
+    }
+
     fun resolve(providerCode: String, candidateId: String): FlightCandidate =
         providers.firstOrNull { it.providerCode.equals(providerCode, ignoreCase = true) }
             ?.resolve(candidateId)
             ?: throw NotFoundException("Flight search candidate was not found or has expired. Search again.")
+
+    companion object {
+        val FLIGHT_NUMBER = Regex("[A-Z0-9]{2}[0-9]{1,4}[A-Z]?")
+        fun normalizeFlightNumber(raw: String): String = raw.filterNot(Char::isWhitespace).uppercase()
+    }
 }

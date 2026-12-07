@@ -44,6 +44,8 @@ class CountryCategoryRulesTest {
         assertFalse("ISO_3166_1_ENTITY" in codes)
         assertFalse("UN_MEMBER_STATE" in codes)
         assertTrue("DE_FACTO_ENTITY" in codes)
+        assertTrue("DE_FACTO_KOSOVO" in codes)
+        assertTrue("DE_FACTO_TAIWAN" in CountryCategoryRules.categoryCodes("TW"))
         assertTrue("DISPUTED_AREA" in codes)
     }
 
@@ -236,5 +238,13 @@ class CountryCategoryRulesTest {
             assertTrue(rule.get("territoryKey").asText().isNotBlank())
             assertTrue(rule.get("countryAlpha2").asText().length == 2)
         }
+    }
+
+    @Test
+    fun `de facto groups and UK replacement are defined by migration V31`() {
+        val v31 = requireNotNull(javaClass.classLoader.getResource("db/migration/V31__de_facto_groups_and_category_replacements.sql")).readText()
+        listOf("DE_FACTO_KOSOVO", "DE_FACTO_NORTHERN_CYPRUS", "DE_FACTO_CAUCASUS", "DE_FACTO_TAIWAN", "DE_FACTO_TRANSNISTRIA", "DE_FACTO_SOMALILAND")
+            .forEach { assertTrue(v31.contains("'$it'"), "Missing de facto group $it") }
+        assertTrue(v31.contains("country_category_replacement") && v31.contains("UK_CONSTITUENT_COUNTRY"))
     }
 }

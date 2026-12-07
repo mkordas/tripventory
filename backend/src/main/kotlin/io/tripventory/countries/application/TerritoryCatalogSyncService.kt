@@ -131,6 +131,14 @@ class TerritoryCatalogSyncService(private val jdbc: JdbcTemplate) : ApplicationR
             )
         }
 
+        // The four UK parts replace the United Kingdom itself when that category is switched on. The UK row exists only after
+        // this sync on a fresh database, so the link is written here as well as by migration V31.
+        jdbc.update(
+            """INSERT INTO country_category_replacement(category_code, geo_entity_id)
+               SELECT 'UK_CONSTITUENT_COUNTRY', geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'GB'
+               ON CONFLICT DO NOTHING""".trimIndent()
+        )
+
         // 2. Upsert complete 7-language localized names for all 270 territories (249 ISO + 21 curated).
         englishNames.keys.forEach { mapKey ->
             val entityId = existingByMapKey[mapKey] ?: return@forEach

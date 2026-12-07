@@ -1,0 +1,79 @@
+package io.tripventory.aviation.application
+
+import io.tripventory.common.NotFoundException
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+
+/** Per-flight details that sit beside the flight itself: booking code, country-stay override and removal. */
+@Service
+class FlightExtrasService(private val jdbc: JdbcTemplate) {
+    @Transactional(readOnly = true)
+    fun bookingCode(userId: UUID, flightId: UUID): String? {
+        requireOwned(userId, flightId)
+        return jdbc.query(
+            "SELECT booking_code FROM flight_booking_detail WHERE activity_id = ? AND user_id = ?",
+            { rs, _ -> rs.getString(1) }, flightId, userId
+        ).firstOrNull()
+    }
+
+    /** Blank clears the code. Codes are 5–8 letters/digits (a PNR), stored upper-case. */
+    @Transactional
+    fun setBookingCode(userId: UUID, flightId: UUID, code: String?): String? {
+        requireOwned(userId, flightId)
+        val normalized = code?.filterNot(Char::isWhitespace)?.uppercase()?.takeIf(String::isNotEmpty)
+        if (normalized == null) {
+            jdbc.update("DELETE FROM flight_booking_detail WHERE activity_id = ? AND user_id = ?", flightId, userId)
+            return null
+        }
+        require(BOOKING_CODE.matches(normalized)) { "A booking code has 5 to 8 letters or digits" }
+        jdbc.update(
+            """INSERT INTO flight_booking_detail(activity_id, user_id, booking_code) VALUES (?, ?, ?)
+               ON CONFLICT (activity_id) DO UPDATE SET booking_code = EXCLUDED.booking_code, updated_at = now()""",
+            flightId, userId, normalized
+        )
+        return normalized
+    }
+
+    /** [mode] is COUNT, TRANSIT or AUTO (removes the override so the transit limit decides). */
+    @Transactional
+    fun setStayOverride(userId: UUID, flightId: UUID, mode: String): String? {
+        requireOwned(userId, flightId)
+        val normalized = mode.uppercase()
+        require(normalized in setOf("COUNT", "TRANSIT", "AUTO")) { "Mode must be COUNT, TRANSIT or AUTO" }
+        if (normalized == "AUTO") {
+            jdbc.update("DELETE FROM flight_country_stay_override WHERE activity_id = ? AND user_id = ?", flightId, userId)
+            return null
+        }
+        jdbc.update(
+            """INSERT INTO flight_country_stay_override(activity_id, user_id, mode) VALUES (?, ?, ?)
+               ON CONFLICT (activity_id) DO UPDATE SET mode = EXCLUDED.mode, updated_at = now()""",
+            flightId, userId, normalized
+        )
+        return normalized
+    }
+
+    /** Soft delete, the same semantics as road trips: the flight leaves every list, statistic and country count. */
+    @Transactional
+    fun remove(userId: UUID, flightId: UUID) {
+        val updated = jdbc.update(
+            """UPDATE activity SET deleted_at = now(), status = 'SOFT_DELETED', row_version = row_version + 1, updated_at = now()
+                WHERE id = ? AND user_id = ? AND activity_type = 'FLIGHT' AND deleted_at IS NULL""",
+            flightId, userId
+        )
+        if (updated == 0) throw NotFoundException("Flight not found")
+    }
+
+    private fun requireOwned(userId: UUID, flightId: UUID) {
+        val exists = jdbc.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM activity WHERE id = ? AND user_id = ? AND activity_type = 'FLIGHT' AND deleted_at IS NULL)",
+            Boolean::class.java, flightId, userId
+        ) ?: false
+        if (!exists) throw NotFoundException("Flight not found")
+    }
+
+    private companion object {
+        val BOOKING_CODE = Regex("[A-Z0-9]{5,8}")
+    }
+}

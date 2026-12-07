@@ -1,0 +1,81 @@
+package io.tripventory.dashboard
+
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.aviation.application.ManualFlightCommand
+import io.tripventory.aviation.application.ManualFlightMoment
+import io.tripventory.aviation.application.ManualFlightService
+import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.dashboard.application.OverviewStatsService
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Overview strip figures: all time by default, one calendar year on request. Uses the local profile airports KRK, FRA, CDG. */
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+class OverviewStatsIntegrationTest {
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var flights: ManualFlightService
+    @Autowired private lateinit var stats: OverviewStatsService
+
+    private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
+
+    @BeforeEach
+    fun reset() {
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
+        jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_booking_detail WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+    }
+
+    private fun fly(origin: String, destination: String, dep: String, arr: String, number: String) {
+        flights.create(
+            userId,
+            ManualFlightCommand(UUID.randomUUID(), number, origin, destination, ManualFlightMoment(dep), ManualFlightMoment(arr), FlightStatus.COMPLETED)
+        )
+    }
+
+    @Test
+    fun `all time and a single year are counted separately`() {
+        fly("KRK", "FRA", "2019-05-01T08:00", "2019-05-01T09:40", "LH1363")
+        fly("FRA", "KRK", "2020-06-01T08:00", "2020-06-01T09:40", "LO380")
+        fly("KRK", "CDG", "2020-07-01T08:00", "2020-07-01T10:30", "LO331")
+
+        val all = stats.stats(userId, "UTC", null, "en")
+        assertEquals(3, all.flights)
+        assertEquals(listOf(2020, 2019), all.availableYears)
+        assertEquals(3, all.airports)
+        assertEquals(2, all.airlines)
+        assertTrue(all.distanceKm > 1000.0)
+        assertTrue(all.minutesInAir > 0)
+        assertTrue(all.worldPercent > 0.0 && all.totalCountries > 100)
+
+        val y2020 = stats.stats(userId, "UTC", 2020, "en")
+        assertEquals(2, y2020.flights)
+        assertTrue(y2020.visitedCountries <= all.visitedCountries)
+        assertEquals(0, stats.stats(userId, "UTC", 2018, "en").flights)
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_overview_stats_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}

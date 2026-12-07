@@ -14,13 +14,13 @@ Personal Logbook · Global Explorer (curated catalogue, collections, UNESCO/Top 
 Route planning/navigation/route search/POI suggestions · passive or always-on GPS · home/base, days away · expenses/budgets/payments · full user photo gallery · booking marketplace · AI dedup/merge/mutation of records.
 
 ## Priorities (backlog)
-P0 dashboard + flight air-distance stats (TV-030..035) → P1 flight history/imports (TV-036..042), visits/countries (TV-043..048), transport capture (TV-049..053) → statistics/exports (TV-054..061) → UX/Material 3/a11y (TV-062..067) → platform/ops/privacy (TV-068..TV-080) → P4 long-term vision (TV-081..TV-100).
+P0 dashboard + flight air-distance stats (TV-030..035) → P1 flight history/imports (TV-036..042), visits/countries (TV-043..048), transport capture (TV-049..053) → statistics/exports (TV-054..061) → UX/Material 3/a11y (TV-062..067) → platform/ops/privacy (TV-068..TV-080) → P4 long-term vision (TV-081..TV-106).
 Missing historical transport data is normal; never let zero non-flight distance dominate the dashboard. Air distance is a labelled estimate, never mixed with other modes; cancelled flights excluded; planned/unconfirmed visibly distinguished.
 
 ## Domain rules that most often matter
 - Flight = one segment; multi-leg = several records. Candidate selection → `PLANNED`.
 - One canonical `GeoEntity`; collections reference it. Visits belong to entities, not memberships.
-- Containment never implies a visit; propagation is explicit and typed. Airport arrival never implies a city visit. Countries are derived (TV-100): from completed flights when the stay after landing reaches the user's transit limit (default 6 h), and from road-trip city stops not flagged Transit; marking a country by hand is an opt-in profile mode (off by default).
+- Containment never implies a visit; propagation is explicit and typed. Airport arrival never implies a city visit. Countries are derived (TV-100): from completed flights when the stay after landing reaches the user's transit limit (default 6 h), and from road-trip city stops not flagged Transit; marking a country by hand is an opt-in profile mode (off by default). TV-101: the add-flight form previews countries a flight adds or removes; any landing can be overridden to count or transit; screens have `#/…` addresses (Overview default); flights open a full page; removing a flight is a soft delete. TV-102: de facto states are separate toggles (Kosovo first) right after UN observers; UK constituents replace the United Kingdom (+3 net, listed in full); web text is selectable. TV-103: the Overview shows a figures strip under the map (world %, countries + flags, flights, distance, airports, time in air, airlines), all time or per year, from `GET /api/v1/dashboard/overview-stats`. TV-104: the first Add Flight box takes an airport or a flight number; a number is looked up by date in the real schedule source (`POST /flights/search-by-number`), no destination needed. TV-105: the Overview is one clean page — a single travel card (figures + interactive map with hover wheel zoom + country panel linking to Settings or marking directly when manual marking is on), monthly activity, transport invitation; big numbers are locale-grouped. TV-106: weather loads automatically on flight and airport pages (Open-Meteo); calendar export and copy work on web, Android and iOS.
 - No overlaps in one user's timeline without an explicit, semantically valid relation; never auto-shift times. Keep local time + IANA zone + UTC offset + UTC instant; compare in UTC.
 - Manual correction beats import; keep field provenance. Deletion reversible by default.
 - Offline-first on mobile; sync idempotent, FIFO, conflict-aware.
@@ -32,7 +32,7 @@ Canonical entity identity · visit propagation · temporal-overlap semantics · 
 ## Engineering quick reference
 - Kotlin only; Gradle Kotlin DSL; versions pinned in the catalog; modular monolith (`:backend :shared :composeApp :androidApp :e2eTest`); package-by-feature.
 - Flyway forward-only; Testcontainers PostgreSQL/PostGIS (no H2); parameterized SQL; static data per `docs/architecture/STATIC_DATA_STORAGE.md`.
-- Tests: pure common-domain tests first; Ktor client via `MockEngine`; fakes for services; Playwright (Chromium/Firefox/WebKit) for web E2E in CI; CORS preflight test when routes/origins change.
+- Tests: pure common-domain tests first; Ktor client via `MockEngine`; fakes for services; Playwright web E2E (PRs: `smoke` tests on Chromium; full Chromium/Firefox/WebKit suite nightly and before release); CORS preflight test when routes/origins change.
 - Never commit secrets, dumps, booking emails or personal travel data.
 
 ## Token-efficient workflow
