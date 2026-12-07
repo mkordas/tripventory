@@ -75,6 +75,11 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
+/** The server id of the trip an editing session writes to; null until its first save creates it. */
+private class DraftRef(id: String? = null) {
+    var tripId by mutableStateOf(id)
+}
+
 /** How long a deleted trip can be brought back before the delete is sent to the server. */
 internal const val DELETE_UNDO_WINDOW_MS = 6_000L
 
@@ -128,7 +133,8 @@ fun RoadTripPanel(
     LaunchedEffect(strings.language.code) { statusMessage = null; errorMessage = null }
     var busy by remember { mutableStateOf(false) }
     var showDates by remember { mutableStateOf(false) }
-    var activeDraftTripId by remember { mutableStateOf<String?>(null) }
+    // One DraftRef per editing session: a save that is still queued when the user opens another trip keeps writing to its own draft.
+    var draft by remember { mutableStateOf(DraftRef()) }
     val autosaveMutex = remember { Mutex() }
     var activeRecordingId by remember { mutableStateOf<String?>(null) }
     var sampleSequence by remember { mutableStateOf(0L) }
@@ -282,7 +288,7 @@ fun RoadTripPanel(
 
     fun resetEditor() {
         timeSaveJob?.cancel()
-        activeDraftTripId = null
+        draft = DraftRef()
         title = ""
         startsOn = ""
         endsOn = ""
@@ -299,13 +305,13 @@ fun RoadTripPanel(
     /** Saves the draft (create or update) under the autosave lock. Returns false when the server refused it. */
     suspend fun persistDraft(
         cities: List<PlaceDto>, mode: TravelMode, from: String, to: String, startRaw: String, endRaw: String,
-        transit: Set<String>, name: String
+        transit: Set<String>, name: String, ref: DraftRef
     ): Boolean = autosaveMutex.withLock {
-        val tripIdToUpdate = activeDraftTripId
+        val tripIdToUpdate = ref.tripId
         if (cities.isEmpty()) {
             if (tripIdToUpdate != null) {
                 runCatching { api.delete(tripIdToUpdate) }
-                    .onSuccess { activeDraftTripId = null; refresh() }
+                    .onSuccess { ref.tripId = null; refresh() }
             }
             return@withLock true
         }
@@ -327,7 +333,7 @@ fun RoadTripPanel(
         }
         busy = false
         result.onSuccess { saved ->
-            activeDraftTripId = saved.id
+            ref.tripId = saved.id
             errorMessage = null
             statusMessage = strings.text(UiText.TRIP_SAVED)
             refresh()
@@ -348,7 +354,8 @@ fun RoadTripPanel(
         val startTimeSnapshot = normalizeClockTime(startTimeRaw)
         val endTimeSnapshot = normalizeClockTime(endTimeRaw)
         if (!isDraftSavable(fromSnapshot, toSnapshot, startTimeSnapshot, endTimeSnapshot)) return
-        scope.launch { persistDraft(citiesSnapshot, modeSnapshot, fromSnapshot, toSnapshot, startTimeSnapshot, endTimeSnapshot, transitSnapshot, nameSnapshot) }
+        val ref = draft
+        scope.launch { persistDraft(citiesSnapshot, modeSnapshot, fromSnapshot, toSnapshot, startTimeSnapshot, endTimeSnapshot, transitSnapshot, nameSnapshot, ref) }
     }
 
     fun saveSoon() {
@@ -376,8 +383,9 @@ fun RoadTripPanel(
         val mode = travelMode
         val transit = transitCityIds.toSet()
         val name = title
+        val ref = draft
         scope.launch {
-            if (persistDraft(cities, mode, from, to, startRaw, endRaw, transit, name)) {
+            if (persistDraft(cities, mode, from, to, startRaw, endRaw, transit, name, ref)) {
                 resetEditor()
                 statusMessage = strings.text(UiText.TRIP_SAVED)
             }
@@ -386,7 +394,10 @@ fun RoadTripPanel(
 
     fun startEditing(trip: RoadTripDto) {
         timeSaveJob?.cancel()
-        activeDraftTripId = trip.id
+        // Anything typed a moment ago is still waiting for its debounce; send it to the draft being left.
+        if (selectedCities.isNotEmpty() && timeSaveJob?.isActive == true) autosavePastTrip()
+        timeSaveJob?.cancel()
+        draft = DraftRef(trip.id)
         title = if (trip.customTitle) trip.title else ""
         travelMode = TravelMode.fromApi(trip.travelMode)
         startsOn = trip.startsOn.orEmpty()
@@ -427,7 +438,7 @@ fun RoadTripPanel(
     }
 
     fun requestDelete(trip: RoadTripDto) {
-        if (activeDraftTripId == trip.id) resetEditor()
+        if (draft.tripId == trip.id) resetEditor()
         pendingDeletes.add(trip.id)
         deleteJobs[trip.id] = scope.launch {
             delay(DELETE_UNDO_WINDOW_MS)
@@ -675,7 +686,7 @@ fun RoadTripPanel(
         }
 
         // 4. Saved trips. A trip that is being edited sits in the editor above until Done moves it back here.
-        val listed = trips.filter { it.id != activeDraftTripId }
+        val listed = trips.filter { it.id != draft.tripId }
         if (listed.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(strings.text(UiText.MY_TRIPS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
