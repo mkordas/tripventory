@@ -1,6 +1,7 @@
 package io.tripventory.android
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -47,8 +48,11 @@ class AddFlightScreenSmokeTest {
         composeRule.onNodeWithTag("road-trip-record-button").fetchSemanticsNode()
         composeRule.onNodeWithTag("road-trip-city-search").fetchSemanticsNode()
         composeRule.onNodeWithTag("road-trip-start-date").fetchSemanticsNode()
+        // The mode is a compact drop-down: open it, see another option, pick one, and the field shows the choice.
+        composeRule.onNodeWithTag("trip-mode").performClick()
+        composeRule.onNodeWithTag("trip-mode-HIKING").assertIsDisplayed()
         composeRule.onNodeWithTag("trip-mode-FERRY").performClick()
-        composeRule.onNodeWithText("Hiking").assertIsDisplayed()
+        composeRule.onNodeWithTag("trip-mode").assertTextContains("Ferry")
     }
 
     @Test
