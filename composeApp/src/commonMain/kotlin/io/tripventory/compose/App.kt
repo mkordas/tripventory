@@ -87,16 +87,6 @@ import com.russhwolf.settings.Settings
 
 
 @Composable
-private fun AppDestinationIcon(destination: AppDestination) {
-    when (destination) {
-        AppDestination.OVERVIEW -> Icon(Icons.Filled.Dashboard, contentDescription = null)
-        AppDestination.FLIGHTS -> Icon(Icons.Filled.Flight, contentDescription = null)
-        AppDestination.ROAD_TRIPS -> Icon(Icons.Filled.Route, contentDescription = null)
-        AppDestination.PLACES -> Icon(Icons.Filled.Place, contentDescription = null)
-    }
-}
-
-@Composable
 fun App(
     accessTokenProvider: AccessTokenProvider? = null,
     googleAuthProvider: GoogleAuthProvider? = null,
@@ -636,77 +626,5 @@ fun App(
             }
         }
     }
-    }
-}
-
-@Composable
-private fun LanguagePicker(
-    selectedCode: String,
-    displayLanguage: UiLanguage,
-    strings: UiStrings,
-    onSelected: (String) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { expanded = true }) {
-            Text("${strings.text(UiText.LANGUAGE)}: ${if (selectedCode == UiLanguages.SYSTEM) strings.text(UiText.LANGUAGE_SYSTEM) else displayLanguage.nativeName}")
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {androidx.compose.foundation.text.selection.DisableSelection {
-            DropdownMenuItem(
-                text = { Text(strings.text(UiText.LANGUAGE_SYSTEM)) },
-                onClick = { onSelected(UiLanguages.SYSTEM); expanded = false }
-            )
-            UiLanguages.supported.forEach { language ->
-                DropdownMenuItem(
-                    text = { Text(language.nativeName) },
-                    onClick = { onSelected(language.code); expanded = false }
-                )
-            }
-        }}
-    }
-}
-
-@Composable
-private fun AirportSuggestion(airport: AirportOption, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-        Column(Modifier.fillMaxWidth()) {
-            Text("${airport.iataCode} · ${airport.name}", fontWeight = FontWeight.SemiBold)
-            Text(listOfNotNull(airport.cityName, airport.countryName).joinToString(", "), style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-private fun FlightCandidateCard(option: FlightOption, isSaving: Boolean, strings: UiStrings, onSelect: () -> Unit) {
-    Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Text(option.flightNumber, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("${option.originIata} → ${option.destinationIata}", style = MaterialTheme.typography.titleMedium)
-            }
-            Text("${option.departureLabel}  ·  ${option.arrivalLabel}", style = MaterialTheme.typography.bodyLarge)
-            if (option.dataQualityLabel.startsWith("SYNTHETIC")) {
-                Text("${strings.text(UiText.DEMO_DATA)} · ${strings.text(UiText.NOT_REAL_SCHEDULE)}", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelSmall)
-            }
-            Button(onClick = onSelect, enabled = !isSaving, modifier = Modifier.fillMaxWidth()) {
-                Text(if (isSaving) strings.text(UiText.ADDING) else strings.text(UiText.ADD_FLIGHT_TO_LOG, option.flightNumber))
-            }
-        }
-    }
-}
-
-@Composable
-private fun MessageCard(message: String, strings: UiStrings, isError: Boolean, onDismiss: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
-        )
-    ) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(message, modifier = Modifier.weight(1f), color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer)
-            TextButton(onClick = onDismiss) { Text(uiText(UiText.DISMISS)) }
-        }
     }
 }

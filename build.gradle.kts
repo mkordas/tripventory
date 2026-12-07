@@ -85,6 +85,16 @@ tasks.register("verifyStaticDataPolicy") {
         val maxKotlinBytes = 65_536L
         val maxResourceBytes = 524_288L
 
+        // Early warning only (not a failure): product files approaching the hard limit above.
+        val warnKotlinBytes = 57_344L
+        val nearLimitKotlin = productKotlinSources.files.filter { it.length() > warnKotlinBytes }
+        if (nearLimitKotlin.isNotEmpty()) {
+            logger.warn(
+                "Product Kotlin sources above ${warnKotlinBytes / 1024} KB (hard limit ${maxKotlinBytes / 1024} KB): " +
+                    nearLimitKotlin.sortedBy { it.relativeTo(rootDir).path }.joinToString { "${it.relativeTo(rootDir)} (${it.length()} bytes)" }
+            )
+        }
+
         val oversizedKotlin = productKotlinSources.files.filter { it.length() > maxKotlinBytes }
         check(oversizedKotlin.isEmpty()) {
             "Product Kotlin source exceeds ${maxKotlinBytes / 1024} KB static-data guardrail (see docs/architecture/STATIC_DATA_STORAGE.md): " +

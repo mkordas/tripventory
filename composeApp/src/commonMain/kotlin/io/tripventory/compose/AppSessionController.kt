@@ -391,12 +391,3 @@ internal class AppSessionController(
         }
     }
 }
-
-internal data class FlightCompletionInput(
-    val actualDepartureLocal: String,
-    val actualDepartureOffset: String,
-    val actualArrivalLocal: String,
-    val actualArrivalOffset: String,
-    val aircraftRegistration: String,
-    val actualDestinationIata: String
-)
