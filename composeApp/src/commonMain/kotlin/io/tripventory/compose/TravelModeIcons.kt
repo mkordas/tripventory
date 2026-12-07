@@ -1,21 +1,10 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.border
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -30,6 +19,17 @@ import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.PedalBike
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.TwoWheeler
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -83,10 +83,10 @@ internal fun TravelModeBadge(mode: TravelMode, modifier: Modifier = Modifier, si
 internal val selectableTravelModes: List<TravelMode> = TravelMode.entries.filter { it != TravelMode.WALKING }
 
 /**
- * A compact wrapping row of icon tiles instead of a wide drop-down: the vector carries the meaning, the name sits under it,
- * and the chosen mode is filled with its own colour.
+ * The standard Material exposed drop-down, kept compact (never wider than [MODE_FIELD_MAX_WIDTH]): a read-only outlined field with the
+ * mode's coloured vector and name, and a menu of the same icon + name rows. Tags: the field is `tagPrefix`, each row `tagPrefix-MODE`.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TravelModeSelector(
     selected: TravelMode,
@@ -96,30 +96,35 @@ internal fun TravelModeSelector(
     onSelect: (TravelMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        selectableTravelModes.forEach { option ->
-            val isSelected = option == selected || (selected == TravelMode.WALKING && option == TravelMode.HIKING)
-            val (container, content) = option.accent()
-            val name = localizedTravelMode(strings, option)
-            Column(
-                Modifier
-                    .width(62.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (isSelected) container else Color.Transparent)
-                    .border(1.dp, if (isSelected) content else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
-                    .selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = { onSelect(option) })
-                    .padding(vertical = 8.dp, horizontal = 2.dp)
-                    .testTag("$tagPrefix-${option.name}"),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                Icon(option.icon(), contentDescription = null, tint = if (isSelected) content else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
-                Text(
-                    name, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isSelected) content else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    var expanded by remember { mutableStateOf(false) }
+    val current = if (selected == TravelMode.WALKING) TravelMode.HIKING else selected
+    ExposedDropdownMenuBox(expanded = expanded && enabled, onExpandedChange = { expanded = it && enabled }, modifier = modifier.widthIn(max = MODE_FIELD_MAX_WIDTH).fillMaxWidth()) {
+        OutlinedTextField(
+            value = localizedTravelMode(strings, current),
+            onValueChange = {},
+            readOnly = true,
+            enabled = enabled,
+            singleLine = true,
+            label = { Text(strings.text(UiText.TRAVEL_MODE)) },
+            leadingIcon = { TravelModeBadge(current, size = 28) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled).fillMaxWidth().testTag(tagPrefix)
+        )
+        ExposedDropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
+            androidx.compose.foundation.text.selection.DisableSelection {
+                selectableTravelModes.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(localizedTravelMode(strings, option), fontWeight = if (option == current) FontWeight.Bold else FontWeight.Normal) },
+                        leadingIcon = { TravelModeBadge(option, size = 28) },
+                        onClick = { expanded = false; onSelect(option) },
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                        modifier = Modifier.testTag("$tagPrefix-${option.name}")
+                    )
+                }
             }
         }
     }
 }
+
+private val MODE_FIELD_MAX_WIDTH = 280.dp

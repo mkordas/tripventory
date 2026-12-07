@@ -18,6 +18,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-FERRY").clickCompose()
         pickTripDate("From (YYYY-MM-DD)", "2026-07-01")
         pickTripDate("To (YYYY-MM-DD)", "2026-07-04")
@@ -42,6 +43,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-HIKING").clickCompose()
         // The end date follows the start date, so a one-day trip needs one pick.
         pickTripDate("From (YYYY-MM-DD)", "2026-10-10")
