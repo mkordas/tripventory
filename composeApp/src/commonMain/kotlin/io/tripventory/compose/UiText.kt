@@ -420,6 +420,7 @@ object UiText {
     const val OVERVIEW_COUNT_ACTION_MERGE = "overview.count_action_merge"
     const val OVERVIEW_COUNT_DEPENDENT = "overview.count_dependent"
     const val OVERVIEW_DEPENDENT_OF = "overview.dependent_of"
+    const val OVERVIEW_SPECIAL_AREA_NOTE = "overview.special_area_note"
     const val OVERVIEW_MARK_VISITED = "overview.mark_visited"
     const val OVERVIEW_MARK_YEAR = "overview.mark_year"
     const val OVERVIEW_MARK_ALLOW = "overview.mark_allow"

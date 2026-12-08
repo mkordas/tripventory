@@ -2,6 +2,15 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.border
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,11 +104,26 @@ internal fun CountryInfoCard(
         CountryRarity.UNCOMMON -> 0.3f
         CountryRarity.COMMON, null -> 0.14f
     }
+    // The glow breathes: the rarer the country, the faster and deeper. The value is read while drawing, so the card is not recomposed.
+    val breath = androidx.compose.animation.core.rememberInfiniteTransition().animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(
+                when (rarity) { CountryRarity.MYTHIC -> 1500; CountryRarity.LEGENDARY -> 1900; CountryRarity.EPIC -> 2300; CountryRarity.RARE -> 2800; else -> 3600 },
+                easing = androidx.compose.animation.core.FastOutSlowInEasing
+            ),
+            androidx.compose.animation.core.RepeatMode.Reverse
+        )
+    )
+    val depth = when (rarity) { CountryRarity.MYTHIC -> 0.6f; CountryRarity.LEGENDARY -> 0.5f; CountryRarity.EPIC -> 0.4f; CountryRarity.RARE -> 0.32f; else -> 0.18f }
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
-        modifier = modifier.fillMaxWidth().drawBehind { drawGlow(accent, glowStrength, 22.dp.toPx(), 16.dp.toPx()) }
+        modifier = modifier.fillMaxWidth().drawBehind {
+            val pulse = 1f - depth * (1f - breath.value)
+            drawGlow(accent, glowStrength * pulse, 22.dp.toPx(), (10f + 6f * pulse).dp.toPx())
+        }
             .testTag("overview-country-panel")
     ) {
         Column(Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0.0f)))).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -117,17 +141,28 @@ internal fun CountryInfoCard(
                                 .testTag("overview-country-visits")
                         )
                     }
+                    var specialNote by remember(country.geoEntityId) { mutableStateOf(false) }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (rarity != null) RarityBadge(rarity)
                         StatusPill(visited = country.visited, onMapOtherYear = notVisitedInYear != null, strings = strings)
                         CountryStatus.of(country.categoryCodes).forEach { status ->
+                            val interaction = remember { MutableInteractionSource() }
+                            val hovered by interaction.collectIsHoveredAsState()
+                            val explains = status == CountryStatus.SPECIAL_AREA
+                            // Hovering (or tapping) the special area label explains it right in the card; a floating tooltip layer froze the web build.
+                            if (explains) LaunchedEffect(hovered) { specialNote = hovered }
                             Text(
                                 if (status == CountryStatus.DEPENDENT && dependentOf != null) strings.text(UiText.OVERVIEW_DEPENDENT_OF, dependentOf) else strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+                                    .then(if (explains) Modifier.hoverable(interaction).clickable(interactionSource = interaction, indication = null) { specialNote = !specialNote } else Modifier)
                                     .padding(horizontal = 10.dp, vertical = 3.dp).testTag("overview-country-status")
                             )
                         }
                     }
+                    if (specialNote) Text(
+                        strings.text(UiText.OVERVIEW_SPECIAL_AREA_NOTE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("overview-country-special-note")
+                    )
                 }
                 TextButton(onClick = onClose, modifier = Modifier.semantics { contentDescription = strings.text(UiText.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
             }
@@ -178,10 +213,23 @@ private fun MarkVisitedRow(actions: CountryCardActions.Record) {
     val yearValid = year.isEmpty() || parsedYear != null
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
         if (actions.manualAllowed) {
-            androidx.compose.material3.OutlinedTextField(
-                value = year, onValueChange = { year = it.filter(Char::isDigit).take(4) }, singleLine = true, isError = !yearValid,
-                label = { Text(strings.text(UiText.OVERVIEW_MARK_YEAR)) },
-                modifier = Modifier.width(150.dp).testTag("overview-mark-year")
+            // A compact pill field (the stock outlined field is 56 dp tall and dwarfs the button beside it).
+            val outline = if (yearValid) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.error
+            androidx.compose.foundation.text.BasicTextField(
+                value = year, onValueChange = { year = it.filter(Char::isDigit).take(4) }, singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                modifier = Modifier.width(150.dp).height(40.dp).testTag("overview-mark-year"),
+                decorationBox = { inner ->
+                    Box(
+                        Modifier.fillMaxSize().border(1.dp, outline, RoundedCornerShape(50)).padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        if (year.isEmpty()) Text(strings.text(UiText.OVERVIEW_MARK_YEAR), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        inner()
+                    }
+                }
             )
         }
         FilledTonalButton(

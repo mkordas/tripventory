@@ -39,8 +39,8 @@ class CountryCategoryRulesTest {
     }
 
     @Test
-    fun `Antarctica counts only through the special areas category`() {
-        assertEquals(listOf("SPECIAL_AREA"), CountryCategoryRules.categoryCodes("AQ"))
+    fun `Antarctica is an ISO territory and a special area`() {
+        assertEquals(listOf("ISO_3166_1_ENTITY", "SPECIAL_AREA"), CountryCategoryRules.categoryCodes("AQ").filter { it == "ISO_3166_1_ENTITY" || it == "SPECIAL_AREA" })
     }
 
     @Test

@@ -70,8 +70,7 @@ internal object CountryCategoryRules {
         val isIso = iso2 !in nonIsoOperationalCodes
         val isUnMember = isIso && iso2 !in unNonMemberIsoCodes
         val isUnObserver = iso2 in unObserverIsoCodes
-        // Antarctica has an ISO code but is no country: it is reachable only through the opt-in special areas category.
-        if (isIso && iso2 !in specialAreaIsoCodes) add("ISO_3166_1_ENTITY")
+        if (isIso) add("ISO_3166_1_ENTITY")
         if (isUnMember) add("UN_MEMBER_STATE")
         if (isUnObserver) add("UN_OBSERVER_STATE")
         if (isUnMember || isUnObserver) add("SOVEREIGN_STATE")
