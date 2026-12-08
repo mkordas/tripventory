@@ -346,7 +346,11 @@ fun RoadTripPanel(
             errorMessage = null
             statusMessage = strings.text(UiText.TRIP_SAVED)
             refresh()
-        }.onFailure { errorMessage = strings.text(UiText.SAVE_TRIP_FAILED) }
+        }.onFailure { error ->
+            // The server explains refusals (an overlap, a time that does not exist); show that instead of a bare failure.
+            val reason = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() }
+            errorMessage = strings.text(UiText.SAVE_TRIP_FAILED) + (reason?.let { ": $it" } ?: "")
+        }
         result.isSuccess
     }
 
