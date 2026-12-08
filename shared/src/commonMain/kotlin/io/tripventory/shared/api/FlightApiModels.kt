@@ -247,7 +247,15 @@ data class CountryItemDto(
     val visited: Boolean = false,
     val lastVisitedOn: String? = null,
     /** Switching any of these categories on removes this entry from the list (England etc. replace the United Kingdom). */
-    val replacedByCategories: List<String> = emptyList()
+    val replacedByCategories: List<String> = emptyList(),
+    /** Estimated international tourist arrivals per year (catalogue estimate, rounded); null when unknown. Drives the rarity tier. */
+    val annualVisitors: Long? = null,
+    /** Estimated population, for the country card; null when the catalogue has no figure. */
+    val population: Long? = null,
+    /** Travel safety tier 1 (SAFE HAVEN) to 7 (NO-GO ZONE), see TravelSafety; null for an old cache. */
+    val safetyLevel: Int? = null,
+    /** ISO alpha-2 of the country a dependent territory belongs to; null for countries. */
+    val dependentOfIso: String? = null
 ) {
     /** Whether this entry belongs to the list when [included] categories are on. */
     fun counts(included: Set<String>): Boolean = categoryCodes.any(included::contains) && replacedByCategories.none(included::contains)
@@ -647,7 +655,38 @@ data class FlightBookingDto(val bookingCode: String? = null)
 data class FlightStayOverrideRequestDto(val mode: String)
 
 @Serializable
-data class OverviewStatsCountryDto(val isoAlpha2: String? = null, val name: String, val flagEmoji: String? = null)
+data class OverviewStatsCountryDto(
+    val isoAlpha2: String? = null,
+    val name: String,
+    val flagEmoji: String? = null,
+    val geoEntityId: String? = null,
+    val mapKey: String? = null,
+    val flagAssetKey: String? = null,
+    /** Estimated international tourist arrivals per year; null when the catalogue has no estimate. */
+    val annualVisitors: Long? = null,
+    val lastVisitedOn: String? = null,
+    val isoAlpha3: String? = null,
+    /** Category codes of the country (UN member, de facto, dependent...), for the status labels on its popup. */
+    val categoryCodes: List<String> = emptyList(),
+    /** IATA codes of the airports the user landed at in this country; the map uses them to keep only flights that involve it. */
+    val airportIatas: List<String> = emptyList(),
+    val population: Long? = null,
+    val safetyLevel: Int? = null,
+    /** How many times the country was visited in the period (counted landings); at least 1. */
+    val visits: Int = 1
+)
+
+/** One calendar month of the Overview chart; month is 1..12. All time sums the same month of every year. */
+@Serializable
+data class OverviewMonthDto(val month: Int, val flights: Int = 0, val distanceKm: Double = 0.0)
+
+/** A single flight picked out for the highlights (longest, shortest). */
+@Serializable
+data class OverviewFlightHighlightDto(val originIata: String, val destinationIata: String, val distanceKm: Double, val date: String? = null)
+
+/** A most-used item (airport, route or airline) with how often it occurs. */
+@Serializable
+data class OverviewTopDto(val label: String, val count: Int)
 
 /** Figures under the Overview map; [year] null means all time. */
 @Serializable
@@ -662,5 +701,12 @@ data class OverviewStatsDto(
     val distanceKm: Double = 0.0,
     val airports: Int = 0,
     val minutesInAir: Long = 0,
-    val airlines: Int = 0
+    val airlines: Int = 0,
+    /** Always 12 entries when present: the year's months, or every year's same month for all time. */
+    val monthly: List<OverviewMonthDto> = emptyList(),
+    val longestFlight: OverviewFlightHighlightDto? = null,
+    val shortestFlight: OverviewFlightHighlightDto? = null,
+    val topAirport: OverviewTopDto? = null,
+    val topRoute: OverviewTopDto? = null,
+    val topAirline: OverviewTopDto? = null
 )

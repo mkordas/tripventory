@@ -38,10 +38,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Airlines", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("2020", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
+        page.getByText("Flights by month · 2020").waitFor()
     }
 
     @Test
-    fun `overview figures follow completed flights and keep the transport invitation neutral`() = withFailureArtifact {
+    fun `overview figures follow completed flights and chart them by month`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Your travel in numbers").waitFor()
@@ -76,17 +77,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Flights flown", Page.GetByTextOptions().setExact(true)).first().waitFor()
 
 
-        // Verify travel-first dashboard hierarchy, yearly recap & 12-month chart, and neutral secondary transport invitation
-        page.getByText("Monthly flight activity", Page.GetByTextOptions().setExact(false)).waitFor()
-        page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Optional · Separate from air distance").waitFor()
-        page.getByText("No transport activities recorded yet.", Page.GetByTextOptions().setExact(false)).waitFor()
+        // The figures, the all-years month chart and the extra tiles live in the one travel card; the old recap is gone.
+        page.getByText("Flights by month · all years").waitFor()
+        page.getByText("Longest flight", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertEquals(0, page.getByText("Yearly travel recap", Page.GetByTextOptions().setExact(false)).count())
+        assertEquals(0, page.getByText("Optional · Separate from air distance").count())
     }
 
     @Test
     @Tag("smoke")
     @Tag("cross-browser")
-    fun `overview dashboard loads live summary and neutral transport invitation without errors`() = withFailureArtifact {
+    fun `overview dashboard loads live summary without errors`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         val loadedCollections = mutableSetOf<String>()
         page.onResponse { response ->
@@ -99,9 +100,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Start your travel logbook").waitFor()
         page.getByText("Your travel in numbers").waitFor()
-        page.getByText("Transport activities", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Optional · Separate from air distance").waitFor()
-        page.getByText("No transport activities recorded yet.", Page.GetByTextOptions().setExact(false)).waitFor()
         page.waitForCondition { loadedCollections.size == 1 }
     }
 }

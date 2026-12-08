@@ -4,21 +4,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,13 +21,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
+import io.tripventory.compose.map.WorldMapData
+import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
@@ -40,14 +36,16 @@ import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
+import kotlin.time.Clock
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.launch
-import kotlin.math.roundToLong
 
 /**
- * The Overview's one travel card: the figures (share of the world, countries, flights, distance, airports, time in the air,
- * airlines; all time or one year), the flags and one interactive map with every flight. Selecting a country on the map shows
- * what it is and, depending on the profile choice, either a link to the settings that unlock marking by hand or a button to
- * mark it. Everything is cached, so the card also works offline.
+ * The Overview's one travel card: the world-explored banner, the figures as tiles (all time or one year), the months chart, the
+ * flag collection (rarest first) and one interactive map with the flights of the chosen period. Selecting a country on the map
+ * shows what it is and how to record a visit properly (flights and trips); marking by hand stays a small secondary action when
+ * the profile allows it. Everything is cached, so the card also works offline.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -60,18 +58,33 @@ internal fun OverviewTravelCard(
     year: Int?,
     onYearSelected: (Int?) -> Unit,
     onOpenSettings: () -> Unit,
-    refreshKey: Any? = null
+    onOpenFlights: () -> Unit,
+    onOpenTrips: () -> Unit,
+    refreshKey: Any? = null,
+    /** Bumped whenever the user changes the country definition in the settings, so the map, figures and lists follow at once. */
+    countryPrefsVersion: Int = 0,
+    /** Called after a quick change of the country definition made from a country card, so other screens refresh too. */
+    onCountryPreferencesChanged: () -> Unit = {}
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var years by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
-    var stats by remember(accountNamespace) { mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(null), OverviewStatsDto.serializer())) }
+    // Figures of another period are never shown for the chosen one: the state restarts from this period's cache on a year change.
+    var stats by remember(accountNamespace, year) { mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year), OverviewStatsDto.serializer())) }
     var progress by remember(readCache) { mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())) }
     var reload by remember { mutableIntStateOf(0) }
     var selectedId by remember { mutableStateOf<String?>(null) }
     var marking by remember { mutableStateOf(false) }
+    var showUnvisited by remember { mutableStateOf(false) }
+    // Rarity tiers switched on in the flag legend; they narrow the flags, the map and its flight lines together.
+    var activeTiers by remember(accountNamespace) { mutableStateOf(emptySet<CountryRarity>()) }
 
-    LaunchedEffect(api, accountNamespace, year, refreshKey, reload) {
+    // The settings save the new definition into the cache first, so the map and the unvisited list switch immediately; the
+    // fetches below then bring the server's figures (counted countries, percentage, flags) up to date.
+    LaunchedEffect(countryPrefsVersion) {
+        if (countryPrefsVersion > 0) readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.let { progress = it }
+    }
+    LaunchedEffect(api, accountNamespace, year, refreshKey, reload, countryPrefsVersion) {
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
         val fresh = cancellableRunCatching { api.overviewStats(year, zone) }.getOrNull()
         if (fresh != null) {
@@ -79,17 +92,18 @@ internal fun OverviewTravelCard(
             cache(readCache, year, fresh)
             if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
         } else {
-            stats = readCache.load(statsKey(year), OverviewStatsDto.serializer()) ?: stats
+            stats = readCache.load(statsKey(year), OverviewStatsDto.serializer()) ?: stats?.takeIf { it.year == year }
         }
     }
-    LaunchedEffect(api, readCache, refreshKey, reload) {
+    LaunchedEffect(api, readCache, refreshKey, reload, countryPrefsVersion) {
         cancellableRunCatching { api.countriesProgress() }.getOrNull()?.let {
             progress = it
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
         }
     }
 
-    val routes = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey)
+    // Only the flights of the chosen year are drawn, like the figures above them.
+    val routes = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey, year)
     val selection = remember(progress) { CountryCategorySelection.fromProgress(progress) }
     val current = stats
     // In a single-year view the map highlights the countries of that year, not everything ever visited.
@@ -102,15 +116,82 @@ internal fun OverviewTravelCard(
             all.map { it.copy(visited = it.name in names || (it.isoAlpha2 != null && it.isoAlpha2 in isos)) }
         }
     }
+    // A tier switched on earlier may have no country in the chosen period; it is then not shown in the legend and must not
+    // keep emptying the shelf and the map, so only tiers that exist in this period filter.
+    val benchmarks = remember(progress) { progress?.countries?.let { CountryBenchmarks.of(it) } }
+    var definitionBusy by remember { mutableStateOf(false) }
+    var definitionFailed by remember { mutableStateOf(false) }
+    // Splitting a group (Svalbard and Jan Mayen) removes the joined entry and merging removes the parts, so the open card moves to the entry that now exists.
+    fun reselectAfter(action: DefinitionAction, updated: CountryProgressDto) {
+        val (composite, units) = WorldMapData.ISO_EXPANDED_GROUPS[action.group ?: return] ?: return
+        val target = if (action.kind == DefinitionAction.Kind.SPLIT) units.first() else composite
+        updated.countries.firstOrNull { it.mapKey == target }?.let { selectedId = it.geoEntityId }
+    }
+    fun markVisited(geoEntityId: String, year: Int?) {
+        marking = true
+        scope.launch {
+            val request = if (year == null) CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "UNKNOWN")
+            else CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "YEAR", startsOn = "$year-01-01", endsOn = "$year-12-31")
+            runCatching { api.createVisit(request) }
+            marking = false
+            reload++
+        }
+    }
+    fun applyDefinition(action: DefinitionAction) {
+        val before = progress ?: return
+        val next = normalizedPreferenceCodes(action.apply(selection.includedCodes).toList())
+        val request = UpdateCountryCategoryPreferencesDto(includedCategoryCodes = next)
+        definitionBusy = true
+        definitionFailed = false
+        scope.launch {
+            runCatching { api.updateCountryCategoryPreferences(request) }
+                .onSuccess {
+                    progress = it
+                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                    reselectAfter(action, it)
+                    onCountryPreferencesChanged()
+                }
+                .onFailure { error ->
+                    if (isRetryableForOffline(error)) {
+                        // Offline: show the new definition at once and send it when the connection returns, like the settings do.
+                        val optimistic = before.withPendingPreferences(next, request)
+                        progress = optimistic
+                        reselectAfter(action, optimistic)
+                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
+                        runCatching {
+                            outbox.enqueue(
+                                mutationType = "COUNTRY_PREFERENCES_UPDATE",
+                                payloadJson = Json.encodeToString(CountryPreferencesOfflinePayload(request)),
+                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                            )
+                        }.onSuccess { onCountryPreferencesChanged() }.onFailure { definitionFailed = true }
+                    } else definitionFailed = true
+                }
+            definitionBusy = false
+        }
+    }
+    val presentTiers = remember(current) { current?.countries.orEmpty().mapNotNullTo(hashSetOf()) { CountryRarity.of(it.annualVisitors) } }
+    val tiers = remember(activeTiers, presentTiers) { activeTiers.filterTo(hashSetOf()) { it in presentTiers } }
+    val shownCountries = remember(mapCountries, tiers) { withRarityFilter(mapCountries, tiers) }
+    val shownRoutes = remember(routes, tiers, current) { withRarityFilter(routes, tiers, airportsOfTiers(current?.countries.orEmpty(), tiers)) }
+    // Only countries the current country definition counts (and draws) are still missing; the others are not part of the 195.
+    val unvisited = remember(mapCountries, selection) {
+        mapCountries.distinctBy { it.geoEntityId }.filter {
+            !it.visited && selection.isCounted(it) &&
+                WorldMapData.isVisibleKey(it.mapKey, selection.includeUkConstituents, false, selection.includeDisputedOverlays, selection.isoExpandedGroups)
+        }
+    }
+    val allTimeById = remember(progress) { progress?.countries.orEmpty().associateBy { it.geoEntityId } }
     val selected: CountryItemDto? = mapCountries.firstOrNull { it.geoEntityId == selectedId }
     val manualMarking = progress?.allowManualCountryMarking == true
 
+    CompositionLocalProvider(LocalCountryBenchmarks provides benchmarks) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = RoundedCornerShape(22.dp),
         modifier = Modifier.fillMaxWidth().testTag("overview-stats")
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(strings.text(UiText.OVERVIEW_STATS_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 FilterChip(
@@ -128,100 +209,79 @@ internal fun OverviewTravelCard(
                     )
                 }
             }
-            if (current != null) {
-                Text(
-                    strings.text(UiText.OVERVIEW_STATS_WORLD, strings.decimal(current.worldPercent, 1)),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.testTag("overview-stats-world")
-                )
-                LinearProgressIndicator(
-                    progress = { if (current.totalCountries == 0) 0f else (current.visitedCountries.toFloat() / current.totalCountries).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Text(
-                    strings.text(UiText.OVERVIEW_STATS_COUNTRIES_OF, strings.integer(current.visitedCountries.toLong()), strings.integer(current.totalCountries.toLong())),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.testTag("overview-stats-countries")
-                )
-                if (current.countries.isNotEmpty()) {
-                    // One text run, not one composable per flag: a long list of emoji is expensive to lay out on the web.
-                    Text(
-                        current.countries.joinToString(" ") { it.flagEmoji ?: "\uD83C\uDFF3" },
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.testTag("overview-stats-flags")
-                    )
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile(strings.text(UiText.OVERVIEW_STATS_FLIGHTS), strings.integer(current.flights.toLong()), "overview-stats-flights")
-                    StatTile(
-                        strings.text(UiText.OVERVIEW_STATS_DISTANCE),
-                        strings.text(UiText.OVERVIEW_STATS_KM, strings.integer(current.distanceKm.roundToLong())),
-                        "overview-stats-distance"
-                    )
-                    StatTile(strings.text(UiText.OVERVIEW_STATS_AIRPORTS), strings.integer(current.airports.toLong()), "overview-stats-airports")
-                    StatTile(strings.text(UiText.OVERVIEW_STATS_TIME_IN_AIR), airTime(strings, current.minutesInAir), "overview-stats-air-time")
-                    StatTile(strings.text(UiText.OVERVIEW_STATS_AIRLINES), strings.integer(current.airlines.toLong()), "overview-stats-airlines")
-                }
-            }
             CountryMapPicker(
-                countries = mapCountries,
+                countries = shownCountries,
                 selectedCountryId = selectedId,
                 description = strings.text(UiText.GM_TITLE),
                 selection = selection,
-                flightRoutes = routes?.takeIf { it.routes.isNotEmpty() },
+                flightRoutes = shownRoutes?.takeIf { it.routes.isNotEmpty() },
                 onSelect = { selectedId = it.geoEntityId }
             )
-            selected?.let { country ->
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth().testTag("overview-country-panel")) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            CountryFlag(country, Modifier.size(width = 36.dp, height = 24.dp))
-                            Text(country.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it; selectedId = null }, selectedId = selectedId, onSelect = { selectedId = it })
+            selected?.let { selectedCountry ->
+                // In a single-year view a country can be grey because it was visited in another year, not because it never was.
+                val allTime = allTimeById[selectedCountry.geoEntityId]
+                val inOtherYear = year != null && !selectedCountry.visited && allTime?.visited == true
+                val country = if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime?.lastVisitedOn) else selectedCountry
+                CountryInfoCard(
+                    country = country,
+                    notVisitedInYear = if (inOtherYear) year else null,
+                    visits = current?.countries?.firstOrNull { it.geoEntityId == selectedCountry.geoEntityId }?.visits ?: 1,
+                    dependentOf = selectedCountry.dependentOfIso?.let { iso -> progress?.countries?.firstOrNull { it.isoAlpha2 == iso }?.name },
+                    definition = progress?.let { p ->
+                        val included = selection.includedCodes
+                        val everyone = p.countries.distinctBy { it.geoEntityId }
+                        CountryDefinitionUi(
+                            counted = selection.isCounted(selectedCountry),
+                            actions = definitionActions(selectedCountry, included).map { action ->
+                                // Which countries the change would add to (or take off) the list, so the user knows what they are switching.
+                                val after = action.apply(included)
+                                val affected = when (action.kind) {
+                                    DefinitionAction.Kind.INCLUDE -> everyone.filter { !it.counts(included) && it.counts(after) }
+                                    DefinitionAction.Kind.EXCLUDE -> everyone.filter { it.counts(included) && !it.counts(after) }
+                                    else -> emptyList()
+                                }.map { it.name }.distinct().sorted()
+                                val label = strings.definitionLabel(action, p)
+                                // A change that only touches this very country needs no list.
+                                DefinitionOption(action, if (action.kind == DefinitionAction.Kind.INCLUDE && affected.isNotEmpty()) "$label (+${affected.size})" else label, affected.takeUnless { it == listOf(selectedCountry.name) }.orEmpty())
+                            },
+                            busy = definitionBusy, failed = definitionFailed, onApply = ::applyDefinition
+                        )
+                    },
+                    actions = CountryCardActions.Record(
+                        onAddFlight = onOpenFlights,
+                        onAddTrip = onOpenTrips,
+                        onMarkVisited = { markYear -> markVisited(country.geoEntityId, markYear) },
+                        marking = marking,
+                        manualAllowed = manualMarking,
+                        onAllowManualAndMark = {
+                            scope.launch {
+                                // Allow marking by hand once; the explaining dialog then never shows again.
+                                val request = UpdateCountryCategoryPreferencesDto(
+                                    includedCategoryCodes = normalizedPreferenceCodes(selection.includedCodes.toList()), allowManualCountryMarking = true
+                                )
+                                runCatching { api.updateCountryCategoryPreferences(request) }.onSuccess {
+                                    progress = it
+                                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                                    onCountryPreferencesChanged()
+                                    markVisited(country.geoEntityId, null)
+                                }
+                            }
                         }
-                        if (country.visited) {
-                            Text(
-                                strings.text(UiText.COUNTRY_ALREADY_VISITED, country.lastVisitedOn?.let { strings.date(it) } ?: strings.text(UiText.UNKNOWN_DATE)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        if (!manualMarking) {
-                            Text(strings.text(UiText.COUNTRY_DERIVED_NOTE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton(onClick = onOpenSettings, modifier = Modifier.testTag("overview-open-settings")) { Text(strings.text(UiText.OVERVIEW_OPEN_SETTINGS)) }
-                        } else if (!country.visited) {
-                            Button(
-                                onClick = {
-                                    marking = true
-                                    scope.launch {
-                                        runCatching { api.createVisit(CreateVisitRequestDto(geoEntityId = country.geoEntityId, precision = "UNKNOWN")) }
-                                        marking = false
-                                        reload++
-                                    }
-                                },
-                                enabled = !marking,
-                                modifier = Modifier.testTag("overview-mark-visited")
-                            ) { Text(strings.text(UiText.COUNTRY_MARK_VISITED)) }
-                        }
-                    }
-                }
+                    ),
+                    onClose = { selectedId = null }
+                )
+            }
+            if (current != null) {
+                WorldHero(current, onOpenUnvisited = { showUnvisited = true })
+                OverviewStatTiles(current)
+                // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
+                if (current.monthly.isNotEmpty() || current.flights == 0) OverviewMonthlyChart(current.monthly, year)
             }
         }
     }
-}
-
-@Composable
-private fun StatTile(label: String, value: String, tag: String) {
-    Column(Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (showUnvisited) UnvisitedCountriesDialog(unvisited, onClose = { showUnvisited = false })
     }
-}
-
-private fun airTime(strings: UiStrings, minutes: Long): String {
-    val hours = minutes / 60
-    return if (hours >= 48) strings.text(UiText.OVERVIEW_STATS_DURATION_DH, strings.integer(hours / 24), hours % 24)
-    else strings.text(UiText.OVERVIEW_STATS_DURATION_HM, hours, minutes % 60)
 }
 
 private fun statsKey(year: Int?) = "overview_stats_${year ?: "all"}"

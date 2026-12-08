@@ -232,7 +232,6 @@ fun App(
     LaunchedEffect(controller) { controller.start() }
     val state by controller.state.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
-    val flightStatsState by controller.flightStats.collectAsState()
     val pendingMutations by controller.pendingMutations.collectAsState()
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
     var flightFilter by remember(controller) { mutableStateOf(SavedFlightFilter()) }
@@ -361,20 +360,20 @@ fun App(
                             accountNamespace = accountNamespace, year = selectedRecapYear,
                             onYearSelected = controller::selectRecapYear,
                             onOpenSettings = { showOptionsDialog = true },
-                            refreshKey = state.savedFlights.size + pendingMutations.size
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                            onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
+                            refreshKey = state.savedFlights.size + pendingMutations.size,
+                            countryPrefsVersion = countryPrefsVersion,
+                            onCountryPreferencesChanged = { countryPrefsVersion++ }
                         )
                     }
                     item {
                         DashboardOverviewPanel(
                             dashboardState = dashboardState,
-                            flightStatsState = flightStatsState,
-                            selectedRecapYear = selectedRecapYear,
                             strings = strings,
                             onRetryDashboard = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
-                            onSelectRecapYear = {},
                             onOpenPlaces = { navigateTo(AppDestination.PLACES) },
-                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                            onOpenTransport = { navigateTo(AppDestination.ROAD_TRIPS) }
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) }
                         )
                     }
                     item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }

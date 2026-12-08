@@ -114,4 +114,30 @@ class FlightRouteGeometryTest {
         val map = FlightRouteMapBuilder.build(emptyList()) { null }
         assertTrue(map.routes.isEmpty() && map.airports.isEmpty())
     }
+
+    @Test
+    fun aYearKeepsOnlyFlightsThatDepartedInThatYear() {
+        val coords = mapOf("KRK" to krk, "FRA" to fra, "LAX" to lax)
+        val flights = listOf(
+            FlightRouteInput("COMPLETED", "KRK", "FRA", departureYear = 2024),
+            FlightRouteInput("COMPLETED", "FRA", "LAX", departureYear = 2025),
+            FlightRouteInput("PLANNED", "KRK", "LAX", departureYear = 2025),
+            FlightRouteInput("COMPLETED", "LAX", "KRK", departureYear = null)
+        )
+        fun pairs(year: Int?) = FlightRouteMapBuilder.build(flights, year = year) { coords[it] }.routes.map { setOf(it.originIata, it.destinationIata) }.toSet()
+        assertEquals(setOf(setOf("KRK", "FRA")), pairs(2024))
+        assertEquals(setOf(setOf("FRA", "LAX"), setOf("KRK", "LAX")), pairs(2025))
+        assertEquals(emptySet(), pairs(2023))
+        assertEquals(3, pairs(null).size) // all years draws everything, including a flight whose year is unknown
+        val airports2024 = FlightRouteMapBuilder.build(flights, year = 2024) { coords[it] }.airports.keys
+        assertEquals(setOf("KRK", "FRA"), airports2024)
+    }
+
+    @Test
+    fun theYearOfAFlightIsTheYearOfItsLocalDeparture() {
+        assertEquals(2027, FlightYear.ofLocal("2027-06-15T06:35"))
+        assertEquals(2025, FlightYear.ofLocal("2025-12-31T23:59"))
+        assertEquals(null, FlightYear.ofLocal("soon"))
+        assertEquals(null, FlightYear.ofLocal("20"))
+    }
 }
