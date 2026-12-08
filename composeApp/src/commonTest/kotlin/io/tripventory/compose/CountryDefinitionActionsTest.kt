@@ -55,6 +55,23 @@ class CountryDefinitionActionsTest {
     fun theUnMemberBaseIsNeverOffered() {
         assertEquals(emptyList(), definitionActions(country("FRA", "UN_MEMBER_STATE"), base))
     }
+
+    @Test
+    fun antarcticaHasItsOwnSwitchAndStopsCountingWithIt() {
+        val antarctica = country("ANTARCTICA", "ISO_3166_1_ENTITY", "SPECIAL_AREA")
+        val on = definitionActions(antarctica, base)
+        assertEquals(listOf(DefinitionAction.Kind.INCLUDE), on.map { it.kind })
+        assertEquals("SPECIAL_AREA", on.single().code)
+        val off = definitionActions(antarctica, base + "SPECIAL_AREA")
+        assertEquals(listOf(DefinitionAction.Kind.EXCLUDE), off.map { it.kind })
+        assertEquals(setOf("SPECIAL_AREA"), off.single().remove)
+    }
+
+    @Test
+    fun aSplitUnitDoesNotGetTheSpecialAreaSwitch() {
+        val actions = definitionActions(country("SABA", "ISO_EXPANDED_BQ", "SPECIAL_AREA"), base)
+        assertTrue(actions.none { it.code == "SPECIAL_AREA" })
+    }
 }
 
 class CountryBenchmarksTest {

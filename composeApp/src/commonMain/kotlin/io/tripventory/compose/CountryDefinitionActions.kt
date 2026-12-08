@@ -21,7 +21,9 @@ private val SWITCHABLE = setOf(
     CountryCategoryCodes.UN_OBSERVER_STATE,
     CountryCategoryCodes.DE_FACTO_KOSOVO, CountryCategoryCodes.DE_FACTO_NORTHERN_CYPRUS, CountryCategoryCodes.DE_FACTO_CAUCASUS,
     CountryCategoryCodes.DE_FACTO_TAIWAN, CountryCategoryCodes.DE_FACTO_TRANSNISTRIA, CountryCategoryCodes.DE_FACTO_SOMALILAND,
-    CountryCategoryCodes.ISO_3166_1_ENTITY, CountryCategoryCodes.UK_CONSTITUENT_COUNTRY
+    CountryCategoryCodes.ISO_3166_1_ENTITY, CountryCategoryCodes.UK_CONSTITUENT_COUNTRY,
+    // Antarctica: one tap on its card counts it, without switching on every dependent territory.
+    CountryCategoryCodes.SPECIAL_AREA
 )
 
 /**
@@ -34,8 +36,11 @@ internal fun definitionActions(country: CountryItemDto, included: Set<String>): 
     val actions = mutableListOf<DefinitionAction>()
     // "Count dependent territories" is about dependent territories: a plain country (Kazakhstan) is also an ISO 3166-1 entity but is not offered it.
     val dependent = "DEPENDENT_TERRITORY" in country.categoryCodes
-    val switchable = SWITCHABLE.filter { it != CountryCategoryCodes.ISO_3166_1_ENTITY || dependent }.toSet()
     val group = WorldMapData.ISO_EXPANDED_GROUPS.entries.firstOrNull { (_, units) -> country.mapKey == units.first || country.mapKey in units.second }?.key
+    // Special areas (Antarctica) get their own switch; the units of a split group (Saba, Jan Mayen) are handled by their group instead.
+    val switchable = SWITCHABLE.filter {
+        (it != CountryCategoryCodes.ISO_3166_1_ENTITY || dependent) && (it != CountryCategoryCodes.SPECIAL_AREA || group == null)
+    }.toSet()
     if (group != null) {
         val groupCode = "ISO_EXPANDED_$group"
         actions += if (groupCode in included) DefinitionAction(DefinitionAction.Kind.MERGE, remove = setOf(groupCode), group = group)

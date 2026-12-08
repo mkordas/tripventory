@@ -63,6 +63,20 @@ internal fun CountryStatus.labelKey(): String = when (this) {
     CountryStatus.SPECIAL_AREA -> UiText.OVERVIEW_STATUS_SPECIAL_AREA
 }
 
+/** The short explanation shown when the status pill is hovered or tapped; a UN member needs none. */
+internal fun CountryStatus.noteKey(): String? = when (this) {
+    CountryStatus.UN_MEMBER -> null
+    CountryStatus.UN_OBSERVER -> UiText.OVERVIEW_NOTE_UN_OBSERVER
+    CountryStatus.DE_FACTO -> UiText.OVERVIEW_NOTE_DE_FACTO
+    CountryStatus.UK_CONSTITUENT -> UiText.OVERVIEW_NOTE_UK_CONSTITUENT
+    CountryStatus.CROWN_DEPENDENCY -> UiText.OVERVIEW_NOTE_CROWN_DEPENDENCY
+    CountryStatus.ASSOCIATED_STATE -> UiText.OVERVIEW_NOTE_ASSOCIATED_STATE
+    CountryStatus.SPECIAL_ADMIN_REGION -> UiText.OVERVIEW_NOTE_SPECIAL_ADMIN
+    CountryStatus.DEPENDENT -> UiText.OVERVIEW_NOTE_DEPENDENT
+    CountryStatus.DISPUTED -> UiText.OVERVIEW_NOTE_DISPUTED
+    CountryStatus.SPECIAL_AREA -> UiText.OVERVIEW_NOTE_SPECIAL_AREA
+}
+
 internal fun OverviewStatsCountryDto.toCountryItem(): CountryItemDto = CountryItemDto(
     geoEntityId = geoEntityId ?: name,
     name = name,
