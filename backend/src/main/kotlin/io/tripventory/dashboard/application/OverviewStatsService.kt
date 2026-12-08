@@ -26,7 +26,9 @@ data class OverviewStatsCountry(
     /** IATA codes of the airports the user has landed at in this country, so the client can pick the flights that involve it. */
     val airportIatas: List<String> = emptyList(),
     val population: Long? = null,
-    val safetyLevel: Int? = null
+    val safetyLevel: Int? = null,
+    /** How many times the user visited it in the period (counted landings; at least 1 for a visited country). */
+    val visits: Int = 1
 )
 
 data class OverviewStats(
@@ -109,6 +111,7 @@ class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries
             val ids = landings.filter { it.counted && it.arrivedOn.startsWith("$year-") }.map { it.countryId }.toSet()
             counting.filter { it.geoEntityId in ids }
         }.distinctBy { it.geoEntityId }
+        val visitsByCountry = landings.filter { it.counted && (year == null || it.arrivedOn.startsWith("$year-")) }.groupingBy { it.countryId }.eachCount()
         val total = counting.distinctBy { it.geoEntityId }.size
 
         return OverviewStats(
@@ -122,7 +125,8 @@ class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
                     flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors, lastVisitedOn = it.lastVisitedOn,
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
-                    airportIatas = airportsByCountry[it.geoEntityId].orEmpty(), population = it.population, safetyLevel = it.safetyLevel
+                    airportIatas = airportsByCountry[it.geoEntityId].orEmpty(), population = it.population, safetyLevel = it.safetyLevel,
+                    visits = (visitsByCountry[it.geoEntityId] ?: 1).coerceAtLeast(1)
                 )
             },
             flights = selected.size,

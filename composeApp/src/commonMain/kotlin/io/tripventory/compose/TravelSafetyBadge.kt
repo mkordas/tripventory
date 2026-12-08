@@ -44,7 +44,7 @@ internal fun TravelSafety.labelKey(): String = when (this) {
     TravelSafety.NO_GO_ZONE -> UiText.OVERVIEW_SAFETY_7
 }
 
-/** A quiet one-line safety tier: a small shield, the tier name and seven dots of which the first [TravelSafety.level] are lit. */
+/** A quiet one-line safety tier: a small shield in the tier colour and the tier name. */
 @Composable
 internal fun TravelSafetyBadge(safety: TravelSafety, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
@@ -55,10 +55,5 @@ internal fun TravelSafetyBadge(safety: TravelSafety, modifier: Modifier = Modifi
             strings.text(safety.labelKey()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
             color = lerp(accent, MaterialTheme.colorScheme.onSurface, 0.3f)
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-            TravelSafety.entries.forEach { tier ->
-                Box(Modifier.width(7.dp).height(3.dp).clip(RoundedCornerShape(50)).background(if (tier.level <= safety.level) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)))
-            }
-        }
     }
 }

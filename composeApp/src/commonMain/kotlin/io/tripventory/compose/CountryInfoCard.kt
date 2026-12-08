@@ -66,7 +66,11 @@ internal fun CountryInfoCard(
     /** Set when the Overview shows one year and the country was visited, but in another year (it is grey on that year's map). */
     notVisitedInYear: Int? = null,
     /** Set for a country picked on the map: whether it counts under the user's definition and quick ways to change that. */
-    definition: CountryDefinitionUi? = null
+    definition: CountryDefinitionUi? = null,
+    /** How many times the country was visited in the period; shown as a ×2, ×3... badge from two on. */
+    visits: Int = 1,
+    /** The name of the country a dependent territory belongs to, when the catalogue knows it. */
+    dependentOf: String? = null
 ) {
     val strings = LocalUiStrings.current
     val rarity = CountryRarity.of(country.annualVisitors)
@@ -85,13 +89,20 @@ internal fun CountryInfoCard(
                     contentAlignment = Alignment.Center
                 ) { CountryFlag(country, Modifier.size(width = 36.dp, height = 24.dp)) }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(country.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("overview-country-name"))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(country.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("overview-country-name"))
+                        if (visits >= 2) Text(
+                            "×$visits", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 2.dp)
+                                .testTag("overview-country-visits")
+                        )
+                    }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (rarity != null) RarityBadge(rarity)
                         StatusPill(visited = country.visited, onMapOtherYear = notVisitedInYear != null, strings = strings)
                         CountryStatus.of(country.categoryCodes).forEach { status ->
                             Text(
-                                strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                if (status == CountryStatus.DEPENDENT && dependentOf != null) strings.text(UiText.OVERVIEW_DEPENDENT_OF, dependentOf) else strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
                                     .padding(horizontal = 10.dp, vertical = 3.dp).testTag("overview-country-status")
                             )
@@ -110,9 +121,9 @@ internal fun CountryInfoCard(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("overview-country-other-year")
                 )
-            } else if (country.visited) {
+            } else if (country.visited && country.lastVisitedOn != null) {
                 Text(
-                    strings.text(UiText.COUNTRY_ALREADY_VISITED, country.lastVisitedOn?.let { strings.date(it) } ?: strings.text(UiText.UNKNOWN_DATE)),
+                    strings.text(UiText.OVERVIEW_LAST_VISIT, strings.date(country.lastVisitedOn!!)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )

@@ -199,6 +199,7 @@ internal fun OverviewTravelCard(
                 flightRoutes = shownRoutes?.takeIf { it.routes.isNotEmpty() },
                 onSelect = { selectedId = it.geoEntityId }
             )
+            if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it; selectedId = null }, selectedId = selectedId, onSelect = { selectedId = it })
             selected?.let { selectedCountry ->
                 // In a single-year view a country can be grey because it was visited in another year, not because it never was.
                 val allTime = allTimeById[selectedCountry.geoEntityId]
@@ -207,12 +208,24 @@ internal fun OverviewTravelCard(
                 CountryInfoCard(
                     country = country,
                     notVisitedInYear = if (inOtherYear) year else null,
+                    visits = current?.countries?.firstOrNull { it.geoEntityId == selectedCountry.geoEntityId }?.visits ?: 1,
+                    dependentOf = selectedCountry.dependentOfIso?.let { iso -> progress?.countries?.firstOrNull { it.isoAlpha2 == iso }?.name },
                     definition = progress?.let { p ->
                         val included = selection.includedCodes
+                        val everyone = p.countries.distinctBy { it.geoEntityId }
                         CountryDefinitionUi(
                             counted = selection.isCounted(selectedCountry),
-                            countedVia = selectedCountry.categoryCodes.filter { it in included }.map { strings.categoryName(it, p) }.distinct(),
-                            actions = definitionActions(selectedCountry, included).map { it to strings.definitionLabel(it, p) },
+                            actions = definitionActions(selectedCountry, included).map { action ->
+                                // Which countries the change would add to (or take off) the list, so the user knows what they are switching.
+                                val after = action.apply(included)
+                                val affected = when (action.kind) {
+                                    DefinitionAction.Kind.INCLUDE -> everyone.filter { !it.counts(included) && it.counts(after) }
+                                    DefinitionAction.Kind.EXCLUDE -> everyone.filter { it.counts(included) && !it.counts(after) }
+                                    else -> emptyList()
+                                }.map { it.name }.distinct().sorted()
+                                val label = strings.definitionLabel(action, p)
+                                DefinitionOption(action, if (action.kind == DefinitionAction.Kind.INCLUDE && affected.isNotEmpty()) "$label (+${affected.size})" else label, affected)
+                            },
                             busy = definitionBusy, failed = definitionFailed, onApply = ::applyDefinition
                         )
                     },
@@ -235,7 +248,6 @@ internal fun OverviewTravelCard(
                     onClose = { selectedId = null }
                 )
             }
-            if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it })
             if (current != null) {
                 WorldHero(current, onOpenUnvisited = { showUnvisited = true })
                 OverviewStatTiles(current)

@@ -16,6 +16,11 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,13 +34,14 @@ import io.tripventory.shared.api.CountryProgressDto
 /** What the card needs to say whether a country counts and to offer the quick changes. */
 internal class CountryDefinitionUi(
     val counted: Boolean,
-    /** Names of the categories the country is counted through; empty when it is not counted. */
-    val countedVia: List<String>,
-    val actions: List<Pair<DefinitionAction, String>>,
+    val actions: List<DefinitionOption>,
     val busy: Boolean,
     val failed: Boolean,
     val onApply: (DefinitionAction) -> Unit
 )
+
+/** A quick change with its label and the names of the countries it would add to (or remove from) the user's list. */
+internal class DefinitionOption(val action: DefinitionAction, val label: String, val affected: List<String>)
 
 internal fun UiStrings.categoryName(code: String, progress: CountryProgressDto?): String = when {
     code == CountryCategoryCodes.ISO_3166_1_ENTITY -> text(UiText.OVERVIEW_COUNT_DEPENDENT)
@@ -67,18 +73,30 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
                     style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tint,
                     modifier = Modifier.testTag("overview-country-counted")
                 )
-                if (ui.counted && ui.countedVia.isNotEmpty()) {
-                    Text(strings.text(UiText.OVERVIEW_COUNT_VIA, ui.countedVia.joinToString(", ")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
             }
         }
         if (ui.actions.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ui.actions.forEach { (action, label) ->
+                ui.actions.forEach { option ->
                     AssistChip(
-                        onClick = { ui.onApply(action) }, enabled = !ui.busy,
-                        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-                        modifier = Modifier.testTag("overview-country-definition-${action.kind.name.lowercase()}")
+                        onClick = { ui.onApply(option.action) }, enabled = !ui.busy,
+                        label = { Text(option.label, style = MaterialTheme.typography.labelMedium) },
+                        modifier = Modifier.testTag("overview-country-definition-${option.action.kind.name.lowercase()}")
+                    )
+                }
+            }
+            // Which territories a change touches: a plain list in the card (a floating tooltip layer crashed the web build).
+            ui.actions.filter { it.affected.isNotEmpty() }.forEach { option ->
+                var open by remember(option.action) { mutableStateOf(false) }
+                val removes = option.action.kind == DefinitionAction.Kind.EXCLUDE
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    TextButton(onClick = { open = !open }, modifier = Modifier.testTag("overview-country-definition-which")) {
+                        Text(if (open) strings.text(UiText.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiText.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
+                    }
+                    if (open) Text(
+                        strings.text(if (removes) UiText.OVERVIEW_COUNT_REMOVES else UiText.OVERVIEW_COUNT_ADDS, option.affected.joinToString(", ")),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("overview-country-definition-affected")
                     )
                 }
             }

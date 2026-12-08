@@ -33,7 +33,9 @@ data class CountryItem(
     /** Estimated international tourist arrivals per year (rounded catalogue estimate); null when unknown. */
     val annualVisitors: Long? = null,
     val population: Long? = null,
-    val safetyLevel: Int? = null
+    val safetyLevel: Int? = null,
+    /** ISO alpha-2 of the country this dependent territory belongs to; null for countries and when unknown. */
+    val dependentOfIso: String? = null
 ) {
     /** Whether this entry is part of the list when [included] categories are switched on. */
     fun counts(included: Set<String>): Boolean = categoryCodes.any(included::contains) && replacedByCategories.none(included::contains)
@@ -372,7 +374,8 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                     replacedByCategories = rs.getString("replaced_by").split(',').filter(String::isNotBlank),
                     annualVisitors = TouristArrivals.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
                     population = CountryPopulation.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
-                    safetyLevel = TravelSafetyRatings.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank))
+                    safetyLevel = TravelSafetyRatings.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
+                    dependentOfIso = TerritorySovereigns.of(alpha2)
                 )
             },
             userId, userId, userId, options.transitThresholdMinutes, options.countIntegralOverseasInSovereign,

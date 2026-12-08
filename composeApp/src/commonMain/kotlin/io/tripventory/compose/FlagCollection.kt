@@ -91,6 +91,9 @@ internal fun FlagCollection(
     countries: List<OverviewStatsCountryDto>,
     activeTiers: Set<CountryRarity>,
     onActiveTiersChange: (Set<CountryRarity>) -> Unit,
+    /** The country whose card is open (the Overview shows that one card below the shelf); null when none. */
+    selectedId: String?,
+    onSelect: (String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (countries.isEmpty()) return
@@ -98,7 +101,6 @@ internal fun FlagCollection(
     val sorted = remember(countries) { rarestFirst(countries).map { it to it.toCountryItem() } }
     var expanded by remember { mutableStateOf(false) }
     var hoveredId by remember(countries) { mutableStateOf<String?>(null) }
-    var selectedId by remember(countries) { mutableStateOf<String?>(null) }
     // Tiers switched on in the legend (owned by the Overview, which also narrows the map); none switched on shows every flag.
     val filtered = if (activeTiers.isEmpty()) sorted else sorted.filter { CountryRarity.of(it.first.annualVisitors) in activeTiers }
     val shown = if (expanded) filtered else filtered.take(COLLAPSED_FLAG_COUNT)
@@ -127,13 +129,9 @@ internal fun FlagCollection(
                 }
             }
         }
-        // The card is drawn in the page itself (no platform popup layer, which froze the web build); one at a time.
-        sorted.firstOrNull { it.second.geoEntityId == selectedId }?.let { (dto, item) ->
-            key(item.geoEntityId) { CountryPopup(dto, item, CountryRarity.of(dto.annualVisitors), onDismiss = { selectedId = null }) }
-        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("overview-stats-flags")) {
             shown.forEachIndexed { index, (dto, item) ->
-                FlagChip(dto, item, index, open = item.geoEntityId == selectedId, onOpen = { selectedId = if (selectedId == item.geoEntityId) null else item.geoEntityId },
+                FlagChip(dto, item, index, open = item.geoEntityId == selectedId, onOpen = { onSelect(if (selectedId == item.geoEntityId) null else item.geoEntityId) },
                     onHover = { on -> hoveredId = if (on) item.geoEntityId else if (hoveredId == item.geoEntityId) null else hoveredId })
             }
         }
@@ -178,102 +176,4 @@ private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: 
             .testTag("overview-flag-${item.isoAlpha2 ?: item.mapKey}"),
         contentAlignment = Alignment.Center
     ) { CountryFlag(item, Modifier.size(width = 40.dp, height = 28.dp)) }
-}
-
-/** The small card that blooms above a flag: name, codes, political status, yearly visitors counting up and the rarity meter. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rarity: CountryRarity?, onDismiss: () -> Unit) {
-    val strings = LocalUiStrings.current
-    val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
-    val bloom = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { bloom.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow)) }
-    val flagBounce = remember { Animatable(0.4f) }
-    LaunchedEffect(Unit) { flagBounce.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessLow)) }
-    val statuses = remember(dto.categoryCodes) { CountryStatus.of(dto.categoryCodes) }
-    val shine = rarity != null && rarity <= CountryRarity.LEGENDARY
-    // Only the rare tiers shimmer; the sweep is read while drawing so the card is not recomposed on every frame.
-    val sweepState = if (shine) rememberInfiniteTransition().animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing))) else null
-    val shape = RoundedCornerShape(22.dp)
-
-    androidx.compose.foundation.text.selection.DisableSelection {
-        Surface(
-            shape = shape,
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 12.dp,
-            border = BorderStroke(1.5.dp, accent.copy(alpha = 0.7f)),
-            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth()
-                .graphicsLayer { scaleX = 0.82f + 0.18f * bloom.value; scaleY = scaleX; alpha = bloom.value.coerceIn(0f, 1f); transformOrigin = TransformOrigin(0.5f, 0f) }
-                .testTag("overview-flag-popup")
-        ) {
-            Column(
-                Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0f))))
-                    .drawWithContent {
-                        drawContent()
-                        if (shine) {
-                            val x = size.width * ((sweepState?.value ?: 0f) * 1.6f - 0.3f)
-                            drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent), Offset(x - 60f, 0f), Offset(x + 60f, size.height * 0.6f)))
-                        }
-                    }
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(
-                        Modifier.size(width = 60.dp, height = 48.dp).graphicsLayer { scaleX = flagBounce.value; scaleY = flagBounce.value }
-                            .clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.16f)),
-                        contentAlignment = Alignment.Center
-                    ) { CountryFlag(item, Modifier.size(width = 36.dp, height = 24.dp)) }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(dto.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("overview-flag-popup-name"))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            listOfNotNull(dto.isoAlpha2, dto.isoAlpha3).forEach { code ->
-                                Text(
-                                    code, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 2.dp)
-                                        .testTag("overview-flag-popup-code")
-                                )
-                            }
-                        }
-                    }
-                    androidx.compose.material3.IconButton(onClick = onDismiss, modifier = Modifier.testTag("overview-flag-popup-close")) {
-                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL))
-                    }
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (rarity != null) RarityBadge(rarity)
-                    (statuses.ifEmpty { listOf(null) }).forEach { status ->
-                        Text(
-                            strings.text(status?.labelKey() ?: UiText.OVERVIEW_STATUS_UNKNOWN), style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)).padding(horizontal = 10.dp, vertical = 3.dp)
-                                .testTag("overview-flag-popup-status")
-                        )
-                    }
-                }
-                CountryFactsRow(dto.population, dto.annualVisitors, accent, tagPrefix = "overview-flag-popup")
-                io.tripventory.shared.domain.TravelSafety.of(dto.safetyLevel)?.let { TravelSafetyBadge(it) }
-                if (rarity != null) RarityMeter(rarity, accent, bloom.value)
-                dto.lastVisitedOn?.let {
-                    Text(strings.text(UiText.COUNTRY_ALREADY_VISITED, strings.date(it)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                }
-            }
-        }
-    }
-}
-
-/** Six pips, one per tier from Common to Mythic; the pips up to this country's tier light up in turn. */
-@Composable
-private fun RarityMeter(rarity: CountryRarity, accent: Color, progress: Float) {
-    val tiers = CountryRarity.entries.reversed()
-    val lit = tiers.indexOf(rarity) + 1
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().testTag("overview-flag-popup-meter")) {
-        tiers.forEachIndexed { i, tier ->
-            val on = i < lit && progress > i.toFloat() / tiers.size
-            Box(
-                Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50))
-                    .background(if (on) tier.accent() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
-            )
-        }
-    }
 }
