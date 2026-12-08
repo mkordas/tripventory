@@ -4,6 +4,7 @@
 #   scripts/run-local-demo.sh            build (when inputs changed) and start everything, print the link
 #   scripts/run-local-demo.sh --fresh    throw the demo database away and start from scratch
 #   scripts/run-local-demo.sh --rebuild  force Gradle to run even when build inputs appear unchanged
+#   scripts/run-local-demo.sh --clean    stop a leftover demo database, delete .local/demo and the demo build outputs, then exit
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
@@ -19,17 +20,31 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 FRESH=false
+CLEAN=false
 REBUILD=false
 SMOKE=false
 for arg in "$@"; do
   case "$arg" in
     --fresh) FRESH=true ;;
+    --clean) CLEAN=true ;;
     --rebuild) REBUILD=true ;;
     --smoke) SMOKE=true ;;
     -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
+
+if $CLEAN; then
+  DEMO_HOME="$ROOT_DIR/.local/demo"
+  if [[ -f "$DEMO_HOME/pgdata/postmaster.pid" && -x "$DEMO_HOME/env/bin/pg_ctl" ]]; then
+    echo "Stopping the leftover demo database"
+    "$DEMO_HOME/env/bin/pg_ctl" -D "$DEMO_HOME/pgdata" -m fast stop >/dev/null 2>&1 || true
+  fi
+  echo "Removing $DEMO_HOME and the demo build outputs"
+  rm -rf "$DEMO_HOME" "$ROOT_DIR/backend/build/local-demo" "$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
+  echo "Clean. The next run re-provisions everything (first run is slow); Gradle caches in ~/.gradle are untouched."
+  exit 0
+fi
 
 BACKEND_PORT=8081 # fixed: the web build calls http://127.0.0.1:8081
 WEB_PORT=8080     # fixed: the local profile's CORS allows http://127.0.0.1:8080
