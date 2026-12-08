@@ -33,14 +33,14 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
 import io.tripventory.shared.domain.CountryStatus
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.key
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -130,9 +130,13 @@ internal fun FlagCollection(
                 }
             }
         }
+        // The card is drawn in the page itself (no platform popup layer, which froze the web build); one at a time.
+        sorted.firstOrNull { it.second.geoEntityId == selectedId }?.let { (dto, item) ->
+            key(item.geoEntityId) { CountryPopup(dto, item, CountryRarity.of(dto.annualVisitors), onDismiss = { selectedId = null }) }
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("overview-stats-flags")) {
             shown.forEachIndexed { index, (dto, item) ->
-                FlagChip(dto, item, index, open = item.geoEntityId == selectedId, onOpen = { selectedId = item.geoEntityId }, onDismiss = { if (selectedId == item.geoEntityId) selectedId = null })
+                FlagChip(dto, item, index, open = item.geoEntityId == selectedId, onOpen = { selectedId = if (selectedId == item.geoEntityId) null else item.geoEntityId })
             }
         }
         if (filtered.size > COLLAPSED_FLAG_COUNT) {
@@ -145,7 +149,7 @@ internal fun FlagCollection(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: Int, open: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit) {
+private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: Int, open: Boolean, onOpen: () -> Unit) {
     val strings = LocalUiStrings.current
     val rarity = CountryRarity.of(dto.annualVisitors)
     val tooltip = listOfNotNull(dto.name, rarity?.let { strings.text(it.labelKey()) }, strings.visitorsLine(dto.annualVisitors)).joinToString(" · ")
@@ -179,7 +183,6 @@ private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: 
                 contentAlignment = Alignment.Center
             ) { CountryFlag(item, Modifier.size(width = 40.dp, height = 28.dp)) }
         }
-        if (open) CountryPopup(dto, item, rarity, onDismiss)
     }
 }
 
@@ -189,16 +192,6 @@ private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: 
 private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rarity: CountryRarity?, onDismiss: () -> Unit) {
     val strings = LocalUiStrings.current
     val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
-    val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
-    val provider = remember(gap) {
-        object : PopupPositionProvider {
-            override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
-                val x = (anchorBounds.center.x - popupContentSize.width / 2).coerceIn(gap, (windowSize.width - popupContentSize.width - gap).coerceAtLeast(gap))
-                val above = anchorBounds.top - popupContentSize.height - gap
-                return IntOffset(x, if (above >= gap) above else anchorBounds.bottom + gap)
-            }
-        }
-    }
     val bloom = remember { Animatable(0f) }
     LaunchedEffect(Unit) { bloom.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow)) }
     val flagBounce = remember { Animatable(0.4f) }
@@ -209,14 +202,14 @@ private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rar
     val sweepState = if (shine) rememberInfiniteTransition().animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing))) else null
     val shape = RoundedCornerShape(22.dp)
 
-    androidx.compose.foundation.text.selection.DisableSelection { Popup(popupPositionProvider = provider, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+    androidx.compose.foundation.text.selection.DisableSelection {
         Surface(
             shape = shape,
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 12.dp,
             border = BorderStroke(1.5.dp, accent.copy(alpha = 0.7f)),
-            modifier = Modifier.width(280.dp)
-                .graphicsLayer { scaleX = 0.82f + 0.18f * bloom.value; scaleY = scaleX; alpha = bloom.value.coerceIn(0f, 1f); transformOrigin = TransformOrigin(0.5f, 1f) }
+            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth()
+                .graphicsLayer { scaleX = 0.82f + 0.18f * bloom.value; scaleY = scaleX; alpha = bloom.value.coerceIn(0f, 1f); transformOrigin = TransformOrigin(0.5f, 0f) }
                 .testTag("overview-flag-popup")
         ) {
             Column(
@@ -249,6 +242,9 @@ private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rar
                             }
                         }
                     }
+                    androidx.compose.material3.IconButton(onClick = onDismiss, modifier = Modifier.testTag("overview-flag-popup-close")) {
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL))
+                    }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (rarity != null) RarityBadge(rarity)
@@ -269,7 +265,7 @@ private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rar
                 }
             }
         }
-    } }
+    }
 }
 
 /** Six pips, one per tier from Common to Mythic; the pips up to this country's tier light up in turn. */
