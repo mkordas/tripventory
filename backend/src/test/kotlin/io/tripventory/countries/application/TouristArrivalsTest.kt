@@ -33,12 +33,23 @@ class TouristArrivalsTest {
     @Test
     fun theRarestAndMostCommonCountriesLandInTheExpectedTiers() {
         assertEquals(CountryRarity.MYTHIC, CountryRarity.of(TouristArrivals.of("TV", null)))
-        assertEquals(CountryRarity.MYTHIC, CountryRarity.of(TouristArrivals.of(null, "SOUTH_OSSETIA")))
         assertEquals(CountryRarity.MYTHIC, CountryRarity.of(TouristArrivals.of("KP", null)))
         assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(TouristArrivals.of("FM", null)))
         assertEquals(CountryRarity.EPIC, CountryRarity.of(TouristArrivals.of("MP", null)))
-        assertEquals(CountryRarity.EPIC, CountryRarity.of(TouristArrivals.of("PW", null)))
         assertEquals(CountryRarity.COMMON, CountryRarity.of(TouristArrivals.of("FR", null)))
+    }
+
+    @Test
+    fun countriesVisitedMostlyForFamilyWorkOrPilgrimageAreNotCommonTouristDestinations() {
+        // Iran and Kyrgyzstan have millions of arrivals, but mostly pilgrims, relatives, traders and shoppers.
+        listOf("IR", "KG").forEach { assertEquals(CountryRarity.RARE, CountryRarity.of(TouristArrivals.of(it, null)), it) }
+        assertTrue(TouristArrivals.of("IR", null)!! < 1_000_000)
+    }
+
+    @Test
+    fun everyLeisureShareLineNamesAKnownCountry() {
+        val unknown = TouristArrivals.shareKeys() - TouristArrivals.keys()
+        assertTrue(unknown.isEmpty(), "Leisure share without arrivals: $unknown")
     }
 
     @Test

@@ -13,3 +13,11 @@ class UnvisitedCountriesTest {
         assertEquals(listOf("France", "Italy", "Nauru", "Alpha", "Zed"), sorted.map { it.name })
     }
 }
+
+class UnvisitedDuplicatesTest {
+    @Test
+    fun aCountryListedTwiceAppearsOnce() {
+        val a = CountryItemDto(geoEntityId = "x", name = "X", isoAlpha2 = null, mapKey = "X", annualVisitors = 5)
+        assertEquals(1, easiestFirst(listOf(a, a.copy(name = "X again"))).size)
+    }
+}

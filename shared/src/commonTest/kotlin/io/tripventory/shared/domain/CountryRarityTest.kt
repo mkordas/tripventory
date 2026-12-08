@@ -12,10 +12,10 @@ class CountryRarityTest {
         assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(10_000))
         assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(49_999))
         assertEquals(CountryRarity.EPIC, CountryRarity.of(50_000))
-        assertEquals(CountryRarity.EPIC, CountryRarity.of(300_000))
-        assertEquals(CountryRarity.RARE, CountryRarity.of(400_000))
-        assertEquals(CountryRarity.UNCOMMON, CountryRarity.of(1_500_000))
-        assertEquals(CountryRarity.COMMON, CountryRarity.of(6_000_000))
+        assertEquals(CountryRarity.EPIC, CountryRarity.of(249_999))
+        assertEquals(CountryRarity.RARE, CountryRarity.of(250_000))
+        assertEquals(CountryRarity.UNCOMMON, CountryRarity.of(800_000))
+        assertEquals(CountryRarity.COMMON, CountryRarity.of(3_000_000))
         assertEquals(CountryRarity.COMMON, CountryRarity.of(90_000_000))
     }
 

@@ -206,7 +206,7 @@ private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rar
     val shine = rarity != null && rarity <= CountryRarity.LEGENDARY
     val shape = RoundedCornerShape(22.dp)
 
-    Popup(popupPositionProvider = provider, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+    androidx.compose.foundation.text.selection.DisableSelection { Popup(popupPositionProvider = provider, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
         Surface(
             shape = shape,
             color = MaterialTheme.colorScheme.surface,
@@ -269,7 +269,7 @@ private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rar
                 }
             }
         }
-    }
+    } }
 }
 
 /** Six pips, one per tier from Common to Mythic; the pips up to this country's tier light up in turn. */

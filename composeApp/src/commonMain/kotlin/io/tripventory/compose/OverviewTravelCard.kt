@@ -56,7 +56,9 @@ internal fun OverviewTravelCard(
     onOpenSettings: () -> Unit,
     onOpenFlights: () -> Unit,
     onOpenTrips: () -> Unit,
-    refreshKey: Any? = null
+    refreshKey: Any? = null,
+    /** Bumped whenever the user changes the country definition in the settings, so the map, figures and lists follow at once. */
+    countryPrefsVersion: Int = 0
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -71,7 +73,12 @@ internal fun OverviewTravelCard(
     // Rarity tiers switched on in the flag legend; they narrow the flags, the map and its flight lines together.
     var activeTiers by remember(accountNamespace) { mutableStateOf(emptySet<CountryRarity>()) }
 
-    LaunchedEffect(api, accountNamespace, year, refreshKey, reload) {
+    // The settings save the new definition into the cache first, so the map and the unvisited list switch immediately; the
+    // fetches below then bring the server's figures (counted countries, percentage, flags) up to date.
+    LaunchedEffect(countryPrefsVersion) {
+        if (countryPrefsVersion > 0) readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.let { progress = it }
+    }
+    LaunchedEffect(api, accountNamespace, year, refreshKey, reload, countryPrefsVersion) {
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
         val fresh = cancellableRunCatching { api.overviewStats(year, zone) }.getOrNull()
         if (fresh != null) {
@@ -82,7 +89,7 @@ internal fun OverviewTravelCard(
             stats = readCache.load(statsKey(year), OverviewStatsDto.serializer()) ?: stats?.takeIf { it.year == year }
         }
     }
-    LaunchedEffect(api, readCache, refreshKey, reload) {
+    LaunchedEffect(api, readCache, refreshKey, reload, countryPrefsVersion) {
         cancellableRunCatching { api.countriesProgress() }.getOrNull()?.let {
             progress = it
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
@@ -107,7 +114,7 @@ internal fun OverviewTravelCard(
     val shownRoutes = remember(routes, activeTiers, current) { withRarityFilter(routes, activeTiers, airportsOfTiers(current?.countries.orEmpty(), activeTiers)) }
     // Only countries the current country definition counts (and draws) are still missing; the others are not part of the 195.
     val unvisited = remember(mapCountries, selection) {
-        mapCountries.filter {
+        mapCountries.distinctBy { it.geoEntityId }.filter {
             !it.visited && selection.isCounted(it) &&
                 WorldMapData.isVisibleKey(it.mapKey, selection.includeUkConstituents, false, selection.includeDisputedOverlays, selection.isoExpandedGroups)
         }
