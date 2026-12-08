@@ -7,18 +7,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsBike
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.AirportShuttle
-import androidx.compose.material.icons.filled.Commute
-import androidx.compose.material.icons.filled.DirectionsBoat
-import androidx.compose.material.icons.filled.DirectionsBus
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Hiking
-import androidx.compose.material.icons.filled.PedalBike
-import androidx.compose.material.icons.filled.Train
-import androidx.compose.material.icons.filled.TwoWheeler
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,16 +32,16 @@ import io.tripventory.shared.domain.TravelMode
 
 /** One vector per transport mode, used by the mode picker and the trip list. */
 internal fun TravelMode.icon(): ImageVector = when (this) {
-    TravelMode.CAR -> Icons.Filled.DirectionsCar
-    TravelMode.MOTORCYCLE -> Icons.Filled.TwoWheeler
-    TravelMode.CAMPER -> Icons.Filled.AirportShuttle
-    TravelMode.TRAIN -> Icons.Filled.Train
-    TravelMode.BUS -> Icons.Filled.DirectionsBus
-    TravelMode.FERRY -> Icons.Filled.DirectionsBoat
-    TravelMode.BICYCLE -> Icons.Filled.PedalBike
-    TravelMode.WALKING -> Icons.AutoMirrored.Filled.DirectionsWalk
-    TravelMode.HIKING -> Icons.Filled.Hiking
-    TravelMode.OTHER -> Icons.Filled.Commute
+    TravelMode.CAR -> TripventoryIcons.DirectionsCar
+    TravelMode.MOTORCYCLE -> TripventoryIcons.TwoWheeler
+    TravelMode.CAMPER -> TripventoryIcons.AirportShuttle
+    TravelMode.TRAIN -> TripventoryIcons.Train
+    TravelMode.BUS -> TripventoryIcons.DirectionsBus
+    TravelMode.FERRY -> TripventoryIcons.DirectionsBoat
+    TravelMode.BICYCLE -> TripventoryIcons.PedalBike
+    TravelMode.WALKING -> TripventoryIcons.DirectionsWalk
+    TravelMode.HIKING -> TripventoryIcons.Hiking
+    TravelMode.OTHER -> TripventoryIcons.Other
 }
 
 /** Soft badge colours (container, content), the same fixed palette idea as the flight status pills. */

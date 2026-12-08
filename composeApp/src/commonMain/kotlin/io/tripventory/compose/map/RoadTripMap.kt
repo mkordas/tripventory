@@ -40,8 +40,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Remove
+import io.tripventory.compose.TripventoryIcons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableFloatStateOf
@@ -184,8 +183,8 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
             }
             Column(Modifier.align(Alignment.TopEnd).padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MapZoomButton(Icons.Filled.Add, strings.text(UiText.ROAD_ZOOM_IN), "road-trip-map-zoom-in") { zoomAt(centre, 1.6f) }
-                MapZoomButton(Icons.Filled.Remove, strings.text(UiText.ROAD_ZOOM_OUT), "road-trip-map-zoom-out") { zoomAt(centre, 1f / 1.6f) }
-                MapZoomButton(Icons.Filled.CenterFocusStrong, strings.text(UiText.ROAD_ZOOM_RESET), "road-trip-map-zoom-reset") { userZoom = 1f; pan = Offset.Zero }
+                MapZoomButton(TripventoryIcons.Remove, strings.text(UiText.ROAD_ZOOM_OUT), "road-trip-map-zoom-out") { zoomAt(centre, 1f / 1.6f) }
+                MapZoomButton(TripventoryIcons.CenterFocusStrong, strings.text(UiText.ROAD_ZOOM_RESET), "road-trip-map-zoom-reset") { userZoom = 1f; pan = Offset.Zero }
             }
         }
     } }

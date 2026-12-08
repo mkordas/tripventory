@@ -20,9 +20,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FiberManualRecord
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -488,7 +485,7 @@ fun RoadTripPanel(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.size(40.dp).background(if (gpsAvailable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape), contentAlignment = Alignment.Center) {
                         Icon(
-                            if (activeRecordingId != null) Icons.Filled.FiberManualRecord else Icons.Filled.MyLocation, contentDescription = null,
+                            if (activeRecordingId != null) TripventoryIcons.FiberManualRecord else TripventoryIcons.MyLocation, contentDescription = null,
                             tint = if (activeRecordingId != null) Color(0xFFFFB4AB) else if (gpsAvailable) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.surface, modifier = Modifier.size(22.dp)
                         )
                     }
@@ -551,7 +548,7 @@ fun RoadTripPanel(
                         enabled = !busy && locationRecorder != null,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-record-button")
                     ) {
-                        Icon(Icons.Filled.FiberManualRecord, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(TripventoryIcons.FiberManualRecord, contentDescription = null, modifier = Modifier.size(16.dp))
                         Text("  ${strings.text(UiText.RECORD_GPS)}")
                     }
                     if (locationRecorder == null) {
@@ -600,7 +597,7 @@ fun RoadTripPanel(
                 }
                 if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Filled.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        Icon(TripventoryIcons.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         Text(strings.text(UiText.ROAD_TIMES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         // Each hour belongs to its own date; either one can be left out.
                         if (startsOn.isNotEmpty()) CompactTimeField(startTime, strings.text(UiText.RT_BEGINS_AT), "road-trip-start-time", startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime))) { startTime = it; saveSoon() }
