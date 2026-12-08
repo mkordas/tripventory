@@ -119,6 +119,8 @@ class FlightQualityInboxService(
     @Transactional
     fun resolve(userId: UUID, issueId: UUID, applyProposedCorrection: Boolean = true): FlightQualityIssueView {
         flightRepository.lockUserTimeline(userId)
+        // Refresh proposals and auto-resolve externally fixed issues before locking/applying, so stale proposals cannot overwrite newer edits.
+        syncUserIssues(userId, Instant.now())
         val issue = lockIssue(userId, issueId)
         if (issue.status != FlightQualityIssueStatus.OPEN.name) {
             throw ConflictException("Quality issue is already ${issue.status.lowercase()}")
@@ -168,6 +170,10 @@ class FlightQualityInboxService(
         if (issue.status != FlightQualityIssueStatus.DISMISSED.name) {
             throw ConflictException("Only dismissed quality issues can be reopened")
         }
+        val activeKeys = evaluateAllForUser(userId, Instant.now()).mapTo(HashSet()) { "${it.ruleId.name}|${it.targetKey}" }
+        if ("${issue.ruleId}|${issue.targetKey}" !in activeKeys) {
+            throw ConflictException("The underlying flight data no longer has this quality issue")
+        }
 
         jdbc.update(
             """UPDATE flight_quality_issue
@@ -178,7 +184,7 @@ class FlightQualityInboxService(
         return loadIssueById(userId, issueId)
     }
 
-    private fun syncUserIssues(userId: UUID, now: Instant) {
+    private fun evaluateAllForUser(userId: UUID, now: Instant): List<EvaluatedFlightQualityIssue> {
         val evaluated = mutableListOf<EvaluatedFlightQualityIssue>()
         loadFlightsForEvaluation(userId).forEach { input ->
             evaluated += FlightQualityRuleEvaluator.evaluateFlight(input, now.toEpochMilli())
@@ -186,6 +192,11 @@ class FlightQualityInboxService(
         loadInvalidCsvRowsForEvaluation(userId).forEach { input ->
             evaluated += FlightQualityRuleEvaluator.evaluateCsvImportRow(input)
         }
+        return evaluated
+    }
+
+    private fun syncUserIssues(userId: UUID, now: Instant) {
+        val evaluated = evaluateAllForUser(userId, now)
 
         val existingByKey = jdbc.query(
             """SELECT id, rule_id, target_key, status, issue_fingerprint
@@ -319,9 +330,17 @@ class FlightQualityInboxService(
         ).firstOrNull() ?: throw NotFoundException("Flight was not found")
 
         val resolvedSchedDep = proposal.scheduledDeparture?.toFlightTime()
+            ?.takeIf { it.zoneId.id != current.schedDepZone || it.offset.id != current.schedDepOffset || it.instant != current.schedDepAt }
         val resolvedSchedArr = proposal.scheduledArrival?.toFlightTime()
+            ?.takeIf { it.zoneId.id != current.schedArrZone || it.offset.id != current.schedArrOffset || it.instant != current.schedArrAt }
         val resolvedActDep = proposal.actualDeparture?.toFlightTime()
+            ?.takeIf { it.zoneId.id != current.actDepZone || it.offset.id != current.actDepOffset || it.instant != current.actDepAt }
         val resolvedActArr = proposal.actualArrival?.toFlightTime()
+            ?.takeIf { it.zoneId.id != current.actArrZone || it.offset.id != current.actArrOffset || it.instant != current.actArrAt }
+
+        if (resolvedSchedDep == null && resolvedSchedArr == null && resolvedActDep == null && resolvedActArr == null) {
+            return
+        }
 
         val nextSchedDepAt = resolvedSchedDep?.instant ?: current.schedDepAt
         val nextSchedArrAt = resolvedSchedArr?.instant ?: current.schedArrAt
@@ -538,7 +557,7 @@ class FlightQualityInboxService(
     ).firstOrNull() ?: throw NotFoundException("Quality issue was not found")
 
     private fun lockIssue(userId: UUID, issueId: UUID): LockedIssue = jdbc.query(
-        """SELECT id, status, target_kind, flight_activity_id, proposed_correction::text AS proposed_correction
+        """SELECT id, rule_id, target_key, status, target_kind, flight_activity_id, proposed_correction::text AS proposed_correction
            FROM flight_quality_issue
            WHERE id = ? AND user_id = ?
            FOR UPDATE""".trimIndent(),
@@ -546,6 +565,8 @@ class FlightQualityInboxService(
             val proposalText = rs.getString("proposed_correction")
             LockedIssue(
                 id = rs.getObject("id", UUID::class.java),
+                ruleId = rs.getString("rule_id"),
+                targetKey = rs.getString("target_key"),
                 status = rs.getString("status"),
                 targetKind = rs.getString("target_kind"),
                 flightId = rs.getObject("flight_activity_id", UUID::class.java),
@@ -677,6 +698,8 @@ class FlightQualityInboxService(
 
     private data class LockedIssue(
         val id: UUID,
+        val ruleId: String,
+        val targetKey: String,
         val status: String,
         val targetKind: String,
         val flightId: UUID?,

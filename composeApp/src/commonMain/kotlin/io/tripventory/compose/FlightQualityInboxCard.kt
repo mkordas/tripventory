@@ -45,23 +45,32 @@ fun FlightQualityInboxCard(
     onFlightChanged: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    var statusFilter by remember { mutableStateOf(FlightQualityIssueStatus.OPEN.name) }
-    var ruleFilter by remember { mutableStateOf<String?>(null) }
-    var inbox by remember { mutableStateOf<FlightQualityInboxResponseDto?>(null) }
-    var expanded by remember { mutableStateOf(false) }
-    var busyIssueId by remember { mutableStateOf<String?>(null) }
-    var notice by remember { mutableStateOf<String?>(null) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var statusFilter by remember(api) { mutableStateOf(FlightQualityIssueStatus.OPEN.name) }
+    var ruleFilter by remember(api) { mutableStateOf<String?>(null) }
+    var inbox by remember(api) { mutableStateOf<FlightQualityInboxResponseDto?>(null) }
+    var expanded by remember(api) { mutableStateOf(false) }
+    var hasInitializedExpand by remember(api) { mutableStateOf(false) }
+    var busyIssueId by remember(api) { mutableStateOf<String?>(null) }
+    var notice by remember(api) { mutableStateOf<String?>(null) }
+    var errorMessage by remember(api) { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(strings.language.code) {
+        notice = null
+        errorMessage = null
+    }
 
     suspend fun reload() {
         runCatching { api.flightQualityInbox(status = statusFilter, ruleId = ruleFilter) }
             .onSuccess {
                 inbox = it
                 errorMessage = null
-                if (it.openCount > 0) expanded = true
+                if (!hasInitializedExpand) {
+                    hasInitializedExpand = true
+                    if (it.openCount > 0) expanded = true
+                }
             }
             .onFailure {
-                if (inbox == null) errorMessage = strings.text(UiText.QUALITY_INBOX_LOAD_FAILED)
+                if (inbox != null) errorMessage = strings.text(UiText.QUALITY_INBOX_LOAD_FAILED)
             }
     }
 
@@ -254,6 +263,13 @@ private fun QualityIssueRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            issue.dismissReason?.takeIf(String::isNotBlank)?.let { reason ->
+                Text(
+                    reason,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             issue.proposedCorrection?.let { proposal ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),

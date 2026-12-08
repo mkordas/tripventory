@@ -160,7 +160,9 @@ class FlightQualityInboxIntegrationTest {
         assertEquals(FlightQualityResolutionAction.APPLIED_PROPOSED_CORRECTION, resolvedConfirm.resolutionAction)
 
         val afterStatus = jdbc.queryForObject("SELECT flight_status FROM flight_activity WHERE activity_id = ?", String::class.java, flightId)
+        val afterActualZone = jdbc.queryForObject("SELECT actual_departure_zone FROM flight_activity WHERE activity_id = ?", String::class.java, flightId)
         assertEquals("COMPLETED", afterStatus)
+        assertEquals("Europe/Warsaw", afterActualZone)
         val auditCount = jdbc.queryForObject("SELECT count(*) FROM flight_change_audit WHERE activity_id = ? AND change_source = 'MANUAL_USER'", Int::class.java, flightId)
         assertEquals(2, auditCount)
 
@@ -241,6 +243,34 @@ class FlightQualityInboxIntegrationTest {
         assertEquals(FlightQualityIssueStatus.RESOLVED.name, resolved.status)
         assertEquals(FlightQualityResolutionAction.MARKED_RESOLVED, resolved.resolutionAction)
         assertEquals("UNCONFIRMED", jdbc.queryForObject("SELECT flight_status FROM flight_activity WHERE activity_id = ?", String::class.java, flightId))
+    }
+
+    @Test
+    fun `reopen rejects dismissed issue when underlying flight has already been fixed`() {
+        val csv = listOf(
+            csvHeader,
+            "LO703,KRK,FRA,2025-02-12T08:00,Europe/Warsaw,+01:00,2025-02-12T09:40,Europe/Berlin,+01:00"
+        ).joinToString("\n")
+        val preview = imports.preview(userId, csv)
+        imports.commit(userId, preview.batchId)
+
+        val issue = inbox.listInbox(userId, statusFilter = "OPEN").issues.single()
+        val flightId = assertNotNull(issue.flightId)
+        inbox.dismiss(userId, issue.id, reason = "Will fix manually")
+
+        val version = jdbc.queryForObject("SELECT row_version FROM activity WHERE id = ?", Long::class.java, flightId)!!
+        corrections.correct(
+            userId,
+            flightId,
+            FlightCorrectionCommand(
+                expectedVersion = version,
+                status = FlightStatus.COMPLETED,
+                actualDeparture = FlightMomentInput("2025-02-12T08:00", "Europe/Warsaw", "+01:00"),
+                actualArrival = FlightMomentInput("2025-02-12T09:40", "Europe/Berlin", "+01:00")
+            )
+        )
+
+        assertFailsWith<ConflictException> { inbox.reopen(userId, issue.id) }
     }
 
     @Test
