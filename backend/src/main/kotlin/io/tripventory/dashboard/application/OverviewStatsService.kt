@@ -22,7 +22,9 @@ data class OverviewStatsCountry(
     val annualVisitors: Long? = null,
     val lastVisitedOn: String? = null,
     val isoAlpha3: String? = null,
-    val categoryCodes: List<String> = emptyList()
+    val categoryCodes: List<String> = emptyList(),
+    /** IATA codes of the airports the user has landed at in this country, so the client can pick the flights that involve it. */
+    val airportIatas: List<String> = emptyList()
 )
 
 data class OverviewStats(
@@ -95,10 +97,14 @@ class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries
         val progress = countries.progress(userId, acceptLanguage)
         val included = progress.categoryProgress.filter { it.included }.map { it.code }.toSet()
         val counting = progress.countries.filter { it.counts(included) }
+        val landings = countries.flightLandings(userId)
+        val airportsByCountry = landings.filter { !it.destinationIata.isNullOrBlank() }
+            .groupBy({ it.countryId }, { it.destinationIata!!.trim().uppercase() })
+            .mapValues { (_, iatas) -> iatas.distinct().sorted() }
         val visited = if (year == null) {
             counting.filter { it.visited }
         } else {
-            val ids = countries.flightLandings(userId).filter { it.counted && it.arrivedOn.startsWith("$year-") }.map { it.countryId }.toSet()
+            val ids = landings.filter { it.counted && it.arrivedOn.startsWith("$year-") }.map { it.countryId }.toSet()
             counting.filter { it.geoEntityId in ids }
         }.distinctBy { it.geoEntityId }
         val total = counting.distinctBy { it.geoEntityId }.size
@@ -113,7 +119,8 @@ class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries
                 OverviewStatsCountry(
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
                     flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors, lastVisitedOn = it.lastVisitedOn,
-                    isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes
+                    isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
+                    airportIatas = airportsByCountry[it.geoEntityId].orEmpty()
                 )
             },
             flights = selected.size,

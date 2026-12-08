@@ -60,7 +60,9 @@ internal fun CountryInfoCard(
     country: CountryItemDto,
     actions: CountryCardActions,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Set when the Overview shows one year and the country was visited, but in another year (it is grey on that year's map). */
+    notVisitedInYear: Int? = null
 ) {
     val strings = LocalUiStrings.current
     val rarity = CountryRarity.of(country.annualVisitors)
@@ -82,7 +84,7 @@ internal fun CountryInfoCard(
                     Text(country.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("overview-country-name"))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (rarity != null) RarityBadge(rarity)
-                        StatusPill(visited = country.visited, strings = strings)
+                        StatusPill(visited = country.visited, onMapOtherYear = notVisitedInYear != null, strings = strings)
                     }
                 }
                 TextButton(onClick = onClose, modifier = Modifier.semantics { contentDescription = strings.text(UiText.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
@@ -92,7 +94,14 @@ internal fun CountryInfoCard(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.testTag("overview-country-visitors")
             )
-            if (country.visited) {
+            if (notVisitedInYear != null) {
+                Text(
+                    strings.text(UiText.OVERVIEW_COUNTRY_VISITED_OTHER_YEAR, notVisitedInYear, country.lastVisitedOn?.let { strings.date(it) } ?: strings.text(UiText.UNKNOWN_DATE)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("overview-country-other-year")
+                )
+            } else if (country.visited) {
                 Text(
                     strings.text(UiText.COUNTRY_ALREADY_VISITED, country.lastVisitedOn?.let { strings.date(it) } ?: strings.text(UiText.UNKNOWN_DATE)),
                     style = MaterialTheme.typography.bodySmall,
@@ -130,11 +139,12 @@ internal fun CountryInfoCard(
 }
 
 @Composable
-private fun StatusPill(visited: Boolean, strings: UiStrings) {
+private fun StatusPill(visited: Boolean, onMapOtherYear: Boolean, strings: UiStrings) {
+    val visited = visited || onMapOtherYear
     val color = if (visited) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.12f)) {
         Text(
-            (if (visited) "✓ " else "") + strings.text(if (visited) UiText.OVERVIEW_COUNTRY_VISITED else UiText.OVERVIEW_COUNTRY_NOT_VISITED),
+            (if (visited) "✓ " else "") + strings.text(if (onMapOtherYear) UiText.OVERVIEW_COUNTRY_ON_MAP else if (visited) UiText.OVERVIEW_COUNTRY_VISITED else UiText.OVERVIEW_COUNTRY_NOT_VISITED),
             style = MaterialTheme.typography.labelMedium,
             color = color,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)

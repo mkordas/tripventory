@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -167,11 +168,11 @@ private fun DrawScope.drawCustomFlag(key: String) {
             drawRect(red, topLeft = Offset(0f, h * .42f), size = androidx.compose.ui.geometry.Size(w, h * .16f))
         }
         "BONAIRE" -> {
-            drawRect(Color(0xFF0055A4))
-            drawRect(Color(0xFFFFD500), topLeft = Offset(w * .36f, 0f), size = androidx.compose.ui.geometry.Size(w * .64f, h * .42f))
-            drawPath(Path().apply { moveTo(0f, h); lineTo(w * .50f, h * .46f); lineTo(w, h); close() }, Color(0xFFFFD500))
-            drawPath(Path().apply { moveTo(0f, 0f); lineTo(w * .43f, 0f); lineTo(0f, h * .48f); close() }, Color.White)
-            drawStar(Offset(w * .18f, h * .22f), h * .11f, Color(0xFFCE1126))
+            // Blue field with a white (hoist) and a yellow (fly) triangle above a blue chevron, and the compass star in the white part.
+            drawRect(Color(0xFF0B3C9D))
+            drawPath(Path().apply { moveTo(0f, 0f); lineTo(w * .40f, 0f); lineTo(0f, h * .60f); close() }, Color.White)
+            drawPath(Path().apply { moveTo(w * .40f, 0f); lineTo(w, 0f); lineTo(w, h * .60f); close() }, Color(0xFFFFD500))
+            drawStar(Offset(w * .13f, h * .20f), h * .13f, Color(0xFFCE1126))
         }
         "SINT_EUSTATIUS" -> {
             drawRect(Color(0xFF204A87))
@@ -195,41 +196,41 @@ private fun DrawScope.drawCustomFlag(key: String) {
             drawRect(Color(0xFFFFD21F), topLeft = Offset(0f, h * .43f), size = androidx.compose.ui.geometry.Size(w, h * .14f))
         }
         "JERSEY" -> {
+            // White field, red saltire, and the arms (a red shield with golden lions) under a golden crown at the centre.
             drawRect(Color.White)
             val red = Color(0xFFCE1126)
-            val saltire = Path().apply {
-                moveTo(w * .43f, 0f); lineTo(w * .57f, 0f); lineTo(w, h * .43f)
-                lineTo(w, h * .57f); lineTo(w * .57f, h); lineTo(w * .43f, h)
-                lineTo(0f, h * .57f); lineTo(0f, h * .43f); close()
-            }
-            drawPath(saltire, red)
+            drawLine(red, Offset(0f, 0f), Offset(w, h), strokeWidth = h * .17f)
+            drawLine(red, Offset(w, 0f), Offset(0f, h), strokeWidth = h * .17f)
             val shield = Path().apply {
-                moveTo(w * .42f, h * .31f); lineTo(w * .58f, h * .31f)
-                lineTo(w * .56f, h * .55f); lineTo(w * .50f, h * .68f)
-                lineTo(w * .44f, h * .55f); close()
+                moveTo(w * .41f, h * .27f); lineTo(w * .59f, h * .27f)
+                lineTo(w * .58f, h * .56f); lineTo(w * .50f, h * .70f)
+                lineTo(w * .42f, h * .56f); close()
             }
-            drawPath(shield, Color(0xFFFFD21F))
-            drawLine(Color(0xFFCE1126), Offset(w * .45f, h * .42f), Offset(w * .55f, h * .42f), h * .035f)
+            drawPath(shield, Color.White)
+            drawPath(shield, red, style = Stroke(width = h * .035f))
+            repeat(3) { i -> drawRect(Color(0xFFFFD21F), topLeft = Offset(w * .44f, h * (.33f + i * .08f)), size = androidx.compose.ui.geometry.Size(w * .12f, h * .045f)) }
+            drawRect(Color(0xFFFFD21F), topLeft = Offset(w * .42f, h * .17f), size = androidx.compose.ui.geometry.Size(w * .16f, h * .07f))
         }
         "ISLE_OF_MAN" -> {
             drawRect(Color(0xFFCE1126))
+            val silver = Color(0xFFF1F1F1)
             val gold = Color(0xFFFFD21F)
-            val center = Offset(w * .5f, h * .5f)
-            // Compact triskelion: three stylised legs radiating from a shared centre.
+            val centre = Offset(w * .5f, h * .5f)
+            // Triskelion: three armoured legs, thigh, bent knee and a foot with a golden spur, turning clockwise.
             repeat(3) { index ->
-                val angle = (-90.0 + index * 120.0) * (kotlin.math.PI / 180.0)
-                val mid = Offset(
-                    center.x + kotlin.math.cos(angle).toFloat() * w * .18f,
-                    center.y + kotlin.math.sin(angle).toFloat() * h * .18f
-                )
-                val end = Offset(
-                    center.x + kotlin.math.cos(angle).toFloat() * w * .34f,
-                    center.y + kotlin.math.sin(angle).toFloat() * h * .34f
-                )
-                drawLine(gold, center, mid, strokeWidth = h * .11f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(gold, mid, end, strokeWidth = h * .10f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                drawCircle(gold, h * .075f, mid)
-                drawCircle(gold, h * .055f, end)
+                rotate(index * 120f, pivot = centre) {
+                    val u = h
+                    val hip = Offset(centre.x, centre.y)
+                    val knee = Offset(centre.x + u * .05f, centre.y - u * .20f)
+                    val ankle = Offset(centre.x + u * .21f, centre.y - u * .30f)
+                    val toe = Offset(centre.x + u * .31f, centre.y - u * .22f)
+                    val cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    drawLine(silver, hip, knee, strokeWidth = u * .115f, cap = cap)
+                    drawLine(silver, knee, ankle, strokeWidth = u * .095f, cap = cap)
+                    drawLine(silver, ankle, toe, strokeWidth = u * .08f, cap = cap)
+                    drawCircle(silver, u * .065f, knee)
+                    drawCircle(gold, u * .04f, Offset(ankle.x - u * .03f, ankle.y - u * .06f))
+                }
             }
         }
         "ALDERNEY" -> {

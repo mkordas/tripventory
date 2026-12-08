@@ -7,7 +7,11 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.OverviewFlightHighlightDto
@@ -82,7 +91,10 @@ internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, mod
 @Composable
 internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
-    val tiles = remember(stats, strings) { statTiles(stats, strings) }
+    // Airline codes become full names once the bundled name list is read; until then the code stands in.
+    var namesLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { runCatching { FlightReferenceNames.ensureLoaded() }; namesLoaded = true }
+    val tiles = remember(stats, strings, namesLoaded) { statTiles(stats, strings, namesLoaded) }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val columns = when {
             maxWidth < 360.dp -> 2
@@ -92,8 +104,8 @@ internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Mod
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             tiles.chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { StatTile(it, Modifier.weight(1f)) }
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { StatTile(it, Modifier.weight(1f).fillMaxHeight()) }
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
@@ -101,7 +113,7 @@ internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Mod
     }
 }
 
-private fun statTiles(stats: OverviewStatsDto, strings: UiStrings): List<StatTileSpec> {
+private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: Boolean): List<StatTileSpec> {
     val blue = Color(0xFF2F80ED)
     val teal = Color(0xFF14A38B)
     val orange = Color(0xFFF2800A)
@@ -128,9 +140,9 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings): List<StatTil
     stats.shortestFlight?.takeIf { it != stats.longestFlight }?.let { tiles += StatTileSpec("🐇", strings.text(UiText.OVERVIEW_STAT_SHORTEST), it.route(), it.caption(strings), "overview-stat-shortest", orange) }
     stats.topAirport?.let { tiles += StatTileSpec("💛", strings.text(UiText.OVERVIEW_STAT_TOP_AIRPORT), it.label, strings.text(UiText.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-airport", gold) }
     stats.topRoute?.let { tiles += StatTileSpec("🔁", strings.text(UiText.OVERVIEW_STAT_TOP_ROUTE), it.label, strings.text(UiText.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-route", teal) }
-    stats.topAirline?.let { tiles += StatTileSpec("🧳", strings.text(UiText.OVERVIEW_STAT_TOP_AIRLINE), it.label, strings.text(UiText.OVERVIEW_STAT_FLIGHTS_COUNT, strings.integer(it.count.toLong())), "overview-stat-top-airline", pink) }
+    stats.topAirline?.let { tiles += StatTileSpec("🧳", strings.text(UiText.OVERVIEW_STAT_TOP_AIRLINE), (if (namesLoaded) FlightReferenceNames.airlineName(it.label, "") else null) ?: it.label, strings.text(UiText.OVERVIEW_STAT_FLIGHTS_COUNT, strings.integer(it.count.toLong())), "overview-stat-top-airline", pink) }
     stats.monthly.maxByOrNull { it.flights }?.takeIf { it.flights > 0 }?.let {
-        tiles += StatTileSpec("📅", strings.text(UiText.OVERVIEW_STAT_BUSIEST_MONTH), strings.shortMonthName(it.month), strings.text(UiText.OVERVIEW_STAT_FLIGHTS_COUNT, strings.integer(it.flights.toLong())), "overview-stat-busiest-month", blue)
+        tiles += StatTileSpec("📅", strings.text(UiText.OVERVIEW_STAT_BUSIEST_MONTH), strings.monthName(it.month), strings.text(UiText.OVERVIEW_STAT_FLIGHTS_COUNT, strings.integer(it.flights.toLong())), "overview-stat-busiest-month", blue)
     }
     // Rarest first: the first country with a known estimate is the rarest one the traveller has reached.
     CountryRarity.rarestFirst(stats.countries.filter { it.annualVisitors != null }, { it.annualVisitors }, { it.name }).firstOrNull()?.let { rarest ->
@@ -152,16 +164,20 @@ private fun OverviewFlightHighlightDto.caption(strings: UiStrings): String =
 private fun StatTile(spec: StatTileSpec, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)
     Surface(shape = shape, color = Color.Transparent, border = BorderStroke(1.dp, spec.accent.copy(alpha = 0.25f)), modifier = modifier.testTag(spec.tag)) {
+        // Everything is centred in the tile, so a short value such as "5" sits in the middle rather than in a corner.
         Column(
-            Modifier.background(Brush.linearGradient(listOf(spec.accent.copy(alpha = 0.16f), spec.accent.copy(alpha = 0.04f)))).padding(horizontal = 10.dp, vertical = 9.dp).heightIn(min = 78.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            Modifier.fillMaxSize().background(Brush.linearGradient(listOf(spec.accent.copy(alpha = 0.18f), spec.accent.copy(alpha = 0.04f))))
+                .padding(horizontal = 8.dp, vertical = 10.dp).heightIn(min = 84.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(spec.emoji, style = MaterialTheme.typography.bodyMedium)
-                Text(spec.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(spec.emoji, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(2.dp))
+            Text(spec.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(spec.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            spec.caption?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall, color = spec.accent.copy(alpha = 0.95f), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Text(spec.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            spec.caption?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
     }
 }

@@ -78,6 +78,9 @@ class UiStrings(val language: UiLanguage) {
         else -> month.toString()
     }
 
+    /** The full month name, for places with room (a tile value); the chart keeps the short one. */
+    fun monthName(month: Int): String = if (month in 1..12) text("month.long.$month") else month.toString()
+
     fun decimal(value: Double, decimals: Int = 1): String {
         val safeDecimals = decimals.coerceIn(0, 3)
         val scale = when (safeDecimals) { 0 -> 1L; 1 -> 10L; 2 -> 100L; else -> 1000L }

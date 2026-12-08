@@ -645,7 +645,9 @@ data class OverviewStatsCountryDto(
     val lastVisitedOn: String? = null,
     val isoAlpha3: String? = null,
     /** Category codes of the country (UN member, de facto, dependent...), for the status labels on its popup. */
-    val categoryCodes: List<String> = emptyList()
+    val categoryCodes: List<String> = emptyList(),
+    /** IATA codes of the airports the user landed at in this country; the map uses them to keep only flights that involve it. */
+    val airportIatas: List<String> = emptyList()
 )
 
 /** One calendar month of the Overview chart; month is 1..12. All time sums the same month of every year. */

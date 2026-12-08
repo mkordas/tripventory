@@ -91,14 +91,18 @@ internal fun rarestFirst(countries: List<OverviewStatsCountryDto>): List<Overvie
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FlagCollection(countries: List<OverviewStatsCountryDto>, modifier: Modifier = Modifier) {
+internal fun FlagCollection(
+    countries: List<OverviewStatsCountryDto>,
+    activeTiers: Set<CountryRarity>,
+    onActiveTiersChange: (Set<CountryRarity>) -> Unit,
+    modifier: Modifier = Modifier
+) {
     if (countries.isEmpty()) return
     val strings = LocalUiStrings.current
     val sorted = remember(countries) { rarestFirst(countries).map { it to it.toCountryItem() } }
     var expanded by remember { mutableStateOf(false) }
     var selectedId by remember(countries) { mutableStateOf<String?>(null) }
-    // Tiers switched on in the legend; none switched on shows every flag.
-    var activeTiers by remember(countries) { mutableStateOf(emptySet<CountryRarity>()) }
+    // Tiers switched on in the legend (owned by the Overview, which also narrows the map); none switched on shows every flag.
     val filtered = if (activeTiers.isEmpty()) sorted else sorted.filter { CountryRarity.of(it.first.annualVisitors) in activeTiers }
     val shown = if (expanded) filtered else filtered.take(COLLAPSED_FLAG_COUNT)
     val tierCounts = remember(sorted) { sorted.groupingBy { CountryRarity.of(it.first.annualVisitors) }.eachCount() }
@@ -119,7 +123,7 @@ internal fun FlagCollection(countries: List<OverviewStatsCountryDto>, modifier: 
                         color = if (on) Color.White else androidx.compose.ui.graphics.lerp(accent, MaterialTheme.colorScheme.onSurface, 0.35f),
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(fill)
                             .semantics { role = Role.Checkbox; selected = on }
-                            .clickable { activeTiers = if (on) activeTiers - tier else activeTiers + tier }
+                            .clickable { onActiveTiersChange(if (on) activeTiers - tier else activeTiers + tier) }
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                             .testTag("overview-flag-tier-${tier.name.lowercase()}")
                     )

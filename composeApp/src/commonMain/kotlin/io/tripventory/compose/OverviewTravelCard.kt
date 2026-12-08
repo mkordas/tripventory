@@ -26,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
+import io.tripventory.compose.map.WorldMapData
+import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
@@ -66,6 +68,8 @@ internal fun OverviewTravelCard(
     var selectedId by remember { mutableStateOf<String?>(null) }
     var marking by remember { mutableStateOf(false) }
     var showUnvisited by remember { mutableStateOf(false) }
+    // Rarity tiers switched on in the flag legend; they narrow the flags, the map and its flight lines together.
+    var activeTiers by remember(accountNamespace) { mutableStateOf(emptySet<CountryRarity>()) }
 
     LaunchedEffect(api, accountNamespace, year, refreshKey, reload) {
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
@@ -99,10 +103,20 @@ internal fun OverviewTravelCard(
             all.map { it.copy(visited = it.name in names || (it.isoAlpha2 != null && it.isoAlpha2 in isos)) }
         }
     }
+    val shownCountries = remember(mapCountries, activeTiers) { withRarityFilter(mapCountries, activeTiers) }
+    val shownRoutes = remember(routes, activeTiers, current) { withRarityFilter(routes, activeTiers, airportsOfTiers(current?.countries.orEmpty(), activeTiers)) }
+    // Only countries the current country definition counts (and draws) are still missing; the others are not part of the 195.
+    val unvisited = remember(mapCountries, selection) {
+        mapCountries.filter {
+            !it.visited && selection.isCounted(it) &&
+                WorldMapData.isVisibleKey(it.mapKey, selection.includeUkConstituents, false, selection.includeDisputedOverlays, selection.isoExpandedGroups)
+        }
+    }
+    val allTimeById = remember(progress) { progress?.countries.orEmpty().associateBy { it.geoEntityId } }
     val selected: CountryItemDto? = mapCountries.firstOrNull { it.geoEntityId == selectedId }
     val manualMarking = progress?.allowManualCountryMarking == true
 
-    if (showUnvisited) UnvisitedCountriesPage(mapCountries.filter { !it.visited }, onBack = { showUnvisited = false }) else Card(
+    Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = RoundedCornerShape(22.dp),
         modifier = Modifier.fillMaxWidth().testTag("overview-stats")
@@ -126,20 +140,25 @@ internal fun OverviewTravelCard(
                 }
             }
             CountryMapPicker(
-                countries = mapCountries,
+                countries = shownCountries,
                 selectedCountryId = selectedId,
                 description = strings.text(UiText.GM_TITLE),
                 selection = selection,
-                flightRoutes = routes?.takeIf { it.routes.isNotEmpty() },
+                flightRoutes = shownRoutes?.takeIf { it.routes.isNotEmpty() },
                 onSelect = { selectedId = it.geoEntityId }
             )
-            selected?.let { country ->
+            selected?.let { selectedCountry ->
+                // In a single-year view a country can be grey because it was visited in another year, not because it never was.
+                val allTime = allTimeById[selectedCountry.geoEntityId]
+                val inOtherYear = year != null && !selectedCountry.visited && allTime?.visited == true
+                val country = if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime?.lastVisitedOn) else selectedCountry
                 CountryInfoCard(
                     country = country,
+                    notVisitedInYear = if (inOtherYear) year else null,
                     actions = CountryCardActions.Record(
                         onAddFlight = onOpenFlights,
                         onAddTrip = onOpenTrips,
-                        onMarkVisited = if (manualMarking && !country.visited) {
+                        onMarkVisited = if (manualMarking && !country.visited && !inOtherYear) {
                             {
                                 marking = true
                                 scope.launch {
@@ -155,7 +174,7 @@ internal fun OverviewTravelCard(
                     onClose = { selectedId = null }
                 )
             }
-            if (current != null) FlagCollection(current.countries)
+            if (current != null) FlagCollection(current.countries, activeTiers, onActiveTiersChange = { activeTiers = it })
             if (current != null) {
                 WorldHero(current, onOpenUnvisited = { showUnvisited = true })
                 OverviewStatTiles(current)
@@ -164,6 +183,7 @@ internal fun OverviewTravelCard(
             }
         }
     }
+    if (showUnvisited) UnvisitedCountriesDialog(unvisited, onClose = { showUnvisited = false })
 }
 
 private fun statsKey(year: Int?) = "overview_stats_${year ?: "all"}"
