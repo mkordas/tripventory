@@ -168,11 +168,23 @@ private fun DrawScope.drawCustomFlag(key: String) {
             drawRect(red, topLeft = Offset(0f, h * .42f), size = androidx.compose.ui.geometry.Size(w, h * .16f))
         }
         "BONAIRE" -> {
-            // Blue field with a white (hoist) and a yellow (fly) triangle above a blue chevron, and the compass star in the white part.
-            drawRect(Color(0xFF0B3C9D))
-            drawPath(Path().apply { moveTo(0f, 0f); lineTo(w * .40f, 0f); lineTo(0f, h * .60f); close() }, Color.White)
-            drawPath(Path().apply { moveTo(w * .40f, 0f); lineTo(w, 0f); lineTo(w, h * .60f); close() }, Color(0xFFFFD500))
-            drawStar(Offset(w * .13f, h * .20f), h * .13f, Color(0xFFCE1126))
+            // White field, a blue triangle in the lower fly, a yellow triangle in the upper hoist and a dark compass rose with a red star.
+            drawRect(Color.White)
+            drawPath(Path().apply { moveTo(w, 0f); lineTo(w, h); lineTo(0f, h); close() }, Color(0xFF003087))
+            drawPath(Path().apply { moveTo(0f, h * .4167f); lineTo(0f, 0f); lineTo(w * .4167f, 0f); close() }, Color(0xFFFFD700))
+            val dark = Color(0xFF101820)
+            val c = Offset(w * .2778f, h * .4306f)
+            val u = h / 180f
+            drawPath(Path().apply {
+                moveTo(c.x, c.y - 45 * u); lineTo(c.x + 26 * u, c.y); lineTo(c.x, c.y + 45 * u); lineTo(c.x - 26 * u, c.y); close()
+                moveTo(c.x + 45 * u, c.y); lineTo(c.x, c.y + 26 * u); lineTo(c.x - 45 * u, c.y); lineTo(c.x, c.y - 26 * u); close()
+            }, dark)
+            drawCircle(dark, 39 * u, c)
+            drawCircle(Color.White, 33.75f * u, c)
+            drawPath(Path().apply {
+                moveTo(c.x, c.y + 22.5f * u); lineTo(c.x - 19.5f * u, c.y - 11.25f * u); lineTo(c.x + 19.5f * u, c.y - 11.25f * u); close()
+                moveTo(c.x, c.y - 22.5f * u); lineTo(c.x + 19.5f * u, c.y + 11.25f * u); lineTo(c.x - 19.5f * u, c.y + 11.25f * u); close()
+            }, Color(0xFFD50032))
         }
         "SINT_EUSTATIUS" -> {
             drawRect(Color(0xFF204A87))
@@ -216,20 +228,20 @@ private fun DrawScope.drawCustomFlag(key: String) {
             val silver = Color(0xFFF1F1F1)
             val gold = Color(0xFFFFD21F)
             val centre = Offset(w * .5f, h * .5f)
-            // Triskelion: three armoured legs, thigh, bent knee and a foot with a golden spur, turning clockwise.
+            // Triskelion: three armoured legs, each a thigh, a bent knee and a shin whose foot, with a golden spur, points anticlockwise.
             repeat(3) { index ->
                 rotate(index * 120f, pivot = centre) {
                     val u = h
                     val hip = Offset(centre.x, centre.y)
-                    val knee = Offset(centre.x + u * .05f, centre.y - u * .20f)
-                    val ankle = Offset(centre.x + u * .21f, centre.y - u * .30f)
-                    val toe = Offset(centre.x + u * .31f, centre.y - u * .22f)
+                    val knee = Offset(centre.x + u * .04f, centre.y - u * .20f)
+                    val ankle = Offset(centre.x - u * .13f, centre.y - u * .27f)
+                    val toe = Offset(centre.x - u * .26f, centre.y - u * .24f)
                     val cap = androidx.compose.ui.graphics.StrokeCap.Round
                     drawLine(silver, hip, knee, strokeWidth = u * .115f, cap = cap)
                     drawLine(silver, knee, ankle, strokeWidth = u * .095f, cap = cap)
                     drawLine(silver, ankle, toe, strokeWidth = u * .08f, cap = cap)
                     drawCircle(silver, u * .065f, knee)
-                    drawCircle(gold, u * .04f, Offset(ankle.x - u * .03f, ankle.y - u * .06f))
+                    drawCircle(gold, u * .045f, Offset(ankle.x - u * .02f, ankle.y + u * .06f))
                 }
             }
         }
