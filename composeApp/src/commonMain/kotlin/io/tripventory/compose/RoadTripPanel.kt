@@ -699,7 +699,6 @@ fun RoadTripPanel(
         val uniqueCountries = liveTrips.flatMap { it.countriesVisited }.toSet().size
         val uniqueCities = liveTrips.flatMap { trip -> trip.cityStops.map { it.geoEntityId } }.toSet().size
         val totalKm = liveTrips.mapNotNull { it.distanceKm }.sum()
-        val measuredTrips = liveTrips.count { it.distanceKm != null }
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -707,7 +706,7 @@ fun RoadTripPanel(
                     InfoHint(strings.text(UiText.DISTANCE_NOTE), tag = "road-trip-distance-info")
                 }
                 Text(strings.text(UiText.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0)), style = MaterialTheme.typography.headlineSmall)
-                Text(strings.text(UiText.CITY_TRIPS, uniqueCities, liveTrips.size, measuredTrips), style = MaterialTheme.typography.bodySmall)
+                Text(strings.text(UiText.CITY_TRIPS, uniqueCities, liveTrips.size), style = MaterialTheme.typography.bodySmall)
                 if (liveTrips.isNotEmpty()) RoadTripHighlightsRow(tripHighlights(liveTrips), strings)
             }
         }

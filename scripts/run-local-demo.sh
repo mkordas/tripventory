@@ -5,7 +5,8 @@
 #   scripts/run-local-demo.sh --fresh    throw the demo database away and start from scratch
 #   scripts/run-local-demo.sh --rebuild  force Gradle to run even when build inputs appear unchanged
 #   scripts/run-local-demo.sh --clean    stop a leftover demo database, delete .local/demo and the demo build outputs, then exit
-#   scripts/run-local-demo.sh --cities[=SET]  also import GeoNames cities (cities1000 default; needs network); --city-names adds localized names
+#   scripts/run-local-demo.sh --cities=SET  import another GeoNames list (cities15000|cities5000|cities1000|cities500) instead of the default cities500
+#   scripts/run-local-demo.sh --no-cities  skip the one-time import of ~235,000 world cities (the default); --city-names adds localized names
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
@@ -25,6 +26,7 @@ CLEAN=false
 REBUILD=false
 SMOKE=false
 CITIES=""
+NO_CITIES=false
 CITY_NAMES=false
 for arg in "$@"; do
   case "$arg" in
@@ -32,7 +34,8 @@ for arg in "$@"; do
     --clean) CLEAN=true ;;
     --rebuild) REBUILD=true ;;
     --smoke) SMOKE=true ;;
-    --cities) CITIES="cities1000" ;;
+    --cities) CITIES="cities500" ;;
+    --no-cities) NO_CITIES=true ;;
     --cities=*) CITIES="${arg#--cities=}"
       case "$CITIES" in cities15000|cities5000|cities1000|cities500) ;; *) echo "Unknown city list: $CITIES (use cities15000, cities5000, cities1000 or cities500)" >&2; exit 2 ;; esac ;;
     --city-names) CITY_NAMES=true ;;
@@ -40,6 +43,8 @@ for arg in "$@"; do
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
+# Almost every city of the world is searchable by default (one-time import); the CI smoke check and --no-cities skip it.
+if [[ -z "$CITIES" ]] && ! $SMOKE && ! $NO_CITIES; then CITIES="cities500"; fi
 
 if $CLEAN; then
   DEMO_HOME="$ROOT_DIR/.local/demo"
@@ -58,6 +63,7 @@ WEB_PORT=8080     # fixed: the local profile's CORS allows http://127.0.0.1:8080
 
 # shellcheck source=lib/local-postgis.sh
 source "$ROOT_DIR/scripts/lib/local-postgis.sh"
+source "$ROOT_DIR/scripts/lib/geonames-offline.sh"
 local_postgis_init "$ROOT_DIR"
 
 # Never fail silently: name the line and command that stopped the script.
@@ -175,8 +181,17 @@ if [[ -n "$CITIES" ]]; then
       curl -fL --retry 3 --progress-bar -o "$GN_DIR/$1.part" "https://download.geonames.org/export/dump/$1" && mv "$GN_DIR/$1.part" "$GN_DIR/$1"
     }
     say "Importing the GeoNames city list $CITIES (one-time; logs in .local/demo/logs/geonames-import.log)"
-    fetch_gn "$CITIES.zip"
-    fetch_gn countryInfo.txt
+    if [[ -s "$GN_DIR/$CITIES.zip" && -s "$GN_DIR/countryInfo.txt" ]]; then
+      echo "Using downloaded $CITIES.zip"
+    elif curl -fsI --connect-timeout 8 -m 20 "https://download.geonames.org/export/dump/countryInfo.txt" >/dev/null 2>&1; then
+      fetch_gn "$CITIES.zip"
+      fetch_gn countryInfo.txt
+    elif [[ "$CITIES" == "cities500" ]] && ! $CITY_NAMES; then
+      echo "download.geonames.org is not reachable; using the offline city list instead."
+      geonames_offline_prepare "$GN_DIR"
+    else
+      die "download.geonames.org is not reachable. Use the default --cities=cities500 (offline copy) or rerun with --no-cities."
+    fi
     if $CITY_NAMES; then
       fetch_gn alternateNamesV2.zip
       ALT_ZIP="$GN_DIR/alternateNamesV2.zip"
@@ -189,7 +204,7 @@ if [[ -n "$CITIES" ]]; then
         (cd "$GN_DIR" && rm -f alternateNames-empty.zip && zip -q alternateNames-empty.zip alternateNamesV2.txt)
       fi
     fi
-    java "@$BACKEND_CLASSPATH_ARGFILE" io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=local --spring.main.web-application-type=none \
+    java "@$BACKEND_CLASSPATH_ARGFILE" io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=geonames-import --spring.main.web-application-type=none \
       --tripventory.geonames.import.enabled=true \
       --tripventory.geonames.import.all-countries-path="$GN_DIR/$CITIES.zip" \
       --tripventory.geonames.import.alternate-names-path="$ALT_ZIP" \

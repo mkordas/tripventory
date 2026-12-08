@@ -284,6 +284,6 @@ The past-trip form is a travel-log entry tool, not a route planner. Search and a
 
 For historical trips, the distance is an estimate calculated from the city coordinates with the Haversine formula. It is the great-circle distance between GeoNames populated-place points, not the actual road, ferry, cycling or walking distance. A missing coordinate leg is marked unavailable; the app never invents a value. GPS-recorded trips are different: they sum geodesic distances between ordered GPS samples. GPS country detection is not currently inferred.
 
-### Local demo: more cities
+### Local demo: cities of the whole world
 
-`scripts/run-local-demo.sh --cities` imports the GeoNames city set (needs network access to geonames.org) so the Trips place search covers almost every city; `--city-names` also imports localized names. Imported cities may duplicate the few built-in demo cities.
+`scripts/run-local-demo.sh` imports about 235,000 GeoNames cities (everything with 500+ residents) on the first run, so the Trips place search finds almost every town. It downloads the list from geonames.org and, when that host is blocked, falls back to an offline copy from the MIT-licensed `geonamescache` wheel on PyPI (checksum-pinned, data snapshot 2020-02-02). The import happens once; pass `--no-cities` to skip it, `--cities=cities15000|cities5000|cities1000` for a smaller list, `--city-names` for localized names (needs geonames.org). City data (c) GeoNames, CC BY 4.0. Imported cities can duplicate the few built-in demo cities in the search.

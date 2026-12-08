@@ -402,8 +402,8 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
      * For every country that counts for the user (same categories, replacements, Western Sahara rule, transit limit and flight-stay
      * logic as [progress]), the earliest source that reached it. Returns the countries whose earliest source is a road trip, keyed by
      * that trip: "the first time you were in this country was on this trip". A visit or flight on the same day wins a tie, so a trip
-     * never claims a country the user had already reached; an undated source ranks after every dated one; among trips the one created
-     * first wins. Transit stops and GPS recordings never count.
+     * never claims a country the user had already reached; a by-hand country mark without a date counts as "been there before" and
+     * wins over any trip; any other undated source ranks after every dated one; among trips the one created first wins. Transit stops and GPS recordings never count.
      */
     @Transactional(readOnly = true)
     fun firstTimeCountriesByTrip(userId: UUID, acceptLanguage: String?): Map<UUID, List<FirstTimeCountry>> {
