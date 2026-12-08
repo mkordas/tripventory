@@ -159,11 +159,15 @@ private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: 
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
     val lift by animateFloatAsState(if (pressed) 0.94f else if (hovered || open) 1.12f else 1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium))
+    val tooltipState = rememberTooltipState()
+    LaunchedEffect(open) { if (open) tooltipState.dismiss() }
     Box {
         TooltipBox(
             positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             tooltip = { PlainTooltip { Text(tooltip) } },
-            state = rememberTooltipState()
+            state = tooltipState,
+            // While the card is open the hover tooltip must not compete with it (two overlapping popups froze the page).
+            enableUserInput = !open
         ) {
             Box(
                 Modifier.size(width = 44.dp, height = 34.dp)
@@ -197,13 +201,12 @@ private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rar
     }
     val bloom = remember { Animatable(0f) }
     LaunchedEffect(Unit) { bloom.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow)) }
-    val count = remember { Animatable(0f) }
-    LaunchedEffect(dto.annualVisitors) { count.animateTo(1f, tween(900, delayMillis = 120, easing = FastOutSlowInEasing)) }
     val flagBounce = remember { Animatable(0.4f) }
     LaunchedEffect(Unit) { flagBounce.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessLow)) }
-    val sweep = rememberInfiniteTransition().animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing))).value
     val statuses = remember(dto.categoryCodes) { CountryStatus.of(dto.categoryCodes) }
     val shine = rarity != null && rarity <= CountryRarity.LEGENDARY
+    // Only the rare tiers shimmer; the sweep is read while drawing so the card is not recomposed on every frame.
+    val sweepState = if (shine) rememberInfiniteTransition().animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing))) else null
     val shape = RoundedCornerShape(22.dp)
 
     androidx.compose.foundation.text.selection.DisableSelection { Popup(popupPositionProvider = provider, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
@@ -221,7 +224,7 @@ private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rar
                     .drawWithContent {
                         drawContent()
                         if (shine) {
-                            val x = size.width * (sweep * 1.6f - 0.3f)
+                            val x = size.width * ((sweepState?.value ?: 0f) * 1.6f - 0.3f)
                             drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent), Offset(x - 60f, 0f), Offset(x + 60f, size.height * 0.6f)))
                         }
                     }
