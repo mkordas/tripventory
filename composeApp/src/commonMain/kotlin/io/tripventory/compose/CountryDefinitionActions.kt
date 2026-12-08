@@ -32,6 +32,9 @@ private val SWITCHABLE = setOf(
 internal fun definitionActions(country: CountryItemDto, included: Set<String>): List<DefinitionAction> {
     val counted = included.isEmpty() || country.counts(included)
     val actions = mutableListOf<DefinitionAction>()
+    // "Count dependent territories" is about dependent territories: a plain country (Kazakhstan) is also an ISO 3166-1 entity but is not offered it.
+    val dependent = "DEPENDENT_TERRITORY" in country.categoryCodes
+    val switchable = SWITCHABLE.filter { it != CountryCategoryCodes.ISO_3166_1_ENTITY || dependent }.toSet()
     val group = WorldMapData.ISO_EXPANDED_GROUPS.entries.firstOrNull { (_, units) -> country.mapKey == units.first || country.mapKey in units.second }?.key
     if (group != null) {
         val groupCode = "ISO_EXPANDED_$group"
@@ -39,7 +42,7 @@ internal fun definitionActions(country: CountryItemDto, included: Set<String>): 
         else DefinitionAction(DefinitionAction.Kind.SPLIT, add = setOf(groupCode), group = group)
     }
     if (!counted) {
-        country.categoryCodes.filter { it in SWITCHABLE && it !in included }.distinct().forEach {
+        country.categoryCodes.filter { it in switchable && it !in included }.distinct().forEach {
             actions += DefinitionAction(DefinitionAction.Kind.INCLUDE, add = setOf(it), code = it)
         }
         // The units of a split group are dependent territories too: counting those is the other way in.
@@ -47,7 +50,7 @@ internal fun definitionActions(country: CountryItemDto, included: Set<String>): 
             actions += DefinitionAction(DefinitionAction.Kind.INCLUDE, add = setOf(CountryCategoryCodes.ISO_3166_1_ENTITY), code = CountryCategoryCodes.ISO_3166_1_ENTITY)
         }
     } else {
-        country.categoryCodes.filter { it in SWITCHABLE && it in included }.distinct().forEach {
+        country.categoryCodes.filter { it in switchable && it in included }.distinct().forEach {
             actions += DefinitionAction(DefinitionAction.Kind.EXCLUDE, remove = setOf(it), code = it)
         }
     }

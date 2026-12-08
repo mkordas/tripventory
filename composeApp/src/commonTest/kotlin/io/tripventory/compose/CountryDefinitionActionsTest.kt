@@ -30,9 +30,16 @@ class CountryDefinitionActionsTest {
 
     @Test
     fun theCombinedEntryCountedThroughIsoOffersToSplitAndToStopCounting() {
-        val combined = country("SJM", "ISO_3166_1_ENTITY", replacedBy = listOf("ISO_EXPANDED_SJ"))
+        val combined = country("SJM", "ISO_3166_1_ENTITY", "DEPENDENT_TERRITORY", replacedBy = listOf("ISO_EXPANDED_SJ"))
         val actions = definitionActions(combined, base + "ISO_3166_1_ENTITY")
         assertEquals(listOf(DefinitionAction.Kind.SPLIT, DefinitionAction.Kind.EXCLUDE), actions.map { it.kind })
+    }
+
+    @Test
+    fun aPlainCountryIsNeverOfferedTheDependentTerritoriesSwitch() {
+        val kazakhstan = country("KAZ", "UN_MEMBER_STATE", "ISO_3166_1_ENTITY")
+        assertTrue(definitionActions(kazakhstan, base + "ISO_3166_1_ENTITY").isEmpty())
+        assertTrue(definitionActions(kazakhstan, base).isEmpty())
     }
 
     @Test

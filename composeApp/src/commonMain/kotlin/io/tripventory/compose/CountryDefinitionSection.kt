@@ -4,7 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -62,8 +67,8 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
     val strings = LocalUiStrings.current
     val tint = if (ui.counted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(tint.copy(alpha = 0.08f)).padding(12.dp).testTag("overview-country-definition"),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(tint.copy(alpha = 0.08f)).padding(horizontal = 12.dp, vertical = 8.dp).testTag("overview-country-definition"),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (ui.counted) Icon(Icons.Filled.Check, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
@@ -76,28 +81,29 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
             }
         }
         if (ui.actions.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 ui.actions.forEach { option ->
                     AssistChip(
                         onClick = { ui.onApply(option.action) }, enabled = !ui.busy,
                         label = { Text(option.label, style = MaterialTheme.typography.labelMedium) },
                         modifier = Modifier.testTag("overview-country-definition-${option.action.kind.name.lowercase()}")
                     )
-                }
-            }
-            // Which territories a change touches: a plain list in the card (a floating tooltip layer crashed the web build).
-            ui.actions.filter { it.affected.isNotEmpty() }.forEach { option ->
-                var open by remember(option.action) { mutableStateOf(false) }
-                val removes = option.action.kind == DefinitionAction.Kind.EXCLUDE
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.End) {
-                    TextButton(onClick = { open = !open }, modifier = Modifier.testTag("overview-country-definition-which")) {
-                        Text(if (open) strings.text(UiText.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiText.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
+                    // Which territories a change touches: a small link next to its chip and a short scrolling list (no floating
+                    // tooltip layer, which crashed the web build).
+                    if (option.affected.isNotEmpty()) {
+                        var open by remember(option.action) { mutableStateOf(false) }
+                        TextButton(
+                            onClick = { open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            modifier = Modifier.height(32.dp).testTag("overview-country-definition-which")
+                        ) {
+                            Text(if (open) strings.text(UiText.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiText.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
+                        }
+                        if (open) Text(
+                            strings.text(if (option.action.kind == DefinitionAction.Kind.EXCLUDE) UiText.OVERVIEW_COUNT_REMOVES else UiText.OVERVIEW_COUNT_ADDS, option.affected.joinToString(", ")),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 72.dp).verticalScroll(rememberScrollState()).testTag("overview-country-definition-affected")
+                        )
                     }
-                    if (open) Text(
-                        strings.text(if (removes) UiText.OVERVIEW_COUNT_REMOVES else UiText.OVERVIEW_COUNT_ADDS, option.affected.joinToString(", ")),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("overview-country-definition-affected")
-                    )
                 }
             }
         }

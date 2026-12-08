@@ -127,6 +127,16 @@ internal fun OverviewTravelCard(
         val target = if (action.kind == DefinitionAction.Kind.SPLIT) units.first() else composite
         updated.countries.firstOrNull { it.mapKey == target }?.let { selectedId = it.geoEntityId }
     }
+    fun markVisited(geoEntityId: String, year: Int?) {
+        marking = true
+        scope.launch {
+            val request = if (year == null) CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "UNKNOWN")
+            else CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "YEAR", startsOn = "$year-01-01", endsOn = "$year-12-31")
+            runCatching { api.createVisit(request) }
+            marking = false
+            reload++
+        }
+    }
     fun applyDefinition(action: DefinitionAction) {
         val before = progress ?: return
         val next = normalizedPreferenceCodes(action.apply(selection.includedCodes).toList())
@@ -241,18 +251,23 @@ internal fun OverviewTravelCard(
                     actions = CountryCardActions.Record(
                         onAddFlight = onOpenFlights,
                         onAddTrip = onOpenTrips,
-                        onMarkVisited = if (manualMarking && !country.visited && !inOtherYear) {
-                            {
-                                marking = true
-                                scope.launch {
-                                    runCatching { api.createVisit(CreateVisitRequestDto(geoEntityId = country.geoEntityId, precision = "UNKNOWN")) }
-                                    marking = false
-                                    reload++
+                        onMarkVisited = { markYear -> markVisited(country.geoEntityId, markYear) },
+                        marking = marking,
+                        manualAllowed = manualMarking,
+                        onAllowManualAndMark = {
+                            scope.launch {
+                                // Allow marking by hand once; the explaining dialog then never shows again.
+                                val request = UpdateCountryCategoryPreferencesDto(
+                                    includedCategoryCodes = normalizedPreferenceCodes(selection.includedCodes.toList()), allowManualCountryMarking = true
+                                )
+                                runCatching { api.updateCountryCategoryPreferences(request) }.onSuccess {
+                                    progress = it
+                                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                                    onCountryPreferencesChanged()
+                                    markVisited(country.geoEntityId, null)
                                 }
                             }
-                        } else null,
-                        marking = marking,
-                        onOpenSettings = if (!manualMarking) onOpenSettings else null
+                        }
                     ),
                     onClose = { selectedId = null }
                 )

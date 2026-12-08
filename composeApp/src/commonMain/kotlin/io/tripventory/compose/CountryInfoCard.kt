@@ -2,11 +2,16 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,15 +46,19 @@ internal sealed interface CountryCardActions {
     data object None : CountryCardActions
 
     /**
-     * A country picked on the map: it explains that visits are best recorded through flights and trips and links to both. When
-     * [onMarkVisited] is set (marking by hand is on and the country is not counted yet) a small secondary action marks it directly.
+     * A country not visited yet: a "Mark as visited" button. When marking by hand is allowed it marks at once (with an optional
+     * year); otherwise it first explains that flights and trips are the better way and lets the user allow marking by hand.
      */
     class Record(
         val onAddFlight: () -> Unit,
         val onAddTrip: () -> Unit,
-        val onMarkVisited: (() -> Unit)?,
+        /** Marks the country visited, in [year] when the user gave one. */
+        val onMarkVisited: (year: Int?) -> Unit,
         val marking: Boolean,
-        val onOpenSettings: (() -> Unit)?
+        /** Whether marking by hand is already allowed in the profile. */
+        val manualAllowed: Boolean,
+        /** Allows marking by hand (the profile setting) and then marks the country. */
+        val onAllowManualAndMark: () -> Unit
     ) : CountryCardActions
 }
 
@@ -77,20 +86,20 @@ internal fun CountryInfoCard(
     val rarity = CountryRarity.of(country.annualVisitors)
     val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
     val shape = RoundedCornerShape(22.dp)
-    // A still outer glow in the rarity colour: the rarer the country, the wider it spreads. It never moves.
-    val glow = when (rarity) {
-        CountryRarity.MYTHIC -> 22.dp
-        CountryRarity.LEGENDARY -> 18.dp
-        CountryRarity.EPIC -> 14.dp
-        CountryRarity.RARE -> 11.dp
-        CountryRarity.UNCOMMON -> 8.dp
-        CountryRarity.COMMON, null -> 5.dp
+    // A still outer glow in the rarity colour, drawn as fading rings: the rarer the country, the stronger it is. It never moves.
+    val glowStrength = when (rarity) {
+        CountryRarity.MYTHIC -> 1f
+        CountryRarity.LEGENDARY -> 0.85f
+        CountryRarity.EPIC -> 0.65f
+        CountryRarity.RARE -> 0.48f
+        CountryRarity.UNCOMMON -> 0.3f
+        CountryRarity.COMMON, null -> 0.14f
     }
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
-        modifier = modifier.fillMaxWidth().shadow(glow, shape, clip = false, ambientColor = accent.copy(alpha = 0.55f), spotColor = accent.copy(alpha = 0.75f))
+        modifier = modifier.fillMaxWidth().drawBehind { drawGlow(accent, glowStrength, 22.dp.toPx(), 16.dp.toPx()) }
             .testTag("overview-country-panel")
     ) {
         Column(Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0.0f)))).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -139,33 +148,7 @@ internal fun CountryInfoCard(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            if (actions is CountryCardActions.Record) {
-                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        androidx.compose.material3.Icon(StatIcons.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(16.dp))
-                        Text(
-                            strings.text(UiText.OVERVIEW_COUNTRY_RECORD_TIP),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.padding(start = 8.dp).testTag("overview-country-record-tip")
-                        )
-                    }
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalButton(onClick = actions.onAddFlight, modifier = Modifier.testTag("overview-add-flight")) { Text("✈️  " + strings.text(UiText.OVERVIEW_COUNTRY_ADD_FLIGHT)) }
-                    OutlinedButton(onClick = actions.onAddTrip, modifier = Modifier.testTag("overview-add-trip")) { Text("🧭  " + strings.text(UiText.OVERVIEW_COUNTRY_ADD_TRIP)) }
-                    actions.onMarkVisited?.let { mark ->
-                        TextButton(onClick = mark, enabled = !actions.marking, modifier = Modifier.testTag("overview-mark-visited")) {
-                            Text(strings.text(UiText.OVERVIEW_COUNTRY_MARK_MANUAL), style = MaterialTheme.typography.labelLarge)
-                        }
-                    }
-                }
-                actions.onOpenSettings?.let { open ->
-                    Text(strings.text(UiText.COUNTRY_DERIVED_NOTE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = open, modifier = Modifier.testTag("overview-open-settings")) { Text(strings.text(UiText.OVERVIEW_OPEN_SETTINGS)) }
-                }
-            }
+            if (actions is CountryCardActions.Record && !country.visited && notVisitedInYear == null) MarkVisitedRow(actions)
         }
     }
 }
@@ -180,6 +163,78 @@ private fun StatusPill(visited: Boolean, onMapOtherYear: Boolean, strings: UiStr
             style = MaterialTheme.typography.labelMedium,
             color = color,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+        )
+    }
+}
+
+/** The one action on a country that is not visited: mark it, optionally with the year; the explaining dialog comes first unless marking by hand is allowed. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MarkVisitedRow(actions: CountryCardActions.Record) {
+    val strings = LocalUiStrings.current
+    var year by remember { mutableStateOf("") }
+    var info by remember { mutableStateOf(false) }
+    val parsedYear = year.toIntOrNull()?.takeIf { it in 1900..2100 }
+    val yearValid = year.isEmpty() || parsedYear != null
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        if (actions.manualAllowed) {
+            androidx.compose.material3.OutlinedTextField(
+                value = year, onValueChange = { year = it.filter(Char::isDigit).take(4) }, singleLine = true, isError = !yearValid,
+                label = { Text(strings.text(UiText.OVERVIEW_MARK_YEAR)) },
+                modifier = Modifier.width(150.dp).testTag("overview-mark-year")
+            )
+        }
+        FilledTonalButton(
+            onClick = { if (actions.manualAllowed) actions.onMarkVisited(parsedYear) else info = true },
+            enabled = !actions.marking && yearValid,
+            modifier = Modifier.testTag("overview-mark-visited")
+        ) {
+            androidx.compose.material3.Icon(StatIcons.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(strings.text(UiText.OVERVIEW_MARK_VISITED), modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+    if (info) androidx.compose.foundation.text.selection.DisableSelection {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { info = false },
+            title = { Text(strings.text(UiText.OVERVIEW_MARK_VISITED)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(strings.text(UiText.OVERVIEW_COUNTRY_RECORD_TIP), modifier = Modifier.testTag("overview-country-record-tip"))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilledTonalButton(onClick = { info = false; actions.onAddFlight() }, modifier = Modifier.testTag("overview-add-flight")) {
+                            androidx.compose.material3.Icon(StatIcons.FlightTakeoff, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text(strings.text(UiText.OVERVIEW_COUNTRY_ADD_FLIGHT), modifier = Modifier.padding(start = 8.dp))
+                        }
+                        OutlinedButton(onClick = { info = false; actions.onAddTrip() }, modifier = Modifier.testTag("overview-add-trip")) {
+                            androidx.compose.material3.Icon(StatIcons.Explore, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text(strings.text(UiText.OVERVIEW_COUNTRY_ADD_TRIP), modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { info = false; actions.onAllowManualAndMark() }, modifier = Modifier.testTag("overview-allow-manual")) {
+                    Text(strings.text(UiText.OVERVIEW_MARK_ALLOW))
+                }
+            },
+            dismissButton = { TextButton(onClick = { info = false }) { Text(strings.text(UiText.COMMON_CANCEL)) } }
+        )
+    }
+}
+
+/** Concentric rounded outlines that fade outwards, a soft glow that the surrounding card (16 dp of padding) has room for. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlow(color: androidx.compose.ui.graphics.Color, strength: Float, corner: Float, spread: Float) {
+    val steps = 24
+    for (i in 1..steps) {
+        val t = i / steps.toFloat()
+        val d = spread * t
+        val alpha = strength * 0.5f * (1f - t) * (1f - t)
+        drawRoundRect(
+            color = color.copy(alpha = alpha.coerceIn(0f, 1f)),
+            topLeft = androidx.compose.ui.geometry.Offset(-d, -d),
+            size = androidx.compose.ui.geometry.Size(size.width + 2 * d, size.height + 2 * d),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner + d),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = spread / steps * 1.6f)
         )
     }
 }
