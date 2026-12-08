@@ -46,7 +46,9 @@ interface TravelDataApi {
     suspend fun overviewStats(year: Int?, timeZoneId: String?): OverviewStatsDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
+    suspend fun getFlightCsvPreview(batchId: String): CsvImportPreviewDto
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
+    suspend fun resetFlightCsvReview(batchId: String): CsvImportPreviewDto
     suspend fun commitFlightCsv(batchId: String): CsvImportPreviewDto
     suspend fun topSightsProgress(): TopSightsProgressDto
     suspend fun listTopSights(): List<SightCatalogItemDto>
@@ -102,10 +104,18 @@ class KtorTravelDataApi(
         }.body()
     }
 
+    override suspend fun getFlightCsvPreview(batchId: String): CsvImportPreviewDto = call { token ->
+        http.get("$baseUrl/api/v1/imports/flights/csv/$batchId") { auth(token) }.body()
+    }
+
     override suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto = call { token ->
         http.post("$baseUrl/api/v1/imports/flights/csv/$batchId/review") {
             auth(token); contentType(ContentType.Application.Json); setBody(request)
         }.body()
+    }
+
+    override suspend fun resetFlightCsvReview(batchId: String): CsvImportPreviewDto = call { token ->
+        http.post("$baseUrl/api/v1/imports/flights/csv/$batchId/reset-review") { auth(token) }.body()
     }
 
     override suspend fun commitFlightCsv(batchId: String): CsvImportPreviewDto = call { token ->

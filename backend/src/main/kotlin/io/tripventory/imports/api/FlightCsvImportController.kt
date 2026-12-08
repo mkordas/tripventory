@@ -30,6 +30,9 @@ class FlightCsvImportController(private val imports: FlightCsvImportService, pri
     fun review(@PathVariable batchId: UUID, @Valid @RequestBody request: CsvReviewRequest) =
         imports.review(currentUser.requireUserId(), batchId, request.decisions.map { CsvReviewDecision(it.rowNumber, it.keep) })
 
+    @PostMapping("/{batchId}/reset-review")
+    fun resetReview(@PathVariable batchId: UUID) = imports.resetReview(currentUser.requireUserId(), batchId)
+
     @PostMapping("/{batchId}/commit")
     fun commit(@PathVariable batchId: UUID) = imports.commit(currentUser.requireUserId(), batchId)
 }
