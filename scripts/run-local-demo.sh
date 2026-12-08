@@ -1,22 +1,18 @@
 #!/usr/bin/env bash
 # One command to try the Tripventory web app with a large synthetic travel history, already signed in.
 #
-#   scripts/run-local-demo.sh            build (first run only) and start everything, print the link
+#   scripts/run-local-demo.sh            build (when inputs changed) and start everything, print the link
 #   scripts/run-local-demo.sh --fresh    throw the demo database away and start from scratch
+#   scripts/run-local-demo.sh --rebuild  force Gradle to run even when build inputs appear unchanged
+#   scripts/run-local-demo.sh --clean    stop a leftover demo database, delete .local/demo and the demo build outputs, then exit
+#   scripts/run-local-demo.sh --cities[=SET]  also import GeoNames cities (cities1000 default; needs network); --city-names adds localized names
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
-#   scripts/run-local-demo.sh --clean    delete stale build output first (backend, shared, web UI, Kotlin caches), stop Gradle daemons
-#   scripts/run-local-demo.sh --verbose  show every Gradle line while building (default: step lines plus a live progress ticker)
-#   scripts/run-local-demo.sh --cities[=SET]  also import a GeoNames city list so trip search finds (almost) every city; SET is one of
-#                                        cities15000, cities5000, cities1000 (default), cities500 (~200k places, most complete).
-#                                        One-time download from geonames.org (CC BY 4.0); add --city-names for every language's names
-#                                        (a ~200 MB extra download and a much longer import)
-#   (flags combine: --clean --verbose --fresh --cities)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
 # everything it provisions lives in .local/demo/ inside the checkout (delete that folder to uninstall).
 #   - micromamba (one ~10 MB static binary) installs a private PostgreSQL + PostGIS, and a JDK 21 only when the
 #     machine has none. Anything already present is used as is.
-#   - Gradle (via ./gradlew) builds the backend and the Compose web UI. Android and iOS are never built.
+#   - Gradle (via ./gradlew -Ptripventory.webOnly=true) builds only the backend and Compose web UI. Android and iOS are skipped.
 # "Signed in": the backend's `local` profile uses one fixed development user, so the web app opens straight into it.
 # This is for local testing only; never expose these ports.
 set -euo pipefail
@@ -25,25 +21,37 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 FRESH=false
-SMOKE=false
 CLEAN=false
-VERBOSE=false
+REBUILD=false
+SMOKE=false
 CITIES=""
 CITY_NAMES=false
 for arg in "$@"; do
   case "$arg" in
     --fresh) FRESH=true ;;
-    --smoke) SMOKE=true ;;
     --clean) CLEAN=true ;;
-    -v|--verbose) VERBOSE=true ;;
+    --rebuild) REBUILD=true ;;
+    --smoke) SMOKE=true ;;
     --cities) CITIES="cities1000" ;;
     --cities=*) CITIES="${arg#--cities=}"
       case "$CITIES" in cities15000|cities5000|cities1000|cities500) ;; *) echo "Unknown city list: $CITIES (use cities15000, cities5000, cities1000 or cities500)" >&2; exit 2 ;; esac ;;
     --city-names) CITY_NAMES=true ;;
-    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
+
+if $CLEAN; then
+  DEMO_HOME="$ROOT_DIR/.local/demo"
+  if [[ -f "$DEMO_HOME/pgdata/postmaster.pid" && -x "$DEMO_HOME/env/bin/pg_ctl" ]]; then
+    echo "Stopping the leftover demo database"
+    "$DEMO_HOME/env/bin/pg_ctl" -D "$DEMO_HOME/pgdata" -m fast stop >/dev/null 2>&1 || true
+  fi
+  echo "Removing $DEMO_HOME and the demo build outputs"
+  rm -rf "$DEMO_HOME" "$ROOT_DIR/backend/build/local-demo" "$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
+  echo "Clean. The next run re-provisions everything (first run is slow); Gradle caches in ~/.gradle are untouched."
+  exit 0
+fi
 
 BACKEND_PORT=8081 # fixed: the web build calls http://127.0.0.1:8081
 WEB_PORT=8080     # fixed: the local profile's CORS allows http://127.0.0.1:8080
@@ -66,7 +74,7 @@ WEB_PID=""
 cleanup() {
   local code=$?
   trap - EXIT INT TERM
-  [[ -n "$WEB_PID" ]] && kill "$WEB_PID" 2>/dev/null || true
+  [[ -n "$WEB_PID" ]] && kill "$WEB_PID" 2>/dev/null && wait "$WEB_PID" 2>/dev/null || true
   [[ -n "$BACKEND_PID" ]] && kill "$BACKEND_PID" 2>/dev/null && wait "$BACKEND_PID" 2>/dev/null || true
   local_postgis_stop
   exit "$code"
@@ -89,67 +97,71 @@ else
   if $FRESH; then rm -f "$HOME_DIR"/geonames-*.done; local_postgis_start --fresh; else local_postgis_start; fi
 fi
 
-# ---------------------------------------------------------------- build (Gradle skips what is up to date)
-elapsed() { local t=$((SECONDS - $1)); printf '%dm%02ds' $((t / 60)) $((t % 60)); }
+# ---------------------------------------------------------------- build (skipped when inputs & outputs are unchanged)
+BACKEND_CLASSPATH_ARGFILE="$ROOT_DIR/backend/build/local-demo/classpath.argfile"
+WEB_DIST_DIR="$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
+BUILD_STAMP_FILE="$HOME_DIR/build.stamp"
 
-if $CLEAN; then
-  say "Cleaning stale build output (--clean)"
-  ./gradlew --stop >/dev/null 2>&1 || true
-  echo "Stopped Gradle daemons."
-  # Deleting hundreds of thousands of small files can take minutes (macOS, or a folder synced by iCloud/Dropbox). So each folder is
-  # renamed aside (instant) and the real deletion runs in the background; the build starts straight away on a fresh, empty tree.
-  TRASH="$HOME_DIR/trash-$$"
-  mkdir -p "$TRASH"
-  for d in backend/build shared/build composeApp/build androidApp/build build .kotlin; do
-    if [[ -e "$d" ]]; then
-      echo "Clearing $d (deleting in the background)"
-      mv "$d" "$TRASH/$(echo "$d" | tr '/' '_')" || { echo "  rename failed, deleting in place..."; rm -rf "$d"; }
+hash_stdin() {
+  if have sha256sum; then sha256sum | awk '{print $1}'
+  else shasum -a 256 | awk '{print $1}'; fi
+}
+
+build_fingerprint() {
+  have git && git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
+  local paths=(backend shared composeApp gradle build.gradle.kts settings.gradle.kts gradle.properties)
+  {
+    printf 'java=%s\n' "${JAVA_HOME:-}"
+    printf 'head=%s\n' "$(git rev-parse HEAD 2>/dev/null || true)"
+    local status_out
+    status_out="$(git status --porcelain=v1 -uall -- "${paths[@]}" 2>/dev/null || true)"
+    printf 'status:\n%s\n' "$status_out"
+    if [[ -n "$status_out" ]]; then
+      while IFS= read -r line; do
+        local f="${line:3}"
+        # Handle renames ("old -> new") by checking the destination path.
+        f="${f##* -> }"
+        f="${f%\"}"; f="${f#\"}"
+        if [[ -f "$f" ]]; then
+          printf 'file=%s ' "$f"
+          hash_stdin < "$f"
+        fi
+      done <<< "$status_out"
     fi
-  done
-  (rm -rf "$TRASH" >/dev/null 2>&1 &)
-  # Stray copies such as "V1__flight_vertical_slice 2.sql" (macOS Finder/sync duplicates) break Flyway and the build.
-  stray="$(find backend/src shared/src composeApp/src -name '* 2.*' 2>/dev/null || true)"
-  if [[ -n "$stray" ]]; then
-    echo "WARNING: these look like accidental duplicates in the sources; delete them if you did not create them:" >&2
-    echo "$stray" >&2
+  } | hash_stdin
+}
+
+CURRENT_FINGERPRINT=""
+NEED_BUILD=true
+if ! $REBUILD && [[ -f "$BACKEND_CLASSPATH_ARGFILE" && -f "$WEB_DIST_DIR/index.html" && -f "$BUILD_STAMP_FILE" ]]; then
+  if CURRENT_FINGERPRINT="$(build_fingerprint)" && [[ "$CURRENT_FINGERPRINT" == "$(cat "$BUILD_STAMP_FILE" 2>/dev/null || true)" ]]; then
+    NEED_BUILD=false
   fi
 fi
 
-# Runs one Gradle step. Quiet mode keeps the full output in a log and prints a ticker with the latest task every few seconds, so a
-# long first build (dependency downloads, Kotlin/Wasm compilation) is visibly alive; --verbose streams every line instead.
-gradle_step() { # description log task...
-  local desc="$1" log="$2" started=$SECONDS pid last="" now; shift 2
-  say "$desc"
-  if $VERBOSE; then
-    ./gradlew --console=plain "$@" 2>&1 | tee "$log"
-    return "${PIPESTATUS[0]}"
-  fi
-  ./gradlew --console=plain "$@" >"$log" 2>&1 &
-  pid=$!
-  while kill -0 "$pid" 2>/dev/null; do
-    sleep 5
-    now="$(grep -E '^(> Task|Downloading|Download |> Configure)' "$log" 2>/dev/null | tail -n 1 | cut -c1-110 || true)"
-    printf '   [%s] %s\n' "$(elapsed "$started")" "${now:-starting Gradle (first run: unpacking the wrapper and resolving dependencies)...}"
-  done
-  if wait "$pid"; then
-    echo "   done in $(elapsed "$started")"
-  else
-    echo "--- last 60 lines of $log ---" >&2; tail -n 60 "$log" >&2
-    die "Gradle step failed (full log: $log). Try: $0 --clean"
-  fi
-}
+if ! $NEED_BUILD; then
+  # The argfile holds absolute classpath entries (class dirs, Gradle-cache jars); rebuild if any is gone.
+  while IFS= read -r entry; do
+    [[ -e "$entry" ]] || { NEED_BUILD=true; break; }
+  done < <(sed -n '2p' "$BACKEND_CLASSPATH_ARGFILE" | sed 's/^"//; s/"$//; s/\\\\/\\/g' | tr ':' '\n')
+fi
 
-mkdir -p "$LOG_DIR"
-say "Building (the first build downloads dependencies and takes several minutes; logs in .local/demo/logs/)"
-gradle_step "Step 1/2: backend jar" "$LOG_DIR/build-backend.log" :backend:bootJar
-gradle_step "Step 2/2: web UI (Kotlin/Wasm - the slow one)" "$LOG_DIR/build-web.log" :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+if $NEED_BUILD; then
+  say "Building the backend and the web UI (first build takes a few minutes; subsequent runs are incremental)"
+  ./gradlew --console=plain -q -Ptripventory.webOnly=true \
+    :backend:writeLocalDemoClasspath :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+  if CURRENT_FINGERPRINT="$(build_fingerprint)"; then
+    printf '%s\n' "$CURRENT_FINGERPRINT" >"$BUILD_STAMP_FILE"
+  fi
+else
+  say "Build is up to date (skipping Gradle; pass --rebuild to force)"
+fi
 
-BACKEND_JAR="$(find "$ROOT_DIR/backend/build/libs" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' | head -n 1)"
-WEB_DIST_DIR="$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
-[[ -f "$BACKEND_JAR" ]] || die "Backend jar not found after the build."
+[[ -f "$BACKEND_CLASSPATH_ARGFILE" ]] || die "Backend classpath argfile not found at $BACKEND_CLASSPATH_ARGFILE."
 [[ -d "$WEB_DIST_DIR" ]] || die "Web distribution not found at $WEB_DIST_DIR."
 
 # ---------------------------------------------------------------- optional: GeoNames city list
+elapsed() { local t=$((SECONDS - $1)); printf '%dm%02ds' $((t / 60)) $((t % 60)); }
 if [[ -n "$CITIES" ]]; then
   GN_DIR="$HOME_DIR/geonames"
   MARK="$HOME_DIR/geonames-$CITIES$($CITY_NAMES && echo -names).done"
@@ -177,7 +189,7 @@ if [[ -n "$CITIES" ]]; then
         (cd "$GN_DIR" && rm -f alternateNames-empty.zip && zip -q alternateNames-empty.zip alternateNamesV2.txt)
       fi
     fi
-    java -jar "$BACKEND_JAR" --spring.profiles.active=local --spring.main.web-application-type=none \
+    java "@$BACKEND_CLASSPATH_ARGFILE" io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=local --spring.main.web-application-type=none \
       --tripventory.geonames.import.enabled=true \
       --tripventory.geonames.import.all-countries-path="$GN_DIR/$CITIES.zip" \
       --tripventory.geonames.import.alternate-names-path="$ALT_ZIP" \
@@ -199,27 +211,30 @@ if [[ -n "$CITIES" ]]; then
 fi
 
 # ---------------------------------------------------------------- run
-wait_for() { # url name pid log
+wait_for() { # url name pid log  (also fails fast if the other process died)
   local i
-  for i in $(seq 1 360); do
+  for i in $(seq 1 900); do # 900 x 0.2 s = 3 minutes
     curl -fsS "$1" >/dev/null 2>&1 && return 0
     kill -0 "$3" 2>/dev/null || { tail -n 40 "$4" >&2; die "$2 stopped before it was ready (log above)."; }
-    sleep 0.5
+    if [[ -n "${5:-}" ]] && ! kill -0 "$5" 2>/dev/null; then tail -n 40 "$6" >&2; die "${7:-A process} stopped while waiting for $2 (log above)."; fi
+    sleep 0.2
   done
   tail -n 40 "$4" >&2
   die "$2 was not ready after 3 minutes (log above)."
 }
 
-say "Starting the backend (loading the demo history on first start)"
-SERVER_PORT="$BACKEND_PORT" java -jar "$BACKEND_JAR" --spring.profiles.active=local \
+say "Starting the backend and web server"
+SERVER_PORT="$BACKEND_PORT" java -XX:TieredStopAtLevel=1 "@$BACKEND_CLASSPATH_ARGFILE" \
+  io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=local \
   --tripventory.local.demo-data.enabled=true >"$LOG_DIR/backend.log" 2>&1 &
 BACKEND_PID=$!
-wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log"
 
-say "Starting the web server"
 jwebserver -b 127.0.0.1 -p "$WEB_PORT" -d "$WEB_DIST_DIR" -o none >"$LOG_DIR/web.log" 2>&1 &
 WEB_PID=$!
-wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log"
+
+# Each wait also watches the other process so a crash on either side is reported immediately.
+wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log" "$BACKEND_PID" "$LOG_DIR/backend.log" "Backend"
+wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log" "$WEB_PID" "$LOG_DIR/web.log" "Web server"
 
 FLIGHTS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/flights" | grep -o '"flightNumber"' | wc -l | tr -d ' ')"
 VISITS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/visits" | grep -o '"geoEntityId"' | wc -l | tr -d ' ')"

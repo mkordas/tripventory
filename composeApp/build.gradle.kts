@@ -1,10 +1,17 @@
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
+import org.gradle.api.plugins.ExtensionAware
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.jetbrains.compose)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.kover)
+}
+
+val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
+if (!webOnly) {
+    apply(plugin = libs.plugins.android.kotlin.multiplatform.library.get().pluginId)
+    apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
 kotlin {
@@ -12,20 +19,22 @@ kotlin {
     // JVM target enables fast client/UI state tests without a device or browser.
     jvm()
 
-    android {
-        namespace = "io.tripventory.compose"
-        compileSdk {
-            version = release(37) { minorApiLevel = 2 }
+    if (!webOnly) {
+        (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
+            namespace = "io.tripventory.compose"
+            compileSdk {
+                version = release(37) { minorApiLevel = 2 }
+            }
+            minSdk = 24
+            androidResources.enable = true
         }
-        minSdk = 24
-        androidResources.enable = true
-    }
 
-    val iosTargets = listOf(iosArm64(), iosSimulatorArm64())
-    iosTargets.forEach { target ->
-        target.binaries.framework {
-            baseName = "ComposeApp"
-            isStatic = true
+        val iosTargets = listOf(iosArm64(), iosSimulatorArm64())
+        iosTargets.forEach { target ->
+            target.binaries.framework {
+                baseName = "ComposeApp"
+                isStatic = true
+            }
         }
     }
 
@@ -40,7 +49,7 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
+            implementation(libs.compose.material.icons.core)
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(libs.ktor.client.core)
@@ -50,13 +59,13 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.multiplatform.settings.no.arg)
         }
-        androidMain.dependencies {
-            implementation(libs.androidx.core)
-            implementation(libs.androidx.credentials)
-            implementation(libs.androidx.credentials.play.services.auth)
-            implementation(libs.googleid)
-        }
-        iosMain.dependencies {
+        if (!webOnly) {
+            named("androidMain").dependencies {
+                implementation(libs.androidx.core)
+                implementation(libs.androidx.credentials)
+                implementation(libs.androidx.credentials.play.services.auth)
+                implementation(libs.googleid)
+            }
         }
         wasmJsMain.dependencies {
         }
