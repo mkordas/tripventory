@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.size
@@ -132,18 +133,19 @@ private fun FlightHeaderCard(
             countdown?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-countdown")) }
             airline?.let { Text("${strings.text(UiText.FLIGHTD_AIRLINE)}: $it", modifier = Modifier.testTag("flight-detail-airline")) }
             BookingCodeRow(flight.id, api, strings)
-            // The connector is 96 dp on tablets and the web, but a phone (under 520 dp) keeps 48 dp so the two cards stay wide enough for the code, tier and times.
+            // The two airport cards only take the room their content needs (capped, so a long airport name wraps); the line with the plane
+            // fills whatever is left between them, so it is long on wide screens and short on a phone.
             BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                val connectorWidth = if (maxWidth >= 520.dp) 96.dp else 48.dp
+                val cardMax = minOf(190.dp, (maxWidth - 40.dp) / 2)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    AirportColumn(origin, airports, timeOf(departureLocal), Modifier.weight(1f))
-                    // The same line-and-plane connector the flight list uses, between the two airport cards.
-                    Row(Modifier.width(connectorWidth).testTag("flight-detail-connector"), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    AirportColumn(origin, airports, timeOf(departureLocal), Modifier.widthIn(max = cardMax))
+                    // The same line-and-plane connector the flight list uses.
+                    Row(Modifier.weight(1f).testTag("flight-detail-connector"), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
                         Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.padding(horizontal = 2.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
                         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
                     }
-                    AirportColumn(destination, airports, timeOf(arrivalLocal), Modifier.weight(1f))
+                    AirportColumn(destination, airports, timeOf(arrivalLocal), Modifier.widthIn(max = cardMax))
                 }
             }
             if (departureMillis != null && arrivalMillis != null && arrivalMillis > departureMillis) {
@@ -167,12 +169,12 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
     val hasTier = AirportRarity.of(airport) != null
     // The glow is drawn outside the card, so the padding around it keeps it inside the header.
     AirportRarityCard(airport, modifier.padding(6.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(iata, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             AirportRarityBadge(airport)
         }
-        Text(airport.cityName ?: airport.name, style = MaterialTheme.typography.bodyMedium)
-        Text(airport.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(airport.cityName ?: airport.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(airport.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         if (hasTier) {
             Text(LocalUiStrings.current.passengersLine(airport.annualPassengers ?: 0, airport.passengersYear), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
