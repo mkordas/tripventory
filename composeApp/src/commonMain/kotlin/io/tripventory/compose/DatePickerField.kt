@@ -17,7 +17,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import kotlin.time.Instant
 
 /** Converts UTC-midnight picker milliseconds to an ISO date without platform-specific APIs. */
@@ -50,13 +62,61 @@ internal fun epochMillisFromIsoDate(value: String): Long? {
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
+private fun DatePickerDialogHost(value: String, onValueChange: (String) -> Unit, onDismiss: () -> Unit) {
+    val strings = LocalUiStrings.current
+    val selectedMillis = epochMillisFromIsoDate(value)
+    val pickerState = rememberDatePickerState(
+        initialSelectedDateMillis = selectedMillis,
+        initialDisplayedMonthMillis = selectedMillis
+    )
+    androidx.compose.foundation.text.selection.DisableSelection { DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                pickerState.selectedDateMillis?.let {
+                    val selectedDate = isoDateFromEpochMillis(it)
+                    if (selectedDate != value) onValueChange(selectedDate)
+                }
+                onDismiss()
+            }) { Text(strings.text(UiText.COMMON_OK)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(strings.text(UiText.COMMON_CANCEL)) } }
+    ) {
+        DatePicker(state = pickerState)
+    } }
+}
+
+/** A small pill that shows the chosen date (or a short placeholder) and opens the date picker; for optional dates. */
+@Composable
+internal fun CompactDateChip(value: String, placeholder: String, description: String, tag: String, onValueChange: (String) -> Unit) {
+    val strings = LocalUiStrings.current
+    var open by remember { mutableStateOf(false) }
+    val chosen = epochMillisFromIsoDate(value) != null
+    Surface(
+        onClick = { open = true },
+        shape = RoundedCornerShape(50),
+        color = if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = Modifier.height(32.dp).semantics { contentDescription = description }.testTag(tag)
+    ) {
+        Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text(
+                if (chosen) strings.date(value) else placeholder, style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
+            )
+        }
+    }
+    if (open) DatePickerDialogHost(value, onValueChange) { open = false }
+}
+
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
 internal fun DatePickerField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    val strings = LocalUiStrings.current
     var open by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
@@ -70,26 +130,5 @@ internal fun DatePickerField(
             }
         }
     )
-    if (open) {
-        val selectedMillis = epochMillisFromIsoDate(value)
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedMillis,
-            initialDisplayedMonthMillis = selectedMillis
-        )
-        androidx.compose.foundation.text.selection.DisableSelection { DatePickerDialog(
-            onDismissRequest = { open = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let {
-                        val selectedDate = isoDateFromEpochMillis(it)
-                        if (selectedDate != value) onValueChange(selectedDate)
-                    }
-                    open = false
-                }) { Text(strings.text(UiText.COMMON_OK)) }
-            },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(strings.text(UiText.COMMON_CANCEL)) } }
-        ) {
-            DatePicker(state = pickerState)
-        } }
-    }
+    if (open) DatePickerDialogHost(value, onValueChange) { open = false }
 }

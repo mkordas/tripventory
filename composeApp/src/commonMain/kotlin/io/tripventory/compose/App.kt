@@ -237,6 +237,7 @@ fun App(
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
     var flightFilter by remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
+    var roadTripToEdit by remember { mutableStateOf<String?>(null) }
     val selectedDestination = route.destination()
     fun navigate(target: AppRoute) {
         route = target
@@ -522,8 +523,22 @@ fun App(
                 item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
-                if (selectedDestination == AppDestination.ROAD_TRIPS) {
-                    item { RoadTripPanel(activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace) { controller.performOfflineSync() } }
+                (route as? AppRoute.RoadTripDetail)?.let { detail ->
+                    item {
+                        RoadTripDetailPage(
+                            activeRoadTripApi, detail.tripId, accountNamespace, strings,
+                            onBack = { navigate(AppRoute.RoadTrips) },
+                            onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) }
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail) {
+                    item {
+                        RoadTripPanel(
+                            activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
+                            onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null }
+                        ) { controller.performOfflineSync() }
+                    }
                 }
                 if (selectedDestination == AppDestination.PLACES) {
                     item {

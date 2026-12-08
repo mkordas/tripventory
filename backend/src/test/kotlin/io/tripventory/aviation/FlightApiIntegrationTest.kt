@@ -1669,6 +1669,28 @@ TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         roadTripService.createHistorical(demoUser, "Date only", day, day, listOf(HistoricalCityStopInput(frankfurtCityId)), null, TravelMode.CAR)
     }
 
+    @Test
+    fun `a road trip name is optional and only a typed name is custom`() {
+        val krakowCityId = UUID.fromString("20000000-0000-4000-8000-000000000001")
+        val frankfurtCityId = UUID.fromString("20000000-0000-4000-8000-000000000002")
+        val stops = listOf(HistoricalCityStopInput(krakowCityId), HistoricalCityStopInput(frankfurtCityId))
+        val unnamed = roadTripService.createHistorical(demoUser, null, null, null, stops, null, TravelMode.TRAIN)
+        assertEquals(false, unnamed.customTitle)
+        assertEquals(unnamed.cityStops.size, 2)
+
+        val named = roadTripService.updateHistorical(demoUser, unnamed.id, "Rail weekend", null, null, stops, null, TravelMode.TRAIN)
+        assertEquals(true, named.customTitle)
+        assertEquals("Rail weekend", named.title)
+
+        val cleared = roadTripService.updateHistorical(demoUser, unnamed.id, "  ", null, null, stops.take(1), null, TravelMode.TRAIN)
+        assertEquals(false, cleared.customTitle)
+        org.junit.jupiter.api.Assertions.assertNotEquals("Rail weekend", cleared.title)
+
+        val recording = roadTripService.startRecording(demoUser, null, null, TravelMode.BICYCLE)
+        assertEquals(false, recording.customTitle)
+        roadTripService.delete(demoUser, recording.id)
+    }
+
     private fun insertCompletedFlightDirectly(
         userId: UUID,
         originAirportId: UUID,

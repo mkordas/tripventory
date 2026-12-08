@@ -384,7 +384,7 @@ internal data class ProjectedAtlas(
     val rings: List<ProjectedRing>
 )
 
-internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float): ProjectedAtlas {
+internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float, lonOffsetDegrees: Double = 0.0): ProjectedAtlas {
     val globePath = Path().apply {
         var lat = 90
         while (lat >= -90) {
@@ -424,7 +424,7 @@ internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Floa
         while (index < ring.coordinates.size) {
             val lon = ring.coordinates[index].toDouble()
             val lat = ring.coordinates[index + 1].toDouble()
-            val (nx, ny) = WorldMapProjection.project(lon, lat)
+            val (nx, ny) = WorldMapProjection.projectUnwrapped(lon + lonOffsetDegrees, lat)
             val x = nx * w
             val y = ny * h
             if (!hasPoint || kotlin.math.abs(x - previousX) > w * 0.45f) path.moveTo(x, y) else path.lineTo(x, y)
