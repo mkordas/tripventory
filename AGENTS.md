@@ -44,6 +44,7 @@
 
 ## Testing rules
 
+- Before pushing run `scripts/check-changed.sh` (the `scripts/check.sh` subset that `scripts/ci-changes.sh` selects vs `origin/main`), plus `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` for UI changes. `run-web-e2e.sh` starts PostGIS without Docker (`scripts/lib/local-postgis.sh`, micromamba) when Docker is unusable, so agent sessions need no push-and-wait. Read CI failures only via `scripts/ci-failures.sh <pr|run-id>`, never raw logs.
 - Prefer pure common-domain tests for deterministic business rules.
 - Use property-based tests for algebraic/time interval invariants; bound generators and preserve reproducible seeds.
 - Test the shared Ktor client with `MockEngine`, never a live provider.

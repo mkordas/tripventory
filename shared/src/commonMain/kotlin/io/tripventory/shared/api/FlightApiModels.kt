@@ -455,7 +455,13 @@ data class CollectionMemberDto(
 )
 
 @Serializable
-data class CsvImportIssueDto(val code: String, val message: String)
+data class CsvImportIssueDto(
+    val code: String,
+    val message: String,
+    val sourceRowNumber: Int? = null,
+    val relatedRowNumbers: List<Int> = emptyList(),
+    val relatedActivityId: String? = null
+)
 
 @Serializable
 data class CsvImportRowDto(
@@ -463,7 +469,8 @@ data class CsvImportRowDto(
     val originalRow: String,
     val state: String,
     val issues: List<CsvImportIssueDto> = emptyList(),
-    val flightNumber: String? = null
+    val flightNumber: String? = null,
+    val reviewed: Boolean = false
 )
 
 @Serializable

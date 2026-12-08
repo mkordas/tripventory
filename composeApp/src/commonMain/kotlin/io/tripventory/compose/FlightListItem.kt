@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -90,7 +88,7 @@ internal fun FlightListItem(
                 Text(origin, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Row(Modifier.weight(1f).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
-                    Icon(Icons.Filled.Flight, contentDescription = null, modifier = Modifier.padding(horizontal = 4.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.padding(horizontal = 4.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
                     HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
                 }
                 Text(destination, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)

@@ -1,0 +1,463 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.CsvImportPreviewDto
+import io.tripventory.shared.api.CsvReviewRequestDto
+import io.tripventory.shared.api.CsvRowDecisionDto
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.serializer
+
+private const val CSV_PAGE_SIZE = 50
+
+private sealed interface CsvRetryAction {
+    data class Review(val batchId: String, val decisions: List<CsvRowDecisionDto>, val failureKey: String) : CsvRetryAction
+    data class ResetReview(val batchId: String) : CsvRetryAction
+    data class Commit(val batchId: String) : CsvRetryAction
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+
+    var csvText by remember(accountNamespace) { mutableStateOf("") }
+    var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
+    var busy by remember(accountNamespace) { mutableStateOf(false) }
+    var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    var errorMessage by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    var retryAction by remember(accountNamespace) { mutableStateOf<CsvRetryAction?>(null) }
+    var filter by remember(accountNamespace) { mutableStateOf(CsvRowFilter.ALL) }
+    var visibleLimit by remember(accountNamespace) { mutableStateOf(CSV_PAGE_SIZE) }
+    var selectedRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
+    var focusedRow by remember(accountNamespace) { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(strings.language.code) {
+        message = null
+        errorMessage = null
+    }
+
+    LaunchedEffect(api, accountNamespace) {
+        if (preview != null) return@LaunchedEffect
+        val savedBatchId = readCache.load(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer())
+            ?.takeIf(String::isNotBlank) ?: return@LaunchedEffect
+        runCatching { api.getFlightCsvPreview(savedBatchId) }
+            .onSuccess { resumed ->
+                preview = resumed
+                message = strings.text(UiText.CSV_RESUMED_BATCH)
+            }
+            .onFailure {
+                readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
+            }
+    }
+
+    fun applyPreviewUpdate(updated: CsvImportPreviewDto, statusMessage: String? = null) {
+        preview = updated
+        readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), updated.batchId)
+        val validSelectable = updated.rows.filter { isReviewableRow(it, updated.status) }.map { it.rowNumber }.toSet()
+        selectedRows = selectedRows.intersect(validSelectable)
+        errorMessage = null
+        retryAction = null
+        if (statusMessage != null) message = statusMessage
+    }
+
+    fun submitReview(batchId: String, decisions: List<CsvRowDecisionDto>, failureKey: String) {
+        if (decisions.isEmpty() || busy) return
+        busy = true
+        errorMessage = null
+        retryAction = null
+        scope.launch {
+            runCatching { api.reviewFlightCsv(batchId, CsvReviewRequestDto(decisions)) }
+                .onSuccess {
+                    selectedRows = emptySet()
+                    applyPreviewUpdate(it)
+                }
+                .onFailure {
+                    errorMessage = strings.text(failureKey)
+                    retryAction = CsvRetryAction.Review(batchId, decisions, failureKey)
+                }
+            busy = false
+        }
+    }
+
+    fun submitResetReview(batchId: String) {
+        if (busy) return
+        busy = true
+        errorMessage = null
+        retryAction = null
+        scope.launch {
+            runCatching { api.resetFlightCsvReview(batchId) }
+                .onSuccess {
+                    selectedRows = emptySet()
+                    applyPreviewUpdate(it, strings.text(UiText.CSV_RESET_REVIEW_DONE))
+                }
+                .onFailure {
+                    errorMessage = strings.text(UiText.CSV_RESET_REVIEW_FAILED)
+                    retryAction = CsvRetryAction.ResetReview(batchId)
+                }
+            busy = false
+        }
+    }
+
+    fun submitCommit(batchId: String) {
+        if (busy) return
+        busy = true
+        errorMessage = null
+        retryAction = null
+        scope.launch {
+            runCatching { api.commitFlightCsv(batchId) }
+                .onSuccess { applyPreviewUpdate(it, strings.text(UiText.IMPORT_COMMITTED)) }
+                .onFailure {
+                    errorMessage = strings.text(UiText.IMPORT_FAILED)
+                    retryAction = CsvRetryAction.Commit(batchId)
+                }
+            busy = false
+        }
+    }
+
+    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(strings.text(UiText.IMPORT_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(strings.text(UiText.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(
+                value = csvText,
+                onValueChange = { csvText = it },
+                modifier = Modifier.fillMaxWidth().testTag("flight-csv-input"),
+                label = { Text(strings.text(UiText.CSV_CONTENT)) },
+                placeholder = { Text("flight_number,origin_iata,destination_iata,...") },
+                minLines = 4,
+                maxLines = 8
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = {
+                        busy = true
+                        message = null
+                        errorMessage = null
+                        retryAction = null
+                        scope.launch {
+                            runCatching { api.previewFlightCsv(csvText) }
+                                .onSuccess {
+                                    filter = CsvRowFilter.ALL
+                                    visibleLimit = CSV_PAGE_SIZE
+                                    selectedRows = emptySet()
+                                    focusedRow = it.rows.firstOrNull()?.rowNumber
+                                    applyPreviewUpdate(it, strings.text(UiText.PREVIEW_CREATED))
+                                }
+                                .onFailure { errorMessage = strings.text(UiText.PREVIEW_FAILED) }
+                            busy = false
+                        }
+                    },
+                    enabled = !busy && csvText.isNotBlank(),
+                    modifier = Modifier.weight(1f).testTag("flight-csv-preview")
+                ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiText.PREVIEW_CSV)) }
+                if (preview != null) {
+                    OutlinedButton(
+                        onClick = {
+                            preview = null
+                            csvText = ""
+                            selectedRows = emptySet()
+                            focusedRow = null
+                            filter = CsvRowFilter.ALL
+                            visibleLimit = CSV_PAGE_SIZE
+                            message = null
+                            errorMessage = null
+                            retryAction = null
+                            readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.testTag("flight-csv-new")
+                    ) { Text(strings.text(UiText.CSV_NEW_IMPORT)) }
+                }
+            }
+
+            message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+            errorMessage?.let { err ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(err, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
+                    val pendingRetry = retryAction
+                    if (pendingRetry != null) {
+                        OutlinedButton(
+                            onClick = {
+                                when (pendingRetry) {
+                                    is CsvRetryAction.Review -> submitReview(pendingRetry.batchId, pendingRetry.decisions, pendingRetry.failureKey)
+                                    is CsvRetryAction.ResetReview -> submitResetReview(pendingRetry.batchId)
+                                    is CsvRetryAction.Commit -> submitCommit(pendingRetry.batchId)
+                                }
+                            },
+                            enabled = !busy,
+                            modifier = Modifier.testTag("flight-csv-retry")
+                        ) { Text(strings.text(UiText.CSV_RETRY)) }
+                    }
+                }
+            }
+
+            preview?.let { current ->
+                val summary = remember(current) { summarizeCsvPreview(current) }
+                val filteredRows = remember(current.rows, filter) { filterCsvRows(current.rows, filter) }
+                val visibleRows = remember(filteredRows, visibleLimit) { filteredRows.take(visibleLimit) }
+
+                Text(
+                    strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)),
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FilterChip(
+                        selected = filter == CsvRowFilter.ALL,
+                        onClick = { filter = CsvRowFilter.ALL; visibleLimit = CSV_PAGE_SIZE },
+                        label = { Text(strings.text(UiText.CSV_FILTER_ALL, summary.total)) },
+                        modifier = Modifier.testTag("flight-csv-filter-all")
+                    )
+                    if (summary.needsReview > 0) {
+                        FilterChip(
+                            selected = filter == CsvRowFilter.NEEDS_REVIEW,
+                            onClick = { filter = CsvRowFilter.NEEDS_REVIEW; visibleLimit = CSV_PAGE_SIZE },
+                            label = { Text(strings.text(UiText.CSV_FILTER_REVIEW, summary.needsReview)) },
+                            modifier = Modifier.testTag("flight-csv-filter-review")
+                        )
+                    }
+                    if (summary.ready > 0) {
+                        FilterChip(
+                            selected = filter == CsvRowFilter.READY,
+                            onClick = { filter = CsvRowFilter.READY; visibleLimit = CSV_PAGE_SIZE },
+                            label = { Text(strings.text(UiText.CSV_FILTER_READY, summary.ready)) },
+                            modifier = Modifier.testTag("flight-csv-filter-ready")
+                        )
+                    }
+                    val issueCount = summary.duplicates + summary.invalid
+                    if (issueCount > 0) {
+                        FilterChip(
+                            selected = filter == CsvRowFilter.ISSUES,
+                            onClick = { filter = CsvRowFilter.ISSUES; visibleLimit = CSV_PAGE_SIZE },
+                            label = { Text(strings.text(UiText.CSV_FILTER_ISSUES, issueCount)) },
+                            modifier = Modifier.testTag("flight-csv-filter-issues")
+                        )
+                    }
+                    val doneCount = summary.skipped + summary.committed
+                    if (doneCount > 0) {
+                        FilterChip(
+                            selected = filter == CsvRowFilter.DONE,
+                            onClick = { filter = CsvRowFilter.DONE; visibleLimit = CSV_PAGE_SIZE },
+                            label = { Text(strings.text(UiText.CSV_FILTER_DONE, doneCount)) },
+                            modifier = Modifier.testTag("flight-csv-filter-done")
+                        )
+                    }
+                }
+
+                if (current.status != "COMMITTED" && (summary.needsReview > 0 || summary.reviewedPending > 0 || selectedRows.isNotEmpty())) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (selectedRows.isNotEmpty()) {
+                            val keepSelected = buildBatchReviewDecisions(current.rows, selectedRows, keep = true, batchStatus = current.status)
+                            val skipSelected = buildBatchReviewDecisions(current.rows, selectedRows, keep = false, batchStatus = current.status)
+                            OutlinedButton(
+                                onClick = { submitReview(current.batchId, keepSelected, UiText.CSV_BATCH_REVIEW_FAILED) },
+                                enabled = !busy && keepSelected.isNotEmpty(),
+                                modifier = Modifier.testTag("flight-csv-keep-selected")
+                            ) { Text(strings.text(UiText.CSV_BATCH_KEEP_SELECTED, keepSelected.size)) }
+                            OutlinedButton(
+                                onClick = { submitReview(current.batchId, skipSelected, UiText.CSV_BATCH_REVIEW_FAILED) },
+                                enabled = !busy && skipSelected.isNotEmpty(),
+                                modifier = Modifier.testTag("flight-csv-skip-selected")
+                            ) { Text(strings.text(UiText.CSV_BATCH_SKIP_SELECTED, skipSelected.size)) }
+                        } else if (summary.needsReview > 0) {
+                            val keepAll = buildBatchReviewDecisions(current.rows, emptySet(), keep = true, batchStatus = current.status)
+                            val skipAll = buildBatchReviewDecisions(current.rows, emptySet(), keep = false, batchStatus = current.status)
+                            OutlinedButton(
+                                onClick = { submitReview(current.batchId, keepAll, UiText.CSV_BATCH_REVIEW_FAILED) },
+                                enabled = !busy,
+                                modifier = Modifier.testTag("flight-csv-keep-all")
+                            ) { Text(strings.text(UiText.CSV_BATCH_KEEP_ALL, keepAll.size)) }
+                            OutlinedButton(
+                                onClick = { submitReview(current.batchId, skipAll, UiText.CSV_BATCH_REVIEW_FAILED) },
+                                enabled = !busy,
+                                modifier = Modifier.testTag("flight-csv-skip-all")
+                            ) { Text(strings.text(UiText.CSV_BATCH_SKIP_ALL, skipAll.size)) }
+                        }
+                        if (summary.reviewedPending > 0) {
+                            TextButton(
+                                onClick = { submitResetReview(current.batchId) },
+                                enabled = !busy,
+                                modifier = Modifier.testTag("flight-csv-reset-review")
+                            ) { Text(strings.text(UiText.CSV_RESET_REVIEW)) }
+                        }
+                    }
+                    Text(
+                        strings.text(UiText.CSV_KEYBOARD_HINT),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusable()
+                        .onPreviewKeyEvent { event ->
+                            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                            val action = when (event.key) {
+                                Key.DirectionDown, Key.J -> CsvKeyboardAction.MOVE_NEXT
+                                Key.DirectionUp, Key.K -> CsvKeyboardAction.MOVE_PREV
+                                Key.Spacebar, Key.X -> CsvKeyboardAction.TOGGLE_SELECT
+                                Key.Enter, Key.Y -> CsvKeyboardAction.KEEP_FOCUSED
+                                Key.Backspace, Key.Delete, Key.S -> CsvKeyboardAction.SKIP_FOCUSED
+                                else -> null
+                            } ?: return@onPreviewKeyEvent false
+                            val result = applyCsvKeyboardAction(action, visibleRows, focusedRow, selectedRows, current.status)
+                            focusedRow = result.focusedRowNumber
+                            selectedRows = result.selectedRowNumbers
+                            result.decisionToSubmit?.let { decision ->
+                                val failKey = if (decision.keep) UiText.KEEP_ROW_FAILED else UiText.SKIP_ROW_FAILED
+                                submitReview(current.batchId, listOf(decision), failKey)
+                            }
+                            true
+                        }
+                ) {
+                    visibleRows.forEach { row ->
+                        val reviewable = isReviewableRow(row, current.status)
+                        val isFocused = focusedRow == row.rowNumber
+                        val rowHeader = strings.text(
+                            UiText.ROW,
+                            row.rowNumber,
+                            row.flightNumber ?: strings.text(UiText.NO_FLIGHT_NUMBER),
+                            localizedCsvStatus(strings, row.state)
+                        )
+                        val issueDescriptions = row.issues.map { UiStrings.csvIssue(strings, it) }
+                        val a11yDescription = (listOf(rowHeader) + issueDescriptions).joinToString(". ")
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = if (isFocused) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onFocusChanged { if (it.isFocused) focusedRow = row.rowNumber }
+                                .focusable()
+                                .semantics { contentDescription = a11yDescription }
+                                .testTag("flight-csv-row-${row.rowNumber}")
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    if (reviewable) {
+                                        Checkbox(
+                                            checked = row.rowNumber in selectedRows,
+                                            onCheckedChange = { checked ->
+                                                focusedRow = row.rowNumber
+                                                selectedRows = if (checked) selectedRows + row.rowNumber else selectedRows - row.rowNumber
+                                            },
+                                            modifier = Modifier.testTag("flight-csv-select-${row.rowNumber}")
+                                        )
+                                    }
+                                    Text(rowHeader, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                }
+                                Text(row.originalRow, style = MaterialTheme.typography.bodySmall)
+                                row.issues.forEach { issue ->
+                                    Text(
+                                        UiStrings.csvIssue(strings, issue),
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                    if (issue.relatedRowNumbers.isNotEmpty()) {
+                                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            issue.relatedRowNumbers.forEach { related ->
+                                                AssistChip(
+                                                    onClick = {
+                                                        val jumped = jumpToCsvRow(current.rows, related, filter, visibleLimit, CSV_PAGE_SIZE)
+                                                        filter = jumped.filter
+                                                        visibleLimit = jumped.visibleLimit
+                                                        focusedRow = jumped.focusedRowNumber
+                                                    },
+                                                    label = { Text(strings.text(UiText.CSV_JUMP_TO_ROW, related)) },
+                                                    modifier = Modifier.testTag("flight-csv-jump-${row.rowNumber}-to-$related")
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                if (reviewable) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (row.state != "READY") {
+                                            TextButton(
+                                                onClick = {
+                                                    focusedRow = row.rowNumber
+                                                    submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, true)), UiText.KEEP_ROW_FAILED)
+                                                },
+                                                enabled = !busy,
+                                                modifier = Modifier.testTag("flight-csv-keep-${row.rowNumber}")
+                                            ) { Text(strings.text(UiText.KEEP_ROW)) }
+                                        }
+                                        if (row.state != "SKIPPED") {
+                                            TextButton(
+                                                onClick = {
+                                                    focusedRow = row.rowNumber
+                                                    submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiText.SKIP_ROW_FAILED)
+                                                },
+                                                enabled = !busy,
+                                                modifier = Modifier.testTag("flight-csv-skip-${row.rowNumber}")
+                                            ) { Text(strings.text(UiText.SKIP_ROW)) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val remaining = filteredRows.size - visibleRows.size
+                if (remaining > 0) {
+                    OutlinedButton(
+                        onClick = { visibleLimit += CSV_PAGE_SIZE },
+                        modifier = Modifier.fillMaxWidth().testTag("flight-csv-show-more")
+                    ) { Text(strings.text(UiText.CSV_SHOW_MORE, remaining)) }
+                }
+
+                Button(
+                    onClick = { submitCommit(current.batchId) },
+                    enabled = !busy && summary.ready > 0 && current.status != "COMMITTED",
+                    modifier = Modifier.fillMaxWidth().testTag("flight-csv-commit")
+                ) { Text(strings.text(UiText.IMPORT_REVIEWED, summary.ready)) }
+            }
+        }
+    }
+}
