@@ -1,5 +1,6 @@
 package io.tripventory.shared.offline.airports
 
+import io.tripventory.shared.domain.CountryRarity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -7,33 +8,40 @@ import kotlin.test.assertNull
 class AirportRarityTest {
     @Test
     fun bandsAreInclusiveAtTheirLowerBound() {
-        assertEquals(AirportRarity.COMMON, AirportRarityTiers.of(5_000_000L))
-        assertEquals(AirportRarity.UNCOMMON, AirportRarityTiers.of(4_999_999L))
-        assertEquals(AirportRarity.UNCOMMON, AirportRarityTiers.of(1_000_000L))
-        assertEquals(AirportRarity.RARE, AirportRarityTiers.of(999_999L))
-        assertEquals(AirportRarity.RARE, AirportRarityTiers.of(200_000L))
-        assertEquals(AirportRarity.ELITE, AirportRarityTiers.of(199_999L))
-        assertEquals(AirportRarity.ELITE, AirportRarityTiers.of(20_000L))
-        assertEquals(AirportRarity.MYTHIC, AirportRarityTiers.of(19_999L))
-        assertEquals(AirportRarity.MYTHIC, AirportRarityTiers.of(1L))
+        assertEquals(AirportRarity.COMMON, AirportRarity.of(5_000_000L))
+        assertEquals(AirportRarity.UNCOMMON, AirportRarity.of(4_999_999L))
+        assertEquals(AirportRarity.UNCOMMON, AirportRarity.of(1_000_000L))
+        assertEquals(AirportRarity.RARE, AirportRarity.of(999_999L))
+        assertEquals(AirportRarity.RARE, AirportRarity.of(250_000L))
+        assertEquals(AirportRarity.EPIC, AirportRarity.of(249_999L))
+        assertEquals(AirportRarity.EPIC, AirportRarity.of(50_000L))
+        assertEquals(AirportRarity.LEGENDARY, AirportRarity.of(49_999L))
+        assertEquals(AirportRarity.LEGENDARY, AirportRarity.of(10_000L))
+        assertEquals(AirportRarity.MYTHIC, AirportRarity.of(9_999L))
+        assertEquals(AirportRarity.MYTHIC, AirportRarity.of(1L))
+    }
+
+    @Test
+    fun usesTheSameTierNamesAsCountryRarityInTheSameOrder() {
+        assertEquals(CountryRarity.entries.map { it.name }, AirportRarity.entries.map { it.name })
     }
 
     @Test
     fun noFigureMeansNoTierNeverAGuess() {
-        assertNull(AirportRarityTiers.of(null as Long?))
-        assertNull(AirportRarityTiers.of(0L))
-        assertNull(AirportRarityTiers.of(airport("ZZZ")))
+        assertNull(AirportRarity.of(null as Long?))
+        assertNull(AirportRarity.of(0L))
+        assertNull(AirportRarity.of(airport("ZZZ")))
     }
 
     @Test
     fun closedAirportsAreHistoricAndGetNoTier() {
-        assertNull(AirportRarityTiers.of(airport("THF", status = "CLOSED", passengers = 3_000)))
+        assertNull(AirportRarity.of(airport("THF", status = "CLOSED", passengers = 3_000)))
     }
 
     @Test
-    fun rarityGrowsAsTrafficFalls() {
-        val tiers = listOf(80_000_000L, 3_000_000L, 400_000L, 50_000L, 900L).map { AirportRarityTiers.of(it)!! }
-        assertEquals(AirportRarity.entries, tiers)
+    fun boundsAscendFromTheRarestTier() {
+        assertEquals(AirportRarity.entries.map { it.minPassengers }.sorted(), AirportRarity.entries.map { it.minPassengers })
+        assertEquals(AirportRarity.entries, listOf(900L, 20_000L, 80_000L, 400_000L, 3_000_000L, 80_000_000L).map { AirportRarity.of(it)!! })
     }
 
     @Test

@@ -271,7 +271,7 @@ private fun MarkVisitedRow(actions: CountryCardActions.Record) {
 }
 
 /** Concentric rounded outlines that fade outwards, a soft glow that the surrounding card (16 dp of padding) has room for. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlow(color: androidx.compose.ui.graphics.Color, strength: Float, corner: Float, spread: Float) {
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlow(color: androidx.compose.ui.graphics.Color, strength: Float, corner: Float, spread: Float) {
     val steps = 24
     for (i in 1..steps) {
         val t = i / steps.toFloat()

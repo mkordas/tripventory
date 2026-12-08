@@ -197,13 +197,13 @@ A missing historical transport-activity record is normal. It is not evidence tha
 - Candidate milestones: first flight of year, flight counts, distance and airport diversity.
 - No public leaderboards by default. Eligibility remains dynamic; obtain approval before achievement semantics.
 
-### TV-109 - Airport rarity tiers (Common to Mythic)
-**IN PROGRESS** (shared function + tests pass on JVM; UI not exercised in a browser or on a device). Owner request (2026-12-07): reward flights to uncommon airports with a discreet rarity mark, not childish. Owner choices: top tier named **Mythic**; look is a text tag with a thin accent edge (option A), no pip scale.
-- Tiers come from the annual passenger figure only (`AirportRarityTiers`, bounds in one list): Common ≥ 5 M, Uncommon ≥ 1 M, Rare ≥ 200 k, Elite ≥ 20 k, Mythic below. A derived label, never stored, computed offline from the airport snapshot (domain rule 18). No figure or a non-ACTIVE airport means no tier, never a guess.
-- Informational only: no points, achievements or ranking semantics. Turning rarity into achievements stays under TV-085/TV-057 and needs owner-approved rules.
+### TV-109 - Airport rarity tiers (same vocabulary as country rarity)
+**IN PROGRESS** (shared function + tests pass on JVM; UI not exercised in a browser or on a device). Owner request (2026-12-07): reward flights to uncommon airports with a rarity mark. Owner decision (2026-12-08): airports use the same wording and visual language as TV-108 country rarity (six tiers Mythic, Legendary, Epic, Rare, Uncommon, Common; same pill badge, tier colours and glow), not a separate scale.
+- Tiers come from the annual passenger figure only (`AirportRarity`, a mirror of `CountryRarity`): Mythic < 10 k, Legendary < 50 k, Epic < 250 k, Rare < 1 M, Uncommon < 5 M, Common ≥ 5 M. A derived label, never stored, computed offline from the airport snapshot (domain rule 18). No figure or a non-ACTIVE airport means no tier, never a guess.
+- Informational only: no points, achievements or ranking semantics, and it never changes what counts as visited. Turning rarity into achievements stays under TV-085/TV-057 and needs owner-approved rules.
 - Data: `catalogue/airport-passengers.tsv` filled from Wikidata P3872 (CC0) joined on IATA P238 (4 358 airports; latest year, skipping 2020-2021 when another year exists). Coverage of small airports in poorly documented countries is uneven, so "no tier" can hide a genuinely rare airport.
-- UI: `AirportRarityTag` on the flight page airport columns, in the largest-unvisited list and in the new "Rarest airports you have visited" list (`RarestVisitedAirports`, visited = TV-099 definition).
-- Open: tag on the airport profile page (its DTO has no passenger figure yet); curated "distinction" tags (extreme runway, island landing); community rarity (needs Community and privacy decisions); band tuning after reviewing real distribution.
+- UI: `RarityBadge` (the country pill) on the flight page airport columns and in the largest-unvisited list; the new "Rarest airports you have visited" list (`RarestVisitedAirports`, visited = TV-099 definition) shows each airport as a card framed and softly glowing in its tier colour (`AirportRarityCard`, `rarityGlow`), like the country card.
+- Open: figures older than 2015 (202) and under 1 000 passengers (about 1 000) are unvetted; tag on the airport profile page (its DTO has no passenger figure yet); a "rarest airport" Overview tile; curated "distinction" tags (extreme runway, island landing); community rarity (needs Community and privacy decisions); tuning the bands after reviewing the real distribution (Mythic is the largest group); `CountryInfoCard` still carries its own copy of the glow constants.
 
 ### TV-058 - Travel time/pace statistics
 **NEEDS PRODUCT DECISION**

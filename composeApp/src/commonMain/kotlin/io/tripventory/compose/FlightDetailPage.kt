@@ -144,7 +144,10 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
         Text(iata, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
         Text(airport?.cityName ?: airport?.name ?: "", style = MaterialTheme.typography.bodyMedium)
         airport?.let { Text(it.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        AirportRarityTag(airport, LocalUiStrings.current, Modifier.padding(top = 4.dp))
+        AirportRarityBadge(airport, Modifier.padding(top = 4.dp))
+        airport?.takeIf { io.tripventory.shared.offline.airports.AirportRarity.of(it) != null }?.let {
+            Text(LocalUiStrings.current.passengersLine(it.annualPassengers ?: 0, it.passengersYear), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
     }
 }

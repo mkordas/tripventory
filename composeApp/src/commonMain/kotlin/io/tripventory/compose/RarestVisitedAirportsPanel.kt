@@ -52,15 +52,14 @@ internal fun RarestVisitedAirportsPanel(
             Text(strings.text(UiText.RAREST_INTRO), style = MaterialTheme.typography.bodySmall)
             if (list.isEmpty()) Text(strings.text(UiText.RAREST_EMPTY), style = MaterialTheme.typography.bodyMedium)
             list.forEach { airport ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                // 16 dp of space around each card holds its glow.
+                AirportRarityCard(airport, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("${airport.iataCode} · ${airport.name}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f, fill = false))
-                        AirportRarityTag(airport, strings)
+                        Text("${airport.iataCode} · ${airport.name}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        AirportRarityBadge(airport)
                     }
-                    Text(
-                        listOfNotNull(airport.cityName, airport.countryName).joinToString(" · ") + "\n" + (airportRarityDescription(airport, strings) ?: ""),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text(listOfNotNull(airport.cityName, airport.countryName).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                    Text(strings.passengersLine(airport.annualPassengers ?: 0, airport.passengersYear), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

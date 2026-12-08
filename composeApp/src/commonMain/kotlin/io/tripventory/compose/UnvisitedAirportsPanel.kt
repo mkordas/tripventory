@@ -71,7 +71,7 @@ internal fun UnvisitedAirportsPanel(
             rows.forEachIndexed { index, airport ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${index + 1}. ${airport.iataCode} · ${airport.name}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f, fill = false))
-                    AirportRarityTag(airport, strings)
+                    AirportRarityBadge(airport)
                 }
                 Text(
                     listOfNotNull(airport.cityName, airport.countryName).joinToString(" · ") + "\n" +
