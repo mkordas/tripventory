@@ -53,6 +53,9 @@ data class CountryProgress(
 
 const val DEFAULT_TRANSIT_THRESHOLD_MINUTES = 360
 
+/** A country the user reached for the first time on a road trip; [isoAlpha2] is null for a catalogue entry without one. */
+data class FirstTimeCountry(val isoAlpha2: String?, val name: String)
+
 /**
  * One row per completed flight whose arrival country counts as visited: the traveller stayed (no onward flight from the same
  * airport, or the onward flight leaves at least the user's transit limit after landing). A shorter connection is transit and
@@ -403,6 +406,107 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
             transitThresholdMinutes = options.transitThresholdMinutes,
             allowManualCountryMarking = options.allowManualCountryMarking
         )
+    }
+
+    /**
+     * For every country that counts for the user (same categories, replacements, Western Sahara rule, transit limit and flight-stay
+     * logic as [progress]), the earliest source that reached it. Returns the countries whose earliest source is a road trip, keyed by
+     * that trip: "the first time you were in this country was on this trip". A visit or flight on the same day wins a tie, so a trip
+     * never claims a country the user had already reached; a by-hand country mark without a date counts as "been there before" and
+     * wins over any trip; any other undated source ranks after every dated one; among trips the one created first wins. Transit stops and GPS recordings never count.
+     */
+    @Transactional(readOnly = true)
+    fun firstTimeCountriesByTrip(userId: UUID, acceptLanguage: String?): Map<UUID, List<FirstTimeCountry>> {
+        val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
+        val defaultByCode = jdbc.query(
+            "SELECT category_code, default_included FROM country_category",
+            { rs, _ -> rs.getString("category_code") to rs.getBoolean("default_included") }
+        )
+        val preferences = jdbc.query(
+            "SELECT category_code, included FROM user_country_category_preference WHERE user_id = ?",
+            { rs, _ -> rs.getString("category_code") to rs.getBoolean("included") }, userId
+        ).toMap()
+        val includedCodes = defaultByCode.filter { (code, defaultIncluded) -> preferences[code] ?: defaultIncluded }.map { it.first }
+        if (includedCodes.isEmpty()) return emptyMap()
+        val options = loadCountingOptions(userId)
+        val placeholders = includedCodes.joinToString(",") { "?" }
+        val args = buildList<Any> {
+            add(userId); add(userId); add(userId)
+            add(options.transitThresholdMinutes)
+            add(options.countIntegralOverseasInSovereign)
+            add(language.exactTag); add(language.baseTag); add(language.exactTag); add(language.baseTag)
+            addAll(includedCodes)
+            addAll(includedCodes)
+            add(options.countWesternSaharaCityVisits)
+        }
+        data class Winner(val country: FirstTimeCountry, val tripId: UUID?)
+        val winners = jdbc.query(
+            """WITH RECURSIVE raw_user_visit_locations AS (
+                       SELECT visit.geo_entity_id, visit.ends_on AS visited_on,
+                              visited_entity.entity_type AS origin_entity_type,
+                              0 AS source_rank, NULL::uuid AS source_id, NULL::timestamptz AS source_created_at
+                         FROM visit_episode visit
+                         JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
+                        WHERE visit.user_id = ?
+                          AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
+                       UNION ALL
+                       SELECT stop.city_geo_entity_id AS geo_entity_id,
+                              COALESCE(stop.departure_on, stop.arrival_on, trip.ends_on, trip.starts_on) AS visited_on,
+                              'CITY'::varchar AS origin_entity_type,
+                              2 AS source_rank, trip.id AS source_id, trip.created_at AS source_created_at
+                         FROM road_trip_city_stop stop
+                         JOIN road_trip_entry trip
+                           ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
+                        WHERE stop.user_id = ?
+                          AND trip.capture_mode = 'HISTORICAL_CITIES'
+                          AND trip.status = 'COMPLETED'
+                          AND NOT stop.is_transit
+                       UNION ALL
+                       SELECT flight_stay.geo_entity_id, flight_stay.visited_on, flight_stay.origin_entity_type,
+                              1 AS source_rank, NULL::uuid AS source_id, NULL::timestamptz AS source_created_at
+                         FROM ($FLIGHT_STAY_SQL) flight_stay
+                   ),
+                   user_visit_locations AS (
+                       SELECT geo_entity_id, visited_on, origin_entity_type, source_rank, source_id, source_created_at
+                         FROM raw_user_visit_locations
+                       UNION
+                       SELECT relation.parent_geo_entity_id, visited.visited_on, visited.origin_entity_type,
+                              visited.source_rank, visited.source_id, visited.source_created_at
+                         FROM user_visit_locations visited
+                         JOIN geo_entity_relationship relation
+                           ON relation.child_geo_entity_id = visited.geo_entity_id
+                          AND relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                          AND (relation.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ? = TRUE)
+                   )
+                 SELECT DISTINCT ON (e.id) e.id, unit.iso_3166_1_alpha2,
+                        COALESCE((SELECT n.name FROM geo_entity_name n
+                                   WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+                                   ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                                            n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
+                        CASE WHEN visit.source_rank = 2 THEN visit.source_id END AS trip_id
+                   FROM geo_entity e
+                   JOIN territorial_unit_detail unit ON unit.geo_entity_id = e.id
+                   JOIN user_visit_locations visit ON visit.geo_entity_id = e.id
+                  WHERE e.entity_type = 'TERRITORIAL_UNIT'
+                    AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
+                    AND EXISTS(SELECT 1 FROM geo_entity_country_category m
+                                WHERE m.geo_entity_id = e.id AND m.category_code IN ($placeholders))
+                    AND NOT EXISTS(
+                        SELECT 1 FROM country_category_replacement replaced
+                         WHERE replaced.geo_entity_id = e.id AND replaced.category_code IN ($placeholders)
+                    )
+                    AND (unit.iso_3166_1_alpha2 IS DISTINCT FROM 'EH' OR ? = TRUE OR visit.origin_entity_type <> 'CITY')
+                  ORDER BY e.id, (visit.source_rank = 0 AND visit.visited_on IS NULL) DESC, visit.visited_on ASC NULLS LAST, visit.source_rank ASC,
+                           visit.source_created_at ASC NULLS LAST, visit.source_id ASC NULLS LAST""".trimIndent(),
+            { rs, _ ->
+                Winner(
+                    FirstTimeCountry(rs.getString("iso_3166_1_alpha2")?.trim()?.uppercase()?.takeIf(String::isNotBlank), rs.getString("display_name")),
+                    rs.getObject("trip_id", UUID::class.java)
+                )
+            },
+            *args.toTypedArray()
+        )
+        return winners.filter { it.tripId != null }.groupBy({ it.tripId!! }, { it.country })
     }
 
     @Transactional

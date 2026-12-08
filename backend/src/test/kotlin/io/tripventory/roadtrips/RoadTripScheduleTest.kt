@@ -68,4 +68,25 @@ class RoadTripScheduleTest {
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(gap, gap, LocalTime.of(2, 30), LocalTime.of(5, 0), "Europe/Warsaw") }
         assertThrows<IllegalArgumentException> { RoadTripSchedule.resolve(overlap, overlap, LocalTime.of(2, 30), LocalTime.of(5, 0), "Europe/Warsaw") }
     }
+
+    @Test
+    fun aPartialClockIsKeptButNeverOccupiesTheTimeline() {
+        val startOnly = io.tripventory.roadtrips.application.RoadTripClock.resolve(day, null, LocalTime.of(8, 30), null, "Europe/Warsaw")!!
+        assertEquals(LocalTime.of(8, 30), startOnly.startTime)
+        assertNull(startOnly.endTime)
+        assertNull(startOnly.range)
+        val endOnly = io.tripventory.roadtrips.application.RoadTripClock.resolve(null, day, null, LocalTime.of(21, 0), "UTC")!!
+        assertNull(endOnly.range)
+        val full = io.tripventory.roadtrips.application.RoadTripClock.resolve(day, day, LocalTime.of(8, 0), LocalTime.of(9, 0), "UTC")!!
+        assertEquals(true, full.range != null)
+        assertNull(io.tripventory.roadtrips.application.RoadTripClock.resolve(day, day, null, null, null))
+    }
+
+    @Test
+    fun aPartialClockStillNeedsItsDateAndAZone() {
+        assertThrows<IllegalArgumentException> { io.tripventory.roadtrips.application.RoadTripClock.resolve(null, day, LocalTime.of(8, 0), null, "UTC") }
+        assertThrows<IllegalArgumentException> { io.tripventory.roadtrips.application.RoadTripClock.resolve(day, day, LocalTime.of(8, 0), null, null) }
+        assertThrows<IllegalArgumentException> { io.tripventory.roadtrips.application.RoadTripClock.resolve(day, day, null, null, "UTC") }
+        assertThrows<IllegalArgumentException> { io.tripventory.roadtrips.application.RoadTripClock.resolve(day, day, LocalTime.of(2, 30), null, "Not/AZone") }
+    }
 }

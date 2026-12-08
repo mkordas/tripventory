@@ -309,7 +309,8 @@ data class HistoricalRoadTripRequestDto(
 
 @Serializable
 data class StartRoadTripRecordingRequestDto(
-    val title: String,
+    /** Optional: an unnamed recording is shown as "<mode> · <date>". */
+    val title: String? = null,
     val notes: String? = null,
     val travelMode: String = "CAR"
 )
@@ -340,7 +341,9 @@ data class RoadTripCityStopDto(
     val departureOn: String? = null,
     val note: String? = null,
     val countryNames: List<String> = emptyList(),
-    val transit: Boolean = false
+    val transit: Boolean = false,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )
 
 @Serializable
@@ -381,7 +384,13 @@ data class RoadTripDto(
     val distanceDescription: String = "Unavailable",
     val startTime: String? = null,
     val endTime: String? = null,
-    val timeZoneId: String? = null
+    val timeZoneId: String? = null,
+    /** True only when the user typed the name; otherwise show a name calculated from the stops. */
+    val customTitle: Boolean = false,
+    /** Flag emoji of the countries on the trip. */
+    val countryFlags: List<String> = emptyList(),
+    /** Countries this trip reached for the first time in the whole history (visits, flights, other trips), decided by the server. */
+    val firstTimeCountries: List<String> = emptyList()
 )
 
 @Serializable

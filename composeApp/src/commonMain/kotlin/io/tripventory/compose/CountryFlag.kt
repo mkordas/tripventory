@@ -41,7 +41,7 @@ internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
     }
 }
 
-private val CUSTOM_FLAGS = setOf(
+internal val CUSTOM_FLAGS = setOf(
     "TRANSNISTRIA", "NORTHERN_CYPRUS", "SABA", "KOSOVO", "SOMALILAND",
     "ABKHAZIA", "SOUTH_OSSETIA", "WESTERN_SAHARA",
     "ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND",
@@ -51,7 +51,7 @@ private val CUSTOM_FLAGS = setOf(
 
 private val OWN_ENSIGNS = setOf("TRISTAN_DA_CUNHA", "ASCENSION_ISLAND")
 
-private fun DrawScope.drawCustomFlag(key: String) {
+internal fun DrawScope.drawCustomFlag(key: String) {
     val w = size.width
     val h = size.height
     when (key) {
@@ -357,3 +357,22 @@ private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
     drawPath(path, color)
 }
 
+
+/**
+ * The flags of a trip's countries in one row. A token is an emoji, or "asset:KEY" for a territory without an emoji
+ * (Transnistria, Kosovo...), which is drawn with the same vector flags as the country list.
+ */
+@Composable
+internal fun TripFlagRow(flags: List<String>, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        flags.forEach { token ->
+            val key = token.removePrefix("asset:")
+            when {
+                token.startsWith("asset:") && key in CUSTOM_FLAGS ->
+                    Canvas(Modifier.size(width = 24.dp, height = 16.dp).clip(RoundedCornerShape(3.dp)).background(Color.White)) { drawCustomFlag(key) }
+                token.startsWith("asset:") -> Text("🌍", fontSize = 18.sp, maxLines = 1)
+                else -> Text(token, fontSize = 20.sp, maxLines = 1)
+            }
+        }
+    }
+}
