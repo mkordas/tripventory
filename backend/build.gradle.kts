@@ -44,16 +44,15 @@ dependencies {
 tasks.register("writeLocalDemoClasspath") {
     group = "application"
     description = "Writes a Java @argfile with the runtime classpath so scripts/run-local-demo.sh can launch without packaging a fat bootJar."
-    val runtimeFiles = sourceSets.main.map { it.runtimeClasspath }
+    val runtimeFiles = sourceSets["main"].runtimeClasspath
     val outputFile = layout.buildDirectory.file("local-demo/classpath.argfile")
     dependsOn(tasks.named("classes"))
-    dependsOn(runtimeFiles)
-    inputs.property("classpathPaths", runtimeFiles.map { fc -> fc.files.map { it.absolutePath }.sorted() })
+    inputs.files(runtimeFiles).withPropertyName("runtimeClasspath")
     outputs.file(outputFile)
     doLast {
         val out = outputFile.get().asFile
         out.parentFile.mkdirs()
-        val cp = runtimeFiles.get().files
+        val cp = runtimeFiles.files
             .filter { it.exists() }
             .joinToString(File.pathSeparator) { it.absolutePath }
         val escaped = cp.replace("\\", "\\\\").replace("\"", "\\\"")

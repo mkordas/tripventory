@@ -60,8 +60,13 @@ class LocalDemoDataSeeder(
                 "SELECT count(*) FROM visit_episode WHERE user_id = ?",
                 Int::class.java, userId
             ) ?: 0
-            if (existingFlights >= 50 && existingVisits >= 30) {
-                log.info("Local demo data ready: reused {} flights, {} visits", existingFlights, existingVisits)
+            val existingTrips = roadTrips.list(userId).size
+            // Skip only when the full synthetic set is already present; a partial or older seed falls through to the idempotent top-up below.
+            if (existingFlights >= LocalDemoData.flights().size &&
+                existingVisits >= LocalDemoData.visits().size &&
+                existingTrips >= LocalDemoData.roadTrips().size
+            ) {
+                log.info("Local demo data ready: reused {} flights, {} visits, {} road trips", existingFlights, existingVisits, existingTrips)
                 return
             }
         }

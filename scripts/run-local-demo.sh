@@ -26,7 +26,7 @@ for arg in "$@"; do
     --fresh) FRESH=true ;;
     --rebuild) REBUILD=true ;;
     --smoke) SMOKE=true ;;
-    -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -117,6 +117,13 @@ if ! $REBUILD && [[ -f "$BACKEND_CLASSPATH_ARGFILE" && -f "$WEB_DIST_DIR/index.h
   fi
 fi
 
+if ! $NEED_BUILD; then
+  # The argfile holds absolute classpath entries (class dirs, Gradle-cache jars); rebuild if any is gone.
+  while IFS= read -r entry; do
+    [[ -e "$entry" ]] || { NEED_BUILD=true; break; }
+  done < <(sed -n '2p' "$BACKEND_CLASSPATH_ARGFILE" | sed 's/^"//; s/"$//; s/\\\\/\\/g' | tr ':' '\n')
+fi
+
 if $NEED_BUILD; then
   say "Building the backend and the web UI (first build takes a few minutes; subsequent runs are incremental)"
   ./gradlew --console=plain -q -Ptripventory.webOnly=true \
@@ -132,11 +139,12 @@ fi
 [[ -d "$WEB_DIST_DIR" ]] || die "Web distribution not found at $WEB_DIST_DIR."
 
 # ---------------------------------------------------------------- run
-wait_for() { # url name pid log
+wait_for() { # url name pid log  (also fails fast if the other process died)
   local i
-  for i in $(seq 1 900); do
+  for i in $(seq 1 900); do # 900 x 0.2 s = 3 minutes
     curl -fsS "$1" >/dev/null 2>&1 && return 0
     kill -0 "$3" 2>/dev/null || { tail -n 40 "$4" >&2; die "$2 stopped before it was ready (log above)."; }
+    if [[ -n "${5:-}" ]] && ! kill -0 "$5" 2>/dev/null; then tail -n 40 "$6" >&2; die "${7:-A process} stopped while waiting for $2 (log above)."; fi
     sleep 0.2
   done
   tail -n 40 "$4" >&2
@@ -152,8 +160,9 @@ BACKEND_PID=$!
 jwebserver -b 127.0.0.1 -p "$WEB_PORT" -d "$WEB_DIST_DIR" -o none >"$LOG_DIR/web.log" 2>&1 &
 WEB_PID=$!
 
-wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log"
-wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log"
+# Each wait also watches the other process so a crash on either side is reported immediately.
+wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log" "$BACKEND_PID" "$LOG_DIR/backend.log" "Backend"
+wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log" "$WEB_PID" "$LOG_DIR/web.log" "Web server"
 
 FLIGHTS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/flights" | grep -o '"flightNumber"' | wc -l | tr -d ' ')"
 VISITS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/visits" | grep -o '"geoEntityId"' | wc -l | tr -d ' ')"
