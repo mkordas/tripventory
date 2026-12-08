@@ -39,6 +39,11 @@ class CountryCategoryRulesTest {
     }
 
     @Test
+    fun `Antarctica counts only through the special areas category`() {
+        assertEquals(listOf("SPECIAL_AREA"), CountryCategoryRules.categoryCodes("AQ"))
+    }
+
+    @Test
     fun `GeoNames Kosovo pseudo-code is not mislabelled as ISO`() {
         val codes = CountryCategoryRules.categoryCodes("XK")
         assertFalse("ISO_3166_1_ENTITY" in codes)

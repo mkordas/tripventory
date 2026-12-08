@@ -159,7 +159,7 @@ private fun StatusPill(visited: Boolean, onMapOtherYear: Boolean, strings: UiStr
     val color = if (visited) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.12f)) {
         Text(
-            (if (visited) "✓ " else "") + strings.text(if (onMapOtherYear) UiText.OVERVIEW_COUNTRY_ON_MAP else if (visited) UiText.OVERVIEW_COUNTRY_VISITED else UiText.OVERVIEW_COUNTRY_NOT_VISITED),
+            (if (visited) "✓ " else "") + strings.text(if (visited) UiText.OVERVIEW_COUNTRY_VISITED else UiText.OVERVIEW_COUNTRY_NOT_VISITED),
             style = MaterialTheme.typography.labelMedium,
             color = color,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)

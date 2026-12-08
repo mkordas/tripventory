@@ -18,6 +18,7 @@ internal object CountryCategoryCodes {
     const val ISO_EXPANDED = "ISO_EXPANDED"
     const val UK_CONSTITUENT_COUNTRY = "UK_CONSTITUENT_COUNTRY"
     const val DISPUTED_AREA = "DISPUTED_AREA"
+    const val SPECIAL_AREA = "SPECIAL_AREA"
 
     /** Prefix shared by every de-facto overlay category. */
     const val DE_FACTO_PREFIX = "DE_FACTO"

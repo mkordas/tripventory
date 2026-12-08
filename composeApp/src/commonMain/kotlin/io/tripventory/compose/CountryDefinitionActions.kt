@@ -21,7 +21,7 @@ private val SWITCHABLE = setOf(
     CountryCategoryCodes.UN_OBSERVER_STATE,
     CountryCategoryCodes.DE_FACTO_KOSOVO, CountryCategoryCodes.DE_FACTO_NORTHERN_CYPRUS, CountryCategoryCodes.DE_FACTO_CAUCASUS,
     CountryCategoryCodes.DE_FACTO_TAIWAN, CountryCategoryCodes.DE_FACTO_TRANSNISTRIA, CountryCategoryCodes.DE_FACTO_SOMALILAND,
-    CountryCategoryCodes.ISO_3166_1_ENTITY, CountryCategoryCodes.UK_CONSTITUENT_COUNTRY
+    CountryCategoryCodes.ISO_3166_1_ENTITY, CountryCategoryCodes.UK_CONSTITUENT_COUNTRY, CountryCategoryCodes.SPECIAL_AREA
 )
 
 /**
