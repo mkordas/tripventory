@@ -3,7 +3,6 @@ package io.tripventory.compose
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,8 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -41,24 +38,25 @@ internal class StatTileSpec(val emoji: String, val label: String, val value: Str
 
 /** The "world explored" banner: share of the world, countries visited of all counted, and a progress bar. */
 @Composable
-internal fun WorldHero(stats: OverviewStatsDto, modifier: Modifier = Modifier) {
+internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     val primary = MaterialTheme.colorScheme.primary
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        onClick = onOpenUnvisited,
+        shape = RoundedCornerShape(20.dp),
         color = Color.Transparent,
         border = BorderStroke(1.dp, primary.copy(alpha = 0.3f)),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().testTag("overview-world-hero")
     ) {
         Column(
-            Modifier.background(Brush.linearGradient(listOf(primary.copy(alpha = 0.26f), MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)))).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            Modifier.background(Brush.linearGradient(listOf(primary.copy(alpha = 0.26f), MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)))).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("🌍", style = MaterialTheme.typography.headlineMedium)
+                Text("🌍", style = MaterialTheme.typography.headlineSmall)
                 Text(
                     strings.text(UiText.OVERVIEW_STATS_WORLD, strings.decimal(stats.worldPercent, 1)),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.testTag("overview-stats-world")
                 )
@@ -68,11 +66,14 @@ internal fun WorldHero(stats: OverviewStatsDto, modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp).clip(RoundedCornerShape(50)),
                 trackColor = primary.copy(alpha = 0.15f)
             )
-            Text(
-                strings.text(UiText.OVERVIEW_STATS_COUNTRIES_OF, strings.integer(stats.visitedCountries.toLong()), strings.integer(stats.totalCountries.toLong())),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.testTag("overview-stats-countries")
-            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    strings.text(UiText.OVERVIEW_STATS_COUNTRIES_OF, strings.integer(stats.visitedCountries.toLong()), strings.integer(stats.totalCountries.toLong())),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.testTag("overview-stats-countries")
+                )
+                Text("${strings.text(UiText.OVERVIEW_WORLD_CTA)} ›", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = primary)
+            }
         }
     }
 }
@@ -84,13 +85,14 @@ internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Mod
     val tiles = remember(stats, strings) { statTiles(stats, strings) }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val columns = when {
-            maxWidth < 420.dp -> 2
-            maxWidth < 760.dp -> 3
-            else -> 4
+            maxWidth < 360.dp -> 2
+            maxWidth < 640.dp -> 3
+            maxWidth < 900.dp -> 4
+            else -> 5
         }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             tiles.chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { StatTile(it, Modifier.weight(1f)) }
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -148,15 +150,17 @@ private fun OverviewFlightHighlightDto.caption(strings: UiStrings): String =
 
 @Composable
 private fun StatTile(spec: StatTileSpec, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(20.dp)
-    Surface(shape = shape, color = Color.Transparent, border = BorderStroke(1.dp, spec.accent.copy(alpha = 0.28f)), modifier = modifier.testTag(spec.tag)) {
+    val shape = RoundedCornerShape(16.dp)
+    Surface(shape = shape, color = Color.Transparent, border = BorderStroke(1.dp, spec.accent.copy(alpha = 0.25f)), modifier = modifier.testTag(spec.tag)) {
         Column(
-            Modifier.background(Brush.linearGradient(listOf(spec.accent.copy(alpha = 0.20f), spec.accent.copy(alpha = 0.05f)))).padding(14.dp).heightIn(min = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            Modifier.background(Brush.linearGradient(listOf(spec.accent.copy(alpha = 0.16f), spec.accent.copy(alpha = 0.04f)))).padding(horizontal = 10.dp, vertical = 9.dp).heightIn(min = 78.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Box(Modifier.size(34.dp).clip(CircleShape).background(spec.accent.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) { Text(spec.emoji, style = MaterialTheme.typography.titleMedium) }
-            Text(spec.value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(spec.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(spec.emoji, style = MaterialTheme.typography.bodyMedium)
+                Text(spec.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Text(spec.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             spec.caption?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
     }

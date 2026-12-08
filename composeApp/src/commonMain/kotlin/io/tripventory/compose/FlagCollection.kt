@@ -136,8 +136,6 @@ internal fun FlagCollection(countries: List<OverviewStatsCountryDto>, modifier: 
                 Text(if (expanded) strings.text(UiText.OVERVIEW_FLAGS_SHOW_LESS) else strings.text(UiText.OVERVIEW_FLAGS_SHOW_ALL, filtered.size))
             }
         }
-        Text(strings.text(UiText.OVERVIEW_FLAGS_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(strings.text(UiText.OVERVIEW_RARITY_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

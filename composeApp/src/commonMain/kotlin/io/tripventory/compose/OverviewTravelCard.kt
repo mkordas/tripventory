@@ -65,6 +65,7 @@ internal fun OverviewTravelCard(
     var reload by remember { mutableIntStateOf(0) }
     var selectedId by remember { mutableStateOf<String?>(null) }
     var marking by remember { mutableStateOf(false) }
+    var showUnvisited by remember { mutableStateOf(false) }
 
     LaunchedEffect(api, accountNamespace, year, refreshKey, reload) {
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
@@ -101,7 +102,7 @@ internal fun OverviewTravelCard(
     val selected: CountryItemDto? = mapCountries.firstOrNull { it.geoEntityId == selectedId }
     val manualMarking = progress?.allowManualCountryMarking == true
 
-    Card(
+    if (showUnvisited) UnvisitedCountriesPage(mapCountries.filter { !it.visited }, onBack = { showUnvisited = false }) else Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = RoundedCornerShape(22.dp),
         modifier = Modifier.fillMaxWidth().testTag("overview-stats")
@@ -156,7 +157,7 @@ internal fun OverviewTravelCard(
             }
             if (current != null) FlagCollection(current.countries)
             if (current != null) {
-                WorldHero(current)
+                WorldHero(current, onOpenUnvisited = { showUnvisited = true })
                 OverviewStatTiles(current)
                 // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
                 if (current.monthly.isNotEmpty() || current.flights == 0) OverviewMonthlyChart(current.monthly, year)
