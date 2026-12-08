@@ -20,6 +20,12 @@ class RoadTripRulesTest {
     }
 
     @Test
+    fun `a trip may know only its start date or only its end date`() {
+        assertDoesNotThrow { RoadTripRules.validateHistorical(null, LocalDate.parse("2026-01-02"), null, listOf(UUID.randomUUID()), null) }
+        assertDoesNotThrow { RoadTripRules.validateHistorical(null, null, LocalDate.parse("2026-01-02"), listOf(UUID.randomUUID()), null) }
+    }
+
+    @Test
     fun `historical trip requires at least one city and valid date order`() {
         assertThrows(IllegalArgumentException::class.java) {
             RoadTripRules.validateHistorical("Empty", LocalDate.parse("2026-01-10"), LocalDate.parse("2026-01-01"), listOf(UUID.randomUUID()), null)

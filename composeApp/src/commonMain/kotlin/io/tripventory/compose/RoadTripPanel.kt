@@ -27,6 +27,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -86,14 +94,17 @@ internal const val DELETE_UNDO_WINDOW_MS = 6_000L
 private val isoDateRegex = Regex("""\d{4}-\d{2}-\d{2}""")
 
 /**
- * True when a draft can be sent: dates are both empty or both complete, and hours exist only as a complete pair on a dated trip.
+ * True when a draft can be sent. Dates and hours are all optional and independent (a start date alone, an end hour alone...), but
+ * each one that is filled in must be complete, an hour needs its own date, and the start date may not follow the end date.
  * Half-typed values wait instead of being saved.
  */
 internal fun isDraftSavable(from: String, to: String, startTime: String, endTime: String): Boolean {
-    val hasDates = from.isNotEmpty() || to.isNotEmpty()
-    if (hasDates && (!isoDateRegex.matches(from) || !isoDateRegex.matches(to))) return false
-    val hasTimes = startTime.isNotEmpty() || endTime.isNotEmpty()
-    return !hasTimes || (hasDates && isClockTime(startTime) && isClockTime(endTime))
+    if (from.isNotEmpty() && !isoDateRegex.matches(from)) return false
+    if (to.isNotEmpty() && !isoDateRegex.matches(to)) return false
+    if (from.isNotEmpty() && to.isNotEmpty() && from > to) return false
+    if (startTime.isNotEmpty() && (from.isEmpty() || !isClockTime(startTime))) return false
+    if (endTime.isNotEmpty() && (to.isEmpty() || !isClockTime(endTime))) return false
+    return true
 }
 
 @OptIn(ExperimentalFoundationApi::class, DelicateCoroutinesApi::class)
@@ -119,6 +130,7 @@ fun RoadTripPanel(
     var title by remember { mutableStateOf("") }
     var travelMode by remember { mutableStateOf(TravelMode.CAR) }
     var recordMode by remember { mutableStateOf(TravelMode.CAR) }
+    var tripSort by remember { mutableStateOf(TripSort.ADDED) }
     var startsOn by remember { mutableStateOf("") }
     var endsOn by remember { mutableStateOf("") }
     var startTime by remember { mutableStateOf("") }
@@ -316,15 +328,14 @@ fun RoadTripPanel(
             }
             return@withLock true
         }
-        val hasDates = from.isNotEmpty() || to.isNotEmpty()
         val hasTimes = startRaw.isNotEmpty() || endRaw.isNotEmpty()
         busy = true
         val request = HistoricalRoadTripRequestDto(
             title = name.trim().takeIf { it.isNotEmpty() },
-            startsOn = from.takeIf { hasDates },
-            endsOn = to.takeIf { hasDates },
-            startTime = startRaw.takeIf { hasTimes },
-            endTime = endRaw.takeIf { hasTimes },
+            startsOn = from.takeIf { it.isNotEmpty() },
+            endsOn = to.takeIf { it.isNotEmpty() },
+            startTime = startRaw.takeIf { it.isNotEmpty() },
+            endTime = endRaw.takeIf { it.isNotEmpty() },
             timeZoneId = (tripZoneId ?: io.tripventory.shared.DeviceTimeZone.id()).takeIf { hasTimes },
             cityStops = cities.map { HistoricalCityStopRequestDto(geoEntityId = it.geoEntityId, transit = it.geoEntityId in transit) },
             travelMode = mode.name
@@ -569,13 +580,13 @@ fun RoadTripPanel(
                     CompactDateChip(startsOn, strings.text(UiText.ROAD_DATE_FROM), strings.text(UiText.FROM_DATE), "road-trip-start-date") { picked ->
                         startsOn = picked
                         // A one-day trip is the common case: the end follows the start until the user moves it.
-                        if (endsOn.isBlank() || endsOn < picked) endsOn = picked
+                        if (endsOn.isNotBlank() && endsOn < picked) endsOn = picked
                         if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = picked, toSnapshot = endsOn)
                     }
                     Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     CompactDateChip(endsOn, strings.text(UiText.ROAD_DATE_TO), strings.text(UiText.TO_DATE), "road-trip-end-date") { picked ->
                         endsOn = picked
-                        if (startsOn.isBlank() || startsOn > picked) startsOn = picked
+                        if (startsOn.isNotBlank() && startsOn > picked) startsOn = picked
                         if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = startsOn, toSnapshot = picked)
                     }
                     if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
@@ -587,33 +598,43 @@ fun RoadTripPanel(
                         }
                     }
                 }
-                if (startsOn.isNotEmpty() && endsOn.isNotEmpty()) {
+                if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Filled.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         Text(strings.text(UiText.ROAD_TIMES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                        CompactTimeField(startTime, strings.text(UiText.RT_BEGINS_AT), "road-trip-start-time", startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime))) { startTime = it; saveSoon() }
-                        Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        CompactTimeField(endTime, strings.text(UiText.RT_ENDS_AT), "road-trip-end-time", endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime))) { endTime = it; saveSoon() }
+                        // Each hour belongs to its own date; either one can be left out.
+                        if (startsOn.isNotEmpty()) CompactTimeField(startTime, strings.text(UiText.RT_BEGINS_AT), "road-trip-start-time", startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime))) { startTime = it; saveSoon() }
+                        if (startsOn.isNotEmpty() && endsOn.isNotEmpty()) Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (endsOn.isNotEmpty()) CompactTimeField(endTime, strings.text(UiText.RT_ENDS_AT), "road-trip-end-time", endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime))) { endTime = it; saveSoon() }
                     }
+                }
+                // Keyboard: Tab or Enter adds the first suggestion and stays in the field for the next place.
+                val cityFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+                fun addCity(place: PlaceDto) {
+                    selectedCities += place
+                    cityQuery = ""
+                    cityOptions = emptyList()
+                    autosavePastTrip()
+                    runCatching { cityFocus.requestFocus() }
                 }
                 OutlinedTextField(
                     value = cityQuery,
                     onValueChange = { cityQuery = it; searchCities(it) },
-                    modifier = Modifier.fillMaxWidth().testTag("road-trip-city-search"),
+                    modifier = Modifier.fillMaxWidth().testTag("road-trip-city-search").focusRequester(cityFocus).onPreviewKeyEvent { event ->
+                        val first = cityOptions.firstOrNull()
+                        if (event.type == KeyEventType.KeyDown && (event.key == Key.Tab || event.key == Key.Enter) && first != null && !event.isShiftPressed) {
+                            addCity(first); true
+                        } else false
+                    },
                     label = { Text(strings.text(UiText.CITY_SEARCH)) },
                     placeholder = { Text(strings.text(UiText.CITY_ORDER_HELP)) }, singleLine = true
                 )
-                cityOptions.forEach { place ->
+                cityOptions.forEachIndexed { optionIndex, place ->
                     // Live preview: how far this place is from the last one on the route.
                     val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it, place)).legsKm.firstOrNull() }
                     OutlinedButton(
-                        onClick = {
-                            selectedCities += place
-                            cityQuery = ""
-                            cityOptions = emptyList()
-                            autosavePastTrip()
-                        }, modifier = Modifier.fillMaxWidth()
-                    ) { Text("+ ${place.name}${place.countryName?.takeUnless { it.equals(place.name, true) }?.let { " · $it" } ?: ""}" + (previewKm?.let { " · +${strings.decimal(it, 0)} km" } ?: "")) }
+                        onClick = { addCity(place) }, modifier = Modifier.fillMaxWidth()
+                    ) { Text("+ ${place.name}${place.countryName?.takeUnless { it.equals(place.name, true) }?.let { " · $it" } ?: ""}" + (previewKm?.let { " · +${strings.decimal(it, 0)} km" } ?: "") + if (optionIndex == 0) "   ⇥ Tab" else "") }
                 }
                 if (selectedCities.isNotEmpty()) {
                     Text(strings.text(UiText.STOP_ORDER), fontWeight = FontWeight.SemiBold)
@@ -702,11 +723,15 @@ fun RoadTripPanel(
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                     Text("${listed.count { it.id !in pendingDeletes }}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
                 }
+                Spacer(Modifier.weight(1f))
+                // Two orders: when the trip was added (default) or when it happened.
+                FilterChip(selected = tripSort == TripSort.ADDED, onClick = { tripSort = TripSort.ADDED }, label = { Text(strings.text(UiText.ROAD_SORT_ADDED), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-added"))
+                FilterChip(selected = tripSort == TripSort.TRIP_DATE, onClick = { tripSort = TripSort.TRIP_DATE }, label = { Text(strings.text(UiText.ROAD_SORT_DATE), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-date"))
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                groupTripsByYear(listed).forEach { group ->
+                groupTrips(listed, tripSort).forEach { group ->
                     val km = if (group.totalKm > 0) " · ${strings.decimal(group.totalKm, 0)} km" else ""
-                    Text(
+                    if (group.showHeading) Text(
                         (group.year ?: strings.text(UiText.ROAD_UNDATED)) + km,
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp, start = 4.dp)

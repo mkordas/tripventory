@@ -65,10 +65,9 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (trip.countryFlags.isNotEmpty()) TripFlagRow(trip.countryFlags.take(6), Modifier.testTag("road-trip-flags-${trip.id}"))
                 // Each country appears once; a "★" marks the ones this trip reached for the first time.
-                val countries = tripCountriesLabel(trip, MaterialTheme.colorScheme.tertiary)
                 val fresh = if (trip.firstTimeCountries.isNotEmpty()) Modifier.testTag("road-trip-first-time-${trip.id}") else Modifier
-                if (countries.isNotEmpty()) {
-                    Text(countries, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).then(fresh))
+                if (trip.countriesVisited.isNotEmpty()) {
+                    TripCountriesRow(trip, strings, MaterialTheme.typography.bodySmall, Modifier.weight(1f).then(fresh), maxLines = 2)
                 } else {
                     Text(if (isGps) strings.text(UiText.GPS_POINTS_SAVED, trip.trackPointCount) else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
                 }

@@ -58,9 +58,14 @@ class RoadTripNamesTest {
         assertTrue(isDraftSavable("", "", "", ""))
         assertTrue(isDraftSavable("2026-07-01", "2026-07-04", "", ""))
         assertTrue(isDraftSavable("2026-07-01", "2026-07-04", "09:00", "17:30"))
-        assertFalse(isDraftSavable("2026-07-01", "", "", ""))
+        assertTrue(isDraftSavable("2026-07-01", "", "", ""))
+        assertTrue(isDraftSavable("", "2026-07-04", "", ""))
+        assertTrue(isDraftSavable("2026-07-01", "", "09:00", ""))
+        assertTrue(isDraftSavable("2026-07-01", "2026-07-04", "", "17:30"))
+        assertFalse(isDraftSavable("2026-07-04", "2026-07-01", "", ""))
         assertFalse(isDraftSavable("2026-07-01", "2026-07-0", "", ""))
-        assertFalse(isDraftSavable("2026-07-01", "2026-07-04", "09:00", ""))
+        assertFalse(isDraftSavable("2026-07-01", "", "", "17:30"))
+        assertFalse(isDraftSavable("2026-07-01", "2026-07-04", "9:0", ""))
         assertFalse(isDraftSavable("", "", "09:00", "17:30"))
     }
 
@@ -156,7 +161,6 @@ class RoadTripNamesTest {
     @Test
     fun `each country appears once and only first-time ones are starred`() {
         val trip = trip(stops = listOf(stop("Rome", 0), stop("Vatican", 1))).copy(countriesVisited = listOf("Italy", "Vatican City"), firstTimeCountries = listOf("Vatican City"))
-        val label = tripCountriesLabel(trip, androidx.compose.ui.graphics.Color.Red)
-        assertEquals("Italy, ★ Vatican City", label.text)
+        assertEquals(listOf("Italy" to false, "Vatican City" to true), tripCountryEntries(trip))
     }
 }

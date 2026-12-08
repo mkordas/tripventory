@@ -159,6 +159,24 @@ class DerivedCountryVisitsIntegrationTest {
     }
 
     @Test
+    fun `a trip can be saved with only a start date and a start hour`() {
+        val paris = cityId("Paris")
+        val trip = roadTrips.createHistorical(
+            userId, null, LocalDate.of(2023, 5, 4), null, listOf(HistoricalCityStopInput(paris)), null, TravelMode.TRAIN,
+            startTime = java.time.LocalTime.of(8, 15), timeZoneId = "Europe/Paris"
+        )
+        assertEquals(LocalDate.of(2023, 5, 4), trip.startsOn)
+        assertEquals(null, trip.endsOn)
+        assertEquals(java.time.LocalTime.of(8, 15), trip.startTime)
+        assertEquals(null, trip.endTime)
+        // No complete interval, so it does not occupy the timeline: a second trip the same morning is fine.
+        roadTrips.createHistorical(
+            userId, null, LocalDate.of(2023, 5, 4), LocalDate.of(2023, 5, 4), listOf(HistoricalCityStopInput(paris)), null, TravelMode.CAR,
+            startTime = java.time.LocalTime.of(7, 0), endTime = java.time.LocalTime.of(19, 0), timeZoneId = "Europe/Paris"
+        )
+    }
+
+    @Test
     fun `marking a country by hand is refused until the profile mode is switched on`() {
         val germany = countryId("DE")
         assertThrows(ConflictException::class.java) {

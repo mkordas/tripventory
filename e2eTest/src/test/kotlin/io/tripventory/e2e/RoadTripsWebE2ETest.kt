@@ -114,4 +114,19 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("Add a past trip").waitFor()
         page.getByLabel("Search a place you visited").waitFor()
     }
+
+    @Test
+    fun `tab adds the first suggested place and keeps typing in the search field`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByLabel("Search a place you visited").waitFor()
+        page.fillCompose("Search a place you visited", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("+ Paris · France")).waitFor()
+        page.keyboard().press("Tab")
+        page.getByText("1. Paris").waitFor()
+        page.keyboard().type("Frankfurt")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("+ Frankfurt · Germany")).waitFor()
+        page.keyboard().press("Tab")
+        page.getByText("2. Frankfurt").waitFor()
+    }
 }

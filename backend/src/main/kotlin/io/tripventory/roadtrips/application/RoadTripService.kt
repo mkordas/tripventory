@@ -130,17 +130,17 @@ class RoadTripService(
         validateCityStopDates(cityStops, startsOn, endsOn)
         val cityRows = loadAndRequireCities(cityStops)
         val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
-        val schedule = RoadTripSchedule.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
+        val schedule = RoadTripClock.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
 
         val id = UUID.randomUUID()
         val activityId = UUID.randomUUID()
-        if (schedule != null) {
+        if (schedule?.range != null) {
             timelineLock.lock(userId)
-            requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range)
+            requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range!!)
         }
         jdbc.update(
             "INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at) VALUES (?, ?, ?, 'COMPLETED', ?, ?)",
-            activityId, userId, travelMode.activityKind.name, schedule?.let { Timestamp(it.range.startEpochMillis) }, schedule?.let { Timestamp(it.range.endEpochMillis) }
+            activityId, userId, travelMode.activityKind.name, schedule?.range?.let { Timestamp(it.startEpochMillis) }, schedule?.range?.let { Timestamp(it.endEpochMillis) }
         )
         jdbc.update(
             """INSERT INTO road_trip_entry(id, user_id, activity_id, title, title_is_custom, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, notes)
@@ -170,7 +170,7 @@ class RoadTripService(
         validateCityStopDates(cityStops, startsOn, endsOn)
         val cityRows = loadAndRequireCities(cityStops)
         val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
-        val schedule = RoadTripSchedule.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
+        val schedule = RoadTripClock.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
         timelineLock.lock(userId)
 
         val (activityId, captureMode) = jdbc.query(
@@ -180,10 +180,10 @@ class RoadTripService(
         ).firstOrNull() ?: throw NotFoundException("Road trip was not found")
         require(captureMode == "HISTORICAL_CITIES") { "Only historical city trips can be updated via this endpoint" }
 
-        if (schedule != null) requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range)
+        if (schedule?.range != null) requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range!!)
         jdbc.update(
             "UPDATE activity SET activity_type = ?, occupied_start_at = ?, occupied_end_at = ?, updated_at = now() WHERE id = ? AND user_id = ?",
-            travelMode.activityKind.name, schedule?.let { Timestamp(it.range.startEpochMillis) }, schedule?.let { Timestamp(it.range.endEpochMillis) }, activityId, userId
+            travelMode.activityKind.name, schedule?.range?.let { Timestamp(it.startEpochMillis) }, schedule?.range?.let { Timestamp(it.endEpochMillis) }, activityId, userId
         )
         jdbc.update(
             """UPDATE road_trip_entry
@@ -227,11 +227,10 @@ class RoadTripService(
     private fun validateCityStopDates(cityStops: List<HistoricalCityStopInput>, startsOn: LocalDate?, endsOn: LocalDate?) {
         cityStops.forEach { stop ->
             require(stop.note == null || stop.note.length <= 1000) { "A city stop note is too long" }
-            if (startsOn != null && endsOn != null) {
-                require(stop.arrivalOn == null || stop.arrivalOn in startsOn..endsOn) { "City arrival date must be inside the trip date range" }
-                require(stop.departureOn == null || stop.departureOn in startsOn..endsOn) { "City departure date must be inside the trip date range" }
-            } else {
-                require(stop.arrivalOn == null && stop.departureOn == null) { "City stop dates require trip start and end dates" }
+            require((stop.arrivalOn == null && stop.departureOn == null) || startsOn != null || endsOn != null) { "City stop dates require a trip date" }
+            listOf(stop.arrivalOn to "arrival", stop.departureOn to "departure").forEach { (date, label) ->
+                require(date == null || startsOn == null || !date.isBefore(startsOn)) { "City $label date must be inside the trip date range" }
+                require(date == null || endsOn == null || !date.isAfter(endsOn)) { "City $label date must be inside the trip date range" }
             }
             require(stop.arrivalOn == null || stop.departureOn == null || !stop.departureOn.isBefore(stop.arrivalOn)) {
                 "City departure must not be before arrival"

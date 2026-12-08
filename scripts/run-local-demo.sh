@@ -6,7 +6,11 @@
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #   scripts/run-local-demo.sh --clean    delete stale build output first (backend, shared, web UI, Kotlin caches), stop Gradle daemons
 #   scripts/run-local-demo.sh --verbose  show every Gradle line while building (default: step lines plus a live progress ticker)
-#   (flags combine: --clean --verbose --fresh)
+#   scripts/run-local-demo.sh --cities[=SET]  also import a GeoNames city list so trip search finds (almost) every city; SET is one of
+#                                        cities15000, cities5000, cities1000 (default), cities500 (~200k places, most complete).
+#                                        One-time download from geonames.org (CC BY 4.0); add --city-names for every language's names
+#                                        (a ~200 MB extra download and a much longer import)
+#   (flags combine: --clean --verbose --fresh --cities)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
 # everything it provisions lives in .local/demo/ inside the checkout (delete that folder to uninstall).
@@ -24,13 +28,19 @@ FRESH=false
 SMOKE=false
 CLEAN=false
 VERBOSE=false
+CITIES=""
+CITY_NAMES=false
 for arg in "$@"; do
   case "$arg" in
     --fresh) FRESH=true ;;
     --smoke) SMOKE=true ;;
     --clean) CLEAN=true ;;
     -v|--verbose) VERBOSE=true ;;
-    -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --cities) CITIES="cities1000" ;;
+    --cities=*) CITIES="${arg#--cities=}"
+      case "$CITIES" in cities15000|cities5000|cities1000|cities500) ;; *) echo "Unknown city list: $CITIES (use cities15000, cities5000, cities1000 or cities500)" >&2; exit 2 ;; esac ;;
+    --city-names) CITY_NAMES=true ;;
+    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -153,7 +163,7 @@ else
   if $FRESH && [[ -d "$PGDATA" ]]; then
     say "Removing the previous demo database"
     "$ENV_DIR/bin/pg_ctl" -D "$PGDATA" -m immediate stop >/dev/null 2>&1 || true
-    rm -rf "$PGDATA"
+    rm -rf "$PGDATA" "$HOME_DIR"/geonames-*.done
   fi
   if [[ ! -f "$PGDATA/PG_VERSION" ]]; then
     say "Creating the demo PostgreSQL/PostGIS database"
@@ -233,6 +243,55 @@ BACKEND_JAR="$(find "$ROOT_DIR/backend/build/libs" -maxdepth 1 -name 'backend-*.
 WEB_DIST_DIR="$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
 [[ -f "$BACKEND_JAR" ]] || die "Backend jar not found after the build."
 [[ -d "$WEB_DIST_DIR" ]] || die "Web distribution not found at $WEB_DIST_DIR."
+
+# ---------------------------------------------------------------- optional: GeoNames city list
+if [[ -n "$CITIES" ]]; then
+  GN_DIR="$HOME_DIR/geonames"
+  MARK="$HOME_DIR/geonames-$CITIES$($CITY_NAMES && echo -names).done"
+  if [[ -f "$MARK" ]]; then
+    say "City list $CITIES already imported (delete $MARK or use --fresh to redo)"
+  else
+    mkdir -p "$GN_DIR"
+    fetch_gn() { # file
+      if [[ -s "$GN_DIR/$1" ]]; then echo "Using downloaded $1"; return; fi
+      echo "Downloading $1 from geonames.org ..."
+      curl -fL --retry 3 --progress-bar -o "$GN_DIR/$1.part" "https://download.geonames.org/export/dump/$1" && mv "$GN_DIR/$1.part" "$GN_DIR/$1"
+    }
+    say "Importing the GeoNames city list $CITIES (one-time; logs in .local/demo/logs/geonames-import.log)"
+    fetch_gn "$CITIES.zip"
+    fetch_gn countryInfo.txt
+    if $CITY_NAMES; then
+      fetch_gn alternateNamesV2.zip
+      ALT_ZIP="$GN_DIR/alternateNamesV2.zip"
+    else
+      # Canonical names only: an empty alternate-names file keeps the import to a minute or two.
+      ALT_ZIP="$GN_DIR/alternateNames-empty.zip"
+      if [[ ! -s "$ALT_ZIP" ]]; then
+        have zip || die "The 'zip' tool is needed for the quick city import (or pass --city-names to use the full alternate names)."
+        : >"$GN_DIR/alternateNamesV2.txt"
+        (cd "$GN_DIR" && rm -f alternateNames-empty.zip && zip -q alternateNames-empty.zip alternateNamesV2.txt)
+      fi
+    fi
+    java -jar "$BACKEND_JAR" --spring.profiles.active=local --spring.main.web-application-type=none \
+      --tripventory.geonames.import.enabled=true \
+      --tripventory.geonames.import.all-countries-path="$GN_DIR/$CITIES.zip" \
+      --tripventory.geonames.import.alternate-names-path="$ALT_ZIP" \
+      --tripventory.geonames.import.country-info-path="$GN_DIR/countryInfo.txt" >"$LOG_DIR/geonames-import.log" 2>&1 &
+    IMPORT_PID=$!
+    started=$SECONDS
+    while kill -0 "$IMPORT_PID" 2>/dev/null; do
+      sleep 5
+      printf '   [%s] %s\n' "$(elapsed "$started")" "$(tail -n 1 "$LOG_DIR/geonames-import.log" 2>/dev/null | cut -c1-110)"
+    done
+    if wait "$IMPORT_PID"; then
+      grep -i "GeoNames import completed" "$LOG_DIR/geonames-import.log" | tail -n 1 || true
+      : >"$MARK"
+    else
+      tail -n 40 "$LOG_DIR/geonames-import.log" >&2
+      die "The city import failed (log above). The demo still works without it: rerun without --cities."
+    fi
+  fi
+fi
 
 # ---------------------------------------------------------------- run
 wait_for() { # url name pid log

@@ -56,7 +56,9 @@ class PlaceController(private val jdbc: JdbcTemplate) {
                   AND (CAST(? AS TEXT) IS NULL OR e.entity_type = CAST(? AS TEXT))
                   AND (e.canonical_name ILIKE ? OR EXISTS (
                       SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND n.name ILIKE ?))
-                ORDER BY CASE WHEN lower(e.canonical_name) = lower(?) THEN 0 ELSE 1 END,
+                ORDER BY CASE WHEN lower(e.canonical_name) = lower(?) THEN 0
+                              WHEN e.canonical_name ILIKE ? OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND n.name ILIKE ?) THEN 1
+                              ELSE 2 END,
                          COALESCE(city.population, 0) DESC, display_name
                 LIMIT ?""".trimIndent(),
             { rs, _ -> PlaceResponse(
@@ -66,7 +68,7 @@ class PlaceController(private val jdbc: JdbcTemplate) {
             ) },
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,
-            normalizedType, normalizedType, "%$query%", "%$query%", query.trim(), limit
+            normalizedType, normalizedType, "%$query%", "%$query%", query.trim(), "${query.trim()}%", "${query.trim()}%", limit
         )
     }
 }

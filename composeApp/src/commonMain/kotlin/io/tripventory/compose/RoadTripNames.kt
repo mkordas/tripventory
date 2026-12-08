@@ -18,17 +18,31 @@ internal fun roadTripDisplayName(trip: RoadTripDto, strings: UiStrings): String 
 
 /** Single date for a one-day trip, `from – to` otherwise, empty for an undated one. */
 internal fun roadTripDateLabel(trip: RoadTripDto, strings: UiStrings): String {
-    val from = trip.startsOn ?: trip.startedAt?.substringBefore('T')?.takeIf { it.length == 10 } ?: return ""
-    val to = trip.endsOn ?: from
-    return if (from == to) strings.date(from) else "${strings.date(from)} – ${strings.date(to)}"
+    val from = trip.startsOn ?: trip.startedAt?.substringBefore('T')?.takeIf { it.length == 10 }
+    val to = trip.endsOn
+    return when {
+        from == null && to == null -> ""
+        from == null -> "– ${strings.date(to!!)}" // only the end is known
+        to == null -> if (trip.startsOn != null && trip.captureMode != "GPS_RECORDING") "${strings.date(from)} –" else strings.date(from)
+        from == to -> strings.date(from)
+        else -> "${strings.date(from)} – ${strings.date(to)}"
+    }
 }
 
 /** Trips of one calendar year (newest first); `year` is null for the trips without any date. */
-internal data class TripYearGroup(val year: String?, val trips: List<RoadTripDto>) {
+internal data class TripYearGroup(val year: String?, val trips: List<RoadTripDto>, val showHeading: Boolean = true) {
     val totalKm: Double get() = trips.sumOf { it.distanceKm ?: 0.0 }
 }
 
-private fun tripDay(trip: RoadTripDto): String = trip.startsOn ?: trip.startedAt?.substringBefore('T') ?: ""
+private fun tripDay(trip: RoadTripDto): String = trip.startsOn ?: trip.endsOn ?: trip.startedAt?.substringBefore('T') ?: ""
+
+enum class TripSort { ADDED, TRIP_DATE }
+
+/** The saved list: by default newest-added first in one list; by trip date it is grouped by year (see [groupTripsByYear]). */
+internal fun groupTrips(trips: List<RoadTripDto>, sort: TripSort): List<TripYearGroup> = when (sort) {
+    TripSort.TRIP_DATE -> groupTripsByYear(trips)
+    TripSort.ADDED -> listOf(TripYearGroup(null, trips.sortedByDescending { it.createdAt }, showHeading = false))
+}
 
 /** Newest trip first, grouped by year; undated trips come last as their own group. */
 internal fun groupTripsByYear(trips: List<RoadTripDto>): List<TripYearGroup> {
@@ -79,15 +93,6 @@ internal fun roadTripSummary(trip: RoadTripDto, strings: UiStrings): String {
     return lines.joinToString("\n")
 }
 
-/** "Italy, ★ Vatican City": every country once, the ones reached for the first time on this trip starred and tinted. */
-internal fun tripCountriesLabel(trip: RoadTripDto, highlight: androidx.compose.ui.graphics.Color): androidx.compose.ui.text.AnnotatedString =
-    androidx.compose.ui.text.buildAnnotatedString {
-        trip.countriesVisited.forEachIndexed { index, name ->
-            if (index > 0) append(", ")
-            if (name in trip.firstTimeCountries) {
-                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = highlight))
-                append("★ $name")
-                pop()
-            } else append(name)
-        }
-    }
+/** Every country of the trip once, in route order, with whether this trip reached it for the first time. */
+internal fun tripCountryEntries(trip: RoadTripDto): List<Pair<String, Boolean>> =
+    trip.countriesVisited.map { it to (it in trip.firstTimeCountries) }

@@ -99,6 +99,8 @@ object UiText {
     const val CITY_ORDER_HELP = "road.city_order_help"
     const val ADD_CITY = "road.add_city"
     const val STOP_ORDER = "road.stop_order"
+    const val ROAD_SORT_ADDED = "road.sort_added"
+    const val ROAD_SORT_DATE = "road.sort_date"
     const val ROAD_CLEAR_TIME = "road.clear_time"
     const val ROAD_NEW_LEGEND = "road.new_legend"
     const val ROAD_ZOOM_IN = "road.zoom_in"

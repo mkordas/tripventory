@@ -109,7 +109,7 @@ internal fun RoadTripDetailPage(
                         if (trip.countriesVisited.isNotEmpty()) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TripFlagRow(trip.countryFlags.take(8))
-                                Text(tripCountriesLabel(trip, MaterialTheme.colorScheme.tertiary), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                                TripCountriesRow(trip, strings, MaterialTheme.typography.bodyMedium, Modifier.weight(1f))
                             }
                             if (trip.firstTimeCountries.isNotEmpty()) {
                                 Text(strings.text(UiText.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("road-trip-detail-first-time"))
