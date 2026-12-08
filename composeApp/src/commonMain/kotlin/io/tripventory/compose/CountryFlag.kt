@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -24,7 +25,8 @@ import io.tripventory.shared.api.CountryItemDto
 internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     val flagDescription = strings.text(UiText.COUNTRY_FLAG, item.name)
-    val key = item.flagAssetKey ?: item.mapKey
+    // Ascension and Tristan da Cunha share Saint Helena's catalogue flag key but fly their own ensigns.
+    val key = if (item.mapKey in OWN_ENSIGNS) item.mapKey else item.flagAssetKey ?: item.mapKey
     if (key in CUSTOM_FLAGS) {
         Canvas(modifier.clip(RoundedCornerShape(4.dp)).background(Color.White).semantics {
             contentDescription = flagDescription
@@ -43,8 +45,11 @@ private val CUSTOM_FLAGS = setOf(
     "TRANSNISTRIA", "NORTHERN_CYPRUS", "SABA", "KOSOVO", "SOMALILAND",
     "ABKHAZIA", "SOUTH_OSSETIA", "WESTERN_SAHARA",
     "ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND",
-    "BONAIRE", "SINT_EUSTATIUS", "GUERNSEY", "JERSEY", "ISLE_OF_MAN", "ALDERNEY", "SARK", "SAINT_HELENA", "NORWAY"
+    "BONAIRE", "SINT_EUSTATIUS", "GUERNSEY", "JERSEY", "ISLE_OF_MAN", "ALDERNEY", "SARK", "SAINT_HELENA", "NORWAY",
+    "TRISTAN_DA_CUNHA", "ASCENSION_ISLAND"
 )
+
+private val OWN_ENSIGNS = setOf("TRISTAN_DA_CUNHA", "ASCENSION_ISLAND")
 
 private fun DrawScope.drawCustomFlag(key: String) {
     val w = size.width
@@ -275,11 +280,33 @@ private fun DrawScope.drawCustomFlag(key: String) {
             }
         }
         "SAINT_HELENA" -> {
-            drawRect(Color(0xFF1F3B7A))
-            drawRect(Color(0xFFCE1126), size = androidx.compose.ui.geometry.Size(w * .38f, h * .45f))
-            drawRect(Color.White, topLeft = Offset(w * .12f, 0f), size = androidx.compose.ui.geometry.Size(w * .12f, h * .45f))
-            drawRect(Color.White, topLeft = Offset(0f, h * .15f), size = androidx.compose.ui.geometry.Size(w * .38f, h * .15f))
-            drawPath(Path().apply { moveTo(w * .62f, h * .45f); lineTo(w * .83f, h * .45f); lineTo(w * .92f, h * .72f); lineTo(w * .72f, h * .90f); lineTo(w * .56f, h * .67f); close() }, Color(0xFFFFD21F))
+            drawEnsign(w, h)
+            // Shield: sky over a green headland, in the fly.
+            val shield = shieldPath(w * .66f, h * .46f, w * .24f, h * .42f)
+            drawPath(shield, Color(0xFF5BA8E0))
+            drawPath(Path().apply { moveTo(w * .66f, h * .74f); lineTo(w * .74f, h * .56f); lineTo(w * .90f, h * .74f); lineTo(w * .78f, h * .86f); close() }, Color(0xFF3E8E41))
+            drawPath(shield, Color(0xFFFFD21F), style = Stroke(width = h * .03f))
+        }
+        "ASCENSION_ISLAND" -> {
+            drawEnsign(w, h)
+            val shield = shieldPath(w * .66f, h * .46f, w * .24f, h * .42f)
+            drawPath(shield, Color(0xFF1F5FBF))
+            drawPath(Path().apply { moveTo(w * .67f, h * .76f); lineTo(w * .78f, h * .55f); lineTo(w * .89f, h * .76f); lineTo(w * .78f, h * .84f); close() }, Color(0xFF6B8E23))
+            drawPath(shield, Color.White, style = Stroke(width = h * .03f))
+        }
+        "TRISTAN_DA_CUNHA" -> {
+            drawEnsign(w, h)
+            val lobster = Color(0xFFB9803F)
+            // The two crayfish supporters, the crowned helm and the shield with its blue chief and white field.
+            drawOval(lobster, topLeft = Offset(w * .575f, h * .48f), size = androidx.compose.ui.geometry.Size(w * .12f, h * .28f))
+            drawOval(lobster, topLeft = Offset(w * .805f, h * .48f), size = androidx.compose.ui.geometry.Size(w * .12f, h * .28f))
+            drawPath(Path().apply { moveTo(w * .70f, h * .20f); lineTo(w * .76f, h * .06f); lineTo(w * .79f, h * .22f); close() }, Color.White)
+            drawRect(Color(0xFFFFD21F), topLeft = Offset(w * .70f, h * .24f), size = androidx.compose.ui.geometry.Size(w * .12f, h * .08f))
+            drawRect(Color(0xFFB8BEC6), topLeft = Offset(w * .715f, h * .34f), size = androidx.compose.ui.geometry.Size(w * .09f, h * .16f))
+            val shield = shieldPath(w * .685f, h * .51f, w * .13f, h * .31f)
+            drawPath(shield, Color.White)
+            drawRect(Color(0xFF1F6FE0), topLeft = Offset(w * .685f, h * .51f), size = androidx.compose.ui.geometry.Size(w * .13f, h * .13f))
+            drawPath(Path().apply { moveTo(w * .75f, h * .62f); lineTo(w * .79f, h * .72f); lineTo(w * .75f, h * .77f); lineTo(w * .71f, h * .72f); close() }, Color(0xFF1F6FE0))
         }
         "NORWAY" -> {
             drawRect(Color(0xFFBA0C2F))
@@ -289,6 +316,33 @@ private fun DrawScope.drawCustomFlag(key: String) {
             drawRect(Color(0xFF00205B), topLeft = Offset(0f, h * .42f), size = androidx.compose.ui.geometry.Size(w, h * .16f))
         }
     }
+}
+
+/** A blue ensign: navy field with a Union Jack in the upper hoist quarter (simplified, centred diagonals). */
+private fun DrawScope.drawEnsign(w: Float, h: Float) {
+    drawRect(Color(0xFF012169))
+    clipRect(0f, 0f, w * .5f, h * .5f) { drawUnionJack(w * .5f, h * .5f) }
+}
+
+private fun DrawScope.drawUnionJack(w: Float, h: Float) {
+    val red = Color(0xFFC8102E)
+    drawRect(Color(0xFF012169), size = androidx.compose.ui.geometry.Size(w, h))
+    val stroke = h * .2f
+    drawLine(Color.White, Offset(0f, 0f), Offset(w, h), strokeWidth = stroke)
+    drawLine(Color.White, Offset(w, 0f), Offset(0f, h), strokeWidth = stroke)
+    drawLine(red, Offset(0f, 0f), Offset(w, h), strokeWidth = stroke * .35f)
+    drawLine(red, Offset(w, 0f), Offset(0f, h), strokeWidth = stroke * .35f)
+    drawRect(Color.White, topLeft = Offset(w * .4f, 0f), size = androidx.compose.ui.geometry.Size(w * .2f, h))
+    drawRect(Color.White, topLeft = Offset(0f, h * .35f), size = androidx.compose.ui.geometry.Size(w, h * .3f))
+    drawRect(red, topLeft = Offset(w * .44f, 0f), size = androidx.compose.ui.geometry.Size(w * .12f, h))
+    drawRect(red, topLeft = Offset(0f, h * .42f), size = androidx.compose.ui.geometry.Size(w, h * .16f))
+}
+
+/** A heater shield with its top-left corner at (x, y). */
+private fun shieldPath(x: Float, y: Float, width: Float, height: Float) = Path().apply {
+    moveTo(x, y); lineTo(x + width, y); lineTo(x + width, y + height * .55f)
+    quadraticTo(x + width, y + height * .9f, x + width / 2, y + height)
+    quadraticTo(x, y + height * .9f, x, y + height * .55f); close()
 }
 
 private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {

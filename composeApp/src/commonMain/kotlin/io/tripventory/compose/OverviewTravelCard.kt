@@ -121,6 +121,12 @@ internal fun OverviewTravelCard(
     val benchmarks = remember(progress) { progress?.countries?.let { CountryBenchmarks.of(it) } }
     var definitionBusy by remember { mutableStateOf(false) }
     var definitionFailed by remember { mutableStateOf(false) }
+    // Splitting a group (Svalbard and Jan Mayen) removes the joined entry and merging removes the parts, so the open card moves to the entry that now exists.
+    fun reselectAfter(action: DefinitionAction, updated: CountryProgressDto) {
+        val (composite, units) = WorldMapData.ISO_EXPANDED_GROUPS[action.group ?: return] ?: return
+        val target = if (action.kind == DefinitionAction.Kind.SPLIT) units.first() else composite
+        updated.countries.firstOrNull { it.mapKey == target }?.let { selectedId = it.geoEntityId }
+    }
     fun applyDefinition(action: DefinitionAction) {
         val before = progress ?: return
         val next = normalizedPreferenceCodes(action.apply(selection.includedCodes).toList())
@@ -132,6 +138,7 @@ internal fun OverviewTravelCard(
                 .onSuccess {
                     progress = it
                     readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                    reselectAfter(action, it)
                     onCountryPreferencesChanged()
                 }
                 .onFailure { error ->
@@ -139,6 +146,7 @@ internal fun OverviewTravelCard(
                         // Offline: show the new definition at once and send it when the connection returns, like the settings do.
                         val optimistic = before.withPendingPreferences(next, request)
                         progress = optimistic
+                        reselectAfter(action, optimistic)
                         readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
                         runCatching {
                             outbox.enqueue(
@@ -224,7 +232,8 @@ internal fun OverviewTravelCard(
                                     else -> emptyList()
                                 }.map { it.name }.distinct().sorted()
                                 val label = strings.definitionLabel(action, p)
-                                DefinitionOption(action, if (action.kind == DefinitionAction.Kind.INCLUDE && affected.isNotEmpty()) "$label (+${affected.size})" else label, affected)
+                                // A change that only touches this very country needs no list.
+                                DefinitionOption(action, if (action.kind == DefinitionAction.Kind.INCLUDE && affected.isNotEmpty()) "$label (+${affected.size})" else label, affected.takeUnless { it == listOf(selectedCountry.name) }.orEmpty())
                             },
                             busy = definitionBusy, failed = definitionFailed, onApply = ::applyDefinition
                         )

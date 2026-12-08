@@ -89,7 +89,7 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
             ui.actions.filter { it.affected.isNotEmpty() }.forEach { option ->
                 var open by remember(option.action) { mutableStateOf(false) }
                 val removes = option.action.kind == DefinitionAction.Kind.EXCLUDE
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.End) {
                     TextButton(onClick = { open = !open }, modifier = Modifier.testTag("overview-country-definition-which")) {
                         Text(if (open) strings.text(UiText.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiText.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
                     }

@@ -45,7 +45,7 @@ internal fun CountryFactsRow(population: Long?, annualVisitors: Long?, accent: a
         FactBox(
             icon = StatIcons.Groups, label = strings.text(UiText.OVERVIEW_FACT_POPULATION),
             value = population?.let { if (it == 0L) "0" else strings.compactVisitors((it * progress.value).toLong().coerceAtLeast(1)) } ?: "–",
-            share = benchmarks?.populationShare(population), fraction = logFraction(population, 10.0, 1.5e9), progress = progress.value, accent = accent,
+            share = benchmarks?.populationShare(population), population = true, fraction = logFraction(population, 10.0, 1.5e9), progress = progress.value, accent = accent,
             modifier = Modifier.weight(1f).testTag("$tagPrefix-population")
         )
         FactBox(
@@ -55,7 +55,7 @@ internal fun CountryFactsRow(population: Long?, annualVisitors: Long?, accent: a
                 annualVisitors < 100 -> "<100"
                 else -> strings.compactVisitors((annualVisitors * progress.value).toLong().coerceAtLeast(1))
             },
-            share = benchmarks?.visitorShare(annualVisitors), fraction = logFraction(annualVisitors, 100.0, 1e8), progress = progress.value, accent = accent,
+            share = benchmarks?.visitorShare(annualVisitors), population = false, fraction = logFraction(annualVisitors, 100.0, 1e8), progress = progress.value, accent = accent,
             modifier = Modifier.weight(1f).testTag("$tagPrefix-visitors")
         )
     }
@@ -64,7 +64,7 @@ internal fun CountryFactsRow(population: Long?, annualVisitors: Long?, accent: a
 /** The bar shows how this country ranks among all countries (its [share]); without the country list it falls back to a log scale. */
 @Composable
 private fun FactBox(
-    icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String, share: Float?, fraction: Float, progress: Float,
+    icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String, share: Float?, population: Boolean, fraction: Float, progress: Float,
     accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
@@ -82,8 +82,20 @@ private fun FactBox(
             Box(Modifier.fillMaxWidth(bar).height(4.dp).clip(RoundedCornerShape(50)).background(accent))
         }
         if (share != null) Text(
-            strings.text(UiText.OVERVIEW_FACT_PERCENTILE, (share * 100).toInt().coerceIn(0, 99)),
+            rankCaption(strings, share, population),
             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+/** The rank in words: the extremes read as "Among the 2% smallest countries", the middle as "More populous than 40% of countries". */
+private fun rankCaption(strings: UiStrings, share: Float, population: Boolean): String {
+    val low = if (population) UiText.OVERVIEW_FACT_POP_LOW else UiText.OVERVIEW_FACT_VIS_LOW
+    val high = if (population) UiText.OVERVIEW_FACT_POP_HIGH else UiText.OVERVIEW_FACT_VIS_HIGH
+    val mid = if (population) UiText.OVERVIEW_FACT_POP_MID else UiText.OVERVIEW_FACT_VIS_MID
+    return when {
+        share <= 0.10f -> strings.text(low, kotlin.math.ceil(share * 100f).toInt().coerceIn(1, 10))
+        share >= 0.90f -> strings.text(high, kotlin.math.ceil((1f - share) * 100f).toInt().coerceIn(1, 10))
+        else -> strings.text(mid, (share * 100f).toInt().coerceIn(11, 89))
     }
 }

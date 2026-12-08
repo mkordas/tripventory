@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,11 +77,21 @@ internal fun CountryInfoCard(
     val rarity = CountryRarity.of(country.annualVisitors)
     val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
     val shape = RoundedCornerShape(22.dp)
+    // A still outer glow in the rarity colour: the rarer the country, the wider it spreads. It never moves.
+    val glow = when (rarity) {
+        CountryRarity.MYTHIC -> 22.dp
+        CountryRarity.LEGENDARY -> 18.dp
+        CountryRarity.EPIC -> 14.dp
+        CountryRarity.RARE -> 11.dp
+        CountryRarity.UNCOMMON -> 8.dp
+        CountryRarity.COMMON, null -> 5.dp
+    }
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
-        modifier = modifier.fillMaxWidth().testTag("overview-country-panel")
+        modifier = modifier.fillMaxWidth().shadow(glow, shape, clip = false, ambientColor = accent.copy(alpha = 0.55f), spotColor = accent.copy(alpha = 0.75f))
+            .testTag("overview-country-panel")
     ) {
         Column(Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0.0f)))).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
