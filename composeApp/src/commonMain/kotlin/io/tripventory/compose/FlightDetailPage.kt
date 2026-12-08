@@ -133,19 +133,19 @@ private fun FlightHeaderCard(
             countdown?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-countdown")) }
             airline?.let { Text("${strings.text(UiText.FLIGHTD_AIRLINE)}: $it", modifier = Modifier.testTag("flight-detail-airline")) }
             BookingCodeRow(flight.id, api, strings)
-            // The two airport cards only take the room their content needs (up to just under half the width each, so text wraps only on a narrow phone); the line with the plane
-            // fills whatever is left between them, so it is long on wide screens and short on a phone.
+            // Both airport cards have the same width: 260 dp fits a long name like "John F. Kennedy International Airport" and the passengers line with
+            // some margin. On a narrow phone they shrink to leave at least 56 dp for the line with the plane (text wraps there); the line fills the rest.
             BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                val cardMax = (maxWidth - 56.dp) / 2 // each card may grow up to half of what is left after a 56 dp line; text wraps only when it must (phones)
+                val cardWidth = minOf(260.dp, (maxWidth - 56.dp) / 2)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    AirportColumn(origin, airports, timeOf(departureLocal), Modifier.widthIn(max = cardMax))
+                    AirportColumn(origin, airports, timeOf(departureLocal), Modifier.width(cardWidth))
                     // The same line-and-plane connector the flight list uses.
                     Row(Modifier.weight(1f).testTag("flight-detail-connector"), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
                         Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.padding(horizontal = 2.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
                         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
                     }
-                    AirportColumn(destination, airports, timeOf(arrivalLocal), Modifier.widthIn(max = cardMax))
+                    AirportColumn(destination, airports, timeOf(arrivalLocal), Modifier.width(cardWidth))
                 }
             }
             if (departureMillis != null && arrivalMillis != null && arrivalMillis > departureMillis) {
