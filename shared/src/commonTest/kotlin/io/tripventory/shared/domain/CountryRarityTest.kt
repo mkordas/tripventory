@@ -81,3 +81,15 @@ class CountryStatusTest {
         assertEquals(emptyList(), CountryStatus.of(listOf("ISO_3166_1_ENTITY", "ISO_EXPANDED_BQ")))
     }
 }
+
+class TravelSafetyTest {
+    @Test
+    fun levelsMapToTiersAndUnknownLevelsToNull() {
+        assertEquals(TravelSafety.SAFE_HAVEN, TravelSafety.of(1))
+        assertEquals(TravelSafety.NO_GO_ZONE, TravelSafety.of(7))
+        assertNull(TravelSafety.of(0))
+        assertNull(TravelSafety.of(8))
+        assertNull(TravelSafety.of(null))
+        assertEquals((1..7).toList(), TravelSafety.entries.map { it.level })
+    }
+}

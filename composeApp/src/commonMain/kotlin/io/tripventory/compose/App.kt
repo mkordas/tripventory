@@ -362,7 +362,8 @@ fun App(
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             refreshKey = state.savedFlights.size + pendingMutations.size,
-                            countryPrefsVersion = countryPrefsVersion
+                            countryPrefsVersion = countryPrefsVersion,
+                            onCountryPreferencesChanged = { countryPrefsVersion++ }
                         )
                     }
                     item {

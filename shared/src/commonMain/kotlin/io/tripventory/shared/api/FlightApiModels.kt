@@ -251,7 +251,9 @@ data class CountryItemDto(
     /** Estimated international tourist arrivals per year (catalogue estimate, rounded); null when unknown. Drives the rarity tier. */
     val annualVisitors: Long? = null,
     /** Estimated population, for the country card; null when the catalogue has no figure. */
-    val population: Long? = null
+    val population: Long? = null,
+    /** Travel safety tier 1 (SAFE HAVEN) to 7 (NO-GO ZONE), see TravelSafety; null for an old cache. */
+    val safetyLevel: Int? = null
 ) {
     /** Whether this entry belongs to the list when [included] categories are on. */
     fun counts(included: Set<String>): Boolean = categoryCodes.any(included::contains) && replacedByCategories.none(included::contains)
@@ -657,7 +659,8 @@ data class OverviewStatsCountryDto(
     val categoryCodes: List<String> = emptyList(),
     /** IATA codes of the airports the user landed at in this country; the map uses them to keep only flights that involve it. */
     val airportIatas: List<String> = emptyList(),
-    val population: Long? = null
+    val population: Long? = null,
+    val safetyLevel: Int? = null
 )
 
 /** One calendar month of the Overview chart; month is 1..12. All time sums the same month of every year. */

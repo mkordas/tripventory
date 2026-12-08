@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,38 +38,52 @@ internal fun logFraction(value: Long?, low: Double, high: Double): Float {
 @Composable
 internal fun CountryFactsRow(population: Long?, annualVisitors: Long?, accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, tagPrefix: String = "overview-country") {
     val strings = LocalUiStrings.current
+    val benchmarks = LocalCountryBenchmarks.current
     val progress = remember(population, annualVisitors) { Animatable(0f) }
     LaunchedEffect(population, annualVisitors) { progress.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FactBox(
-            emoji = "🧑‍🤝‍🧑", label = strings.text(UiText.OVERVIEW_FACT_POPULATION),
+            icon = StatIcons.Groups, label = strings.text(UiText.OVERVIEW_FACT_POPULATION),
             value = population?.let { if (it == 0L) "0" else strings.compactVisitors((it * progress.value).toLong().coerceAtLeast(1)) } ?: "–",
-            fraction = logFraction(population, 10.0, 1.5e9) * progress.value, accent = accent,
+            share = benchmarks?.populationShare(population), fraction = logFraction(population, 10.0, 1.5e9), progress = progress.value, accent = accent,
             modifier = Modifier.weight(1f).testTag("$tagPrefix-population")
         )
         FactBox(
-            emoji = "🧳", label = strings.text(UiText.OVERVIEW_FACT_VISITORS),
+            icon = StatIcons.Luggage, label = strings.text(UiText.OVERVIEW_FACT_VISITORS),
             value = when {
                 annualVisitors == null -> "–"
                 annualVisitors < 100 -> "<100"
                 else -> strings.compactVisitors((annualVisitors * progress.value).toLong().coerceAtLeast(1))
             },
-            fraction = logFraction(annualVisitors, 100.0, 1e8) * progress.value, accent = accent,
+            share = benchmarks?.visitorShare(annualVisitors), fraction = logFraction(annualVisitors, 100.0, 1e8), progress = progress.value, accent = accent,
             modifier = Modifier.weight(1f).testTag("$tagPrefix-visitors")
         )
     }
 }
 
+/** The bar shows how this country ranks among all countries (its [share]); without the country list it falls back to a log scale. */
 @Composable
-private fun FactBox(emoji: String, label: String, value: String, fraction: Float, accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
+private fun FactBox(
+    icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String, share: Float?, fraction: Float, progress: Float,
+    accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier
+) {
+    val strings = LocalUiStrings.current
+    val bar = (share ?: fraction).coerceIn(0.03f, 1f) * progress
     Column(
         modifier.clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.10f)).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Text("$emoji  $label", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            androidx.compose.material3.Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
         Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.18f))) {
-            Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(4.dp).clip(RoundedCornerShape(50)).background(accent))
+            Box(Modifier.fillMaxWidth(bar).height(4.dp).clip(RoundedCornerShape(50)).background(accent))
         }
+        if (share != null) Text(
+            strings.text(UiText.OVERVIEW_FACT_PERCENTILE, (share * 100).toInt().coerceIn(0, 99)),
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

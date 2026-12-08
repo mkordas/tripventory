@@ -25,7 +25,8 @@ data class OverviewStatsCountry(
     val categoryCodes: List<String> = emptyList(),
     /** IATA codes of the airports the user has landed at in this country, so the client can pick the flights that involve it. */
     val airportIatas: List<String> = emptyList(),
-    val population: Long? = null
+    val population: Long? = null,
+    val safetyLevel: Int? = null
 )
 
 data class OverviewStats(
@@ -121,7 +122,7 @@ class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
                     flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors, lastVisitedOn = it.lastVisitedOn,
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
-                    airportIatas = airportsByCountry[it.geoEntityId].orEmpty(), population = it.population
+                    airportIatas = airportsByCountry[it.geoEntityId].orEmpty(), population = it.population, safetyLevel = it.safetyLevel
                 )
             },
             flights = selected.size,

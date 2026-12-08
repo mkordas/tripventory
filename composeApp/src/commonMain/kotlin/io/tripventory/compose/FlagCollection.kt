@@ -259,6 +259,7 @@ private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rar
                     }
                 }
                 CountryFactsRow(dto.population, dto.annualVisitors, accent, tagPrefix = "overview-flag-popup")
+                io.tripventory.shared.domain.TravelSafety.of(dto.safetyLevel)?.let { TravelSafetyBadge(it) }
                 if (rarity != null) RarityMeter(rarity, accent, bloom.value)
                 dto.lastVisitedOn?.let {
                     Text(strings.text(UiText.COUNTRY_ALREADY_VISITED, strings.date(it)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)

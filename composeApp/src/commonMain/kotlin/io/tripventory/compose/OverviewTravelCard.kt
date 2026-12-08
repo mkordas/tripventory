@@ -13,6 +13,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,6 +36,9 @@ import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
+import kotlin.time.Clock
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.launch
 
 /**
@@ -58,7 +62,9 @@ internal fun OverviewTravelCard(
     onOpenTrips: () -> Unit,
     refreshKey: Any? = null,
     /** Bumped whenever the user changes the country definition in the settings, so the map, figures and lists follow at once. */
-    countryPrefsVersion: Int = 0
+    countryPrefsVersion: Int = 0,
+    /** Called after a quick change of the country definition made from a country card, so other screens refresh too. */
+    onCountryPreferencesChanged: () -> Unit = {}
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -112,6 +118,40 @@ internal fun OverviewTravelCard(
     }
     // A tier switched on earlier may have no country in the chosen period; it is then not shown in the legend and must not
     // keep emptying the shelf and the map, so only tiers that exist in this period filter.
+    val benchmarks = remember(progress) { progress?.countries?.let { CountryBenchmarks.of(it) } }
+    var definitionBusy by remember { mutableStateOf(false) }
+    var definitionFailed by remember { mutableStateOf(false) }
+    fun applyDefinition(action: DefinitionAction) {
+        val before = progress ?: return
+        val next = normalizedPreferenceCodes(action.apply(selection.includedCodes).toList())
+        val request = UpdateCountryCategoryPreferencesDto(includedCategoryCodes = next)
+        definitionBusy = true
+        definitionFailed = false
+        scope.launch {
+            runCatching { api.updateCountryCategoryPreferences(request) }
+                .onSuccess {
+                    progress = it
+                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                    onCountryPreferencesChanged()
+                }
+                .onFailure { error ->
+                    if (isRetryableForOffline(error)) {
+                        // Offline: show the new definition at once and send it when the connection returns, like the settings do.
+                        val optimistic = before.withPendingPreferences(next, request)
+                        progress = optimistic
+                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
+                        runCatching {
+                            outbox.enqueue(
+                                mutationType = "COUNTRY_PREFERENCES_UPDATE",
+                                payloadJson = Json.encodeToString(CountryPreferencesOfflinePayload(request)),
+                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                            )
+                        }.onSuccess { onCountryPreferencesChanged() }.onFailure { definitionFailed = true }
+                    } else definitionFailed = true
+                }
+            definitionBusy = false
+        }
+    }
     val presentTiers = remember(current) { current?.countries.orEmpty().mapNotNullTo(hashSetOf()) { CountryRarity.of(it.annualVisitors) } }
     val tiers = remember(activeTiers, presentTiers) { activeTiers.filterTo(hashSetOf()) { it in presentTiers } }
     val shownCountries = remember(mapCountries, tiers) { withRarityFilter(mapCountries, tiers) }
@@ -127,6 +167,7 @@ internal fun OverviewTravelCard(
     val selected: CountryItemDto? = mapCountries.firstOrNull { it.geoEntityId == selectedId }
     val manualMarking = progress?.allowManualCountryMarking == true
 
+    CompositionLocalProvider(LocalCountryBenchmarks provides benchmarks) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = RoundedCornerShape(22.dp),
@@ -166,6 +207,15 @@ internal fun OverviewTravelCard(
                 CountryInfoCard(
                     country = country,
                     notVisitedInYear = if (inOtherYear) year else null,
+                    definition = progress?.let { p ->
+                        val included = selection.includedCodes
+                        CountryDefinitionUi(
+                            counted = selection.isCounted(selectedCountry),
+                            countedVia = selectedCountry.categoryCodes.filter { it in included }.map { strings.categoryName(it, p) }.distinct(),
+                            actions = definitionActions(selectedCountry, included).map { it to strings.definitionLabel(it, p) },
+                            busy = definitionBusy, failed = definitionFailed, onApply = ::applyDefinition
+                        )
+                    },
                     actions = CountryCardActions.Record(
                         onAddFlight = onOpenFlights,
                         onAddTrip = onOpenTrips,
@@ -195,6 +245,7 @@ internal fun OverviewTravelCard(
         }
     }
     if (showUnvisited) UnvisitedCountriesDialog(unvisited, onClose = { showUnvisited = false })
+    }
 }
 
 private fun statsKey(year: Int?) = "overview_stats_${year ?: "all"}"
