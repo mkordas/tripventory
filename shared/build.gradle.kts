@@ -1,22 +1,31 @@
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
+import org.gradle.api.plugins.ExtensionAware
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.kover)
+}
+
+val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
+if (!webOnly) {
+    apply(plugin = libs.plugins.android.kotlin.multiplatform.library.get().pluginId)
+    apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
 kotlin {
     jvmToolchain(21)
     jvm()
 
-    android {
-        namespace = "io.tripventory.shared"
-        compileSdk = 36
-        minSdk = 24
-    }
+    if (!webOnly) {
+        (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
+            namespace = "io.tripventory.shared"
+            compileSdk = 36
+            minSdk = 24
+        }
 
-    iosArm64()
-    iosSimulatorArm64()
+        iosArm64()
+        iosSimulatorArm64()
+    }
 
     wasmJs {
         browser()

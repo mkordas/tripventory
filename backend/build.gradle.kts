@@ -2,7 +2,11 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.spring)
     alias(libs.plugins.spring.boot)
-    alias(libs.plugins.kover)
+}
+
+val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
+if (!webOnly) {
+    apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
 kotlin {
@@ -35,6 +39,25 @@ dependencies {
     testImplementation(libs.testcontainers.core)
     testImplementation(libs.testcontainers.junit)
     testImplementation(libs.testcontainers.postgresql)
+}
+
+tasks.register("writeLocalDemoClasspath") {
+    group = "application"
+    description = "Writes a Java @argfile with the runtime classpath so scripts/run-local-demo.sh can launch without packaging a fat bootJar."
+    val runtimeFiles = sourceSets["main"].runtimeClasspath
+    val outputFile = layout.buildDirectory.file("local-demo/classpath.argfile")
+    dependsOn(tasks.named("classes"))
+    inputs.files(runtimeFiles).withPropertyName("runtimeClasspath")
+    outputs.file(outputFile)
+    doLast {
+        val out = outputFile.get().asFile
+        out.parentFile.mkdirs()
+        val cp = runtimeFiles.files
+            .filter { it.exists() }
+            .joinToString(File.pathSeparator) { it.absolutePath }
+        val escaped = cp.replace("\\", "\\\\").replace("\"", "\\\"")
+        out.writeText("-cp\n\"$escaped\"\n", Charsets.UTF_8)
+    }
 }
 
 tasks.withType<Test>().configureEach {
