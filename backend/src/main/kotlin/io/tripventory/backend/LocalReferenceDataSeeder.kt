@@ -25,7 +25,12 @@ class LocalReferenceDataSeeder(
             CountrySeed("10000000-0000-4000-8000-000000000003", "France", "FR", "FRA", 46.0, 2.0)
         )
         countries.forEach { country ->
-            val id = UUID.fromString(country.id)
+            // A catalogue sync or GeoNames import may already own this ISO code under another id
+            // (the local demo imports cities before the backend starts): reuse it, never add a second row.
+            val id = jdbc.query(
+                "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ? OR iso_3166_1_alpha3 = ? ORDER BY (geo_entity_id = ?) DESC LIMIT 1",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, country.iso2, country.iso3, UUID.fromString(country.id)
+            ).firstOrNull() ?: UUID.fromString(country.id)
             jdbc.update(
                 "INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'TERRITORIAL_UNIT', ?) ON CONFLICT (id) DO NOTHING",
                 id, country.name
@@ -34,7 +39,7 @@ class LocalReferenceDataSeeder(
                 """INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind, iso_3166_1_alpha2, iso_3166_1_alpha3, center_latitude, center_longitude, map_key)
                    VALUES (?, 'SOVEREIGN_STATE', ?, ?, ?, ?, ?)
                    ON CONFLICT (geo_entity_id) DO UPDATE SET center_latitude = EXCLUDED.center_latitude,
-                     center_longitude = EXCLUDED.center_longitude, map_key = EXCLUDED.map_key""".trimIndent(),
+                     center_longitude = EXCLUDED.center_longitude, map_key = COALESCE(territorial_unit_detail.map_key, EXCLUDED.map_key)""".trimIndent(),
                 id, country.iso2, country.iso3, country.centerLat, country.centerLon, country.iso3
             )
             listOf("UN_MEMBER_STATE", "SOVEREIGN_STATE", "ISO_3166_1_ENTITY").forEach { category ->
