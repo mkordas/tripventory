@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # One command to try the Tripventory web app with a large synthetic travel history, already signed in.
 #
-#   scripts/run-local-demo.sh            build (first run only) and start everything, print the link
+#   scripts/run-local-demo.sh            build (when inputs changed) and start everything, print the link
 #   scripts/run-local-demo.sh --fresh    throw the demo database away and start from scratch
+#   scripts/run-local-demo.sh --rebuild  force Gradle to run even when build inputs appear unchanged
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
 # everything it provisions lives in .local/demo/ inside the checkout (delete that folder to uninstall).
 #   - micromamba (one ~10 MB static binary) installs a private PostgreSQL + PostGIS, and a JDK 21 only when the
 #     machine has none. Anything already present is used as is.
-#   - Gradle (via ./gradlew) builds the backend and the Compose web UI. Android and iOS are never built.
+#   - Gradle (via ./gradlew -Ptripventory.webOnly=true) builds only the backend and Compose web UI. Android and iOS are skipped.
 # "Signed in": the backend's `local` profile uses one fixed development user, so the web app opens straight into it.
 # This is for local testing only; never expose these ports.
 set -euo pipefail
@@ -18,12 +19,14 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 FRESH=false
+REBUILD=false
 SMOKE=false
 for arg in "$@"; do
   case "$arg" in
     --fresh) FRESH=true ;;
+    --rebuild) REBUILD=true ;;
     --smoke) SMOKE=true ;;
-    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -49,7 +52,7 @@ WEB_PID=""
 cleanup() {
   local code=$?
   trap - EXIT INT TERM
-  [[ -n "$WEB_PID" ]] && kill "$WEB_PID" 2>/dev/null || true
+  [[ -n "$WEB_PID" ]] && kill "$WEB_PID" 2>/dev/null && wait "$WEB_PID" 2>/dev/null || true
   [[ -n "$BACKEND_PID" ]] && kill "$BACKEND_PID" 2>/dev/null && wait "$BACKEND_PID" 2>/dev/null || true
   local_postgis_stop
   exit "$code"
@@ -72,37 +75,85 @@ else
   if $FRESH; then local_postgis_start --fresh; else local_postgis_start; fi
 fi
 
-# ---------------------------------------------------------------- build (Gradle skips what is up to date)
-say "Building the backend and the web UI (the first build downloads dependencies and takes several minutes)"
-./gradlew --console=plain -q :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
-
-BACKEND_JAR="$(find "$ROOT_DIR/backend/build/libs" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' | head -n 1)"
+# ---------------------------------------------------------------- build (skipped when inputs & outputs are unchanged)
+BACKEND_CLASSPATH_ARGFILE="$ROOT_DIR/backend/build/local-demo/classpath.argfile"
 WEB_DIST_DIR="$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
-[[ -f "$BACKEND_JAR" ]] || die "Backend jar not found after the build."
+BUILD_STAMP_FILE="$HOME_DIR/build.stamp"
+
+hash_stdin() {
+  if have sha256sum; then sha256sum | awk '{print $1}'
+  else shasum -a 256 | awk '{print $1}'; fi
+}
+
+build_fingerprint() {
+  have git && git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
+  local paths=(backend shared composeApp gradle build.gradle.kts settings.gradle.kts gradle.properties)
+  {
+    printf 'java=%s\n' "${JAVA_HOME:-}"
+    printf 'head=%s\n' "$(git rev-parse HEAD 2>/dev/null || true)"
+    local status_out
+    status_out="$(git status --porcelain=v1 -uall -- "${paths[@]}" 2>/dev/null || true)"
+    printf 'status:\n%s\n' "$status_out"
+    if [[ -n "$status_out" ]]; then
+      while IFS= read -r line; do
+        local f="${line:3}"
+        # Handle renames ("old -> new") by checking the destination path.
+        f="${f##* -> }"
+        f="${f%\"}"; f="${f#\"}"
+        if [[ -f "$f" ]]; then
+          printf 'file=%s ' "$f"
+          hash_stdin < "$f"
+        fi
+      done <<< "$status_out"
+    fi
+  } | hash_stdin
+}
+
+CURRENT_FINGERPRINT=""
+NEED_BUILD=true
+if ! $REBUILD && [[ -f "$BACKEND_CLASSPATH_ARGFILE" && -f "$WEB_DIST_DIR/index.html" && -f "$BUILD_STAMP_FILE" ]]; then
+  if CURRENT_FINGERPRINT="$(build_fingerprint)" && [[ "$CURRENT_FINGERPRINT" == "$(cat "$BUILD_STAMP_FILE" 2>/dev/null || true)" ]]; then
+    NEED_BUILD=false
+  fi
+fi
+
+if $NEED_BUILD; then
+  say "Building the backend and the web UI (first build takes a few minutes; subsequent runs are incremental)"
+  ./gradlew --console=plain -q -Ptripventory.webOnly=true \
+    :backend:writeLocalDemoClasspath :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+  if CURRENT_FINGERPRINT="$(build_fingerprint)"; then
+    printf '%s\n' "$CURRENT_FINGERPRINT" >"$BUILD_STAMP_FILE"
+  fi
+else
+  say "Build is up to date (skipping Gradle; pass --rebuild to force)"
+fi
+
+[[ -f "$BACKEND_CLASSPATH_ARGFILE" ]] || die "Backend classpath argfile not found at $BACKEND_CLASSPATH_ARGFILE."
 [[ -d "$WEB_DIST_DIR" ]] || die "Web distribution not found at $WEB_DIST_DIR."
 
 # ---------------------------------------------------------------- run
 wait_for() { # url name pid log
   local i
-  for i in $(seq 1 360); do
+  for i in $(seq 1 900); do
     curl -fsS "$1" >/dev/null 2>&1 && return 0
     kill -0 "$3" 2>/dev/null || { tail -n 40 "$4" >&2; die "$2 stopped before it was ready (log above)."; }
-    sleep 0.5
+    sleep 0.2
   done
   tail -n 40 "$4" >&2
   die "$2 was not ready after 3 minutes (log above)."
 }
 
-say "Starting the backend (loading the demo history on first start)"
-SERVER_PORT="$BACKEND_PORT" java -jar "$BACKEND_JAR" --spring.profiles.active=local \
+say "Starting the backend and web server"
+SERVER_PORT="$BACKEND_PORT" java -XX:TieredStopAtLevel=1 "@$BACKEND_CLASSPATH_ARGFILE" \
+  io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=local \
   --tripventory.local.demo-data.enabled=true >"$LOG_DIR/backend.log" 2>&1 &
 BACKEND_PID=$!
-wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log"
 
-say "Starting the web server"
 jwebserver -b 127.0.0.1 -p "$WEB_PORT" -d "$WEB_DIST_DIR" -o none >"$LOG_DIR/web.log" 2>&1 &
 WEB_PID=$!
+
 wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log"
+wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log"
 
 FLIGHTS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/flights" | grep -o '"flightNumber"' | wc -l | tr -d ' ')"
 VISITS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/visits" | grep -o '"geoEntityId"' | wc -l | tr -d ' ')"

@@ -49,5 +49,11 @@ dependencyResolutionManagement {
     }
 }
 
+val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
+
 rootProject.name = "tripventory"
-include(":backend", ":shared", ":composeApp", ":androidApp", ":e2eTest")
+if (webOnly) {
+    include(":backend", ":shared", ":composeApp")
+} else {
+    include(":backend", ":shared", ":composeApp", ":androidApp", ":e2eTest")
+}

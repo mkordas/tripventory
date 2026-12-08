@@ -49,7 +49,22 @@ class LocalDemoDataSeeder(
     private val log = LoggerFactory.getLogger(LocalDemoDataSeeder::class.java)
 
     override fun run(args: ApplicationArguments) {
-        if (reset) e2eSupport.resetCurrentUserTravelData()
+        if (reset) {
+            e2eSupport.resetCurrentUserTravelData()
+        } else {
+            val existingFlights = jdbc.queryForObject(
+                "SELECT count(*) FROM flight_activity f JOIN activity a ON a.id = f.activity_id WHERE f.user_id = ? AND a.deleted_at IS NULL",
+                Int::class.java, userId
+            ) ?: 0
+            val existingVisits = jdbc.queryForObject(
+                "SELECT count(*) FROM visit_episode WHERE user_id = ?",
+                Int::class.java, userId
+            ) ?: 0
+            if (existingFlights >= 50 && existingVisits >= 30) {
+                log.info("Local demo data ready: reused {} flights, {} visits", existingFlights, existingVisits)
+                return
+            }
+        }
         val places = LocalDemoData.places()
         val cityIds = seedPlaces(places)
         val flightCount = seedFlights(places)
