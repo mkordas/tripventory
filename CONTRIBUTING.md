@@ -16,4 +16,4 @@ Example: `feat(flights): add flight by flight number (TV-104)`
 - Title uses the same format (CI-enforced); one topic per PR.
 - Body follows `.github/PULL_REQUEST_TEMPLATE.md`.
 - Merge with a merge commit, so every branch commit must follow the subject format.
-- Branches: `claude/<topic>-<id>` (agents), `feat|fix|docs/<topic>` (humans); never push to `main`.
+- Branches: short, human-readable, kebab-case topic names such as `overview-flag-rarity` or `fix-route-year-filter`; the same rule for humans and agents (no `claude/` prefix, no random ids); never push to `main`.

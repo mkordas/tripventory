@@ -4,6 +4,13 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+# Without a usable Docker (e.g. cloud agent sessions) PostGIS comes from scripts/lib/local-postgis.sh (micromamba).
+# shellcheck source=lib/local-postgis.sh
+source "$ROOT_DIR/scripts/lib/local-postgis.sh"
+local_postgis_init "$ROOT_DIR"
+USE_DOCKER=true
+if ! docker_usable; then USE_DOCKER=false; fi
+
 ARTIFACT_DIR="$ROOT_DIR/e2eTest/build/e2e-artifacts/local-run"
 mkdir -p "$ARTIFACT_DIR"
 BACKEND_LOG="$ARTIFACT_DIR/backend.log"
@@ -26,13 +33,15 @@ cleanup() {
   local exit_code=$?
   stop_process_tree "$WEB_PID"
   stop_process_tree "$BACKEND_PID"
+  local_postgis_stop
   exit "$exit_code"
 }
 trap cleanup EXIT INT TERM
 
-command -v docker >/dev/null 2>&1 || { echo "Docker is required for the PostGIS E2E database." >&2; exit 1; }
 command -v curl >/dev/null 2>&1 || { echo "curl is required for service health checks." >&2; exit 1; }
-command -v java >/dev/null 2>&1 || { echo "java is required to run the Spring Boot backend." >&2; exit 1; }
+if $USE_DOCKER; then
+  command -v java >/dev/null 2>&1 || { echo "java is required to run the Spring Boot backend." >&2; exit 1; }
+fi
 
 # Honour the repository's conventional .env file when present.
 if [[ -f .env ]]; then
@@ -40,6 +49,12 @@ if [[ -f .env ]]; then
   # shellcheck disable=SC1091
   source .env
   set +a
+fi
+
+if ! $USE_DOCKER && [[ -z "${DB_URL:-}" ]]; then
+  printf 'Docker is not usable; starting PostGIS without it (scripts/lib/local-postgis.sh)...\n'
+  local_postgis_toolchain
+  local_postgis_start
 fi
 
 export DB_URL="${DB_URL:-jdbc:postgresql://127.0.0.1:5432/tripventory}"
@@ -61,8 +76,10 @@ if [[ -z "$WEB_PORT" ]]; then
 fi
 
 # Start PostGIS in the background first so container startup overlaps with build/browser setup.
-printf 'Starting PostGIS in background...\n'
-docker compose up -d postgres
+if $USE_DOCKER; then
+  printf 'Starting PostGIS in background...\n'
+  docker compose up -d postgres
+fi
 
 BACKEND_JAR="${TRIPVENTORY_BACKEND_JAR:-}"
 WEB_DIST_DIR="${TRIPVENTORY_WEB_DIST_DIR:-}"
@@ -99,8 +116,10 @@ fi
 }
 WEB_DIST_DIR="$(cd "$WEB_DIST_DIR" && pwd)"
 
-printf 'Waiting for PostGIS to become healthy...\n'
-docker compose up -d --wait postgres
+if $USE_DOCKER; then
+  printf 'Waiting for PostGIS to become healthy...\n'
+  docker compose up -d --wait postgres
+fi
 
 printf 'Starting Kotlin backend (%s)...\n' "$(basename "$BACKEND_JAR")"
 java -jar "$BACKEND_JAR" --spring.profiles.active=local >"$BACKEND_LOG" 2>&1 &

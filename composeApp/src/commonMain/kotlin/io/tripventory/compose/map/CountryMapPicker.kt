@@ -55,6 +55,9 @@ import io.tripventory.shared.flight.FlightRoute
  * Natural Earth 1:10m outlines (`files/map/world_territories.bin`) using the Robinson projection.
  * Works identically on Android, iOS, JVM Desktop, and Web/Wasm.
  */
+/** Far enough in to tell apart and tap Guernsey, Alderney and Sark. */
+private const val MAX_MAP_ZOOM = 40f
+
 @Composable
 internal fun CountryMapPicker(
     countries: List<CountryItemDto>,
@@ -160,7 +163,7 @@ internal fun CountryMapPicker(
                                     val change = event.changes.firstOrNull() ?: continue
                                     val dy = change.scrollDelta.y.coerceIn(-3f, 3f)
                                     if (dy == 0f) continue
-                                    val nextZoom = (zoom * 1.15f.pow(-dy)).coerceIn(1f, 8f)
+                                    val nextZoom = (zoom * 1.15f.pow(-dy)).coerceIn(1f, MAX_MAP_ZOOM)
                                     val ratio = nextZoom / zoom
                                     val cx = size.width * 0.5f
                                     val cy = size.height * 0.5f
@@ -176,7 +179,7 @@ internal fun CountryMapPicker(
                         }
                         .pointerInput(Unit) {
                             detectTransformGestures { _, pan, gestureZoom, _ ->
-                                val nextZoom = (zoom * gestureZoom).coerceIn(1f, 8f)
+                                val nextZoom = (zoom * gestureZoom).coerceIn(1f, MAX_MAP_ZOOM)
                                 val maxPanX = size.width * (nextZoom - 1f) * 0.5f
                                 val maxPanY = size.height * (nextZoom - 1f) * 0.5f
                                 zoom = nextZoom
@@ -314,12 +317,12 @@ internal fun CountryMapPicker(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     MapControlPill("−", strings.text(UiText.COUNTRY_MAP_ZOOM_OUT), enabled = zoom > 1f) {
-                        val next = (zoom / 1.6f).coerceIn(1f, 8f)
+                        val next = (zoom / 1.6f).coerceIn(1f, MAX_MAP_ZOOM)
                         zoom = next
                         if (next <= 1.01f) { panX = 0f; panY = 0f }
                     }
-                    MapControlPill("+", strings.text(UiText.COUNTRY_MAP_ZOOM_IN), enabled = zoom < 8f) {
-                        zoom = (zoom * 1.6f).coerceIn(1f, 8f)
+                    MapControlPill("+", strings.text(UiText.COUNTRY_MAP_ZOOM_IN), enabled = zoom < MAX_MAP_ZOOM) {
+                        zoom = (zoom * 1.6f).coerceIn(1f, MAX_MAP_ZOOM)
                     }
                     if (zoom > 1.01f || panX != 0f || panY != 0f) {
                         MapControlPill("↺", strings.text(UiText.COUNTRY_MAP_ZOOM_RESET), enabled = true) {
@@ -384,7 +387,7 @@ internal data class ProjectedAtlas(
     val rings: List<ProjectedRing>
 )
 
-internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float): ProjectedAtlas {
+internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float, lonOffsetDegrees: Double = 0.0): ProjectedAtlas {
     val globePath = Path().apply {
         var lat = 90
         while (lat >= -90) {
@@ -424,7 +427,7 @@ internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Floa
         while (index < ring.coordinates.size) {
             val lon = ring.coordinates[index].toDouble()
             val lat = ring.coordinates[index + 1].toDouble()
-            val (nx, ny) = WorldMapProjection.project(lon, lat)
+            val (nx, ny) = WorldMapProjection.projectUnwrapped(lon + lonOffsetDegrees, lat)
             val x = nx * w
             val y = ny * h
             if (!hasPoint || kotlin.math.abs(x - previousX) > w * 0.45f) path.moveTo(x, y) else path.lineTo(x, y)

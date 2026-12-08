@@ -1,0 +1,40 @@
+# CSV flight import API
+
+User-scoped staged CSV import workflow for flights (`TV-025`, `TV-039`). Every imported flight is staged for review first and committed as `UNCONFIRMED` (never silently marked `COMPLETED`).
+
+## Endpoints
+
+All endpoints require an authenticated user and are scoped to `currentUser.requireUserId()`.
+
+| Method | Path | Purpose | Idempotency |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/imports/flights/csv/preview` | Validate and stage up to 1,000 CSV data rows (max 5 MB). | Re-uploading the exact same CSV (`SHA-256` match for the user) returns the existing batch instead of creating a duplicate. |
+| `GET` | `/api/v1/imports/flights/csv/{batchId}` | Read a staged or committed batch preview. | Safe / read-only. Used by clients to resume an open batch across restarts. |
+| `POST` | `/api/v1/imports/flights/csv/{batchId}/review` | Apply one or more row decisions (`keep: true` -> `READY`, `keep: false` -> `SKIPPED`). | Re-sending the same decisions is idempotent. Previously reviewed rows (`reviewed = true`, state `READY` or `SKIPPED`) can be updated before commit. Rejected with `409 Conflict` if the batch is already `COMMITTED` or a target row is not reviewable. |
+| `POST` | `/api/v1/imports/flights/csv/{batchId}/reset-review` | Reset all reviewed pending rows (`READY`/`SKIPPED` with `reviewed = true`) back to `REQUIRES_REVIEW`. | Idempotent on uncommitted batches. Rejected with `409 Conflict` if the batch is already `COMMITTED`. |
+| `POST` | `/api/v1/imports/flights/csv/{batchId}/commit` | Commit all `READY` rows into the user's timeline as `UNCONFIRMED` flights. | Idempotent under sequential retries and concurrent requests (serialized by the per-user timeline lock and row-level `FOR UPDATE`). Re-committing an already `COMMITTED` batch returns `200 OK` with zero duplicate flights. |
+
+## Issue structure and source-row references
+
+Each row in `CsvImportPreview.rows` carries `rowNumber` (1-indexed CSV line number; first data row is `2`), `originalRow`, `state`, `reviewed`, `flightNumber`, and `issues`:
+
+```json
+{
+  "code": "TIMELINE_OVERLAP",
+  "message": "Row 4 overlaps CSV row(s) 2",
+  "sourceRowNumber": 4,
+  "relatedRowNumbers": [2],
+  "relatedActivityId": null
+}
+```
+
+- `DUPLICATE_IN_FILE`: exact duplicate of an earlier row in the same CSV (`relatedRowNumbers` contains the first matching row number).
+- `ALREADY_IMPORTED`: exact match of an active (non-soft-deleted) flight already in the user's travel log (`relatedActivityId` contains the existing activity ID).
+- `AMBIGUOUS_EXISTING_FLIGHT`: same flight number, route and local departure date as an active flight with a different time (`relatedActivityId` contains the existing activity ID; marked `REQUIRES_REVIEW`).
+- `TIMELINE_OVERLAP`: overlaps one or more earlier staged CSV rows (`relatedRowNumbers`) and/or an existing active timeline activity (`relatedActivityId`); marked `REQUIRES_REVIEW`. Times are never shifted automatically.
+
+## Limits and verification
+
+- Maximum file size: 5 MB (`5_000_000` characters).
+- Maximum data rows per batch: 1,000.
+- Verified with PostGIS Testcontainers integration tests (`FlightCsvImportIntegrationTest`: source-row references, batch keep/skip, idempotent retry/reset, concurrent/repeated commit, 1,000-row batch, and CORS preflight) and shared client unit tests (`CsvImportReviewLogicTest`, `UiStringsTest`).

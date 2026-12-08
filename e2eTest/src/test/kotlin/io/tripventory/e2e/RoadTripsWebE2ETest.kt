@@ -8,46 +8,96 @@ import org.junit.jupiter.api.Test
 import java.util.regex.Pattern
 
 class RoadTripsWebE2ETest : WebE2ESupport() {
+    private fun pickTripDate(label: String, isoDate: String) {
+        page.enterDateInPicker(label, isoDate)
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
+    }
+
     @Test
     fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a city you visited").waitFor()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Car ▾")).clickCompose()
-        page.getByText("Ferry", Page.GetByTextOptions().setExact(true)).clickComposeAndDismiss()
-        page.locator("#road-trip-add-dates").clickCompose()
-        page.fillCompose("From (YYYY-MM-DD)", "2026-07-01")
-        page.fillCompose("To (YYYY-MM-DD)", "2026-07-04")
-        page.fillCompose("Search a city you visited", "Paris")
+        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#trip-mode").clickCompose()
+        page.locator("#trip-mode-FERRY").clickCompose()
+        pickTripDate("From (YYYY-MM-DD)", "2026-07-01")
+        pickTripDate("To (YYYY-MM-DD)", "2026-07-04")
+        page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
-        page.fillCompose("Search a city you visited", "Frankfurt")
+        page.fillCompose("Search a place you visited", "Frankfurt")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Frankfurt · Germany")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
-        page.getByText("Ferry · Paris (France) → Frankfurt (Germany)").waitFor()
-        page.getByText("Countries: France, Germany").waitFor()
-        page.getByText("477.9 km · Straight-line estimate, not road distance").waitFor()
+        // Done moves the trip out of the editor and into the saved list, named after its stops.
+        page.locator("#road-trip-done").clickCompose()
+        page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Ferry · July 1, 2026 – July 4, 2026").waitFor()
+        page.getByText("France, Germany", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("477.9 km", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("2 countries · 478 known km").waitFor()
     }
 
     @Test
-    fun `walking is a selectable mode and is retained for a historical trip`() = withFailureArtifact {
+    fun `hiking is a selectable mode and is retained for a historical trip`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByLabel("Search a city you visited").waitFor()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Car ▾")).clickCompose()
-        page.getByText("On foot", Page.GetByTextOptions().setExact(true)).clickComposeAndDismiss()
-        page.locator("#road-trip-add-dates").clickCompose()
-        page.fillCompose("From (YYYY-MM-DD)", "2026-10-10")
-        page.fillCompose("To (YYYY-MM-DD)", "2026-10-10")
-        page.fillCompose("Search a city you visited", "Paris")
+        page.getByLabel("Search a place you visited").waitFor()
+        page.locator("#trip-mode").clickCompose()
+        page.locator("#trip-mode-HIKING").clickCompose()
+        // The end date follows the start date, so a one-day trip needs one pick.
+        pickTripDate("From (YYYY-MM-DD)", "2026-10-10")
+        page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
-        page.getByText("On foot · Paris (France) · October 10, 2026 – October 10, 2026").waitFor()
+        page.locator("#road-trip-done").clickCompose()
+        page.getByText("Hiking · October 10, 2026").waitFor()
+    }
+
+    @Test
+    fun `a trip opens on its own page with a map and a shareable summary`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByLabel("Search a place you visited").waitFor()
+        // Dated far before every other E2E trip: the first-time chip is server-side and counts the whole history.
+        pickTripDate("From (YYYY-MM-DD)", "2000-07-01")
+        for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
+            page.fillCompose("Search a place you visited", query)
+            page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName(label)).clickComposeAndDismiss()
+        }
+        page.getByText("Past trip saved").waitFor()
+        page.locator("#road-trip-done").clickCompose()
+        page.locator("[id^='road-trip-first-time-']").first().waitFor()
+        page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.locator("#road-trip-detail-page").waitFor()
+        page.locator("#road-trip-detail-map").waitFor()
+        page.locator("#road-trip-detail-share").clickCompose()
+        page.locator("#road-trip-detail-share-text").waitFor()
+        page.getByText("1. Paris (France)").waitFor()
+        page.locator("#road-trip-detail-back").clickCompose()
+        page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).waitFor()
+    }
+
+    @Test
+    fun `a trip can be named, and a deleted trip comes back with undo`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByLabel("Search a place you visited").waitFor()
+        page.fillCompose("Search a place you visited", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
+        page.getByText("Past trip saved").waitFor()
+        page.fillCompose("Trip name (optional)", "Weekend away")
+        page.locator("#road-trip-done").clickCompose()
+        page.getByText("Weekend away", Page.GetByTextOptions().setExact(true)).waitFor()
+
+        page.locator("[id^=road-trip-delete-]").first().clickCompose()
+        page.getByText("Trip deleted").waitFor()
+        page.getByText("Weekend away", Page.GetByTextOptions().setExact(true)).waitFor(
+            com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#road-trip-undo-delete").clickCompose()
+        page.getByText("Weekend away", Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     @Test
@@ -62,6 +112,21 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         )
         org.junit.jupiter.api.Assertions.assertTrue(recordButton.isDisabled())
         page.getByText("Add a past trip").waitFor()
-        page.getByLabel("Search a city you visited").waitFor()
+        page.getByLabel("Search a place you visited").waitFor()
+    }
+
+    @Test
+    fun `tab adds the first suggested place and keeps typing in the search field`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByLabel("Search a place you visited").waitFor()
+        page.fillCompose("Search a place you visited", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("+ Paris · France")).waitFor()
+        page.keyboard().press("Tab")
+        page.getByText("1. Paris").waitFor()
+        page.keyboard().type("Frankfurt")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("+ Frankfurt · Germany")).waitFor()
+        page.keyboard().press("Tab")
+        page.getByText("2. Frankfurt").waitFor()
     }
 }

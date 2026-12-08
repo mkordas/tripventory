@@ -29,8 +29,15 @@ internal object WorldMapProjection {
     private const val SPAN_X = 1.0 - 2.0 * MARGIN_X
     private const val SPAN_Y = 1.0 - 2.0 * MARGIN_Y
 
-    fun project(longitude: Double, latitude: Double): Pair<Float, Float> {
-        val clampedLon = longitude.coerceIn(-180.0, 180.0)
+    fun project(longitude: Double, latitude: Double): Pair<Float, Float> =
+        projectUnwrapped(longitude.coerceIn(-180.0, 180.0), latitude)
+
+    /**
+     * Like [project] but a longitude outside [-180, 180] continues past the map edge (so 190 lies just east of the antimeridian
+     * instead of being clamped). Used to draw routes that cross the edge together with a second copy of the land.
+     */
+    fun projectUnwrapped(longitude: Double, latitude: Double): Pair<Float, Float> {
+        val clampedLon = longitude
         val clampedLat = latitude.coerceIn(-90.0, 90.0)
         val absLat = abs(clampedLat)
         val scaled = absLat / 5.0

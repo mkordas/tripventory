@@ -6,7 +6,6 @@ import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.roadtrips.application.TrackPointInput
 import io.tripventory.shared.domain.TravelMode
 import jakarta.validation.Valid
-import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotEmpty
 import jakarta.validation.constraints.Size
 import org.springframework.http.HttpStatus
@@ -81,7 +80,7 @@ class RoadTripController(private val roadTrips: RoadTripService, private val cur
         @PathVariable tripId: UUID,
         @RequestParam(defaultValue = "true") includePoints: Boolean,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ) = roadTrips.get(currentUser.requireUserId(), tripId, includePoints, acceptLanguage ?: "en")
+    ) = roadTrips.get(currentUser.requireUserId(), tripId, includePoints, acceptLanguage ?: "en", withFirstTime = true)
 
     @DeleteMapping("/{tripId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -109,7 +108,7 @@ data class HistoricalCityStopRequest(
 )
 
 data class StartRoadTripRecordingRequest(
-    @field:NotBlank @field:Size(max = 160) val title: String,
+    @field:Size(max = 160) val title: String? = null,
     @field:Size(max = 2000) val notes: String? = null,
     val travelMode: TravelMode = TravelMode.CAR
 )

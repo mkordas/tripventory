@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # One command to try the Tripventory web app with a large synthetic travel history, already signed in.
 #
-#   scripts/run-local-demo.sh            build (first run only) and start everything, print the link
+#   scripts/run-local-demo.sh            build (when inputs changed) and start everything, print the link
 #   scripts/run-local-demo.sh --fresh    throw the demo database away and start from scratch
+#   scripts/run-local-demo.sh --rebuild  force Gradle to run even when build inputs appear unchanged
+#   scripts/run-local-demo.sh --clean    stop a leftover demo database, delete .local/demo and the demo build outputs, then exit
+#   scripts/run-local-demo.sh --cities=SET  import another GeoNames list (cities15000|cities5000|cities1000|cities500) instead of the default cities500
+#   scripts/run-local-demo.sh --no-cities  skip the one-time import of ~235,000 world cities (the default); --city-names adds localized names
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
 # everything it provisions lives in .local/demo/ inside the checkout (delete that folder to uninstall).
 #   - micromamba (one ~10 MB static binary) installs a private PostgreSQL + PostGIS, and a JDK 21 only when the
 #     machine has none. Anything already present is used as is.
-#   - Gradle (via ./gradlew) builds the backend and the Compose web UI. Android and iOS are never built.
+#   - Gradle (via ./gradlew -Ptripventory.webOnly=true) builds only the backend and Compose web UI. Android and iOS are skipped.
 # "Signed in": the backend's `local` profile uses one fixed development user, so the web app opens straight into it.
 # This is for local testing only; never expose these ports.
 set -euo pipefail
@@ -18,26 +22,49 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 FRESH=false
+CLEAN=false
+REBUILD=false
 SMOKE=false
+CITIES=""
+NO_CITIES=false
+CITY_NAMES=false
 for arg in "$@"; do
   case "$arg" in
     --fresh) FRESH=true ;;
+    --clean) CLEAN=true ;;
+    --rebuild) REBUILD=true ;;
     --smoke) SMOKE=true ;;
-    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --cities) CITIES="cities500" ;;
+    --no-cities) NO_CITIES=true ;;
+    --cities=*) CITIES="${arg#--cities=}"
+      case "$CITIES" in cities15000|cities5000|cities1000|cities500) ;; *) echo "Unknown city list: $CITIES (use cities15000, cities5000, cities1000 or cities500)" >&2; exit 2 ;; esac ;;
+    --city-names) CITY_NAMES=true ;;
+    -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
+# Almost every city of the world is searchable by default (one-time import); the CI smoke check and --no-cities skip it.
+if [[ -z "$CITIES" ]] && ! $SMOKE && ! $NO_CITIES; then CITIES="cities500"; fi
 
-HOME_DIR="$ROOT_DIR/.local/demo"
-MM_BIN="$HOME_DIR/bin/micromamba"
-ENV_DIR="$HOME_DIR/env"
-PGDATA="$HOME_DIR/pgdata"
-LOG_DIR="$HOME_DIR/logs"
-DB_PORT="${TRIPVENTORY_DEMO_DB_PORT:-54329}"
+if $CLEAN; then
+  DEMO_HOME="$ROOT_DIR/.local/demo"
+  if [[ -f "$DEMO_HOME/pgdata/postmaster.pid" && -x "$DEMO_HOME/env/bin/pg_ctl" ]]; then
+    echo "Stopping the leftover demo database"
+    "$DEMO_HOME/env/bin/pg_ctl" -D "$DEMO_HOME/pgdata" -m fast stop >/dev/null 2>&1 || true
+  fi
+  echo "Removing $DEMO_HOME and the demo build outputs"
+  rm -rf "$DEMO_HOME" "$ROOT_DIR/backend/build/local-demo" "$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
+  echo "Clean. The next run re-provisions everything (first run is slow); Gradle caches in ~/.gradle are untouched."
+  exit 0
+fi
+
 BACKEND_PORT=8081 # fixed: the web build calls http://127.0.0.1:8081
 WEB_PORT=8080     # fixed: the local profile's CORS allows http://127.0.0.1:8080
-MICROMAMBA_VERSION="${MICROMAMBA_VERSION:-latest}"
-mkdir -p "$HOME_DIR/bin" "$LOG_DIR"
+
+# shellcheck source=lib/local-postgis.sh
+source "$ROOT_DIR/scripts/lib/local-postgis.sh"
+source "$ROOT_DIR/scripts/lib/geonames-offline.sh"
+local_postgis_init "$ROOT_DIR"
 
 # Never fail silently: name the line and command that stopped the script.
 trap 'printf "\nERROR: line %s failed (exit %s): %s\n" "$LINENO" "$?" "$BASH_COMMAND" >&2' ERR
@@ -47,19 +74,15 @@ say() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-have curl || die "curl is required (it ships with macOS and every common Linux)."
-have tar || die "tar is required."
-
 # ---------------------------------------------------------------- process management
 BACKEND_PID=""
 WEB_PID=""
-PG_STARTED=false
 cleanup() {
   local code=$?
   trap - EXIT INT TERM
-  [[ -n "$WEB_PID" ]] && kill "$WEB_PID" 2>/dev/null || true
+  [[ -n "$WEB_PID" ]] && kill "$WEB_PID" 2>/dev/null && wait "$WEB_PID" 2>/dev/null || true
   [[ -n "$BACKEND_PID" ]] && kill "$BACKEND_PID" 2>/dev/null && wait "$BACKEND_PID" 2>/dev/null || true
-  if $PG_STARTED; then "$ENV_DIR/bin/pg_ctl" -D "$PGDATA" -m fast stop >/dev/null 2>&1 || true; fi
+  local_postgis_stop
   exit "$code"
 }
 trap cleanup EXIT INT TERM
@@ -70,134 +93,164 @@ for port in "$WEB_PORT" "$BACKEND_PORT"; do
 done
 
 # ---------------------------------------------------------------- toolchain (micromamba)
-platform() {
-  local os arch
-  os="$(uname -s)"; arch="$(uname -m)"
-  case "$os-$arch" in
-    Darwin-arm64) echo osx-arm64 ;;
-    Darwin-x86_64) echo osx-64 ;;
-    Linux-x86_64) echo linux-64 ;;
-    Linux-aarch64|Linux-arm64) echo linux-aarch64 ;;
-    *) die "Unsupported platform $os $arch" ;;
-  esac
-}
-
-java_major() { "$1" -version 2>&1 | sed -n 's/.*version "\([0-9][0-9]*\).*/\1/p' | head -n1; }
-
-system_java_ok() {
-  have java && [[ "$(java_major java)" -ge 21 ]] 2>/dev/null && have jwebserver
-}
-
-need_packages=()
-[[ -x "$ENV_DIR/bin/postgres" && -f "$(ls "$ENV_DIR"/share/extension/postgis.control "$ENV_DIR"/share/postgresql/extension/postgis.control 2>/dev/null | head -n1)" ]] \
-  || need_packages+=("postgresql=18" "postgis")
-if ! system_java_ok && [[ ! -x "$ENV_DIR/bin/jwebserver" ]]; then
-  need_packages+=("openjdk=21")
-fi
-
-if (( ${#need_packages[@]} > 0 )); then
-  say "Installing ${need_packages[*]} into .local/demo (one-time, no admin rights needed)"
-  if [[ ! -x "$MM_BIN" ]]; then
-    MM_ARCHIVE="$HOME_DIR/micromamba.tar.bz2"
-    echo "Downloading micromamba ($(platform))..."
-    curl -fL --progress-bar -o "$MM_ARCHIVE" "https://micro.mamba.pm/api/micromamba/$(platform)/$MICROMAMBA_VERSION"
-    tar -xjf "$MM_ARCHIVE" -C "$HOME_DIR" bin/micromamba
-    rm -f "$MM_ARCHIVE"
-    [[ -x "$MM_BIN" ]] || die "micromamba was not unpacked to $MM_BIN"
-  fi
-  echo "micromamba $("$MM_BIN" --version)"
-  export MAMBA_ROOT_PREFIX="$HOME_DIR/mamba"
-  if [[ -d "$ENV_DIR/conda-meta" ]]; then
-    "$MM_BIN" install -y -p "$ENV_DIR" -c conda-forge "${need_packages[@]}"
-  else
-    "$MM_BIN" create -y -p "$ENV_DIR" -c conda-forge "${need_packages[@]}"
-  fi
-fi
-
-find_private_java() {
-  local c
-  for c in "$ENV_DIR/bin/java" "$ENV_DIR/lib/jvm/bin/java" "$ENV_DIR"/lib/jvm/*/bin/java "$ENV_DIR"/jre/bin/java; do
-    [[ -x "$c" ]] && { echo "$c"; return 0; }
-  done
-  return 1
-}
-
-if system_java_ok; then
-  JAVA_BIN="$(command -v java)"
-else
-  JAVA_BIN="$(find_private_java)" || {
-    echo "No JDK found in $ENV_DIR (looked for java in bin/ and lib/jvm/). Installing it now..." >&2
-    export MAMBA_ROOT_PREFIX="$HOME_DIR/mamba"
-    "$MM_BIN" install -y -p "$ENV_DIR" -c conda-forge "openjdk=21"
-    JAVA_BIN="$(find_private_java)" || die "openjdk was installed but no java executable was found under $ENV_DIR"
-  }
-fi
-JAVA_HOME_DIR="$("$JAVA_BIN" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.home = //p' | head -n1 || true)"
-[[ -n "$JAVA_HOME_DIR" ]] || die "Could not determine JAVA_HOME from $JAVA_BIN"
-export JAVA_HOME="$JAVA_HOME_DIR"
-export PATH="$JAVA_HOME/bin:$ENV_DIR/bin:$PATH"
-say "Using $(java -version 2>&1 | head -n1)"
+local_postgis_toolchain
 
 # ---------------------------------------------------------------- database
 if [[ -n "${DB_URL:-}" ]]; then
   say "Using the database from DB_URL"
   : "${DB_USERNAME:?DB_USERNAME is required with DB_URL}" "${DB_PASSWORD:?DB_PASSWORD is required with DB_URL}"
 else
-  if $FRESH && [[ -d "$PGDATA" ]]; then
-    say "Removing the previous demo database"
-    "$ENV_DIR/bin/pg_ctl" -D "$PGDATA" -m immediate stop >/dev/null 2>&1 || true
-    rm -rf "$PGDATA"
-  fi
-  if [[ ! -f "$PGDATA/PG_VERSION" ]]; then
-    say "Creating the demo PostgreSQL/PostGIS database"
-    "$ENV_DIR/bin/initdb" -D "$PGDATA" -U tripventory --auth=trust --encoding=UTF8 --locale=C >"$LOG_DIR/initdb.log" 2>&1 \
-      || { cat "$LOG_DIR/initdb.log" >&2; die "initdb failed"; }
-  fi
-  say "Starting PostgreSQL on 127.0.0.1:$DB_PORT"
-  # No unix socket (avoids macOS path-length limits); loopback only, trust auth, so nothing outside this machine can connect.
-  "$ENV_DIR/bin/pg_ctl" -D "$PGDATA" -l "$LOG_DIR/postgres.log" -w \
-    -o "-p $DB_PORT -c listen_addresses=127.0.0.1 -c unix_socket_directories= -c fsync=off -c synchronous_commit=off" start >/dev/null \
-    || { tail -n 30 "$LOG_DIR/postgres.log" >&2; die "PostgreSQL did not start"; }
-  PG_STARTED=true
-  if ! "$ENV_DIR/bin/psql" -h 127.0.0.1 -p "$DB_PORT" -U tripventory -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname='tripventory'" | grep -q 1; then
-    "$ENV_DIR/bin/createdb" -h 127.0.0.1 -p "$DB_PORT" -U tripventory tripventory
-  fi
-  export DB_URL="jdbc:postgresql://127.0.0.1:$DB_PORT/tripventory"
-  export DB_USERNAME="tripventory"
-  export DB_PASSWORD="demo-local-only"
+  if $FRESH; then rm -f "$HOME_DIR"/geonames-*.done; local_postgis_start --fresh; else local_postgis_start; fi
 fi
 
-# ---------------------------------------------------------------- build (Gradle skips what is up to date)
-say "Building the backend and the web UI (the first build downloads dependencies and takes several minutes)"
-./gradlew --console=plain -q :backend:bootJar :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
-
-BACKEND_JAR="$(find "$ROOT_DIR/backend/build/libs" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' | head -n 1)"
+# ---------------------------------------------------------------- build (skipped when inputs & outputs are unchanged)
+BACKEND_CLASSPATH_ARGFILE="$ROOT_DIR/backend/build/local-demo/classpath.argfile"
 WEB_DIST_DIR="$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
-[[ -f "$BACKEND_JAR" ]] || die "Backend jar not found after the build."
+BUILD_STAMP_FILE="$HOME_DIR/build.stamp"
+
+hash_stdin() {
+  if have sha256sum; then sha256sum | awk '{print $1}'
+  else shasum -a 256 | awk '{print $1}'; fi
+}
+
+build_fingerprint() {
+  have git && git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
+  local paths=(backend shared composeApp gradle build.gradle.kts settings.gradle.kts gradle.properties)
+  {
+    printf 'java=%s\n' "${JAVA_HOME:-}"
+    printf 'head=%s\n' "$(git rev-parse HEAD 2>/dev/null || true)"
+    local status_out
+    status_out="$(git status --porcelain=v1 -uall -- "${paths[@]}" 2>/dev/null || true)"
+    printf 'status:\n%s\n' "$status_out"
+    if [[ -n "$status_out" ]]; then
+      while IFS= read -r line; do
+        local f="${line:3}"
+        # Handle renames ("old -> new") by checking the destination path.
+        f="${f##* -> }"
+        f="${f%\"}"; f="${f#\"}"
+        if [[ -f "$f" ]]; then
+          printf 'file=%s ' "$f"
+          hash_stdin < "$f"
+        fi
+      done <<< "$status_out"
+    fi
+  } | hash_stdin
+}
+
+CURRENT_FINGERPRINT=""
+NEED_BUILD=true
+if ! $REBUILD && [[ -f "$BACKEND_CLASSPATH_ARGFILE" && -f "$WEB_DIST_DIR/index.html" && -f "$BUILD_STAMP_FILE" ]]; then
+  if CURRENT_FINGERPRINT="$(build_fingerprint)" && [[ "$CURRENT_FINGERPRINT" == "$(cat "$BUILD_STAMP_FILE" 2>/dev/null || true)" ]]; then
+    NEED_BUILD=false
+  fi
+fi
+
+if ! $NEED_BUILD; then
+  # The argfile holds absolute classpath entries (class dirs, Gradle-cache jars); rebuild if any is gone.
+  while IFS= read -r entry; do
+    [[ -e "$entry" ]] || { NEED_BUILD=true; break; }
+  done < <(sed -n '2p' "$BACKEND_CLASSPATH_ARGFILE" | sed 's/^"//; s/"$//; s/\\\\/\\/g' | tr ':' '\n')
+fi
+
+if $NEED_BUILD; then
+  say "Building the backend and the web UI (first build takes a few minutes; subsequent runs are incremental)"
+  ./gradlew --console=plain -q -Ptripventory.webOnly=true \
+    :backend:writeLocalDemoClasspath :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+  if CURRENT_FINGERPRINT="$(build_fingerprint)"; then
+    printf '%s\n' "$CURRENT_FINGERPRINT" >"$BUILD_STAMP_FILE"
+  fi
+else
+  say "Build is up to date (skipping Gradle; pass --rebuild to force)"
+fi
+
+[[ -f "$BACKEND_CLASSPATH_ARGFILE" ]] || die "Backend classpath argfile not found at $BACKEND_CLASSPATH_ARGFILE."
 [[ -d "$WEB_DIST_DIR" ]] || die "Web distribution not found at $WEB_DIST_DIR."
 
+# ---------------------------------------------------------------- optional: GeoNames city list
+elapsed() { local t=$((SECONDS - $1)); printf '%dm%02ds' $((t / 60)) $((t % 60)); }
+if [[ -n "$CITIES" ]]; then
+  GN_DIR="$HOME_DIR/geonames"
+  NAMES_SUFFIX=""; if $CITY_NAMES; then NAMES_SUFFIX="-names"; fi
+  MARK="$HOME_DIR/geonames-$CITIES$NAMES_SUFFIX.done"
+  if [[ -f "$MARK" ]]; then
+    say "City list $CITIES already imported (delete $MARK or use --fresh to redo)"
+  else
+    mkdir -p "$GN_DIR"
+    fetch_gn() { # file
+      if [[ -s "$GN_DIR/$1" ]]; then echo "Using downloaded $1"; return; fi
+      echo "Downloading $1 from geonames.org ..."
+      curl -fL --retry 3 --progress-bar -o "$GN_DIR/$1.part" "https://download.geonames.org/export/dump/$1" && mv "$GN_DIR/$1.part" "$GN_DIR/$1"
+    }
+    say "Importing the GeoNames city list $CITIES (one-time; logs in .local/demo/logs/geonames-import.log)"
+    if [[ -s "$GN_DIR/$CITIES.zip" && -s "$GN_DIR/countryInfo.txt" ]]; then
+      echo "Using downloaded $CITIES.zip"
+    elif curl -fsI --connect-timeout 8 -m 20 "https://download.geonames.org/export/dump/countryInfo.txt" >/dev/null 2>&1; then
+      fetch_gn "$CITIES.zip"
+      fetch_gn countryInfo.txt
+    elif [[ "$CITIES" == "cities500" ]] && ! $CITY_NAMES; then
+      echo "download.geonames.org is not reachable; using the offline city list instead."
+      geonames_offline_prepare "$GN_DIR"
+    else
+      die "download.geonames.org is not reachable. Use the default --cities=cities500 (offline copy) or rerun with --no-cities."
+    fi
+    if $CITY_NAMES; then
+      fetch_gn alternateNamesV2.zip
+      ALT_ZIP="$GN_DIR/alternateNamesV2.zip"
+    else
+      # Canonical names only: an empty alternate-names file keeps the import to a minute or two.
+      ALT_ZIP="$GN_DIR/alternateNames-empty.zip"
+      if [[ ! -s "$ALT_ZIP" ]]; then
+        have zip || die "The 'zip' tool is needed for the quick city import (or pass --city-names to use the full alternate names)."
+        : >"$GN_DIR/alternateNamesV2.txt"
+        (cd "$GN_DIR" && rm -f alternateNames-empty.zip && zip -q alternateNames-empty.zip alternateNamesV2.txt)
+      fi
+    fi
+    java "@$BACKEND_CLASSPATH_ARGFILE" io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=geonames-import --spring.main.web-application-type=none \
+      --tripventory.geonames.import.enabled=true \
+      --tripventory.geonames.import.all-countries-path="$GN_DIR/$CITIES.zip" \
+      --tripventory.geonames.import.alternate-names-path="$ALT_ZIP" \
+      --tripventory.geonames.import.country-info-path="$GN_DIR/countryInfo.txt" >"$LOG_DIR/geonames-import.log" 2>&1 &
+    IMPORT_PID=$!
+    started=$SECONDS
+    while kill -0 "$IMPORT_PID" 2>/dev/null; do
+      sleep 5
+      printf '   [%s] %s\n' "$(elapsed "$started")" "$(tail -n 1 "$LOG_DIR/geonames-import.log" 2>/dev/null | cut -c1-110)"
+    done
+    if wait "$IMPORT_PID"; then
+      grep -i "GeoNames import completed" "$LOG_DIR/geonames-import.log" | tail -n 1 || true
+      : >"$MARK"
+    else
+      tail -n 40 "$LOG_DIR/geonames-import.log" >&2
+      die "The city import failed (log above). The demo still works without it: rerun without --cities."
+    fi
+  fi
+fi
+
 # ---------------------------------------------------------------- run
-wait_for() { # url name pid log
+wait_for() { # url name pid log  (also fails fast if the other process died)
   local i
-  for i in $(seq 1 360); do
+  for i in $(seq 1 900); do # 900 x 0.2 s = 3 minutes
     curl -fsS "$1" >/dev/null 2>&1 && return 0
     kill -0 "$3" 2>/dev/null || { tail -n 40 "$4" >&2; die "$2 stopped before it was ready (log above)."; }
-    sleep 0.5
+    if [[ -n "${5:-}" ]] && ! kill -0 "$5" 2>/dev/null; then tail -n 40 "$6" >&2; die "${7:-A process} stopped while waiting for $2 (log above)."; fi
+    sleep 0.2
   done
   tail -n 40 "$4" >&2
   die "$2 was not ready after 3 minutes (log above)."
 }
 
-say "Starting the backend (loading the demo history on first start)"
-SERVER_PORT="$BACKEND_PORT" java -jar "$BACKEND_JAR" --spring.profiles.active=local \
+say "Starting the backend and web server"
+SERVER_PORT="$BACKEND_PORT" java -XX:TieredStopAtLevel=1 "@$BACKEND_CLASSPATH_ARGFILE" \
+  io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=local \
   --tripventory.local.demo-data.enabled=true >"$LOG_DIR/backend.log" 2>&1 &
 BACKEND_PID=$!
-wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log"
 
-say "Starting the web server"
 jwebserver -b 127.0.0.1 -p "$WEB_PORT" -d "$WEB_DIST_DIR" -o none >"$LOG_DIR/web.log" 2>&1 &
 WEB_PID=$!
-wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log"
+
+# Each wait also watches the other process so a crash on either side is reported immediately.
+wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log" "$BACKEND_PID" "$LOG_DIR/backend.log" "Backend"
+wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log" "$WEB_PID" "$LOG_DIR/web.log" "Web server"
 
 FLIGHTS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/flights" | grep -o '"flightNumber"' | wc -l | tr -d ' ')"
 VISITS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/visits" | grep -o '"geoEntityId"' | wc -l | tr -d ' ')"

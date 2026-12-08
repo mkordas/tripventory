@@ -16,6 +16,7 @@ import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.FlightRouteInput
+import io.tripventory.shared.flight.FlightYear
 import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteMapBuilder
 import io.tripventory.shared.offline.OfflineOutbox
@@ -33,10 +34,12 @@ internal fun rememberFlightRouteMap(
     catalogue: AirportOfflineCatalogue,
     readCache: OfflineReadCache,
     outbox: OfflineOutbox,
-    refreshKey: Any? = null
+    refreshKey: Any? = null,
+    /** Draws only the flights that departed in this calendar year; null draws every year. */
+    year: Int? = null
 ): FlightRouteMap? {
     var routeMap by remember { mutableStateOf<FlightRouteMap?>(null) }
-    LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
+    LaunchedEffect(catalogue, readCache, outbox, refreshKey, year) {
         // One entry per IATA code; an active airport wins over a closed one that used the same code.
         val byIata = catalogue.all()
             .filter { it.iataCode.isNotBlank() }
@@ -49,11 +52,17 @@ internal fun rememberFlightRouteMap(
             runCatching { iata to GeoCoordinate(lat, lon) }.getOrNull()
         }.toMap()
         val synced = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
-            .map { FlightRouteInput(it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata) }
+            .map {
+                val departure = it.actualDeparture ?: it.flight.scheduledDeparture
+                FlightRouteInput(
+                    it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata,
+                    FlightYear.ofLocal(departure.localDateTime)
+                )
+            }
         val queued = outbox.pending().filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
             .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
-            .map { f: ManualFlightDto -> FlightRouteInput(f.status, f.originIata, f.destinationIata) }
-        routeMap = FlightRouteMapBuilder.build(synced + queued, labelOf = { labels[it] }) { coordinates[it] }
+            .map { f: ManualFlightDto -> FlightRouteInput(f.status, f.originIata, f.destinationIata, null, FlightYear.ofLocal(f.departure.localDateTime)) }
+        routeMap = FlightRouteMapBuilder.build(synced + queued, labelOf = { labels[it] }, year = year) { coordinates[it] }
     }
     return routeMap
 }

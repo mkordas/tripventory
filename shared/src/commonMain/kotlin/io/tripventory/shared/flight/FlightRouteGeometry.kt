@@ -90,7 +90,14 @@ object FlightRouteGeometry {
 enum class FlightRouteStyle { UNCONFIRMED, PLANNED, COMPLETED } // draw order: later entries are drawn on top
 
 /** A flight reduced to what the map needs. For a diverted flight the line goes to [actualDestinationIata] when known. */
-data class FlightRouteInput(val status: String, val originIata: String, val destinationIata: String, val actualDestinationIata: String? = null)
+data class FlightRouteInput(
+    val status: String,
+    val originIata: String,
+    val destinationIata: String,
+    val actualDestinationIata: String? = null,
+    /** Calendar year of the departure (see [FlightYear]); null when unknown, which only a map of all years still draws. */
+    val departureYear: Int? = null
+)
 
 data class FlightRoute(
     val originIata: String,
@@ -111,15 +118,18 @@ data class FlightRouteMap(
 )
 
 object FlightRouteMapBuilder {
+    /** Builds the map of [flights]; with a [year], only flights that departed in that calendar year are drawn or counted. */
     fun build(
         flights: List<FlightRouteInput>,
         labelOf: (String) -> String? = { null },
+        year: Int? = null,
         coordinateOf: (String) -> GeoCoordinate?
     ): FlightRouteMap {
         data class Key(val a: String, val b: String, val style: FlightRouteStyle)
         val counts = linkedMapOf<Key, Pair<Pair<String, String>, Int>>()
         var unplottable = 0
         for (flight in flights) {
+            if (year != null && flight.departureYear != year) continue
             val style = when (flight.status) {
                 "COMPLETED", "DIVERTED" -> FlightRouteStyle.COMPLETED
                 "PLANNED" -> FlightRouteStyle.PLANNED

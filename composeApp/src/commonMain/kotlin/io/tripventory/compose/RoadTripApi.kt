@@ -36,6 +36,8 @@ interface RoadTripApi {
     suspend fun appendPoints(tripId: String, points: List<RoadTripTrackPointRequestDto>): TrackAppendResultDto
     suspend fun stopRecording(tripId: String): RoadTripDto
     suspend fun list(): List<RoadTripDto>
+    /** One trip with its GPS track points (for the map). */
+    suspend fun get(tripId: String): RoadTripDto
     suspend fun delete(tripId: String)
 }
 
@@ -76,6 +78,10 @@ class KtorRoadTripApi(
     }
 
     override suspend fun list(): List<RoadTripDto> = call { token -> http.get("$baseUrl/api/v1/road-trips") { auth(token) }.body() }
+
+    override suspend fun get(tripId: String): RoadTripDto = call { token ->
+        http.get("$baseUrl/api/v1/road-trips/$tripId") { auth(token); parameter("includePoints", true) }.body()
+    }
 
     override suspend fun delete(tripId: String) = call { token ->
         http.delete("$baseUrl/api/v1/road-trips/$tripId") { auth(token) }

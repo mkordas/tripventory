@@ -78,6 +78,9 @@ class UiStrings(val language: UiLanguage) {
         else -> month.toString()
     }
 
+    /** The full month name, for places with room (a tile value); the chart keeps the short one. */
+    fun monthName(month: Int): String = if (month in 1..12) text("month.long.$month") else month.toString()
+
     fun decimal(value: Double, decimals: Int = 1): String {
         val safeDecimals = decimals.coerceIn(0, 3)
         val scale = when (safeDecimals) { 0 -> 1L; 1 -> 10L; 2 -> 100L; else -> 1000L }
@@ -168,6 +171,22 @@ class UiStrings(val language: UiLanguage) {
 
         val requiredKeys: Set<String>
             get() = packFor(DEFAULT_LANGUAGE_CODE).keys
+
+        fun csvIssue(strings: UiStrings, issue: io.tripventory.shared.api.CsvImportIssueDto): String = when (issue.code) {
+            "DUPLICATE_IN_FILE" -> {
+                val ref = issue.relatedRowNumbers.firstOrNull()?.toString()
+                    ?: issue.message.substringAfterLast(' ').trimEnd('.')
+                strings.text(UiText.CSV_DUPLICATE, ref)
+            }
+            "TIMELINE_OVERLAP" -> when {
+                issue.relatedRowNumbers.isNotEmpty() && issue.relatedActivityId != null ->
+                    strings.text(UiText.CSV_OVERLAP_ROWS_AND_TIMELINE, issue.relatedRowNumbers.joinToString(", "))
+                issue.relatedRowNumbers.isNotEmpty() ->
+                    strings.text(UiText.CSV_OVERLAP_ROWS, issue.relatedRowNumbers.joinToString(", "))
+                else -> strings.text(UiText.CSV_OVERLAP)
+            }
+            else -> csvIssue(strings, issue.code, issue.message)
+        }
 
         fun csvIssue(strings: UiStrings, code: String, fallbackMessage: String): String = when (code) {
             "MISSING_FLIGHT_NUMBER" -> strings.text(UiText.CSV_MISSING_FLIGHT)
