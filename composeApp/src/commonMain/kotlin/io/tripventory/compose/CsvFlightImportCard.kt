@@ -58,7 +58,13 @@ private sealed interface CsvRetryAction {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
+internal fun CsvFlightImportCard(
+    api: TravelDataApi,
+    accountNamespace: String,
+    flightApi: FlightApi? = null,
+    onOpenFlight: ((String) -> Unit)? = null,
+    onFlightChanged: (() -> Unit)? = null
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
@@ -73,6 +79,17 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
     var visibleLimit by remember(accountNamespace) { mutableStateOf(CSV_PAGE_SIZE) }
     var selectedRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
     var focusedRow by remember(accountNamespace) { mutableStateOf<Int?>(null) }
+    var showQualityInbox by remember(accountNamespace) { mutableStateOf(false) }
+    var qualityInboxRefreshKey by remember(accountNamespace) { mutableStateOf(0) }
+
+    fun openQualityInboxIfIssuesPresent() {
+        val fApi = flightApi ?: return
+        qualityInboxRefreshKey++
+        scope.launch {
+            runCatching { fApi.flightQualityInbox(status = io.tripventory.shared.domain.FlightQualityIssueStatus.OPEN.name) }
+                .onSuccess { if (it.openCount > 0) showQualityInbox = true }
+        }
+    }
 
     LaunchedEffect(strings.language.code) {
         message = null
@@ -148,13 +165,28 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
         retryAction = null
         scope.launch {
             runCatching { api.commitFlightCsv(batchId) }
-                .onSuccess { applyPreviewUpdate(it, strings.text(UiText.IMPORT_COMMITTED)) }
+                .onSuccess {
+                    applyPreviewUpdate(it, strings.text(UiText.IMPORT_COMMITTED))
+                    onFlightChanged?.invoke()
+                    openQualityInboxIfIssuesPresent()
+                }
                 .onFailure {
                     errorMessage = strings.text(UiText.IMPORT_FAILED)
                     retryAction = CsvRetryAction.Commit(batchId)
                 }
             busy = false
         }
+    }
+
+    if (showQualityInbox && flightApi != null) {
+        FlightQualityInboxDialog(
+            api = flightApi,
+            refreshKey = qualityInboxRefreshKey,
+            strings = strings,
+            onDismissDialog = { showQualityInbox = false },
+            onOpenFlight = onOpenFlight,
+            onFlightChanged = onFlightChanged
+        )
     }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
@@ -185,6 +217,9 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
                                     selectedRows = emptySet()
                                     focusedRow = it.rows.firstOrNull()?.rowNumber
                                     applyPreviewUpdate(it, strings.text(UiText.PREVIEW_CREATED))
+                                    if (it.rows.any { row -> row.state == "INVALID" }) {
+                                        openQualityInboxIfIssuesPresent()
+                                    }
                                 }
                                 .onFailure { errorMessage = strings.text(UiText.PREVIEW_FAILED) }
                             busy = false
@@ -193,6 +228,16 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
                     enabled = !busy && csvText.isNotBlank(),
                     modifier = Modifier.weight(1f).testTag("flight-csv-preview")
                 ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiText.PREVIEW_CSV)) }
+                if (preview != null && flightApi != null) {
+                    OutlinedButton(
+                        onClick = {
+                            qualityInboxRefreshKey++
+                            showQualityInbox = true
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.testTag("flight-csv-open-quality-inbox")
+                    ) { Text(strings.text(UiText.QUALITY_INBOX_TITLE)) }
+                }
                 if (preview != null) {
                     OutlinedButton(
                         onClick = {

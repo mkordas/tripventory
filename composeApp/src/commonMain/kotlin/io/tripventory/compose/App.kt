@@ -510,15 +510,6 @@ fun App(
                         FlightCandidateCard(option, state.phase == FlightSearchPhase.SELECTING, strings) { controller.addFlight(option) }
                     }
                 }
-                item {
-                    FlightQualityInboxCard(
-                        api = activeFlightApi,
-                        refreshKey = state.savedFlights.size + pendingMutations.size,
-                        strings = strings,
-                        onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                        onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
-                    )
-                }
                 if (state.savedFlights.isNotEmpty()) {
                     val countryOf = { iata: String -> airportsByIata[iata]?.countryName }
                     val shown = flightFilter.apply(state.savedFlights, countryOf)
@@ -548,6 +539,8 @@ fun App(
                             onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
+                            flightApi = activeFlightApi,
+                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
                             section = (route as? AppRoute.Places)?.section,
                             onSectionChanged = { navigate(AppRoute.Places(it)) }
                         ) { controller.refreshPendingMutations() }

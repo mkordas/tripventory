@@ -64,6 +64,8 @@ fun TravelDataPanel(
     onOpenRoadTrips: (() -> Unit)? = null,
     onOpenFlights: (() -> Unit)? = null,
     onOpenFlight: ((String) -> Unit)? = null,
+    flightApi: FlightApi? = null,
+    onFlightChanged: (() -> Unit)? = null,
     /** Address of the shown section (`countries`, `visits`, `collections`, `import`); null means the first. */
     section: String? = null,
     onSectionChanged: ((String) -> Unit)? = null,
@@ -125,7 +127,13 @@ fun TravelDataPanel(
                             ) { refreshOfflineQueue() }
                             PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, refreshOfflineQueue)
                             PlacesSection.COLLECTIONS -> CollectionsCard(api, accountNamespace, section == selectedSection)
-                            PlacesSection.IMPORT -> CsvFlightImportCard(api, accountNamespace)
+                            PlacesSection.IMPORT -> CsvFlightImportCard(
+                                api = api,
+                                accountNamespace = accountNamespace,
+                                flightApi = flightApi,
+                                onOpenFlight = onOpenFlight,
+                                onFlightChanged = onFlightChanged
+                            )
                         }
                     }
                 }
