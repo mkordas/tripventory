@@ -4,7 +4,7 @@
 #   scripts/run-local-demo.sh            build (when inputs changed) and start everything, print the link
 #   scripts/run-local-demo.sh --fresh    throw the demo database away and start from scratch
 #   scripts/run-local-demo.sh --rebuild  force Gradle to run even when build inputs appear unchanged
-#   scripts/run-local-demo.sh --clean    stop a leftover demo database, delete .local/demo and the demo build outputs, then exit
+#   scripts/run-local-demo.sh --clean    delete backend/build (stale build output) and exit
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
@@ -35,14 +35,9 @@ for arg in "$@"; do
 done
 
 if $CLEAN; then
-  DEMO_HOME="$ROOT_DIR/.local/demo"
-  if [[ -f "$DEMO_HOME/pgdata/postmaster.pid" && -x "$DEMO_HOME/env/bin/pg_ctl" ]]; then
-    echo "Stopping the leftover demo database"
-    "$DEMO_HOME/env/bin/pg_ctl" -D "$DEMO_HOME/pgdata" -m fast stop >/dev/null 2>&1 || true
-  fi
-  echo "Removing $DEMO_HOME and the demo build outputs"
-  rm -rf "$DEMO_HOME" "$ROOT_DIR/backend/build/local-demo" "$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
-  echo "Clean. The next run re-provisions everything (first run is slow); Gradle caches in ~/.gradle are untouched."
+  echo "Removing backend/build (stale classpath argfile and compiled output)"
+  rm -rf "$ROOT_DIR/backend/build"
+  echo "Clean. The next run rebuilds the backend."
   exit 0
 fi
 
