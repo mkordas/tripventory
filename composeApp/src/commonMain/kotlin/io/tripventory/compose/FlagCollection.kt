@@ -41,6 +41,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.runtime.key
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,13 +53,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,7 +83,7 @@ internal fun rarestFirst(countries: List<OverviewStatsCountryDto>): List<Overvie
 
 /**
  * The visited countries as a collectible flag shelf, rarest first. The rarity legend toggles tiers on and off (several at once) to filter the shelf. On the web,
- * hovering a flag names the country; everywhere, touching it (long-press shows the same name) opens a card with the facts.
+ * hovering a flag names the country in a line under the shelf; touching it opens a card with the facts.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -101,6 +97,7 @@ internal fun FlagCollection(
     val strings = LocalUiStrings.current
     val sorted = remember(countries) { rarestFirst(countries).map { it to it.toCountryItem() } }
     var expanded by remember { mutableStateOf(false) }
+    var hoveredId by remember(countries) { mutableStateOf<String?>(null) }
     var selectedId by remember(countries) { mutableStateOf<String?>(null) }
     // Tiers switched on in the legend (owned by the Overview, which also narrows the map); none switched on shows every flag.
     val filtered = if (activeTiers.isEmpty()) sorted else sorted.filter { CountryRarity.of(it.first.annualVisitors) in activeTiers }
@@ -136,9 +133,19 @@ internal fun FlagCollection(
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("overview-stats-flags")) {
             shown.forEachIndexed { index, (dto, item) ->
-                FlagChip(dto, item, index, open = item.geoEntityId == selectedId, onOpen = { selectedId = if (selectedId == item.geoEntityId) null else item.geoEntityId })
+                FlagChip(dto, item, index, open = item.geoEntityId == selectedId, onOpen = { selectedId = if (selectedId == item.geoEntityId) null else item.geoEntityId },
+                    onHover = { on -> hoveredId = if (on) item.geoEntityId else if (hoveredId == item.geoEntityId) null else hoveredId })
             }
         }
+        // Hovering a flag names the country here; a floating tooltip layer crashed the web build, so the name lives in the page.
+        val hovered = sorted.firstOrNull { it.second.geoEntityId == hoveredId }?.first
+        Text(
+            text = hovered?.let { dto ->
+                listOfNotNull(dto.name, CountryRarity.of(dto.annualVisitors)?.let { strings.text(it.labelKey()) }, strings.visitorsLine(dto.annualVisitors)).joinToString(" · ")
+            } ?: "",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 20.dp).testTag("overview-flag-hover-name")
+        )
         if (filtered.size > COLLAPSED_FLAG_COUNT) {
             TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("overview-flags-toggle")) {
                 Text(if (expanded) strings.text(UiText.OVERVIEW_FLAGS_SHOW_LESS) else strings.text(UiText.OVERVIEW_FLAGS_SHOW_ALL, filtered.size))
@@ -147,12 +154,10 @@ internal fun FlagCollection(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: Int, open: Boolean, onOpen: () -> Unit) {
+private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: Int, open: Boolean, onOpen: () -> Unit, onHover: (Boolean) -> Unit) {
     val strings = LocalUiStrings.current
     val rarity = CountryRarity.of(dto.annualVisitors)
-    val tooltip = listOfNotNull(dto.name, rarity?.let { strings.text(it.labelKey()) }, strings.visitorsLine(dto.annualVisitors)).joinToString(" · ")
     // Flags pop in one after another (capped, so a long shelf does not crawl) and lift when hovered or pressed.
     val entrance = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -163,27 +168,16 @@ private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: 
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
     val lift by animateFloatAsState(if (pressed) 0.94f else if (hovered || open) 1.12f else 1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium))
-    val tooltipState = rememberTooltipState()
-    LaunchedEffect(open) { if (open) tooltipState.dismiss() }
-    Box {
-        TooltipBox(
-            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-            tooltip = { PlainTooltip { Text(tooltip) } },
-            state = tooltipState,
-            // While the card is open the hover tooltip must not compete with it (two overlapping popups froze the page).
-            enableUserInput = !open
-        ) {
-            Box(
-                Modifier.size(width = 44.dp, height = 34.dp)
-                    .graphicsLayer { scaleX = entrance.value * lift; scaleY = entrance.value * lift; alpha = entrance.value.coerceIn(0f, 1f) }
-                    .clip(RoundedCornerShape(6.dp))
-                    .semantics { role = Role.Button }
-                    .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
-                    .testTag("overview-flag-${item.isoAlpha2 ?: item.mapKey}"),
-                contentAlignment = Alignment.Center
-            ) { CountryFlag(item, Modifier.size(width = 40.dp, height = 28.dp)) }
-        }
-    }
+    LaunchedEffect(hovered) { onHover(hovered) }
+    Box(
+        Modifier.size(width = 44.dp, height = 34.dp)
+            .graphicsLayer { scaleX = entrance.value * lift; scaleY = entrance.value * lift; alpha = entrance.value.coerceIn(0f, 1f) }
+            .clip(RoundedCornerShape(6.dp))
+            .semantics { role = Role.Button }
+            .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
+            .testTag("overview-flag-${item.isoAlpha2 ?: item.mapKey}"),
+        contentAlignment = Alignment.Center
+    ) { CountryFlag(item, Modifier.size(width = 40.dp, height = 28.dp)) }
 }
 
 /** The small card that blooms above a flag: name, codes, political status, yearly visitors counting up and the rarity meter. */
