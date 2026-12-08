@@ -16,9 +16,10 @@ object FlightQualityInboxLogic {
         else -> ruleId
     }
 
-    fun localizedDetail(strings: UiStrings, issue: FlightQualityIssueDto): String {
-        val args = issue.detailArgs
-        return when (issue.detailCode) {
+    fun localizedDetail(strings: UiStrings, issue: FlightQualityIssueDto): String =
+        localizedDetail(strings, issue.detailCode, issue.detailArgs)
+
+    fun localizedDetail(strings: UiStrings, detailCode: String, args: List<String>): String = when (detailCode) {
             FlightQualityDetailCode.AIRPORT_MISSING_COORDINATES ->
                 strings.text(UiText.QUALITY_INBOX_DETAIL_AIRPORT_MISSING_COORDINATES, args.getOrElse(0) { "?" })
             FlightQualityDetailCode.AIRPORT_MISSING_IATA ->
@@ -66,9 +67,8 @@ object FlightQualityInboxLogic {
                 strings.text(UiText.QUALITY_INBOX_DETAIL_CSV_INVALID_TIME_ZONE, args.getOrElse(0) { "?" })
             FlightQualityDetailCode.UNCONFIRMED_CSV_FLIGHT ->
                 strings.text(UiText.QUALITY_INBOX_DETAIL_UNCONFIRMED_CSV_FLIGHT, args.getOrElse(0) { "?" })
-            else -> issue.detailCode
+            else -> detailCode
         }
-    }
 
     fun localizedProposal(strings: UiStrings, proposal: FlightQualityProposedCorrectionDto): String {
         val summary = when (proposal.summaryCode) {

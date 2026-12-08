@@ -3,6 +3,12 @@ package io.tripventory.shared.flight
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.api.ManualFlightMomentDto
+import io.tripventory.shared.domain.EvaluatedFlightQualityIssue
+import io.tripventory.shared.domain.FlightQualityFlightInput
+import io.tripventory.shared.domain.FlightQualityRuleEvaluator
+import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.shared.domain.QualityAirportSnapshot
+import io.tripventory.shared.domain.QualityMomentSnapshot
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
@@ -49,7 +55,9 @@ sealed interface ManualFlightPlan {
     data class Ready(
         val flight: ManualFlightDto,
         val departure: Instant,
-        val arrival: Instant
+        val arrival: Instant,
+        /** Non-blocking deterministic quality warnings shared with the Flight Data Quality Inbox (TV-040), evaluated offline. */
+        val qualityWarnings: List<EvaluatedFlightQualityIssue> = emptyList()
     ) : ManualFlightPlan
 
     data class Invalid(val problems: List<ManualFlightProblem>) : ManualFlightPlan
@@ -59,6 +67,9 @@ sealed interface ManualFlightPlan {
  * Pure, offline validation of a manually entered flight. It mirrors the server rules (the server stays the authority):
  * airport zones come from the catalogue, ambiguous or missing local times are reported instead of guessed, nothing is
  * shifted, and the status is derived from [now]: landed already = COMPLETED, otherwise PLANNED.
+ *
+ * Also runs [FlightQualityRuleEvaluator] offline so travelers get immediate, consistent feedback on impossible
+ * durations, implausible speeds, ambiguous zones, and incomplete airport metadata before saving.
  */
 object ManualFlightPlanner {
     private val flightNumberPattern = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
@@ -82,18 +93,46 @@ object ManualFlightPlanner {
         }
         if (problems.isNotEmpty() || departure == null || arrival == null) return ManualFlightPlan.Invalid(problems)
 
+        val originAirport = draft.origin!!
+        val destinationAirport = draft.destination!!
+        val status = if (arrival.instant <= now) "COMPLETED" else "PLANNED"
         val flight = ManualFlightDto(
             flightNumber = number,
-            originIata = draft.origin!!.iataCode,
-            destinationIata = draft.destination!!.iataCode,
+            originIata = originAirport.iataCode,
+            destinationIata = destinationAirport.iataCode,
             departure = ManualFlightMomentDto(departure.local, departure.explicitOffset),
             arrival = ManualFlightMomentDto(arrival.local, arrival.explicitOffset),
-            status = if (arrival.instant <= now) "COMPLETED" else "PLANNED"
+            status = status
         )
-        return ManualFlightPlan.Ready(flight, departure.instant, arrival.instant)
+        val qualityWarnings = FlightQualityRuleEvaluator.evaluateFlight(
+            input = FlightQualityFlightInput(
+                flightId = "draft",
+                flightNumber = number,
+                status = status,
+                origin = originAirport.toQualitySnapshot(),
+                destination = destinationAirport.toQualitySnapshot(),
+                scheduledDeparture = QualityMomentSnapshot(departure.local, departure.zoneId, departure.resolvedOffset, departure.instant.toEpochMilliseconds()),
+                scheduledArrival = QualityMomentSnapshot(arrival.local, arrival.zoneId, arrival.resolvedOffset, arrival.instant.toEpochMilliseconds())
+            ),
+            nowEpochMillis = now.toEpochMilliseconds()
+        )
+        return ManualFlightPlan.Ready(flight, departure.instant, arrival.instant, qualityWarnings)
     }
 
-    private class Resolved(val local: String, val instant: Instant, val explicitOffset: String?)
+    private fun AirportSnapshotEntryDto.toQualitySnapshot() = QualityAirportSnapshot(
+        iataCode = iataCode,
+        timeZoneId = timeZoneId,
+        coordinates = if (latitude != null && longitude != null) GeoCoordinate(latitude, longitude) else null,
+        lifecycleStatus = lifecycleStatus
+    )
+
+    private class Resolved(
+        val local: String,
+        val instant: Instant,
+        val zoneId: String,
+        val resolvedOffset: String,
+        val explicitOffset: String?
+    )
 
     private fun resolve(
         text: String,
@@ -102,8 +141,9 @@ object ManualFlightPlanner {
         end: FlightEnd,
         problems: MutableList<ManualFlightProblem>
     ): Resolved? {
-        val zone = airport.timeZoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() }
-        if (zone == null) { problems += ManualFlightProblem.ZoneUnknown(end); return null }
+        val zoneId = airport.timeZoneId
+        val zone = zoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() }
+        if (zone == null || zoneId == null) { problems += ManualFlightProblem.ZoneUnknown(end); return null }
         val local = runCatching { LocalDateTime.parse(text.trim()) }.getOrNull()
         if (local == null) { problems += ManualFlightProblem.TimeFormat(end); return null }
         val canonical = local.toString() // ISO local time, as the server parses it
@@ -113,11 +153,14 @@ object ManualFlightPlanner {
             runCatching { UtcOffset.parse(it.trim()) }.getOrNull() ?: run { problems += ManualFlightProblem.OffsetInvalid(end); return null }
         }
         return when {
-            chosen != null && chosen in validOffsets -> Resolved(canonical, local.toInstant(chosen), chosen.toString())
+            chosen != null && chosen in validOffsets -> Resolved(canonical, local.toInstant(chosen), zoneId, chosen.toString(), chosen.toString())
             chosen != null -> { problems += ManualFlightProblem.OffsetInvalid(end); null }
             validOffsets.isEmpty() -> { problems += ManualFlightProblem.TimeDoesNotExist(end); null }
             validOffsets.size > 1 -> { problems += ManualFlightProblem.TimeAmbiguous(end, validOffsets.map { it.toString() }); null }
-            else -> Resolved(canonical, local.toInstant(validOffsets.single()), null)
+            else -> {
+                val single = validOffsets.single()
+                Resolved(canonical, local.toInstant(single), zoneId, single.toString(), null)
+            }
         }
     }
 

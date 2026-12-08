@@ -103,4 +103,28 @@ class ManualFlightPlannerTest {
     fun `seconds in the typed time are accepted and kept`() {
         assertEquals("2026-06-10T06:30:15", ready(draft(dep = "2026-06-10T06:30:15")).flight.departure.localDateTime)
     }
+
+    @Test
+    fun `offline manual flight planning surfaces shared quality warnings for impossible duration, supersonic speed and missing coordinates`() {
+        val krkWithCoords = krk.copy(latitude = 50.0777, longitude = 19.7848)
+        val fraWithCoords = fra.copy(latitude = 50.0379, longitude = 8.5622)
+        val jfkWithCoords = jfk.copy(latitude = 40.6413, longitude = -73.7781)
+
+        val clean = ready(draft(origin = krkWithCoords, destination = fraWithCoords))
+        assertTrue(clean.qualityWarnings.isEmpty())
+
+        // 5-minute flight -> IMPOSSIBLE_DURATION (DURATION_TOO_SHORT)
+        val tooShort = ready(draft(origin = krkWithCoords, destination = fraWithCoords, dep = "2026-06-10T06:30", arr = "2026-06-10T06:35"))
+        assertEquals(listOf(io.tripventory.shared.domain.FlightQualityRuleId.IMPOSSIBLE_DURATION), tooShort.qualityWarnings.map { it.ruleId })
+        assertEquals(io.tripventory.shared.domain.FlightQualityDetailCode.DURATION_TOO_SHORT, tooShort.qualityWarnings.single().detailCode)
+
+        // KRK -> JFK (~6,900 km) in 1 hour -> IMPOSSIBLE_DURATION (SPEED_IMPLAUSIBLE)
+        val supersonic = ready(draft(origin = krkWithCoords, destination = jfkWithCoords, dep = "2026-06-10T10:00", arr = "2026-06-10T05:00"))
+        assertEquals(listOf(io.tripventory.shared.domain.FlightQualityRuleId.IMPOSSIBLE_DURATION), supersonic.qualityWarnings.map { it.ruleId })
+        assertEquals(io.tripventory.shared.domain.FlightQualityDetailCode.SPEED_IMPLAUSIBLE, supersonic.qualityWarnings.single().detailCode)
+
+        // Airport missing coordinates -> MISSING_AIRPORT
+        val missingCoords = ready(draft(origin = krk, destination = fraWithCoords))
+        assertEquals(listOf(io.tripventory.shared.domain.FlightQualityRuleId.MISSING_AIRPORT), missingCoords.qualityWarnings.map { it.ruleId })
+    }
 }

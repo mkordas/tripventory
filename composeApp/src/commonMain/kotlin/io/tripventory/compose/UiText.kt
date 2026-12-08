@@ -690,4 +690,8 @@ object UiText {
     const val QUALITY_INBOX_DISMISSED_NOTICE = "quality_inbox.dismissed_notice"
     const val QUALITY_INBOX_REOPENED_NOTICE = "quality_inbox.reopened_notice"
     const val QUALITY_INBOX_LOAD_FAILED = "quality_inbox.load_failed"
+    const val QUALITY_INBOX_REVIEW = "quality_inbox.review"
+    const val QUALITY_INBOX_CONFIRM_ALL = "quality_inbox.confirm_all"
+    const val QUALITY_INBOX_ALL_CLEAR = "quality_inbox.all_clear"
+    const val QUALITY_INBOX_MANUAL_WARNING_TITLE = "quality_inbox.manual_warning_title"
 }

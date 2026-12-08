@@ -81,13 +81,17 @@ internal fun CsvFlightImportCard(
     var focusedRow by remember(accountNamespace) { mutableStateOf<Int?>(null) }
     var showQualityInbox by remember(accountNamespace) { mutableStateOf(false) }
     var qualityInboxRefreshKey by remember(accountNamespace) { mutableStateOf(0) }
+    var openQualityCount by remember(accountNamespace) { mutableStateOf(0) }
 
     fun openQualityInboxIfIssuesPresent() {
         val fApi = flightApi ?: return
         qualityInboxRefreshKey++
         scope.launch {
             runCatching { fApi.flightQualityInbox(status = io.tripventory.shared.domain.FlightQualityIssueStatus.OPEN.name) }
-                .onSuccess { if (it.openCount > 0) showQualityInbox = true }
+                .onSuccess {
+                    openQualityCount = it.openCount
+                    if (it.openCount > 0) showQualityInbox = true
+                }
         }
     }
 
@@ -185,7 +189,8 @@ internal fun CsvFlightImportCard(
             strings = strings,
             onDismissDialog = { showQualityInbox = false },
             onOpenFlight = onOpenFlight,
-            onFlightChanged = onFlightChanged
+            onFlightChanged = onFlightChanged,
+            onOpenCountChanged = { openQualityCount = it }
         )
     }
 
@@ -228,16 +233,6 @@ internal fun CsvFlightImportCard(
                     enabled = !busy && csvText.isNotBlank(),
                     modifier = Modifier.weight(1f).testTag("flight-csv-preview")
                 ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiText.PREVIEW_CSV)) }
-                if (preview != null && flightApi != null) {
-                    OutlinedButton(
-                        onClick = {
-                            qualityInboxRefreshKey++
-                            showQualityInbox = true
-                        },
-                        enabled = !busy,
-                        modifier = Modifier.testTag("flight-csv-open-quality-inbox")
-                    ) { Text(strings.text(UiText.QUALITY_INBOX_TITLE)) }
-                }
                 if (preview != null) {
                     OutlinedButton(
                         onClick = {
@@ -256,6 +251,17 @@ internal fun CsvFlightImportCard(
                         modifier = Modifier.testTag("flight-csv-new")
                     ) { Text(strings.text(UiText.CSV_NEW_IMPORT)) }
                 }
+            }
+
+            if (flightApi != null) {
+                FlightQualityCompactBanner(
+                    openCount = openQualityCount,
+                    strings = strings,
+                    onReview = {
+                        qualityInboxRefreshKey++
+                        showQualityInbox = true
+                    }
+                )
             }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
