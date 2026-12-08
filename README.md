@@ -283,3 +283,7 @@ This working environment has JDK 21 and some local static-check tooling, but it 
 The past-trip form is a travel-log entry tool, not a route planner. Search and add canonical cities in the order actually visited. Search matches names in every imported GeoNames language, while display names follow the device/browser locale. City search results show the linked country when the geography catalogue has that relationship. The saved trip returns its distinct country/territory list, and the Trips summary counts unique countries and dependent territories across saved city-based trips.
 
 For historical trips, the distance is an estimate calculated from the city coordinates with the Haversine formula. It is the great-circle distance between GeoNames populated-place points, not the actual road, ferry, cycling or walking distance. A missing coordinate leg is marked unavailable; the app never invents a value. GPS-recorded trips are different: they sum geodesic distances between ordered GPS samples. GPS country detection is not currently inferred.
+
+### Local demo: more cities
+
+`scripts/run-local-demo.sh --cities` imports the GeoNames city set (needs network access to geonames.org) so the Trips place search covers almost every city; `--city-names` also imports localized names. Imported cities may duplicate the few built-in demo cities.
