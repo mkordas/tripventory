@@ -7,12 +7,15 @@ import kotlin.test.assertNull
 class CountryRarityTest {
     @Test
     fun tiersStartAtTheirInclusiveBound() {
-        assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(0))
-        assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(24_999))
-        assertEquals(CountryRarity.EPIC, CountryRarity.of(25_000))
-        assertEquals(CountryRarity.RARE, CountryRarity.of(100_000))
-        assertEquals(CountryRarity.UNCOMMON, CountryRarity.of(500_000))
-        assertEquals(CountryRarity.COMMON, CountryRarity.of(3_000_000))
+        assertEquals(CountryRarity.MYTHIC, CountryRarity.of(0))
+        assertEquals(CountryRarity.MYTHIC, CountryRarity.of(9_999))
+        assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(10_000))
+        assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(49_999))
+        assertEquals(CountryRarity.EPIC, CountryRarity.of(50_000))
+        assertEquals(CountryRarity.EPIC, CountryRarity.of(300_000))
+        assertEquals(CountryRarity.RARE, CountryRarity.of(400_000))
+        assertEquals(CountryRarity.UNCOMMON, CountryRarity.of(1_500_000))
+        assertEquals(CountryRarity.COMMON, CountryRarity.of(6_000_000))
         assertEquals(CountryRarity.COMMON, CountryRarity.of(90_000_000))
     }
 
@@ -57,5 +60,22 @@ class CompactCountTest {
     @Test
     fun roundingNeverProducesAThousandThousands() {
         assertEquals(CompactCount.Scaled(1.0, "M"), CompactCount.scale(999_960))
+    }
+}
+
+class CountryStatusTest {
+    @Test
+    fun codesMapToStatusesInDisplayOrder() {
+        assertEquals(listOf(CountryStatus.UN_MEMBER), CountryStatus.of(listOf("ISO_3166_1_ENTITY", "SOVEREIGN_STATE", "UN_MEMBER_STATE")))
+        assertEquals(listOf(CountryStatus.UN_OBSERVER), CountryStatus.of(listOf("UN_OBSERVER_STATE", "SOVEREIGN_STATE")))
+        assertEquals(listOf(CountryStatus.DE_FACTO, CountryStatus.DISPUTED), CountryStatus.of(listOf("DISPUTED_AREA", "DE_FACTO_KOSOVO")))
+        assertEquals(listOf(CountryStatus.CROWN_DEPENDENCY, CountryStatus.DEPENDENT), CountryStatus.of(listOf("DEPENDENT_TERRITORY", "CROWN_DEPENDENCY")))
+        assertEquals(listOf(CountryStatus.UK_CONSTITUENT), CountryStatus.of(listOf("UK_CONSTITUENT_COUNTRY")))
+    }
+
+    @Test
+    fun unknownOrMissingCodesGiveNoStatus() {
+        assertEquals(emptyList(), CountryStatus.of(emptyList()))
+        assertEquals(emptyList(), CountryStatus.of(listOf("ISO_3166_1_ENTITY", "ISO_EXPANDED_BQ")))
     }
 }

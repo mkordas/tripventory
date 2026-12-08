@@ -16,9 +16,11 @@ import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.OverviewStatsCountryDto
 import io.tripventory.shared.domain.CompactCount
 import io.tripventory.shared.domain.CountryRarity
+import io.tripventory.shared.domain.CountryStatus
 
-/** The colour a rarity tier is drawn in, on flags, badges and tiles. Legendary is gold, then purple, blue, green and slate. */
+/** The colour a rarity tier is drawn in, on flags, badges and tiles. Mythic is magenta, Legendary gold, then purple, blue, green and slate. */
 internal fun CountryRarity.accent(): Color = when (this) {
+    CountryRarity.MYTHIC -> Color(0xFFE5389B)
     CountryRarity.LEGENDARY -> Color(0xFFF2A100)
     CountryRarity.EPIC -> Color(0xFF9B4DCA)
     CountryRarity.RARE -> Color(0xFF2F80ED)
@@ -27,6 +29,7 @@ internal fun CountryRarity.accent(): Color = when (this) {
 }
 
 internal fun CountryRarity.labelKey(): String = when (this) {
+    CountryRarity.MYTHIC -> UiText.OVERVIEW_RARITY_MYTHIC
     CountryRarity.LEGENDARY -> UiText.OVERVIEW_RARITY_LEGENDARY
     CountryRarity.EPIC -> UiText.OVERVIEW_RARITY_EPIC
     CountryRarity.RARE -> UiText.OVERVIEW_RARITY_RARE
@@ -47,6 +50,19 @@ internal fun UiStrings.compactVisitors(count: Long): String {
 }
 
 /** A country from the statistics list, in the shape the flag and the country card draw. */
+internal fun CountryStatus.labelKey(): String = when (this) {
+    CountryStatus.UN_MEMBER -> UiText.OVERVIEW_STATUS_UN_MEMBER
+    CountryStatus.UN_OBSERVER -> UiText.OVERVIEW_STATUS_UN_OBSERVER
+    CountryStatus.DE_FACTO -> UiText.OVERVIEW_STATUS_DE_FACTO
+    CountryStatus.UK_CONSTITUENT -> UiText.OVERVIEW_STATUS_UK_CONSTITUENT
+    CountryStatus.CROWN_DEPENDENCY -> UiText.OVERVIEW_STATUS_CROWN_DEPENDENCY
+    CountryStatus.ASSOCIATED_STATE -> UiText.OVERVIEW_STATUS_ASSOCIATED_STATE
+    CountryStatus.SPECIAL_ADMIN_REGION -> UiText.OVERVIEW_STATUS_SPECIAL_ADMIN
+    CountryStatus.DEPENDENT -> UiText.OVERVIEW_STATUS_DEPENDENT
+    CountryStatus.DISPUTED -> UiText.OVERVIEW_STATUS_DISPUTED
+    CountryStatus.SPECIAL_AREA -> UiText.OVERVIEW_STATUS_SPECIAL_AREA
+}
+
 internal fun OverviewStatsCountryDto.toCountryItem(): CountryItemDto = CountryItemDto(
     geoEntityId = geoEntityId ?: name,
     name = name,
@@ -56,7 +72,9 @@ internal fun OverviewStatsCountryDto.toCountryItem(): CountryItemDto = CountryIt
     flagAssetKey = flagAssetKey,
     visited = true,
     lastVisitedOn = lastVisitedOn,
-    annualVisitors = annualVisitors
+    annualVisitors = annualVisitors,
+    isoAlpha3 = isoAlpha3,
+    categoryCodes = categoryCodes
 )
 
 /** A small pill naming the rarity tier, tinted in the tier colour. */

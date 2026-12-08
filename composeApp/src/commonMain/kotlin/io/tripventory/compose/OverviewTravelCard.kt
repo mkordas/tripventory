@@ -124,13 +124,6 @@ internal fun OverviewTravelCard(
                     )
                 }
             }
-            if (current != null) {
-                WorldHero(current)
-                OverviewStatTiles(current)
-                // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
-                if (current.monthly.isNotEmpty() || current.flights == 0) OverviewMonthlyChart(current.monthly, year)
-                FlagCollection(current.countries)
-            }
             CountryMapPicker(
                 countries = mapCountries,
                 selectedCountryId = selectedId,
@@ -160,6 +153,13 @@ internal fun OverviewTravelCard(
                     ),
                     onClose = { selectedId = null }
                 )
+            }
+            if (current != null) {
+                WorldHero(current)
+                OverviewStatTiles(current)
+                // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
+                if (current.monthly.isNotEmpty() || current.flights == 0) OverviewMonthlyChart(current.monthly, year)
+                FlagCollection(current.countries)
             }
         }
     }

@@ -642,7 +642,10 @@ data class OverviewStatsCountryDto(
     val flagAssetKey: String? = null,
     /** Estimated international tourist arrivals per year; null when the catalogue has no estimate. */
     val annualVisitors: Long? = null,
-    val lastVisitedOn: String? = null
+    val lastVisitedOn: String? = null,
+    val isoAlpha3: String? = null,
+    /** Category codes of the country (UN member, de facto, dependent...), for the status labels on its popup. */
+    val categoryCodes: List<String> = emptyList()
 )
 
 /** One calendar month of the Overview chart; month is 1..12. All time sums the same month of every year. */

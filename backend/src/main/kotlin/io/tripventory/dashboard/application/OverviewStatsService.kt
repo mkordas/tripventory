@@ -20,7 +20,9 @@ data class OverviewStatsCountry(
     val mapKey: String? = null,
     val flagAssetKey: String? = null,
     val annualVisitors: Long? = null,
-    val lastVisitedOn: String? = null
+    val lastVisitedOn: String? = null,
+    val isoAlpha3: String? = null,
+    val categoryCodes: List<String> = emptyList()
 )
 
 data class OverviewStats(
@@ -110,7 +112,8 @@ class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries
             countries = CountryRarity.rarestFirst(visited, { it.annualVisitors }, { it.name }).map {
                 OverviewStatsCountry(
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
-                    flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors, lastVisitedOn = it.lastVisitedOn
+                    flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors, lastVisitedOn = it.lastVisitedOn,
+                    isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes
                 )
             },
             flights = selected.size,

@@ -1,5 +1,42 @@
 package io.tripventory.compose
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
+import io.tripventory.shared.domain.CountryStatus
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,7 +97,6 @@ internal fun FlagCollection(countries: List<OverviewStatsCountryDto>, modifier: 
     var selectedId by remember(countries) { mutableStateOf<String?>(null) }
     val shown = if (expanded) sorted else sorted.take(COLLAPSED_FLAG_COUNT)
     val tierCounts = remember(sorted) { sorted.groupingBy { CountryRarity.of(it.first.annualVisitors) }.eachCount() }
-    val selected = sorted.firstOrNull { it.second.geoEntityId == selectedId }?.second
 
     Column(modifier.fillMaxWidth().testTag("overview-flag-collection"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(strings.text(UiText.OVERVIEW_FLAGS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -78,8 +114,8 @@ internal fun FlagCollection(countries: List<OverviewStatsCountryDto>, modifier: 
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("overview-stats-flags")) {
-            shown.forEach { (dto, item) ->
-                FlagChip(dto, item, selected = item.geoEntityId == selectedId) { selectedId = if (selectedId == item.geoEntityId) null else item.geoEntityId }
+            shown.forEachIndexed { index, (dto, item) ->
+                FlagChip(dto, item, index, open = item.geoEntityId == selectedId, onOpen = { selectedId = item.geoEntityId }, onDismiss = { if (selectedId == item.geoEntityId) selectedId = null })
             }
         }
         if (sorted.size > COLLAPSED_FLAG_COUNT) {
@@ -87,33 +123,152 @@ internal fun FlagCollection(countries: List<OverviewStatsCountryDto>, modifier: 
                 Text(if (expanded) strings.text(UiText.OVERVIEW_FLAGS_SHOW_LESS) else strings.text(UiText.OVERVIEW_FLAGS_SHOW_ALL, sorted.size))
             }
         }
-        if (selected != null) CountryInfoCard(selected, CountryCardActions.None, onClose = { selectedId = null })
-        else Text(strings.text(UiText.OVERVIEW_FLAGS_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(strings.text(UiText.OVERVIEW_FLAGS_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(strings.text(UiText.OVERVIEW_RARITY_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, selected: Boolean, onClick: () -> Unit) {
+private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: Int, open: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit) {
     val strings = LocalUiStrings.current
     val rarity = CountryRarity.of(dto.annualVisitors)
-    val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
-    val shape = RoundedCornerShape(12.dp)
     val tooltip = listOfNotNull(dto.name, rarity?.let { strings.text(it.labelKey()) }, strings.visitorsLine(dto.annualVisitors)).joinToString(" · ")
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(tooltip) } },
-        state = rememberTooltipState()
-    ) {
-        Box(
-            Modifier.size(width = 48.dp, height = 40.dp).clip(shape)
-                .background(accent.copy(alpha = if (rarity == CountryRarity.LEGENDARY) 0.22f else 0.12f))
-                .border(if (selected) 3.dp else if (rarity == CountryRarity.LEGENDARY) 2.dp else 1.5.dp, if (selected) MaterialTheme.colorScheme.primary else accent.copy(alpha = 0.85f), shape)
-                .semantics { role = Role.Button }
-                .clickable(onClick = onClick)
-                .testTag("overview-flag-${item.isoAlpha2 ?: item.mapKey}"),
-            contentAlignment = Alignment.Center
-        ) { CountryFlag(item, Modifier.size(width = 28.dp, height = 20.dp)) }
+    // Flags pop in one after another (capped, so a long shelf does not crawl) and lift when hovered or pressed.
+    val entrance = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay((index.coerceAtMost(24) * 28).toLong())
+        entrance.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium))
+    }
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    val lift by animateFloatAsState(if (pressed) 0.94f else if (hovered || open) 1.12f else 1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium))
+    Box {
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+            tooltip = { PlainTooltip { Text(tooltip) } },
+            state = rememberTooltipState()
+        ) {
+            Box(
+                Modifier.size(width = 44.dp, height = 34.dp)
+                    .graphicsLayer { scaleX = entrance.value * lift; scaleY = entrance.value * lift; alpha = entrance.value.coerceIn(0f, 1f) }
+                    .clip(RoundedCornerShape(6.dp))
+                    .semantics { role = Role.Button }
+                    .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
+                    .testTag("overview-flag-${item.isoAlpha2 ?: item.mapKey}"),
+                contentAlignment = Alignment.Center
+            ) { CountryFlag(item, Modifier.size(width = 40.dp, height = 28.dp)) }
+        }
+        if (open) CountryPopup(dto, item, rarity, onDismiss)
+    }
+}
+
+/** The small card that blooms above a flag: name, codes, political status, yearly visitors counting up and the rarity meter. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rarity: CountryRarity?, onDismiss: () -> Unit) {
+    val strings = LocalUiStrings.current
+    val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
+    val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
+    val provider = remember(gap) {
+        object : PopupPositionProvider {
+            override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+                val x = (anchorBounds.center.x - popupContentSize.width / 2).coerceIn(gap, (windowSize.width - popupContentSize.width - gap).coerceAtLeast(gap))
+                val above = anchorBounds.top - popupContentSize.height - gap
+                return IntOffset(x, if (above >= gap) above else anchorBounds.bottom + gap)
+            }
+        }
+    }
+    val bloom = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { bloom.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow)) }
+    val count = remember { Animatable(0f) }
+    LaunchedEffect(dto.annualVisitors) { count.animateTo(1f, tween(900, delayMillis = 120, easing = FastOutSlowInEasing)) }
+    val flagBounce = remember { Animatable(0.4f) }
+    LaunchedEffect(Unit) { flagBounce.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessLow)) }
+    val sweep = rememberInfiniteTransition().animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing))).value
+    val statuses = remember(dto.categoryCodes) { CountryStatus.of(dto.categoryCodes) }
+    val shine = rarity != null && rarity <= CountryRarity.LEGENDARY
+    val shape = RoundedCornerShape(22.dp)
+
+    Popup(popupPositionProvider = provider, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+        Surface(
+            shape = shape,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 12.dp,
+            border = BorderStroke(1.5.dp, accent.copy(alpha = 0.7f)),
+            modifier = Modifier.width(280.dp)
+                .graphicsLayer { scaleX = 0.82f + 0.18f * bloom.value; scaleY = scaleX; alpha = bloom.value.coerceIn(0f, 1f); transformOrigin = TransformOrigin(0.5f, 1f) }
+                .testTag("overview-flag-popup")
+        ) {
+            Column(
+                Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0f))))
+                    .drawWithContent {
+                        drawContent()
+                        if (shine) {
+                            val x = size.width * (sweep * 1.6f - 0.3f)
+                            drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent), Offset(x - 60f, 0f), Offset(x + 60f, size.height * 0.6f)))
+                        }
+                    }
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(
+                        Modifier.size(width = 60.dp, height = 48.dp).graphicsLayer { scaleX = flagBounce.value; scaleY = flagBounce.value }
+                            .clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center
+                    ) { CountryFlag(item, Modifier.size(width = 36.dp, height = 24.dp)) }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(dto.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("overview-flag-popup-name"))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOfNotNull(dto.isoAlpha2, dto.isoAlpha3).forEach { code ->
+                                Text(
+                                    code, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 2.dp)
+                                        .testTag("overview-flag-popup-code")
+                                )
+                            }
+                        }
+                    }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (rarity != null) RarityBadge(rarity)
+                    (statuses.ifEmpty { listOf(null) }).forEach { status ->
+                        Text(
+                            strings.text(status?.labelKey() ?: UiText.OVERVIEW_STATUS_UNKNOWN), style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)).padding(horizontal = 10.dp, vertical = 3.dp)
+                                .testTag("overview-flag-popup-status")
+                        )
+                    }
+                }
+                val visitors = dto.annualVisitors
+                Text(
+                    "👥  " + if (visitors == null || visitors < 100) strings.visitorsLine(visitors) else strings.text(UiText.OVERVIEW_RARITY_VISITORS, strings.compactVisitors((visitors * count.value).toLong())),
+                    style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("overview-flag-popup-visitors")
+                )
+                if (rarity != null) RarityMeter(rarity, accent, bloom.value)
+                dto.lastVisitedOn?.let {
+                    Text(strings.text(UiText.COUNTRY_ALREADY_VISITED, strings.date(it)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+    }
+}
+
+/** Six pips, one per tier from Common to Mythic; the pips up to this country's tier light up in turn. */
+@Composable
+private fun RarityMeter(rarity: CountryRarity, accent: Color, progress: Float) {
+    val tiers = CountryRarity.entries.reversed()
+    val lit = tiers.indexOf(rarity) + 1
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().testTag("overview-flag-popup-meter")) {
+        tiers.forEachIndexed { i, tier ->
+            val on = i < lit && progress > i.toFloat() / tiers.size
+            Box(
+                Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50))
+                    .background(if (on) tier.accent() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
+            )
+        }
     }
 }

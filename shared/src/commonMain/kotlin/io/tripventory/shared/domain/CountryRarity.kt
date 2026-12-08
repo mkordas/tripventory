@@ -6,11 +6,12 @@ package io.tripventory.shared.domain
  * [minVisitors] is the inclusive lower bound of the tier; the tiers are listed from the rarest to the most common.
  */
 enum class CountryRarity(val minVisitors: Long) {
-    LEGENDARY(0),
-    EPIC(25_000),
-    RARE(100_000),
-    UNCOMMON(500_000),
-    COMMON(3_000_000);
+    MYTHIC(0),
+    LEGENDARY(10_000),
+    EPIC(50_000),
+    RARE(400_000),
+    UNCOMMON(1_500_000),
+    COMMON(6_000_000);
 
     companion object {
         /** The tier of a country with [annualVisitors] arrivals a year; null when the catalogue has no estimate. */

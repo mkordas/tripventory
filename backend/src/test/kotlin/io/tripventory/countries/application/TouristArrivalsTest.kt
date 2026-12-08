@@ -32,9 +32,11 @@ class TouristArrivalsTest {
 
     @Test
     fun theRarestAndMostCommonCountriesLandInTheExpectedTiers() {
-        assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(TouristArrivals.of("TV", null)))
-        assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(TouristArrivals.of("KP", null)))
-        assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(TouristArrivals.of(null, "SOUTH_OSSETIA")))
+        assertEquals(CountryRarity.MYTHIC, CountryRarity.of(TouristArrivals.of("TV", null)))
+        assertEquals(CountryRarity.MYTHIC, CountryRarity.of(TouristArrivals.of(null, "SOUTH_OSSETIA")))
+        assertEquals(CountryRarity.MYTHIC, CountryRarity.of(TouristArrivals.of("KP", null)))
+        assertEquals(CountryRarity.LEGENDARY, CountryRarity.of(TouristArrivals.of("FM", null)))
+        assertEquals(CountryRarity.EPIC, CountryRarity.of(TouristArrivals.of("MP", null)))
         assertEquals(CountryRarity.EPIC, CountryRarity.of(TouristArrivals.of("PW", null)))
         assertEquals(CountryRarity.COMMON, CountryRarity.of(TouristArrivals.of("FR", null)))
     }
