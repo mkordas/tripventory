@@ -170,7 +170,8 @@ fi
 elapsed() { local t=$((SECONDS - $1)); printf '%dm%02ds' $((t / 60)) $((t % 60)); }
 if [[ -n "$CITIES" ]]; then
   GN_DIR="$HOME_DIR/geonames"
-  MARK="$HOME_DIR/geonames-$CITIES$($CITY_NAMES && echo -names).done"
+  NAMES_SUFFIX=""; if $CITY_NAMES; then NAMES_SUFFIX="-names"; fi
+  MARK="$HOME_DIR/geonames-$CITIES$NAMES_SUFFIX.done"
   if [[ -f "$MARK" ]]; then
     say "City list $CITIES already imported (delete $MARK or use --fresh to redo)"
   else
