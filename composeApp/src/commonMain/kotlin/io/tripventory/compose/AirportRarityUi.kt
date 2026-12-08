@@ -10,15 +10,21 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.CountryRarity
@@ -86,5 +92,34 @@ internal fun AirportRarityCard(airport: AirportSnapshotEntryDto, modifier: Modif
             Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0f)))).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) { content() }
+    }
+}
+
+/**
+ * The rarity of a flight's two airports as a pair of cards under the route: IATA code and the tier pill on one line, the yearly
+ * passengers below. An airport without a tier leaves its half empty; with neither, nothing is drawn.
+ */
+@Composable
+internal fun AirportRarityStrip(origin: String, destination: String, airports: Map<String, AirportSnapshotEntryDto>) {
+    val rated = listOf(origin, destination).map { code -> airports[code]?.takeIf { AirportRarity.of(it) != null } }
+    if (rated.all { it == null }) return
+    val strings = LocalUiStrings.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        rated.forEach { airport ->
+            if (airport == null) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                AirportRarityCard(airport, Modifier.weight(1f)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(airport.iataCode, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        AirportRarityBadge(airport)
+                    }
+                    Text(
+                        strings.passengersLine(airport.annualPassengers ?: 0, airport.passengersYear),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
     }
 }

@@ -130,6 +130,7 @@ private fun FlightHeaderCard(
                 AirportColumn(origin, airports, timeOf(departureLocal), start = true)
                 AirportColumn(destination, airports, timeOf(arrivalLocal), start = false)
             }
+            AirportRarityStrip(origin, destination, airports)
             if (departureMillis != null && arrivalMillis != null && arrivalMillis > departureMillis) {
                 Text(strings.text(UiText.FLIGHTD_DURATION, formatDuration((arrivalMillis - departureMillis) / 60_000)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -144,10 +145,6 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
         Text(iata, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
         Text(airport?.cityName ?: airport?.name ?: "", style = MaterialTheme.typography.bodyMedium)
         airport?.let { Text(it.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        AirportRarityBadge(airport, Modifier.padding(top = 4.dp))
-        airport?.takeIf { io.tripventory.shared.offline.airports.AirportRarity.of(it) != null }?.let {
-            Text(LocalUiStrings.current.passengersLine(it.annualPassengers ?: 0, it.passengersYear), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
     }
 }
