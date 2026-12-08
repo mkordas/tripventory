@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightZoomedRouteMap
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.offline.airports.AirportRarity
 import io.tripventory.shared.api.FlightLandingDto
 import io.tripventory.shared.domain.FlightCalendarFile
 import io.tripventory.shared.domain.FlightShareFacts
@@ -126,11 +127,10 @@ private fun FlightHeaderCard(
             countdown?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-countdown")) }
             airline?.let { Text("${strings.text(UiText.FLIGHTD_AIRLINE)}: $it", modifier = Modifier.testTag("flight-detail-airline")) }
             BookingCodeRow(flight.id, api, strings)
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                AirportColumn(origin, airports, timeOf(departureLocal), start = true)
-                AirportColumn(destination, airports, timeOf(arrivalLocal), start = false)
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                AirportColumn(origin, airports, timeOf(departureLocal), Modifier.weight(1f))
+                AirportColumn(destination, airports, timeOf(arrivalLocal), Modifier.weight(1f))
             }
-            AirportRarityStrip(origin, destination, airports)
             if (departureMillis != null && arrivalMillis != null && arrivalMillis > departureMillis) {
                 Text(strings.text(UiText.FLIGHTD_DURATION, formatDuration((arrivalMillis - departureMillis) / 60_000)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -138,14 +138,30 @@ private fun FlightHeaderCard(
     }
 }
 
+/** One end of the flight: code, city, airport and local time. A catalogue airport is a card framed and glowing in its rarity tier; the tier and yearly passengers sit in the same card, so nothing is repeated. */
 @Composable
-private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEntryDto>, time: String, start: Boolean) {
+private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEntryDto>, time: String, modifier: Modifier) {
     val airport = airports[iata]
-    Column(horizontalAlignment = if (start) androidx.compose.ui.Alignment.Start else androidx.compose.ui.Alignment.End) {
-        Text(iata, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-        Text(airport?.cityName ?: airport?.name ?: "", style = MaterialTheme.typography.bodyMedium)
-        airport?.let { Text(it.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+    if (airport == null) {
+        Column(modifier) {
+            Text(iata, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+            Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        }
+        return
+    }
+    val hasTier = AirportRarity.of(airport) != null
+    // The glow is drawn outside the card, so the padding around it keeps it inside the header.
+    AirportRarityCard(airport, modifier.padding(6.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(iata, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            AirportRarityBadge(airport)
+        }
+        Text(airport.cityName ?: airport.name, style = MaterialTheme.typography.bodyMedium)
+        Text(airport.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (hasTier) {
+            Text(LocalUiStrings.current.passengersLine(airport.annualPassengers ?: 0, airport.passengersYear), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
