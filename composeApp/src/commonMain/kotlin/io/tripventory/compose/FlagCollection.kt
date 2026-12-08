@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -69,6 +70,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -84,7 +86,7 @@ internal fun rarestFirst(countries: List<OverviewStatsCountryDto>): List<Overvie
     CountryRarity.rarestFirst(countries, { it.annualVisitors }, { it.name })
 
 /**
- * The visited countries as a collectible flag shelf, rarest first. Each flag is framed in its rarity colour. On the web,
+ * The visited countries as a collectible flag shelf, rarest first. The rarity legend toggles tiers on and off (several at once) to filter the shelf. On the web,
  * hovering a flag names the country; everywhere, touching it (long-press shows the same name) opens a card with the facts.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -95,7 +97,10 @@ internal fun FlagCollection(countries: List<OverviewStatsCountryDto>, modifier: 
     val sorted = remember(countries) { rarestFirst(countries).map { it to it.toCountryItem() } }
     var expanded by remember { mutableStateOf(false) }
     var selectedId by remember(countries) { mutableStateOf<String?>(null) }
-    val shown = if (expanded) sorted else sorted.take(COLLAPSED_FLAG_COUNT)
+    // Tiers switched on in the legend; none switched on shows every flag.
+    var activeTiers by remember(countries) { mutableStateOf(emptySet<CountryRarity>()) }
+    val filtered = if (activeTiers.isEmpty()) sorted else sorted.filter { CountryRarity.of(it.first.annualVisitors) in activeTiers }
+    val shown = if (expanded) filtered else filtered.take(COLLAPSED_FLAG_COUNT)
     val tierCounts = remember(sorted) { sorted.groupingBy { CountryRarity.of(it.first.annualVisitors) }.eachCount() }
 
     Column(modifier.fillMaxWidth().testTag("overview-flag-collection"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -103,14 +108,22 @@ internal fun FlagCollection(countries: List<OverviewStatsCountryDto>, modifier: 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             CountryRarity.entries.forEach { tier ->
                 val count = tierCounts[tier] ?: 0
-                if (count > 0) Text(
-                    text = "${strings.text(tier.labelKey())} · $count",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = androidx.compose.ui.graphics.lerp(tier.accent(), MaterialTheme.colorScheme.onSurface, 0.35f),
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(tier.accent().copy(alpha = 0.14f)).padding(horizontal = 9.dp, vertical = 3.dp)
-                        .testTag("overview-flag-tier-${tier.name.lowercase()}")
-                )
+                if (count > 0) {
+                    val on = tier in activeTiers
+                    val accent = tier.accent()
+                    val fill by animateColorAsState(accent.copy(alpha = if (on) 0.9f else 0.14f))
+                    Text(
+                        text = "${strings.text(tier.labelKey())} · $count",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (on) Color.White else androidx.compose.ui.graphics.lerp(accent, MaterialTheme.colorScheme.onSurface, 0.35f),
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(fill)
+                            .semantics { role = Role.Checkbox; selected = on }
+                            .clickable { activeTiers = if (on) activeTiers - tier else activeTiers + tier }
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                            .testTag("overview-flag-tier-${tier.name.lowercase()}")
+                    )
+                }
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("overview-stats-flags")) {
@@ -118,9 +131,9 @@ internal fun FlagCollection(countries: List<OverviewStatsCountryDto>, modifier: 
                 FlagChip(dto, item, index, open = item.geoEntityId == selectedId, onOpen = { selectedId = item.geoEntityId }, onDismiss = { if (selectedId == item.geoEntityId) selectedId = null })
             }
         }
-        if (sorted.size > COLLAPSED_FLAG_COUNT) {
+        if (filtered.size > COLLAPSED_FLAG_COUNT) {
             TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("overview-flags-toggle")) {
-                Text(if (expanded) strings.text(UiText.OVERVIEW_FLAGS_SHOW_LESS) else strings.text(UiText.OVERVIEW_FLAGS_SHOW_ALL, sorted.size))
+                Text(if (expanded) strings.text(UiText.OVERVIEW_FLAGS_SHOW_LESS) else strings.text(UiText.OVERVIEW_FLAGS_SHOW_ALL, filtered.size))
             }
         }
         Text(strings.text(UiText.OVERVIEW_FLAGS_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
