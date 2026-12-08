@@ -133,10 +133,10 @@ private fun FlightHeaderCard(
             countdown?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-countdown")) }
             airline?.let { Text("${strings.text(UiText.FLIGHTD_AIRLINE)}: $it", modifier = Modifier.testTag("flight-detail-airline")) }
             BookingCodeRow(flight.id, api, strings)
-            // The two airport cards only take the room their content needs (capped, so a long airport name wraps); the line with the plane
+            // The two airport cards only take the room their content needs (up to just under half the width each, so text wraps only on a narrow phone); the line with the plane
             // fills whatever is left between them, so it is long on wide screens and short on a phone.
             BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                val cardMax = minOf(190.dp, (maxWidth - 40.dp) / 2)
+                val cardMax = (maxWidth - 56.dp) / 2 // each card may grow up to half of what is left after a 56 dp line; text wraps only when it must (phones)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     AirportColumn(origin, airports, timeOf(departureLocal), Modifier.widthIn(max = cardMax))
                     // The same line-and-plane connector the flight list uses.
