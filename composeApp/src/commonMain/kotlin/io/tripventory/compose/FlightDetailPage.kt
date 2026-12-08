@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
@@ -131,15 +132,19 @@ private fun FlightHeaderCard(
             countdown?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-countdown")) }
             airline?.let { Text("${strings.text(UiText.FLIGHTD_AIRLINE)}: $it", modifier = Modifier.testTag("flight-detail-airline")) }
             BookingCodeRow(flight.id, api, strings)
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                AirportColumn(origin, airports, timeOf(departureLocal), Modifier.weight(1f))
-                // The same line-and-plane connector the flight list uses, between the two airport cards.
-                Row(Modifier.width(48.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
-                    Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.padding(horizontal = 2.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                    HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
+            // The connector is 96 dp on tablets and the web, but a phone (under 520 dp) keeps 48 dp so the two cards stay wide enough for the code, tier and times.
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                val connectorWidth = if (maxWidth >= 520.dp) 96.dp else 48.dp
+                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    AirportColumn(origin, airports, timeOf(departureLocal), Modifier.weight(1f))
+                    // The same line-and-plane connector the flight list uses, between the two airport cards.
+                    Row(Modifier.width(connectorWidth).testTag("flight-detail-connector"), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
+                        Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.padding(horizontal = 2.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
+                    }
+                    AirportColumn(destination, airports, timeOf(arrivalLocal), Modifier.weight(1f))
                 }
-                AirportColumn(destination, airports, timeOf(arrivalLocal), Modifier.weight(1f))
             }
             if (departureMillis != null && arrivalMillis != null && arrivalMillis > departureMillis) {
                 Text(strings.text(UiText.FLIGHTD_DURATION, formatDuration((arrivalMillis - departureMillis) / 60_000)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
