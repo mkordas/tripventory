@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.domain.CountryRarity
+import io.tripventory.shared.domain.CountryStatus
 
 /** What the card offers below the country's facts. */
 internal sealed interface CountryCardActions {
@@ -85,18 +86,21 @@ internal fun CountryInfoCard(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (rarity != null) RarityBadge(rarity)
                         StatusPill(visited = country.visited, onMapOtherYear = notVisitedInYear != null, strings = strings)
+                        CountryStatus.of(country.categoryCodes).forEach { status ->
+                            Text(
+                                strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+                                    .padding(horizontal = 10.dp, vertical = 3.dp).testTag("overview-country-status")
+                            )
+                        }
                     }
                 }
                 TextButton(onClick = onClose, modifier = Modifier.semantics { contentDescription = strings.text(UiText.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
             }
-            Text(
-                "👥  " + strings.visitorsLine(country.annualVisitors),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.testTag("overview-country-visitors")
-            )
+            CountryFactsRow(country.population, country.annualVisitors, accent)
             if (notVisitedInYear != null) {
                 Text(
-                    strings.text(UiText.OVERVIEW_COUNTRY_VISITED_OTHER_YEAR, notVisitedInYear, country.lastVisitedOn?.let { strings.date(it) } ?: strings.text(UiText.UNKNOWN_DATE)),
+                    strings.text(UiText.OVERVIEW_COUNTRY_VISITED_OTHER_YEAR, notVisitedInYear),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("overview-country-other-year")
@@ -109,16 +113,14 @@ internal fun CountryInfoCard(
                 )
             }
             if (actions is CountryCardActions.Record) {
-                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-                        Text("💡")
-                        Text(
-                            strings.text(UiText.OVERVIEW_COUNTRY_RECORD_TIP),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.testTag("overview-country-record-tip")
-                        )
-                    }
+                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "💡  " + strings.text(UiText.OVERVIEW_COUNTRY_RECORD_TIP),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).testTag("overview-country-record-tip")
+                    )
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                     FilledTonalButton(onClick = actions.onAddFlight, modifier = Modifier.testTag("overview-add-flight")) { Text("✈️  " + strings.text(UiText.OVERVIEW_COUNTRY_ADD_FLIGHT)) }

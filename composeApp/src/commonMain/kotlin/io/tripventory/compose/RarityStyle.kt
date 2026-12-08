@@ -73,6 +73,7 @@ internal fun OverviewStatsCountryDto.toCountryItem(): CountryItemDto = CountryIt
     visited = true,
     lastVisitedOn = lastVisitedOn,
     annualVisitors = annualVisitors,
+    population = population,
     isoAlpha3 = isoAlpha3,
     categoryCodes = categoryCodes
 )

@@ -258,11 +258,7 @@ private fun CountryPopup(dto: OverviewStatsCountryDto, item: CountryItemDto, rar
                         )
                     }
                 }
-                val visitors = dto.annualVisitors
-                Text(
-                    "👥  " + if (visitors == null || visitors < 100) strings.visitorsLine(visitors) else strings.text(UiText.OVERVIEW_RARITY_VISITORS, strings.compactVisitors((visitors * count.value).toLong())),
-                    style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("overview-flag-popup-visitors")
-                )
+                CountryFactsRow(dto.population, dto.annualVisitors, accent, tagPrefix = "overview-flag-popup")
                 if (rarity != null) RarityMeter(rarity, accent, bloom.value)
                 dto.lastVisitedOn?.let {
                     Text(strings.text(UiText.COUNTRY_ALREADY_VISITED, strings.date(it)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)

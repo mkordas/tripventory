@@ -249,7 +249,9 @@ data class CountryItemDto(
     /** Switching any of these categories on removes this entry from the list (England etc. replace the United Kingdom). */
     val replacedByCategories: List<String> = emptyList(),
     /** Estimated international tourist arrivals per year (catalogue estimate, rounded); null when unknown. Drives the rarity tier. */
-    val annualVisitors: Long? = null
+    val annualVisitors: Long? = null,
+    /** Estimated population, for the country card; null when the catalogue has no figure. */
+    val population: Long? = null
 ) {
     /** Whether this entry belongs to the list when [included] categories are on. */
     fun counts(included: Set<String>): Boolean = categoryCodes.any(included::contains) && replacedByCategories.none(included::contains)
@@ -647,7 +649,8 @@ data class OverviewStatsCountryDto(
     /** Category codes of the country (UN member, de facto, dependent...), for the status labels on its popup. */
     val categoryCodes: List<String> = emptyList(),
     /** IATA codes of the airports the user landed at in this country; the map uses them to keep only flights that involve it. */
-    val airportIatas: List<String> = emptyList()
+    val airportIatas: List<String> = emptyList(),
+    val population: Long? = null
 )
 
 /** One calendar month of the Overview chart; month is 1..12. All time sums the same month of every year. */

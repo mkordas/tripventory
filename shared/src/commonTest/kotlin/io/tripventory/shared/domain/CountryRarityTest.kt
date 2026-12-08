@@ -46,6 +46,8 @@ class CompactCountTest {
     fun smallCountsStayWhole() {
         assertEquals(CompactCount.Scaled(0.0, ""), CompactCount.scale(0))
         assertEquals(CompactCount.Scaled(999.0, ""), CompactCount.scale(999))
+        assertEquals(CompactCount.Scaled(1.4, "B"), CompactCount.scale(1_410_000_000))
+        assertEquals(CompactCount.Scaled(1.0, "B"), CompactCount.scale(999_960_000))
         assertEquals(CompactCount.Scaled(0.0, ""), CompactCount.scale(-5))
     }
 

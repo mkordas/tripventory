@@ -110,8 +110,12 @@ internal fun OverviewTravelCard(
             all.map { it.copy(visited = it.name in names || (it.isoAlpha2 != null && it.isoAlpha2 in isos)) }
         }
     }
-    val shownCountries = remember(mapCountries, activeTiers) { withRarityFilter(mapCountries, activeTiers) }
-    val shownRoutes = remember(routes, activeTiers, current) { withRarityFilter(routes, activeTiers, airportsOfTiers(current?.countries.orEmpty(), activeTiers)) }
+    // A tier switched on earlier may have no country in the chosen period; it is then not shown in the legend and must not
+    // keep emptying the shelf and the map, so only tiers that exist in this period filter.
+    val presentTiers = remember(current) { current?.countries.orEmpty().mapNotNullTo(hashSetOf()) { CountryRarity.of(it.annualVisitors) } }
+    val tiers = remember(activeTiers, presentTiers) { activeTiers.filterTo(hashSetOf()) { it in presentTiers } }
+    val shownCountries = remember(mapCountries, tiers) { withRarityFilter(mapCountries, tiers) }
+    val shownRoutes = remember(routes, tiers, current) { withRarityFilter(routes, tiers, airportsOfTiers(current?.countries.orEmpty(), tiers)) }
     // Only countries the current country definition counts (and draws) are still missing; the others are not part of the 195.
     val unvisited = remember(mapCountries, selection) {
         mapCountries.distinctBy { it.geoEntityId }.filter {
@@ -181,7 +185,7 @@ internal fun OverviewTravelCard(
                     onClose = { selectedId = null }
                 )
             }
-            if (current != null) FlagCollection(current.countries, activeTiers, onActiveTiersChange = { activeTiers = it })
+            if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it })
             if (current != null) {
                 WorldHero(current, onOpenUnvisited = { showUnvisited = true })
                 OverviewStatTiles(current)

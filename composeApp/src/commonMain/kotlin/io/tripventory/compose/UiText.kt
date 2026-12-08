@@ -375,6 +375,8 @@ object UiText {
     const val MONTH_LONG_11 = "month.long.11"
     const val MONTH_LONG_12 = "month.long.12"
     const val OVERVIEW_COUNTRY_VISITED_OTHER_YEAR = "overview.country_visited_other_year"
+    const val OVERVIEW_FACT_POPULATION = "overview.fact_population"
+    const val OVERVIEW_FACT_VISITORS = "overview.fact_visitors"
     const val OVERVIEW_COUNTRY_ON_MAP = "overview.country_on_map"
     const val OVERVIEW_UNVISITED_CLOSE = "overview.unvisited_close"
     const val OVERVIEW_UNVISITED_TOP = "overview.unvisited_top"
