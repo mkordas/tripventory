@@ -73,14 +73,13 @@ class FlightQualityInboxIntegrationTest {
 
     @Test
     fun `surfaces missing airports, impossible durations, ambiguous zones and unconfirmed imports`() {
-        // 1. Unconfirmed CSV import + invalid CSV row with unknown airport (ZZZ)
-        val csv = listOf(
+        // 1. Flight with ambiguous generic UTC zone (instead of Europe/Warsaw)
+        val utcCsv = listOf(
             csvHeader,
-            "LO401,KRK,FRA,2025-04-10T08:00,Europe/Warsaw,+02:00,2025-04-10T09:40,Europe/Berlin,+02:00",
-            "LO402,ZZZ,FRA,2025-04-11T08:00,Europe/Warsaw,+02:00,2025-04-11T09:40,Europe/Berlin,+02:00"
+            "LO502,KRK,FRA,2025-04-15T10:00,UTC,+00:00,2025-04-15T13:40,Europe/Berlin,+02:00"
         ).joinToString("\n")
-        val preview = imports.preview(userId, csv)
-        imports.commit(userId, preview.batchId)
+        val utcPreview = imports.preview(userId, utcCsv)
+        imports.commit(userId, utcPreview.batchId)
 
         // 2. Flight with impossible duration (5 minutes)
         manualFlights.create(
@@ -96,13 +95,15 @@ class FlightQualityInboxIntegrationTest {
             )
         )
 
-        // 3. Flight with ambiguous generic UTC zone (instead of Europe/Warsaw)
-        val utcCsv = listOf(
+        // 3. Unconfirmed CSV import + invalid CSV row with unknown airport (ZZZ).
+        // Imported last: CSV row findings only exist for the user's most recent uncommitted batch.
+        val csv = listOf(
             csvHeader,
-            "LO502,KRK,FRA,2025-04-15T10:00,UTC,+00:00,2025-04-15T13:40,Europe/Berlin,+02:00"
+            "LO401,KRK,FRA,2025-04-10T08:00,Europe/Warsaw,+02:00,2025-04-10T09:40,Europe/Berlin,+02:00",
+            "LO402,ZZZ,FRA,2025-04-11T08:00,Europe/Warsaw,+02:00,2025-04-11T09:40,Europe/Berlin,+02:00"
         ).joinToString("\n")
-        val utcPreview = imports.preview(userId, utcCsv)
-        imports.commit(userId, utcPreview.batchId)
+        val preview = imports.preview(userId, csv)
+        imports.commit(userId, preview.batchId)
 
         val result = inbox.listInbox(userId, statusFilter = "OPEN")
         val rules = result.issues.map { it.ruleId }.toSet()
