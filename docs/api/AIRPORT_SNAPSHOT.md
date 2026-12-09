@@ -40,3 +40,7 @@ Send `If-None-Match: "<version>"` (weak `W/` form and `*` are accepted). If the 
 ## Passenger figures (TV-099)
 
 Each entry also carries nullable `annualPassengers` (long) and `passengersYear` (int), seeded from `backend/src/main/resources/catalogue/airport-passengers.tsv` (`iata<TAB>passengers<TAB>year<TAB>source`, header required, invalid rows fail startup). They are part of the version digest, so adding figures changes the version and clients re-download once. Local copies are stored as `TVAP2`; older `TVAP1` copies stay readable (no figures).
+
+## Rarity tiers (TV-109)
+
+The figures also drive a derived rarity label with the same six tiers as country rarity (Mythic below 10 k passengers a year, Legendary below 50 k, Epic below 250 k, Rare below 1 M, Uncommon below 5 M, Common from 5 M), computed on the client by `AirportRarity` and never stored or sent. An airport without a figure, or one that is not `ACTIVE`, has no tier. The shipped file comes from Wikidata P3872 (CC0): the latest year per airport, skipping 2020-2021 when another year exists, so years differ between airports.
