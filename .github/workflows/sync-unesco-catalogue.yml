@@ -9,6 +9,7 @@ on:
       - ".github/workflows/sync-unesco-catalogue.yml"
       - "scripts/generate-unesco-manifest.py"
       - "scripts/sync-unesco-from-whc.py"
+      - "backend/src/test/kotlin/io/tripventory/geography/application/UnescoManifestTest.kt"
 
 permissions:
   contents: write
