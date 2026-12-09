@@ -60,6 +60,12 @@ The catalogue currently stores `yosemite-falls` at `37.7563, -119.5966`. The USG
 
 This is a **review flag, not proof that either coordinate is wrong**. The two points could represent different valid roles. NPS describes Yosemite Falls as upper fall, middle cascades and lower fall, and separately documents a Lower Yosemite Fall viewing area, so attraction, access and viewpoint coordinates are not interchangeable. [NPS Lower Yosemite Fall Viewing Area](https://www.nps.gov/places/000/yosemite-falls.htm). Until Tripventory defines and records the intended point role for waterfalls, keep the current point unchanged and leave this place `UNVERIFIED`. The catalogue should not use a broad tolerance to conceal this discrepancy.
 
+## Candidate source disagreement: Mount St. Helens
+
+The catalogue stores `mount-st-helens` at `46.1914, -122.1956`. USGS GNIS Feature ID `1525360` classifies Mount Saint Helens as a summit/high point and publishes `46.1911944, -122.1943855`, approximately **96.2 m** from the catalogue point. The GNIS record identifies its underlying source as a USGS 1:24,000 topographic map with distribution date 1981-12-31. [USGS GNIS Mount Saint Helens record](https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1525360).
+
+Unlike Yosemite Falls, this appears to be a genuine coordinate disagreement between two points both intended to represent the summit. The GNIS coordinate is an official historical gazetteer point, but its source is older and its coordinate precision/accuracy is not stated on the record. The sidecar keeps it as an `OUTSIDE_TOLERANCE` candidate. Do not move the catalogue point until it is compared with a newer official survey or elevation-derived summit point. This is a data-quality flag, not a confirmed error.
+
 ## Required provenance model before claiming verification
 
 Keep provenance in the sidecar keyed by stable slug (so app-facing TSV columns need not change immediately). The validator requires each `SOURCE_MATCHED` and `VERIFIED` record to contain:
