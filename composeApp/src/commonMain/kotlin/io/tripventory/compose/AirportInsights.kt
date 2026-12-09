@@ -94,6 +94,7 @@ internal fun AirportInsights(
         RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
         AirportWorldSetsCard(catalogue, readCache, outbox, strings, refreshKey)
         PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
+        PersonalRecordsCard(catalogue, readCache, outbox, aircraftTypeApi, strings, refreshKey)
         UnvisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
     }
 }
