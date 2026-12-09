@@ -6,7 +6,7 @@
 
 ## Scope and reproducible checks
 
-The five generated TSVs contain 300 rows and 297 distinct slugs. Of these, one record (`denali`) is now `SOURCE_MATCHED` against a specific authority record; zero have received final human `VERIFIED` sign-off and 296 remain `UNVERIFIED`:
+The five generated TSVs contain 300 rows and 297 distinct slugs. Of these, two records (`denali`, `mauna-kea`) are now `SOURCE_MATCHED` against specific authority records; zero have received final human `VERIFIED` sign-off and 295 remain `UNVERIFIED`:
 
 | Set | Rows |
 |---|---:|
@@ -51,7 +51,8 @@ The catalogue entry `denali` is `63.0692, -151.0070`. It matches **USGS GNIS Fea
 - Source CRS is recorded as EPSG:4269 (NAD83). The sidecar records EPSG:1188, “NAD83 to WGS 84 (1)”, as the stated operation, with 4 m published accuracy. The point comparison tolerance is 10 m to account for the operation accuracy and four-decimal catalogue rounding. [EPSG:1188 transformation](https://epsg.io/1188).
 - USGS says data downloaded from The National Map is public domain and requests an agency acknowledgement. The sidecar stores that attribution and the licensing reference. [USGS National Map terms](https://www.usgs.gov/science/faqs/information-systems).
 
-This record is deliberately marked `SOURCE_MATCHED`, **not** `VERIFIED`: the coordinate has a matching official source and point role, but the current GNIS naming discrepancy still needs a product-owner decision and final reviewer sign-off. It demonstrates the audit pipeline without overstating what has been approved.
+Both `denali` and `mauna-kea` are deliberately marked `SOURCE_MATCHED`, **not** `VERIFIED`: their official GNIS coordinate and the role of the point match, but they still need final human reviewer approval. Denali also has a current naming discrepancy that needs a product-owner decision. Mauna Kea's GNIS description explicitly notes a summit platform with multiple cinder cones, so the catalogue point is the named feature's official high point, not a claim that the mountain has one singular cone summit. These records exercise the pipeline without overstating approval.
+
 
 ## Required provenance model before claiming verification
 
@@ -83,7 +84,7 @@ Before marking the coordinates verified:
 
 The follow-up implementation adds:
 
-- `scripts/data/coordinate-provenance.json`: one review record for each of the 297 canonical slugs, snapshotting the exact TSV latitude/longitude strings and World Set memberships. All 297 have explicit states: one `SOURCE_MATCHED` (Denali), zero `VERIFIED`, and 296 `UNVERIFIED`. Only the Denali record carries an external source ID/URL; no other provenance has been fabricated.
+- `scripts/data/coordinate-provenance.json`: one review record for each of the 297 canonical slugs, snapshotting the exact TSV latitude/longitude strings and World Set memberships. All 297 have explicit states: two `SOURCE_MATCHED` (Denali and Mauna Kea), zero `VERIFIED`, and 295 `UNVERIFIED`. Only those two records carry external source IDs/URLs; no other provenance has been fabricated.
 - `scripts/validate-coordinate-provenance.py`: a standard-library-only validator that checks exact slug coverage, stale coordinate snapshots, set memberships, numeric latitude/longitude range values, allowed verification states, required source/licence/CRS metadata, and the measured distance between each source coordinate and catalogue point. It distinguishes `SOURCE_MATCHED` from final `VERIFIED` sign-off. It does not make network calls.
 - `python3 scripts/validate-coordinate-provenance.py --require-verified`: strict release gate; intentionally fails while any record remains unverified.
 - CI invokes the default validator and nine standard-library unit tests in the JVM verification job. This prevents new or changed catalogue coordinates from silently losing their review record, without falsely claiming the current records have authoritative provenance.
