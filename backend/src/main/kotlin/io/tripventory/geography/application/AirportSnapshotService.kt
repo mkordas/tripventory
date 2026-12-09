@@ -1,6 +1,10 @@
 package io.tripventory.geography.application
 
 import io.tripventory.geography.domain.Airport
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.offline.airports.AirportRarityAssessment
+import io.tripventory.shared.offline.airports.AirportRarityInputs
+import io.tripventory.shared.offline.airports.AirportRarityV2
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.security.MessageDigest
@@ -36,6 +40,21 @@ class AirportSnapshotService(
     }
 
     companion object {
+        /** AirportRarity v2 for the snapshot (Commercial Gate, Passenger Base, 150 km Hub Cap, Extremity Promotion, VAULTED). */
+        fun assess(airport: Airport): AirportRarityAssessment = AirportRarityV2.assess(
+            AirportRarityInputs(
+                lifecycleStatus = airport.lifecycleStatus,
+                annualPassengers = airport.annualPassengers,
+                scheduledService = airport.scheduledService,
+                within150kmMajorHub = airport.within150kmMajorHub,
+                elevationMeters = airport.elevationMeters,
+                shortestCommercialRunwayMeters = airport.shortestCommercialRunwayMeters,
+                unusualSurfaceCode = airport.unusualSurfaceCode,
+                specialApproachCode = airport.specialApproachCode,
+                vaultedHistoricTier = airport.vaultedHistoricTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
+            )
+        )
+
         /** First 16 hex characters of SHA-256 over every snapshot field, so any change to a listed airport changes the version. */
         fun versionOf(airports: List<Airport>): String {
             val digest = MessageDigest.getInstance("SHA-256")
@@ -43,7 +62,9 @@ class AirportSnapshotService(
                 listOf(
                     airport.geoEntityId, airport.iataCode, airport.icaoCode, airport.name, airport.cityName,
                     airport.countryName, airport.latitude, airport.longitude, airport.timeZoneId, airport.lifecycleStatus,
-                    airport.annualPassengers, airport.passengersYear
+                    airport.annualPassengers, airport.passengersYear,
+                    airport.scheduledService, airport.elevationMeters, airport.shortestCommercialRunwayMeters, airport.unusualSurfaceCode,
+                    airport.within150kmMajorHub, airport.specialApproachCode, airport.vaultedHistoricTier
                 ).forEach { field ->
                     // null and "" must differ, and length-prefixing keeps field boundaries unambiguous.
                     val encoded = field?.toString()?.let { "=${it.length}:$it" } ?: "~"

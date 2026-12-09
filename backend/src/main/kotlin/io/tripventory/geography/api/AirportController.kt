@@ -92,15 +92,22 @@ data class AirportSnapshotEntryResponse(
     val timeZoneId: String?,
     val lifecycleStatus: String,
     val annualPassengers: Long?,
-    val passengersYear: Int?
+    val passengersYear: Int?,
+    /** AirportRarity v2: `RarityTier` name or null, VAULTED flag, `AviationTrait` names and the `AirportRarityExplanation` code. */
+    val rarityTier: String?,
+    val isVaulted: Boolean,
+    val aviationTraits: List<String>,
+    val rarityExplanation: String
 )
 
 private fun AirportSnapshot.toResponse() = AirportSnapshotResponse(
     version,
     airports.map {
+        val rarity = AirportSnapshotService.assess(it)
         AirportSnapshotEntryResponse(
             it.geoEntityId, requireNotNull(it.iataCode), it.icaoCode, it.name, it.cityName, it.countryName,
-            it.latitude, it.longitude, it.timeZoneId, it.lifecycleStatus, it.annualPassengers, it.passengersYear
+            it.latitude, it.longitude, it.timeZoneId, it.lifecycleStatus, it.annualPassengers, it.passengersYear,
+            rarity.tier?.name, rarity.isVaulted, rarity.traits.map { t -> t.name }.sorted(), rarity.explanationCode.name
         )
     }
 )
