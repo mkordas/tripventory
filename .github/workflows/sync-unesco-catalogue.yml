@@ -1,14 +1,7 @@
 name: Sync official UNESCO catalogue
 
 on:
-  push:
-    branches:
-      - main
-      - unesco-world-heritage-manifest
-    paths:
-      - ".github/workflows/sync-unesco-catalogue.yml"
-      - "scripts/generate-unesco-manifest.py"
-      - "scripts/sync-unesco-from-whc.py"
+  workflow_dispatch:
 
 permissions:
   contents: write
