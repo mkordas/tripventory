@@ -37,7 +37,7 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Verify:** `scripts/check.sh backend '*Country*'`
 
 ### TV-204 - Shared RarityTier enum with TP weights and unified Compose rarity styles
-**PLANNED** · Haiku/Flash · S · Depends: TV-201
+**IMPLEMENTED** · Haiku/Flash · S · Depends: TV-201
 - **Touch:** New `shared/.../domain/RarityTier.kt`, `CountryRarity.kt`, `AirportRarity.kt`, `composeApp/.../RarityStyle.kt`, `CountryInfoCard.kt`.
 - **Spec:** Define `RarityTier(entityTp, trophyBonusTp)` (`COMMON(10,25)`, `UNCOMMON(25,50)`, `RARE(60,125)`, `EPIC(150,300)`, `LEGENDARY(400,750)`, `MYTHIC(1000,2000)`) in `:shared`; map `CountryRarity`/`AirportRarity` to `RarityTier?`; deduplicate glow constants in `CountryInfoCard.kt`.
 - **Verify:** `scripts/check.sh shared && scripts/check.sh composeApp`

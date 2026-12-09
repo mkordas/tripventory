@@ -21,17 +21,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
-import io.tripventory.shared.domain.CountryRarity
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.airports.AirportRarity
-
-/** Airports and countries share one rarity vocabulary, so an airport tier is drawn with the country tier of the same name. */
-internal fun AirportRarity.tier(): CountryRarity = CountryRarity.valueOf(name)
 
 /** The same pill the flag cards use; nothing is drawn when the airport has no tier (no figure, or not active). */
 @Composable
 internal fun AirportRarityBadge(airport: AirportSnapshotEntryDto?, modifier: Modifier = Modifier) {
     val rarity = airport?.let { AirportRarity.of(it) } ?: return
-    RarityBadge(rarity.tier(), modifier.testTag("airport-rarity-${rarity.name.lowercase()}"))
+    RarityBadge(rarity.tier, modifier.testTag("airport-rarity-${rarity.name.lowercase()}"))
 }
 
 /** "About 2.7M passengers a year (2023)", worded like the country visitors line; no year is shown when the figure has none. */
@@ -40,41 +37,29 @@ internal fun UiStrings.passengersLine(passengers: Long, year: Int?): String {
     return if (year != null) "$line ($year)" else line
 }
 
-/** How strongly the glow around a rarity tier is drawn: the rarer, the stronger (same scale as the country card). */
-private fun CountryRarity?.glowStrength(): Float = when (this) {
-    CountryRarity.MYTHIC -> 1f
-    CountryRarity.LEGENDARY -> 0.85f
-    CountryRarity.EPIC -> 0.65f
-    CountryRarity.RARE -> 0.48f
-    CountryRarity.UNCOMMON -> 0.3f
-    CountryRarity.COMMON, null -> 0.14f
-}
-
 /**
  * A soft outer glow in the tier colour, drawn behind the card (leave about 16 dp of space around it). It is still by default, because
  * a list can hold ten cards; with [breathing] it pulses like the country card, faster and deeper for rarer tiers.
  */
 @Composable
-internal fun Modifier.rarityGlow(rarity: CountryRarity?, breathing: Boolean = false): Modifier {
+internal fun Modifier.rarityGlow(rarity: RarityTier?, breathing: Boolean = false): Modifier {
     val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
-    val strength = rarity.glowStrength()
-    if (!breathing) return drawBehind { drawGlow(accent, strength, 22.dp.toPx(), 12.dp.toPx()) }
-    val millis = when (rarity) { CountryRarity.MYTHIC -> 1500; CountryRarity.LEGENDARY -> 1900; CountryRarity.EPIC -> 2300; CountryRarity.RARE -> 2800; else -> 3600 }
-    val depth = when (rarity) { CountryRarity.MYTHIC -> 0.6f; CountryRarity.LEGENDARY -> 0.5f; CountryRarity.EPIC -> 0.4f; CountryRarity.RARE -> 0.32f; else -> 0.18f }
+    val glow = rarity.glow()
+    if (!breathing) return drawBehind { drawGlow(accent, glow.strength, 22.dp.toPx(), 12.dp.toPx()) }
     val breath = rememberInfiniteTransition().animateFloat(
         initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(millis, easing = FastOutSlowInEasing), RepeatMode.Reverse)
+        animationSpec = infiniteRepeatable(tween(glow.breathMillis, easing = FastOutSlowInEasing), RepeatMode.Reverse)
     )
     return drawBehind { // read while drawing, so the card is not recomposed on every frame
-        val pulse = 1f - depth * (1f - breath.value)
-        drawGlow(accent, strength * pulse, 22.dp.toPx(), (10f + 6f * pulse).dp.toPx())
+        val pulse = 1f - glow.depth * (1f - breath.value)
+        drawGlow(accent, glow.strength * pulse, 22.dp.toPx(), (10f + 6f * pulse).dp.toPx())
     }
 }
 
 /** An airport card framed and softly glowing in its tier colour, like the country card. Airports without a tier get a plain outline. */
 @Composable
 internal fun AirportRarityCard(airport: AirportSnapshotEntryDto, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val tier = AirportRarity.of(airport)?.tier()
+    val tier = AirportRarity.of(airport)?.tier
     val accent = tier?.accent() ?: MaterialTheme.colorScheme.outline
     Surface(
         shape = RoundedCornerShape(18.dp),

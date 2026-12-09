@@ -13,6 +13,17 @@ enum class CountryRarity(val minVisitors: Long) {
     UNCOMMON(800_000),
     COMMON(3_000_000);
 
+    /** The shared six-tier scale this country tier sits on; the names match one to one. */
+    val tier: RarityTier
+        get() = when (this) {
+            MYTHIC -> RarityTier.MYTHIC
+            LEGENDARY -> RarityTier.LEGENDARY
+            EPIC -> RarityTier.EPIC
+            RARE -> RarityTier.RARE
+            UNCOMMON -> RarityTier.UNCOMMON
+            COMMON -> RarityTier.COMMON
+        }
+
     companion object {
         /** The tier of a country with [annualVisitors] arrivals a year; null when the catalogue has no estimate. */
         fun of(annualVisitors: Long?): CountryRarity? {

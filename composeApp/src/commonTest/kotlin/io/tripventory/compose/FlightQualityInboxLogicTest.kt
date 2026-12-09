@@ -153,9 +153,9 @@ class FlightQualityInboxLogicTest {
 
         assertEquals(null, rarestFlightRarityTier(common, common))
         assertEquals(null, rarestFlightRarityTier(common, closed))
-        assertEquals(io.tripventory.shared.domain.CountryRarity.UNCOMMON, rarestFlightRarityTier(common, uncommon))
-        assertEquals(io.tripventory.shared.domain.CountryRarity.MYTHIC, rarestFlightRarityTier(common, mythic))
-        assertEquals(io.tripventory.shared.domain.CountryRarity.MYTHIC, rarestFlightRarityTier(uncommon, mythic))
+        assertEquals(io.tripventory.shared.domain.RarityTier.UNCOMMON, rarestFlightRarityTier(common, uncommon))
+        assertEquals(io.tripventory.shared.domain.RarityTier.MYTHIC, rarestFlightRarityTier(common, mythic))
+        assertEquals(io.tripventory.shared.domain.RarityTier.MYTHIC, rarestFlightRarityTier(uncommon, mythic))
     }
 
     private fun sampleIssue(ruleId: String, detailCode: String, args: List<String>) = FlightQualityIssueDto(
