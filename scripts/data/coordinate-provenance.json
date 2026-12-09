@@ -1,0 +1,5059 @@
+{
+  "schemaVersion": 1,
+  "targetCrs": "EPSG:4326",
+  "axisOrder": "latitude,longitude in catalogue TSV; longitude,latitude when constructing PostGIS points",
+  "records": {
+    "abu-simbel": {
+      "coordinates": {
+        "latitude": "22.3372",
+        "longitude": "31.6258"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "aconcagua": {
+      "coordinates": {
+        "latitude": "-32.6532",
+        "longitude": "-70.0109"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "acropolis": {
+      "coordinates": {
+        "latitude": "37.9715",
+        "longitude": "23.7257"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "ajanta-caves": {
+      "coordinates": {
+        "latitude": "20.5519",
+        "longitude": "75.7033"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "alcatraz": {
+      "coordinates": {
+        "latitude": "37.8267",
+        "longitude": "-122.423"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "alhambra": {
+      "coordinates": {
+        "latitude": "37.176",
+        "longitude": "-3.5881"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "amber-fort": {
+      "coordinates": {
+        "latitude": "26.9855",
+        "longitude": "75.8513"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "amboseli": {
+      "coordinates": {
+        "latitude": "-2.6527",
+        "longitude": "37.2606"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "angel-falls": {
+      "coordinates": {
+        "latitude": "5.9677",
+        "longitude": "-62.5362"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "angkor-wat": {
+      "coordinates": {
+        "latitude": "13.4125",
+        "longitude": "103.867"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "annapurna": {
+      "coordinates": {
+        "latitude": "28.5961",
+        "longitude": "83.8203"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "antarctic-polar-desert": {
+      "coordinates": {
+        "latitude": "-82.0",
+        "longitude": "0.0"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "arabian-rub-al-khali": {
+      "coordinates": {
+        "latitude": "20.0",
+        "longitude": "51.0"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "arches": {
+      "coordinates": {
+        "latitude": "38.7331",
+        "longitude": "-109.5925"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "atacama": {
+      "coordinates": {
+        "latitude": "-24.5",
+        "longitude": "-69.25"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "auschwitz-birkenau": {
+      "coordinates": {
+        "latitude": "50.0343",
+        "longitude": "19.2098"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "azores-sao-miguel": {
+      "coordinates": {
+        "latitude": "37.7412",
+        "longitude": "-25.6756"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "bagan-temples": {
+      "coordinates": {
+        "latitude": "21.1717",
+        "longitude": "94.8585"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "bali": {
+      "coordinates": {
+        "latitude": "-8.4095",
+        "longitude": "115.1889"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "ban-gioc": {
+      "coordinates": {
+        "latitude": "22.8556",
+        "longitude": "106.7192"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "banff": {
+      "coordinates": {
+        "latitude": "51.4968",
+        "longitude": "-115.9281"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "belem-tower": {
+      "coordinates": {
+        "latitude": "38.6916",
+        "longitude": "-9.2160"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "ben-nevis": {
+      "coordinates": {
+        "latitude": "56.7969",
+        "longitude": "-5.0036"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "bialowieza": {
+      "coordinates": {
+        "latitude": "52.7",
+        "longitude": "23.8667"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "big-ben": {
+      "coordinates": {
+        "latitude": "51.5007",
+        "longitude": "-0.1246"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "blue-grotto": {
+      "coordinates": {
+        "latitude": "40.5604",
+        "longitude": "14.2008"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "blue-mosque": {
+      "coordinates": {
+        "latitude": "41.0054",
+        "longitude": "28.9768"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "blue-nile-falls": {
+      "coordinates": {
+        "latitude": "11.4883",
+        "longitude": "37.5889"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "bora-bora": {
+      "coordinates": {
+        "latitude": "-16.5004",
+        "longitude": "-151.7415"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "borneo": {
+      "coordinates": {
+        "latitude": "0.9619",
+        "longitude": "114.5548"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "borobudur": {
+      "coordinates": {
+        "latitude": "-7.6079",
+        "longitude": "110.2038"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "brandenburg-gate": {
+      "coordinates": {
+        "latitude": "52.5163",
+        "longitude": "13.3777"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "buda-castle": {
+      "coordinates": {
+        "latitude": "47.4962",
+        "longitude": "19.0396"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "bund-shanghai": {
+      "coordinates": {
+        "latitude": "31.2400",
+        "longitude": "121.4900"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "burj-khalifa": {
+      "coordinates": {
+        "latitude": "25.1972",
+        "longitude": "55.2744"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "bwindi": {
+      "coordinates": {
+        "latitude": "-1.0667",
+        "longitude": "29.7"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "cappadocia-fairy-chimneys": {
+      "coordinates": {
+        "latitude": "38.6431",
+        "longitude": "34.8289"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "carlsbad-caverns": {
+      "coordinates": {
+        "latitude": "32.1479",
+        "longitude": "-104.5567"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "cartagena-old-town": {
+      "coordinates": {
+        "latitude": "10.4236",
+        "longitude": "-75.5513"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "carthage": {
+      "coordinates": {
+        "latitude": "36.8528",
+        "longitude": "10.3233"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "cave-of-crystals": {
+      "coordinates": {
+        "latitude": "27.8514",
+        "longitude": "-105.4983"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "charles-bridge": {
+      "coordinates": {
+        "latitude": "50.0865",
+        "longitude": "14.4114"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "chichen-itza": {
+      "coordinates": {
+        "latitude": "20.6843",
+        "longitude": "-88.5678"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "chitwan": {
+      "coordinates": {
+        "latitude": "27.5",
+        "longitude": "84.3333"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "cho-oyu": {
+      "coordinates": {
+        "latitude": "28.0942",
+        "longitude": "86.6608"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "chobe": {
+      "coordinates": {
+        "latitude": "-18.7",
+        "longitude": "25.1667"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "christ-the-redeemer": {
+      "coordinates": {
+        "latitude": "-22.9519",
+        "longitude": "-43.2105"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "cn-tower": {
+      "coordinates": {
+        "latitude": "43.6426",
+        "longitude": "-79.3871"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "cologne-cathedral": {
+      "coordinates": {
+        "latitude": "50.9413",
+        "longitude": "6.9583"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "colosseum": {
+      "coordinates": {
+        "latitude": "41.8902",
+        "longitude": "12.4922"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "corsica": {
+      "coordinates": {
+        "latitude": "42.0396",
+        "longitude": "9.0129"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "cotopaxi": {
+      "coordinates": {
+        "latitude": "-0.6807",
+        "longitude": "-78.4375"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "crete": {
+      "coordinates": {
+        "latitude": "35.2401",
+        "longitude": "24.8093"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "cuba": {
+      "coordinates": {
+        "latitude": "21.5218",
+        "longitude": "-77.7812"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "cyprus": {
+      "coordinates": {
+        "latitude": "35.1264",
+        "longitude": "33.4299"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "dachstein-ice-cave": {
+      "coordinates": {
+        "latitude": "47.5333",
+        "longitude": "13.6167"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "danakil": {
+      "coordinates": {
+        "latitude": "14.2417",
+        "longitude": "40.3"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "dead-sea": {
+      "coordinates": {
+        "latitude": "31.559",
+        "longitude": "35.4732"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "death-valley": {
+      "coordinates": {
+        "latitude": "36.4623",
+        "longitude": "-116.8672"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "denali": {
+      "coordinates": {
+        "latitude": "63.0692",
+        "longitude": "-151.0070"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "denali-national-park": {
+      "coordinates": {
+        "latitude": "63.1148",
+        "longitude": "-151.1926"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "detian-falls": {
+      "coordinates": {
+        "latitude": "22.8586",
+        "longitude": "106.7219"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "doges-palace": {
+      "coordinates": {
+        "latitude": "45.4337",
+        "longitude": "12.3403"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "dubrovnik-old-town": {
+      "coordinates": {
+        "latitude": "42.6403",
+        "longitude": "18.1100"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "duomo-florence": {
+      "coordinates": {
+        "latitude": "43.7731",
+        "longitude": "11.256"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "easter-island": {
+      "coordinates": {
+        "latitude": "-27.1127",
+        "longitude": "-109.3497"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "easter-island-moai": {
+      "coordinates": {
+        "latitude": "-27.1258",
+        "longitude": "-109.2869"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "eiffel-tower": {
+      "coordinates": {
+        "latitude": "48.8584",
+        "longitude": "2.2945"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "eiger": {
+      "coordinates": {
+        "latitude": "46.5775",
+        "longitude": "8.0053"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "eisriesenwelt": {
+      "coordinates": {
+        "latitude": "47.5058",
+        "longitude": "13.1903"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "elbrus": {
+      "coordinates": {
+        "latitude": "43.3518",
+        "longitude": "42.4528"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "ephesus": {
+      "coordinates": {
+        "latitude": "37.9395",
+        "longitude": "27.3417"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "etosha": {
+      "coordinates": {
+        "latitude": "-18.8556",
+        "longitude": "16.3294"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "everest": {
+      "coordinates": {
+        "latitude": "27.9881",
+        "longitude": "86.925"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "everglades": {
+      "coordinates": {
+        "latitude": "25.2866",
+        "longitude": "-80.8987"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "eyjafjallajokull": {
+      "coordinates": {
+        "latitude": "63.6333",
+        "longitude": "-19.6"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "faroe-islands": {
+      "coordinates": {
+        "latitude": "61.8926",
+        "longitude": "-6.9118"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "fatehpur-sikri": {
+      "coordinates": {
+        "latitude": "27.0940",
+        "longitude": "77.6679"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "fiji-viti-levu": {
+      "coordinates": {
+        "latitude": "-17.7134",
+        "longitude": "178.065"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "fingal-cave": {
+      "coordinates": {
+        "latitude": "56.4328",
+        "longitude": "-6.3394"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "fiordland": {
+      "coordinates": {
+        "latitude": "-45.4167",
+        "longitude": "167.7167"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "fitz-roy": {
+      "coordinates": {
+        "latitude": "-49.2715",
+        "longitude": "-73.0431"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "forbidden-city": {
+      "coordinates": {
+        "latitude": "39.9163",
+        "longitude": "116.3972"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "fuji": {
+      "coordinates": {
+        "latitude": "35.3606",
+        "longitude": "138.7274"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "fushimi-inari": {
+      "coordinates": {
+        "latitude": "34.9671",
+        "longitude": "135.7727"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "galapagos-santa-cruz": {
+      "coordinates": {
+        "latitude": "-0.6254",
+        "longitude": "-90.3481"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "gardens-by-the-bay": {
+      "coordinates": {
+        "latitude": "1.2816",
+        "longitude": "103.8636"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "gerlach": {
+      "coordinates": {
+        "latitude": "49.1647",
+        "longitude": "20.1325"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "glacier-national-park": {
+      "coordinates": {
+        "latitude": "48.7596",
+        "longitude": "-113.787"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "gobi": {
+      "coordinates": {
+        "latitude": "42.5",
+        "longitude": "105.0"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "gocta": {
+      "coordinates": {
+        "latitude": "-6.0214",
+        "longitude": "-77.8919"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "golden-gate-bridge": {
+      "coordinates": {
+        "latitude": "37.8199",
+        "longitude": "-122.4783"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "golden-temple-amritsar": {
+      "coordinates": {
+        "latitude": "31.62",
+        "longitude": "74.8765"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "gotland": {
+      "coordinates": {
+        "latitude": "57.4684",
+        "longitude": "18.4867"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "grand-canyon": {
+      "coordinates": {
+        "latitude": "36.1069",
+        "longitude": "-112.1129"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "grand-palace-bangkok": {
+      "coordinates": {
+        "latitude": "13.75",
+        "longitude": "100.4913"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "great-barrier-reef": {
+      "coordinates": {
+        "latitude": "-18.2871",
+        "longitude": "147.6992"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "great-mosque-djenne": {
+      "coordinates": {
+        "latitude": "13.9054",
+        "longitude": "-4.5556"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "great-victoria-desert": {
+      "coordinates": {
+        "latitude": "-29.5",
+        "longitude": "127.0"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "great-wall": {
+      "coordinates": {
+        "latitude": "40.4319",
+        "longitude": "116.5704"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "greenland": {
+      "coordinates": {
+        "latitude": "72.0",
+        "longitude": "-40.0"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "grossglockner": {
+      "coordinates": {
+        "latitude": "47.0742",
+        "longitude": "12.6944"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "gullfoss": {
+      "coordinates": {
+        "latitude": "64.3271",
+        "longitude": "-20.1199"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "gyeongbokgung": {
+      "coordinates": {
+        "latitude": "37.5796",
+        "longitude": "126.9770"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "ha-long-bay": {
+      "coordinates": {
+        "latitude": "20.9101",
+        "longitude": "107.1839"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "hagia-sophia": {
+      "coordinates": {
+        "latitude": "41.0086",
+        "longitude": "28.9802"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "hassan-ii-mosque": {
+      "coordinates": {
+        "latitude": "33.6086",
+        "longitude": "-7.6327"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "hawaii-big-island": {
+      "coordinates": {
+        "latitude": "19.5429",
+        "longitude": "-155.6659"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "hekla": {
+      "coordinates": {
+        "latitude": "63.9833",
+        "longitude": "-19.7"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "hermitage-winter-palace": {
+      "coordinates": {
+        "latitude": "59.9398",
+        "longitude": "30.3146"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "himeji-castle": {
+      "coordinates": {
+        "latitude": "34.8394",
+        "longitude": "134.6939"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "hobbiton": {
+      "coordinates": {
+        "latitude": "-37.8721",
+        "longitude": "175.6833"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "hokkaido": {
+      "coordinates": {
+        "latitude": "43.2203",
+        "longitude": "142.8635"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "hollywood-sign": {
+      "coordinates": {
+        "latitude": "34.1341",
+        "longitude": "-118.3215"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "huayna-picchu": {
+      "coordinates": {
+        "latitude": "-13.1583",
+        "longitude": "-72.5458"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "hungarian-parliament": {
+      "coordinates": {
+        "latitude": "47.5071",
+        "longitude": "19.0456"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "iceland": {
+      "coordinates": {
+        "latitude": "64.9631",
+        "longitude": "-19.0208"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "iguazu-falls": {
+      "coordinates": {
+        "latitude": "-25.6953",
+        "longitude": "-54.4367"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "itsukushima-shrine": {
+      "coordinates": {
+        "latitude": "34.2959",
+        "longitude": "132.3198"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "jamaica": {
+      "coordinates": {
+        "latitude": "18.1096",
+        "longitude": "-77.2975"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "jasper": {
+      "coordinates": {
+        "latitude": "52.8734",
+        "longitude": "-117.9543"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "jeju": {
+      "coordinates": {
+        "latitude": "33.4996",
+        "longitude": "126.5312"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "jemaa-el-fnaa": {
+      "coordinates": {
+        "latitude": "31.6258",
+        "longitude": "-7.9891"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "jim-corbett": {
+      "coordinates": {
+        "latitude": "29.53",
+        "longitude": "78.77"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "jog-falls": {
+      "coordinates": {
+        "latitude": "14.2294",
+        "longitude": "74.8126"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "jungfrau": {
+      "coordinates": {
+        "latitude": "46.5369",
+        "longitude": "7.9625"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "k2": {
+      "coordinates": {
+        "latitude": "35.8825",
+        "longitude": "76.5133"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "kaieteur-falls": {
+      "coordinates": {
+        "latitude": "5.1747",
+        "longitude": "-59.4811"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "kakadu": {
+      "coordinates": {
+        "latitude": "-12.8",
+        "longitude": "132.5"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "kalahari": {
+      "coordinates": {
+        "latitude": "-23.0",
+        "longitude": "22.0"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "kangchenjunga": {
+      "coordinates": {
+        "latitude": "27.7025",
+        "longitude": "88.1475"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "karnak-luxor": {
+      "coordinates": {
+        "latitude": "25.7188",
+        "longitude": "32.6573"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "kilauea": {
+      "coordinates": {
+        "latitude": "19.4069",
+        "longitude": "-155.2834"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "kilimanjaro": {
+      "coordinates": {
+        "latitude": "-3.0674",
+        "longitude": "37.3556"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "kinkaku-ji": {
+      "coordinates": {
+        "latitude": "35.0394",
+        "longitude": "135.7292"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "koh-phi-phi": {
+      "coordinates": {
+        "latitude": "7.7407",
+        "longitude": "98.7784"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "komodo": {
+      "coordinates": {
+        "latitude": "-8.5586",
+        "longitude": "119.4883"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "krakatoa": {
+      "coordinates": {
+        "latitude": "-6.1021",
+        "longitude": "105.4233"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "kremlin-red-square": {
+      "coordinates": {
+        "latitude": "55.7539",
+        "longitude": "37.6208"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "krka-falls": {
+      "coordinates": {
+        "latitude": "43.8089",
+        "longitude": "15.9726"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "kruger": {
+      "coordinates": {
+        "latitude": "-23.9884",
+        "longitude": "31.5547"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "kuang-si": {
+      "coordinates": {
+        "latitude": "19.7518",
+        "longitude": "101.9879"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "lake-titicaca": {
+      "coordinates": {
+        "latitude": "-15.8402",
+        "longitude": "-69.3"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "lalibela": {
+      "coordinates": {
+        "latitude": "12.0319",
+        "longitude": "39.0472"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "leaning-tower-pisa": {
+      "coordinates": {
+        "latitude": "43.723",
+        "longitude": "10.3966"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "lhotse": {
+      "coordinates": {
+        "latitude": "27.9617",
+        "longitude": "86.9333"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "lincoln-memorial": {
+      "coordinates": {
+        "latitude": "38.8893",
+        "longitude": "-77.0502"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "lofoten": {
+      "coordinates": {
+        "latitude": "68.2",
+        "longitude": "13.9"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "louvre": {
+      "coordinates": {
+        "latitude": "48.8606",
+        "longitude": "2.3376"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "machu-picchu": {
+      "coordinates": {
+        "latitude": "-13.1631",
+        "longitude": "-72.545"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "madagascar": {
+      "coordinates": {
+        "latitude": "-18.7669",
+        "longitude": "46.8691"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "madeira": {
+      "coordinates": {
+        "latitude": "32.7607",
+        "longitude": "-16.9595"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "makalu": {
+      "coordinates": {
+        "latitude": "27.8892",
+        "longitude": "87.0883"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "maldives-male-atoll": {
+      "coordinates": {
+        "latitude": "4.1755",
+        "longitude": "73.5093"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mallorca": {
+      "coordinates": {
+        "latitude": "39.6953",
+        "longitude": "3.0176"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "malta": {
+      "coordinates": {
+        "latitude": "35.9375",
+        "longitude": "14.3754"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mammoth-cave": {
+      "coordinates": {
+        "latitude": "37.1862",
+        "longitude": "-86.1005"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "manaslu": {
+      "coordinates": {
+        "latitude": "28.5497",
+        "longitude": "84.5597"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "marina-bay-sands": {
+      "coordinates": {
+        "latitude": "1.2834",
+        "longitude": "103.8607"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "masada": {
+      "coordinates": {
+        "latitude": "31.3157",
+        "longitude": "35.3536"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "masai-mara": {
+      "coordinates": {
+        "latitude": "-1.4061",
+        "longitude": "35.0"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "matterhorn": {
+      "coordinates": {
+        "latitude": "45.9766",
+        "longitude": "7.6585"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mauna-kea": {
+      "coordinates": {
+        "latitude": "19.8206",
+        "longitude": "-155.4681"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mauritius": {
+      "coordinates": {
+        "latitude": "-20.3484",
+        "longitude": "57.5522"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "meteora": {
+      "coordinates": {
+        "latitude": "39.7217",
+        "longitude": "21.6306"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mezquita-cordoba": {
+      "coordinates": {
+        "latitude": "37.8789",
+        "longitude": "-4.7794"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "milford-sound": {
+      "coordinates": {
+        "latitude": "-44.6414",
+        "longitude": "167.8974"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mojave": {
+      "coordinates": {
+        "latitude": "35.0",
+        "longitude": "-115.5"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mont-blanc": {
+      "coordinates": {
+        "latitude": "45.8326",
+        "longitude": "6.8652"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mont-saint-michel": {
+      "coordinates": {
+        "latitude": "48.636",
+        "longitude": "-1.5115"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-ararat": {
+      "coordinates": {
+        "latitude": "39.7022",
+        "longitude": "44.2983"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-bromo": {
+      "coordinates": {
+        "latitude": "-7.9425",
+        "longitude": "112.953"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-cook": {
+      "coordinates": {
+        "latitude": "-43.5950",
+        "longitude": "170.1418"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-damavand": {
+      "coordinates": {
+        "latitude": "35.9558",
+        "longitude": "52.1097"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-erebus": {
+      "coordinates": {
+        "latitude": "-77.5283",
+        "longitude": "167.1531"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-etna": {
+      "coordinates": {
+        "latitude": "37.751",
+        "longitude": "14.9934"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-kenya": {
+      "coordinates": {
+        "latitude": "-0.1521",
+        "longitude": "37.3084"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-kosciuszko": {
+      "coordinates": {
+        "latitude": "-36.4559",
+        "longitude": "148.2636"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-olympus": {
+      "coordinates": {
+        "latitude": "40.0856",
+        "longitude": "22.3584"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-roraima": {
+      "coordinates": {
+        "latitude": "5.1433",
+        "longitude": "-60.7617"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-rushmore": {
+      "coordinates": {
+        "latitude": "43.8791",
+        "longitude": "-103.4591"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-sinai": {
+      "coordinates": {
+        "latitude": "28.5392",
+        "longitude": "33.9753"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "mount-st-helens": {
+      "coordinates": {
+        "latitude": "46.1914",
+        "longitude": "-122.1956"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "namib": {
+      "coordinates": {
+        "latitude": "-24.7",
+        "longitude": "15.2"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "nanga-parbat": {
+      "coordinates": {
+        "latitude": "35.2372",
+        "longitude": "74.5894"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "nazca-lines": {
+      "coordinates": {
+        "latitude": "-14.739",
+        "longitude": "-75.13"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "neuschwanstein": {
+      "coordinates": {
+        "latitude": "47.5576",
+        "longitude": "10.7498"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "newfoundland": {
+      "coordinates": {
+        "latitude": "48.9",
+        "longitude": "-56.0"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "ngorongoro": {
+      "coordinates": {
+        "latitude": "-3.1618",
+        "longitude": "35.5878"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "niagara-falls": {
+      "coordinates": {
+        "latitude": "43.0962",
+        "longitude": "-79.0377"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "notre-dame-paris": {
+      "coordinates": {
+        "latitude": "48.853",
+        "longitude": "2.3499"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "oahu": {
+      "coordinates": {
+        "latitude": "21.4389",
+        "longitude": "-158.0001"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "okavango-delta": {
+      "coordinates": {
+        "latitude": "-19.2833",
+        "longitude": "22.9"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "okinawa": {
+      "coordinates": {
+        "latitude": "26.5013",
+        "longitude": "127.9454"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "palawan": {
+      "coordinates": {
+        "latitude": "9.8349",
+        "longitude": "118.7384"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "park-guell": {
+      "coordinates": {
+        "latitude": "41.4145",
+        "longitude": "2.1527"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "pena-palace": {
+      "coordinates": {
+        "latitude": "38.7876",
+        "longitude": "-9.3906"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "persepolis": {
+      "coordinates": {
+        "latitude": "29.9352",
+        "longitude": "52.8916"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "petra": {
+      "coordinates": {
+        "latitude": "30.3285",
+        "longitude": "35.4444"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "petronas-towers": {
+      "coordinates": {
+        "latitude": "3.1579",
+        "longitude": "101.7116"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "phuket": {
+      "coordinates": {
+        "latitude": "7.8804",
+        "longitude": "98.3923"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "plitvice-lakes": {
+      "coordinates": {
+        "latitude": "44.8654",
+        "longitude": "15.582"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "pompeii": {
+      "coordinates": {
+        "latitude": "40.7508",
+        "longitude": "14.4869"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "popocatepetl": {
+      "coordinates": {
+        "latitude": "19.0225",
+        "longitude": "-98.6278"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "postojna": {
+      "coordinates": {
+        "latitude": "45.7826",
+        "longitude": "14.2038"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "potala-palace": {
+      "coordinates": {
+        "latitude": "29.6578",
+        "longitude": "91.1175"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "prague-castle": {
+      "coordinates": {
+        "latitude": "50.0911",
+        "longitude": "14.4016"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "prambanan": {
+      "coordinates": {
+        "latitude": "-7.752",
+        "longitude": "110.4914"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "puncak-jaya": {
+      "coordinates": {
+        "latitude": "-4.0833",
+        "longitude": "137.1833"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "pyramids-giza": {
+      "coordinates": {
+        "latitude": "29.9792",
+        "longitude": "31.1342"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "pyramids-of-meroe": {
+      "coordinates": {
+        "latitude": "16.9386",
+        "longitude": "33.7486"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "ranthambore": {
+      "coordinates": {
+        "latitude": "26.0173",
+        "longitude": "76.5026"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "reed-flute-cave": {
+      "coordinates": {
+        "latitude": "25.3139",
+        "longitude": "110.2736"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "registan-samarkand": {
+      "coordinates": {
+        "latitude": "39.6547",
+        "longitude": "66.9758"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "rhine-falls": {
+      "coordinates": {
+        "latitude": "47.6779",
+        "longitude": "8.6153"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "robben-island": {
+      "coordinates": {
+        "latitude": "-33.8067",
+        "longitude": "18.3667"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "rugen": {
+      "coordinates": {
+        "latitude": "54.4167",
+        "longitude": "13.4167"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "rysy": {
+      "coordinates": {
+        "latitude": "49.1794",
+        "longitude": "20.088"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sagarmatha": {
+      "coordinates": {
+        "latitude": "27.9",
+        "longitude": "86.7"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sagrada-familia": {
+      "coordinates": {
+        "latitude": "41.4036",
+        "longitude": "2.1744"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sahara": {
+      "coordinates": {
+        "latitude": "23.4162",
+        "longitude": "25.6628"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "saint-lucia": {
+      "coordinates": {
+        "latitude": "13.9094",
+        "longitude": "-60.9789"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "salar-de-uyuni": {
+      "coordinates": {
+        "latitude": "-20.1338",
+        "longitude": "-67.4891"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "santorini": {
+      "coordinates": {
+        "latitude": "36.3932",
+        "longitude": "25.4615"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "santorini-oia": {
+      "coordinates": {
+        "latitude": "36.4618",
+        "longitude": "25.3753"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sardinia": {
+      "coordinates": {
+        "latitude": "40.1209",
+        "longitude": "9.0129"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "schonbrunn": {
+      "coordinates": {
+        "latitude": "48.1845",
+        "longitude": "16.3122"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "senso-ji": {
+      "coordinates": {
+        "latitude": "35.7148",
+        "longitude": "139.7967"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "serengeti": {
+      "coordinates": {
+        "latitude": "-2.3333",
+        "longitude": "34.8333"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "seychelles-la-digue": {
+      "coordinates": {
+        "latitude": "-4.3639",
+        "longitude": "55.8394"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sheikh-zayed-mosque": {
+      "coordinates": {
+        "latitude": "24.4128",
+        "longitude": "54.4747"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "shwedagon-pagoda": {
+      "coordinates": {
+        "latitude": "16.7983",
+        "longitude": "96.1497"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sicily": {
+      "coordinates": {
+        "latitude": "37.5999",
+        "longitude": "14.0154"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sigiriya": {
+      "coordinates": {
+        "latitude": "7.957",
+        "longitude": "80.7603"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "skocjan-caves": {
+      "coordinates": {
+        "latitude": "45.6633",
+        "longitude": "13.9928"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "skogafoss": {
+      "coordinates": {
+        "latitude": "63.5321",
+        "longitude": "-19.5114"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "skye": {
+      "coordinates": {
+        "latitude": "57.2736",
+        "longitude": "-6.2155"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "son-doong": {
+      "coordinates": {
+        "latitude": "17.4586",
+        "longitude": "106.2864"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sonoran": {
+      "coordinates": {
+        "latitude": "32.5",
+        "longitude": "-112.0"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sossusvlei": {
+      "coordinates": {
+        "latitude": "-24.7333",
+        "longitude": "15.4667"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "south-island-nz": {
+      "coordinates": {
+        "latitude": "-43.7",
+        "longitude": "170.9"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "space-needle": {
+      "coordinates": {
+        "latitude": "47.6205",
+        "longitude": "-122.3493"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sri-lanka": {
+      "coordinates": {
+        "latitude": "7.8731",
+        "longitude": "80.7718"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "st-peters-basilica": {
+      "coordinates": {
+        "latitude": "41.9022",
+        "longitude": "12.4539"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "statue-of-liberty": {
+      "coordinates": {
+        "latitude": "40.6892",
+        "longitude": "-74.0445"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "stonehenge": {
+      "coordinates": {
+        "latitude": "51.1789",
+        "longitude": "-1.8262"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "stromboli": {
+      "coordinates": {
+        "latitude": "38.7893",
+        "longitude": "15.2131"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sugarloaf-mountain": {
+      "coordinates": {
+        "latitude": "-22.9486",
+        "longitude": "-43.1566"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sutherland-falls": {
+      "coordinates": {
+        "latitude": "-44.7727",
+        "longitude": "167.7433"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "svalbard": {
+      "coordinates": {
+        "latitude": "78.2232",
+        "longitude": "15.6267"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "swiss-national-park": {
+      "coordinates": {
+        "latitude": "46.6667",
+        "longitude": "10.15"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sydney-harbour-bridge": {
+      "coordinates": {
+        "latitude": "-33.8523",
+        "longitude": "151.2108"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "sydney-opera-house": {
+      "coordinates": {
+        "latitude": "-33.8568",
+        "longitude": "151.2153"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "table-mountain": {
+      "coordinates": {
+        "latitude": "-33.9628",
+        "longitude": "18.4098"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "tahiti": {
+      "coordinates": {
+        "latitude": "-17.6509",
+        "longitude": "-149.4260"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "taj-mahal": {
+      "coordinates": {
+        "latitude": "27.1751",
+        "longitude": "78.0421"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "taklamakan": {
+      "coordinates": {
+        "latitude": "38.5",
+        "longitude": "83.5"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "tasmania": {
+      "coordinates": {
+        "latitude": "-42.0409",
+        "longitude": "146.8087"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "tatra": {
+      "coordinates": {
+        "latitude": "49.2333",
+        "longitude": "19.9833"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "teide": {
+      "coordinates": {
+        "latitude": "28.2723",
+        "longitude": "-16.6425"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "tenerife": {
+      "coordinates": {
+        "latitude": "28.2916",
+        "longitude": "-16.6291"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "teotihuacan": {
+      "coordinates": {
+        "latitude": "19.6925",
+        "longitude": "-98.8438"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "terracotta-army": {
+      "coordinates": {
+        "latitude": "34.3841",
+        "longitude": "109.2785"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "thar": {
+      "coordinates": {
+        "latitude": "27.0",
+        "longitude": "71.0"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "tierra-del-fuego": {
+      "coordinates": {
+        "latitude": "-54.0",
+        "longitude": "-68.5"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "tiger-nest-monastery": {
+      "coordinates": {
+        "latitude": "27.4917",
+        "longitude": "89.3636"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "tikal": {
+      "coordinates": {
+        "latitude": "17.222",
+        "longitude": "-89.6237"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "times-square": {
+      "coordinates": {
+        "latitude": "40.758",
+        "longitude": "-73.9855"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "tonga-tongatapu": {
+      "coordinates": {
+        "latitude": "-21.1789",
+        "longitude": "-175.1982"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "tongariro": {
+      "coordinates": {
+        "latitude": "-39.2",
+        "longitude": "175.6"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "torres-del-paine": {
+      "coordinates": {
+        "latitude": "-50.9423",
+        "longitude": "-73.4068"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "tower-of-london": {
+      "coordinates": {
+        "latitude": "51.5081",
+        "longitude": "-0.0759"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "trevi-fountain": {
+      "coordinates": {
+        "latitude": "41.9009",
+        "longitude": "12.4833"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "triglav": {
+      "coordinates": {
+        "latitude": "46.3833",
+        "longitude": "13.8333"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "uluru": {
+      "coordinates": {
+        "latitude": "-25.3444",
+        "longitude": "131.0369"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "valley-of-the-kings": {
+      "coordinates": {
+        "latitude": "25.7402",
+        "longitude": "32.6014"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "varanasi-ghats": {
+      "coordinates": {
+        "latitude": "25.3109",
+        "longitude": "83.0107"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "vatnajokull": {
+      "coordinates": {
+        "latitude": "64.4",
+        "longitude": "-16.8"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "versailles": {
+      "coordinates": {
+        "latitude": "48.8049",
+        "longitude": "2.1204"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "vesuvius": {
+      "coordinates": {
+        "latitude": "40.8213",
+        "longitude": "14.4263"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "victoria-falls": {
+      "coordinates": {
+        "latitude": "-17.9243",
+        "longitude": "25.8572"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "vinson-massif": {
+      "coordinates": {
+        "latitude": "-78.5254",
+        "longitude": "-85.6161"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "virunga": {
+      "coordinates": {
+        "latitude": "-1.4833",
+        "longitude": "29.4"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "wadi-rum": {
+      "coordinates": {
+        "latitude": "29.5764",
+        "longitude": "35.4209"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "wahiba-sands": {
+      "coordinates": {
+        "latitude": "22.0",
+        "longitude": "58.8"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "waitomo": {
+      "coordinates": {
+        "latitude": "-38.2606",
+        "longitude": "175.1033"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "wat-arun": {
+      "coordinates": {
+        "latitude": "13.7437",
+        "longitude": "100.4889"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "wawel-castle": {
+      "coordinates": {
+        "latitude": "50.054",
+        "longitude": "19.9354"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "western-wall-jerusalem": {
+      "coordinates": {
+        "latitude": "31.7767",
+        "longitude": "35.2345"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "white-desert": {
+      "coordinates": {
+        "latitude": "27.3",
+        "longitude": "28.1"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "white-house": {
+      "coordinates": {
+        "latitude": "38.8977",
+        "longitude": "-77.0365"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "wieliczka-salt-mine": {
+      "coordinates": {
+        "latitude": "49.9833",
+        "longitude": "20.0561"
+      },
+      "sets": [
+        "world-icons-250.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "yellowstone": {
+      "coordinates": {
+        "latitude": "44.428",
+        "longitude": "-110.5885"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "yosemite": {
+      "coordinates": {
+        "latitude": "37.8651",
+        "longitude": "-119.5383"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "yosemite-falls": {
+      "coordinates": {
+        "latitude": "37.7563",
+        "longitude": "-119.5966"
+      },
+      "sets": [
+        "waterfalls-caves-deserts.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "zanzibar": {
+      "coordinates": {
+        "latitude": "-6.1659",
+        "longitude": "39.2026"
+      },
+      "sets": [
+        "islands.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    },
+    "zion": {
+      "coordinates": {
+        "latitude": "37.2982",
+        "longitude": "-113.0263"
+      },
+      "sets": [
+        "national-parks.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+      }
+    }
+  }
+}
