@@ -103,7 +103,8 @@ class WorldSetCatalogLoader {
         fun parseMicrostates(json: String): List<MicrostateEntry> {
             val root = jacksonObjectMapper().readTree(json)
             val entries = mutableListOf<MicrostateEntry>()
-            for (node in root.get("entries")) {
+            val nodes = requireNotNull(root.get("entries")) { "Missing 'entries' array in catalogue/sets/microstates.json" }
+            for (node in nodes) {
                 val enclave = node.get("enclaveOf")
                 entries += MicrostateEntry(
                     iso3 = node.get("iso3").asText(),
@@ -117,8 +118,13 @@ class WorldSetCatalogLoader {
 
     val catalog: WorldSetCatalog by lazy { load() }
 
+    init {
+        // Validate the static data at startup so a broken catalogue file stops the backend from booting.
+        catalog
+    }
+
     fun load(): WorldSetCatalog {
-        val catalog = WorldSetCatalog(
+        val built = WorldSetCatalog(
             capitals = parseTsv(readResource(CapitalsResource)),
             topCities = parseTsv(readResource(TopCitiesResource)),
             microstates = parseMicrostates(readResource(MicrostatesResource)),
@@ -126,9 +132,9 @@ class WorldSetCatalogLoader {
                 Utf8Properties.parseStrict(readResource("catalogue/sets-i18n/$lang.properties"))
             }
         )
-        val errors = catalog.integrityErrors(territoryIso3())
+        val errors = built.integrityErrors(territoryIso3())
         check(errors.isEmpty()) { "World set catalogue is inconsistent:\n" + errors.joinToString("\n") }
-        return catalog
+        return built
     }
 
     private fun territoryIso3(): Set<String> {

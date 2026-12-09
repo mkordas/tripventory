@@ -87,6 +87,9 @@ class WorldSetCatalogTest {
     private fun territoryIso3(): Set<String> {
         val text = javaClass.classLoader.getResourceAsStream("catalogue/iso-territories.json")!!
             .use { String(it.readBytes(), Charsets.UTF_8) }
-        return Regex("\"isoAlpha3\"\\s*:\\s*\"([A-Z]{3})\"").findAll(text).map { it.groupValues[1] }.toSet()
+        val root = tools.jackson.module.kotlin.jacksonObjectMapper().readTree(text)
+        val codes = mutableSetOf<String>()
+        for (node in root.get("territories")) codes += node.get("isoAlpha3").asText()
+        return codes
     }
 }
