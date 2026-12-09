@@ -5056,8 +5056,25 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+        "reviewNote": "A USGS GNIS candidate (Feature ID 252230) is recorded in candidateSources. Its coordinate is about 251.6 m from the catalogue point; point semantics are unspecified, so no change or source match is claimed."
+      },
+      "candidateSources": [
+        {
+          "system": "USGS_GNIS",
+          "featureId": "252230",
+          "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/252230",
+          "crs": "EPSG:4269",
+          "retrievedAt": "2026-12-09",
+          "coordinates": {
+            "latitude": "37.7582583",
+            "longitude": "-119.5951658"
+          },
+          "distanceMetersFromCatalogue": 251.6,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "note": "GNIS feature 252230 is classified as a waterfall but provides no landform point type for this coordinate. The National Park Service separately describes upper fall, middle cascades, lower fall, and an identified lower-fall viewing area. The mismatch may be a different valid feature/viewpoint role, not an incorrect coordinate. Keep the existing catalogue point until the intended role is decided."
+        }
+      ]
     },
     "zanzibar": {
       "coordinates": {
