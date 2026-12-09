@@ -100,7 +100,6 @@ LOCALE_OVERRIDES = {
         "1155": "Stare miasto Ratyzbony wraz z Stadtamhof",
         "852": "Historyczne centrum Rygi",
         "885": "Historyczne centrum Szachrisabzu",
-        "931": "Miasto Graz: historyczne centrum i zamek Eggenberg",
         "951": "Park Narodowy Phong Nha-Ke Bang i Park Narodowy Hin Nam No",
         "956": "Wyspa Saint-Louis",
         "1202": "Miejskie centrum historyczne Cienfuegos",
