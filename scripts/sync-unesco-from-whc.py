@@ -267,9 +267,9 @@ def is_genuine_legacy_translation(value, english):
     # localized label containing them is likely a half-translated Wikidata
     # label, not a fully localized UNESCO name. Pure proper names are unaffected.
     english_fragments = (
-        r"\\b(?:and|the|of|with|from|including|its)\\b",
-        r"\\b(?:national park|national historic site|historic centre|historic center|"
-        r"archaeological site|old city|old town|ancient city|bird sanctuary)\\b",
+        r"\b(?:and|the|of|with|from|including|its)\b",
+        r"\b(?:national park|national historic site|historic centre|historic center|"
+        r"archaeological site|old city|old town|ancient city|bird sanctuary)\b",
     )
     return not any(re.search(pattern, value, flags=re.IGNORECASE) for pattern in english_fragments)
 
@@ -280,7 +280,7 @@ def translate_title_fallback(locale, english):
         # Never translate a fragment of a compound title. This prevents output
         # such as "Historic Centre of X and Y" becoming a half-English hybrid.
         return bool(value) and not re.search(
-            r"\\b(?:the|and|of|with|from|to|including|its|in|at|on)\\b|[,;:()\\[\\]/–—]",
+            r"\b(?:the|and|of|with|from|to|including|its|in|at|on)\b|[,;:()\[\]/–—]",
             value,
             flags=re.IGNORECASE,
         )
