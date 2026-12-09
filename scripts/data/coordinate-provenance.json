@@ -1003,8 +1003,56 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+        "reviewNote": "Elevation semantics need review: the catalogue stores -86 m, which NPS associates with Badwater Basin at a separate point about 27.35 km away. The catalogue coordinate is about 36.7 m from NOAA GHCN-Daily station USC00042319, whose metadata lists station elevation -59.1 m. These are candidate checks, not a final surveyed elevation for the attraction. Decide whether elevation_m means elevation at the representative point or the feature's lowest point; keep both existing values unchanged until that domain meaning is defined."
+      },
+      "candidateSources": [
+        {
+          "system": "NOAA_GHCND",
+          "featureId": "USC00042319",
+          "url": "https://www.ncdc.noaa.gov/cdo-web/datasets/GHCND/stations/GHCND%3AUSC00042319/detail",
+          "crs": "EPSG:4269",
+          "retrievedAt": "2026-12-09",
+          "coordinates": {
+            "latitude": "36.46263",
+            "longitude": "-116.8672"
+          },
+          "elevationMeters": -59.1,
+          "distanceMetersFromCatalogue": 36.7,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "WEATHER_STATION",
+          "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1), published operation accuracy 4.0 m; the NOAA GHCN map service declares NAD83 spatial reference.",
+          "license": {
+            "name": "NOAA NCEI public-domain data / CC0 policy",
+            "url": "https://www.ncei.noaa.gov/archive",
+            "attribution": "NOAA National Centers for Environmental Information (NCEI), GHCN-Daily station metadata, USC00042319.",
+            "shareAlike": false
+          },
+          "note": "The catalogue coordinate is 36.7 m from NOAA station USC00042319. NCEI station metadata lists elevation -59.1 m. This is a weather-station altitude, not a surveyed elevation for the Death Valley feature, but it is a close independent elevation observation for the vicinity of the catalogue point."
+        },
+        {
+          "system": "NPS_PLANYOURVISIT",
+          "featureId": "NPS_EVENT_3F4F957C-0CF3-EDA5-4DF512A6E1726764",
+          "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=3F4F957C-0CF3-EDA5-4DF512A6E1726764",
+          "crs": "UNSPECIFIED",
+          "retrievedAt": "2026-12-09",
+          "coordinates": {
+            "latitude": "36.229805",
+            "longitude": "-116.767413"
+          },
+          "elevationMeters": -86,
+          "distanceMetersFromCatalogue": 27353.5,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "LOWEST_POINT",
+          "coordinateTransform": "Not applied: the NPS event page publishes decimal latitude/longitude but does not state the coordinate datum. The 27.35 km separation is a nominal display-coordinate comparison only.",
+          "license": {
+            "name": "U.S. National Park Service website content, public domain unless otherwise noted",
+            "url": "https://www.nps.gov/aboutus/disclaimer.htm",
+            "attribution": "National Park Service, Death Valley National Park, Badwater Basin Ranger Talk location metadata.",
+            "shareAlike": false
+          },
+          "note": "The NPS page identifies the event location as Badwater Basin at these coordinates; NPS states Badwater Basin is 282 ft (86 m) below sea level and the lowest point in North America. The catalogue's -86 m elevation therefore corresponds to Badwater Basin, while the catalogue coordinate is near the Furnace Creek/NOAA station area about 27.35 km away. Likely point/elevation semantic mismatch; do not silently alter either value."
+        }
+      ]
     },
     "denali": {
       "coordinates": {
