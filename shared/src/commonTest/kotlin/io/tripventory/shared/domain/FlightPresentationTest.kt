@@ -76,7 +76,7 @@ class FlightPresentationTest {
 
     @Test
     fun `routes round trip and unknown paths open the overview`() {
-        listOf(AppRoute.Overview, AppRoute.Flights, AppRoute.RoadTrips, AppRoute.Places(), AppRoute.Places("visits"), AppRoute.FlightDetail("0a1b2c3d-4e5f"), AppRoute.RoadTripDetail("0a1b2c3d-4e5f"))
+        listOf(AppRoute.Overview, AppRoute.Flights, AppRoute.RoadTrips, AppRoute.Places(), AppRoute.Places("visits"), AppRoute.Trash, AppRoute.FlightDetail("0a1b2c3d-4e5f"), AppRoute.RoadTripDetail("0a1b2c3d-4e5f"))
             .forEach { assertEquals(it, AppRoutes.parse(AppRoutes.toHash(it))) }
         assertEquals(AppRoute.Overview, AppRoutes.parse(""))
         assertEquals(AppRoute.Overview, AppRoutes.parse("#/nonsense"))

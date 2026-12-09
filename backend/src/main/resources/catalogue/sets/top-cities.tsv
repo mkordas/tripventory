@@ -1,0 +1,259 @@
+# World Top Cities 250 (TV-231, OD-11). Curated destination-set; deliberately not ranked.
+# Selection emphasizes independent cultural, historical, architectural, scenic and urban travel value.
+# Entries are populated-place settlements (including a small number of historic towns), never islands, regions or standalone attractions.
+# Regional coverage: Europe 66; Africa 40; Asia 68; Americas 52; Oceania 24 (250 total).
+# 78 entries intentionally overlap World Capitals; combined with the 195-capital set this yields 367 unique city-country entries.
+# Names are English/GeoNames-style place names. TV-234 must resolve each row to exactly one GeoNames populated-place record within its ISO territory.
+# Do not use fuzzy name-only merging as canonical identity; persist/verify the resolved GeoNames geonameid.
+# Columns: ISO 3166-1 alpha-3 territorial code, then populated-place name. Tab-separated UTF-8.
+iso3	city
+GBR	London
+GBR	Edinburgh
+FRA	Paris
+FRA	Nice
+FRA	Lyon
+FRA	Marseille
+FRA	Bordeaux
+FRA	Strasbourg
+ITA	Rome
+ITA	Florence
+ITA	Venice
+ITA	Naples
+ITA	Milan
+ITA	Bologna
+ITA	Verona
+ITA	Palermo
+ESP	Barcelona
+ESP	Madrid
+ESP	Seville
+ESP	Valencia
+ESP	Granada
+ESP	Bilbao
+ESP	San Sebastian
+PRT	Lisbon
+PRT	Porto
+NLD	Amsterdam
+NLD	Rotterdam
+BEL	Brussels
+BEL	Bruges
+BEL	Ghent
+DEU	Berlin
+DEU	Munich
+DEU	Hamburg
+DEU	Cologne
+DEU	Dresden
+AUT	Vienna
+AUT	Salzburg
+AUT	Innsbruck
+CHE	Zurich
+CHE	Geneva
+CHE	Lucerne
+CZE	Prague
+CZE	Cesky Krumlov
+POL	Krakow
+POL	Gdansk
+POL	Warsaw
+HUN	Budapest
+GRC	Athens
+GRC	Thessaloniki
+HRV	Dubrovnik
+HRV	Split
+SVN	Ljubljana
+TUR	Istanbul
+RUS	Saint Petersburg
+DNK	Copenhagen
+SWE	Stockholm
+SWE	Gothenburg
+NOR	Bergen
+NOR	Oslo
+NOR	Tromso
+FIN	Helsinki
+ISL	Reykjavik
+IRL	Dublin
+MLT	Valletta
+MNE	Kotor
+BIH	Sarajevo
+MAR	Marrakesh
+MAR	Fez
+MAR	Casablanca
+MAR	Essaouira
+EGY	Cairo
+EGY	Alexandria
+EGY	Luxor
+EGY	Aswan
+TUN	Tunis
+DZA	Algiers
+SEN	Dakar
+GHA	Accra
+NGA	Lagos
+CIV	Abidjan
+KEN	Nairobi
+KEN	Mombasa
+TZA	Dar es Salaam
+TZA	Arusha
+TZA	Zanzibar City
+ETH	Addis Ababa
+UGA	Kampala
+RWA	Kigali
+ZAF	Cape Town
+ZAF	Johannesburg
+ZAF	Durban
+ZAF	Pretoria
+NAM	Windhoek
+NAM	Swakopmund
+BWA	Gaborone
+BWA	Maun
+ZWE	Harare
+ZWE	Bulawayo
+ZWE	Victoria Falls
+ZMB	Livingstone
+MUS	Port Louis
+SYC	Victoria
+MDG	Antananarivo
+MOZ	Maputo
+AGO	Luanda
+CPV	Mindelo
+JPN	Tokyo
+JPN	Kyoto
+JPN	Osaka
+JPN	Hiroshima
+JPN	Kanazawa
+KOR	Seoul
+KOR	Busan
+CHN	Beijing
+CHN	Shanghai
+CHN	Xi'an
+CHN	Chengdu
+CHN	Guilin
+HKG	Hong Kong
+MAC	Macau
+TWN	Taipei
+THA	Bangkok
+THA	Chiang Mai
+THA	Phuket
+THA	Ayutthaya
+VNM	Hanoi
+VNM	Ho Chi Minh City
+VNM	Hoi An
+VNM	Hue
+VNM	Da Nang
+KHM	Siem Reap
+KHM	Phnom Penh
+LAO	Luang Prabang
+MMR	Yangon
+MMR	Mandalay
+MYS	Kuala Lumpur
+MYS	George Town
+MYS	Melaka
+SGP	Singapore
+IDN	Jakarta
+IDN	Yogyakarta
+IDN	Denpasar
+PHL	Manila
+PHL	Cebu City
+PHL	Vigan
+NPL	Kathmandu
+NPL	Pokhara
+NPL	Bhaktapur
+LKA	Colombo
+LKA	Kandy
+LKA	Galle
+IND	New Delhi
+IND	Mumbai
+IND	Jaipur
+IND	Agra
+IND	Varanasi
+IND	Kolkata
+IND	Kochi
+IND	Udaipur
+IND	Chennai
+IND	Hyderabad
+IND	Bengaluru
+UZB	Samarkand
+UZB	Bukhara
+GEO	Tbilisi
+ARM	Yerevan
+AZE	Baku
+IRN	Isfahan
+IRN	Shiraz
+IRQ	Erbil
+ISR	Jerusalem
+ISR	Tel Aviv
+LBN	Beirut
+ARE	Dubai
+USA	New York City
+USA	Los Angeles
+USA	San Francisco
+USA	Chicago
+USA	Las Vegas
+USA	Miami
+USA	New Orleans
+USA	Seattle
+USA	Honolulu
+USA	Washington, D.C.
+USA	Boston
+USA	Philadelphia
+CAN	Toronto
+CAN	Vancouver
+CAN	Montreal
+CAN	Quebec City
+MEX	Mexico City
+MEX	Oaxaca
+MEX	Guadalajara
+MEX	Merida
+MEX	Cancun
+GTM	Antigua Guatemala
+PAN	Panama City
+CRI	San Jose
+CUB	Havana
+CUB	Santiago de Cuba
+JAM	Kingston
+DOM	Santo Domingo
+PRI	San Juan
+BHS	Nassau
+BRB	Bridgetown
+ATG	Saint John's
+TTO	Port of Spain
+CUW	Willemstad
+ABW	Oranjestad
+COL	Bogota
+COL	Cartagena
+COL	Medellin
+ECU	Quito
+ECU	Cuenca
+PER	Lima
+PER	Cusco
+PER	Arequipa
+BOL	La Paz
+CHL	Santiago
+CHL	Valparaiso
+ARG	Buenos Aires
+ARG	Mendoza
+URY	Montevideo
+BRA	Rio de Janeiro
+BRA	Sao Paulo
+BRA	Salvador
+AUS	Sydney
+AUS	Melbourne
+AUS	Brisbane
+AUS	Perth
+AUS	Adelaide
+AUS	Hobart
+AUS	Darwin
+AUS	Cairns
+NZL	Auckland
+NZL	Wellington
+NZL	Christchurch
+NZL	Queenstown
+NZL	Dunedin
+NZL	Rotorua
+FJI	Suva
+FJI	Nadi
+PNG	Port Moresby
+VUT	Port Vila
+WSM	Apia
+TON	Nuku'alofa
+SLB	Honiara
+NCL	Noumea
+PYF	Papeete
+COK	Avarua

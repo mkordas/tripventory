@@ -1,0 +1,200 @@
+# World Capitals set (TV-231, OD-11). One national capital per row: ISO 3166-1 alpha-3 country code, then the English capital name.
+# Covers the 193 UN member states plus the Holy See and the State of Palestine (195 rows).
+# Each row is linked at sync time to the GeoNames CITY entity of the same name inside that country (never to a row copied here).
+# Tab-separated, UTF-8. Lines starting with '#' are comments.
+iso3	capital
+AFG	Kabul
+ALB	Tirana
+DZA	Algiers
+AND	Andorra la Vella
+AGO	Luanda
+ATG	Saint John's
+ARG	Buenos Aires
+ARM	Yerevan
+AUS	Canberra
+AUT	Vienna
+AZE	Baku
+BHS	Nassau
+BHR	Manama
+BGD	Dhaka
+BRB	Bridgetown
+BLR	Minsk
+BEL	Brussels
+BLZ	Belmopan
+BEN	Porto-Novo
+BTN	Thimphu
+BOL	Sucre
+BIH	Sarajevo
+BWA	Gaborone
+BRA	Brasília
+BRN	Bandar Seri Begawan
+BGR	Sofia
+BFA	Ouagadougou
+BDI	Gitega
+CPV	Praia
+KHM	Phnom Penh
+CMR	Yaoundé
+CAN	Ottawa
+CAF	Bangui
+TCD	N'Djamena
+CHL	Santiago
+CHN	Beijing
+COL	Bogotá
+COM	Moroni
+COG	Brazzaville
+COD	Kinshasa
+CRI	San José
+CIV	Yamoussoukro
+HRV	Zagreb
+CUB	Havana
+CYP	Nicosia
+CZE	Prague
+DNK	Copenhagen
+DJI	Djibouti
+DMA	Roseau
+DOM	Santo Domingo
+ECU	Quito
+EGY	Cairo
+SLV	San Salvador
+GNQ	Malabo
+ERI	Asmara
+EST	Tallinn
+SWZ	Mbabane
+ETH	Addis Ababa
+FJI	Suva
+FIN	Helsinki
+FRA	Paris
+GAB	Libreville
+GMB	Banjul
+GEO	Tbilisi
+DEU	Berlin
+GHA	Accra
+GRC	Athens
+GRD	Saint George's
+GTM	Guatemala City
+GIN	Conakry
+GNB	Bissau
+GUY	Georgetown
+HTI	Port-au-Prince
+HND	Tegucigalpa
+HUN	Budapest
+ISL	Reykjavík
+IND	New Delhi
+IDN	Jakarta
+IRN	Tehran
+IRQ	Baghdad
+IRL	Dublin
+ISR	Jerusalem
+ITA	Rome
+JAM	Kingston
+JPN	Tokyo
+JOR	Amman
+KAZ	Astana
+KEN	Nairobi
+KIR	South Tarawa
+PRK	Pyongyang
+KOR	Seoul
+KWT	Kuwait City
+KGZ	Bishkek
+LAO	Vientiane
+LVA	Riga
+LBN	Beirut
+LSO	Maseru
+LBR	Monrovia
+LBY	Tripoli
+LIE	Vaduz
+LTU	Vilnius
+LUX	Luxembourg
+MDG	Antananarivo
+MWI	Lilongwe
+MYS	Kuala Lumpur
+MDV	Malé
+MLI	Bamako
+MLT	Valletta
+MHL	Majuro
+MRT	Nouakchott
+MUS	Port Louis
+MEX	Mexico City
+FSM	Palikir
+MDA	Chișinău
+MCO	Monaco
+MNG	Ulaanbaatar
+MNE	Podgorica
+MAR	Rabat
+MOZ	Maputo
+MMR	Naypyidaw
+NAM	Windhoek
+NRU	Yaren
+NPL	Kathmandu
+NLD	Amsterdam
+NZL	Wellington
+NIC	Managua
+NER	Niamey
+NGA	Abuja
+MKD	Skopje
+NOR	Oslo
+OMN	Muscat
+PAK	Islamabad
+PLW	Ngerulmud
+PAN	Panama City
+PNG	Port Moresby
+PRY	Asunción
+PER	Lima
+PHL	Manila
+POL	Warsaw
+PRT	Lisbon
+QAT	Doha
+ROU	Bucharest
+RUS	Moscow
+RWA	Kigali
+KNA	Basseterre
+LCA	Castries
+VCT	Kingstown
+WSM	Apia
+SMR	San Marino
+STP	São Tomé
+SAU	Riyadh
+SEN	Dakar
+SRB	Belgrade
+SYC	Victoria
+SLE	Freetown
+SGP	Singapore
+SVK	Bratislava
+SVN	Ljubljana
+SLB	Honiara
+SOM	Mogadishu
+ZAF	Pretoria
+SSD	Juba
+ESP	Madrid
+LKA	Sri Jayawardenepura Kotte
+SDN	Khartoum
+SUR	Paramaribo
+SWE	Stockholm
+CHE	Bern
+SYR	Damascus
+TJK	Dushanbe
+TZA	Dodoma
+THA	Bangkok
+TLS	Dili
+TGO	Lomé
+TON	Nuku'alofa
+TTO	Port of Spain
+TUN	Tunis
+TUR	Ankara
+TKM	Ashgabat
+TUV	Funafuti
+UGA	Kampala
+UKR	Kyiv
+ARE	Abu Dhabi
+GBR	London
+USA	Washington, D.C.
+URY	Montevideo
+UZB	Tashkent
+VUT	Port Vila
+VEN	Caracas
+VNM	Hanoi
+YEM	Sana'a
+ZMB	Lusaka
+ZWE	Harare
+VAT	Vatican City
+PSE	Ramallah
