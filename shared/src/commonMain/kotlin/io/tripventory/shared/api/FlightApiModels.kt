@@ -118,7 +118,11 @@ data class FlightActivityDto(
     val actualAircraftRegistration: String? = null,
     val actualDestinationIata: String? = null,
     val provenance: FlightFieldProvenanceDto = FlightFieldProvenanceDto(),
-    val manualCorrectionAt: String? = null
+    val manualCorrectionAt: String? = null,
+    /** `★`: countries this flight reached for the first time in the whole history (TV-215); empty when the server did not send them. */
+    val firstTimeCountries: List<String> = emptyList(),
+    /** `★`: the earliest flight to touch a RARE-or-rarer or VAULTED airport (TV-215). */
+    val firstTimeAirport: Boolean = false
 )
 
 /** Source of each actual value: PROVIDER, CSV_IMPORT or MANUAL_USER; null when no actual value is recorded. */

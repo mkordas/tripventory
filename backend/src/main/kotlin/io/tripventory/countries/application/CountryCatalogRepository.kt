@@ -34,5 +34,8 @@ data class CountryCategoryDefinition(
     val defaultIncluded: Boolean
 )
 
-/** The earliest source that reached a country; [tripId] is set only when that source is a road trip. */
-data class FirstTimeCountryWinner(val country: FirstTimeCountry, val tripId: UUID?)
+/**
+ * The earliest source that reached a country. [tripId] is set only when that source is a road trip; [flightId] only when it is a
+ * flight stay landing (take-offs never count a country).
+ */
+data class FirstTimeCountryWinner(val country: FirstTimeCountry, val tripId: UUID?, val flightId: UUID? = null)

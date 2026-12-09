@@ -156,6 +156,19 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
         return winners.filter { it.tripId != null }.groupBy({ it.tripId!! }, { it.country })
     }
 
+    /**
+     * The same earliest-source rule as [firstTimeCountriesByTrip], keyed by the flight whose stay landing was that earliest source:
+     * "your first time in this country was on this flight" (`★` on the flight, matching a trip's `★`).
+     */
+    @Transactional(readOnly = true)
+    fun firstTimeCountriesByFlight(userId: UUID, acceptLanguage: String?): Map<UUID, List<FirstTimeCountry>> {
+        val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
+        val includedCodes = includedCodesFor(userId)
+        if (includedCodes.isEmpty()) return emptyMap()
+        val winners = repository.findFirstTimeWinners(userId, includedCodes, loadCountingOptions(userId), language)
+        return winners.filter { it.flightId != null }.groupBy({ it.flightId!! }, { it.country })
+    }
+
     @Transactional
     fun updateIncludedCategories(
         userId: UUID,
