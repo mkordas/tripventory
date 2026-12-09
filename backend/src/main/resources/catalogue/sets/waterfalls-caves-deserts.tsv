@@ -1,0 +1,47 @@
+slug	rank	category	countries	latitude	longitude	elevation_m	illustration_key
+iguazu-falls	1	WATERFALL	ARG|BRA	-25.6953	-54.4367		sight-iguazu-falls
+victoria-falls	2	WATERFALL	ZMB|ZWE	-17.9243	25.8572		sight-victoria-falls
+niagara-falls	3	WATERFALL	CAN|USA	43.0962	-79.0377		
+angel-falls	4	WATERFALL	VEN	5.9677	-62.5362		
+gullfoss	5	WATERFALL	ISL	64.3271	-20.1199		
+skogafoss	6	WATERFALL	ISL	63.5321	-19.5114		
+detian-falls	7	WATERFALL	CHN|VNM	22.8586	106.7219		
+kuang-si	8	WATERFALL	LAO	19.7518	101.9879		
+jog-falls	9	WATERFALL	IND	14.2294	74.8126		
+sutherland-falls	10	WATERFALL	NZL	-44.7727	167.7433		
+yosemite-falls	11	WATERFALL	USA	37.7563	-119.5966		
+kaieteur-falls	12	WATERFALL	GUY	5.1747	-59.4811		
+rhine-falls	13	WATERFALL	CHE	47.6779	8.6153		
+krka-falls	14	WATERFALL	HRV	43.8089	15.9726		
+gocta	15	WATERFALL	PER	-6.0214	-77.8919		
+blue-nile-falls	16	WATERFALL	ETH	11.4883	37.5889		
+ban-gioc	17	WATERFALL	VNM	22.8556	106.7192		
+fingal-cave	18	CAVE	GBR	56.4328	-6.3394		
+blue-grotto	19	CAVE	ITA	40.5604	14.2008		
+postojna	20	CAVE	SVN	45.7826	14.2038		
+waitomo	21	CAVE	NZL	-38.2606	175.1033		
+son-doong	22	CAVE	VNM	17.4586	106.2864		
+carlsbad-caverns	23	CAVE	USA	32.1479	-104.5567		
+mammoth-cave	24	CAVE	USA	37.1862	-86.1005		
+cave-of-crystals	25	CAVE	MEX	27.8514	-105.4983		
+reed-flute-cave	26	CAVE	CHN	25.3139	110.2736		
+eisriesenwelt	27	CAVE	AUT	47.5058	13.1903		
+skocjan-caves	28	CAVE	SVN	45.6633	13.9928		
+dachstein-ice-cave	29	CAVE	AUT	47.5333	13.6167		
+sahara	30	DESERT	DZA|EGY|LBY|MAR|MRT|MLI|NER|TCD|SDN|TUN	23.4162	25.6628		
+namib	31	DESERT	NAM	-24.7	15.2		
+atacama	32	DESERT	CHL	-24.5	-69.25	2400	
+gobi	33	DESERT	MNG|CHN	42.5	105.0		
+kalahari	34	DESERT	BWA|NAM|ZAF	-23.0	22.0		
+arabian-rub-al-khali	35	DESERT	SAU|OMN|ARE|YEM	20.0	51.0		
+thar	36	DESERT	IND|PAK	27.0	71.0		
+taklamakan	37	DESERT	CHN	38.5	83.5		
+mojave	38	DESERT	USA	35.0	-115.5		
+death-valley	39	DESERT	USA	36.4623	-116.8672	-86	
+sonoran	40	DESERT	USA|MEX	32.5	-112.0		
+great-victoria-desert	41	DESERT	AUS	-29.5	127.0		
+wahiba-sands	42	DESERT	OMN	22.0	58.8		
+white-desert	43	DESERT	EGY	27.3	28.1		
+danakil	44	DESERT	ETH	14.2417	40.3	-125	
+antarctic-polar-desert	45	DESERT	ATA	-82.0	0.0		
+sossusvlei	46	DESERT	NAM	-24.7333	15.4667		
