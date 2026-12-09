@@ -88,7 +88,7 @@ class CollectionService(private val jdbc: JdbcTemplate) {
                                  ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                                           n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
                       cm.added_at,
-                      EXISTS(SELECT 1 FROM visit_episode v WHERE v.user_id = ? AND (
+                      EXISTS(SELECT 1 FROM visit_episode v JOIN activity va ON va.id = v.activity_id AND va.deleted_at IS NULL AND va.status <> 'SOFT_DELETED' WHERE v.user_id = ? AND (
                           v.geo_entity_id = e.id OR EXISTS (
                               SELECT 1 FROM geo_entity_relationship r
                               JOIN visit_propagation_rule pr ON pr.enabled = TRUE
@@ -117,6 +117,7 @@ class CollectionService(private val jdbc: JdbcTemplate) {
                COUNT(cm.geo_entity_id) FILTER (WHERE cm.removed_at IS NULL) AS member_count,
                COUNT(cm.geo_entity_id) FILTER (WHERE cm.removed_at IS NULL AND EXISTS (
                    SELECT 1 FROM visit_episode v
+                    JOIN activity va ON va.id = v.activity_id AND va.deleted_at IS NULL AND va.status <> 'SOFT_DELETED'
                     WHERE v.user_id = c.owner_user_id
                       AND (v.geo_entity_id = cm.geo_entity_id OR EXISTS (
                           SELECT 1

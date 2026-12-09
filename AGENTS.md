@@ -69,3 +69,15 @@
 ## Autonomy boundaries
 
 Agents may implement approved backlog items. Stop and request owner input before changing canonical entity identity, visit propagation, temporal-overlap semantics, achievement rules, privacy defaults, or deletion semantics.
+
+## Autonomous backlog runs (model-routed)
+
+Each backlog ticket in `docs/implementation/NEXT_BACKLOG.md` carries a model tag (`Sonnet`, `Haiku/Flash`). When the owner asks an agent to "take the next item for <model>":
+
+1. Run `scripts/backlog-item.sh --open` and `gh api repos/mkordas/tripventory/pulls` (open PRs) to skip claimed or `NEEDS OWNER CONFIRMATION` tickets. Pick the **first `PLANNED` ticket in backlog order whose tag matches your model and whose `Depends:` tickets are all `IMPLEMENTED`** (or merged). Sonnet and Haiku agents may work in parallel; they never share a ticket. Haiku-tagged items depending on an unmerged Sonnet item wait.
+2. Implement it fully (spec, tests at the right layer, docs), then set its backlog status to `**IMPLEMENTED**` and update `IMPLEMENTATION_STATUS.md` / `TEST_STRATEGY.md` / API docs in the same PR.
+3. Run a code review (`/code-review`) on the diff, fix every finding and push the fixes.
+4. Open the PR only when the owner has asked for it (title `<type>(<scope>): <summary> (TV-xxx)`), then `subscribe_pr_activity` and keep the PR green (merge conflicts: merge `origin/main`, never force-push; test failures: `scripts/ci-failures.sh <pr>`) until it is merged.
+5. Agent sessions without Docker cannot run Testcontainers integration tests locally (`@Testcontainers(disabledWithoutDocker = true)` skips them); CI is then the verification, so read its result before declaring done.
+
+Last routed: `TV-202` (Sonnet). Next Sonnet candidate: `TV-203`; next Haiku candidate: `TV-201`.

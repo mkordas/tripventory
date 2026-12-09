@@ -114,7 +114,7 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
     fun list(userId: UUID): List<VisitEpisode> = jdbc.query(
         """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
                   parent_episode_id, source, notes, row_version
-             FROM visit_episode WHERE user_id = ? ORDER BY starts_on DESC NULLS LAST, created_at DESC""".trimIndent(),
+             FROM visit_episode WHERE user_id = ? AND EXISTS (SELECT 1 FROM activity a WHERE a.id = visit_episode.activity_id AND a.user_id = visit_episode.user_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED') ORDER BY starts_on DESC NULLS LAST, created_at DESC""".trimIndent(),
         { rs, _ -> mapEpisode(rs) }, userId
     )
 
@@ -138,7 +138,7 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
     fun findOne(userId: UUID, id: UUID): VisitEpisode = jdbc.query(
         """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
                   parent_episode_id, source, notes, row_version
-             FROM visit_episode WHERE user_id = ? AND id = ?""".trimIndent(),
+             FROM visit_episode WHERE user_id = ? AND id = ? AND EXISTS (SELECT 1 FROM activity a WHERE a.id = visit_episode.activity_id AND a.user_id = visit_episode.user_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')""".trimIndent(),
         { rs, _ -> mapEpisode(rs) }, userId, id
     ).firstOrNull() ?: throw NotFoundException("Visit episode was not found")
 

@@ -232,6 +232,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                        SELECT visit.geo_entity_id,
                               visited_entity.entity_type AS origin_entity_type
                          FROM visit_episode visit
+                         JOIN activity visit_activity
+                           ON visit_activity.id = visit.activity_id AND visit_activity.user_id = visit.user_id
+                          AND visit_activity.deleted_at IS NULL AND visit_activity.status <> 'SOFT_DELETED'
                          JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
                         WHERE visit.user_id = ?
                           AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
@@ -241,6 +244,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                          FROM road_trip_city_stop stop
                          JOIN road_trip_entry trip
                            ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
+                         JOIN activity trip_activity
+                           ON trip_activity.id = trip.activity_id AND trip_activity.user_id = trip.user_id
+                          AND trip_activity.deleted_at IS NULL AND trip_activity.status <> 'SOFT_DELETED'
                         WHERE stop.user_id = ?
                           AND trip.capture_mode = 'HISTORICAL_CITIES'
                           AND trip.status = 'COMPLETED'
@@ -299,6 +305,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                        SELECT visit.geo_entity_id, visit.ends_on AS visited_on,
                               visited_entity.entity_type AS origin_entity_type
                          FROM visit_episode visit
+                         JOIN activity visit_activity
+                           ON visit_activity.id = visit.activity_id AND visit_activity.user_id = visit.user_id
+                          AND visit_activity.deleted_at IS NULL AND visit_activity.status <> 'SOFT_DELETED'
                          JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
                         WHERE visit.user_id = ?
                           AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
@@ -309,6 +318,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                          FROM road_trip_city_stop stop
                          JOIN road_trip_entry trip
                            ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
+                         JOIN activity trip_activity
+                           ON trip_activity.id = trip.activity_id AND trip_activity.user_id = trip.user_id
+                          AND trip_activity.deleted_at IS NULL AND trip_activity.status <> 'SOFT_DELETED'
                         WHERE stop.user_id = ?
                           AND trip.capture_mode = 'HISTORICAL_CITIES'
                           AND trip.status = 'COMPLETED'
@@ -446,6 +458,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                               visited_entity.entity_type AS origin_entity_type,
                               0 AS source_rank, NULL::uuid AS source_id, NULL::timestamptz AS source_created_at
                          FROM visit_episode visit
+                         JOIN activity visit_activity
+                           ON visit_activity.id = visit.activity_id AND visit_activity.user_id = visit.user_id
+                          AND visit_activity.deleted_at IS NULL AND visit_activity.status <> 'SOFT_DELETED'
                          JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
                         WHERE visit.user_id = ?
                           AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
@@ -457,6 +472,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                          FROM road_trip_city_stop stop
                          JOIN road_trip_entry trip
                            ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
+                         JOIN activity trip_activity
+                           ON trip_activity.id = trip.activity_id AND trip_activity.user_id = trip.user_id
+                          AND trip_activity.deleted_at IS NULL AND trip_activity.status <> 'SOFT_DELETED'
                         WHERE stop.user_id = ?
                           AND trip.capture_mode = 'HISTORICAL_CITIES'
                           AND trip.status = 'COMPLETED'
