@@ -331,4 +331,22 @@ object UiTextAviation {
     const val QUALITY_INBOX_MANUAL_WARNING_TITLE = "quality_inbox.manual_warning_title"
     const val CSV_SHOW_RAW = "csv.show_raw"
     const val CSV_HIDE_RAW = "csv.hide_raw"
+
+    // TV-225: fleet shelf, airport world sets, connection risk
+    const val FLEET_TITLE = "fleet.title"
+    const val FLEET_INTRO = "fleet.intro"
+    const val FLEET_EMPTY = "fleet.empty"
+    const val FLEET_FLIGHTS = "fleet.flights"
+    const val FLEET_REPEAT_TAILS = "fleet.repeat_tails"
+    const val SETS_TITLE = "airport_sets.title"
+    const val SETS_INTRO = "airport_sets.intro"
+    const val SETS_PROGRESS = "airport_sets.progress"
+    const val SET_MEGA_HUBS = "airport_sets.mega_hubs"
+    const val SET_EXTREME = "airport_sets.extreme"
+    const val SET_POLAR = "airport_sets.polar"
+    const val SET_VAULTED = "airport_sets.vaulted"
+    const val CONNECTION_TITLE = "connection.title"
+    const val CONNECTION_TIGHT_DOMESTIC = "connection.tight_domestic"
+    const val CONNECTION_TIGHT_INTERNATIONAL = "connection.tight_international"
+    const val CONNECTION_TRANSFER = "connection.transfer"
 }

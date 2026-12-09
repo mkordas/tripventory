@@ -74,7 +74,8 @@ internal fun AirportInsights(
     readCache: OfflineReadCache,
     outbox: OfflineOutbox,
     strings: UiStrings,
-    refreshKey: Any? = null
+    refreshKey: Any? = null,
+    aircraftTypeApi: AircraftTypeApi? = null
 ) {
     val routeMap = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey)
     var showRoutes by remember { mutableStateOf(false) }
@@ -83,7 +84,10 @@ internal fun AirportInsights(
             Text(strings.text(if (showRoutes) UiTextAviation.FM_HIDE else UiTextAviation.FM_SHOW))
         }
         if (showRoutes) FlightRouteMapPanel(routeMap)
+        ConnectionRiskCard(catalogue, readCache, strings, refreshKey)
         RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
+        AirportWorldSetsCard(catalogue, readCache, outbox, strings, refreshKey)
+        PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
         UnvisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
     }
 }

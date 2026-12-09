@@ -811,3 +811,7 @@ data class ResolveFlightQualityIssueRequestDto(val applyProposedCorrection: Bool
 @Serializable
 data class DismissFlightQualityIssueRequestDto(val reason: String? = null)
 
+
+/** One aircraft type of the catalogue (TV-225): [label] is "Manufacturer model"; the rarity tier is derived on the device from [produced] and [classic]. */
+@Serializable
+data class AircraftTypeDto(val icao: String, val label: String, val produced: Int, val classic: Boolean = false)
