@@ -2,7 +2,15 @@ package io.tripventory.compose
 
 import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvImportRowDto
+import io.tripventory.shared.api.CsvImportTimePrecision
 import io.tripventory.shared.api.CsvRowDecisionDto
+import io.tripventory.shared.api.CsvSourceSchema
+
+/** Rows rendered at once: a 5,000-row batch is reviewed page by page so the screen never renders thousands of cards. */
+internal const val CSV_PAGE_SIZE = 50
+
+/** Informational issue (`TV-252`): the row is still importable, just without clock times. */
+internal const val CSV_ISSUE_TIMES_NOT_USED = "TIMES_NOT_USED_DATE_ONLY"
 
 internal enum class CsvRowFilter {
     ALL,
@@ -20,7 +28,8 @@ internal data class CsvPreviewSummary(
     val invalid: Int,
     val skipped: Int,
     val committed: Int,
-    val reviewedPending: Int
+    val reviewedPending: Int,
+    val dateOnly: Int = 0
 )
 
 internal enum class CsvKeyboardAction {
@@ -39,9 +48,46 @@ internal data class CsvKeyboardResult(
 
 internal data class CsvJumpResult(
     val filter: CsvRowFilter,
-    val visibleLimit: Int,
+    val page: Int,
     val focusedRowNumber: Int
 )
+
+/** One page of [rows]: [firstRow]/[lastRow] are 1-based positions within the filtered list (0/0 when it is empty). */
+internal data class CsvPageWindow(
+    val page: Int,
+    val pageCount: Int,
+    val firstRow: Int,
+    val lastRow: Int,
+    val total: Int,
+    val rows: List<CsvImportRowDto>
+)
+
+internal fun csvPageWindow(rows: List<CsvImportRowDto>, page: Int, pageSize: Int = CSV_PAGE_SIZE): CsvPageWindow {
+    val pageCount = maxOf(1, (rows.size + pageSize - 1) / pageSize)
+    val clamped = page.coerceIn(0, pageCount - 1)
+    val from = clamped * pageSize
+    val to = minOf(rows.size, from + pageSize)
+    return CsvPageWindow(
+        page = clamped,
+        pageCount = pageCount,
+        firstRow = if (rows.isEmpty()) 0 else from + 1,
+        lastRow = to,
+        total = rows.size,
+        rows = if (from < to) rows.subList(from, to) else emptyList()
+    )
+}
+
+internal fun isDateOnlyCsvRow(row: CsvImportRowDto): Boolean = row.timePrecision == CsvImportTimePrecision.DATE_ONLY
+
+internal fun isInformationalCsvIssue(code: String): Boolean = code == CSV_ISSUE_TIMES_NOT_USED
+
+/** i18n key naming the recognised export layout, or null for a layout this client does not know yet. */
+internal fun csvSourceSchemaLabelKey(sourceSchema: String): String? = when (sourceSchema) {
+    CsvSourceSchema.NATIVE -> UiTextCsvLayouts.LAYOUT_NATIVE
+    CsvSourceSchema.MYFLIGHTRADAR24 -> UiTextCsvLayouts.LAYOUT_MYFLIGHTRADAR24
+    CsvSourceSchema.OPENFLIGHTS -> UiTextCsvLayouts.LAYOUT_OPENFLIGHTS
+    else -> null
+}
 
 internal fun summarizeCsvPreview(preview: CsvImportPreviewDto): CsvPreviewSummary {
     var ready = 0
@@ -51,7 +97,9 @@ internal fun summarizeCsvPreview(preview: CsvImportPreviewDto): CsvPreviewSummar
     var skipped = 0
     var committed = 0
     var reviewedPending = 0
+    var dateOnly = 0
     preview.rows.forEach { row ->
+        if (isDateOnlyCsvRow(row)) dateOnly++
         when (row.state) {
             "READY" -> ready++
             "REQUIRES_REVIEW" -> needsReview++
@@ -72,7 +120,8 @@ internal fun summarizeCsvPreview(preview: CsvImportPreviewDto): CsvPreviewSummar
         invalid = invalid,
         skipped = skipped,
         committed = committed,
-        reviewedPending = reviewedPending
+        reviewedPending = reviewedPending,
+        dateOnly = dateOnly
     )
 }
 
@@ -158,23 +207,16 @@ internal fun jumpToCsvRow(
     allRows: List<CsvImportRowDto>,
     targetRowNumber: Int,
     currentFilter: CsvRowFilter,
-    currentVisibleLimit: Int,
-    pageSize: Int = 50
+    currentPage: Int,
+    pageSize: Int = CSV_PAGE_SIZE
 ): CsvJumpResult {
     val inCurrentFilter = filterCsvRows(allRows, currentFilter)
     val indexInCurrent = inCurrentFilter.indexOfFirst { it.rowNumber == targetRowNumber }
     val nextFilter = if (indexInCurrent >= 0) currentFilter else CsvRowFilter.ALL
-    val effectiveRows = if (nextFilter == currentFilter) inCurrentFilter else allRows
-    val targetIndex = effectiveRows.indexOfFirst { it.rowNumber == targetRowNumber }
-    val requiredLimit = if (targetIndex >= 0) {
-        val pages = (targetIndex / pageSize) + 1
-        maxOf(currentVisibleLimit, pages * pageSize)
-    } else {
-        currentVisibleLimit
-    }
+    val targetIndex = if (indexInCurrent >= 0) indexInCurrent else allRows.indexOfFirst { it.rowNumber == targetRowNumber }
     return CsvJumpResult(
         filter = nextFilter,
-        visibleLimit = requiredLimit,
+        page = if (targetIndex >= 0) targetIndex / pageSize else currentPage,
         focusedRowNumber = targetRowNumber
     )
 }
