@@ -168,7 +168,7 @@ class UnescoManifestTest {
     fun publishedLocalizedNamesDoNotContainHalfTranslatedEnglishFragments() {
         val english = properties("catalogue/sets/unesco-i18n/en.properties")
         val englishFragments = Regex(
-            """\\b(?:and|the|of|with|from|including|its)\\b|\\b(?:national park|national historic site|historic centre|historic center|archaeological site|old city|old town|ancient city|bird sanctuary)\\b""",
+            """\b(?:and|the|of|with|from|including|its)\b|\b(?:national park|national historic site|historic centre|historic center|archaeological site|old city|old town|ancient city|bird sanctuary)\b""",
             RegexOption.IGNORE_CASE
         )
 
