@@ -1,0 +1,36 @@
+{
+  "name": "Tripventory Kotlin",
+  "dockerComposeFile": [
+    "../compose.yaml",
+    "compose.yaml"
+  ],
+  "service": "dev",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [8080, 8081, 5432],
+  "portsAttributes": {
+    "8080": { "label": "Tripventory web" },
+    "8081": { "label": "Tripventory API" },
+    "5432": { "label": "PostGIS" }
+  },
+  "postCreateCommand": "./gradlew --no-daemon help",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "fwcd.kotlin",
+        "vscjava.vscode-gradle",
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "files.watcherExclude": {
+          "**/.gradle/**": true,
+          "**/build/**": true
+        },
+        "search.exclude": {
+          "**/.gradle/**": true,
+          "**/build/**": true
+        }
+      }
+    }
+  }
+}
