@@ -85,7 +85,7 @@ internal fun filterCsvRows(rows: List<CsvImportRowDto>, filter: CsvRowFilter): L
 }
 
 internal fun isReviewableRow(row: CsvImportRowDto, batchStatus: String): Boolean {
-    if (batchStatus == "COMMITTED") return false
+    if (batchStatus == "COMMITTED" || row.removed) return false
     return row.state == "REQUIRES_REVIEW" || (row.reviewed && (row.state == "READY" || row.state == "SKIPPED"))
 }
 

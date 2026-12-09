@@ -537,6 +537,25 @@ fun FlightQualityInboxDialog(
                                                 busyIssueId = null
                                             }
                                         },
+                                        onRemove = {
+                                            busyIssueId = issue.id
+                                            errorMessage = null
+                                            scope.launch {
+                                                val result = if (issue.flightId != null) {
+                                                    runCatching { api.removeFlight(issue.flightId!!) }
+                                                } else {
+                                                    runCatching { api.resolveFlightQualityIssue(issue.id, applyProposedCorrection = false) }
+                                                }
+                                                result
+                                                    .onSuccess {
+                                                        notice = strings.text(UiTextImportCleanup.REMOVED_NOTICE)
+                                                        if (issue.flightId != null) onFlightChanged?.invoke()
+                                                    }
+                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
+                                                reload()
+                                                busyIssueId = null
+                                            }
+                                        },
                                         onDismiss = {
                                             busyIssueId = issue.id
                                             errorMessage = null
@@ -591,6 +610,7 @@ private fun QualityIssueRow(
     strings: UiStrings,
     onOpenFlight: ((String) -> Unit)?,
     onConfirmProposal: () -> Unit,
+    onRemove: () -> Unit,
     onDismiss: () -> Unit,
     onReopen: () -> Unit
 ) {
@@ -716,6 +736,17 @@ private fun QualityIssueRow(
                                 onClick = { onOpenFlight(issue.flightId!!) },
                                 enabled = !busy
                             ) { Text(strings.text(UiText.QUALITY_INBOX_OPEN_FLIGHT)) }
+                        }
+                        TextButton(
+                            onClick = onRemove,
+                            enabled = !busy,
+                            modifier = Modifier.testTag("quality-remove-${issue.id}")
+                        ) {
+                            Text(
+                                strings.text(
+                                    if (issue.flightId != null) UiTextImportCleanup.REMOVE_FLIGHT else UiTextImportCleanup.REMOVE_FROM_IMPORT
+                                )
+                            )
                         }
                         TextButton(
                             onClick = onDismiss,

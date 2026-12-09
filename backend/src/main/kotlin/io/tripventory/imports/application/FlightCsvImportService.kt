@@ -45,10 +45,13 @@ data class CsvImportRowPreview(
     val originIata: String? = null,
     val destinationIata: String? = null,
     val departureLocal: String? = null,
-    val arrivalLocal: String? = null
+    val arrivalLocal: String? = null,
+    /** True when the user removed this (broken) row from the import; it can no longer be kept. */
+    val removed: Boolean = false
 )
 
-data class CsvImportPreview(val batchId: UUID, val status: String, val rows: List<CsvImportRowPreview>)
+/** [reused] is true when the identical file was already previewed and that unfinished batch is being continued. */
+data class CsvImportPreview(val batchId: UUID, val status: String, val rows: List<CsvImportRowPreview>, val reused: Boolean = false)
 data class CsvReviewDecision(val rowNumber: Int, val keep: Boolean)
 
 @Service
@@ -76,7 +79,9 @@ class FlightCsvImportService(
             "SELECT id, status FROM csv_import_batch WHERE user_id = ? AND content_sha256 = ? ORDER BY created_at DESC LIMIT 1",
             { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("status") }, userId, digest
         ).firstOrNull()
-        if (existingBatch != null) return readPreview(userId, existingBatch.first)
+        // Continue an unfinished review of the identical file; a committed batch starts a fresh preview so rows
+        // are re-checked against the travel log (flagged as already imported, or importable again after a delete).
+        if (existingBatch != null && existingBatch.second != "COMMITTED") return readPreview(userId, existingBatch.first).copy(reused = true)
 
         val records = Rfc4180Parser.parse(csvText)
         require(records.size >= 2) { "CSV must contain a header and at least one data row" }
@@ -245,11 +250,20 @@ class FlightCsvImportService(
         val status = lockBatchStatus(userId, batchId)
         if (status == "COMMITTED") throw ConflictException("CSV import batch is already committed")
         decisions.forEach { decision ->
+            if (!decision.keep) {
+                // A broken (INVALID) row can only be removed from the import, never kept.
+                val removed = jdbc.update(
+                    "UPDATE csv_import_row SET row_state = 'SKIPPED', reviewed = TRUE, skipped_invalid = TRUE WHERE batch_id = ? AND row_number = ? AND row_state = 'INVALID'",
+                    batchId, decision.rowNumber
+                )
+                if (removed == 1) return@forEach
+            }
             val nextState = if (decision.keep) "READY" else "SKIPPED"
             val updated = jdbc.update(
                 """UPDATE csv_import_row
                    SET row_state = ?, reviewed = TRUE
                    WHERE batch_id = ? AND row_number = ?
+                     AND skipped_invalid = FALSE
                      AND (row_state = 'REQUIRES_REVIEW' OR (reviewed = TRUE AND row_state IN ('READY', 'SKIPPED')))""".trimIndent(),
                 nextState, batchId, decision.rowNumber
             )
@@ -265,7 +279,7 @@ class FlightCsvImportService(
         jdbc.update(
             """UPDATE csv_import_row
                SET row_state = 'REQUIRES_REVIEW', reviewed = FALSE
-               WHERE batch_id = ? AND reviewed = TRUE AND row_state IN ('READY', 'SKIPPED')""".trimIndent(),
+               WHERE batch_id = ? AND reviewed = TRUE AND skipped_invalid = FALSE AND row_state IN ('READY', 'SKIPPED')""".trimIndent(),
             batchId
         )
         return readPreview(userId, batchId)
@@ -328,7 +342,7 @@ class FlightCsvImportService(
         val batchStatus = jdbc.query("SELECT status FROM csv_import_batch WHERE id = ? AND user_id = ?", { rs, _ -> rs.getString(1) }, batchId, userId).firstOrNull()
             ?: throw NotFoundException("CSV import batch was not found")
         val rows = jdbc.query(
-            "SELECT row_number, original_row, row_state, issues::text AS issues, flight_number, reviewed, origin_iata, destination_iata, departure_local, arrival_local FROM csv_import_row WHERE batch_id = ? ORDER BY row_number",
+            "SELECT row_number, original_row, row_state, issues::text AS issues, flight_number, reviewed, origin_iata, destination_iata, departure_local, arrival_local, skipped_invalid FROM csv_import_row WHERE batch_id = ? ORDER BY row_number",
             { rs, _ ->
                 val issues: List<CsvImportIssue> = objectMapper.readValue(rs.getString("issues"), objectMapper.typeFactory.constructCollectionType(List::class.java, CsvImportIssue::class.java))
                 CsvImportRowPreview(
@@ -341,7 +355,8 @@ class FlightCsvImportService(
                     originIata = rs.getString("origin_iata")?.trim(),
                     destinationIata = rs.getString("destination_iata")?.trim(),
                     departureLocal = rs.getObject("departure_local", LocalDateTime::class.java)?.toString(),
-                    arrivalLocal = rs.getObject("arrival_local", LocalDateTime::class.java)?.toString()
+                    arrivalLocal = rs.getObject("arrival_local", LocalDateTime::class.java)?.toString(),
+                    removed = rs.getBoolean("skipped_invalid")
                 )
             }, batchId)
         return CsvImportPreview(batchId, batchStatus, rows)

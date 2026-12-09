@@ -25,6 +25,13 @@ class FlightQualityInboxController(
     fun list(
         @RequestParam(name = "status", required = false) status: String? = null,
         @RequestParam(name = "ruleId", required = false) ruleId: String? = null
+    ): FlightQualityInboxView = inbox.readInbox(currentUser.requireUserId(), status, ruleId)
+
+    /** Re-evaluates flights and CSV rows, then returns the inbox. GET stays a pure read. */
+    @PostMapping("/refresh")
+    fun refresh(
+        @RequestParam(name = "status", required = false) status: String? = null,
+        @RequestParam(name = "ruleId", required = false) ruleId: String? = null
     ): FlightQualityInboxView = inbox.listInbox(currentUser.requireUserId(), status, ruleId)
 
     @PostMapping("/{issueId}/resolve")

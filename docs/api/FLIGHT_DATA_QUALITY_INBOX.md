@@ -15,13 +15,19 @@ Every `ruleId`, `detailCode`, and `proposedCorrection.summaryCode` is a determin
 
 ## Endpoints
 
+### `POST /api/v1/flights/quality-inbox/refresh`
+
+Same query parameters and response as `GET`, but first re-evaluates the user's flights and CSV rows under the timeline lock and stores/reopens/auto-resolves findings (see below). The UI calls this when it opens the inbox.
+
 ### `GET /api/v1/flights/quality-inbox`
+
+Pure read of the stored inbox (no evaluation, no writes). Call `refresh` first for current results.
 
 Query parameters:
 - `status`: `OPEN` (default), `RESOLVED`, `DISMISSED`, or `ALL`.
 - `ruleId`: optional filter (`MISSING_AIRPORT`, `IMPOSSIBLE_DURATION`, `AMBIGUOUS_ZONE`, `UNCONFIRMED_IMPORT`).
 
-Synchronizes deterministic findings for the authenticated user under the user's timeline lock:
+(`refresh` only) Synchronizes deterministic findings for the authenticated user under the user's timeline lock:
 - New findings are inserted as `OPEN`.
 - `DISMISSED` issues remain `DISMISSED` while their data fingerprint is unchanged; if the underlying flight is edited and still violates the rule, the issue refreshes and reopens.
 - `OPEN` issues whose underlying condition no longer holds (e.g. flight fixed via `PATCH /api/v1/flights/{flightId}` or soft-deleted) automatically transition to `RESOLVED` with `resolutionAction = "FIXED_EXTERNALLY"`.
@@ -48,6 +54,7 @@ Body (optional): `{ "applyProposedCorrection": true }` (defaults to `true`).
 
 - When `applyProposedCorrection` is `true` and a `proposedCorrection` exists for a flight, applies the correction with `MANUAL_USER` provenance, checks timeline overlaps, increments `row_version`, records a `flight_change_audit` entry, and marks the issue `RESOLVED` with `resolutionAction = "APPLIED_PROPOSED_CORRECTION"`.
 - When `applyProposedCorrection` is `false` (or no proposal exists), leaves `flight_activity` untouched and marks the issue `RESOLVED` with `resolutionAction = "MARKED_RESOLVED"`.
+- For a `CSV_IMPORT_ROW` issue, resolving removes the broken row from its (uncommitted) import (`resolutionAction = "REMOVED_FROM_IMPORT"`); CSV findings only exist for the most recent uncommitted import batch.
 - Returns `404` if the issue does not exist or belongs to another user; `409` if the issue is not `OPEN` or if applying the proposed correction would create a timeline overlap.
 
 ### `POST /api/v1/flights/quality-inbox/{issueId}/dismiss`

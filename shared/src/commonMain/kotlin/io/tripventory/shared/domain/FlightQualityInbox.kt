@@ -55,6 +55,7 @@ object FlightQualityResolutionAction {
     const val APPLIED_PROPOSED_CORRECTION = "APPLIED_PROPOSED_CORRECTION"
     const val MARKED_RESOLVED = "MARKED_RESOLVED"
     const val FIXED_EXTERNALLY = "FIXED_EXTERNALLY"
+    const val REMOVED_FROM_IMPORT = "REMOVED_FROM_IMPORT"
 }
 
 data class QualityMomentSnapshot(
@@ -94,6 +95,9 @@ data class FlightQualityFlightInput(
     val actualArrival: QualityMomentSnapshot? = null,
     val departureDstAmbiguous: Boolean = false,
     val arrivalDstAmbiguous: Boolean = false,
+    /** True when the effective departure/arrival zone id is only an alias of the airport's zone (identical rules, e.g. Europe/Kiev vs Europe/Kyiv). */
+    val departureZoneIsAirportAlias: Boolean = false,
+    val arrivalZoneIsAirportAlias: Boolean = false,
     /** Deterministic zone-alignment proposal computed when local wall-clock time resolves unambiguously in the airport's IANA zone. */
     val proposedAlignedDeparture: QualityMomentSnapshot? = null,
     val proposedAlignedArrival: QualityMomentSnapshot? = null
@@ -362,8 +366,8 @@ object FlightQualityRuleEvaluator {
         val targetKey = "flight:${input.flightId}"
         val depGeneric = isGenericOrOffsetZone(effectiveDeparture.timeZoneId)
         val arrGeneric = isGenericOrOffsetZone(effectiveArrival.timeZoneId)
-        val depMismatch = input.origin.timeZoneId != null && effectiveDeparture.timeZoneId != input.origin.timeZoneId
-        val arrMismatch = effectiveDestination.timeZoneId != null && effectiveArrival.timeZoneId != effectiveDestination.timeZoneId
+        val depMismatch = input.origin.timeZoneId != null && effectiveDeparture.timeZoneId != input.origin.timeZoneId && !input.departureZoneIsAirportAlias
+        val arrMismatch = effectiveDestination.timeZoneId != null && effectiveArrival.timeZoneId != effectiveDestination.timeZoneId && !input.arrivalZoneIsAirportAlias
 
         val detail: Pair<String, List<String>>? = when {
             (depGeneric && input.origin.timeZoneId != null) || (arrGeneric && effectiveDestination.timeZoneId != null) -> {

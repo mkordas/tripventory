@@ -94,7 +94,7 @@ class FlightQualityInboxLogicTest {
         val mockEngine = MockEngine { request ->
             seen += request.method to request.url.encodedPathAndQuery
             val body = when {
-                request.url.encodedPath.endsWith("/quality-inbox") ->
+                request.url.encodedPath.endsWith("/quality-inbox/refresh") ->
                     """{"openCount":1,"resolvedCount":0,"dismissedCount":0,"countsByRule":{"UNCONFIRMED_IMPORT":1},"issues":[$issueJson]}"""
                 request.url.encodedPath.endsWith("/resolve") ->
                     issueJson.replace("\"OPEN\"", "\"RESOLVED\"")
@@ -129,7 +129,7 @@ class FlightQualityInboxLogicTest {
         val reopened = api.reopenFlightQualityIssue("11111111-1111-4111-8111-111111111111")
         assertEquals("OPEN", reopened.status)
 
-        assertTrue(seen.any { it.first == HttpMethod.Get && it.second == "/api/v1/flights/quality-inbox?status=OPEN&ruleId=UNCONFIRMED_IMPORT" })
+        assertTrue(seen.any { it.first == HttpMethod.Post && it.second == "/api/v1/flights/quality-inbox/refresh?status=OPEN&ruleId=UNCONFIRMED_IMPORT" })
         assertTrue(seen.any { it.first == HttpMethod.Post && it.second == "/api/v1/flights/quality-inbox/11111111-1111-4111-8111-111111111111/resolve" })
         assertTrue(seen.any { it.first == HttpMethod.Post && it.second == "/api/v1/flights/quality-inbox/11111111-1111-4111-8111-111111111111/dismiss" })
         assertTrue(seen.any { it.first == HttpMethod.Post && it.second == "/api/v1/flights/quality-inbox/11111111-1111-4111-8111-111111111111/reopen" })

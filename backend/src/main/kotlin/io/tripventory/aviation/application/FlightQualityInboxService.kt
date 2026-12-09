@@ -86,14 +86,21 @@ class FlightQualityInboxService(
     private val flightCorrectionService: FlightCorrectionService,
     private val objectMapper: ObjectMapper
 ) {
+    /** Re-evaluates the user's flights and CSV rows, stores new findings, then returns the inbox. */
     @Transactional
     fun listInbox(userId: UUID, statusFilter: String? = null, ruleFilter: String? = null): FlightQualityInboxView {
-        val parsedStatus = parseStatusFilter(statusFilter)
-        val parsedRule = parseRuleFilter(ruleFilter)
-
+        parseStatusFilter(statusFilter)
+        parseRuleFilter(ruleFilter)
         flightRepository.lockUserTimeline(userId)
         syncUserIssues(userId, Instant.now())
+        return readInbox(userId, statusFilter, ruleFilter)
+    }
 
+    /** Pure read of the stored inbox (no evaluation, no writes); call [listInbox] to refresh first. */
+    @Transactional(readOnly = true)
+    fun readInbox(userId: UUID, statusFilter: String? = null, ruleFilter: String? = null): FlightQualityInboxView {
+        val parsedStatus = parseStatusFilter(statusFilter)
+        val parsedRule = parseRuleFilter(ruleFilter)
         val statusCounts = HashMap<String, Int>()
         val openByRule = HashMap<String, Int>()
         jdbc.query(
@@ -125,6 +132,25 @@ class FlightQualityInboxService(
         val issue = lockIssue(userId, issueId)
         if (issue.status != FlightQualityIssueStatus.OPEN.name) {
             throw ConflictException("Quality issue is already ${issue.status.lowercase()}")
+        }
+
+        if (issue.targetKind == FlightQualityTargetKind.CSV_IMPORT_ROW.name) {
+            // The only way to "fix" a broken CSV row inside the inbox is to take it out of the import.
+            val removed = jdbc.update(
+                """UPDATE csv_import_row r SET row_state = 'SKIPPED', reviewed = TRUE, skipped_invalid = TRUE
+                   FROM csv_import_batch b
+                   WHERE r.batch_id = b.id AND b.user_id = ? AND b.status <> 'COMMITTED'
+                     AND r.batch_id = ? AND r.row_number = ? AND r.row_state = 'INVALID'""".trimIndent(),
+                userId, issue.csvBatchId, issue.csvRowNumber
+            )
+            if (removed != 1) throw ConflictException("That CSV row is no longer part of an open import")
+            jdbc.update(
+                """UPDATE flight_quality_issue
+                   SET status = 'RESOLVED', resolution_action = ?, resolved_at = now(), updated_at = now()
+                   WHERE id = ? AND user_id = ?""".trimIndent(),
+                FlightQualityResolutionAction.REMOVED_FROM_IMPORT, issueId, userId
+            )
+            return loadIssueById(userId, issueId)
         }
 
         val proposal = issue.proposedCorrection
@@ -528,6 +554,8 @@ class FlightQualityInboxService(
                 actualArrival = actArr,
                 departureDstAmbiguous = isDstAmbiguous(effDepLocal, effDepZone),
                 arrivalDstAmbiguous = isDstAmbiguous(effArrLocal, effArrZone),
+                departureZoneIsAirportAlias = isZoneAlias(effDepZone, origin.timeZoneId),
+                arrivalZoneIsAirportAlias = isZoneAlias(effArrZone, effDest.timeZoneId),
                 proposedAlignedDeparture = if (proposalsValidOrder) proposedDep else null,
                 proposedAlignedArrival = if (proposalsValidOrder) proposedArr else null
             )
@@ -539,7 +567,8 @@ class FlightQualityInboxService(
         """SELECT r.batch_id, r.row_number, r.row_state, r.flight_number, r.origin_iata, r.destination_iata, r.issues::text AS issues
            FROM csv_import_row r
            JOIN csv_import_batch b ON b.id = r.batch_id
-           WHERE b.user_id = ? AND b.status <> 'COMMITTED' AND r.row_state = 'INVALID'""".trimIndent(),
+           WHERE b.user_id = ? AND b.status <> 'COMMITTED' AND r.row_state = 'INVALID'
+             AND b.id = (SELECT l.id FROM csv_import_batch l WHERE l.user_id = b.user_id ORDER BY l.created_at DESC LIMIT 1)""".trimIndent(),
         { rs, _ ->
             val issues: List<CsvImportIssue> = objectMapper.readValue(
                 rs.getString("issues"),
@@ -574,7 +603,7 @@ class FlightQualityInboxService(
     ).firstOrNull() ?: throw NotFoundException("Quality issue was not found")
 
     private fun lockIssue(userId: UUID, issueId: UUID): LockedIssue = jdbc.query(
-        """SELECT id, rule_id, target_key, status, target_kind, flight_activity_id, proposed_correction::text AS proposed_correction
+        """SELECT id, rule_id, target_key, status, target_kind, flight_activity_id, csv_batch_id, csv_row_number, proposed_correction::text AS proposed_correction
            FROM flight_quality_issue
            WHERE id = ? AND user_id = ?
            FOR UPDATE""".trimIndent(),
@@ -587,6 +616,8 @@ class FlightQualityInboxService(
                 status = rs.getString("status"),
                 targetKind = rs.getString("target_kind"),
                 flightId = rs.getObject("flight_activity_id", UUID::class.java),
+                csvBatchId = rs.getObject("csv_batch_id", UUID::class.java),
+                csvRowNumber = rs.getObject("csv_row_number") as Int?,
                 proposedCorrection = proposalText?.let { objectMapper.readValue(it, ProposedCorrectionView::class.java) }
             )
         },
@@ -655,12 +686,17 @@ class FlightQualityInboxService(
         )
     }
 
+    /** Two distinct zone ids with identical rules (e.g. Europe/Kiev and Europe/Kyiv) are the same zone for quality purposes. */
+    private fun isZoneAlias(zoneId: String, airportZone: String?): Boolean = airportZone != null && zoneId != airportZone && runCatching {
+        ZoneId.of(zoneId).rules == ZoneId.of(airportZone).rules
+    }.getOrDefault(false)
+
     private fun isDstAmbiguous(local: LocalDateTime, zoneIdStr: String): Boolean = runCatching {
         ZoneId.of(zoneIdStr).rules.getValidOffsets(local).size > 1
     }.getOrDefault(false)
 
     private fun resolveAlignedMoment(local: LocalDateTime, currentZone: String, airportZone: String?): QualityMomentSnapshot? {
-        if (airportZone == null || currentZone == airportZone) return null
+        if (airportZone == null || currentZone == airportZone || isZoneAlias(currentZone, airportZone)) return null
         return runCatching {
             val zone = ZoneId.of(airportZone)
             val offsets = zone.rules.getValidOffsets(local)
@@ -721,6 +757,8 @@ class FlightQualityInboxService(
         val status: String,
         val targetKind: String,
         val flightId: UUID?,
+        val csvBatchId: UUID?,
+        val csvRowNumber: Int?,
         val proposedCorrection: ProposedCorrectionView?
     )
 

@@ -487,14 +487,17 @@ data class CsvImportRowDto(
     val originIata: String? = null,
     val destinationIata: String? = null,
     val departureLocal: String? = null,
-    val arrivalLocal: String? = null
+    val arrivalLocal: String? = null,
+    val removed: Boolean = false
 )
 
 @Serializable
 data class CsvImportPreviewDto(
     val batchId: String,
     val status: String,
-    val rows: List<CsvImportRowDto>
+    val rows: List<CsvImportRowDto>,
+    /** True when the identical file was already previewed and that unfinished batch is being continued. */
+    val reused: Boolean = false
 )
 
 @Serializable

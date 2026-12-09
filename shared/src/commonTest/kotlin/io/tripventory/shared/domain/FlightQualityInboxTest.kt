@@ -227,4 +227,10 @@ class FlightQualityInboxTest {
         assertNotNull(proposal.actualDeparture)
         assertNull(proposal.scheduledDeparture)
     }
+
+    @Test
+    fun `alias of the airport zone is not reported as a mismatch`() {
+        val flight = validFlight(arrZone = "Europe/Kyiv").copy(arrivalZoneIsAirportAlias = true)
+        assertTrue(FlightQualityRuleEvaluator.evaluateFlight(flight, baseEpoch).isEmpty())
+    }
 }

@@ -231,7 +231,16 @@ internal fun CsvFlightImportCard(
                                     visibleLimit = CSV_PAGE_SIZE
                                     selectedRows = emptySet()
                                     focusedRow = it.rows.firstOrNull()?.rowNumber
-                                    applyPreviewUpdate(it, strings.text(UiText.PREVIEW_CREATED))
+                                    val nonEmpty = it.rows.isNotEmpty()
+                                    val nothingNew = nonEmpty && it.rows.all { row -> row.state == "DUPLICATE" }
+                                    applyPreviewUpdate(
+                                        it,
+                                        when {
+                                            it.reused -> strings.text(UiTextImportCleanup.REUSED_PREVIEW)
+                                            nothingNew -> strings.text(UiTextImportCleanup.ALL_ALREADY_IMPORTED)
+                                            else -> strings.text(UiText.PREVIEW_CREATED)
+                                        }
+                                    )
                                     refreshQualityCount()
                                 }
                                 .onFailure { errorMessage = strings.text(UiText.PREVIEW_FAILED) }
@@ -575,6 +584,16 @@ internal fun CsvFlightImportCard(
                                                 modifier = Modifier.testTag("flight-csv-skip-${row.rowNumber}")
                                             ) { Text(strings.text(UiText.SKIP_ROW)) }
                                         }
+                                    }
+                                    if (row.state == "INVALID" && current.status != "COMMITTED") {
+                                        TextButton(
+                                            onClick = {
+                                                focusedRow = row.rowNumber
+                                                submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiText.SKIP_ROW_FAILED)
+                                            },
+                                            enabled = !busy,
+                                            modifier = Modifier.testTag("flight-csv-remove-${row.rowNumber}")
+                                        ) { Text(strings.text(UiTextImportCleanup.REMOVE_FROM_IMPORT)) }
                                     }
                                     TextButton(
                                         onClick = {

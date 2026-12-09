@@ -272,7 +272,8 @@ class KtorFlightApi(
     }
 
     override suspend fun flightQualityInbox(status: String?, ruleId: String?): FlightQualityInboxResponseDto = call { token ->
-        http.get("$baseUrl/api/v1/flights/quality-inbox") {
+        // POST /refresh re-evaluates and stores findings; plain GET is a pure read.
+        http.post("$baseUrl/api/v1/flights/quality-inbox/refresh") {
             authed(token)
             status?.takeIf(String::isNotBlank)?.let { parameter("status", it) }
             ruleId?.takeIf(String::isNotBlank)?.let { parameter("ruleId", it) }
