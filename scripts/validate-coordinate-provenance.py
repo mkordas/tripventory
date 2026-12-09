@@ -116,11 +116,11 @@ def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dic
 def validate_source(slug: str, verification: dict[str, object], target_crs: str, catalogue_coordinates: dict[str, object], errors: list[str]) -> None:
     source = verification.get("source")
     if not isinstance(source, dict):
-        fail(errors, f"{slug}: VERIFIED record must contain a source object")
+        fail(errors, f"{slug}: SOURCE_MATCHED/VERIFIED record must contain a source object")
         return
     for field in ("system", "featureId", "url", "crs", "retrievedAt", "derivation"):
         if not isinstance(source.get(field), str) or not source[field].strip():
-            fail(errors, f"{slug}: VERIFIED source is missing non-empty {field}")
+            fail(errors, f"{slug}: source is missing non-empty {field}")
     if isinstance(source.get("system"), str) and not re.fullmatch(r"[A-Z][A-Z0-9_]{1,63}", source["system"]):
         fail(errors, f"{slug}: source.system must be a stable uppercase identifier")
     parsed = urlparse(str(source.get("url", "")))
@@ -142,7 +142,7 @@ def validate_source(slug: str, verification: dict[str, object], target_crs: str,
         fail(errors, f"{slug}: source CRS differs from target CRS and no coordinateTransform is recorded")
     license_info = source.get("license")
     if not isinstance(license_info, dict):
-        fail(errors, f"{slug}: VERIFIED source must document its data licence")
+        fail(errors, f"{slug}: SOURCE_MATCHED/VERIFIED source must document its data licence")
     else:
         for field in ("name", "url", "attribution"):
             if not isinstance(license_info.get(field), str) or not license_info[field].strip():
@@ -185,7 +185,7 @@ def validate_source(slug: str, verification: dict[str, object], target_crs: str,
             fail(errors, f"{slug}: source.precisionMeters must be a positive finite number")
 
 
-def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int, int]:
+def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int, int, int]:
     global ROOT, MANIFEST, SIDECAR
     ROOT = root
     MANIFEST = ROOT / "backend/src/main/resources/catalogue/sets/manifest.json"
@@ -196,8 +196,11 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
         sidecar = json.loads(SIDECAR.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         fail(errors, f"Cannot read coordinate provenance sidecar: {exc}")
-        return errors, 0, len(catalogue)
+        return errors, 0, 0, len(catalogue)
 
+    if not isinstance(sidecar, dict):
+        fail(errors, "coordinate-provenance.json root must be an object")
+        return errors, 0, 0, len(catalogue)
     if sidecar.get("schemaVersion") != 1:
         fail(errors, "coordinate-provenance.json must declare schemaVersion=1")
     if sidecar.get("targetCrs") != "EPSG:4326":
