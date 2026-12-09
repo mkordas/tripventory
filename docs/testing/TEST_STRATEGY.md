@@ -216,6 +216,8 @@ Country-category tests must cover independent user toggles and per-category prog
 
 `ConstituentAirportRulesTest` (pure) covers rule precedence, malformed-file rejection and that every shipped constituent key exists in the territory catalogue; `ConstituentAirportCountingIntegrationTest` (PostGIS) verifies the `LOCATED_IN` links, idempotent/healing reconcile, and that LHR/EDI/BFS/SAB/BON/LYR/HLE stays count the constituent with its split category on and the sovereign/composite with it off, while a short connection counts neither (TV-203).
 
+`TV-206` adds a pure `escapeLike` unit test and extends `SightCatalogIntegrationTest` (PostGIS, CI-verified) with prefix, trigram-fallback and literal-wildcard place lookups.
+
 `TV-205` is a behaviour-preserving move: the existing `*Country*`/`*RoadTrip*` suites (including the PostGIS integration tests) are the regression net; the repositories add no new test layer, and CI is the verification where Docker is unavailable.
 
 `RoadTripSoftDeleteIntegrationTest` (PostGIS) verifies that deleting a road trip keeps its trip/stop rows, hides it from list/get/country progress and no longer blocks a new GPS recording (TV-202).

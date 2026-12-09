@@ -98,6 +98,16 @@ class SightCatalogIntegrationTest {
             "Expected Polish place lookup to resolve Colosseum via geo_entity_name alias"
         )
 
+        // TV-206: prefix stage (Kolo...) and trigram fallback stage (...oseum) both resolve; LIKE wildcards are literal.
+        for (query in listOf("Kolo", "oseum")) {
+            val found = objectMapper.readTree(get("/api/v1/places?query=$query", acceptLanguage = "pl-PL").body())
+            assertTrue(
+                (0 until found.size()).any { found.get(it).path("geoEntityId").asText() == colosseum.geoEntityId.toString() },
+                "Expected '$query' to resolve Colosseum"
+            )
+        }
+        assertEquals(0, objectMapper.readTree(get("/api/v1/places?query=%25", acceptLanguage = "pl-PL").body()).size())
+
         val initialProgress = get("/api/v1/sights/top-1000/progress")
         assertEquals(200, initialProgress.statusCode())
         val initialJson = objectMapper.readTree(initialProgress.body())

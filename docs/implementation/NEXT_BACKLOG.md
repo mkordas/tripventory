@@ -49,8 +49,8 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Verify:** `scripts/check.sh backend '*Country*' && scripts/check.sh backend '*RoadTrip*'`
 
 ### TV-206 - Add pg_trgm indexes and prefix-first two-stage place search
-**PLANNED** · Sonnet · S · Depends: none
-- **Touch:** Flyway `V35__pg_trgm_place_search_indexes.sql`, `PlaceController.kt`, new `geography/infrastructure/jdbc/JdbcPlaceSearchRepository.kt`.
+**IMPLEMENTED** · Sonnet · S · Depends: none
+- **Touch:** Flyway `V37__pg_trgm_place_search_indexes.sql`, `PlaceController.kt`, new `geography/infrastructure/jdbc/JdbcPlaceSearchRepository.kt`.
 - **Spec:** Enable `pg_trgm`; add `gin_trgm_ops` + `lower(name) text_pattern_ops` indexes on `geo_entity(canonical_name)` and `geo_entity_name(name)`. Query exact/prefix matches first and fall back to trigram substring only when results `< limit`, eliminating `ILIKE '%q%'` full scans on 10M+ GeoNames rows.
 - **Verify:** `scripts/check.sh backend '*Place*'`
 
