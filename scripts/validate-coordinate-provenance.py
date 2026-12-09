@@ -30,6 +30,7 @@ ALLOWED_DERIVATIONS = {
     "MANUAL_REVIEWED_ADJUSTMENT",
 }
 ALLOWED_CANDIDATE_STATUSES = {"SEMANTIC_REVIEW_REQUIRED", "OUTSIDE_TOLERANCE", "NAME_CONFLICT"}
+ALLOWED_CANDIDATE_POINT_ROLES = ALLOWED_ROLES | {"WEATHER_STATION", "LOWEST_POINT", "UNSPECIFIED", "NOT_PUBLISHED"}
 ALLOWED_ELEVATION_SEMANTICS = {"POINT_ELEVATION", "FEATURE_MINIMUM", "FEATURE_MAXIMUM", "FEATURE_RANGE", "FEATURE_MINIMUM_CANDIDATE", "UNREVIEWED"}
 
 
@@ -141,6 +142,9 @@ def validate_candidate_sources(slug: str, candidates: object, target_crs: str, c
         for field in ("system", "featureId", "url", "crs", "retrievedAt", "candidateStatus", "pointRole", "note"):
             if not isinstance(candidate.get(field), str) or not candidate[field].strip():
                 fail(errors, f"{prefix} is missing non-empty {field}")
+        candidate_role = candidate.get("pointRole")
+        if isinstance(candidate_role, str) and candidate_role not in ALLOWED_CANDIDATE_POINT_ROLES:
+            fail(errors, f"{prefix} has an unsupported pointRole {candidate_role!r}")
         system = candidate.get("system")
         if isinstance(system, str) and not re.fullmatch(r"[A-Z][A-Z0-9_]{1,63}", system):
             fail(errors, f"{prefix}.system must be a stable uppercase identifier")
