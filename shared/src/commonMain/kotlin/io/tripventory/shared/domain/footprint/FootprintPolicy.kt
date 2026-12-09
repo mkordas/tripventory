@@ -1,0 +1,129 @@
+package io.tripventory.shared.domain.footprint
+
+/**
+ * Pure read-time footprint derivation over a user's touched facts (`O(U)`), never persisted (`RV-01`).
+ * Take-off never counts a country; only stay landings do. `AIRPORT -> CITY` is never inferred (`OD-01`).
+ */
+object FootprintPolicy {
+    const val DEFAULT_TRANSIT_THRESHOLD_MINUTES = 360
+
+    fun evaluate(
+        flights: List<FlightSegmentFact>,
+        stops: List<TripStopFact>,
+        visits: List<DirectVisitFact>,
+        nodes: Map<String, GeoNode>,
+        transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES,
+    ): FootprintResult {
+        val active = flights.filter { !it.cancelled }
+        val landings = active.associate { it.id to classify(it, active, transitThresholdMinutes) }
+
+        val takeoffs = mutableMapOf<String, Int>()
+        val stay = mutableMapOf<String, Int>()
+        val transit = mutableMapOf<String, Int>()
+        val ground = mutableMapOf<String, Int>()
+        active.forEach { f ->
+            takeoffs[f.departureAirportId] = (takeoffs[f.departureAirportId] ?: 0) + 1
+            val map = if (landings.getValue(f.id) == LandingClass.STAY) stay else transit
+            map[f.arrivalAirportId] = (map[f.arrivalAirportId] ?: 0) + 1
+        }
+
+        val cities = linkedMapOf<String, MutableList<Because>>()
+        val units = linkedMapOf<String, MutableList<Because>>()
+        val unresolved = mutableListOf<UnresolvedFact>()
+
+        fun addUnit(unitId: String, because: Because) { units.getOrPut(unitId) { mutableListOf() } += because }
+
+        // Walks a unit and its ancestors; the visited set stops cycles in bad data.
+        fun propagateUnit(unitId: String, kind: BecauseKind, source: String, path: List<String>) {
+            val seen = mutableSetOf<String>()
+            fun walk(id: String, p: List<String>) {
+                if (!seen.add(id)) return
+                addUnit(id, Because(kind, source, p))
+                nodes[id]?.territorialUnitIds?.forEach { walk(it, p + it) }
+            }
+            walk(unitId, path)
+        }
+
+        fun containingUnit(node: GeoNode, selected: String?, factId: String): String? = when {
+            node.territorialUnitIds.size <= 1 -> node.territorialUnitIds.firstOrNull()
+            selected != null && selected in node.territorialUnitIds -> selected
+            else -> {
+                unresolved += UnresolvedFact(factId, node.id, "transboundary entity needs an explicit country-side selection")
+                null
+            }
+        }
+
+        fun touch(factId: String, entityId: String, selected: String?, kind: BecauseKind) {
+            val node = nodes[entityId] ?: run {
+                unresolved += UnresolvedFact(factId, entityId, "entity not loaded"); return
+            }
+            when (node.type) {
+                GeoType.AIRPORT -> { ground[entityId] = (ground[entityId] ?: 0) + 1 } // airport only; no city, no country
+                GeoType.TRANSPORT_HUB -> Unit
+                GeoType.TERRITORIAL_UNIT -> if (node.replacedBy.isNotEmpty()) {
+                    unresolved += UnresolvedFact(factId, entityId, "replaced unit needs a constituent selection")
+                } else propagateUnit(entityId, kind, factId, listOf(entityId))
+                GeoType.CITY -> {
+                    cities.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId))
+                    containingUnit(node, selected, factId)?.let { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it)) }
+                }
+                GeoType.ATTRACTION -> {
+                    val city = node.withinCityId
+                    if (city != null) cities.getOrPut(city) { mutableListOf() } += Because(BecauseKind.PROPAGATED, factId, listOf(entityId, city))
+                    // Direct territorial link wins; otherwise inherit through the city (still one explicit hop).
+                    val viaCity = city?.let { nodes[it] }
+                    val unit = if (node.territorialUnitIds.isNotEmpty()) containingUnit(node, selected, factId)
+                    else viaCity?.let { containingUnit(it, selected, factId) }
+                    unit?.let { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it)) }
+                }
+            }
+        }
+
+        stops.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.TRIP_STOP) }
+        visits.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.DIRECT_VISIT) }
+
+        // Only qualifying stay landings derive a country; the airport's own unit edge is used, never a city.
+        active.filter { landings.getValue(it.id) == LandingClass.STAY }.forEach { f ->
+            val airport = nodes[f.arrivalAirportId]
+            if (airport == null) {
+                unresolved += UnresolvedFact(f.id, f.arrivalAirportId, "airport not loaded")
+            } else {
+                containingUnit(airport, null, f.id)?.let {
+                    propagateUnit(it, BecauseKind.STAY_LANDING, f.id, listOf(f.arrivalAirportId, it))
+                }
+            }
+        }
+
+        val airportIds = (takeoffs.keys + stay.keys + transit.keys + ground.keys).toSet().sorted()
+        val airports = airportIds.associateWith {
+            AirportFootprint(it, takeoffs[it] ?: 0, stay[it] ?: 0, transit[it] ?: 0, ground[it] ?: 0)
+        }
+        val counted = units.keys.filter { id ->
+            nodes[id]?.let { it.countsAsCountry && it.replacedBy.isEmpty() } == true
+        }.toSet()
+        return FootprintResult(airports, landings, cities, units, counted, unresolved)
+    }
+
+    /** Classifies the landing of [f] (`RV-02`, `FP-02`). */
+    fun classify(f: FlightSegmentFact, active: List<FlightSegmentFact>, thresholdMinutes: Int): LandingClass {
+        when (f.landingOverride) {
+            LandingOverride.COUNT -> return LandingClass.STAY
+            LandingOverride.TRANSIT -> return LandingClass.TRANSIT
+            null -> Unit
+        }
+        val onward = active.filter {
+            it.id != f.id && it.departureAirportId == f.arrivalAirportId && it.departLocalDate >= f.arriveLocalDate &&
+                !(it.departUtcMs != null && f.arriveUtcMs != null && it.departUtcMs < f.arriveUtcMs)
+        }.minWithOrNull(compareBy({ it.departLocalDate }, { it.departUtcMs ?: Long.MAX_VALUE }, { it.id }))
+            ?: return LandingClass.STAY
+        // Missing UTC instants are treated as DATE_ONLY: nothing is fabricated.
+        val arrive = f.arriveUtcMs.takeIf { f.precision == FlightPrecision.TIMED }
+        val depart = onward.departUtcMs.takeIf { onward.precision == FlightPrecision.TIMED }
+        return if (arrive != null && depart != null) {
+            val stayMinutes = (depart - arrive) / 60_000
+            if (stayMinutes >= thresholdMinutes) LandingClass.STAY else LandingClass.TRANSIT
+        } else {
+            if (onward.departLocalDate == f.arriveLocalDate) LandingClass.TRANSIT else LandingClass.STAY
+        }
+    }
+}
