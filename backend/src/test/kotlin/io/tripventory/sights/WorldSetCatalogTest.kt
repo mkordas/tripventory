@@ -66,6 +66,14 @@ class WorldSetCatalogTest {
     }
 
     @Test
+    fun `shared places have consistent category and elevation across sets`() {
+        val shared = catalogs.flatMap { it.entries }.groupBy { it.slug }.filterValues { it.size > 1 }
+        shared.values.forEach { rows ->
+            assertEquals(1, rows.map { it.categoryCode to it.elevationMeters }.toSet().size)
+        }
+    }
+
+    @Test
     fun `every referenced country exists in the ISO territory catalogue`() {
         val territories = jacksonObjectMapper().readTree(resource("catalogue/iso-territories.json")).get("territories")
         val iso = (0 until territories.size()).map { territories.get(it).get("isoAlpha3").asText() }.toSet()
