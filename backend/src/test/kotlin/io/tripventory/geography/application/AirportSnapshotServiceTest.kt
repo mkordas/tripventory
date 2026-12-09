@@ -81,4 +81,20 @@ class AirportSnapshotServiceTest {
     fun `an empty catalogue still has a stable version`() {
         assertEquals(service().snapshot().version, service().snapshot().version)
     }
+
+    @Test
+    fun `rarity facets change the version and feed AirportRarity v2`() {
+        val plain = airport("KRK").copy(annualPassengers = 100_000)
+        val faceted = plain.copy(elevationMeters = 3_000)
+        assertNotEquals(AirportSnapshotService.versionOf(listOf(plain)), AirportSnapshotService.versionOf(listOf(faceted)))
+        assertEquals("EPIC", AirportSnapshotService.assess(plain).tier?.name)
+        assertEquals("LEGENDARY", AirportSnapshotService.assess(faceted).tier?.name)
+    }
+
+    @Test
+    fun `a closed airport with a vault tier is vaulted and an unknown tier name is ignored`() {
+        val closed = airport("THF").copy(lifecycleStatus = "CLOSED", vaultedHistoricTier = "MYTHIC")
+        assertEquals(true, AirportSnapshotService.assess(closed).isVaulted)
+        assertEquals(false, AirportSnapshotService.assess(closed.copy(vaultedHistoricTier = "BOGUS")).isVaulted)
+    }
 }

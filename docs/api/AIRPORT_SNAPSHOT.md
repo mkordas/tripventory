@@ -44,3 +44,11 @@ Each entry also carries nullable `annualPassengers` (long) and `passengersYear` 
 ## Rarity tiers (TV-109)
 
 The figures also drive a derived rarity label with the same six tiers as country rarity (Mythic below 10 k passengers a year, Legendary below 50 k, Epic below 250 k, Rare below 1 M, Uncommon below 5 M, Common from 5 M), computed on the client by `AirportRarity` and never stored or sent. An airport without a figure, or one that is not `ACTIVE`, has no tier. The shipped file comes from Wikidata P3872 (CC0): the latest year per airport, skipping 2020-2021 when another year exists, so years differ between airports.
+
+## Rarity v2 and TVAP3 (TV-221)
+
+Each entry also carries the server-computed `AirportRarityV2` result: `rarityTier` (`RarityTier` name or `null`), `isVaulted`, `aviationTraits` (sorted `AviationTrait` names) and `rarityExplanation` (`AirportRarityExplanation` code). Pipeline: Commercial Gate (`scheduled_service = false` -> no tier; unknown never gates) -> Passenger Base (v1 cut-offs) -> 150 km Hub Cap at `RARE` (`within_150km_major_hub = true`; unknown never caps) -> +1 Extremity Promotion (`HIGH_ELEVATION >= 2400 m`, `SHORT_RUNWAY <= 1000 m` longest open runway, `UNUSUAL_SURFACE`; `SPECIAL_APPROACH` is shown but never promotes; stops at Mythic). A `CLOSED` airport with a `vaulted_historic_tier` is `VAULTED` with that tier; other non-`ACTIVE` airports have no tier. Explanation codes: `NOT_COMMERCIAL`, `NO_PASSENGER_FIGURE`, `CLOSED_NOT_VAULTED`, `VAULTED_HISTORIC`, `PASSENGER_BASE`, `HUB_CAPPED`, `EXTREMITY_PROMOTED`, `HUB_CAPPED_EXTREMITY_PROMOTED`. The TV-220 facets are part of the version digest.
+
+Local copies are stored as `TVAP3` (16 columns: the 12 of `TVAP2`, then tier, `1`/`0` vaulted flag, comma-joined traits, explanation). `TVAP2` and `TVAP1` copies stay readable with default rarity fields. The v1 `AirportRarity` enum is unchanged; UI adoption is TV-222.
+
+**Limit:** the hub cap uses proximity only; the same-landmass exemption (e.g. islands near a hub) needs a landmass dataset and is not applied yet.

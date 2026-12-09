@@ -1,0 +1,102 @@
+package io.tripventory.shared.offline.airports
+
+import io.tripventory.shared.domain.RarityTier
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class AirportRarityV2Test {
+    private fun inputs(
+        pax: Long? = 100_000,
+        status: String = "ACTIVE",
+        scheduled: Boolean? = true,
+        hub: Boolean? = false,
+        elevation: Int? = null,
+        runway: Int? = null,
+        surface: String? = null,
+        approach: String? = null,
+        vault: RarityTier? = null
+    ) = AirportRarityInputs(status, pax, scheduled, hub, elevation, runway, surface, approach, vault)
+
+    @Test
+    fun `passenger base alone matches v1`() {
+        val a = AirportRarityV2.assess(inputs(pax = 100_000))
+        assertEquals(RarityTier.EPIC, a.tier)
+        assertEquals(AirportRarityExplanation.PASSENGER_BASE, a.explanationCode)
+        assertFalse(a.isVaulted)
+    }
+
+    @Test
+    fun `general aviation is gated out but unknown scheduled service is not`() {
+        val ga = AirportRarityV2.assess(inputs(scheduled = false))
+        assertNull(ga.tier)
+        assertEquals(AirportRarityExplanation.NOT_COMMERCIAL, ga.explanationCode)
+        assertEquals(RarityTier.EPIC, AirportRarityV2.assess(inputs(scheduled = null)).tier)
+    }
+
+    @Test
+    fun `no passenger figure means no tier`() {
+        val a = AirportRarityV2.assess(inputs(pax = null))
+        assertNull(a.tier)
+        assertEquals(AirportRarityExplanation.NO_PASSENGER_FIGURE, a.explanationCode)
+    }
+
+    @Test
+    fun `hub cap lifts a tiny airport near a hub to RARE but never lowers a common one`() {
+        val tiny = AirportRarityV2.assess(inputs(pax = 5_000, hub = true))
+        assertEquals(RarityTier.RARE, tiny.tier)
+        assertEquals(AirportRarityExplanation.HUB_CAPPED, tiny.explanationCode)
+        assertEquals(RarityTier.UNCOMMON, AirportRarityV2.assess(inputs(pax = 2_000_000, hub = true)).tier)
+        assertEquals(RarityTier.RARE, AirportRarityV2.assess(inputs(pax = 250_000, hub = true)).tier)
+        assertEquals(RarityTier.MYTHIC, AirportRarityV2.assess(inputs(pax = 5_000, hub = null)).tier, "unknown proximity never caps")
+    }
+
+    @Test
+    fun `extremity promotes one tier after the cap and stops at Mythic`() {
+        val high = AirportRarityV2.assess(inputs(pax = 100_000, elevation = 3_000))
+        assertEquals(RarityTier.LEGENDARY, high.tier)
+        assertEquals(setOf(AviationTrait.HIGH_ELEVATION), high.traits)
+        assertEquals(AirportRarityExplanation.EXTREMITY_PROMOTED, high.explanationCode)
+
+        val both = AirportRarityV2.assess(inputs(pax = 5_000, hub = true, runway = 600))
+        assertEquals(RarityTier.EPIC, both.tier)
+        assertEquals(AirportRarityExplanation.HUB_CAPPED_EXTREMITY_PROMOTED, both.explanationCode)
+
+        assertEquals(RarityTier.MYTHIC, AirportRarityV2.assess(inputs(pax = 5_000, surface = "WATER")).tier)
+    }
+
+    @Test
+    fun `special approach is a trait but never promotes`() {
+        val a = AirportRarityV2.assess(inputs(pax = 100_000, approach = "STEEP"))
+        assertEquals(RarityTier.EPIC, a.tier)
+        assertEquals(setOf(AviationTrait.SPECIAL_APPROACH), a.traits)
+    }
+
+    @Test
+    fun `trait thresholds are inclusive`() {
+        assertTrue(AviationTrait.HIGH_ELEVATION in AirportRarityV2.traitsOf(inputs(elevation = 2_400)))
+        assertTrue(AirportRarityV2.traitsOf(inputs(elevation = 2_399)).isEmpty())
+        assertTrue(AviationTrait.SHORT_RUNWAY in AirportRarityV2.traitsOf(inputs(runway = 1_000)))
+        assertTrue(AirportRarityV2.traitsOf(inputs(runway = 1_001)).isEmpty())
+    }
+
+    @Test
+    fun `closed commercial icon is vaulted with its historic tier and ignores stale traffic`() {
+        val a = AirportRarityV2.assess(inputs(status = "CLOSED", pax = 3_000, vault = RarityTier.LEGENDARY, scheduled = false))
+        assertEquals(RarityTier.LEGENDARY, a.tier)
+        assertTrue(a.isVaulted)
+        assertEquals(AirportRarityExplanation.VAULTED_HISTORIC, a.explanationCode)
+    }
+
+    @Test
+    fun `closed airport without a vault entry, or a vault tier on an active one, gets nothing special`() {
+        val closed = AirportRarityV2.assess(inputs(status = "CLOSED"))
+        assertNull(closed.tier)
+        assertEquals(AirportRarityExplanation.CLOSED_NOT_VAULTED, closed.explanationCode)
+        val active = AirportRarityV2.assess(inputs(vault = RarityTier.MYTHIC))
+        assertFalse(active.isVaulted)
+        assertEquals(RarityTier.EPIC, active.tier)
+    }
+}

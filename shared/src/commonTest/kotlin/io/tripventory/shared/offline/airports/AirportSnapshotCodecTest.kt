@@ -44,4 +44,31 @@ class AirportSnapshotCodecTest {
         assertNull(AirportSnapshotCodec.decode(good.replaceFirst("KRK\t", "KRK\textra\t")), "wrong field count")
         assertNull(AirportSnapshotCodec.decode(good.replaceFirst("KRK Airport", "bad\\xescape")), "unknown escape")
     }
+
+    @Test
+    fun `TVAP3 round trips rarity v2 fields`() {
+        val a = airport("KRK").copy(
+            rarityTier = "EPIC", isVaulted = true, aviationTraits = listOf("HIGH_ELEVATION", "SHORT_RUNWAY"), rarityExplanation = "VAULTED_HISTORIC"
+        )
+        val text = AirportSnapshotCodec.encode(snapshot("v3", a, airport("FRA")))
+        assertEquals("TVAP3", text.substringBefore('\t'))
+        assertEquals(snapshot("v3", a, airport("FRA")), AirportSnapshotCodec.decode(text))
+    }
+
+    @Test
+    fun `TVAP2 and TVAP1 copies stay readable with default rarity fields`() {
+        val v2 = "TVAP2\tv\t1\nid\tKRK\t\\N\tKrakow\t\\N\t\\N\t50.0\t19.0\t\\N\tACTIVE\t100000\t2023\n"
+        val d2 = AirportSnapshotCodec.decode(v2)!!.airports.single()
+        assertEquals(100_000L, d2.annualPassengers)
+        assertNull(d2.rarityTier)
+        assertEquals(emptyList(), d2.aviationTraits)
+        val v1 = "TVAP1\tv\t1\nid\tKRK\t\\N\tKrakow\t\\N\t\\N\t50.0\t19.0\t\\N\tACTIVE\n"
+        assertNull(AirportSnapshotCodec.decode(v1)!!.airports.single().annualPassengers)
+    }
+
+    @Test
+    fun `a bad vaulted flag rejects the copy`() {
+        val text = AirportSnapshotCodec.encode(snapshot("v", airport("KRK")))
+        assertNull(AirportSnapshotCodec.decode(text.replace("\t0\t", "\t2\t")))
+    }
 }
