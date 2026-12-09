@@ -34,7 +34,18 @@ jobs:
       - name: Verify static-data policy and UNESCO integrity
         run: |
           ./gradlew -q verifyStaticDataPolicy
-          scripts/check.sh backend '*Unesco*'
+          ./gradlew --no-daemon --console=plain :backend:test --tests '*Unesco*' --stacktrace
+
+      - name: Upload UNESCO Gradle test reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: unesco-gradle-test-reports
+          path: |
+            backend/build/reports/tests/test/
+            backend/build/test-results/test/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Commit refreshed generated data
         env:
