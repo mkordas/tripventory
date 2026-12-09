@@ -43,16 +43,15 @@ There is no single best global source for this catalogue. Select a source by fea
 
 ## Required provenance model before claiming verification
 
-Keep provenance in a sidecar keyed by stable slug (so app-facing TSV columns need not change immediately). Each distinct place should record:
+Keep provenance in the sidecar keyed by stable slug (so app-facing TSV columns need not change immediately). The validator expects each VERIFIED record to contain:
 
-- `sourceSystem` and `sourceId` (for example `USGS_GNIS` + feature ID, `WIKIDATA` + QID, `GEONAMES` + feature ID, or `OSM` + type/ID);
-- `sourceUrl` and, where available, source dataset/version or retrieval date;
-- `sourceCrs` / datum and any transformation applied to the application's expected CRS;
-- `pointRole` (at minimum `SUMMIT`, `ENTRANCE`, `VIEWPOINT`, `FEATURE_POINT`, or `REPRESENTATIVE_POINT`);
-- `sourcePrecision` / `accuracyMeters` only when explicitly supplied by the source (never inferred from decimal places);
-- `verifiedAt` and a short reviewer note for any editorial choice or manual adjustment.
+- source `system`, `featureId`, HTTPS `url`, `crs`, `retrievedAt`, and `derivation`;
+- `license` with `name`, HTTPS `url`, `attribution`, and an explicit `shareAlike` boolean;
+- `pointRole` (for example `SUMMIT`, `ENTRANCE`, `VIEWPOINT`, `FEATURE_POINT`, or `REPRESENTATIVE_POINT`);
+- source coordinates and `precisionMeters` only when the source provides them (never infer accuracy from decimal places);
+- `verifiedAt`, `reviewedBy`, and a review note explaining the comparison and any editorial choice.
 
-For area features, record the source polygon/feature ID and the derivation method (for example `POINT_ON_SURFACE` or `OFFICIAL_VISITOR_POINT`). Do not use a raw polygon centroid if it falls outside the feature.
+For area features, record the source polygon/feature ID and derivation method (for example `POINT_ON_SURFACE` or `OFFICIAL_VISITOR_POINT`). Do not use a raw polygon centroid if it falls outside the feature. Retain the source licence and attribution separately for each record; do not assume all catalogue data shares one licence.
 
 ## Required follow-up validation
 
@@ -62,7 +61,7 @@ Before marking the coordinates verified:
 2. Check each point against the source feature geometry and expected country/territory coverage. For transboundary features, document whether the coordinate is simply a representative point or is intended to identify a specific access point.
 3. Review the point role by category: summit for peaks, entrance/access point for caves, selected cascade/viewpoint for waterfalls, and documented representative point for large-area features.
 4. Review outliers and ambiguous names manually; record deviations from source coordinates rather than silently replacing them.
-5. Add a CI validator that rejects missing provenance, invalid coordinates, unknown source systems, missing source IDs/URLs, and conflicting canonical points.
+5. Keep the CI sidecar validator green, and run `python3 scripts/validate-coordinate-provenance.py --require-verified` as a release gate. Review the source licence and point-role evidence before promoting any record to VERIFIED.
 
 ## Decision for PR #89
 
@@ -77,4 +76,4 @@ The follow-up implementation adds:
 - `python3 scripts/validate-coordinate-provenance.py --require-verified`: strict release gate; intentionally fails while any record remains unverified.
 - CI invokes the default structural validator in the JVM verification job. This prevents new or changed catalogue coordinates from silently losing their review record, without falsely claiming the current records have authoritative provenance.
 
-The PostGIS sync writes points using SRID 4326 (`ST_SetSRID(ST_Point(longitude, latitude), 4326)`). The sidecar's `targetCrs` records this storage target only; the original source CRS/datum remains unknown until each source is documented.
+The PostGIS sync writes points using SRID 4326 (`ST_SetSRID(ST_Point(longitude, latitude), 4326)`). The sidecar's `targetCrs` records this storage target only; the original source CRS/datum remains unknown until each source is documented. The validator now also requires per-record licence identity, a licence URL, attribution text, and an explicit share-alike flag before a record may be marked VERIFIED.
