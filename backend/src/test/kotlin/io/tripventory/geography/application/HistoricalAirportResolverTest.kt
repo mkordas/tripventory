@@ -92,13 +92,29 @@ class HistoricalAirportResolverTest {
     fun `shipped lineage manifest parses and its closed rows match the vault closure dates`() {
         fun resource(name: String) = javaClass.getResourceAsStream("/catalogue/$name")!!.readBytes().toString(StandardCharsets.UTF_8)
         val rows = HistoricalIataCodeCatalog.parse(resource("airport-historical-codes.tsv"))
-        assertEquals(setOf("HKG", "IST", "TXL", "THF", "DEN", "OSL", "MUC", "ATH"), rows.map { it.iata }.toSet())
+        assertEquals(setOf("HKG", "IST", "TXL", "THF", "DEN", "OSL", "MUC", "ATH", "BKK", "VDA"), rows.map { it.iata }.toSet())
         val vault = AirportVaultCatalog.parse(resource("airport-historic-vault.tsv")).associateBy { it.ident }
         rows.filter { it.lifecycle == "CLOSED" && it.ident in vault }.forEach {
             assertEquals(vault.getValue(it.ident!!).closedOn, it.validTo, "closure date of ${it.name}")
         }
         // At most one open-ended holder per code: the airport that carries it today (TXL and THF were retired).
         rows.groupBy { it.iata }.forEach { (iata, codeRows) -> assertTrue(codeRows.count { it.validTo == null } <= 1, iata) }
+    }
+
+    @Test
+    fun `a retired code without a successor (Ovda) is rejected after its last day with the source`() {
+        val ovda = airport("LLOV", null, "Ovda Airport")
+        val ovdaLineage = object : AirportCodeLineage by lineage {
+            override fun holdings(iata: String) = listOf(IataHolding(ovda.geoEntityId, "VDA", "LLOV", ovda.name, null, LocalDate.parse("2019-03-31"), "wikipedia:Ovda_Airport"))
+            override fun iataOn(airportId: UUID, date: LocalDate): String? = "VDA"
+        }
+        val ovdaCatalog = object : AirportCatalog by catalog {
+            override fun findByIdentifier(identifier: String, languageTag: String) = ovda.takeIf { identifier == "LLOV" }
+        }
+        val ovdaResolver = HistoricalAirportResolver(AirportCatalogService(ovdaCatalog), ovdaLineage)
+        assertEquals(ovda.geoEntityId, ovdaResolver.resolve("VDA", LocalDate.parse("2019-03-31"), "Origin").airport.geoEntityId)
+        val error = assertThrows<IllegalArgumentException> { ovdaResolver.resolve("VDA", LocalDate.parse("2019-04-02"), "Origin") }
+        assertTrue("wikipedia:Ovda_Airport" in error.message!!)
     }
 
     @Test

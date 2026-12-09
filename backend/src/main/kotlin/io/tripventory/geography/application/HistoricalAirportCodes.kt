@@ -102,5 +102,5 @@ class HistoricalAirportResolver(private val airports: AirportCatalogService, pri
         return airport
     }
 
-    private fun IataHolding.describe() = "$name ${validFrom ?: "…"} to ${validTo ?: "today"}"
+    private fun IataHolding.describe() = "$name ${validFrom ?: "…"} to ${validTo ?: "today"} (source: $source)"
 }
