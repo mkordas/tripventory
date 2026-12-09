@@ -6,12 +6,46 @@
 #   scripts/backlog-item.sh --ready [model]   unblocked, unclaimed PLANNED items (model: sonnet|haiku)
 #   scripts/backlog-item.sh --next [model]    full spec of top ready item (prefers lane free of open PRs)
 #   scripts/backlog-item.sh --wave            parallelizable batch across disjoint conflict lanes
+#   scripts/backlog-item.sh --claim TV-xxx [branch]
+#                                              CLAIM BEFORE CODING: branch off origin/main, commit status/TV-xxx.md
+#                                              (**Status:** IN_PROGRESS), push, open a DRAFT PR. Other sessions then see the
+#                                              ticket as taken (open PR + remote branch). Exits 4 if already claimed.
 # Per-ticket docs/implementation/status/TV-xxx.md (**Status:** ...) overrides NEXT_BACKLOG.md so feature PRs
 # never need to edit NEXT_BACKLOG.md. Set SKIP_GH=1 (or OPEN_PRS_TEXT) to skip live `gh pr list`.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 export BACKLOG_FILE="${BACKLOG_FILE:-$root/docs/implementation/NEXT_BACKLOG.md}"
 export STATUS_DIR="${STATUS_DIR:-$root/docs/implementation/status}"
+
+if [ "${1:-}" = "--claim" ]; then
+  tid="${2:-}"
+  case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh --claim TV-xxx [branch]" >&2; exit 2 ;; esac
+  cd "$root"
+  lc="$(printf '%s' "$tid" | tr 'A-Z' 'a-z')"
+  title="$(bash "$0" "$tid" | sed -n 's/^### TV-[0-9]* *- *//p' | head -1)"
+  [ -n "$title" ] || { echo "backlog-item.sh: unknown ticket $tid" >&2; exit 2; }
+  slug="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//')"
+  branch="${3:-$lc-$slug}"
+  git fetch -q origin main
+  # Race check: any other remote branch tv-xxx-* or open PR titled (TV-xxx) means somebody already claimed it.
+  other="$(git ls-remote --heads origin "refs/heads/$lc-*" | sed 's#.*refs/heads/##' | grep -vx "$branch" || true)"
+  pr="$(gh api -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 --jq '.[] | select(.head.ref != "'"$branch"'") | .title' | grep -i "($tid)" || true)"
+  if [ -n "$other$pr" ]; then
+    echo "backlog-item.sh: $tid is already claimed ($other $pr). Pick another: --next" >&2; exit 4
+  fi
+  if [ "$(git branch --show-current)" != "$branch" ]; then git checkout -q -B "$branch" origin/main; fi
+  mkdir -p "$STATUS_DIR"
+  printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n' "$tid" "$(date -u +%Y-%m-%d)" > "$STATUS_DIR/$tid.md"
+  git add "$STATUS_DIR/$tid.md"
+  git commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket."
+  git push -q -u origin "$branch"
+  url="$(gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
+    -F draft=true -f body="## What you can try
+Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented." --jq .html_url)"
+  echo "$url"
+  echo "Claimed $tid on branch $branch (draft PR open). Now subscribe_pr_activity, implement, then mark ready."
+  exit 0
+fi
 
 if [ -z "${OPEN_PRS_TEXT+x}" ]; then
   case "${1:-}" in
@@ -24,6 +58,9 @@ if [ -z "${OPEN_PRS_TEXT+x}" ]; then
           echo "Set SKIP_GH=1 only if you have checked open PRs by hand." >&2
           exit 3
         fi
+        # Pushed-but-PR-less claims: remote branches named tv-xxx-* also count.
+        OPEN_PRS_TEXT="$OPEN_PRS_TEXT
+$(cd "$root" && git ls-remote --heads origin 2>/dev/null | sed 's#.*refs/heads/#branch #' | grep -i '^branch tv-' || true)"
       else
         OPEN_PRS_TEXT=""
       fi ;;

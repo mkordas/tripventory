@@ -70,4 +70,8 @@ wave="$(run_bl "$prs" --wave)"
 printf '%s\n' "$wave" | grep -q '^TV-102 ' || { echo "FAIL wave missing TV-102: $wave"; exit 1; }
 printf '%s\n' "$wave" | grep -q '^TV-103 ' || { echo "FAIL wave missing TV-103: $wave"; exit 1; }
 
+# Pushed-but-PR-less claim (remote branch only) also excludes the ticket.
+r_branch="$(run_bl "branch tv-102-airport-work" --ready)"
+if printf '%s\n' "$r_branch" | grep -q '^TV-102 '; then echo "FAIL remote branch claim ignored: $r_branch"; exit 1; fi
+
 echo "OK backlog-item self-test passed"
