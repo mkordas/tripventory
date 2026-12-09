@@ -65,3 +65,14 @@ Before marking the coordinates verified:
 ## Decision for PR #89
 
 **Do not describe the current coordinate set as source-verified and do not silently rewrite values.** The current repository proves only that the coordinates are present, in range, and consistent across repeated slugs. The upstream provenance and feature-level correctness remain unverified. This audit therefore records a data-quality blocker/follow-up, not a pass.
+
+## Repository guardrail added after the initial audit
+
+The follow-up implementation adds:
+
+- `scripts/data/coordinate-provenance.json`: one review record for each of the 297 canonical slugs, snapshotting the exact TSV latitude/longitude strings and World Set memberships. All 297 are explicitly marked `UNVERIFIED`; no source IDs or URLs have been fabricated.
+- `scripts/validate-coordinate-provenance.py`: a standard-library-only validator that checks exact slug coverage, stale coordinate snapshots, set memberships, WGS84-range numeric values, allowed verification states, and required fields for any future `VERIFIED` record. It does not make network calls.
+- `python3 scripts/validate-coordinate-provenance.py --require-verified`: strict release gate; intentionally fails while any record remains unverified.
+- CI invokes the default structural validator in the JVM verification job. This prevents new or changed catalogue coordinates from silently losing their review record, without falsely claiming the current records have authoritative provenance.
+
+The PostGIS sync writes points using SRID 4326 (`ST_SetSRID(ST_Point(longitude, latitude), 4326)`). The sidecar's `targetCrs` records this storage target only; the original source CRS/datum remains unknown until each source is documented.
