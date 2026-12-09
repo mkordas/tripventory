@@ -36,7 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightZoomedRouteMap
 import io.tripventory.shared.api.AirportSnapshotEntryDto
-import io.tripventory.shared.offline.airports.AirportRarity
+import io.tripventory.shared.offline.airports.AirportCounters
+import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.api.FlightLandingDto
 import io.tripventory.shared.domain.FlightCalendarFile
 import io.tripventory.shared.domain.FlightShareFacts
@@ -66,7 +67,8 @@ internal fun FlightDetailPage(
     onComplete: (SavedFlightOption, FlightCompletionInput) -> Unit,
     onCancel: (SavedFlightOption) -> Unit,
     onRemoved: () -> Unit,
-    onCountriesChanged: () -> Unit
+    onCountriesChanged: () -> Unit,
+    airportCounters: Map<String, AirportCounters> = emptyMap()
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack, modifier = Modifier.testTag("flight-detail-back")) { Text("← " + strings.text(UiTextAviation.FLIGHTD_BACK)) }
@@ -82,7 +84,7 @@ internal fun FlightDetailPage(
         val departureLocal = flight.actualDepartureLocal ?: flight.scheduledDepartureLocal
         val arrivalLocal = flight.actualArrivalLocal ?: flight.scheduledArrivalLocal
 
-        FlightHeaderCard(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, names)
+        FlightHeaderCard(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, airportCounters, api, strings, names)
         val routeMap = remember(flight.id, flight.status, airports) {
             FlightRouteMapBuilder.build(
                 listOf(FlightRouteInput(if (flight.status == "CANCELLED") "PLANNED" else flight.status, origin, destination, flight.actualDestinationIata)),
@@ -108,7 +110,7 @@ internal fun FlightDetailPage(
 @Composable
 private fun FlightHeaderCard(
     flight: SavedFlightOption, origin: String, destination: String, departureLocal: String?, arrivalLocal: String?,
-    airports: Map<String, AirportSnapshotEntryDto>, api: FlightApi, strings: UiStrings, namesLoaded: Boolean
+    airports: Map<String, AirportSnapshotEntryDto>, airportCounters: Map<String, AirportCounters>, api: FlightApi, strings: UiStrings, namesLoaded: Boolean
 ) {
     val airline = if (namesLoaded) FlightReferenceNames.airlineName(flight.carrierCode, flight.flightNumber) else null
     val departureMillis = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
@@ -138,14 +140,14 @@ private fun FlightHeaderCard(
             BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 val cardWidth = minOf(260.dp, (maxWidth - 56.dp) / 2)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    AirportColumn(origin, airports, timeOf(departureLocal), Modifier.width(cardWidth))
+                    AirportColumn(origin, airports, airportCounters[airports[origin]?.geoEntityId], timeOf(departureLocal), Modifier.width(cardWidth))
                     // The same line-and-plane connector the flight list uses.
                     Row(Modifier.weight(1f).testTag("flight-detail-connector"), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
                         Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.padding(horizontal = 2.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
                         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
                     }
-                    AirportColumn(destination, airports, timeOf(arrivalLocal), Modifier.width(cardWidth))
+                    AirportColumn(destination, airports, airportCounters[airports[destination]?.geoEntityId], timeOf(arrivalLocal), Modifier.width(cardWidth))
                 }
             }
             if (departureMillis != null && arrivalMillis != null && arrivalMillis > departureMillis) {
@@ -157,7 +159,7 @@ private fun FlightHeaderCard(
 
 /** One end of the flight: code, city, airport and local time. A catalogue airport is a card framed and glowing in its rarity tier; the tier and yearly passengers sit in the same card, so nothing is repeated. */
 @Composable
-private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEntryDto>, time: String, modifier: Modifier) {
+private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEntryDto>, counters: AirportCounters?, time: String, modifier: Modifier) {
     val airport = airports[iata]
     if (airport == null) {
         Column(modifier) {
@@ -166,7 +168,7 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
         }
         return
     }
-    val hasTier = AirportRarity.of(airport) != null
+    val hasTier = airport.displayRarity().tier != null
     // The glow is drawn outside the card, so the padding around it keeps it inside the header.
     AirportRarityCard(airport, modifier.padding(6.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -178,6 +180,7 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
         if (hasTier) {
             Text(LocalUiStrings.current.passengersLine(airport.annualPassengers ?: 0, airport.passengersYear), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        AirportCollectorDetails(airport, counters)
         Text(time, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
     }
 }

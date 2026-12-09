@@ -42,14 +42,16 @@ enum class AirportRarity(val minPassengers: Long) {
     }
 }
 
-/** The rarest airports the user has been to, rarest first (fewest passengers); ties by IATA code so the list is stable. */
+/** The rarest airports the user has been to, rarest first (highest v2 tier, then fewest passengers); ties by IATA code so the list is stable. */
 object RarestVisitedAirports {
     const val DEFAULT_LIMIT = 10
 
     fun top(airports: List<AirportSnapshotEntryDto>, visitedAirportIds: Set<String>, limit: Int = DEFAULT_LIMIT): List<AirportSnapshotEntryDto> =
         airports.asSequence()
-            .filter { it.geoEntityId in visitedAirportIds && AirportRarity.of(it) != null }
-            .sortedWith(compareBy<AirportSnapshotEntryDto> { it.annualPassengers }.thenBy { it.iataCode })
+            .filter { it.geoEntityId in visitedAirportIds }
+            .mapNotNull { a -> a.displayRarity().tier?.let { a to it } }
+            .sortedWith(compareBy<Pair<AirportSnapshotEntryDto, io.tripventory.shared.domain.RarityTier>>({ -it.second.ordinal }, { it.first.annualPassengers ?: Long.MAX_VALUE }, { it.first.iataCode }))
+            .map { it.first }
             .take(limit.coerceAtLeast(1))
             .toList()
 }
