@@ -37,6 +37,8 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
                 "source": None,
                 "verifiedAt": None,
                 "reviewedBy": None,
+                "matchedAt": None,
+                "matchedBy": None,
                 "reviewNote": "No retained source metadata.",
             },
         }
@@ -66,6 +68,7 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
                 "retrievedAt": "2026-12-09",
                 "derivation": "DIRECT_SOURCE_POINT",
                 "coordinates": {"latitude": "50.054", "longitude": "19.9354"},
+                "matchToleranceMeters": 10,
                 "license": {
                     "name": "CC0-1.0 test fixture",
                     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -78,43 +81,78 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
             "reviewNote": "Fixture record for validator tests.",
         }
 
+    def source_matched_record(self):
+        record = self.verified_record()
+        record["status"] = "SOURCE_MATCHED"
+        record.pop("verifiedAt")
+        record.pop("reviewedBy")
+        record["matchedAt"] = "2026-12-09"
+        record["matchedBy"] = "automated-test"
+        return record
+
     def test_accepts_complete_unverified_record_in_report_mode(self):
-        errors, verified, unverified = VALIDATOR.validate(self.root)
+        errors, verified, source_matched, unverified = VALIDATOR.validate(self.root)
         self.assertEqual([], errors)
         self.assertEqual(0, verified)
+        self.assertEqual(0, source_matched)
         self.assertEqual(1, unverified)
 
     def test_strict_release_gate_rejects_unverified_record(self):
-        errors, _, unverified = VALIDATOR.validate(self.root, require_verified=True)
+        errors, _, source_matched, unverified = VALIDATOR.validate(self.root, require_verified=True)
+        self.assertEqual(0, source_matched)
         self.assertEqual(1, unverified)
         self.assertTrue(any("Release gate" in error for error in errors))
 
     def test_detects_coordinate_snapshot_drift(self):
         self.record["coordinates"]["latitude"] = "50.055"
         self.write_sidecar()
-        errors, _, _ = VALIDATOR.validate(self.root)
+        errors, _, _, _ = VALIDATOR.validate(self.root)
         self.assertTrue(any("coordinate snapshot is stale" in error for error in errors))
 
     def test_accepts_complete_verified_source_record(self):
         self.record["verification"] = self.verified_record()
         self.write_sidecar()
-        errors, verified, unverified = VALIDATOR.validate(self.root, require_verified=True)
+        errors, verified, source_matched, unverified = VALIDATOR.validate(self.root, require_verified=True)
         self.assertEqual([], errors)
         self.assertEqual(1, verified)
+        self.assertEqual(0, source_matched)
         self.assertEqual(0, unverified)
+
+    def test_accepts_source_matched_record_without_claiming_final_approval(self):
+        self.record["verification"] = self.source_matched_record()
+        self.write_sidecar()
+        errors, verified, source_matched, unverified = VALIDATOR.validate(self.root)
+        self.assertEqual([], errors)
+        self.assertEqual(0, verified)
+        self.assertEqual(1, source_matched)
+        self.assertEqual(0, unverified)
+
+    def test_strict_release_gate_rejects_source_matched_record(self):
+        self.record["verification"] = self.source_matched_record()
+        self.write_sidecar()
+        errors, _, source_matched, _ = VALIDATOR.validate(self.root, require_verified=True)
+        self.assertEqual(1, source_matched)
+        self.assertTrue(any("SOURCE_MATCHED but not fully reviewed" in error for error in errors))
+
+    def test_detects_source_point_outside_declared_match_tolerance(self):
+        self.record["verification"] = self.verified_record()
+        self.record["verification"]["source"]["coordinates"]["latitude"] = "50.055"
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("beyond the 10.0m match tolerance" in error for error in errors))
 
     def test_verified_record_requires_licence_metadata(self):
         self.record["verification"] = self.verified_record()
         del self.record["verification"]["source"]["license"]
         self.write_sidecar()
-        errors, _, _ = VALIDATOR.validate(self.root)
+        errors, _, _, _ = VALIDATOR.validate(self.root)
         self.assertTrue(any("must document its data licence" in error for error in errors))
 
     def test_non_target_source_crs_requires_explicit_transform(self):
         self.record["verification"] = self.verified_record()
         self.record["verification"]["source"]["crs"] = "EPSG:3857"
         self.write_sidecar()
-        errors, _, _ = VALIDATOR.validate(self.root)
+        errors, _, _, _ = VALIDATOR.validate(self.root)
         self.assertTrue(any("no coordinateTransform is recorded" in error for error in errors))
 
 
