@@ -6,7 +6,7 @@ import io.tripventory.aviation.domain.FlightFieldProvenance
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.common.ConflictException
-import io.tripventory.geography.application.AirportCatalogService
+import io.tripventory.geography.application.HistoricalAirportResolver
 import io.tripventory.geography.domain.Airport
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.ActivityInterval
@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.DateTimeException
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -44,14 +45,15 @@ data class ManualFlightResult(val activity: FlightActivity, val created: Boolean
 
 /**
  * Creates a flight the user typed in (typically offline), without a provider. Rules:
- * - the airport time zones come from the catalogue, never from the client; times are never shifted automatically;
+ * - airports are resolved from the typed code and the flight's local date (reused or retired IATA codes, closed airports; TV-223);
+ *   the airport time zones come from the catalogue, never from the client; times are never shifted automatically;
  * - the request id makes the call idempotent: the same id returns the stored flight, a different payload under it is a conflict;
  * - the shared timeline validator rejects unexplained overlaps under the user's timeline lock (409, user reviews the times);
  * - a COMPLETED flight cannot land in the future (beyond [CLOCK_TOLERANCE]).
  */
 @Service
 class ManualFlightService(
-    private val airports: AirportCatalogService,
+    private val airports: HistoricalAirportResolver,
     private val repository: FlightActivityRepository,
     private val clock: Clock = Clock.systemUTC()
 ) {
@@ -61,11 +63,12 @@ class ManualFlightService(
             "A manually added flight can only be PLANNED or COMPLETED"
         }
         val flightNumber = normalizeFlightNumber(command.flightNumber)
-        val origin = airports.requireByIataCode(command.originIata)
-        val destination = airports.requireByIataCode(command.destinationIata)
-        require(origin.iataCode != destination.iataCode) { "Origin and destination must be different airports" }
-        val departure = resolve(command.departure, origin, "Departure")
-        val arrival = resolve(command.arrival, destination, "Arrival")
+        // The airport depends on the flight date (a code can be reused or retired), so the local date is read before the zone is known.
+        val origin = airports.resolve(command.originIata, localDate(command.departure, "Departure"), "Origin")
+        val destination = airports.resolve(command.destinationIata, localDate(command.arrival, "Arrival"), "Destination")
+        require(origin.airport.geoEntityId != destination.airport.geoEntityId) { "Origin and destination must be different airports" }
+        val departure = resolve(command.departure, origin.airport, "Departure")
+        val arrival = resolve(command.arrival, destination.airport, "Arrival")
         require(departure.instant.isBefore(arrival.instant)) { "Departure must be before arrival (compare the local times and their airports' time zones)" }
         require(Duration.between(departure.instant, arrival.instant) <= MAX_FLIGHT_DURATION) {
             "A single flight cannot last more than ${MAX_FLIGHT_DURATION.toHours()} hours; check the dates"
@@ -80,7 +83,7 @@ class ManualFlightService(
         val candidateId = command.clientMutationId.toString()
         repository.findByProviderCandidate(userId, PROVIDER_CODE, candidateId)?.let { existing ->
             val same = existing.candidate.flightNumber == flightNumber &&
-                existing.candidate.originIata == origin.iataCode && existing.candidate.destinationIata == destination.iataCode &&
+                existing.candidate.originIata == origin.iata && existing.candidate.destinationIata == destination.iata &&
                 existing.candidate.scheduledDeparture.instant == departure.instant &&
                 existing.candidate.scheduledArrival.instant == arrival.instant
             if (!same) throw ConflictException("This request id was already used for a different flight")
@@ -106,7 +109,7 @@ class ManualFlightService(
         val candidate = FlightCandidate(
             providerCode = PROVIDER_CODE, candidateId = candidateId, flightNumber = flightNumber,
             marketingCarrierCode = null, operatingCarrierCode = null,
-            originIata = origin.iataCode!!, destinationIata = destination.iataCode!!,
+            originIata = origin.iata, destinationIata = destination.iata,
             scheduledDeparture = departure, scheduledArrival = arrival,
             aircraftTypeCode = null, dataQualityLabel = DATA_QUALITY_LABEL
         )
@@ -118,7 +121,13 @@ class ManualFlightService(
             actualDeparture = departure.takeIf { completed }, actualArrival = arrival.takeIf { completed },
             provenance = if (completed) FlightFieldProvenance(actualDeparture = "MANUAL_USER", actualArrival = "MANUAL_USER") else FlightFieldProvenance()
         )
-        return ManualFlightResult(repository.save(activity), created = true)
+        return ManualFlightResult(repository.saveWithAirports(activity, origin.airport.geoEntityId, destination.airport.geoEntityId), created = true)
+    }
+
+    private fun localDate(moment: ManualFlightMoment, label: String): LocalDate = try {
+        LocalDateTime.parse(moment.localDateTime).toLocalDate()
+    } catch (error: DateTimeParseException) {
+        throw IllegalArgumentException("$label time must use the local format YYYY-MM-DDTHH:mm")
     }
 
     private fun resolve(moment: ManualFlightMoment, airport: Airport, label: String): FlightTime {
