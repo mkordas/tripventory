@@ -133,8 +133,25 @@ class CsvImportReviewLogicTest {
         assertEquals(CsvRowFilter.READY, inFilter.filter)
         assertEquals(1, inFilter.page)
 
-        val missing = jumpToCsvRow(manyRows, targetRowNumber = 999, currentFilter = CsvRowFilter.ALL, currentPage = 1, pageSize = 50)
+        val missing = jumpToCsvRow(manyRows, targetRowNumber = 999, currentFilter = CsvRowFilter.READY, currentPage = 1, pageSize = 50)
+        assertEquals(CsvRowFilter.READY, missing.filter)
         assertEquals(1, missing.page)
+    }
+
+    @Test
+    fun `keyboard Down on a page's last row continues on the next page and Up goes back`() {
+        val rows = (2..121).map { CsvImportRowDto(it, "LO$it,...", "READY", flightNumber = "LO$it") }
+        val first = csvPageWindow(rows, page = 0, pageSize = 50)
+        assertEquals(CsvPageTurn(1, 52), csvKeyboardPageTurn(CsvKeyboardAction.MOVE_NEXT, rows, first, focusedRowNumber = 51, pageSize = 50))
+        assertNull(csvKeyboardPageTurn(CsvKeyboardAction.MOVE_NEXT, rows, first, focusedRowNumber = 40, pageSize = 50))
+        assertNull(csvKeyboardPageTurn(CsvKeyboardAction.MOVE_PREV, rows, first, focusedRowNumber = 2, pageSize = 50))
+
+        val second = csvPageWindow(rows, page = 1, pageSize = 50)
+        assertEquals(CsvPageTurn(0, 51), csvKeyboardPageTurn(CsvKeyboardAction.MOVE_PREV, rows, second, focusedRowNumber = 52, pageSize = 50))
+        assertNull(csvKeyboardPageTurn(CsvKeyboardAction.KEEP_FOCUSED, rows, second, focusedRowNumber = 101, pageSize = 50))
+
+        val last = csvPageWindow(rows, page = 2, pageSize = 50)
+        assertNull(csvKeyboardPageTurn(CsvKeyboardAction.MOVE_NEXT, rows, last, focusedRowNumber = 121, pageSize = 50))
     }
 
     @Test
@@ -181,10 +198,14 @@ class CsvImportReviewLogicTest {
                     3, "...", "READY", timePrecision = "DATE_ONLY",
                     issues = listOf(CsvImportIssueDto("TIMES_NOT_USED_DATE_ONLY", "Times not used"))
                 ),
-                CsvImportRowDto(4, "...", "READY", flightNumber = "LO1")
+                CsvImportRowDto(4, "...", "READY", flightNumber = "LO1"),
+                // Never saved, so not counted in "are saved with their date".
+                CsvImportRowDto(5, "...", "INVALID", timePrecision = "DATE_ONLY"),
+                CsvImportRowDto(6, "...", "SKIPPED", timePrecision = "DATE_ONLY", reviewed = true)
             )
         )
         assertEquals(2, summarizeCsvPreview(preview).dateOnly)
+        assertNull(csvSourceSchemaLabelKey(null))
         assertTrue(isDateOnlyCsvRow(preview.rows[0]))
         assertTrue(!isDateOnlyCsvRow(preview.rows[2]))
         assertTrue(isInformationalCsvIssue("TIMES_NOT_USED_DATE_ONLY"))

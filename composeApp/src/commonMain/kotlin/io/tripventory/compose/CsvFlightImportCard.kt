@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -31,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -60,7 +64,7 @@ private sealed interface CsvRetryAction {
     data class Commit(val batchId: String) : CsvRetryAction
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun CsvFlightImportCard(
     api: TravelDataApi,
@@ -82,6 +86,21 @@ internal fun CsvFlightImportCard(
     var retryAction by remember(accountNamespace) { mutableStateOf<CsvRetryAction?>(null) }
     var filter by remember(accountNamespace) { mutableStateOf(CsvRowFilter.ALL) }
     var page by remember(accountNamespace) { mutableStateOf(0) }
+    // Pages replace each other, so after a page change scroll to the list top or, after a jump/keyboard turn, to the focused row.
+    val listTop = remember { BringIntoViewRequester() }
+    val focusedRowPosition = remember { BringIntoViewRequester() }
+    var pageScrollRequests by remember { mutableStateOf(0) }
+    var rowScrollRequests by remember { mutableStateOf(0) }
+    LaunchedEffect(pageScrollRequests) {
+        if (pageScrollRequests == 0) return@LaunchedEffect
+        withFrameNanos { }
+        listTop.bringIntoView()
+    }
+    LaunchedEffect(rowScrollRequests) {
+        if (rowScrollRequests == 0) return@LaunchedEffect
+        withFrameNanos { }
+        focusedRowPosition.bringIntoView()
+    }
     var selectedRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
     var focusedRow by remember(accountNamespace) { mutableStateOf<Int?>(null) }
     var expandedRawRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
@@ -417,6 +436,7 @@ internal fun CsvFlightImportCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .bringIntoViewRequester(listTop)
                         .focusable()
                         .onPreviewKeyEvent { event ->
                             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -428,6 +448,14 @@ internal fun CsvFlightImportCard(
                                 Key.Backspace, Key.Delete, Key.S -> CsvKeyboardAction.SKIP_FOCUSED
                                 else -> null
                             } ?: return@onPreviewKeyEvent false
+                            val turn = csvKeyboardPageTurn(action, filteredRows, pageWindow, focusedRow)
+                            if (turn != null) {
+                                page = turn.page
+                                focusedRow = turn.focusedRowNumber
+                                selectedRows = emptySet()
+                                rowScrollRequests++
+                                return@onPreviewKeyEvent true
+                            }
                             val result = applyCsvKeyboardAction(action, visibleRows, focusedRow, selectedRows, current.status)
                             focusedRow = result.focusedRowNumber
                             selectedRows = result.selectedRowNumbers
@@ -465,6 +493,7 @@ internal fun CsvFlightImportCard(
                                 if (rarityTier != null) base.padding(4.dp).rarityGlow(rarityTier, breathing = rarityTier == RarityTier.MYTHIC)
                                 else base
                             }
+                            .let { base -> if (isFocused) base.bringIntoViewRequester(focusedRowPosition) else base }
                             .onFocusChanged { if (it.isFocused) focusedRow = row.rowNumber }
                             .focusable()
                             .semantics { contentDescription = a11yDescription }
@@ -574,8 +603,10 @@ internal fun CsvFlightImportCard(
                                                 AssistChip(
                                                     onClick = {
                                                         val jumped = jumpToCsvRow(current.rows, related, filter, pageWindow.page)
+                                                        if (jumped.page != pageWindow.page || jumped.filter != filter) selectedRows = emptySet()
                                                         filter = jumped.filter
                                                         page = jumped.page
+                                                        rowScrollRequests++
                                                         focusedRow = jumped.focusedRowNumber
                                                     },
                                                     label = { Text(strings.text(UiTextAviation.CSV_JUMP_TO_ROW, related)) },
@@ -640,7 +671,7 @@ internal fun CsvFlightImportCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         OutlinedButton(
-                            onClick = { page = pageWindow.page - 1; focusedRow = null },
+                            onClick = { page = pageWindow.page - 1; focusedRow = null; selectedRows = emptySet(); pageScrollRequests++ },
                             enabled = pageWindow.page > 0,
                             modifier = Modifier.testTag("flight-csv-page-previous")
                         ) { Text(strings.text(UiTextCsvLayouts.PAGE_PREVIOUS)) }
@@ -650,7 +681,7 @@ internal fun CsvFlightImportCard(
                             modifier = Modifier.weight(1f).testTag("flight-csv-page-range")
                         )
                         OutlinedButton(
-                            onClick = { page = pageWindow.page + 1; focusedRow = null },
+                            onClick = { page = pageWindow.page + 1; focusedRow = null; selectedRows = emptySet(); pageScrollRequests++ },
                             enabled = pageWindow.page < pageWindow.pageCount - 1,
                             modifier = Modifier.testTag("flight-csv-page-next")
                         ) { Text(strings.text(UiTextCsvLayouts.PAGE_NEXT)) }

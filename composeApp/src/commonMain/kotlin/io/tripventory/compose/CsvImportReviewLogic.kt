@@ -77,12 +77,44 @@ internal fun csvPageWindow(rows: List<CsvImportRowDto>, page: Int, pageSize: Int
     )
 }
 
+private val CSV_SAVEABLE_STATES = setOf("READY", "REQUIRES_REVIEW", "COMMITTED")
+
+internal data class CsvPageTurn(val page: Int, val focusedRowNumber: Int)
+
+/**
+ * Keyboard Down on the last row of a page (or Up on the first) continues on the neighbouring page,
+ * so a 5,000-row review never has to leave the keyboard. Null when the move stays inside the page.
+ */
+internal fun csvKeyboardPageTurn(
+    action: CsvKeyboardAction,
+    filteredRows: List<CsvImportRowDto>,
+    window: CsvPageWindow,
+    focusedRowNumber: Int?,
+    pageSize: Int = CSV_PAGE_SIZE
+): CsvPageTurn? {
+    val rows = window.rows
+    if (rows.isEmpty() || focusedRowNumber == null) return null
+    return when (action) {
+        CsvKeyboardAction.MOVE_NEXT ->
+            if (focusedRowNumber == rows.last().rowNumber && window.page < window.pageCount - 1) {
+                val next = window.page + 1
+                filteredRows.getOrNull(next * pageSize)?.let { CsvPageTurn(next, it.rowNumber) }
+            } else null
+        CsvKeyboardAction.MOVE_PREV ->
+            if (focusedRowNumber == rows.first().rowNumber && window.page > 0) {
+                val prev = window.page - 1
+                filteredRows.getOrNull(prev * pageSize + pageSize - 1)?.let { CsvPageTurn(prev, it.rowNumber) }
+            } else null
+        else -> null
+    }
+}
+
 internal fun isDateOnlyCsvRow(row: CsvImportRowDto): Boolean = row.timePrecision == CsvImportTimePrecision.DATE_ONLY
 
 internal fun isInformationalCsvIssue(code: String): Boolean = code == CSV_ISSUE_TIMES_NOT_USED
 
 /** i18n key naming the recognised export layout, or null for a layout this client does not know yet. */
-internal fun csvSourceSchemaLabelKey(sourceSchema: String): String? = when (sourceSchema) {
+internal fun csvSourceSchemaLabelKey(sourceSchema: String?): String? = when (sourceSchema) {
     CsvSourceSchema.NATIVE -> UiTextCsvLayouts.LAYOUT_NATIVE
     CsvSourceSchema.MYFLIGHTRADAR24 -> UiTextCsvLayouts.LAYOUT_MYFLIGHTRADAR24
     CsvSourceSchema.OPENFLIGHTS -> UiTextCsvLayouts.LAYOUT_OPENFLIGHTS
@@ -99,7 +131,8 @@ internal fun summarizeCsvPreview(preview: CsvImportPreviewDto): CsvPreviewSummar
     var reviewedPending = 0
     var dateOnly = 0
     preview.rows.forEach { row ->
-        if (isDateOnlyCsvRow(row)) dateOnly++
+        // Only rows that are (or will be) saved: the banner promises they are stored with their date.
+        if (isDateOnlyCsvRow(row) && !row.removed && row.state in CSV_SAVEABLE_STATES) dateOnly++
         when (row.state) {
             "READY" -> ready++
             "REQUIRES_REVIEW" -> needsReview++
@@ -210,13 +243,10 @@ internal fun jumpToCsvRow(
     currentPage: Int,
     pageSize: Int = CSV_PAGE_SIZE
 ): CsvJumpResult {
-    val inCurrentFilter = filterCsvRows(allRows, currentFilter)
-    val indexInCurrent = inCurrentFilter.indexOfFirst { it.rowNumber == targetRowNumber }
-    val nextFilter = if (indexInCurrent >= 0) currentFilter else CsvRowFilter.ALL
-    val targetIndex = if (indexInCurrent >= 0) indexInCurrent else allRows.indexOfFirst { it.rowNumber == targetRowNumber }
-    return CsvJumpResult(
-        filter = nextFilter,
-        page = if (targetIndex >= 0) targetIndex / pageSize else currentPage,
-        focusedRowNumber = targetRowNumber
-    )
+    val indexInCurrent = filterCsvRows(allRows, currentFilter).indexOfFirst { it.rowNumber == targetRowNumber }
+    if (indexInCurrent >= 0) return CsvJumpResult(currentFilter, indexInCurrent / pageSize, targetRowNumber)
+    val indexInAll = allRows.indexOfFirst { it.rowNumber == targetRowNumber }
+    // A row that is not in the batch at all leaves the view where it is.
+    if (indexInAll < 0) return CsvJumpResult(currentFilter, currentPage, targetRowNumber)
+    return CsvJumpResult(CsvRowFilter.ALL, indexInAll / pageSize, targetRowNumber)
 }

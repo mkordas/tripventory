@@ -567,8 +567,8 @@ data class CsvImportPreviewDto(
     val rows: List<CsvImportRowDto>,
     /** True when the identical file was already previewed and that unfinished batch is being continued. */
     val reused: Boolean = false,
-    /** Recognised export layout, see [CsvSourceSchema]. */
-    val sourceSchema: String = CsvSourceSchema.NATIVE
+    /** Recognised export layout, see [CsvSourceSchema]; null when the server did not report one. */
+    val sourceSchema: String? = null
 )
 
 @Serializable
