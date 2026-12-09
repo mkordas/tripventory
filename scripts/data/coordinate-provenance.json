@@ -3151,8 +3151,25 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+        "reviewNote": "USGS GNIS candidate 1525360 identifies a summit high point but is about 96.2 m from the catalogue point. The candidate is retained in candidateSources with OUTSIDE_TOLERANCE; current value is unchanged pending comparison with newer survey evidence."
+      },
+      "candidateSources": [
+        {
+          "system": "USGS_GNIS",
+          "featureId": "1525360",
+          "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1525360",
+          "crs": "EPSG:4269",
+          "retrievedAt": "2026-12-09",
+          "coordinates": {
+            "latitude": "46.1911944",
+            "longitude": "-122.1943855"
+          },
+          "distanceMetersFromCatalogue": 96.2,
+          "candidateStatus": "OUTSIDE_TOLERANCE",
+          "pointRole": "SUMMIT",
+          "note": "GNIS feature 1525360 classifies Mount Saint Helens as a summit and labels the coordinate as its high point. The catalogue point is about 96.2 m away. GNIS identifies its source as a USGS 1:24,000 topographic map with distribution date 1981-12-31. Treat this as a historic authoritative candidate, not an automatic correction; compare against current high-resolution survey evidence before changing the catalogue point."
+        }
+      ]
     },
     "namib": {
       "coordinates": {
