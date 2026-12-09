@@ -18,8 +18,7 @@
     "vscode": {
       "extensions": [
         "fwcd.kotlin",
-        "vscjava.vscode-gradle",
-        "ms-azuretools.vscode-docker"
+        "vscjava.vscode-gradle"
       ],
       "settings": {
         "files.watcherExclude": {
