@@ -146,11 +146,12 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 entityId, canonicalName
             )
 
-            // Subcategory facts (TV-230). The first set to define a place decides its category; unknown elevation stays NULL.
+            // Shared-place facts are validated for cross-set consistency by CuratedSightCatalogLoader; unknown elevation stays NULL.
             jdbc.update(
                 """INSERT INTO place_detail(geo_entity_id, entity_type, category_code, elevation_meters)
                    VALUES (?, 'ATTRACTION', ?, ?)
                    ON CONFLICT (geo_entity_id) DO UPDATE SET
+                     category_code = EXCLUDED.category_code,
                      elevation_meters = COALESCE(EXCLUDED.elevation_meters, place_detail.elevation_meters),
                      updated_at = now()""".trimIndent(),
                 entityId, entry.categoryCode, entry.elevationMeters
