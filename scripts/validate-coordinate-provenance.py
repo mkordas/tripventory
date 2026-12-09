@@ -215,6 +215,7 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
         fail(errors, f"Sidecar has {len(stale)} unknown slugs: {', '.join(stale[:12])}")
 
     verified = 0
+    source_matched = 0
     unverified = 0
     for slug in sorted(set(catalogue) & set(side_records)):
         entry = side_records[slug]
@@ -243,27 +244,38 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
             unverified += 1
             if role != "UNREVIEWED":
                 fail(errors, f"{slug}: UNVERIFIED record must use pointRole UNREVIEWED")
-            if verification.get("source") is not None or verification.get("verifiedAt") is not None or verification.get("reviewedBy") is not None:
-                fail(errors, f"{slug}: UNVERIFIED record cannot claim source/reviewer/verification date")
+            if verification.get("source") is not None or verification.get("verifiedAt") is not None or verification.get("reviewedBy") is not None or verification.get("matchedAt") is not None or verification.get("matchedBy") is not None:
+                fail(errors, f"{slug}: UNVERIFIED record cannot claim source/reviewer/match dates")
             if not isinstance(verification.get("reviewNote"), str) or not verification["reviewNote"].strip():
                 fail(errors, f"{slug}: UNVERIFIED record needs a reviewNote explaining the gap")
-        elif status == "VERIFIED":
-            verified += 1
+        elif status in {"SOURCE_MATCHED", "VERIFIED"}:
+            if status == "SOURCE_MATCHED":
+                source_matched += 1
+            else:
+                verified += 1
             if role == "UNREVIEWED":
-                fail(errors, f"{slug}: VERIFIED record must declare a reviewed pointRole")
-            validate_source(slug, verification, str(sidecar.get('targetCrs', '')), errors)
-            if not valid_iso_date(verification.get("verifiedAt")):
-                fail(errors, f"{slug}: VERIFIED record needs verifiedAt (YYYY-MM-DD)")
-            if not isinstance(verification.get("reviewedBy"), str) or not verification["reviewedBy"].strip():
-                fail(errors, f"{slug}: VERIFIED record needs reviewedBy")
+                fail(errors, f"{slug}: {status} record must declare a reviewed pointRole")
+            validate_source(slug, verification, str(sidecar.get("targetCrs", "")), catalogue[slug], errors)
             if not isinstance(verification.get("reviewNote"), str) or not verification["reviewNote"].strip():
-                fail(errors, f"{slug}: VERIFIED record needs a reviewNote")
+                fail(errors, f"{slug}: {status} record needs a reviewNote")
+            if status == "SOURCE_MATCHED":
+                if not valid_iso_date(verification.get("matchedAt")):
+                    fail(errors, f"{slug}: SOURCE_MATCHED record needs matchedAt (YYYY-MM-DD)")
+                if not isinstance(verification.get("matchedBy"), str) or not verification["matchedBy"].strip():
+                    fail(errors, f"{slug}: SOURCE_MATCHED record needs matchedBy")
+                if verification.get("verifiedAt") is not None or verification.get("reviewedBy") is not None:
+                    fail(errors, f"{slug}: SOURCE_MATCHED record cannot claim final reviewer verification")
+            else:
+                if not valid_iso_date(verification.get("verifiedAt")):
+                    fail(errors, f"{slug}: VERIFIED record needs verifiedAt (YYYY-MM-DD)")
+                if not isinstance(verification.get("reviewedBy"), str) or not verification["reviewedBy"].strip():
+                    fail(errors, f"{slug}: VERIFIED record needs reviewedBy")
         else:
-            fail(errors, f"{slug}: status must be VERIFIED or UNVERIFIED, got {status!r}")
+            fail(errors, f"{slug}: status must be VERIFIED, SOURCE_MATCHED or UNVERIFIED, got {status!r}")
 
-    if require_verified and unverified:
-        fail(errors, f"Release gate: {unverified} coordinate records are still UNVERIFIED")
-    return errors, verified, unverified
+    if require_verified and (unverified or source_matched):
+        fail(errors, f"Release gate: {unverified} coordinate records are UNVERIFIED and {source_matched} are SOURCE_MATCHED but not fully reviewed")
+    return errors, verified, source_matched, unverified
 
 
 def main() -> int:
@@ -271,15 +283,15 @@ def main() -> int:
     parser.add_argument("--require-verified", action="store_true",
                         help="fail unless every catalogue coordinate has a complete VERIFIED source record")
     args = parser.parse_args()
-    errors, verified, unverified = validate(ROOT, args.require_verified)
-    total = verified + unverified
-    print(f"Coordinate provenance: {verified} VERIFIED, {unverified} UNVERIFIED, {total} tracked")
+    errors, verified, source_matched, unverified = validate(ROOT, args.require_verified)
+    total = verified + source_matched + unverified
+    print(f"Coordinate provenance: {verified} VERIFIED, {source_matched} SOURCE_MATCHED, {unverified} UNVERIFIED, {total} tracked")
     if errors:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
-    if unverified:
-        print("WARNING: values are structurally tracked, but upstream provenance is not fully verified.")
+    if source_matched or unverified:
+        print("WARNING: some coordinates have identified source evidence but have not received final reviewer sign-off.")
     else:
         print("OK: every coordinate has a complete source and review record.")
     return 0
