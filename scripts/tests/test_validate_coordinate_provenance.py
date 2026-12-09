@@ -90,6 +90,20 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         record["matchedBy"] = "automated-test"
         return record
 
+    def candidate_source(self):
+        return {
+            "system": "USGS_GNIS",
+            "featureId": "252230",
+            "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/252230",
+            "crs": "EPSG:4269",
+            "retrievedAt": "2026-12-09",
+            "coordinates": {"latitude": "37.7582583", "longitude": "-119.5951658"},
+            "distanceMetersFromCatalogue": 251.6,
+            "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+            "pointRole": "NOT_PUBLISHED",
+            "note": "The candidate feature's exact point semantics need review.",
+        }
+
     def test_accepts_complete_unverified_record_in_report_mode(self):
         errors, verified, source_matched, unverified = VALIDATOR.validate(self.root)
         self.assertEqual([], errors)
@@ -126,6 +140,22 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         self.assertEqual(0, verified)
         self.assertEqual(1, source_matched)
         self.assertEqual(0, unverified)
+
+    def test_accepts_unverified_record_with_well_formed_candidate_source(self):
+        self.record["candidateSources"] = [self.candidate_source()]
+        self.write_sidecar()
+        errors, verified, source_matched, unverified = VALIDATOR.validate(self.root)
+        self.assertEqual([], errors)
+        self.assertEqual(0, verified)
+        self.assertEqual(0, source_matched)
+        self.assertEqual(1, unverified)
+
+    def test_detects_candidate_source_distance_snapshot_drift(self):
+        self.record["candidateSources"] = [self.candidate_source()]
+        self.record["candidateSources"][0]["distanceMetersFromCatalogue"] = 200
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("records 200.0m separation but measured separation is" in error for error in errors))
 
     def test_strict_release_gate_rejects_source_matched_record(self):
         self.record["verification"] = self.source_matched_record()
