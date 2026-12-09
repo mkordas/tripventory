@@ -135,6 +135,13 @@ class FootprintPolicyTest {
     }
 
     @Test
+    fun directlyVisitedAttractionsAreExposedAsPlacesWithProvenance() {
+        val r = eval(visits = listOf(DirectVisitFact("v1", "COLO")), stops = listOf(TripStopFact("s1", "ROME")))
+        assertEquals(listOf(BecauseKind.DIRECT_VISIT), r.places.getValue("COLO").map { it.kind })
+        assertFalse("ROME" in r.places) // a city is a city fact, not a place
+    }
+
+    @Test
     fun becauseCarriesTheFactDateAndUndatedFactsStayUndated() {
         val dated = LocalDate(2018, 8, 3)
         val r = eval(

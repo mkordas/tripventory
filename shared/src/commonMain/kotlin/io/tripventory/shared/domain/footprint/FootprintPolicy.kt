@@ -32,6 +32,7 @@ object FootprintPolicy {
         val cities = linkedMapOf<String, MutableList<Because>>()
         val units = linkedMapOf<String, MutableList<Because>>()
         val unresolved = mutableListOf<UnresolvedFact>()
+        val places = linkedMapOf<String, MutableList<Because>>()
 
         fun addUnit(unitId: String, because: Because) { units.getOrPut(unitId) { mutableListOf() } += because }
 
@@ -61,7 +62,7 @@ object FootprintPolicy {
             }
             when (node.type) {
                 GeoType.AIRPORT -> { ground[entityId] = (ground[entityId] ?: 0) + 1 } // airport only; no city, no country
-                GeoType.TRANSPORT_HUB -> Unit
+                GeoType.TRANSPORT_HUB -> places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on)
                 GeoType.TERRITORIAL_UNIT -> if (node.replacedBy.isNotEmpty()) {
                     unresolved += UnresolvedFact(factId, entityId, "replaced unit needs a constituent selection")
                 } else propagateUnit(entityId, kind, factId, listOf(entityId), on)
@@ -70,6 +71,7 @@ object FootprintPolicy {
                     containingUnit(node, selected, factId)?.let { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on) }
                 }
                 GeoType.ATTRACTION -> {
+                    places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on)
                     val city = node.withinCityId
                     if (city != null) cities.getOrPut(city) { mutableListOf() } += Because(BecauseKind.PROPAGATED, factId, listOf(entityId, city), on)
                     // Direct territorial link wins; otherwise inherit through the city (still one explicit hop).
@@ -103,7 +105,7 @@ object FootprintPolicy {
         val counted = units.keys.filter { id ->
             nodes[id]?.let { it.countsAsCountry && it.replacedBy.isEmpty() } == true
         }.toSet()
-        return FootprintResult(airports, landings, cities, units, counted, unresolved)
+        return FootprintResult(airports, landings, cities, units, counted, unresolved, places)
     }
 
     /** Classifies the landing of [f] (`RV-02`, `FP-02`). */

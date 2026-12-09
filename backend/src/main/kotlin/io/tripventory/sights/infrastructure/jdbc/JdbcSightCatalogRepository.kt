@@ -119,6 +119,12 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                ON CONFLICT (collection_code) DO NOTHING""".trimIndent(),
             collectionId, collectionCode
         )
+        jdbc.update(
+            """INSERT INTO collection(id, owner_user_id, name, collection_kind, system_code, name_key, description_key)
+               VALUES (?, NULL, 'Top 1000 sights', 'SYSTEM_SET', ?, 'sights.top1000.name', 'sights.top1000.description')
+               ON CONFLICT DO NOTHING""".trimIndent(),
+            collectionId, collectionCode
+        )
 
         entries.forEach { entry ->
             val entityId = entry.geoEntityId
@@ -188,6 +194,12 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 catalogEntryId, collectionId, entityId, entry.slug, entry.rank, entry.categoryCode, entry.illustrationAssetKey
             )
 
+            jdbc.update(
+                """INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)
+                   ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL""".trimIndent(),
+                CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SET_MEMBER:$collectionCode:${entry.slug}"), collectionId, entityId
+            )
+
             entry.localizedDescriptions.forEach { (lang, description) ->
                 val countryLabel = entry.localizedCountryLabels[lang] ?: entry.localizedCountryLabels["en"] ?: ""
                 jdbc.update(
@@ -206,6 +218,10 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
             val placeholders = activeEntityIds.joinToString(",") { "?" }
             jdbc.update(
                 "UPDATE sight_catalog_entry SET active = FALSE WHERE collection_id = ? AND geo_entity_id NOT IN ($placeholders)",
+                collectionId, *activeEntityIds.toTypedArray()
+            )
+            jdbc.update(
+                "UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND removed_at IS NULL AND geo_entity_id NOT IN ($placeholders)",
                 collectionId, *activeEntityIds.toTypedArray()
             )
         }

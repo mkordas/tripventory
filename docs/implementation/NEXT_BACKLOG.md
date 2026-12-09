@@ -83,7 +83,7 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 ### TV-213 - Universal CollectionService footprint evaluation and WorldSet schema
 **PLANNED** · Sonnet · S · Depends: TV-211
 - **Touch:** Flyway `V213__unified_world_sets_and_collections.sql`, `CollectionService.kt`, `backend/.../sights/...`.
-- **Spec:** Evaluate `CollectionService` against `UserFootprintService` (fixing `0/N` progress for Countries, Cities, and Airports). Unify curated system sets (`SYSTEM_SET`) and personal lists (`USER_COLLECTION`) over any `GeoEntity` type, migrating `V21` `sight_collection` while keeping `/api/v1/sights/top-1000` compatible until `TV-234`.
+- **Spec:** Evaluate `CollectionService` against `UserFootprintService` (fixing `0/N` progress for Countries, curated cities (capitals + Top Cities 250), and Airports; no other city progress, `OD-11`). Unify curated system sets (`SYSTEM_SET`) and personal lists (`USER_COLLECTION`) over any `GeoEntity` type, migrating `V21` `sight_collection` while keeping `/api/v1/sights/top-1000` compatible until `TV-234`.
 - **Verify:** `scripts/check.sh backend '*Collection*' && scripts/check.sh backend '*Sight*'`
 
 ### TV-214 - Visit edit/soft-delete and universal 30-day Activity Trash/Restore API
@@ -141,13 +141,13 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 ### TV-230 - place_detail taxonomy, multi-geometry components and PlaceRarity/CityRarity
 **PLANNED** · Sonnet · S · Depends: TV-204, TV-213
 - **Touch:** Flyway `V230__place_detail_and_multi_geometry.sql`, `shared/.../domain/{PlaceRarity.kt,CityRarity.kt}`, `WorldSetSyncService.kt`.
-- **Spec:** Add `place_detail` (`category_code` for landmarks, parks, islands, peaks, volcanoes, waterfalls, caves, glaciers, deserts, canyons, capes; nullable cited `annual_visitors` + `visitors_source`, `nearest_hub_km`, `elevation_meters`, `is_roadless_island`, `unesco_ref`) and `COMPONENT_POINT` geometries. Derive `PlaceRarity`/`CityRarity` from cited visitors when published, else Geographic Accessibility (`RV-03`, locked).
+- **Spec:** Add `place_detail` (`category_code` for landmarks, parks, islands, peaks, volcanoes, waterfalls, caves, glaciers, deserts, canyons, capes; nullable cited `annual_visitors` + `visitors_source`, `nearest_hub_km`, `elevation_meters`, `is_roadless_island`, `unesco_ref`) and `COMPONENT_POINT` geometries. Derive `PlaceRarity` (and `CityRarity` for the capitals + Top Cities 250 only, `OD-11`) from cited visitors when published, else Geographic Accessibility (`RV-03`, locked).
 - **Verify:** `scripts/check.sh shared '*PlaceRarity*' && scripts/check.sh backend '*WorldSet*'`
 
-### TV-231 - World Sets I: World Capitals, Gateway Cities and Microstates
+### TV-231 - World Sets I: World Capitals, World Top Cities 250 and Microstates
 **PLANNED** · Haiku/Flash · S · Depends: TV-230
-- **Touch:** `backend/src/main/resources/catalogue/sets/{world-capitals.tsv,gateway-cities.tsv,microstates.json}`, `sets-i18n/*.properties`.
-- **Spec:** Seed all ~195 national capitals + curated destination cities (linked to GeoNames `CITY` entities) and microstates/enclaves across all 7 locales with referential-integrity tests.
+- **Touch:** `backend/src/main/resources/catalogue/sets/{world-capitals.tsv,top-cities.tsv,microstates.json}`, `sets-i18n/*.properties`.
+- **Spec:** Seed all ~195 national capitals (linked to GeoNames `CITY` entities; plus a hand-curated `World Top Cities 250` list, editorially vetted and not population-ranked, `OD-11`) and microstates/enclaves across all 7 locales with referential-integrity tests.
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*WorldSet*'`
 
 ### TV-232 - Scripted UNESCO World Heritage (~1,200 sites) and city-boundary manifest
@@ -270,7 +270,7 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** Generalize `AirportLocalStore` atomic generation-manifest storage to account-partitioned flights, trips, GPS buffers, visits, and sets; migrate legacy `Settings` cache keys once and surface explicit quota errors instead of silent `runCatching` drops.
 - **Verify:** `scripts/check.sh shared && TASK=compileKotlinWasmJs scripts/check.sh composeApp`
 
-### TV-261 - Offline World Sets and core cities snapshot (ETag sync + prefix index)
+### TV-261 - Offline World Sets and core cities snapshot (ETag sync + prefix index; city search/pick only, never a city stat, `OD-11`)
 **PLANNED** · Sonnet · M · Depends: TV-231, TV-260
 - **Touch:** `backend/.../geography/api/PlaceSnapshotController.kt` (`GET /api/v1/places/snapshot`), `shared/.../offline/places/PlaceOfflineCatalogue.kt`.
 - **Spec:** Serve ETag-versioned snapshot of World Set entities (`RarityTier` + `WITHIN_CITY_BOUNDARY` parent IDs) + Capitals + top ~8,000 cities (~650 KB) into `ChunkedLocalStore` with diacritic-insensitive prefix search for 100% offline Trip stops and Check-Ins.

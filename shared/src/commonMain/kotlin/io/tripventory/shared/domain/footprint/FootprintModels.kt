@@ -82,4 +82,6 @@ data class FootprintResult(
     /** Visited units that count as countries after replacements. */
     val countedCountries: Set<String>,
     val unresolved: List<UnresolvedFact>,
+    /** Directly visited `ATTRACTION`/`TRANSPORT_HUB` entities (Tier A facts) with their provenance. */
+    val places: Map<String, List<Because>> = emptyMap(),
 )

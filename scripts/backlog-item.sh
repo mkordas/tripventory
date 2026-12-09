@@ -17,8 +17,13 @@ if [ -z "${OPEN_PRS_TEXT+x}" ]; then
   case "${1:-}" in
     --ready|--next|--wave)
       if [ "${SKIP_GH:-0}" != "1" ] && command -v gh >/dev/null 2>&1; then
-        OPEN_PRS_TEXT="$(cd "$root" && gh pr list --state open --limit 40 --json number,title,headRefName \
-          --jq '.[] | "#\(.number) \(.title) \(.headRefName)"' 2>/dev/null || true)"
+        # REST (not `gh pr list`): GraphQL is blocked in cloud sessions, and a silent failure here hands out claimed tickets.
+        if ! OPEN_PRS_TEXT="$(cd "$root" && gh api -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
+          --jq '.[] | "#\(.number) \(.title) \(.head.ref)"' 2>&1)"; then
+          echo "backlog-item.sh: cannot list open PRs, so claimed tickets cannot be excluded: $OPEN_PRS_TEXT" >&2
+          echo "Set SKIP_GH=1 only if you have checked open PRs by hand." >&2
+          exit 3
+        fi
       else
         OPEN_PRS_TEXT=""
       fi ;;
