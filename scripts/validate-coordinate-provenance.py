@@ -111,6 +111,8 @@ def validate_source(slug: str, verification: dict[str, object], target_crs: str,
     for field in ("system", "featureId", "url", "crs", "retrievedAt", "derivation"):
         if not isinstance(source.get(field), str) or not source[field].strip():
             fail(errors, f"{slug}: VERIFIED source is missing non-empty {field}")
+    if isinstance(source.get("system"), str) and not re.fullmatch(r"[A-Z][A-Z0-9_]{1,63}", source["system"]):
+        fail(errors, f"{slug}: source.system must be a stable uppercase identifier")
     parsed = urlparse(str(source.get("url", "")))
     if parsed.scheme != "https" or not parsed.netloc:
         fail(errors, f"{slug}: source.url must be an absolute HTTPS URL")
