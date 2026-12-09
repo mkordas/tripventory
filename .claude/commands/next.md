@@ -11,7 +11,7 @@ Run the full backlog loop now, without asking questions. Model for dispatch: $AR
 4. Immediately call `subscribe_pr_activity` on that PR (owner and repo from the repository, pullNumber from the URL). Do not ask first.
 5. Implement the ticket following `AGENTS.md`. Test with `scripts/check.sh <module>`, then `scripts/check-changed.sh` before pushing (add the web E2E smoke run for UI edits).
 6. Replace the PR body with `.github/PULL_REQUEST_TEMPLATE.md`, starting with `## What you can try`. Set the PR title to `<type>(<scope>): <summary> (TV-xxx)` and mark it ready for review.
-7. Run `/code-review` on the diff and fix every finding.
+7. Run `/code-review high` on the diff and fix every finding. Use `xhigh` or `max` only for identity, propagation, overlap, achievement, privacy, or deletion changes, as `AGENTS.md` lists.
 8. Check `gh api repos/{owner}/{repo}/pulls/<n> --jq .mergeable_state`. If it is `dirty`, merge `origin/main` (never rebase), re-run checks, and push. Check CI with `scripts/ci-failures.sh <n>` and fix root causes; never skip tests.
 
 Finish by reporting the PR link and its status.
