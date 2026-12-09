@@ -35,7 +35,7 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
                    f.actual_departure_source, f.actual_arrival_source,
                    f.aircraft_source, f.actual_destination_source, f.manual_correction_at
               FROM activity a
-              JOIN flight_activity f ON f.activity_id = a.id
+              JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
               JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
               JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
               LEFT JOIN airport_detail actual_dest ON actual_dest.geo_entity_id = f.actual_destination_airport_id
@@ -52,7 +52,7 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
         val sql = """
             SELECT COUNT(*)
               FROM activity a
-              JOIN flight_activity f ON f.activity_id = a.id
+              JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
               JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
               JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
               LEFT JOIN airport_detail actual_dest ON actual_dest.geo_entity_id = f.actual_destination_airport_id
@@ -66,7 +66,7 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
             """
             SELECT DISTINCT EXTRACT(YEAR FROM (COALESCE(f.actual_departure_at, f.scheduled_departure_at) AT TIME ZONE ?))::INT AS dep_year
               FROM activity a
-              JOIN flight_activity f ON f.activity_id = a.id
+              JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
              WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
              ORDER BY dep_year DESC
             """.trimIndent(),
@@ -80,12 +80,12 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
             SELECT DISTINCT code FROM (
                 SELECT upper(trim(f.marketing_carrier_code)) AS code
                   FROM activity a
-                  JOIN flight_activity f ON f.activity_id = a.id
+                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
                  WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND f.marketing_carrier_code IS NOT NULL
                 UNION
                 SELECT upper(trim(f.operating_carrier_code)) AS code
                   FROM activity a
-                  JOIN flight_activity f ON f.activity_id = a.id
+                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
                  WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND f.operating_carrier_code IS NOT NULL
             ) c
             WHERE code <> ''
@@ -101,19 +101,19 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
             SELECT DISTINCT iata FROM (
                 SELECT upper(trim(origin.current_iata_code)) AS iata
                   FROM activity a
-                  JOIN flight_activity f ON f.activity_id = a.id
+                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
                   JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
                  WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND origin.current_iata_code IS NOT NULL
                 UNION
                 SELECT upper(trim(destination.current_iata_code)) AS iata
                   FROM activity a
-                  JOIN flight_activity f ON f.activity_id = a.id
+                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
                   JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
                  WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND destination.current_iata_code IS NOT NULL
                 UNION
                 SELECT upper(trim(actual_dest.current_iata_code)) AS iata
                   FROM activity a
-                  JOIN flight_activity f ON f.activity_id = a.id
+                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
                   JOIN airport_detail actual_dest ON actual_dest.geo_entity_id = f.actual_destination_airport_id
                  WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND actual_dest.current_iata_code IS NOT NULL
             ) ap

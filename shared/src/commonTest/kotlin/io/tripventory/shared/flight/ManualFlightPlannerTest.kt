@@ -127,4 +127,39 @@ class ManualFlightPlannerTest {
         val missingCoords = ready(draft(origin = krk, destination = fraWithCoords))
         assertEquals(listOf(io.tripventory.shared.domain.FlightQualityRuleId.MISSING_AIRPORT), missingCoords.qualityWarnings.map { it.ruleId })
     }
+
+    private fun dateOnly(number: String? = null, dep: String = "2019-08-14", arr: String = "2019-08-14", origin: AirportSnapshotEntryDto? = krk, destination: AirportSnapshotEntryDto? = fra, carrier: String? = null) =
+        ManualFlightDraft(number, origin, destination, dep, arr, timePrecision = FlightTimePrecision.DATE_ONLY, carrierCode = carrier)
+
+    @Test
+    fun `a date-only flight needs no number or times and never invents an instant`() {
+        val plan = ready(dateOnly())
+
+        assertEquals("DATE_ONLY", plan.flight.timePrecision)
+        assertEquals("COMPLETED", plan.flight.status)
+        assertEquals(null, plan.flight.flightNumber)
+        assertEquals("2019-08-14", plan.flight.departure.localDateTime)
+        assertEquals(null, plan.flight.departure.utcOffset)
+        assertEquals(null, plan.departure)
+        assertEquals(null, plan.arrival)
+        assertTrue(plan.qualityWarnings.isEmpty())
+    }
+
+    @Test
+    fun `a date-only flight keeps an optional number and carrier but rejects malformed ones`() {
+        assertEquals("LO3912", ready(dateOnly(number = " lo 3912 ", carrier = "lo")).flight.flightNumber)
+        assertEquals("LO", ready(dateOnly(carrier = "lo")).flight.carrierCode)
+        assertTrue(ManualFlightProblem.FlightNumberInvalid in problems(dateOnly(number = "XX")))
+        assertTrue(ManualFlightProblem.CarrierInvalid in problems(dateOnly(carrier = "L")))
+    }
+
+    @Test
+    fun `date-only dates must be real, ordered, close together and not in the future`() {
+        assertTrue(ManualFlightProblem.DateFormat(FlightEnd.DEPARTURE) in problems(dateOnly(dep = "2019-08-14T10:00")))
+        assertTrue(ManualFlightProblem.ArrivalNotAfterDeparture in problems(dateOnly(dep = "2019-08-15", arr = "2019-08-14")))
+        assertTrue(ManualFlightProblem.DatesTooFarApart in problems(dateOnly(dep = "2019-08-14", arr = "2019-08-17")))
+        assertTrue(ManualFlightProblem.DateInFuture in problems(dateOnly(dep = "2027-06-01", arr = "2027-06-01")))
+        assertEquals("2019-08-15", ready(dateOnly(dep = "2019-08-14", arr = "2019-08-15")).flight.arrival.localDateTime)
+        assertTrue(ManualFlightProblem.SameAirport in problems(dateOnly(destination = krk)))
+    }
 }

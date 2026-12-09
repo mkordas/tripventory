@@ -56,7 +56,7 @@ class ManualFlightServiceTest {
         val result = f.service.create(userId, command())
 
         assertTrue(result.created)
-        val c = result.activity.candidate
+        val c = result.activity!!.candidate
         assertEquals("LO3912", c.flightNumber)
         assertEquals("MANUAL", c.providerCode)
         assertEquals("MANUAL_ENTRY", c.dataQualityLabel)
@@ -64,20 +64,20 @@ class ManualFlightServiceTest {
         assertEquals("Europe/Berlin", c.scheduledArrival.zoneId.id)
         assertEquals(Instant.parse("2026-12-20T05:30:00Z"), c.scheduledDeparture.instant)
         assertEquals(Instant.parse("2026-12-20T07:05:00Z"), c.scheduledArrival.instant)
-        assertEquals(FlightStatus.COMPLETED, result.activity.status)
+        assertEquals(FlightStatus.COMPLETED, result.activity!!.status)
         assertTrue(f.repository.locked.contains(userId))
     }
 
     @Test
     fun `a completed manual flight records its times as actual times with manual provenance, a planned one does not`() {
         val f = fixture()
-        val completed = f.service.create(userId, command()).activity
+        val completed = f.service.create(userId, command()).activity!!
         assertEquals(completed.candidate.scheduledDeparture.instant, completed.actualDeparture?.instant)
         assertEquals(completed.candidate.scheduledArrival.instant, completed.actualArrival?.instant)
         assertEquals("MANUAL_USER", completed.provenance.actualDeparture)
         assertEquals("MANUAL_USER", completed.provenance.actualArrival)
 
-        val planned = f.service.create(userId, command(id = UUID.randomUUID(), dep = ManualFlightMoment("2027-02-20T06:30"), arr = ManualFlightMoment("2027-02-20T08:05"), status = FlightStatus.PLANNED)).activity
+        val planned = f.service.create(userId, command(id = UUID.randomUUID(), dep = ManualFlightMoment("2027-02-20T06:30"), arr = ManualFlightMoment("2027-02-20T08:05"), status = FlightStatus.PLANNED)).activity!!
         assertEquals(null, planned.actualDeparture)
         assertEquals(null, planned.provenance.actualArrival)
     }
@@ -101,7 +101,7 @@ class ManualFlightServiceTest {
         val replay = f.service.create(userId, command(id, number = "lo3912"))
 
         assertFalse(replay.created)
-        assertEquals(first.activity.id, replay.activity.id)
+        assertEquals(first.activity!!.id, replay.activity!!.id)
         assertEquals(1, f.repository.saved.size)
     }
 
@@ -178,7 +178,7 @@ class ManualFlightServiceTest {
             f.service.create(userId, command(dep = ManualFlightMoment("2026-03-29T02:30"), arr = ManualFlightMoment("2026-03-29T04:30")))
         }
         val earlier = f.service.create(userId, ambiguous.copy(departure = ManualFlightMoment("2026-10-25T02:30", "+02:00")))
-        assertEquals(Instant.parse("2026-10-25T00:30:00Z"), earlier.activity.candidate.scheduledDeparture.instant)
+        assertEquals(Instant.parse("2026-10-25T00:30:00Z"), earlier.activity!!.candidate.scheduledDeparture.instant)
         assertFailsWith<IllegalArgumentException> {
             f.service.create(userId, ambiguous.copy(clientMutationId = UUID.randomUUID(), departure = ManualFlightMoment("2026-10-25T02:30", "+05:00")))
         }
@@ -196,8 +196,57 @@ class ManualFlightServiceTest {
         assertTrue(f.repository.saved.isEmpty())
     }
 
+    private fun dateOnly(
+        id: UUID = UUID.randomUUID(), number: String? = null, dep: String = "2019-08-14", arr: String = "2019-08-14",
+        status: FlightStatus = FlightStatus.COMPLETED
+    ) = ManualFlightCommand(
+        id, number, "KRK", "FRA", ManualFlightMoment(dep), ManualFlightMoment(arr), status,
+        io.tripventory.aviation.domain.FlightTimePrecision.DATE_ONLY
+    )
+
+    @Test
+    fun `a date-only flight is stored without times or a number and takes no timeline window`() {
+        val f = fixture(listOf(
+            ActivityInterval(ActivityId("x"), UserId(userId.toString()), ActivityKind.FLIGHT, ActivityStatus.COMPLETED,
+                TemporalRange(Instant.parse("2019-08-14T00:00:00Z").toEpochMilli(), Instant.parse("2019-08-14T23:00:00Z").toEpochMilli()))
+        ))
+
+        val result = f.service.create(userId, dateOnly())
+
+        assertTrue(result.created)
+        assertEquals(null, result.activity)
+        assertEquals(null, result.flightNumber)
+        assertEquals(java.time.LocalDate.parse("2019-08-14"), result.dateOnly!!.departureDate)
+        assertEquals(1, f.repository.dateOnly.size)
+        assertTrue(f.repository.saved.isEmpty(), "no timed flight row, so no fabricated instant")
+    }
+
+    @Test
+    fun `a date-only replay is idempotent and a different payload under the same id conflicts`() {
+        val f = fixture()
+        val id = UUID.randomUUID()
+        val first = f.service.create(userId, dateOnly(id))
+
+        val replay = f.service.create(userId, dateOnly(id))
+        assertFalse(replay.created)
+        assertEquals(first.id, replay.id)
+        assertFailsWith<ConflictException> { f.service.create(userId, dateOnly(id, dep = "2019-08-15", arr = "2019-08-15")) }
+    }
+
+    @Test
+    fun `a date-only flight must be completed, ordered, not in the future and without an offset`() {
+        val f = fixture()
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, dateOnly(status = FlightStatus.PLANNED)) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, dateOnly(dep = "2019-08-15", arr = "2019-08-14")) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, dateOnly(dep = "2019-08-14", arr = "2019-08-17")) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, dateOnly(dep = "2027-06-01", arr = "2027-06-01")) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, dateOnly(dep = "2019-08-14T10:00", arr = "2019-08-14T11:00")) }
+        assertFailsWith<IllegalArgumentException> { f.service.create(userId, dateOnly(number = "XX")) }
+    }
+
     private class FakeRepository(private val intervals: List<ActivityInterval>) : FlightActivityRepository {
         val saved = mutableListOf<FlightActivity>()
+        val dateOnly = mutableListOf<io.tripventory.aviation.domain.DateOnlyFlight>()
         val locked = mutableListOf<UUID>()
         val deletedCandidateIds = mutableSetOf<String>()
         override fun candidateIdUsed(userId: UUID, providerCode: String, candidateId: String) =
@@ -212,6 +261,10 @@ class ManualFlightServiceTest {
             )
         }
         override fun findRelationsForUser(userId: UUID): List<ActivityRelation> = emptyList()
+        override fun findDateOnlyByCandidate(userId: UUID, providerCode: String, candidateId: String) =
+            dateOnly.firstOrNull { it.userId == userId && it.candidateId == candidateId }
+        override fun saveDateOnly(flight: io.tripventory.aviation.domain.DateOnlyFlight, originAirportId: UUID, destinationAirportId: UUID, providerCode: String, dataQualityLabel: String) =
+            flight.also { dateOnly += it }
         override fun save(activity: FlightActivity): FlightActivity = activity.also { saved += it }
         override fun findAllForUser(userId: UUID) = saved.filter { it.userId == userId }
         override fun findByIdForUser(userId: UUID, flightId: UUID) = saved.firstOrNull { it.userId == userId && it.id == flightId }

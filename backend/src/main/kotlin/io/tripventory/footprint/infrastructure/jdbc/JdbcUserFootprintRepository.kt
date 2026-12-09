@@ -33,8 +33,9 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     // Only landed flights count: PLANNED/CONFIRMED candidates never imply a completed trip.
     private fun flights(userId: UUID): List<FlightSegmentFact> = jdbc.query(
         """SELECT f.activity_id, f.origin_airport_id, f.destination_airport_id,
-                  COALESCE(f.actual_departure_local, f.scheduled_departure_local) AS dep_local,
-                  COALESCE(f.actual_arrival_local, f.scheduled_arrival_local) AS arr_local,
+                  COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) AS dep_date,
+                  COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS arr_date,
+                  f.time_precision,
                   COALESCE(f.actual_departure_at, f.scheduled_departure_at) AS dep_at,
                   COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) AS arr_at,
                   o.mode AS override_mode
@@ -49,11 +50,11 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         id = getObject("activity_id", UUID::class.java).toString(),
         departureAirportId = getObject("origin_airport_id", UUID::class.java).toString(),
         arrivalAirportId = getObject("destination_airport_id", UUID::class.java).toString(),
-        precision = FlightPrecision.TIMED,
-        departLocalDate = getTimestamp("dep_local").toLocalDateTime().toLocalDate().toKx(),
-        arriveLocalDate = getTimestamp("arr_local").toLocalDateTime().toLocalDate().toKx(),
-        departUtcMs = getTimestamp("dep_at").time,
-        arriveUtcMs = getTimestamp("arr_at").time,
+        precision = if (getString("time_precision") == "DATE_ONLY") FlightPrecision.DATE_ONLY else FlightPrecision.TIMED,
+        departLocalDate = getDate("dep_date").toLocalDate().toKx(),
+        arriveLocalDate = getDate("arr_date").toLocalDate().toKx(),
+        departUtcMs = getTimestamp("dep_at")?.time,
+        arriveUtcMs = getTimestamp("arr_at")?.time,
         landingOverride = getString("override_mode")?.let { LandingOverride.valueOf(it) },
     )
 

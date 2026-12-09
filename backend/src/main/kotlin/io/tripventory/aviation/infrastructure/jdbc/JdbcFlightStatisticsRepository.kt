@@ -26,7 +26,7 @@ class JdbcFlightStatisticsRepository(private val jdbc: JdbcTemplate) : FlightSta
                    actual_dest.latitude AS actual_destination_latitude,
                    actual_dest.longitude AS actual_destination_longitude
               FROM activity a
-              JOIN flight_activity f ON f.activity_id = a.id
+              JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
               JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
               JOIN airport_detail sched_dest ON sched_dest.geo_entity_id = f.destination_airport_id
               LEFT JOIN airport_detail actual_dest ON actual_dest.geo_entity_id = f.actual_destination_airport_id

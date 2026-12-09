@@ -9,7 +9,11 @@ import io.tripventory.shared.domain.FlightQualityRuleEvaluator
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.QualityAirportSnapshot
 import io.tripventory.shared.domain.QualityMomentSnapshot
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.plus
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.offsetAt
@@ -36,10 +40,19 @@ sealed interface ManualFlightProblem {
     data class OffsetInvalid(val end: FlightEnd) : ManualFlightProblem
     data object ArrivalNotAfterDeparture : ManualFlightProblem
     data object TooLong : ManualFlightProblem
+    /** DATE_ONLY: the value is not a `YYYY-MM-DD` calendar date. */
+    data class DateFormat(val end: FlightEnd) : ManualFlightProblem
+    /** DATE_ONLY: a historical flight must already have landed. */
+    data object DateInFuture : ManualFlightProblem
+    /** DATE_ONLY: a single flight cannot span more than one calendar day. */
+    data object DatesTooFarApart : ManualFlightProblem
+    data object CarrierInvalid : ManualFlightProblem
 }
 
+enum class FlightTimePrecision { EXACT_INSTANT, DATE_ONLY }
+
 data class ManualFlightDraft(
-    val flightNumber: String,
+    val flightNumber: String?,
     val origin: AirportSnapshotEntryDto?,
     val destination: AirportSnapshotEntryDto?,
     /** `YYYY-MM-DDTHH:mm` (seconds optional), local time at the origin airport. */
@@ -48,14 +61,19 @@ data class ManualFlightDraft(
     val arrivalLocal: String,
     /** Only needed after [ManualFlightProblem.TimeAmbiguous]. */
     val departureOffset: String? = null,
-    val arrivalOffset: String? = null
+    val arrivalOffset: String? = null,
+    /** `DATE_ONLY`: [departureLocal]/[arrivalLocal] are `YYYY-MM-DD`; no time is stored or invented (`RV-02`). */
+    val timePrecision: FlightTimePrecision = FlightTimePrecision.EXACT_INSTANT,
+    /** Optional airline code, useful when [flightNumber] is unknown. */
+    val carrierCode: String? = null
 )
 
 sealed interface ManualFlightPlan {
     data class Ready(
         val flight: ManualFlightDto,
-        val departure: Instant,
-        val arrival: Instant,
+        /** null for a `DATE_ONLY` flight: no instant is ever invented. */
+        val departure: Instant?,
+        val arrival: Instant?,
         /** Non-blocking deterministic quality warnings shared with the Flight Data Quality Inbox (TV-040), evaluated offline. */
         val qualityWarnings: List<EvaluatedFlightQualityIssue> = emptyList()
     ) : ManualFlightPlan
@@ -72,12 +90,14 @@ sealed interface ManualFlightPlan {
  * durations, implausible speeds, ambiguous zones, and incomplete airport metadata before saving.
  */
 object ManualFlightPlanner {
+    private val carrierPattern = Regex("[A-Z0-9]{2,3}")
     private val flightNumberPattern = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
     private val maxDuration = 30.hours
 
-    fun normalizeFlightNumber(value: String): String = value.filterNot(Char::isWhitespace).uppercase()
+    fun normalizeFlightNumber(value: String?): String = value.orEmpty().filterNot(Char::isWhitespace).uppercase()
 
     fun plan(draft: ManualFlightDraft, now: Instant): ManualFlightPlan {
+        if (draft.timePrecision == FlightTimePrecision.DATE_ONLY) return planDateOnly(draft, now)
         val problems = mutableListOf<ManualFlightProblem>()
         val number = normalizeFlightNumber(draft.flightNumber)
         if (!flightNumberPattern.matches(number)) problems += ManualFlightProblem.FlightNumberInvalid
@@ -117,6 +137,40 @@ object ManualFlightPlanner {
             nowEpochMillis = now.toEpochMilliseconds()
         )
         return ManualFlightPlan.Ready(flight, departure.instant, arrival.instant, qualityWarnings)
+    }
+
+    /** A historical flight with dates only: COMPLETED, flight number optional, zero fabricated times, no quality time rules. */
+    private fun planDateOnly(draft: ManualFlightDraft, now: Instant): ManualFlightPlan {
+        val problems = mutableListOf<ManualFlightProblem>()
+        val number = normalizeFlightNumber(draft.flightNumber).takeIf { it.isNotEmpty() }
+        if (number != null && !flightNumberPattern.matches(number)) problems += ManualFlightProblem.FlightNumberInvalid
+        val carrier = draft.carrierCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+        if (carrier != null && !carrierPattern.matches(carrier)) problems += ManualFlightProblem.CarrierInvalid
+        if (draft.origin == null) problems += ManualFlightProblem.OriginMissing
+        if (draft.destination == null) problems += ManualFlightProblem.DestinationMissing
+        if (draft.origin != null && draft.origin.iataCode == draft.destination?.iataCode) problems += ManualFlightProblem.SameAirport
+        val departure = runCatching { LocalDate.parse(draft.departureLocal.trim()) }.getOrNull()
+        val arrival = runCatching { LocalDate.parse(draft.arrivalLocal.trim()) }.getOrNull()
+        if (departure == null) problems += ManualFlightProblem.DateFormat(FlightEnd.DEPARTURE)
+        if (arrival == null) problems += ManualFlightProblem.DateFormat(FlightEnd.ARRIVAL)
+        if (departure != null && arrival != null) {
+            if (arrival < departure) problems += ManualFlightProblem.ArrivalNotAfterDeparture
+            else if (departure.daysUntil(arrival) > 1) problems += ManualFlightProblem.DatesTooFarApart
+        }
+        // One day of slack covers every time zone, so a flight that landed "today" locally is never rejected.
+        if (arrival != null && arrival > now.toLocalDateTime(TimeZone.UTC).date.plus(1, DateTimeUnit.DAY)) problems += ManualFlightProblem.DateInFuture
+        if (problems.isNotEmpty() || departure == null || arrival == null) return ManualFlightPlan.Invalid(problems)
+        val flight = ManualFlightDto(
+            flightNumber = number,
+            originIata = draft.origin!!.iataCode,
+            destinationIata = draft.destination!!.iataCode,
+            departure = ManualFlightMomentDto(departure.toString(), null),
+            arrival = ManualFlightMomentDto(arrival.toString(), null),
+            status = "COMPLETED",
+            timePrecision = FlightTimePrecision.DATE_ONLY.name,
+            carrierCode = carrier
+        )
+        return ManualFlightPlan.Ready(flight, departure = null, arrival = null)
     }
 
     private fun AirportSnapshotEntryDto.toQualitySnapshot() = QualityAirportSnapshot(
