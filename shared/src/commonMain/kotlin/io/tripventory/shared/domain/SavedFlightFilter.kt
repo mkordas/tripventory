@@ -54,7 +54,7 @@ data class SavedFlightFilter(
 
         /** Values the filter menus offer, taken from the flights the user actually has. */
         fun years(flights: List<SavedFlightOption>): List<Int> = flights.mapNotNull { it.year() }.distinct().sortedDescending()
-        fun airlines(flights: List<SavedFlightOption>): List<String> = flights.map { it.airlineCode() }.distinct().sorted()
+        fun airlines(flights: List<SavedFlightOption>): List<String> = flights.map { it.airlineCode() }.filter { it.isNotBlank() }.distinct().sorted()
         fun airports(flights: List<SavedFlightOption>): List<String> =
             flights.flatMap { listOf(it.fromIata(), it.toIata()) }.distinct().sorted()
         fun origins(flights: List<SavedFlightOption>): List<String> = flights.map { it.fromIata() }.distinct().sorted()

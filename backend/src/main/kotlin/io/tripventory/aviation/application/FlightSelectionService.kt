@@ -59,6 +59,7 @@ class FlightSelectionService(
     fun list(userId: UUID): List<FlightActivity> = repository.findAllForUser(userId)
 
     /** Historical flights saved with dates only; they never appear in [list], which is timed flights. */
+    @Transactional(readOnly = true)
     fun listDateOnly(userId: UUID) = repository.findDateOnlyForUser(userId)
 
     @Transactional(readOnly = true)
