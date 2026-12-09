@@ -163,7 +163,6 @@ LOCALE_OVERRIDES = {
         "116": "Cidades antigas de Djenné",
         "129": "Sítio Maia de Copán",
         "132": "Templos Megalíticos de Malta",
-        "134": "Parques Nacionais de Redwood",
         "147": "Parque Nacional de Kakadu",
         "148": "Cidade Antiga de Jerusalém e suas Muralhas",
         "149": "Parque arqueológico e ruínas de Quiriguá",
