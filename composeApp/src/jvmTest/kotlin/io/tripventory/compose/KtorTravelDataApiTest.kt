@@ -184,6 +184,22 @@ class KtorTravelDataApiTest {
         } finally { client.close() }
     }
 
+    @Test
+    fun `listTrash reads the trash endpoint`() = runBlocking {
+        val client = testClient(MockEngine { request ->
+            assertEquals("/api/v1/activities/trash", request.url.encodedPath)
+            respond(
+                """[{"activityId":"a1","activityType":"VISIT","deletedAt":"2026-12-01T10:00:00Z","purgeAfter":"2026-12-31T10:00:00Z"}]""",
+                HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        })
+        try {
+            val items = KtorTravelDataApi(client, "https://api.tripventory.test").listTrash()
+            assertEquals(listOf("a1"), items.map { it.activityId })
+            assertEquals("VISIT", items.single().activityType)
+        } finally { client.close() }
+    }
+
     private fun testClient(engine: MockEngine) = HttpClient(engine) {
         expectSuccess = true
         install(ContentNegotiation) {

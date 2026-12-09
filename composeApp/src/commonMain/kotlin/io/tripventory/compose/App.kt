@@ -358,7 +358,16 @@ fun App(
                         }
                     }
                 }
-                if (selectedDestination == AppDestination.OVERVIEW) {
+                if (route == AppRoute.Trash) {
+                    item {
+                        ActivityTrashPage(
+                            api = activeTravelDataApi, strings = strings,
+                            onBack = { navigate(AppRoute.Overview) },
+                            onRestored = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash) {
                     item {
                         OverviewTravelCard(
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
@@ -624,6 +633,11 @@ fun App(
                                     controller.dismissMessages()
                                 }
                             )
+                            HorizontalDivider()
+                            TextButton(
+                                onClick = { showOptionsDialog = false; navigate(AppRoute.Trash) },
+                                modifier = Modifier.fillMaxWidth().testTag("open-trash")
+                            ) { Text(strings.text(UiTextTrash.OPEN)) }
                             HorizontalDivider()
                             CountryCountingPreferencesSection(
                                 api = activeTravelDataApi,
