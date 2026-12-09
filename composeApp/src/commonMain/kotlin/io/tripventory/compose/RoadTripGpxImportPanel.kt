@@ -99,7 +99,7 @@ internal fun RoadTripGpxImportPanel(api: RoadTripApi, strings: UiStrings, onCrea
                         scope.launch {
                             runCatching {
                                 api.createHistorical(HistoricalRoadTripRequestDto(
-                                    startsOn = result.startedAt?.take(10), endsOn = result.endedAt?.take(10),
+                                    // A GPX time is a UTC instant with no zone, so a calendar date would be a guess: the trip stays undated.
                                     cityStops = stops.map { HistoricalCityStopRequestDto(it) }
                                 ))
                             }.onSuccess { onCreated(it.id) }.onFailure { message = it.message ?: strings.text(UiTextWorld.ROAD_GPX_ERROR) }

@@ -33,6 +33,10 @@ object GpxCodec {
     const val DWELL_RADIUS_KM = 3.0
 
     private val pointTag = Regex("""<(trkpt|rtept)\b([^>]*?)(/?)>""")
+    private val latAttr = attrRegex("lat")
+    private val lonAttr = attrRegex("lon")
+    private val timeElement = elementRegex("time")
+    private val eleElement = elementRegex("ele")
     private val closeTags = mapOf("trkpt" to "</trkpt>", "rtept" to "</rtept>")
 
     fun write(name: String, points: List<GpxPoint>): String = buildString {
@@ -60,8 +64,8 @@ object GpxCodec {
             val tag = match.groupValues[1]
             if (hasTrack && tag == "rtept") continue // a file holding both a track and a route is read by its track
             val attrs = match.groupValues[2]
-            val lat = attr(attrs, "lat")?.toDoubleOrNull()
-            val lon = attr(attrs, "lon")?.toDoubleOrNull()
+            val lat = attr(attrs, latAttr)?.toDoubleOrNull()
+            val lon = attr(attrs, lonAttr)?.toDoubleOrNull()
             if (lat == null || lon == null || !lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) { skipped++; continue }
             var time: Long? = null
             var ele: Double? = null
@@ -69,11 +73,11 @@ object GpxCodec {
                 val end = xml.indexOf(closeTags.getValue(tag), match.range.last)
                 if (end > 0) {
                     val body = xml.substring(match.range.last + 1, end)
-                    time = element(body, "time")?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
-                    ele = element(body, "ele")?.toDoubleOrNull()?.takeIf { it.isFinite() }
+                    time = element(body, timeElement)?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
+                    ele = element(body, eleElement)?.toDoubleOrNull()?.takeIf { it.isFinite() }
                 }
             }
-            if (points.size >= MAX_POINTS) { warnings += "Only the first $MAX_POINTS points were read"; break }
+            require(points.size < MAX_POINTS) { "The GPX file has more than $MAX_POINTS points; split or thin it first" }
             points += GpxPoint(lat, lon, time, ele)
         }
         if (skipped > 0) warnings += "$skipped points had no valid coordinates and were skipped"
@@ -87,7 +91,9 @@ object GpxCodec {
         val first = points.first()
         val last = points.last()
         val result = ArrayList<GpxStopSuggestion>()
+        val startSlot = result.size
         result += GpxStopSuggestion(GpxSuggestionKind.START, first.latitude, first.longitude, first.timeMillis, first.timeMillis)
+        var endsAtLast = false
         var i = 0
         while (i < points.size) {
             val anchor = points[i]
@@ -99,20 +105,23 @@ object GpxCodec {
             if (j > i && leftAt - anchorTime > DWELL_MIN_MINUTES * 60_000L) {
                 val cluster = points.subList(i, j + 1)
                 result += GpxStopSuggestion(GpxSuggestionKind.DWELL, cluster.map { it.latitude }.average(), cluster.map { it.longitude }.average(), anchorTime, leftAt)
+                if (i == 0) result.removeAt(startSlot)
+                if (j == points.size - 1) endsAtLast = true
                 i = j + 1
             } else i++
         }
-        if (points.size > 1) result += GpxStopSuggestion(GpxSuggestionKind.END, last.latitude, last.longitude, last.timeMillis, last.timeMillis)
+        if (points.size > 1 && !endsAtLast) result += GpxStopSuggestion(GpxSuggestionKind.END, last.latitude, last.longitude, last.timeMillis, last.timeMillis)
         return result
     }
 
     private fun km(a: GpxPoint, b: GpxPoint) = FlightDistanceCalculator.greatCircleKm(GeoCoordinate(a.latitude, a.longitude), GeoCoordinate(b.latitude, b.longitude))
 
-    private fun attr(attrs: String, name: String): String? =
-        Regex("""\b$name\s*=\s*(?:"([^"]*)"|'([^']*)')""").find(attrs)?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } }
+    private fun attrRegex(name: String) = Regex("(?<=\\s)" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')")
+    private fun elementRegex(name: String) = Regex("<" + name + ">\\s*([^<]*?)\\s*</" + name + ">")
 
-    private fun element(body: String, name: String): String? =
-        Regex("""<$name>\s*([^<]*?)\s*</$name>""").find(body)?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }
+    private fun attr(attrs: String, regex: Regex): String? = regex.find(attrs)?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } }
+
+    private fun element(body: String, regex: Regex): String? = regex.find(body)?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }
 
     private fun escape(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 }

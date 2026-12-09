@@ -52,7 +52,9 @@ class RoadTripGpxController(
         currentUser.requireUserId()
         require(gpx.length <= MAX_GPX_CHARS) { "The GPX file is larger than 5 MB" }
         val parsed = GpxCodec.parse(gpx)
-        val suggestions = GpxCodec.suggestStops(parsed.points).map { s ->
+        val all = GpxCodec.suggestStops(parsed.points)
+        val warnings = parsed.warnings + if (all.size > MAX_SUGGESTIONS) listOf("Only the first $MAX_SUGGESTIONS suggested stops are shown") else emptyList()
+        val suggestions = all.take(MAX_SUGGESTIONS).map { s ->
             GpxStopSuggestionResponse(
                 s.kind.name, s.latitude, s.longitude, s.arrivedAtMillis?.let(java.time.Instant::ofEpochMilli), s.departedAtMillis?.let(java.time.Instant::ofEpochMilli), s.dwellMinutes,
                 candidates.nearestCities(s.latitude, s.longitude, CANDIDATE_RADIUS_METERS, CANDIDATES_PER_SUGGESTION).map {
@@ -61,13 +63,14 @@ class RoadTripGpxController(
             )
         }
         return GpxPreviewResponse(parsed.points.size, parsed.points.mapNotNull { it.timeMillis }.let { it.minOrNull()?.let(java.time.Instant::ofEpochMilli) },
-            parsed.points.mapNotNull { it.timeMillis }.maxOrNull()?.let(java.time.Instant::ofEpochMilli), suggestions, parsed.warnings)
+            parsed.points.mapNotNull { it.timeMillis }.maxOrNull()?.let(java.time.Instant::ofEpochMilli), suggestions, warnings)
     }
 
     private companion object {
         const val MAX_GPX_CHARS = 5_000_000
         const val CANDIDATE_RADIUS_METERS = 25_000.0
         const val CANDIDATES_PER_SUGGESTION = 3
+        const val MAX_SUGGESTIONS = 40
     }
 }
 

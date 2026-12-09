@@ -72,4 +72,18 @@ class GpxCodecTest {
         assertEquals(1, single.size)
         assertNull(single.single().dwellMinutes)
     }
+
+    @Test
+    fun stayAtTheVeryStartOrEndIsNotProposedTwice() {
+        val home = (0..5).map { GpxPoint(50.0, 14.0, min(it * 6L)) }
+        val away = (0..5).map { GpxPoint(51.5, 16.0, min(200L + it * 6)) }
+        assertEquals(listOf(GpxSuggestionKind.DWELL, GpxSuggestionKind.DWELL), GpxCodec.suggestStops(home + away).map { it.kind })
+    }
+
+    @Test
+    fun attributeNamesAreMatchedWholeAndOversizedFilesAreRejected() {
+        assertEquals(GpxPoint(5.0, 6.0), GpxCodec.parse("""<gpx><trkpt data-lat="1" lat="5" lon="6"/></gpx>""").points.single())
+        val big = "<gpx>" + "<trkpt lat=\"1\" lon=\"2\"/>".repeat(GpxCodec.MAX_POINTS + 1) + "</gpx>"
+        assertFailsWith<IllegalArgumentException> { GpxCodec.parse(big) }
+    }
 }
