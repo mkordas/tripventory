@@ -1,0 +1,104 @@
+package io.tripventory.compose.timeline
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.shared.api.LogbookEntryDto
+import kotlinx.coroutines.launch
+
+/** Life Logbook (`#/trips?view=logbook`): flights, trips and visits newest first, with an Era scrubber of cumulative years. */
+@Composable
+fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onOpenTrip: (String) -> Unit = {}) {
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    var state by remember { mutableStateOf(LogbookState()) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var loadingMore by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.year) {
+        if (state.loaded) return@LaunchedEffect
+        runCatching { api.page(null, state.year) }
+            .onSuccess { state = state.withPage(it, append = false); error = null }
+            .onFailure { error = it.message ?: "?"; state = state.copy(loaded = true) }
+    }
+
+    Column(Modifier.fillMaxWidth().testTag("logbook-panel"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(strings.text(UiTextWorld.LOGBOOK_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            TextButton(onClick = onBack, modifier = Modifier.testTag("logbook-back")) { Text(strings.text(UiTextWorld.LOGBOOK_BACK)) }
+        }
+        Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall)
+        if (state.eras.isNotEmpty()) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).testTag("logbook-eras"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                state.eras.forEach { era ->
+                    FilterChip(selected = state.year == era.year, onClick = { state = state.selectYear(era.year) }, label = { Text("${era.year} · ${era.cumulativeItems}") })
+                }
+            }
+            val shown = state.year?.let { y -> state.eras.firstOrNull { it.year == y } }
+            if (shown != null) Text(strings.text(UiTextWorld.LOGBOOK_ERA_TOTAL, shown.year, shown.cumulativeItems), style = MaterialTheme.typography.labelMedium)
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (state.loaded && state.entries.isEmpty() && error == null) Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
+        state.entries.forEach { entry -> LogbookRow(entry, onOpenTrip) }
+        if (state.canLoadMore) {
+            Button(
+                enabled = !loadingMore,
+                onClick = {
+                    val cursor = state.nextCursor ?: return@Button
+                    loadingMore = true
+                    scope.launch {
+                        runCatching { api.page(cursor, state.year) }
+                            .onSuccess { state = state.withPage(it, append = true); error = null }
+                            .onFailure { error = it.message ?: "?" }
+                        loadingMore = false
+                    }
+                },
+                modifier = Modifier.testTag("logbook-load-more")
+            ) { Text(strings.text(UiTextWorld.LOGBOOK_LOAD_MORE)) }
+        }
+    }
+}
+
+@Composable
+private fun LogbookRow(entry: LogbookEntryDto, onOpenTrip: (String) -> Unit) {
+    val strings = LocalUiStrings.current
+    val kind = strings.text(when (entry.kind) { "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT; "TRIP" -> UiTextWorld.LOGBOOK_KIND_TRIP; else -> UiTextWorld.LOGBOOK_KIND_VISIT })
+    val date = listOfNotNull(entry.occurredOn, entry.endsOn?.takeIf { it != entry.occurredOn }).joinToString(" – ").ifBlank { strings.text(UiTextWorld.ROAD_UNDATED) }
+    Card(Modifier.fillMaxWidth().testTag("logbook-entry")) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("$kind · ${entry.title}", fontWeight = FontWeight.SemiBold)
+            Text(listOfNotNull(date, entry.subtitle?.takeIf { entry.kind == "FLIGHT" }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            if (entry.relations.isNotEmpty()) {
+                Text(
+                    strings.text(UiTextWorld.LOGBOOK_LINKED, entry.relations.joinToString { it.relatedTitle ?: it.relatedKind }),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.testTag("logbook-links")
+                )
+            }
+        }
+    }
+}

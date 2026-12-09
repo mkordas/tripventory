@@ -251,6 +251,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** List and open flights saved with *"Times not remembered (date only)"* (no clock times, optional number/airline shown as "unknown"), reachable from the flight list so a saved historical flight can be seen, overridden (`COUNT/TRANSIT`) and soft-deleted.
 - **Verify:** `scripts/check.sh composeApp && scripts/check.sh backend '*Flight*'`
 
+### TV-278 - Overview Era scrubber: cumulative Year/Era map scrubbing
+**PLANNED** · Sonnet · S · Depends: TV-244
+- **Touch:** `OverviewTravelCard.kt`, `OverviewStatsService.kt` (`?through=YYYY`), `composeApp/.../timeline/LogbookApi.kt` (`eras`).
+- **Spec:** Drag/tap an Era (year) scrubber on Overview so the map, country count and stat tiles show everything reached *up to and including* that year (cumulative, not single-year); reuse `LogbookEraDto` years from `/api/v1/logbook`; undated trips/visits count for "all time" only.
+- **Verify:** `scripts/check.sh backend '*Overview*' && scripts/check.sh composeApp`
+
 ### TV-252 - CSV schema auto-detector plus myFlightradar24 and OpenFlights adapters (5k rows)
 **PLANNED** · Sonnet · M · Depends: TV-223, TV-250
 - **Touch:** `backend/.../imports/domain/{CsvSchemaDetector.kt,Fr24CsvAdapter.kt,OpenFlightsCsvAdapter.kt}`, `FlightCsvImportService.kt`.

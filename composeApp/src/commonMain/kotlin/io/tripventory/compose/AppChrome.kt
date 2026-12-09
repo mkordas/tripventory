@@ -45,7 +45,7 @@ internal fun AppDestination.route(): AppRoute = when (this) {
 internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Overview -> AppDestination.OVERVIEW
     AppRoute.Flights, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
-    AppRoute.RoadTrips, is AppRoute.RoadTripDetail -> AppDestination.ROAD_TRIPS
+    AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Places -> AppDestination.PLACES
 }
 
