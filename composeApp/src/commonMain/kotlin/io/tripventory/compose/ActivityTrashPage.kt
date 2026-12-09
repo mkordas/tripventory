@@ -1,0 +1,104 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.TrashedActivityDto
+import kotlinx.coroutines.launch
+import kotlin.time.Clock
+
+/** Trash (`#/trash`): deleted activities from the last 30 days, each with the day it was deleted, the days left and *Restore*. */
+@Composable
+internal fun ActivityTrashPage(
+    api: TravelDataApi,
+    strings: UiStrings,
+    onBack: () -> Unit,
+    onRestored: () -> Unit = {}
+) {
+    val scope = rememberCoroutineScope()
+    var items by remember { mutableStateOf<List<TrashedActivityDto>?>(null) }
+    var loadFailed by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    var restoring by remember { mutableStateOf<String?>(null) }
+
+    suspend fun load() {
+        loadFailed = false
+        runCatching { api.listTrash() }
+            .onSuccess { items = it }
+            .onFailure { loadFailed = true }
+    }
+    LaunchedEffect(api) { load() }
+
+    Column(Modifier.fillMaxWidth().testTag("trash-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack, modifier = Modifier.testTag("trash-back")) { Text(strings.text(UiTextTrash.BACK)) }
+            Text(strings.text(UiTextTrash.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        }
+        notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("trash-notice")) }
+        val list = items
+        when {
+            loadFailed -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextTrash.LOAD_FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("trash-load-failed"))
+                TextButton(onClick = { scope.launch { load() } }) { Text(strings.text(UiTextTrash.RETRY)) }
+            }
+            list == null -> Text(strings.text(UiTextTrash.LOADING))
+            list.isEmpty() -> Text(strings.text(UiTextTrash.EMPTY), modifier = Modifier.testTag("trash-empty"))
+            else -> list.forEach { item ->
+                TrashRow(item, strings, busy = restoring == item.activityId) {
+                    scope.launch {
+                        restoring = item.activityId
+                        runCatching { api.restoreActivity(item.activityId) }
+                            .onSuccess { notice = strings.text(UiTextTrash.RESTORED); onRestored(); load() }
+                            .onFailure { error ->
+                                notice = ActivityTrashLogic.conflictMessage(error)
+                                    ?: if (ActivityTrashLogic.isExpired(error)) strings.text(UiTextTrash.RESTORE_EXPIRED).also { scope.launch { load() } }
+                                    else strings.text(UiTextTrash.RESTORE_FAILED)
+                            }
+                        restoring = null
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrashRow(item: TrashedActivityDto, strings: UiStrings, busy: Boolean, onRestore: () -> Unit) {
+    val daysLeft = ActivityTrashLogic.daysLeft(item.purgeAfter, Clock.System.now())
+    val day = ActivityTrashLogic.deletedDay(item.deletedAt)?.let(strings::date)
+    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().testTag("trash-row")) {
+        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(strings.text(ActivityTrashLogic.typeKey(item.activityType)), fontWeight = FontWeight.SemiBold)
+                day?.let { Text(strings.text(UiTextTrash.DELETED_ON, it), style = MaterialTheme.typography.bodySmall) }
+                daysLeft?.let {
+                    Text(
+                        if (it <= 1) strings.text(UiTextTrash.LAST_DAY) else strings.text(UiTextTrash.DAYS_LEFT, it),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Button(onClick = onRestore, enabled = !busy, modifier = Modifier.testTag("trash-restore")) { Text(strings.text(UiTextTrash.RESTORE)) }
+        }
+    }
+}
