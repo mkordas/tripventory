@@ -18,6 +18,7 @@ kotlin {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(libs.kotlinx.datetime)
     implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.jdbc)

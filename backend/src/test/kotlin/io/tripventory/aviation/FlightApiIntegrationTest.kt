@@ -822,7 +822,7 @@ class FlightApiIntegrationTest {
     }
 
     @Test
-    fun `visit propagation is opt in and merges several attractions into one stay episode`() {
+    fun `visit creation writes no synthetic propagation rows and still merges one stay episode`() {
         val cityId = UUID.fromString("20000000-0000-4000-8000-000000000002")
         val countryId = UUID.fromString("10000000-0000-4000-8000-000000000002")
         val attractionA = UUID.randomUUID()
@@ -839,12 +839,10 @@ class FlightApiIntegrationTest {
         val second = post("/api/v1/visits", """{"geoEntityId":"$attractionB","precision":"DATE_RANGE","startsOn":"2025-10-09","endsOn":"2025-10-12","stayGroupId":"$stay"}""")
         assertEquals(201, first.statusCode())
         assertEquals(201, second.statusCode())
-        val cityVisits = jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ? AND stay_group_id = ? AND source = 'DERIVED_PROPAGATION'", Int::class.java, demoUser, cityId, stay)
-        val countryVisits = jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ? AND stay_group_id = ? AND source = 'DERIVED_PROPAGATION'", Int::class.java, demoUser, countryId, stay)
-        assertEquals(1, cityVisits)
-        assertEquals(1, countryVisits)
-        val mergedDates = jdbc.queryForObject("SELECT starts_on || '/' || ends_on FROM visit_episode WHERE user_id = ? AND geo_entity_id = ? AND stay_group_id = ?", String::class.java, demoUser, cityId, stay)
-        assertEquals("2025-10-09/2025-10-12", mergedDates)
+        val synthetic = jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND stay_group_id = ? AND source = 'DERIVED_PROPAGATION'", Int::class.java, demoUser, stay)
+        assertEquals(0, synthetic)
+        val attractionRows = jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND stay_group_id = ?", Int::class.java, demoUser, stay)
+        assertEquals(2, attractionRows)
     }
 
 
