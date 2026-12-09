@@ -1,0 +1,122 @@
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "validate-coordinate-provenance.py"
+SPEC = importlib.util.spec_from_file_location("coordinate_provenance_validator", SCRIPT)
+VALIDATOR = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(VALIDATOR)
+
+
+class CoordinateProvenanceValidatorTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        sets_dir = self.root / "backend/src/main/resources/catalogue/sets"
+        sets_dir.mkdir(parents=True)
+        (sets_dir / "sample.tsv").write_text(
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "sample-place\t1\tLANDMARK\tPOL\t50.054\t19.9354\t\t\n",
+            encoding="utf-8",
+        )
+        (sets_dir / "manifest.json").write_text(
+            json.dumps({"schemaVersion": 1, "sets": [{
+                "code": "SAMPLE", "file": "sets/sample.tsv"
+            }]}),
+            encoding="utf-8",
+        )
+        self.record = {
+            "coordinates": {"latitude": "50.054", "longitude": "19.9354"},
+            "sets": ["sample.tsv"],
+            "verification": {
+                "status": "UNVERIFIED",
+                "pointRole": "UNREVIEWED",
+                "source": None,
+                "verifiedAt": None,
+                "reviewedBy": None,
+                "reviewNote": "No retained source metadata.",
+            },
+        }
+        self.write_sidecar()
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def write_sidecar(self):
+        path = self.root / "scripts/data/coordinate-provenance.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "schemaVersion": 1,
+            "targetCrs": "EPSG:4326",
+            "records": {"sample-place": self.record},
+        }), encoding="utf-8")
+
+    def verified_record(self):
+        return {
+            "status": "VERIFIED",
+            "pointRole": "FEATURE_POINT",
+            "source": {
+                "system": "UNIT_TEST",
+                "featureId": "feature-1",
+                "url": "https://example.test/feature-1",
+                "crs": "EPSG:4326",
+                "retrievedAt": "2026-12-09",
+                "derivation": "DIRECT_SOURCE_POINT",
+                "coordinates": {"latitude": "50.054", "longitude": "19.9354"},
+                "license": {
+                    "name": "CC0-1.0 test fixture",
+                    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+                    "attribution": "Test fixture source.",
+                    "shareAlike": False,
+                },
+            },
+            "verifiedAt": "2026-12-09",
+            "reviewedBy": "fixture",
+            "reviewNote": "Fixture record for validator tests.",
+        }
+
+    def test_accepts_complete_unverified_record_in_report_mode(self):
+        errors, verified, unverified = VALIDATOR.validate(self.root)
+        self.assertEqual([], errors)
+        self.assertEqual(0, verified)
+        self.assertEqual(1, unverified)
+
+    def test_strict_release_gate_rejects_unverified_record(self):
+        errors, _, unverified = VALIDATOR.validate(self.root, require_verified=True)
+        self.assertEqual(1, unverified)
+        self.assertTrue(any("Release gate" in error for error in errors))
+
+    def test_detects_coordinate_snapshot_drift(self):
+        self.record["coordinates"]["latitude"] = "50.055"
+        self.write_sidecar()
+        errors, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("coordinate snapshot is stale" in error for error in errors))
+
+    def test_accepts_complete_verified_source_record(self):
+        self.record["verification"] = self.verified_record()
+        self.write_sidecar()
+        errors, verified, unverified = VALIDATOR.validate(self.root, require_verified=True)
+        self.assertEqual([], errors)
+        self.assertEqual(1, verified)
+        self.assertEqual(0, unverified)
+
+    def test_verified_record_requires_licence_metadata(self):
+        self.record["verification"] = self.verified_record()
+        del self.record["verification"]["source"]["license"]
+        self.write_sidecar()
+        errors, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("must document its data licence" in error for error in errors))
+
+    def test_non_target_source_crs_requires_explicit_transform(self):
+        self.record["verification"] = self.verified_record()
+        self.record["verification"]["source"]["crs"] = "EPSG:3857"
+        self.write_sidecar()
+        errors, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("no coordinateTransform is recorded" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()

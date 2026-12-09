@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-09",
+  "source": "TRIPVENTORY_CURATED_SIGHT",
+  "sets": [
+    {
+      "code": "WORLD_ICONS_250",
+      "id": "6b2eb524-d481-5217-8eac-863b0fd7f45e",
+      "file": "sets/world-icons-250.tsv",
+      "keyPrefix": "set.WORLD_ICONS_250"
+    },
+    {
+      "code": "WORLD_ISLANDS",
+      "id": "43405771-a30b-54f7-bd8b-977c853a689a",
+      "file": "sets/islands.tsv",
+      "keyPrefix": "set.WORLD_ISLANDS"
+    },
+    {
+      "code": "WORLD_NATIONAL_PARKS",
+      "id": "d706dc96-765b-55ce-9e37-f07e7747af39",
+      "file": "sets/national-parks.tsv",
+      "keyPrefix": "set.WORLD_NATIONAL_PARKS"
+    },
+    {
+      "code": "WORLD_PEAKS_VOLCANOES",
+      "id": "3ad4f6e1-08fd-5d57-9029-f40f009357a0",
+      "file": "sets/peaks-volcanoes.tsv",
+      "keyPrefix": "set.WORLD_PEAKS_VOLCANOES"
+    },
+    {
+      "code": "WORLD_WATERFALLS_CAVES_DESERTS",
+      "id": "a4c57e50-6df8-5d77-94a4-e5bbee65fac3",
+      "file": "sets/waterfalls-caves-deserts.tsv",
+      "keyPrefix": "set.WORLD_WATERFALLS_CAVES_DESERTS"
+    }
+  ]
+}

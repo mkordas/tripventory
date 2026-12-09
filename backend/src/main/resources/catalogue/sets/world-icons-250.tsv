@@ -1,0 +1,126 @@
+slug	rank	category	countries	latitude	longitude	elevation_m	illustration_key
+machu-picchu	1	LANDMARK	PER	-13.1631	-72.545	2430	sight-machu-picchu
+petra	2	LANDMARK	JOR	30.3285	35.4444		sight-petra
+taj-mahal	3	LANDMARK	IND	27.1751	78.0421		sight-taj-mahal
+angkor-wat	4	LANDMARK	KHM	13.4125	103.867		sight-angkor-wat
+colosseum	5	LANDMARK	ITA	41.8902	12.4922		sight-colosseum
+iguazu-falls	6	WATERFALL	ARG|BRA	-25.6953	-54.4367		sight-iguazu-falls
+victoria-falls	7	WATERFALL	ZMB|ZWE	-17.9243	25.8572		sight-victoria-falls
+grand-canyon	8	CANYON	USA	36.1069	-112.1129		sight-grand-canyon
+great-wall	9	LANDMARK	CHN	40.4319	116.5704		sight-great-wall
+sagrada-familia	10	LANDMARK	ESP	41.4036	2.1744		sight-sagrada-familia
+acropolis	11	LANDMARK	GRC	37.9715	23.7257		sight-acropolis
+pyramids-giza	12	LANDMARK	EGY	29.9792	31.1342		sight-pyramids-giza
+matterhorn	13	PEAK	CHE|ITA	45.9766	7.6585	4478	sight-matterhorn
+torres-del-paine	14	PARK	CHL	-50.9423	-73.4068		sight-torres-del-paine
+ha-long-bay	15	LANDMARK	VNM	20.9101	107.1839		sight-ha-long-bay
+eiffel-tower	16	LANDMARK	FRA	48.8584	2.2945		
+big-ben	17	LANDMARK	GBR	51.5007	-0.1246		
+tower-of-london	18	LANDMARK	GBR	51.5081	-0.0759		
+stonehenge	19	LANDMARK	GBR	51.1789	-1.8262		
+louvre	20	LANDMARK	FRA	48.8606	2.3376		
+notre-dame-paris	21	LANDMARK	FRA	48.853	2.3499		
+mont-saint-michel	22	LANDMARK	FRA	48.636	-1.5115		
+versailles	23	LANDMARK	FRA	48.8049	2.1204		
+brandenburg-gate	24	LANDMARK	DEU	52.5163	13.3777		
+neuschwanstein	25	LANDMARK	DEU	47.5576	10.7498		
+cologne-cathedral	26	LANDMARK	DEU	50.9413	6.9583		
+st-peters-basilica	27	LANDMARK	VAT	41.9022	12.4539		
+leaning-tower-pisa	28	LANDMARK	ITA	43.723	10.3966		
+trevi-fountain	29	LANDMARK	ITA	41.9009	12.4833		
+pompeii	30	LANDMARK	ITA	40.7508	14.4869		
+doges-palace	31	LANDMARK	ITA	45.4337	12.3403		
+duomo-florence	32	LANDMARK	ITA	43.7731	11.256		
+alhambra	33	LANDMARK	ESP	37.176	-3.5881		
+park-guell	34	LANDMARK	ESP	41.4145	2.1527		
+mezquita-cordoba	35	LANDMARK	ESP	37.8789	-4.7794		
+belem-tower	36	LANDMARK	PRT	38.6916	-9.2160		
+pena-palace	37	LANDMARK	PRT	38.7876	-9.3906		
+hagia-sophia	38	LANDMARK	TUR	41.0086	28.9802		
+blue-mosque	39	LANDMARK	TUR	41.0054	28.9768		
+ephesus	40	LANDMARK	TUR	37.9395	27.3417		
+cappadocia-fairy-chimneys	41	LANDMARK	TUR	38.6431	34.8289		
+kremlin-red-square	42	LANDMARK	RUS	55.7539	37.6208		
+hermitage-winter-palace	43	LANDMARK	RUS	59.9398	30.3146		
+prague-castle	44	LANDMARK	CZE	50.0911	14.4016		
+charles-bridge	45	LANDMARK	CZE	50.0865	14.4114		
+wawel-castle	46	LANDMARK	POL	50.054	19.9354		
+wieliczka-salt-mine	47	LANDMARK	POL	49.9833	20.0561		
+auschwitz-birkenau	48	LANDMARK	POL	50.0343	19.2098		
+schonbrunn	49	LANDMARK	AUT	48.1845	16.3122		
+buda-castle	50	LANDMARK	HUN	47.4962	19.0396		
+hungarian-parliament	51	LANDMARK	HUN	47.5071	19.0456		
+dubrovnik-old-town	52	LANDMARK	HRV	42.6403	18.1100		
+meteora	53	LANDMARK	GRC	39.7217	21.6306		
+santorini-oia	54	LANDMARK	GRC	36.4618	25.3753		
+abu-simbel	55	LANDMARK	EGY	22.3372	31.6258		
+karnak-luxor	56	LANDMARK	EGY	25.7188	32.6573		
+valley-of-the-kings	57	LANDMARK	EGY	25.7402	32.6014		
+masada	58	LANDMARK	ISR	31.3157	35.3536		
+western-wall-jerusalem	59	LANDMARK	ISR	31.7767	35.2345		
+burj-khalifa	60	LANDMARK	ARE	25.1972	55.2744		
+sheikh-zayed-mosque	61	LANDMARK	ARE	24.4128	54.4747		
+petronas-towers	62	LANDMARK	MYS	3.1579	101.7116		
+marina-bay-sands	63	LANDMARK	SGP	1.2834	103.8607		
+gardens-by-the-bay	64	LANDMARK	SGP	1.2816	103.8636		
+grand-palace-bangkok	65	LANDMARK	THA	13.75	100.4913		
+wat-arun	66	LANDMARK	THA	13.7437	100.4889		
+borobudur	67	LANDMARK	IDN	-7.6079	110.2038		
+prambanan	68	LANDMARK	IDN	-7.752	110.4914		
+bagan-temples	69	LANDMARK	MMR	21.1717	94.8585		
+shwedagon-pagoda	70	LANDMARK	MMR	16.7983	96.1497		
+forbidden-city	71	LANDMARK	CHN	39.9163	116.3972		
+terracotta-army	72	LANDMARK	CHN	34.3841	109.2785		
+potala-palace	73	LANDMARK	CHN	29.6578	91.1175		
+bund-shanghai	74	LANDMARK	CHN	31.2400	121.4900		
+fushimi-inari	75	LANDMARK	JPN	34.9671	135.7727		
+kinkaku-ji	76	LANDMARK	JPN	35.0394	135.7292		
+itsukushima-shrine	77	LANDMARK	JPN	34.2959	132.3198		
+himeji-castle	78	LANDMARK	JPN	34.8394	134.6939		
+senso-ji	79	LANDMARK	JPN	35.7148	139.7967		
+gyeongbokgung	80	LANDMARK	KOR	37.5796	126.9770		
+sydney-opera-house	81	LANDMARK	AUS	-33.8568	151.2153		
+sydney-harbour-bridge	82	LANDMARK	AUS	-33.8523	151.2108		
+uluru	83	LANDMARK	AUS	-25.3444	131.0369	863	
+great-barrier-reef	84	LANDMARK	AUS	-18.2871	147.6992		
+milford-sound	85	LANDMARK	NZL	-44.6414	167.8974		
+hobbiton	86	LANDMARK	NZL	-37.8721	175.6833		
+statue-of-liberty	87	LANDMARK	USA	40.6892	-74.0445		
+golden-gate-bridge	88	LANDMARK	USA	37.8199	-122.4783		
+mount-rushmore	89	LANDMARK	USA	43.8791	-103.4591		
+times-square	90	LANDMARK	USA	40.758	-73.9855		
+white-house	91	LANDMARK	USA	38.8977	-77.0365		
+lincoln-memorial	92	LANDMARK	USA	38.8893	-77.0502		
+space-needle	93	LANDMARK	USA	47.6205	-122.3493		
+hollywood-sign	94	LANDMARK	USA	34.1341	-118.3215		
+alcatraz	95	LANDMARK	USA	37.8267	-122.423		
+cn-tower	96	LANDMARK	CAN	43.6426	-79.3871		
+chichen-itza	97	LANDMARK	MEX	20.6843	-88.5678		
+teotihuacan	98	LANDMARK	MEX	19.6925	-98.8438		
+tikal	99	LANDMARK	GTM	17.222	-89.6237		
+christ-the-redeemer	100	LANDMARK	BRA	-22.9519	-43.2105	710	
+sugarloaf-mountain	101	PEAK	BRA	-22.9486	-43.1566	396	
+easter-island-moai	102	LANDMARK	CHL	-27.1258	-109.2869		
+salar-de-uyuni	103	LANDMARK	BOL	-20.1338	-67.4891		
+nazca-lines	104	LANDMARK	PER	-14.739	-75.13		
+lake-titicaca	105	LANDMARK	PER|BOL	-15.8402	-69.3	3812	
+cartagena-old-town	106	LANDMARK	COL	10.4236	-75.5513		
+pyramids-of-meroe	107	LANDMARK	SDN	16.9386	33.7486		
+lalibela	108	LANDMARK	ETH	12.0319	39.0472		
+great-mosque-djenne	109	LANDMARK	MLI	13.9054	-4.5556		
+table-mountain	110	PEAK	ZAF	-33.9628	18.4098	1086	
+robben-island	111	LANDMARK	ZAF	-33.8067	18.3667		
+hassan-ii-mosque	112	LANDMARK	MAR	33.6086	-7.6327		
+jemaa-el-fnaa	113	LANDMARK	MAR	31.6258	-7.9891		
+carthage	114	LANDMARK	TUN	36.8528	10.3233		
+fatehpur-sikri	115	LANDMARK	IND	27.0940	77.6679		
+amber-fort	116	LANDMARK	IND	26.9855	75.8513		
+golden-temple-amritsar	117	LANDMARK	IND	31.62	74.8765		
+varanasi-ghats	118	LANDMARK	IND	25.3109	83.0107		
+sigiriya	119	LANDMARK	LKA	7.957	80.7603	370	
+tiger-nest-monastery	120	LANDMARK	BTN	27.4917	89.3636	3120	
+registan-samarkand	121	LANDMARK	UZB	39.6547	66.9758		
+persepolis	122	LANDMARK	IRN	29.9352	52.8916		
+dead-sea	123	LANDMARK	JOR|ISR	31.559	35.4732	-430	
+wadi-rum	124	LANDMARK	JOR	29.5764	35.4209		
+ajanta-caves	125	LANDMARK	IND	20.5519	75.7033		
