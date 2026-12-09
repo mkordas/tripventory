@@ -61,20 +61,6 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
                      WHERE id = ? AND user_id = ?""".trimIndent(),
                 mergedStart, mergedEnd, mergedPrecision.name, nextParent, command.notes, existing.id, userId
             )
-            // Recompute explicitly configured parent episodes using the widened child interval.
-            // Rules are opt-in; no airport/city/country inference is made here.
-            if (nextParent == null && command.stayGroupId != null) {
-                val propagatedParent = ensurePropagatedParent(
-                    userId, command.geoEntityId, command.stayGroupId, mergedStart, mergedEnd,
-                    mutableSetOf(command.geoEntityId), 0
-                )
-                if (propagatedParent != null) {
-                    jdbc.update(
-                        "UPDATE visit_episode SET parent_episode_id = ?, row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?",
-                        propagatedParent, existing.id, userId
-                    )
-                }
-            }
             return findOne(userId, existing.id)
         }
 
@@ -92,16 +78,7 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
             command.stayGroupId, parentId, command.source.name, command.notes
         )
 
-        // Parent/country visit episodes are produced only by an explicitly enabled, typed rule.
-        // Merely visiting an airport, city or attraction never implies another geographical visit.
-        if (parentId == null && command.stayGroupId != null) {
-            val propagatedParent = ensurePropagatedParent(
-                userId, command.geoEntityId, command.stayGroupId, start, end, mutableSetOf(command.geoEntityId), 0
-            )
-            if (propagatedParent != null) {
-                jdbc.update("UPDATE visit_episode SET parent_episode_id = ? WHERE id = ? AND user_id = ?", propagatedParent, id, userId)
-            }
-        }
+        // Parent city/country visits are read-time projections (RV-01); no synthetic episode is written here.
         return findOne(userId, id)
     }
 
@@ -161,89 +138,6 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
         if (parent.second != stayGroupId) {
             throw ConflictException("Parent and child visit episodes must belong to the same stay group")
         }
-    }
-
-    /** Returns the closest enabled parent episode, recursively creating/merging city and country stays. */
-    private fun ensurePropagatedParent(
-        userId: UUID,
-        childGeoEntityId: UUID,
-        stayGroupId: UUID,
-        startsOn: LocalDate?,
-        endsOn: LocalDate?,
-        visitedEntityIds: MutableSet<UUID>,
-        depth: Int
-    ): UUID? {
-        if (depth >= 4) return null
-        val parent = jdbc.query(
-            """SELECT parent.id, parent.entity_type
-                 FROM geo_entity child
-                 JOIN geo_entity_relationship relation ON relation.child_geo_entity_id = child.id
-                 JOIN geo_entity parent ON parent.id = relation.parent_geo_entity_id
-                 JOIN visit_propagation_rule rule
-                   ON rule.enabled = TRUE
-                  AND rule.source_entity_type = child.entity_type
-                  AND rule.target_entity_type = parent.entity_type
-                  AND rule.relationship_type = relation.relationship_type
-                WHERE child.id = ?
-                ORDER BY CASE parent.entity_type WHEN 'CITY' THEN 0 WHEN 'TERRITORIAL_UNIT' THEN 1 ELSE 2 END,
-                         parent.canonical_name, parent.id
-                LIMIT 1""".trimIndent(),
-            { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("entity_type") }, childGeoEntityId
-        ).firstOrNull() ?: return null
-        if (!visitedEntityIds.add(parent.first)) return null
-
-        val parentVisitId = createOrMergeDerivedParent(userId, parent.first, stayGroupId, startsOn, endsOn)
-        val grandParent = ensurePropagatedParent(
-            userId, parent.first, stayGroupId, startsOn, endsOn, visitedEntityIds, depth + 1
-        )
-        if (grandParent != null) {
-            jdbc.update(
-                "UPDATE visit_episode SET parent_episode_id = ?, row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?",
-                grandParent, parentVisitId, userId
-            )
-        }
-        return parentVisitId
-    }
-
-    private fun createOrMergeDerivedParent(
-        userId: UUID,
-        geoEntityId: UUID,
-        stayGroupId: UUID,
-        startsOn: LocalDate?,
-        endsOn: LocalDate?
-    ): UUID {
-        val existing = jdbc.query(
-            """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
-                      parent_episode_id, source, notes, row_version
-                 FROM visit_episode WHERE user_id = ? AND geo_entity_id = ? AND stay_group_id = ? FOR UPDATE""".trimIndent(),
-            { rs, _ -> mapEpisode(rs) }, userId, geoEntityId, stayGroupId
-        ).firstOrNull()
-        if (existing != null) {
-            val mergedStart = listOfNotNull(existing.startsOn, startsOn).minOrNull()
-            val mergedEnd = listOfNotNull(existing.endsOn, endsOn).maxOrNull()
-            val precision = mergedPrecision(existing.precision, mergedStart, mergedEnd)
-            jdbc.update(
-                "UPDATE visit_episode SET starts_on = ?, ends_on = ?, date_precision = ?, row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?",
-                mergedStart, mergedEnd, precision.name, existing.id, userId
-            )
-            return existing.id
-        }
-
-        val activityId = UUID.randomUUID()
-        val episodeId = UUID.randomUUID()
-        val precision = when {
-            startsOn == null || endsOn == null -> VisitDatePrecision.UNKNOWN
-            startsOn == endsOn -> VisitDatePrecision.EXACT_DAY
-            else -> VisitDatePrecision.DATE_RANGE
-        }
-        jdbc.update("INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'VISIT', 'COMPLETED')", activityId, userId)
-        jdbc.update(
-            """INSERT INTO visit_episode(id, user_id, activity_id, geo_entity_id, date_precision, starts_on, ends_on,
-                   stay_group_id, source)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'DERIVED_PROPAGATION')""".trimIndent(),
-            episodeId, userId, activityId, geoEntityId, precision.name, startsOn, endsOn, stayGroupId
-        )
-        return episodeId
     }
 
     private fun mergedPrecision(current: VisitDatePrecision, start: LocalDate?, end: LocalDate?): VisitDatePrecision = when {
