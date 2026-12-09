@@ -562,7 +562,15 @@ fun App(
                             onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null }
                         ) { controller.performOfflineSync() }
                     }
-                    item { RoadTripGpxImportPanel(activeRoadTripApi, strings) { navigate(AppRoute.RoadTripDetail(it)) } }
+                    item {
+                        RoadTripGpxImportPanel(
+                            api = activeRoadTripApi,
+                            travelDataApi = activeTravelDataApi,
+                            strings = strings,
+                            onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
+                            onLandmarksSaved = { controller.launchLoads(reloadsAfterFlightChange()) }
+                        )
+                    }
                     item {
                         androidx.compose.material3.TextButton(
                             onClick = { navigate(AppRoute.Logbook) },

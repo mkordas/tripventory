@@ -14,3 +14,9 @@ actual fun platformCopyText(text: String): Boolean = false
 
 @androidx.compose.runtime.Composable
 actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { _, _, _ -> false }
+
+@androidx.compose.runtime.Composable
+actual fun rememberOpenTextFile(
+    acceptExtensions: List<String>,
+    onPicked: (PickedTextFile?) -> Unit
+): () -> Unit = { onPicked(null) }
