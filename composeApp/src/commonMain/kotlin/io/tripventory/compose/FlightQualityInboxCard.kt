@@ -343,7 +343,10 @@ fun FlightQualityInboxDialog(
     val data = inbox ?: FlightQualityInboxResponseDto()
     val confirmableOpenIssues = remember(data.issues, statusFilter) {
         if (statusFilter == FlightQualityIssueStatus.OPEN.name) {
-            data.issues.filter { it.status == FlightQualityIssueStatus.OPEN.name && it.proposedCorrection != null }
+            data.issues.filter {
+                it.status == FlightQualityIssueStatus.OPEN.name &&
+                    it.proposedCorrection?.summaryCode.let { code -> code == "CONFIRM_AS_COMPLETED" || code == "CONFIRM_AS_PLANNED" }
+            }
         } else {
             emptyList()
         }
@@ -381,9 +384,13 @@ fun FlightQualityInboxDialog(
                                 scope.launch {
                                     var appliedAny = false
                                     for (issue in confirmableOpenIssues) {
-                                        runCatching { api.resolveFlightQualityIssue(issue.id, applyProposedCorrection = true) }
+                                        val failure = runCatching { api.resolveFlightQualityIssue(issue.id, applyProposedCorrection = true) }
                                             .onSuccess { appliedAny = true }
-                                            .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
+                                            .exceptionOrNull()
+                                        if (failure != null) {
+                                            errorMessage = failure.message ?: strings.text(UiText.GENERIC_ERROR)
+                                            break
+                                        }
                                     }
                                     if (appliedAny) {
                                         notice = strings.text(UiText.QUALITY_INBOX_RESOLVED_NOTICE)
@@ -441,7 +448,8 @@ fun FlightQualityInboxDialog(
                         )
                     }
 
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val rulesWithOpen = FlightQualityRuleId.entries.count { (data.countsByRule[it.name] ?: 0) > 0 }
+                    if (statusFilter == FlightQualityIssueStatus.OPEN.name && (rulesWithOpen >= 2 || ruleFilter != null)) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(
                             selected = ruleFilter == null,
                             onClick = { ruleFilter = null },
@@ -449,6 +457,7 @@ fun FlightQualityInboxDialog(
                         )
                         FlightQualityRuleId.entries.forEach { rule ->
                             val count = data.countsByRule[rule.name] ?: 0
+                            if (count == 0 && ruleFilter != rule.name) return@forEach
                             FilterChip(
                                 selected = ruleFilter == rule.name,
                                 onClick = { ruleFilter = if (ruleFilter == rule.name) null else rule.name },

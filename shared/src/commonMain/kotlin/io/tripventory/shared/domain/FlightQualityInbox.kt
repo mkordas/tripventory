@@ -181,7 +181,7 @@ object FlightQualityRuleEvaluator {
                 targetKind = FlightQualityTargetKind.FLIGHT,
                 targetKey = targetKey,
                 flightId = input.flightId,
-                fingerprint = "UNCONFIRMED|${input.status}|${effectiveDeparture.epochMillis}|${effectiveArrival.epochMillis}|${proposal.summaryCode}",
+                fingerprint = "UNCONFIRMED|${input.status}|${effectiveDeparture.epochMillis}|${effectiveArrival.epochMillis}",
                 detailCode = FlightQualityDetailCode.UNCONFIRMED_CSV_FLIGHT,
                 detailArgs = listOf(input.flightNumber),
                 proposedCorrection = proposal
@@ -222,6 +222,12 @@ object FlightQualityRuleEvaluator {
         // 4. Ambiguous or mismatched time zones
         evaluateZoneAmbiguity(input, effectiveDeparture, effectiveArrival, effectiveDestination)?.let { issues += it }
 
+        // Never offer one-click confirmation of a flight that still has blocking (HIGH) data problems.
+        if (issues.any { it.severity == FlightQualitySeverity.HIGH }) {
+            for (i in issues.indices) {
+                if (issues[i].ruleId == FlightQualityRuleId.UNCONFIRMED_IMPORT) issues[i] = issues[i].copy(proposedCorrection = null)
+            }
+        }
         return issues
     }
 
@@ -383,20 +389,15 @@ object FlightQualityRuleEvaluator {
             (detail.first == FlightQualityDetailCode.GENERIC_UTC_ZONE || detail.first == FlightQualityDetailCode.ZONE_MISMATCH) &&
             (input.proposedAlignedDeparture != null || input.proposedAlignedArrival != null)
         ) {
-            val useActual = input.actualDeparture != null && input.actualArrival != null
-            if (useActual) {
-                ProposedFlightCorrectionSpec(
-                    summaryCode = FlightQualityProposalCode.ALIGN_AIRPORT_TIME_ZONE,
-                    actualDeparture = input.proposedAlignedDeparture ?: input.actualDeparture,
-                    actualArrival = input.proposedAlignedArrival ?: input.actualArrival
-                )
-            } else {
-                ProposedFlightCorrectionSpec(
-                    summaryCode = FlightQualityProposalCode.ALIGN_AIRPORT_TIME_ZONE,
-                    scheduledDeparture = input.proposedAlignedDeparture ?: input.scheduledDeparture,
-                    scheduledArrival = input.proposedAlignedArrival ?: input.scheduledArrival
-                )
-            }
+            // Align each side independently: the proposed moment was derived from the effective (actual-else-scheduled)
+            // wall-clock, so it must be written back to the same field family it came from.
+            ProposedFlightCorrectionSpec(
+                summaryCode = FlightQualityProposalCode.ALIGN_AIRPORT_TIME_ZONE,
+                actualDeparture = input.proposedAlignedDeparture.takeIf { input.actualDeparture != null },
+                scheduledDeparture = input.proposedAlignedDeparture.takeIf { input.actualDeparture == null },
+                actualArrival = input.proposedAlignedArrival.takeIf { input.actualArrival != null },
+                scheduledArrival = input.proposedAlignedArrival.takeIf { input.actualArrival == null }
+            )
         } else {
             null
         }

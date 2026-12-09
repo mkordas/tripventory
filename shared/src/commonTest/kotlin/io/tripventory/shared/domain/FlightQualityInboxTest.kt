@@ -198,4 +198,33 @@ class FlightQualityInboxTest {
         assertFalse(FlightQualityRuleEvaluator.isGenericOrOffsetZone("Europe/Warsaw"))
         assertFalse(FlightQualityRuleEvaluator.isGenericOrOffsetZone("America/New_York"))
     }
+
+    @Test
+    fun `unconfirmed flight with blocking issue offers no one-click confirmation`() {
+        val flight = validFlight(status = "UNCONFIRMED", origin = krk.copy(coordinates = null))
+        val issues = FlightQualityRuleEvaluator.evaluateFlight(flight, nowEpochMillis = baseEpoch)
+        assertTrue(issues.any { it.ruleId == FlightQualityRuleId.MISSING_AIRPORT })
+        assertNull(issues.first { it.ruleId == FlightQualityRuleId.UNCONFIRMED_IMPORT }.proposedCorrection)
+    }
+
+    @Test
+    fun `unconfirmed fingerprint is stable when proposal flips from planned to completed`() {
+        val flight = validFlight(status = "UNCONFIRMED")
+        val before = FlightQualityRuleEvaluator.evaluateFlight(flight, baseEpoch - 10_000_000L).single()
+        val after = FlightQualityRuleEvaluator.evaluateFlight(flight, baseEpoch).single()
+        assertEquals(FlightQualityProposalCode.CONFIRM_AS_PLANNED, before.proposedCorrection?.summaryCode)
+        assertEquals(FlightQualityProposalCode.CONFIRM_AS_COMPLETED, after.proposedCorrection?.summaryCode)
+        assertEquals(before.fingerprint, after.fingerprint)
+    }
+
+    @Test
+    fun `zone alignment with only actual departure targets the actual field not the scheduled one`() {
+        val aligned = QualityMomentSnapshot("2025-06-15T10:00", "Europe/Warsaw", "+02:00", baseEpoch - 7_200_000L)
+        val flight = validFlight(depZone = "UTC", proposedDep = aligned).copy(
+            actualDeparture = QualityMomentSnapshot("2025-06-15T10:00", "UTC", "Z", baseEpoch - 7_200_000L)
+        )
+        val proposal = assertNotNull(FlightQualityRuleEvaluator.evaluateFlight(flight, baseEpoch).single().proposedCorrection)
+        assertNotNull(proposal.actualDeparture)
+        assertNull(proposal.scheduledDeparture)
+    }
 }

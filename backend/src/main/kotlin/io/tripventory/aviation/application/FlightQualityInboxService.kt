@@ -199,7 +199,7 @@ class FlightQualityInboxService(
         val evaluated = evaluateAllForUser(userId, now)
 
         val existingByKey = jdbc.query(
-            """SELECT id, rule_id, target_key, status, issue_fingerprint
+            """SELECT id, rule_id, target_key, status, issue_fingerprint, resolution_action
                FROM flight_quality_issue
                WHERE user_id = ?""".trimIndent(),
             { rs, _ ->
@@ -208,7 +208,8 @@ class FlightQualityInboxService(
                     ruleId = rs.getString("rule_id"),
                     targetKey = rs.getString("target_key"),
                     status = rs.getString("status"),
-                    fingerprint = rs.getString("issue_fingerprint")
+                    fingerprint = rs.getString("issue_fingerprint"),
+                    resolutionAction = rs.getString("resolution_action")
                 )
             },
             userId
@@ -244,7 +245,11 @@ class FlightQualityInboxService(
                     ps.setString(12, detailArgsJson)
                     if (proposalJson != null) ps.setString(13, proposalJson) else ps.setNull(13, Types.VARCHAR)
                 }
-            } else if (existing.fingerprint != item.fingerprint) {
+            } else if (existing.fingerprint != item.fingerprint ||
+                (existing.status == FlightQualityIssueStatus.RESOLVED.name &&
+                    existing.resolutionAction == FlightQualityResolutionAction.FIXED_EXTERNALLY)
+            ) {
+                // (Also reopens issues that were auto-resolved after an external fix but have regressed.)
                 // Underlying data changed and still violates the rule: refresh details and reopen.
                 jdbc.update(
                     """UPDATE flight_quality_issue
@@ -254,6 +259,14 @@ class FlightQualityInboxService(
                            updated_at = now()
                        WHERE id = ? AND user_id = ?""".trimIndent(),
                     item.severity.name, item.fingerprint, item.detailCode, detailArgsJson, proposalJson, existing.id, userId
+                )
+            } else {
+                // Same data: keep the stored proposal current (e.g. PLANNED -> COMPLETED once the arrival passes)
+                // without reopening dismissed or resolved issues.
+                jdbc.update(
+                    """UPDATE flight_quality_issue SET proposed_correction = ?::jsonb
+                       WHERE id = ? AND user_id = ? AND proposed_correction IS DISTINCT FROM ?::jsonb""".trimIndent(),
+                    proposalJson, existing.id, userId, proposalJson
                 )
             }
         }
@@ -693,7 +706,8 @@ class FlightQualityInboxService(
         val ruleId: String,
         val targetKey: String,
         val status: String,
-        val fingerprint: String
+        val fingerprint: String,
+        val resolutionAction: String?
     )
 
     private data class LockedIssue(
