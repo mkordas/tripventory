@@ -133,6 +133,19 @@ class UnescoManifestTest {
     }
 
     @Test
+    fun legacyHalfTranslatedNamesFallBackToTheCompleteOfficialTitle() {
+        val english = properties("catalogue/sets/unesco-i18n/en.properties")
+        val polish = properties("catalogue/sets/unesco-i18n/pl.properties")
+        val german = properties("catalogue/sets/unesco-i18n/de.properties")
+
+        assertEquals(english["unesco.91.name"], polish["unesco.91.name"])
+        assertEquals(english["unesco.311.name"], polish["unesco.311.name"])
+        assertEquals(english["unesco.311.name"], german["unesco.311.name"])
+        assertEquals(english["unesco.931.name"], german["unesco.931.name"])
+        assertEquals(english["unesco.951.name"], german["unesco.951.name"])
+    }
+
+    @Test
     fun officialLocalizedSourcesAndCuratedCorrectionsAreRecorded() {
         assertTrue(sourceMetadata["translation_sources"]?.contains("UNESCO DataHub") == true)
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
