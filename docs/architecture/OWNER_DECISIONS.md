@@ -2,7 +2,7 @@
 
 Authoritative ledger of locked product and domain decisions (`2026-12-09` v2.0 reset). Latest explicit owner decision overrides older prose. Agents must not alter any locked rule below without recording a new owner decision.
 
-## 1. Product & Domain Reset Decisions (`OD-01`–`OD-10`, Locked 2026-12-09)
+## 1. Product & Domain Reset Decisions (`OD-01`–`OD-11`, Locked 2026-12-09)
 
 | ID | Area | Locked Rule |
 | :--- | :--- | :--- |
@@ -16,6 +16,7 @@ Authoritative ledger of locked product and domain decisions (`2026-12-09` v2.0 r
 | **`OD-08`** | **Soft-Delete Trash & GDPR Erasure** | Removing any flight, trip, or visit sets `activity.status = 'SOFT_DELETED', deleted_at = now()` (30-day Trash + restore; never hard-delete child trip/stop/GPS rows). `DELETE /api/v1/account` performs synchronous cascading hard-erasure of all user data, OIDC links, and auth sessions. |
 | **`OD-09`** | **AI Reconstruction Boundary** | Stateless, opt-in-per-invocation LLM extraction writes strictly to `import_staging_proposal` (Epistemic Tier C) with mandatory passenger-name confirmation and deterministic `GeoEntity`/`TimelineValidator` checks; raw prompt PII is discarded after staging. Zero AI writes/merges on core records. |
 | **`OD-10`** | **Freemium Boundary** | Core logbook, manual/CSV/`.ics`/GPX imports, World Atlas, Sets, Rarity, Offline, and standard Wrapped cards remain Free; Pro paywall packaging is deferred until post-`E5` for high-marginal-cost live schedule alerts, AI quotas, regional HD map packs, and premium Wrapped themes. |
+| **`OD-11`** | **City Visibility Scope: Capitals Only** | (2026-12-09, owner) For now the product never shows city-level stats beyond **national capitals**: no "N cities visited" counters, city leaderboards, city collections/sets, city rarity badges, Wrapped city cards or yearly city lists. The only visible city surface is the **World Capitals** set and its progress. Non-capital `CITY` facts are still derived read-time and kept internally (footprint `because` provenance, future use) but are not rendered as progress. Propagation is unchanged: visiting an `ATTRACTION` (e.g. Eiffel Tower) propagates via `WITHIN_CITY_BOUNDARY` to its city (Paris), which marks that capital visited and its country. Rationale: users will not backfill every city of every past trip; the primary goal is logging **major trips that reach new countries**. Road-trip stops are optional: the app may offer dismissible, opt-in Tier C suggestions ("Did you also visit X?") around a logged trip but never requires or nags for city-by-city history, and no backfill is demanded for past trips. Personal user-made collections may still contain any entity the user chooses. |
 
 ## 2. First-Principles Collector Decisions (`FP-01`–`FP-06`, Locked 2026-12-09)
 
