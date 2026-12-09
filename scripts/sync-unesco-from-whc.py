@@ -593,7 +593,7 @@ def main():
         "attribution=UNESCO World Heritage Centre via UNESCO DataHub",
         "enrichment_sources=Wikidata CC0; Unesco.cc CC BY-SA 4.0 (geographic and Italian-name fields)",
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
-        "curated_locale_overrides=pl:52,de:11,es:2,fr:1,it:1,pt:45",
+        "curated_locale_overrides=pl:50,de:11,es:2,fr:1,it:1,pt:42",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
         f"official_record_count={source_count}",
