@@ -98,10 +98,10 @@ fun TravelDataPanel(
                     text = {
                         Text(
                             when (section) {
-                                PlacesSection.COUNTRIES -> strings.text(UiText.COUNTRY_LOG)
-                                PlacesSection.VISITS -> strings.text(UiText.VISIT_HISTORY)
+                                PlacesSection.COUNTRIES -> strings.text(UiTextWorld.COUNTRY_LOG)
+                                PlacesSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
                                 PlacesSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
-                                PlacesSection.IMPORT -> strings.text(UiText.IMPORT_FLIGHTS)
+                                PlacesSection.IMPORT -> strings.text(UiTextAviation.IMPORT_FLIGHTS)
                             },
                             maxLines = 1
                         )
@@ -217,7 +217,7 @@ private fun VisitHistoryCard(
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text(strings.text(UiText.VISIT_HISTORY), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(strings.text(UiTextWorld.VISIT_HISTORY), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             OutlinedTextField(query, { value ->
                 query = value; selected = null
                 if (value.trim().length >= 2) scope.launch {
@@ -230,7 +230,7 @@ private fun VisitHistoryCard(
                 }
             }
             selected?.let { Text(strings.text(UiText.SELECTED, it.name), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold) }
-            Text(strings.text(UiText.DATE_PRECISION), fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextWorld.DATE_PRECISION), fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf("EXACT_DAY", "DATE_RANGE", "MONTH", "YEAR").forEach { option ->
                     if (precision == option) Button(onClick = { precision = option }) { Text(localizedDatePrecision(strings, option)) }
@@ -257,11 +257,11 @@ private fun VisitHistoryCard(
                     stayGroupId,
                     { stayGroupId = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(strings.text(UiText.STAY_GROUP_ID)) },
+                    label = { Text(strings.text(UiTextWorld.STAY_GROUP_ID)) },
                     singleLine = true
                 )
                 Text(
-                    strings.text(UiText.STAY_GROUP_HELP),
+                    strings.text(UiTextWorld.STAY_GROUP_HELP),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -278,7 +278,7 @@ private fun VisitHistoryCard(
                         val request = CreateVisitRequestDto(place.geoEntityId, precision, startsOn, end, stayGroupId.takeIf(String::isNotBlank))
                         runCatching { api.createVisit(request) }
                             .onSuccess {
-                                message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiText.VISIT_SAVED_PARENT) else strings.text(UiText.VISIT_SAVED)
+                                message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiTextWorld.VISIT_SAVED_PARENT) else strings.text(UiTextWorld.VISIT_SAVED)
                                 selected = null; query = ""; places = emptyList(); refreshTimeline()
                             }
                             .onFailure { error ->
@@ -291,9 +291,9 @@ private fun VisitHistoryCard(
                                             createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
                                         )
                                     }.onSuccess {
-                                        message = strings.text(UiText.VISIT_SAVED_OFFLINE)
+                                        message = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
                                         refreshOfflineQueue()
-                                    }.onFailure { queueError -> message = "${strings.text(UiText.VISIT_OFFLINE_FAILED)}: ${strings.text(UiText.GENERIC_ERROR)}" }
+                                    }.onFailure { queueError -> message = "${strings.text(UiTextWorld.VISIT_OFFLINE_FAILED)}: ${strings.text(UiText.GENERIC_ERROR)}" }
                                 } else message = strings.text(UiText.GENERIC_ERROR)
                             }
                         busy = false
@@ -315,8 +315,8 @@ private fun VisitHistoryCard(
                     else -> strings.text(UiText.UNKNOWN_DATE)
                 }
                 val eventLabel = when (entry.eventType) {
-                    "TRANSPORT_STOP" -> if (strings.language.code == "pl") "Zapisany postój" else "Saved transport stop"
-                    else -> if (strings.language.code == "pl") "Wizyta" else "Visit"
+                    "TRANSPORT_STOP" -> strings.text(UiTextWorld.EVENT_TRANSPORT_STOP)
+                    else -> strings.text(UiTextWorld.EVENT_VISIT)
                 }
                 val activity = entry.relatedActivityTitle?.let { " · $it" }.orEmpty()
                 val mode = entry.travelMode?.let { " · $it" }.orEmpty()

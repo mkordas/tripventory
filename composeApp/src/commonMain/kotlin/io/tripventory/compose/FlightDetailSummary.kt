@@ -27,7 +27,7 @@ fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier:
         rows.forEach { row -> FlightDetailRowView(flight.id, row, strings) }
         flight.manualCorrectionAt?.let {
             Text(
-                strings.text(UiText.FLIGHT_DETAIL_CORRECTED_AT, strings.dateTime(utcWallClock(it))),
+                strings.text(UiTextAviation.FLIGHT_DETAIL_CORRECTED_AT, strings.dateTime(utcWallClock(it))),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("flight-detail-corrected-${flight.id}")
@@ -42,14 +42,14 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
     Column(Modifier.fillMaxWidth().padding(vertical = 2.dp).testTag(tag)) {
         Text(strings.text(row.field.labelKey()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ValueColumn(strings.text(UiText.FLIGHT_DETAIL_SCHEDULED), row.scheduledMoment?.format(strings) ?: row.scheduledText, strings, Modifier.weight(1f))
+            ValueColumn(strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), row.scheduledMoment?.format(strings) ?: row.scheduledText, strings, Modifier.weight(1f))
             if (row.showActual) {
-                ValueColumn(strings.text(UiText.FLIGHT_DETAIL_ACTUAL), row.actualMoment?.format(strings) ?: row.actualText, strings, Modifier.weight(1f))
+                ValueColumn(strings.text(UiTextAviation.FLIGHT_DETAIL_ACTUAL), row.actualMoment?.format(strings) ?: row.actualText, strings, Modifier.weight(1f))
             }
         }
         row.source?.let { source ->
             Text(
-                strings.text(UiText.FLIGHT_DETAIL_SOURCE, sourceKey(source)?.let(strings::text) ?: source),
+                strings.text(UiTextAviation.FLIGHT_DETAIL_SOURCE, sourceKey(source)?.let(strings::text) ?: source),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -62,7 +62,7 @@ private fun ValueColumn(label: String, value: String?, strings: UiStrings, modif
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            value ?: strings.text(UiText.FLIGHT_DETAIL_NOT_RECORDED),
+            value ?: strings.text(UiTextAviation.FLIGHT_DETAIL_NOT_RECORDED),
             style = MaterialTheme.typography.bodyMedium,
             color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
         )
@@ -72,16 +72,16 @@ private fun ValueColumn(label: String, value: String?, strings: UiStrings, modif
 private fun FlightDetailMoment.format(strings: UiStrings) = "${strings.dateTime(localDateTime)} $zoneId"
 
 private fun FlightDetailField.labelKey() = when (this) {
-    FlightDetailField.DEPARTURE -> UiText.FLIGHT_DETAIL_DEPARTURE
-    FlightDetailField.ARRIVAL -> UiText.FLIGHT_DETAIL_ARRIVAL
-    FlightDetailField.AIRCRAFT -> UiText.FLIGHT_DETAIL_AIRCRAFT
-    FlightDetailField.DESTINATION -> UiText.FLIGHT_DETAIL_DESTINATION
+    FlightDetailField.DEPARTURE -> UiTextAviation.FLIGHT_DETAIL_DEPARTURE
+    FlightDetailField.ARRIVAL -> UiTextAviation.FLIGHT_DETAIL_ARRIVAL
+    FlightDetailField.AIRCRAFT -> UiTextAviation.FLIGHT_DETAIL_AIRCRAFT
+    FlightDetailField.DESTINATION -> UiTextAviation.FLIGHT_DETAIL_DESTINATION
 }
 
 private fun sourceKey(source: String): String? = when (source) {
-    "PROVIDER" -> UiText.FLIGHT_SOURCE_PROVIDER
-    "CSV_IMPORT" -> UiText.FLIGHT_SOURCE_CSV_IMPORT
-    "MANUAL_USER" -> UiText.FLIGHT_SOURCE_MANUAL_USER
+    "PROVIDER" -> UiTextAviation.FLIGHT_SOURCE_PROVIDER
+    "CSV_IMPORT" -> UiTextAviation.FLIGHT_SOURCE_CSV_IMPORT
+    "MANUAL_USER" -> UiTextAviation.FLIGHT_SOURCE_MANUAL_USER
     else -> null
 }
 

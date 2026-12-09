@@ -1,5 +1,6 @@
 package io.tripventory.android
 
+import io.tripventory.compose.UiTextWorld
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -104,7 +105,7 @@ class RoadTripLocationService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                strings.text(UiText.GPS_NOTIFICATION_CHANNEL),
+                strings.text(UiTextWorld.GPS_NOTIFICATION_CHANNEL),
                 NotificationManager.IMPORTANCE_LOW
             )
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -115,8 +116,8 @@ class RoadTripLocationService : Service() {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL_ID)
         else @Suppress("DEPRECATION") Notification.Builder(this)
         return builder
-            .setContentTitle(strings.text(UiText.GPS_NOTIFICATION_TITLE))
-            .setContentText(strings.text(UiText.GPS_NOTIFICATION_TEXT))
+            .setContentTitle(strings.text(UiTextWorld.GPS_NOTIFICATION_TITLE))
+            .setContentText(strings.text(UiTextWorld.GPS_NOTIFICATION_TEXT))
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setOngoing(true)
             .build()

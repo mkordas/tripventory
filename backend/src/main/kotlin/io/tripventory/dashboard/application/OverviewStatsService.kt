@@ -103,15 +103,16 @@ class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries
         val counting = progress.countries.filter { it.counts(included) }
         val landings = countries.flightLandings(userId)
         val airportsByCountry = landings.filter { !it.destinationIata.isNullOrBlank() }
-            .groupBy({ it.countryId }, { it.destinationIata!!.trim().uppercase() })
+            .flatMap { landing -> landing.countryEntityIds.map { it to landing.destinationIata!!.trim().uppercase() } }
+            .groupBy({ it.first }, { it.second })
             .mapValues { (_, iatas) -> iatas.distinct().sorted() }
         val visited = if (year == null) {
             counting.filter { it.visited }
         } else {
-            val ids = landings.filter { it.counted && it.arrivedOn.startsWith("$year-") }.map { it.countryId }.toSet()
+            val ids = landings.filter { it.counted && it.arrivedOn.startsWith("$year-") }.flatMap { it.countryEntityIds }.toSet()
             counting.filter { it.geoEntityId in ids }
         }.distinctBy { it.geoEntityId }
-        val visitsByCountry = landings.filter { it.counted && (year == null || it.arrivedOn.startsWith("$year-")) }.groupingBy { it.countryId }.eachCount()
+        val visitsByCountry = landings.filter { it.counted && (year == null || it.arrivedOn.startsWith("$year-")) }.flatMap { it.countryEntityIds }.groupingBy { it }.eachCount()
         val total = counting.distinctBy { it.geoEntityId }.size
 
         return OverviewStats(

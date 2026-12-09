@@ -217,19 +217,19 @@ fun FlightQualityCompactBanner(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(
-                        strings.text(UiText.QUALITY_INBOX_TITLE),
+                        strings.text(UiTextAviation.QUALITY_INBOX_TITLE),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        strings.text(UiText.QUALITY_INBOX_OPEN_COUNT, openCount),
+                        strings.text(UiTextAviation.QUALITY_INBOX_OPEN_COUNT, openCount),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 FilledTonalButton(onClick = onReview) {
-                    Text(strings.text(UiText.QUALITY_INBOX_REVIEW))
+                    Text(strings.text(UiTextAviation.QUALITY_INBOX_REVIEW))
                 }
             }
         }
@@ -261,7 +261,7 @@ fun ManualFlightQualityWarningsBanner(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    strings.text(UiText.QUALITY_INBOX_MANUAL_WARNING_TITLE),
+                    strings.text(UiTextAviation.QUALITY_INBOX_MANUAL_WARNING_TITLE),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -334,7 +334,7 @@ fun FlightQualityInboxDialog(
                 onOpenCountChanged?.invoke(it.openCount)
             }
             .onFailure {
-                errorMessage = strings.text(UiText.QUALITY_INBOX_LOAD_FAILED)
+                errorMessage = strings.text(UiTextAviation.QUALITY_INBOX_LOAD_FAILED)
             }
     }
 
@@ -365,12 +365,12 @@ fun FlightQualityInboxDialog(
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            strings.text(UiText.QUALITY_INBOX_TITLE),
+                            strings.text(UiTextAviation.QUALITY_INBOX_TITLE),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            strings.text(UiText.QUALITY_INBOX_OPEN_COUNT, data.openCount),
+                            strings.text(UiTextAviation.QUALITY_INBOX_OPEN_COUNT, data.openCount),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -393,7 +393,7 @@ fun FlightQualityInboxDialog(
                                         }
                                     }
                                     if (appliedAny) {
-                                        notice = strings.text(UiText.QUALITY_INBOX_RESOLVED_NOTICE)
+                                        notice = strings.text(UiTextAviation.QUALITY_INBOX_RESOLVED_NOTICE)
                                         onFlightChanged?.invoke()
                                     }
                                     reload()
@@ -403,7 +403,7 @@ fun FlightQualityInboxDialog(
                             enabled = !batchBusy && busyIssueId == null,
                             modifier = Modifier.testTag("quality-inbox-confirm-all")
                         ) {
-                            Text(strings.text(UiText.QUALITY_INBOX_CONFIRM_ALL, confirmableOpenIssues.size))
+                            Text(strings.text(UiTextAviation.QUALITY_INBOX_CONFIRM_ALL, confirmableOpenIssues.size))
                         }
                     }
                 }
@@ -418,7 +418,7 @@ fun FlightQualityInboxDialog(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        strings.text(UiText.QUALITY_INBOX_SUBTITLE),
+                        strings.text(UiTextAviation.QUALITY_INBOX_SUBTITLE),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -431,19 +431,19 @@ fun FlightQualityInboxDialog(
                         FilterChip(
                             selected = statusFilter == FlightQualityIssueStatus.OPEN.name,
                             onClick = { statusFilter = FlightQualityIssueStatus.OPEN.name; notice = null },
-                            label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_OPEN, data.openCount)) },
+                            label = { Text(strings.text(UiTextAviation.QUALITY_INBOX_FILTER_OPEN, data.openCount)) },
                             modifier = Modifier.testTag("quality-inbox-status-open")
                         )
                         FilterChip(
                             selected = statusFilter == FlightQualityIssueStatus.RESOLVED.name,
                             onClick = { statusFilter = FlightQualityIssueStatus.RESOLVED.name; notice = null },
-                            label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_RESOLVED, data.resolvedCount)) },
+                            label = { Text(strings.text(UiTextAviation.QUALITY_INBOX_FILTER_RESOLVED, data.resolvedCount)) },
                             modifier = Modifier.testTag("quality-inbox-status-resolved")
                         )
                         FilterChip(
                             selected = statusFilter == FlightQualityIssueStatus.DISMISSED.name,
                             onClick = { statusFilter = FlightQualityIssueStatus.DISMISSED.name; notice = null },
-                            label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_DISMISSED, data.dismissedCount)) },
+                            label = { Text(strings.text(UiTextAviation.QUALITY_INBOX_FILTER_DISMISSED, data.dismissedCount)) },
                             modifier = Modifier.testTag("quality-inbox-status-dismissed")
                         )
                     }
@@ -453,7 +453,7 @@ fun FlightQualityInboxDialog(
                         FilterChip(
                             selected = ruleFilter == null,
                             onClick = { ruleFilter = null },
-                            label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_ALL_RULES)) }
+                            label = { Text(strings.text(UiTextAviation.QUALITY_INBOX_FILTER_ALL_RULES)) }
                         )
                         FlightQualityRuleId.entries.forEach { rule ->
                             val count = data.countsByRule[rule.name] ?: 0
@@ -495,9 +495,9 @@ fun FlightQualityInboxDialog(
                             ) {
                                 Text(
                                     text = if (statusFilter == FlightQualityIssueStatus.OPEN.name && data.openCount == 0) {
-                                        "✓ ${strings.text(UiText.QUALITY_INBOX_ALL_CLEAR)}"
+                                        "✓ ${strings.text(UiTextAviation.QUALITY_INBOX_ALL_CLEAR)}"
                                     } else {
-                                        strings.text(UiText.QUALITY_INBOX_EMPTY)
+                                        strings.text(UiTextAviation.QUALITY_INBOX_EMPTY)
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
@@ -529,7 +529,7 @@ fun FlightQualityInboxDialog(
                                             scope.launch {
                                                 runCatching { api.resolveFlightQualityIssue(issue.id, applyProposedCorrection = true) }
                                                     .onSuccess {
-                                                        notice = strings.text(UiText.QUALITY_INBOX_RESOLVED_NOTICE)
+                                                        notice = strings.text(UiTextAviation.QUALITY_INBOX_RESOLVED_NOTICE)
                                                         reload()
                                                         onFlightChanged?.invoke()
                                                     }
@@ -562,7 +562,7 @@ fun FlightQualityInboxDialog(
                                             scope.launch {
                                                 runCatching { api.dismissFlightQualityIssue(issue.id) }
                                                     .onSuccess {
-                                                        notice = strings.text(UiText.QUALITY_INBOX_DISMISSED_NOTICE)
+                                                        notice = strings.text(UiTextAviation.QUALITY_INBOX_DISMISSED_NOTICE)
                                                         reload()
                                                     }
                                                     .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR); reload() }
@@ -575,7 +575,7 @@ fun FlightQualityInboxDialog(
                                             scope.launch {
                                                 runCatching { api.reopenFlightQualityIssue(issue.id) }
                                                     .onSuccess {
-                                                        notice = strings.text(UiText.QUALITY_INBOX_REOPENED_NOTICE)
+                                                        notice = strings.text(UiTextAviation.QUALITY_INBOX_REOPENED_NOTICE)
                                                         reload()
                                                     }
                                                     .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR); reload() }
@@ -594,7 +594,7 @@ fun FlightQualityInboxDialog(
                     onClick = onDismissDialog,
                     modifier = Modifier.testTag("quality-inbox-close")
                 ) {
-                    Text(strings.text(UiText.ACTUAL_DETAILS_CLOSE))
+                    Text(strings.text(UiTextAviation.ACTUAL_DETAILS_CLOSE))
                 }
             }
         )
@@ -730,12 +730,12 @@ private fun QualityIssueRow(
                                 onClick = onConfirmProposal,
                                 enabled = !busy,
                                 modifier = Modifier.testTag("quality-confirm-${issue.id}")
-                            ) { Text(strings.text(UiText.QUALITY_INBOX_CONFIRM_RESOLVE)) }
+                            ) { Text(strings.text(UiTextAviation.QUALITY_INBOX_CONFIRM_RESOLVE)) }
                         } else if (onOpenFlight != null && issue.flightId != null) {
                             FilledTonalButton(
                                 onClick = { onOpenFlight(issue.flightId!!) },
                                 enabled = !busy
-                            ) { Text(strings.text(UiText.QUALITY_INBOX_OPEN_FLIGHT)) }
+                            ) { Text(strings.text(UiTextAviation.QUALITY_INBOX_OPEN_FLIGHT)) }
                         }
                         TextButton(
                             onClick = onRemove,
@@ -752,10 +752,10 @@ private fun QualityIssueRow(
                             onClick = onDismiss,
                             enabled = !busy,
                             modifier = Modifier.testTag("quality-dismiss-${issue.id}")
-                        ) { Text(strings.text(UiText.QUALITY_INBOX_DISMISS)) }
+                        ) { Text(strings.text(UiTextAviation.QUALITY_INBOX_DISMISS)) }
                         if (issue.proposedCorrection != null && onOpenFlight != null && issue.flightId != null) {
                             TextButton(onClick = { onOpenFlight(issue.flightId!!) }) {
-                                Text(strings.text(UiText.QUALITY_INBOX_OPEN_FLIGHT))
+                                Text(strings.text(UiTextAviation.QUALITY_INBOX_OPEN_FLIGHT))
                             }
                         }
                     }
@@ -764,17 +764,17 @@ private fun QualityIssueRow(
                             onClick = onReopen,
                             enabled = !busy,
                             modifier = Modifier.testTag("quality-reopen-${issue.id}")
-                        ) { Text(strings.text(UiText.QUALITY_INBOX_REOPEN)) }
+                        ) { Text(strings.text(UiTextAviation.QUALITY_INBOX_REOPEN)) }
                         if (onOpenFlight != null && issue.flightId != null) {
                             TextButton(onClick = { onOpenFlight(issue.flightId!!) }) {
-                                Text(strings.text(UiText.QUALITY_INBOX_OPEN_FLIGHT))
+                                Text(strings.text(UiTextAviation.QUALITY_INBOX_OPEN_FLIGHT))
                             }
                         }
                     }
                     else -> {
                         if (onOpenFlight != null && issue.flightId != null) {
                             TextButton(onClick = { onOpenFlight(issue.flightId!!) }) {
-                                Text(strings.text(UiText.QUALITY_INBOX_OPEN_FLIGHT))
+                                Text(strings.text(UiTextAviation.QUALITY_INBOX_OPEN_FLIGHT))
                             }
                         }
                     }

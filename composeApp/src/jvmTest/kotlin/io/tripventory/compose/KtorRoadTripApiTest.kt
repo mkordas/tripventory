@@ -39,7 +39,7 @@ class KtorRoadTripApiTest {
         ))
         assertEquals(listOf("France", "Germany"), created.countriesVisited)
         assertEquals(285.5, created.distanceKm ?: -1.0, 0.0001)
-        assertEquals("Haversine straight-line estimate between GeoNames place points", created.distanceDescription)
+        assertEquals("HAVERSINE_ESTIMATE", created.distanceMethodology)
         assertEquals("pl-PL", requestedLanguage)
         assertTrue(body.indexOf("city-a") < body.indexOf("city-b"))
         assertTrue(body.contains("2026-07-01"))
@@ -86,7 +86,7 @@ class KtorRoadTripApiTest {
         "id":"trip-1","activityId":"activity-1","title":"Alps","captureMode":"HISTORICAL_CITIES","status":"COMPLETED",
         "startsOn":"2026-07-01","endsOn":"2026-07-04","rowVersion":0,
         "createdAt":"${Instant.parse("2026-12-03T00:00:00Z")}","cityStops":[],"trackPointCount":0,"lastSequenceNo":null,"trackPoints":[],
-        "countriesVisited":["France","Germany"],"distanceKm":285.5,"distanceDescription":"Haversine straight-line estimate between GeoNames place points"
+        "countriesVisited":["France","Germany"],"distanceKm":285.5,"distanceMethodology":"HAVERSINE_ESTIMATE"
     }""".trimIndent()
 
     private fun client(handler: suspend MockRequestHandleScope.(io.ktor.client.request.HttpRequestData) -> io.ktor.client.request.HttpResponseData) = HttpClient(MockEngine(handler)) {

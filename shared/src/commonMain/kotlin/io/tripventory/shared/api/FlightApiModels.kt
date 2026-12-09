@@ -360,6 +360,15 @@ data class RoadTripTrackPointDto(
     val headingDegrees: Double? = null
 )
 
+/** Stable codes for how a road trip distance was derived. Servers send these; clients map them to localized text. */
+object RoadTripDistanceMethodology {
+    const val GPS_TRACK = "GPS_TRACK"
+    const val HAVERSINE = "HAVERSINE_ESTIMATE"
+    const val PARTIAL_HAVERSINE = "PARTIAL_HAVERSINE_ESTIMATE"
+    const val MISSING_COORDINATES = "MISSING_COORDINATES"
+    const val UNAVAILABLE = "UNAVAILABLE"
+}
+
 @Serializable
 data class RoadTripDto(
     val id: String,
@@ -381,7 +390,11 @@ data class RoadTripDto(
     val travelMode: String = "CAR",
     val countriesVisited: List<String> = emptyList(),
     val distanceKm: Double? = null,
-    val distanceDescription: String = "Unavailable",
+    /** Typed code for how [distanceKm] was derived; clients localize it (see [RoadTripDistanceMethodology]). */
+    val distanceMethodology: String = RoadTripDistanceMethodology.UNAVAILABLE,
+    /** Legs measured and legs missing coordinates, only meaningful for [RoadTripDistanceMethodology.PARTIAL_HAVERSINE]. */
+    val distanceMeasuredLegs: Int = 0,
+    val distanceMissingLegs: Int = 0,
     val startTime: String? = null,
     val endTime: String? = null,
     val timeZoneId: String? = null,

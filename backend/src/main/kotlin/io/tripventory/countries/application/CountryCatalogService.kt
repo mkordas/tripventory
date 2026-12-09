@@ -57,13 +57,31 @@ const val DEFAULT_TRANSIT_THRESHOLD_MINUTES = 360
 data class FirstTimeCountry(val isoAlpha2: String?, val name: String)
 
 /**
+ * The constituent `TERRITORIAL_UNIT` (England, Saba, Svalbard, ...) an airport of a split ISO country sits in, as the parent of its
+ * `LOCATED_IN` edge from [ConstituentAirportLinker.SOURCE_CODE]; no row when the airport has none. Needs the `airport` alias in scope.
+ */
+private const val AIRPORT_CONSTITUENT_LATERAL = """
+                         LEFT JOIN LATERAL (
+                              SELECT link.parent_geo_entity_id AS constituent_id
+                                FROM geo_entity_relationship link
+                               WHERE link.child_geo_entity_id = airport.geo_entity_id
+                                 AND link.relationship_type = 'LOCATED_IN'
+                                 AND link.source_code = '${ConstituentAirportLinker.SOURCE_CODE}'
+                               ORDER BY link.parent_geo_entity_id
+                               LIMIT 1
+                         ) constituent ON TRUE
+"""
+
+/**
  * One row per completed flight whose arrival country counts as visited: the traveller stayed (no onward flight from the same
  * airport, or the onward flight leaves at least the user's transit limit after landing). A shorter connection is transit and
  * counts nothing; planned, cancelled and deleted flights never count. A diverted flight counts where it actually landed.
+ * The row is the airport's constituent unit when it has one (LHR -> England, SAB -> Saba), else its ISO country; the visited-location
+ * recursion then walks constituent -> sovereign, so the sovereign counts when the split category is off and the constituent when on.
  * Binds: user id, transit limit in minutes.
  */
 private const val FLIGHT_STAY_SQL = """
-                       SELECT airport.country_geo_entity_id AS geo_entity_id,
+                       SELECT COALESCE(constituent.constituent_id, airport.country_geo_entity_id) AS geo_entity_id,
                               COALESCE(f.actual_arrival_local, f.scheduled_arrival_local)::date AS visited_on,
                               'AIRPORT'::varchar AS origin_entity_type
                          FROM flight_activity f
@@ -71,6 +89,7 @@ private const val FLIGHT_STAY_SQL = """
                          JOIN airport_detail airport
                            ON airport.geo_entity_id = CASE WHEN f.flight_status = 'DIVERTED'
                                   THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END
+                         $AIRPORT_CONSTITUENT_LATERAL
                          LEFT JOIN flight_country_stay_override stay_override ON stay_override.activity_id = f.activity_id
                          LEFT JOIN LATERAL (
                               SELECT n.origin_airport_id,
@@ -109,8 +128,14 @@ data class FlightLanding(
     /** COUNT or TRANSIT when the user overrode the rule for this landing, otherwise null. */
     val overrideMode: String? = null,
     /** The user's transit limit used for this decision, in minutes. */
-    val transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES
-)
+    val transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES,
+    /** The constituent unit the airport sits in (England, Saba, ...) when its ISO country is split; null otherwise. */
+    val constituentId: UUID? = null,
+    val constituentName: String? = null
+) {
+    /** Every country entry this landing can count for: the ISO country and, when there is one, its constituent. */
+    val countryEntityIds: Set<UUID> get() = setOfNotNull(countryId, constituentId)
+}
 
 fun interface VisitedCountryCounter {
     fun visitedCount(userId: UUID): Int
@@ -156,6 +181,7 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                            THEN (EXTRACT(EPOCH FROM (nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at))) / 60)::bigint
                       END AS stay_minutes,
                       stay_override.mode AS override_mode,
+                      constituent.constituent_id, constituent_entity.canonical_name AS constituent_name,
                       COALESCE(stay_override.mode = 'COUNT',
                                nxt.origin_airport_id IS NULL OR nxt.origin_airport_id <> airport.geo_entity_id
                                OR nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) >= make_interval(mins => ?)) AS counted
@@ -166,6 +192,8 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                           THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END
                  JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
                  JOIN geo_entity country ON country.id = airport.country_geo_entity_id
+                 $AIRPORT_CONSTITUENT_LATERAL
+                 LEFT JOIN geo_entity constituent_entity ON constituent_entity.id = constituent.constituent_id
                  LEFT JOIN territorial_unit_detail unit ON unit.geo_entity_id = country.id
                  LEFT JOIN flight_country_stay_override stay_override ON stay_override.activity_id = f.activity_id
                  LEFT JOIN LATERAL (
@@ -193,7 +221,9 @@ class CountryCatalogService(private val jdbc: JdbcTemplate) : VisitedCountryCoun
                     stayMinutes = rs.getLong("stay_minutes").takeUnless { rs.wasNull() },
                     counted = rs.getBoolean("counted"),
                     overrideMode = rs.getString("override_mode"),
-                    transitThresholdMinutes = threshold
+                    transitThresholdMinutes = threshold,
+                    constituentId = rs.getObject("constituent_id", UUID::class.java),
+                    constituentName = rs.getString("constituent_name")
                 )
             },
             threshold, userId

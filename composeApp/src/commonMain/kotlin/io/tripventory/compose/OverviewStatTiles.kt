@@ -67,7 +67,7 @@ internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, mod
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 androidx.compose.material3.Icon(StatIcons.Public, contentDescription = null, tint = primary, modifier = Modifier.size(30.dp))
                 Text(
-                    strings.text(UiText.OVERVIEW_STATS_WORLD, strings.decimal(stats.worldPercent, 1)),
+                    strings.text(UiTextWorld.OVERVIEW_STATS_WORLD, strings.decimal(stats.worldPercent, 1)),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.testTag("overview-stats-world")
@@ -80,11 +80,11 @@ internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, mod
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    strings.text(UiText.OVERVIEW_STATS_COUNTRIES_OF, strings.integer(stats.visitedCountries.toLong()), strings.integer(stats.totalCountries.toLong())),
+                    strings.text(UiTextWorld.OVERVIEW_STATS_COUNTRIES_OF, strings.integer(stats.visitedCountries.toLong()), strings.integer(stats.totalCountries.toLong())),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.testTag("overview-stats-countries")
                 )
-                Text("${strings.text(UiText.OVERVIEW_WORLD_CTA)} ›", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = primary)
+                Text("${strings.text(UiTextWorld.OVERVIEW_WORLD_CTA)} ›", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = primary)
             }
         }
     }
@@ -124,34 +124,34 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
     val violet = Color(0xFF7C5CDB)
     val gold = Color(0xFFF2A100)
     val tiles = mutableListOf<StatTileSpec>()
-    tiles += StatTileSpec(TripventoryIcons.Flight, strings.text(UiText.OVERVIEW_STATS_FLIGHTS), strings.integer(stats.flights.toLong()), null, "overview-stats-flights", blue)
-    tiles += StatTileSpec(StatIcons.Straighten, strings.text(UiText.OVERVIEW_STATS_DISTANCE), strings.text(UiText.OVERVIEW_STATS_KM, strings.integer(stats.distanceKm.roundToLong())), null, "overview-stats-distance", teal)
-    tiles += StatTileSpec(StatIcons.FlightLand, strings.text(UiText.OVERVIEW_STATS_AIRPORTS), strings.integer(stats.airports.toLong()), null, "overview-stats-airports", orange)
-    tiles += StatTileSpec(StatIcons.Timer, strings.text(UiText.OVERVIEW_STATS_TIME_IN_AIR), airTime(strings, stats.minutesInAir), null, "overview-stats-air-time", violet)
-    tiles += StatTileSpec(StatIcons.FlightTakeoff, strings.text(UiText.OVERVIEW_STATS_AIRLINES), strings.integer(stats.airlines.toLong()), null, "overview-stats-airlines", pink)
+    tiles += StatTileSpec(TripventoryIcons.Flight, strings.text(UiTextWorld.OVERVIEW_STATS_FLIGHTS), strings.integer(stats.flights.toLong()), null, "overview-stats-flights", blue)
+    tiles += StatTileSpec(StatIcons.Straighten, strings.text(UiTextWorld.OVERVIEW_STATS_DISTANCE), strings.text(UiTextWorld.OVERVIEW_STATS_KM, strings.integer(stats.distanceKm.roundToLong())), null, "overview-stats-distance", teal)
+    tiles += StatTileSpec(StatIcons.FlightLand, strings.text(UiTextWorld.OVERVIEW_STATS_AIRPORTS), strings.integer(stats.airports.toLong()), null, "overview-stats-airports", orange)
+    tiles += StatTileSpec(StatIcons.Timer, strings.text(UiTextWorld.OVERVIEW_STATS_TIME_IN_AIR), airTime(strings, stats.minutesInAir), null, "overview-stats-air-time", violet)
+    tiles += StatTileSpec(StatIcons.FlightTakeoff, strings.text(UiTextWorld.OVERVIEW_STATS_AIRLINES), strings.integer(stats.airlines.toLong()), null, "overview-stats-airlines", pink)
     if (stats.flights == 0) return tiles
     if (stats.distanceKm > 0.0) {
-        tiles += StatTileSpec(StatIcons.Public, strings.text(UiText.OVERVIEW_STAT_AROUND_EARTH), strings.text(UiText.OVERVIEW_STAT_TIMES_VALUE, strings.decimal(stats.distanceKm / EARTH_CIRCUMFERENCE_KM, 2)), null, "overview-stat-earth", teal)
-        tiles += StatTileSpec(StatIcons.DarkMode, strings.text(UiText.OVERVIEW_STAT_MOON), strings.text(UiText.OVERVIEW_STATS_PERCENT, strings.decimal(stats.distanceKm / MOON_DISTANCE_KM * 100.0, 1)), null, "overview-stat-moon", violet)
+        tiles += StatTileSpec(StatIcons.Public, strings.text(UiTextWorld.OVERVIEW_STAT_AROUND_EARTH), strings.text(UiTextWorld.OVERVIEW_STAT_TIMES_VALUE, strings.decimal(stats.distanceKm / EARTH_CIRCUMFERENCE_KM, 2)), null, "overview-stat-earth", teal)
+        tiles += StatTileSpec(StatIcons.DarkMode, strings.text(UiTextWorld.OVERVIEW_STAT_MOON), strings.text(UiTextWorld.OVERVIEW_STATS_PERCENT, strings.decimal(stats.distanceKm / MOON_DISTANCE_KM * 100.0, 1)), null, "overview-stat-moon", violet)
         tiles += StatTileSpec(
-            StatIcons.Timeline, strings.text(UiText.OVERVIEW_STAT_AVERAGE),
-            strings.text(UiText.OVERVIEW_STATS_KM, strings.integer((stats.distanceKm / stats.flights).roundToLong())),
+            StatIcons.Timeline, strings.text(UiTextWorld.OVERVIEW_STAT_AVERAGE),
+            strings.text(UiTextWorld.OVERVIEW_STATS_KM, strings.integer((stats.distanceKm / stats.flights).roundToLong())),
             airTime(strings, stats.minutesInAir / stats.flights), "overview-stat-average", blue
         )
     }
-    stats.longestFlight?.let { tiles += StatTileSpec(StatIcons.EmojiEvents, strings.text(UiText.OVERVIEW_STAT_LONGEST), it.route(), it.caption(strings), "overview-stat-longest", gold) }
-    stats.shortestFlight?.takeIf { it != stats.longestFlight }?.let { tiles += StatTileSpec(StatIcons.Bolt, strings.text(UiText.OVERVIEW_STAT_SHORTEST), it.route(), it.caption(strings), "overview-stat-shortest", orange) }
-    stats.topAirport?.let { tiles += StatTileSpec(StatIcons.Favorite, strings.text(UiText.OVERVIEW_STAT_TOP_AIRPORT), it.label, strings.text(UiText.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-airport", gold) }
-    stats.topRoute?.let { tiles += StatTileSpec(StatIcons.Repeat, strings.text(UiText.OVERVIEW_STAT_TOP_ROUTE), it.label, strings.text(UiText.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-route", teal) }
-    stats.topAirline?.let { tiles += StatTileSpec(StatIcons.Luggage, strings.text(UiText.OVERVIEW_STAT_TOP_AIRLINE), (if (namesLoaded) FlightReferenceNames.airlineName(it.label, "") else null) ?: it.label, strings.text(UiText.OVERVIEW_STAT_FLIGHTS_COUNT, strings.integer(it.count.toLong())), "overview-stat-top-airline", pink) }
+    stats.longestFlight?.let { tiles += StatTileSpec(StatIcons.EmojiEvents, strings.text(UiTextWorld.OVERVIEW_STAT_LONGEST), it.route(), it.caption(strings), "overview-stat-longest", gold) }
+    stats.shortestFlight?.takeIf { it != stats.longestFlight }?.let { tiles += StatTileSpec(StatIcons.Bolt, strings.text(UiTextWorld.OVERVIEW_STAT_SHORTEST), it.route(), it.caption(strings), "overview-stat-shortest", orange) }
+    stats.topAirport?.let { tiles += StatTileSpec(StatIcons.Favorite, strings.text(UiTextWorld.OVERVIEW_STAT_TOP_AIRPORT), it.label, strings.text(UiTextWorld.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-airport", gold) }
+    stats.topRoute?.let { tiles += StatTileSpec(StatIcons.Repeat, strings.text(UiTextWorld.OVERVIEW_STAT_TOP_ROUTE), it.label, strings.text(UiTextWorld.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-route", teal) }
+    stats.topAirline?.let { tiles += StatTileSpec(StatIcons.Luggage, strings.text(UiTextWorld.OVERVIEW_STAT_TOP_AIRLINE), (if (namesLoaded) FlightReferenceNames.airlineName(it.label, "") else null) ?: it.label, strings.text(UiTextWorld.OVERVIEW_STAT_FLIGHTS_COUNT, strings.integer(it.count.toLong())), "overview-stat-top-airline", pink) }
     stats.monthly.maxByOrNull { it.flights }?.takeIf { it.flights > 0 }?.let {
-        tiles += StatTileSpec(StatIcons.CalendarMonth, strings.text(UiText.OVERVIEW_STAT_BUSIEST_MONTH), strings.monthName(it.month), strings.text(UiText.OVERVIEW_STAT_FLIGHTS_COUNT, strings.integer(it.flights.toLong())), "overview-stat-busiest-month", blue)
+        tiles += StatTileSpec(StatIcons.CalendarMonth, strings.text(UiTextWorld.OVERVIEW_STAT_BUSIEST_MONTH), strings.monthName(it.month), strings.text(UiTextWorld.OVERVIEW_STAT_FLIGHTS_COUNT, strings.integer(it.flights.toLong())), "overview-stat-busiest-month", blue)
     }
     // Rarest first: the first country with a known estimate is the rarest one the traveller has reached.
     CountryRarity.rarestFirst(stats.countries.filter { it.annualVisitors != null }, { it.annualVisitors }, { it.name }).firstOrNull()?.let { rarest ->
         val tier = CountryRarity.of(rarest.annualVisitors)
         tiles += StatTileSpec(
-            StatIcons.Diamond, strings.text(UiText.OVERVIEW_STAT_RAREST), (rarest.flagEmoji ?: "") + " " + rarest.name,
+            StatIcons.Diamond, strings.text(UiTextWorld.OVERVIEW_STAT_RAREST), (rarest.flagEmoji ?: "") + " " + rarest.name,
             tier?.let { strings.text(it.labelKey()) + " · " + strings.compactVisitors(rarest.annualVisitors!!) }, "overview-stat-rarest", tier?.accent() ?: gold
         )
     }
@@ -161,7 +161,7 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
 private fun OverviewFlightHighlightDto.route() = "$originIata → $destinationIata"
 
 private fun OverviewFlightHighlightDto.caption(strings: UiStrings): String =
-    strings.text(UiText.OVERVIEW_STATS_KM, strings.integer(distanceKm.roundToLong())) + (date?.let { " · " + strings.date(it) } ?: "")
+    strings.text(UiTextWorld.OVERVIEW_STATS_KM, strings.integer(distanceKm.roundToLong())) + (date?.let { " · " + strings.date(it) } ?: "")
 
 @Composable
 private fun StatTile(spec: StatTileSpec, modifier: Modifier = Modifier) {
@@ -189,6 +189,6 @@ private fun StatTile(spec: StatTileSpec, modifier: Modifier = Modifier) {
 
 internal fun airTime(strings: UiStrings, minutes: Long): String {
     val hours = minutes / 60
-    return if (hours >= 48) strings.text(UiText.OVERVIEW_STATS_DURATION_DH, strings.integer(hours / 24), hours % 24)
-    else strings.text(UiText.OVERVIEW_STATS_DURATION_HM, hours, minutes % 60)
+    return if (hours >= 48) strings.text(UiTextWorld.OVERVIEW_STATS_DURATION_DH, strings.integer(hours / 24), hours % 24)
+    else strings.text(UiTextWorld.OVERVIEW_STATS_DURATION_HM, hours, minutes % 60)
 }

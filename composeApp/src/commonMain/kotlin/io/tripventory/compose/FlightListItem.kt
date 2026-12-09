@@ -32,7 +32,7 @@ import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.isoDayOfWeek
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 
-private val WEEKDAYS = listOf(UiText.WEEKDAY_MON, UiText.WEEKDAY_TUE, UiText.WEEKDAY_WED, UiText.WEEKDAY_THU, UiText.WEEKDAY_FRI, UiText.WEEKDAY_SAT, UiText.WEEKDAY_SUN)
+private val WEEKDAYS = listOf(UiTextWorld.WEEKDAY_MON, UiTextWorld.WEEKDAY_TUE, UiTextWorld.WEEKDAY_WED, UiTextWorld.WEEKDAY_THU, UiTextWorld.WEEKDAY_FRI, UiTextWorld.WEEKDAY_SAT, UiTextWorld.WEEKDAY_SUN)
 
 /** `Mon, Nov 30, 2026` in the reader's language, from the flight's local departure date. */
 internal fun flightDateHeader(strings: UiStrings, localDateTime: String?): String {
@@ -46,8 +46,8 @@ internal fun flightDateHeader(strings: UiStrings, localDateTime: String?): Strin
 @Composable
 internal fun FlightStatusPill(status: String, strings: UiStrings, modifier: Modifier = Modifier) {
     val (label, container, content) = when (status.uppercase()) {
-        "COMPLETED" -> Triple(strings.text(UiText.FLIGHT_PILL_ARRIVED), Color(0xFFD7F0DD), Color(0xFF14532D))
-        "PLANNED", "CONFIRMED" -> Triple(strings.text(UiText.FLIGHT_PILL_SCHEDULED), Color(0xFFDCE9FB), Color(0xFF1E3A8A))
+        "COMPLETED" -> Triple(strings.text(UiTextAviation.FLIGHT_PILL_ARRIVED), Color(0xFFD7F0DD), Color(0xFF14532D))
+        "PLANNED", "CONFIRMED" -> Triple(strings.text(UiTextAviation.FLIGHT_PILL_SCHEDULED), Color(0xFFDCE9FB), Color(0xFF1E3A8A))
         "CANCELLED" -> Triple(localizedFlightStatus(strings, status), Color(0xFFFBDADA), Color(0xFF7F1D1D))
         "DIVERTED" -> Triple(localizedFlightStatus(strings, status), Color(0xFFFDE9C9), Color(0xFF7C3A06))
         else -> Triple(localizedFlightStatus(strings, status), Color(0xFFE5E7EB), Color(0xFF374151))

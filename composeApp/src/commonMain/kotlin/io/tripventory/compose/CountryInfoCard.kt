@@ -152,7 +152,7 @@ internal fun CountryInfoCard(
                             // Hovering (or tapping) a status label explains it right in the card; a floating tooltip layer froze the web build.
                             if (explains) LaunchedEffect(hovered) { if (hovered) explained = status else if (explained == status) explained = null }
                             Text(
-                                if (status == CountryStatus.DEPENDENT && dependentOf != null) strings.text(UiText.OVERVIEW_DEPENDENT_OF, dependentOf) else strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                if (status == CountryStatus.DEPENDENT && dependentOf != null) strings.text(UiTextWorld.OVERVIEW_DEPENDENT_OF, dependentOf) else strings.text(status.labelKey()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
                                     .then(if (explains) Modifier.hoverable(interaction).clickable(interactionSource = interaction, indication = null) { explained = if (explained == status) null else status } else Modifier)
                                     .padding(horizontal = 10.dp, vertical = 3.dp).testTag("overview-country-status")
@@ -164,21 +164,21 @@ internal fun CountryInfoCard(
                         modifier = Modifier.testTag("overview-country-status-note")
                     ) }
                 }
-                TextButton(onClick = onClose, modifier = Modifier.semantics { contentDescription = strings.text(UiText.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
+                TextButton(onClick = onClose, modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
             }
             CountryFactsRow(country.population, country.annualVisitors, accent)
             TravelSafety.of(country.safetyLevel)?.let { TravelSafetyBadge(it) }
             definition?.let { CountryDefinitionSection(it) }
             if (notVisitedInYear != null) {
                 Text(
-                    strings.text(UiText.OVERVIEW_COUNTRY_VISITED_OTHER_YEAR, notVisitedInYear),
+                    strings.text(UiTextWorld.OVERVIEW_COUNTRY_VISITED_OTHER_YEAR, notVisitedInYear),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("overview-country-other-year")
                 )
             } else if (country.visited && country.lastVisitedOn != null) {
                 Text(
-                    strings.text(UiText.OVERVIEW_LAST_VISIT, strings.date(country.lastVisitedOn!!)),
+                    strings.text(UiTextWorld.OVERVIEW_LAST_VISIT, strings.date(country.lastVisitedOn!!)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -194,7 +194,7 @@ private fun StatusPill(visited: Boolean, onMapOtherYear: Boolean, strings: UiStr
     val color = if (visited) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.12f)) {
         Text(
-            (if (visited) "✓ " else "") + strings.text(if (visited) UiText.OVERVIEW_COUNTRY_VISITED else UiText.OVERVIEW_COUNTRY_NOT_VISITED),
+            (if (visited) "✓ " else "") + strings.text(if (visited) UiTextWorld.OVERVIEW_COUNTRY_VISITED else UiTextWorld.OVERVIEW_COUNTRY_NOT_VISITED),
             style = MaterialTheme.typography.labelMedium,
             color = color,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
@@ -226,7 +226,7 @@ private fun MarkVisitedRow(actions: CountryCardActions.Record) {
                         Modifier.fillMaxSize().border(1.dp, outline, RoundedCornerShape(50)).padding(horizontal = 16.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        if (year.isEmpty()) Text(strings.text(UiText.OVERVIEW_MARK_YEAR), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        if (year.isEmpty()) Text(strings.text(UiTextWorld.OVERVIEW_MARK_YEAR), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                         inner()
                     }
                 }
@@ -238,31 +238,31 @@ private fun MarkVisitedRow(actions: CountryCardActions.Record) {
             modifier = Modifier.testTag("overview-mark-visited")
         ) {
             androidx.compose.material3.Icon(StatIcons.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(strings.text(UiText.OVERVIEW_MARK_VISITED), modifier = Modifier.padding(start = 8.dp))
+            Text(strings.text(UiTextWorld.OVERVIEW_MARK_VISITED), modifier = Modifier.padding(start = 8.dp))
         }
     }
     if (info) androidx.compose.foundation.text.selection.DisableSelection {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { info = false },
-            title = { Text(strings.text(UiText.OVERVIEW_MARK_VISITED)) },
+            title = { Text(strings.text(UiTextWorld.OVERVIEW_MARK_VISITED)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(strings.text(UiText.OVERVIEW_COUNTRY_RECORD_TIP), modifier = Modifier.testTag("overview-country-record-tip"))
+                    Text(strings.text(UiTextWorld.OVERVIEW_COUNTRY_RECORD_TIP), modifier = Modifier.testTag("overview-country-record-tip"))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         FilledTonalButton(onClick = { info = false; actions.onAddFlight() }, modifier = Modifier.testTag("overview-add-flight")) {
                             androidx.compose.material3.Icon(StatIcons.FlightTakeoff, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text(strings.text(UiText.OVERVIEW_COUNTRY_ADD_FLIGHT), modifier = Modifier.padding(start = 8.dp))
+                            Text(strings.text(UiTextWorld.OVERVIEW_COUNTRY_ADD_FLIGHT), modifier = Modifier.padding(start = 8.dp))
                         }
                         OutlinedButton(onClick = { info = false; actions.onAddTrip() }, modifier = Modifier.testTag("overview-add-trip")) {
                             androidx.compose.material3.Icon(StatIcons.Explore, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text(strings.text(UiText.OVERVIEW_COUNTRY_ADD_TRIP), modifier = Modifier.padding(start = 8.dp))
+                            Text(strings.text(UiTextWorld.OVERVIEW_COUNTRY_ADD_TRIP), modifier = Modifier.padding(start = 8.dp))
                         }
                     }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { info = false; actions.onAllowManualAndMark() }, modifier = Modifier.testTag("overview-allow-manual")) {
-                    Text(strings.text(UiText.OVERVIEW_MARK_ALLOW))
+                    Text(strings.text(UiTextWorld.OVERVIEW_MARK_ALLOW))
                 }
             },
             dismissButton = { TextButton(onClick = { info = false }) { Text(strings.text(UiText.COMMON_CANCEL)) } }

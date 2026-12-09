@@ -2,7 +2,7 @@
 
 ## Import order
 
-Run `scripts/import-geonames.sh` before importing the OurAirports CSV. The airport importer resolves each municipality against canonical GeoNames cities within the same country. If the airport catalogue was imported first, re-run the OurAirports import after GeoNames is loaded so matching municipality links can be upgraded.
+Run `scripts/import-geonames.sh` before importing the OurAirports CSV. The airport importer resolves each municipality against canonical GeoNames cities within the same country. If the airport catalogue was imported first, re-run the OurAirports import after GeoNames is loaded so matching municipality links can be upgraded. The import also re-applies `catalogue/constituent-airport-rules.tsv`, linking airports of `GB`, `BQ`, `GG`, `SH` and `SJ` to their constituent unit (England, Saba, Svalbard, ...) so flight stays count it when its split category is on (TV-203).
 
 ## Source files
 

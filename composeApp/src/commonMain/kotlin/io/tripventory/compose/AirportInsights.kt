@@ -80,7 +80,7 @@ internal fun AirportInsights(
     var showRoutes by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = { showRoutes = !showRoutes }) {
-            Text(strings.text(if (showRoutes) UiText.FM_HIDE else UiText.FM_SHOW))
+            Text(strings.text(if (showRoutes) UiTextAviation.FM_HIDE else UiTextAviation.FM_SHOW))
         }
         if (showRoutes) FlightRouteMapPanel(routeMap)
         RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)

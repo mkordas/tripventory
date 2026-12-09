@@ -1,5 +1,6 @@
 package io.tripventory.compose.map
 
+import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.countries.CountryCategorySelection
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -316,16 +317,16 @@ internal fun CountryMapPicker(
                     modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    MapControlPill("−", strings.text(UiText.COUNTRY_MAP_ZOOM_OUT), enabled = zoom > 1f) {
+                    MapControlPill("−", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT), enabled = zoom > 1f) {
                         val next = (zoom / 1.6f).coerceIn(1f, MAX_MAP_ZOOM)
                         zoom = next
                         if (next <= 1.01f) { panX = 0f; panY = 0f }
                     }
-                    MapControlPill("+", strings.text(UiText.COUNTRY_MAP_ZOOM_IN), enabled = zoom < MAX_MAP_ZOOM) {
+                    MapControlPill("+", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN), enabled = zoom < MAX_MAP_ZOOM) {
                         zoom = (zoom * 1.6f).coerceIn(1f, MAX_MAP_ZOOM)
                     }
                     if (zoom > 1.01f || panX != 0f || panY != 0f) {
-                        MapControlPill("↺", strings.text(UiText.COUNTRY_MAP_ZOOM_RESET), enabled = true) {
+                        MapControlPill("↺", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), enabled = true) {
                             zoom = 1f; panX = 0f; panY = 0f
                         }
                     }
@@ -337,9 +338,9 @@ internal fun CountryMapPicker(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            MapLegendDot(visitedLand, strings.text(UiText.COUNTRY_MAP_LEGEND_VISITED))
-            MapLegendDot(chosenLand, strings.text(UiText.COUNTRY_MAP_LEGEND_SELECTED))
-            MapLegendDot(normalLand, strings.text(UiText.COUNTRY_MAP_LEGEND_UNVISITED), borderColor = normalBorder)
+            MapLegendDot(visitedLand, strings.text(UiTextWorld.COUNTRY_MAP_LEGEND_VISITED))
+            MapLegendDot(chosenLand, strings.text(UiTextWorld.COUNTRY_MAP_LEGEND_SELECTED))
+            MapLegendDot(normalLand, strings.text(UiTextWorld.COUNTRY_MAP_LEGEND_UNVISITED), borderColor = normalBorder)
         }
     }
 }

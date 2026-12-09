@@ -37,13 +37,13 @@ internal fun FlightActualEditor(
     var divertedTo by remember(flight.id) { mutableStateOf(flight.actualDestinationIata.orEmpty()) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { editing = !editing }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-toggle")) {
-            Text(if (editing) strings.text(UiText.ACTUAL_DETAILS_CLOSE) else strings.text(UiText.ACTUAL_DETAILS_OPEN))
+            Text(if (editing) strings.text(UiTextAviation.ACTUAL_DETAILS_CLOSE) else strings.text(UiTextAviation.ACTUAL_DETAILS_OPEN))
         }
         if (editing) {
-            Text(strings.text(UiText.ACTUAL_DEPARTURE, flight.departureZone), style = MaterialTheme.typography.labelMedium)
+            Text(strings.text(UiTextAviation.ACTUAL_DEPARTURE, flight.departureZone), style = MaterialTheme.typography.labelMedium)
             OutlinedTextField(departureLocal, { departureLocal = it }, label = { Text(strings.text(UiText.LOCAL_DEPARTURE_FORMAT)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-departure-local"))
             OutlinedTextField(departureOffset, { departureOffset = it }, label = { Text(strings.text(UiText.UTC_OFFSET)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-departure-offset"))
-            Text(strings.text(UiText.ACTUAL_ARRIVAL, flight.arrivalZone), style = MaterialTheme.typography.labelMedium)
+            Text(strings.text(UiTextAviation.ACTUAL_ARRIVAL, flight.arrivalZone), style = MaterialTheme.typography.labelMedium)
             OutlinedTextField(arrivalLocal, { arrivalLocal = it }, label = { Text(strings.text(UiText.LOCAL_ARRIVAL_FORMAT)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-arrival-local"))
             OutlinedTextField(arrivalOffset, { arrivalOffset = it }, label = { Text(strings.text(UiText.UTC_OFFSET)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-arrival-offset"))
             OutlinedTextField(aircraft, { aircraft = it }, label = { Text(strings.text(UiText.AIRCRAFT_OPTIONAL)) }, modifier = Modifier.fillMaxWidth())

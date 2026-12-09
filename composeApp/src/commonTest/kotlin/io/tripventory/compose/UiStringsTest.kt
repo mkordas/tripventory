@@ -41,6 +41,28 @@ class UiStringsTest {
     }
 
     @Test
+    fun `road trip distance methodology codes localize in every locale without server-side language branches`() {
+        fun trip(code: String, measured: Int = 0, missing: Int = 0) = io.tripventory.shared.api.RoadTripDto(
+            id = "t", activityId = "a", title = "Trip", captureMode = "HISTORICAL_CITIES", status = "COMPLETED",
+            rowVersion = 0, createdAt = "2026-03-04T10:00:00Z", distanceMethodology = code,
+            distanceMeasuredLegs = measured, distanceMissingLegs = missing,
+        )
+        UiLanguages.supported.forEach { locale ->
+            val strings = UiStrings(locale)
+            val texts = listOf(
+                localizedDistanceMethodology(strings, trip(io.tripventory.shared.api.RoadTripDistanceMethodology.GPS_TRACK)),
+                localizedDistanceMethodology(strings, trip(io.tripventory.shared.api.RoadTripDistanceMethodology.HAVERSINE)),
+                localizedDistanceMethodology(strings, trip(io.tripventory.shared.api.RoadTripDistanceMethodology.PARTIAL_HAVERSINE, measured = 3, missing = 1)),
+                localizedDistanceMethodology(strings, trip(io.tripventory.shared.api.RoadTripDistanceMethodology.MISSING_COORDINATES)),
+                localizedDistanceMethodology(strings, trip(io.tripventory.shared.api.RoadTripDistanceMethodology.UNAVAILABLE)),
+            )
+            texts.forEach { assertTrue(it.isNotBlank() && !it.startsWith("road.") && !it.startsWith("data."), "${locale.code}: $it") }
+            assertEquals(texts.size, texts.toSet().size, "Each methodology needs its own text in ${locale.code}")
+            assertTrue(texts[2].contains("3") && texts[2].contains("1"), "Partial text must carry the leg counts in ${locale.code}: ${texts[2]}")
+        }
+    }
+
+    @Test
     fun `system language resolves from BCP 47 tags and unsupported tags safely fall back to English`() {
         assertEquals("fr", UiLanguages.fromTag("fr-CA").code)
         assertEquals("pt", UiLanguages.fromTag("pt-PT").code)
@@ -73,7 +95,7 @@ class UiStringsTest {
     @Test
     fun `localized text interpolation keeps dynamic data intact`() {
         val polish = UiStrings(UiLanguages.fromTag("pl"))
-        assertEquals("Dodano lot LO123 do historii podróży", polish.text(UiText.FLIGHT_ADDED, "LO123"))
+        assertEquals("Dodano lot LO123 do historii podróży", polish.text(UiTextAviation.FLIGHT_ADDED, "LO123"))
     }
 
     @Test
@@ -101,21 +123,21 @@ class UiStringsTest {
     fun `english copy preserves expected English UI strings and is not overwritten by other locales`() {
         val english = UiStrings(UiLanguages.fromTag("en"))
         assertEquals("Collect the world.", english.text(UiText.APP_TAGLINE))
-        assertEquals("Add a flight", english.text(UiText.FLIGHT_ADD))
+        assertEquals("Add a flight", english.text(UiTextAviation.FLIGHT_ADD))
         assertEquals("Origin airport or flight number", english.text(UiText.ORIGIN_AIRPORT))
         assertEquals("Destination airport", english.text(UiText.DESTINATION_AIRPORT))
-        assertEquals("Search city, airport or IATA code", english.text(UiText.AIRPORT_SEARCH))
+        assertEquals("Search city, airport or IATA code", english.text(UiTextAviation.AIRPORT_SEARCH))
         assertEquals("Departure date", english.text(UiText.DEPARTURE_DATE))
         assertEquals("Search flights", english.text(UiText.SEARCH_FLIGHTS))
         assertEquals("Sync now", english.text(UiText.SYNC_NOW))
 
         val otherPacks = UiLanguages.supported.filter { it.code != "en" }.map { UiStrings(it) }
         listOf(
-            UiText.FLIGHT_ADD,
-            UiText.FLIGHT_HELP,
+            UiTextAviation.FLIGHT_ADD,
+            UiTextAviation.FLIGHT_HELP,
             UiText.ORIGIN_AIRPORT,
             UiText.DESTINATION_AIRPORT,
-            UiText.AIRPORT_SEARCH,
+            UiTextAviation.AIRPORT_SEARCH,
             UiText.SEARCH_FLIGHTS,
             UiText.SYNC_NOW
         ).forEach { key ->

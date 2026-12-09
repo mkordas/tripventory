@@ -90,8 +90,8 @@ internal fun OfflineAirportCaptureHost(
     }
     OfflineAirportCapturePanel(
         catalogue, notice,
-        { flight -> queue(strings.text(UiText.MF_SAVED_QUEUED)) { outbox.enqueueManualFlight(flight) } },
-        { airport, date -> queue(strings.text(UiText.MF_VISIT_SAVED_QUEUED)) { outbox.enqueueAirportVisit(airport, date) } },
+        { flight -> queue(strings.text(UiTextAviation.MF_SAVED_QUEUED)) { outbox.enqueueManualFlight(flight) } },
+        { airport, date -> queue(strings.text(UiTextAviation.MF_VISIT_SAVED_QUEUED)) { outbox.enqueueAirportVisit(airport, date) } },
         api
     )
 }

@@ -49,7 +49,7 @@ internal fun DashboardOverviewPanel(
 
             DashboardDisplayState.ERROR_NO_CACHE -> {
                 DashboardErrorCard(
-                    message = dashboardState.errorMessage ?: strings.text(UiText.DASHBOARD_ERROR),
+                    message = dashboardState.errorMessage ?: strings.text(UiTextWorld.DASHBOARD_ERROR),
                     strings = strings,
                     onRetry = onRetryDashboard
                 )
@@ -100,7 +100,7 @@ private fun DashboardLoadingCard(strings: UiStrings) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             CircularProgressIndicator()
-            Text(strings.text(UiText.DASHBOARD_LOADING), style = MaterialTheme.typography.bodyMedium)
+            Text(strings.text(UiTextWorld.DASHBOARD_LOADING), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -129,7 +129,7 @@ private fun DashboardErrorCard(
                 onClick = onRetry,
                 modifier = Modifier.testTag("dashboard-retry")
             ) {
-                Text(strings.text(UiText.DASHBOARD_RETRY))
+                Text(strings.text(UiTextWorld.DASHBOARD_RETRY))
             }
         }
     }
@@ -151,7 +151,7 @@ private fun DashboardRefreshErrorBanner(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = strings.text(UiText.DASHBOARD_REFRESH_ERROR),
+                text = strings.text(UiTextWorld.DASHBOARD_REFRESH_ERROR),
                 color = MaterialTheme.colorScheme.onErrorContainer,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f)
@@ -160,7 +160,7 @@ private fun DashboardRefreshErrorBanner(
                 onClick = onRetry,
                 modifier = Modifier.testTag("dashboard-retry")
             ) {
-                Text(strings.text(UiText.DASHBOARD_RETRY))
+                Text(strings.text(UiTextWorld.DASHBOARD_RETRY))
             }
         }
     }
@@ -177,7 +177,7 @@ private fun DashboardPartialBanner(
         modifier = Modifier.fillMaxWidth().testTag("dashboard-partial-banner")
     ) {
         Text(
-            text = strings.text(UiText.DASHBOARD_PARTIAL_BANNER, missingSegments),
+            text = strings.text(UiTextWorld.DASHBOARD_PARTIAL_BANNER, missingSegments),
             color = MaterialTheme.colorScheme.onTertiaryContainer,
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
@@ -201,13 +201,13 @@ private fun DashboardEmptyCard(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = strings.text(UiText.DASHBOARD_EMPTY_TITLE),
+                text = strings.text(UiTextWorld.DASHBOARD_EMPTY_TITLE),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             Text(
-                text = strings.text(UiText.DASHBOARD_EMPTY_BODY),
+                text = strings.text(UiTextWorld.DASHBOARD_EMPTY_BODY),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
@@ -216,13 +216,13 @@ private fun DashboardEmptyCard(
                     onClick = onOpenFlights,
                     modifier = Modifier.testTag("dashboard-empty-add-flight")
                 ) {
-                    Text(strings.text(UiText.DASHBOARD_OPEN_FLIGHTS))
+                    Text(strings.text(UiTextWorld.DASHBOARD_OPEN_FLIGHTS))
                 }
                 OutlinedButton(
                     onClick = onOpenPlaces,
                     modifier = Modifier.testTag("dashboard-empty-open-places")
                 ) {
-                    Text(strings.text(UiText.DASHBOARD_OPEN_PLACES))
+                    Text(strings.text(UiTextWorld.DASHBOARD_OPEN_PLACES))
                 }
             }
         }
