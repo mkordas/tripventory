@@ -208,7 +208,7 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
     side_records = sidecar.get("records")
     if not isinstance(side_records, dict):
         fail(errors, "coordinate-provenance.json must contain a records object")
-        return errors, 0, len(catalogue)
+        return errors, 0, 0, len(catalogue)
 
     missing = sorted(set(catalogue) - set(side_records))
     stale = sorted(set(side_records) - set(catalogue))
