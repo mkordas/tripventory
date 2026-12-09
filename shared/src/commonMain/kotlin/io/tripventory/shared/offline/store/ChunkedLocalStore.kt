@@ -39,14 +39,27 @@ class ChunkedLocalStore(
         require(maxChunkChars >= 1_000) { "Chunks must be at least 1000 characters" }
     }
 
+    /**
+     * [version] is the field name the pre-TV-260 airport manifest used for the same value. It is read so existing offline
+     * copies keep working after upgrade, and never written.
+     */
     @Serializable
-    private data class Manifest(val generation: Long, val label: String, val chunks: Int, val checksum: String)
+    private data class Manifest(
+        val generation: Long,
+        val chunks: Int,
+        val checksum: String,
+        val label: String? = null,
+        val version: String? = null,
+    )
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        explicitNulls = false
+    }
     private val manifestKey = "$keyPrefix.manifest"
 
     /** The label given to the current copy by [write]. It is not proof the chunks are intact (use [read] for that). */
-    fun storedLabel(): String? = manifest()?.label
+    fun storedLabel(): String? = manifest()?.let { it.label ?: it.version ?: "" }
 
     /** The stored text, or null when there is no copy or it is missing a chunk or fails its checksum. */
     fun read(): String? {
@@ -96,7 +109,7 @@ class ChunkedLocalStore(
                 storage.putString(key, chunk)
                 written += key
             }
-            val next = Manifest(generation, label, chunks.size, checksum(text))
+            val next = Manifest(generation = generation, chunks = chunks.size, checksum = checksum(text), label = label)
             storage.putString(manifestKey, json.encodeToString(Manifest.serializer(), next))
             previous?.let { removeChunks(it) }
             LocalWriteResult.Stored

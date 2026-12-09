@@ -3,6 +3,7 @@ package io.tripventory.shared.offline
 import io.tripventory.shared.api.TopSightsProgressDto
 import io.tripventory.shared.offline.airports.MapStorage
 import io.tripventory.shared.offline.store.LocalWriteResult
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -59,5 +60,17 @@ class OfflineReadCacheMigrationTest {
 
         assertIs<LocalWriteResult.QuotaExceeded>(result)
         assertEquals(sample, cache.load(OfflineReadCache.KEY_TOP_SIGHTS, TopSightsProgressDto.serializer()))
+    }
+
+    @Serializable
+    private data class Ratio(val value: Double)
+
+    @Test
+    fun `a value that cannot be encoded is reported as a failed write instead of thrown`() {
+        val cache = OfflineReadCache(MapStorage(), namespace = "acct-a")
+
+        val result = cache.save(OfflineReadCache.KEY_TOP_SIGHTS, Ratio.serializer(), Ratio(Double.NaN))
+
+        assertIs<LocalWriteResult.Failed>(result)
     }
 }

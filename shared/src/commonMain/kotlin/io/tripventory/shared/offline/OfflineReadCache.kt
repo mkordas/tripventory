@@ -51,7 +51,9 @@ class OfflineReadCache(
      * so the caller can tell the user the offline copy is not up to date; the previous copy stays readable.
      */
     fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
-        val text = json.encodeToString(serializer, value)
+        // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
+        val text = runCatching { json.encodeToString(serializer, value) }
+            .getOrElse { return LocalWriteResult.Failed("encode") }
         val result = store(key).write(text)
         if (result == LocalWriteResult.Stored) runCatching { storage.remove(legacyStorageKey(key)) }
         return result

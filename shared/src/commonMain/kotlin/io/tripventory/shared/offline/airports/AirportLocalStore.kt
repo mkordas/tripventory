@@ -19,22 +19,29 @@ class AirportLocalStore(
     private val store = ChunkedLocalStore(storage, KEY_PREFIX, maxChunkChars)
 
     /** The version of the stored copy as written by [save]; it is not a proof the data is intact (use [load]). */
-    fun storedVersion(): String? = store.storedLabel()
+    fun storedVersion(): String? = store.storedLabel()?.substringBeforeLast(LABEL_SEPARATOR)
 
     fun load(): AirportSnapshotDto? {
+        val label = store.storedLabel() ?: return null
         val text = store.read() ?: return null
         val snapshot = AirportSnapshotCodec.decode(text) ?: return null
-        return snapshot.takeIf { it.version == store.storedLabel() }
+        val version = label.substringBeforeLast(LABEL_SEPARATOR)
+        // A copy written before this label carried the count has no separator; its count is then not checked.
+        val count = label.substringAfterLast(LABEL_SEPARATOR, missingDelimiterValue = "")
+        return snapshot.takeIf { it.version == version && (count.isEmpty() || it.airports.size.toString() == count) }
     }
 
     /** Returns true when the new copy is stored; on false the previous copy (if any) is still readable. */
-    fun save(snapshot: AirportSnapshotDto): Boolean =
-        store.write(AirportSnapshotCodec.encode(snapshot), snapshot.version) == LocalWriteResult.Stored
+    fun save(snapshot: AirportSnapshotDto): Boolean {
+        val label = "${snapshot.version}$LABEL_SEPARATOR${snapshot.airports.size}"
+        return store.write(AirportSnapshotCodec.encode(snapshot), label) == LocalWriteResult.Stored
+    }
 
     fun clear() = store.clear()
 
     companion object {
         const val DEFAULT_CHUNK_CHARS = ChunkedLocalStore.DEFAULT_CHUNK_CHARS
         private const val KEY_PREFIX = "tripventory.airports.v1"
+        private const val LABEL_SEPARATOR = '|'
     }
 }
