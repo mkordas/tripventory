@@ -32,12 +32,12 @@ object GpxCodec {
     const val DWELL_MIN_MINUTES = 20L
     const val DWELL_RADIUS_KM = 3.0
 
-    private val pointTag = Regex("""<(trkpt|rtept)\b([^>]*?)(/?)>""")
+    private val pointTag = Regex("""<((?:[A-Za-z_][\w.-]*:)?)?(trkpt|rtept)\b([^>]*?)(/?)>""")
     private val latAttr = attrRegex("lat")
     private val lonAttr = attrRegex("lon")
     private val timeElement = elementRegex("time")
     private val eleElement = elementRegex("ele")
-    private val closeTags = mapOf("trkpt" to "</trkpt>", "rtept" to "</rtept>")
+    
 
     fun write(name: String, points: List<GpxPoint>): String = buildString {
         append("""<?xml version="1.0" encoding="UTF-8"?>""").append('\n')
@@ -55,22 +55,23 @@ object GpxCodec {
     fun parse(xml: String): GpxParseResult {
         // Entity and DTD tricks have no place in a track file; refuse rather than half-read.
         require(!xml.contains("<!DOCTYPE", ignoreCase = true) && !xml.contains("<!ENTITY", ignoreCase = true)) { "GPX files with a DOCTYPE are not accepted" }
-        require(xml.contains("<gpx", ignoreCase = true)) { "Not a GPX file" }
-        val hasTrack = xml.contains("<trkpt")
+        require(Regex("""<(?:[A-Za-z_][\w.-]*:)?gpx\b""", RegexOption.IGNORE_CASE).containsMatchIn(xml)) { "Not a GPX file" }
+        val hasTrack = Regex("""<(?:[A-Za-z_][\w.-]*:)?trkpt\b""").containsMatchIn(xml)
         val points = ArrayList<GpxPoint>()
         val warnings = ArrayList<String>()
         var skipped = 0
         for (match in pointTag.findAll(xml)) {
-            val tag = match.groupValues[1]
+            val prefix = match.groupValues[1].orEmpty()
+            val tag = match.groupValues[2]
             if (hasTrack && tag == "rtept") continue // a file holding both a track and a route is read by its track
-            val attrs = match.groupValues[2]
+            val attrs = match.groupValues[3]
             val lat = attr(attrs, latAttr)?.toDoubleOrNull()
             val lon = attr(attrs, lonAttr)?.toDoubleOrNull()
             if (lat == null || lon == null || !lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) { skipped++; continue }
             var time: Long? = null
             var ele: Double? = null
-            if (match.groupValues[3].isEmpty()) {
-                val end = xml.indexOf(closeTags.getValue(tag), match.range.last)
+            if (match.groupValues[4].isEmpty()) {
+                val end = xml.indexOf("</$prefix$tag>", match.range.last)
                 if (end > 0) {
                     val body = xml.substring(match.range.last + 1, end)
                     time = element(body, timeElement)?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
@@ -117,7 +118,7 @@ object GpxCodec {
     private fun km(a: GpxPoint, b: GpxPoint) = FlightDistanceCalculator.greatCircleKm(GeoCoordinate(a.latitude, a.longitude), GeoCoordinate(b.latitude, b.longitude))
 
     private fun attrRegex(name: String) = Regex("(?<=\\s)" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')")
-    private fun elementRegex(name: String) = Regex("<" + name + ">\\s*([^<]*?)\\s*</" + name + ">")
+    private fun elementRegex(name: String) = Regex("<(?:[A-Za-z_][\\w.-]*:)?" + name + ">\\s*([^<]*?)\\s*</(?:[A-Za-z_][\\w.-]*:)?" + name + ">")
 
     private fun attr(attrs: String, regex: Regex): String? = regex.find(attrs)?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } }
 
