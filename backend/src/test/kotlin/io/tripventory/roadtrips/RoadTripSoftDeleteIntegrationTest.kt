@@ -2,6 +2,7 @@ package io.tripventory.roadtrips
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.NotFoundException
+import io.tripventory.collections.application.CollectionService
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
 import io.tripventory.roadtrips.application.RoadTripService
@@ -35,12 +36,15 @@ class RoadTripSoftDeleteIntegrationTest {
     @Autowired private lateinit var countries: CountryCatalogService
     @Autowired private lateinit var roadTrips: RoadTripService
     @Autowired private lateinit var visits: VisitEpisodeService
+    @Autowired private lateinit var collections: CollectionService
 
     private val userId: UUID = UUID.fromString("55555555-5555-4555-8555-555555555555")
 
     @BeforeEach
     fun resetUser() {
         jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
+        jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE owner_user_id = ?)", userId)
+        jdbc.update("DELETE FROM collection WHERE owner_user_id = ?", userId)
         jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
@@ -87,14 +91,20 @@ class RoadTripSoftDeleteIntegrationTest {
     @Test
     fun `a visit whose activity is soft-deleted disappears from the visit list and country progress`() {
         val visit = visits.create(userId, CreateVisitCommand(cityId("Paris"), VisitDatePrecision.EXACT_DAY, LocalDate.of(2021, 3, 1), LocalDate.of(2021, 3, 1)))
+        val paris = cityId("Paris")
+        val collection = collections.create(userId, "Soft delete", null)
+        collections.addMember(userId, collection.id, paris)
         assertEquals(1, visits.list(userId).count { it.id == visit.id })
         assertTrue(franceVisited())
+        assertEquals(1, collections.getOne(userId, collection.id).visitedCount)
 
         jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id = ?", visit.activityId)
 
         assertTrue(visits.list(userId).none { it.id == visit.id })
         assertThrows(NotFoundException::class.java) { visits.findOne(userId, visit.id) }
         assertFalse(franceVisited())
+        assertEquals(0, collections.getOne(userId, collection.id).visitedCount)
+        assertFalse(collections.members(userId, collection.id).single().visited)
     }
 
     companion object {
