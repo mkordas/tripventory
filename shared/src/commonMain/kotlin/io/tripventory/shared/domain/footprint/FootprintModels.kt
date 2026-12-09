@@ -1,0 +1,84 @@
+package io.tripventory.shared.domain.footprint
+
+import kotlinx.datetime.LocalDate
+
+/** Canonical `GeoEntity` types (five, fixed). */
+enum class GeoType { TERRITORIAL_UNIT, CITY, ATTRACTION, AIRPORT, TRANSPORT_HUB }
+
+/**
+ * One touched entity plus its 1–2 hop ancestor edges, as loaded by an indexed query (never the full graph).
+ * [withinCityId] is set only for an official `WITHIN_CITY_BOUNDARY` link. [territorialUnitIds] are the containing units
+ * (more than one only for transboundary sights). For a TERRITORIAL_UNIT, [territorialUnitIds] are its parents
+ * (Western Sahara simply has none to Morocco; Madeira lists Portugal). [countsAsCountry] and [replacedBy] carry
+ * Category Replacements: a unit with a non-empty [replacedBy] (e.g. UK -> its constituents) is not counted itself.
+ */
+data class GeoNode(
+    val id: String,
+    val type: GeoType,
+    val withinCityId: String? = null,
+    val territorialUnitIds: List<String> = emptyList(),
+    val countsAsCountry: Boolean = false,
+    val replacedBy: Set<String> = emptySet(),
+)
+
+enum class FlightPrecision { TIMED, DATE_ONLY }
+
+/** `COUNT` forces a stay landing; `TRANSIT` forces transit; `null` uses the default rule. */
+enum class LandingOverride { COUNT, TRANSIT }
+
+/** A flight segment. [departUtcMs]/[arriveUtcMs] are null for [FlightPrecision.DATE_ONLY] (never fabricated). */
+data class FlightSegmentFact(
+    val id: String,
+    val departureAirportId: String,
+    val arrivalAirportId: String,
+    val precision: FlightPrecision,
+    val departLocalDate: LocalDate,
+    val arriveLocalDate: LocalDate,
+    val departUtcMs: Long? = null,
+    val arriveUtcMs: Long? = null,
+    val cancelled: Boolean = false,
+    val landingOverride: LandingOverride? = null,
+)
+
+/** A confirmed trip stop at [entityId]; [selectedTerritorialUnitId] resolves transboundary sights. */
+data class TripStopFact(val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null)
+
+/** A direct (check-in/manual) visit. */
+data class DirectVisitFact(val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null)
+
+enum class LandingClass { STAY, TRANSIT }
+
+enum class AirportState { FLOWN_GATEWAY, FLOWN_TRANSIT, GROUND_VISITED }
+
+/** Orthogonal per-airport counters (`FP-02`). */
+data class AirportFootprint(
+    val airportId: String,
+    val flownTakeoffs: Int,
+    val qualifyingStayLandings: Int,
+    val transitLandings: Int,
+    val groundVisits: Int,
+) {
+    val states: Set<AirportState>
+        get() = buildSet {
+            if (qualifyingStayLandings > 0) add(AirportState.FLOWN_GATEWAY)
+            else if (flownTakeoffs + transitLandings > 0) add(AirportState.FLOWN_TRANSIT)
+            if (groundVisits > 0) add(AirportState.GROUND_VISITED)
+        }
+}
+
+enum class BecauseKind { STAY_LANDING, TRIP_STOP, DIRECT_VISIT, PROPAGATED }
+
+/** Tier-B provenance: which fact caused a derived visit and the entity path it travelled. */
+data class Because(val kind: BecauseKind, val sourceId: String, val path: List<String>)
+
+data class UnresolvedFact(val factId: String, val entityId: String, val reason: String)
+
+data class FootprintResult(
+    val airports: Map<String, AirportFootprint>,
+    val landings: Map<String, LandingClass>,
+    val cities: Map<String, List<Because>>,
+    val territorialUnits: Map<String, List<Because>>,
+    /** Visited units that count as countries after replacements. */
+    val countedCountries: Set<String>,
+    val unresolved: List<UnresolvedFact>,
+)
