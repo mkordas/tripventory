@@ -544,6 +544,7 @@ fun App(
                             onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null }
                         ) { controller.performOfflineSync() }
                     }
+                    item { RoadTripGpxImportPanel(activeRoadTripApi, strings) { navigate(AppRoute.RoadTripDetail(it)) } }
                 }
                 if (selectedDestination == AppDestination.PLACES) {
                     item {
