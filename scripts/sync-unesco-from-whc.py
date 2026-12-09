@@ -1,0 +1,450 @@
+#!/usr/bin/env python3
+"""Build the complete UNESCO World Heritage manifest from UNESCO DataHub.
+
+UNESCO DataHub (dataset whc001) is the authoritative inventory source.
+Wikidata and the Unesco.cc CC BY-SA 4.0 mirror are used only to enrich fields
+that are absent from the UNESCO DataHub records.
+
+Usage:
+  python3 -I scripts/generate-unesco-manifest.py [--cache-dir DIR]
+
+The output is deterministic for fixed source responses. Never hand-edit generated files.
+"""
+import argparse
+import json
+import math
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+API_ROOT = "https://data.unesco.org/api/explore/v2.1/catalog/datasets/whc001/records/"
+MIRROR_URL = "https://www.unesco.cc/assets/dati/patrimonio-mondiale.json"
+USER_AGENT = "Tripventory-UNESCO-catalogue/2.0 (https://github.com/mkordas/tripventory)"
+PAGE_SIZE = 100
+LOCALES = ("en", "pl", "de", "es", "fr", "it", "pt")
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "backend/src/main/resources/catalogue/sets"
+ISO_FILE = ROOT / "backend/src/main/resources/catalogue/iso-territories.json"
+
+COUNTRY_ALIASES = {"DDR": "DEU"}
+DISSOLVED_COUNTRY_CODES = {"SUN"}
+
+
+def request_json(url, *, retries=4, timeout=90):
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    api_key = os.environ.get("UNESCO_DATAHUB_API_KEY")
+    if api_key:
+        headers["Authorization"] = f"Apikey {api_key}"
+    request = urllib.request.Request(url, headers=headers)
+
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except Exception as exc:  # noqa: BLE001 - retry transient provider failures
+            if attempt == retries - 1:
+                raise RuntimeError(f"Unable to fetch JSON from {url}: {exc}") from exc
+            delay = min(5 * (attempt + 1), 20)
+            print(f"Retrying {url} after {exc} in {delay}s", file=sys.stderr)
+            time.sleep(delay)
+
+
+def read_json_cache(path, url):
+    if path and path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    payload = request_json(url)
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+    return payload
+
+
+def fetch_official_records(cache_dir):
+    records = []
+    total_count = None
+    offset = 0
+
+    while total_count is None or offset < total_count:
+        cache_path = cache_dir / f"whc001-{offset:05d}.json" if cache_dir else None
+        query = urllib.parse.urlencode({"limit": PAGE_SIZE, "offset": offset, "lang": "en"})
+        page = read_json_cache(cache_path, API_ROOT + "?" + query)
+        if not isinstance(page, dict) or not isinstance(page.get("results"), list):
+            raise ValueError(f"UNESCO DataHub returned an unexpected page at offset {offset}")
+        page_count = page.get("total_count")
+        if not isinstance(page_count, int) or page_count <= 0:
+            raise ValueError(f"UNESCO DataHub omitted a valid total_count at offset {offset}")
+        if total_count is None:
+            total_count = page_count
+        elif total_count != page_count:
+            raise ValueError(f"UNESCO DataHub total_count changed during pagination: {total_count} -> {page_count}")
+
+        page_records = page["results"]
+        if not page_records:
+            raise ValueError(f"UNESCO DataHub returned an empty page before offset {total_count}")
+        records.extend(page_records)
+        offset += len(page_records)
+        if len(page_records) < PAGE_SIZE and offset < total_count:
+            raise ValueError(f"UNESCO DataHub pagination stopped early at {offset}/{total_count}")
+
+    normalized = [normalize_api_record(record) for record in records]
+    ids = [record["id"] for record in normalized]
+    if len(normalized) != total_count:
+        raise ValueError(f"Downloaded {len(normalized)} UNESCO records, expected {total_count}")
+    if len(ids) != len(set(ids)):
+        raise ValueError("UNESCO DataHub returned duplicate id_no values")
+    return sorted(normalized, key=lambda record: int(record["id"])), total_count
+
+
+def normalize_api_record(record):
+    if isinstance(record.get("record"), dict):
+        record = record["record"].get("fields", record["record"])
+    elif isinstance(record.get("fields"), dict):
+        record = record["fields"]
+
+    raw_id = record.get("id_no")
+    if raw_id is None or not str(raw_id).strip().isdigit():
+        raise ValueError(f"UNESCO record has a missing or invalid id_no: {record!r}")
+    return {
+        "id": str(raw_id).strip(),
+        "name_en": one_line(record.get("name_en")),
+        "name_fr": one_line(record.get("name_fr")),
+        "name_es": one_line(record.get("name_es")),
+        "iso_codes": record.get("iso_codes"),
+        "geo_point_2d": record.get("geo_point_2d"),
+        "coordinates": record.get("coordinates"),
+        "components_list": record.get("components_list"),
+    }
+
+
+def one_line(value):
+    if value is None:
+        return ""
+    return " ".join(str(value).split())
+
+
+def load_iso_maps():
+    payload = json.loads(ISO_FILE.read_text(encoding="utf-8"))
+    iso2_to_iso3 = {}
+    iso3_codes = set()
+    for territory in payload.get("territories", []):
+        alpha2 = str(territory.get("isoAlpha2", "")).upper()
+        alpha3 = str(territory.get("isoAlpha3", "")).upper()
+        if alpha2 and alpha3:
+            iso2_to_iso3[alpha2] = alpha3
+        if alpha3:
+            iso3_codes.add(alpha3)
+    if not iso3_codes:
+        raise ValueError("Tripventory ISO territory catalogue is empty")
+    return iso2_to_iso3, iso3_codes
+
+
+def read_tsv(path):
+    if not path.exists():
+        return []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    data = [line for line in lines if line and not line.startswith("#")]
+    if not data:
+        return []
+    header = data[0].split("\t")
+    return [dict(zip(header, row.split("\t"))) for row in data[1:]]
+
+
+def read_properties(path):
+    result = {}
+    if not path.exists():
+        return result
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        match = re.fullmatch(r"unesco\.([0-9]+)\.name", key)
+        if match:
+            result[match.group(1)] = one_line(value)
+    return result
+
+
+def parse_list(value):
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return value
+    if isinstance(value, tuple):
+        return list(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return []
+        try:
+            decoded = json.loads(text)
+            if isinstance(decoded, list):
+                return decoded
+        except json.JSONDecodeError:
+            pass
+        return [part for part in re.split(r"[,;|]", text) if part.strip()]
+    return []
+
+
+def mirror_index(cache_dir):
+    cache_path = cache_dir / "unesco-cc-mirror.json" if cache_dir else None
+    try:
+        payload = read_json_cache(cache_path, MIRROR_URL)
+    except Exception as exc:  # noqa: BLE001 - official DataHub remains authoritative
+        print(f"Optional Unesco.cc enrichment unavailable: {exc}", file=sys.stderr)
+        return {}
+    items = payload.get("beni", []) if isinstance(payload, dict) else []
+    result = {}
+    for item in items:
+        site_id = str(item.get("id", "")).strip()
+        if site_id.isdigit():
+            result[site_id] = item
+    return result
+
+
+def country_codes(record, mirror_record, old_codes, iso2_to_iso3, valid_iso3):
+    candidates = parse_list(record.get("iso_codes"))
+    if not candidates and mirror_record:
+        candidates = parse_list(mirror_record.get("stati_iso"))
+    if not candidates and old_codes:
+        candidates = old_codes.split("|")
+
+    codes = set()
+    for candidate in candidates:
+        code = str(candidate).strip().upper()
+        if not code:
+            continue
+        for token in re.findall(r"[A-Z]{2,3}", code):
+            token = COUNTRY_ALIASES.get(token, token)
+            if token in DISSOLVED_COUNTRY_CODES:
+                continue
+            normalized = iso2_to_iso3.get(token, token)
+            if normalized in valid_iso3:
+                codes.add(normalized)
+    return sorted(codes)
+
+
+def valid_point(latitude, longitude):
+    try:
+        lat = float(latitude)
+        lon = float(longitude)
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(lat) and math.isfinite(lon)):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    return f"{lat:.5f}", f"{lon:.5f}"
+
+
+def geo_point(record):
+    point = record.get("geo_point_2d")
+    if isinstance(point, dict):
+        result = valid_point(point.get("lat"), point.get("lon"))
+        if result:
+            return result
+
+    geo = record.get("coordinates")
+    if isinstance(geo, dict):
+        geometry = geo.get("geometry", geo)
+        if isinstance(geometry, dict):
+            for longitude, latitude in flatten_coordinates(geometry.get("coordinates")):
+                result = valid_point(latitude, longitude)
+                if result:
+                    return result
+    return None
+
+
+def flatten_coordinates(value):
+    if not isinstance(value, (list, tuple)):
+        return
+    if len(value) >= 2 and all(isinstance(part, (int, float)) for part in value[:2]):
+        yield value[0], value[1]
+        return
+    for child in value:
+        yield from flatten_coordinates(child)
+
+
+def component_points(record, site_id, old_components):
+    parsed = parse_list(record.get("components_list"))
+    output = []
+    seen = set()
+
+    for index, component in enumerate(parsed, start=1):
+        if not isinstance(component, dict):
+            continue
+        point = valid_point(
+            component.get("latitude", component.get("lat")),
+            component.get("longitude", component.get("lon")),
+        )
+        if not point:
+            continue
+        component_ref = one_line(component.get("ref")) or f"{site_id}-{index:03d}"
+        if component_ref in seen:
+            continue
+        seen.add(component_ref)
+        output.append((site_id, component_ref, point[0], point[1]))
+
+    if not output:
+        for component in old_components:
+            if component.get("unesco_ref") == site_id:
+                component_ref = component.get("component_ref", "")
+                point = valid_point(component.get("latitude", ""), component.get("longitude", ""))
+                if point and component_ref and component_ref not in seen:
+                    seen.add(component_ref)
+                    output.append((site_id, component_ref, point[0], point[1]))
+    return sorted(output, key=lambda row: component_sort_key(row[1]))
+
+
+def component_sort_key(component_ref):
+    suffix = component_ref.rsplit("-", 1)[-1]
+    numeric = int(suffix) if suffix.isdigit() else 0
+    return numeric, component_ref
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cache-dir", type=Path, help="Reuse downloaded UNESCO DataHub and mirror JSON")
+    args = parser.parse_args()
+    cache_dir = args.cache_dir
+    if cache_dir:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+
+    iso2_to_iso3, valid_iso3 = load_iso_maps()
+    records, source_count = fetch_official_records(cache_dir)
+    mirror = mirror_index(cache_dir)
+
+    old_sites = {
+        row["unesco_ref"]: row
+        for row in read_tsv(OUT / "unesco-sites.tsv")
+        if row.get("unesco_ref", "").isdigit()
+    }
+    old_components = read_tsv(OUT / "unesco-components.tsv")
+    previous_names = {
+        locale: read_properties(OUT / "unesco-i18n" / f"{locale}.properties")
+        for locale in LOCALES
+    }
+
+    sites = []
+    components = []
+    locale_names = {locale: {} for locale in LOCALES}
+    for record in records:
+        site_id = record["id"]
+        previous = old_sites.get(site_id, {})
+        mirror_record = mirror.get(site_id, {})
+
+        countries = country_codes(
+            record, mirror_record, previous.get("country_codes", ""),
+            iso2_to_iso3, valid_iso3,
+        )
+        locator = geo_point(record)
+        if not locator and mirror_record:
+            locator = valid_point(mirror_record.get("latitudine"), mirror_record.get("longitudine"))
+
+        site_components = component_points(record, site_id, old_components)
+        components.extend(site_components)
+
+        sites.append({
+            "unesco_ref": site_id,
+            "wikidata_id": previous.get("wikidata_id", ""),
+            "latitude": locator[0] if locator else "",
+            "longitude": locator[1] if locator else "",
+            "country_codes": "|".join(countries),
+            "city_geonames_id": previous.get("city_geonames_id", ""),
+            "component_count": str(len(site_components)),
+        })
+
+        old_english = previous_names["en"].get(site_id, "")
+        english = record.get("name_en") or mirror_record.get("nome_ufficiale") or old_english
+        if not english:
+            english = f"UNESCO World Heritage Site (ID {site_id})"
+        english = one_line(english)
+
+        source_labels = {
+            "fr": record.get("name_fr"),
+            "es": record.get("name_es"),
+            "it": mirror_record.get("nome_italiano", ""),
+        }
+        for locale in LOCALES:
+            old_value = previous_names[locale].get(site_id, "")
+            old_is_translation = bool(old_value and old_value != old_english)
+            if locale == "en":
+                label = english
+            elif old_is_translation:
+                label = old_value
+            else:
+                label = source_labels.get(locale) or english
+            locale_names[locale][site_id] = one_line(label) or english
+
+    refs = {row["unesco_ref"] for row in sites}
+    if len(refs) != source_count:
+        raise ValueError(f"Generated {len(refs)} unique site IDs, expected {source_count}")
+    if len(components) != len({row[1] for row in components}):
+        raise ValueError("Component references are not globally unique; refusing to write an ambiguous manifest")
+    if any(row[0] not in refs for row in components):
+        raise ValueError("Component references include an unknown UNESCO property")
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "unesco-i18n").mkdir(exist_ok=True)
+    site_header = (
+        "unesco_ref", "wikidata_id", "latitude", "longitude",
+        "country_codes", "city_geonames_id", "component_count",
+    )
+    site_lines = [
+        "# UNESCO World Heritage List generated from UNESCO DataHub dataset whc001. Do not hand-edit.",
+        "# UNESCO DataHub CC BY-SA 4.0; Wikidata and Unesco.cc are enrichment sources only.",
+        "\t".join(site_header),
+    ]
+    for row in sorted(sites, key=lambda item: int(item["unesco_ref"])):
+        site_lines.append("\t".join(row[column] for column in site_header))
+    (OUT / "unesco-sites.tsv").write_text("\n".join(site_lines) + "\n", encoding="utf-8")
+
+    component_lines = [
+        "# UNESCO component points from whc001; Wikidata points are retained only as a fallback.",
+        "unesco_ref\tcomponent_ref\tlatitude\tlongitude",
+    ]
+    component_lines.extend("\t".join(row) for row in sorted(
+        components, key=lambda item: (int(item[0]), component_sort_key(item[1]))
+    ))
+    (OUT / "unesco-components.tsv").write_text("\n".join(component_lines) + "\n", encoding="utf-8")
+
+    for locale in LOCALES:
+        output = [
+            f"unesco.{site_id}.name={locale_names[locale][site_id].replace(chr(92), chr(92) * 2)}"
+            for site_id in sorted(refs, key=int)
+        ]
+        (OUT / "unesco-i18n" / f"{locale}.properties").write_text(
+            "\n".join(output) + "\n", encoding="utf-8"
+        )
+
+    source_metadata = [
+        "dataset_id=whc001",
+        "dataset_name=World Heritage List",
+        "publisher=UNESCO",
+        "source_url=https://data.unesco.org/explore/assets/whc001/",
+        "license=CC BY-SA 4.0",
+        "attribution=UNESCO World Heritage Centre via UNESCO DataHub",
+        "enrichment_sources=Wikidata CC0; Unesco.cc CC BY-SA 4.0 (fallback fields only)",
+        f"record_count={source_count}",
+    ]
+    (OUT / "unesco-source.properties").write_text(
+        "\n".join(source_metadata) + "\n", encoding="utf-8"
+    )
+
+    missing_points = sum(not row["latitude"] for row in sites)
+    missing_countries = sum(not row["country_codes"] for row in sites)
+    transboundary = sum("|" in row["country_codes"] for row in sites)
+    missing_wikidata = sum(not row["wikidata_id"] for row in sites)
+    print(
+        f"official_properties={len(sites)} components={len(components)} "
+        f"transboundary={transboundary} no_coordinates={missing_points} "
+        f"no_country={missing_countries} no_wikidata_mapping={missing_wikidata} "
+        f"mirror_records={len(mirror)}"
+    )
+
+
+if __name__ == "__main__":
+    main()
