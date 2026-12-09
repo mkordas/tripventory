@@ -18,7 +18,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "aconcagua": {
       "coordinates": {
@@ -35,7 +37,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "6961",
+      "elevationSemantics": "UNREVIEWED"
     },
     "acropolis": {
       "coordinates": {
@@ -52,7 +56,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "ajanta-caves": {
       "coordinates": {
@@ -69,7 +75,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "alcatraz": {
       "coordinates": {
@@ -86,7 +94,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "alhambra": {
       "coordinates": {
@@ -103,7 +113,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "amber-fort": {
       "coordinates": {
@@ -120,7 +132,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "amboseli": {
       "coordinates": {
@@ -137,7 +151,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "angel-falls": {
       "coordinates": {
@@ -154,7 +170,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "angkor-wat": {
       "coordinates": {
@@ -171,7 +189,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "annapurna": {
       "coordinates": {
@@ -188,7 +208,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "8091",
+      "elevationSemantics": "UNREVIEWED"
     },
     "antarctic-polar-desert": {
       "coordinates": {
@@ -205,7 +227,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "arabian-rub-al-khali": {
       "coordinates": {
@@ -222,7 +246,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "arches": {
       "coordinates": {
@@ -239,7 +265,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "atacama": {
       "coordinates": {
@@ -256,7 +284,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2400",
+      "elevationSemantics": "UNREVIEWED"
     },
     "auschwitz-birkenau": {
       "coordinates": {
@@ -273,7 +303,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "azores-sao-miguel": {
       "coordinates": {
@@ -290,7 +322,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "bagan-temples": {
       "coordinates": {
@@ -307,7 +341,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "bali": {
       "coordinates": {
@@ -324,7 +360,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "ban-gioc": {
       "coordinates": {
@@ -341,7 +379,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "banff": {
       "coordinates": {
@@ -358,7 +398,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "belem-tower": {
       "coordinates": {
@@ -375,7 +417,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "ben-nevis": {
       "coordinates": {
@@ -392,7 +436,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "1345",
+      "elevationSemantics": "UNREVIEWED"
     },
     "bialowieza": {
       "coordinates": {
@@ -409,7 +455,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "big-ben": {
       "coordinates": {
@@ -426,7 +474,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "blue-grotto": {
       "coordinates": {
@@ -443,7 +493,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "blue-mosque": {
       "coordinates": {
@@ -460,7 +512,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "blue-nile-falls": {
       "coordinates": {
@@ -477,7 +531,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "bora-bora": {
       "coordinates": {
@@ -494,7 +550,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "borneo": {
       "coordinates": {
@@ -511,7 +569,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "borobudur": {
       "coordinates": {
@@ -528,7 +588,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "brandenburg-gate": {
       "coordinates": {
@@ -545,7 +607,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "buda-castle": {
       "coordinates": {
@@ -562,7 +626,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "bund-shanghai": {
       "coordinates": {
@@ -579,7 +645,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "burj-khalifa": {
       "coordinates": {
@@ -596,7 +664,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "bwindi": {
       "coordinates": {
@@ -613,7 +683,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "1500",
+      "elevationSemantics": "UNREVIEWED"
     },
     "cappadocia-fairy-chimneys": {
       "coordinates": {
@@ -630,7 +702,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "carlsbad-caverns": {
       "coordinates": {
@@ -647,7 +721,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "cartagena-old-town": {
       "coordinates": {
@@ -664,7 +740,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "carthage": {
       "coordinates": {
@@ -681,7 +759,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "cave-of-crystals": {
       "coordinates": {
@@ -698,7 +778,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "charles-bridge": {
       "coordinates": {
@@ -715,7 +797,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "chichen-itza": {
       "coordinates": {
@@ -732,7 +816,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "chitwan": {
       "coordinates": {
@@ -749,7 +835,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "cho-oyu": {
       "coordinates": {
@@ -766,7 +854,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "8188",
+      "elevationSemantics": "UNREVIEWED"
     },
     "chobe": {
       "coordinates": {
@@ -783,7 +873,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "christ-the-redeemer": {
       "coordinates": {
@@ -800,7 +892,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "710",
+      "elevationSemantics": "UNREVIEWED"
     },
     "cn-tower": {
       "coordinates": {
@@ -817,7 +911,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "cologne-cathedral": {
       "coordinates": {
@@ -834,7 +930,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "colosseum": {
       "coordinates": {
@@ -851,7 +949,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "corsica": {
       "coordinates": {
@@ -868,7 +968,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "cotopaxi": {
       "coordinates": {
@@ -885,7 +987,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "5897",
+      "elevationSemantics": "UNREVIEWED"
     },
     "crete": {
       "coordinates": {
@@ -902,7 +1006,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "cuba": {
       "coordinates": {
@@ -919,7 +1025,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "cyprus": {
       "coordinates": {
@@ -936,7 +1044,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "dachstein-ice-cave": {
       "coordinates": {
@@ -953,7 +1063,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "danakil": {
       "coordinates": {
@@ -970,7 +1082,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "-125",
+      "elevationSemantics": "UNREVIEWED"
     },
     "dead-sea": {
       "coordinates": {
@@ -987,7 +1101,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "-430",
+      "elevationSemantics": "UNREVIEWED"
     },
     "death-valley": {
       "coordinates": {
@@ -1052,7 +1168,9 @@
           },
           "note": "The NPS page identifies the event location as Badwater Basin at these coordinates; NPS states Badwater Basin is 282 ft (86 m) below sea level and the lowest point in North America. The catalogue's -86 m elevation therefore corresponds to Badwater Basin, while the catalogue coordinate is near the Furnace Creek/NOAA station area about 27.35 km away. Likely point/elevation semantic mismatch; do not silently alter either value."
         }
-      ]
+      ],
+      "elevationMeters": "-86",
+      "elevationSemantics": "FEATURE_MINIMUM_CANDIDATE"
     },
     "denali": {
       "coordinates": {
@@ -1088,7 +1206,9 @@
         "matchedAt": "2026-12-09",
         "matchedBy": "automated-audit: USGS GNIS record comparison",
         "reviewNote": "GNIS feature ID 1414314 lists the summit high-point coordinate 63.0692281, -151.0069913. Rounded to four decimal places this is exactly the catalogue point 63.0692, -151.0070; the great-circle difference is about 3.2 m, within the explicit 10 m tolerance. GNIS states summit coordinates represent the highest point and all GNIS coordinates use NAD83. The GNIS record currently displays Mount McKinley as its name and also documents Denali as a prior official designation; Tripventory keeps the Denali label pending a separate product naming decision. This is a source match, not final human reviewer approval."
-      }
+      },
+      "elevationMeters": "6190",
+      "elevationSemantics": "UNREVIEWED"
     },
     "denali-national-park": {
       "coordinates": {
@@ -1105,7 +1225,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "detian-falls": {
       "coordinates": {
@@ -1122,7 +1244,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "doges-palace": {
       "coordinates": {
@@ -1139,7 +1263,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "dubrovnik-old-town": {
       "coordinates": {
@@ -1156,7 +1282,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "duomo-florence": {
       "coordinates": {
@@ -1173,7 +1301,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "easter-island": {
       "coordinates": {
@@ -1190,7 +1320,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "easter-island-moai": {
       "coordinates": {
@@ -1207,7 +1339,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "eiffel-tower": {
       "coordinates": {
@@ -1224,7 +1358,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "eiger": {
       "coordinates": {
@@ -1241,7 +1377,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3967",
+      "elevationSemantics": "UNREVIEWED"
     },
     "eisriesenwelt": {
       "coordinates": {
@@ -1258,7 +1396,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "elbrus": {
       "coordinates": {
@@ -1275,7 +1415,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "5642",
+      "elevationSemantics": "UNREVIEWED"
     },
     "ephesus": {
       "coordinates": {
@@ -1292,7 +1434,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "etosha": {
       "coordinates": {
@@ -1309,7 +1453,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "everest": {
       "coordinates": {
@@ -1326,7 +1472,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "8849",
+      "elevationSemantics": "UNREVIEWED"
     },
     "everglades": {
       "coordinates": {
@@ -1343,7 +1491,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "eyjafjallajokull": {
       "coordinates": {
@@ -1360,7 +1510,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "1651",
+      "elevationSemantics": "UNREVIEWED"
     },
     "faroe-islands": {
       "coordinates": {
@@ -1377,7 +1529,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "fatehpur-sikri": {
       "coordinates": {
@@ -1394,7 +1548,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "fiji-viti-levu": {
       "coordinates": {
@@ -1411,7 +1567,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "fingal-cave": {
       "coordinates": {
@@ -1428,7 +1586,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "fiordland": {
       "coordinates": {
@@ -1445,7 +1605,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "fitz-roy": {
       "coordinates": {
@@ -1462,7 +1624,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3405",
+      "elevationSemantics": "UNREVIEWED"
     },
     "forbidden-city": {
       "coordinates": {
@@ -1479,7 +1643,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "fuji": {
       "coordinates": {
@@ -1496,7 +1662,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3776",
+      "elevationSemantics": "UNREVIEWED"
     },
     "fushimi-inari": {
       "coordinates": {
@@ -1513,7 +1681,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "galapagos-santa-cruz": {
       "coordinates": {
@@ -1530,7 +1700,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "gardens-by-the-bay": {
       "coordinates": {
@@ -1547,7 +1719,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "gerlach": {
       "coordinates": {
@@ -1564,7 +1738,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2655",
+      "elevationSemantics": "UNREVIEWED"
     },
     "glacier-national-park": {
       "coordinates": {
@@ -1581,7 +1757,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "gobi": {
       "coordinates": {
@@ -1598,7 +1776,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "gocta": {
       "coordinates": {
@@ -1615,7 +1795,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "golden-gate-bridge": {
       "coordinates": {
@@ -1632,7 +1814,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "golden-temple-amritsar": {
       "coordinates": {
@@ -1649,7 +1833,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "gotland": {
       "coordinates": {
@@ -1666,7 +1852,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "grand-canyon": {
       "coordinates": {
@@ -1683,7 +1871,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "grand-palace-bangkok": {
       "coordinates": {
@@ -1700,7 +1890,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "great-barrier-reef": {
       "coordinates": {
@@ -1717,7 +1909,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "great-mosque-djenne": {
       "coordinates": {
@@ -1734,7 +1928,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "great-victoria-desert": {
       "coordinates": {
@@ -1751,7 +1947,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "great-wall": {
       "coordinates": {
@@ -1768,7 +1966,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "greenland": {
       "coordinates": {
@@ -1785,7 +1985,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "grossglockner": {
       "coordinates": {
@@ -1802,7 +2004,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3798",
+      "elevationSemantics": "UNREVIEWED"
     },
     "gullfoss": {
       "coordinates": {
@@ -1819,7 +2023,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "gyeongbokgung": {
       "coordinates": {
@@ -1836,7 +2042,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "ha-long-bay": {
       "coordinates": {
@@ -1853,7 +2061,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "hagia-sophia": {
       "coordinates": {
@@ -1870,7 +2080,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "hassan-ii-mosque": {
       "coordinates": {
@@ -1887,7 +2099,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "hawaii-big-island": {
       "coordinates": {
@@ -1904,7 +2118,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "hekla": {
       "coordinates": {
@@ -1921,7 +2137,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "1491",
+      "elevationSemantics": "UNREVIEWED"
     },
     "hermitage-winter-palace": {
       "coordinates": {
@@ -1938,7 +2156,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "himeji-castle": {
       "coordinates": {
@@ -1955,7 +2175,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "hobbiton": {
       "coordinates": {
@@ -1972,7 +2194,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "hokkaido": {
       "coordinates": {
@@ -1989,7 +2213,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "hollywood-sign": {
       "coordinates": {
@@ -2006,7 +2232,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "huayna-picchu": {
       "coordinates": {
@@ -2023,7 +2251,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2720",
+      "elevationSemantics": "UNREVIEWED"
     },
     "hungarian-parliament": {
       "coordinates": {
@@ -2040,7 +2270,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "iceland": {
       "coordinates": {
@@ -2057,7 +2289,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "iguazu-falls": {
       "coordinates": {
@@ -2075,7 +2309,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "itsukushima-shrine": {
       "coordinates": {
@@ -2092,7 +2328,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "jamaica": {
       "coordinates": {
@@ -2109,7 +2347,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "jasper": {
       "coordinates": {
@@ -2126,7 +2366,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "jeju": {
       "coordinates": {
@@ -2143,7 +2385,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "jemaa-el-fnaa": {
       "coordinates": {
@@ -2160,7 +2404,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "jim-corbett": {
       "coordinates": {
@@ -2177,7 +2423,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "jog-falls": {
       "coordinates": {
@@ -2194,7 +2442,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "jungfrau": {
       "coordinates": {
@@ -2211,7 +2461,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "4158",
+      "elevationSemantics": "UNREVIEWED"
     },
     "k2": {
       "coordinates": {
@@ -2228,7 +2480,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "8611",
+      "elevationSemantics": "UNREVIEWED"
     },
     "kaieteur-falls": {
       "coordinates": {
@@ -2245,7 +2499,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "kakadu": {
       "coordinates": {
@@ -2262,7 +2518,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "kalahari": {
       "coordinates": {
@@ -2279,7 +2537,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "kangchenjunga": {
       "coordinates": {
@@ -2296,7 +2556,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "8586",
+      "elevationSemantics": "UNREVIEWED"
     },
     "karnak-luxor": {
       "coordinates": {
@@ -2313,7 +2575,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "kilauea": {
       "coordinates": {
@@ -2330,7 +2594,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "1247",
+      "elevationSemantics": "UNREVIEWED"
     },
     "kilimanjaro": {
       "coordinates": {
@@ -2347,7 +2613,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "5895",
+      "elevationSemantics": "UNREVIEWED"
     },
     "kinkaku-ji": {
       "coordinates": {
@@ -2364,7 +2632,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "koh-phi-phi": {
       "coordinates": {
@@ -2381,7 +2651,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "komodo": {
       "coordinates": {
@@ -2398,7 +2670,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "krakatoa": {
       "coordinates": {
@@ -2415,7 +2689,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "813",
+      "elevationSemantics": "UNREVIEWED"
     },
     "kremlin-red-square": {
       "coordinates": {
@@ -2432,7 +2708,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "krka-falls": {
       "coordinates": {
@@ -2449,7 +2727,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "kruger": {
       "coordinates": {
@@ -2466,7 +2746,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "kuang-si": {
       "coordinates": {
@@ -2483,7 +2765,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "lake-titicaca": {
       "coordinates": {
@@ -2500,7 +2784,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3812",
+      "elevationSemantics": "UNREVIEWED"
     },
     "lalibela": {
       "coordinates": {
@@ -2517,7 +2803,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "leaning-tower-pisa": {
       "coordinates": {
@@ -2534,7 +2822,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "lhotse": {
       "coordinates": {
@@ -2551,7 +2841,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "8516",
+      "elevationSemantics": "UNREVIEWED"
     },
     "lincoln-memorial": {
       "coordinates": {
@@ -2568,7 +2860,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "lofoten": {
       "coordinates": {
@@ -2585,7 +2879,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "louvre": {
       "coordinates": {
@@ -2602,7 +2898,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "machu-picchu": {
       "coordinates": {
@@ -2619,7 +2917,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2430",
+      "elevationSemantics": "UNREVIEWED"
     },
     "madagascar": {
       "coordinates": {
@@ -2636,7 +2936,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "madeira": {
       "coordinates": {
@@ -2653,7 +2955,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "makalu": {
       "coordinates": {
@@ -2670,7 +2974,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "8485",
+      "elevationSemantics": "UNREVIEWED"
     },
     "maldives-male-atoll": {
       "coordinates": {
@@ -2687,7 +2993,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "mallorca": {
       "coordinates": {
@@ -2704,7 +3012,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "malta": {
       "coordinates": {
@@ -2721,7 +3031,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "mammoth-cave": {
       "coordinates": {
@@ -2738,7 +3050,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "manaslu": {
       "coordinates": {
@@ -2755,7 +3069,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "8163",
+      "elevationSemantics": "UNREVIEWED"
     },
     "marina-bay-sands": {
       "coordinates": {
@@ -2772,7 +3088,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "masada": {
       "coordinates": {
@@ -2789,7 +3107,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "masai-mara": {
       "coordinates": {
@@ -2806,7 +3126,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "1500",
+      "elevationSemantics": "UNREVIEWED"
     },
     "matterhorn": {
       "coordinates": {
@@ -2824,7 +3146,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "4478",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mauna-kea": {
       "coordinates": {
@@ -2860,7 +3184,9 @@
         "matchedAt": "2026-12-09",
         "matchedBy": "automated-audit: USGS GNIS record comparison",
         "reviewNote": "GNIS feature ID 366215 identifies Mauna Kea as a summit and lists the high-point coordinate 19.8206065, -155.4681155. Rounded to four decimal places this is exactly the catalogue point 19.8206, -155.4681; the great-circle difference is about 1.8 m, within the explicit 10 m tolerance. GNIS states summit coordinates represent the highest point and all GNIS coordinates use NAD83. The GNIS description notes Mauna Kea has a summit platform with multiple cinder cones rather than a single sharply defined peak; the app's SUMMIT point role therefore denotes the GNIS high point."
-      }
+      },
+      "elevationMeters": "4207",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mauritius": {
       "coordinates": {
@@ -2877,7 +3203,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "meteora": {
       "coordinates": {
@@ -2894,7 +3222,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "mezquita-cordoba": {
       "coordinates": {
@@ -2911,7 +3241,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "milford-sound": {
       "coordinates": {
@@ -2928,7 +3260,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "mojave": {
       "coordinates": {
@@ -2945,7 +3279,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "mont-blanc": {
       "coordinates": {
@@ -2962,7 +3298,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "4806",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mont-saint-michel": {
       "coordinates": {
@@ -2979,7 +3317,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "mount-ararat": {
       "coordinates": {
@@ -2996,7 +3336,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "5137",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-bromo": {
       "coordinates": {
@@ -3013,7 +3355,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2329",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-cook": {
       "coordinates": {
@@ -3030,7 +3374,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3724",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-damavand": {
       "coordinates": {
@@ -3047,7 +3393,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "5610",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-erebus": {
       "coordinates": {
@@ -3064,7 +3412,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3794",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-etna": {
       "coordinates": {
@@ -3081,7 +3431,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3357",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-kenya": {
       "coordinates": {
@@ -3098,7 +3450,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "5199",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-kosciuszko": {
       "coordinates": {
@@ -3115,7 +3469,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2228",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-olympus": {
       "coordinates": {
@@ -3132,7 +3488,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2918",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-roraima": {
       "coordinates": {
@@ -3149,7 +3507,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2810",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-rushmore": {
       "coordinates": {
@@ -3166,7 +3526,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "mount-sinai": {
       "coordinates": {
@@ -3183,7 +3545,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2285",
+      "elevationSemantics": "UNREVIEWED"
     },
     "mount-st-helens": {
       "coordinates": {
@@ -3224,7 +3588,9 @@
             "shareAlike": false
           }
         }
-      ]
+      ],
+      "elevationMeters": "2549",
+      "elevationSemantics": "UNREVIEWED"
     },
     "namib": {
       "coordinates": {
@@ -3241,7 +3607,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "nanga-parbat": {
       "coordinates": {
@@ -3258,7 +3626,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "8126",
+      "elevationSemantics": "UNREVIEWED"
     },
     "nazca-lines": {
       "coordinates": {
@@ -3275,7 +3645,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "neuschwanstein": {
       "coordinates": {
@@ -3292,7 +3664,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "newfoundland": {
       "coordinates": {
@@ -3309,7 +3683,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "ngorongoro": {
       "coordinates": {
@@ -3326,7 +3702,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "niagara-falls": {
       "coordinates": {
@@ -3343,7 +3721,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "notre-dame-paris": {
       "coordinates": {
@@ -3360,7 +3740,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "oahu": {
       "coordinates": {
@@ -3377,7 +3759,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "okavango-delta": {
       "coordinates": {
@@ -3394,7 +3778,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "930",
+      "elevationSemantics": "UNREVIEWED"
     },
     "okinawa": {
       "coordinates": {
@@ -3411,7 +3797,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "palawan": {
       "coordinates": {
@@ -3428,7 +3816,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "park-guell": {
       "coordinates": {
@@ -3445,7 +3835,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "pena-palace": {
       "coordinates": {
@@ -3462,7 +3854,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "persepolis": {
       "coordinates": {
@@ -3479,7 +3873,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "petra": {
       "coordinates": {
@@ -3496,7 +3892,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "petronas-towers": {
       "coordinates": {
@@ -3513,7 +3911,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "phuket": {
       "coordinates": {
@@ -3530,7 +3930,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "plitvice-lakes": {
       "coordinates": {
@@ -3547,7 +3949,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "pompeii": {
       "coordinates": {
@@ -3564,7 +3968,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "popocatepetl": {
       "coordinates": {
@@ -3581,7 +3987,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "5393",
+      "elevationSemantics": "UNREVIEWED"
     },
     "postojna": {
       "coordinates": {
@@ -3598,7 +4006,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "potala-palace": {
       "coordinates": {
@@ -3615,7 +4025,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "prague-castle": {
       "coordinates": {
@@ -3632,7 +4044,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "prambanan": {
       "coordinates": {
@@ -3649,7 +4063,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "puncak-jaya": {
       "coordinates": {
@@ -3666,7 +4082,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "4884",
+      "elevationSemantics": "UNREVIEWED"
     },
     "pyramids-giza": {
       "coordinates": {
@@ -3683,7 +4101,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "pyramids-of-meroe": {
       "coordinates": {
@@ -3700,7 +4120,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "ranthambore": {
       "coordinates": {
@@ -3717,7 +4139,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "reed-flute-cave": {
       "coordinates": {
@@ -3734,7 +4158,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "registan-samarkand": {
       "coordinates": {
@@ -3751,7 +4177,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "rhine-falls": {
       "coordinates": {
@@ -3768,7 +4196,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "robben-island": {
       "coordinates": {
@@ -3785,7 +4215,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "rugen": {
       "coordinates": {
@@ -3802,7 +4234,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "rysy": {
       "coordinates": {
@@ -3819,7 +4253,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2503",
+      "elevationSemantics": "UNREVIEWED"
     },
     "sagarmatha": {
       "coordinates": {
@@ -3836,7 +4272,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3440",
+      "elevationSemantics": "UNREVIEWED"
     },
     "sagrada-familia": {
       "coordinates": {
@@ -3853,7 +4291,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "sahara": {
       "coordinates": {
@@ -3870,7 +4310,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "saint-lucia": {
       "coordinates": {
@@ -3887,7 +4329,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "salar-de-uyuni": {
       "coordinates": {
@@ -3904,7 +4348,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "santorini": {
       "coordinates": {
@@ -3921,7 +4367,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "santorini-oia": {
       "coordinates": {
@@ -3938,7 +4386,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "sardinia": {
       "coordinates": {
@@ -3955,7 +4405,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "schonbrunn": {
       "coordinates": {
@@ -3972,7 +4424,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "senso-ji": {
       "coordinates": {
@@ -3989,7 +4443,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "serengeti": {
       "coordinates": {
@@ -4006,7 +4462,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "seychelles-la-digue": {
       "coordinates": {
@@ -4023,7 +4481,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "sheikh-zayed-mosque": {
       "coordinates": {
@@ -4040,7 +4500,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "shwedagon-pagoda": {
       "coordinates": {
@@ -4057,7 +4519,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "sicily": {
       "coordinates": {
@@ -4074,7 +4538,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "sigiriya": {
       "coordinates": {
@@ -4091,7 +4557,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "370",
+      "elevationSemantics": "UNREVIEWED"
     },
     "skocjan-caves": {
       "coordinates": {
@@ -4108,7 +4576,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "skogafoss": {
       "coordinates": {
@@ -4125,7 +4595,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "skye": {
       "coordinates": {
@@ -4142,7 +4614,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "son-doong": {
       "coordinates": {
@@ -4159,7 +4633,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "sonoran": {
       "coordinates": {
@@ -4176,7 +4652,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "sossusvlei": {
       "coordinates": {
@@ -4193,7 +4671,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "south-island-nz": {
       "coordinates": {
@@ -4210,7 +4690,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "space-needle": {
       "coordinates": {
@@ -4227,7 +4709,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "sri-lanka": {
       "coordinates": {
@@ -4244,7 +4728,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "st-peters-basilica": {
       "coordinates": {
@@ -4261,7 +4747,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "statue-of-liberty": {
       "coordinates": {
@@ -4278,7 +4766,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "stonehenge": {
       "coordinates": {
@@ -4295,7 +4785,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "stromboli": {
       "coordinates": {
@@ -4312,7 +4804,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "924",
+      "elevationSemantics": "UNREVIEWED"
     },
     "sugarloaf-mountain": {
       "coordinates": {
@@ -4329,7 +4823,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "396",
+      "elevationSemantics": "UNREVIEWED"
     },
     "sutherland-falls": {
       "coordinates": {
@@ -4346,7 +4842,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "svalbard": {
       "coordinates": {
@@ -4363,7 +4861,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "swiss-national-park": {
       "coordinates": {
@@ -4380,7 +4880,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "sydney-harbour-bridge": {
       "coordinates": {
@@ -4397,7 +4899,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "sydney-opera-house": {
       "coordinates": {
@@ -4414,7 +4918,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "table-mountain": {
       "coordinates": {
@@ -4431,7 +4937,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "1086",
+      "elevationSemantics": "UNREVIEWED"
     },
     "tahiti": {
       "coordinates": {
@@ -4448,7 +4956,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "taj-mahal": {
       "coordinates": {
@@ -4465,7 +4975,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "taklamakan": {
       "coordinates": {
@@ -4482,7 +4994,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "tasmania": {
       "coordinates": {
@@ -4499,7 +5013,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "tatra": {
       "coordinates": {
@@ -4516,7 +5032,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "teide": {
       "coordinates": {
@@ -4533,7 +5051,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3715",
+      "elevationSemantics": "UNREVIEWED"
     },
     "tenerife": {
       "coordinates": {
@@ -4550,7 +5070,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "teotihuacan": {
       "coordinates": {
@@ -4567,7 +5089,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "terracotta-army": {
       "coordinates": {
@@ -4584,7 +5108,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "thar": {
       "coordinates": {
@@ -4601,7 +5127,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "tierra-del-fuego": {
       "coordinates": {
@@ -4618,7 +5146,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "tiger-nest-monastery": {
       "coordinates": {
@@ -4635,7 +5165,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3120",
+      "elevationSemantics": "UNREVIEWED"
     },
     "tikal": {
       "coordinates": {
@@ -4652,7 +5184,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "times-square": {
       "coordinates": {
@@ -4669,7 +5203,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "tonga-tongatapu": {
       "coordinates": {
@@ -4686,7 +5222,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "tongariro": {
       "coordinates": {
@@ -4703,7 +5241,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "1978",
+      "elevationSemantics": "UNREVIEWED"
     },
     "torres-del-paine": {
       "coordinates": {
@@ -4720,7 +5260,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "tower-of-london": {
       "coordinates": {
@@ -4737,7 +5279,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "trevi-fountain": {
       "coordinates": {
@@ -4754,7 +5298,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "triglav": {
       "coordinates": {
@@ -4771,7 +5317,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "uluru": {
       "coordinates": {
@@ -4788,7 +5336,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "863",
+      "elevationSemantics": "UNREVIEWED"
     },
     "valley-of-the-kings": {
       "coordinates": {
@@ -4805,7 +5355,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "varanasi-ghats": {
       "coordinates": {
@@ -4822,7 +5374,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "vatnajokull": {
       "coordinates": {
@@ -4839,7 +5393,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2110",
+      "elevationSemantics": "UNREVIEWED"
     },
     "versailles": {
       "coordinates": {
@@ -4856,7 +5412,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "vesuvius": {
       "coordinates": {
@@ -4873,7 +5431,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "1281",
+      "elevationSemantics": "UNREVIEWED"
     },
     "victoria-falls": {
       "coordinates": {
@@ -4891,7 +5451,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "vinson-massif": {
       "coordinates": {
@@ -4908,7 +5470,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "4892",
+      "elevationSemantics": "UNREVIEWED"
     },
     "virunga": {
       "coordinates": {
@@ -4925,7 +5489,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "3000",
+      "elevationSemantics": "UNREVIEWED"
     },
     "wadi-rum": {
       "coordinates": {
@@ -4942,7 +5508,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "wahiba-sands": {
       "coordinates": {
@@ -4959,7 +5527,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "waitomo": {
       "coordinates": {
@@ -4976,7 +5546,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "wat-arun": {
       "coordinates": {
@@ -4993,7 +5565,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "wawel-castle": {
       "coordinates": {
@@ -5010,7 +5584,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "western-wall-jerusalem": {
       "coordinates": {
@@ -5027,7 +5603,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "white-desert": {
       "coordinates": {
@@ -5044,7 +5622,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "white-house": {
       "coordinates": {
@@ -5061,7 +5641,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "wieliczka-salt-mine": {
       "coordinates": {
@@ -5078,7 +5660,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "yellowstone": {
       "coordinates": {
@@ -5095,7 +5679,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "2357",
+      "elevationSemantics": "UNREVIEWED"
     },
     "yosemite": {
       "coordinates": {
@@ -5112,7 +5698,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": "1200",
+      "elevationSemantics": "UNREVIEWED"
     },
     "yosemite-falls": {
       "coordinates": {
@@ -5153,7 +5741,9 @@
             "shareAlike": false
           }
         }
-      ]
+      ],
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "zanzibar": {
       "coordinates": {
@@ -5170,7 +5760,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     },
     "zion": {
       "coordinates": {
@@ -5187,7 +5779,9 @@
         "verifiedAt": null,
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      }
+      },
+      "elevationMeters": null,
+      "elevationSemantics": null
     }
   }
 }
