@@ -118,6 +118,18 @@ def validate_source(slug: str, verification: dict[str, object], errors: list[str
         fail(errors, f"{slug}: source.retrievedAt must be YYYY-MM-DD")
     if source.get("derivation") not in ALLOWED_DERIVATIONS:
         fail(errors, f"{slug}: unsupported source.derivation {source.get('derivation')!r}")
+    license_info = source.get("license")
+    if not isinstance(license_info, dict):
+        fail(errors, f"{slug}: VERIFIED source must document its data licence")
+    else:
+        for field in ("name", "url", "attribution"):
+            if not isinstance(license_info.get(field), str) or not license_info[field].strip():
+                fail(errors, f"{slug}: source.license is missing non-empty {field}")
+        license_url = urlparse(str(license_info.get("url", "")))
+        if license_url.scheme != "https" or not license_url.netloc:
+            fail(errors, f"{slug}: source.license.url must be an absolute HTTPS URL")
+        if not isinstance(license_info.get("shareAlike"), bool):
+            fail(errors, f"{slug}: source.license.shareAlike must be an explicit boolean")
     source_coordinates = source.get("coordinates")
     if source_coordinates is not None:
         if not isinstance(source_coordinates, dict) or not valid_coordinate_pair(
