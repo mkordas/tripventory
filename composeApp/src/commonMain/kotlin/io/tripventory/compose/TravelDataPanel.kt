@@ -45,6 +45,7 @@ import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -205,7 +206,10 @@ private fun VisitHistoryCard(
     }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<VisitTimelineEntryDto?>(null) }
+    var justDeleted by remember { mutableStateOf<VisitTimelineEntryDto?>(null) }
     LaunchedEffect(strings.language.code) { message = null }
+    LaunchedEffect(justDeleted) { if (justDeleted != null) { delay(8_000); justDeleted = null } }
 
     suspend fun refreshTimeline() {
         runCatching { api.listVisitTimeline() }.onSuccess {
@@ -304,6 +308,15 @@ private fun VisitHistoryCard(
             ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
             Text(strings.text(UiText.VISITS_COUNT, timeline.count { it.eventType == "VISIT" }), fontWeight = FontWeight.SemiBold)
+            justDeleted?.let { gone ->
+                VisitUndoRow(strings, gone.placeName) {
+                    scope.launch {
+                        runCatching { api.restoreActivity(gone.activityId) }
+                            .onSuccess { justDeleted = null; message = strings.text(UiTextVisitEdit.RESTORED); refreshTimeline() }
+                            .onFailure { justDeleted = null; message = strings.text(UiTextVisitEdit.RESTORE_FAILED) }
+                    }
+                }
+            }
             timeline.take(50).forEach { entry ->
                 val startsOn = entry.startsOn
                 val endsOn = entry.endsOn
@@ -335,8 +348,28 @@ private fun VisitHistoryCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                val episodeId = VisitEditLogic.episodeId(entry)
+                if (episodeId != null && VisitEditLogic.isEditable(entry)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { editing = entry }, modifier = Modifier.testTag("visit-edit-${entry.id}")) { Text(strings.text(UiText.EDIT)) }
+                    TextButton(
+                        onClick = {
+                            scope.launch {
+                                runCatching { api.deleteVisit(episodeId) }
+                                    .onSuccess { justDeleted = entry; message = null; refreshTimeline() }
+                                    .onFailure { message = strings.text(UiTextVisitEdit.DELETE_FAILED) }
+                            }
+                        },
+                        modifier = Modifier.testTag("visit-delete-${entry.id}")
+                    ) { Text(strings.text(UiTextVisitEdit.DELETE)) }
+                }
             }
         }
+    }
+    editing?.let { target ->
+        VisitEditSheet(api, target, onDismiss = { editing = null }, onSaved = {
+            editing = null; message = strings.text(UiTextVisitEdit.SAVED)
+            scope.launch { refreshTimeline() }
+        })
     }
 }
 

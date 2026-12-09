@@ -136,6 +136,54 @@ class KtorTravelDataApiTest {
         }
     }
 
+    @Test
+    fun `updateVisit patches with the row version and a 409 surfaces as a stale conflict`() = runBlocking {
+        var method = ""
+        var path = ""
+        var body = ""
+        val ok = MockEngine { request ->
+            method = request.method.value; path = request.url.encodedPath
+            body = (request.body as io.ktor.http.content.TextContent).text
+            respond(
+                """{"id":"v1","activityId":"a1","geoEntityId":"g1","placeName":"Lisbon","precision":"UNKNOWN","source":"MANUAL_USER","rowVersion":4}""",
+                HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(ok)
+        try {
+            val updated = KtorTravelDataApi(client, "https://api.tripventory.test")
+                .updateVisit("v1", io.tripventory.shared.api.UpdateVisitRequestDto(3, "UNKNOWN", notes = ""))
+            assertEquals("PATCH", method)
+            assertEquals("/api/v1/visits/v1", path)
+            assertTrue(body.contains("\"rowVersion\":3") && !body.contains("startsOn"))
+            assertEquals(4, updated.rowVersion)
+        } finally { client.close() }
+        val conflict = testClient(MockEngine {
+            respond("""{"detail":"changed elsewhere"}""", HttpStatusCode.Conflict, headersOf(HttpHeaders.ContentType, "application/json"))
+        })
+        try {
+            val error = assertFailsWith<ApiCallException> {
+                KtorTravelDataApi(conflict, "https://api.tripventory.test").updateVisit("v1", io.tripventory.shared.api.UpdateVisitRequestDto(2, "YEAR"))
+            }
+            assertTrue(VisitEditLogic.isStale(error))
+        } finally { conflict.close() }
+    }
+
+    @Test
+    fun `deleteVisit and restoreActivity call the soft delete and restore endpoints`() = runBlocking {
+        val calls = mutableListOf<String>()
+        val client = testClient(MockEngine { request ->
+            calls += "${request.method.value} ${request.url.encodedPath}"
+            respond("", HttpStatusCode.NoContent)
+        })
+        try {
+            val api = KtorTravelDataApi(client, "https://api.tripventory.test")
+            api.deleteVisit("v1")
+            api.restoreActivity("a1")
+            assertEquals(listOf("DELETE /api/v1/visits/v1", "POST /api/v1/activities/a1/restore"), calls)
+        } finally { client.close() }
+    }
+
     private fun testClient(engine: MockEngine) = HttpClient(engine) {
         expectSuccess = true
         install(ContentNegotiation) {
