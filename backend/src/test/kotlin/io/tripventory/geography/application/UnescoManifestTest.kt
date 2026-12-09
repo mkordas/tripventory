@@ -136,6 +136,7 @@ class UnescoManifestTest {
     fun officialLocalizedSourcesAndCuratedCorrectionsAreRecorded() {
         assertTrue(sourceMetadata["translation_sources"]?.contains("UNESCO DataHub") == true)
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
+        assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
