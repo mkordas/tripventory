@@ -136,7 +136,8 @@ def validate_candidate_sources(slug: str, candidates: object, catalogue_coordina
             fail(errors, f"{prefix}.url must be an absolute HTTPS URL")
         if not valid_iso_date(candidate.get("retrievedAt")):
             fail(errors, f"{prefix}.retrievedAt must be YYYY-MM-DD")
-        if candidate.get("candidateStatus") not in ALLOWED_CANDIDATE_STATUSES:
+        candidate_status = candidate.get("candidateStatus")
+        if not isinstance(candidate_status, str) or candidate_status not in ALLOWED_CANDIDATE_STATUSES:
             fail(errors, f"{prefix} has an unsupported candidateStatus")
         coordinates = candidate.get("coordinates")
         if not isinstance(coordinates, dict) or not valid_coordinate_pair(
