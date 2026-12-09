@@ -165,7 +165,7 @@ def validate_candidate_sources(slug: str, candidates: object, target_crs: str, c
         if not same_crs and not (
             isinstance(candidate.get("coordinateTransform"), str) and candidate["coordinateTransform"].strip()
         ):
-            fail(errors, f"{prefix}: source CRS differs from target CRS and no coordinateTransform is recorded")
+            fail(errors, f"{prefix}: candidate source CRS differs from target CRS and no coordinateTransform is recorded")
         license_info = candidate.get("license")
         if not isinstance(license_info, dict):
             fail(errors, f"{prefix}: candidate source must document its data licence")
