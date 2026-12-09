@@ -245,6 +245,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** Add *"Times not remembered (date only)"* toggle and optional flight-number/airline inputs to manual/offline flight capture with live country-impact preview.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
+### TV-277 - Show DATE_ONLY flights in the flight list, detail and map
+**PLANNED** · Haiku/Flash · S · Depends: TV-251
+- **Touch:** `FlightListScreen`/flight detail Compose files, `FlightApi.kt`, flight list/detail endpoints (date-only rows).
+- **Spec:** List and open flights saved with *"Times not remembered (date only)"* (no clock times, optional number/airline shown as "unknown"), reachable from the flight list so a saved historical flight can be seen, overridden (`COUNT/TRANSIT`) and soft-deleted.
+- **Verify:** `scripts/check.sh composeApp && scripts/check.sh backend '*Flight*'`
+
 ### TV-252 - CSV schema auto-detector plus myFlightradar24 and OpenFlights adapters (5k rows)
 **PLANNED** · Sonnet · M · Depends: TV-223, TV-250
 - **Touch:** `backend/.../imports/domain/{CsvSchemaDetector.kt,Fr24CsvAdapter.kt,OpenFlightsCsvAdapter.kt}`, `FlightCsvImportService.kt`.
