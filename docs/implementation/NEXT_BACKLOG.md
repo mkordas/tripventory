@@ -281,6 +281,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** Draw recorded GPS polylines on Trip maps and add GPX export + previewed GPX import suggesting candidate canonical Cities/Landmarks at endpoints/dwell clusters (`> 20 min` within `3 km`) as user-confirmable stops (unconfirmed GPS points never infer visits).
 - **Verify:** `scripts/check.sh shared '*Gpx*' && scripts/check.sh backend '*Gpx*'`
 
+### TV-279 - GPX file picker and Landmark candidates for GPX stop suggestions
+**PLANNED** · Sonnet · S · Depends: TV-254
+- **Touch:** `composeApp/.../RoadTripGpxImportPanel.kt`, `backend/.../roadtrips/infrastructure/jdbc/JdbcGpxCityCandidateRepository.kt`, platform file-open bridge in `PlatformBridge.kt`.
+- **Spec:** Replace the paste box of the GPX import with a real file picker (web, Android, iOS) and also propose canonical `ATTRACTION` candidates (within `1 km`) next to the City candidates; landmark picks stay user-confirmed and propagate to city/country at read time only.
+- **Verify:** `scripts/check.sh backend '*Gpx*' && scripts/check.sh composeApp '*Gpx*'`
+
 ### TV-255 - Post-import World Reveal summary (Your World, Reconstructed)
 **PLANNED** · Sonnet · M · Depends: TV-222, TV-234, TV-242, TV-252
 - **Touch:** `backend/.../imports/application/ImportRevealService.kt`, `composeApp/.../imports/WorldRevealModal.kt`.
