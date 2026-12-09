@@ -133,4 +133,11 @@ class FootprintPolicyTest {
         assertTrue(r.countedCountries.isEmpty())
         assertEquals("v", r.unresolved.single().factId)
     }
+
+    @Test
+    fun directlyVisitedAttractionsAreExposedAsPlacesWithProvenance() {
+        val r = eval(visits = listOf(DirectVisitFact("v1", "COLO")), stops = listOf(TripStopFact("s1", "ROME")))
+        assertEquals(listOf(BecauseKind.DIRECT_VISIT), r.places.getValue("COLO").map { it.kind })
+        assertFalse("ROME" in r.places) // a city is a city fact, not a place
+    }
 }
