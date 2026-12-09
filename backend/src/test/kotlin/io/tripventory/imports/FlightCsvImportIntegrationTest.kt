@@ -109,13 +109,13 @@ class FlightCsvImportIntegrationTest {
         assertEquals("TIMELINE_OVERLAP", existingOverlapRow.issues.single().code)
         assertEquals(5, existingOverlapRow.issues.single().sourceRowNumber)
         assertEquals(emptyList(), existingOverlapRow.issues.single().relatedRowNumbers)
-        assertEquals(existing.activity.id.toString(), existingOverlapRow.issues.single().relatedActivityId)
+        assertEquals(existing.activity!!.id.toString(), existingOverlapRow.issues.single().relatedActivityId)
 
         val alreadyImportedRow = rowsByNum.getValue(6)
         assertEquals("DUPLICATE", alreadyImportedRow.state)
         assertEquals("ALREADY_IMPORTED", alreadyImportedRow.issues.single().code)
         assertEquals(6, alreadyImportedRow.issues.single().sourceRowNumber)
-        assertEquals(existing.activity.id.toString(), alreadyImportedRow.issues.single().relatedActivityId)
+        assertEquals(existing.activity!!.id.toString(), alreadyImportedRow.issues.single().relatedActivityId)
     }
 
     @Test

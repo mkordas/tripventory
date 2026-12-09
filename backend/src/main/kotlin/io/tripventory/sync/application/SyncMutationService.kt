@@ -117,8 +117,8 @@ class SyncMutationService(
             }
             "FLIGHT_MANUAL_CREATE" -> {
                 val body = command.manualFlight ?: throw IllegalArgumentException("manualFlight is required for a manual flight")
-                val saved = manualFlights.create(userId, body.toCommand(command.clientMutationId)).activity
-                mapOf("id" to saved.id, "status" to saved.status.name, "flightNumber" to saved.candidate.flightNumber) to saved.id
+                val saved = manualFlights.create(userId, body.toCommand(command.clientMutationId))
+                mapOf("id" to saved.id, "status" to saved.status.name, "flightNumber" to saved.flightNumber) to saved.id
             }
             "FLIGHT_MANUAL_CORRECTION" -> {
                 val flightId = command.flightId ?: throw IllegalArgumentException("flightId is required for a flight correction")

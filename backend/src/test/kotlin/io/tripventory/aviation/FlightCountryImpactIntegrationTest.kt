@@ -57,7 +57,7 @@ class FlightCountryImpactIntegrationTest {
         ManualFlightCommand(UUID.randomUUID(), number, origin, destination, ManualFlightMoment(dep), ManualFlightMoment(arr), status)
 
     private fun fly(origin: String, destination: String, dep: String, arr: String, number: String = "XX100") =
-        flights.create(userId, command(origin, destination, dep, arr, number = number)).activity.id
+        flights.create(userId, command(origin, destination, dep, arr, number = number)).activity!!.id
 
     private fun visited(iso2: String) = countries.progress(userId, "en").countries.single { it.isoAlpha2 == iso2 }.visited
 
@@ -154,5 +154,62 @@ class FlightCountryImpactIntegrationTest {
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
+    }
+
+    private fun flyDated(origin: String, destination: String, dep: String, arr: String = dep, number: String? = null) = flights.create(
+        userId,
+        ManualFlightCommand(
+            UUID.randomUUID(), number, origin, destination, ManualFlightMoment(dep), ManualFlightMoment(arr), FlightStatus.COMPLETED,
+            io.tripventory.aviation.domain.FlightTimePrecision.DATE_ONLY
+        )
+    ).id
+
+    private fun landingOf(id: UUID) = countries.flightLandings(userId).single { it.flightId == id }
+
+    @Test
+    fun `a date-only flight counts its country without any invented time`() {
+        val id = flyDated("KRK", "FRA", "2019-08-14")
+
+        val landing = landingOf(id)
+        assertEquals("FRA", landing.destinationIata)
+        assertEquals("2019-08-14", landing.arrivedOn)
+        assertTrue(landing.counted)
+        assertNull(landing.stayMinutes, "no stay length is guessed without clock times")
+        assertEquals("", landing.flightNumber)
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM activity WHERE id = ? AND occupied_start_at IS NOT NULL", Int::class.java, id))
+        assertEquals(
+            0, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE activity_id = ? AND (scheduled_departure_at IS NOT NULL OR scheduled_arrival_local IS NOT NULL)", Int::class.java, id)
+        )
+    }
+
+    @Test
+    fun `a same-day onward date-only departure from the same airport is transit, the next day is a stay`() {
+        val sameDay = flyDated("KRK", "FRA", "2019-08-14")
+        flyDated("FRA", "CDG", "2019-08-14")
+        assertFalse(landingOf(sameDay).counted)
+
+        val nextDay = flyDated("KRK", "FRA", "2019-09-01")
+        flyDated("FRA", "CDG", "2019-09-02")
+        assertTrue(landingOf(nextDay).counted)
+    }
+
+    @Test
+    fun `the user can override a date-only landing with COUNT`() {
+        val arriving = flyDated("KRK", "FRA", "2019-08-14")
+        flyDated("FRA", "CDG", "2019-08-14")
+        assertFalse(landingOf(arriving).counted)
+
+        extras.setStayOverride(userId, arriving, "COUNT")
+
+        assertTrue(landingOf(arriving).counted)
+    }
+
+    @Test
+    fun `date-only flights stay out of the timed flight list and overlap checks`() {
+        flyDated("KRK", "FRA", "2019-08-14")
+        fly("KRK", "FRA", "2019-08-14T08:00", "2019-08-14T09:40")
+
+        assertEquals(1, flights.let { jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ? AND time_precision = 'EXACT_INSTANT'", Int::class.java, userId) })
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
     }
 }

@@ -234,4 +234,8 @@ internal fun problemText(strings: UiStrings, problem: ManualFlightProblem, depar
     is ManualFlightProblem.OffsetInvalid -> strings.text(UiTextAviation.MF_P_OFFSET, endLabel(strings, problem.end))
     ManualFlightProblem.ArrivalNotAfterDeparture -> strings.text(UiTextAviation.MF_P_ORDER)
     ManualFlightProblem.TooLong -> strings.text(UiTextAviation.MF_P_LONG)
+    // DATE_ONLY (TV-250) has no screen yet; these reuse the closest existing copy until the dated-entry UI ships dedicated text.
+    is ManualFlightProblem.DateFormat -> strings.text(UiTextAviation.MF_P_FORMAT, endLabel(strings, problem.end))
+    ManualFlightProblem.DateInFuture, ManualFlightProblem.DatesTooFarApart -> strings.text(UiTextAviation.MF_P_LONG)
+    ManualFlightProblem.CarrierInvalid -> strings.text(UiTextAviation.MF_P_NUMBER)
 }

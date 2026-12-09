@@ -1,6 +1,8 @@
 package io.tripventory.aviation.application
 
+import io.tripventory.aviation.domain.DateOnlyFlight
 import io.tripventory.aviation.domain.FlightActivity
+import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.aviation.domain.FlightCandidate
 import io.tripventory.aviation.domain.FlightFieldProvenance
 import io.tripventory.aviation.domain.FlightStatus
@@ -32,16 +34,25 @@ data class ManualFlightMoment(val localDateTime: String, val utcOffset: String? 
 
 data class ManualFlightCommand(
     val clientMutationId: UUID,
-    val flightNumber: String,
+    /** Optional for historical flights (`RV-02`): blank means unknown, never a placeholder such as "XX000". */
+    val flightNumber: String?,
     val originIata: String,
     val destinationIata: String,
     val departure: ManualFlightMoment,
     val arrival: ManualFlightMoment,
     /** PLANNED or COMPLETED only; the client derives it from its clock when the flight is entered and sends it explicitly. */
-    val status: FlightStatus
+    val status: FlightStatus,
+    /** DATE_ONLY: [ManualFlightMoment.localDateTime] is a plain `YYYY-MM-DD`, no clock time is stored and the flight is COMPLETED. */
+    val timePrecision: FlightTimePrecision = FlightTimePrecision.EXACT_INSTANT,
+    /** Optional airline code, kept when the number is unknown. */
+    val carrierCode: String? = null
 )
 
-data class ManualFlightResult(val activity: FlightActivity, val created: Boolean)
+data class ManualFlightResult(val activity: FlightActivity?, val created: Boolean, val dateOnly: DateOnlyFlight? = null) {
+    val id: UUID get() = activity?.id ?: dateOnly!!.id
+    val status: FlightStatus get() = if (activity != null) activity.status else FlightStatus.COMPLETED
+    val flightNumber: String? get() = activity?.candidate?.flightNumber ?: dateOnly?.flightNumber
+}
 
 /**
  * Creates a flight the user typed in (typically offline), without a provider. Rules:
@@ -62,6 +73,8 @@ class ManualFlightService(
         require(command.status == FlightStatus.PLANNED || command.status == FlightStatus.COMPLETED) {
             "A manually added flight can only be PLANNED or COMPLETED"
         }
+        if (command.timePrecision == FlightTimePrecision.DATE_ONLY) return createDateOnly(userId, command)
+        require(command.carrierCode.isNullOrBlank()) { "An airline code without a flight number is only for flights with just a date" }
         val flightNumber = normalizeFlightNumber(command.flightNumber)
         // The airport depends on the flight date (a code can be reused or retired), so the local date is read before the zone is known.
         val origin = airports.resolve(command.originIata, localDate(command.departure, "Departure"), "Origin")
@@ -124,6 +137,53 @@ class ManualFlightService(
         return ManualFlightResult(repository.saveWithAirports(activity, origin.airport.geoEntityId, destination.airport.geoEntityId), created = true)
     }
 
+    /** Historical flight with dates only: COMPLETED, no times, no timeline window. Same-day onward departures are classified by the country rules (RV-02). */
+    private fun createDateOnly(userId: UUID, command: ManualFlightCommand): ManualFlightResult {
+        require(command.status == FlightStatus.COMPLETED) { "A flight with only a date must be a completed (historical) flight" }
+        require(command.departure.utcOffset == null && command.arrival.utcOffset == null) { "A flight with only a date has no UTC offset" }
+        val departureDate = parseDate(command.departure.localDateTime, "Departure")
+        val arrivalDate = parseDate(command.arrival.localDateTime, "Arrival")
+        require(!arrivalDate.isBefore(departureDate)) { "Arrival date cannot be before the departure date" }
+        require(java.time.temporal.ChronoUnit.DAYS.between(departureDate, arrivalDate) <= 1) { "A single flight cannot span more than one calendar day; check the dates" }
+        require(!arrivalDate.isAfter(LocalDate.ofInstant(clock.instant().plus(CLOCK_TOLERANCE), ZoneOffset.UTC))) {
+            "A completed flight cannot land in the future; add it as planned instead"
+        }
+        val number = command.flightNumber?.takeIf { it.isNotBlank() }?.let(::normalizeFlightNumber)
+        val carrier = command.carrierCode?.takeIf { it.isNotBlank() }?.trim()?.uppercase()
+        require(carrier == null || CARRIER_CODE.matches(carrier)) { "Airline code must be 2 or 3 letters or digits" }
+        val origin = airports.resolve(command.originIata, departureDate, "Origin")
+        val destination = airports.resolve(command.destinationIata, arrivalDate, "Destination")
+        require(origin.airport.geoEntityId != destination.airport.geoEntityId) { "Origin and destination must be different airports" }
+
+        repository.lockUserTimeline(userId)
+        val candidateId = command.clientMutationId.toString()
+        repository.findDateOnlyByCandidate(userId, PROVIDER_CODE, candidateId)?.let { existing ->
+            val same = existing.flightNumber == number && existing.carrierCode == carrier &&
+                existing.originIata == origin.iata && existing.destinationIata == destination.iata &&
+                existing.departureDate == departureDate && existing.arrivalDate == arrivalDate
+            if (!same) throw ConflictException("This request id was already used for a different flight")
+            return ManualFlightResult(null, created = false, dateOnly = existing)
+        }
+        if (repository.candidateIdUsed(userId, PROVIDER_CODE, candidateId)) {
+            throw ConflictException("This request id was already used for a flight that has since been deleted")
+        }
+        val flight = DateOnlyFlight(UUID.randomUUID(), userId, candidateId, number, carrier, origin.iata, destination.iata, departureDate, arrivalDate, clock.instant())
+        val saved = repository.saveDateOnly(flight, origin.airport.geoEntityId, destination.airport.geoEntityId, PROVIDER_CODE, DATA_QUALITY_LABEL)
+        return ManualFlightResult(null, created = true, dateOnly = saved)
+    }
+
+    private fun parseDate(text: String, label: String): LocalDate = try {
+        LocalDate.parse(text.trim())
+    } catch (error: DateTimeParseException) {
+        throw IllegalArgumentException("$label date must use the format YYYY-MM-DD")
+    }
+
+    private fun normalizeFlightNumber(value: String?): String {
+        val normalized = value.orEmpty().filterNot(Char::isWhitespace).uppercase()
+        require(FLIGHT_NUMBER.matches(normalized)) { "Flight number must look like LO123 (airline code and up to four digits)" }
+        return normalized
+    }
+
     private fun localDate(moment: ManualFlightMoment, label: String): LocalDate = try {
         LocalDateTime.parse(moment.localDateTime).toLocalDate()
     } catch (error: DateTimeParseException) {
@@ -148,15 +208,10 @@ class ManualFlightService(
         return FlightTime.resolve(local, zone, offset)
     }
 
-    private fun normalizeFlightNumber(value: String): String {
-        val normalized = value.filterNot(Char::isWhitespace).uppercase()
-        require(FLIGHT_NUMBER.matches(normalized)) { "Flight number must look like LO123 (airline code and up to four digits)" }
-        return normalized
-    }
-
     companion object {
         const val PROVIDER_CODE = "MANUAL"
         const val DATA_QUALITY_LABEL = "MANUAL_ENTRY"
+        private val CARRIER_CODE = Regex("[A-Z0-9]{2,3}")
         private val FLIGHT_NUMBER = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
         private val MAX_FLIGHT_DURATION: Duration = Duration.ofHours(30)
         private val CLOCK_TOLERANCE: Duration = Duration.ofHours(24)

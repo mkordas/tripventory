@@ -75,7 +75,7 @@ class FlightCountryImpactService(
             val afterProgress = countries.progress(userId, acceptLanguage)
             val afterVisited = afterProgress.countries.filter { it.visited }.associateBy { it.geoEntityId }
             val afterLandings = countries.flightLandings(userId)
-            val flightId = created.activity.id
+            val flightId = created.id
             val newLanding = afterLandings.firstOrNull { it.flightId == flightId }
 
             val gained = afterVisited.filterKeys { it !in beforeVisited }.values

@@ -346,7 +346,7 @@ class FlightQualityInboxService(
                       f.actual_arrival_zone, f.actual_arrival_offset, f.actual_arrival_at
                FROM flight_activity f
                JOIN activity a ON a.id = f.activity_id
-               WHERE f.activity_id = ? AND f.user_id = ? AND a.deleted_at IS NULL
+               WHERE f.activity_id = ? AND f.user_id = ? AND a.deleted_at IS NULL AND f.time_precision = 'EXACT_INSTANT'
                FOR UPDATE OF a, f""".trimIndent(),
             { rs, _ ->
                 CurrentFlightZoneRow(
@@ -482,7 +482,7 @@ class FlightQualityInboxService(
                   d.current_iata_code AS dest_iata, d.timezone_id AS dest_tz, d.latitude AS dest_lat, d.longitude AS dest_lon, dg.lifecycle_status AS dest_status,
                   ad.current_iata_code AS act_dest_iata, ad.timezone_id AS act_dest_tz, ad.latitude AS act_dest_lat, ad.longitude AS act_dest_lon, adg.lifecycle_status AS act_dest_status
            FROM activity a
-           JOIN flight_activity f ON f.activity_id = a.id
+           JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
            JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
            JOIN geo_entity og ON og.id = o.geo_entity_id
            JOIN airport_detail d ON d.geo_entity_id = f.destination_airport_id
