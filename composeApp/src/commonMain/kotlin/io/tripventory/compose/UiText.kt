@@ -825,4 +825,3 @@ object UiText {
     const val QUALITY_INBOX_ALL_CLEAR = "quality_inbox.all_clear"
     const val QUALITY_INBOX_MANUAL_WARNING_TITLE = "quality_inbox.manual_warning_title"
 }
-}

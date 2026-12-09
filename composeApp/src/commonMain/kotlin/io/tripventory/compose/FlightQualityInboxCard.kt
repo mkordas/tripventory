@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,9 +25,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +38,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -50,8 +54,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,7 +70,7 @@ import io.tripventory.shared.domain.FlightQualityRuleId
 import io.tripventory.shared.domain.FlightQualitySeverity
 import kotlinx.coroutines.launch
 
-/** Compact, animated banner shown during CSV import when open quality issues await review (TV-040). */
+/** Compact, glowing banner shown during CSV import when open quality issues await review (TV-040). */
 @Composable
 fun FlightQualityCompactBanner(
     openCount: Int,
@@ -75,45 +82,62 @@ fun FlightQualityCompactBanner(
         enter = fadeIn(tween(220)) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
         exit = fadeOut(tween(180)) + shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow))
     ) {
-        val pulseTransition = rememberInfiniteTransition(label = "quality-banner-pulse")
-        val dotAlpha by pulseTransition.animateFloat(
-            initialValue = 0.45f,
+        val accent = MaterialTheme.colorScheme.primary
+        val breath = rememberInfiniteTransition(label = "quality-banner-breath").animateFloat(
+            initialValue = 0f,
             targetValue = 1f,
             animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+                animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
                 repeatMode = RepeatMode.Reverse
             ),
-            label = "quality-banner-dot-alpha"
+            label = "quality-banner-glow"
         )
         Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            tonalElevation = 2.dp,
-            modifier = Modifier.fillMaxWidth().testTag("flight-csv-open-quality-inbox")
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+                .drawBehind {
+                    val pulse = 0.55f + 0.45f * breath.value
+                    drawGlow(accent, 0.36f * pulse, 18.dp.toPx(), (8f + 5f * pulse).dp.toPx())
+                }
+                .testTag("flight-csv-open-quality-inbox")
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.14f), accent.copy(alpha = 0f))))
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(10.dp)
-                        .alpha(dotAlpha)
+                        .size(34.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
-                )
+                        .background(accent.copy(alpha = 0.16f))
+                ) {
+                    Icon(
+                        imageVector = TripventoryIcons.Flight,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(18.dp).rotate(45f)
+                    )
+                }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(
                         strings.text(UiText.QUALITY_INBOX_TITLE),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         strings.text(UiText.QUALITY_INBOX_OPEN_COUNT, openCount),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 FilledTonalButton(onClick = onReview) {
@@ -135,20 +159,29 @@ fun ManualFlightQualityWarningsBanner(
         enter = fadeIn(tween(200)) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
         exit = fadeOut(tween(160)) + shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow))
     ) {
+        val accent = MaterialTheme.colorScheme.error
         Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.5.dp, accent.copy(alpha = 0.5f)),
             modifier = Modifier
                 .fillMaxWidth()
+                .drawBehind { drawGlow(accent, 0.22f, 18.dp.toPx(), 10.dp.toPx()) }
                 .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
                 .testTag("manual-flight-quality-warnings")
         ) {
-            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.12f), accent.copy(alpha = 0f))))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Text(
                     strings.text(UiText.QUALITY_INBOX_MANUAL_WARNING_TITLE),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    color = accent
                 )
                 warnings.forEach { warning ->
                     Row(
@@ -162,7 +195,7 @@ fun ManualFlightQualityWarningsBanner(
                                 .size(7.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (warning.severity == FlightQualitySeverity.HIGH) MaterialTheme.colorScheme.error
+                                    if (warning.severity == FlightQualitySeverity.HIGH) accent
                                     else MaterialTheme.colorScheme.primary
                                 )
                         )
@@ -171,12 +204,12 @@ fun ManualFlightQualityWarningsBanner(
                                 FlightQualityInboxLogic.localizedRuleLabel(strings, warning.ruleId.name),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onErrorContainer
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 FlightQualityInboxLogic.localizedDetail(strings, warning.detailCode, warning.detailArgs),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.88f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -362,9 +395,11 @@ fun FlightQualityInboxDialog(
                     label = "quality-inbox-body"
                 ) { isEmpty ->
                     if (isEmpty) {
+                        val okAccent = MaterialTheme.colorScheme.primary
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.5.dp, okAccent.copy(alpha = 0.45f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
@@ -374,8 +409,11 @@ fun FlightQualityInboxDialog(
                                     strings.text(UiText.QUALITY_INBOX_EMPTY)
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(14.dp)
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Brush.verticalGradient(listOf(okAccent.copy(alpha = 0.14f), okAccent.copy(alpha = 0f))))
+                                    .padding(14.dp)
                             )
                         }
                     } else {
@@ -383,7 +421,7 @@ fun FlightQualityInboxDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             data.issues.forEach { issue ->
                                 QualityIssueRow(
@@ -454,6 +492,51 @@ fun FlightQualityInboxDialog(
     )
 }
 
+@Composable
+private fun CompactFlightRouteStrip(
+    flightNumber: String?,
+    originIata: String?,
+    destinationIata: String?,
+    departureLabel: String?,
+    accent: Color
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        if (!originIata.isNullOrBlank() || !destinationIata.isNullOrBlank()) {
+            Text(
+                originIata?.takeIf(String::isNotBlank) ?: "?",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Box(Modifier.width(16.dp).height(1.5.dp).background(accent.copy(alpha = 0.45f)))
+            Icon(
+                imageVector = TripventoryIcons.Flight,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(14.dp).rotate(90f)
+            )
+            Box(Modifier.width(16.dp).height(1.5.dp).background(accent.copy(alpha = 0.45f)))
+            Text(
+                destinationIata?.takeIf(String::isNotBlank) ?: "?",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        val meta = listOfNotNull(flightNumber?.takeIf(String::isNotBlank), departureLabel?.takeIf(String::isNotBlank))
+            .joinToString(" · ")
+        if (meta.isNotBlank()) {
+            Text(
+                meta,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun QualityIssueRow(
@@ -466,33 +549,51 @@ private fun QualityIssueRow(
     onReopen: () -> Unit
 ) {
     val isHigh = issue.severity == "HIGH"
+    val accent = if (isHigh) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 1.dp,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.25.dp, accent.copy(alpha = 0.42f)),
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
             .testTag("quality-issue-${issue.id}")
     ) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.11f), accent.copy(alpha = 0f))))
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Surface(
                 shape = RoundedCornerShape(50),
-                color = if (isHigh) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
+                color = accent.copy(alpha = 0.15f),
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))
             ) {
                 Text(
                     FlightQualityInboxLogic.localizedRuleLabel(strings, issue.ruleId),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isHigh) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = accent,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
-            Text(
-                FlightQualityInboxLogic.issueHeadline(strings, issue),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium
-            )
+            if (!issue.originIata.isNullOrBlank() || !issue.destinationIata.isNullOrBlank()) {
+                CompactFlightRouteStrip(
+                    flightNumber = issue.flightNumber,
+                    originIata = issue.originIata,
+                    destinationIata = issue.destinationIata,
+                    departureLabel = issue.departureLocal?.let(strings::dateTime),
+                    accent = accent
+                )
+            } else {
+                Text(
+                    FlightQualityInboxLogic.issueHeadline(strings, issue),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium
+                )
+            }
             Text(
                 FlightQualityInboxLogic.localizedDetail(strings, issue),
                 style = MaterialTheme.typography.bodySmall,
