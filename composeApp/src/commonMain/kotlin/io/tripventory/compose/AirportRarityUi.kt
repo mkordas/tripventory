@@ -24,8 +24,6 @@ import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.airports.AirportRarity
 
-/** Airports and countries share one rarity vocabulary, so an airport tier is drawn with the country tier of the same name. */
-
 /** The same pill the flag cards use; nothing is drawn when the airport has no tier (no figure, or not active). */
 @Composable
 internal fun AirportRarityBadge(airport: AirportSnapshotEntryDto?, modifier: Modifier = Modifier) {
