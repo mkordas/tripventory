@@ -21,7 +21,11 @@ if [ -z "${TASK:-}" ] && { [ "$module" = "shared" ] || [ "$module" = "composeApp
   task="jvmTest"
 fi
 
-args=(":${module}:${task}" --quiet --console=plain --warning-mode=none)
+args=(":${module}:${task}")
+# Docker availability is not a Gradle task input: skipped Testcontainers results get reused as "up to date".
+# CHECK_RERUN=1 (set automatically below when tests were skipped but Docker is usable) forces a real run.
+[ -n "${CHECK_RERUN:-}" ] && args+=(--rerun)
+args+=(--quiet --console=plain --warning-mode=none)
 [ -n "$filter" ] && args+=(--tests "$filter")
 
 log="$(mktemp)"
@@ -32,7 +36,6 @@ status=$?
 
 if [ $status -eq 0 ]; then
   # Gradle reports skipped tests (e.g. Testcontainers without Docker) as success; surface them.
-  # Gradle clears old results per run, so the XML reports match the task that just finished.
   counts="$(find "$module/build/test-results/$task" -name 'TEST-*.xml' -print0 2>/dev/null \
     | xargs -0 grep -ho '<testsuite [^>]*' 2>/dev/null \
     | sed -E 's/.*tests="([0-9]+)" skipped="([0-9]+)".*/\1 \2/' \
@@ -45,8 +48,12 @@ if [ $status -eq 0 ]; then
       else detail=" (${total} tests, ${skipped} skipped)"; fi ;;
     *) detail=""; skipped=0 ;;
   esac
+  if [ "${skipped:-0}" -gt 0 ] && [ -z "${CHECK_RERUN:-}" ] && docker info >/dev/null 2>&1; then
+    echo "(${skipped} skipped but Docker is running: re-running to replace stale cached results)"
+    CHECK_RERUN=1 exec "$0" "$@"
+  fi
   echo "OK :${module}:${task}${filter:+ --tests '$filter'}${detail}"
-  [ "${skipped:-0}" -gt 0 ] && echo "WARNING: ${skipped} test(s) were skipped (Docker/Testcontainers unavailable?) - not verified locally."
+  [ "${skipped:-0}" -gt 0 ] && echo "WARNING: ${skipped} test(s) were skipped (Docker/Testcontainers unavailable? run 'start-docker' or 'dockerd &') - not verified locally."
   exit 0
 fi
 
