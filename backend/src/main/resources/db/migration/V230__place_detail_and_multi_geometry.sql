@@ -25,6 +25,5 @@ CREATE INDEX ix_place_detail_category ON place_detail(category_code);
 CREATE INDEX ix_place_detail_unesco ON place_detail(unesco_ref) WHERE unesco_ref IS NOT NULL;
 
 -- Serial places hold one COMPONENT_POINT geometry per component on the single GeoEntity.
-CREATE INDEX ix_geo_geometry_component ON geo_entity_geometry(geo_entity_id) WHERE geometry_role = 'COMPONENT_POINT';
 ALTER TABLE geo_entity_geometry ADD CONSTRAINT ck_geo_geometry_component_point
     CHECK (geometry_role <> 'COMPONENT_POINT' OR GeometryType(geom) = 'POINT');

@@ -46,7 +46,7 @@ object PlaceRarity {
         val reasons = mutableListOf<String>()
         val countryPoints = inputs.countryRarity?.let { (it.ordinal + 1) / 2 } ?: 0
         if (inputs.countryRarity != null) reasons += "country is ${inputs.countryRarity.name.lowercase()}"
-        val hubPoints = when (val km = inputs.nearestHubKm) {
+        val hubPoints = when (val km = inputs.nearestHubKm?.takeIf { it.isFinite() && it >= 0 }) {
             null -> 0
             else -> when {
                 km < 50 -> 0

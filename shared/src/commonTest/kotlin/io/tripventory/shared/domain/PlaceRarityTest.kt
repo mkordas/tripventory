@@ -52,4 +52,24 @@ class PlaceRarityTest {
         assertEquals(RarityTier.UNCOMMON, CityRarity.of(true, false, inputs)?.tier)
         assertEquals(RarityTier.UNCOMMON, CityRarity.of(false, true, inputs)?.tier)
     }
+
+    @Test
+    fun accessibilityBoundaries() {
+        fun t(km: Double? = null, m: Int? = null) = PlaceRarity.of(PlaceRarityInputs(nearestHubKm = km, elevationMeters = m)).tier
+        assertEquals(RarityTier.COMMON, t(km = 49.9))
+        assertEquals(RarityTier.UNCOMMON, t(km = 50.0))
+        assertEquals(RarityTier.UNCOMMON, t(km = 149.9))
+        assertEquals(RarityTier.RARE, t(km = 150.0))
+        assertEquals(RarityTier.RARE, t(km = 399.9))
+        assertEquals(RarityTier.EPIC, t(km = 400.0))
+        assertEquals(RarityTier.COMMON, t(m = 3_000))
+        assertEquals(RarityTier.UNCOMMON, t(m = 3_001))
+    }
+
+    @Test
+    fun invalidHubDistanceIsUnknown() {
+        val r = PlaceRarity.of(PlaceRarityInputs(nearestHubKm = -5.0))
+        assertEquals("no visitor figure or accessibility data", r.because)
+        assertEquals("no visitor figure or accessibility data", PlaceRarity.of(PlaceRarityInputs(nearestHubKm = Double.NaN)).because)
+    }
 }
