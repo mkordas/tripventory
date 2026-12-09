@@ -1138,12 +1138,12 @@
           "pointRole": "WEATHER_STATION",
           "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1), published operation accuracy 4.0 m; the NOAA GHCN map service declares NAD83 spatial reference.",
           "license": {
-            "name": "NOAA NCEI public-domain data / CC0 policy",
+            "name": "U.S. federal environmental data; NCEI describes NOAA-produced data as public domain and is working to apply CC0; record-level CC0 declaration not surfaced.",
             "url": "https://www.ncei.noaa.gov/archive",
             "attribution": "NOAA National Centers for Environmental Information (NCEI), GHCN-Daily station metadata, USC00042319.",
             "shareAlike": false
           },
-          "note": "The catalogue coordinate is 36.7 m from NOAA station USC00042319. NCEI station metadata lists elevation -59.1 m. This is a weather-station altitude, not a surveyed elevation for the Death Valley feature, but it is a close independent elevation observation for the vicinity of the catalogue point."
+          "note": "The catalogue coordinate is 36.7 m from NOAA station USC00042319. NCEI station metadata lists elevation -59.1 m. This is a weather-station altitude, not a surveyed elevation for the Death Valley feature, but it is a close independent elevation observation for the vicinity of the catalogue point. Licence qualification: this is NOAA NCEI station metadata; NCEI's general policy states NOAA-produced environmental data are public domain and that it works to apply CC0, but this station page does not itself expose a record-level licence field."
         },
         {
           "system": "NPS_PLANYOURVISIT",
