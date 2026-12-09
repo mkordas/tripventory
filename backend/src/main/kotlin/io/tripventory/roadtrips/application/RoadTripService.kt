@@ -586,6 +586,12 @@ class RoadTripService(
             { rs, _ -> rs.getObject(1, UUID::class.java) }, tripId, userId
         ).firstOrNull() ?: throw NotFoundException("Road trip was not found")
         // Reversible soft-delete (OD-08): the trip, its stops and GPS points stay so a restore needs no reconstruction.
+        // An unfinished recording would keep holding the one-active-recording-per-user unique index, so end it first.
+        jdbc.update(
+            """UPDATE road_trip_entry SET status = 'COMPLETED', ended_at = now(), updated_at = now(), row_version = row_version + 1
+                WHERE id = ? AND user_id = ? AND capture_mode = 'GPS_RECORDING' AND status = 'RECORDING'""".trimIndent(),
+            tripId, userId
+        )
         jdbc.update("UPDATE activity SET deleted_at = now(), status = 'SOFT_DELETED', row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?", activityId, userId)
     }
 }
