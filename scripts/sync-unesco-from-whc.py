@@ -258,6 +258,22 @@ def one_line(value):
     return " ".join(str(value).split())
 
 
+def is_genuine_legacy_translation(value, english):
+    """Reject legacy labels that translate only the first words of an English title."""
+    if not value or value == english:
+        return False
+
+    # These are English grammatical connectors and generic title phrases. A
+    # localized label containing them is likely a half-translated Wikidata
+    # label, not a fully localized UNESCO name. Pure proper names are unaffected.
+    english_fragments = (
+        r"\\b(?:and|the|of|with|from|including|its)\\b",
+        r"\\b(?:national park|national historic site|historic centre|historic center|"
+        r"archaeological site|old city|old town|ancient city|bird sanctuary)\\b",
+    )
+    return not any(re.search(pattern, value, flags=re.IGNORECASE) for pattern in english_fragments)
+
+
 def translate_title_fallback(locale, english):
     """Translate only simple, exact UNESCO title templates; leave complex names intact."""
     def simple_place_name(value):
@@ -598,7 +614,7 @@ def main():
         }
         for locale in LOCALES:
             old_value = previous_names[locale].get(site_id, "")
-            old_is_translation = bool(old_value and old_value != old_english)
+            old_is_translation = is_genuine_legacy_translation(old_value, english)
             source_label = one_line(source_labels.get(locale, ""))
             curated_label = LOCALE_OVERRIDES.get(locale, {}).get(site_id)
             if locale == "en":
