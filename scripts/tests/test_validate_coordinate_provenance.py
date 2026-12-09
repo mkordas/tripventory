@@ -101,6 +101,13 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
             "distanceMetersFromCatalogue": 11.1,
             "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
             "pointRole": "NOT_PUBLISHED",
+            "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1).",
+            "license": {
+                "name": "Public domain test source",
+                "url": "https://example.test/license",
+                "attribution": "Test source.",
+                "shareAlike": False,
+            },
             "note": "The candidate feature's exact point semantics need review.",
         }
 
@@ -149,6 +156,20 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         self.assertEqual(0, verified)
         self.assertEqual(0, source_matched)
         self.assertEqual(1, unverified)
+
+    def test_candidate_source_requires_licence_metadata(self):
+        self.record["candidateSources"] = [self.candidate_source()]
+        del self.record["candidateSources"][0]["license"]
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("candidate source must document its data licence" in error for error in errors))
+
+    def test_candidate_source_with_different_crs_requires_transform(self):
+        self.record["candidateSources"] = [self.candidate_source()]
+        del self.record["candidateSources"][0]["coordinateTransform"]
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("candidate source CRS differs from target CRS" in error for error in errors))
 
     def test_detects_candidate_source_distance_snapshot_drift(self):
         self.record["candidateSources"] = [self.candidate_source()]
