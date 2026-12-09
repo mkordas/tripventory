@@ -21,56 +21,36 @@
 
 ## Accepted domain rules
 
-1. No mandatory parent `Trip` entity. The user's history consists of independent activities and visit episodes.
-2. A flight is one flight segment. A multi-leg itinerary is multiple independent flight records.
-3. Candidate selection creates a `PLANNED` flight, never an implicitly completed flight.
-4. A `GeoEntity` has one canonical identity. Collections point to it; they do not duplicate it.
-5. A visit belongs to an entity, never to a collection membership.
-6. Geographic containment does not automatically imply a visit. Propagation uses explicit policy.
-7. Airport arrival never counts as a city visit. A country is derived from a completed flight only when the stay after landing reaches the user's transit limit (default 6 h, owner decision 2026-12-07, TV-100); a shorter connection counts nothing. Marking a country by hand is an opt-in profile mode.
-8. Historical airports may have no current IATA code; they remain catalogue entities but cannot be chosen as flight endpoints in this Add Flight flow. Airports that had an IATA code within roughly the last 40 years stay in the catalogue and the offline snapshot with their lifecycle status (for example `CLOSED`) and remain selectable, because users import old flights. Reject a flight for a closed airport only when a confirmed closure date and source exist; without one, never block (owner decision 2026-12-05, TV-098).
-9. Large/distributed places can have multiple geometries. A qualifying visit to one accepted component may mark the collection item visited.
-10. Do not create every sub-attraction inside a park, city or UNESCO property.
-11. No home/base location, days-away-from-home feature, expenses, budgets or payment entities without approval.
-12. GPS tracking is explicitly started by the user; no passive always-on location collection.
-13. Do not use AI to deduplicate, invent, merge or silently mutate core records. Deterministic validation/matching owns structural integrity.
-14. CSV/transport intervals must not contain unexplained overlaps. Never shift times automatically. A visit/stop may overlap transport only with a semantically valid explicit relation.
-15. Email bookings may refer to family members. Confirm passenger identity before adding a booking to the account owner's flight history.
-16. Preserve local flight time, IANA zone, UTC offset and UTC instant; use UTC for interval comparison.
-17. Manual user correction takes precedence over imported values; preserve field provenance.
-18. Collections are dynamic. Current achievement eligibility may disappear when collection memberships/classifications change.
-19. Mobile offline operation is a first-class requirement.
-20. Transport activities support two optional capture flows: retrospective entry of the main cities/stops in visited order with an explicit transport mode, or explicit user-started GPS recording on Android/iOS. Supported modes include car, motorcycle, campervan, train, bus, ferry, bicycle, walking, hiking and other. The activity is an independent timeline record. Never add planning, navigation, route optimization, route search or POI suggestions.
+1. No mandatory parent `Trip` entity. History consists of independent activities and visit episodes.
+2. A flight is one segment; multi-leg itineraries are independent flight records. Candidate selection creates `PLANNED`, never implicitly `COMPLETED`.
+3. One canonical `GeoEntity` identity (`TERRITORIAL_UNIT`, `CITY`, `ATTRACTION`, `AIRPORT`, `TRANSPORT_HUB`); collections and `place_detail` subcategories point to it without duplicating entities or creating `ADMIN_REGION` rows (FP-04).
+4. A visit belongs to an entity, never to a collection membership. Large/serial places use multi-geometry components on one `GeoEntity`; never create synthetic sub-attractions.
+5. Propagation is explicit read-time derivation (Epistemic Tier B), never arbitrary containment: `ATTRACTION -> CITY` propagates iff linked via `WITHIN_CITY_BOUNDARY` (official municipal boundary); `CITY` and `ATTRACTION` propagate to confirmed `TERRITORIAL_UNIT`s (transboundary sights use explicit side selection; OD-01). No special airport-to-island propagation mechanism (FP-03).
+6. Airport arrival never counts a `CITY` visit. Completed/diverted flights track orthogonal airport counters `(flownTakeoffs, qualifyingStayLandings, transitLandings, groundVisits)` -> `FLOWN_GATEWAY`, `FLOWN_TRANSIT`, or `GROUND_VISITED` (FP-02). Only `qualifyingStayLandings` (stay >= user transit limit, default 6 h, or `COUNT` override; `DATE_ONLY` same-day onward same-airport departure defaults to `TRANSIT`) derive countries; take-off never counts a country by itself (TV-100, OD-02). Manual country marking is opt-in (off by default).
+7. Commercial Airport Rarity (`Common..Mythic`) gates out non-commercial GA fields, caps `<250k`-pax airports within `150 km` same-landmass of a `>=1M` hub at `RARE` unless holding a physical extremity trait (`+1` tier promotion), and marks permanently `CLOSED` commercial icons `VAULTED` with historical rarity (FP-01). Reject a flight to a closed airport only when a confirmed closure date and source exist (TV-098).
+8. Universal 6-tier Rarity (`Common..Mythic`) and rarity-weighted `TP` evaluate dynamically on canonical baselines without sovereign/constituent double-counting; eligibility may change when catalogues/classifications change (OD-04, OD-05).
+9. Preserve local flight time, IANA zone, UTC offset and UTC instant; compare timed intervals in UTC and never auto-shift times or fabricate missing clock hours. Manual/historical flights support optional flight numbers and `DATE_ONLY` precision (`occupied_* = NULL`; OD-02).
+10. No unexplained UTC overlaps in one user's timeline; valid overlaps require explicit typed `ActivityRelation`.
+11. Separate Epistemic Tiers: primary facts (A), read-time derived projections (B), zero-authority staging/inbox hypotheses (C), user confirmations/overrides (D, winning over imports while preserving provenance), and honest unknowns (E). Never use AI to deduplicate, invent, merge or silently mutate core records; always confirm passenger identity on bookings.
+12. Removing any flight, trip or visit is a reversible `activity` soft-delete (`SOFT_DELETED`, `deleted_at` — never hard-delete child trip/stop/GPS rows except on full account erasure; OD-08).
+13. No home/base location, days-away-from-home, expenses/budgets/payments, route planning/navigation/POI routing, or passive GPS. GPS tracking starts only on explicit user action.
+14. Mobile offline operation is first-class using pure-KMP checksummed chunked local storage (no npm/JS database workers). Transport capture covers car, motorcycle, campervan, train, bus, ferry, bicycle, walking, hiking and other via ordered stops, explicit GPS, or GPX import with user-confirmed stops.
 
 ## Testing rules
 
 - Before pushing run `scripts/check-changed.sh` (the `scripts/check.sh` subset that `scripts/ci-changes.sh` selects vs `origin/main`), plus `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` for UI changes. `run-web-e2e.sh` starts PostGIS without Docker (`scripts/lib/local-postgis.sh`, micromamba) when Docker is unusable, so agent sessions need no push-and-wait. Read CI failures only via `scripts/ci-failures.sh <pr|run-id>`, never raw logs.
-- Prefer pure common-domain tests for deterministic business rules.
-- Use property-based tests for algebraic/time interval invariants; bound generators and preserve reproducible seeds.
-- Test the shared Ktor client with `MockEngine`, never a live provider.
-- Use fakes for focused application-service unit tests.
-- Use Testcontainers with real PostgreSQL/PostGIS for repository, transaction, migration and HTTP integration tests. Do not substitute H2 for PostGIS.
-- Use Kotlin Playwright on the real Compose Wasm UI as the primary cross-platform E2E surface. Pull requests and pushes run only the `smoke`-tagged tests on Chromium; the full suite runs on Chromium/Firefox/WebKit nightly, on manual dispatch, and must be green before a release. Android/iOS use the same UI composable, but platform-specific APIs still need platform-specific verification.
-- Keep Android host coverage in `androidTest` with Compose UI testing on an emulator. Keep the Xcode project as a thin SwiftUI host that links `ComposeApp.framework` through `embedAndSignAppleFrameworkForXcode`; XCTest is host smoke-test glue only.
-- Test browser CORS preflight explicitly whenever API routes, methods, headers, or allowed origins change. Never use wildcard origins in production configuration.
-- E2E tests must use locators/auto-waiting, fresh browser contexts, no arbitrary fixed sleeps, and retain traces/screenshots/videos on failure.
-- Assert no uncaught page errors or browser console errors during a clean flow.
-- Test real race conditions: idempotency for same candidate and prevention of two different overlapping activities under concurrent requests.
-- No test depends on a live flight provider, real booking mail or personal travel data.
+- Prefer pure common-domain tests for deterministic business rules; use seeded property-based tests for algebraic/time/footprint invariants.
+- Test shared Ktor clients with `MockEngine`, application services with fakes, and repositories/migrations/HTTP/CORS preflight with Testcontainers PostgreSQL/PostGIS (never H2, never wildcard production origins, never live providers or personal travel data).
+- Playwright Wasm E2E (`smoke` on PRs, full browser matrix nightly/release): use locators/auto-waiting, fresh contexts, zero fixed sleeps, retain failure artifacts, and assert no uncaught page/console errors. Test concurrent idempotency and overlap race protection.
+- Keep Android Compose emulator coverage in `androidTest` and Xcode as a thin SwiftUI host linking `ComposeApp.framework`.
 
 ## Engineering rules
 
-- Keep backend a modular monolith until there is an evidenced reason to split services.
-- Use package-by-feature and explicit domain/application/infrastructure boundaries.
-- Keep business rules out of controllers and SQL mappers.
-- Use Flyway for forward-only migrations; never edit an already-applied migration.
-- Add database constraints for concurrency-safe invariants. Use user timeline row locks + deterministic checks for overlap rules that allow explicit typed relations; do not add a blanket exclusion constraint that blocks a legitimate visit during a stop.
-- Use parameterized SQL only.
-- Keep IDs stable; never use display names or IATA codes as primary keys.
-- Make provider fixtures obviously synthetic and local-only.
-- Do not expose local profile/demo identity publicly. Non-local API requests fail closed unless a Google ID token signature, expiry, issuer and audience are validated and mapped by canonical `(issuer, sub)` to an internal user. Configure the Web, Android and iOS OAuth client IDs before production login; email is never an identity key.
-- Never commit secrets, database dumps, booking emails or identifiable travel data.
-- Follow `docs/architecture/STATIC_DATA_STORAGE.md`: do not embed large static datasets (UI translation packs, country/airline/aircraft tables, polygon coordinates) as Kotlin source literals or inline Flyway `V*__.sql` catalogue dumps. Use UTF-8 `.properties` (parsed via `Utf8Properties`, never `java.util.Properties`) for flat 1:1 maps and UI locales, `.tsv`/`.json` manifests in `backend/src/main/resources/catalogue/` for structured curated catalogues seeded into PostGIS, compact binary/vector files in `composeResources` for client map geometry/artwork, and out-of-git streaming importers for bulk gazetteers.
+- Keep backend a modular monolith with package-by-feature and explicit `domain` / `application` / `infrastructure` boundaries (parameterized SQL in `infrastructure/jdbc`, business rules out of controllers/mappers).
+- Scale to millions of catalogue rows: never load full `geo_entity` / `geo_entity_relationship` graphs into memory; resolve only a user's `O(U)` touched entities + 1–2 hop ancestors in indexed SQL and use `pg_trgm`/prefix-first search.
+- Keep every product `.kt` file `< 48 KB` (`verifyStaticDataPolicy` hard-fails at `64 KB`); split into feature-scoped files before growing hot files.
+- Use forward-only Flyway migrations, stable UUID primary keys, `UserTimelineLock` for interval checks, and `ONLY_ME` fail-closed privacy/OIDC `(issuer, sub)` auth in non-local profiles (never expose local demo identity or commit secrets/dumps/PII).
+- Follow `docs/architecture/STATIC_DATA_STORAGE.md`: zero large datasets/i18n/polygons in `.kt` literals or Flyway `V*__.sql` migrations. Use UTF-8 `.properties` (`Utf8Properties.parseStrict`), `.tsv`/`.json` manifests (`< 512 KB`) in `backend/src/main/resources/catalogue/`, binary/vectors in `composeResources`, and out-of-git/scripted importers for bulk data.
 
 ## Commit and PR conventions
 
