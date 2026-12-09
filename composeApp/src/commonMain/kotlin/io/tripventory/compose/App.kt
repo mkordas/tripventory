@@ -127,6 +127,7 @@ fun App(
     val activeAirportDirectoryApi = airportDirectoryApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorAirportDirectoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
+    val activeAircraftTypeApi = remember(accessTokenProvider, googleAuthProvider) { KtorAircraftTypeApi.create(googleAuthProvider ?: accessTokenProvider) }
     val airportCatalogue = rememberAirportCatalogue(activeFlightApi, preferences)
     val strings = uiStrings
     val latestStrings by rememberUpdatedState(strings)
@@ -524,7 +525,7 @@ fun App(
                     }
                 }
                 item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-                item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
+                item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations, activeAircraftTypeApi) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }) }
                 }
                 (route as? AppRoute.RoadTripDetail)?.let { detail ->
