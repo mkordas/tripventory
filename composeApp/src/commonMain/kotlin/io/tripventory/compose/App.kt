@@ -547,16 +547,16 @@ fun App(
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route != AppRoute.Logbook) {
                     item {
-                        androidx.compose.material3.TextButton(
-                            onClick = { navigate(AppRoute.Logbook) },
-                            modifier = Modifier.testTag("open-logbook")
-                        ) { androidx.compose.material3.Text(strings.text(UiTextWorld.LOGBOOK_OPEN)) }
-                    }
-                    item {
                         RoadTripPanel(
                             activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
                             onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null }
                         ) { controller.performOfflineSync() }
+                    }
+                    item {
+                        androidx.compose.material3.TextButton(
+                            onClick = { navigate(AppRoute.Logbook) },
+                            modifier = Modifier.testTag("open-logbook")
+                        ) { androidx.compose.material3.Text(strings.text(UiTextWorld.LOGBOOK_OPEN)) }
                     }
                 }
                 if (selectedDestination == AppDestination.PLACES) {
