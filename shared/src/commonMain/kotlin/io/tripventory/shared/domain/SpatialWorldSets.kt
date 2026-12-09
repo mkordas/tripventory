@@ -49,8 +49,9 @@ object SpatialWorldSets {
         require(longitude in -180.0..180.0) { "longitude out of range: $longitude" }
         val north = latitude >= 0.0
         val south = latitude <= 0.0
-        val east = (longitude >= 0.0 && longitude < 180.0) || longitude == 0.0 || longitude == 180.0
-        val west = longitude <= 0.0 || longitude == 180.0
+        val onAntimeridian = abs(longitude) == 180.0
+        val east = longitude >= 0.0 || onAntimeridian
+        val west = longitude <= 0.0 || onAntimeridian
         return buildSet {
             if (north && east) add(HemisphereQuadrant.NORTH_EAST)
             if (north && west) add(HemisphereQuadrant.NORTH_WEST)

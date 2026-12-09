@@ -11,15 +11,15 @@ import java.util.UUID
 class SightCatalogService(private val repository: SightCatalogRepository) {
     companion object {
         /** The legacy `/top-1000` endpoints now serve World Icons until the Explore UI (TV-234) reads every set. */
-        const val TOP_1000_COLLECTION_CODE = "WORLD_ICONS_250"
+        const val LEGACY_TOP_1000_ENDPOINT_COLLECTION_CODE = "WORLD_ICONS_250"
     }
 
     @Transactional(readOnly = true)
     fun topSightsProgress(userId: UUID): TopSightsProgressDto {
-        val totalCount = repository.countActiveEntries(TOP_1000_COLLECTION_CODE)
-        val visitedIds = repository.findVisitedGeoEntityIds(userId, TOP_1000_COLLECTION_CODE)
+        val totalCount = repository.countActiveEntries(LEGACY_TOP_1000_ENDPOINT_COLLECTION_CODE)
+        val visitedIds = repository.findVisitedGeoEntityIds(userId, LEGACY_TOP_1000_ENDPOINT_COLLECTION_CODE)
         return TopSightsProgressDto(
-            collectionCode = TOP_1000_COLLECTION_CODE,
+            collectionCode = LEGACY_TOP_1000_ENDPOINT_COLLECTION_CODE,
             totalCount = totalCount,
             visitedGeoEntityIds = visitedIds.map(UUID::toString)
         )
@@ -28,6 +28,6 @@ class SightCatalogService(private val repository: SightCatalogRepository) {
     @Transactional(readOnly = true)
     fun top1000(userId: UUID, acceptLanguage: String?): List<SightCatalogItemDto> {
         val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
-        return repository.findCatalogItems(userId, TOP_1000_COLLECTION_CODE, language)
+        return repository.findCatalogItems(userId, LEGACY_TOP_1000_ENDPOINT_COLLECTION_CODE, language)
     }
 }

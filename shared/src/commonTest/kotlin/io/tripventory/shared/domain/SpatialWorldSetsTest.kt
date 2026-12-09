@@ -46,6 +46,9 @@ class SpatialWorldSetsTest {
             SpatialWorldSets.quadrants(51.4779, 0.0), // Greenwich
         )
         assertEquals(HemisphereQuadrant.entries.toSet(), SpatialWorldSets.quadrants(0.0, 0.0))
+        val both = setOf(HemisphereQuadrant.NORTH_EAST, HemisphereQuadrant.NORTH_WEST)
+        assertEquals(both, SpatialWorldSets.quadrants(10.0, 180.0))
+        assertEquals(both, SpatialWorldSets.quadrants(10.0, -180.0))
     }
 
     @Test

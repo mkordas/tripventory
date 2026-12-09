@@ -74,6 +74,15 @@ class SightCatalogIntegrationTest {
         )
         assertEquals(sightCatalogLoader.catalog("WORLD_ICONS_250").entries.size, activeEntries)
 
+        assertEquals(
+            "LANDMARK",
+            jdbc.queryForObject("SELECT category_code FROM place_detail WHERE geo_entity_id = ?", String::class.java, colosseum.geoEntityId)
+        )
+        assertEquals(
+            4478,
+            jdbc.queryForObject("SELECT elevation_meters FROM place_detail WHERE geo_entity_id = ?", Int::class.java, bySlug.getValue("matterhorn").geoEntityId)
+        )
+
         val storedColosseumId = jdbc.queryForObject(
             "SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'colosseum'",
             UUID::class.java

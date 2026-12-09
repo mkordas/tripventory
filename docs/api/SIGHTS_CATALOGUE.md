@@ -10,6 +10,8 @@ Follows [Static Data Storage Policy](../architecture/STATIC_DATA_STORAGE.md):
 
 ## Endpoints
 
+> **TV-233:** the `/top-1000` paths are kept for compatibility but now serve the `WORLD_ICONS_250` set (`collectionCode: WORLD_ICONS_250`). Other sets (islands, national parks, peaks & volcanoes, waterfalls/caves/deserts) are seeded but not yet exposed; TV-234/TV-237 add them.
+
 ### `GET /api/v1/sights/top-1000/progress`
 - Requires authentication.
 - Returns compact user-scoped progress (`collectionCode`, `totalCount`, `visitedGeoEntityIds`).
