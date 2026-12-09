@@ -113,6 +113,8 @@ internal fun OverviewTravelCard(
         eraYears = eras.map { it.year }
     }
     val eraStops = remember(eraYears, years) { EraStops.of(eraYears, years) }
+    // A refresh can drop the chosen year from the stops; the scrubber then goes back to all time instead of disagreeing with the figures.
+    LaunchedEffect(eraStops) { through?.let { if (eraStops.years.isNotEmpty() && it !in eraStops.years) through = null } }
     LaunchedEffect(api, readCache, refreshKey, reload, countryPrefsVersion) {
         cancellableRunCatching { api.countriesProgress() }.getOrNull()?.let {
             progress = it
@@ -127,7 +129,9 @@ internal fun OverviewTravelCard(
     // In a single-year (or Era) view the map highlights the countries of that period, not everything ever visited.
     val mapCountries = remember(progress, current, year, through) {
         val all = progress?.countries.orEmpty()
-        if ((year == null && through == null) || current == null) all
+        if (year == null && through == null) all
+        // While a period's figures load (or offline without a copy), nothing is shown as visited rather than every visit ever.
+        else if (current == null) all.map { it.copy(visited = false) }
         else {
             val names = current.countries.mapTo(hashSetOf()) { it.name }
             val isos = current.countries.mapNotNullTo(hashSetOf()) { it.isoAlpha2 }
@@ -246,6 +250,7 @@ internal fun OverviewTravelCard(
                 CountryInfoCard(
                     country = country,
                     notVisitedInYear = if (inOtherYear) period else null,
+                    eraView = through != null,
                     visits = current?.countries?.firstOrNull { it.geoEntityId == selectedCountry.geoEntityId }?.visits ?: 1,
                     dependentOf = selectedCountry.dependentOfIso?.let { iso -> progress?.countries?.firstOrNull { it.isoAlpha2 == iso }?.name },
                     definition = progress?.let { p ->

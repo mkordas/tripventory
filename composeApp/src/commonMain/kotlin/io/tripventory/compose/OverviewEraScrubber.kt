@@ -30,9 +30,11 @@ internal data class EraStops(val years: List<Int>) {
     fun indexOf(through: Int?): Int = through?.let { years.indexOf(it).takeIf { i -> i >= 0 } } ?: allTimeIndex
 
     companion object {
-        /** The logbook's dated eras when known, else the years the Overview figures report; duplicates collapse, oldest first. */
-        fun of(eraYears: List<Int>, fallbackYears: List<Int>): EraStops =
-            EraStops(eraYears.ifEmpty { fallbackYears }.distinct().sorted())
+        /**
+         * The logbook's dated eras together with the years the Overview figures report (they date a flight by the departure in
+         * the user's time zone, the logbook by its local date), so every year either one shows is a stop; oldest first.
+         */
+        fun of(eraYears: List<Int>, figureYears: List<Int>): EraStops = EraStops((eraYears + figureYears).distinct().sorted())
     }
 }
 

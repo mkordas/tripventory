@@ -123,7 +123,8 @@ class OverviewStatsIntegrationTest {
         val through2020 = stats.stats(userId, "UTC", null, "en", through = 2020)
         assertEquals(1, through2020.flights)
         assertEquals(12, through2020.monthly.size)
-        assertTrue(through2020.countries.any { it.geoEntityId == france })
+        // The last visit shown is the latest one up to 2020, not a later one.
+        assertEquals("2019-05-01", through2020.countries.first { it.geoEntityId == france }.lastVisitedOn)
         assertTrue(through2020.countries.none { it.geoEntityId == germany })
         assertEquals(0, stats.stats(userId, "UTC", 2020, "en").flights)
 

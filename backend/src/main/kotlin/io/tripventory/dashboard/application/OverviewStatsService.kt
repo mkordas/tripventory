@@ -122,7 +122,8 @@ class OverviewStatsService(
         val included = progress.categoryProgress.filter { it.included }.map { it.code }.toSet()
         val counting = progress.countries.filter { it.counts(included) }
         val landings = countries.flightLandings(userId)
-        val airportsByCountry = landings.filter { !it.destinationIata.isNullOrBlank() }
+        // Only airports reached in the period, so the rarity filter never keeps a route to an airport first used later.
+        val airportsByCountry = landings.filter { !it.destinationIata.isNullOrBlank() && (allTime || inPeriod(landingYear(it.arrivedOn))) }
             .flatMap { landing -> landing.countryEntityIds.map { it to landing.destinationIata!!.trim().uppercase() } }
             .groupBy({ it.first }, { it.second })
             .mapValues { (_, iatas) -> iatas.distinct().sorted() }
@@ -139,6 +140,15 @@ class OverviewStatsService(
         val flightVisits = landings.filter { it.counted && (allTime || inPeriod(landingYear(it.arrivedOn))) }
             .flatMap { it.countryEntityIds }.groupingBy { it }.eachCount()
         val total = counting.distinctBy { it.geoEntityId }.size
+        // In the Era view the last visit is the latest one up to the chosen year, never a later one.
+        val lastInPeriod: Map<UUID, String> = if (through == null) emptyMap() else {
+            val fromFlights = landings.filter { it.counted && inPeriod(landingYear(it.arrivedOn)) }
+                .flatMap { landing -> landing.countryEntityIds.map { it to landing.arrivedOn.take(10) } }
+            val fromSources = sources.flatMap { (id, list) ->
+                list.mapNotNull { source -> source.occurredOn?.takeIf { inPeriod(it.year) }?.let { UUID.fromString(id) to it.toString() } }
+            }
+            (fromFlights + fromSources).groupBy({ it.first }, { it.second }).mapValues { (_, dates) -> dates.max() }
+        }
 
         return OverviewStats(
             year = year,
@@ -150,7 +160,8 @@ class OverviewStatsService(
             countries = CountryRarity.rarestFirst(visited, { it.annualVisitors }, { it.name }).map {
                 OverviewStatsCountry(
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
-                    flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors, lastVisitedOn = it.lastVisitedOn,
+                    flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors,
+                    lastVisitedOn = if (through == null) it.lastVisitedOn else lastInPeriod[it.geoEntityId],
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
                     airportIatas = airportsByCountry[it.geoEntityId].orEmpty(), population = it.population, safetyLevel = it.safetyLevel,
                     visits = ((flightVisits[it.geoEntityId] ?: 0) + (sourceVisits[it.geoEntityId] ?: 0)).coerceAtLeast(1)

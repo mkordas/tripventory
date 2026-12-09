@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 class OverviewEraScrubberTest {
     @Test
     fun stopsAreTheDatedYearsOldestFirstThenAllTime() {
-        val stops = EraStops.of(listOf(2021, 2019, 2021), fallbackYears = listOf(2030))
+        val stops = EraStops.of(listOf(2021, 2019, 2021), figureYears = listOf(2019))
         assertEquals(listOf(2019, 2021), stops.years)
         assertEquals(2, stops.allTimeIndex)
         assertEquals(2019, stops.throughAt(0))
@@ -16,8 +16,9 @@ class OverviewEraScrubberTest {
     }
 
     @Test
-    fun theOverviewYearsAreUsedWhenTheLogbookIsUnavailable() {
-        assertEquals(listOf(2018, 2020), EraStops.of(emptyList(), fallbackYears = listOf(2020, 2018)).years)
+    fun theOverviewYearsJoinTheLogbookErasAndStandInWhenItIsUnavailable() {
+        assertEquals(listOf(2018, 2020), EraStops.of(emptyList(), figureYears = listOf(2020, 2018)).years)
+        assertEquals(listOf(2019, 2020), EraStops.of(listOf(2019), figureYears = listOf(2020)).years)
         assertEquals(emptyList(), EraStops.of(emptyList(), emptyList()).years)
     }
 

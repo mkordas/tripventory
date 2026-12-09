@@ -314,6 +314,7 @@ object UiTextWorld {
     const val OVERVIEW_ERA_TITLE = "overview.era_title"
     const val OVERVIEW_ERA_THROUGH = "overview.era_through"
     const val OVERVIEW_ERA_HINT = "overview.era_hint"
+    const val OVERVIEW_COUNTRY_VISITED_AFTER_ERA = "overview.country_visited_after_era"
     const val OVERVIEW_STATS_WORLD = "overview.stats_world"
     const val OVERVIEW_STATS_COUNTRIES_OF = "overview.stats_countries_of"
     const val OVERVIEW_STATS_FLIGHTS = "overview.stats_flights"
