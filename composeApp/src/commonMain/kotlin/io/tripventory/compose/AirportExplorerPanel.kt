@@ -1,5 +1,10 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportCounters
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +40,12 @@ import io.tripventory.shared.api.AirportWeatherDto
 import kotlinx.coroutines.delay
 
 @Composable
-fun AirportExplorerPanel(api: AirportDirectoryApi, accountNamespace: String = "local") {
+fun AirportExplorerPanel(
+    api: AirportDirectoryApi,
+    accountNamespace: String = "local",
+    /** On-device airport copy and history; when given, the profile shows rarity, traits and the user's own counts. */
+    collector: AirportCollectorSources? = null
+) {
     val strings = LocalUiStrings.current
     val uriHandler = LocalUriHandler.current
     var query by remember(accountNamespace) { mutableStateOf("") }
@@ -57,7 +67,18 @@ fun AirportExplorerPanel(api: AirportDirectoryApi, accountNamespace: String = "l
         }
     }
 
+    var collectorView by remember(accountNamespace) { mutableStateOf<Pair<AirportSnapshotEntryDto, AirportCounters?>?>(null) }
     val identifier = selected?.lookupIdentifier
+    LaunchedEffect(identifier, collector) {
+        collectorView = null
+        val id = selected?.geoEntityId
+        if (collector != null && id != null) {
+            val airports = collector.catalogue.all()
+            airports.firstOrNull { it.geoEntityId == id }?.let { entry ->
+                collectorView = entry to loadAirportCounters(airports, collector.readCache, collector.outbox)[id]
+            }
+        }
+    }
     LaunchedEffect(identifier, api, accountNamespace) {
         if (identifier == null) {
             profile = null
@@ -130,7 +151,8 @@ fun AirportExplorerPanel(api: AirportDirectoryApi, accountNamespace: String = "l
                     profile = current,
                     selectedBoardTab = selectedBoardTab,
                     onBoardTabChanged = { selectedBoardTab = it },
-                    onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} }
+                    onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} },
+                    collectorView = collectorView?.takeIf { it.first.geoEntityId == current.airport.geoEntityId }
                 )
             }
         }
@@ -142,7 +164,8 @@ private fun AirportProfileContent(
     profile: AirportProfileDto,
     selectedBoardTab: String,
     onBoardTabChanged: (String) -> Unit,
-    onOpenUrl: (String) -> Unit
+    onOpenUrl: (String) -> Unit,
+    collectorView: Pair<AirportSnapshotEntryDto, AirportCounters?>? = null
 ) {
     val strings = LocalUiStrings.current
     val airport = profile.airport
@@ -168,6 +191,10 @@ private fun AirportProfileContent(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                collectorView?.let { (entry, counters) ->
+                    AirportRarityBadge(entry)
+                    AirportCollectorDetails(entry, counters, Modifier.testTag("airport-profile-collector"))
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     profile.mapUrl?.let { url ->
                         OutlinedButton(onClick = { onOpenUrl(url) }) { Text(strings.text(UiTextAviation.AIRPORT_MAP)) }
@@ -349,3 +376,10 @@ private fun InfoCard(title: String, body: String) {
         }
     }
 }
+
+/** Where the explorer finds the user's own airport history: the on-device catalogue, cached flights/visits and the pending queue. */
+class AirportCollectorSources internal constructor(
+    internal val catalogue: AirportOfflineCatalogue,
+    internal val readCache: OfflineReadCache,
+    internal val outbox: OfflineOutbox
+)

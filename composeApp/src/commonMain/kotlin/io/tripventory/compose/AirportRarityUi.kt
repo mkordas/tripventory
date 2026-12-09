@@ -10,26 +10,90 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.RarityTier
-import io.tripventory.shared.offline.airports.AirportRarity
+import io.tripventory.shared.offline.airports.AirportCollectorState
+import io.tripventory.shared.offline.airports.AirportCounters
+import io.tripventory.shared.offline.airports.displayRarity
 
 /** The same pill the flag cards use; nothing is drawn when the airport has no tier (no figure, or not active). */
 @Composable
 internal fun AirportRarityBadge(airport: AirportSnapshotEntryDto?, modifier: Modifier = Modifier) {
-    val rarity = airport?.let { AirportRarity.of(it) } ?: return
-    RarityBadge(rarity.tier, modifier.testTag("airport-rarity-${rarity.name.lowercase()}"))
+    val rarity = airport?.displayRarity() ?: return
+    val tier = rarity.tier ?: return
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        RarityBadge(tier, Modifier.testTag("airport-rarity-${tier.name.lowercase()}"))
+        if (rarity.isVaulted) GoldenCrest()
+    }
 }
+
+private val CrestGold = Color(0xFFD4A017)
+
+/** The Golden Crest of a vaulted airport: a permanently closed commercial icon that keeps its historic rarity. */
+@Composable
+internal fun GoldenCrest(modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(50), color = CrestGold.copy(alpha = 0.2f), border = BorderStroke(1.dp, CrestGold),
+        modifier = modifier.testTag("airport-golden-crest")
+    ) {
+        Text("\u2605 " + LocalUiStrings.current.text(UiTextAviation.AIRPORT_RARITY_VAULTED), Modifier.padding(horizontal = 10.dp, vertical = 3.dp), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/**
+ * Why the airport has its tier (the explanation in the user's language), its trait pills and, when the user has been there,
+ * the personal take-off / stay / transit / ground counts with the collector state.
+ */
+@Composable
+internal fun AirportCollectorDetails(airport: AirportSnapshotEntryDto, counters: AirportCounters?, modifier: Modifier = Modifier) {
+    val strings = LocalUiStrings.current
+    val rarity = airport.displayRarity()
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        rarity.explanation?.let {
+            Text(strings.text(UiTextAviation.AIRPORT_RARITY_EXPLAIN_PREFIX + it.name), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("airport-rarity-explanation-${airport.iataCode}"))
+        }
+        if (rarity.traits.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                rarity.traits.forEach { trait ->
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.testTag("airport-trait-${trait.name.lowercase()}")) {
+                        Text(strings.text(UiTextAviation.AIRPORT_TRAIT_PREFIX + trait.name), Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        }
+        val state = counters?.state
+        if (counters != null && state != null) {
+            Text(strings.collectorStateLabel(state), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("airport-collector-state-${airport.iataCode}"))
+            Text(
+                strings.text(UiTextAviation.AIRPORT_COLLECTOR_COUNTS, counters.flownTakeoffs, counters.qualifyingStayLandings, counters.transitLandings, counters.groundVisits),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+internal fun UiStrings.collectorStateLabel(state: AirportCollectorState): String = text(
+    when (state) {
+        AirportCollectorState.FLOWN_GATEWAY -> UiTextAviation.AIRPORT_COLLECTOR_GATEWAY
+        AirportCollectorState.FLOWN_TRANSIT -> UiTextAviation.AIRPORT_COLLECTOR_TRANSIT
+        AirportCollectorState.GROUND_VISITED -> UiTextAviation.AIRPORT_COLLECTOR_GROUND
+    }
+)
 
 /** "About 2.7M passengers a year (2023)", worded like the country visitors line; no year is shown when the figure has none. */
 internal fun UiStrings.passengersLine(passengers: Long, year: Int?): String {
@@ -59,8 +123,9 @@ internal fun Modifier.rarityGlow(rarity: RarityTier?, breathing: Boolean = false
 /** An airport card framed and softly glowing in its tier colour, like the country card. Airports without a tier get a plain outline. */
 @Composable
 internal fun AirportRarityCard(airport: AirportSnapshotEntryDto, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val tier = AirportRarity.of(airport)?.tier
-    val accent = tier?.accent() ?: MaterialTheme.colorScheme.outline
+    val vaulted = airport.displayRarity()
+    val tier = vaulted.tier
+    val accent = if (vaulted.isVaulted) CrestGold else tier?.accent() ?: MaterialTheme.colorScheme.outline
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
