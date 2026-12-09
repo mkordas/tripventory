@@ -1,0 +1,33 @@
+slug	rank	category	countries	latitude	longitude	elevation_m	illustration_key
+yellowstone	1	PARK	USA	44.428	-110.5885	2357	
+yosemite	2	PARK	USA	37.8651	-119.5383	1200	
+zion	3	PARK	USA	37.2982	-113.0263		
+glacier-national-park	4	PARK	USA	48.7596	-113.787		
+everglades	5	PARK	USA	25.2866	-80.8987		
+denali-national-park	6	PARK	USA	63.1148	-151.1926		
+arches	7	PARK	USA	38.7331	-109.5925		
+banff	8	PARK	CAN	51.4968	-115.9281		
+jasper	9	PARK	CAN	52.8734	-117.9543		
+serengeti	10	PARK	TZA	-2.3333	34.8333		
+ngorongoro	11	PARK	TZA	-3.1618	35.5878		
+masai-mara	12	PARK	KEN	-1.4061	35.0	1500	
+kruger	13	PARK	ZAF	-23.9884	31.5547		
+etosha	14	PARK	NAM	-18.8556	16.3294		
+chobe	15	PARK	BWA	-18.7	25.1667		
+okavango-delta	16	PARK	BWA	-19.2833	22.9	930	
+virunga	17	PARK	COD	-1.4833	29.4	3000	
+bwindi	18	PARK	UGA	-1.0667	29.7	1500	
+amboseli	19	PARK	KEN	-2.6527	37.2606		
+chitwan	20	PARK	NPL	27.5	84.3333		
+sagarmatha	21	PARK	NPL	27.9	86.7	3440	
+ranthambore	22	PARK	IND	26.0173	76.5026		
+jim-corbett	23	PARK	IND	29.53	78.77		
+kakadu	24	PARK	AUS	-12.8	132.5		
+fiordland	25	PARK	NZL	-45.4167	167.7167		
+tongariro	26	PARK	NZL	-39.2	175.6	1978	
+plitvice-lakes	27	PARK	HRV	44.8654	15.582		
+triglav	28	PARK	SVN	46.3833	13.8333		
+tatra	29	PARK	POL|SVK	49.2333	19.9833		
+bialowieza	30	PARK	POL|BLR	52.7	23.8667		
+swiss-national-park	31	PARK	CHE	46.6667	10.15		
+vatnajokull	32	PARK	ISL	64.4	-16.8	2110	

@@ -193,6 +193,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** Wire `CollectibleEmblems` (`TV-207`) into a toggleable *Collected Landmarks* pin layer on Overview/Explore maps, and upgrade the FAB into a universal `+` Quick Capture sheet (*Add Flight · Add Trip · Check In Place · Import*).
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
+### TV-237 - World Icons to 250, nearest-hub distances and spatial sets read API
+**PLANNED** · Sonnet · M · Depends: TV-233, TV-234
+- **Touch:** `scripts/generate-curated-nature-sets.py`, `backend/src/main/resources/catalogue/sets/world-icons-250.tsv`, `sets-i18n/*.properties`, `backend/.../sights/api/`, `composeApp/.../explore/WorldSetCard.kt`.
+- **Spec:** TV-233 seeded 125 icons plus islands/parks/peaks/waterfalls/caves/deserts; grow World Icons to the full 250 and add glaciers and capes. Fill `place_detail.nearest_hub_km` from the airport passenger data (never guessed) so `PlaceRarity` can use it. Expose the coordinate-derived sets (*Arctic Circle, Equatorial Belt, High-Altitude, Four Hemispheres*, `SpatialWorldSets`) as read-time progress with `because` provenance, and show them in Explore. Owner confirms the Equatorial Belt width (default ±10°) before it ships.
+- **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*WorldSet*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
 ## E4 - 6-tier Rarity Trophies, TP, Vault and Life Logbook
 
 ### TV-240 - Declarative 6-tier Rarity Achievement manifest and pure AchievementEvaluator

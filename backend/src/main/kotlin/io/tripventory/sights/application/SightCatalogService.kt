@@ -10,7 +10,8 @@ import java.util.UUID
 @Service
 class SightCatalogService(private val repository: SightCatalogRepository) {
     companion object {
-        const val TOP_1000_COLLECTION_CODE = "TOP_1000_SIGHTS"
+        /** The legacy `/top-1000` endpoints now serve World Icons until the Explore UI (TV-234) reads every set. */
+        const val TOP_1000_COLLECTION_CODE = "WORLD_ICONS_250"
     }
 
     @Transactional(readOnly = true)

@@ -8,6 +8,6 @@ interface SightCatalogRepository {
     fun countActiveEntries(collectionCode: String): Int
     fun findVisitedGeoEntityIds(userId: UUID, collectionCode: String): List<UUID>
     fun findCatalogItems(userId: UUID, collectionCode: String, language: LanguagePreferences): List<SightCatalogItemDto>
-    fun syncCatalog(collectionId: UUID, collectionCode: String, entries: List<CuratedSightDefinition>)
+    fun syncCatalog(catalog: CuratedSightCatalog)
     fun reconcileCountryRelationships(entries: List<CuratedSightDefinition>)
 }
