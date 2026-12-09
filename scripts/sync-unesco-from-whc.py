@@ -34,6 +34,12 @@ ISO_FILE = ROOT / "backend/src/main/resources/catalogue/iso-territories.json"
 COUNTRY_ALIASES = {"DDR": "DEU"}
 DISSOLVED_COUNTRY_CODES = {"SUN"}
 
+# UNESCO ID 148 is the Old City in East Jerusalem. UNESCO's "site proposed by
+# Jordan" label describes the nominating State Party, not the property's
+# geographic country. UN and ICRC classify East Jerusalem as occupied
+# Palestinian territory, so Tripventory uses the ISO alpha-3 location code.
+GEOGRAPHIC_COUNTRY_OVERRIDES = {"148": ("PSE",)}
+
 
 def request_json(url, *, retries=4, timeout=90):
     headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
@@ -351,6 +357,20 @@ def main():
             record, mirror_record, previous.get("country_codes", ""),
             iso2_to_iso3, valid_iso3,
         )
+        geographic_override = GEOGRAPHIC_COUNTRY_OVERRIDES.get(site_id)
+        if geographic_override is not None:
+            unknown_overrides = set(geographic_override).difference(valid_iso3)
+            if unknown_overrides:
+                raise ValueError(
+                    f"UNESCO property {site_id} has unknown geographic ISO overrides: "
+                    f"{sorted(unknown_overrides)}"
+                )
+            countries = list(geographic_override)
+        if not countries:
+            raise ValueError(
+                f"UNESCO property {site_id} has no geographic ISO alpha-3 country mapping; "
+                "add a documented location-based override instead of writing a blank country"
+            )
         locator = geo_point(record)
         if not locator and mirror_record:
             locator = valid_point(mirror_record.get("latitudine"), mirror_record.get("longitudine"))
@@ -439,6 +459,7 @@ def main():
         "license=CC BY-SA 4.0",
         "attribution=UNESCO World Heritage Centre via UNESCO DataHub",
         "enrichment_sources=Wikidata CC0; Unesco.cc CC BY-SA 4.0 (fallback fields only)",
+        "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
         f"official_record_count={source_count}",
         "catalogue_status=complete",
