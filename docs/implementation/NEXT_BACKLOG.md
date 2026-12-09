@@ -1,553 +1,346 @@
-# Tripventory delivery backlog
-
-Prioritized, implementation-ready backlog. Each autonomous run selects exactly one highest-priority actionable item, avoids duplicate open PR work, adds tests, and updates this file only when the work is genuinely complete.
-
-## Product priorities
-1. Trustworthy travel history: flights, visits, places, countries/territories, corrections and imports.
-2. Personal travel statistics, especially air distance and flight activity.
-3. Fast capture, review and offline use.
-4. Collections and exploration of the user's own travel footprint.
-5. Multi-mode transport activities as an important complementary capture capability, not the product's only or main identity.
-6. Accessibility, operational readiness and release polish.
-
-A missing historical transport-activity record is normal. It is not evidence that the user has not travelled. Do not let zero recorded transport distance dominate the dashboard or make the product look empty. Do not require GPS recording or reconstruction/import of old GPX tracks.
-
-## Delivery rules
-- No direct pushes to main by autonomous feature work. Use focused branches and PRs.
-- Never disable tests, weaken assertions, use continue-on-error or hide failures.
-- If required CI is red, fix CI before starting another feature.
-- No duplicate work already covered by an open PR.
-- Stop for owner input on canonical entity identity, visit propagation, temporal-overlap semantics, achievement rules, privacy defaults or deletion semantics.
-- Product code remains Kotlin-first; shared Compose UI is the default across Android, iOS and web.
-
-## P0 - Travel-first dashboard and statistics
-
-### TV-030 - Flight distance statistics: current year and all time
-**IMPLEMENTED (VERIFIED IN JVM/POSTGIS & CHROMIUM E2E; FULL CI MATRIX PENDING PR)**
-- Aggregate eligible flight-segment distance using canonical airport coordinates and a documented method (`FlightDistanceCalculator`, `FlightStatisticsAggregator`, `FlightStatisticsService`, `GET /api/v1/flights/statistics`).
-- Expose current calendar-year and all-time totals separately; account timezone policy documented in [../architecture/FLIGHT_DISTANCE_METHODOLOGY.md](../architecture/FLIGHT_DISTANCE_METHODOLOGY.md).
-- Exclude cancelled flights; distinguish planned/unconfirmed from completed; handle diverted flights using actual route when known.
-- Avoid multi-leg double counting. Covered by shared unit/property tests, backend unit/PostGIS integration/security tests, MockEngine tests and Playwright E2E.
-
-### TV-031 - Dashboard summary API
-**IMPLEMENTED (VERIFIED ON MAIN)** — composes FlightStatisticsService, VisitedCountryCounter, and bounded repository aggregates.
-- User-scoped aggregation using existing domain services/repositories (`GET /api/v1/dashboard/summary`).
-- Includes flight counts and air-distance totals for current year and all time, visited places/countries and secondary transport-activity metrics.
-- Covered by service, security and PostGIS HTTP integration tests; documents units and empty/partial semantics.
-
-### TV-032 - Travel-first dashboard hierarchy
-**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
-- Wires `GET /api/v1/dashboard/summary` into `DashboardOverviewPanel` leading with visited countries/territories, visited places, flight activity and air distance (current year & all time).
-- Transport-activity metrics are strictly secondary; zero recorded transport activities renders a neutral optional invitation, never a zero-distance warning.
-- Localized across all 7 shipped locales and responsive across compact and wide viewports.
-
-### TV-033 - Flight distance methodology and explainability
-**IMPLEMENTED (VERIFIED IN JVM/POSTGIS & CHROMIUM E2E; FULL CI MATRIX PENDING PR)**
-- Defined airport-to-airport Haversine great-circle estimate (`R = 6371.0088 km`, `actualFlownGpsDistance = false`); never labelled as actual flown GPS distance.
-- Documented coordinate provenance, canonical historical airport identity and partial/missing-data behavior in [../architecture/FLIGHT_DISTANCE_METHODOLOGY.md](../architecture/FLIGHT_DISTANCE_METHODOLOGY.md) and in the shared Compose methodology disclosure.
-- Covered by known-pair, antimeridian, antipodal, invalid-coordinate and seeded property tests.
-
-### TV-034 - Flight lifecycle dashboard eligibility
-**IMPLEMENTED (VERIFIED IN JVM/POSTGIS & CHROMIUM E2E; FULL CI MATRIX PENDING PR)**
-- Explicitly defined distance/count eligibility (`COUNTED_AS_FLOWN`, `PLANNED_NOT_FLOWN`, `UNCONFIRMED_REVIEW_REQUIRED`, `EXCLUDED_CANCELLED`) for completed, planned, unconfirmed, cancelled and diverted flights.
-- Preserves scheduled route for audit; uses actual destination for diverted completed flights when coordinates are available (marks partial otherwise).
-- Covered across every lifecycle transition in shared, backend unit and PostGIS integration tests.
-
-### TV-035 - Dashboard loading, empty, partial and error states
-**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
-- Dedicated `DashboardUiState`, `DashboardDisplayState` and `DashboardReducer` distinguish loading, genuinely empty history, partial statistics and API errors.
-- Preserves cached summary during transient refresh failures; API failure never renders as zero; account switch resets cached state.
-- Covered by shared reducer unit tests and Ktor `MockEngine` contract tests.
-
-## P1 - Flight history and ingestion
-
-### TV-036 - Flight history timeline
-**IMPLEMENTED (VERIFIED ON MAIN)**
-- Chronological paginated timeline, grouped by date, without inventing parent trips.
-- Shows route, local times, status and provenance with year/airline/airport/status filters.
-- Tested for pagination, stable ordering and timezone boundaries.
-
-### TV-037 - Flight detail and correction UX
-**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
-- `GET /api/v1/flights/{id}` with scheduled vs actual values, per-field provenance and `manualCorrectionAt` (`docs/api/FLIGHT_DETAIL_AND_CORRECTION.md`); stale-version and concurrent-correction PostGIS integration tests (not run locally: no Docker; CI is the first run).
-- Shared Compose `FlightDetailSummary` on every saved-flight card: scheduled vs actual departure, arrival, aircraft and destination, the source of each actual value and the last manual correction, with the existing change-history panel below it. Pure row logic in `flightDetailRows` is covered by common tests; all 7 UI locales are translated.
-- A diverted arrival is labelled with the landing airport's catalogue zone (owner decision: zones come from the airport database) and its offset is validated against that zone; the UTC instant still comes from the explicit offset.
-- Not covered yet: Playwright E2E for the detail view and for the correction-conflict message.
-
-### TV-038 - Additional flight CSV adapters
-**PLANNED**
-- Add adapters only for documented real export formats with fixtures.
-- Preserve original rows, source identifiers and provenance; reuse preview/review/commit.
-- Imported flights are not silently marked completed.
-
-### TV-039 - Import review quality
-**IMPLEMENTED (JVM/POSTGIS/WASM VERIFIED; FULL CI MATRIX PENDING PR)**
-- Structured source-row references (`sourceRowNumber`, `relatedRowNumbers`, `relatedActivityId`) on `CsvImportIssue` / `CsvImportIssueDto` for duplicate-in-file, already-imported, ambiguous and timeline-overlap issues, with localized explanations across all 7 UI locales and jump-to-row chips (`docs/api/CSV_FLIGHT_IMPORT.md`).
-- Batch keep/skip (all pending or multi-selected rows), paged/filtered preview (`CsvFlightImportCard`, `CsvImportReviewLogic`), accessible keyboard navigation (`Up`/`Down`/`J`/`K`, `Space`/`X`, `Enter`/`Y`, `Del`/`S`), active batch resumption via `OfflineReadCache`, idempotent retry of `review`/`commit`, and `POST /api/v1/imports/flights/csv/{batchId}/reset-review` for restarting review before commit.
-- Optimized large-file preview (cached airport lookups, single flight lookup query, batched row inserts) and verified 1,000-row CSV preview/commit, concurrent & repeated commits, idempotent review/reset, and CORS preflight in PostGIS integration tests (`FlightCsvImportIntegrationTest`) plus client unit tests (`CsvImportReviewLogicTest`).
-
-### TV-040 - Flight data quality inbox
-**PLANNED**
-- Surface missing airports, impossible durations, ambiguous zones and unconfirmed imports.
-- Proposed corrections remain separate until user confirms; deterministic localized rule IDs.
-- Add resolve/dismiss lifecycle tests.
-
-### TV-041 - Airline and aircraft reference enrichment
-**PLANNED**
-- Stable airline/operator and aircraft references from vetted sources only.
-- Preserve source and effective dates; do not infer historical operator from current branding.
-- Add importer and referential-integrity tests.
-
-### TV-042 - Licensed flight provider production readiness
-**EXTERNAL CONFIG REQUIRED**
-- Confirm commercial rights and provider plan; inject API key through secret manager.
-- Add quota/rate alerts and runbook. Test provider failures with MockEngine, never live provider in CI.
-
-## P1 - Visits, places and country catalogue
-
-### TV-043 - Visit history timeline
-**PLANNED**
-- Combine direct visits and valid linked activity-derived visits.
-- Preserve date precision, source and confidence; distinguish saved stops from transit/GPS pass-through.
-- Add ordering and localization tests.
-
-### TV-044 - Country/territory catalogue maintenance
-**PLANNED**
-- Record source, review date and rationale for curated entities and memberships.
-- Validate duplicate IDs, invalid memberships and missing flags; deterministic updates only.
-- Add catalogue validation tests.
-
-### TV-045 - Place catalogue enrichment
-**PLANNED**
-- Improve canonical city coordinates, country/admin links and localized aliases from vetted sources.
-- Retain source IDs/licensing/import timestamps; make re-import safe.
-- Add fixture importer and relationship tests.
-
-### TV-046 - Visit search and edit
-**PLANNED**
-- Search visits by place/date; edit precision and notes while preserving audit/provenance.
-- Avoid silent deduplication; ask for explicit review.
-- Add service and UI tests.
-
-### TV-047 - Country progress explanation
-**PLANNED**
-- Explain distinct-union counting and enabled definitions.
-- Show why an entity counts, including parent/expanded relationships.
-- Keep per-definition detail in settings. Test overlapping categories and ISO expansions.
-
-### TV-048 - Offline visit editing and conflict resolution
-**PLANNED**
-- Support safe metadata edits offline; explicit conflict review/rebase/discard.
-- Never silently drop or overwrite queued mutations.
-- Test restart, corruption, ordering and conflicts.
-
-## P1 - Multi-mode transport activity capture
-
-### TV-049 - Retrospective transport-activity entry polish
-**PLANNED**
-- Make entering the main cities/stops of a completed transport activity in visited order fast and clear.
-- Explain straight-line city estimates versus actual travelled distance for each transport mode.
-- Keep the flow optional and secondary to travel history. Add E2E coverage.
-- Owner decision (2026-12-06, supersedes the earlier same-day exemption): a retrospective (city-list) transport activity may carry optional local start/end hours (HH:mm, device IANA zone, V28). With hours it occupies a UTC interval on the timeline and is checked like a GPS recording and a flight: it may not overlap any other dated activity (409, times never shifted; nonexistent or repeated clock-change times are rejected). Two trips on one day are fine when their hours do not overlap. A layover between two flights is free time (flights only occupy their air time), so a trip fits there without a special relation. Date-only and undated trips stay unchecked because they have no interval to compare.
-
-### TV-050 - GPS recording reliability
-**PLANNED**
-- Verify explicit start/stop, permission denial, background behavior and process termination on physical Android/iOS.
-- Persist samples locally before network I/O; visible recording/sync health.
-- Never restart tracking without explicit user action.
-
-### TV-051 - Recorded transport track map and GPX import/export
-**PLANNED**
-- Display user-recorded geometry and metadata; validate GPX with preview and duplicate review.
-- Keep retrospective transport-activity entry available for users without GPS history.
-- No route planning, navigation, optimization or POI recommendations.
-
-### TV-052 - Transport-activity presentation
-**PLANNED**
-- Show each transport activity as an independent timeline entry, with explicit mode.
-- Distinguish retrospective city-stop estimates from GPS-recorded distance.
-- Never mix land distance into air-distance totals.
-
-### TV-053 - Multi-mode transport-activity history
-**PLANNED**
-- Filter by car, motorcycle, campervan, train, bus, ferry, bicycle, walking, hiking and other.
-- Preserve ordered stops and selected transport mode for both capture flows.
-- Test mappings and UI.
-
-## P2 - Personal travel insights
-
-### TV-054 - Yearly travel recap
-**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
-- `MonthlyFlightActivityCard` summarizes flights, estimated air distance, planned exclusions and partial-coordinate caveats per calendar year with year-stepper navigation (`availableYears` + `year` query parameter).
-- Keeps non-flight transport data separate and optional; tested across IANA timezone year/month boundaries.
-
-### TV-055 - Monthly flight activity chart
-**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
-- `FlightStatisticsAggregator` emits all 12 calendar months (`MonthlyFlightActivity`, including empty months) for the selected year in the caller's IANA time zone.
-- `MonthlyFlightActivityCard` renders proportional bars for all 12 months with localized short month labels in all 7 languages and accessible `contentDescription` text alternatives.
-
-### TV-056 - Flight route map
-**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)** — great-circle and antimeridian-safe geometry plus the route builder are pure shared code (`FlightRouteGeometry`, `FlightRouteMapBuilder`, 9 tests); the flight overlay is a generic layer (`drawFlightRoutes`) that any atlas-based map can draw; `CountryMapPicker` takes an optional `flightRoutes`. Owner decision (2026-12-06): one global map on the Overview ("Your world", `GlobalTravelMapCard`) shows visited countries and every flown flight together, with flights as great-circle arcs along the real shortest path; a second flights-only map stays behind a toggle on the Flights screen. Both work offline from the cached country progress, cached and queued flights and the on-device airport copy. Completed/diverted solid, planned dashed, unconfirmed dotted, cancelled not drawn; a diverted flight goes to its actual destination. Lines and dots never mark visits. Tapping a route on either map opens a small popup with origin and destination (IATA, city, airport name), status and flight count (`FlightRouteHitTest`, `FlightRoutePopup`; a route tap never selects a country). Known limits: no Playwright E2E, airports without coordinates are counted but not drawn.
-- Antimeridian-safe great-circle geometry; distinguish completed/planned/unconfirmed.
-- Airport markers and overflight lines never infer visits.
-- Add geometry/render tests.
-
-### TV-057 - Personal aviation milestones
-**NEEDS OWNER APPROVAL**
-- Candidate milestones: first flight of year, flight counts, distance and airport diversity.
-- No public leaderboards by default. Eligibility remains dynamic; obtain approval before achievement semantics.
-
-### TV-109 - Airport rarity tiers (same vocabulary as country rarity)
-**IN PROGRESS** (shared function + tests pass on JVM; UI not exercised in a browser or on a device). Owner request (2026-12-07): reward flights to uncommon airports with a rarity mark. Owner decision (2026-12-08): airports use the same wording and visual language as TV-108 country rarity (six tiers Mythic, Legendary, Epic, Rare, Uncommon, Common; same pill badge, tier colours and glow), not a separate scale.
-- Tiers come from the annual passenger figure only (`AirportRarity`, a mirror of `CountryRarity`): Mythic < 10 k, Legendary < 50 k, Epic < 250 k, Rare < 1 M, Uncommon < 5 M, Common ≥ 5 M. A derived label, never stored, computed offline from the airport snapshot (domain rule 18). No figure or a non-ACTIVE airport means no tier, never a guess.
-- Informational only: no points, achievements or ranking semantics, and it never changes what counts as visited. Turning rarity into achievements stays under TV-085/TV-057 and needs owner-approved rules.
-- Data: `catalogue/airport-passengers.tsv` filled from Wikidata P3872 (CC0) joined on IATA P238 (4 358 airports; latest year, skipping 2020-2021 when another year exists). Coverage of small airports in poorly documented countries is uneven, so "no tier" can hide a genuinely rare airport.
-- UI: `RarityBadge` (the country pill) on the flight page airport columns and in the largest-unvisited list; the new "Rarest airports you have visited" list (`RarestVisitedAirports`, visited = TV-099 definition) shows each airport as a card framed and softly glowing in its tier colour (`AirportRarityCard`, `rarityGlow`), like the country card.
-- Open: figures older than 2015 (202) and under 1 000 passengers (about 1 000) are unvetted; tag on the airport profile page (its DTO has no passenger figure yet); a "rarest airport" Overview tile; curated "distinction" tags (extreme runway, island landing); community rarity (needs Community and privacy decisions); tuning the bands after reviewing the real distribution (Mythic is the largest group); `CountryInfoCard` still carries its own copy of the glow constants.
-
-### TV-058 - Travel time/pace statistics
-**NEEDS PRODUCT DECISION**
-- Explore time travelling only where dates and interval semantics are reliable.
-- No home/base location or days-away-from-home feature without approval.
-
-### TV-059 - Data export and personal archive
-**PLANNED**
-- Export flights, visits, collections and transport activities with provenance, IDs, timezone data and schema version.
-- Provide import-back validation and privacy/ownership tests.
-
-### TV-060 - Collections usability
-**PLANNED**
-- Improve create/search/order/progress explanation.
-- Make dynamic progress recalculation visible. Do not freeze historical editions without approval.
-- Test ownership and membership.
-
-### TV-061 - Travel data completeness insights
-**PLANNED**
-- Optional dismissible suggestions for incomplete flight metadata or missing visit dates.
-- Never imply unrecorded transport activities are missing obligations; deterministic rules only.
-- Prove no silent mutation in tests.
-
-## P2 - Shared UI and platform experience
-
-### TV-062 - Material 3 design-system parity
-**IN PROGRESS**
-- Use latest stable Android Material 3 guidance/components supported by pinned Compose Multiplatform versions.
-- One shared design system on Android/iOS/web by default.
-- Native controls only when low-complexity, meaningfully better and not a source of significant divergence/maintenance.
-- Centralize tokens, typography, shapes, states, accessibility; verify light/dark and responsive layouts.
-
-### TV-063 - Adaptive navigation and information architecture
-**IN PROGRESS**
-- Bottom navigation on compact widths; rail/drawer on larger layouts where appropriate.
-- Predictable back behavior; primary travel-history destinations ahead of secondary transport-activity capture.
-- Add navigation and viewport tests.
-
-### TV-064 - Accessibility semantics
-**PLANNED**
-- Meaningful labels/roles/state descriptions, focus order, touch targets and contrast.
-- Keyboard and screen-reader checks on web and native hosts.
-
-### TV-065 - Localization and formatting completeness
-**PLANNED**
-- Shared language packs, pluralization, locale-aware units/dates/numbers.
-- Test long translations, all shipped locales and RTL readiness.
-
-### TV-066 - Responsive dashboard
-**IMPLEMENTED (JVM/UNIT VERIFIED; FULL CI MATRIX PENDING PR)**
-- `DashboardOverviewPanel` and `MonthlyFlightActivityCard` adapt between compact single-column stacks (`< 720.dp` / `< 500.dp`) and balanced multi-column grids on wide screens while capping max width (`1040.dp`).
-- Prevents horizontal overflow on narrow mobile viewports and overly stretched cards on wide screens.
-
-### TV-067 - UI performance and state restoration
-**PLANNED**
-- Avoid redundant recomposition/network loads; restore safe navigation state after recreation.
-- Keep credentials out of persistent UI state; add measurable regression tests.
-
-## P2 - Backend and operational quality
-
-### TV-068 - Dashboard aggregation efficiency
-**PLANNED**
-- Avoid N+1 queries/full scans; use bounded user-scoped aggregates and indexes.
-- Measure query count/latency and test with Postgres/PostGIS.
-
-### TV-069 - API contract and error consistency
-**PLANNED**
-- Standardize pagination, validation errors, correlation IDs and localization.
-- Maintain OpenAPI and contract/security tests.
-
-### TV-070 - Database indexing review
-**PLANNED**
-- Review user/time, route, visit and collection indexes.
-- Forward-only Flyway migrations tested against real Postgres/PostGIS; capture query plans.
-
-### TV-071 - Observability and alerting
-**PLANNED**
-- Actionable latency, error, provider quota and sync-conflict metrics.
-- No personal identifiers/high-cardinality travel data in metric labels.
-
-### TV-072 - Authentication session lifecycle
-**PLANNED**
-- Evaluate secure renewal/revocation across platforms; no tokens in logs or unencrypted storage.
-- Define sign-out/device behavior and security tests.
-
-### TV-073 - Account deletion and retention
-**BLOCKED FOR OWNER POLICY**
-- Define deletion/retention for account, visits, flights, GPS tracks, audit data and backups.
-- No destructive implementation without explicit approval.
-
-## P3 - Release readiness
-
-### TV-074 - Production deployment architecture
-**PLANNED**
-- Compare managed Postgres/PostGIS, backend hosting, storage, secrets and observability.
-- Google Cloud is a candidate after core development, not a prerequisite. Include cost, backup and rollback.
-
-### TV-075 - Location privacy transparency
-**PLANNED**
-- Explain explicit GPS collection, start/stop and sync; visible recording state.
-- Never passive always-on location; add permission tests/privacy review.
-
-### TV-076 - Release pipeline and signing
-**PLANNED**
-- Separate debug/internal/release configs and signing secrets.
-- Verify Android bundle, iOS archive and web artifact provenance; retain reports.
-
-### TV-077 - Backup and disaster recovery
-**PLANNED**
-- Encrypted backups, retention, restore drills, RPO/RTO and operational runbook.
-- Test restore into isolated Postgres/PostGIS.
-
-### TV-078 - Privacy-safe product analytics
-**NEEDS OWNER APPROVAL**
-- Minimal feature/reliability event taxonomy only.
-- No precise location, route geometry, flight or country history in analytics events.
-
-### TV-079 - Store listing and onboarding
-**PLANNED**
-- Explain travel-history value before asking for data.
-- Explain imports/retrospective entry; transport-activity recording is optional, not the first mandatory setup step.
-
-### TV-080 - Import portability guide
-**PLANNED**
-- Document supported sources/schemas/limitations and safe migration from other logs.
-- Keep docs aligned with implemented adapters only.
-
-## Product boundaries (not delivery backlog)
-
-These are intentionally outside the product direction unless the owner explicitly changes it:
-- Route planning, turn-by-turn navigation, route optimization/search and POI recommendations.
-- Mandatory/passive GPS tracking.
-- Home/base location and days-away-from-home analytics.
-- Expenses, budgets, payments and group settlement.
-- A full user photo gallery/RAW/EXIF/portfolio module in the initial scope.
-- A full booking marketplace.
-- AI-driven deduplication, invented records, canonical identity changes or silent mutation of travel facts.
-
-Do **not** classify Achievements, AI Travel Intelligence, Travel Wrapped or Community as out of scope: they are explicit long-term vision pillars and have backlog items below. Their absence today means "not implemented", not "not wanted".
-
-## P4 - Complete the long-term product vision
-
-### TV-081 - Canonical activity and visit timeline
-**PLANNED**
-- Unify independent flights, transport activities and visit episodes in one chronological personal history.
-- Support explicit semantic relations (e.g. a visit during a transport-activity stop) without requiring a parent Trip container.
-- Preserve per-event identity, provenance, date precision, repeat-visit episodes and explainable derived visits.
-- Verify that no screen or API requires users to create a parent trip to record an activity or visit.
-
-### TV-082 - Curated global place catalogue and geometry
-**PLANNED**
-- Extend canonical GeoEntity beyond populated cities and airports to curated attractions, UNESCO properties, islands, parks, peaks, caves, waterfalls and other traveller-relevant places.
-- Support one canonical place with multiple points/polygons and disconnected or cross-border geometry.
-- Count a qualifying component as a visit to the canonical collection item; avoid synthetic sub-attractions.
-- Add source/licence/provenance and catalogue QA.
-
-### TV-083 - Full transport activity coverage
-**PLANNED**
-- Model flights, rail, bus, ferry/maritime, road and other transport as independent user-owned activities.
-- Reuse shared timeline validation, provenance, offline sync and explicit relation semantics.
-- Do not require one transport-capture workflow to represent every land or sea journey.
-
-### TV-084 - Aviation ecosystem depth
-**PARTIALLY IMPLEMENTED**
-- [x] Add a searchable worldwide airport directory and airport profile by IATA, ICAO or OurAirports identifier, with source links and NOAA aviation weather where available. See `docs/api/AIRPORT_INTELLIGENCE.md`.
-- [x] Add an optional AeroDataBox FIDS adapter for departures/arrivals and a transparent short-window delay indicator; live data remains dependent on provider coverage and subscription.
-- [ ] Add airline/operator history, aircraft manufacturer/family/type/variant and tail-registration catalogue with effective dates and vetted sources.
-- [ ] Add curated airport intelligence: terminal maps, transfers, city transport, lounges, showers, rest areas and spotting locations. Do not infer this content from coordinates.
-- [ ] Add connection/transfer analysis and risk with explainable data sources.
-- Preserve the simple origin/destination/departure-date flight-add flow and manual fallback.
-
-### TV-085 - Achievement engine, points and rankings
-**PLANNED**
-- Data-driven achievement families, levels, thresholds, rarity, TP points and trophies across places, collections and transport.
-- Retroactive eligibility from imported history.
-- Recalculate current eligibility when dynamic collections/classifications change; do not freeze historical editions.
-- Define private-by-default ranking and privacy rules before community exposure.
-
-### TV-086 - AI Travel Intelligence
-**PLANNED**
-- Propose probable visits, distinguish transit from sightseeing, interpret transport stops and help reconstruct imported history.
-- Show evidence/confidence and ask targeted questions for ambiguous cases; user can override.
-- Keep validation, conflict detection, calculations and deduplication deterministic; AI must not silently write core facts.
-
-### TV-087 - Travel Wrapped
-**PLANNED**
-- Generate activity/month/year/lifetime and domain-specific summaries for flights, places, countries, collections, transport and achievements.
-- Support 9:16 Stories and 4:5 post exports with user-selected slides and granular data disclosure.
-- Test partial-history caveats, privacy redaction, localization and deterministic figures.
-
-### TV-088 - Community and granular sharing
-**PLANNED**
-- Profiles, following, achievement sharing, traveller/collection discovery and global/regional/topic/friends rankings.
-- Separate visibility controls for profile, activities, places, stats, achievements, maps, GPS traces, exact dates and locations.
-- Sharing an achievement must not expose its source history or GPS evidence by default.
-
-### TV-089 - Offline-first local history and maps
-**PLANNED**
-- Persist and browse downloaded travel history, activities, visits, catalogue/collections and basic statistics offline, not only queued mutations.
-- Allow supported basic activity/visit edits and explicit GPS capture offline, with idempotent conflict-aware sync.
-- Provide an offline base world map; regional detail packs may be downloaded separately.
-- Verify restart, account isolation, conflict recovery and storage limits on Android/iOS.
-
-### TV-090 - Configurable dashboard and product navigation
-**PLANNED**
-- Configurable widget layout/order/content/appearance for map, countries, activities, upcoming flights, aviation stats, collections, achievements, AI suggestions and rankings.
-- Keep primary navigation aligned to Dashboard, Explore, My Travel, Achievements and Profile/Community; Aviation, AI and Wrapped are first-class modules.
-- Transport-activity metrics remain secondary to the complete travel history.
-- Add responsive/adaptive layout, persistence and accessibility tests.
-
-### TV-091 - Travel statistics and derived-data engine
-**PLANNED**
-- Expand beyond flight distance into explainable lifetime/year/month statistics for places, visits, transport and collections.
-- Keep each transport distance/method distinct; expose partial-history and missing-data caveats.
-- Ensure one confirmed visit/activity cascades into all eligible statistics, collection progress and achievements.
-- API failure must never be represented as zero.
-
-### TV-092 - Reversible history operations and audit
-**PLANNED**
-- Standardize reversible deletion/restoration for visits and supported activities.
-- Preserve operation history and source evidence where appropriate.
-- Recalculate dependent progress/statistics after restore/delete and test idempotency.
-
-### TV-093 - Airport transit and visit episode decision coverage
-**PLANNED**
-- Implement and test the agreed airport-duration guidance (<2h, 2–6h, >6h, >=12h) as suggestions/confirmation, never as silent proof.
-- Preserve explicit airside/transit confirmation and airport-only visit semantics.
-- Verify repeat stays, multiple attraction visits in one stay and explicit land visits to states without passenger airports.
-
-### TV-094 - Privacy and freemium policy
-**NEEDS PRODUCT DECISION**
-- Define granular visibility defaults and public/private behavior across every shareable entity.
-- Define Free/Premium capabilities, limits and pricing only after core value and infrastructure costs are understood.
-- No public exposure or monetization behavior without owner approval.
-
-### TV-095 - Offline visual identity
-**PLANNED**
-- Create lightweight, consistent vector/optimized illustrations for countries, cities and key curated places.
-- Keep these catalogue illustrations separate from user photography or gallery features.
-- Verify readability at small sizes and offline asset footprint.
-
-### TV-096 - Normalize transport-activity domain and API naming
-**PLANNED**
-- Replace legacy road-specific terminology in backend packages, controllers, services, DTOs, API routes, persistence identifiers, tests and client contracts with neutral transport-activity terminology.
-- Preserve existing user data with forward-only Flyway migrations; define API compatibility/deprecation before changing externally consumed routes.
-- Keep the transport mode explicit and extensible; do not constrain the aggregate to land travel.
-- Verify old records, offline queued mutations, sync idempotency and all supported modes after migration.
-
-### TV-097 - Offline airport catalogue and offline flight/airport-visit capture
-**IN PROGRESS** (all 4 stages implemented; PostGIS integration tests run in CI only, nothing verified on device/browser, no E2E). Owner decisions (2026-12-05): the offline catalogue holds only airports with a current IATA code; it is downloaded from the backend as a versioned snapshot (never committed to git); adding a *specific provider flight with auto-filled times* stays online-only; a manually added flight gets its status from its date and time (landing in the past on the device clock = completed, otherwise planned).
-- Stage 1 (backend): `GET /api/v1/airports/snapshot` with content-derived version/ETag (`docs/api/AIRPORT_SNAPSHOT.md`).
-- Stage 2 (client): `shared/.../offline/airports` - strict text codec, chunked checksummed store in the existing `OfflineCacheStorage` (new generation written before the manifest switch, so a failed update keeps the old copy), diacritic-insensitive in-memory search, serialized refresh with `If-None-Match`/304, and a lazy `AirportOfflineCatalogue`. `App.kt` falls back to it when online airport search fails. No new database dependency (decision in `docs/api/AIRPORT_SNAPSHOT.md`; revisit with TV-089 if data grows). Cold load + index of 9k airports measured at ~80 ms on JVM; not yet measured on Wasm/phone.
-- Stage 3 (backend): `POST /api/v1/flights/manual` and sync mutation `FLIGHT_MANUAL_CREATE` (idempotent by request id, zones from the airport catalogue, status PLANNED/COMPLETED sent explicitly, timeline overlap = 409 never shifted); see `docs/api/MANUAL_FLIGHT.md`. The client outbox mutation and UI are stage 4. Open: flight number is required.
-- Stage 4 (client): `OfflineAirportCapturePanel` (Flights screen) adds a manual flight and marks an airport visited from the on-device airport copy. Both are queued in the offline outbox first (`FLIGHT_MANUAL_CREATE`, `VISIT_CREATE`) and synced in the background, so a weak connection never blocks the UI. Shared `ManualFlightPlanner` validates offline (zones from the catalogue, skipped/repeated local times reported, status from the device clock). An airport visit has no stay group and never propagates to a city or country. Not verified in a real browser/device; no Playwright E2E yet. Open: optional flight number, visible list of locally queued flights, conflict resolution UI for a rejected manual flight (currently discard only).
-
-## Existing delivery gates
-- TV-020 - Pinned Gradle/CI matrix: **BLOCKED BY CURRENT BUILD ENVIRONMENT**. Required JVM/backend, Android/instrumentation, iOS/Xcode, Wasm and Playwright Chromium/Firefox/WebKit.
-- TV-021 - Google Sign-In, first-party rotating refresh-token sessions (Web/Android) and API identity: **IMPLEMENTED IN SOURCE; PLATFORM CLIENT CONFIGURATION/CONNECTED VALIDATION PENDING**.
-- TV-022 - Licensed flight provider: **ADAPTER IMPLEMENTED; EXTERNAL RIGHTS/CONFIGURATION REQUIRED**.
-- TV-023 - Flight resilience/observability: **IMPLEMENTED IN SOURCE**.
-- TV-024 - Flight lifecycle: **IMPLEMENTED IN SOURCE**.
-- TV-025 - CSV preview/commit: **IMPLEMENTED IN SOURCE**.
-- TV-026 - Visit Engine/collections: **IMPLEMENTED IN SOURCE**.
-- TV-027 - Transport-activity capture: **IMPLEMENTED TO CLARIFIED SCOPE**.
-- TV-028 - Offline edits/sync: **IMPLEMENTED IN SOURCE; CONNECTED DEVICE VALIDATION PENDING**.
-
-See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md) and [../architecture/PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md).
-### TV-098 - Historical airport codes (last 40 years) and closure-date validation
-**REQUIRES OWNER DATA / PLANNED.** Owner decisions (2026-12-05): the catalogue and the offline snapshot must keep airport IATA codes that existed in roughly the last 40 years even when the airport is no longer active, because users import old flights; the data source is OurAirports `closed` entries only (no dates); when a code maps to different airports at different times it is resolved by code plus flight date; a flight to an airport with a *confirmed* closure date earlier than the flight is blocked with the date and source, and with no confirmed date nothing is blocked.
-- Already true: the snapshot lists every airport that has an IATA code regardless of lifecycle status, so a `CLOSED` airport with a code is selectable offline and online; the picker labels non-active airports.
-- Gap 1 (data): OurAirports closed entries rarely carry an IATA code, and `OurAirportsImportService` keeps only the first airport for a duplicated code, so reused codes are not represented. Needs a measured count of closed airports with codes before deciding on a fix.
-- Gap 2 (validity): no validity periods exist for codes (the generic `geo_entity_identifier` table has `valid_from`/`valid_to`, `airport_detail.current_iata_code` does not), so code plus date resolution and the closure-date check cannot be built without a dated source. OurAirports provides no dates; a Wikidata importer or an owner-supplied CSV would, and needs the owner's go-ahead per the static-data policy.
-- Do not add the validation or schema until a dated source is approved; a validator with no data would imply a guarantee the catalogue cannot give.
-### TV-099 - Airport passenger counts and "largest airports you have not visited"
-**IMPLEMENTED; DATA LOADED 2026-12-07 (TV-109).** Code, schema (V27), loader, snapshot fields (TVAP2 codec, TVAP1 still readable) and the "Largest unvisited airports" page are in place and tested; `catalogue/airport-passengers.tsv` is header-only, so the page shows an explanatory empty state until real figures (`iata`, `passengers`, `year`, `source`) are added; nothing is invented. Visited = COMPLETED flights (origin, actual/diverted destination), airport visit episodes, and queued offline flights/visits; city/country visits never count. Known limitation: the page is computed when shown and does not live-refresh after a queued edit. Owner request (2026-12-05): attach an annual passenger count (any year; only used to rank) to airports, available offline, so a page can list the top 10/100 largest airports the user has not visited yet; a visit comes from flights through the airport or an airport visit (never from a city/country visit).
-- Source candidates: Wikidata `P3872` (passengers per year, dated by `P585`; CC0, keyed by IATA `P238`) is the best open fit; ACI data is not open; Wikipedia lists are CC BY-SA and need attribution; data.gov.au covers Australia only. The agent environment cannot reach `query.wikidata.org` (the owner declined to allow the host), and no open per-airport passenger CSV is reachable from it, so no data has been fetched. Owner options: allow the host, or supply a CSV (`iata`, `passengers`, `year`, `source`).
-- Planned shape once data exists: a curated `catalogue/airport_passengers.tsv` (a few thousand rows, provenance and licence in the header) seeded to PostGIS, a nullable `passengers` and `passengersYear` on the airport snapshot entry (stays a full snapshot, version changes with it), and a client ranking computed offline from the local airport copy plus the user's visited airports. The client function and tests do not depend on the data and can be built first.
-- Open: how to treat airports sharing a city, and whether the ranking should be per country as well.
-
-### TV-100 - Countries derived from flights and trips; manual marking is opt-in
-**IMPLEMENTED (BACKEND SQL VERIFIED ONLY IN CI; UI NOT YET EXERCISED IN A BROWSER).** Owner decision (2026-12-07), which supersedes the earlier "an airport arrival never implies a country visit" wording for countries (cities and attractions are unchanged):
-- A country is counted from **completed flights**: the country of the landing airport (the actual airport for a diverted flight) counts when the stay after landing is not a connection. Connection = the user's next non-cancelled flight leaves the same airport less than the **transit limit** after landing (default 6 h, settable 30 min to 24 h in profile settings; exactly the limit counts as a stay). No onward flight, or one from another airport, is a stay. The take-off country of a flight is never counted by itself. Planned, unconfirmed, cancelled and deleted flights count nothing.
-- A **road-trip city stop** counts its country unless the stop is flagged **Transit** (per stop, default off). Transit stops stay on the trip. This is the main way to count microstates (San Marino, Vatican City, Andorra, Monaco, Liechtenstein) and territories such as Transnistria.
-- **Marking a country by hand** (map tap or search) is a profile mode, **off by default**; the server refuses a manual country visit (409) until it is switched on. When on, dates are optional behind a small "+ date" control. Existing manual visits keep counting.
-- Schema V29: `user_country_counting_options.transit_threshold_minutes` / `allow_manual_country_marking`, `road_trip_city_stop.is_transit`. Settings travel with the country preferences (offline outbox `COUNTRY_PREFERENCES_UPDATE`).
-- Local demo data (`catalogue/local-demo`) includes the corner cases: exact-limit and just-under layovers, Aruba, Saba, Sint Maarten, Curaçao, Bonaire, Transnistria, microstates, a transit Liechtenstein pass-through, a planned flight that does not count yet, and mostly undated by-hand marks.
-- Known limits: superseded by TV-101 (per-country explanation and the add-flight preview now exist; a preview of a *queued offline* flight still needs a connection).
-
-### TV-101 - Why a country counts, flight-add preview, override, routed screens and flight page
-**IMPLEMENTED (BACKEND SQL AND BROWSER FLOWS VERIFIED ONLY IN CI).** Owner request (2026-12-07):
-- **Explanation.** `GET /api/v1/countries/flight-reasons` lists, per visited country, the landings that count it; the country card shows "Counted because of flight LX1328 (KRK → ZRH)" (first three, "+N more", each opens the flight). A country with no counted flight is counted by a trip or by hand.
-- **Preview of a flight being added.** `POST /api/v1/flights/country-impact` (same body as `/flights/manual`) runs the real manual-flight create inside a transaction that is always rolled back and returns the countries the flight would **add** and **remove** (a new onward flight can shorten a stay below the transit limit), the causing landings with their stay, and whether the new landing itself is only a connection. A flight that cannot be added returns the same reason as the add would (`problem`) instead of an error. Losses are never silent: the add form shows each with its cause.
-- **Transit is always overridable.** `PUT /api/v1/flights/{id}/country-stay` (`COUNT`, `TRANSIT`, `AUTO`) stores a per-landing override (V30 `flight_country_stay_override`); it wins over the transit limit in every count. The add form offers "Keep counting <country>" (sets `COUNT` on the causing landings, then re-previews); the flight page offers count / transit / use-my-limit. `GET /api/v1/flights/{id}/country-stay` returns the landing, its stay, the limit used and the override.
-- **Routes.** Overview is the default screen. Every screen has a URL fragment that survives refresh, Back/Forward and pasted links: `#/overview`, `#/flights`, `#/flights/<id>`, `#/trips`, `#/places[/countries|visits|collections|import]`. Fragments (not path URLs) because the static web hosts have no server-side fallback; native hosts keep the route in memory.
-- **Flight list and page.** The list item shows date, flight number, a curved status pill (ARRIVED, SCHEDULED, CANCELLED, DIVERTED), IATA codes, city names and local times only. A tap opens the flight page: zoomed route map, "scheduled in N days", airline (offline carrier-code catalogue), booking code (V30 `flight_booking_detail`, `GET/PUT /flights/{id}/booking`), full time-zone change (zones, UTC offsets, "no time change" / clocks ahead or behind), aircraft type and registration, weather now at both airports (Open-Meteo, only on tap, only airport coordinates sent), country-count explanation with override, scheduled-versus-actual details and editor, share as text (selectable dialog, copy), add to calendar (RFC 5545 download, web), and remove flight. The per-flight change-history button was removed (obsolete).
-- **Remove flight** (`DELETE /api/v1/flights/{id}`) is a soft delete with the same semantics as road trips (`activity.status = SOFT_DELETED`, `deleted_at`); the flight leaves lists, statistics, overlap checks and country counts. No new deletion semantics were introduced; the owner asked for the button.
-- Known limits: calendar export and clipboard copy work on the web only (Android/iOS show the text; native share sheet and `.ics` hand-off are follow-ups); the preview needs a connection and covers manual flights (provider-candidate selection creates a planned flight and is not previewed yet); weather needs a connection; a country counted only by a trip or by hand shows a generic reason.
-
-### TV-102 - De facto groups, UK replacement, full rule lists and selectable text
-
-- Settings list the de facto section right after UN observers: Kosovo first, then Northern Cyprus, Abkhazia + South Ossetia (one switch), Taiwan, Transnistria and Somaliland, each toggled independently (V31 categories `DE_FACTO_*`; the old umbrella `DE_FACTO_ENTITY` stays in the database for compatibility but is hidden).
-- A category may *replace* entities (`country_category_replacement`, V31): switching on the UK constituent countries adds England, Scotland, Wales and Northern Ireland and removes the United Kingdom, so the net is +3 and the UI states it. Every added and removed country is listed, not a sample.
-- Known limit: while the constituents are on, a flight landing in GB counts nothing, because an airport cannot tell which constituent it belongs to.
-- All web screens allow mouse text selection (`SelectionContainer` around the main list; dropdown menus opt out so clicks work).
-
-### TV-103 - Overview figures under the map
-
-- `GET /api/v1/dashboard/overview-stats?year=&timeZone=` returns share of the world visited, visited countries (with flags), flown flights, great-circle distance, distinct airports, time in the air and distinct airlines. All time by default; a year chip narrows every figure to that calendar year (year of effective departure in the caller's time zone).
-- Flown = COMPLETED or DIVERTED, not deleted. Airlines = distinct operating carrier, else marketing carrier, else the flight-number prefix. Time in the air = effective arrival minus effective departure.
-- Countries follow the user's counting rules: all time uses the visited list; a single year uses only countries whose counted landing was in that year (road-trip countries are not yet attributed to a year). The percentage is visited over the countries in the user's current counting set.
-- The last answer per year is cached for offline use.
-
-### TV-104 - Add a flight by flight number
-
-- The first Add Flight box accepts an origin airport or a flight number (two letters/digits, two to four digits, optional letter: `LH1363`, `DS 1283`). Airports, cities and IATA codes keep the airport flow and show the destination box; a flight number hides it and lists the legs that number flies on the chosen local departure date, each addable as a planned flight through the existing candidate selection.
-- `POST /api/v1/flights/search-by-number` `{flightNumber, departureDate}` queries the configured real schedule source (AeroDataBox `GET /flights/number/{number}/{date}?dateLocalRole=Departure`; every local/UTC pair is validated against the airport's IANA zone, legs with airports outside the catalogue are skipped). With no provider configured it answers 503 and never invents a flight; the local profile uses the synthetic demo fixture only.
-- Known limits: needs the provider enabled with a licensed key (TV-022/TV-042) and a connection; the offline path still only supports manual entry; codeshare numbers return what the provider returns.
-
-### TV-105 - One clean Overview: unified travel card and interactive map
-
-- The Overview holds one travel card instead of repeated widgets: figures (world %, countries + flags, flights flown, distance, airports, time in the air, airlines; all time or one year), the world map with every flown route, then the monthly activity and the neutral transport invitation. The separate visited-countries, air-statistics and offline-sync widgets and the map captions were removed; nothing is shown twice.
-- The map is fully interactive: the mouse wheel zooms while hovering (no click needed, point under the cursor stays fixed), pinch/drag as before. Selecting a country shows a small panel; with manual country marking off it links to Settings to unlock it, with it on a country can be marked visited directly from the Overview.
-- Large numbers are grouped by locale (`12,345` en, `12.345` de/es/it, no-break space elsewhere).
-- Known limits: wheel zoom is applied to the country map; the single-flight route maps keep their current gestures.
-
-### TV-106 - Weather without a tap; calendar and copy on every platform
-
-- Current weather from Open-Meteo loads by itself on the flight page (both airports) and on the airport page; only the airport's public coordinates are sent and nothing is stored. The "show weather" button is gone.
-- "Add to calendar" hands the `.ics` file to the platform: a download on the web, the system share sheet on Android (FileProvider, cache only) and iOS (`UIActivityViewController`). Copying flight text uses the browser clipboard (with a fallback for non-secure pages) and the Compose clipboard on Android/iOS.
-- Known limits: the Android and iOS paths are compiled in CI but not exercised by a device test yet; weather needs a connection and says so when offline.
-
-### TV-107 - Flight list filters on top, ISO Expanded groups
-
-- The Flights screen no longer has the separate "Flight history timeline". "My flights" is the only list; its filters sit at the top (search by number, route or airline; year, airline, from, to, any airport, country, status, aircraft; clear). They are applied on the device to the flights already loaded, so they work offline and send no request.
-- ISO Expanded is four groups, each replacing the composite ISO entity it splits: Caribbean Netherlands BQ (+2: Bonaire, Sint Eustatius, Saba), Bailiwick of Guernsey GG (+2: Guernsey, Alderney, Sark), Saint Helena SH (+2: Saint Helena, Ascension, Tristan da Cunha), Svalbard and Jan Mayen SJ (+1) — +7 together. One "ISO Expanded" row switches all four; its + button lists the groups so only some can be split. The map draws exactly the split groups. Migration V32 moves the units to the group categories, adds the replacements and keeps anyone who had ISO Expanded on with all four groups on.
-- Known limits: the old `/flights/timeline` API endpoint stays but the client no longer calls it; backend counting of the new groups is covered by an integration test that runs in CI only.
-
-### TV-108 - Overview: flag rarity, stat tiles, months chart and country card
-
-- Every country carries an estimated number of international tourist arrivals per year (`backend/src/main/resources/catalogue/tourist-arrivals.properties`, rounded editorial estimates, not official statistics). From it `CountryRarity` gives six tiers on estimated leisure tourists a year (arrivals times a per-country leisure share, so family visits, business, pilgrimage and day trips do not count; `tourist-leisure-share.properties`): Mythic (< 10k), Legendary (< 50k), Epic (< 250k), Rare (< 800k), Uncommon (< 3M), Common. Tapping a flag opens an animated popup (name, ISO codes, UN/de facto/dependent status, visitors, rarity). The map comes first on the Overview, the flag shelf below it; the rarity legend is a multi-select filter that also narrows the map and its flight lines. The country card and popup also show population and yearly visitors (bars rank the country against all others), a subtle seven step travel safety tier (Safe haven to No-go zone; `travel-safety.properties`, an editorial snapshot of public government advisories, display only and not official advice) and, on the map card, whether the country counts under the user's definition with one-tap include/exclude/split changes. The world-visited banner opens a dismissible list of the countries still missing under the user's country definition, most visited first. Rarity is presentation only; it never changes what counts as visited.
-- The Overview flag collection lists the visited countries rarest first, each flag framed in its tier colour. On the web, hovering a flag names the country with its tier and visitors a year; on touch, long-press shows the same and a tap opens a country card. Beyond 36 flags the rest sit behind "Show all".
-- Figures are modern tiles: world-explored banner plus flights, distance, airports, time in the air, airlines, times around the Earth, share of the way to the Moon, average/longest/shortest flight, favourite airport/route/airline, busiest month and rarest country (`GET /dashboard/overview-stats` gained `monthly`, `longestFlight`, `shortestFlight`, `topAirport`, `topRoute`, `topAirline`, and per-country `annualVisitors`).
-- The old "Yearly travel recap" and "Transport activities" cards are removed; one 12-month chart sits in the travel card: all years combined by default, the chosen year's months when a year is selected.
-- The map's country card shows flag, tier, visitors a year and says visits are best recorded through flights and trips, with "Add a flight" / "Add a trip"; marking by hand (profile mode) is a small secondary action.
-- Fixed: choosing a year left flight arcs of other years on the Overview map; routes are now filtered by departure year like the figures.
-- Local demo data gained flights to the rarest places (Tuvalu, Nauru, Kiribati, North Korea, Turkmenistan, Saint Helena, Svalbard, Somaliland, Kosovo, Northern Cyprus and more) and by-hand marks for places with no airport.
-- Known limits: the figures are rough estimates; the integration test for the new stats fields runs in CI only; hover tooltips rely on Compose pointer hover (web/desktop) and long-press (touch).
+# Tripventory v2.0 execution backlog
+
+Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one ticket at a time via `scripts/backlog-item.sh TV-2xx` or list open work via `scripts/backlog-item.sh --open`; do not read this entire file during routine single-ticket sessions.
+
+## Shared execution contract (applies to every ticket)
+- **Read first:** [CONTEXT_DIGEST.md](../agent/CONTEXT_DIGEST.md) + `scripts/backlog-item.sh TV-2xx`. Open [PRODUCT_VISION.md](../product/PRODUCT_VISION.md) or [PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md) only on domain ambiguity.
+- **One ticket = one PR (`< 350` net LOC target, `< 500` max):** Branch kebab-case (no `claude/` prefix, never push to `main`); commit & PR title `<type>(<scope>): <imperative summary> (TV-2xx)` (`<= 72` chars, lowercase start, no period); inspect `gh pr list --state open` first to avoid duplicate work.
+- **File & static-data guardrails:** Keep every product `.kt` file **`< 48 KB`** (`./gradlew -q verifyStaticDataPolicy` warns `> 52 KB`, fails `> 64 KB`); split into new feature `.kt` files rather than growing hot files. Zero datasets/i18n/polygons in `.kt` or Flyway `V*__.sql` ([STATIC_DATA_STORAGE.md](../architecture/STATIC_DATA_STORAGE.md)): use `Utf8Properties.parseStrict` for `.properties` (update all 7 UI locales `en,pl,de,es,fr,it,pt` atomically; never branch on `language == "pl"`), `.tsv`/`.json` (`< 512 KB`) in `backend/src/main/resources/catalogue/`, binary/vectors in `composeResources`, and reproducible scripts for large open datasets. Do not modify [libs.versions.toml](../../gradle/libs.versions.toml) or add npm/JS toolchains without owner approval.
+- **Epistemic & `O(U)` footprint laws:** Separate primary facts (`A`), read-time derived projections (`B`, never materialized as synthetic `visit_episode` rows), zero-authority staging/inbox proposals (`C`), user confirmations/overrides (`D`), and honest unknowns (`E`, never fabricate `12:00` times, `"XX000"` flight numbers, or unvetted visitor counts). Never load full `geo_entity` / `geo_entity_relationship` graphs into memory—query only the user's `U` touched `geo_entity_id`s + 1–2 hop ancestors in indexed SQL (`infrastructure/jdbc`), then apply pure `:shared` policy. Keep `geo_entity.entity_type` fixed at `('TERRITORIAL_UNIT','CITY','ATTRACTION','AIRPORT','TRANSPORT_HUB')`.
+- **Reversible soft-delete & verification:** Deletions set `activity.status = 'SOFT_DELETED', deleted_at = now()` (never hard-delete child trip/stop/GPS rows except on `DELETE /api/v1/account`); every active query filters `a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'`. Lock timed intervals via `UserTimelineLock` + `TimelineValidator`. Test migrations/SQL/CORS preflight on Testcontainers PostGIS; before pushing run `scripts/check-changed.sh` (plus `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` for UI changes).
+
+## Recommended first five implementation slices
+1. **Slice 1 (`TV-201, TV-202, TV-206`):** `UiText` headroom, non-destructive soft-delete across all services, and `pg_trgm` million-row search scaling.
+2. **Slice 2 (`TV-203, TV-204, TV-205`):** UK/ISO-Expanded airport constituent links, shared `RarityTier` + `TP` weights, and backend JDBC repository extraction.
+3. **Slice 3 (`TV-210..TV-214`):** `O(U)` `UserFootprintEngine` (`WITHIN_CITY_BOUNDARY` city derivation, multi-source yearly countries, mixed-entity collections, 30-day Trash/Restore).
+4. **Slice 4 (`TV-220..TV-225`):** Airport Collector 2.0 (`150 km` hub cap + `+1` extremity + `VAULTED` historic + dated IATA cutovers + graduated states) & `AircraftRarity` fleet.
+5. **Slice 5 (`TV-230..TV-235` -> `TV-250..TV-252`):** `#/explore` Omni-Search & World Sets (Capitals, scripted ~1,200 UNESCO, 1-tap check-in) + `DATE_ONLY` flights & auto-detecting CSV imports.
+
+## E0 - Foundation integrity, search scale and shared rarity
+
+### TV-201 - Split UiText, add 52 KB warning and remove hardcoded language branches
+**PLANNED** · Haiku/Flash · XS · Depends: none
+- **Touch:** `composeApp/.../UiText.kt` (+ new `UiTextAviation.kt`, `UiTextWorld.kt`), `TravelDataPanel.kt`, `backend/.../RoadTripService.kt`, `build.gradle.kts`, 7 `i18n/*.properties`.
+- **Spec:** Split `UiText` keys so each `.kt` < 25 KB; emit non-fatal warning > 52 KB in `verifyStaticDataPolicy`; replace `language == "pl"` branches with typed methodology enum codes localized in all 7 packs.
+- **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh composeApp UiStringsTest && scripts/check.sh backend '*RoadTrip*'`
+
+### TV-202 - Fix destructive RoadTripService.delete and enforce uniform soft-delete filtering
+**PLANNED** · Sonnet · S · Depends: none
+- **Touch:** `backend/.../RoadTripService.kt`, `CountryCatalogService.kt`, `VisitEpisodeService.kt`, `CollectionService.kt`.
+- **Spec:** Remove `DELETE FROM road_trip_entry` in `RoadTripService.delete`; preserve child trip/stop/GPS rows and mark only `activity` (`status = 'SOFT_DELETED', deleted_at = now()`). Join `activity` (`deleted_at IS NULL AND status <> 'SOFT_DELETED'`) in every read, count, `★` first-time, overlap, and collection query.
+- **Verify:** `scripts/check.sh backend '*RoadTrip*' && scripts/check.sh backend '*Country*' && scripts/check.sh backend '*Collection*'`
+
+### TV-203 - Link UK and ISO-Expanded airports to constituent TERRITORIAL_UNIT rows
+**PLANNED** · Sonnet · S · Depends: TV-202
+- **Touch:** `backend/src/main/resources/catalogue/constituent-airport-rules.tsv`, `OurAirportsImportService.kt`, `TerritoryCatalogSyncService.kt`, `CountryCatalogService.kt`.
+- **Spec:** Map `GB` (`GB-ENG/SCT/WLS/NIR`) and `BQ/GG/SH/SJ` airports to existing constituent `TERRITORIAL_UNIT` entities (`V16..V32`, no `ADMIN_REGION` rows) via `geo_entity_relationship` (`LOCATED_IN`). Walk `airport -> constituent -> sovereign` in `FLIGHT_STAY_SQL` so `LHR/EDI/BFS/BON/SAB/LYR/HLE` stays count constituents when split toggles are ON and sovereigns when OFF.
+- **Verify:** `scripts/check.sh backend '*Country*'`
+
+### TV-204 - Shared RarityTier enum with TP weights and unified Compose rarity styles
+**PLANNED** · Haiku/Flash · S · Depends: TV-201
+- **Touch:** New `shared/.../domain/RarityTier.kt`, `CountryRarity.kt`, `AirportRarity.kt`, `composeApp/.../RarityStyle.kt`, `CountryInfoCard.kt`.
+- **Spec:** Define `RarityTier(entityTp, trophyBonusTp)` (`COMMON(10,25)`, `UNCOMMON(25,50)`, `RARE(60,125)`, `EPIC(150,300)`, `LEGENDARY(400,750)`, `MYTHIC(1000,2000)`) in `:shared`; map `CountryRarity`/`AirportRarity` to `RarityTier?`; deduplicate glow constants in `CountryInfoCard.kt`.
+- **Verify:** `scripts/check.sh shared && scripts/check.sh composeApp`
+
+### TV-205 - Extract JDBC repositories out of CountryCatalogService and RoadTripService
+**PLANNED** · Sonnet · M · Depends: TV-203
+- **Touch:** `backend/.../countries/infrastructure/jdbc/JdbcCountryCatalogRepository.kt`, `roadtrips/infrastructure/jdbc/JdbcRoadTripRepository.kt`.
+- **Spec:** Behaviour-preserving move of parameterized SQL from `application` services into `infrastructure/jdbc` repositories (`REFACTOR_PLAN.md` Step 8), keeping `UserTimelineLock` ordering identical.
+- **Verify:** `scripts/check.sh backend '*Country*' && scripts/check.sh backend '*RoadTrip*'`
+
+### TV-206 - Add pg_trgm indexes and prefix-first two-stage place search
+**PLANNED** · Sonnet · S · Depends: none
+- **Touch:** Flyway `V35__pg_trgm_place_search_indexes.sql`, `PlaceController.kt`, new `geography/infrastructure/jdbc/JdbcPlaceSearchRepository.kt`.
+- **Spec:** Enable `pg_trgm`; add `gin_trgm_ops` + `lower(name) text_pattern_ops` indexes on `geo_entity(canonical_name)` and `geo_entity_name(name)`. Query exact/prefix matches first and fall back to trigram substring only when results `< limit`, eliminating `ILIKE '%q%'` full scans on 10M+ GeoNames rows.
+- **Verify:** `scripts/check.sh backend '*Place*'`
+
+## E1 - Scalable O(U) UserFootprintEngine and dynamic set schema
+
+### TV-210 - Pure shared FootprintPolicy over bounded O(U) user-touched entities
+**NEEDS OWNER CONFIRMATION (RV-02)** · Sonnet · S · Depends: TV-204
+- **Touch:** New `shared/.../domain/footprint/{FootprintModels.kt,FootprintPolicy.kt}`, `FootprintPolicyTest.kt`.
+- **Spec:** Pure KMP policy evaluating a user's `U` touched facts (`FlightSegmentFact` [timed or `DATE_ONLY`], `TripStopFact`, `DirectVisitFact`) + 1–2 hop ancestor edges: track `(flownTakeoffs, qualifyingStayLandings, transitLandings, groundVisits)` separately (take-off never counts a country); default `DATE_ONLY` same-day onward same-airport departure to `TRANSIT` (`RV-02`); propagate `ATTRACTION -> CITY` iff `WITHIN_CITY_BOUNDARY`; propagate `CITY/ATTRACTION -> TERRITORIAL_UNIT` respecting transboundary scope, Western Sahara, Integral Overseas, and Category Replacements.
+- **Verify:** `scripts/check.sh shared '*Footprint*'`
+
+### TV-211 - Boundary migration, read-time propagation switch and JdbcUserFootprintRepository
+**NEEDS OWNER CONFIRMATION (RV-01)** · Sonnet · M · Depends: TV-205, TV-210
+- **Touch:** Flyway `V36__within_city_boundary_and_read_time_propagation.sql`, `backend/.../footprint/{UserFootprintService.kt,JdbcUserFootprintRepository.kt}`, `VisitEpisodeService.kt`.
+- **Spec:** Add `'WITHIN_CITY_BOUNDARY'` to `geo_entity_relationship` check and create `visit_episode_country_scope(visit_episode_id, country_geo_entity_id)`. Retire write-time `DERIVED_PROPAGATION` insertion in `VisitEpisodeService` (soft-deleting legacy note-free synthetic rows per `RV-01`). Query only the user's `O(U)` touched entities + 1–2 hop ancestors in indexed SQL and run `FootprintPolicy`.
+- **Verify:** `scripts/check.sh backend '*Footprint*' && scripts/check.sh backend '*Visit*'`
+
+### TV-212 - Multi-source yearly Overview countries and multi-source country reasons
+**PLANNED** · Sonnet · S · Depends: TV-211
+- **Touch:** `OverviewStatsService.kt`, `CountryCatalogService.kt`, `composeApp/.../CountryReasonLines.kt`.
+- **Spec:** Back `OverviewStatsService` (`?year=YYYY` countries & repeat `visits` counts) and `GET /api/v1/countries/reasons` (keeping `/flight-reasons` compatible) with `UserFootprintService` so yearly filters and country cards reflect Trips and Sight/City Visits alongside Flights.
+- **Verify:** `scripts/check.sh backend '*Overview*' && scripts/check.sh composeApp`
+
+### TV-213 - Universal CollectionService footprint evaluation and WorldSet schema
+**PLANNED** · Sonnet · S · Depends: TV-211
+- **Touch:** Flyway `V37__unified_world_sets_and_collections.sql`, `CollectionService.kt`, `backend/.../sights/...`.
+- **Spec:** Evaluate `CollectionService` against `UserFootprintService` (fixing `0/N` progress for Countries, Cities, and Airports). Unify curated system sets (`SYSTEM_SET`) and personal lists (`USER_COLLECTION`) over any `GeoEntity` type, migrating `V21` `sight_collection` while keeping `/api/v1/sights/top-1000` compatible until `TV-234`.
+- **Verify:** `scripts/check.sh backend '*Collection*' && scripts/check.sh backend '*Sight*'`
+
+### TV-214 - Visit edit/soft-delete and universal 30-day Activity Trash/Restore API
+**PLANNED** · Sonnet · S · Depends: TV-211
+- **Touch:** `VisitController.kt`, `VisitEpisodeService.kt`, new `ActivityTrashController.kt`.
+- **Spec:** Add `PATCH /api/v1/visits/{id}` (precision incl. `UNKNOWN`, dates, transboundary countries, notes with `row_version`), `DELETE /api/v1/visits/{id}` (soft-delete `activity`), `GET /api/v1/activities/trash`, and `POST /api/v1/activities/{id}/restore` (re-checking `TimelineValidator` under `UserTimelineLock`). Test CORS preflight.
+- **Verify:** `scripts/check.sh backend '*Visit*'`
+
+### TV-215 - Universal first-time discovery (star) badges on Flights and Visits
+**PLANNED** · Haiku/Flash · S · Depends: TV-212
+- **Touch:** `FlightHistoryService.kt`, `composeApp/.../FlightListItem.kt`, `FlightDetailPage.kt`.
+- **Spec:** Surface `UserFootprintService` earliest-source `★` unlocks on Flights that first unlocked a Country or `Rare..Mythic`/`VAULTED` Airport, matching Trip `★` badges.
+- **Verify:** `scripts/check.sh backend '*Flight*' && scripts/check.sh composeApp`
+
+## E2 - Airport Collector 2.0 and aircraft fleet heritage
+
+### TV-220 - Airport physical facets, PostGIS 150 km hub-proximity cap and VAULTED manifest
+**PLANNED** · Sonnet · S · Depends: TV-204
+- **Touch:** Flyway `V38__airport_collector_facets.sql`, `backend/src/main/resources/catalogue/{airport-historic-vault.tsv,airport-special-approaches.tsv}`, `OurAirportsImportService.kt`.
+- **Spec:** Add `scheduled_service`, `elevation_meters`, `shortest_commercial_runway_meters`, `unusual_surface_code`, `within_150km_major_hub` (computed via PostGIS `ST_DWithin` `150 km` to active `>=1M`-pax airports), `special_approach_code`, and `vaulted_historic_tier` on `airport_detail`; seed closed commercial legends (Kai Tak, Tempelhof, Tegel, Ellinikon, Stapleton, Fornebu).
+- **Verify:** `scripts/check.sh backend '*Airport*'`
+
+### TV-221 - Explainable AirportRarity v2, Aviation Traits and TVAP3 snapshot codec
+**PLANNED** · Sonnet · S · Depends: TV-220
+- **Touch:** `shared/.../AirportRarity.kt`, `AirportSnapshotCodec.kt`, `backend/.../AirportSnapshotService.kt`.
+- **Spec:** Implement Commercial Gate (GA -> `null`) -> Passenger Base -> `150 km` Hub Cap at `RARE` -> `+1` Extremity Promotion -> `VAULTED` Historic Tier, emitting `(tier, isVaulted, traits, explanationCode)` in backward-compatible `TVAP3` offline snapshot.
+- **Verify:** `scripts/check.sh shared '*Airport*' && scripts/check.sh backend '*AirportSnapshot*'`
+
+### TV-222 - Graduated Airport Collector UI (FLOWN_GATEWAY, FLOWN_TRANSIT, GROUND_VISITED, VAULTED)
+**PLANNED** · Sonnet · M · Depends: TV-210, TV-221
+- **Touch:** `VisitedAirports.kt`, `RarestVisitedAirportsPanel.kt`, `AirportExplorerPanel.kt`, `OverviewStatTiles.kt`.
+- **Spec:** Render graduated airport states, verbatim rarity explanation, `VAULTED` Golden Crest, Trait pills, and personal takeoff/stay/transit counts on Airport Profiles, Flight detail cards, Rarest Flown Airports shelf, and a new Overview *"Rarest Airport"* tile.
+- **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-223 - Dated historical IATA code lineage and cutover disambiguation
+**PLANNED** · Sonnet · S · Depends: TV-220
+- **Touch:** `backend/src/main/resources/catalogue/airport-historical-codes.tsv`, `HistoricalAirportResolver.kt`, `ManualFlightService.kt`.
+- **Spec:** Seed `geo_entity_identifier` (`valid_from`, `valid_to`, source) for reused/retired IATA codes (`HKG`, `IST`, `TXL`, `THF`, `DEN`, `OSL`, `MUC`, `ATH`); resolve `iata + flightDate` automatically and block flights dated after a confirmed closure date with cited source.
+- **Verify:** `scripts/check.sh backend '*HistoricalAirport*'`
+
+### TV-224 - Airline and aircraft production catalogue plus AircraftRarity domain
+**PLANNED** · Sonnet · S · Depends: TV-204
+- **Touch:** Flyway `V39__airline_and_aircraft_catalogue.sql`, `backend/src/main/resources/catalogue/{airlines.tsv,aircraft-types.tsv}`, `shared/.../domain/AircraftRarity.kt`.
+- **Spec:** Seed ~150 commercial ICAO aircraft types (manufacturer, family, propulsion, documented airframe production count) and historical airline active dates; compute 6-tier `AircraftRarity` (`>=2,000` Common .. `<10` active/retired classic Mythic).
+- **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh shared '*Aircraft*' && scripts/check.sh backend '*Aircraft*'`
+
+### TV-225 - Personal Aircraft Fleet shelf, Airport Sets and Connection Risk UI
+**PLANNED** · Sonnet · M · Depends: TV-213, TV-222, TV-224
+- **Touch:** `backend/src/main/resources/catalogue/sets/airport-sets.json`, `shared/.../flight/ConnectionAnalyzer.kt`, `composeApp/.../aviation/{PersonalFleetCard.kt,ConnectionRiskCard.kt}`.
+- **Spec:** Render *Personal Aircraft Fleet* collector cards (`AircraftRarity` glow + repeat tail registrations), seed curated Airport World Sets (*Mega-Hubs 30, Extreme Approaches & STOL, Polar Runways, Vaulted Legends*), and display `PLANNED` connection-risk warnings (`<60m` dom / `<90m` intl / co-terminal transfers).
+- **Verify:** `scripts/check.sh shared '*Connection*' && scripts/check.sh composeApp`
+
+## E3 - Curated Global Explorer (#/explore) and dynamic World Sets
+
+### TV-230 - place_detail taxonomy, multi-geometry components and PlaceRarity/CityRarity
+**NEEDS OWNER CONFIRMATION (RV-03)** · Sonnet · S · Depends: TV-204, TV-213
+- **Touch:** Flyway `V40__place_detail_and_multi_geometry.sql`, `shared/.../domain/{PlaceRarity.kt,CityRarity.kt}`, `WorldSetSyncService.kt`.
+- **Spec:** Add `place_detail` (`category_code` for landmarks, parks, islands, peaks, volcanoes, waterfalls, caves, glaciers, deserts, canyons, capes; nullable cited `annual_visitors` + `visitors_source`, `nearest_hub_km`, `elevation_meters`, `is_roadless_island`, `unesco_ref`) and `COMPONENT_POINT` geometries. Derive `PlaceRarity`/`CityRarity` from cited visitors when published, else Geographic Accessibility (`RV-03`).
+- **Verify:** `scripts/check.sh shared '*PlaceRarity*' && scripts/check.sh backend '*WorldSet*'`
+
+### TV-231 - World Sets I: World Capitals, Gateway Cities and Microstates
+**PLANNED** · Haiku/Flash · S · Depends: TV-230
+- **Touch:** `backend/src/main/resources/catalogue/sets/{world-capitals.tsv,gateway-cities.tsv,microstates.json}`, `sets-i18n/*.properties`.
+- **Spec:** Seed all ~195 national capitals + curated destination cities (linked to GeoNames `CITY` entities) and microstates/enclaves across all 7 locales with referential-integrity tests.
+- **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*WorldSet*'`
+
+### TV-232 - Scripted UNESCO World Heritage (~1,200 sites) and city-boundary manifest
+**PLANNED** · Sonnet · M · Depends: TV-211, TV-230
+- **Touch:** `scripts/generate-unesco-manifest.py`, `backend/src/main/resources/catalogue/sets/{unesco-sites.tsv,unesco-components.tsv}`, `unesco-i18n/*.properties`, `docs/data/UNESCO_SOURCES.md`.
+- **Spec:** Generate (do not hand-type) the ~1,200 official UNESCO properties (`< 512 KB`/file) from UNESCO/Wikidata CC0 coordinates + localized labels, including transboundary `countryCodes`, serial `COMPONENT_POINT`s, and `WITHIN_CITY_BOUNDARY` links where Wikidata `P131` matches a municipal `CITY`.
+- **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*Unesco*'`
+
+### TV-233 - World Sets II: World Icons 250, Islands, Parks, Peaks, Volcanoes, Waterfalls, Caves and Deserts
+**PLANNED** · Sonnet · M · Depends: TV-230
+- **Touch:** `scripts/generate-curated-nature-sets.py`, `backend/src/main/resources/catalogue/sets/{world-icons-250,islands,national-parks,peaks-volcanoes,waterfalls-caves-deserts}.tsv`, `sets-i18n/*.properties`.
+- **Spec:** Retire the 15-item `top-sights.json` stub; seed complete landmark/nature sets plus coordinate-derived spatial sets (*Arctic Circle >66.56°N, Equatorial Belt, High-Altitude >3,000m, Four Hemispheres*).
+- **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*WorldSet*'`
+
+### TV-234 - Explore (#/explore) primary destination, Omni-Search and Rarity Filter Bar
+**PLANNED** · Sonnet · M · Depends: TV-206, TV-225, TV-231
+- **Touch:** `AppRoute.kt`, `AppChrome.kt`, new `composeApp/.../explore/{ExploreScreen.kt,OmniSearchBar.kt,WorldSetCard.kt}`, `composeApp/.../rarity/RarityFilterBar.kt`.
+- **Spec:** Replace `Places` in primary nav with `Explore` (`#/explore`, redirecting `#/places/...`; moving `CsvFlightImportCard` to `#/flights/import`). Provide unified Omni-Search across Countries, Cities, UNESCO/Nature, and Airports plus 6-tier Rarity filters and distribution bars.
+- **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-235 - Collectible Entity Card page (#/explore/<id>) and 1-tap human check-in
+**PLANNED** · Sonnet · M · Depends: TV-214, TV-234
+- **Touch:** `backend/.../geography/api/EntityDetailController.kt` (`GET /api/v1/entities/{id}`), `composeApp/.../explore/{EntityDetailPage.kt,HumanCheckInSheet.kt}`.
+- **Spec:** Collector card page (`RarityBadge`, glow, `+TP`, scarcity explanation, geometry map, sets, parent/child graph, `because` provenance) + 1-tap **Mark Visited** (*Today · Exact Date/Range · Month/Year · Undated past*), automatic temporal stay-grouping (no exposed `stayGroupId` UUIDs), cascade preview (*"Also collects Rome & Italy"*), and transboundary country-side picker.
+- **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-236 - Vector category emblems, map landmark layer and Quick Capture sheet
+**PLANNED** · Haiku/Flash · S · Depends: TV-235
+- **Touch:** `composeApp/.../icons/CollectibleEmblems.kt`, `CountryMapPicker.kt`, `QuickCaptureSheet.kt`, `App.kt`.
+- **Spec:** Add Compose `ImageVector` category emblems (`< 15 KB`), toggleable *Collected Landmarks* pin layer on Overview/Explore maps, and universal `+` Quick Capture sheet (*Add Flight · Add Trip · Check In Place · Import*).
+- **Verify:** `./gradlew -q verifyStaticDataPolicy && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+## E4 - 6-tier Rarity Trophies, TP, Vault and Life Logbook
+
+### TV-240 - Declarative 6-tier Rarity Achievement manifest and pure AchievementEvaluator
+**PLANNED** · Sonnet · M · Depends: TV-210, TV-221, TV-224, TV-230
+- **Touch:** `backend/src/main/resources/catalogue/achievements.json`, `achievements-i18n/*.properties`, `shared/.../domain/achievements/{AchievementEvaluator.kt,TpScoreCalculator.kt}`.
+- **Spec:** ~18 Achievement Families progressing `COMMON..MYTHIC` (*UN-193, ISO-249, Extended Atlas, Airport Rarity, Vaulted Time-Traveller, Fleet Collector, UNESCO, Capitals, Islands & Nature, Orbits/Moon, Polar/Hemispheres, Multi-Mode & Border Crosser*). `TpScoreCalculator` sums canonical entity `TP` + Trophy bonuses without sovereign/constituent double-counting.
+- **Verify:** `scripts/check.sh shared '*Achievement*'`
+
+### TV-241 - Backend Achievements, Explorer Rank and TP breakdown API
+**PLANNED** · Haiku/Flash · S · Depends: TV-212, TV-240
+- **Touch:** `backend/.../achievements/{AchievementController.kt,AchievementService.kt}`.
+- **Spec:** Expose `GET /api/v1/achievements` returning Explorer Rank, domain `TP` totals, unlocked/next-tier trophies with qualifying evidence IDs, and Rarity Vault highlights. Test CORS preflight.
+- **Verify:** `scripts/check.sh backend '*Achievement*'`
+
+### TV-242 - Achievements (#/achievements) destination, Trophy Cabinet and Rarity Vault
+**PLANNED** · Sonnet · M · Depends: TV-234, TV-241
+- **Touch:** `AppRoute.kt`, `AppChrome.kt`, `composeApp/.../achievements/{AchievementsScreen.kt,RarityVaultSection.kt,TrophyCard.kt}`.
+- **Spec:** Add 5th primary destination `#/achievements` with Explorer Rank/`TP` banner, **Multi-Domain Rarity Vault** (collected `Mythic/Legendary/Epic/VAULTED` Countries, Airports, Landmarks, Capitals, Aircraft), filterable 6-tier Trophy Cabinet, and `Epic..Mythic` unlock toast.
+- **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-243 - Personal all-time records and geographic extremes grid
+**PLANNED** · Sonnet · S · Depends: TV-221, TV-230
+- **Touch:** `shared/.../domain/records/PersonalRecordsCalculator.kt`, `composeApp/.../achievements/PersonalRecordsGrid.kt`.
+- **Spec:** Compute home-free personal records: N/S/E/W & highest-elevation Airport/Place, Rarest Country/Airport/Place/Aircraft, Longest/Shortest Flight, Most-Flown Route/Aircraft/Tail/Airline, Busiest Month/Year, and Longest Trip (GPS vs. straight-line labelled).
+- **Verify:** `scripts/check.sh shared '*Records*' && scripts/check.sh composeApp`
+
+### TV-244 - Keyset-paginated chronological Life Logbook, Era scrubber and stop-visit links
+**PLANNED** · Sonnet · M · Depends: TV-212
+- **Touch:** `backend/.../timeline/{LogbookController.kt,LogbookService.kt}`, `composeApp/.../timeline/LifeLogbookPanel.kt`.
+- **Spec:** Interleave Flights, Trips, and Visits in one keyset-paginated stream (`#/trips?view=logbook`), supporting explicit `ActivityRelation` (`VISIT_DURING_TRANSPORT_STOP`, `TREKKING_DURING_TRIP`) without parent `Trip` containers, plus cumulative Year/Era map scrubbing on Overview.
+- **Verify:** `scripts/check.sh backend '*Logbook*'`
+
+### TV-245 - Lightweight Overview section visibility switches
+**PLANNED** · Haiku/Flash · XS · Depends: TV-242
+- **Touch:** `OverviewTravelCard.kt`, new `OverviewSectionPrefs.kt`.
+- **Spec:** Persist simple show/hide switches per account namespace for secondary Overview bands (*Active World Sets, Rarity Vault Preview, 12-Month Chart*).
+- **Verify:** `scripts/check.sh composeApp`
+
+## E5 - Cold-start historical ingestion, World Reveal and Discovery Inbox
+
+### TV-250 - Historical flights backend/shared: optional flight number and DATE_ONLY precision
+**PLANNED** · Sonnet · S · Depends: TV-211
+- **Touch:** Flyway `V41__date_only_and_optional_number_flights.sql`, `ManualFlightPlanner.kt`, `ManualFlightService.kt`, `FlightCountryImpactService.kt`.
+- **Spec:** Allow nullable `flight_number` (with optional carrier code) and `time_precision IN ('EXACT_INSTANT','DATE_ONLY')` (`occupied_* = NULL`, zero fabricated `12:00` times; same-day onward same-airport `DATE_ONLY` departure = `TRANSIT` default, next-day+ = `STAY`, overridable `COUNT/TRANSIT`).
+- **Verify:** `scripts/check.sh shared '*ManualFlight*' && scripts/check.sh backend '*ManualFlight*'`
+
+### TV-251 - Historical flights Compose UI (DATE_ONLY switch and optional flight number)
+**PLANNED** · Haiku/Flash · S · Depends: TV-250
+- **Touch:** `OfflineAirportCapturePanel.kt`, `FlightCountryImpactCard.kt`.
+- **Spec:** Add *"Times not remembered (date only)"* toggle and optional flight-number/airline inputs to manual/offline flight capture with live country-impact preview.
+- **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-252 - CSV schema auto-detector plus myFlightradar24 and OpenFlights adapters (5k rows)
+**PLANNED** · Sonnet · M · Depends: TV-223, TV-250
+- **Touch:** `backend/.../imports/domain/{CsvSchemaDetector.kt,Fr24CsvAdapter.kt,OpenFlightsCsvAdapter.kt}`, `FlightCsvImportService.kt`.
+- **Spec:** Auto-detect CSV headers, resolve dated historical IATA codes (`TV-223`), preserve `DATE_ONLY` rows when clock times are absent, and raise batch limit to 5,000 rows with batched lookups.
+- **Verify:** `scripts/check.sh backend '*CsvImport*'`
+
+### TV-253 - Flighty and App in the Air CSV adapters plus RFC-5545 .ics flight importer
+**PLANNED** · Sonnet · M · Depends: TV-252
+- **Touch:** `backend/.../imports/domain/{FlightyCsvAdapter.kt,AppInTheAirCsvAdapter.kt,IcsFlightExtractor.kt}`, `FlightIcsImportController.kt`, `composeApp/.../imports/FlightImportHubScreen.kt`.
+- **Spec:** Add *Flighty* and *App in the Air* CSV adapters plus deterministic `.ics` `VEVENT` flight extraction into staging with mandatory passenger-identity confirmation before commit.
+- **Verify:** `scripts/check.sh backend '*Import*'`
+
+### TV-254 - GPX 1.1 import/export, GPS track polyline map and dwell-stop confirmation
+**PLANNED** · Sonnet · M · Depends: TV-202, TV-211
+- **Touch:** `shared/.../journey/GpxCodec.kt`, `backend/.../roadtrips/RoadTripGpxController.kt`, `RoadTripMap.kt`, `RoadTripDetailPage.kt`.
+- **Spec:** Draw recorded GPS polylines on Trip maps and add GPX export + previewed GPX import suggesting candidate canonical Cities/Landmarks at endpoints/dwell clusters (`> 20 min` within `3 km`) as user-confirmable stops (unconfirmed GPS points never infer visits).
+- **Verify:** `scripts/check.sh shared '*Gpx*' && scripts/check.sh backend '*Gpx*'`
+
+### TV-255 - Post-import World Reveal summary (Your World, Reconstructed)
+**PLANNED** · Sonnet · M · Depends: TV-222, TV-234, TV-242, TV-252
+- **Touch:** `backend/.../imports/application/ImportRevealService.kt`, `composeApp/.../imports/WorldRevealModal.kt`.
+- **Spec:** Compute pre/post-import footprint & trophy delta and present an interactive **World Reveal**: newly unlocked Countries (noting excluded short-transit hubs), `Epic..Mythic` & `VAULTED` Airports, `AircraftRarity` fleet highlights, populated World Sets, and retroactively unlocked 6-tier Trophies + `TP`.
+- **Verify:** `scripts/check.sh backend '*Reveal*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-256 - Deterministic Discovery and Data Quality Inbox (Epistemic Tier C)
+**PLANNED** · Sonnet · M · Depends: TV-232, TV-252
+- **Touch:** Flyway `V42__discovery_inbox_dismissals.sql`, `shared/.../domain/intelligence/DiscoveryPromptDetector.kt`, `composeApp/.../imports/DiscoveryInboxPanel.kt`.
+- **Spec:** Fold in / extend `TV-040` (check open PR `#49` / `git log` first to reuse any merged quality-inbox work) with dismissible Tier C prompts: `UNCONFIRMED` imports, `6h–12h` borderline & same-day `DATE_ONLY` layovers, open-jaw airport overland gaps, and `Rare..Mythic`/UNESCO wonders within `80 km` of multi-day destination stays.
+- **Verify:** `scripts/check.sh shared '*DiscoveryPrompt*' && scripts/check.sh composeApp`
+
+## E6 - Zero-npm chunked offline store and AI staging parser
+
+### TV-260 - Pure-KMP checksummed chunked local store (eliminating 5 MB Settings cliff)
+**PLANNED** · Sonnet · M · Depends: TV-210
+- **Touch:** `shared/.../offline/store/{ChunkedLocalStore.kt,PlatformBlobStorage.kt}` (`expect/actual`: Android/iOS app files, JVM disk, Wasm IndexedDB via Kotlin/Wasm interop—zero npm), `OfflineReadCache.kt`.
+- **Spec:** Generalize `AirportLocalStore` atomic generation-manifest storage to account-partitioned flights, trips, GPS buffers, visits, and sets; migrate legacy `Settings` cache keys once and surface explicit quota errors instead of silent `runCatching` drops.
+- **Verify:** `scripts/check.sh shared && TASK=compileKotlinWasmJs scripts/check.sh composeApp`
+
+### TV-261 - Offline World Sets and core cities snapshot (ETag sync + prefix index)
+**PLANNED** · Sonnet · M · Depends: TV-231, TV-260
+- **Touch:** `backend/.../geography/api/PlaceSnapshotController.kt` (`GET /api/v1/places/snapshot`), `shared/.../offline/places/PlaceOfflineCatalogue.kt`.
+- **Spec:** Serve ETag-versioned snapshot of World Set entities (`RarityTier` + `WITHIN_CITY_BOUNDARY` parent IDs) + Capitals + top ~8,000 cities (~650 KB) into `ChunkedLocalStore` with diacritic-insensitive prefix search for 100% offline Trip stops and Check-Ins.
+- **Verify:** `scripts/check.sh shared '*PlaceOffline*' && scripts/check.sh backend '*PlaceSnapshot*'`
+
+### TV-262 - Causal-stream offline outbox, optimistic local Footprint/TP and Conflict Drawer
+**PLANNED** · Sonnet · M · Depends: TV-240, TV-261
+- **Touch:** `OfflineOutbox.kt`, `SyncMutationService.kt`, `composeApp/.../offline/{LocalFootprintState.kt,SyncConflictDrawer.kt}`.
+- **Spec:** Add offline `TRIP_HISTORICAL_UPSERT`, `VISIT_UPDATE`, `ACTIVITY_SOFT_DELETE`, and `COLLECTION_MEMBER_TOGGLE`; partition FIFO streams (`TIMELINE`, `TRIP_TRACK:<id>`, `ENTITY:<id>`, `PREFS`); project `FootprintPolicy` + `TpScoreCalculator` optimistically over `(local store + outbox)`; add Conflict Drawer (*Edit Times · Save Date-Only · Discard*).
+- **Verify:** `scripts/check.sh shared '*Offline*'`
+
+### TV-263 - AI proposal staging table and deterministic gatekeeper
+**PLANNED** · Sonnet · S · Depends: TV-214, TV-256
+- **Touch:** Flyway `V43__import_staging_proposals.sql`, `backend/.../intelligence/{StagedProposal.kt,ProposalVerificationService.kt}`.
+- **Spec:** Tier C staging table (`FLIGHT_PROPOSAL`, `TRIP_PROPOSAL`, `VISIT_PROPOSAL`) enforcing canonical `GeoEntity` matching, `TimelineValidator` conflict pre-checks, confidence metadata, and mandatory passenger-name confirmation before writing any `activity` row.
+- **Verify:** `scripts/check.sh backend '*Proposal*'`
+
+### TV-264 - Stateless opt-in AI booking and travel-note parser into Discovery Inbox
+**PLANNED** · Sonnet · M · Depends: TV-263
+- **Touch:** `backend/.../intelligence/GeminiTravelParserAdapter.kt` (`MockEngine`/wiremock tested, disabled without key), `composeApp/.../imports/PasteTravelTextCard.kt`.
+- **Spec:** Opt-in paste card for booking emails or free-text historical notes -> stateless structured extraction -> `ProposalVerificationService` -> Discovery Inbox review cards (*Confirm / Edit / Dismiss*), discarding raw prompt PII after staging.
+- **Verify:** `scripts/check.sh backend '*TravelParser*'`
+
+## E7 - Travel Wrapped, privacy, cloud launch and horizon
+
+### TV-270 - Travel Wrapped and 9:16 Rarity Collector Card Studio
+**PLANNED** · Sonnet · M · Depends: TV-242, TV-243
+- **Touch:** `shared/.../domain/wrapped/WrappedDeckBuilder.kt`, `composeApp/.../wrapped/{WrappedStudioScreen.kt,CollectorCardCanvas.kt}`.
+- **Spec:** Deterministic slide builder + offscreen Compose `ImageBitmap` exporter (`1080x1920` 9:16 & `1080x1350` 4:5) for *Year/Lifetime Passport, Airport Collector & Fleet Recap, World Set Milestone*, and **Single Mythic/Legendary/Vaulted Collector Cards**, with redaction switches (*Hide dates · Hide flight numbers · Figures & Rarity only*).
+- **Verify:** `scripts/check.sh shared '*Wrapped*' && scripts/check.sh composeApp`
+
+### TV-271 - ONLY_ME granular visibility engine and redacted snapshot share links
+**PLANNED** · Sonnet · M · Depends: TV-241
+- **Touch:** Flyway `V44__privacy_scopes_and_redacted_snapshots.sql`, `backend/.../privacy/...`, `composeApp/.../settings/PrivacySettingsSection.kt`.
+- **Spec:** Fail-closed `ONLY_ME` defaults across all scopes; issue revocable public snapshot tokens for shared Wrapped/Trophy cards containing pre-aggregated summary figures only—zero flight records, booking codes, timestamps, or GPS tracks.
+- **Verify:** `scripts/check.sh backend '*Privacy*'`
+
+### TV-272 - Personal data archive export/import and GDPR account erasure
+**PLANNED** · Sonnet · M · Depends: TV-214
+- **Touch:** `backend/.../archive/PersonalArchiveController.kt` (`GET /api/v1/account/export`, `DELETE /api/v1/account`), `composeApp/.../settings/AccountDataSection.kt`.
+- **Spec:** Versioned JSON/ZIP personal archive export (flights, trips, GPX tracks, visits, sets, overrides, provenance) with round-trip import validator + synchronous cascading `DELETE /api/v1/account` leaving zero PII or auth sessions.
+- **Verify:** `scripts/check.sh backend '*Account*'`
+
+### TV-273 - Large-history pagination, PostGIS query budgets and API error consistency
+**PLANNED** · Sonnet · S · Depends: TV-212, TV-244
+- **Touch:** Flyway `V45__footprint_and_logbook_covering_indexes.sql`, `ApiExceptionHandler.kt`.
+- **Spec:** Verify `p95 < 50 ms` (`EXPLAIN ANALYZE`) on 3,000-flight + 1,000-visit + 10M-alias PostGIS dataset across Overview, Footprint, Sets, and Logbook; standardize localized error envelopes + `X-Request-Id`.
+- **Verify:** `scripts/check.sh backend '*Performance*'`
+
+### TV-274 - Accessibility, contrast and 7-locale responsive audit
+**PLANNED** · Haiku/Flash · S · Depends: TV-234, TV-242
+- **Touch:** `composeApp/...`, `e2eTest/.../AccessibilityWebE2ETest.kt`.
+- **Spec:** Audit `>= 48.dp` targets, light/dark contrast across all 6 rarity palettes, screen-reader labels on maps/charts/collector cards, keyboard focus order, and string-expansion layout across all 7 locales.
+- **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-275 - GCP Cloud Run + Cloud SQL PostGIS deployment, mobile signing and cutover
+**EXTERNAL CONFIG REQUIRED** · Sonnet · M · Depends: TV-262, TV-272, TV-273
+- **Touch:** `deploy/gcp/`, `.github/workflows/release.yml`, `docs/ops/PRODUCTION_RUNBOOK.md`.
+- **Spec:** Cloud Run + Cloud SQL PostGIS IaC, PII-free Micrometer metrics (`OP-02`), encrypted backup/restore drill, Android/iOS release signing & location disclosure, production OAuth/CORS & optional licensed AeroDataBox cutover (`OP-01`), and full Chromium/Firefox/WebKit Playwright release gate.
+- **Verify:** `./gradlew -q verifyAndroidBuild` + isolated PostGIS restore drill + full Playwright matrix
+
+### TV-276 - Opt-in traveller profiles and canonical baseline rankings
+**POSTPONED** · Sonnet · M · Depends: TV-271, TV-275
+- **Touch:** `backend/.../community/...`, `composeApp/.../community/...`.
+- **Spec:** Post-launch horizon after single-player collection & Wrapped sharing are proven: optional handles and opt-in leaderboards strictly on canonical baselines (*Explorer TP, Mythic/Legendary Count, UN-193, UNESCO, Flown Airports*), keeping `ONLY_ME` users invisible.
+- **Verify:** `scripts/check.sh backend '*Community*'`
+
+## Legacy backlog disposition (TV-020..TV-109)
+
+| Legacy IDs | Disposition | v2.0 Target / Note |
+| :--- | :--- | :--- |
+| `TV-020, 023..037, 039, 043, 054..056, 066, 099..108` | Shipped on `main` | Archived (`V1..V34`). Remaining UK-airport (`TV-102`) & yearly non-flight country (`TV-103`) gaps fixed in `TV-203, TV-212`. |
+| `TV-040` (Flight data quality inbox) | In flight / Merged into `TV-256` | Open PR `#49` (`feat/tv-040-flight-data-quality-inbox`); `TV-256` extends it into the unified Tier C Discovery Inbox. |
+| `TV-109` (Airport rarity v1) | Superseded (`FP-01, FP-02`) | Replaced by `TV-204, TV-220..222` (`150 km` hub cap + `+1` extremity + `VAULTED` historic + graduated states). |
+| `TV-097, 098` (Offline manual flight & 40y IATA) | Extended | `TV-223` (dated IATA cutovers), `TV-250, 251` (`DATE_ONLY` & optional flight number), `TV-262` (conflict UI). |
+| `TV-038, 041, 084` (CSV adapters & aviation depth) | Redesigned / Reframed | `TV-224, 225` (`AircraftRarity` fleet & connection risk; live FIDS/shower ops removed per `FP-05`), `TV-252, 253` (CSV/`.ics`). |
+| `TV-044..048, 060, 082, 089, 095` (Places & Offline) | Redesigned | `TV-206, TV-210..213, TV-230..236` (`#/explore` & World Sets), `TV-260..262` (zero-npm chunked offline store). |
+| `TV-049..053, 083, 096` (Transport & naming) | Redesigned / Pruned | `TV-202` (soft-delete fix), `TV-254` (GPX & dwell stops); internal `road_trip_*` table rename (`TV-096`) dropped as zero-value churn. |
+| `TV-057..059, 061..065, 067..081, 085..088, 090..094` | Redesigned (`E4..E7`) | `TV-240..245` (Trophies/Vault/Logbook), `TV-255..256` (Reveal/Inbox), `TV-263..264` (AI staging), `TV-270..276` (Wrapped/Privacy/Ops/Postponed Social). |
