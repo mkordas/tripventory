@@ -23,6 +23,9 @@ import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
+/** Restricts a `road_trip_entry` read to trips whose `activity` is not soft-deleted (TV-202); child rows are kept for restore. */
+private const val TRIP_ACTIVITY_IS_ACTIVE = "EXISTS (SELECT 1 FROM activity a WHERE a.id = road_trip_entry.activity_id AND a.user_id = road_trip_entry.user_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')"
+
 private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, started_at, ended_at, notes, row_version, created_at, title_is_custom"
 
 data class HistoricalCityStopInput(
@@ -174,7 +177,7 @@ class RoadTripService(
         timelineLock.lock(userId)
 
         val (activityId, captureMode) = jdbc.query(
-            "SELECT activity_id, capture_mode FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
+            "SELECT activity_id, capture_mode FROM road_trip_entry WHERE id = ? AND user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE FOR UPDATE",
             { rs, _ -> rs.getObject("activity_id", UUID::class.java) to rs.getString("capture_mode") },
             tripId, userId
         ).firstOrNull() ?: throw NotFoundException("Road trip was not found")
@@ -278,7 +281,7 @@ class RoadTripService(
         // Serialize start requests per user. The partial unique index is a second line of defence.
         timelineLock.lockIfExists(userId)
         val existing = jdbc.queryForObject(
-            "SELECT EXISTS(SELECT 1 FROM road_trip_entry WHERE user_id = ? AND capture_mode = 'GPS_RECORDING' AND status = 'RECORDING')",
+            "SELECT EXISTS(SELECT 1 FROM road_trip_entry WHERE user_id = ? AND capture_mode = 'GPS_RECORDING' AND status = 'RECORDING' AND $TRIP_ACTIVITY_IS_ACTIVE)",
             Boolean::class.java, userId
         ) ?: false
         if (existing) throw ConflictException("You already have an active GPS recording. Stop it before starting another one.")
@@ -303,7 +306,7 @@ class RoadTripService(
     fun appendTrackPoints(userId: UUID, tripId: UUID, points: List<TrackPointInput>): TrackAppendResult {
         RoadTripRules.validateTrackBatch(points)
         val tripStatus = jdbc.query(
-            "SELECT status, capture_mode, started_at FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
+            "SELECT status, capture_mode, started_at FROM road_trip_entry WHERE id = ? AND user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE FOR UPDATE",
             { rs, _ -> Triple(rs.getString("status"), rs.getString("capture_mode"), rs.getTimestamp("started_at").toInstant()) }, tripId, userId
         ).firstOrNull() ?: throw NotFoundException("Road trip was not found")
         if (tripStatus.second != "GPS_RECORDING" || tripStatus.first != "RECORDING") {
@@ -368,7 +371,7 @@ class RoadTripService(
         // Match the same per-user lock used by flight writes before checking the shared timeline.
         timelineLock.lockIfExists(userId)
         val active = jdbc.query(
-            "SELECT status, capture_mode, travel_mode, started_at, activity_id FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
+            "SELECT status, capture_mode, travel_mode, started_at, activity_id FROM road_trip_entry WHERE id = ? AND user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE FOR UPDATE",
             { rs, _ -> ActiveRecording(
                 rs.getString("status"), rs.getString("capture_mode"), TravelMode.valueOf(rs.getString("travel_mode")),
                 rs.getTimestamp("started_at").toInstant(), rs.getObject("activity_id", UUID::class.java)
@@ -408,7 +411,7 @@ class RoadTripService(
     @Transactional(readOnly = true)
     fun list(userId: UUID, languageTag: String = "en"): List<RoadTripDetails> {
         val ids = jdbc.query(
-            "SELECT id FROM road_trip_entry WHERE user_id = ? ORDER BY created_at DESC",
+            "SELECT id FROM road_trip_entry WHERE user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE ORDER BY created_at DESC",
             { rs, _ -> rs.getObject(1, UUID::class.java) }, userId
         )
         val firstTime = countries.firstTimeCountriesByTrip(userId, languageTag)
@@ -435,7 +438,7 @@ class RoadTripService(
 
     private fun load(userId: UUID, tripId: UUID, includePoints: Boolean, languageTag: String): RoadTripDetails {
         val trip = jdbc.query(
-            """SELECT $ROAD_TRIP_COLUMNS FROM road_trip_entry WHERE id = ? AND user_id = ?""".trimIndent(),
+            """SELECT $ROAD_TRIP_COLUMNS FROM road_trip_entry WHERE id = ? AND user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE""".trimIndent(),
             { rs, _ -> RoadTripRow(
                 rs.getObject("id", UUID::class.java), rs.getObject("activity_id", UUID::class.java), rs.getString("title"), rs.getString("capture_mode"), rs.getString("travel_mode"), rs.getString("status"),
                 rs.getDate("starts_on")?.toLocalDate(), rs.getDate("ends_on")?.toLocalDate(),
@@ -575,13 +578,14 @@ class RoadTripService(
         return totalKm to description
     }
 
+    /** Soft-deletes only the `activity` row; trip, stop and track-point rows are preserved until full account erasure. */
     @Transactional
     fun delete(userId: UUID, tripId: UUID) {
         val activityId = jdbc.query(
-            "SELECT activity_id FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
+            "SELECT activity_id FROM road_trip_entry WHERE id = ? AND user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE FOR UPDATE",
             { rs, _ -> rs.getObject(1, UUID::class.java) }, tripId, userId
         ).firstOrNull() ?: throw NotFoundException("Road trip was not found")
-        jdbc.update("DELETE FROM road_trip_entry WHERE id = ? AND user_id = ?", tripId, userId)
+        // Reversible soft-delete (OD-08): the trip, its stops and GPS points stay so a restore needs no reconstruction.
         jdbc.update("UPDATE activity SET deleted_at = now(), status = 'SOFT_DELETED', row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?", activityId, userId)
     }
 }

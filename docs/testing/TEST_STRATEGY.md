@@ -212,6 +212,8 @@ Country-category tests must cover independent user toggles and per-category prog
 
 ## Dashboard summary API
 
+`RoadTripSoftDeleteIntegrationTest` (PostGIS) verifies that deleting a road trip keeps its trip/stop rows, hides it from list/get/country progress and no longer blocks a new GPS recording (TV-202).
+
 `DashboardSummaryServiceTest` covers composition rules without a database (empty history, year/timezone boundary, lifecycle states, missing coordinates, invalid input). The PostGIS-backed `FlightApiIntegrationTest` verifies account isolation, planned/cancelled/unconfirmed/diverted/soft-deleted handling, UTC vs IANA year boundaries, visited places/countries (airport visits excluded), retrospective and GPS road trips, and 400s. `ProductionOidcSecurityIntegrationTest` verifies 401s, account isolation and strict CORS preflight for the endpoint. See [Dashboard summary API](../api/DASHBOARD_SUMMARY.md).
 
 ## Web E2E cadence
