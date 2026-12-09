@@ -67,7 +67,12 @@ internal fun ActivityTrashPage(
                     scope.launch {
                         restoring = restoring + item.activityId
                         runCatching { api.restoreActivity(item.activityId) }
-                            .onSuccess { notice = strings.text(UiTextTrash.RESTORED); onRestored(); load() }
+                            .onSuccess {
+                                items = items?.filterNot { it.activityId == item.activityId }
+                                notice = strings.text(UiTextTrash.RESTORED)
+                                onRestored()
+                                load()
+                            }
                             .onFailure { error ->
                                 notice = ActivityTrashLogic.conflictMessage(error)
                                     ?: if (ActivityTrashLogic.isExpired(error)) strings.text(UiTextTrash.RESTORE_EXPIRED).also { scope.launch { load() } }
