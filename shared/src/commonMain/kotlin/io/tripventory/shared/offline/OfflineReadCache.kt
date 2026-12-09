@@ -1,6 +1,8 @@
 package io.tripventory.shared.offline
 
 import com.russhwolf.settings.Settings
+import io.tripventory.shared.offline.store.ChunkedLocalStore
+import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
@@ -38,22 +40,53 @@ class OfflineReadCache(
         explicitNulls = false
     }
 
-    private fun storageKey(key: String): String = "tripventory.cache.$namespace.$key"
+    /** Chunked store for one payload; keys include the account namespace, so accounts never share a copy. */
+    private fun store(key: String) = ChunkedLocalStore(storage, "tripventory.store.cache.$namespace.$key")
 
-    fun <T> save(key: String, serializer: KSerializer<T>, value: T) {
-        runCatching {
-            storage.putString(storageKey(key), json.encodeToString(serializer, value))
-        }
+    /** The pre-chunking single-entry key, read once for migration and then deleted. */
+    private fun legacyStorageKey(key: String): String = "tripventory.cache.$namespace.$key"
+
+    /**
+     * Saves [value]. A [LocalWriteResult.QuotaExceeded] or [LocalWriteResult.Failed] result is returned, not dropped,
+     * so the caller can tell the user the offline copy is not up to date; the previous copy stays readable.
+     */
+    fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+        // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
+        val text = runCatching { json.encodeToString(serializer, value) }
+            .getOrElse { return LocalWriteResult.Failed("encode") }
+        val result = store(key).write(text)
+        if (result == LocalWriteResult.Stored) runCatching { storage.remove(legacyStorageKey(key)) }
+        return result
     }
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {
-        val raw = runCatching { storage.getStringOrNull(storageKey(key)) }.getOrNull() ?: return null
-        return runCatching { json.decodeFromString(serializer, raw) }.getOrNull()
+        val raw = store(key).read() ?: return migrateLegacy(key, serializer)
+        return decode(serializer, raw)
     }
 
     fun remove(key: String) {
-        runCatching { storage.remove(storageKey(key)) }
+        store(key).clear()
+        runCatching { storage.remove(legacyStorageKey(key)) }
     }
+
+    /**
+     * Copies a legacy single-entry value into the chunked store, then deletes the legacy entry. A legacy value that does
+     * not decode is deleted without being copied, which matches the old behaviour of returning null for it.
+     */
+    private fun <T> migrateLegacy(key: String, serializer: KSerializer<T>): T? {
+        val legacyKey = legacyStorageKey(key)
+        val raw = runCatching { storage.getStringOrNull(legacyKey) }.getOrNull() ?: return null
+        val value = decode(serializer, raw)
+        if (value == null) {
+            runCatching { storage.remove(legacyKey) }
+            return null
+        }
+        if (store(key).write(raw) == LocalWriteResult.Stored) runCatching { storage.remove(legacyKey) }
+        return value
+    }
+
+    private fun <T> decode(serializer: KSerializer<T>, raw: String): T? =
+        runCatching { json.decodeFromString(serializer, raw) }.getOrNull()
 
     companion object {
         const val KEY_DASHBOARD_SUMMARY = "dashboard_summary"
