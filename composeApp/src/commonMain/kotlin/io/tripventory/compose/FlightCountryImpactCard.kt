@@ -81,7 +81,8 @@ internal fun FlightCountryImpactCard(flight: ManualFlightDto, api: FlightApi, st
                     }
                     if (result.newFlightCounted == false) {
                         Text(
-                            strings.text(UiTextAviation.IMPACT_THIS_TRANSIT, formatDuration(result.newFlightStayMinutes ?: 0), limit, result.newFlightCountryName.orEmpty()),
+                            if (flight.timePrecision == "DATE_ONLY") strings.text(UiTextAviation.IMPACT_THIS_TRANSIT_DATE_ONLY, result.newFlightCountryName.orEmpty())
+                            else strings.text(UiTextAviation.IMPACT_THIS_TRANSIT, formatDuration(result.newFlightStayMinutes ?: 0), limit, result.newFlightCountryName.orEmpty()),
                             style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("flight-impact-this-transit")
                         )
                     }
