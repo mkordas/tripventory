@@ -1015,12 +1015,31 @@
         "peaks-volcanoes.tsv"
       ],
       "verification": {
-        "status": "UNVERIFIED",
-        "pointRole": "UNREVIEWED",
-        "source": null,
-        "verifiedAt": null,
-        "reviewedBy": null,
-        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+        "status": "SOURCE_MATCHED",
+        "pointRole": "SUMMIT",
+        "source": {
+          "system": "USGS_GNIS",
+          "featureId": "1414314",
+          "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1414314",
+          "crs": "EPSG:4269",
+          "retrievedAt": "2026-12-09",
+          "derivation": "DIRECT_SOURCE_POINT",
+          "coordinates": {
+            "latitude": "63.0692281",
+            "longitude": "-151.0069913"
+          },
+          "matchToleranceMeters": 10,
+          "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1), published operation accuracy 4.0 m; catalogue representation is rounded to 4 decimal places.",
+          "license": {
+            "name": "U.S. Geological Survey National Map data, public domain",
+            "url": "https://www.usgs.gov/science/faqs/information-systems",
+            "attribution": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+            "shareAlike": false
+          }
+        },
+        "matchedAt": "2026-12-09",
+        "matchedBy": "automated-audit: USGS GNIS record comparison",
+        "reviewNote": "GNIS feature ID 1414314 lists the summit high-point coordinate 63.0692281, -151.0069913. Rounded to four decimal places this is exactly the catalogue point 63.0692, -151.0070; the great-circle difference is about 3.2 m, within the explicit 10 m tolerance. GNIS states summit coordinates represent the highest point and all GNIS coordinates use NAD83. The GNIS record currently displays Mount McKinley as its name and also documents Denali as a prior official designation; Tripventory keeps the Denali label pending a separate product naming decision. This is a source match, not final human reviewer approval."
       }
     },
     "denali-national-park": {
