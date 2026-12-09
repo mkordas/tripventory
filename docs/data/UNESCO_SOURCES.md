@@ -10,7 +10,7 @@ The manifest is generated from UNESCO DataHub dataset **whc001 (World Heritage L
 - **Zero missing representative coordinates** in this snapshot.
 - **Zero missing country attributions**. UNESCO ID `148`, *Old City of Jerusalem and its Walls*, is assigned **PSE (State of Palestine)** as its geographic country. The property is in East Jerusalem. The UN and ICRC classify East Jerusalem as part of the occupied Palestinian territory. UNESCO's wording “Jerusalem (Site proposed by Jordan)” identifies the nominating State Party, not the property's geographic country; Jordan is therefore not used as the location country. This is a Tripventory geographic classification, not a claim that UNESCO itself assigns the property to PSE.
 - **100 properties have no Wikidata Q-ID enrichment**. This does not affect their inclusion or official identity.
-- All seven locale files contain exactly 1,273 non-empty keys. Existing translations are retained where available; missing names fall back to English.
+- All seven locale files contain exactly 1,273 non-empty keys. English comes from UNESCO DataHub; French and Spanish prefer UNESCO's localized fields; Italian prefers the CC BY-SA 4.0 Unesco.cc names; Polish, German and Portuguese retain available Wikidata labels. Curated corrections repair known mixed-language, malformed or missing labels. Where no reliable localized name exists, the official English name is retained rather than inventing a translation.
 
 ## Files
 
@@ -18,7 +18,7 @@ The manifest is generated from UNESCO DataHub dataset **whc001 (World Heritage L
 |---|---|
 | \`unesco-sites.tsv\` | One row for every official UNESCO property: UNESCO ID, optional Wikidata Q-ID, representative latitude/longitude, current ISO alpha-3 country codes, optional GeoNames city candidate and component-point count. |
 | \`unesco-components.tsv\` | Component point references and coordinates published by the UNESCO source, with existing Wikidata component points retained only when the source has no usable component list for that property. |
-| \`unesco-i18n/{en,pl,de,es,fr,it,pt}.properties\` | Names in seven locales. English, French and Spanish use DataHub labels when present. Existing Wikidata translations are retained; Italian mirror labels are used as fallback; all other gaps fall back to English. |
+| \`unesco-i18n/{en,pl,de,es,fr,it,pt}.properties\` | Names in seven locales. English uses UNESCO DataHub; French and Spanish prefer DataHub localized labels; Italian prefers Unesco.cc; Polish, German and Portuguese use available Wikidata labels plus curated corrections. Untranslated proper names retain the official English label. |
 | \`unesco-source.properties\` | Dataset identifier, publisher, source URL, licence, attribution and exact record count for the generated snapshot. |
 
 ## Source and enrichment rules
@@ -30,7 +30,7 @@ The manifest is generated from UNESCO DataHub dataset **whc001 (World Heritage L
 - Representative coordinates come first from DataHub's \`geo_point_2d\` or supplied GeoJSON locator. The matching Unesco.cc coordinate is a fallback only. A point is a locator, not a property boundary.
 - Component points use the source's \`components_list\`. Existing Wikidata component points are retained only when no usable source component list is present. Internal component references are stable and parent-scoped.
 - Missing representative coordinates may remain blank when the source has no valid point. Missing country attribution is a generation error and must be resolved through a documented, source-backed geographic mapping. Delisted and current properties are included according to the DataHub snapshot, rather than a Wikidata statement query.
-- Existing localized names are retained where they are genuine translations. If a translation is unavailable, the English label is used.
+- Name-source precedence is explicit: UNESCO DataHub for English and its French/Spanish labels; Unesco.cc's CC BY-SA 4.0 Italian name field; retained Wikidata labels for Polish, German and Portuguese; then a small, version-controlled correction map for known mistranslations or malformed labels. A name is not machine-translated at build time. English is retained when a reliable localized name is unavailable.
 
 ## Reproducibility and licensing
 
@@ -52,6 +52,6 @@ Sources:
 - UN position on East Jerusalem as part of the Occupied Palestinian Territory: https://www.un.org/unispal/permanent-status-issues/
 - ICRC position that the West Bank, including East Jerusalem, is occupied Palestinian territory: https://www.icrc.org/en/document/ihl-occupying-power-responsibilities-occupied-palestinian-territories
 - UN Data country profile and ISO code for the State of Palestine: https://data.un.org/legacy/en/iso/ps.html
-- Unesco.cc mirror used only for fallback fields: https://www.unesco.cc/en/world-heritage-observatory.htm
+- Unesco.cc mirror (country/coordinate enrichment and Italian names, CC BY-SA 4.0): https://www.unesco.cc/en/world-heritage-observatory.htm
 
 The importer into \`geo_entity\` / \`place_detail\` and the Explore UI remain follow-up work.
