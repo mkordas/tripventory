@@ -263,6 +263,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** Auto-detect CSV headers, resolve dated historical IATA codes (`TV-223`), preserve `DATE_ONLY` rows when clock times are absent, and raise batch limit to 5,000 rows with batched lookups.
 - **Verify:** `scripts/check.sh backend '*CsvImport*'`
 
+### TV-257 - Import screen: detected CSV layout, date-only rows and 5,000-row review
+**PLANNED** · Sonnet · S · Depends: TV-252
+- **Touch:** `composeApp/.../` CSV import screen, `shared/.../FlightApiModels.kt` (`sourceSchema`, `timePrecision`), 7-locale i18n.
+- **Spec:** Show which export was recognised (Tripventory template, myFlightradar24, OpenFlights), label date-only rows "date only, no time" and surface the `TIMES_NOT_USED_DATE_ONLY` note; review/commit a 5,000-row list without paging stalls and update the "up to 1,000 rows" copy.
+- **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
 ### TV-253 - Flighty and App in the Air CSV adapters plus RFC-5545 .ics flight importer
 **PLANNED** · Sonnet · M · Depends: TV-252
 - **Touch:** `backend/.../imports/domain/{FlightyCsvAdapter.kt,AppInTheAirCsvAdapter.kt,IcsFlightExtractor.kt}`, `FlightIcsImportController.kt`, `composeApp/.../imports/FlightImportHubScreen.kt`.
@@ -318,6 +324,18 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Touch:** `backend/.../intelligence/GeminiTravelParserAdapter.kt` (`MockEngine`/wiremock tested, disabled without key), `composeApp/.../imports/PasteTravelTextCard.kt`.
 - **Spec:** Opt-in paste card for booking emails or free-text historical notes -> stateless structured extraction -> `ProposalVerificationService` -> Discovery Inbox review cards (*Confirm / Edit / Dismiss*), discarding raw prompt PII after staging.
 - **Verify:** `scripts/check.sh backend '*TravelParser*'`
+
+### TV-265 - Offline copy status notice for storage-full saves (UI)
+**PLANNED** · Sonnet · S · Depends: TV-260
+- **Touch:** `composeApp/.../TravelDataPanel.kt`, `composeApp/.../OverviewTravelCard.kt`, shared strings in `composeApp/src/commonMain/resources` (all 7 locales).
+- **Spec:** Show a dismissible notice (*Offline copy not updated: device storage is full · Free space and retry*) when `OfflineReadCache.save` returns `LocalWriteResult.QuotaExceeded` or `Failed`, instead of silently keeping stale data; clear it on the next `Stored` result.
+- **Verify:** `scripts/check.sh composeApp '*TravelData*' && TASK=compileKotlinWasmJs scripts/check.sh composeApp`
+
+### TV-266 - Platform blob storage behind ChunkedLocalStore (removes the Settings 5 MB ceiling)
+**PLANNED** · Sonnet · M · Depends: TV-260
+- **Touch:** `shared/.../offline/store/PlatformBlobStorage.kt` (`expect`/`actual`: Android/iOS app files, JVM disk, Wasm IndexedDB via Kotlin/Wasm interop, zero npm), wiring in `OfflineReadCache.kt`.
+- **Spec:** Back `ChunkedLocalStore` with a platform blob store so payloads no longer share the `localStorage`-sized `Settings` quota; keep the same generation-manifest and checksum contract and the `LocalWriteResult` quota signal.
+- **Verify:** `scripts/check.sh shared '*ChunkedLocalStore*' && TASK=compileKotlinWasmJs scripts/check.sh composeApp`
 
 ## E7 - Travel Wrapped, privacy, cloud launch and horizon
 

@@ -58,4 +58,10 @@ class SavedFlightFilterTest {
         assertEquals(listOf("BOS", "FRA", "JFK", "KRK", "WAW"), SavedFlightFilter.airports(flights))
         assertEquals(listOf("A320", "B744", "B789"), SavedFlightFilter.aircraft(flights))
     }
+
+    @Test
+    fun `a flight without number or carrier adds no blank airline option`() {
+        val unknown = flight("4", "", "KRK", "FRA", "2019-08-14")
+        assertEquals(listOf("LH", "LO"), SavedFlightFilter.airlines(flights + unknown))
+    }
 }

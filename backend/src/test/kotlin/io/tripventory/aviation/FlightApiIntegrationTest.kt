@@ -998,9 +998,9 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
     }
 
     @Test
-    fun `CSV import rejects more than one thousand data rows before staging`() {
+    fun `CSV import rejects more than five thousand data rows before staging`() {
         val header = "flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset"
-        val rows = (1..1001).joinToString("\n") { index ->
+        val rows = (1..5001).joinToString("\n") { index ->
             "AB$index,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europe/Berlin,+02:00"
         }
         val response = post(

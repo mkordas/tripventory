@@ -25,6 +25,7 @@ import io.tripventory.shared.api.AirportDto
 import io.tripventory.shared.api.AirportSnapshotDto
 import io.tripventory.shared.offline.airports.AirportSnapshotFetch
 import io.tripventory.shared.api.DashboardSummaryDto
+import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
 import io.tripventory.shared.api.FlightCorrectionRequestDto
@@ -57,6 +58,8 @@ interface FlightApi {
         throw UnsupportedOperationException("Flight number search is not supported by this FlightApi")
     suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto
     suspend fun myFlights(): List<FlightActivityDto>
+    /** Historical flights saved with dates only (TV-277). */
+    suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> = emptyList()
     suspend fun flightTimeline(
         page: Int = 0,
         size: Int = 10,
@@ -173,6 +176,12 @@ class KtorFlightApi(
         http.get("$baseUrl/api/v1/flights") {
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             header(HttpHeaders.AcceptLanguage, languageTag)
+        }.body()
+    }
+
+    override suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> = call { token ->
+        http.get("$baseUrl/api/v1/flights/date-only") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         }.body()
     }
 

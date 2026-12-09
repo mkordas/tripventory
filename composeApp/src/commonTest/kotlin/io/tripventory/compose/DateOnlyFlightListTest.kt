@@ -1,0 +1,38 @@
+package io.tripventory.compose
+
+import io.tripventory.shared.api.DateOnlyFlightDto
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DateOnlyFlightListTest {
+    private fun dto(id: String, dep: String, number: String? = null) = DateOnlyFlightDto(
+        id = id, flightNumber = number, originIata = "KRK", destinationIata = "FRA", departureDate = dep, arrivalDate = dep
+    )
+
+    @Test
+    fun `a date-only flight keeps plain dates and invents no time, zone or instant`() {
+        val option = dto("a", "2019-08-14").toSavedOption()
+        assertTrue(option.dateOnly)
+        assertEquals("", option.flightNumber, "unknown number stays blank, the UI shows an unknown label")
+        assertEquals("2019-08-14", option.scheduledDepartureLocal)
+        assertEquals("", timeOf(option.scheduledDepartureLocal), "no clock time is derived from a date")
+        assertNull(option.scheduledDepartureInstant)
+        assertNull(option.scheduledDepartureOffset)
+        assertEquals("", option.departureZone)
+        assertEquals("COMPLETED", option.status)
+    }
+
+    @Test
+    fun `without date-only flights the timed order is untouched`() {
+        assertTrue(mergeSavedFlights(emptyList(), emptyList()).isEmpty())
+    }
+
+    @Test
+    fun `date-only flights sort among timed ones by their date`() {
+        val merged = mergeSavedFlights(emptyList(), listOf(dto("old", "2018-05-02"), dto("new", "2019-08-14", "LH1")))
+        assertEquals(listOf("new", "old"), merged.map { it.id })
+        assertEquals("LH1", merged.first().flightNumber)
+    }
+}
