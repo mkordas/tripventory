@@ -8,38 +8,81 @@ import kotlin.test.assertTrue
 class UnescoManifestTest {
     private fun resource(path: String): List<String> =
         checkNotNull(javaClass.classLoader.getResourceAsStream(path)) { "missing $path" }
-            .readBytes().toString(Charsets.UTF_8).lines().filter { it.isNotBlank() && !it.startsWith("#") }
+            .readBytes().toString(Charsets.UTF_8).lines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }
 
     private val siteRows = resource("catalogue/sets/unesco-sites.tsv").map { it.split('\t') }
     private val sites = siteRows.drop(1)
     private val componentRows = resource("catalogue/sets/unesco-components.tsv").map { it.split('\t') }.drop(1)
     private val locales = listOf("en", "pl", "de", "es", "fr", "it", "pt")
+    private val iso3Codes: Set<String> by lazy {
+        val territoryJson = checkNotNull(
+            javaClass.classLoader.getResourceAsStream("catalogue/iso-territories.json")
+        ).use { String(it.readBytes(), Charsets.UTF_8) }
+        Regex("\"isoAlpha3\"\\s*:\\s*\"([A-Z]{3})\"")
+            .findAll(territoryJson)
+            .map { it.groupValues[1] }
+            .toSet()
+    }
+
+    private fun properties(path: String): Map<String, String> {
+        val entries = resource(path).map { line ->
+            val separator = line.indexOf('=')
+            assertTrue(separator > 0, "invalid properties entry in $path: $line")
+            val key = line.substring(0, separator)
+            val value = line.substring(separator + 1)
+            assertTrue(value.isNotBlank(), "blank value for $key in $path")
+            key to value
+        }
+        assertEquals(entries.size, entries.map { it.first }.toSet().size, "duplicate keys in $path")
+        return entries.toMap()
+    }
 
     @Test
     fun theManifestListsAboutTwelveHundredUniqueProperties() {
         assertTrue(sites.size in 1_100..1_300, "unexpected property count ${sites.size}")
         assertEquals(sites.size, sites.map { it[0] }.toSet().size)
-        assertTrue(siteRows.first() == listOf("unesco_ref", "wikidata_id", "latitude", "longitude", "country_codes", "city_geonames_id", "component_count"))
+        assertEquals(
+            listOf(
+                "unesco_ref", "wikidata_id", "latitude", "longitude",
+                "country_codes", "city_geonames_id", "component_count"
+            ),
+            siteRows.first()
+        )
         assertTrue(sites.all { it.size == 7 })
+        assertTrue(sites.all { Regex("[0-9]+").matches(it[0]) }, "UNESCO refs must be numeric")
         assertTrue(sites.all { Regex("Q[0-9]+").matches(it[1]) }, "wikidata_id must be a bare Q-id")
+        assertTrue(sites.all { it[6].toIntOrNull() != null && it[6].toInt() >= 0 })
     }
 
     @Test
-    fun coordinatesAreValidOrHonestlyBlank() {
-        sites.forEach {
-            if (it[2].isNotEmpty() || it[3].isNotEmpty()) {
-                assertTrue(it[2].toDouble() in -90.0..90.0 && it[3].toDouble() in -180.0..180.0, "bad point for ${it[0]}")
+    fun coordinatesAreValidOrHonestlyBlankAsAPair() {
+        sites.forEach { row ->
+            val hasLatitude = row[2].isNotEmpty()
+            val hasLongitude = row[3].isNotEmpty()
+            assertEquals(hasLatitude, hasLongitude, "partial coordinate for UNESCO ${row[0]}")
+            if (hasLatitude) {
+                val latitude = row[2].toDoubleOrNull()
+                val longitude = row[3].toDoubleOrNull()
+                assertTrue(latitude != null && latitude.isFinite() && latitude in -90.0..90.0, "bad latitude for ${row[0]}")
+                assertTrue(longitude != null && longitude.isFinite() && longitude in -180.0..180.0, "bad longitude for ${row[0]}")
             }
         }
         assertTrue(sites.count { it[2].isEmpty() } < 30, "too many properties without a point")
     }
 
     @Test
-    fun countryCodesAreIsoAlpha3AndTransboundarySitesCarryEveryCountry() {
+    fun countryCodesAreKnownCurrentIsoAlpha3Codes() {
+        assertTrue(iso3Codes.isNotEmpty(), "ISO territory catalogue could not be read")
         val codes = sites.flatMap { it[4].split('|').filter(String::isNotEmpty) }
-        assertTrue(codes.all { Regex("[A-Z]{3}").matches(it) })
+        assertTrue(codes.all { Regex("[A-Z]{3}").matches(it) }, "country codes must be ISO alpha-3")
+        val unknown = codes.filterNot { it in iso3Codes }.distinct().sorted()
+        assertTrue(unknown.isEmpty(), "unknown ISO alpha-3 codes: $unknown")
+        assertTrue("DDR" !in codes && "SUN" !in codes, "historical country codes must be normalized")
         assertTrue(sites.count { it[4].contains('|') } >= 30, "transboundary sites missing")
-        assertTrue(sites.count { it[4].isEmpty() } < 20)
+        assertTrue(sites.count { it[4].isEmpty() } < 20, "too many sites without a country")
+        assertEquals("DEU", sites.single { it[0] == "534" }[4], "Dessau-Wörlitz must use current Germany code")
+        assertEquals("UZB", sites.single { it[0] == "602" }[4], "Bukhara must use current Uzbekistan code")
     }
 
     @Test
@@ -51,26 +94,27 @@ class UnescoManifestTest {
     @Test
     fun componentsReferenceKnownPropertiesAndMatchTheirCounts() {
         val refs = sites.associate { it[0] to it[6].toInt() }
-        componentRows.forEach {
-            assertTrue(it[0] in refs, "orphan component ${it[1]}")
-            assertTrue(it[1].startsWith(it[0] + "-"))
-            assertTrue(it[2].toDouble() in -90.0..90.0 && it[3].toDouble() in -180.0..180.0)
+        componentRows.forEach { row ->
+            assertEquals(4, row.size, "invalid component row: $row")
+            assertTrue(row[0] in refs, "orphan component ${row[1]}")
+            val suffix = row[1].removePrefix(row[0] + "-")
+            assertTrue(suffix.isNotEmpty() && suffix.all(Char::isDigit), "invalid component ref ${row[1]}")
+            val latitude = row[2].toDoubleOrNull()
+            val longitude = row[3].toDoubleOrNull()
+            assertTrue(latitude != null && latitude.isFinite() && latitude in -90.0..90.0, "bad component latitude ${row[1]}")
+            assertTrue(longitude != null && longitude.isFinite() && longitude in -180.0..180.0, "bad component longitude ${row[1]}")
         }
         val perRef = componentRows.groupingBy { it[0] }.eachCount()
-        refs.forEach { (ref, n) -> assertEquals(n, perRef[ref] ?: 0, "component_count mismatch for $ref") }
-        assertEquals(componentRows.size, componentRows.map { it[1] }.toSet().size)
+        refs.forEach { (ref, count) -> assertEquals(count, perRef[ref] ?: 0, "component_count mismatch for ${ref}") }
+        assertEquals(componentRows.size, componentRows.map { it[1] }.toSet().size, "duplicate component refs")
     }
 
     @Test
-    fun everyLocaleNamesNearlyEveryPropertyWithAnEnglishBase() {
-        val refs = sites.map { it[0] }.toSet()
-        locales.forEach { loc ->
-            val keys = resource("catalogue/sets/unesco-i18n/$loc.properties")
-                .map { it.substringBefore('=') }
-            assertEquals(keys.size, keys.toSet().size, "duplicate keys in $loc")
-            val named = keys.map { it.removePrefix("unesco.").removeSuffix(".name") }.toSet()
-            assertTrue(refs.containsAll(named), "$loc names unknown properties")
-            assertTrue(named.size >= refs.size - 20, "$loc leaves too many properties unnamed")
+    fun everyLocaleHasOneNonBlankNameForEveryProperty() {
+        val expectedKeys = sites.map { "unesco.${it[0]}.name" }.toSet()
+        locales.forEach { locale ->
+            val names = properties("catalogue/sets/unesco-i18n/$locale.properties")
+            assertEquals(expectedKeys, names.keys, "locale $locale must cover every property exactly once")
         }
     }
 }
