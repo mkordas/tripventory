@@ -115,8 +115,10 @@ class UnescoManifestTest {
         val italian = properties("catalogue/sets/unesco-i18n/it.properties")
         val portuguese = properties("catalogue/sets/unesco-i18n/pt.properties")
 
+        assertEquals("Park Narodowy Ichkeul", polish["unesco.8.name"])
         assertEquals("Miasto Quito", polish["unesco.2.name"])
         assertEquals("Dolna Dolina Awash", polish["unesco.10.name"])
+        assertEquals("Starożytne miasto Damaszku", polish["unesco.20.name"])
         assertEquals("Dolna Dolina Omo", polish["unesco.17.name"])
         assertEquals("Skalne kościoły w Lalibeli", polish["unesco.18.name"])
         assertEquals("Narodowy Rezerwat Ptaków Djoudj", polish["unesco.25.name"])
