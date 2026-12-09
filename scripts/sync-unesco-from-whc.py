@@ -39,7 +39,9 @@ DISSOLVED_COUNTRY_CODES = {"SUN"}
 # applied after authoritative source labels so they remain reproducible.
 LOCALE_OVERRIDES = {
     "pl": {
+        "8": "Park Narodowy Ichkeul",
         "17": "Dolna Dolina Omo",
+        "20": "Starożytne miasto Damaszku",
         "18": "Skalne kościoły w Lalibeli",
         "25": "Narodowy Rezerwat Ptaków Djoudj",
         "26": "Wyspa Gorée",
