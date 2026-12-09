@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 
 /** Life Logbook (`#/trips?view=logbook`): flights, trips and visits newest first, with an Era scrubber of cumulative years. */
 @Composable
-fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onOpenTrip: (String) -> Unit = {}) {
+fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(LogbookState()) }
@@ -59,20 +59,22 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onOpenTrip: (String) -
                 }
             }
             val shown = state.year?.let { y -> state.eras.firstOrNull { it.year == y } }
-            if (shown != null) Text(strings.text(UiTextWorld.LOGBOOK_ERA_TOTAL, shown.year, shown.cumulativeItems), style = MaterialTheme.typography.labelMedium)
+            if (shown != null) Text(strings.text(UiTextWorld.LOGBOOK_ERA_TOTAL, shown.year, shown.items), style = MaterialTheme.typography.labelMedium)
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (state.loaded && state.entries.isEmpty() && error == null) Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
-        state.entries.forEach { entry -> LogbookRow(entry, onOpenTrip) }
+        state.entries.forEach { entry -> LogbookRow(entry) }
         if (state.canLoadMore) {
             Button(
                 enabled = !loadingMore,
                 onClick = {
                     val cursor = state.nextCursor ?: return@Button
+                    val forYear = state.year
                     loadingMore = true
                     scope.launch {
-                        runCatching { api.page(cursor, state.year) }
-                            .onSuccess { state = state.withPage(it, append = true); error = null }
+                        runCatching { api.page(cursor, forYear) }
+                            // Ignore a page that belongs to a year the user has since left.
+                            .onSuccess { if (state.year == forYear && state.nextCursor == cursor) { state = state.withPage(it, append = true); error = null } }
                             .onFailure { error = it.message ?: "?" }
                         loadingMore = false
                     }
@@ -84,7 +86,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit, onOpenTrip: (String) -
 }
 
 @Composable
-private fun LogbookRow(entry: LogbookEntryDto, onOpenTrip: (String) -> Unit) {
+private fun LogbookRow(entry: LogbookEntryDto) {
     val strings = LocalUiStrings.current
     val kind = strings.text(when (entry.kind) { "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT; "TRIP" -> UiTextWorld.LOGBOOK_KIND_TRIP; else -> UiTextWorld.LOGBOOK_KIND_VISIT })
     val date = listOfNotNull(entry.occurredOn, entry.endsOn?.takeIf { it != entry.occurredOn }).joinToString(" – ").ifBlank { strings.text(UiTextWorld.ROAD_UNDATED) }

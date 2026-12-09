@@ -80,7 +80,7 @@ class LogbookService(private val jdbc: JdbcTemplate) {
         const val DEFAULT_LIMIT = 30
         const val MAX_LIMIT = 100
 
-        // Parameters: user id once per branch (3). Soft-deleted and cancelled activities never show.
+        // Parameters: user id once per branch (3). Soft-deleted, cancelled and still-PLANNED activities never show: the logbook is history, not a plan.
         private const val ITEMS_CTE = """WITH items AS (
             SELECT a.id, 'FLIGHT' AS kind,
                    COALESCE(f.scheduled_departure_date, COALESCE(f.actual_departure_local, f.scheduled_departure_local)::date) AS sort_date,
@@ -91,19 +91,19 @@ class LogbookService(private val jdbc: JdbcTemplate) {
               JOIN flight_activity f ON f.activity_id = a.id AND f.user_id = a.user_id
               JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
               JOIN airport_detail d ON d.geo_entity_id = f.destination_airport_id
-             WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status NOT IN ('SOFT_DELETED', 'CANCELLED')
+             WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status NOT IN ('SOFT_DELETED', 'CANCELLED', 'PLANNED')
             UNION ALL
             SELECT a.id, 'TRIP', COALESCE(t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date),
                    COALESCE(t.ends_on, (t.ended_at AT TIME ZONE 'UTC')::date), t.title, t.travel_mode, NULL::uuid
               FROM activity a
               JOIN road_trip_entry t ON t.activity_id = a.id AND t.user_id = a.user_id
-             WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status NOT IN ('SOFT_DELETED', 'CANCELLED')
+             WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status NOT IN ('SOFT_DELETED', 'CANCELLED', 'PLANNED')
             UNION ALL
             SELECT a.id, 'VISIT', v.starts_on, v.ends_on, g.canonical_name, v.date_precision, v.geo_entity_id
               FROM activity a
               JOIN visit_episode v ON v.activity_id = a.id AND v.user_id = a.user_id AND v.source <> 'DERIVED_PROPAGATION'
               JOIN geo_entity g ON g.id = v.geo_entity_id
-             WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status NOT IN ('SOFT_DELETED', 'CANCELLED')
+             WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status NOT IN ('SOFT_DELETED', 'CANCELLED', 'PLANNED')
         )"""
     }
 }
