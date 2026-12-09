@@ -118,6 +118,9 @@ fun App(
     val activeFlightApi = api ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorFlightApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
+    val activeLogbookApi = remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+        io.tripventory.compose.timeline.KtorLogbookApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    }
     val activeRoadTripApi = roadTripApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorRoadTripApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
@@ -358,7 +361,16 @@ fun App(
                         }
                     }
                 }
-                if (selectedDestination == AppDestination.OVERVIEW) {
+                if (route == AppRoute.Trash) {
+                    item {
+                        ActivityTrashPage(
+                            api = activeTravelDataApi, strings = strings,
+                            onBack = { navigate(AppRoute.Overview) },
+                            onRestored = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash) {
                     item {
                         OverviewTravelCard(
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
@@ -537,7 +549,12 @@ fun App(
                         )
                     }
                 }
-                if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail) {
+                if (route == AppRoute.Logbook) {
+                    item {
+                        io.tripventory.compose.timeline.LifeLogbookPanel(activeLogbookApi, onBack = { navigate(AppRoute.RoadTrips) })
+                    }
+                }
+                if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route != AppRoute.Logbook) {
                     item {
                         RoadTripPanel(
                             activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
@@ -545,6 +562,12 @@ fun App(
                         ) { controller.performOfflineSync() }
                     }
                     item { RoadTripGpxImportPanel(activeRoadTripApi, strings) { navigate(AppRoute.RoadTripDetail(it)) } }
+                    item {
+                        androidx.compose.material3.TextButton(
+                            onClick = { navigate(AppRoute.Logbook) },
+                            modifier = Modifier.testTag("open-logbook")
+                        ) { androidx.compose.material3.Text(strings.text(UiTextWorld.LOGBOOK_OPEN)) }
+                    }
                 }
                 if (selectedDestination == AppDestination.PLACES) {
                     item {
@@ -625,6 +648,11 @@ fun App(
                                     controller.dismissMessages()
                                 }
                             )
+                            HorizontalDivider()
+                            TextButton(
+                                onClick = { showOptionsDialog = false; navigate(AppRoute.Trash) },
+                                modifier = Modifier.fillMaxWidth().testTag("open-trash")
+                            ) { Text(strings.text(UiTextTrash.OPEN)) }
                             HorizontalDivider()
                             CountryCountingPreferencesSection(
                                 api = activeTravelDataApi,

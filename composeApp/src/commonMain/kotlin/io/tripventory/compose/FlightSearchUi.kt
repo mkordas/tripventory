@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportDto
+import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
 import io.tripventory.shared.domain.AirportOption
@@ -107,3 +108,26 @@ internal fun FlightActivityDto.toSavedOption() = SavedFlightOption(
     firstTimeCountries = firstTimeCountries,
     firstTimeAirport = firstTimeAirport
 )
+
+/** A date-only flight as a list row: the dates stay plain `YYYY-MM-DD`, so no clock time or zone is ever shown or invented. */
+internal fun DateOnlyFlightDto.toSavedOption() = SavedFlightOption(
+    id = id,
+    flightNumber = flightNumber.orEmpty(),
+    routeLabel = "$originIata → $destinationIata",
+    status = status,
+    departureZone = "",
+    arrivalZone = "",
+    scheduledDepartureLocal = departureDate,
+    scheduledArrivalLocal = arrivalDate,
+    scheduledDestinationIata = destinationIata,
+    originIata = originIata,
+    destinationIata = destinationIata,
+    carrierCode = carrierCode,
+    dateOnly = true
+)
+
+/** Timed and date-only flights in one list, newest departure date first; ties keep the server order (timed flights are already newest first). */
+internal fun mergeSavedFlights(timed: List<FlightActivityDto>, dateOnly: List<DateOnlyFlightDto>): List<SavedFlightOption> {
+    val all = timed.map { it.toSavedOption() } + dateOnly.map { it.toSavedOption() }
+    return if (dateOnly.isEmpty()) all else all.sortedByDescending { (it.actualDepartureLocal ?: it.scheduledDepartureLocal).orEmpty().take(10) }
+}

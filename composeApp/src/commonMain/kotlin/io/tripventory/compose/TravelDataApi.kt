@@ -34,6 +34,8 @@ import io.tripventory.shared.api.CsvReviewRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.TopSightsProgressDto
+import io.tripventory.shared.api.TrashedActivityDto
+import io.tripventory.shared.api.UpdateVisitRequestDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import kotlinx.serialization.json.Json
@@ -58,6 +60,11 @@ interface TravelDataApi {
     suspend fun listVisits(): List<VisitEpisodeDto>
     suspend fun listVisitTimeline(): List<VisitTimelineEntryDto>
     suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto
+    suspend fun updateVisit(visitId: String, request: UpdateVisitRequestDto): VisitEpisodeDto
+    suspend fun deleteVisit(visitId: String)
+    suspend fun restoreActivity(activityId: String)
+    /** Deleted activities of the last 30 days, newest first. */
+    suspend fun listTrash(): List<TrashedActivityDto>
     suspend fun listCollections(): List<CollectionDto>
     suspend fun createCollection(request: CreateCollectionRequestDto): CollectionDto
     suspend fun listCollectionMembers(collectionId: String): List<CollectionMemberDto>
@@ -146,6 +153,22 @@ class KtorTravelDataApi(
     override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto = call { token ->
         http.post("$baseUrl/api/v1/visits") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
     }
+
+    override suspend fun updateVisit(visitId: String, request: UpdateVisitRequestDto): VisitEpisodeDto = call { token ->
+        http.patch("$baseUrl/api/v1/visits/$visitId") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
+    }
+
+    override suspend fun deleteVisit(visitId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/visits/$visitId") { auth(token) }
+        Unit
+    }
+
+    override suspend fun restoreActivity(activityId: String) = call { token ->
+        http.post("$baseUrl/api/v1/activities/$activityId/restore") { auth(token) }
+        Unit
+    }
+
+    override suspend fun listTrash(): List<TrashedActivityDto> = call { token -> http.get("$baseUrl/api/v1/activities/trash") { auth(token) }.body() }
 
     override suspend fun listCollections(): List<CollectionDto> = call { token -> http.get("$baseUrl/api/v1/collections") { auth(token) }.body() }
 

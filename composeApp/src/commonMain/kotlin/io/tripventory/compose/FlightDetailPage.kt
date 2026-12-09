@@ -99,8 +99,13 @@ internal fun FlightDetailPage(
         FlightCountryStayCard(flight, api, strings, onCountriesChanged)
         Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlightDetailSummary(flight, strings)
-                FlightActualEditor(flight, strings, onComplete, onCancel)
+                if (flight.dateOnly) {
+                    // No scheduled/actual times to compare or correct: editing would invent a clock time.
+                    Text(strings.text(UiTextAviation.FLIGHTD_DATE_ONLY_NOTE), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flight-detail-date-only-note"))
+                } else {
+                    FlightDetailSummary(flight, strings)
+                    FlightActualEditor(flight, strings, onComplete, onCancel)
+                }
             }
         }
         FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved)
@@ -130,7 +135,7 @@ private fun FlightHeaderCard(
             Text(flightDateHeader(strings, departureLocal), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlightFirstTimeMarks(flight, strings)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(flight.flightNumber, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("flight-detail-number"))
+                Text(flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) }, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("flight-detail-number"))
                 FlightStatusPill(flight.status, strings)
             }
             countdown?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-countdown")) }

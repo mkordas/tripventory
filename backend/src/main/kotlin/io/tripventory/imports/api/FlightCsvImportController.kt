@@ -38,5 +38,5 @@ class FlightCsvImportController(private val imports: FlightCsvImportService, pri
 }
 
 data class CsvPreviewRequest(@field:NotEmpty @field:Size(max = 5_000_000) val csvText: String)
-data class CsvReviewRequest(@field:Size(max = 1000) val decisions: List<CsvRowDecision>)
+data class CsvReviewRequest(@field:Size(max = 5000) val decisions: List<CsvRowDecision>)
 data class CsvRowDecision(val rowNumber: Int, val keep: Boolean)

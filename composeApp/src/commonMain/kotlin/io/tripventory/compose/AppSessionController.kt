@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import io.tripventory.shared.api.AirportDto
 import io.tripventory.shared.api.DashboardSummaryDto
+import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCorrectionRequestDto
 import io.tripventory.shared.api.FlightMomentInputDto
@@ -82,9 +83,12 @@ internal class AppSessionController(
     private fun cachedFlights(): List<FlightActivityDto> =
         readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
 
+    private fun cachedDateOnlyFlights(): List<DateOnlyFlightDto> =
+        readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).orEmpty()
+
     private fun initialFlightState(): AddFlightState {
-        val cached = cachedFlights()
-        return if (cached.isEmpty()) AddFlightState() else AddFlightState(savedFlights = cached.map { it.toSavedOption() })
+        val saved = mergeSavedFlights(cachedFlights(), cachedDateOnlyFlights())
+        return if (saved.isEmpty()) AddFlightState() else AddFlightState(savedFlights = saved)
     }
 
     private fun initialDashboard(): DashboardUiState {
@@ -203,7 +207,11 @@ internal class AppSessionController(
         runCatching { flightApi.myFlights() }
             .onSuccess { flights ->
                 readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
-                dispatch(FlightsLoaded(flights.map(FlightActivityDto::toSavedOption)))
+                // Date-only flights are best effort: a failure here must not hide the timed flights.
+                val dateOnly = runCatching { flightApi.myDateOnlyFlights() }.getOrNull()
+                    ?.also { readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), it) }
+                    ?: cachedDateOnlyFlights()
+                dispatch(FlightsLoaded(mergeSavedFlights(flights, dateOnly)))
             }
             .onFailure {
                 if (_state.value.savedFlights.isEmpty()) {

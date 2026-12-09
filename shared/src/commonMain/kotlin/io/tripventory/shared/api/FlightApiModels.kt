@@ -125,6 +125,21 @@ data class FlightActivityDto(
     val firstTimeAirport: Boolean = false
 )
 
+/** A historical flight known only by dates (TV-250/TV-277): no clock time, zone or instant, and the number/airline may be unknown. */
+@Serializable
+data class DateOnlyFlightDto(
+    val id: String,
+    val status: String = "COMPLETED",
+    val timePrecision: String = "DATE_ONLY",
+    val flightNumber: String? = null,
+    val carrierCode: String? = null,
+    val originIata: String,
+    val destinationIata: String,
+    val departureDate: String,
+    val arrivalDate: String,
+    val createdAt: String = ""
+)
+
 /** Source of each actual value: PROVIDER, CSV_IMPORT or MANUAL_USER; null when no actual value is recorded. */
 @Serializable
 data class FlightFieldProvenanceDto(
@@ -473,6 +488,17 @@ data class CreateVisitRequestDto(
     val notes: String? = null
 )
 
+/** `PATCH /api/v1/visits/{id}`: `notes` null keeps, blank clears; `countryGeoEntityIds` null keeps the current country side. */
+@Serializable
+data class UpdateVisitRequestDto(
+    val rowVersion: Long,
+    val precision: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
+    val notes: String? = null,
+    val countryGeoEntityIds: List<String>? = null
+)
+
 @Serializable
 data class CollectionDto(
     val id: String,
@@ -819,3 +845,7 @@ data class DismissFlightQualityIssueRequestDto(val reason: String? = null)
 /** One aircraft type of the catalogue (TV-225): [label] is "Manufacturer model"; the rarity tier is derived on the device from [produced] and [classic]. */
 @Serializable
 data class AircraftTypeDto(val icao: String, val label: String, val produced: Int, val classic: Boolean = false)
+
+/** One deleted activity still inside its 30-day Trash window (TV-217); both instants are ISO-8601 UTC. */
+@Serializable
+data class TrashedActivityDto(val activityId: String, val activityType: String, val deletedAt: String, val purgeAfter: String)
