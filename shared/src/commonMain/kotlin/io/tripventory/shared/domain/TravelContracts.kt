@@ -222,7 +222,9 @@ data class SavedFlightOption(
     /** `★` countries this flight reached first (TV-215). */
     val firstTimeCountries: List<String> = emptyList(),
     /** `★` earliest flight to touch a RARE-or-rarer or VAULTED airport (TV-215). */
-    val firstTimeAirport: Boolean = false
+    val firstTimeAirport: Boolean = false,
+    /** A historical flight saved with dates only (TV-277): `scheduled*Local` hold a plain `YYYY-MM-DD`, there are no times or zones and the number may be blank. */
+    val dateOnly: Boolean = false
 )
 
 sealed interface AddFlightEvent {

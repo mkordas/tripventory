@@ -125,6 +125,21 @@ data class FlightActivityDto(
     val firstTimeAirport: Boolean = false
 )
 
+/** A historical flight known only by dates (TV-250/TV-277): no clock time, zone or instant, and the number/airline may be unknown. */
+@Serializable
+data class DateOnlyFlightDto(
+    val id: String,
+    val status: String = "COMPLETED",
+    val timePrecision: String = "DATE_ONLY",
+    val flightNumber: String? = null,
+    val carrierCode: String? = null,
+    val originIata: String,
+    val destinationIata: String,
+    val departureDate: String,
+    val arrivalDate: String,
+    val createdAt: String = ""
+)
+
 /** Source of each actual value: PROVIDER, CSV_IMPORT or MANUAL_USER; null when no actual value is recorded. */
 @Serializable
 data class FlightFieldProvenanceDto(

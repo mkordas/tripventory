@@ -83,6 +83,10 @@ class FlightController(
         return flights.map { flight -> flight.toResponse().withMarks(marks[flight.id]) }
     }
 
+    /** Historical flights saved with dates only (no times, optional number); listed apart so a timed row never carries invented times. */
+    @GetMapping("/date-only")
+    fun listDateOnly(): List<DateOnlyFlightResponse> = flightSelection.listDateOnly(currentUser.requireUserId()).map { it.toResponse() }
+
     @GetMapping("/{flightId}")
     fun detail(
         @PathVariable flightId: UUID,

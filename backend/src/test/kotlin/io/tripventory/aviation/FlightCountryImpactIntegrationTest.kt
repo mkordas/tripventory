@@ -40,6 +40,7 @@ class FlightCountryImpactIntegrationTest {
     @Autowired private lateinit var flights: ManualFlightService
     @Autowired private lateinit var impact: FlightCountryImpactService
     @Autowired private lateinit var extras: FlightExtrasService
+    @Autowired private lateinit var flightSelection: io.tripventory.aviation.application.FlightSelectionService
 
     private val userId: UUID = UUID.fromString("55555555-5555-4555-8555-555555555555")
 
@@ -165,6 +166,21 @@ class FlightCountryImpactIntegrationTest {
     ).id
 
     private fun landingOf(id: UUID) = countries.flightLandings(userId).single { it.flightId == id }
+
+    @Test
+    fun `date-only flights are listed apart from timed flights, newest first, and vanish when soft-deleted`() {
+        val older = flyDated("KRK", "FRA", "2018-05-02", number = "LH1")
+        val newer = flyDated("FRA", "KRK", "2019-08-14")
+
+        val listed = flightSelection.listDateOnly(userId)
+        assertEquals(listOf(newer, older), listed.map { it.id })
+        assertNull(listed.first().flightNumber, "an unknown number stays unknown")
+        assertEquals("2019-08-14", listed.first().departureDate.toString())
+        assertTrue(flightSelection.list(userId).isEmpty(), "the timed list never carries date-only rows")
+
+        extras.remove(userId, older)
+        assertEquals(listOf(newer), flightSelection.listDateOnly(userId).map { it.id })
+    }
 
     @Test
     fun `a date-only flight counts its country without any invented time`() {
