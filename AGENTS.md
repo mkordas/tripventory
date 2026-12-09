@@ -80,4 +80,4 @@ Each backlog ticket in `docs/implementation/NEXT_BACKLOG.md` carries a model tag
 4. Open the PR only when the owner has asked for it (title `<type>(<scope>): <summary> (TV-xxx)`), then `subscribe_pr_activity` and keep the PR green (merge conflicts: merge `origin/main`, never force-push; test failures: `scripts/ci-failures.sh <pr>`) until it is merged.
 5. Agent sessions without Docker cannot run Testcontainers integration tests locally (`@Testcontainers(disabledWithoutDocker = true)` skips them); CI is then the verification, so read its result before declaring done.
 
-Last routed: `TV-203` (Sonnet). Next Sonnet candidate: `TV-205`; next Haiku candidate: `TV-204`.
+Last routed: `TV-205` (Sonnet). Next Sonnet candidate: `TV-206`; next Haiku candidate: `TV-204`.

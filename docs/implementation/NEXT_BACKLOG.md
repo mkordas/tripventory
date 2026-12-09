@@ -43,7 +43,7 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Verify:** `scripts/check.sh shared && scripts/check.sh composeApp`
 
 ### TV-205 - Extract JDBC repositories out of CountryCatalogService and RoadTripService
-**PLANNED** · Sonnet · M · Depends: TV-203
+**IMPLEMENTED** · Sonnet · M · Depends: TV-203
 - **Touch:** `backend/.../countries/infrastructure/jdbc/JdbcCountryCatalogRepository.kt`, `roadtrips/infrastructure/jdbc/JdbcRoadTripRepository.kt`.
 - **Spec:** Behaviour-preserving move of parameterized SQL from `application` services into `infrastructure/jdbc` repositories (`REFACTOR_PLAN.md` Step 8), keeping `UserTimelineLock` ordering identical.
 - **Verify:** `scripts/check.sh backend '*Country*' && scripts/check.sh backend '*RoadTrip*'`
