@@ -28,6 +28,8 @@ interface FlightActivityRepository {
     fun findAllForUser(userId: UUID): List<FlightActivity>
     fun findByIdForUser(userId: UUID, flightId: UUID): FlightActivity?
     /** A date-only flight stored under the same request id, if any (idempotent replay). */
+    /** The user's saved date-only flights, newest first (TV-277). */
+    fun findDateOnlyForUser(userId: UUID): List<io.tripventory.aviation.domain.DateOnlyFlight> = emptyList()
     fun findDateOnlyByCandidate(userId: UUID, providerCode: String, candidateId: String): io.tripventory.aviation.domain.DateOnlyFlight? = null
     fun saveDateOnly(flight: io.tripventory.aviation.domain.DateOnlyFlight, originAirportId: UUID, destinationAirportId: UUID, providerCode: String, dataQualityLabel: String): io.tripventory.aviation.domain.DateOnlyFlight =
         throw UnsupportedOperationException("Date-only flights are not supported by this repository")

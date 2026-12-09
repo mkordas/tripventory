@@ -59,6 +59,7 @@ class OfflineReadCache(
         const val KEY_DASHBOARD_SUMMARY = "dashboard_summary"
         const val KEY_FLIGHT_STATISTICS = "flight_statistics"
         const val KEY_FLIGHTS = "flights"
+        const val KEY_DATE_ONLY_FLIGHTS = "flights_date_only"
         const val KEY_COUNTRIES_PROGRESS = "countries_progress"
         const val KEY_TOP_SIGHTS = "top_sights"
         const val KEY_VISITS = "visits"

@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightRouteMapPanel
+import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.domain.GeoCoordinate
@@ -59,10 +60,13 @@ internal fun rememberFlightRouteMap(
                     FlightYear.ofLocal(departure.localDateTime)
                 )
             }
+        // Date-only flights (TV-277) have no times; their route and year come from the plain dates.
+        val dateOnly = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).orEmpty()
+            .map { FlightRouteInput(it.status, it.originIata, it.destinationIata, null, FlightYear.ofLocal(it.departureDate)) }
         val queued = outbox.pending().filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
             .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
             .map { f: ManualFlightDto -> FlightRouteInput(f.status, f.originIata, f.destinationIata, null, FlightYear.ofLocal(f.departure.localDateTime)) }
-        routeMap = FlightRouteMapBuilder.build(synced + queued, labelOf = { labels[it] }, year = year) { coordinates[it] }
+        routeMap = FlightRouteMapBuilder.build(synced + dateOnly + queued, labelOf = { labels[it] }, year = year) { coordinates[it] }
     }
     return routeMap
 }
