@@ -2,6 +2,7 @@ package io.tripventory.sights.infrastructure.jdbc
 
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.sights.application.CuratedSightCatalog
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.sights.application.CuratedSightDefinition
 import io.tripventory.sights.application.SightCatalogRepository
@@ -112,18 +113,22 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
         userId, collectionCode
     )
 
-    override fun syncCatalog(collectionId: UUID, collectionCode: String, entries: List<CuratedSightDefinition>) {
+    override fun syncCatalog(catalog: CuratedSightCatalog) {
+        val collectionId = catalog.collectionId
+        val collectionCode = catalog.collectionCode
+        val entries = catalog.entries
         jdbc.update(
             """INSERT INTO sight_collection(id, collection_code, name_key, description_key)
-               VALUES (?, ?, 'sights.top1000.name', 'sights.top1000.description')
-               ON CONFLICT (collection_code) DO NOTHING""".trimIndent(),
-            collectionId, collectionCode
+               VALUES (?, ?, ?, ?)
+               ON CONFLICT (collection_code) DO UPDATE SET
+                 name_key = EXCLUDED.name_key, description_key = EXCLUDED.description_key""".trimIndent(),
+            collectionId, collectionCode, catalog.nameKey, catalog.descriptionKey
         )
         jdbc.update(
             """INSERT INTO collection(id, owner_user_id, name, collection_kind, system_code, name_key, description_key)
-               VALUES (?, NULL, 'Top 1000 sights', 'SYSTEM_SET', ?, 'sights.top1000.name', 'sights.top1000.description')
+               VALUES (?, NULL, ?, 'SYSTEM_SET', ?, ?, ?)
                ON CONFLICT DO NOTHING""".trimIndent(),
-            collectionId, collectionCode
+            collectionId, catalog.localizedTitles["en"] ?: collectionCode, collectionCode, catalog.nameKey, catalog.descriptionKey
         )
 
         entries.forEach { entry ->
@@ -139,6 +144,17 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                      lifecycle_status = 'ACTIVE',
                      updated_at = now()""".trimIndent(),
                 entityId, canonicalName
+            )
+
+            // Shared-place facts are validated for cross-set consistency by CuratedSightCatalogLoader; unknown elevation stays NULL.
+            jdbc.update(
+                """INSERT INTO place_detail(geo_entity_id, entity_type, category_code, elevation_meters)
+                   VALUES (?, 'ATTRACTION', ?, ?)
+                   ON CONFLICT (geo_entity_id) DO UPDATE SET
+                     category_code = EXCLUDED.category_code,
+                     elevation_meters = COALESCE(EXCLUDED.elevation_meters, place_detail.elevation_meters),
+                     updated_at = now()""".trimIndent(),
+                entityId, entry.categoryCode, entry.elevationMeters
             )
 
             jdbc.update(

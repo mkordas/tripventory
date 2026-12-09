@@ -193,6 +193,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** Wire `CollectibleEmblems` (`TV-207`) into a toggleable *Collected Landmarks* pin layer on Overview/Explore maps, and upgrade the FAB into a universal `+` Quick Capture sheet (*Add Flight · Add Trip · Check In Place · Import*).
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
+### TV-237 - World Icons to 250, nearest-hub distances and spatial sets read API
+**PLANNED** · Sonnet · M · Depends: TV-233, TV-234
+- **Touch:** `scripts/generate-curated-nature-sets.py`, `backend/src/main/resources/catalogue/sets/world-icons-250.tsv`, `sets-i18n/*.properties`, `backend/.../sights/api/`, `composeApp/.../explore/WorldSetCard.kt`.
+- **Spec:** TV-233 seeded 125 icons plus islands/parks/peaks/waterfalls/caves/deserts; grow World Icons to the full 250 and add glaciers and capes. Fill `place_detail.nearest_hub_km` from the airport passenger data (never guessed) so `PlaceRarity` can use it. Expose the coordinate-derived sets (*Arctic Circle, Equatorial Belt, High-Altitude, Four Hemispheres*, `SpatialWorldSets`) as read-time progress with `because` provenance, and show them in Explore. Owner confirms the Equatorial Belt width (default ±10°) before it ships.
+- **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*WorldSet*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
 ## E4 - 6-tier Rarity Trophies, TP, Vault and Life Logbook
 
 ### TV-240 - Declarative 6-tier Rarity Achievement manifest and pure AchievementEvaluator
@@ -251,12 +257,6 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** List and open flights saved with *"Times not remembered (date only)"* (no clock times, optional number/airline shown as "unknown"), reachable from the flight list so a saved historical flight can be seen, overridden (`COUNT/TRANSIT`) and soft-deleted.
 - **Verify:** `scripts/check.sh composeApp && scripts/check.sh backend '*Flight*'`
 
-### TV-278 - Overview Era scrubber: cumulative Year/Era map scrubbing
-**PLANNED** · Sonnet · S · Depends: TV-244
-- **Touch:** `OverviewTravelCard.kt`, `OverviewStatsService.kt` (`?through=YYYY`), `composeApp/.../timeline/LogbookApi.kt` (`eras`).
-- **Spec:** Drag/tap an Era (year) scrubber on Overview so the map, country count and stat tiles show everything reached *up to and including* that year (cumulative, not single-year); reuse `LogbookEraDto` years from `/api/v1/logbook`; undated trips/visits count for "all time" only.
-- **Verify:** `scripts/check.sh backend '*Overview*' && scripts/check.sh composeApp`
-
 ### TV-252 - CSV schema auto-detector plus myFlightradar24 and OpenFlights adapters (5k rows)
 **PLANNED** · Sonnet · M · Depends: TV-223, TV-250
 - **Touch:** `backend/.../imports/domain/{CsvSchemaDetector.kt,Fr24CsvAdapter.kt,OpenFlightsCsvAdapter.kt}`, `FlightCsvImportService.kt`.
@@ -280,12 +280,6 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Touch:** `shared/.../journey/GpxCodec.kt`, `backend/.../roadtrips/RoadTripGpxController.kt`, `RoadTripMap.kt`, `RoadTripDetailPage.kt`.
 - **Spec:** Draw recorded GPS polylines on Trip maps and add GPX export + previewed GPX import suggesting candidate canonical Cities/Landmarks at endpoints/dwell clusters (`> 20 min` within `3 km`) as user-confirmable stops (unconfirmed GPS points never infer visits).
 - **Verify:** `scripts/check.sh shared '*Gpx*' && scripts/check.sh backend '*Gpx*'`
-
-### TV-279 - GPX file picker and Landmark candidates for GPX stop suggestions
-**PLANNED** · Sonnet · S · Depends: TV-254
-- **Touch:** `composeApp/.../RoadTripGpxImportPanel.kt`, `backend/.../roadtrips/infrastructure/jdbc/JdbcGpxCityCandidateRepository.kt`, platform file-open bridge in `PlatformBridge.kt`.
-- **Spec:** Replace the paste box of the GPX import with a real file picker (web, Android, iOS) and also propose canonical `ATTRACTION` candidates (within `1 km`) next to the City candidates; landmark picks stay user-confirmed and propagate to city/country at read time only.
-- **Verify:** `scripts/check.sh backend '*Gpx*' && scripts/check.sh composeApp '*Gpx*'`
 
 ### TV-255 - Post-import World Reveal summary (Your World, Reconstructed)
 **PLANNED** · Sonnet · M · Depends: TV-222, TV-234, TV-242, TV-252

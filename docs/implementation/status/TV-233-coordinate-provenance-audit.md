@@ -1,0 +1,79 @@
+# TV-233 coordinate provenance audit
+
+**Audit date:** 2026-12-09  
+**Audited revision:** `5d91fc1d758cddd494799946d33ed7ad42bfc703`  
+**Result:** **PROVENANCE NOT VERIFIED**. The coordinates are syntactically valid and internally consistent, but their original sources cannot be reconstructed from the repository.
+
+## Scope and reproducible checks
+
+The five generated TSVs contain 300 rows and 297 distinct slugs:
+
+| Set | Rows |
+|---|---:|
+| World Icons | 125 |
+| Islands | 49 |
+| National Parks | 32 |
+| Peaks & Volcanoes | 48 |
+| Waterfalls, Caves & Deserts | 46 |
+| **Total** | **300** |
+
+Three slugs occur in two sets: `iguazu-falls`, `victoria-falls`, and `matterhorn`. Each has matching coordinates across its set occurrences. All 297 distinct slugs have latitude and longitude values; all values pass the generator's numeric latitude/longitude range checks; the source CRS/datum is not recorded. No different slugs share an identical coordinate pair.
+
+These checks do **not** establish that a point identifies the intended feature, is inside its boundary, or has the right point semantics.
+
+## Findings
+
+1. **No row-level provenance exists.** Coordinates are embedded as literals in `scripts/generate-curated-nature-sets.py` (the `ICONS`, `ISLANDS`, `PARKS`, `PEAKS` and `WCD` tables). The generated TSV schema has no source identifier, source URL, source revision, precision/uncertainty, or coordinate-role field.
+2. **The manifest does not identify an upstream source.** Its `source: TRIPVENTORY_CURATED_SIGHT` value identifies this application's catalogue, not the dataset or authority from which a coordinate was obtained. `reviewedAt` is not a per-record provenance record.
+3. **The generator's checks are structural only.** It checks numeric parsing and latitude/longitude ranges, and checks that repeated slugs have matching coordinate/country values. It does not geocode names, compare with source features, test point-in-polygon, or validate whether a point is a summit, entrance, viewpoint, or representative point.
+4. **Decimal places are not accuracy metadata.** Values written to four or five decimal places must not be interpreted as survey-grade coordinates. The generator itself calls them rounded editorial points.
+5. **Area features need explicit semantics.** Parks, islands, bays and deserts are areas, not point features. A centroid, a point-on-surface, a visitor centre, and a conventional label point are different choices. Without recording which is intended, two apparently different coordinates can both be defensible while serving different product behaviour.
+
+## Source assessment and recommended hierarchy
+
+There is no single best global source for this catalogue. Select a source by feature type and jurisdiction; retain the exact record identifier, geometry/version and licence. A source may be authoritative for an official name without being authoritative for a visitor entrance or a feature's best map pin.
+
+1. **Official national mapping agency or feature manager (primary choice).** Prefer the country's official gazetteer, topographic service, national park authority, heritage authority, or site manager. For U.S. natural features, USGS GNIS is a useful authority: it contains official geographic names and locations, with coordinates and feature information, and offers downloadable/queryable data refreshed every other month. GNIS does not cover every cultural landmark, and an official named-feature coordinate still needs to be checked against the point role needed by the app. [USGS GNIS overview](https://www.usgs.gov/faqs/what-geographic-names-information-system-gnis) · [GNIS downloads and update cadence](https://www.usgs.gov/us-board-on-geographic-names/download-gnis-data).
+2. **UNESCO World Heritage List for matching properties only.** Its whc001 dataset contains site records and has downloadable geographic formats including GeoJSON and KML. The dataset is licensed CC BY-SA 4.0, so its attribution and share-alike obligations must be reviewed before incorporating it into Tripventory's distributed catalogue. It is not a global gazetteer for all 297 places. [UNESCO dataset information](https://data.unesco.org/explore/dataset/whc001/information/) · [UNESCO geographic exports and licence](https://data.unesco.org/explore/assets/whc001/export/).
+3. **Wikidata as a global reconciliation index, not automatic ground truth.** Store the QID and the exact P625 statement. Preserve its precision and globe/datum metadata; the Wikidata coordinate datatype defines a precision parameter and assumes WGS84. Inspect the statement's references and rank, and reject or flag an unreferenced/ambiguous coordinate rather than treating a QID match as proof. [Wikidata geographic-coordinate datatype](https://www.wikidata.org/wiki/Help:Data_type/en).
+4. **GeoNames as a broad fallback and cross-check.** GeoNames documents that its coordinates are WGS84 and its data is published under a Creative Commons Attribution licence. It aggregates more than 100 sources and permits community edits, so a GeoNames match is useful for reconciliation but should not be presented as a national survey authority. Keep the GeoNames feature ID and any discoverable upstream source information. [GeoNames data and source description](https://www.geonames.org/about.html) · [GeoNames data terms](https://www.geonames.org/export/).
+5. **OpenStreetMap for detailed feature geometry, entrances and access points, subject to licence review.** Retain the OSM object type/ID, version or timestamp, relevant tags, and the exact geometry/point derivation. OSM data is ODbL and requires attribution; adaptations of the database can trigger share-alike obligations, so assess compatibility with Tripventory's distribution model before using it as a bulk source. Do not query public Nominatim as a batch geocoder: OSMF sets a maximum of one request per second, requires identification/attribution/caching, discourages periodic bulk geocoding and directs systematic data needs to extracts or other alternatives. [OSM copyright and ODbL attribution](https://www.openstreetmap.org/copyright) · [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
+
+**Recommended policy:** prefer official source data for the final coordinate where available; use Wikidata and GeoNames to find candidate records and cross-check names; use OSM geometry only where its licence is acceptable and where it provides the required feature semantics. Record the licence per source record, not as one global licence for the whole catalogue. If a source has no usable licence or the rights are unclear, do not import its coordinate into the distributed dataset until resolved.
+
+## Required provenance model before claiming verification
+
+Keep provenance in the sidecar keyed by stable slug (so app-facing TSV columns need not change immediately). The validator expects each VERIFIED record to contain:
+
+- source `system`, `featureId`, HTTPS `url`, `crs`, `retrievedAt`, and `derivation`;
+- `license` with `name`, HTTPS `url`, `attribution`, and an explicit `shareAlike` boolean;
+- `pointRole` (for example `SUMMIT`, `ENTRANCE`, `VIEWPOINT`, `FEATURE_POINT`, or `REPRESENTATIVE_POINT`);
+- source coordinates and `precisionMeters` only when the source provides them (never infer accuracy from decimal places);
+- `verifiedAt`, `reviewedBy`, and a review note explaining the comparison and any editorial choice.
+
+For area features, record the source polygon/feature ID and derivation method (for example `POINT_ON_SURFACE` or `OFFICIAL_VISITOR_POINT`). Do not use a raw polygon centroid if it falls outside the feature. Retain the source licence and attribution separately for each record; do not assume all catalogue data shares one licence.
+
+## Required follow-up validation
+
+Before marking the coordinates verified:
+
+1. Build the sidecar for all 297 distinct slugs; duplicates in multiple sets must reference one canonical coordinate record.
+2. Check each point against the source feature geometry and expected country/territory coverage. For transboundary features, document whether the coordinate is simply a representative point or is intended to identify a specific access point.
+3. Review the point role by category: summit for peaks, entrance/access point for caves, selected cascade/viewpoint for waterfalls, and documented representative point for large-area features.
+4. Review outliers and ambiguous names manually; record deviations from source coordinates rather than silently replacing them.
+5. Keep the CI sidecar validator green, and run `python3 scripts/validate-coordinate-provenance.py --require-verified` as a release gate. Review the source licence and point-role evidence before promoting any record to VERIFIED.
+
+## Decision for PR #89
+
+**Do not describe the current coordinate set as source-verified and do not silently rewrite values.** The current repository proves only that the coordinates are present, in range, and consistent across repeated slugs. The upstream provenance and feature-level correctness remain unverified. This audit therefore records a data-quality blocker/follow-up, not a pass.
+
+## Repository guardrail added after the initial audit
+
+The follow-up implementation adds:
+
+- `scripts/data/coordinate-provenance.json`: one review record for each of the 297 canonical slugs, snapshotting the exact TSV latitude/longitude strings and World Set memberships. All 297 are explicitly marked `UNVERIFIED`; no source IDs or URLs have been fabricated.
+- `scripts/validate-coordinate-provenance.py`: a standard-library-only validator that checks exact slug coverage, stale coordinate snapshots, set memberships, WGS84-range numeric values, allowed verification states, and required fields for any future `VERIFIED` record. It does not make network calls.
+- `python3 scripts/validate-coordinate-provenance.py --require-verified`: strict release gate; intentionally fails while any record remains unverified.
+- CI invokes the default structural validator in the JVM verification job. This prevents new or changed catalogue coordinates from silently losing their review record, without falsely claiming the current records have authoritative provenance.
+
+The PostGIS sync writes points using SRID 4326 (`ST_SetSRID(ST_Point(longitude, latitude), 4326)`). The sidecar's `targetCrs` records this storage target only; the original source CRS/datum remains unknown until each source is documented. The validator now also requires per-record licence identity, a licence URL, attribution text, and an explicit share-alike flag before a record may be marked VERIFIED.
