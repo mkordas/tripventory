@@ -3,12 +3,7 @@ package io.tripventory.compose
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -55,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -70,7 +64,7 @@ import io.tripventory.shared.domain.FlightQualityRuleId
 import io.tripventory.shared.domain.FlightQualitySeverity
 import kotlinx.coroutines.launch
 
-/** Compact, glowing banner shown during CSV import when open quality issues await review (TV-040). */
+/** Compact banner shown during CSV import when open quality issues await review (TV-040). */
 @Composable
 fun FlightQualityCompactBanner(
     openCount: Int,
@@ -83,32 +77,18 @@ fun FlightQualityCompactBanner(
         exit = fadeOut(tween(180)) + shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow))
     ) {
         val accent = MaterialTheme.colorScheme.primary
-        val breath = rememberInfiniteTransition(label = "quality-banner-breath").animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "quality-banner-glow"
-        )
         Surface(
             shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
+            border = BorderStroke(1.25.dp, accent.copy(alpha = 0.4f)),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp)
-                .drawBehind {
-                    val pulse = 0.55f + 0.45f * breath.value
-                    drawGlow(accent, 0.36f * pulse, 18.dp.toPx(), (8f + 5f * pulse).dp.toPx())
-                }
                 .testTag("flight-csv-open-quality-inbox")
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.14f), accent.copy(alpha = 0f))))
+                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.1f), accent.copy(alpha = 0f))))
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -118,7 +98,7 @@ fun FlightQualityCompactBanner(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.16f))
+                        .background(accent.copy(alpha = 0.14f))
                 ) {
                     Icon(
                         imageVector = TripventoryIcons.Flight,
@@ -163,17 +143,16 @@ fun ManualFlightQualityWarningsBanner(
         Surface(
             shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.5.dp, accent.copy(alpha = 0.5f)),
+            border = BorderStroke(1.25.dp, accent.copy(alpha = 0.45f)),
             modifier = Modifier
                 .fillMaxWidth()
-                .drawBehind { drawGlow(accent, 0.22f, 18.dp.toPx(), 10.dp.toPx()) }
                 .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
                 .testTag("manual-flight-quality-warnings")
         ) {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.12f), accent.copy(alpha = 0f))))
+                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.1f), accent.copy(alpha = 0f))))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
