@@ -473,6 +473,17 @@ data class CreateVisitRequestDto(
     val notes: String? = null
 )
 
+/** `PATCH /api/v1/visits/{id}`: `notes` null keeps, blank clears; `countryGeoEntityIds` null keeps the current country side. */
+@Serializable
+data class UpdateVisitRequestDto(
+    val rowVersion: Long,
+    val precision: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
+    val notes: String? = null,
+    val countryGeoEntityIds: List<String>? = null
+)
+
 @Serializable
 data class CollectionDto(
     val id: String,
