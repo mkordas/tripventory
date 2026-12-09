@@ -6,6 +6,8 @@ import io.tripventory.aviation.application.FlightStatisticsService
 import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
+import io.tripventory.aviation.domain.DateOnlyFlight
+import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.aviation.domain.FlightActivity
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightCandidate
@@ -64,9 +66,10 @@ class FlightController(
 
     /** Adds a flight typed in by the user. Idempotent by `clientMutationId`: 201 when created, 200 when the same request is replayed. */
     @PostMapping("/manual")
-    fun createManual(@Valid @RequestBody request: ManualFlightRequest): ResponseEntity<FlightActivityResponse> {
+    fun createManual(@Valid @RequestBody request: ManualFlightRequest): ResponseEntity<Any> {
         val result = manualFlights.create(currentUser.requireUserId(), request.toCommand())
-        return ResponseEntity.status(if (result.created) HttpStatus.CREATED else HttpStatus.OK).body(result.activity.toResponse())
+        val body: Any = result.activity?.toResponse() ?: result.dateOnly!!.toResponse()
+        return ResponseEntity.status(if (result.created) HttpStatus.CREATED else HttpStatus.OK).body(body)
     }
 
     @GetMapping
@@ -118,17 +121,22 @@ data class ManualFlightMomentRequest(
 
 /** The flight itself, shared by the REST endpoint and the offline sync mutation. */
 data class ManualFlightBody(
-    @field:NotBlank @field:Size(max = 12) val flightNumber: String,
+    @field:Size(max = 12) val flightNumber: String? = null,
     @field:NotBlank @field:Pattern(regexp = "(?i)[a-z0-9]{3}", message = "Origin must be a three-character IATA code") val originIata: String,
     @field:NotBlank @field:Pattern(regexp = "(?i)[a-z0-9]{3}", message = "Destination must be a three-character IATA code") val destinationIata: String,
     @field:Valid val departure: ManualFlightMomentRequest,
     @field:Valid val arrival: ManualFlightMomentRequest,
-    @field:NotBlank val status: String
+    @field:NotBlank val status: String,
+    /** EXACT_INSTANT (default) or DATE_ONLY (historical flight: dates only, no times, completed). */
+    val timePrecision: String = "EXACT_INSTANT",
+    @field:Size(max = 3) val carrierCode: String? = null
 ) {
     fun toCommand(clientMutationId: UUID): ManualFlightCommand {
         val parsed = runCatching { FlightStatus.valueOf(status.uppercase()) }
             .getOrElse { throw IllegalArgumentException("Status must be PLANNED or COMPLETED") }
-        return ManualFlightCommand(clientMutationId, flightNumber, originIata, destinationIata, departure.toMoment(), arrival.toMoment(), parsed)
+        val precision = runCatching { FlightTimePrecision.valueOf(timePrecision.uppercase()) }
+            .getOrElse { throw IllegalArgumentException("Time precision must be EXACT_INSTANT or DATE_ONLY") }
+        return ManualFlightCommand(clientMutationId, flightNumber, originIata, destinationIata, departure.toMoment(), arrival.toMoment(), parsed, precision, carrierCode)
     }
 }
 
@@ -171,7 +179,8 @@ data class FlightActivityResponse(
     val actualAircraftRegistration: String?,
     val actualDestinationIata: String?,
     val provenance: FlightFieldProvenanceResponse = FlightFieldProvenanceResponse(),
-    val manualCorrectionAt: String? = null
+    val manualCorrectionAt: String? = null,
+    val timePrecision: String = "EXACT_INSTANT"
 )
 
 data class FlightFieldProvenanceResponse(
@@ -240,6 +249,25 @@ private fun FlightCandidate.toResponse() = FlightCandidateResponse(
     providerCode, candidateId, flightNumber, marketingCarrierCode, operatingCarrierCode,
     originIata, destinationIata, scheduledDeparture.toResponse(), scheduledArrival.toResponse(),
     aircraftTypeCode, dataQualityLabel
+)
+
+/** A historical flight known only by dates: no times, zones or instants are ever invented. */
+data class DateOnlyFlightResponse(
+    val id: UUID,
+    val status: String,
+    val timePrecision: String,
+    val flightNumber: String?,
+    val carrierCode: String?,
+    val originIata: String,
+    val destinationIata: String,
+    val departureDate: String,
+    val arrivalDate: String,
+    val createdAt: String
+)
+
+private fun DateOnlyFlight.toResponse() = DateOnlyFlightResponse(
+    id, "COMPLETED", FlightTimePrecision.DATE_ONLY.name, flightNumber, carrierCode, originIata, destinationIata,
+    departureDate.toString(), arrivalDate.toString(), createdAt.toString()
 )
 
 private fun FlightActivity.toResponse() = FlightActivityResponse(

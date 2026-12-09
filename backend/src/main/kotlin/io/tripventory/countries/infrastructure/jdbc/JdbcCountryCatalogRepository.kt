@@ -43,7 +43,7 @@ private const val AIRPORT_CONSTITUENT_LATERAL = """
  */
 private const val FLIGHT_STAY_SQL = """
                        SELECT COALESCE(constituent.constituent_id, airport.country_geo_entity_id) AS geo_entity_id,
-                              COALESCE(f.actual_arrival_local, f.scheduled_arrival_local)::date AS visited_on,
+                              COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS visited_on,
                               'AIRPORT'::varchar AS origin_entity_type
                          FROM flight_activity f
                          JOIN activity fa ON fa.id = f.activity_id AND fa.status <> 'SOFT_DELETED' AND fa.deleted_at IS NULL
@@ -54,13 +54,16 @@ private const val FLIGHT_STAY_SQL = """
                          LEFT JOIN flight_country_stay_override stay_override ON stay_override.activity_id = f.activity_id
                          LEFT JOIN LATERAL (
                               SELECT n.origin_airport_id,
-                                     COALESCE(n.actual_departure_at, n.scheduled_departure_at) AS departs_at
+                                     COALESCE(n.actual_departure_at, n.scheduled_departure_at) AS departs_at,
+                                     COALESCE(n.actual_departure_local::date, n.scheduled_departure_local::date, n.scheduled_departure_date) AS dep_date
                                 FROM flight_activity n
                                 JOIN activity na ON na.id = n.activity_id AND na.status <> 'SOFT_DELETED' AND na.deleted_at IS NULL
                                WHERE n.user_id = f.user_id AND n.activity_id <> f.activity_id
                                  AND n.flight_status IN ('COMPLETED','DIVERTED','PLANNED')
-                                 AND COALESCE(n.actual_departure_at, n.scheduled_departure_at) >= COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)
-                               ORDER BY 2, n.activity_id
+                                 AND CASE WHEN COALESCE(n.actual_departure_at, n.scheduled_departure_at) IS NOT NULL AND COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) IS NOT NULL
+                                   THEN COALESCE(n.actual_departure_at, n.scheduled_departure_at) >= COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)
+                                   ELSE COALESCE(n.actual_departure_local::date, n.scheduled_departure_local::date, n.scheduled_departure_date) >= COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) END
+                               ORDER BY COALESCE(departs_at, dep_date::timestamp AT TIME ZONE 'UTC'), n.activity_id
                                LIMIT 1
                          ) nxt ON TRUE
                         WHERE f.user_id = ?
@@ -70,7 +73,7 @@ private const val FLIGHT_STAY_SQL = """
                                OR (stay_override.mode IS NULL
                                    AND (nxt.origin_airport_id IS NULL
                                         OR nxt.origin_airport_id <> airport.geo_entity_id
-                                        OR nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) >= make_interval(mins => ?))))
+                                        OR (CASE WHEN nxt.departs_at IS NOT NULL AND COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) IS NOT NULL THEN nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) >= make_interval(mins => ?) ELSE nxt.dep_date <> COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) END))))
 """
 
 @Repository
@@ -92,10 +95,10 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
 
     override fun findFlightLandings(userId: UUID, thresholdMinutes: Int): List<FlightLanding> = jdbc.query(
         """SELECT f.activity_id, f.flight_number,
-                      COALESCE(airport_iata_on(origin.geo_entity_id, f.scheduled_departure_local::date), '') AS origin_iata,
-                      COALESCE(airport_iata_on(airport.geo_entity_id, COALESCE(f.actual_arrival_local, f.scheduled_arrival_local)::date), '') AS destination_iata,
+                      COALESCE(airport_iata_on(origin.geo_entity_id, COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date)), '') AS origin_iata,
+                      COALESCE(airport_iata_on(airport.geo_entity_id, COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date)), '') AS destination_iata,
                       country.id AS country_id, country.canonical_name AS country_name, unit.iso_3166_1_alpha2,
-                      COALESCE(f.actual_arrival_local, f.scheduled_arrival_local)::date AS arrived_on,
+                      COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS arrived_on,
                       CASE WHEN nxt.origin_airport_id = airport.geo_entity_id
                            THEN (EXTRACT(EPOCH FROM (nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at))) / 60)::bigint
                       END AS stay_minutes,
@@ -103,7 +106,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                       constituent.constituent_id, constituent_entity.canonical_name AS constituent_name,
                       COALESCE(stay_override.mode = 'COUNT',
                                nxt.origin_airport_id IS NULL OR nxt.origin_airport_id <> airport.geo_entity_id
-                               OR nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) >= make_interval(mins => ?)) AS counted
+                               OR (CASE WHEN nxt.departs_at IS NOT NULL AND COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) IS NOT NULL THEN nxt.departs_at - COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) >= make_interval(mins => ?) ELSE nxt.dep_date <> COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) END)) AS counted
                  FROM flight_activity f
                  JOIN activity fa ON fa.id = f.activity_id AND fa.status <> 'SOFT_DELETED' AND fa.deleted_at IS NULL
                  JOIN airport_detail airport
@@ -116,21 +119,24 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                  LEFT JOIN territorial_unit_detail unit ON unit.geo_entity_id = country.id
                  LEFT JOIN flight_country_stay_override stay_override ON stay_override.activity_id = f.activity_id
                  LEFT JOIN LATERAL (
-                      SELECT n.origin_airport_id, COALESCE(n.actual_departure_at, n.scheduled_departure_at) AS departs_at
+                      SELECT n.origin_airport_id, COALESCE(n.actual_departure_at, n.scheduled_departure_at) AS departs_at,
+                             COALESCE(n.actual_departure_local::date, n.scheduled_departure_local::date, n.scheduled_departure_date) AS dep_date
                         FROM flight_activity n
                         JOIN activity na ON na.id = n.activity_id AND na.status <> 'SOFT_DELETED' AND na.deleted_at IS NULL
                        WHERE n.user_id = f.user_id AND n.activity_id <> f.activity_id
                          AND n.flight_status IN ('COMPLETED','DIVERTED','PLANNED')
-                         AND COALESCE(n.actual_departure_at, n.scheduled_departure_at) >= COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)
-                       ORDER BY 2, n.activity_id
+                         AND CASE WHEN COALESCE(n.actual_departure_at, n.scheduled_departure_at) IS NOT NULL AND COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) IS NOT NULL
+                                   THEN COALESCE(n.actual_departure_at, n.scheduled_departure_at) >= COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)
+                                   ELSE COALESCE(n.actual_departure_local::date, n.scheduled_departure_local::date, n.scheduled_departure_date) >= COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) END
+                       ORDER BY COALESCE(departs_at, dep_date::timestamp AT TIME ZONE 'UTC'), n.activity_id
                        LIMIT 1
                  ) nxt ON TRUE
                 WHERE f.user_id = ? AND f.flight_status IN ('COMPLETED','DIVERTED')
-                ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at), f.activity_id""".trimIndent(),
+                ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at, COALESCE(f.scheduled_arrival_date)::timestamp AT TIME ZONE 'UTC'), f.activity_id""".trimIndent(),
         { rs, _ ->
                 FlightLanding(
                     flightId = UUID.fromString(rs.getString("activity_id")),
-                    flightNumber = rs.getString("flight_number"),
+                    flightNumber = rs.getString("flight_number").orEmpty(),
                     originIata = rs.getString("origin_iata"),
                     destinationIata = rs.getString("destination_iata"),
                     countryId = UUID.fromString(rs.getString("country_id")),

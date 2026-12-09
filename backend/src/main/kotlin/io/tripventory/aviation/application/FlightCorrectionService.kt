@@ -56,7 +56,7 @@ class FlightCorrectionService(
                  FROM flight_activity f
                  JOIN activity a ON a.id = f.activity_id
                  JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
-                WHERE f.activity_id = ? AND f.user_id = ? AND a.deleted_at IS NULL
+                WHERE f.activity_id = ? AND f.user_id = ? AND a.deleted_at IS NULL AND f.time_precision = 'EXACT_INSTANT'
                 FOR UPDATE OF a, f""".trimIndent(),
             { rs, _ -> CurrentFlight(
                 FlightStatus.valueOf(rs.getString("flight_status")),

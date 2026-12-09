@@ -111,7 +111,7 @@ class FlightCsvImportService(
                JOIN activity a ON a.id = f.activity_id
                JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
                JOIN airport_detail d ON d.geo_entity_id = f.destination_airport_id
-               WHERE f.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
+               WHERE f.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND f.time_precision = 'EXACT_INSTANT'""".trimIndent(),
             { rs ->
                 val activityId = rs.getObject("activity_id", UUID::class.java)
                 val flightNumber = rs.getString("flight_number")

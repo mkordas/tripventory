@@ -51,12 +51,16 @@ data class ManualFlightMomentDto(val localDateTime: String, val utcOffset: Strin
 /** A flight typed in by the user. [status] is PLANNED or COMPLETED, derived from the device clock when entered. */
 @Serializable
 data class ManualFlightDto(
-    val flightNumber: String,
+    /** Optional (blank or null) for a `DATE_ONLY` historical flight; never a placeholder such as `XX000`. */
+    val flightNumber: String?,
     val originIata: String,
     val destinationIata: String,
     val departure: ManualFlightMomentDto,
     val arrival: ManualFlightMomentDto,
-    val status: String
+    val status: String,
+    /** `EXACT_INSTANT` (default) or `DATE_ONLY` (historical: `localDateTime` is `YYYY-MM-DD`, no time or offset, never `12:00`). */
+    val timePrecision: String = "EXACT_INSTANT",
+    val carrierCode: String? = null
 )
 
 @Serializable

@@ -78,7 +78,7 @@ class OverviewStatsService(
                       UPPER(COALESCE(NULLIF(f.operating_carrier_code, ''), NULLIF(f.marketing_carrier_code, ''),
                                      SUBSTRING(f.flight_number FROM 1 FOR 2))) AS carrier
                  FROM activity a
-                 JOIN flight_activity f ON f.activity_id = a.id
+                 JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
                  JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
                  JOIN airport_detail dest ON dest.geo_entity_id = COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'

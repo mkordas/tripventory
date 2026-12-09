@@ -53,7 +53,7 @@ class HistoricalAirportLineageIntegrationTest {
     }
 
     private fun fly(origin: String, destination: String, dep: String, arr: String, status: FlightStatus = FlightStatus.COMPLETED) =
-        flights.create(userId, ManualFlightCommand(UUID.randomUUID(), "CX100", origin, destination, ManualFlightMoment(dep), ManualFlightMoment(arr), status)).activity
+        flights.create(userId, ManualFlightCommand(UUID.randomUUID(), "CX100", origin, destination, ManualFlightMoment(dep), ManualFlightMoment(arr), status)).activity!!
 
     private fun airportOf(flightId: UUID, column: String) =
         jdbc.queryForObject("SELECT a.source_ident FROM flight_activity f JOIN airport_detail a ON a.geo_entity_id = f.$column WHERE f.activity_id = ?", String::class.java, flightId)

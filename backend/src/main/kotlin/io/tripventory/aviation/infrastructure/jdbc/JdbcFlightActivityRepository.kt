@@ -1,6 +1,7 @@
 package io.tripventory.aviation.infrastructure.jdbc
 
 import io.tripventory.aviation.application.FlightActivityRepository
+import io.tripventory.aviation.domain.DateOnlyFlight
 import io.tripventory.aviation.domain.FlightActivity
 import io.tripventory.aviation.domain.FlightCandidate
 import io.tripventory.aviation.domain.FlightStatus
@@ -129,6 +130,42 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
         { rs, _ -> mapFlight(rs) }, flightId, userId
     ).firstOrNull()
 
+    override fun findDateOnlyByCandidate(userId: UUID, providerCode: String, candidateId: String): DateOnlyFlight? = jdbc.query(
+        """SELECT a.id, a.created_at, f.flight_number, f.marketing_carrier_code, f.scheduled_departure_date, f.scheduled_arrival_date,
+                  airport_iata_on(f.origin_airport_id, f.scheduled_departure_date) AS origin_iata,
+                  airport_iata_on(f.destination_airport_id, f.scheduled_arrival_date) AS destination_iata
+             FROM activity a JOIN flight_activity f ON f.activity_id = a.id
+            WHERE a.user_id = ? AND f.provider_code = ? AND f.provider_candidate_id = ?
+              AND f.time_precision = 'DATE_ONLY' AND a.deleted_at IS NULL""".trimIndent(),
+        { rs, _ ->
+            DateOnlyFlight(
+                rs.getObject("id", UUID::class.java), userId, candidateId, rs.getString("flight_number"), rs.getString("marketing_carrier_code"),
+                rs.getString("origin_iata").trim(), rs.getString("destination_iata").trim(),
+                rs.getObject("scheduled_departure_date", java.time.LocalDate::class.java), rs.getObject("scheduled_arrival_date", java.time.LocalDate::class.java),
+                rs.getTimestamp("created_at").toInstant()
+            )
+        }, userId, providerCode, candidateId
+    ).firstOrNull()
+
+    @Transactional
+    override fun saveDateOnly(flight: DateOnlyFlight, originAirportId: UUID, destinationAirportId: UUID, providerCode: String, dataQualityLabel: String): DateOnlyFlight {
+        // No occupied window: a date-only flight has no clock time, so it can never create a fabricated overlap.
+        jdbc.update(
+            "INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'FLIGHT', 'COMPLETED')",
+            flight.id, flight.userId
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(
+                 activity_id, user_id, provider_code, provider_candidate_id, flight_number, marketing_carrier_code,
+                 origin_airport_id, destination_airport_id, scheduled_departure_date, scheduled_arrival_date,
+                 time_precision, flight_status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'DATE_ONLY', 'COMPLETED')""".trimIndent(),
+            flight.id, flight.userId, providerCode, flight.candidateId, flight.flightNumber, flight.carrierCode,
+            originAirportId, destinationAirportId, flight.departureDate, flight.arrivalDate
+        )
+        return flight
+    }
+
     private fun genericActivityStatus(status: FlightStatus): String = when (status) {
         FlightStatus.PLANNED, FlightStatus.UNCONFIRMED -> "PLANNED"
         FlightStatus.COMPLETED, FlightStatus.DIVERTED -> "COMPLETED"
@@ -155,7 +192,7 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
                f.actual_departure_source, f.actual_arrival_source, f.aircraft_source, f.actual_destination_source,
                f.manual_correction_at, actual_destination.current_iata_code AS actual_destination_iata
           FROM activity a
-          JOIN flight_activity f ON f.activity_id = a.id
+          JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
           JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
           JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
           LEFT JOIN airport_detail actual_destination ON actual_destination.geo_entity_id = f.actual_destination_airport_id
