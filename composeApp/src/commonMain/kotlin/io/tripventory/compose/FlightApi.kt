@@ -38,7 +38,11 @@ import io.tripventory.shared.api.FlightCorrectionHistoryEntryDto
 import io.tripventory.shared.api.FlightNumberSearchRequest
 import io.tripventory.shared.api.FlightSearchRequest
 import io.tripventory.shared.api.FlightStatisticsDto
+import io.tripventory.shared.api.DismissFlightQualityIssueRequestDto
+import io.tripventory.shared.api.FlightQualityInboxResponseDto
+import io.tripventory.shared.api.FlightQualityIssueDto
 import io.tripventory.shared.api.FlightTimelinePageDto
+import io.tripventory.shared.api.ResolveFlightQualityIssueRequestDto
 import io.tripventory.shared.api.SelectFlightRequest
 import kotlinx.serialization.json.Json
 
@@ -76,6 +80,14 @@ interface FlightApi {
     /** [mode] is COUNT, TRANSIT or AUTO. */
     suspend fun setFlightStayOverride(flightId: String, mode: String) {}
     suspend fun removeFlight(flightId: String) {}
+    suspend fun flightQualityInbox(status: String? = "OPEN", ruleId: String? = null): FlightQualityInboxResponseDto =
+        FlightQualityInboxResponseDto()
+    suspend fun resolveFlightQualityIssue(issueId: String, applyProposedCorrection: Boolean = true): FlightQualityIssueDto =
+        throw UnsupportedOperationException("Flight quality inbox is not supported by this FlightApi")
+    suspend fun dismissFlightQualityIssue(issueId: String, reason: String? = null): FlightQualityIssueDto =
+        throw UnsupportedOperationException("Flight quality inbox is not supported by this FlightApi")
+    suspend fun reopenFlightQualityIssue(issueId: String): FlightQualityIssueDto =
+        throw UnsupportedOperationException("Flight quality inbox is not supported by this FlightApi")
 }
 
 fun interface AccessTokenProvider {
@@ -257,6 +269,37 @@ class KtorFlightApi(
     override suspend fun removeFlight(flightId: String) = call { token ->
         http.delete("$baseUrl/api/v1/flights/$flightId") { authed(token) }
         Unit
+    }
+
+    override suspend fun flightQualityInbox(status: String?, ruleId: String?): FlightQualityInboxResponseDto = call { token ->
+        // POST /refresh re-evaluates and stores findings; plain GET is a pure read.
+        http.post("$baseUrl/api/v1/flights/quality-inbox/refresh") {
+            authed(token)
+            status?.takeIf(String::isNotBlank)?.let { parameter("status", it) }
+            ruleId?.takeIf(String::isNotBlank)?.let { parameter("ruleId", it) }
+        }.body()
+    }
+
+    override suspend fun resolveFlightQualityIssue(issueId: String, applyProposedCorrection: Boolean): FlightQualityIssueDto = call { token ->
+        http.post("$baseUrl/api/v1/flights/quality-inbox/$issueId/resolve") {
+            authed(token)
+            contentType(ContentType.Application.Json)
+            setBody(ResolveFlightQualityIssueRequestDto(applyProposedCorrection))
+        }.body()
+    }
+
+    override suspend fun dismissFlightQualityIssue(issueId: String, reason: String?): FlightQualityIssueDto = call { token ->
+        http.post("$baseUrl/api/v1/flights/quality-inbox/$issueId/dismiss") {
+            authed(token)
+            contentType(ContentType.Application.Json)
+            setBody(DismissFlightQualityIssueRequestDto(reason))
+        }.body()
+    }
+
+    override suspend fun reopenFlightQualityIssue(issueId: String): FlightQualityIssueDto = call { token ->
+        http.post("$baseUrl/api/v1/flights/quality-inbox/$issueId/reopen") {
+            authed(token)
+        }.body()
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.authed(token: String?) {

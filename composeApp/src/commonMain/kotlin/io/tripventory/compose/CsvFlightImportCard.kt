@@ -1,6 +1,8 @@
 package io.tripventory.compose
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -41,9 +45,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvReviewRequestDto
 import io.tripventory.shared.api.CsvRowDecisionDto
+import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
@@ -58,7 +64,14 @@ private sealed interface CsvRetryAction {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
+internal fun CsvFlightImportCard(
+    api: TravelDataApi,
+    accountNamespace: String,
+    flightApi: FlightApi? = null,
+    airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
+    onOpenFlight: ((String) -> Unit)? = null,
+    onFlightChanged: (() -> Unit)? = null
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
@@ -73,6 +86,23 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
     var visibleLimit by remember(accountNamespace) { mutableStateOf(CSV_PAGE_SIZE) }
     var selectedRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
     var focusedRow by remember(accountNamespace) { mutableStateOf<Int?>(null) }
+    var expandedRawRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
+    var showQualityInbox by remember(accountNamespace) { mutableStateOf(false) }
+    var qualityInboxRefreshKey by remember(accountNamespace) { mutableStateOf(0) }
+    var openQualityCount by remember(accountNamespace) { mutableStateOf(0) }
+
+    // Only refresh the count: the compact banner lets the user open the review dialog, so an import never
+    // throws a modal over the page (and unrelated older findings are not forced on the user).
+    fun refreshQualityCount() {
+        val fApi = flightApi ?: return
+        qualityInboxRefreshKey++
+        scope.launch {
+            runCatching { fApi.flightQualityInbox(status = io.tripventory.shared.domain.FlightQualityIssueStatus.OPEN.name) }
+                .onSuccess { openQualityCount = it.openCount }
+        }
+    }
+
+    LaunchedEffect(flightApi) { refreshQualityCount() }
 
     LaunchedEffect(strings.language.code) {
         message = null
@@ -148,13 +178,30 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
         retryAction = null
         scope.launch {
             runCatching { api.commitFlightCsv(batchId) }
-                .onSuccess { applyPreviewUpdate(it, strings.text(UiText.IMPORT_COMMITTED)) }
+                .onSuccess {
+                    applyPreviewUpdate(it, strings.text(UiText.IMPORT_COMMITTED))
+                    onFlightChanged?.invoke()
+                    refreshQualityCount()
+                }
                 .onFailure {
                     errorMessage = strings.text(UiText.IMPORT_FAILED)
                     retryAction = CsvRetryAction.Commit(batchId)
                 }
             busy = false
         }
+    }
+
+    if (showQualityInbox && flightApi != null) {
+        FlightQualityInboxDialog(
+            api = flightApi,
+            refreshKey = qualityInboxRefreshKey,
+            strings = strings,
+            airports = airports,
+            onDismissDialog = { showQualityInbox = false },
+            onOpenFlight = onOpenFlight,
+            onFlightChanged = onFlightChanged,
+            onOpenCountChanged = { openQualityCount = it }
+        )
     }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
@@ -184,7 +231,17 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
                                     visibleLimit = CSV_PAGE_SIZE
                                     selectedRows = emptySet()
                                     focusedRow = it.rows.firstOrNull()?.rowNumber
-                                    applyPreviewUpdate(it, strings.text(UiText.PREVIEW_CREATED))
+                                    val nonEmpty = it.rows.isNotEmpty()
+                                    val nothingNew = nonEmpty && it.rows.all { row -> row.state == "DUPLICATE" }
+                                    applyPreviewUpdate(
+                                        it,
+                                        when {
+                                            it.reused -> strings.text(UiTextImportCleanup.REUSED_PREVIEW)
+                                            nothingNew -> strings.text(UiTextImportCleanup.ALL_ALREADY_IMPORTED)
+                                            else -> strings.text(UiText.PREVIEW_CREATED)
+                                        }
+                                    )
+                                    refreshQualityCount()
                                 }
                                 .onFailure { errorMessage = strings.text(UiText.PREVIEW_FAILED) }
                             busy = false
@@ -211,6 +268,17 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
                         modifier = Modifier.testTag("flight-csv-new")
                     ) { Text(strings.text(UiText.CSV_NEW_IMPORT)) }
                 }
+            }
+
+            if (flightApi != null) {
+                FlightQualityCompactBanner(
+                    openCount = openQualityCount,
+                    strings = strings,
+                    onReview = {
+                        qualityInboxRefreshKey++
+                        showQualityInbox = true
+                    }
+                )
             }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
@@ -359,6 +427,7 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
                     visibleRows.forEach { row ->
                         val reviewable = isReviewableRow(row, current.status)
                         val isFocused = focusedRow == row.rowNumber
+                        val rawExpanded = row.rowNumber in expandedRawRows
                         val rowHeader = strings.text(
                             UiText.ROW,
                             row.rowNumber,
@@ -367,31 +436,108 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
                         )
                         val issueDescriptions = row.issues.map { UiStrings.csvIssue(strings, it) }
                         val a11yDescription = (listOf(rowHeader) + issueDescriptions).joinToString(". ")
+                        val hasParsedRoute = !row.originIata.isNullOrBlank() && !row.destinationIata.isNullOrBlank()
+                        val originAirport = row.originIata?.let { airports[it] }
+                        val destinationAirport = row.destinationIata?.let { airports[it] }
+                        val rarityTier = if (hasParsedRoute && row.state != "INVALID") {
+                            rarestFlightRarityTier(originAirport, destinationAirport)
+                        } else null
+                        val rarityAccent = rarityTier?.accent()
+
+                        val cardModifier = Modifier
+                            .fillMaxWidth()
+                            .let { base ->
+                                if (rarityTier != null) base.padding(4.dp).rarityGlow(rarityTier, breathing = rarityTier == CountryRarity.MYTHIC)
+                                else base
+                            }
+                            .onFocusChanged { if (it.isFocused) focusedRow = row.rowNumber }
+                            .focusable()
+                            .semantics { contentDescription = a11yDescription }
+                            .testTag("flight-csv-row-${row.rowNumber}")
+
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = if (isFocused) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .onFocusChanged { if (it.isFocused) focusedRow = row.rowNumber }
-                                .focusable()
-                                .semantics { contentDescription = a11yDescription }
-                                .testTag("flight-csv-row-${row.rowNumber}")
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (rarityAccent != null) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerLow
+                            ),
+                            border = when {
+                                isFocused -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                                rarityAccent != null -> BorderStroke(1.5.dp, rarityAccent.copy(alpha = 0.55f))
+                                else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            },
+                            modifier = cardModifier
                         ) {
-                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    if (reviewable) {
-                                        Checkbox(
-                                            checked = row.rowNumber in selectedRows,
-                                            onCheckedChange = { checked ->
-                                                focusedRow = row.rowNumber
-                                                selectedRows = if (checked) selectedRows + row.rowNumber else selectedRows - row.rowNumber
-                                            },
-                                            modifier = Modifier.testTag("flight-csv-select-${row.rowNumber}")
-                                        )
-                                    }
-                                    Text(rowHeader, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            val innerModifier = Modifier
+                                .fillMaxWidth()
+                                .let { base ->
+                                    if (rarityAccent != null) base.background(Brush.verticalGradient(listOf(rarityAccent.copy(alpha = 0.14f), rarityAccent.copy(alpha = 0f))))
+                                    else base
                                 }
-                                Text(row.originalRow, style = MaterialTheme.typography.bodySmall)
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+
+                            Column(innerModifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (hasParsedRoute) {
+                                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        if (reviewable) {
+                                            Checkbox(
+                                                checked = row.rowNumber in selectedRows,
+                                                onCheckedChange = { checked ->
+                                                    focusedRow = row.rowNumber
+                                                    selectedRows = if (checked) selectedRows + row.rowNumber else selectedRows - row.rowNumber
+                                                },
+                                                modifier = Modifier.testTag("flight-csv-select-${row.rowNumber}")
+                                            )
+                                        }
+                                        Column(Modifier.weight(1f)) {
+                                            FlightRouteGraphicBlock(
+                                                flightNumber = row.flightNumber ?: strings.text(UiText.NO_FLIGHT_NUMBER),
+                                                originIata = row.originIata!!,
+                                                destinationIata = row.destinationIata!!,
+                                                departureLocal = row.departureLocal,
+                                                arrivalLocal = row.arrivalLocal,
+                                                airports = airports,
+                                                strings = strings,
+                                                statusBadge = {
+                                                    Surface(
+                                                        shape = RoundedCornerShape(50),
+                                                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                                                    ) {
+                                                        Text(
+                                                            "#${row.rowNumber} · ${localizedCsvStatus(strings, row.state)}",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                                        )
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        if (reviewable) {
+                                            Checkbox(
+                                                checked = row.rowNumber in selectedRows,
+                                                onCheckedChange = { checked ->
+                                                    focusedRow = row.rowNumber
+                                                    selectedRows = if (checked) selectedRows + row.rowNumber else selectedRows - row.rowNumber
+                                                },
+                                                modifier = Modifier.testTag("flight-csv-select-${row.rowNumber}")
+                                            )
+                                        }
+                                        Text(rowHeader, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                    }
+                                }
+
+                                AnimatedVisibility(visible = rawExpanded) {
+                                    Text(
+                                        row.originalRow,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+
                                 row.issues.forEach { issue ->
                                     Text(
                                         UiStrings.csvIssue(strings, issue),
@@ -415,8 +561,9 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
                                         }
                                     }
                                 }
-                                if (reviewable) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (reviewable) {
                                         if (row.state != "READY") {
                                             TextButton(
                                                 onClick = {
@@ -437,6 +584,24 @@ internal fun CsvFlightImportCard(api: TravelDataApi, accountNamespace: String) {
                                                 modifier = Modifier.testTag("flight-csv-skip-${row.rowNumber}")
                                             ) { Text(strings.text(UiText.SKIP_ROW)) }
                                         }
+                                    }
+                                    if (row.state == "INVALID" && current.status != "COMMITTED") {
+                                        TextButton(
+                                            onClick = {
+                                                focusedRow = row.rowNumber
+                                                submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiText.SKIP_ROW_FAILED)
+                                            },
+                                            enabled = !busy,
+                                            modifier = Modifier.testTag("flight-csv-remove-${row.rowNumber}")
+                                        ) { Text(strings.text(UiTextImportCleanup.REMOVE_FROM_IMPORT)) }
+                                    }
+                                    TextButton(
+                                        onClick = {
+                                            expandedRawRows = if (rawExpanded) expandedRawRows - row.rowNumber else expandedRawRows + row.rowNumber
+                                        },
+                                        modifier = Modifier.testTag("flight-csv-raw-toggle-${row.rowNumber}")
+                                    ) {
+                                        Text(strings.text(if (rawExpanded) UiText.CSV_HIDE_RAW else UiText.CSV_SHOW_RAW))
                                     }
                                 }
                             }

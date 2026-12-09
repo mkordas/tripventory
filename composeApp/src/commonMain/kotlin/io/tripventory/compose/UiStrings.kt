@@ -201,6 +201,7 @@ class UiStrings(val language: UiLanguage) {
             "ALREADY_IMPORTED" -> strings.text(UiText.CSV_ALREADY_IMPORTED)
             "AMBIGUOUS_EXISTING_FLIGHT" -> strings.text(UiText.CSV_AMBIGUOUS)
             "TIMELINE_OVERLAP" -> strings.text(UiText.CSV_OVERLAP)
+            "IMPLAUSIBLE_DURATION" -> strings.text(UiTextImportCleanup.IMPLAUSIBLE_DURATION)
             else -> strings.text(UiText.GENERIC_ERROR)
         }
     }

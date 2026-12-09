@@ -483,14 +483,21 @@ data class CsvImportRowDto(
     val state: String,
     val issues: List<CsvImportIssueDto> = emptyList(),
     val flightNumber: String? = null,
-    val reviewed: Boolean = false
+    val reviewed: Boolean = false,
+    val originIata: String? = null,
+    val destinationIata: String? = null,
+    val departureLocal: String? = null,
+    val arrivalLocal: String? = null,
+    val removed: Boolean = false
 )
 
 @Serializable
 data class CsvImportPreviewDto(
     val batchId: String,
     val status: String,
-    val rows: List<CsvImportRowDto>
+    val rows: List<CsvImportRowDto>,
+    /** True when the identical file was already previewed and that unfinished batch is being continued. */
+    val reused: Boolean = false
 )
 
 @Serializable
@@ -710,3 +717,55 @@ data class OverviewStatsDto(
     val topRoute: OverviewTopDto? = null,
     val topAirline: OverviewTopDto? = null
 )
+
+/** Proposed correction held separately from the flight record until confirmed by the user (TV-040). */
+@Serializable
+data class FlightQualityProposedCorrectionDto(
+    val summaryCode: String,
+    val targetStatus: String? = null,
+    val actualDeparture: FlightMomentInputDto? = null,
+    val actualArrival: FlightMomentInputDto? = null,
+    val scheduledDeparture: FlightMomentInputDto? = null,
+    val scheduledArrival: FlightMomentInputDto? = null
+)
+
+@Serializable
+data class FlightQualityIssueDto(
+    val id: String,
+    val ruleId: String,
+    val severity: String,
+    val status: String,
+    val targetKind: String,
+    val flightId: String? = null,
+    val csvBatchId: String? = null,
+    val csvRowNumber: Int? = null,
+    val flightNumber: String? = null,
+    val originIata: String? = null,
+    val destinationIata: String? = null,
+    val departureLocal: String? = null,
+    val detailCode: String,
+    val detailArgs: List<String> = emptyList(),
+    val proposedCorrection: FlightQualityProposedCorrectionDto? = null,
+    val resolutionAction: String? = null,
+    val dismissReason: String? = null,
+    val createdAt: String,
+    val updatedAt: String,
+    val resolvedAt: String? = null,
+    val dismissedAt: String? = null
+)
+
+@Serializable
+data class FlightQualityInboxResponseDto(
+    val openCount: Int = 0,
+    val resolvedCount: Int = 0,
+    val dismissedCount: Int = 0,
+    val countsByRule: Map<String, Int> = emptyMap(),
+    val issues: List<FlightQualityIssueDto> = emptyList()
+)
+
+@Serializable
+data class ResolveFlightQualityIssueRequestDto(val applyProposedCorrection: Boolean = true)
+
+@Serializable
+data class DismissFlightQualityIssueRequestDto(val reason: String? = null)
+

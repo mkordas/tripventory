@@ -549,6 +549,9 @@ fun App(
                             onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
+                            flightApi = activeFlightApi,
+                            airports = airportsByIata,
+                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
                             section = (route as? AppRoute.Places)?.section,
                             onSectionChanged = { navigate(AppRoute.Places(it)) }
                         ) { controller.refreshPendingMutations() }

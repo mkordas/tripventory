@@ -119,6 +119,7 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
                 strings.text(if (plan.flight.status == "COMPLETED") UiText.MF_STATUS_COMPLETED else UiText.MF_STATUS_PLANNED),
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("manual-flight-status")
             )
+            ManualFlightQualityWarningsBanner(plan.qualityWarnings, strings)
         }
         if (plan is ManualFlightPlan.Ready && api != null) FlightCountryImpactCard(plan.flight, api, strings)
         if (showProblems) {

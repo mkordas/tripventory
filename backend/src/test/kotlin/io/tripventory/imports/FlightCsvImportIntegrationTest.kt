@@ -98,14 +98,14 @@ class FlightCsvImportIntegrationTest {
         assertEquals(listOf(2), dupRow.issues.single().relatedRowNumbers)
 
         val csvOverlapRow = rowsByNum.getValue(4)
-        assertEquals("REQUIRES_REVIEW", csvOverlapRow.state)
+        assertEquals("INVALID", csvOverlapRow.state)
         assertEquals("TIMELINE_OVERLAP", csvOverlapRow.issues.single().code)
         assertEquals(4, csvOverlapRow.issues.single().sourceRowNumber)
         assertEquals(listOf(2), csvOverlapRow.issues.single().relatedRowNumbers)
         assertTrue(csvOverlapRow.issues.single().message.contains("2"))
 
         val existingOverlapRow = rowsByNum.getValue(5)
-        assertEquals("REQUIRES_REVIEW", existingOverlapRow.state)
+        assertEquals("INVALID", existingOverlapRow.state)
         assertEquals("TIMELINE_OVERLAP", existingOverlapRow.issues.single().code)
         assertEquals(5, existingOverlapRow.issues.single().sourceRowNumber)
         assertEquals(emptyList(), existingOverlapRow.issues.single().relatedRowNumbers)
@@ -120,11 +120,26 @@ class FlightCsvImportIntegrationTest {
 
     @Test
     fun `batch review is idempotent on retry and reset-review restarts review cleanly`() {
+        // Same number + route + local date as an existing flight (but a different, non-overlapping time) needs review.
+        listOf(Triple("LO202", "KRK" to "FRA", "05:00" to "06:40"), Triple("LO203", "FRA" to "CDG", "12:00" to "13:30")).forEach { (number, route, times) ->
+            manualFlights.create(
+                userId,
+                ManualFlightCommand(
+                    clientMutationId = UUID.randomUUID(),
+                    flightNumber = number,
+                    originIata = route.first,
+                    destinationIata = route.second,
+                    departure = ManualFlightMoment("2025-06-01T${times.first}"),
+                    arrival = ManualFlightMoment("2025-06-01T${times.second}"),
+                    status = FlightStatus.COMPLETED
+                )
+            )
+        }
         val csv = listOf(
             header,
             "LO201,KRK,FRA,2025-06-01T08:00,Europe/Warsaw,+02:00,2025-06-01T09:40,Europe/Berlin,+02:00",
-            "AF202,KRK,CDG,2025-06-01T08:30,Europe/Warsaw,+02:00,2025-06-01T11:00,Europe/Paris,+02:00",
-            "LH203,FRA,CDG,2025-06-01T09:00,Europe/Berlin,+02:00,2025-06-01T10:30,Europe/Paris,+02:00"
+            "LO202,KRK,FRA,2025-06-01T14:00,Europe/Warsaw,+02:00,2025-06-01T15:40,Europe/Berlin,+02:00",
+            "LO203,FRA,CDG,2025-06-01T16:00,Europe/Berlin,+02:00,2025-06-01T17:30,Europe/Paris,+02:00"
         ).joinToString("\n")
 
         val preview = imports.preview(userId, csv)
