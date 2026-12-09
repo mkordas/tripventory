@@ -1,0 +1,38 @@
+package io.tripventory.countries.application
+
+import io.tripventory.geography.api.LanguagePreferences
+import java.util.UUID
+
+/** Persistence port of the country catalogue; the parameterized SQL lives in `infrastructure/jdbc` (TV-205). */
+interface CountryCatalogRepository {
+    /** The user's saved counting options, or null when none were ever stored (defaults apply). */
+    fun findCountingOptions(userId: UUID): CountryCountingOptions?
+    fun findFlightLandings(userId: UUID, thresholdMinutes: Int): List<FlightLanding>
+    fun findCategoryDefinitions(): List<CountryCategoryDefinition>
+    fun findCategoryPreferences(userId: UUID): Map<String, Boolean>
+    fun countVisitedCountries(userId: UUID, includedCodes: List<String>, options: CountryCountingOptions): Int
+    fun findCountries(userId: UUID, options: CountryCountingOptions, language: LanguagePreferences): List<CountryItem>
+    fun findFirstTimeWinners(
+        userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences
+    ): List<FirstTimeCountryWinner>
+    fun findCategoryCodes(): Set<String>
+    fun upsertCountingOptions(userId: UUID, options: CountryCountingOptions)
+    fun upsertCategoryPreferences(userId: UUID, includedByCode: Map<String, Boolean>)
+}
+
+data class CountryCountingOptions(
+    val countWesternSaharaCityVisits: Boolean = true,
+    val countIntegralOverseasInSovereign: Boolean = false,
+    val transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES,
+    val allowManualCountryMarking: Boolean = false
+)
+
+data class CountryCategoryDefinition(
+    val code: String,
+    val nameKey: String,
+    val descriptionKey: String,
+    val defaultIncluded: Boolean
+)
+
+/** The earliest source that reached a country; [tripId] is set only when that source is a road trip. */
+data class FirstTimeCountryWinner(val country: FirstTimeCountry, val tripId: UUID?)

@@ -214,6 +214,8 @@ Country-category tests must cover independent user toggles and per-category prog
 
 `ConstituentAirportRulesTest` (pure) covers rule precedence, malformed-file rejection and that every shipped constituent key exists in the territory catalogue; `ConstituentAirportCountingIntegrationTest` (PostGIS) verifies the `LOCATED_IN` links, idempotent/healing reconcile, and that LHR/EDI/BFS/SAB/BON/LYR/HLE stays count the constituent with its split category on and the sovereign/composite with it off, while a short connection counts neither (TV-203).
 
+`TV-205` is a behaviour-preserving move: the existing `*Country*`/`*RoadTrip*` suites (including the PostGIS integration tests) are the regression net; the repositories add no new test layer, and CI is the verification where Docker is unavailable.
+
 `RoadTripSoftDeleteIntegrationTest` (PostGIS) verifies that deleting a road trip keeps its trip/stop rows, hides it from list/get/country progress and no longer blocks a new GPS recording (TV-202).
 
 `DashboardSummaryServiceTest` covers composition rules without a database (empty history, year/timezone boundary, lifecycle states, missing coordinates, invalid input). The PostGIS-backed `FlightApiIntegrationTest` verifies account isolation, planned/cancelled/unconfirmed/diverted/soft-deleted handling, UTC vs IANA year boundaries, visited places/countries (airport visits excluded), retrospective and GPS road trips, and 400s. `ProductionOidcSecurityIntegrationTest` verifies 401s, account isolation and strict CORS preflight for the endpoint. See [Dashboard summary API](../api/DASHBOARD_SUMMARY.md).
