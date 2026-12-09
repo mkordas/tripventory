@@ -80,9 +80,9 @@ actual fun rememberOpenTextFile(
         }.getOrNull()
         currentOnPicked(picked)
     }
+    val mimeTypes = if (acceptExtensions.isEmpty()) arrayOf("*/*")
+    else arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream", "*/*")
     return remember(launcher, acceptExtensions) {
-        val mimeTypes = if (acceptExtensions.isEmpty()) arrayOf("*/*")
-        else arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream", "*/*")
         { launcher.launch(mimeTypes) }
     }
 }
