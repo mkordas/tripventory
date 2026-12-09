@@ -259,63 +259,76 @@ def one_line(value):
 
 
 def translate_title_fallback(locale, english):
-    """Translate only well-defined UNESCO title templates, preserving place names."""
+    """Translate only simple, exact UNESCO title templates; leave complex names intact."""
+    def simple_place_name(value):
+        # Never translate a fragment of a compound title. This prevents output
+        # such as "Historic Centre of X and Y" becoming a half-English hybrid.
+        return bool(value) and not re.search(
+            r"\\b(?:the|and|of|with|from|to|including|its|in|at|on)\\b|[,;:()\\[\\]/–—]",
+            value,
+            flags=re.IGNORECASE,
+        )
+
     rules = {
         "pl": [
-            (r"^(.+) National Park$", lambda m: f"Park Narodowy {m.group(1)}"),
-            (r"^National Park of (.+)$", lambda m: f"Park Narodowy {m.group(1)}"),
-            (r"^Historic Centre of (.+)$", lambda m: f"Historyczne centrum {m.group(1)}"),
-            (r"^Historic Center of (.+)$", lambda m: f"Historyczne centrum {m.group(1)}"),
-            (r"^Historic City of (.+)$", lambda m: f"Historyczne miasto {m.group(1)}"),
-            (r"^Ancient City of (.+)$", lambda m: f"Starożytne miasto {m.group(1)}"),
-            (r"^Old City of (.+)$", lambda m: f"Stare Miasto {m.group(1)}"),
-            (r"^Old Town of (.+)$", lambda m: f"Stare Miasto {m.group(1)}"),
-            (r"^City of (.+)$", lambda m: f"Miasto {m.group(1)}"),
-            (r"^Island of (.+)$", lambda m: f"Wyspa {m.group(1)}"),
-            (r"^Lower Valley of (.+)$", lambda m: f"Dolna Dolina {m.group(1)}"),
-            (r"^Valley of (.+)$", lambda m: f"Dolina {m.group(1)}"),
-            (r"^Archaeological Site of (.+)$", lambda m: f"Stanowisko archeologiczne {m.group(1)}"),
-            (r"^Natural and Cultural Heritage of the (.+) region$", lambda m: f"Dziedzictwo przyrodnicze i kulturowe regionu {m.group(1)}"),
+            (r"^(.+) National Park$", lambda m: f"Park Narodowy {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^National Park of (.+)$", lambda m: f"Park Narodowy {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Historic Centre of (.+)$", lambda m: f"Historyczne centrum {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Historic Center of (.+)$", lambda m: f"Historyczne centrum {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Historic City of (.+)$", lambda m: f"Historyczne miasto {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Ancient City of (.+)$", lambda m: f"Starożytne miasto {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Old City of (.+)$", lambda m: f"Stare Miasto {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Old Town of (.+)$", lambda m: f"Stare Miasto {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^City of (.+)$", lambda m: f"Miasto {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Island of (.+)$", lambda m: f"Wyspa {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Lower Valley of the ([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'’-]*)$", lambda m: f"Dolna Dolina {m.group(1)}"),
+            (r"^Lower Valley of (.+)$", lambda m: f"Dolna Dolina {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Valley of (.+)$", lambda m: f"Dolina {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Archaeological Site of (.+)$", lambda m: f"Stanowisko archeologiczne {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Natural and Cultural Heritage of the (.+) region$", lambda m: f"Dziedzictwo przyrodnicze i kulturowe regionu {m.group(1)}" if simple_place_name(m.group(1)) else None),
         ],
         "de": [
-            (r"^(.+) National Park$", lambda m: f"Nationalpark {m.group(1)}"),
-            (r"^National Park of (.+)$", lambda m: f"Nationalpark {m.group(1)}"),
-            (r"^Historic Centre of (.+)$", lambda m: f"Historisches Zentrum von {m.group(1)}"),
-            (r"^Historic Center of (.+)$", lambda m: f"Historisches Zentrum von {m.group(1)}"),
-            (r"^Historic City of (.+)$", lambda m: f"Historische Stadt {m.group(1)}"),
-            (r"^Ancient City of (.+)$", lambda m: f"Antike Stadt {m.group(1)}"),
-            (r"^Old City of (.+)$", lambda m: f"Altstadt von {m.group(1)}"),
-            (r"^Old Town of (.+)$", lambda m: f"Altstadt von {m.group(1)}"),
-            (r"^City of (.+)$", lambda m: f"Stadt {m.group(1)}"),
-            (r"^Island of (.+)$", lambda m: f"Insel {m.group(1)}"),
-            (r"^Lower Valley of (.+)$", lambda m: f"Unteres Tal des {m.group(1)}"),
-            (r"^Valley of (.+)$", lambda m: f"Tal des {m.group(1)}"),
-            (r"^Archaeological Site of (.+)$", lambda m: f"Archäologische Stätte von {m.group(1)}"),
-            (r"^Natural and Cultural Heritage of the (.+) region$", lambda m: f"Natur- und Kulturerbe der Region {m.group(1)}"),
+            (r"^(.+) National Park$", lambda m: f"Nationalpark {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^National Park of (.+)$", lambda m: f"Nationalpark {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Historic Centre of (.+)$", lambda m: f"Historisches Zentrum von {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Historic Center of (.+)$", lambda m: f"Historisches Zentrum von {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Historic City of (.+)$", lambda m: f"Historische Stadt {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Ancient City of (.+)$", lambda m: f"Antike Stadt {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Old City of (.+)$", lambda m: f"Altstadt von {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Old Town of (.+)$", lambda m: f"Altstadt von {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^City of (.+)$", lambda m: f"Stadt {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Island of (.+)$", lambda m: f"Insel {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Lower Valley of the ([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'’-]*)$", lambda m: f"Unteres Tal des {m.group(1)}"),
+            (r"^Lower Valley of (.+)$", lambda m: f"Unteres Tal des {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Valley of (.+)$", lambda m: f"Tal des {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Archaeological Site of (.+)$", lambda m: f"Archäologische Stätte von {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Natural and Cultural Heritage of the (.+) region$", lambda m: f"Natur- und Kulturerbe der Region {m.group(1)}" if simple_place_name(m.group(1)) else None),
         ],
         "pt": [
-            (r"^(.+) National Park$", lambda m: f"Parque Nacional de {m.group(1)}"),
-            (r"^National Park of (.+)$", lambda m: f"Parque Nacional de {m.group(1)}"),
-            (r"^Historic Centre of (.+)$", lambda m: f"Centro histórico de {m.group(1)}"),
-            (r"^Historic Center of (.+)$", lambda m: f"Centro histórico de {m.group(1)}"),
-            (r"^Historic City of (.+)$", lambda m: f"Cidade histórica de {m.group(1)}"),
-            (r"^Ancient City of (.+)$", lambda m: f"Cidade antiga de {m.group(1)}"),
-            (r"^Old City of (.+)$", lambda m: f"Cidade antiga de {m.group(1)}"),
-            (r"^Old Town of (.+)$", lambda m: f"Cidade antiga de {m.group(1)}"),
-            (r"^City of (.+)$", lambda m: f"Cidade de {m.group(1)}"),
-            (r"^Island of (.+)$", lambda m: f"Ilha de {m.group(1)}"),
-            (r"^Lower Valley of (.+)$", lambda m: f"Vale inferior do {m.group(1)}"),
-            (r"^Valley of (.+)$", lambda m: f"Vale de {m.group(1)}"),
-            (r"^Archaeological Site of (.+)$", lambda m: f"Sítio arqueológico de {m.group(1)}"),
-            (r"^Natural and Cultural Heritage of the (.+) region$", lambda m: f"Patrimônio natural e cultural da região de {m.group(1)}"),
+            (r"^(.+) National Park$", lambda m: f"Parque Nacional de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^National Park of (.+)$", lambda m: f"Parque Nacional de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Historic Centre of (.+)$", lambda m: f"Centro histórico de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Historic Center of (.+)$", lambda m: f"Centro histórico de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Historic City of (.+)$", lambda m: f"Cidade histórica de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Ancient City of (.+)$", lambda m: f"Cidade antiga de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Old City of (.+)$", lambda m: f"Cidade antiga de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Old Town of (.+)$", lambda m: f"Cidade antiga de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^City of (.+)$", lambda m: f"Cidade de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Island of (.+)$", lambda m: f"Ilha de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Lower Valley of the ([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'’-]*)$", lambda m: f"Vale inferior do {m.group(1)}"),
+            (r"^Lower Valley of (.+)$", lambda m: f"Vale inferior do {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Valley of (.+)$", lambda m: f"Vale de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Archaeological Site of (.+)$", lambda m: f"Sítio arqueológico de {m.group(1)}" if simple_place_name(m.group(1)) else None),
+            (r"^Natural and Cultural Heritage of the (.+) region$", lambda m: f"Patrimônio natural e cultural da região de {m.group(1)}" if simple_place_name(m.group(1)) else None),
         ],
     }
     for pattern, render in rules.get(locale, []):
         match = re.fullmatch(pattern, english, flags=re.IGNORECASE)
         if match:
-            return one_line(render(match))
+            translated = render(match)
+            if translated:
+                return one_line(translated)
     return english
-
 
 def load_iso_maps():
     payload = json.loads(ISO_FILE.read_text(encoding="utf-8"))
