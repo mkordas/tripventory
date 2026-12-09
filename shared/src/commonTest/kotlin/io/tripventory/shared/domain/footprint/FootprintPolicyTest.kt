@@ -140,4 +140,16 @@ class FootprintPolicyTest {
         assertEquals(listOf(BecauseKind.DIRECT_VISIT), r.places.getValue("COLO").map { it.kind })
         assertFalse("ROME" in r.places) // a city is a city fact, not a place
     }
+
+    @Test
+    fun becauseCarriesTheFactDateAndUndatedFactsStayUndated() {
+        val dated = LocalDate(2018, 8, 3)
+        val r = eval(
+            stops = listOf(TripStopFact("s1", "ROME", occurredOn = dated)),
+            visits = listOf(DirectVisitFact("v1", "ROME")),
+        )
+        val because = r.territorialUnits.getValue("IT").associateBy { it.sourceId }
+        assertEquals(dated, because.getValue("s1").occurredOn)
+        assertEquals(null, because.getValue("v1").occurredOn)
+    }
 }

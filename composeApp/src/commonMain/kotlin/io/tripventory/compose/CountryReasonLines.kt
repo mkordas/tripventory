@@ -10,14 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import io.tripventory.shared.api.CountryFlightReasonsDto
+import io.tripventory.shared.api.CountryReasonsDto
 
-/** "Counted because of flight LX1328 (KRK → ZRH)": every flight behind a visited country, the first few shown. */
+/** "Counted because of flight LX1328 (KRK → ZRH)": every flight, road trip and visit behind a visited country, the first few shown. */
 @Composable
-internal fun CountryReasonLines(reasons: CountryFlightReasonsDto?, strings: UiStrings, onOpenFlight: ((String) -> Unit)?) {
+internal fun CountryReasonLines(reasons: CountryReasonsDto?, strings: UiStrings, onOpenFlight: ((String) -> Unit)?) {
     if (reasons == null) return
     Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("country-reasons")) {
-        if (reasons.flights.isEmpty()) {
+        if (reasons.otherSources) {
             Text(strings.text(UiTextWorld.COUNTRIES_REASON_OTHER), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         reasons.flights.take(3).forEach { flight ->
@@ -27,6 +27,12 @@ internal fun CountryReasonLines(reasons: CountryFlightReasonsDto?, strings: UiSt
                     Text(label, style = MaterialTheme.typography.bodySmall)
                 }
             } else Text(label, style = MaterialTheme.typography.bodySmall)
+        }
+        reasons.trips.take(2).forEach { trip ->
+            Text(strings.text(UiTextWorld.COUNTRIES_REASON_TRIP, trip.title), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("country-reason-trip-${trip.tripId}"))
+        }
+        reasons.visits.take(2).forEach { visit ->
+            Text(strings.text(UiTextWorld.COUNTRIES_REASON_VISIT, visit.placeName), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("country-reason-visit-${visit.visitId}"))
         }
         if (reasons.flights.size > 3) Text(strings.text(UiTextWorld.COUNTRIES_REASON_MORE, reasons.flights.size - 3), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

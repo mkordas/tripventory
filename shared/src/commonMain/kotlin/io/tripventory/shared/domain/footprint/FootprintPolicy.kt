@@ -1,5 +1,7 @@
 package io.tripventory.shared.domain.footprint
 
+import kotlinx.datetime.LocalDate
+
 /**
  * Pure read-time footprint derivation over a user's touched facts (`O(U)`), never persisted (`RV-01`).
  * Take-off never counts a country; only stay landings do. `AIRPORT -> CITY` is never inferred (`OD-01`).
@@ -35,11 +37,11 @@ object FootprintPolicy {
         fun addUnit(unitId: String, because: Because) { units.getOrPut(unitId) { mutableListOf() } += because }
 
         // Walks a unit and its ancestors; the visited set stops cycles in bad data.
-        fun propagateUnit(unitId: String, kind: BecauseKind, source: String, path: List<String>) {
+        fun propagateUnit(unitId: String, kind: BecauseKind, source: String, path: List<String>, on: LocalDate?) {
             val seen = mutableSetOf<String>()
             fun walk(id: String, p: List<String>) {
                 if (!seen.add(id)) return
-                addUnit(id, Because(kind, source, p))
+                addUnit(id, Because(kind, source, p, on))
                 nodes[id]?.territorialUnitIds?.forEach { walk(it, p + it) }
             }
             walk(unitId, path)
@@ -54,35 +56,35 @@ object FootprintPolicy {
             }
         }
 
-        fun touch(factId: String, entityId: String, selected: String?, kind: BecauseKind) {
+        fun touch(factId: String, entityId: String, selected: String?, kind: BecauseKind, on: LocalDate?) {
             val node = nodes[entityId] ?: run {
                 unresolved += UnresolvedFact(factId, entityId, "entity not loaded"); return
             }
             when (node.type) {
                 GeoType.AIRPORT -> { ground[entityId] = (ground[entityId] ?: 0) + 1 } // airport only; no city, no country
-                GeoType.TRANSPORT_HUB -> places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId))
+                GeoType.TRANSPORT_HUB -> places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on)
                 GeoType.TERRITORIAL_UNIT -> if (node.replacedBy.isNotEmpty()) {
                     unresolved += UnresolvedFact(factId, entityId, "replaced unit needs a constituent selection")
-                } else propagateUnit(entityId, kind, factId, listOf(entityId))
+                } else propagateUnit(entityId, kind, factId, listOf(entityId), on)
                 GeoType.CITY -> {
-                    cities.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId))
-                    containingUnit(node, selected, factId)?.let { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it)) }
+                    cities.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on)
+                    containingUnit(node, selected, factId)?.let { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on) }
                 }
                 GeoType.ATTRACTION -> {
-                    places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId))
+                    places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on)
                     val city = node.withinCityId
-                    if (city != null) cities.getOrPut(city) { mutableListOf() } += Because(BecauseKind.PROPAGATED, factId, listOf(entityId, city))
+                    if (city != null) cities.getOrPut(city) { mutableListOf() } += Because(BecauseKind.PROPAGATED, factId, listOf(entityId, city), on)
                     // Direct territorial link wins; otherwise inherit through the city (still one explicit hop).
                     val viaCity = city?.let { nodes[it] }
                     val unit = if (node.territorialUnitIds.isNotEmpty()) containingUnit(node, selected, factId)
                     else viaCity?.let { containingUnit(it, selected, factId) }
-                    unit?.let { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it)) }
+                    unit?.let { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on) }
                 }
             }
         }
 
-        stops.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.TRIP_STOP) }
-        visits.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.DIRECT_VISIT) }
+        stops.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.TRIP_STOP, it.occurredOn) }
+        visits.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.DIRECT_VISIT, it.occurredOn) }
 
         // Only qualifying stay landings derive a country; the airport's own unit edge is used, never a city.
         active.filter { landings.getValue(it.id) == LandingClass.STAY }.forEach { f ->
@@ -91,7 +93,7 @@ object FootprintPolicy {
                 unresolved += UnresolvedFact(f.id, f.arrivalAirportId, "airport not loaded")
             } else {
                 containingUnit(airport, null, f.id)?.let {
-                    propagateUnit(it, BecauseKind.STAY_LANDING, f.id, listOf(f.arrivalAirportId, it))
+                    propagateUnit(it, BecauseKind.STAY_LANDING, f.id, listOf(f.arrivalAirportId, it), f.arriveLocalDate)
                 }
             }
         }

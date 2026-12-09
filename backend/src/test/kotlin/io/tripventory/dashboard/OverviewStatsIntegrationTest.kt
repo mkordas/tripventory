@@ -6,7 +6,12 @@ import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.dashboard.application.OverviewStatsService
+import io.tripventory.countries.application.CountryReasonsService
 import io.tripventory.testing.SharedPostgisContainer
+import io.tripventory.visits.application.CreateVisitCommand
+import io.tripventory.visits.application.VisitEpisodeService
+import io.tripventory.visits.domain.VisitDatePrecision
+import java.time.LocalDate
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -28,6 +33,8 @@ class OverviewStatsIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var flights: ManualFlightService
     @Autowired private lateinit var stats: OverviewStatsService
+    @Autowired private lateinit var visits: VisitEpisodeService
+    @Autowired private lateinit var reasons: CountryReasonsService
 
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
 
@@ -37,6 +44,7 @@ class OverviewStatsIntegrationTest {
         jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_booking_detail WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
     }
@@ -76,7 +84,30 @@ class OverviewStatsIntegrationTest {
         assertEquals(0, stats.stats(userId, "UTC", 2018, "en").flights)
     }
 
+    @Test
+    fun `a dated city visit counts its country in that year and is explained as a visit, not a flight`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val country = jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ?", UUID::class.java, COUNTRY_ISO)!!
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.EXACT_DAY, LocalDate.of(2018, 8, 3), LocalDate.of(2018, 8, 3), UUID.randomUUID()))
+
+        val y2018 = stats.stats(userId, "UTC", 2018, "en")
+        assertTrue(2018 in y2018.availableYears)
+        val entry = y2018.countries.first { it.geoEntityId == country }
+        assertEquals(1, entry.visits)
+        assertTrue(stats.stats(userId, "UTC", 2019, "en").countries.none { it.geoEntityId == country })
+        assertTrue(stats.stats(userId, "UTC", null, "en").countries.any { it.geoEntityId == country })
+
+        val reason = reasons.reasons(userId, "en").first { it.countryId == country }
+        assertTrue(reason.flights.isEmpty())
+        assertEquals(1, reason.visits.size)
+        assertEquals("2018-08-03", reason.visits.single().occurredOn)
+        assertEquals(false, reason.otherSources)
+    }
+
     companion object {
+        private const val CITY = "Frankfurt"
+        private const val COUNTRY_ISO = "DE"
+
         @JvmStatic
         @DynamicPropertySource
         fun registerDatabase(registry: DynamicPropertyRegistry) {
