@@ -8,11 +8,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **File & static-data guardrails:** Keep every product `.kt` file **`< 48 KB`** (`./gradlew -q verifyStaticDataPolicy` warns `> 52 KB`, fails `> 64 KB`); split into new feature `.kt` files rather than growing hot files. Zero datasets/i18n/polygons in `.kt` or Flyway `V*__.sql` ([STATIC_DATA_STORAGE.md](../architecture/STATIC_DATA_STORAGE.md)): use `Utf8Properties.parseStrict` for `.properties` (update all 7 UI locales `en,pl,de,es,fr,it,pt` atomically under logical section anchors, not all at EOF; never branch on `language == "pl"`), `.tsv`/`.json` (`< 512 KB`) in `backend/src/main/resources/catalogue/`, binary/vectors in `composeResources`, and reproducible scripts for large open datasets. Do not modify [libs.versions.toml](../../gradle/libs.versions.toml) or add npm/JS toolchains without owner approval.
 - **Epistemic & `O(U)` footprint laws:** Separate primary facts (`A`), read-time derived projections (`B`, never materialized as synthetic `visit_episode` rows, `RV-01`), zero-authority staging/inbox proposals (`C`), user confirmations/overrides (`D`), and honest unknowns (`E`, never fabricate `12:00` times, `"XX000"` flight numbers, or unvetted visitor counts). Never load full `geo_entity` / `geo_entity_relationship` graphs into memory—query only the user's `U` touched `geo_entity_id`s + 1–2 hop ancestors in indexed SQL (`infrastructure/jdbc`), then apply pure `:shared` policy. Keep `geo_entity.entity_type` fixed at `('TERRITORIAL_UNIT','CITY','ATTRACTION','AIRPORT','TRANSPORT_HUB')`.
 - **Reversible soft-delete & verification:** Deletions set `activity.status = 'SOFT_DELETED', deleted_at = now()` (never hard-delete child trip/stop/GPS rows except on `DELETE /api/v1/account`); every active query filters `a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'`. Lock timed intervals via `UserTimelineLock` + `TimelineValidator`. Test migrations/SQL/CORS preflight on Testcontainers PostGIS; before pushing run `scripts/check-changed.sh` (plus `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` for UI changes).
+- **Visible-or-ticketed rule (mandatory review gate):** every ticket that adds backend/shared behaviour must either ship the Compose UI to exercise it or name an existing open ticket that does; if none exists, the author adds follow-up UI tickets (with priority/`Depends:`) in the same PR. A PR whose `## What you can try` says "not visible yet" without a real TV-xxx is a bug and must not be merged.
 
 ## Recommended first five implementation slices
 1. **Slice 1 (`TV-201, TV-202, TV-206`):** `UiText` headroom, non-destructive soft-delete across all services, and `pg_trgm` million-row search scaling.
 2. **Slice 2 (`TV-203, TV-204, TV-205`):** UK/ISO-Expanded airport constituent links, shared `RarityTier` + `TP` weights, and backend JDBC repository extraction.
-3. **Slice 3 (`TV-210..TV-214`):** `O(U)` `UserFootprintEngine` (`WITHIN_CITY_BOUNDARY` city derivation, multi-source yearly countries, mixed-entity collections, 30-day Trash/Restore).
+3. **Slice 3 (`TV-210..TV-214`):** `O(U)` `UserFootprintEngine` (`WITHIN_CITY_BOUNDARY` city derivation, multi-source yearly countries, mixed-entity collections, 30-day Trash/Restore API) plus its hands-on UI (`TV-216, TV-217`).
 4. **Slice 4 (`TV-220..TV-225`):** Airport Collector 2.0 (`150 km` hub cap + `+1` extremity + `VAULTED` historic + dated IATA cutovers + graduated states) & `AircraftRarity` fleet.
 5. **Slice 5 (`TV-230..TV-235` -> `TV-250..TV-252`):** `#/explore` Omni-Search & World Sets (Capitals, scripted ~1,200 UNESCO, 1-tap check-in) + `DATE_ONLY` flights & auto-detecting CSV imports.
 
@@ -91,6 +92,18 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Touch:** `VisitController.kt`, `VisitEpisodeService.kt`, new `ActivityTrashController.kt`.
 - **Spec:** Add `PATCH /api/v1/visits/{id}` (precision incl. `UNKNOWN`, dates, transboundary countries, notes with `row_version`), `DELETE /api/v1/visits/{id}` (soft-delete `activity`), `GET /api/v1/activities/trash`, and `POST /api/v1/activities/{id}/restore` (re-checking `TimelineValidator` under `UserTimelineLock`). Test CORS preflight.
 - **Verify:** `scripts/check.sh backend '*Visit*'`
+
+### TV-216 - Visit edit and delete UI on the visit timeline (client API + edit sheet)
+**PLANNED** · Sonnet · S · Depends: TV-214
+- **Touch:** `composeApp/.../TravelDataApi.kt` (PATCH/DELETE visit client), new `VisitEditSheet.kt`, existing visit/timeline list item, `UiText` section anchors in all 7 locales.
+- **Spec:** Make TV-214 usable by hand: an *Edit* and *Delete* action on each visit in the visit timeline. Edit sheet covers date precision (incl. *Not sure when*), dates, notes and the optional country side for transboundary sights; stale `row_version` shows a reload prompt. Delete shows an *Undo* snackbar that calls restore. Never fabricate dates for `UNKNOWN`.
+- **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-217 - Trash page with 30-day Restore (#/trash)
+**PLANNED** · Sonnet · S · Depends: TV-214, TV-216
+- **Touch:** new `ActivityTrashPage.kt`, `TravelDataApi.kt` (trash list/restore), navigation entry in Settings/Profile, `UiText` anchors in 7 locales.
+- **Spec:** A *Trash* page listing deleted visits (and other activity types as they gain delete) with deleted date, days left, and *Restore*; show the server's overlap/stay-group conflict message when restore is refused. Empty state explains the 30-day window.
+- **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-215 - Universal first-time discovery (star) badges on Flights and Visits
 **PLANNED** · Haiku/Flash · S · Depends: TV-212

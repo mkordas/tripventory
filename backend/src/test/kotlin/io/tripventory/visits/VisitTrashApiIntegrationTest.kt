@@ -1,0 +1,151 @@
+package io.tripventory.visits
+
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import tools.jackson.databind.ObjectMapper
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.util.UUID
+
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+class VisitTrashApiIntegrationTest {
+    @LocalServerPort
+    private var port: Int = 0
+
+    @Autowired
+    private lateinit var jdbc: JdbcTemplate
+
+    private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+    private val mapper = ObjectMapper()
+    private val demoUser = UUID.fromString("11111111-1111-4111-8111-111111111111")
+
+    @BeforeEach
+    fun clean() {
+        jdbc.update("DELETE FROM activity_relation WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", demoUser)
+    }
+
+    private fun cityId() = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' ORDER BY canonical_name LIMIT 1", UUID::class.java)
+
+    private fun call(method: String, path: String, body: String? = null): HttpResponse<String> = client.send(
+        HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path")).timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
+        HttpResponse.BodyHandlers.ofString()
+    )
+
+    private fun createVisit(): tools.jackson.databind.JsonNode {
+        val created = call("POST", "/api/v1/visits", """{"geoEntityId":"${cityId()}","precision":"EXACT_DAY","startsOn":"2025-05-01","endsOn":"2025-05-01"}""")
+        assertEquals(201, created.statusCode(), created.body())
+        return mapper.readTree(created.body())
+    }
+
+    @Test
+    fun `visit can be edited with row version then soft-deleted listed in trash and restored`() {
+        val visit = createVisit()
+        val id = visit["id"].asText()
+        val activityId = visit["activityId"].asText()
+
+        val edited = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${visit["rowVersion"].asLong()},"precision":"MONTH","startsOn":"2025-05-01","endsOn":"2025-05-31","notes":"great"}""")
+        assertEquals(200, edited.statusCode(), edited.body())
+        assertEquals("MONTH", mapper.readTree(edited.body())["precision"].asText())
+
+        val stale = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${visit["rowVersion"].asLong()},"precision":"UNKNOWN"}""")
+        assertEquals(409, stale.statusCode())
+        val unknown = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${mapper.readTree(edited.body())["rowVersion"].asLong()},"precision":"UNKNOWN"}""")
+        assertEquals(200, unknown.statusCode(), unknown.body())
+        assertEquals("great", mapper.readTree(unknown.body())["notes"].asText())
+
+        assertEquals(204, call("DELETE", "/api/v1/visits/$id").statusCode())
+        assertEquals(404, call("DELETE", "/api/v1/visits/$id").statusCode())
+        assertEquals(0, mapper.readTree(call("GET", "/api/v1/visits").body()).size())
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE id = ?::uuid", Int::class.java, id), "rows are preserved")
+
+        val trash = mapper.readTree(call("GET", "/api/v1/activities/trash").body())
+        assertEquals(1, trash.size())
+        assertEquals(activityId, trash[0]["activityId"].asText())
+        assertEquals("VISIT", trash[0]["activityType"].asText())
+
+        assertEquals(200, call("POST", "/api/v1/activities/$activityId/restore").statusCode())
+        assertEquals(1, mapper.readTree(call("GET", "/api/v1/visits").body()).size())
+        assertEquals(0, mapper.readTree(call("GET", "/api/v1/activities/trash").body()).size())
+        assertEquals(404, call("POST", "/api/v1/activities/$activityId/restore").statusCode())
+    }
+
+    @Test
+    fun `country side must be a real ancestor of the visited place and at most one`() {
+        val visit = createVisit()
+        val id = visit["id"].asText()
+        val unrelated = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'TERRITORIAL_UNIT' ORDER BY canonical_name LIMIT 1", UUID::class.java)
+        val isAncestor = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM geo_entity_relationship WHERE parent_geo_entity_id = ? AND child_geo_entity_id = ?)", Boolean::class.java, unrelated, cityId())
+        if (isAncestor != true) {
+            val rejected = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${visit["rowVersion"].asLong()},"precision":"UNKNOWN","countryGeoEntityIds":["$unrelated"]}""")
+            assertEquals(400, rejected.statusCode(), rejected.body())
+        }
+        val tooMany = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${visit["rowVersion"].asLong()},"precision":"UNKNOWN","countryGeoEntityIds":["$unrelated","${UUID.randomUUID()}"]}""")
+        assertEquals(400, tooMany.statusCode(), tooMany.body())
+    }
+
+    @Test
+    fun `trash only holds the last 30 days and restore refuses expired items`() {
+        val visit = createVisit()
+        val activityId = visit["activityId"].asText()
+        assertEquals(204, call("DELETE", "/api/v1/visits/${visit["id"].asText()}").statusCode())
+        jdbc.update("UPDATE activity SET deleted_at = now() - interval '31 days' WHERE id = ?::uuid", activityId)
+        assertEquals(0, mapper.readTree(call("GET", "/api/v1/activities/trash").body()).size())
+        assertEquals(404, call("POST", "/api/v1/activities/$activityId/restore").statusCode())
+    }
+
+    @Test
+    fun `restore of a timed activity is rejected when it now overlaps a live activity`() {
+        val a = UUID.randomUUID()
+        val b = UUID.randomUUID()
+        jdbc.update("INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at) VALUES (?, ?, 'OTHER_TRANSPORT', 'COMPLETED', '2025-01-01T10:00Z', '2025-01-01T12:00Z')", a, demoUser)
+        jdbc.update("INSERT INTO activity(id, user_id, activity_type, status, deleted_at, status_before_delete, occupied_start_at, occupied_end_at) VALUES (?, ?, 'OTHER_TRANSPORT', 'SOFT_DELETED', now(), 'COMPLETED', '2025-01-01T11:00Z', '2025-01-01T13:00Z')", b, demoUser)
+        assertEquals(409, call("POST", "/api/v1/activities/$b/restore").statusCode())
+        jdbc.update("INSERT INTO activity_relation(id, user_id, activity_id, related_activity_id, relation_type) VALUES (?, ?, ?, ?, 'EXPLICITLY_RELATED')", UUID.randomUUID(), demoUser, a, b)
+        assertEquals(200, call("POST", "/api/v1/activities/$b/restore").statusCode())
+    }
+
+    @Test
+    fun `CORS preflight allows PATCH and DELETE for the local web origin`() {
+        for (method in listOf("PATCH", "DELETE")) {
+            val response = client.send(
+                HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/visits/${UUID.randomUUID()}")).method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                    .header("Origin", "http://127.0.0.1:8080").header("Access-Control-Request-Method", method)
+                    .header("Access-Control-Request-Headers", "content-type").build(),
+                HttpResponse.BodyHandlers.ofString()
+            )
+            assertEquals(200, response.statusCode())
+            assertTrue(response.headers().firstValue("Access-Control-Allow-Methods").orElse("").contains(method))
+        }
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun databaseProperties(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}

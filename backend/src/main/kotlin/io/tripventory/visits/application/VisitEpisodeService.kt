@@ -24,6 +24,17 @@ data class CreateVisitCommand(
     val source: VisitSource = VisitSource.MANUAL_USER
 )
 
+data class UpdateVisitCommand(
+    val rowVersion: Long,
+    val precision: VisitDatePrecision,
+    val startsOn: LocalDate? = null,
+    val endsOn: LocalDate? = null,
+    /** null = keep the current notes, blank = clear them. */
+    val notes: String? = null,
+    /** null = keep the current country-side selection, empty = clear it. */
+    val countryGeoEntityIds: List<UUID>? = null
+)
+
 @Service
 class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLock: io.tripventory.common.UserTimelineLock) {
     @Transactional
@@ -42,9 +53,19 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
             jdbc.query(
                 """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
                           parent_episode_id, source, notes, row_version
-                     FROM visit_episode WHERE user_id = ? AND geo_entity_id = ? AND stay_group_id = ?""".trimIndent(),
+                     FROM visit_episode WHERE user_id = ? AND geo_entity_id = ? AND stay_group_id = ?
+                      AND EXISTS (SELECT 1 FROM activity a WHERE a.id = visit_episode.activity_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')""".trimIndent(),
                 { rs, _ -> mapEpisode(rs) }, userId, command.geoEntityId, stayGroup
             ).firstOrNull()
+        }
+        if (existing == null) command.stayGroupId?.let { stayGroup ->
+            val inTrash = jdbc.queryForObject(
+                """SELECT EXISTS(SELECT 1 FROM visit_episode v JOIN activity a ON a.id = v.activity_id
+                                  WHERE v.user_id = ? AND v.geo_entity_id = ? AND v.stay_group_id = ?
+                                    AND (a.deleted_at IS NOT NULL OR a.status = 'SOFT_DELETED'))""".trimIndent(),
+                Boolean::class.java, userId, command.geoEntityId, stayGroup
+            ) ?: false
+            if (inTrash) throw ConflictException("A deleted visit already uses this stay. Restore it from Trash instead of adding it again.")
         }
         val parentId = command.parentEpisodeId?.also { validateParent(userId, it, command.geoEntityId, command.stayGroupId) }
         if (existing != null) {
@@ -80,6 +101,65 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
 
         // Parent city/country visits are read-time projections (RV-01); no synthetic episode is written here.
         return findOne(userId, id)
+    }
+
+    @Transactional
+    fun update(userId: UUID, id: UUID, command: UpdateVisitCommand): VisitEpisode {
+        val (start, end) = VisitDateRange.normalize(command.precision, command.startsOn, command.endsOn)
+        require(command.notes == null || command.notes.length <= 2000) { "Visit notes are too long" }
+        timelineLock.lockIfExists(userId)
+        val current = findOne(userId, id)
+        if (current.rowVersion != command.rowVersion) {
+            throw ConflictException("This visit was changed elsewhere. Reload it and try again.")
+        }
+        val nextNotes = when {
+            command.notes == null -> current.notes
+            command.notes.isBlank() -> null
+            else -> command.notes
+        }
+        jdbc.update(
+            """UPDATE visit_episode SET date_precision = ?, starts_on = ?, ends_on = ?, notes = ?,
+                      row_version = row_version + 1, updated_at = now()
+                 WHERE id = ? AND user_id = ?""".trimIndent(),
+            command.precision.name, start, end, nextNotes, id, userId
+        )
+        command.countryGeoEntityIds?.let { replaceCountryScope(id, current.geoEntityId, it.distinct()) }
+        return findOne(userId, id)
+    }
+
+    /** Soft-deletes the visit (OD-08): the episode, its country scope and children stay in place for Trash/Restore. */
+    @Transactional
+    fun softDelete(userId: UUID, id: UUID) {
+        timelineLock.lockIfExists(userId)
+        val visit = findOne(userId, id)
+        jdbc.update(
+            """UPDATE activity SET status_before_delete = status, status = 'SOFT_DELETED', deleted_at = now(),
+                      updated_at = now(), row_version = row_version + 1
+                 WHERE id = ? AND user_id = ?""".trimIndent(),
+            visit.activityId, userId
+        )
+    }
+
+    /** At most one explicit country side per visit, and it must be a real canonical ancestor country of the visited place. */
+    private fun replaceCountryScope(visitId: UUID, visitedEntityId: UUID, countryIds: List<UUID>) {
+        require(countryIds.size <= 1) { "Select at most one country side for a visit" }
+        for (countryId in countryIds) {
+            val isCountrySide = jdbc.queryForObject(
+                """WITH RECURSIVE ancestors(id, depth) AS (
+                       SELECT parent_geo_entity_id, 1 FROM geo_entity_relationship WHERE child_geo_entity_id = ?
+                       UNION
+                       SELECT r.parent_geo_entity_id, a.depth + 1 FROM geo_entity_relationship r
+                         JOIN ancestors a ON r.child_geo_entity_id = a.id WHERE a.depth < 4)
+                   SELECT EXISTS(SELECT 1 FROM ancestors a JOIN geo_entity e ON e.id = a.id
+                                  WHERE a.id = ? AND e.entity_type = 'TERRITORIAL_UNIT')""".trimIndent(),
+                Boolean::class.java, visitedEntityId, countryId
+            ) ?: false
+            if (!isCountrySide) throw IllegalArgumentException("That country is not a country side of the visited place")
+        }
+        jdbc.update("DELETE FROM visit_episode_country_scope WHERE visit_episode_id = ?", visitId)
+        for (countryId in countryIds) {
+            jdbc.update("INSERT INTO visit_episode_country_scope(visit_episode_id, country_geo_entity_id) VALUES (?, ?)", visitId, countryId)
+        }
     }
 
     @Transactional(readOnly = true)
