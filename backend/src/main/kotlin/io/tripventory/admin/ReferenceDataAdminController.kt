@@ -27,6 +27,10 @@ class ReferenceDataAdminController(
     @PostMapping("/airports/ourairports")
     fun importAirports(@Valid @RequestBody request: AirportReferenceImportRequest) = airports.import(request.csvText)
 
+    /** Applies OurAirports `runways.csv` to already imported airports; returns the number of airports changed. */
+    @PostMapping("/airports/ourairports/runways")
+    fun importRunways(@Valid @RequestBody request: AirportReferenceImportRequest) = mapOf("updatedAirports" to airports.importRunways(request.csvText))
+
     @PostMapping("/relationships")
     @Transactional
     fun addRelationship(@Valid @RequestBody request: GeoEntityRelationshipRequest) {
