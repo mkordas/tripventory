@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Validate the curated World Sets coordinate-provenance sidecar.
+
+Default mode validates coverage, coordinate snapshots, memberships and metadata shape.
+Use --require-verified for a release gate; it intentionally fails while any record remains
+UNVERIFIED. No network calls are made.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import re
+import sys
+from datetime import date
+from pathlib import Path, PurePosixPath
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "backend/src/main/resources/catalogue/sets/manifest.json"
+SIDECAR = ROOT / "scripts/data/coordinate-provenance.json"
+ALLOWED_ROLES = {
+    "SUMMIT", "ENTRANCE", "VIEWPOINT", "ACCESS_POINT", "FEATURE_POINT",
+    "REPRESENTATIVE_POINT", "OFFICIAL_SITE_POINT", "CASCADE_POINT",
+    "LABEL_POINT", "UNREVIEWED",
+}
+ALLOWED_DERIVATIONS = {
+    "DIRECT_SOURCE_POINT", "POINT_ON_SURFACE", "OFFICIAL_VISITOR_POINT",
+    "MANUAL_REVIEWED_ADJUSTMENT",
+}
+
+
+def fail(errors: list[str], message: str) -> None:
+    errors.append(message)
+
+
+def valid_iso_date(value: object) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", value):
+        return False
+    try:
+        date.fromisoformat(value)
+        return True
+    except ValueError:
+        return False
+
+
+def valid_coordinate_pair(latitude: object, longitude: object) -> bool:
+    try:
+        lat = float(latitude)
+        lon = float(longitude)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180
+
+
+def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dict[str, set[str]]]:
+    try:
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(errors, f"Cannot read catalogue manifest: {exc}")
+        return {}, {}
+
+    records: dict[str, dict[str, object]] = {}
+    memberships: dict[str, set[str]] = {}
+    for item in manifest.get("sets", []):
+        collection_code = item.get("code")
+        relative = PurePosixPath(str(item.get("file", "")))
+        if relative.is_absolute() or ".." in relative.parts or not relative.parts or relative.parts[0] != "sets":
+            fail(errors, f"Unsafe or invalid set path for {collection_code!r}: {relative}")
+            continue
+        path = ROOT / "backend/src/main/resources/catalogue" / Path(*relative.parts)
+        try:
+            with path.open(encoding="utf-8", newline="") as stream:
+                reader = csv.DictReader(stream, delimiter="\t")
+                required = {"slug", "latitude", "longitude"}
+                if not required.issubset(set(reader.fieldnames or [])):
+                    fail(errors, f"{path}: missing required TSV columns {sorted(required)}")
+                    continue
+                seen_in_set: set[str] = set()
+                for row in reader:
+                    slug = row["slug"]
+                    if not slug:
+                        fail(errors, f"{path}: empty slug")
+                        continue
+                    if slug in seen_in_set:
+                        fail(errors, f"{path}: duplicate slug {slug}")
+                        continue
+                    seen_in_set.add(slug)
+                    lat, lon = row["latitude"], row["longitude"]
+                    if not valid_coordinate_pair(lat, lon):
+                        fail(errors, f"{path}: invalid coordinate pair for {slug}: {lat}, {lon}")
+                        continue
+                    current = {"latitude": lat, "longitude": lon}
+                    prior = records.get(slug)
+                    if prior and prior != current:
+                        fail(errors, f"{slug}: coordinate values differ between World Sets")
+                    else:
+                        records[slug] = current
+                    memberships.setdefault(slug, set()).add(path.name)
+        except OSError as exc:
+            fail(errors, f"Cannot read {path}: {exc}")
+    return records, memberships
+
+
+def validate_source(slug: str, verification: dict[str, object], errors: list[str]) -> None:
+    source = verification.get("source")
+    if not isinstance(source, dict):
+        fail(errors, f"{slug}: VERIFIED record must contain a source object")
+        return
+    for field in ("system", "featureId", "url", "crs", "retrievedAt", "derivation"):
+        if not isinstance(source.get(field), str) or not source[field].strip():
+            fail(errors, f"{slug}: VERIFIED source is missing non-empty {field}")
+    parsed = urlparse(str(source.get("url", "")))
+    if parsed.scheme != "https" or not parsed.netloc:
+        fail(errors, f"{slug}: source.url must be an absolute HTTPS URL")
+    if not valid_iso_date(source.get("retrievedAt")):
+        fail(errors, f"{slug}: source.retrievedAt must be YYYY-MM-DD")
+    if source.get("derivation") not in ALLOWED_DERIVATIONS:
+        fail(errors, f"{slug}: unsupported source.derivation {source.get('derivation')!r}")
+    source_coordinates = source.get("coordinates")
+    if source_coordinates is not None:
+        if not isinstance(source_coordinates, dict) or not valid_coordinate_pair(
+            source_coordinates.get("latitude"), source_coordinates.get("longitude")
+        ):
+            fail(errors, f"{slug}: source.coordinates must be a valid latitude/longitude pair")
+    precision = source.get("precisionMeters")
+    if precision is not None:
+        try:
+            number = float(precision)
+            if not math.isfinite(number) or number <= 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            fail(errors, f"{slug}: source.precisionMeters must be a positive finite number")
+
+
+def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int, int]:
+    global ROOT, MANIFEST, SIDECAR
+    ROOT = root
+    MANIFEST = ROOT / "backend/src/main/resources/catalogue/sets/manifest.json"
+    SIDECAR = ROOT / "scripts/data/coordinate-provenance.json"
+    errors: list[str] = []
+    catalogue, memberships = load_catalogue(errors)
+    try:
+        sidecar = json.loads(SIDECAR.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(errors, f"Cannot read coordinate provenance sidecar: {exc}")
+        return errors, 0, len(catalogue)
+
+    if sidecar.get("schemaVersion") != 1:
+        fail(errors, "coordinate-provenance.json must declare schemaVersion=1")
+    if sidecar.get("targetCrs") != "EPSG:4326":
+        fail(errors, "coordinate-provenance.json targetCrs must be EPSG:4326 (PostGIS storage SRID)")
+    side_records = sidecar.get("records")
+    if not isinstance(side_records, dict):
+        fail(errors, "coordinate-provenance.json must contain a records object")
+        return errors, 0, len(catalogue)
+
+    missing = sorted(set(catalogue) - set(side_records))
+    stale = sorted(set(side_records) - set(catalogue))
+    if missing:
+        fail(errors, f"Sidecar is missing {len(missing)} catalogue slugs: {', '.join(missing[:12])}")
+    if stale:
+        fail(errors, f"Sidecar has {len(stale)} unknown slugs: {', '.join(stale[:12])}")
+
+    verified = 0
+    unverified = 0
+    for slug in sorted(set(catalogue) & set(side_records)):
+        entry = side_records[slug]
+        if not isinstance(entry, dict):
+            fail(errors, f"{slug}: sidecar entry must be an object")
+            continue
+        coords = entry.get("coordinates")
+        if not isinstance(coords, dict):
+            fail(errors, f"{slug}: missing coordinate snapshot")
+        elif coords != catalogue[slug]:
+            fail(errors, f"{slug}: coordinate snapshot is stale; update the review record after checking the new point")
+        actual_memberships = sorted(memberships[slug])
+        declared_memberships = entry.get("sets")
+        if not isinstance(declared_memberships, list) or sorted(declared_memberships) != actual_memberships:
+            fail(errors, f"{slug}: set membership snapshot does not match the TSV catalogue")
+
+        verification = entry.get("verification")
+        if not isinstance(verification, dict):
+            fail(errors, f"{slug}: missing verification object")
+            continue
+        status = verification.get("status")
+        role = verification.get("pointRole")
+        if role not in ALLOWED_ROLES:
+            fail(errors, f"{slug}: invalid pointRole {role!r}")
+        if status == "UNVERIFIED":
+            unverified += 1
+            if role != "UNREVIEWED":
+                fail(errors, f"{slug}: UNVERIFIED record must use pointRole UNREVIEWED")
+            if verification.get("source") is not None or verification.get("verifiedAt") is not None or verification.get("reviewedBy") is not None:
+                fail(errors, f"{slug}: UNVERIFIED record cannot claim source/reviewer/verification date")
+            if not isinstance(verification.get("reviewNote"), str) or not verification["reviewNote"].strip():
+                fail(errors, f"{slug}: UNVERIFIED record needs a reviewNote explaining the gap")
+        elif status == "VERIFIED":
+            verified += 1
+            if role == "UNREVIEWED":
+                fail(errors, f"{slug}: VERIFIED record must declare a reviewed pointRole")
+            validate_source(slug, verification, errors)
+            if not valid_iso_date(verification.get("verifiedAt")):
+                fail(errors, f"{slug}: VERIFIED record needs verifiedAt (YYYY-MM-DD)")
+            if not isinstance(verification.get("reviewedBy"), str) or not verification["reviewedBy"].strip():
+                fail(errors, f"{slug}: VERIFIED record needs reviewedBy")
+            if not isinstance(verification.get("reviewNote"), str) or not verification["reviewNote"].strip():
+                fail(errors, f"{slug}: VERIFIED record needs a reviewNote")
+        else:
+            fail(errors, f"{slug}: status must be VERIFIED or UNVERIFIED, got {status!r}")
+
+    if require_verified and unverified:
+        fail(errors, f"Release gate: {unverified} coordinate records are still UNVERIFIED")
+    return errors, verified, unverified
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--require-verified", action="store_true",
+                        help="fail unless every catalogue coordinate has a complete VERIFIED source record")
+    args = parser.parse_args()
+    errors, verified, unverified = validate(ROOT, args.require_verified)
+    total = verified + unverified
+    print(f"Coordinate provenance: {verified} VERIFIED, {unverified} UNVERIFIED, {total} tracked")
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+    if unverified:
+        print("WARNING: values are structurally tracked, but upstream provenance is not fully verified.")
+    else:
+        print("OK: every coordinate has a complete source and review record.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
