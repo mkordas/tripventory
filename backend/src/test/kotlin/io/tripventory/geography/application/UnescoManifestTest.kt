@@ -107,6 +107,34 @@ class UnescoManifestTest {
     }
 
     @Test
+    fun localizedNamesDoNotRegressKnownTranslationCorrections() {
+        val polish = properties("catalogue/sets/unesco-i18n/pl.properties")
+        val german = properties("catalogue/sets/unesco-i18n/de.properties")
+        val spanish = properties("catalogue/sets/unesco-i18n/es.properties")
+        val french = properties("catalogue/sets/unesco-i18n/fr.properties")
+        val italian = properties("catalogue/sets/unesco-i18n/it.properties")
+
+        assertEquals("Dolna Dolina Omo", polish["unesco.17.name"])
+        assertEquals("Skalne kościoły w Lalibeli", polish["unesco.18.name"])
+        assertEquals("Narodowy Rezerwat Ptaków Djoudj", polish["unesco.25.name"])
+        assertEquals("Unteres Omo-Tal", german["unesco.17.name"])
+        assertEquals("Bassa valle dell’Omo", italian["unesco.17.name"])
+        assertEquals("Centro histórico de Cracovia", spanish["unesco.29.name"])
+        assertEquals("Minas reales de sal de Wieliczka y Bochnia", spanish["unesco.32.name"])
+        assertEquals(
+            "Auschwitz-Birkenau. Camp allemand nazi de concentration et d'extermination (1940-1945)",
+            french["unesco.31.name"]
+        )
+    }
+
+    @Test
+    fun officialLocalizedSourcesAndCuratedCorrectionsAreRecorded() {
+        assertTrue(sourceMetadata["translation_sources"]?.contains("UNESCO DataHub") == true)
+        assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
+        assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
+    }
+
+    @Test
     fun componentsReferenceKnownPropertiesAndMatchTheirCounts() {
         val refs = sites.associate { it[0] to it[6].toInt() }
         componentRows.forEach { row ->
