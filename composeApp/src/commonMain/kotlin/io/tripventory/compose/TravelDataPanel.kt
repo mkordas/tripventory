@@ -65,6 +65,7 @@ fun TravelDataPanel(
     onOpenFlights: (() -> Unit)? = null,
     onOpenFlight: ((String) -> Unit)? = null,
     flightApi: FlightApi? = null,
+    airports: Map<String, io.tripventory.shared.api.AirportSnapshotEntryDto> = emptyMap(),
     onFlightChanged: (() -> Unit)? = null,
     /** Address of the shown section (`countries`, `visits`, `collections`, `import`); null means the first. */
     section: String? = null,
@@ -131,6 +132,7 @@ fun TravelDataPanel(
                                 api = api,
                                 accountNamespace = accountNamespace,
                                 flightApi = flightApi,
+                                airports = airports,
                                 onOpenFlight = onOpenFlight,
                                 onFlightChanged = onFlightChanged
                             )

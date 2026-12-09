@@ -20,14 +20,18 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.fillCompose("CSV content", csv)
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Preview CSV")).clickCompose()
-        page.getByText("Row 2 · AB777 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("#2 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("AB777", Page.GetByTextOptions().setExact(true)).waitFor()
         page.selectPlacesTab("Visits")
         page.fillCompose("Search a city, attraction or place", "Paris")
         page.selectPlacesTab("Import")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-csv-input")).hasText(csv.trim())
-        page.getByText("Row 2 · AB777 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("#2 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Import 1 reviewed row(s)")).clickCompose()
+        page.getByText("Flight data check", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Close")).clickCompose()
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
         page.selectPlacesTab("Collections")

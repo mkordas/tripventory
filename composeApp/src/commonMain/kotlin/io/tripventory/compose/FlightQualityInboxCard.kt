@@ -20,19 +20,19 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -52,19 +52,129 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightQualityInboxResponseDto
 import io.tripventory.shared.api.FlightQualityIssueDto
+import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.EvaluatedFlightQualityIssue
 import io.tripventory.shared.domain.FlightQualityIssueStatus
 import io.tripventory.shared.domain.FlightQualityRuleId
-import io.tripventory.shared.domain.FlightQualitySeverity
+import io.tripventory.shared.offline.airports.AirportRarity
 import kotlinx.coroutines.launch
 
-/** Compact banner shown during CSV import when open quality issues await review (TV-040). */
+/**
+ * Returns the rarer [CountryRarity] tier of a flight's endpoints only when at least one airport is
+ * [AirportRarity.UNCOMMON] or rarer; common/unknown airports return null so rarity colors and glow
+ * stay reserved exclusively for genuinely rare/mythic destinations.
+ */
+internal fun rarestFlightRarityTier(
+    origin: AirportSnapshotEntryDto?,
+    destination: AirportSnapshotEntryDto?
+): CountryRarity? {
+    val best = listOfNotNull(origin?.let(AirportRarity::of), destination?.let(AirportRarity::of))
+        .minByOrNull { it.ordinal }
+    return best?.takeIf { it != AirportRarity.COMMON }?.tier()
+}
+
+/**
+ * Graphic representation of a flight matching the Flights page (`FlightListItem`), enhanced with
+ * airport rarity badges and authentic rarity card framing when importing uncommon..mythic airports.
+ */
+@Composable
+internal fun FlightRouteGraphicBlock(
+    flightNumber: String,
+    originIata: String,
+    destinationIata: String,
+    departureLocal: String?,
+    arrivalLocal: String?,
+    airports: Map<String, AirportSnapshotEntryDto>,
+    strings: UiStrings,
+    statusBadge: @Composable () -> Unit
+) {
+    val originAirport = airports[originIata]
+    val destinationAirport = airports[destinationIata]
+    val originCity = originAirport?.let { it.cityName?.takeIf(String::isNotBlank) ?: it.name }.orEmpty()
+    val destinationCity = destinationAirport?.let { it.cityName?.takeIf(String::isNotBlank) ?: it.name }.orEmpty()
+    val dateHeader = flightDateHeader(strings, departureLocal)
+    val depTime = timeOf(departureLocal)
+    val arrTime = timeOf(arrivalLocal)
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (dateHeader.isNotBlank()) {
+            Text(dateHeader, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(flightNumber, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            statusBadge()
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(originIata, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Row(Modifier.weight(1f).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
+                Icon(
+                    TripventoryIcons.Flight,
+                    contentDescription = null,
+                    modifier = Modifier.padding(horizontal = 4.dp).size(18.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
+            }
+            Text(destinationIata, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        }
+        if (originAirport != null || destinationAirport != null) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    AirportRarityBadge(originAirport)
+                }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    AirportRarityBadge(destinationAirport)
+                }
+            }
+        }
+        if (originCity.isNotBlank() || destinationCity.isNotBlank()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    originCity,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    destinationCity,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+        if (depTime.isNotBlank() || arrTime.isNotBlank()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(depTime, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(arrTime, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+/** Compact neutral banner shown during CSV import when open items await flight data check (TV-040). */
 @Composable
 fun FlightQualityCompactBanner(
     openCount: Int,
@@ -76,11 +186,10 @@ fun FlightQualityCompactBanner(
         enter = fadeIn(tween(220)) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
         exit = fadeOut(tween(180)) + shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow))
     ) {
-        val accent = MaterialTheme.colorScheme.primary
         Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.25.dp, accent.copy(alpha = 0.4f)),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("flight-csv-open-quality-inbox")
@@ -88,8 +197,7 @@ fun FlightQualityCompactBanner(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.1f), accent.copy(alpha = 0f))))
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -98,12 +206,12 @@ fun FlightQualityCompactBanner(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.14f))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
                 ) {
                     Icon(
                         imageVector = TripventoryIcons.Flight,
                         contentDescription = null,
-                        tint = accent,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(18.dp).rotate(45f)
                     )
                 }
@@ -128,7 +236,7 @@ fun FlightQualityCompactBanner(
     }
 }
 
-/** Compact, animated offline warning card shared with manual flight capture (TV-040). */
+/** Compact neutral offline warning card shared with manual flight capture (TV-040). */
 @Composable
 fun ManualFlightQualityWarningsBanner(
     warnings: List<EvaluatedFlightQualityIssue>,
@@ -139,28 +247,24 @@ fun ManualFlightQualityWarningsBanner(
         enter = fadeIn(tween(200)) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
         exit = fadeOut(tween(160)) + shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow))
     ) {
-        val accent = MaterialTheme.colorScheme.error
         Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.25.dp, accent.copy(alpha = 0.45f)),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
                 .fillMaxWidth()
                 .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
                 .testTag("manual-flight-quality-warnings")
         ) {
             Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.1f), accent.copy(alpha = 0f))))
-                    .padding(14.dp),
+                Modifier.fillMaxWidth().padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     strings.text(UiText.QUALITY_INBOX_MANUAL_WARNING_TITLE),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = accent
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 warnings.forEach { warning ->
                     Row(
@@ -173,10 +277,7 @@ fun ManualFlightQualityWarningsBanner(
                                 .padding(top = 6.dp)
                                 .size(7.dp)
                                 .clip(CircleShape)
-                                .background(
-                                    if (warning.severity == FlightQualitySeverity.HIGH) accent
-                                    else MaterialTheme.colorScheme.primary
-                                )
+                                .background(MaterialTheme.colorScheme.primary)
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(
@@ -198,13 +299,14 @@ fun ManualFlightQualityWarningsBanner(
     }
 }
 
-/** Modal popup opened during CSV import to review, confirm, or dismiss flight data quality issues (TV-040). */
+/** Modal popup opened during CSV import to review, confirm, or dismiss flight data check items (TV-040). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FlightQualityInboxDialog(
     api: FlightApi,
     refreshKey: Int,
     strings: UiStrings,
+    airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     onDismissDialog: () -> Unit,
     onOpenFlight: ((String) -> Unit)? = null,
     onFlightChanged: (() -> Unit)? = null,
@@ -247,272 +349,227 @@ fun FlightQualityInboxDialog(
         }
     }
 
-    AlertDialog(
-        onDismissRequest = onDismissDialog,
-        modifier = Modifier.testTag("flight-quality-inbox-dialog"),
-        title = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    // Wrap AlertDialog in DisableSelection so Texts inside the dialog layer do not register with App's outer SelectionContainer on Wasm.
+    DisableSelection {
+        AlertDialog(
+            onDismissRequest = onDismissDialog,
+            modifier = Modifier.testTag("flight-quality-inbox-dialog"),
+            title = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            strings.text(UiText.QUALITY_INBOX_TITLE),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            strings.text(UiText.QUALITY_INBOX_OPEN_COUNT, data.openCount),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (confirmableOpenIssues.size >= 2) {
+                        FilledTonalButton(
+                            onClick = {
+                                if (batchBusy || busyIssueId != null) return@FilledTonalButton
+                                batchBusy = true
+                                errorMessage = null
+                                scope.launch {
+                                    var appliedAny = false
+                                    for (issue in confirmableOpenIssues) {
+                                        runCatching { api.resolveFlightQualityIssue(issue.id, applyProposedCorrection = true) }
+                                            .onSuccess { appliedAny = true }
+                                            .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
+                                    }
+                                    if (appliedAny) {
+                                        notice = strings.text(UiText.QUALITY_INBOX_RESOLVED_NOTICE)
+                                        onFlightChanged?.invoke()
+                                    }
+                                    reload()
+                                    batchBusy = false
+                                }
+                            },
+                            enabled = !batchBusy && busyIssueId == null,
+                            modifier = Modifier.testTag("quality-inbox-confirm-all")
+                        ) {
+                            Text(strings.text(UiText.QUALITY_INBOX_CONFIRM_ALL, confirmableOpenIssues.size))
+                        }
+                    }
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 460.dp)
+                        .verticalScroll(rememberScrollState())
+                        .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Text(
-                        strings.text(UiText.QUALITY_INBOX_TITLE),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        strings.text(UiText.QUALITY_INBOX_OPEN_COUNT, data.openCount),
+                        strings.text(UiText.QUALITY_INBOX_SUBTITLE),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-                if (confirmableOpenIssues.size >= 2) {
-                    FilledTonalButton(
-                        onClick = {
-                            if (batchBusy || busyIssueId != null) return@FilledTonalButton
-                            batchBusy = true
-                            errorMessage = null
-                            scope.launch {
-                                var appliedAny = false
-                                for (issue in confirmableOpenIssues) {
-                                    runCatching { api.resolveFlightQualityIssue(issue.id, applyProposedCorrection = true) }
-                                        .onSuccess { appliedAny = true }
-                                        .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
-                                }
-                                if (appliedAny) {
-                                    notice = strings.text(UiText.QUALITY_INBOX_RESOLVED_NOTICE)
-                                    onFlightChanged?.invoke()
-                                }
-                                reload()
-                                batchBusy = false
-                            }
-                        },
-                        enabled = !batchBusy && busyIssueId == null,
-                        modifier = Modifier.testTag("quality-inbox-confirm-all")
-                    ) {
-                        Text(strings.text(UiText.QUALITY_INBOX_CONFIRM_ALL, confirmableOpenIssues.size))
+
+                    AnimatedVisibility(visible = batchBusy) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
-                }
-            }
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 460.dp)
-                    .verticalScroll(rememberScrollState())
-                    .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    strings.text(UiText.QUALITY_INBOX_SUBTITLE),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
 
-                AnimatedVisibility(visible = batchBusy) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                }
-
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = statusFilter == FlightQualityIssueStatus.OPEN.name,
-                        onClick = { statusFilter = FlightQualityIssueStatus.OPEN.name; notice = null },
-                        label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_OPEN, data.openCount)) },
-                        modifier = Modifier.testTag("quality-inbox-status-open")
-                    )
-                    FilterChip(
-                        selected = statusFilter == FlightQualityIssueStatus.RESOLVED.name,
-                        onClick = { statusFilter = FlightQualityIssueStatus.RESOLVED.name; notice = null },
-                        label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_RESOLVED, data.resolvedCount)) },
-                        modifier = Modifier.testTag("quality-inbox-status-resolved")
-                    )
-                    FilterChip(
-                        selected = statusFilter == FlightQualityIssueStatus.DISMISSED.name,
-                        onClick = { statusFilter = FlightQualityIssueStatus.DISMISSED.name; notice = null },
-                        label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_DISMISSED, data.dismissedCount)) },
-                        modifier = Modifier.testTag("quality-inbox-status-dismissed")
-                    )
-                }
-
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = ruleFilter == null,
-                        onClick = { ruleFilter = null },
-                        label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_ALL_RULES)) }
-                    )
-                    FlightQualityRuleId.entries.forEach { rule ->
-                        val count = data.countsByRule[rule.name] ?: 0
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(
-                            selected = ruleFilter == rule.name,
-                            onClick = { ruleFilter = if (ruleFilter == rule.name) null else rule.name },
-                            label = { Text("${FlightQualityInboxLogic.localizedRuleLabel(strings, rule.name)} ($count)") }
+                            selected = statusFilter == FlightQualityIssueStatus.OPEN.name,
+                            onClick = { statusFilter = FlightQualityIssueStatus.OPEN.name; notice = null },
+                            label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_OPEN, data.openCount)) },
+                            modifier = Modifier.testTag("quality-inbox-status-open")
+                        )
+                        FilterChip(
+                            selected = statusFilter == FlightQualityIssueStatus.RESOLVED.name,
+                            onClick = { statusFilter = FlightQualityIssueStatus.RESOLVED.name; notice = null },
+                            label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_RESOLVED, data.resolvedCount)) },
+                            modifier = Modifier.testTag("quality-inbox-status-resolved")
+                        )
+                        FilterChip(
+                            selected = statusFilter == FlightQualityIssueStatus.DISMISSED.name,
+                            onClick = { statusFilter = FlightQualityIssueStatus.DISMISSED.name; notice = null },
+                            label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_DISMISSED, data.dismissedCount)) },
+                            modifier = Modifier.testTag("quality-inbox-status-dismissed")
                         )
                     }
-                }
 
-                AnimatedVisibility(
-                    visible = notice != null,
-                    enter = fadeIn(tween(180)) + expandVertically(),
-                    exit = fadeOut(tween(150)) + shrinkVertically()
-                ) {
-                    notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
-                }
-                AnimatedVisibility(
-                    visible = errorMessage != null,
-                    enter = fadeIn(tween(180)) + expandVertically(),
-                    exit = fadeOut(tween(150)) + shrinkVertically()
-                ) {
-                    errorMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                }
-
-                AnimatedContent(
-                    targetState = data.issues.isEmpty(),
-                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
-                    label = "quality-inbox-body"
-                ) { isEmpty ->
-                    if (isEmpty) {
-                        val okAccent = MaterialTheme.colorScheme.primary
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.5.dp, okAccent.copy(alpha = 0.45f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = if (statusFilter == FlightQualityIssueStatus.OPEN.name && data.openCount == 0) {
-                                    "✓ ${strings.text(UiText.QUALITY_INBOX_ALL_CLEAR)}"
-                                } else {
-                                    strings.text(UiText.QUALITY_INBOX_EMPTY)
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(Brush.verticalGradient(listOf(okAccent.copy(alpha = 0.14f), okAccent.copy(alpha = 0f))))
-                                    .padding(14.dp)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(
+                            selected = ruleFilter == null,
+                            onClick = { ruleFilter = null },
+                            label = { Text(strings.text(UiText.QUALITY_INBOX_FILTER_ALL_RULES)) }
+                        )
+                        FlightQualityRuleId.entries.forEach { rule ->
+                            val count = data.countsByRule[rule.name] ?: 0
+                            FilterChip(
+                                selected = ruleFilter == rule.name,
+                                onClick = { ruleFilter = if (ruleFilter == rule.name) null else rule.name },
+                                label = { Text("${FlightQualityInboxLogic.localizedRuleLabel(strings, rule.name)} ($count)") }
                             )
                         }
-                    } else {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            data.issues.forEach { issue ->
-                                QualityIssueRow(
-                                    issue = issue,
-                                    busy = batchBusy || busyIssueId == issue.id,
-                                    strings = strings,
-                                    onOpenFlight = onOpenFlight?.let { open ->
-                                        { flightId ->
-                                            onDismissDialog()
-                                            open(flightId)
-                                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = notice != null,
+                        enter = fadeIn(tween(180)) + expandVertically(),
+                        exit = fadeOut(tween(150)) + shrinkVertically()
+                    ) {
+                        notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+                    }
+                    AnimatedVisibility(
+                        visible = errorMessage != null,
+                        enter = fadeIn(tween(180)) + expandVertically(),
+                        exit = fadeOut(tween(150)) + shrinkVertically()
+                    ) {
+                        errorMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                    }
+
+                    AnimatedContent(
+                        targetState = data.issues.isEmpty(),
+                        transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
+                        label = "quality-inbox-body"
+                    ) { isEmpty ->
+                        if (isEmpty) {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = if (statusFilter == FlightQualityIssueStatus.OPEN.name && data.openCount == 0) {
+                                        "✓ ${strings.text(UiText.QUALITY_INBOX_ALL_CLEAR)}"
+                                    } else {
+                                        strings.text(UiText.QUALITY_INBOX_EMPTY)
                                     },
-                                    onConfirmProposal = {
-                                        busyIssueId = issue.id
-                                        errorMessage = null
-                                        scope.launch {
-                                            runCatching { api.resolveFlightQualityIssue(issue.id, applyProposedCorrection = true) }
-                                                .onSuccess {
-                                                    notice = strings.text(UiText.QUALITY_INBOX_RESOLVED_NOTICE)
-                                                    reload()
-                                                    onFlightChanged?.invoke()
-                                                }
-                                                .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
-                                            busyIssueId = null
-                                        }
-                                    },
-                                    onDismiss = {
-                                        busyIssueId = issue.id
-                                        errorMessage = null
-                                        scope.launch {
-                                            runCatching { api.dismissFlightQualityIssue(issue.id) }
-                                                .onSuccess {
-                                                    notice = strings.text(UiText.QUALITY_INBOX_DISMISSED_NOTICE)
-                                                    reload()
-                                                }
-                                                .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
-                                            busyIssueId = null
-                                        }
-                                    },
-                                    onReopen = {
-                                        busyIssueId = issue.id
-                                        errorMessage = null
-                                        scope.launch {
-                                            runCatching { api.reopenFlightQualityIssue(issue.id) }
-                                                .onSuccess {
-                                                    notice = strings.text(UiText.QUALITY_INBOX_REOPENED_NOTICE)
-                                                    reload()
-                                                }
-                                                .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
-                                            busyIssueId = null
-                                        }
-                                    }
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(14.dp)
                                 )
+                            }
+                        } else {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                data.issues.forEach { issue ->
+                                    QualityIssueRow(
+                                        issue = issue,
+                                        airports = airports,
+                                        busy = batchBusy || busyIssueId == issue.id,
+                                        strings = strings,
+                                        onOpenFlight = onOpenFlight?.let { open ->
+                                            { flightId ->
+                                                onDismissDialog()
+                                                open(flightId)
+                                            }
+                                        },
+                                        onConfirmProposal = {
+                                            busyIssueId = issue.id
+                                            errorMessage = null
+                                            scope.launch {
+                                                runCatching { api.resolveFlightQualityIssue(issue.id, applyProposedCorrection = true) }
+                                                    .onSuccess {
+                                                        notice = strings.text(UiText.QUALITY_INBOX_RESOLVED_NOTICE)
+                                                        reload()
+                                                        onFlightChanged?.invoke()
+                                                    }
+                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
+                                                busyIssueId = null
+                                            }
+                                        },
+                                        onDismiss = {
+                                            busyIssueId = issue.id
+                                            errorMessage = null
+                                            scope.launch {
+                                                runCatching { api.dismissFlightQualityIssue(issue.id) }
+                                                    .onSuccess {
+                                                        notice = strings.text(UiText.QUALITY_INBOX_DISMISSED_NOTICE)
+                                                        reload()
+                                                    }
+                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
+                                                busyIssueId = null
+                                            }
+                                        },
+                                        onReopen = {
+                                            busyIssueId = issue.id
+                                            errorMessage = null
+                                            scope.launch {
+                                                runCatching { api.reopenFlightQualityIssue(issue.id) }
+                                                    .onSuccess {
+                                                        notice = strings.text(UiText.QUALITY_INBOX_REOPENED_NOTICE)
+                                                        reload()
+                                                    }
+                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
+                                                busyIssueId = null
+                                            }
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
                 }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = onDismissDialog,
+                    modifier = Modifier.testTag("quality-inbox-close")
+                ) {
+                    Text(strings.text(UiText.ACTUAL_DETAILS_CLOSE))
+                }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = onDismissDialog,
-                modifier = Modifier.testTag("quality-inbox-close")
-            ) {
-                Text(strings.text(UiText.ACTUAL_DETAILS_CLOSE))
-            }
-        }
-    )
-}
-
-@Composable
-private fun CompactFlightRouteStrip(
-    flightNumber: String?,
-    originIata: String?,
-    destinationIata: String?,
-    departureLabel: String?,
-    accent: Color
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        if (!originIata.isNullOrBlank() || !destinationIata.isNullOrBlank()) {
-            Text(
-                originIata?.takeIf(String::isNotBlank) ?: "?",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Box(Modifier.width(16.dp).height(1.5.dp).background(accent.copy(alpha = 0.45f)))
-            Icon(
-                imageVector = TripventoryIcons.Flight,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(14.dp).rotate(90f)
-            )
-            Box(Modifier.width(16.dp).height(1.5.dp).background(accent.copy(alpha = 0.45f)))
-            Text(
-                destinationIata?.takeIf(String::isNotBlank) ?: "?",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        val meta = listOfNotNull(flightNumber?.takeIf(String::isNotBlank), departureLabel?.takeIf(String::isNotBlank))
-            .joinToString(" · ")
-        if (meta.isNotBlank()) {
-            Text(
-                meta,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        )
     }
 }
 
@@ -520,6 +577,7 @@ private fun CompactFlightRouteStrip(
 @Composable
 private fun QualityIssueRow(
     issue: FlightQualityIssueDto,
+    airports: Map<String, AirportSnapshotEntryDto>,
     busy: Boolean,
     strings: UiStrings,
     onOpenFlight: ((String) -> Unit)?,
@@ -527,51 +585,87 @@ private fun QualityIssueRow(
     onDismiss: () -> Unit,
     onReopen: () -> Unit
 ) {
-    val isHigh = issue.severity == "HIGH"
-    val accent = if (isHigh) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    val originAirport = issue.originIata?.let { airports[it] }
+    val destinationAirport = issue.destinationIata?.let { airports[it] }
+    // Rarity border/gradient/glow appear ONLY when this flight actually involves an uncommon..mythic airport.
+    val rarityTier = rarestFlightRarityTier(originAirport, destinationAirport)
+    val rarityAccent = rarityTier?.accent()
+
+    val cardModifier = Modifier
+        .fillMaxWidth()
+        .let { base ->
+            if (rarityTier != null) base.padding(4.dp).rarityGlow(rarityTier, breathing = rarityTier == CountryRarity.MYTHIC)
+            else base
+        }
+        .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+        .testTag("quality-issue-${issue.id}")
+
     Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.25.dp, accent.copy(alpha = 0.42f)),
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
-            .testTag("quality-issue-${issue.id}")
+        shape = RoundedCornerShape(16.dp),
+        color = if (rarityAccent != null) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(
+            width = if (rarityAccent != null) 1.5.dp else 1.dp,
+            color = rarityAccent?.copy(alpha = 0.55f) ?: MaterialTheme.colorScheme.outlineVariant
+        ),
+        modifier = cardModifier
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.11f), accent.copy(alpha = 0f))))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = accent.copy(alpha = 0.15f),
-                border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))
-            ) {
-                Text(
-                    FlightQualityInboxLogic.localizedRuleLabel(strings, issue.ruleId),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accent,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                )
+        val contentModifier = Modifier
+            .fillMaxWidth()
+            .let { base ->
+                if (rarityAccent != null) base.background(Brush.verticalGradient(listOf(rarityAccent.copy(alpha = 0.14f), rarityAccent.copy(alpha = 0f))))
+                else base
             }
-            if (!issue.originIata.isNullOrBlank() || !issue.destinationIata.isNullOrBlank()) {
-                CompactFlightRouteStrip(
-                    flightNumber = issue.flightNumber,
-                    originIata = issue.originIata,
-                    destinationIata = issue.destinationIata,
-                    departureLabel = issue.departureLocal?.let(strings::dateTime),
-                    accent = accent
+            .padding(14.dp)
+
+        Column(contentModifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!issue.originIata.isNullOrBlank() && !issue.destinationIata.isNullOrBlank()) {
+                FlightRouteGraphicBlock(
+                    flightNumber = issue.flightNumber ?: strings.text(UiText.NO_FLIGHT_NUMBER),
+                    originIata = issue.originIata!!,
+                    destinationIata = issue.destinationIata!!,
+                    departureLocal = issue.departureLocal,
+                    arrivalLocal = null,
+                    airports = airports,
+                    strings = strings,
+                    statusBadge = {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest
+                        ) {
+                            Text(
+                                FlightQualityInboxLogic.localizedRuleLabel(strings, issue.ruleId),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
                 )
             } else {
-                Text(
-                    FlightQualityInboxLogic.issueHeadline(strings, issue),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        FlightQualityInboxLogic.issueHeadline(strings, issue),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                    ) {
+                        Text(
+                            FlightQualityInboxLogic.localizedRuleLabel(strings, issue.ruleId),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                        )
+                    }
+                }
             }
             Text(
                 FlightQualityInboxLogic.localizedDetail(strings, issue),

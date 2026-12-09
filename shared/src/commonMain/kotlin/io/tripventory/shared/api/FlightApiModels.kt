@@ -483,7 +483,11 @@ data class CsvImportRowDto(
     val state: String,
     val issues: List<CsvImportIssueDto> = emptyList(),
     val flightNumber: String? = null,
-    val reviewed: Boolean = false
+    val reviewed: Boolean = false,
+    val originIata: String? = null,
+    val destinationIata: String? = null,
+    val departureLocal: String? = null,
+    val arrivalLocal: String? = null
 )
 
 @Serializable

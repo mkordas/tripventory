@@ -824,4 +824,6 @@ object UiText {
     const val QUALITY_INBOX_CONFIRM_ALL = "quality_inbox.confirm_all"
     const val QUALITY_INBOX_ALL_CLEAR = "quality_inbox.all_clear"
     const val QUALITY_INBOX_MANUAL_WARNING_TITLE = "quality_inbox.manual_warning_title"
+    const val CSV_SHOW_RAW = "csv.show_raw"
+    const val CSV_HIDE_RAW = "csv.hide_raw"
 }

@@ -41,7 +41,11 @@ data class CsvImportRowPreview(
     val state: String,
     val issues: List<CsvImportIssue>,
     val flightNumber: String?,
-    val reviewed: Boolean = false
+    val reviewed: Boolean = false,
+    val originIata: String? = null,
+    val destinationIata: String? = null,
+    val departureLocal: String? = null,
+    val arrivalLocal: String? = null
 )
 
 data class CsvImportPreview(val batchId: UUID, val status: String, val rows: List<CsvImportRowPreview>)
@@ -323,10 +327,22 @@ class FlightCsvImportService(
     fun readPreview(userId: UUID, batchId: UUID): CsvImportPreview {
         val batchStatus = jdbc.query("SELECT status FROM csv_import_batch WHERE id = ? AND user_id = ?", { rs, _ -> rs.getString(1) }, batchId, userId).firstOrNull()
             ?: throw NotFoundException("CSV import batch was not found")
-        val rows = jdbc.query("SELECT row_number, original_row, row_state, issues::text AS issues, flight_number, reviewed FROM csv_import_row WHERE batch_id = ? ORDER BY row_number",
+        val rows = jdbc.query(
+            "SELECT row_number, original_row, row_state, issues::text AS issues, flight_number, reviewed, origin_iata, destination_iata, departure_local, arrival_local FROM csv_import_row WHERE batch_id = ? ORDER BY row_number",
             { rs, _ ->
                 val issues: List<CsvImportIssue> = objectMapper.readValue(rs.getString("issues"), objectMapper.typeFactory.constructCollectionType(List::class.java, CsvImportIssue::class.java))
-                CsvImportRowPreview(rs.getInt("row_number"), rs.getString("original_row"), rs.getString("row_state"), issues, rs.getString("flight_number"), rs.getBoolean("reviewed"))
+                CsvImportRowPreview(
+                    rowNumber = rs.getInt("row_number"),
+                    originalRow = rs.getString("original_row"),
+                    state = rs.getString("row_state"),
+                    issues = issues,
+                    flightNumber = rs.getString("flight_number"),
+                    reviewed = rs.getBoolean("reviewed"),
+                    originIata = rs.getString("origin_iata")?.trim(),
+                    destinationIata = rs.getString("destination_iata")?.trim(),
+                    departureLocal = rs.getObject("departure_local", LocalDateTime::class.java)?.toString(),
+                    arrivalLocal = rs.getObject("arrival_local", LocalDateTime::class.java)?.toString()
+                )
             }, batchId)
         return CsvImportPreview(batchId, batchStatus, rows)
     }

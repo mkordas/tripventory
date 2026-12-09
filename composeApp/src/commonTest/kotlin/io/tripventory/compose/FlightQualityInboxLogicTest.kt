@@ -135,6 +135,29 @@ class FlightQualityInboxLogicTest {
         assertTrue(seen.any { it.first == HttpMethod.Post && it.second == "/api/v1/flights/quality-inbox/11111111-1111-4111-8111-111111111111/reopen" })
     }
 
+    @Test
+    fun `rarity tier styling applies only when importing uncommon through mythic active airports`() {
+        fun airport(iata: String, passengers: Long?, status: String = "ACTIVE") =
+            io.tripventory.shared.api.AirportSnapshotEntryDto(
+                geoEntityId = "id-$iata",
+                iataCode = iata,
+                name = "$iata Airport",
+                lifecycleStatus = status,
+                annualPassengers = passengers
+            )
+
+        val common = airport("FRA", 60_000_000L)
+        val uncommon = airport("GDN", 2_500_000L)
+        val mythic = airport("INU", 5_000L)
+        val closed = airport("TXL", 5_000L, status = "CLOSED")
+
+        assertEquals(null, rarestFlightRarityTier(common, common))
+        assertEquals(null, rarestFlightRarityTier(common, closed))
+        assertEquals(io.tripventory.shared.domain.CountryRarity.UNCOMMON, rarestFlightRarityTier(common, uncommon))
+        assertEquals(io.tripventory.shared.domain.CountryRarity.MYTHIC, rarestFlightRarityTier(common, mythic))
+        assertEquals(io.tripventory.shared.domain.CountryRarity.MYTHIC, rarestFlightRarityTier(uncommon, mythic))
+    }
+
     private fun sampleIssue(ruleId: String, detailCode: String, args: List<String>) = FlightQualityIssueDto(
         id = "11111111-1111-4111-8111-111111111111",
         ruleId = ruleId,
