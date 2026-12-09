@@ -145,5 +145,13 @@ class CsvImportReviewLogicTest {
 
         val timelineOnly = CsvImportIssueDto("TIMELINE_OVERLAP", "Row 6 overlaps", sourceRowNumber = 6, relatedActivityId = "act-1")
         assertEquals("This flight overlaps an existing or earlier imported activity", UiStrings.csvIssue(strings, timelineOnly))
+
+        assertEquals(
+            "Flight is marked as canceled in the export",
+            UiStrings.csvIssue(strings, CsvImportIssueDto("CANCELED_FLIGHT", "canceled"))
+        )
+        assertEquals("Flighty", io.tripventory.compose.imports.displaySourceSchema("FLIGHTY"))
+        assertEquals("App in the Air", io.tripventory.compose.imports.displaySourceSchema("APP_IN_THE_AIR"))
+        assertEquals("Calendar (.ics)", io.tripventory.compose.imports.displaySourceSchema("ICS"))
     }
 }

@@ -49,7 +49,7 @@ Only rows that can actually be committed are ever `READY`/keepable; `REQUIRES_RE
 `POST .../review` with `keep: false` on an `INVALID` row moves it to `SKIPPED` and marks it `removed: true` (column `skipped_invalid`). Removed rows can never be kept and survive `reset-review`; the flight data check stops reporting them. `keep: true` on an `INVALID` row is rejected with `409`.
 
 
-## Supported layouts (`TV-252`)
+## Supported layouts (`TV-252`, `TV-253`)
 
 `CsvSchemaDetector` matches the header row (case-insensitive, BOM ignored) and the preview reports it as `sourceSchema`. An unrecognised header is rejected with `400` naming the supported layouts.
 
@@ -58,9 +58,24 @@ Only rows that can actually be committed are ever `READY`/keepable; `REQUIRES_RE
 | `NATIVE` | the nine template columns (`flight_number`, `origin_iata`, ... `scheduled_arrival_offset`) | Unchanged: exact local time + IANA zone + offset, flight number required. |
 | `MYFLIGHTRADAR24` | `Date`, `Flight number`, `From`, `To`, `Dep time`, `Arr time`, optional `Duration` | The IATA code is read from the end of `From`/`To` (`Warsaw / Chopin (WAW/EPWA)`). Times are airport-local; zones come from the airport catalogue and the arrival day is the one whose length best matches `Duration`. |
 | `OPENFLIGHTS` | `Date`, `From`, `To`, `Flight_Number` | No clock times, so every row is `DATE_ONLY`. |
+| `FLIGHTY` | `Date`, `Airline`, `Flight`, `From`, `To`, `Gate Departure (Scheduled)`, `Gate Arrival (Scheduled)`, optional `Canceled` | Combines `Airline` + `Flight`, falls back to actual/take-off/landing timestamps when scheduled times are blank, preserves overnight arrival dates, and flags `Canceled` rows as `INVALID` (`CANCELED_FLIGHT`). |
+| `APP_IN_THE_AIR` | `Airline`, `Flight`, `From`, `To`, `Departure`, `Arrival` (or split `From`/`Origin`, `To`/`Destination`, `Departure Date`, `Departure Time`, `Arrival Date`, `Arrival Time`) | Supports both combined and split date/time AITA exports; rows without clock times stay `DATE_ONLY`. |
 
 Codes are resolved with the dated lookup of `TV-223`, so a 1996 `HKG` row is stored against the airport that held it that day.
 
 `DATE_ONLY` rows (`timePrecision: "DATE_ONLY"`, `departureLocal`/`arrivalLocal` are plain dates) are used whenever clock times are absent, or present but unplaceable (no flight number, or an airport without a time zone; the row carries the informational issue `TIMES_NOT_USED_DATE_ONLY`). They never get a made-up time, occupy no timeline window and commit as `COMPLETED` historical flights (the only status a date-only flight can have, `TV-250`; your batch review is the confirmation) with an optional flight number. Unlike timed rows, they are therefore not `UNCONFIRMED`. Their arrival date is not in the export: it is the departure date, or the next day when the arrival clock time is earlier, so an overnight flight without times may show the wrong arrival day. A date-only row dated after tomorrow is `INVALID` (`FUTURE_FLIGHT_WITHOUT_TIME`). Their duplicate key is flight number (or none) + route + date: a numbered repeat in the file is `DUPLICATE` (`DUPLICATE_IN_FILE`; an unnumbered repeat needs review), a saved date-only flight is `ALREADY_IMPORTED`, and a timed flight with the same number/route/day is `AMBIGUOUS_EXISTING_FLIGHT`.
 
-Field problems of third-party rows use `INVALID_DATE`, `INVALID_ORIGIN`, `INVALID_DESTINATION`, `INVALID_FLIGHT_NUMBER`, `INVALID_DEPARTURE_TIME` and `INVALID_ARRIVAL_TIME`.
+Field problems of third-party rows use `INVALID_DATE`, `INVALID_ORIGIN`, `INVALID_DESTINATION`, `INVALID_FLIGHT_NUMBER`, `INVALID_DEPARTURE_TIME`, `INVALID_ARRIVAL_TIME`, and `CANCELED_FLIGHT`.
+
+## RFC-5545 `.ics` flight import (`TV-253`)
+
+Staged calendar flight import shares the same review/duplicate/overlap/dated-airport pipeline with mandatory passenger-identity confirmation before commit (`requiresPassengerConfirmation: true`).
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/v1/imports/flights/ics/preview` | Parse RFC-5545 `VEVENT` blocks (`IcsFlightExtractor`), skip non-flight events, and stage flight events (`sourceSchema: "ICS"`). Extracts optional `passengerHint` from `ATTENDEE` or `DESCRIPTION`. |
+| `GET` | `/api/v1/imports/flights/ics/{batchId}` | Read staged or committed `.ics` batch preview. |
+| `POST` | `/api/v1/imports/flights/ics/{batchId}/review` | Apply row keep/skip/remove decisions. |
+| `POST` | `/api/v1/imports/flights/ics/{batchId}/reset-review` | Reset pending reviewed rows. |
+| `POST` | `/api/v1/imports/flights/ics/{batchId}/confirm-passenger` | Record mandatory passenger-identity confirmation (`confirmed`, optional `passengerName`). |
+| `POST` | `/api/v1/imports/flights/ics/{batchId}/commit` | Commit `READY` rows (`ICS_IMPORT`). Rejected with `409 Conflict` if passenger identity has not been confirmed. |
