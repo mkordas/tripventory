@@ -137,7 +137,7 @@ object PersonalRecordsCalculator {
 
     /** The key flown most often; the value is the count. Ties go to the alphabetically first key. */
     private fun mostFrequent(flights: List<RecordFlight>, key: (RecordFlight) -> String?): RecordEntry? =
-        flights.mapNotNull(key).groupingBy { it }.eachCount()
+        flights.mapNotNull(key).map { it.trim() }.filter { it.isNotEmpty() }.groupingBy { it }.eachCount()
             .maxWithOrNull(compareBy<Map.Entry<String, Int>> { it.value }.thenByDescending { it.key })
             ?.let { RecordEntry(it.key, it.value.toDouble()) }
 

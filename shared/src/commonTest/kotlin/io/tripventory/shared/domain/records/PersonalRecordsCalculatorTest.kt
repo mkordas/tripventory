@@ -91,6 +91,12 @@ class PersonalRecordsCalculatorTest {
     }
 
     @Test
+    fun blankKeysAreNotCounted() {
+        val r = compute(flights = listOf(flight("1", "A", "B", null, null, airline = " "), flight("2", "A", "B", null, null, airline = "")))
+        assertNull(r.mostFlownAirline)
+    }
+
+    @Test
     fun ties_breakAlphabetically() {
         val r = compute(flights = listOf(flight("1", "A", "B", null, null, airline = "ZZ"), flight("2", "A", "B", null, null, airline = "AA")))
         assertEquals("AA", r.mostFlownAirline?.label)

@@ -163,7 +163,10 @@ private fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData> 
     add("aircraft", UiTextAviation.RECORDS_AIRCRAFT, r.mostFlownAircraft) { times(it.value) }
     add("tail", UiTextAviation.RECORDS_TAIL, r.mostFlownTail) { times(it.value) }
     add("airline", UiTextAviation.RECORDS_AIRLINE, r.mostFlownAirline) { times(it.value) }
-    add("busiest-month", UiTextAviation.RECORDS_BUSIEST_MONTH, r.busiestMonth) { times(it.value) }
+    r.busiestMonth?.let { e ->
+        val (y, m) = e.label.split("-").let { it[0] to (it.getOrNull(1)?.toIntOrNull() ?: 0) }
+        add(RecordTileData("busiest-month", s.text(UiTextAviation.RECORDS_BUSIEST_MONTH), if (m in 1..12) "${s.shortMonthName(m)} $y" else e.label, times(e.value)))
+    }
     add("busiest-year", UiTextAviation.RECORDS_BUSIEST_YEAR, r.busiestYear) { times(it.value) }
     add("trip", UiTextAviation.RECORDS_LONGEST_TRIP, r.longestTrip) {
         val basis = if (it.basis == RecordDistanceBasis.GPS_RECORDED) UiTextAviation.RECORDS_BASIS_GPS else UiTextAviation.RECORDS_BASIS_ESTIMATE
