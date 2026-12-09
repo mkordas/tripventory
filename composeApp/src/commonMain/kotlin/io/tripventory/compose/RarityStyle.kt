@@ -17,25 +17,46 @@ import io.tripventory.shared.api.OverviewStatsCountryDto
 import io.tripventory.shared.domain.CompactCount
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.CountryStatus
+import io.tripventory.shared.domain.RarityTier
 
-/** The colour a rarity tier is drawn in, on flags, badges and tiles. Mythic is magenta, Legendary gold, then purple, blue, green and slate. */
-internal fun CountryRarity.accent(): Color = when (this) {
-    CountryRarity.MYTHIC -> Color(0xFFE5389B)
-    CountryRarity.LEGENDARY -> Color(0xFFF2A100)
-    CountryRarity.EPIC -> Color(0xFF9B4DCA)
-    CountryRarity.RARE -> Color(0xFF2F80ED)
-    CountryRarity.UNCOMMON -> Color(0xFF2E9E6B)
-    CountryRarity.COMMON -> Color(0xFF7A8798)
+/** The colour a rarity tier is drawn in, on flags, badges, tiles and glows. Mythic is magenta, Legendary gold, then purple, blue, green and slate. */
+internal fun RarityTier.accent(): Color = when (this) {
+    RarityTier.MYTHIC -> Color(0xFFE5389B)
+    RarityTier.LEGENDARY -> Color(0xFFF2A100)
+    RarityTier.EPIC -> Color(0xFF9B4DCA)
+    RarityTier.RARE -> Color(0xFF2F80ED)
+    RarityTier.UNCOMMON -> Color(0xFF2E9E6B)
+    RarityTier.COMMON -> Color(0xFF7A8798)
 }
 
-internal fun CountryRarity.labelKey(): String = when (this) {
-    CountryRarity.MYTHIC -> UiTextWorld.OVERVIEW_RARITY_MYTHIC
-    CountryRarity.LEGENDARY -> UiTextWorld.OVERVIEW_RARITY_LEGENDARY
-    CountryRarity.EPIC -> UiTextWorld.OVERVIEW_RARITY_EPIC
-    CountryRarity.RARE -> UiTextWorld.OVERVIEW_RARITY_RARE
-    CountryRarity.UNCOMMON -> UiTextWorld.OVERVIEW_RARITY_UNCOMMON
-    CountryRarity.COMMON -> UiTextWorld.OVERVIEW_RARITY_COMMON
+internal fun CountryRarity.accent(): Color = tier.accent()
+
+/**
+ * How the outer glow of a rarity tier is drawn: its [strength], the breathing period in milliseconds for the animated cards, and how far
+ * it dims at the low point of a breath ([depth]). The rarer the tier, the stronger, faster and deeper the glow.
+ */
+internal class RarityGlow(val strength: Float, val breathMillis: Int, val depth: Float)
+
+/** The single glow table for the country, airport and flight cards. No tier (no figure) draws as Common. */
+internal fun RarityTier?.glow(): RarityGlow = when (this) {
+    RarityTier.MYTHIC -> RarityGlow(strength = 1f, breathMillis = 1500, depth = 0.6f)
+    RarityTier.LEGENDARY -> RarityGlow(strength = 0.85f, breathMillis = 1900, depth = 0.5f)
+    RarityTier.EPIC -> RarityGlow(strength = 0.65f, breathMillis = 2300, depth = 0.4f)
+    RarityTier.RARE -> RarityGlow(strength = 0.48f, breathMillis = 2800, depth = 0.32f)
+    RarityTier.UNCOMMON -> RarityGlow(strength = 0.3f, breathMillis = 3600, depth = 0.18f)
+    RarityTier.COMMON, null -> RarityGlow(strength = 0.14f, breathMillis = 3600, depth = 0.18f)
 }
+
+internal fun RarityTier.labelKey(): String = when (this) {
+    RarityTier.MYTHIC -> UiTextWorld.OVERVIEW_RARITY_MYTHIC
+    RarityTier.LEGENDARY -> UiTextWorld.OVERVIEW_RARITY_LEGENDARY
+    RarityTier.EPIC -> UiTextWorld.OVERVIEW_RARITY_EPIC
+    RarityTier.RARE -> UiTextWorld.OVERVIEW_RARITY_RARE
+    RarityTier.UNCOMMON -> UiTextWorld.OVERVIEW_RARITY_UNCOMMON
+    RarityTier.COMMON -> UiTextWorld.OVERVIEW_RARITY_COMMON
+}
+
+internal fun CountryRarity.labelKey(): String = tier.labelKey()
 
 /** "About 2.7k visitors a year", "Practically no tourists a year" or the no-estimate line; locale-aware numbers. */
 internal fun UiStrings.visitorsLine(annualVisitors: Long?): String = when {
@@ -95,7 +116,7 @@ internal fun OverviewStatsCountryDto.toCountryItem(): CountryItemDto = CountryIt
 
 /** A small pill naming the rarity tier, tinted in the tier colour. */
 @Composable
-internal fun RarityBadge(rarity: CountryRarity, modifier: Modifier = Modifier) {
+internal fun RarityBadge(rarity: RarityTier, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     val accent = rarity.accent()
     Surface(

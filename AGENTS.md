@@ -55,6 +55,7 @@
 ## Commit and PR conventions
 
 - Follow `CONTRIBUTING.md`: Conventional Commit subjects `<type>(<scope>): <summary> (TV-xxx)` for every commit and for the PR title (CI-enforced), PR body from `.github/PULL_REQUEST_TEMPLATE.md`, merge commits on merge.
+- Branch names are human-readable and meaningful kebab-case topics that say what the change is (for example `rarity-tier-shared`), never random ids or tool-generated suffixes. The same rule applies to humans and agents; see `CONTRIBUTING.md`.
 
 ## Definition of done
 
@@ -80,4 +81,4 @@ Each backlog ticket in `docs/implementation/NEXT_BACKLOG.md` carries a model tag
 4. Open the PR only when the owner has asked for it (title `<type>(<scope>): <summary> (TV-xxx)`), then `subscribe_pr_activity` and keep the PR green (merge conflicts: merge `origin/main`, never force-push; test failures: `scripts/ci-failures.sh <pr>`) until it is merged.
 5. Agent sessions without Docker cannot run Testcontainers integration tests locally (`@Testcontainers(disabledWithoutDocker = true)` skips them); CI is then the verification, so read its result before declaring done.
 
-Last routed: `TV-203` (Sonnet). Next Sonnet candidate: `TV-205`; next Haiku candidate: `TV-204`.
+Last routed: `TV-204` (Haiku). Next Sonnet candidate: `TV-205`; no Haiku ticket is currently unblocked.

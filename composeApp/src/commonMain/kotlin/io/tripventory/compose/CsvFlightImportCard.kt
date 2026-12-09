@@ -49,7 +49,7 @@ import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvReviewRequestDto
 import io.tripventory.shared.api.CsvRowDecisionDto
-import io.tripventory.shared.domain.CountryRarity
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
@@ -447,7 +447,7 @@ internal fun CsvFlightImportCard(
                         val cardModifier = Modifier
                             .fillMaxWidth()
                             .let { base ->
-                                if (rarityTier != null) base.padding(4.dp).rarityGlow(rarityTier, breathing = rarityTier == CountryRarity.MYTHIC)
+                                if (rarityTier != null) base.padding(4.dp).rarityGlow(rarityTier, breathing = rarityTier == RarityTier.MYTHIC)
                                 else base
                             }
                             .onFocusChanged { if (it.isFocused) focusedRow = row.rowNumber }

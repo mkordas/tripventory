@@ -116,7 +116,7 @@ internal fun UnvisitedCountriesDialog(unvisited: List<CountryItemDto>, onClose: 
                                         Text(country.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                                         Text(strings.visitorsLine(country.annualVisitors), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
-                                    CountryRarity.of(country.annualVisitors)?.let { RarityBadge(it) }
+                                    CountryRarity.of(country.annualVisitors)?.let { RarityBadge(it.tier) }
                                 }
                             }
                         }

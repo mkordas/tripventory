@@ -15,6 +15,8 @@ This does not replace platform-specific tests for Android/iOS permissions, locat
 
 Location: `shared/src/commonTest` and `composeApp/src/commonTest`
 
+Rarity scale (`TV-204`): `RarityTierTest` pins the TP weights and the one-to-one mapping from `CountryRarity` and `AirportRarity`; `RarityGlowTest` checks that the glow table gets stronger, faster and deeper with rarity and that "no tier" draws as Common.
+
 Tools:
 - Kotlin Test for portable unit tests.
 - Kotest property testing for generated invariants, with checked-in deterministic seeds and shrinking.

@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightQualityInboxResponseDto
 import io.tripventory.shared.api.FlightQualityIssueDto
-import io.tripventory.shared.domain.CountryRarity
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.EvaluatedFlightQualityIssue
 import io.tripventory.shared.domain.FlightQualityIssueStatus
 import io.tripventory.shared.domain.FlightQualityRuleId
@@ -68,17 +68,17 @@ import io.tripventory.shared.offline.airports.AirportRarity
 import kotlinx.coroutines.launch
 
 /**
- * Returns the rarer [CountryRarity] tier of a flight's endpoints only when at least one airport is
+ * Returns the rarer [RarityTier] of a flight's endpoints only when at least one airport is
  * [AirportRarity.UNCOMMON] or rarer; common/unknown airports return null so rarity colors and glow
  * stay reserved exclusively for genuinely rare/mythic destinations.
  */
 internal fun rarestFlightRarityTier(
     origin: AirportSnapshotEntryDto?,
     destination: AirportSnapshotEntryDto?
-): CountryRarity? {
+): RarityTier? {
     val best = listOfNotNull(origin?.let(AirportRarity::of), destination?.let(AirportRarity::of))
         .minByOrNull { it.ordinal }
-    return best?.takeIf { it != AirportRarity.COMMON }?.tier()
+    return best?.takeIf { it != AirportRarity.COMMON }?.tier
 }
 
 /**
@@ -623,7 +623,7 @@ private fun QualityIssueRow(
     val cardModifier = Modifier
         .fillMaxWidth()
         .let { base ->
-            if (rarityTier != null) base.padding(4.dp).rarityGlow(rarityTier, breathing = rarityTier == CountryRarity.MYTHIC)
+            if (rarityTier != null) base.padding(4.dp).rarityGlow(rarityTier, breathing = rarityTier == RarityTier.MYTHIC)
             else base
         }
         .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))

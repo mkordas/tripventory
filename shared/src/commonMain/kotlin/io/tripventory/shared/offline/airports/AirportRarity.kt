@@ -1,6 +1,7 @@
 package io.tripventory.shared.offline.airports
 
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.domain.RarityTier
 
 /**
  * How seldom travellers pass through an airport, from its annual passenger figure alone. It uses the same six tiers and names as
@@ -17,6 +18,17 @@ enum class AirportRarity(val minPassengers: Long) {
     RARE(250_000),
     UNCOMMON(1_000_000),
     COMMON(5_000_000);
+
+    /** The shared six-tier scale this airport tier sits on; the names match one to one. */
+    val tier: RarityTier
+        get() = when (this) {
+            MYTHIC -> RarityTier.MYTHIC
+            LEGENDARY -> RarityTier.LEGENDARY
+            EPIC -> RarityTier.EPIC
+            RARE -> RarityTier.RARE
+            UNCOMMON -> RarityTier.UNCOMMON
+            COMMON -> RarityTier.COMMON
+        }
 
     companion object {
         /** A closed airport is historic, not rare: its traffic figure is stale, so it gets no tier. No figure also means no tier, never a guess. */
