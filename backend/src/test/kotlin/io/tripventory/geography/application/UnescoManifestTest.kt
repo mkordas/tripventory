@@ -93,7 +93,9 @@ class UnescoManifestTest {
         assertTrue(unknown.isEmpty(), "unknown ISO alpha-3 codes: $unknown")
         assertTrue("DDR" !in codes && "SUN" !in codes, "historical country codes must be normalized")
         assertTrue(sites.count { it[4].contains('|') } >= 45, "transboundary properties missing")
-        assertTrue(sites.count { it[4].isEmpty() } < 20, "too many sites without a country")
+        assertTrue(sites.all { it[4].isNotEmpty() }, "every UNESCO property must have a geographic country")
+        assertEquals("PSE", sites.single { it[0] == "148" }[4], "Old City of Jerusalem must use its geographic country")
+        assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
         assertEquals("DEU", sites.single { it[0] == "534" }[4], "Dessau-Wörlitz must use current Germany code")
         assertEquals("UZB", sites.single { it[0] == "602" }[4], "Bukhara must use current Uzbekistan code")
     }
