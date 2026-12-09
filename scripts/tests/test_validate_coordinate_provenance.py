@@ -202,6 +202,13 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         errors, _, _, _ = VALIDATOR.validate(self.root)
         self.assertTrue(any("elevationMeters must be a finite number" in error for error in errors))
 
+    def test_candidate_source_rejects_unknown_point_role(self):
+        self.record["candidateSources"] = [self.candidate_source()]
+        self.record["candidateSources"][0]["pointRole"] = "WEATHR_STATION"
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("unsupported pointRole" in error for error in errors))
+
     def test_candidate_source_requires_licence_metadata(self):
         self.record["candidateSources"] = [self.candidate_source()]
         del self.record["candidateSources"][0]["license"]
