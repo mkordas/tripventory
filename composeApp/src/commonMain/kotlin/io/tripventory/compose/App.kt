@@ -118,6 +118,9 @@ fun App(
     val activeFlightApi = api ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorFlightApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
+    val activeLogbookApi = remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+        io.tripventory.compose.timeline.KtorLogbookApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    }
     val activeRoadTripApi = roadTripApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorRoadTripApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
@@ -546,12 +549,23 @@ fun App(
                         )
                     }
                 }
-                if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail) {
+                if (route == AppRoute.Logbook) {
+                    item {
+                        io.tripventory.compose.timeline.LifeLogbookPanel(activeLogbookApi, onBack = { navigate(AppRoute.RoadTrips) })
+                    }
+                }
+                if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route != AppRoute.Logbook) {
                     item {
                         RoadTripPanel(
                             activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
                             onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null }
                         ) { controller.performOfflineSync() }
+                    }
+                    item {
+                        androidx.compose.material3.TextButton(
+                            onClick = { navigate(AppRoute.Logbook) },
+                            modifier = Modifier.testTag("open-logbook")
+                        ) { androidx.compose.material3.Text(strings.text(UiTextWorld.LOGBOOK_OPEN)) }
                     }
                 }
                 if (selectedDestination == AppDestination.PLACES) {
