@@ -84,6 +84,8 @@ internal fun CountryInfoCard(
     modifier: Modifier = Modifier,
     /** Set when the Overview shows one year and the country was visited, but in another year (it is grey on that year's map). */
     notVisitedInYear: Int? = null,
+    /** With [notVisitedInYear]: the Overview shows the Era up to that year (cumulative), so the country was first visited later. */
+    eraView: Boolean = false,
     /** Set for a country picked on the map: whether it counts under the user's definition and quick ways to change that. */
     definition: CountryDefinitionUi? = null,
     /** How many times the country was visited in the period; shown as a ×2, ×3... badge from two on. */
@@ -160,7 +162,7 @@ internal fun CountryInfoCard(
             definition?.let { CountryDefinitionSection(it) }
             if (notVisitedInYear != null) {
                 Text(
-                    strings.text(UiTextWorld.OVERVIEW_COUNTRY_VISITED_OTHER_YEAR, notVisitedInYear),
+                    strings.text(if (eraView) UiTextWorld.OVERVIEW_COUNTRY_VISITED_AFTER_ERA else UiTextWorld.OVERVIEW_COUNTRY_VISITED_OTHER_YEAR, notVisitedInYear),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("overview-country-other-year")
