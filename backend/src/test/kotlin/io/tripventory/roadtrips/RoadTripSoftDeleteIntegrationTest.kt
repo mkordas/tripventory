@@ -7,6 +7,9 @@ import io.tripventory.roadtrips.application.HistoricalCityStopInput
 import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.testing.SharedPostgisContainer
+import io.tripventory.visits.application.CreateVisitCommand
+import io.tripventory.visits.application.VisitEpisodeService
+import io.tripventory.visits.domain.VisitDatePrecision
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -31,6 +34,7 @@ class RoadTripSoftDeleteIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var countries: CountryCatalogService
     @Autowired private lateinit var roadTrips: RoadTripService
+    @Autowired private lateinit var visits: VisitEpisodeService
 
     private val userId: UUID = UUID.fromString("55555555-5555-4555-8555-555555555555")
 
@@ -78,5 +82,28 @@ class RoadTripSoftDeleteIntegrationTest {
         val next = roadTrips.startRecording(userId, null, null, TravelMode.CAR)
         assertEquals(1, roadTrips.list(userId).size)
         assertEquals(next.id, roadTrips.list(userId).single().id)
+    }
+
+    @Test
+    fun `a visit whose activity is soft-deleted disappears from the visit list and country progress`() {
+        val visit = visits.create(userId, CreateVisitCommand(cityId("Paris"), VisitDatePrecision.EXACT_DAY, LocalDate.of(2021, 3, 1), LocalDate.of(2021, 3, 1)))
+        assertEquals(1, visits.list(userId).count { it.id == visit.id })
+        assertTrue(franceVisited())
+
+        jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id = ?", visit.activityId)
+
+        assertTrue(visits.list(userId).none { it.id == visit.id })
+        assertThrows(NotFoundException::class.java) { visits.findOne(userId, visit.id) }
+        assertFalse(franceVisited())
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_road_trip_soft_delete_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
     }
 }
