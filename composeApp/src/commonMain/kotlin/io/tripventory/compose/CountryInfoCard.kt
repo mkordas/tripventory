@@ -96,33 +96,22 @@ internal fun CountryInfoCard(
     val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
     val shape = RoundedCornerShape(22.dp)
     // A still outer glow in the rarity colour, drawn as fading rings: the rarer the country, the stronger it is. It never moves.
-    val glowStrength = when (rarity) {
-        CountryRarity.MYTHIC -> 1f
-        CountryRarity.LEGENDARY -> 0.85f
-        CountryRarity.EPIC -> 0.65f
-        CountryRarity.RARE -> 0.48f
-        CountryRarity.UNCOMMON -> 0.3f
-        CountryRarity.COMMON, null -> 0.14f
-    }
+    val glow = rarity?.tier.glow()
     // The glow breathes: the rarer the country, the faster and deeper. The value is read while drawing, so the card is not recomposed.
     val breath = androidx.compose.animation.core.rememberInfiniteTransition().animateFloat(
         initialValue = 0f, targetValue = 1f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(
-                when (rarity) { CountryRarity.MYTHIC -> 1500; CountryRarity.LEGENDARY -> 1900; CountryRarity.EPIC -> 2300; CountryRarity.RARE -> 2800; else -> 3600 },
-                easing = androidx.compose.animation.core.FastOutSlowInEasing
-            ),
+            androidx.compose.animation.core.tween(glow.breathMillis, easing = androidx.compose.animation.core.FastOutSlowInEasing),
             androidx.compose.animation.core.RepeatMode.Reverse
         )
     )
-    val depth = when (rarity) { CountryRarity.MYTHIC -> 0.6f; CountryRarity.LEGENDARY -> 0.5f; CountryRarity.EPIC -> 0.4f; CountryRarity.RARE -> 0.32f; else -> 0.18f }
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
         modifier = modifier.fillMaxWidth().drawBehind {
-            val pulse = 1f - depth * (1f - breath.value)
-            drawGlow(accent, glowStrength * pulse, 22.dp.toPx(), (10f + 6f * pulse).dp.toPx())
+            val pulse = 1f - glow.depth * (1f - breath.value)
+            drawGlow(accent, glow.strength * pulse, 22.dp.toPx(), (10f + 6f * pulse).dp.toPx())
         }
             .testTag("overview-country-panel")
     ) {
@@ -143,7 +132,7 @@ internal fun CountryInfoCard(
                     }
                     var explained by remember(country.geoEntityId) { mutableStateOf<CountryStatus?>(null) }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (rarity != null) RarityBadge(rarity)
+                        if (rarity != null) RarityBadge(rarity.tier)
                         StatusPill(visited = country.visited, onMapOtherYear = notVisitedInYear != null, strings = strings)
                         CountryStatus.of(country.categoryCodes).forEach { status ->
                             val interaction = remember { MutableInteractionSource() }

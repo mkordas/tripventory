@@ -55,6 +55,7 @@
 ## Commit and PR conventions
 
 - Follow `CONTRIBUTING.md`: Conventional Commit subjects `<type>(<scope>): <summary> (TV-xxx)` for every commit and for the PR title (CI-enforced), PR body from `.github/PULL_REQUEST_TEMPLATE.md`, merge commits on merge.
+- Branch names are human-readable and meaningful kebab-case topics that say what the change is (for example `rarity-tier-shared`), never random ids or tool-generated suffixes. The same rule applies to humans and agents; see `CONTRIBUTING.md`.
 
 ## Definition of done
 
@@ -80,4 +81,10 @@ Each backlog ticket in `docs/implementation/NEXT_BACKLOG.md` carries a model tag
 4. Open the PR only when the owner has asked for it (title `<type>(<scope>): <summary> (TV-xxx)`), then `subscribe_pr_activity` and keep the PR green (merge conflicts: merge `origin/main`, never force-push; test failures: `scripts/ci-failures.sh <pr>`) until it is merged.
 5. Agent sessions without Docker cannot run Testcontainers integration tests locally (`@Testcontainers(disabledWithoutDocker = true)` skips them); CI is then the verification, so read its result before declaring done.
 
-Last routed: `TV-205` (Sonnet). Next Sonnet candidate: `TV-206`; next Haiku candidate: `TV-204`.
+Routing state is not recorded in docs, so it never conflicts between PRs: run `scripts/backlog-item.sh --open` and list open PRs to see what is claimed.
+
+### Parallel work rules
+
+- One ticket per branch and PR. Do not edit another ticket's shared list entries.
+- Record a ticket's implementation status only in its own line in `NEXT_BACKLOG.md` and in `docs/implementation/status/TV-xxx.md`. Do not add numbered items to `IMPLEMENTATION_STATUS.md`, and do not edit "last routed" or "next candidate" lines: those are derived, not stored.
+- Keep `docs/agent/CONTEXT_DIGEST.md` changes to the sections your ticket changes.
