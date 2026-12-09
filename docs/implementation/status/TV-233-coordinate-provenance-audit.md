@@ -17,7 +17,7 @@ The five generated TSVs contain 300 rows and 297 distinct slugs:
 | Waterfalls, Caves & Deserts | 46 |
 | **Total** | **300** |
 
-Three slugs occur in two sets: `iguazu-falls`, `victoria-falls`, and `matterhorn`. Each has matching coordinates across its set occurrences. All 297 distinct slugs have latitude and longitude values; all values pass the generator's numeric WGS84 bounds checks. No different slugs share an identical coordinate pair.
+Three slugs occur in two sets: `iguazu-falls`, `victoria-falls`, and `matterhorn`. Each has matching coordinates across its set occurrences. All 297 distinct slugs have latitude and longitude values; all values pass the generator's numeric latitude/longitude range checks; the source CRS/datum is not recorded. No different slugs share an identical coordinate pair.
 
 These checks do **not** establish that a point identifies the intended feature, is inside its boundary, or has the right point semantics.
 
@@ -45,6 +45,7 @@ Keep provenance in a sidecar keyed by stable slug (so app-facing TSV columns nee
 
 - `sourceSystem` and `sourceId` (for example `USGS_GNIS` + feature ID, `WIKIDATA` + QID, `GEONAMES` + feature ID, or `OSM` + type/ID);
 - `sourceUrl` and, where available, source dataset/version or retrieval date;
+- `sourceCrs` / datum and any transformation applied to the application's expected CRS;
 - `pointRole` (at minimum `SUMMIT`, `ENTRANCE`, `VIEWPOINT`, `FEATURE_POINT`, or `REPRESENTATIVE_POINT`);
 - `sourcePrecision` / `accuracyMeters` only when explicitly supplied by the source (never inferred from decimal places);
 - `verifiedAt` and a short reviewer note for any editorial choice or manual adjustment.
