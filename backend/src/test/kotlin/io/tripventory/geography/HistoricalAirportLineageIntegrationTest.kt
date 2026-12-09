@@ -23,6 +23,7 @@ import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
 
 /** TV-223: seeded lineage, date-aware resolution through ManualFlightService, closure blocking and the persisted historical airport. */
+@Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class])
 @ActiveProfiles("local")
 class HistoricalAirportLineageIntegrationTest {
@@ -112,9 +113,9 @@ class HistoricalAirportLineageIntegrationTest {
     companion object {
         @JvmStatic @DynamicPropertySource
         fun props(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { "jdbc:postgresql://127.0.0.1:54329/tv223" }
-            registry.add("spring.datasource.username") { "tripventory" }
-            registry.add("spring.datasource.password") { "demo-local-only" }
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_historical_iata_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
     }
 }
