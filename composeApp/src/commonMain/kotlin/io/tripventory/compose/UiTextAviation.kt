@@ -173,6 +173,7 @@ object UiTextAviation {
     const val MF_P_OFFSET = "manual_flight.p_offset"
     const val MF_P_ORDER = "manual_flight.p_order"
     const val MF_P_LONG = "manual_flight.p_long"
+    const val MF_P_DATE_MISSING = "manual_flight.p_date_missing"
     const val MF_DATE_ONLY = "manual_flight.date_only"
     const val MF_CARRIER = "manual_flight.carrier"
     const val MF_NUMBER_OPTIONAL = "manual_flight.number_optional"

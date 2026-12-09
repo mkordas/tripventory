@@ -104,7 +104,7 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("manual-flight-form")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(strings.text(UiTextAviation.MF_DATE_ONLY), modifier = Modifier.weight(1f))
-            Switch(checked = dateOnly, onCheckedChange = { dateOnly = it; showProblems = false }, modifier = Modifier.testTag("manual-flight-date-only"))
+            Switch(checked = dateOnly, onCheckedChange = { dateOnly = it; depTime = ""; arrTime = ""; depOffset = ""; arrOffset = ""; showProblems = false }, modifier = Modifier.testTag("manual-flight-date-only"))
         }
         OutlinedTextField(
             value = number, onValueChange = { number = it }, singleLine = true,
@@ -125,10 +125,10 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
         if (!dateOnly) OutlinedTextField(depTime, { depTime = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-departure-time"), label = { Text(strings.text(UiTextAviation.MF_DEPARTURE_TIME)) })
         DatePickerField(arrDate, { arrDate = it }, strings.text(UiTextAviation.MF_ARRIVAL_DATE))
         if (!dateOnly) OutlinedTextField(arrTime, { arrTime = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-arrival-time"), label = { Text(strings.text(UiTextAviation.MF_ARRIVAL_TIME)) })
-        if (!dateOnly && problems.any { it is ManualFlightProblem.TimeAmbiguous && it.end == FlightEnd.DEPARTURE } || depOffset.isNotBlank()) {
+        if (!dateOnly && (problems.any { it is ManualFlightProblem.TimeAmbiguous && it.end == FlightEnd.DEPARTURE } || depOffset.isNotBlank())) {
             OutlinedTextField(depOffset, { depOffset = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-departure-offset"), label = { Text("${strings.text(UiTextAviation.MF_END_DEPARTURE)}: ${strings.text(UiTextAviation.MF_OFFSET)}") })
         }
-        if (!dateOnly && problems.any { it is ManualFlightProblem.TimeAmbiguous && it.end == FlightEnd.ARRIVAL } || arrOffset.isNotBlank()) {
+        if (!dateOnly && (problems.any { it is ManualFlightProblem.TimeAmbiguous && it.end == FlightEnd.ARRIVAL } || arrOffset.isNotBlank())) {
             OutlinedTextField(arrOffset, { arrOffset = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-arrival-offset"), label = { Text("${strings.text(UiTextAviation.MF_END_ARRIVAL)}: ${strings.text(UiTextAviation.MF_OFFSET)}") })
         }
         if (plan is ManualFlightPlan.Ready) {
@@ -253,7 +253,7 @@ internal fun problemText(strings: UiStrings, problem: ManualFlightProblem, depar
     ManualFlightProblem.TooLong -> strings.text(UiTextAviation.MF_P_LONG)
     is ManualFlightProblem.DateFormat -> {
         val blank = if (problem.end == FlightEnd.DEPARTURE) departureBlank else arrivalBlank
-        strings.text(if (blank) UiTextAviation.MF_P_MISSING else UiTextAviation.MF_P_FORMAT, endLabel(strings, problem.end))
+        strings.text(if (blank) UiTextAviation.MF_P_DATE_MISSING else UiTextAviation.MF_P_FORMAT, endLabel(strings, problem.end))
     }
     ManualFlightProblem.DateInFuture -> strings.text(UiTextAviation.MF_P_DATE_FUTURE)
     ManualFlightProblem.DatesTooFarApart -> strings.text(UiTextAviation.MF_P_DATES_APART)
