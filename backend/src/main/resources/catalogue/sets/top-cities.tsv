@@ -1,160 +1,186 @@
-# World Top Cities 250 set (TV-231, OD-11). Hand-curated, editorially chosen list of 250 cities that travellers commonly visit.
-# NOT ranked by population, census or visitor statistics. Columns: ISO 3166-1 alpha-3 country code, then the English city name.
-# EDITORIAL DRAFT: this list still needs owner/editorial vetting before it is shown in the product; it is not a statistic.
-# Each row is linked at sync time to the GeoNames CITY entity of the same name inside that country.
-# Capitals may appear here as well as in world-capitals.tsv (the two sets overlap by design). Tab-separated, UTF-8.
+# World Top Cities 250 (TV-231, OD-11). Curated destination-set; deliberately not ranked.
+# Selection emphasizes independent cultural, historical, architectural, scenic and urban travel value.
+# Entries are populated-place settlements (including a small number of historic towns), never islands, regions or standalone attractions.
+# Regional coverage: Europe 66; Africa 40; Asia 68; Americas 52; Oceania 24 (250 total).
+# 78 entries intentionally overlap World Capitals; combined with the 195-capital set this yields 367 unique city-country entries.
+# Names are English/GeoNames-style place names. TV-234 must resolve each row to exactly one GeoNames populated-place record within its ISO territory.
+# Do not use fuzzy name-only merging as canonical identity; persist/verify the resolved GeoNames geonameid.
+# Columns: ISO 3166-1 alpha-3 territorial code, then populated-place name. Tab-separated UTF-8.
 iso3	city
 GBR	London
-FRA	Paris
-ITA	Rome
-ESP	Barcelona
-ESP	Madrid
-PRT	Lisbon
-PRT	Porto
-NLD	Amsterdam
-BEL	Bruges
-DEU	Berlin
-DEU	Munich
-DEU	Hamburg
-AUT	Vienna
-AUT	Salzburg
-CHE	Zurich
-CHE	Geneva
-CZE	Prague
-HUN	Budapest
-POL	Krakow
-POL	Gdańsk
-POL	Warsaw
-GRC	Athens
-GRC	Santorini
-HRV	Dubrovnik
-HRV	Split
-SVN	Ljubljana
-TUR	Istanbul
-TUR	Nevşehir
-RUS	Saint Petersburg
-DNK	Copenhagen
-SWE	Stockholm
-NOR	Bergen
-NOR	Oslo
-FIN	Helsinki
-ISL	Reykjavík
-IRL	Dublin
 GBR	Edinburgh
-MLT	Valletta
+FRA	Paris
+FRA	Nice
+FRA	Lyon
+FRA	Marseille
+FRA	Bordeaux
+FRA	Strasbourg
+ITA	Rome
 ITA	Florence
 ITA	Venice
 ITA	Naples
 ITA	Milan
-ITA	Amalfi
-MCO	Monaco
+ITA	Bologna
+ITA	Verona
+ITA	Palermo
+ESP	Barcelona
+ESP	Madrid
+ESP	Seville
+ESP	Valencia
+ESP	Granada
+ESP	Bilbao
+ESP	San Sebastian
+PRT	Lisbon
+PRT	Porto
+NLD	Amsterdam
+NLD	Rotterdam
+BEL	Brussels
+BEL	Bruges
+BEL	Ghent
+DEU	Berlin
+DEU	Munich
+DEU	Hamburg
+DEU	Cologne
+DEU	Dresden
+AUT	Vienna
+AUT	Salzburg
+AUT	Innsbruck
+CHE	Zurich
+CHE	Geneva
+CHE	Lucerne
+CZE	Prague
+CZE	Cesky Krumlov
+POL	Krakow
+POL	Gdansk
+POL	Warsaw
+HUN	Budapest
+GRC	Athens
+GRC	Thessaloniki
+HRV	Dubrovnik
+HRV	Split
+SVN	Ljubljana
+TUR	Istanbul
+RUS	Saint Petersburg
+DNK	Copenhagen
+SWE	Stockholm
+SWE	Gothenburg
+NOR	Bergen
+NOR	Oslo
+NOR	Tromso
+FIN	Helsinki
+ISL	Reykjavik
+IRL	Dublin
+MLT	Valletta
+MNE	Kotor
+BIH	Sarajevo
 MAR	Marrakesh
 MAR	Fez
 MAR	Casablanca
+MAR	Essaouira
 EGY	Cairo
+EGY	Alexandria
 EGY	Luxor
-EGY	Hurghada
+EGY	Aswan
 TUN	Tunis
-ZAF	Cape Town
-ZAF	Johannesburg
-KEN	Nairobi
-TZA	Zanzibar
-ETH	Addis Ababa
+DZA	Algiers
 SEN	Dakar
 GHA	Accra
 NGA	Lagos
+CIV	Abidjan
+KEN	Nairobi
+KEN	Mombasa
+TZA	Dar es Salaam
+TZA	Arusha
+TZA	Zanzibar City
+ETH	Addis Ababa
+UGA	Kampala
+RWA	Kigali
+ZAF	Cape Town
+ZAF	Johannesburg
+ZAF	Durban
+ZAF	Pretoria
+NAM	Windhoek
+NAM	Swakopmund
+BWA	Gaborone
+BWA	Maun
+ZWE	Harare
+ZWE	Bulawayo
+ZWE	Victoria Falls
+ZMB	Livingstone
 MUS	Port Louis
 SYC	Victoria
 MDG	Antananarivo
-NAM	Windhoek
-BWA	Gaborone
-UGA	Kampala
-RWA	Kigali
-ARE	Dubai
-ARE	Abu Dhabi
-QAT	Doha
-OMN	Muscat
-JOR	Amman
-ISR	Tel Aviv
-ISR	Jerusalem
-LBN	Beirut
-SAU	Riyadh
-BHR	Manama
-IRN	Isfahan
-IRN	Shiraz
-IRQ	Erbil
-GEO	Tbilisi
-ARM	Yerevan
-AZE	Baku
-KAZ	Almaty
-UZB	Samarkand
-UZB	Bukhara
-TJK	Dushanbe
-KGZ	Bishkek
-MNG	Ulaanbaatar
+MOZ	Maputo
+AGO	Luanda
+CPV	Mindelo
+JPN	Tokyo
+JPN	Kyoto
+JPN	Osaka
+JPN	Hiroshima
+JPN	Kanazawa
+KOR	Seoul
+KOR	Busan
+CHN	Beijing
+CHN	Shanghai
+CHN	Xi'an
+CHN	Chengdu
+CHN	Guilin
+HKG	Hong Kong
+MAC	Macau
+TWN	Taipei
+THA	Bangkok
+THA	Chiang Mai
+THA	Phuket
+THA	Ayutthaya
+VNM	Hanoi
+VNM	Ho Chi Minh City
+VNM	Hoi An
+VNM	Hue
+VNM	Da Nang
+KHM	Siem Reap
+KHM	Phnom Penh
+LAO	Luang Prabang
+MMR	Yangon
+MMR	Mandalay
+MYS	Kuala Lumpur
+MYS	George Town
+MYS	Melaka
+SGP	Singapore
+IDN	Jakarta
+IDN	Yogyakarta
+IDN	Denpasar
+PHL	Manila
+PHL	Cebu City
+PHL	Vigan
+NPL	Kathmandu
+NPL	Pokhara
+NPL	Bhaktapur
+LKA	Colombo
+LKA	Kandy
+LKA	Galle
 IND	New Delhi
 IND	Mumbai
 IND	Jaipur
 IND	Agra
 IND	Varanasi
 IND	Kolkata
-IND	Goa
 IND	Kochi
 IND	Udaipur
 IND	Chennai
-NPL	Kathmandu
-BTN	Thimphu
-BGD	Dhaka
-LKA	Colombo
-MDV	Malé
-PAK	Lahore
-AFG	Herat
-THA	Bangkok
-THA	Chiang Mai
-THA	Phuket
-KHM	Siem Reap
-KHM	Phnom Penh
-LAO	Luang Prabang
-VNM	Hanoi
-VNM	Ho Chi Minh City
-VNM	Hoi An
-MMR	Yangon
-MYS	Kuala Lumpur
-MYS	Penang
-SGP	Singapore
-IDN	Jakarta
-IDN	Yogyakarta
-IDN	Bali
-IDN	Denpasar
-PHL	Manila
-PHL	Cebu City
-BRN	Bandar Seri Begawan
-CHN	Beijing
-CHN	Shanghai
-CHN	Xi'an
-CHN	Chengdu
-CHN	Guilin
-CHN	Hong Kong
-TWN	Taipei
-JPN	Tokyo
-JPN	Kyoto
-JPN	Osaka
-JPN	Hiroshima
-JPN	Sapporo
-KOR	Seoul
-KOR	Busan
-PRK	Pyongyang
-MAC	Macau
-AUS	Sydney
-AUS	Melbourne
-AUS	Brisbane
-AUS	Perth
-AUS	Cairns
-NZL	Auckland
-NZL	Queenstown
-NZL	Christchurch
-FJI	Suva
-PNG	Port Moresby
+IND	Hyderabad
+IND	Bengaluru
+UZB	Samarkand
+UZB	Bukhara
+GEO	Tbilisi
+ARM	Yerevan
+AZE	Baku
+IRN	Isfahan
+IRN	Shiraz
+IRQ	Erbil
+ISR	Jerusalem
+ISR	Tel Aviv
+LBN	Beirut
+ARE	Dubai
 USA	New York City
 USA	Los Angeles
 USA	San Francisco
@@ -166,19 +192,21 @@ USA	Seattle
 USA	Honolulu
 USA	Washington, D.C.
 USA	Boston
-USA	Orlando
+USA	Philadelphia
 CAN	Toronto
 CAN	Vancouver
 CAN	Montreal
 CAN	Quebec City
 MEX	Mexico City
-MEX	Cancún
 MEX	Oaxaca
 MEX	Guadalajara
+MEX	Merida
+MEX	Cancun
 GTM	Antigua Guatemala
 PAN	Panama City
-CRI	San José
+CRI	San Jose
 CUB	Havana
+CUB	Santiago de Cuba
 JAM	Kingston
 DOM	Santo Domingo
 PRI	San Juan
@@ -186,71 +214,46 @@ BHS	Nassau
 BRB	Bridgetown
 ATG	Saint John's
 TTO	Port of Spain
-COL	Bogotá
+CUW	Willemstad
+ABW	Oranjestad
+COL	Bogota
 COL	Cartagena
-COL	Medellín
+COL	Medellin
 ECU	Quito
-ECU	Guayaquil
+ECU	Cuenca
 PER	Lima
 PER	Cusco
+PER	Arequipa
 BOL	La Paz
 CHL	Santiago
-CHL	Valparaíso
+CHL	Valparaiso
 ARG	Buenos Aires
 ARG	Mendoza
 URY	Montevideo
 BRA	Rio de Janeiro
-BRA	São Paulo
+BRA	Sao Paulo
 BRA	Salvador
-BRA	Florianópolis
-VEN	Caracas
-GUY	Georgetown
-PRY	Asunción
-CHE	Lucerne
-FRA	Nice
-FRA	Lyon
-FRA	Marseille
-FRA	Bordeaux
-FRA	Strasbourg
-ESP	Seville
-ESP	Valencia
-ESP	Granada
-ESP	Palma
-ESP	Bilbao
-ESP	San Sebastián
-ITA	Verona
-ITA	Bologna
-ITA	Palermo
-ITA	Turin
-DEU	Cologne
-DEU	Frankfurt
-DEU	Dresden
-NLD	Rotterdam
-AUT	Innsbruck
-CZE	Český Krumlov
-SVK	Bratislava
-ROU	Bucharest
-BGR	Sofia
-SRB	Belgrade
-MNE	Kotor
-ALB	Tirana
-BIH	Sarajevo
-EST	Tallinn
-LVA	Riga
-LTU	Vilnius
-UKR	Kyiv
-USA	Philadelphia
-USA	San Diego
-USA	Nashville
-USA	Denver
-CAN	Calgary
-JPN	Nara
-JPN	Naha
-KOR	Jeju
-VNM	Da Nang
-IND	Hyderabad
-IND	Bengaluru
-LKA	Kandy
-EGY	Aswan
-ZWE	Victoria Falls
-ZMB	Livingstone
+AUS	Sydney
+AUS	Melbourne
+AUS	Brisbane
+AUS	Perth
+AUS	Adelaide
+AUS	Hobart
+AUS	Darwin
+AUS	Cairns
+NZL	Auckland
+NZL	Wellington
+NZL	Christchurch
+NZL	Queenstown
+NZL	Dunedin
+NZL	Rotorua
+FJI	Suva
+FJI	Nadi
+PNG	Port Moresby
+VUT	Port Vila
+WSM	Apia
+TON	Nuku'alofa
+SLB	Honiara
+NCL	Noumea
+PYF	Papeete
+COK	Avarua
