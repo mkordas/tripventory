@@ -50,7 +50,8 @@ class FlightCountryImpactService(
 
     fun reasons(userId: UUID, acceptLanguage: String?): List<CountryFlightReasons> {
         val visited = countries.progress(userId, acceptLanguage).countries.filter { it.visited }.map { it.geoEntityId }
-        val counted = countries.flightLandings(userId).filter { it.counted }.groupBy { it.countryId }
+        val counted = countries.flightLandings(userId).filter { it.counted }
+            .flatMap { landing -> landing.countryEntityIds.map { it to landing } }.groupBy({ it.first }, { it.second })
         return visited.map { id -> counted[id].orEmpty().let { CountryFlightReasons(id, it, otherSources = it.isEmpty()) } }
     }
 
@@ -83,7 +84,7 @@ class FlightCountryImpactService(
             val lost = lostIds.map { id ->
                 // The cause is reported with its after-state stay: that is the shortened stay the user needs to see.
                 val causes = beforeLandings.values.filter { before ->
-                    before.countryId == id && before.counted &&
+                    id in before.countryEntityIds && before.counted &&
                         afterLandings.firstOrNull { it.flightId == before.flightId }?.counted != true
                 }.map { before -> afterLandings.firstOrNull { it.flightId == before.flightId } ?: before }
                 ImpactCountry(id, beforeItems[id]?.name ?: causes.firstOrNull()?.countryName.orEmpty(), beforeItems[id]?.isoAlpha2, causes)

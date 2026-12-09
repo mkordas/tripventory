@@ -27,4 +27,4 @@ Tripventory (*"Collect the world"*) turns verifiable personal travel history (fl
 1. `gh pr list --state open` -> pick 1 unblocked ticket via `scripts/backlog-item.sh --open` and `scripts/backlog-item.sh TV-2xx`.
 2. Run focused tests via `scripts/check.sh <module> [filter]`; never dump raw Gradle logs.
 3. Before push: `scripts/check-changed.sh` (+ `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` for UI edits). Read CI failures only via `scripts/ci-failures.sh <pr|run-id>`.
-4. Model routing: pick the first `PLANNED` ticket tagged for your model (Sonnet / Haiku) with satisfied `Depends:`; full run protocol (review, PR watch, status updates) is in `AGENTS.md` -> "Autonomous backlog runs". `TV-202` is `IMPLEMENTED`; next Sonnet `TV-203`, next Haiku `TV-201`.
+4. Model routing: pick the first `PLANNED` ticket tagged for your model (Sonnet / Haiku) with satisfied `Depends:`; full run protocol (review, PR watch, status updates) is in `AGENTS.md` -> "Autonomous backlog runs". `TV-202` and `TV-203` are `IMPLEMENTED`; next Sonnet `TV-205`, next Haiku `TV-201`.

@@ -1,0 +1,27 @@
+# Airport -> constituent TERRITORIAL_UNIT rules (TV-203). One airport links to at most one existing constituent unit by a
+# LOCATED_IN edge (constituent = parent, airport = child; source TRIPVENTORY_CONSTITUENT_AIRPORT). No ADMIN_REGION rows are created.
+# A flight stay then counts the constituent (England, Saba, ...) and, through the existing CONTAINS edges, its sovereign or composite parent.
+# Precedence per airport of an ISO country: ICAO > IATA > longest ICAO_PREFIX > DEFAULT. Airports matching no rule stay on the ISO country.
+# GB defaults to ENGLAND: the ICAO regional blocks below carve out Scotland (EGE/EGP/EGQ), Northern Ireland (EGA) and Wales (EGF + named fields).
+# Columns: iso_country, match_type (DEFAULT|ICAO_PREFIX|ICAO|IATA), match_value (* for DEFAULT), constituent_map_key (territories-i18n key).
+iso_country	match_type	match_value	constituent_map_key
+GB	DEFAULT	*	ENGLAND
+GB	ICAO_PREFIX	EGA	NORTHERN_IRELAND
+GB	ICAO_PREFIX	EGE	SCOTLAND
+GB	ICAO_PREFIX	EGF	WALES
+GB	ICAO_PREFIX	EGP	SCOTLAND
+GB	ICAO_PREFIX	EGQ	SCOTLAND
+GB	ICAO	EGCK	WALES
+GB	ICAO	EGDX	WALES
+GB	ICAO	EGOD	WALES
+GB	ICAO	EGOV	WALES
+BQ	IATA	BON	BONAIRE
+BQ	IATA	EUX	SINT_EUSTATIUS
+BQ	IATA	SAB	SABA
+GG	DEFAULT	*	GUERNSEY_ISLAND
+GG	IATA	ACI	ALDERNEY
+SH	DEFAULT	*	SAINT_HELENA_ISLAND
+SH	IATA	ASI	ASCENSION_ISLAND
+SJ	DEFAULT	*	SVALBARD
+SJ	IATA	LYR	SVALBARD
+SJ	ICAO	ENJA	JAN_MAYEN

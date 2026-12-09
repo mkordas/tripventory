@@ -31,8 +31,8 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Verify:** `scripts/check.sh backend '*RoadTrip*' && scripts/check.sh backend '*Country*' && scripts/check.sh backend '*Collection*'`
 
 ### TV-203 - Link UK and ISO-Expanded airports to constituent TERRITORIAL_UNIT rows
-**PLANNED** · Sonnet · S · Depends: TV-202
-- **Touch:** `backend/src/main/resources/catalogue/constituent-airport-rules.tsv`, `OurAirportsImportService.kt`, `TerritoryCatalogSyncService.kt`, `CountryCatalogService.kt`.
+**IMPLEMENTED** · Sonnet · S · Depends: TV-202
+- **Touch:** `backend/src/main/resources/catalogue/constituent-airport-rules.tsv`, `OurAirportsImportService.kt`, `ConstituentAirportRules.kt` / `ConstituentAirportLinker.kt` (replaces the planned `TerritoryCatalogSyncService.kt` edit: a startup runner at `@Order(35)` runs after the demo airports exist), `CountryCatalogService.kt`.
 - **Spec:** Map `GB` (`GB-ENG/SCT/WLS/NIR`) and `BQ/GG/SH/SJ` airports to existing constituent `TERRITORIAL_UNIT` entities (`V16..V32`, no `ADMIN_REGION` rows) via `geo_entity_relationship` (`LOCATED_IN`). Walk `airport -> constituent -> sovereign` in `FLIGHT_STAY_SQL` so `LHR/EDI/BFS/BON/SAB/LYR/HLE` stays count constituents when split toggles are ON and sovereigns when OFF.
 - **Verify:** `scripts/check.sh backend '*Country*'`
 
@@ -336,7 +336,7 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 
 | Legacy IDs | Disposition | v2.0 Target / Note |
 | :--- | :--- | :--- |
-| `TV-020, 023..037, 039, 043, 054..056, 066, 099..108` | Shipped on `main` | Archived (`V1..V34`). Remaining UK-airport (`TV-102`) & yearly non-flight country (`TV-103`) gaps fixed in `TV-203, TV-212`. |
+| `TV-020, 023..037, 039, 043, 054..056, 066, 099..108` | Shipped on `main` | Archived (`V1..V34`). Remaining UK-airport gap (`TV-102`) fixed in `TV-203` (implemented); yearly non-flight country gap (`TV-103`) fixed in `TV-212`. |
 | `TV-040` (Flight data quality inbox) | In flight / Merged into `TV-256` | Open PR `#49` (`feat/tv-040-flight-data-quality-inbox`); `TV-256` extends it into the unified Tier C Discovery Inbox. |
 | `TV-109` (Airport rarity v1) | Superseded (`FP-01, FP-02`) | Replaced by `TV-204, TV-220..222` (`150 km` hub cap + `+1` extremity + `VAULTED` historic + graduated states). |
 | `TV-097, 098` (Offline manual flight & 40y IATA) | Extended | `TV-223` (dated IATA cutovers), `TV-250, 251` (`DATE_ONLY` & optional flight number), `TV-262` (conflict UI). |
