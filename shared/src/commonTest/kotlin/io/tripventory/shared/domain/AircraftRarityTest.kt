@@ -8,7 +8,7 @@ class AircraftRarityTest {
     @Test
     fun bandsAreInclusiveAtTheirLowerBound() {
         val expected = listOf(
-            0 to AircraftRarity.MYTHIC, 9 to AircraftRarity.MYTHIC,
+            1 to AircraftRarity.MYTHIC, 9 to AircraftRarity.MYTHIC,
             10 to AircraftRarity.LEGENDARY, 49 to AircraftRarity.LEGENDARY,
             50 to AircraftRarity.EPIC, 149 to AircraftRarity.EPIC,
             150 to AircraftRarity.RARE, 499 to AircraftRarity.RARE,
@@ -22,6 +22,7 @@ class AircraftRarityTest {
     fun unknownOrInvalidProductionHasNoTier() {
         assertNull(AircraftRarity.of(null))
         assertNull(AircraftRarity.of(-1))
+        assertNull(AircraftRarity.of(0))
     }
 
     @Test

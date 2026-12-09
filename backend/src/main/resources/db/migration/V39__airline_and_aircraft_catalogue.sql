@@ -12,7 +12,7 @@ CREATE TABLE aircraft_type (
     source             VARCHAR(200) NOT NULL,
     CONSTRAINT ck_aircraft_type_propulsion CHECK (propulsion IN ('JET', 'TURBOPROP', 'PISTON')),
     CONSTRAINT ck_aircraft_type_status CHECK (production_status IN ('IN_PRODUCTION', 'OUT_OF_PRODUCTION')),
-    CONSTRAINT ck_aircraft_type_count CHECK (produced_count >= 0)
+    CONSTRAINT ck_aircraft_type_count CHECK (produced_count > 0)
 );
 
 CREATE TABLE airline (

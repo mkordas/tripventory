@@ -22,7 +22,7 @@ class AircraftCatalogTest {
     fun rejectsBadAircraftRows() {
         listOf(
             "B738\tBoeing\t737\tm\tROCKET\t1\tOUT_OF_PRODUCTION\tfalse\ts",
-            "B738\tBoeing\t737\tm\tJET\t-1\tOUT_OF_PRODUCTION\tfalse\ts",
+            "B738\tBoeing\t737\tm\tJET\t0\tOUT_OF_PRODUCTION\tfalse\ts",
             "B738\tBoeing\t737\tm\tJET\tx\tOUT_OF_PRODUCTION\tfalse\ts",
             "B738\tBoeing\t737\tm\tJET\t1\tMAYBE\tfalse\ts",
             "B738\tBoeing\t737\tm\tJET\t1\tOUT_OF_PRODUCTION\tyes\ts",

@@ -48,7 +48,7 @@ object AircraftCatalog {
             require(seen.add(icao)) { "$FILE row $n: duplicate $icao" }
             listOf(1, 2, 3, 8).forEach { require(r[it].isNotEmpty()) { "$FILE row $n: missing ${header[it]}" } }
             require(r[4] in propulsions) { "$FILE row $n: bad propulsion" }
-            val produced = r[5].toIntOrNull()?.takeIf { it >= 0 } ?: throw IllegalArgumentException("$FILE row $n: bad produced count")
+            val produced = r[5].toIntOrNull()?.takeIf { it > 0 } ?: throw IllegalArgumentException("$FILE row $n: bad produced count")
             require(r[6] in statuses) { "$FILE row $n: bad production_status" }
             require(r[7] == "true" || r[7] == "false") { "$FILE row $n: classic must be true or false" }
             require(!(r[7] == "true" && r[6] == "IN_PRODUCTION")) { "$FILE row $n: an in-production type cannot be a retired classic" }

@@ -8,7 +8,7 @@ package io.tripventory.shared.domain
  * - `>= 2,000` built is Common, `< 10` built is Mythic, whether the type is still active or long retired.
  * - A retired classic (`classic = true`, no longer produced) with fewer than [CLASSIC_MYTHIC_BELOW] airframes is Mythic as well: a
  *   handful of supersonic or pioneering airliners are icons even though they were built in the tens.
- * - An unknown production count has no tier; it is never guessed.
+ * - An unknown or zero production count (a type never built) has no tier; it is never guessed.
  *
  * A pure, derived label: never stored, so it follows the catalogue.
  */
@@ -36,7 +36,7 @@ enum class AircraftRarity(val minProduced: Int) {
         const val CLASSIC_MYTHIC_BELOW = 50
 
         fun of(produced: Int?, retiredClassic: Boolean = false): AircraftRarity? {
-            if (produced == null || produced < 0) return null
+            if (produced == null || produced <= 0) return null
             if (retiredClassic && produced < CLASSIC_MYTHIC_BELOW) return MYTHIC
             return entries.last { produced >= it.minProduced }
         }
