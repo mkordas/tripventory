@@ -385,7 +385,8 @@ fun App(
                             onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             refreshKey = state.savedFlights.size + pendingMutations.size,
                             countryPrefsVersion = countryPrefsVersion,
-                            onCountryPreferencesChanged = { countryPrefsVersion++ }
+                            onCountryPreferencesChanged = { countryPrefsVersion++ },
+                            logbook = activeLogbookApi
                         )
                     }
                     item {
@@ -423,7 +424,7 @@ fun App(
                         ) { Text(strings.text(UiTextWorld.EXPLORE_BACK_TO_FLIGHTS)) }
                     }
                     item {
-                        CsvFlightImportCard(
+                        io.tripventory.compose.imports.FlightImportHubScreen(
                             api = activeTravelDataApi,
                             accountNamespace = accountNamespace,
                             flightApi = activeFlightApi,

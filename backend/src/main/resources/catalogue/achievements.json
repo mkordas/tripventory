@@ -1,0 +1,645 @@
+{
+  "version": 1,
+  "sets": [
+    {
+      "id": "UN_193_COUNTRIES",
+      "description": "UN-193 members (closed canonical baseline, OD-04)",
+      "total": 193
+    },
+    {
+      "id": "ISO_249_TERRITORIES",
+      "description": "ISO-249 sovereign and dependent territories (closed baseline)",
+      "total": 249
+    },
+    {
+      "id": "EXTENDED_ATLAS_UNITS",
+      "description": "Extended Atlas territorial units, constituents excluded when replaced"
+    },
+    {
+      "id": "AIRPORTS_RARE_OR_BETTER",
+      "description": "Commercial airports whose Rarity v2 tier is RARE or higher"
+    },
+    {
+      "id": "AIRPORTS_VAULTED",
+      "description": "Airports with a VAULTED historic tier"
+    },
+    {
+      "id": "AIRCRAFT_RARE_OR_BETTER",
+      "description": "Aircraft types whose production-count tier is RARE or higher"
+    },
+    {
+      "id": "UNESCO_SITES",
+      "description": "UNESCO World Heritage sites (~1,200 canonical baseline)",
+      "total": 1200
+    },
+    {
+      "id": "NATIONAL_CAPITALS",
+      "description": "National capitals (one per UN-193 member)",
+      "total": 193
+    },
+    {
+      "id": "ISLANDS_AND_NATURE",
+      "description": "Islands and natural places from place_detail categories"
+    },
+    {
+      "id": "HIGH_ALTITUDE_PLACES",
+      "description": "Places above 3,000 m elevation (spatial set)"
+    },
+    {
+      "id": "POLAR_AND_HEMISPHERE_MARKS",
+      "description": "Polar circle and four-hemisphere markers (spatial set)",
+      "total": 6
+    },
+    {
+      "id": "BORDER_CROSSINGS",
+      "description": "Distinct land border crossings recorded on road trips"
+    },
+    {
+      "id": "WORLD_ICONS_250",
+      "description": "Curated World Icons 250 landmarks",
+      "total": 250
+    },
+    {
+      "id": "WORLD_TOP_CITIES_250",
+      "description": "Curated World Top Cities 250 (OD-11)",
+      "total": 250
+    },
+    {
+      "id": "AIRPORTS_MEGA_HUB",
+      "description": "Airports with the MEGA_HUB aviation trait",
+      "total": 30
+    },
+    {
+      "id": "AIRPORTS_EXTREME_APPROACH",
+      "description": "Airports with the EXTREME_APPROACH aviation trait"
+    },
+    {
+      "id": "AIRPORTS_REMOTE_ISLAND",
+      "description": "Airports with the REMOTE_ISLAND aviation trait"
+    },
+    {
+      "id": "EQUATORIAL_BELT_PLACES",
+      "description": "Places within the equatorial belt (spatial set)"
+    }
+  ],
+  "families": [
+    {
+      "id": "un193",
+      "titleKey": "achievement.family.un193.title",
+      "setId": "UN_193_COUNTRIES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 25
+        },
+        {
+          "tier": "RARE",
+          "threshold": 60
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 100
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 150
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 193
+        }
+      ]
+    },
+    {
+      "id": "iso249",
+      "titleKey": "achievement.family.iso249.title",
+      "setId": "ISO_249_TERRITORIES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 25
+        },
+        {
+          "tier": "RARE",
+          "threshold": 75
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 130
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 200
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 249
+        }
+      ]
+    },
+    {
+      "id": "extended_atlas",
+      "titleKey": "achievement.family.extended_atlas.title",
+      "setId": "EXTENDED_ATLAS_UNITS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 10
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 40
+        },
+        {
+          "tier": "RARE",
+          "threshold": 100
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 180
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 260
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 350
+        }
+      ]
+    },
+    {
+      "id": "airport_rarity",
+      "titleKey": "achievement.family.airport_rarity.title",
+      "setId": "AIRPORTS_RARE_OR_BETTER",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "RARE",
+          "threshold": 10
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 25
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 50
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 100
+        }
+      ]
+    },
+    {
+      "id": "vaulted_time_traveller",
+      "titleKey": "achievement.family.vaulted_time_traveller.title",
+      "setId": "AIRPORTS_VAULTED",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 3
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 5
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 8
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 12
+        }
+      ]
+    },
+    {
+      "id": "fleet_collector",
+      "titleKey": "achievement.family.fleet_collector.title",
+      "setId": "AIRCRAFT_RARE_OR_BETTER",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 10
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 20
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 40
+        }
+      ]
+    },
+    {
+      "id": "unesco",
+      "titleKey": "achievement.family.unesco.title",
+      "setId": "UNESCO_SITES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 10
+        },
+        {
+          "tier": "RARE",
+          "threshold": 50
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 150
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 500
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 1200
+        }
+      ]
+    },
+    {
+      "id": "capitals",
+      "titleKey": "achievement.family.capitals.title",
+      "setId": "NATIONAL_CAPITALS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 25
+        },
+        {
+          "tier": "RARE",
+          "threshold": 60
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 100
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 150
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 193
+        }
+      ]
+    },
+    {
+      "id": "islands_nature",
+      "titleKey": "achievement.family.islands_nature.title",
+      "setId": "ISLANDS_AND_NATURE",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "RARE",
+          "threshold": 15
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 40
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 100
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 250
+        }
+      ]
+    },
+    {
+      "id": "high_altitude",
+      "titleKey": "achievement.family.high_altitude.title",
+      "setId": "HIGH_ALTITUDE_PLACES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 10
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 20
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 40
+        }
+      ]
+    },
+    {
+      "id": "polar_hemispheres",
+      "titleKey": "achievement.family.polar_hemispheres.title",
+      "setId": "POLAR_AND_HEMISPHERE_MARKS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 3
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 4
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 5
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 6
+        }
+      ]
+    },
+    {
+      "id": "border_crosser",
+      "titleKey": "achievement.family.border_crosser.title",
+      "setId": "BORDER_CROSSINGS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 10
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 20
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 40
+        }
+      ]
+    },
+    {
+      "id": "world_icons",
+      "titleKey": "achievement.family.world_icons.title",
+      "setId": "WORLD_ICONS_250",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 25
+        },
+        {
+          "tier": "RARE",
+          "threshold": 50
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 100
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 175
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 250
+        }
+      ]
+    },
+    {
+      "id": "top_cities",
+      "titleKey": "achievement.family.top_cities.title",
+      "setId": "WORLD_TOP_CITIES_250",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 25
+        },
+        {
+          "tier": "RARE",
+          "threshold": 50
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 100
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 175
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 250
+        }
+      ]
+    },
+    {
+      "id": "mega_hubs",
+      "titleKey": "achievement.family.mega_hubs.title",
+      "setId": "AIRPORTS_MEGA_HUB",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "RARE",
+          "threshold": 10
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 15
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 20
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 30
+        }
+      ]
+    },
+    {
+      "id": "extreme_approaches",
+      "titleKey": "achievement.family.extreme_approaches.title",
+      "setId": "AIRPORTS_EXTREME_APPROACH",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 8
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 12
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 20
+        }
+      ]
+    },
+    {
+      "id": "remote_islands",
+      "titleKey": "achievement.family.remote_islands.title",
+      "setId": "AIRPORTS_REMOTE_ISLAND",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 8
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 12
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 20
+        }
+      ]
+    },
+    {
+      "id": "equatorial_belt",
+      "titleKey": "achievement.family.equatorial_belt.title",
+      "setId": "EQUATORIAL_BELT_PLACES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "RARE",
+          "threshold": 10
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 20
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 40
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 80
+        }
+      ]
+    }
+  ]
+}

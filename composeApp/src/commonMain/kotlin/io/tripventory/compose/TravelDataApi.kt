@@ -31,6 +31,9 @@ import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvPreviewRequestDto
 import io.tripventory.shared.api.CsvReviewRequestDto
+import io.tripventory.shared.api.IcsCommitRequestDto
+import io.tripventory.shared.api.IcsPassengerConfirmRequestDto
+import io.tripventory.shared.api.IcsPreviewRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.TopSightsProgressDto
@@ -47,14 +50,20 @@ interface TravelDataApi {
     /** Why each visited country counts across flights, road trips and visits; empty when unavailable. */
     suspend fun countryReasons(): List<CountryReasonsDto> = emptyList()
     suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto
-    /** Overview strip figures for all time (`year` null) or one calendar year. */
-    suspend fun overviewStats(year: Int?, timeZoneId: String?): OverviewStatsDto? = null
+    /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
+    suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
     suspend fun getFlightCsvPreview(batchId: String): CsvImportPreviewDto
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
     suspend fun resetFlightCsvReview(batchId: String): CsvImportPreviewDto
     suspend fun commitFlightCsv(batchId: String): CsvImportPreviewDto
+    suspend fun previewFlightIcs(icsText: String): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
+    suspend fun getFlightIcsPreview(batchId: String): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
+    suspend fun reviewFlightIcs(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
+    suspend fun resetFlightIcsReview(batchId: String): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
+    suspend fun confirmFlightIcsPassenger(batchId: String, request: IcsPassengerConfirmRequestDto): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
+    suspend fun commitFlightIcs(batchId: String, request: IcsCommitRequestDto = IcsCommitRequestDto()): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
     suspend fun topSightsProgress(): TopSightsProgressDto
     suspend fun listTopSights(): List<SightCatalogItemDto>
     suspend fun listVisits(): List<VisitEpisodeDto>
@@ -92,10 +101,11 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/countries/flight-reasons") { auth(token) }.body()
     }
 
-    override suspend fun overviewStats(year: Int?, timeZoneId: String?): OverviewStatsDto? = call { token ->
+    override suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int?): OverviewStatsDto? = call { token ->
         http.get("$baseUrl/api/v1/dashboard/overview-stats") {
             auth(token)
             year?.let { parameter("year", it) }
+            through?.let { parameter("through", it) }
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
         }.body<OverviewStatsDto>()
     }
@@ -134,6 +144,38 @@ class KtorTravelDataApi(
 
     override suspend fun commitFlightCsv(batchId: String): CsvImportPreviewDto = call { token ->
         http.post("$baseUrl/api/v1/imports/flights/csv/$batchId/commit") { auth(token) }.body()
+    }
+
+    override suspend fun previewFlightIcs(icsText: String): CsvImportPreviewDto = call { token ->
+        http.post("$baseUrl/api/v1/imports/flights/ics/preview") {
+            auth(token); contentType(ContentType.Application.Json); setBody(IcsPreviewRequestDto(icsText))
+        }.body()
+    }
+
+    override suspend fun getFlightIcsPreview(batchId: String): CsvImportPreviewDto = call { token ->
+        http.get("$baseUrl/api/v1/imports/flights/ics/$batchId") { auth(token) }.body()
+    }
+
+    override suspend fun reviewFlightIcs(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto = call { token ->
+        http.post("$baseUrl/api/v1/imports/flights/ics/$batchId/review") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun resetFlightIcsReview(batchId: String): CsvImportPreviewDto = call { token ->
+        http.post("$baseUrl/api/v1/imports/flights/ics/$batchId/reset-review") { auth(token) }.body()
+    }
+
+    override suspend fun confirmFlightIcsPassenger(batchId: String, request: IcsPassengerConfirmRequestDto): CsvImportPreviewDto = call { token ->
+        http.post("$baseUrl/api/v1/imports/flights/ics/$batchId/confirm-passenger") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun commitFlightIcs(batchId: String, request: IcsCommitRequestDto): CsvImportPreviewDto = call { token ->
+        http.post("$baseUrl/api/v1/imports/flights/ics/$batchId/commit") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
     }
 
     override suspend fun topSightsProgress(): TopSightsProgressDto = call { token ->
