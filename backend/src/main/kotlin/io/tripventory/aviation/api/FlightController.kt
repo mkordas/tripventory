@@ -1,5 +1,6 @@
 package io.tripventory.aviation.api
 
+import io.tripventory.aviation.application.FlightFirstTimeService
 import io.tripventory.aviation.application.FlightSearchService
 import io.tripventory.aviation.application.FlightSelectionService
 import io.tripventory.aviation.application.FlightStatisticsService
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -41,6 +43,7 @@ class FlightController(
     private val flightSelection: FlightSelectionService,
     private val manualFlights: ManualFlightService,
     private val flightStatistics: FlightStatisticsService,
+    private val firstTime: FlightFirstTimeService,
     private val currentUser: CurrentUserProvider
 ) {
     @PostMapping("/search")
@@ -73,11 +76,23 @@ class FlightController(
     }
 
     @GetMapping
-    fun list(): List<FlightActivityResponse> = flightSelection.list(currentUser.requireUserId()).map { it.toResponse() }
+    fun list(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?): List<FlightActivityResponse> {
+        val userId = currentUser.requireUserId()
+        val flights = flightSelection.list(userId)
+        val marks = firstTime.marks(userId, flights, acceptLanguage)
+        return flights.map { flight -> flight.toResponse().withMarks(marks[flight.id]) }
+    }
 
     @GetMapping("/{flightId}")
-    fun detail(@PathVariable flightId: UUID): FlightActivityResponse =
-        flightSelection.get(currentUser.requireUserId(), flightId).toResponse()
+    fun detail(
+        @PathVariable flightId: UUID,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ): FlightActivityResponse {
+        val userId = currentUser.requireUserId()
+        val flight = flightSelection.get(userId, flightId)
+        val marks = firstTime.marks(userId, flightSelection.list(userId), acceptLanguage)
+        return flight.toResponse().withMarks(marks[flight.id])
+    }
 
     @GetMapping("/statistics")
     fun statistics(
@@ -180,8 +195,15 @@ data class FlightActivityResponse(
     val actualDestinationIata: String?,
     val provenance: FlightFieldProvenanceResponse = FlightFieldProvenanceResponse(),
     val manualCorrectionAt: String? = null,
-    val timePrecision: String = "EXACT_INSTANT"
+    val timePrecision: String = "EXACT_INSTANT",
+    /** `★` (TV-215): countries this flight's stay landing reached for the first time in the user's whole history. */
+    val firstTimeCountries: List<String> = emptyList(),
+    /** `★` (TV-215): this flight was the earliest to touch a RARE-or-rarer or VAULTED airport. */
+    val firstTimeAirport: Boolean = false
 )
+
+private fun FlightActivityResponse.withMarks(marks: FlightFirstTimeService.Marks?): FlightActivityResponse =
+    if (marks == null) this else copy(firstTimeCountries = marks.firstTimeCountries, firstTimeAirport = marks.firstTimeAirport)
 
 data class FlightFieldProvenanceResponse(
     val actualDeparture: String? = null,

@@ -44,7 +44,8 @@ private const val AIRPORT_CONSTITUENT_LATERAL = """
 private const val FLIGHT_STAY_SQL = """
                        SELECT COALESCE(constituent.constituent_id, airport.country_geo_entity_id) AS geo_entity_id,
                               COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS visited_on,
-                              'AIRPORT'::varchar AS origin_entity_type
+                              'AIRPORT'::varchar AS origin_entity_type,
+                              f.activity_id AS flight_id
                          FROM flight_activity f
                          JOIN activity fa ON fa.id = f.activity_id AND fa.status <> 'SOFT_DELETED' AND fa.deleted_at IS NULL
                          JOIN airport_detail airport
@@ -261,7 +262,8 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                           AND trip.status = 'COMPLETED'
                           AND NOT stop.is_transit
                        UNION ALL
-                       $FLIGHT_STAY_SQL
+                       SELECT flight_stay.geo_entity_id, flight_stay.visited_on, flight_stay.origin_entity_type
+                         FROM ($FLIGHT_STAY_SQL) flight_stay
                    ),
                    user_visit_locations AS (
                        SELECT geo_entity_id, visited_on, origin_entity_type FROM raw_user_visit_locations
@@ -375,7 +377,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                           AND NOT stop.is_transit
                        UNION ALL
                        SELECT flight_stay.geo_entity_id, flight_stay.visited_on, flight_stay.origin_entity_type,
-                              1 AS source_rank, NULL::uuid AS source_id, NULL::timestamptz AS source_created_at
+                              1 AS source_rank, flight_stay.flight_id AS source_id, NULL::timestamptz AS source_created_at
                          FROM ($FLIGHT_STAY_SQL) flight_stay
                    ),
                    user_visit_locations AS (
@@ -395,7 +397,8 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                                    WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
                                    ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                                             n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
-                        CASE WHEN visit.source_rank = 2 THEN visit.source_id END AS trip_id
+                        CASE WHEN visit.source_rank = 2 THEN visit.source_id END AS trip_id,
+                        CASE WHEN visit.source_rank = 1 THEN visit.source_id END AS flight_id
                    FROM geo_entity e
                    JOIN territorial_unit_detail unit ON unit.geo_entity_id = e.id
                    JOIN user_visit_locations visit ON visit.geo_entity_id = e.id
@@ -413,7 +416,8 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
             { rs, _ ->
                 FirstTimeCountryWinner(
                     FirstTimeCountry(rs.getString("iso_3166_1_alpha2")?.trim()?.uppercase()?.takeIf(String::isNotBlank), rs.getString("display_name")),
-                    rs.getObject("trip_id", UUID::class.java)
+                    rs.getObject("trip_id", UUID::class.java),
+                    rs.getObject("flight_id", UUID::class.java)
                 )
             },
             *args.toTypedArray()

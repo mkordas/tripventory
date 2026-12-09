@@ -218,7 +218,11 @@ data class SavedFlightOption(
     val scheduledArrivalOffset: String? = null,
     val scheduledDepartureInstant: String? = null,
     val scheduledArrivalInstant: String? = null,
-    val carrierCode: String? = null
+    val carrierCode: String? = null,
+    /** `★` countries this flight reached first (TV-215). */
+    val firstTimeCountries: List<String> = emptyList(),
+    /** `★` earliest flight to touch a RARE-or-rarer or VAULTED airport (TV-215). */
+    val firstTimeAirport: Boolean = false
 )
 
 sealed interface AddFlightEvent {

@@ -84,6 +84,7 @@ internal fun FlightListItem(
                 Text(flight.flightNumber, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 FlightStatusPill(flight.status, strings)
             }
+            FlightFirstTimeMarks(flight, strings)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(origin, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Row(Modifier.weight(1f).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -101,6 +102,23 @@ internal fun FlightListItem(
                 Text(timeOf(departure), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(timeOf(arrival), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             }
+        }
+    }
+}
+
+/**
+ * The `★` marks of a flight (TV-215), styled like a road trip's first-time `★`: one per country this flight reached first,
+ * plus the airport mark when it was the first flight to unlock a rare airport. Renders nothing when there are no marks.
+ */
+@Composable
+internal fun FlightFirstTimeMarks(flight: SavedFlightOption, strings: UiStrings, modifier: Modifier = Modifier) {
+    if (flight.firstTimeCountries.isEmpty() && !flight.firstTimeAirport) return
+    Row(modifier.fillMaxWidth().testTag("flight-first-time-${flight.id}"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        flight.firstTimeCountries.forEach { name ->
+            Text("★ $name", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (flight.firstTimeAirport) {
+            Text(strings.text(UiTextAviation.FLIGHT_NEW_AIRPORT), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -213,6 +213,7 @@ object UiTextAviation {
     const val UV_SHOW_TOP = "unvisited.show_top"
     const val FLIGHT_PILL_ARRIVED = "flight.pill_arrived"
     const val FLIGHT_PILL_SCHEDULED = "flight.pill_scheduled"
+    const val FLIGHT_NEW_AIRPORT = "flight.new_airport"
     const val FLIGHTD_BOOKING_EDIT = "flightd.booking_edit"
     const val FLIGHTD_BACK = "flightd.back"
     const val FLIGHTD_IN_DAYS = "flightd.in_days"
