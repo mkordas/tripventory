@@ -2787,12 +2787,31 @@
         "peaks-volcanoes.tsv"
       ],
       "verification": {
-        "status": "UNVERIFIED",
-        "pointRole": "UNREVIEWED",
-        "source": null,
-        "verifiedAt": null,
-        "reviewedBy": null,
-        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
+        "status": "SOURCE_MATCHED",
+        "pointRole": "SUMMIT",
+        "source": {
+          "system": "USGS_GNIS",
+          "featureId": "366215",
+          "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/gaz-record/366215",
+          "crs": "EPSG:4269",
+          "retrievedAt": "2026-12-09",
+          "derivation": "DIRECT_SOURCE_POINT",
+          "coordinates": {
+            "latitude": "19.8206065",
+            "longitude": "-155.4681155"
+          },
+          "matchToleranceMeters": 10,
+          "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1), published operation accuracy 4.0 m; catalogue representation is rounded to 4 decimal places.",
+          "license": {
+            "name": "U.S. Geological Survey National Map data, public domain",
+            "url": "https://www.usgs.gov/science/faqs/information-systems",
+            "attribution": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+            "shareAlike": false
+          }
+        },
+        "matchedAt": "2026-12-09",
+        "matchedBy": "automated-audit: USGS GNIS record comparison",
+        "reviewNote": "GNIS feature ID 366215 identifies Mauna Kea as a summit and lists the high-point coordinate 19.8206065, -155.4681155. Rounded to four decimal places this is exactly the catalogue point 19.8206, -155.4681; the great-circle difference is about 1.8 m, within the explicit 10 m tolerance. GNIS states summit coordinates represent the highest point and all GNIS coordinates use NAD83. The GNIS description notes Mauna Kea has a summit platform with multiple cinder cones rather than a single sharply defined peak; the app's SUMMIT point role therefore denotes the GNIS high point."
       }
     },
     "mauritius": {
