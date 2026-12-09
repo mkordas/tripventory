@@ -99,6 +99,7 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
             "retrievedAt": "2026-12-09",
             "coordinates": {"latitude": "50.0541", "longitude": "19.9354"},
             "distanceMetersFromCatalogue": 11.1,
+            "elevationMeters": -59.1,
             "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
             "pointRole": "NOT_PUBLISHED",
             "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1).",
@@ -156,6 +157,13 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         self.assertEqual(0, verified)
         self.assertEqual(0, source_matched)
         self.assertEqual(1, unverified)
+
+    def test_candidate_source_rejects_non_finite_elevation(self):
+        self.record["candidateSources"] = [self.candidate_source()]
+        self.record["candidateSources"][0]["elevationMeters"] = float("nan")
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("elevationMeters must be a finite number" in error for error in errors))
 
     def test_candidate_source_requires_licence_metadata(self):
         self.record["candidateSources"] = [self.candidate_source()]
