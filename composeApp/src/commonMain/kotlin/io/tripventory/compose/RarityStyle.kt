@@ -29,19 +29,19 @@ internal fun CountryRarity.accent(): Color = when (this) {
 }
 
 internal fun CountryRarity.labelKey(): String = when (this) {
-    CountryRarity.MYTHIC -> UiText.OVERVIEW_RARITY_MYTHIC
-    CountryRarity.LEGENDARY -> UiText.OVERVIEW_RARITY_LEGENDARY
-    CountryRarity.EPIC -> UiText.OVERVIEW_RARITY_EPIC
-    CountryRarity.RARE -> UiText.OVERVIEW_RARITY_RARE
-    CountryRarity.UNCOMMON -> UiText.OVERVIEW_RARITY_UNCOMMON
-    CountryRarity.COMMON -> UiText.OVERVIEW_RARITY_COMMON
+    CountryRarity.MYTHIC -> UiTextWorld.OVERVIEW_RARITY_MYTHIC
+    CountryRarity.LEGENDARY -> UiTextWorld.OVERVIEW_RARITY_LEGENDARY
+    CountryRarity.EPIC -> UiTextWorld.OVERVIEW_RARITY_EPIC
+    CountryRarity.RARE -> UiTextWorld.OVERVIEW_RARITY_RARE
+    CountryRarity.UNCOMMON -> UiTextWorld.OVERVIEW_RARITY_UNCOMMON
+    CountryRarity.COMMON -> UiTextWorld.OVERVIEW_RARITY_COMMON
 }
 
 /** "About 2.7k visitors a year", "Practically no tourists a year" or the no-estimate line; locale-aware numbers. */
 internal fun UiStrings.visitorsLine(annualVisitors: Long?): String = when {
-    annualVisitors == null -> text(UiText.OVERVIEW_RARITY_UNKNOWN)
-    annualVisitors < 100 -> text(UiText.OVERVIEW_RARITY_VISITORS_TINY)
-    else -> text(UiText.OVERVIEW_RARITY_VISITORS, compactVisitors(annualVisitors))
+    annualVisitors == null -> text(UiTextWorld.OVERVIEW_RARITY_UNKNOWN)
+    annualVisitors < 100 -> text(UiTextWorld.OVERVIEW_RARITY_VISITORS_TINY)
+    else -> text(UiTextWorld.OVERVIEW_RARITY_VISITORS, compactVisitors(annualVisitors))
 }
 
 internal fun UiStrings.compactVisitors(count: Long): String {
@@ -51,30 +51,30 @@ internal fun UiStrings.compactVisitors(count: Long): String {
 
 /** A country from the statistics list, in the shape the flag and the country card draw. */
 internal fun CountryStatus.labelKey(): String = when (this) {
-    CountryStatus.UN_MEMBER -> UiText.OVERVIEW_STATUS_UN_MEMBER
-    CountryStatus.UN_OBSERVER -> UiText.OVERVIEW_STATUS_UN_OBSERVER
-    CountryStatus.DE_FACTO -> UiText.OVERVIEW_STATUS_DE_FACTO
-    CountryStatus.UK_CONSTITUENT -> UiText.OVERVIEW_STATUS_UK_CONSTITUENT
-    CountryStatus.CROWN_DEPENDENCY -> UiText.OVERVIEW_STATUS_CROWN_DEPENDENCY
-    CountryStatus.ASSOCIATED_STATE -> UiText.OVERVIEW_STATUS_ASSOCIATED_STATE
-    CountryStatus.SPECIAL_ADMIN_REGION -> UiText.OVERVIEW_STATUS_SPECIAL_ADMIN
-    CountryStatus.DEPENDENT -> UiText.OVERVIEW_STATUS_DEPENDENT
-    CountryStatus.DISPUTED -> UiText.OVERVIEW_STATUS_DISPUTED
-    CountryStatus.SPECIAL_AREA -> UiText.OVERVIEW_STATUS_SPECIAL_AREA
+    CountryStatus.UN_MEMBER -> UiTextWorld.OVERVIEW_STATUS_UN_MEMBER
+    CountryStatus.UN_OBSERVER -> UiTextWorld.OVERVIEW_STATUS_UN_OBSERVER
+    CountryStatus.DE_FACTO -> UiTextWorld.OVERVIEW_STATUS_DE_FACTO
+    CountryStatus.UK_CONSTITUENT -> UiTextWorld.OVERVIEW_STATUS_UK_CONSTITUENT
+    CountryStatus.CROWN_DEPENDENCY -> UiTextWorld.OVERVIEW_STATUS_CROWN_DEPENDENCY
+    CountryStatus.ASSOCIATED_STATE -> UiTextWorld.OVERVIEW_STATUS_ASSOCIATED_STATE
+    CountryStatus.SPECIAL_ADMIN_REGION -> UiTextWorld.OVERVIEW_STATUS_SPECIAL_ADMIN
+    CountryStatus.DEPENDENT -> UiTextWorld.OVERVIEW_STATUS_DEPENDENT
+    CountryStatus.DISPUTED -> UiTextWorld.OVERVIEW_STATUS_DISPUTED
+    CountryStatus.SPECIAL_AREA -> UiTextWorld.OVERVIEW_STATUS_SPECIAL_AREA
 }
 
 /** The short explanation shown when the status pill is hovered or tapped; a UN member needs none. */
 internal fun CountryStatus.noteKey(): String? = when (this) {
     CountryStatus.UN_MEMBER -> null
-    CountryStatus.UN_OBSERVER -> UiText.OVERVIEW_NOTE_UN_OBSERVER
-    CountryStatus.DE_FACTO -> UiText.OVERVIEW_NOTE_DE_FACTO
-    CountryStatus.UK_CONSTITUENT -> UiText.OVERVIEW_NOTE_UK_CONSTITUENT
-    CountryStatus.CROWN_DEPENDENCY -> UiText.OVERVIEW_NOTE_CROWN_DEPENDENCY
-    CountryStatus.ASSOCIATED_STATE -> UiText.OVERVIEW_NOTE_ASSOCIATED_STATE
-    CountryStatus.SPECIAL_ADMIN_REGION -> UiText.OVERVIEW_NOTE_SPECIAL_ADMIN
-    CountryStatus.DEPENDENT -> UiText.OVERVIEW_NOTE_DEPENDENT
-    CountryStatus.DISPUTED -> UiText.OVERVIEW_NOTE_DISPUTED
-    CountryStatus.SPECIAL_AREA -> UiText.OVERVIEW_NOTE_SPECIAL_AREA
+    CountryStatus.UN_OBSERVER -> UiTextWorld.OVERVIEW_NOTE_UN_OBSERVER
+    CountryStatus.DE_FACTO -> UiTextWorld.OVERVIEW_NOTE_DE_FACTO
+    CountryStatus.UK_CONSTITUENT -> UiTextWorld.OVERVIEW_NOTE_UK_CONSTITUENT
+    CountryStatus.CROWN_DEPENDENCY -> UiTextWorld.OVERVIEW_NOTE_CROWN_DEPENDENCY
+    CountryStatus.ASSOCIATED_STATE -> UiTextWorld.OVERVIEW_NOTE_ASSOCIATED_STATE
+    CountryStatus.SPECIAL_ADMIN_REGION -> UiTextWorld.OVERVIEW_NOTE_SPECIAL_ADMIN
+    CountryStatus.DEPENDENT -> UiTextWorld.OVERVIEW_NOTE_DEPENDENT
+    CountryStatus.DISPUTED -> UiTextWorld.OVERVIEW_NOTE_DISPUTED
+    CountryStatus.SPECIAL_AREA -> UiTextWorld.OVERVIEW_NOTE_SPECIAL_AREA
 }
 
 internal fun OverviewStatsCountryDto.toCountryItem(): CountryItemDto = CountryItemDto(

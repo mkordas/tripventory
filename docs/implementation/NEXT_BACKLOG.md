@@ -19,7 +19,7 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 ## E0 - Foundation integrity, search scale and shared rarity
 
 ### TV-201 - Split UiText, add 52 KB warning and remove hardcoded language branches
-**PLANNED** · Haiku/Flash · XS · Depends: none
+**IMPLEMENTED** · Haiku/Flash · XS · Depends: none
 - **Touch:** `composeApp/.../UiText.kt` (+ new `UiTextAviation.kt`, `UiTextWorld.kt`), `TravelDataPanel.kt`, `backend/.../RoadTripService.kt`, `build.gradle.kts`, 7 `i18n/*.properties`.
 - **Spec:** Split `UiText` keys so each `.kt` < 25 KB; emit non-fatal warning > 52 KB in `verifyStaticDataPolicy`; replace `language == "pl"` branches with typed methodology enum codes localized in all 7 packs.
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh composeApp UiStringsTest && scripts/check.sh backend '*RoadTrip*'`

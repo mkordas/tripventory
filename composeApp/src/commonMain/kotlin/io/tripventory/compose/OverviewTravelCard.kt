@@ -192,12 +192,12 @@ internal fun OverviewTravelCard(
         modifier = Modifier.fillMaxWidth().testTag("overview-stats")
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(strings.text(UiText.OVERVIEW_STATS_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextWorld.OVERVIEW_STATS_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 FilterChip(
                     selected = year == null,
                     onClick = { onYearSelected(null) },
-                    label = { Text(strings.text(UiText.OVERVIEW_STATS_ALL_TIME)) },
+                    label = { Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME)) },
                     modifier = Modifier.testTag("overview-stats-year-all")
                 )
                 years.forEach { y ->
@@ -212,7 +212,7 @@ internal fun OverviewTravelCard(
             CountryMapPicker(
                 countries = shownCountries,
                 selectedCountryId = selectedId,
-                description = strings.text(UiText.GM_TITLE),
+                description = strings.text(UiTextWorld.GM_TITLE),
                 selection = selection,
                 flightRoutes = shownRoutes?.takeIf { it.routes.isNotEmpty() },
                 onSelect = { selectedId = it.geoEntityId }

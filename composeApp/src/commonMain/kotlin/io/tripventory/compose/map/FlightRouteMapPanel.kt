@@ -1,5 +1,6 @@
 package io.tripventory.compose.map
 
+import io.tripventory.compose.UiTextAviation
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -60,12 +61,12 @@ internal fun FlightRouteMapPanel(map: FlightRouteMap?) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(strings.text(UiText.FM_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiText.FM_INTRO), style = MaterialTheme.typography.bodySmall)
+            Text(strings.text(UiTextAviation.FM_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextAviation.FM_INTRO), style = MaterialTheme.typography.bodySmall)
             if (map.routes.isEmpty()) {
-                Text(strings.text(UiText.FM_EMPTY), style = MaterialTheme.typography.bodyMedium)
+                Text(strings.text(UiTextAviation.FM_EMPTY), style = MaterialTheme.typography.bodyMedium)
             } else {
-                val summary = strings.text(UiText.FM_SUMMARY, map.routes.size, map.airports.size)
+                val summary = strings.text(UiTextAviation.FM_SUMMARY, map.routes.size, map.airports.size)
                 androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val mapWidth = maxWidth.coerceAtMost(640.dp)
                     val mapHeight = mapWidth / WorldMapProjection.ASPECT_RATIO
@@ -93,10 +94,10 @@ internal fun FlightRouteMapPanel(map: FlightRouteMap?) {
                     }
                 } }
                 Text(summary, style = MaterialTheme.typography.bodySmall)
-                Text(strings.text(UiText.FM_LEGEND), style = MaterialTheme.typography.bodySmall)
+                Text(strings.text(UiTextAviation.FM_LEGEND), style = MaterialTheme.typography.bodySmall)
             }
             if (map.unplottableFlights > 0) {
-                Text(strings.text(UiText.FM_UNPLOTTABLE, map.unplottableFlights), style = MaterialTheme.typography.bodySmall)
+                Text(strings.text(UiTextAviation.FM_UNPLOTTABLE, map.unplottableFlights), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

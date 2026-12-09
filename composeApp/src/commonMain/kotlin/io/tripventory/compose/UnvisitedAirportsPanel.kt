@@ -63,10 +63,10 @@ internal fun UnvisitedAirportsPanel(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(strings.text(UiText.UV_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiText.UV_INTRO), style = MaterialTheme.typography.bodySmall)
+            Text(strings.text(UiTextAviation.UV_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextAviation.UV_INTRO), style = MaterialTheme.typography.bodySmall)
             if (rows.isEmpty()) {
-                Text(strings.text(if (hasFigures) UiText.UV_ALL_VISITED else UiText.UV_NO_DATA), style = MaterialTheme.typography.bodyMedium)
+                Text(strings.text(if (hasFigures) UiTextAviation.UV_ALL_VISITED else UiTextAviation.UV_NO_DATA), style = MaterialTheme.typography.bodyMedium)
             }
             rows.forEachIndexed { index, airport ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -75,13 +75,13 @@ internal fun UnvisitedAirportsPanel(
                 }
                 Text(
                     listOfNotNull(airport.cityName, airport.countryName).joinToString(" · ") + "\n" +
-                        strings.text(UiText.UV_PASSENGERS, groupDigits(airport.annualPassengers ?: 0), airport.passengersYear),
+                        strings.text(UiTextAviation.UV_PASSENGERS, groupDigits(airport.annualPassengers ?: 0), airport.passengersYear),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             val next = if (limit == UnvisitedAirportRanking.DEFAULT_LIMIT) UnvisitedAirportRanking.MAX_LIMIT else UnvisitedAirportRanking.DEFAULT_LIMIT
             if (rows.size >= UnvisitedAirportRanking.DEFAULT_LIMIT || limit != UnvisitedAirportRanking.DEFAULT_LIMIT) {
-                TextButton(onClick = { limit = next }) { Text(strings.text(UiText.UV_SHOW_TOP, next)) }
+                TextButton(onClick = { limit = next }) { Text(strings.text(UiTextAviation.UV_SHOW_TOP, next)) }
             }
         }
     }

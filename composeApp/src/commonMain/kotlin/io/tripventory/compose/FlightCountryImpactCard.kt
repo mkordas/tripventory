@@ -50,25 +50,25 @@ internal fun FlightCountryImpactCard(flight: ManualFlightDto, api: FlightApi, st
         modifier = Modifier.fillMaxWidth().testTag("flight-impact")
     ) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(strings.text(UiText.IMPACT_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextAviation.IMPACT_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             val result = impact
             when {
-                !checked -> Text(strings.text(UiText.IMPACT_CHECKING), style = MaterialTheme.typography.bodySmall)
-                result == null -> Text(strings.text(UiText.IMPACT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("flight-impact-unavailable"))
+                !checked -> Text(strings.text(UiTextAviation.IMPACT_CHECKING), style = MaterialTheme.typography.bodySmall)
+                result == null -> Text(strings.text(UiTextAviation.IMPACT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("flight-impact-unavailable"))
                 result.problem != null -> Text(result.problem!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("flight-impact-problem"))
                 else -> {
                     val limit = formatDuration(result.transitThresholdMinutes.toLong())
                     if (result.gained.isEmpty() && result.lost.isEmpty()) {
-                        Text(strings.text(UiText.IMPACT_NONE), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("flight-impact-none"))
+                        Text(strings.text(UiTextAviation.IMPACT_NONE), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("flight-impact-none"))
                     }
                     result.gained.forEach { country ->
-                        Text(strings.text(UiText.IMPACT_GAIN, country.name), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("flight-impact-gain"))
+                        Text(strings.text(UiTextAviation.IMPACT_GAIN, country.name), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("flight-impact-gain"))
                     }
                     result.lost.forEach { country ->
-                        Text(strings.text(UiText.IMPACT_LOSE, country.name), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("flight-impact-lose"))
+                        Text(strings.text(UiTextAviation.IMPACT_LOSE, country.name), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("flight-impact-lose"))
                         country.causes.forEach { cause ->
                             Text(
-                                strings.text(UiText.IMPACT_LOSE_CAUSE, cause.flightNumber, "${cause.originIata.orEmpty()} → ${cause.destinationIata.orEmpty()}", formatDuration(cause.stayMinutes ?: 0), limit),
+                                strings.text(UiTextAviation.IMPACT_LOSE_CAUSE, cause.flightNumber, "${cause.originIata.orEmpty()} → ${cause.destinationIata.orEmpty()}", formatDuration(cause.stayMinutes ?: 0), limit),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -77,15 +77,15 @@ internal fun FlightCountryImpactCard(flight: ManualFlightDto, api: FlightApi, st
                                 country.causes.forEach { runCatching { api.setFlightStayOverride(it.flightId, "COUNT") } }
                                 refresh++
                             }
-                        }, modifier = Modifier.testTag("flight-impact-keep")) { Text(strings.text(UiText.IMPACT_KEEP, country.name)) }
+                        }, modifier = Modifier.testTag("flight-impact-keep")) { Text(strings.text(UiTextAviation.IMPACT_KEEP, country.name)) }
                     }
                     if (result.newFlightCounted == false) {
                         Text(
-                            strings.text(UiText.IMPACT_THIS_TRANSIT, formatDuration(result.newFlightStayMinutes ?: 0), limit, result.newFlightCountryName.orEmpty()),
+                            strings.text(UiTextAviation.IMPACT_THIS_TRANSIT, formatDuration(result.newFlightStayMinutes ?: 0), limit, result.newFlightCountryName.orEmpty()),
                             style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("flight-impact-this-transit")
                         )
                     }
-                    Text(strings.text(UiText.IMPACT_OVERRIDE_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Text(strings.text(UiTextAviation.IMPACT_OVERRIDE_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
             }
         }

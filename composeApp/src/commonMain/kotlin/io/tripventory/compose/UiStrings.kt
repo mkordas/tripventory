@@ -63,18 +63,18 @@ class UiStrings(val language: UiLanguage) {
     }
 
     fun shortMonthName(month: Int): String = when (month) {
-        1 -> text(UiText.MONTH_SHORT_1)
-        2 -> text(UiText.MONTH_SHORT_2)
-        3 -> text(UiText.MONTH_SHORT_3)
-        4 -> text(UiText.MONTH_SHORT_4)
-        5 -> text(UiText.MONTH_SHORT_5)
-        6 -> text(UiText.MONTH_SHORT_6)
-        7 -> text(UiText.MONTH_SHORT_7)
-        8 -> text(UiText.MONTH_SHORT_8)
-        9 -> text(UiText.MONTH_SHORT_9)
-        10 -> text(UiText.MONTH_SHORT_10)
-        11 -> text(UiText.MONTH_SHORT_11)
-        12 -> text(UiText.MONTH_SHORT_12)
+        1 -> text(UiTextWorld.MONTH_SHORT_1)
+        2 -> text(UiTextWorld.MONTH_SHORT_2)
+        3 -> text(UiTextWorld.MONTH_SHORT_3)
+        4 -> text(UiTextWorld.MONTH_SHORT_4)
+        5 -> text(UiTextWorld.MONTH_SHORT_5)
+        6 -> text(UiTextWorld.MONTH_SHORT_6)
+        7 -> text(UiTextWorld.MONTH_SHORT_7)
+        8 -> text(UiTextWorld.MONTH_SHORT_8)
+        9 -> text(UiTextWorld.MONTH_SHORT_9)
+        10 -> text(UiTextWorld.MONTH_SHORT_10)
+        11 -> text(UiTextWorld.MONTH_SHORT_11)
+        12 -> text(UiTextWorld.MONTH_SHORT_12)
         else -> month.toString()
     }
 
@@ -176,31 +176,31 @@ class UiStrings(val language: UiLanguage) {
             "DUPLICATE_IN_FILE" -> {
                 val ref = issue.relatedRowNumbers.firstOrNull()?.toString()
                     ?: issue.message.substringAfterLast(' ').trimEnd('.')
-                strings.text(UiText.CSV_DUPLICATE, ref)
+                strings.text(UiTextAviation.CSV_DUPLICATE, ref)
             }
             "TIMELINE_OVERLAP" -> when {
                 issue.relatedRowNumbers.isNotEmpty() && issue.relatedActivityId != null ->
-                    strings.text(UiText.CSV_OVERLAP_ROWS_AND_TIMELINE, issue.relatedRowNumbers.joinToString(", "))
+                    strings.text(UiTextAviation.CSV_OVERLAP_ROWS_AND_TIMELINE, issue.relatedRowNumbers.joinToString(", "))
                 issue.relatedRowNumbers.isNotEmpty() ->
-                    strings.text(UiText.CSV_OVERLAP_ROWS, issue.relatedRowNumbers.joinToString(", "))
-                else -> strings.text(UiText.CSV_OVERLAP)
+                    strings.text(UiTextAviation.CSV_OVERLAP_ROWS, issue.relatedRowNumbers.joinToString(", "))
+                else -> strings.text(UiTextAviation.CSV_OVERLAP)
             }
             else -> csvIssue(strings, issue.code, issue.message)
         }
 
         fun csvIssue(strings: UiStrings, code: String, fallbackMessage: String): String = when (code) {
-            "MISSING_FLIGHT_NUMBER" -> strings.text(UiText.CSV_MISSING_FLIGHT)
-            "INVALID_ORIGIN" -> strings.text(UiText.CSV_INVALID_ORIGIN)
-            "INVALID_DESTINATION" -> strings.text(UiText.CSV_INVALID_DESTINATION)
-            "UNKNOWN_ORIGIN" -> strings.text(UiText.CSV_UNKNOWN_ORIGIN)
-            "UNKNOWN_DESTINATION" -> strings.text(UiText.CSV_UNKNOWN_DESTINATION)
-            "INVALID_ROUTE_TIME" -> strings.text(UiText.CSV_INVALID_ROUTE_TIME)
-            "INVALID_DEPARTURE_TIME" -> strings.text(UiText.CSV_INVALID_DEPARTURE)
-            "INVALID_ARRIVAL_TIME" -> strings.text(UiText.CSV_INVALID_ARRIVAL)
-            "DUPLICATE_IN_FILE" -> strings.text(UiText.CSV_DUPLICATE, fallbackMessage.substringAfterLast(' ').trimEnd('.'))
-            "ALREADY_IMPORTED" -> strings.text(UiText.CSV_ALREADY_IMPORTED)
-            "AMBIGUOUS_EXISTING_FLIGHT" -> strings.text(UiText.CSV_AMBIGUOUS)
-            "TIMELINE_OVERLAP" -> strings.text(UiText.CSV_OVERLAP)
+            "MISSING_FLIGHT_NUMBER" -> strings.text(UiTextAviation.CSV_MISSING_FLIGHT)
+            "INVALID_ORIGIN" -> strings.text(UiTextAviation.CSV_INVALID_ORIGIN)
+            "INVALID_DESTINATION" -> strings.text(UiTextAviation.CSV_INVALID_DESTINATION)
+            "UNKNOWN_ORIGIN" -> strings.text(UiTextAviation.CSV_UNKNOWN_ORIGIN)
+            "UNKNOWN_DESTINATION" -> strings.text(UiTextAviation.CSV_UNKNOWN_DESTINATION)
+            "INVALID_ROUTE_TIME" -> strings.text(UiTextAviation.CSV_INVALID_ROUTE_TIME)
+            "INVALID_DEPARTURE_TIME" -> strings.text(UiTextAviation.CSV_INVALID_DEPARTURE)
+            "INVALID_ARRIVAL_TIME" -> strings.text(UiTextAviation.CSV_INVALID_ARRIVAL)
+            "DUPLICATE_IN_FILE" -> strings.text(UiTextAviation.CSV_DUPLICATE, fallbackMessage.substringAfterLast(' ').trimEnd('.'))
+            "ALREADY_IMPORTED" -> strings.text(UiTextAviation.CSV_ALREADY_IMPORTED)
+            "AMBIGUOUS_EXISTING_FLIGHT" -> strings.text(UiTextAviation.CSV_AMBIGUOUS)
+            "TIMELINE_OVERLAP" -> strings.text(UiTextAviation.CSV_OVERLAP)
             "IMPLAUSIBLE_DURATION" -> strings.text(UiTextImportCleanup.IMPLAUSIBLE_DURATION)
             else -> strings.text(UiText.GENERIC_ERROR)
         }

@@ -93,16 +93,16 @@ internal fun UnvisitedCountriesDialog(unvisited: List<CountryItemDto>, onClose: 
                     Column {
                         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("${strings.text(UiText.OVERVIEW_UNVISITED_TITLE)} · ${sorted.size}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                                Text(strings.text(UiText.OVERVIEW_UNVISITED_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${strings.text(UiTextWorld.OVERVIEW_UNVISITED_TITLE)} · ${sorted.size}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                                Text(strings.text(UiTextWorld.OVERVIEW_UNVISITED_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             TextButton(
                                 onClick = { close() },
-                                modifier = Modifier.semantics { contentDescription = strings.text(UiText.OVERVIEW_UNVISITED_CLOSE) }.testTag("overview-unvisited-back")
-                            ) { Text("✕  " + strings.text(UiText.OVERVIEW_UNVISITED_CLOSE)) }
+                                modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_UNVISITED_CLOSE) }.testTag("overview-unvisited-back")
+                            ) { Text("✕  " + strings.text(UiTextWorld.OVERVIEW_UNVISITED_CLOSE)) }
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        if (sorted.isEmpty()) Text(strings.text(UiText.OVERVIEW_UNVISITED_NONE), modifier = Modifier.padding(20.dp).testTag("overview-unvisited-none"))
+                        if (sorted.isEmpty()) Text(strings.text(UiTextWorld.OVERVIEW_UNVISITED_NONE), modifier = Modifier.padding(20.dp).testTag("overview-unvisited-none"))
                         LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
                             itemsIndexed(sorted) { index, country ->
                                 if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -124,7 +124,7 @@ internal fun UnvisitedCountriesDialog(unvisited: List<CountryItemDto>, onClose: 
                     if (scrolled) ExtendedFloatingActionButton(
                         onClick = { scope.launch { listState.animateScrollToItem(0) } },
                         modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag("overview-unvisited-top")
-                    ) { Text("↑  " + strings.text(UiText.OVERVIEW_UNVISITED_TOP)) }
+                    ) { Text("↑  " + strings.text(UiTextWorld.OVERVIEW_UNVISITED_TOP)) }
                 }
             }
         }

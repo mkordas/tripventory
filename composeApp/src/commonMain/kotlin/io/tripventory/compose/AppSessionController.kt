@@ -176,7 +176,7 @@ internal class AppSessionController(
             .onFailure {
                 _dashboard.value = DashboardReducer.reduce(
                     _dashboard.value,
-                    DashboardEvent.LoadFailed(strings().text(UiText.DASHBOARD_ERROR))
+                    DashboardEvent.LoadFailed(strings().text(UiTextWorld.DASHBOARD_ERROR))
                 )
             }
     }
@@ -194,7 +194,7 @@ internal class AppSessionController(
             .onFailure {
                 _flightStats.value = FlightStatisticsReducer.reduce(
                     _flightStats.value,
-                    FlightStatisticsEvent.LoadFailed(strings().text(UiText.FLIGHT_STATS_ERROR))
+                    FlightStatisticsEvent.LoadFailed(strings().text(UiTextAviation.FLIGHT_STATS_ERROR))
                 )
             }
     }
@@ -269,8 +269,8 @@ internal class AppSessionController(
     fun executeSearch() {
         flightSearchJob?.cancel()
         val current = _state.value
-        val origin = current.selectedOrigin ?: run { dispatch(OperationFailed(strings().text(UiText.SELECT_ORIGIN))); return }
-        val destination = current.selectedDestination ?: run { dispatch(OperationFailed(strings().text(UiText.SELECT_DESTINATION))); return }
+        val origin = current.selectedOrigin ?: run { dispatch(OperationFailed(strings().text(UiTextWorld.SELECT_ORIGIN))); return }
+        val destination = current.selectedDestination ?: run { dispatch(OperationFailed(strings().text(UiTextWorld.SELECT_DESTINATION))); return }
         val request = runCatching {
             FlightSearchQuery(origin.iataCode, destination.iataCode, current.departureDate)
             FlightSearchRequest(origin.iataCode, destination.iataCode, current.departureDate)
@@ -299,7 +299,7 @@ internal class AppSessionController(
                 .onSuccess { saved ->
                     val savedFlight = saved.toSavedOption()
                     _state.value = AddFlightReducer.reduce(_state.value, FlightSaved(savedFlight)).copy(
-                        noticeMessage = strings().text(UiText.FLIGHT_ADDED, savedFlight.flightNumber)
+                        noticeMessage = strings().text(UiTextAviation.FLIGHT_ADDED, savedFlight.flightNumber)
                     )
                     runLoads(reloadsAfterFlightChange())
                 }
@@ -316,7 +316,7 @@ internal class AppSessionController(
                         _pendingMutations.value = outbox.pending()
                         _state.value = _state.value.copy(
                             phase = FlightSearchPhase.RESULTS,
-                            noticeMessage = strings().text(UiText.FLIGHT_CORRECTION_QUEUED),
+                            noticeMessage = strings().text(UiTextAviation.FLIGHT_CORRECTION_QUEUED),
                             errorMessage = null
                         )
                     } else {
@@ -351,7 +351,7 @@ internal class AppSessionController(
         scope.launch {
             runCatching { flightApi.correctFlight(flight.id, request) }
                 .onSuccess {
-                    _state.value = _state.value.copy(noticeMessage = strings().text(UiText.FLIGHT_CORRECTION_SAVED), errorMessage = null)
+                    _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CORRECTION_SAVED), errorMessage = null)
                     runLoads(reloadsAfterFlightChange())
                 }
                 .onFailure { error ->
@@ -365,7 +365,7 @@ internal class AppSessionController(
                             baseVersion = flight.rowVersion
                         )
                         refreshPendingMutations()
-                        _state.value = _state.value.copy(noticeMessage = strings().text(UiText.FLIGHT_CORRECTION_QUEUED), errorMessage = null)
+                        _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CORRECTION_QUEUED), errorMessage = null)
                     } else dispatch(OperationFailed(strings().text(UiText.GENERIC_ERROR)))
                 }
         }
@@ -377,7 +377,7 @@ internal class AppSessionController(
             runCatching { flightApi.correctFlight(flight.id, request) }
                 .onSuccess {
                     runLoads(reloadsAfterFlightChange())
-                    _state.value = _state.value.copy(noticeMessage = strings().text(UiText.FLIGHT_CANCELLED), errorMessage = null)
+                    _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CANCELLED), errorMessage = null)
                 }
                 .onFailure { error ->
                     val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
@@ -385,7 +385,7 @@ internal class AppSessionController(
                         val payload = FlightCorrectionSyncPayload(flight.id, request)
                         outbox.enqueue("FLIGHT_MANUAL_CORRECTION", Json.encodeToString(payload), Clock.System.now().toEpochMilliseconds(), flight.rowVersion)
                         refreshPendingMutations()
-                        _state.value = _state.value.copy(noticeMessage = strings().text(UiText.FLIGHT_CANCELLATION_QUEUED), errorMessage = null)
+                        _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CANCELLATION_QUEUED), errorMessage = null)
                     } else dispatch(OperationFailed(strings().text(UiText.GENERIC_ERROR)))
                 }
         }

@@ -93,7 +93,7 @@ internal fun CompactTimeField(value: String, description: String, tag: String, i
                 confirmButton = { TextButton(onClick = { onChange(formatClock(state.hour, state.minute)); open = false }) { Text(strings.text(UiText.COMMON_OK)) } },
                 dismissButton = {
                     Row {
-                        if (chosen) TextButton(onClick = { onChange(""); open = false }) { Text(strings.text(UiText.ROAD_CLEAR_TIME)) }
+                        if (chosen) TextButton(onClick = { onChange(""); open = false }) { Text(strings.text(UiTextWorld.ROAD_CLEAR_TIME)) }
                         TextButton(onClick = { open = false }) { Text(strings.text(UiText.COMMON_CANCEL)) }
                     }
                 }

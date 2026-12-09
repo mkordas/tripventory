@@ -48,14 +48,14 @@ internal fun parseOpenMeteo(body: String): AirportWeather? {
 
 /** WMO weather interpretation codes grouped into the few conditions the page names. */
 internal fun weatherConditionKey(code: Int): String = when (code) {
-    0 -> UiText.WEATHER_CLEAR
-    1, 2, 3 -> UiText.WEATHER_CLOUDY
-    45, 48 -> UiText.WEATHER_FOG
-    in 51..57 -> UiText.WEATHER_DRIZZLE
-    in 61..67, in 80..82 -> UiText.WEATHER_RAIN
-    in 71..77, 85, 86 -> UiText.WEATHER_SNOW
-    in 95..99 -> UiText.WEATHER_THUNDER
-    else -> UiText.WEATHER_CLOUDY
+    0 -> UiTextAviation.WEATHER_CLEAR
+    1, 2, 3 -> UiTextAviation.WEATHER_CLOUDY
+    45, 48 -> UiTextAviation.WEATHER_FOG
+    in 51..57 -> UiTextAviation.WEATHER_DRIZZLE
+    in 61..67, in 80..82 -> UiTextAviation.WEATHER_RAIN
+    in 71..77, 85, 86 -> UiTextAviation.WEATHER_SNOW
+    in 95..99 -> UiTextAviation.WEATHER_THUNDER
+    else -> UiTextAviation.WEATHER_CLOUDY
 }
 
 /**
@@ -93,9 +93,9 @@ internal fun AutoWeatherLine(
     }
     val done = result
     val text = when {
-        done == null -> "$label: ${strings.text(UiText.FLIGHTD_WEATHER_LOADING)}"
-        done.first == null -> "$label: ${strings.text(UiText.FLIGHTD_WEATHER_UNAVAILABLE)}"
-        else -> "$label: " + strings.text(UiText.FLIGHTD_WEATHER_LINE, done.first!!.temperatureC.toInt(), strings.text(done.first!!.conditionKey), done.first!!.windKmh.toInt())
+        done == null -> "$label: ${strings.text(UiTextAviation.FLIGHTD_WEATHER_LOADING)}"
+        done.first == null -> "$label: ${strings.text(UiTextAviation.FLIGHTD_WEATHER_UNAVAILABLE)}"
+        else -> "$label: " + strings.text(UiTextAviation.FLIGHTD_WEATHER_LINE, done.first!!.temperatureC.toInt(), strings.text(done.first!!.conditionKey), done.first!!.windKmh.toInt())
     }
     Text(text, modifier = Modifier.testTag(tag))
 }

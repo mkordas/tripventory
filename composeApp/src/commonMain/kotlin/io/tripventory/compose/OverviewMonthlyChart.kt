@@ -38,7 +38,7 @@ internal fun OverviewMonthlyChart(months: List<OverviewMonthDto>, year: Int?, mo
     val all = (1..12).map { byMonth[it] ?: OverviewMonthDto(it) }
     val totalFlights = all.sumOf { it.flights }
     val maxFlights = all.maxOf { it.flights }.coerceAtLeast(1)
-    val summary = strings.text(UiText.OVERVIEW_MONTHLY_A11Y_SUMMARY, totalFlights, strings.decimal(all.sumOf { it.distanceKm }, 0))
+    val summary = strings.text(UiTextWorld.OVERVIEW_MONTHLY_A11Y_SUMMARY, totalFlights, strings.decimal(all.sumOf { it.distanceKm }, 0))
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -46,18 +46,18 @@ internal fun OverviewMonthlyChart(months: List<OverviewMonthDto>, year: Int?, mo
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                if (year == null) strings.text(UiText.OVERVIEW_MONTHLY_TITLE_ALL) else strings.text(UiText.OVERVIEW_MONTHLY_TITLE_YEAR, year),
+                if (year == null) strings.text(UiTextWorld.OVERVIEW_MONTHLY_TITLE_ALL) else strings.text(UiTextWorld.OVERVIEW_MONTHLY_TITLE_YEAR, year),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.testTag("overview-monthly-title")
             )
             if (totalFlights == 0) {
-                Text(strings.text(UiText.OVERVIEW_MONTHLY_EMPTY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings.text(UiTextWorld.OVERVIEW_MONTHLY_EMPTY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
                     all.forEach { entry ->
                         val label = strings.shortMonthName(entry.month)
-                        val a11y = strings.text(UiText.OVERVIEW_MONTHLY_A11Y, label, entry.flights, strings.decimal(entry.distanceKm, 0))
+                        val a11y = strings.text(UiTextWorld.OVERVIEW_MONTHLY_A11Y, label, entry.flights, strings.decimal(entry.distanceKm, 0))
                         val busiest = entry.flights == maxFlights
                         Column(
                             Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = a11y }.testTag("overview-monthly-bar-${entry.month}"),

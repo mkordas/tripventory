@@ -27,52 +27,62 @@ fun localizedFlightStatus(strings: UiStrings, status: String): String =
 
 fun localizedDatePrecision(strings: UiStrings, precision: String): String = strings.text(when (precision.uppercase()) {
     "EXACT_DAY" -> UiText.EXACT_DAY
-    "DATE_RANGE" -> UiText.DATE_RANGE
-    "MONTH" -> UiText.MONTH
+    "DATE_RANGE" -> UiTextWorld.DATE_RANGE
+    "MONTH" -> UiTextWorld.MONTH
     "YEAR" -> UiText.YEAR
     "UNKNOWN" -> UiText.UNKNOWN_DATE
-    else -> UiText.DATE_PRECISION
+    else -> UiTextWorld.DATE_PRECISION
 })
 
 fun localizedCsvStatus(strings: UiStrings, status: String): String = strings.text(when (status.uppercase()) {
-    "REQUIRES_REVIEW" -> UiText.CSV_STATUS_REVIEW
-    "READY" -> UiText.CSV_STATUS_READY
-    "COMMITTED" -> UiText.CSV_STATUS_COMMITTED
+    "REQUIRES_REVIEW" -> UiTextAviation.CSV_STATUS_REVIEW
+    "READY" -> UiTextAviation.CSV_STATUS_READY
+    "COMMITTED" -> UiTextAviation.CSV_STATUS_COMMITTED
     else -> UiText.GENERIC_ERROR
 })
 
 fun localizedVisitSource(strings: UiStrings, source: String): String = strings.text(when (source.uppercase()) {
-    "DERIVED_PROPAGATION" -> UiText.VISIT_SOURCE_DERIVED
-    "MANUAL", "USER" -> UiText.VISIT_SOURCE_MANUAL
-    else -> UiText.VISIT_SOURCE_MANUAL
+    "DERIVED_PROPAGATION" -> UiTextWorld.VISIT_SOURCE_DERIVED
+    "MANUAL", "USER" -> UiTextWorld.VISIT_SOURCE_MANUAL
+    else -> UiTextWorld.VISIT_SOURCE_MANUAL
 })
 
 fun localizedEntityType(strings: UiStrings, entityType: String): String = strings.text(when (entityType.uppercase()) {
-    "CITY", "PPL", "PPLA", "PPLC", "PPLG" -> UiText.ENTITY_CITY
-    "ATTRACTION", "UNESCO_SITE", "POI", "POINT_OF_INTEREST" -> UiText.ENTITY_ATTRACTION
-    "COUNTRY", "SOVEREIGN_STATE", "DEPENDENT_TERRITORY" -> UiText.ENTITY_COUNTRY
-    "PLACE", "GEOGRAPHIC_FEATURE" -> UiText.ENTITY_PLACE
-    else -> UiText.ENTITY_PLACE
+    "CITY", "PPL", "PPLA", "PPLC", "PPLG" -> UiTextWorld.ENTITY_CITY
+    "ATTRACTION", "UNESCO_SITE", "POI", "POINT_OF_INTEREST" -> UiTextWorld.ENTITY_ATTRACTION
+    "COUNTRY", "SOVEREIGN_STATE", "DEPENDENT_TERRITORY" -> UiTextWorld.ENTITY_COUNTRY
+    "PLACE", "GEOGRAPHIC_FEATURE" -> UiTextWorld.ENTITY_PLACE
+    else -> UiTextWorld.ENTITY_PLACE
 })
 
+/** Localizes the typed distance methodology code sent by the server (TV-201: no per-language branches in the server text). */
+fun localizedDistanceMethodology(strings: UiStrings, trip: io.tripventory.shared.api.RoadTripDto): String = when (trip.distanceMethodology) {
+    io.tripventory.shared.api.RoadTripDistanceMethodology.GPS_TRACK -> strings.text(UiTextWorld.DISTANCE_METHOD_GPS)
+    io.tripventory.shared.api.RoadTripDistanceMethodology.HAVERSINE -> strings.text(UiTextWorld.DISTANCE_METHOD_HAVERSINE)
+    io.tripventory.shared.api.RoadTripDistanceMethodology.PARTIAL_HAVERSINE ->
+        strings.text(UiTextWorld.DISTANCE_METHOD_PARTIAL, trip.distanceMeasuredLegs, trip.distanceMissingLegs)
+    io.tripventory.shared.api.RoadTripDistanceMethodology.MISSING_COORDINATES -> strings.text(UiTextWorld.DISTANCE_METHOD_MISSING)
+    else -> strings.text(UiTextWorld.DISTANCE_UNAVAILABLE)
+}
+
 fun localizedTripDistance(strings: UiStrings, captureMode: String): String = strings.text(
-    if (captureMode == "GPS_RECORDING") UiText.DISTANCE_GPS else UiText.DISTANCE_STRAIGHT
+    if (captureMode == "GPS_RECORDING") UiTextWorld.DISTANCE_GPS else UiTextWorld.DISTANCE_STRAIGHT
 )
 
 fun localizedLocationError(strings: UiStrings, error: DeviceLocationError): String = strings.text(when (error) {
-    DeviceLocationError.PRECISE_LOCATION_REQUIRED -> UiText.GPS_PRECISE_REQUIRED
+    DeviceLocationError.PRECISE_LOCATION_REQUIRED -> UiTextWorld.GPS_PRECISE_REQUIRED
     DeviceLocationError.ANDROID_BACKGROUND_RECORDING_DENIED -> UiText.ANDROID_GPS_BACKGROUND_DENIED
     DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED -> UiText.IOS_LOCATION_ALWAYS_DENIED
     DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED -> UiText.IOS_LOCATION_ALWAYS_REQUIRED
-    DeviceLocationError.GPS_DISABLED -> UiText.GPS_DISABLED
-    DeviceLocationError.LOCATION_PERMISSION_REVOKED -> UiText.GPS_PERMISSION_REVOKED
-    DeviceLocationError.GPS_PROVIDER_UNAVAILABLE -> UiText.GPS_PROVIDER_UNAVAILABLE
-    DeviceLocationError.PLATFORM_ERROR -> UiText.GPS_NATIVE_ERROR
+    DeviceLocationError.GPS_DISABLED -> UiTextWorld.GPS_DISABLED
+    DeviceLocationError.LOCATION_PERMISSION_REVOKED -> UiTextWorld.GPS_PERMISSION_REVOKED
+    DeviceLocationError.GPS_PROVIDER_UNAVAILABLE -> UiTextWorld.GPS_PROVIDER_UNAVAILABLE
+    DeviceLocationError.PLATFORM_ERROR -> UiTextWorld.GPS_NATIVE_ERROR
 })
 
 fun localizedAirportLifecycleStatus(strings: UiStrings, status: String): String = strings.text(when (status.uppercase()) {
-    "ACTIVE" -> UiText.AIRPORT_STATUS_ACTIVE
-    "CLOSED" -> UiText.AIRPORT_STATUS_CLOSED
-    "HISTORICAL" -> UiText.AIRPORT_STATUS_HISTORICAL
-    else -> UiText.AIRPORT_UNKNOWN
+    "ACTIVE" -> UiTextAviation.AIRPORT_STATUS_ACTIVE
+    "CLOSED" -> UiTextAviation.AIRPORT_STATUS_CLOSED
+    "HISTORICAL" -> UiTextAviation.AIRPORT_STATUS_HISTORICAL
+    else -> UiTextAviation.AIRPORT_UNKNOWN
 })

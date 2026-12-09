@@ -35,7 +35,7 @@ internal fun FlightListFilterBar(
     strings: UiStrings,
     onChange: (SavedFlightFilter) -> Unit
 ) {
-    val all = strings.text(UiText.FLIGHT_TIMELINE_FILTER_ALL)
+    val all = strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_ALL)
     val countries = remember(flights, countryOf) {
         SavedFlightFilter.airports(flights).mapNotNull(countryOf).distinct().sorted()
     }
@@ -43,26 +43,26 @@ internal fun FlightListFilterBar(
         OutlinedTextField(
             value = filter.query,
             onValueChange = { onChange(filter.copy(query = it)) },
-            label = { Text(strings.text(UiText.FLIGHT_FILTER_SEARCH)) },
+            label = { Text(strings.text(UiTextAviation.FLIGHT_FILTER_SEARCH)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("flight-filter-search")
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            FilterDropdown(strings.text(UiText.FLIGHT_TIMELINE_FILTER_YEAR), filter.year, SavedFlightFilter.years(flights), all, "flight-filter-year") { onChange(filter.copy(year = it)) }
-            FilterDropdown(strings.text(UiText.FLIGHT_TIMELINE_FILTER_AIRLINE), filter.airline, SavedFlightFilter.airlines(flights), all, "flight-filter-airline") { onChange(filter.copy(airline = it)) }
-            FilterDropdown(strings.text(UiText.FLIGHT_FILTER_FROM), filter.from, SavedFlightFilter.origins(flights), all, "flight-filter-from") { onChange(filter.copy(from = it)) }
-            FilterDropdown(strings.text(UiText.FLIGHT_FILTER_TO), filter.to, SavedFlightFilter.destinations(flights), all, "flight-filter-to") { onChange(filter.copy(to = it)) }
-            FilterDropdown(strings.text(UiText.FLIGHT_TIMELINE_FILTER_AIRPORT), filter.airport, SavedFlightFilter.airports(flights), all, "flight-filter-airport") { onChange(filter.copy(airport = it)) }
+            FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_YEAR), filter.year, SavedFlightFilter.years(flights), all, "flight-filter-year") { onChange(filter.copy(year = it)) }
+            FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_AIRLINE), filter.airline, SavedFlightFilter.airlines(flights), all, "flight-filter-airline") { onChange(filter.copy(airline = it)) }
+            FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_FROM), filter.from, SavedFlightFilter.origins(flights), all, "flight-filter-from") { onChange(filter.copy(from = it)) }
+            FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_TO), filter.to, SavedFlightFilter.destinations(flights), all, "flight-filter-to") { onChange(filter.copy(to = it)) }
+            FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_AIRPORT), filter.airport, SavedFlightFilter.airports(flights), all, "flight-filter-airport") { onChange(filter.copy(airport = it)) }
             if (countries.isNotEmpty()) {
-                FilterDropdown(strings.text(UiText.FLIGHT_FILTER_COUNTRY), filter.country, countries, all, "flight-filter-country") { onChange(filter.copy(country = it)) }
+                FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_COUNTRY), filter.country, countries, all, "flight-filter-country") { onChange(filter.copy(country = it)) }
             }
-            FilterDropdown(strings.text(UiText.FLIGHT_TIMELINE_FILTER_STATUS), filter.status, SavedFlightFilter.statuses(flights), all, "flight-filter-status", label = { localizedFlightStatus(strings, it) }) { onChange(filter.copy(status = it)) }
+            FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_STATUS), filter.status, SavedFlightFilter.statuses(flights), all, "flight-filter-status", label = { localizedFlightStatus(strings, it) }) { onChange(filter.copy(status = it)) }
             if (SavedFlightFilter.aircraft(flights).isNotEmpty()) {
-                FilterDropdown(strings.text(UiText.FLIGHT_FILTER_AIRCRAFT), filter.aircraft, SavedFlightFilter.aircraft(flights), all, "flight-filter-aircraft") { onChange(filter.copy(aircraft = it)) }
+                FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_AIRCRAFT), filter.aircraft, SavedFlightFilter.aircraft(flights), all, "flight-filter-aircraft") { onChange(filter.copy(aircraft = it)) }
             }
             if (filter.hasActiveFilters) {
                 TextButton(onClick = { onChange(SavedFlightFilter()) }, modifier = Modifier.testTag("flight-filter-clear")) {
-                    Text(strings.text(UiText.FLIGHT_TIMELINE_CLEAR_FILTERS))
+                    Text(strings.text(UiTextAviation.FLIGHT_TIMELINE_CLEAR_FILTERS))
                 }
             }
         }

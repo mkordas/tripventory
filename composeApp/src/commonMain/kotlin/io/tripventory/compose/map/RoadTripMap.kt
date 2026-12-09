@@ -1,5 +1,6 @@
 package io.tripventory.compose.map
 
+import io.tripventory.compose.UiTextWorld
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -182,9 +183,9 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
                 }
             }
             Column(Modifier.align(Alignment.TopEnd).padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                MapZoomButton(Icons.Filled.Add, strings.text(UiText.ROAD_ZOOM_IN), "road-trip-map-zoom-in") { zoomAt(centre, 1.6f) }
-                MapZoomButton(TripventoryIcons.Remove, strings.text(UiText.ROAD_ZOOM_OUT), "road-trip-map-zoom-out") { zoomAt(centre, 1f / 1.6f) }
-                MapZoomButton(TripventoryIcons.CenterFocusStrong, strings.text(UiText.ROAD_ZOOM_RESET), "road-trip-map-zoom-reset") { userZoom = 1f; pan = Offset.Zero }
+                MapZoomButton(Icons.Filled.Add, strings.text(UiTextWorld.ROAD_ZOOM_IN), "road-trip-map-zoom-in") { zoomAt(centre, 1.6f) }
+                MapZoomButton(TripventoryIcons.Remove, strings.text(UiTextWorld.ROAD_ZOOM_OUT), "road-trip-map-zoom-out") { zoomAt(centre, 1f / 1.6f) }
+                MapZoomButton(TripventoryIcons.CenterFocusStrong, strings.text(UiTextWorld.ROAD_ZOOM_RESET), "road-trip-map-zoom-reset") { userZoom = 1f; pan = Offset.Zero }
             }
         }
     } }

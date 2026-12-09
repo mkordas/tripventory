@@ -85,8 +85,8 @@ tasks.register("verifyStaticDataPolicy") {
         val maxKotlinBytes = 65_536L
         val maxResourceBytes = 524_288L
 
-        // Early warning only (not a failure): product files approaching the hard limit above.
-        val warnKotlinBytes = 57_344L
+        // Early warning only (not a failure): product files above 52 KB, approaching the 64 KB hard limit above (TV-201).
+        val warnKotlinBytes = 53_248L
         val nearLimitKotlin = productKotlinSources.files.filter { it.length() > warnKotlinBytes }
         if (nearLimitKotlin.isNotEmpty()) {
             logger.warn(

@@ -201,7 +201,7 @@ fun RoadTripPanel(
             // Replaying the same device sample reuses its mutation ID, not a second command.
             clientMutationId = point.clientSampleId
         )
-        statusMessage = strings.text(UiText.GPS_SAMPLE_QUEUED)
+        statusMessage = strings.text(UiTextWorld.GPS_SAMPLE_QUEUED)
     }
 
     suspend fun refresh() {
@@ -226,14 +226,14 @@ fun RoadTripPanel(
             delay(220)
             runCatching { api.searchCities(query.trim()) }
                 .onSuccess { if (cityQuery.trim().equals(query.trim(), true)) cityOptions = it }
-                .onFailure { errorMessage = strings.text(UiText.CITY_SEARCH_FAILED) }
+                .onFailure { errorMessage = strings.text(UiTextWorld.CITY_SEARCH_FAILED) }
         }
     }
 
     fun beginDeviceCapture(tripId: String, newlyCreated: Boolean = false) {
         val source = locationRecorder
         if (source == null) {
-            errorMessage = strings.text(UiText.GPS_UNAVAILABLE_WEB)
+            errorMessage = strings.text(UiTextWorld.GPS_UNAVAILABLE_WEB)
             return
         }
         source.start(
@@ -256,20 +256,20 @@ fun RoadTripPanel(
                             flushOfflineQueue()
                         }.onSuccess {
                             if (hasBlockingConflict()) {
-                                errorMessage = strings.text(UiText.GPS_CONFLICT)
+                                errorMessage = strings.text(UiTextWorld.GPS_CONFLICT)
                                 source.stop()
                             } else if (hasQueuedPoints(tripId)) {
                                 errorMessage = null
-                                statusMessage = strings.text(UiText.GPS_QUEUE_WAITING)
+                                statusMessage = strings.text(UiTextWorld.GPS_QUEUE_WAITING)
                             } else {
                                 errorMessage = null
-                                statusMessage = strings.text(UiText.GPS_TRACK_SAVED)
+                                statusMessage = strings.text(UiTextWorld.GPS_TRACK_SAVED)
                             }
                         }.onFailure {
                             errorMessage = if (persistedLocally) {
-                                strings.text(UiText.GPS_SYNC_FAILED, strings.text(UiText.GENERIC_ERROR))
+                                strings.text(UiTextWorld.GPS_SYNC_FAILED, strings.text(UiText.GENERIC_ERROR))
                             } else {
-                                strings.text(UiText.GPS_STORE_FAILED, strings.text(UiText.GENERIC_ERROR))
+                                strings.text(UiTextWorld.GPS_STORE_FAILED, strings.text(UiText.GENERIC_ERROR))
                             }
                             // If local persistence itself failed, stop rather than continue silently
                             // dropping samples. Network failures leave the already persisted point queued.
@@ -344,7 +344,7 @@ fun RoadTripPanel(
         result.onSuccess { saved ->
             ref.tripId = saved.id
             errorMessage = null
-            statusMessage = strings.text(UiText.TRIP_SAVED)
+            statusMessage = strings.text(UiTextWorld.TRIP_SAVED)
             refresh()
         }.onFailure { error ->
             // The server explains refusals (an overlap, a time that does not exist); show that instead of a bare failure.
@@ -400,7 +400,7 @@ fun RoadTripPanel(
         scope.launch {
             if (persistDraft(cities, mode, from, to, startRaw, endRaw, transit, name, ref)) {
                 resetEditor()
-                statusMessage = strings.text(UiText.TRIP_SAVED)
+                statusMessage = strings.text(UiTextWorld.TRIP_SAVED)
             }
         }
     }
@@ -496,8 +496,8 @@ fun RoadTripPanel(
                     Text(strings.text(UiText.RECORD_CURRENT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
                 if (activeRecordingId != null) {
-                    Text(strings.text(UiText.RECORDING_MODE, localizedTravelMode(strings, recordMode)), style = MaterialTheme.typography.bodySmall)
-                    Text(strings.text(UiText.RECORDING_ACTIVE, trips.firstOrNull { it.id == activeRecordingId }?.trackPointCount ?: sampleSequence), style = MaterialTheme.typography.bodyMedium)
+                    Text(strings.text(UiTextWorld.RECORDING_MODE, localizedTravelMode(strings, recordMode)), style = MaterialTheme.typography.bodySmall)
+                    Text(strings.text(UiTextWorld.RECORDING_ACTIVE, trips.firstOrNull { it.id == activeRecordingId }?.trackPointCount ?: sampleSequence), style = MaterialTheme.typography.bodyMedium)
                     OutlinedButton(
                         onClick = { beginDeviceCapture(activeRecordingId!!) },
                         enabled = locationRecorder != null && !busy,
@@ -511,19 +511,19 @@ fun RoadTripPanel(
                                 val tripId = activeRecordingId!!
                                 runCatching {
                                     flushOfflineQueue()
-                                    if (hasQueuedPoints(tripId)) error(strings.text(UiText.GPS_QUEUE_WAITING))
+                                    if (hasQueuedPoints(tripId)) error(strings.text(UiTextWorld.GPS_QUEUE_WAITING))
                                     api.stopRecording(tripId)
                                 }.onSuccess {
-                                    statusMessage = strings.text(UiText.GPS_TRACK_SAVED)
+                                    statusMessage = strings.text(UiTextWorld.GPS_TRACK_SAVED)
                                     activeRecordingId = null
                                     refresh()
-                                }.onFailure { errorMessage = strings.text(UiText.STOP_RECORDING_FAILED) }
+                                }.onFailure { errorMessage = strings.text(UiTextWorld.STOP_RECORDING_FAILED) }
                                 busy = false
                             }
                         },
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-stop-record-button")
-                    ) { Text(strings.text(UiText.STOP_SAVE)) }
+                    ) { Text(strings.text(UiTextWorld.STOP_SAVE)) }
                 } else {
                     if (locationRecorder != null) {
                         TravelModeSelector(recordMode, strings, enabled = true, tagPrefix = "road-trip-record-mode", onSelect = { recordMode = it })
@@ -531,14 +531,14 @@ fun RoadTripPanel(
                     Button(
                         onClick = {
                             if (locationRecorder == null) {
-                                errorMessage = strings.text(UiText.GPS_MOBILE_ONLY)
+                                errorMessage = strings.text(UiTextWorld.GPS_MOBILE_ONLY)
                             } else {
                                 busy = true
                                 scope.launch {
                                     runCatching { api.startRecording(StartRoadTripRecordingRequestDto(travelMode = recordMode.name)) }
                                         .onSuccess { trip ->
                                             activeRecordingId = trip.id
-                                            statusMessage = strings.text(UiText.RECORDING_STARTED)
+                                            statusMessage = strings.text(UiTextWorld.RECORDING_STARTED)
                                             // Refresh accounts for any earlier local samples before the recorder
                                             // can emit the first new sequence number.
                                             refresh()
@@ -556,7 +556,7 @@ fun RoadTripPanel(
                         Text("  ${strings.text(UiText.RECORD_GPS)}")
                     }
                     if (locationRecorder == null) {
-                        Text("${strings.text(UiText.GPS_MOBILE_ONLY)} ${strings.text(UiText.WEB_PAST_ONLY)}", style = MaterialTheme.typography.bodySmall)
+                        Text("${strings.text(UiTextWorld.GPS_MOBILE_ONLY)} ${strings.text(UiText.WEB_PAST_ONLY)}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -577,15 +577,15 @@ fun RoadTripPanel(
                 // Dates and hours are optional extras: two small chips, and the hours only once there is a dated trip.
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Filled.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                    Text(strings.text(UiText.ROAD_DATES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    CompactDateChip(startsOn, strings.text(UiText.ROAD_DATE_FROM), strings.text(UiText.FROM_DATE), "road-trip-start-date") { picked ->
+                    Text(strings.text(UiTextWorld.ROAD_DATES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    CompactDateChip(startsOn, strings.text(UiTextWorld.ROAD_DATE_FROM), strings.text(UiText.FROM_DATE), "road-trip-start-date") { picked ->
                         startsOn = picked
                         // A one-day trip is the common case: the end follows the start until the user moves it.
                         if (endsOn.isNotBlank() && endsOn < picked) endsOn = picked
                         if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = picked, toSnapshot = endsOn)
                     }
                     Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    CompactDateChip(endsOn, strings.text(UiText.ROAD_DATE_TO), strings.text(UiText.TO_DATE), "road-trip-end-date") { picked ->
+                    CompactDateChip(endsOn, strings.text(UiTextWorld.ROAD_DATE_TO), strings.text(UiText.TO_DATE), "road-trip-end-date") { picked ->
                         endsOn = picked
                         if (startsOn.isNotBlank() && startsOn > picked) startsOn = picked
                         if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = startsOn, toSnapshot = picked)
@@ -602,11 +602,11 @@ fun RoadTripPanel(
                 if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(TripventoryIcons.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        Text(strings.text(UiText.ROAD_TIMES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                        Text(strings.text(UiTextWorld.ROAD_TIMES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         // Each hour belongs to its own date; either one can be left out.
-                        if (startsOn.isNotEmpty()) CompactTimeField(startTime, strings.text(UiText.RT_BEGINS_AT), "road-trip-start-time", startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime))) { startTime = it; saveSoon() }
+                        if (startsOn.isNotEmpty()) CompactTimeField(startTime, strings.text(UiTextWorld.RT_BEGINS_AT), "road-trip-start-time", startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime))) { startTime = it; saveSoon() }
                         if (startsOn.isNotEmpty() && endsOn.isNotEmpty()) Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (endsOn.isNotEmpty()) CompactTimeField(endTime, strings.text(UiText.RT_ENDS_AT), "road-trip-end-time", endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime))) { endTime = it; saveSoon() }
+                        if (endsOn.isNotEmpty()) CompactTimeField(endTime, strings.text(UiTextWorld.RT_ENDS_AT), "road-trip-end-time", endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime))) { endTime = it; saveSoon() }
                     }
                 }
                 // Keyboard: Tab or Enter adds the first suggestion and stays in the field for the next place.
@@ -627,8 +627,8 @@ fun RoadTripPanel(
                             addCity(first); true
                         } else false
                     },
-                    label = { Text(strings.text(UiText.CITY_SEARCH)) },
-                    placeholder = { Text(strings.text(UiText.CITY_ORDER_HELP)) }, singleLine = true
+                    label = { Text(strings.text(UiTextWorld.CITY_SEARCH)) },
+                    placeholder = { Text(strings.text(UiTextWorld.CITY_ORDER_HELP)) }, singleLine = true
                 )
                 cityOptions.forEachIndexed { optionIndex, place ->
                     // Live preview: how far this place is from the last one on the route.
@@ -638,9 +638,9 @@ fun RoadTripPanel(
                     ) { Text("+ ${place.name}${place.countryName?.takeUnless { it.equals(place.name, true) }?.let { " · $it" } ?: ""}" + (previewKm?.let { " · +${strings.decimal(it, 0)} km" } ?: "") + if (optionIndex == 0) "   ⇥ Tab" else "") }
                 }
                 if (selectedCities.isNotEmpty()) {
-                    Text(strings.text(UiText.STOP_ORDER), fontWeight = FontWeight.SemiBold)
+                    Text(strings.text(UiTextWorld.STOP_ORDER), fontWeight = FontWeight.SemiBold)
                     val route = routeDistance(selectedCities.toList())
-                    if (route.measuredLegs > 0) LiveDistanceBadge(route, strings, strings.text(UiText.DISTANCE_STRAIGHT))
+                    if (route.measuredLegs > 0) LiveDistanceBadge(route, strings, strings.text(UiTextWorld.DISTANCE_STRAIGHT))
                     selectedCities.forEachIndexed { index, place ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Column(Modifier.weight(1f)) {
@@ -655,8 +655,8 @@ fun RoadTripPanel(
                                     if (place.geoEntityId in transitCityIds) transitCityIds.remove(place.geoEntityId) else transitCityIds.add(place.geoEntityId)
                                     autosavePastTrip()
                                 },
-                                label = { Text(strings.text(UiText.STOP_TRANSIT), style = MaterialTheme.typography.labelSmall) },
-                                modifier = Modifier.semantics { contentDescription = strings.text(UiText.STOP_TRANSIT_DESC, place.name) }
+                                label = { Text(strings.text(UiTextWorld.STOP_TRANSIT), style = MaterialTheme.typography.labelSmall) },
+                                modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.STOP_TRANSIT_DESC, place.name) }
                             )
                             TextButton(onClick = {
                                 if (index > 0) {
@@ -683,14 +683,14 @@ fun RoadTripPanel(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it; saveSoon() },
-                        label = { Text(strings.text(UiText.TRIP_NAME_OPTIONAL)) },
+                        label = { Text(strings.text(UiTextWorld.TRIP_NAME_OPTIONAL)) },
                         placeholder = { Text(selectedCities.joinToString(" → ") { it.name }) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-title")
                     )
                     Button(onClick = { finishEditing() }, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("road-trip-done")) {
                         Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("  ${strings.text(UiText.ROAD_DONE)}")
+                        Text("  ${strings.text(UiTextWorld.ROAD_DONE)}")
                     }
                 }
             }
@@ -706,11 +706,11 @@ fun RoadTripPanel(
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.text(UiText.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    InfoHint(strings.text(UiText.DISTANCE_NOTE), tag = "road-trip-distance-info")
+                    Text(strings.text(UiTextWorld.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    InfoHint(strings.text(UiTextWorld.DISTANCE_NOTE), tag = "road-trip-distance-info")
                 }
-                Text(strings.text(UiText.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0)), style = MaterialTheme.typography.headlineSmall)
-                Text(strings.text(UiText.CITY_TRIPS, uniqueCities, liveTrips.size), style = MaterialTheme.typography.bodySmall)
+                Text(strings.text(UiTextWorld.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0)), style = MaterialTheme.typography.headlineSmall)
+                Text(strings.text(UiTextWorld.CITY_TRIPS, uniqueCities, liveTrips.size), style = MaterialTheme.typography.bodySmall)
                 if (liveTrips.isNotEmpty()) RoadTripHighlightsRow(tripHighlights(liveTrips), strings)
             }
         }
@@ -725,14 +725,14 @@ fun RoadTripPanel(
                 }
                 Spacer(Modifier.weight(1f))
                 // Two orders: when the trip was added (default) or when it happened.
-                FilterChip(selected = tripSort == TripSort.ADDED, onClick = { tripSort = TripSort.ADDED }, label = { Text(strings.text(UiText.ROAD_SORT_ADDED), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-added"))
-                FilterChip(selected = tripSort == TripSort.TRIP_DATE, onClick = { tripSort = TripSort.TRIP_DATE }, label = { Text(strings.text(UiText.ROAD_SORT_DATE), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-date"))
+                FilterChip(selected = tripSort == TripSort.ADDED, onClick = { tripSort = TripSort.ADDED }, label = { Text(strings.text(UiTextWorld.ROAD_SORT_ADDED), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-added"))
+                FilterChip(selected = tripSort == TripSort.TRIP_DATE, onClick = { tripSort = TripSort.TRIP_DATE }, label = { Text(strings.text(UiTextWorld.ROAD_SORT_DATE), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-date"))
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 groupTrips(listed, tripSort).forEach { group ->
                     val km = if (group.totalKm > 0) " · ${strings.decimal(group.totalKm, 0)} km" else ""
                     if (group.showHeading) Text(
-                        (group.year ?: strings.text(UiText.ROAD_UNDATED)) + km,
+                        (group.year ?: strings.text(UiTextWorld.ROAD_UNDATED)) + km,
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp, start = 4.dp)
                     )

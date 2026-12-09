@@ -18,16 +18,16 @@ internal fun CountryReasonLines(reasons: CountryFlightReasonsDto?, strings: UiSt
     if (reasons == null) return
     Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("country-reasons")) {
         if (reasons.flights.isEmpty()) {
-            Text(strings.text(UiText.COUNTRIES_REASON_OTHER), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(strings.text(UiTextWorld.COUNTRIES_REASON_OTHER), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         reasons.flights.take(3).forEach { flight ->
-            val label = strings.text(UiText.COUNTRIES_REASON_FLIGHT, flight.flightNumber, "${flight.originIata.orEmpty()} → ${flight.destinationIata.orEmpty()}")
+            val label = strings.text(UiTextWorld.COUNTRIES_REASON_FLIGHT, flight.flightNumber, "${flight.originIata.orEmpty()} → ${flight.destinationIata.orEmpty()}")
             if (onOpenFlight != null) {
                 TextButton(onClick = { onOpenFlight(flight.flightId) }, modifier = Modifier.testTag("country-reason-${flight.flightId}")) {
                     Text(label, style = MaterialTheme.typography.bodySmall)
                 }
             } else Text(label, style = MaterialTheme.typography.bodySmall)
         }
-        if (reasons.flights.size > 3) Text(strings.text(UiText.COUNTRIES_REASON_MORE, reasons.flights.size - 3), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (reasons.flights.size > 3) Text(strings.text(UiTextWorld.COUNTRIES_REASON_MORE, reasons.flights.size - 3), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

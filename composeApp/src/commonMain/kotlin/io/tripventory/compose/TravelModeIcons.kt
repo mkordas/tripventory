@@ -93,7 +93,7 @@ internal fun TravelModeSelector(
             readOnly = true,
             enabled = enabled,
             singleLine = true,
-            label = { Text(strings.text(UiText.TRAVEL_MODE)) },
+            label = { Text(strings.text(UiTextWorld.TRAVEL_MODE)) },
             leadingIcon = { TravelModeBadge(current, size = 28) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             shape = RoundedCornerShape(14.dp),

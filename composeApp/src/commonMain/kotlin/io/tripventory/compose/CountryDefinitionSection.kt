@@ -49,15 +49,15 @@ internal class CountryDefinitionUi(
 internal class DefinitionOption(val action: DefinitionAction, val label: String, val affected: List<String>)
 
 internal fun UiStrings.categoryName(code: String, progress: CountryProgressDto?): String = when {
-    code == CountryCategoryCodes.ISO_3166_1_ENTITY -> text(UiText.OVERVIEW_COUNT_DEPENDENT)
+    code == CountryCategoryCodes.ISO_3166_1_ENTITY -> text(UiTextWorld.OVERVIEW_COUNT_DEPENDENT)
     else -> progress?.categoryProgress?.firstOrNull { it.code == code }?.let { text(it.nameKey) } ?: code
 }
 
 internal fun UiStrings.definitionLabel(action: DefinitionAction, progress: CountryProgressDto?): String = when (action.kind) {
-    DefinitionAction.Kind.SPLIT -> text(UiText.OVERVIEW_COUNT_ACTION_SPLIT, text("country.category.iso_expanded_${action.group.orEmpty().lowercase()}"))
-    DefinitionAction.Kind.MERGE -> text(UiText.OVERVIEW_COUNT_ACTION_MERGE, text("country.category.iso_expanded_${action.group.orEmpty().lowercase()}"))
-    DefinitionAction.Kind.INCLUDE -> text(UiText.OVERVIEW_COUNT_ACTION_INCLUDE, categoryName(action.code.orEmpty(), progress))
-    DefinitionAction.Kind.EXCLUDE -> text(UiText.OVERVIEW_COUNT_ACTION_EXCLUDE, categoryName(action.code.orEmpty(), progress))
+    DefinitionAction.Kind.SPLIT -> text(UiTextWorld.OVERVIEW_COUNT_ACTION_SPLIT, text("country.category.iso_expanded_${action.group.orEmpty().lowercase()}"))
+    DefinitionAction.Kind.MERGE -> text(UiTextWorld.OVERVIEW_COUNT_ACTION_MERGE, text("country.category.iso_expanded_${action.group.orEmpty().lowercase()}"))
+    DefinitionAction.Kind.INCLUDE -> text(UiTextWorld.OVERVIEW_COUNT_ACTION_INCLUDE, categoryName(action.code.orEmpty(), progress))
+    DefinitionAction.Kind.EXCLUDE -> text(UiTextWorld.OVERVIEW_COUNT_ACTION_EXCLUDE, categoryName(action.code.orEmpty(), progress))
 }
 
 /** Whether the country counts under the current definition, and one-tap changes to the definition without opening the settings. */
@@ -74,7 +74,7 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
             if (ui.counted) Icon(Icons.Filled.Check, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
             Column {
                 Text(
-                    strings.text(if (ui.counted) UiText.OVERVIEW_COUNT_STATUS_COUNTED else UiText.OVERVIEW_COUNT_STATUS_NOT),
+                    strings.text(if (ui.counted) UiTextWorld.OVERVIEW_COUNT_STATUS_COUNTED else UiTextWorld.OVERVIEW_COUNT_STATUS_NOT),
                     style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tint,
                     modifier = Modifier.testTag("overview-country-counted")
                 )
@@ -96,10 +96,10 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
                             onClick = { open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                             modifier = Modifier.height(32.dp).testTag("overview-country-definition-which")
                         ) {
-                            Text(if (open) strings.text(UiText.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiText.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
+                            Text(if (open) strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
                         }
                         if (open) Text(
-                            strings.text(if (option.action.kind == DefinitionAction.Kind.EXCLUDE) UiText.OVERVIEW_COUNT_REMOVES else UiText.OVERVIEW_COUNT_ADDS, option.affected.joinToString(", ")),
+                            strings.text(if (option.action.kind == DefinitionAction.Kind.EXCLUDE) UiTextWorld.OVERVIEW_COUNT_REMOVES else UiTextWorld.OVERVIEW_COUNT_ADDS, option.affected.joinToString(", ")),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.fillMaxWidth().heightIn(max = 72.dp).verticalScroll(rememberScrollState()).testTag("overview-country-definition-affected")
                         )
@@ -107,7 +107,7 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
                 }
             }
         }
-        if (ui.busy) Text(strings.text(UiText.OVERVIEW_COUNT_SAVING), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (ui.failed) Text(strings.text(UiText.OVERVIEW_COUNT_FAILED), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+        if (ui.busy) Text(strings.text(UiTextWorld.OVERVIEW_COUNT_SAVING), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (ui.failed) Text(strings.text(UiTextWorld.OVERVIEW_COUNT_FAILED), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
     }
 }

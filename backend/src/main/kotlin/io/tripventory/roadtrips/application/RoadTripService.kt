@@ -3,6 +3,7 @@ package io.tripventory.roadtrips.application
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.api.RoadTripDistanceMethodology
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.ActivityInterval
 import io.tripventory.shared.domain.ActivityKind
@@ -85,7 +86,9 @@ data class RoadTripDetails(
     val trackPoints: List<RoadTripTrackPoint> = emptyList(),
     val countriesVisited: List<String> = emptyList(),
     val distanceKm: Double? = null,
-    val distanceDescription: String = "Unavailable",
+    val distanceMethodology: String = RoadTripDistanceMethodology.UNAVAILABLE,
+    val distanceMeasuredLegs: Int = 0,
+    val distanceMissingLegs: Int = 0,
     val startTime: LocalTime? = null,
     val endTime: LocalTime? = null,
     val timeZoneId: String? = null,
@@ -518,7 +521,7 @@ class RoadTripService(
                 WHERE cur.road_trip_id = ? AND cur.user_id = ?""".trimIndent(),
             Double::class.java, tripId, userId
         ) ?: 0.0
-        val cityDistance = if (trip.captureMode == "HISTORICAL_CITIES") calculateHistoricalDistance(userId, tripId, stops, language.baseTag) else null
+        val cityDistance = if (trip.captureMode == "HISTORICAL_CITIES") calculateHistoricalDistance(userId, tripId, stops) else null
         val points = if (!includePoints) emptyList() else jdbc.query(
             """SELECT id, client_sample_id, sequence_no, recorded_at, latitude, longitude, accuracy_meters,
                       altitude_meters, speed_mps, heading_degrees
@@ -534,19 +537,23 @@ class RoadTripService(
             trip.id, trip.activityId, trip.title, trip.captureMode, trip.travelMode, trip.status, trip.startsOn, trip.endsOn,
             trip.startedAt, trip.endedAt, trip.notes, trip.rowVersion, trip.createdAt, stops, count, trackStats.second, points,
             countries,
-            if (trip.captureMode == "GPS_RECORDING") gpsDistanceKm.takeIf { count >= 2 } else cityDistance?.first,
-            when {
-                trip.captureMode == "GPS_RECORDING" -> if (language.baseTag == "pl") "Dystans śladu GPS" else "GPS track distance"
-                cityDistance != null -> cityDistance.second
-                language.baseTag == "pl" -> "Brak danych: współrzędne miasta są niedostępne"
-                else -> "Distance unavailable: city coordinates are missing"
-            },
+            if (trip.captureMode == "GPS_RECORDING") gpsDistanceKm.takeIf { count >= 2 } else cityDistance?.totalKm,
+            methodologyFor(trip.captureMode, cityDistance),
+            cityDistance?.measuredLegs ?: 0,
+            cityDistance?.missingLegs ?: 0,
             trip.startTime, trip.endTime, trip.timeZoneId, trip.titleIsCustom,
             stops.flatMap { it.countryCodes }.distinct().sorted().mapNotNull { flagToken(it) }
         )
     }
 
-    private fun calculateHistoricalDistance(userId: UUID, tripId: UUID, stops: List<RoadTripCityStop>, languageTag: String): Pair<Double, String>? {
+    private fun methodologyFor(captureMode: String, cityDistance: HistoricalDistance?): String = when {
+        captureMode == "GPS_RECORDING" -> RoadTripDistanceMethodology.GPS_TRACK
+        cityDistance == null -> RoadTripDistanceMethodology.MISSING_COORDINATES
+        cityDistance.missingLegs > 0 -> RoadTripDistanceMethodology.PARTIAL_HAVERSINE
+        else -> RoadTripDistanceMethodology.HAVERSINE
+    }
+
+    private fun calculateHistoricalDistance(userId: UUID, tripId: UUID, stops: List<RoadTripCityStop>): HistoricalDistance? {
         if (stops.size < 2) return null
         var totalKm = 0.0
         var estimatedLegs = 0
@@ -568,14 +575,7 @@ class RoadTripService(
             if (straightLineKm != null) { totalKm += straightLineKm; estimatedLegs++ } else missingLegs++
         }
         if (estimatedLegs == 0) return null
-        val description = if (missingLegs > 0) {
-            if (languageTag == "pl") "Szacunkowo w linii prostej: zmierzone odcinki $estimatedLegs, brak współrzędnych dla $missingLegs"
-            else "Partial straight-line estimate: $estimatedLegs legs measured, $missingLegs unavailable"
-        } else {
-            if (languageTag == "pl") "Szacunkowa odległość w linii prostej (Haversine) między punktami miejscowości GeoNames, nie dystans drogowy"
-            else "Haversine straight-line estimate between GeoNames place points, not road distance"
-        }
-        return totalKm to description
+        return HistoricalDistance(totalKm, estimatedLegs, missingLegs)
     }
 
     /** Soft-deletes only the `activity` row; trip, stop and track-point rows are preserved until full account erasure. */
@@ -595,6 +595,8 @@ class RoadTripService(
         jdbc.update("UPDATE activity SET deleted_at = now(), status = 'SOFT_DELETED', row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?", activityId, userId)
     }
 }
+
+private data class HistoricalDistance(val totalKm: Double, val measuredLegs: Int, val missingLegs: Int)
 
 private data class ActiveRecording(
     val status: String,

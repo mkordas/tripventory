@@ -148,7 +148,7 @@ internal fun WorldCountriesCard(
                             countWesternSaharaCityVisits = true
                         )
                     }
-                    message = strings.text(UiText.COUNTRY_LOAD_FAILED)
+                    message = strings.text(UiTextWorld.COUNTRY_LOAD_FAILED)
                 }
             }
         loading = false
@@ -231,7 +231,7 @@ internal fun WorldCountriesCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(strings.text(UiText.COUNTRY_LOG), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(strings.text(UiTextWorld.COUNTRY_LOG), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             if (loading && progress == null) {
                 Text(strings.text(UiText.WORKING), style = MaterialTheme.typography.bodyMedium)
             } else {
@@ -245,7 +245,7 @@ internal fun WorldCountriesCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        strings.text(UiText.COUNTRY_TOTAL, progress?.visitedCount ?: 0)
+                        strings.text(UiTextWorld.COUNTRY_TOTAL, progress?.visitedCount ?: 0)
                             .substringBeforeLast(":"),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -293,8 +293,8 @@ internal fun WorldCountriesCard(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth().testTag("country-search").semantics { contentDescription = strings.text(UiText.COUNTRY_SEARCH) },
-                    label = { Text(strings.text(UiText.COUNTRY_SEARCH)) },
+                    modifier = Modifier.fillMaxWidth().testTag("country-search").semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_SEARCH) },
+                    label = { Text(strings.text(UiTextWorld.COUNTRY_SEARCH)) },
                     singleLine = true
                 )
                 suggestions.forEach { item ->
@@ -305,13 +305,13 @@ internal fun WorldCountriesCard(
                     }
                 }
                 if (query.trim().length >= 2 && suggestions.isEmpty()) {
-                    Text(strings.text(UiText.COUNTRY_SEARCH_EMPTY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings.text(UiTextWorld.COUNTRY_SEARCH_EMPTY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 val selection = remember(progress) { CountryCategorySelection.fromProgress(progress) }
                 CountryMapPicker(
                     countries = countries,
                     selectedCountryId = selectedCountryId,
-                    description = strings.text(UiText.COUNTRY_MAP_HELP),
+                    description = strings.text(UiTextWorld.COUNTRY_MAP_HELP),
                     selection = selection
                 ) { item ->
                     selectedCountryId = item.geoEntityId
@@ -343,7 +343,7 @@ internal fun WorldCountriesCard(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        strings.text(UiText.COUNTRY_NOT_COUNTED_NOTE),
+                                        strings.text(UiTextWorld.COUNTRY_NOT_COUNTED_NOTE),
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -352,7 +352,7 @@ internal fun WorldCountriesCard(
                             }
                             if (country.visited) {
                                 Text(
-                                    strings.text(UiText.COUNTRY_ALREADY_VISITED, country.lastVisitedOn?.let { strings.date(it) } ?: strings.text(UiText.UNKNOWN_DATE)),
+                                    strings.text(UiTextWorld.COUNTRY_ALREADY_VISITED, country.lastVisitedOn?.let { strings.date(it) } ?: strings.text(UiText.UNKNOWN_DATE)),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -360,7 +360,7 @@ internal fun WorldCountriesCard(
                             if (country.visited) CountryReasonLines(reasons[country.geoEntityId], strings, onOpenFlight)
                             if (!manualMarking) {
                                 Text(
-                                    strings.text(UiText.COUNTRY_DERIVED_NOTE),
+                                    strings.text(UiTextWorld.COUNTRY_DERIVED_NOTE),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.testTag("country-derived-note")
@@ -368,11 +368,11 @@ internal fun WorldCountriesCard(
                             } else {
                                 if (!showVisitDates) {
                                     TextButton(onClick = { showVisitDates = true }, modifier = Modifier.testTag("country-visit-add-date")) {
-                                        Text(strings.text(UiText.COUNTRY_ADD_DATE), style = MaterialTheme.typography.labelSmall)
+                                        Text(strings.text(UiTextWorld.COUNTRY_ADD_DATE), style = MaterialTheme.typography.labelSmall)
                                     }
                                 } else {
                                     Text(
-                                        strings.text(UiText.COUNTRY_VISIT_DATE_HINT),
+                                        strings.text(UiTextWorld.COUNTRY_VISIT_DATE_HINT),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -390,7 +390,7 @@ internal fun WorldCountriesCard(
                                                     visitDay = ""
                                                 }
                                             },
-                                            label = { Text(strings.text(UiText.COUNTRY_VISIT_YEAR)) },
+                                            label = { Text(strings.text(UiTextWorld.COUNTRY_VISIT_YEAR)) },
                                             modifier = Modifier.weight(1.2f).testTag("country-visit-year"),
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             singleLine = true
@@ -403,7 +403,7 @@ internal fun WorldCountriesCard(
                                                 if (digits.isEmpty()) visitDay = ""
                                             },
                                             enabled = visitYear.length == 4,
-                                            label = { Text(strings.text(UiText.COUNTRY_VISIT_MONTH)) },
+                                            label = { Text(strings.text(UiTextWorld.COUNTRY_VISIT_MONTH)) },
                                             modifier = Modifier.weight(1f).testTag("country-visit-month"),
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             singleLine = true
@@ -412,7 +412,7 @@ internal fun WorldCountriesCard(
                                             value = visitDay,
                                             onValueChange = { input -> visitDay = input.filter(Char::isDigit).take(2) },
                                             enabled = visitYear.length == 4 && visitMonth.isNotBlank(),
-                                            label = { Text(strings.text(UiText.COUNTRY_VISIT_DAY)) },
+                                            label = { Text(strings.text(UiTextWorld.COUNTRY_VISIT_DAY)) },
                                             modifier = Modifier.weight(1f).testTag("country-visit-day"),
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             singleLine = true
@@ -428,7 +428,7 @@ internal fun WorldCountriesCard(
                                             visitDay = ""
                                         }) { Text(strings.text(UiText.UNKNOWN_DATE)) }
                                         IconButton(onClick = { showVisitDatePicker = true }) {
-                                            Icon(Icons.Filled.DateRange, contentDescription = strings.text(UiText.COUNTRY_VISIT_DATE_HINT))
+                                            Icon(Icons.Filled.DateRange, contentDescription = strings.text(UiTextWorld.COUNTRY_VISIT_DATE_HINT))
                                         }
                                     }
                                     if (showVisitDatePicker) {
@@ -462,7 +462,7 @@ internal fun WorldCountriesCard(
                                     }
                                     if (parsedVisitDate == null) {
                                         Text(
-                                            strings.text(UiText.COUNTRY_VISIT_DATE_INVALID),
+                                            strings.text(UiTextWorld.COUNTRY_VISIT_DATE_INVALID),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.error
                                         )
@@ -471,7 +471,7 @@ internal fun WorldCountriesCard(
                                 val isColdOfflinePlaceholder = country.geoEntityId.startsWith("offline:")
                                 if (isColdOfflinePlaceholder) {
                                     Text(
-                                        strings.text(UiText.COUNTRY_OFFLINE_SYNC_NEEDED),
+                                        strings.text(UiTextWorld.COUNTRY_OFFLINE_SYNC_NEEDED),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -494,7 +494,7 @@ internal fun WorldCountriesCard(
                                                     visitYear = ""
                                                     visitMonth = ""
                                                     visitDay = ""
-                                                    message = strings.text(UiText.COUNTRY_SAVED)
+                                                    message = strings.text(UiTextWorld.COUNTRY_SAVED)
                                                 }
                                                 .onFailure { error ->
                                                     val retryable = isRetryableForOffline(error)
@@ -510,10 +510,10 @@ internal fun WorldCountriesCard(
                                                             visitYear = ""
                                                             visitMonth = ""
                                                             visitDay = ""
-                                                            message = strings.text(UiText.VISIT_SAVED_OFFLINE)
+                                                            message = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
                                                             refreshOfflineQueue()
-                                                        }.onFailure { message = strings.text(UiText.VISIT_OFFLINE_FAILED) }
-                                                    } else message = strings.text(UiText.COUNTRY_SAVE_FAILED)
+                                                        }.onFailure { message = strings.text(UiTextWorld.VISIT_OFFLINE_FAILED) }
+                                                    } else message = strings.text(UiTextWorld.COUNTRY_SAVE_FAILED)
                                                 }
                                             busy = false
                                         }
@@ -521,7 +521,7 @@ internal fun WorldCountriesCard(
                                     enabled = !busy && !isColdOfflinePlaceholder && parsedVisitDate != null,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text(strings.text(if (country.visited) UiText.COUNTRY_ADD_ANOTHER else UiText.COUNTRY_MARK_VISITED))
+                                    Text(strings.text(if (country.visited) UiTextWorld.COUNTRY_ADD_ANOTHER else UiTextWorld.COUNTRY_MARK_VISITED))
                                 }
                             }
 
@@ -533,13 +533,13 @@ internal fun WorldCountriesCard(
                                 ) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Text(
-                                            strings.text(UiText.COUNTRY_SUGGEST_AUTO_TITLE),
+                                            strings.text(UiTextWorld.COUNTRY_SUGGEST_AUTO_TITLE),
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSecondaryContainer
                                         )
                                         Text(
-                                            strings.text(UiText.COUNTRY_SUGGEST_AUTO_BODY),
+                                            strings.text(UiTextWorld.COUNTRY_SUGGEST_AUTO_BODY),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSecondaryContainer
                                         )
@@ -548,13 +548,13 @@ internal fun WorldCountriesCard(
                                                 OutlinedButton(
                                                     onClick = onOpenRoadTrips,
                                                     modifier = Modifier.weight(1f)
-                                                ) { Text(strings.text(UiText.COUNTRY_SUGGEST_RECORD_TRIP)) }
+                                                ) { Text(strings.text(UiTextWorld.COUNTRY_SUGGEST_RECORD_TRIP)) }
                                             }
                                             if (onOpenFlights != null) {
                                                 OutlinedButton(
                                                     onClick = onOpenFlights,
                                                     modifier = Modifier.weight(1f)
-                                                ) { Text(strings.text(UiText.COUNTRY_SUGGEST_IMPORT_FLIGHTS)) }
+                                                ) { Text(strings.text(UiTextWorld.COUNTRY_SUGGEST_IMPORT_FLIGHTS)) }
                                             }
                                         }
                                     }
@@ -565,7 +565,7 @@ internal fun WorldCountriesCard(
                 }
             }
             message?.let {
-                val isPositive = it == strings.text(UiText.COUNTRY_SAVED) || it == strings.text(UiText.VISIT_SAVED_OFFLINE)
+                val isPositive = it == strings.text(UiTextWorld.COUNTRY_SAVED) || it == strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
                 Text(it, color = if (isPositive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -585,7 +585,7 @@ private fun CountrySuggestionRow(item: CountryItemDto, selected: Boolean, onClic
             .semantics {
                 contentDescription = listOfNotNull(
                     item.name,
-                    strings.text(UiText.COUNTRY_FLAG, item.name),
+                    strings.text(UiTextWorld.COUNTRY_FLAG, item.name),
                     if (item.visited) strings.text(UiText.VISITED) else strings.text(UiText.NOT_VISITED)
                 ).joinToString(", ")
             },

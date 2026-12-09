@@ -15,7 +15,7 @@ Tripventory (*"Collect the world"*) turns verifiable personal travel history (fl
 - **Timeline, delete & distances:** Compare timed UTC intervals under `UserTimelineLock` + `TimelineValidator` (overlaps need typed `ActivityRelation`). Deletions mark `activity.status = 'SOFT_DELETED', deleted_at = now()` (30-day Trash/Restore; never hard-delete child trip/GPS rows except `DELETE /api/v1/account`). Keep air Haversine km, GPS track km, and straight-line stop km strictly separate.
 
 ## Codebase & guardrail map (jump directly—do not scan repo)
-- **Guardrails:** Product `.kt` files **`< 48 KB`** (`verifyStaticDataPolicy` warns `52 KB`, fails `64 KB`; `UiText.kt` is `45.9 KB`—split first in `TV-201`). Static data per `docs/architecture/STATIC_DATA_STORAGE.md` (`Utf8Properties.parseStrict`, all 7 locales `en,pl,de,es,fr,it,pt` updated together; `.tsv`/`.json < 512 KB` in `backend/src/main/resources/catalogue/`).
+- **Guardrails:** Product `.kt` files **`< 48 KB`** (`verifyStaticDataPolicy` warns `52 KB`, fails `64 KB`; `UiText` is split into `UiText`/`UiTextAviation`/`UiTextWorld` by `TV-201`). Static data per `docs/architecture/STATIC_DATA_STORAGE.md` (`Utf8Properties.parseStrict`, all 7 locales `en,pl,de,es,fr,it,pt` updated together; `.tsv`/`.json < 512 KB` in `backend/src/main/resources/catalogue/`).
 - **Modules:** `:shared` (`domain/`, `api/`, `flight/`, `offline/`) · `:composeApp` (`App.kt`, `AppSessionController.kt`, `OverviewTravelCard.kt`, `FlightDetailPage.kt`, `RoadTripPanel.kt`, `TravelDataPanel.kt`, `AirportExplorerPanel.kt`, `map/`) · `:backend` (`aviation`, `countries`, `dashboard`, `geography`, `identity`, `imports`, `roadtrips`, `sights`, `sync`, `visits`; migrations `V1..V34`) · `:e2eTest` (`Overview/Flights/Countries/RoadTripsWebE2ETest`).
 
 ## Roadmap priorities (`TV-201`..`TV-276`) & owner gates
@@ -27,4 +27,4 @@ Tripventory (*"Collect the world"*) turns verifiable personal travel history (fl
 1. `gh pr list --state open` -> pick 1 unblocked ticket via `scripts/backlog-item.sh --open` and `scripts/backlog-item.sh TV-2xx`.
 2. Run focused tests via `scripts/check.sh <module> [filter]`; never dump raw Gradle logs.
 3. Before push: `scripts/check-changed.sh` (+ `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` for UI edits). Read CI failures only via `scripts/ci-failures.sh <pr|run-id>`.
-4. Model routing: pick the first `PLANNED` ticket tagged for your model (Sonnet / Haiku) with satisfied `Depends:`; full run protocol (review, PR watch, status updates) is in `AGENTS.md` -> "Autonomous backlog runs". `TV-202` is `IMPLEMENTED`; next Sonnet `TV-203`, next Haiku `TV-201`.
+4. Model routing: pick the first `PLANNED` ticket tagged for your model (Sonnet / Haiku) with satisfied `Depends:`; full run protocol (review, PR watch, status updates) is in `AGENTS.md` -> "Autonomous backlog runs". `TV-201` and `TV-202` are `IMPLEMENTED`; next Sonnet `TV-203`, next Haiku `TV-204`.

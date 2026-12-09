@@ -69,9 +69,9 @@ internal fun FlightDetailPage(
     onCountriesChanged: () -> Unit
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.testTag("flight-detail-back")) { Text("← " + strings.text(UiText.FLIGHTD_BACK)) }
+        TextButton(onClick = onBack, modifier = Modifier.testTag("flight-detail-back")) { Text("← " + strings.text(UiTextAviation.FLIGHTD_BACK)) }
         if (flight == null) {
-            Text(strings.text(UiText.FLIGHTD_NOT_FOUND), modifier = Modifier.testTag("flight-detail-not-found"))
+            Text(strings.text(UiTextAviation.FLIGHTD_NOT_FOUND), modifier = Modifier.testTag("flight-detail-not-found"))
             return@Column
         }
         var names by remember { mutableStateOf(false) }
@@ -116,11 +116,11 @@ private fun FlightHeaderCard(
     val countdown = departureMillis?.let { millis ->
         val days = daysUntil(millis, Clock.System.now().toEpochMilliseconds())
         when {
-            days > 1 -> strings.text(UiText.FLIGHTD_IN_DAYS, days)
-            days == 1L -> strings.text(UiText.FLIGHTD_TOMORROW)
-            days == 0L -> strings.text(UiText.FLIGHTD_TODAY)
-            days == -1L -> strings.text(UiText.FLIGHTD_YESTERDAY)
-            else -> strings.text(UiText.FLIGHTD_DAYS_AGO, -days)
+            days > 1 -> strings.text(UiTextAviation.FLIGHTD_IN_DAYS, days)
+            days == 1L -> strings.text(UiTextAviation.FLIGHTD_TOMORROW)
+            days == 0L -> strings.text(UiTextAviation.FLIGHTD_TODAY)
+            days == -1L -> strings.text(UiTextAviation.FLIGHTD_YESTERDAY)
+            else -> strings.text(UiTextAviation.FLIGHTD_DAYS_AGO, -days)
         }
     }
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
@@ -131,7 +131,7 @@ private fun FlightHeaderCard(
                 FlightStatusPill(flight.status, strings)
             }
             countdown?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-countdown")) }
-            airline?.let { Text("${strings.text(UiText.FLIGHTD_AIRLINE)}: $it", modifier = Modifier.testTag("flight-detail-airline")) }
+            airline?.let { Text("${strings.text(UiTextAviation.FLIGHTD_AIRLINE)}: $it", modifier = Modifier.testTag("flight-detail-airline")) }
             BookingCodeRow(flight.id, api, strings)
             // Both airport cards have the same width: 260 dp fits a long name like "John F. Kennedy International Airport" and the passengers line with
             // some margin. On a narrow phone they shrink to leave at least 56 dp for the line with the plane (text wraps there); the line fills the rest.
@@ -149,7 +149,7 @@ private fun FlightHeaderCard(
                 }
             }
             if (departureMillis != null && arrivalMillis != null && arrivalMillis > departureMillis) {
-                Text(strings.text(UiText.FLIGHTD_DURATION, formatDuration((arrivalMillis - departureMillis) / 60_000)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings.text(UiTextAviation.FLIGHTD_DURATION, formatDuration((arrivalMillis - departureMillis) / 60_000)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -194,25 +194,25 @@ private fun BookingCodeRow(flightId: String, api: FlightApi, strings: UiStrings)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             OutlinedTextField(
                 draft, { draft = it.uppercase().take(8) }, singleLine = true,
-                label = { Text(strings.text(UiText.FLIGHTD_BOOKING)) }, supportingText = { Text(problem ?: strings.text(UiText.FLIGHTD_BOOKING_HINT)) },
+                label = { Text(strings.text(UiTextAviation.FLIGHTD_BOOKING)) }, supportingText = { Text(problem ?: strings.text(UiTextAviation.FLIGHTD_BOOKING_HINT)) },
                 isError = problem != null, modifier = Modifier.fillMaxWidth().testTag("flight-detail-booking-field")
             )
             Button(onClick = {
                 scope.launch {
                     runCatching { api.setFlightBooking(flightId, draft) }
                         .onSuccess { code = it; editing = false; problem = null }
-                        .onFailure { problem = strings.text(UiText.FLIGHTD_BOOKING_HINT) }
+                        .onFailure { problem = strings.text(UiTextAviation.FLIGHTD_BOOKING_HINT) }
                 }
-            }, modifier = Modifier.testTag("flight-detail-booking-save")) { Text(strings.text(UiText.FLIGHTD_SAVE)) }
+            }, modifier = Modifier.testTag("flight-detail-booking-save")) { Text(strings.text(UiTextAviation.FLIGHTD_SAVE)) }
         }
     } else {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(
-                code?.let { "${strings.text(UiText.FLIGHTD_BOOKING)}: $it" } ?: "",
+                code?.let { "${strings.text(UiTextAviation.FLIGHTD_BOOKING)}: $it" } ?: "",
                 fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("flight-detail-booking")
             )
             TextButton(onClick = { draft = code.orEmpty(); editing = true }, modifier = Modifier.testTag("flight-detail-booking-edit")) {
-                Text(if (code == null) strings.text(UiText.FLIGHTD_BOOKING_ADD) else strings.text(UiText.FLIGHTD_BOOKING_EDIT))
+                Text(if (code == null) strings.text(UiTextAviation.FLIGHTD_BOOKING_ADD) else strings.text(UiTextAviation.FLIGHTD_BOOKING_EDIT))
             }
         }
     }
@@ -225,14 +225,14 @@ private fun FlightTimeZoneCard(flight: SavedFlightOption, origin: String, destin
     ) ?: return
     Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.testTag("flight-detail-timezones")) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(strings.text(UiText.FLIGHTD_TZ_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiText.FLIGHTD_TZ_LINE, origin, flight.departureZone, formatUtcOffset(change.departureOffsetMinutes)))
-            Text(strings.text(UiText.FLIGHTD_TZ_LINE, destination, flight.arrivalZone, formatUtcOffset(change.arrivalOffsetMinutes)))
+            Text(strings.text(UiTextAviation.FLIGHTD_TZ_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextAviation.FLIGHTD_TZ_LINE, origin, flight.departureZone, formatUtcOffset(change.departureOffsetMinutes)))
+            Text(strings.text(UiTextAviation.FLIGHTD_TZ_LINE, destination, flight.arrivalZone, formatUtcOffset(change.arrivalOffsetMinutes)))
             Text(
                 when {
-                    change.sameOffset -> strings.text(UiText.FLIGHTD_TZ_SAME, formatUtcOffset(change.arrivalOffsetMinutes))
-                    change.shiftMinutes > 0 -> strings.text(UiText.FLIGHTD_TZ_AHEAD, formatDuration(change.shiftMinutes.toLong()))
-                    else -> strings.text(UiText.FLIGHTD_TZ_BEHIND, formatDuration(abs(change.shiftMinutes).toLong()))
+                    change.sameOffset -> strings.text(UiTextAviation.FLIGHTD_TZ_SAME, formatUtcOffset(change.arrivalOffsetMinutes))
+                    change.shiftMinutes > 0 -> strings.text(UiTextAviation.FLIGHTD_TZ_AHEAD, formatDuration(change.shiftMinutes.toLong()))
+                    else -> strings.text(UiTextAviation.FLIGHTD_TZ_BEHIND, formatDuration(abs(change.shiftMinutes).toLong()))
                 },
                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.testTag("flight-detail-tz-summary")
             )
@@ -246,10 +246,10 @@ private fun FlightAircraftCard(flight: SavedFlightOption, strings: UiStrings, na
     val registration = flight.actualAircraftRegistration?.takeIf(String::isNotBlank)
     Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.testTag("flight-detail-aircraft")) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(strings.text(UiText.FLIGHTD_PLANE_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            if (type == null && registration == null) Text(strings.text(UiText.FLIGHTD_PLANE_UNKNOWN), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            type?.let { Text("${strings.text(UiText.FLIGHTD_PLANE_TYPE)}: ${(if (namesLoaded) FlightReferenceNames.aircraftName(it) else null) ?: it}") }
-            registration?.let { Text("${strings.text(UiText.FLIGHTD_PLANE_REGISTRATION)}: $it") }
+            Text(strings.text(UiTextAviation.FLIGHTD_PLANE_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            if (type == null && registration == null) Text(strings.text(UiTextAviation.FLIGHTD_PLANE_UNKNOWN), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            type?.let { Text("${strings.text(UiTextAviation.FLIGHTD_PLANE_TYPE)}: ${(if (namesLoaded) FlightReferenceNames.aircraftName(it) else null) ?: it}") }
+            registration?.let { Text("${strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION)}: $it") }
         }
     }
 }
@@ -258,7 +258,7 @@ private fun FlightAircraftCard(flight: SavedFlightOption, strings: UiStrings, na
 private fun FlightWeatherCard(origin: String, destination: String, airports: Map<String, AirportSnapshotEntryDto>, source: AirportWeatherSource, strings: UiStrings) {
     Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.testTag("flight-detail-weather")) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(strings.text(UiText.FLIGHTD_WEATHER_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             // Fetched automatically; only the airports' public coordinates leave the device.
             listOf(origin, destination).distinct().forEach { code ->
                 val airport = airports[code]
@@ -268,7 +268,7 @@ private fun FlightWeatherCard(origin: String, destination: String, airports: Map
                     source = source, strings = strings, tag = "flight-detail-weather-$code"
                 )
             }
-            Text(strings.text(UiText.FLIGHTD_WEATHER_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(strings.text(UiTextAviation.FLIGHTD_WEATHER_NOTE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -287,26 +287,26 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
     }
     Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.testTag("flight-detail-country")) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(strings.text(UiText.FLIGHTD_STAY_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextAviation.FLIGHTD_STAY_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             val stay = landing
             if (stay == null) {
-                if (flight.status == "PLANNED") Text(strings.text(UiText.FLIGHTD_STAY_NOT_COMPLETED))
+                if (flight.status == "PLANNED") Text(strings.text(UiTextAviation.FLIGHTD_STAY_NOT_COMPLETED))
                 return@Column
             }
             val limit = formatDuration(stay.transitThresholdMinutes.toLong())
             val text = when {
-                stay.overrideMode == "COUNT" -> strings.text(UiText.FLIGHTD_OVERRIDE_FORCED_COUNT, stay.countryName)
-                stay.overrideMode == "TRANSIT" -> strings.text(UiText.FLIGHTD_OVERRIDE_FORCED_TRANSIT, stay.countryName)
-                stay.counted && stay.stayMinutes != null -> strings.text(UiText.FLIGHTD_STAY_LONG, stay.countryName, formatDuration(stay.stayMinutes!!), limit)
-                stay.counted -> strings.text(UiText.FLIGHTD_STAY_NO_ONWARD, stay.destinationIata ?: stay.countryName)
-                else -> strings.text(UiText.FLIGHTD_STAY_TRANSIT, stay.destinationIata ?: stay.countryName, formatDuration(stay.stayMinutes ?: 0), limit)
+                stay.overrideMode == "COUNT" -> strings.text(UiTextAviation.FLIGHTD_OVERRIDE_FORCED_COUNT, stay.countryName)
+                stay.overrideMode == "TRANSIT" -> strings.text(UiTextAviation.FLIGHTD_OVERRIDE_FORCED_TRANSIT, stay.countryName)
+                stay.counted && stay.stayMinutes != null -> strings.text(UiTextAviation.FLIGHTD_STAY_LONG, stay.countryName, formatDuration(stay.stayMinutes!!), limit)
+                stay.counted -> strings.text(UiTextAviation.FLIGHTD_STAY_NO_ONWARD, stay.destinationIata ?: stay.countryName)
+                else -> strings.text(UiTextAviation.FLIGHTD_STAY_TRANSIT, stay.destinationIata ?: stay.countryName, formatDuration(stay.stayMinutes ?: 0), limit)
             }
             Text(text, modifier = Modifier.testTag("flight-detail-stay-text"))
-            if (stay.counted) Text(strings.text(UiText.FLIGHTD_STAY_COUNTED, stay.countryName), color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-stay-counted"))
+            if (stay.counted) Text(strings.text(UiTextAviation.FLIGHTD_STAY_COUNTED, stay.countryName), color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-stay-counted"))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!stay.counted) OutlinedButton(onClick = { change("COUNT") }, modifier = Modifier.testTag("flight-stay-override-count")) { Text(strings.text(UiText.FLIGHTD_OVERRIDE_COUNT)) }
-                if (stay.counted && stay.overrideMode != "TRANSIT") OutlinedButton(onClick = { change("TRANSIT") }, modifier = Modifier.testTag("flight-stay-override-transit")) { Text(strings.text(UiText.FLIGHTD_OVERRIDE_TRANSIT)) }
-                if (stay.overrideMode != null) TextButton(onClick = { change("AUTO") }, modifier = Modifier.testTag("flight-stay-override-auto")) { Text(strings.text(UiText.FLIGHTD_OVERRIDE_AUTO)) }
+                if (!stay.counted) OutlinedButton(onClick = { change("COUNT") }, modifier = Modifier.testTag("flight-stay-override-count")) { Text(strings.text(UiTextAviation.FLIGHTD_OVERRIDE_COUNT)) }
+                if (stay.counted && stay.overrideMode != "TRANSIT") OutlinedButton(onClick = { change("TRANSIT") }, modifier = Modifier.testTag("flight-stay-override-transit")) { Text(strings.text(UiTextAviation.FLIGHTD_OVERRIDE_TRANSIT)) }
+                if (stay.overrideMode != null) TextButton(onClick = { change("AUTO") }, modifier = Modifier.testTag("flight-stay-override-auto")) { Text(strings.text(UiTextAviation.FLIGHTD_OVERRIDE_AUTO)) }
             }
         }
     }
@@ -336,45 +336,45 @@ private fun FlightActionsRow(
     )
     notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-notice")) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { scope.launch { shareText = FlightShareText.build(facts()) } }, modifier = Modifier.weight(1f).testTag("flight-detail-share")) { Text(strings.text(UiText.FLIGHTD_SHARE)) }
+        OutlinedButton(onClick = { scope.launch { shareText = FlightShareText.build(facts()) } }, modifier = Modifier.weight(1f).testTag("flight-detail-share")) { Text(strings.text(UiTextAviation.FLIGHTD_SHARE)) }
         OutlinedButton(onClick = {
             scope.launch {
                 val ics = FlightCalendarFile.build(facts())
-                notice = if (ics != null && saveFile("${flight.flightNumber}.ics", "text/calendar", ics)) strings.text(UiText.FLIGHTD_CALENDAR_SAVED)
-                else strings.text(UiText.FLIGHTD_CALENDAR_UNAVAILABLE)
+                notice = if (ics != null && saveFile("${flight.flightNumber}.ics", "text/calendar", ics)) strings.text(UiTextAviation.FLIGHTD_CALENDAR_SAVED)
+                else strings.text(UiTextAviation.FLIGHTD_CALENDAR_UNAVAILABLE)
             }
-        }, modifier = Modifier.weight(1f).testTag("flight-detail-calendar")) { Text(strings.text(UiText.FLIGHTD_CALENDAR)) }
+        }, modifier = Modifier.weight(1f).testTag("flight-detail-calendar")) { Text(strings.text(UiTextAviation.FLIGHTD_CALENDAR)) }
     }
     OutlinedButton(
         onClick = { confirmRemove = true },
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
         modifier = Modifier.fillMaxWidth().testTag("flight-detail-remove")
-    ) { Text(strings.text(UiText.FLIGHTD_REMOVE)) }
+    ) { Text(strings.text(UiTextAviation.FLIGHTD_REMOVE)) }
     shareText?.let { text ->
         androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { shareText = null },
-            title = { Text(strings.text(UiText.FLIGHTD_SHARE_TITLE)) },
+            title = { Text(strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE)) },
             text = { SelectionContainer { Text(text, modifier = Modifier.testTag("flight-detail-share-text")) } },
             confirmButton = {
-                TextButton(onClick = { scope.launch { if (copyText(text)) notice = strings.text(UiText.FLIGHTD_COPIED) }; shareText = null }, modifier = Modifier.testTag("flight-detail-share-copy")) {
-                    Text(strings.text(UiText.FLIGHTD_SHARE))
+                TextButton(onClick = { scope.launch { if (copyText(text)) notice = strings.text(UiTextAviation.FLIGHTD_COPIED) }; shareText = null }, modifier = Modifier.testTag("flight-detail-share-copy")) {
+                    Text(strings.text(UiTextAviation.FLIGHTD_SHARE))
                 }
             },
-            dismissButton = { TextButton(onClick = { shareText = null }) { Text(strings.text(UiText.FLIGHTD_CLOSE)) } }
+            dismissButton = { TextButton(onClick = { shareText = null }) { Text(strings.text(UiTextAviation.FLIGHTD_CLOSE)) } }
         ) }
     }
     if (confirmRemove) {
         androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { confirmRemove = false },
-            title = { Text(strings.text(UiText.FLIGHTD_REMOVE_TITLE)) },
-            text = { Text(strings.text(UiText.FLIGHTD_REMOVE_BODY)) },
+            title = { Text(strings.text(UiTextAviation.FLIGHTD_REMOVE_TITLE)) },
+            text = { Text(strings.text(UiTextAviation.FLIGHTD_REMOVE_BODY)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmRemove = false
                     scope.launch { runCatching { api.removeFlight(flight.id) }.onSuccess { onRemoved() }.onFailure { notice = strings.text(UiText.GENERIC_ERROR) } }
-                }, modifier = Modifier.testTag("flight-detail-remove-confirm")) { Text(strings.text(UiText.FLIGHTD_REMOVE_CONFIRM)) }
+                }, modifier = Modifier.testTag("flight-detail-remove-confirm")) { Text(strings.text(UiTextAviation.FLIGHTD_REMOVE_CONFIRM)) }
             },
-            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(strings.text(UiText.FLIGHTD_KEEP)) } }
+            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(strings.text(UiTextAviation.FLIGHTD_KEEP)) } }
         ) }
     }
 }

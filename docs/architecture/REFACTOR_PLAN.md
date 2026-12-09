@@ -115,7 +115,7 @@ means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in
   migration added; `UserTimelineLock` acquisition order unchanged.
 
 ### 9. Optional: early-warning for the size guardrail — XS, **Haiku**
-- `verifyStaticDataPolicy` prints a warning (not a failure) for product files > 56 KB, so the next
+- `verifyStaticDataPolicy` prints a warning (not a failure) for product files > 52 KB, so the next
   squeeze is visible before it blocks a feature. Build logic only; limit itself unchanged.
 
 ### 10. Fast, cheap build and feedback loop — L (3 PRs), **Sonnet**

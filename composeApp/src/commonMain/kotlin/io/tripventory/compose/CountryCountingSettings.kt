@@ -159,14 +159,14 @@ internal fun CountryCountingPreferencesSection(
                                 createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
                             )
                         }.onSuccess {
-                            statusMessage = strings.text(UiText.VISIT_SAVED_OFFLINE)
+                            statusMessage = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
                             refreshOfflineQueue()
                             onPreferencesUpdated()
                         }.onFailure {
-                            statusMessage = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
+                            statusMessage = strings.text(UiTextWorld.COUNTRY_PREFERENCES_FAILED)
                         }
                     } else {
-                        statusMessage = strings.text(UiText.COUNTRY_PREFERENCES_FAILED)
+                        statusMessage = strings.text(UiTextWorld.COUNTRY_PREFERENCES_FAILED)
                     }
                 }
             busy = false
@@ -193,7 +193,7 @@ internal fun CountryCountingPreferencesSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    strings.text(UiText.COUNTRY_DEFINITIONS),
+                    strings.text(UiTextWorld.COUNTRY_DEFINITIONS),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f)
@@ -271,7 +271,7 @@ internal fun CountryCountingPreferencesSection(
                 val deltaCount = addedNames.size - removedNames.size
                 if (node.deFacto) {
                     Text(
-                        strings.text(UiText.COUNTRY_DE_FACTO_SECTION),
+                        strings.text(UiTextWorld.COUNTRY_DE_FACTO_SECTION),
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(top = 6.dp)
@@ -348,8 +348,8 @@ internal fun CountryCountingPreferencesSection(
                     enabled = !busy
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(strings.text(UiText.COUNTRY_INTEGRAL_OVERSEAS_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                    Text(strings.text(UiText.COUNTRY_INTEGRAL_OVERSEAS_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings.text(UiTextWorld.COUNTRY_INTEGRAL_OVERSEAS_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                    Text(strings.text(UiTextWorld.COUNTRY_INTEGRAL_OVERSEAS_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Row(
@@ -369,8 +369,8 @@ internal fun CountryCountingPreferencesSection(
                     enabled = !busy
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(strings.text(UiText.COUNTRY_WESTERN_SAHARA_CITY_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                    Text(strings.text(UiText.COUNTRY_WESTERN_SAHARA_CITY_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings.text(UiTextWorld.COUNTRY_WESTERN_SAHARA_CITY_RULE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                    Text(strings.text(UiTextWorld.COUNTRY_WESTERN_SAHARA_CITY_RULE_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             HorizontalDivider()
@@ -470,11 +470,11 @@ private fun IsoExpandedBlock(
             modifier = Modifier.testTag("country-iso-expanded-all")
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(strings.text(UiText.COUNTRY_CATEGORY_ISO_EXPANDED), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-            Text(strings.text(UiText.COUNTRY_CATEGORY_ISO_EXPANDED_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(strings.text(UiTextWorld.COUNTRY_CATEGORY_ISO_EXPANDED), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+            Text(strings.text(UiTextWorld.COUNTRY_CATEGORY_ISO_EXPANDED_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TextButton(onClick = { open = !open }, modifier = Modifier.testTag("country-iso-expanded-toggle").semantics {
-            contentDescription = strings.text(if (open) UiText.COUNTRY_ISO_EXPANDED_CLOSE else UiText.COUNTRY_ISO_EXPANDED_OPEN)
+            contentDescription = strings.text(if (open) UiTextWorld.COUNTRY_ISO_EXPANDED_CLOSE else UiTextWorld.COUNTRY_ISO_EXPANDED_OPEN)
         }) { Text(if (open) "−" else "+", style = MaterialTheme.typography.titleMedium) }
         Text(
             if (total >= 0) "+$total" else "$total",
