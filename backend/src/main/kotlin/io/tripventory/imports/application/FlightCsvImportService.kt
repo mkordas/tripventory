@@ -169,7 +169,8 @@ class FlightCsvImportService(
                 val existingId = existingDateOnlyByKey[key]
                 val sameDayExact = if (parsed.flightNumber != null) existingSameDayByKey[key] else null
                 if (earlier != null) {
-                    state = "DUPLICATE"; duplicateOf = earlier
+                    // Two unnumbered flights on one route and day can be genuine, so only a numbered repeat is called a duplicate.
+                    state = if (parsed.flightNumber == null) "REQUIRES_REVIEW" else "DUPLICATE"; duplicateOf = earlier
                     issues += CsvImportIssue("DUPLICATE_IN_FILE", "Row ${record.rowNumber} is an exact duplicate of CSV row $earlier", record.rowNumber, listOf(earlier))
                 } else if (existingId != null) {
                     state = "DUPLICATE"
@@ -374,10 +375,11 @@ class FlightCsvImportService(
         val existing = flightRepository.findActiveTimelineIntervals(userId).toMutableList()
         val relations = flightRepository.findRelationsForUser(userId)
         val committedRowByActivityId = mutableMapOf<String, Int>()
+        val commitResolveCache = mutableMapOf<String, ResolvedAirport?>()
         rows.forEach { row ->
             if (row.dateOnly) {
                 // No clock time and no occupied window: nothing to compare on the timeline.
-                val flight = commitDateOnly(userId, batchId, row)
+                val flight = commitDateOnly(userId, batchId, row, commitResolveCache)
                 jdbc.update("UPDATE csv_import_row SET row_state = 'COMMITTED', committed_activity_id = ? WHERE batch_id = ? AND row_number = ?", flight.id, batchId, row.rowNumber)
                 return@forEach
             }
@@ -503,7 +505,9 @@ class FlightCsvImportService(
     }
 
     private fun resolveCached(cache: MutableMap<String, ResolvedAirport?>, iata: String, date: LocalDate, label: String): ResolvedAirport? =
-        cache.getOrPut("$iata|$date|$label") { runCatching { airports.resolve(iata, date, label) }.getOrNull() }
+        "$iata|$date|$label".let { key ->
+            if (cache.containsKey(key)) cache[key] else runCatching { airports.resolve(iata, date, label) }.getOrNull().also { cache[key] = it }
+        }
 
     private fun dateOnlyKey(number: String?, origin: String, destination: String, date: LocalDate?) =
         listOf(number ?: "-", origin, destination, date).joinToString("|")
@@ -569,10 +573,13 @@ class FlightCsvImportService(
         return arr?.let { dep to it }
     }
 
-    private fun commitDateOnly(userId: UUID, batchId: UUID, row: ImportRow): DateOnlyFlight {
+    private fun resolveOrThrow(cache: MutableMap<String, ResolvedAirport?>, iata: String, date: LocalDate, label: String): ResolvedAirport =
+        cache.getOrPut("$iata|$date|$label") { airports.resolve(iata, date, label) } ?: error("unreachable")
+
+    private fun commitDateOnly(userId: UUID, batchId: UUID, row: ImportRow, cache: MutableMap<String, ResolvedAirport?>): DateOnlyFlight {
         val departureDate = requireNotNull(row.departureDate); val arrivalDate = requireNotNull(row.arrivalDate)
         val route = try {
-            airports.resolve(row.originIata, departureDate, "Origin") to airports.resolve(row.destinationIata, arrivalDate, "Destination")
+            resolveOrThrow(cache, row.originIata, departureDate, "Origin") to resolveOrThrow(cache, row.destinationIata, arrivalDate, "Destination")
         } catch (error: IllegalArgumentException) {
             throw ConflictException("CSV row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
         }

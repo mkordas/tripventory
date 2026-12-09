@@ -10,7 +10,7 @@ object Fr24CsvAdapter : CsvSourceAdapter {
 
     internal fun iata(raw: String, label: String, code: String, problems: MutableList<CsvFieldProblem>): String? {
         val value = raw.trim()
-        val found = codes.find(value)?.groupValues?.get(1) ?: value.takeIf { Regex("[A-Za-z0-9]{3}").matches(it) }
+        val found = codes.find(value)?.groupValues?.get(1) ?: value.takeIf { Regex("[A-Z0-9]{3}").matches(it) }
         return found?.uppercase() ?: run {
             problems += CsvFieldProblem(code, "$label must end with a three-character IATA code, for example \"Warsaw / Chopin (WAW/EPWA)\"")
             null

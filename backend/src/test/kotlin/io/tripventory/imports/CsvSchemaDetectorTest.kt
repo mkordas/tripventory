@@ -62,7 +62,7 @@ class CsvSchemaDetectorTest {
 
     @Test
     fun `openflights row has a date and iata codes but never a clock time`() {
-        val fields = OpenFlightsCsvAdapter.adapt(cols("date" to "2005-08-21", "from" to "SFO", "to" to "hkg", "flight_number" to ""))
+        val fields = OpenFlightsCsvAdapter.adapt(cols("date" to "2005-08-21", "from" to "SFO", "to" to "HKG", "flight_number" to ""))
         assertTrue(fields.problems.isEmpty())
         assertEquals("HKG", fields.destinationIata)
         assertNull(fields.flightNumber)
@@ -72,7 +72,7 @@ class CsvSchemaDetectorTest {
 
     @Test
     fun `bad cells are reported with stable codes`() {
-        val fields = OpenFlightsCsvAdapter.adapt(cols("date" to "21/08/2005", "from" to "San Francisco", "to" to "HKG", "flight_number" to "!!"))
+        val fields = OpenFlightsCsvAdapter.adapt(cols("date" to "21/08/2005", "from" to "Rio", "to" to "HKG", "flight_number" to "!!"))
         assertEquals(setOf("INVALID_DATE", "INVALID_ORIGIN", "INVALID_FLIGHT_NUMBER"), fields.problems.map { it.code }.toSet())
     }
 }
