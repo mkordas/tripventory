@@ -83,6 +83,12 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
                 "retrievedAt": "2026-12-09",
                 "derivation": "DIRECT_SOURCE_POINT",
                 "coordinates": {"latitude": "50.054", "longitude": "19.9354"},
+                "license": {
+                    "name": "CC0-1.0 test fixture",
+                    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+                    "attribution": "Test fixture source.",
+                    "shareAlike": False,
+                },
             },
             "verifiedAt": "2026-12-09",
             "reviewedBy": "fixture",
