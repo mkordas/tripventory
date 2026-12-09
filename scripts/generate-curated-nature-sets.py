@@ -446,7 +446,19 @@ def main():
             desc = ov.get("description", {}).get(lang) or (r["desc"] if lang == "en" else None)
             if desc:
                 out.append(f"{slug}.description={desc}")
-        (CAT / "sets-i18n" / f"{lang}.properties").write_text("\n".join(out) + "\n", encoding="utf8")
+        # Preserve keys owned by sibling catalogue generators (e.g. TV-231).
+        # This generator owns only its set codes and place slugs.
+        target = CAT / "sets-i18n" / f"{lang}.properties"
+        generated_keys = {line.split("=", 1)[0] for line in out if "=" in line and not line.startswith("#")}
+        if target.exists():
+            for line in target.read_text(encoding="utf8").splitlines():
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key = line.split("=", 1)[0]
+                if key not in generated_keys:
+                    out.append(line)
+                    generated_keys.add(key)
+        target.write_text("\n".join(out) + "\n", encoding="utf8")
     print(f"{len(places)} places across {len(SETS)} sets")
 
 
