@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.api.LogbookEntryDto
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Life Logbook (`#/trips?view=logbook`): flights, trips and visits newest first, with an Era scrubber of cumulative years. */
@@ -41,9 +42,16 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
 
     LaunchedEffect(state.year) {
         if (state.loaded) return@LaunchedEffect
-        runCatching { api.page(null, state.year) }
-            .onSuccess { state = state.withPage(it, append = false); error = null }
-            .onFailure { error = it.message ?: "?"; state = state.copy(loaded = true) }
+        try {
+            val page = api.page(null, state.year)
+            state = state.withPage(page, append = false)
+            error = null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            error = failure.message ?: "?"
+            state = state.copy(loaded = true)
+        }
     }
 
     Column(Modifier.fillMaxWidth().testTag("logbook-panel"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
