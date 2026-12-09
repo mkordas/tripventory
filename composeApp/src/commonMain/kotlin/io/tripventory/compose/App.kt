@@ -525,7 +525,7 @@ fun App(
                 }
                 item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                 item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
-                item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
+                item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }) }
                 }
                 (route as? AppRoute.RoadTripDetail)?.let { detail ->
                     item {
