@@ -36,6 +36,7 @@ data class AchievementManifest(
         require(version >= 1) { "Achievement manifest version must be >= 1, was $version" }
         requireUnique(sets.map { it.id }, "set id")
         requireUnique(families.map { it.id }, "family id")
+        requireUnique(families.map { it.titleKey }, "family titleKey")
         sets.forEach { set ->
             require(set.id.isNotBlank()) { "Achievement set id must not be blank" }
             set.total?.let { require(it > 0) { "Set ${set.id} total must be positive, was $it" } }

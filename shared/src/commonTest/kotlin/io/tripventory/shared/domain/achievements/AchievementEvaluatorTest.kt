@@ -62,6 +62,22 @@ class AchievementEvaluatorTest {
     }
 
     @Test
+    fun rejectsDuplicateTitleKeyAcrossFamilies() {
+        val tierPart = RarityTier.entries.zip(listOf(2, 4, 6, 8, 9, 10)).joinToString(",") { (t, n) -> "{\"tier\":\"$t\",\"threshold\":$n}" }
+        // Drop the families-array and root closers, then append a second family that reuses f1's titleKey.
+        val json = manifestJson().removeSuffix("]}") +
+            ",{\"id\":\"f2\",\"titleKey\":\"achievement.family.f1.title\",\"setId\":\"UN\",\"tiers\":[$tierPart]}]}"
+        assertFailsWith<IllegalArgumentException> { AchievementManifest.parse(json) }
+    }
+
+    @Test
+    fun rejectsCollectedMembersKeyedByUnknownSet() {
+        assertFailsWith<IllegalArgumentException> {
+            AchievementEvaluator.evaluate(manifest, mapOf("UNN" to setOf("FR")))
+        }
+    }
+
+    @Test
     fun countsDistinctMembersAndUnlocksEveryReachedTier() {
         val progress = AchievementEvaluator.evaluate(manifest, mapOf("UN" to setOf("FR", "IT", "FR", "DE", "ES")))
         val family = progress.single()

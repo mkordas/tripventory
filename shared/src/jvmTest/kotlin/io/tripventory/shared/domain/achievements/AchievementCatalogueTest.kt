@@ -9,7 +9,9 @@ import kotlin.test.assertTrue
 
 /** Validates the shipped catalogue files; the Gradle working directory is the `shared` module. */
 class AchievementCatalogueTest {
-    private val catalogueDir = File("../backend/src/main/resources/catalogue").canonicalFile
+    private val catalogueDir = File("../backend/src/main/resources/catalogue").canonicalFile.also {
+        check(it.isDirectory) { "Catalogue directory not found at ${it.path}; run this test from the shared module (Gradle does)" }
+    }
 
     private val manifest: AchievementManifest
         get() = AchievementManifest.parse(File(catalogueDir, "achievements.json").readText())
