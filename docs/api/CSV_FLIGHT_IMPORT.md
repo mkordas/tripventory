@@ -31,7 +31,10 @@ Each row in `CsvImportPreview.rows` carries `rowNumber` (1-indexed CSV line numb
 - `DUPLICATE_IN_FILE`: exact duplicate of an earlier row in the same CSV (`relatedRowNumbers` contains the first matching row number).
 - `ALREADY_IMPORTED`: exact match of an active (non-soft-deleted) flight already in the user's travel log (`relatedActivityId` contains the existing activity ID).
 - `AMBIGUOUS_EXISTING_FLIGHT`: same flight number, route and local departure date as an active flight with a different time (`relatedActivityId` contains the existing activity ID; marked `REQUIRES_REVIEW`).
-- `TIMELINE_OVERLAP`: overlaps one or more earlier staged CSV rows (`relatedRowNumbers`) and/or an existing active timeline activity (`relatedActivityId`); marked `REQUIRES_REVIEW`. Times are never shifted automatically.
+- `TIMELINE_OVERLAP`: overlaps one or more earlier staged CSV rows (`relatedRowNumbers`) and/or an existing active timeline activity (`relatedActivityId`); marked `INVALID` (refused: cannot be kept, only removed). Times are never shifted automatically.
+- `IMPLAUSIBLE_DURATION`: duration < 10 min, > 24 h or implied speed > 1,300 km/h over >= 200 km; marked `INVALID`.
+
+Only rows that can actually be committed are ever `READY`/keepable; `REQUIRES_REVIEW` is reserved for `AMBIGUOUS_EXISTING_FLIGHT` (possible duplicate of a saved flight).
 
 ## Limits and verification
 

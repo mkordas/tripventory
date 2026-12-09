@@ -11,6 +11,8 @@ import io.tripventory.common.NotFoundException
 import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.imports.domain.Rfc4180Parser
 import io.tripventory.shared.domain.ActivityId
+import io.tripventory.shared.domain.FlightQualityRuleEvaluator
+import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.ActivityInterval
 import io.tripventory.shared.domain.ActivityKind
 import io.tripventory.shared.domain.ActivityStatus
@@ -160,47 +162,69 @@ class FlightCsvImportService(
                             sourceRowNumber = record.rowNumber,
                             relatedActivityId = existingExactId.toString()
                         )
-                    } else if (sameDayId != null) {
-                        state = "REQUIRES_REVIEW"
-                        issues += CsvImportIssue(
-                            code = "AMBIGUOUS_EXISTING_FLIGHT",
-                            message = "Row ${record.rowNumber} matches a flight with the same number and route on this local date",
-                            sourceRowNumber = record.rowNumber,
-                            relatedActivityId = sameDayId.toString()
-                        )
-                    } else if (state == "READY") {
-                        priorFingerprints[fingerprint] = record.rowNumber
-                        val interval = ActivityInterval(
-                            ActivityId("$csvIntervalPrefix${record.rowNumber}"), UserId(userId.toString()), ActivityKind.FLIGHT,
-                            ActivityStatus.PLANNED, TemporalRange(parsed.departure.instant.toEpochMilli(), parsed.arrival.instant.toEpochMilli())
-                        )
-                        val overlap = TimelineValidator.findUnexplainedOverlaps(interval, existingIntervals + stagedIntervals, relations)
-                        if (overlap.isNotEmpty()) {
+                    } else {
+                        if (sameDayId != null) {
                             state = "REQUIRES_REVIEW"
-                            val conflictingCsvRows = overlap
-                                .mapNotNull { it.conflicting.id.value.takeIf { id -> id.startsWith(csvIntervalPrefix) }?.removePrefix(csvIntervalPrefix)?.toIntOrNull() }
-                                .distinct()
-                                .sorted()
-                            val conflictingExistingIds = overlap
-                                .map { it.conflicting.id.value }
-                                .filterNot { it.startsWith(csvIntervalPrefix) }
-                                .distinct()
-                            val overlapMessage = when {
-                                conflictingCsvRows.isNotEmpty() && conflictingExistingIds.isNotEmpty() ->
-                                    "Row ${record.rowNumber} overlaps CSV row(s) ${conflictingCsvRows.joinToString(", ")} and an existing activity in your timeline"
-                                conflictingCsvRows.isNotEmpty() ->
-                                    "Row ${record.rowNumber} overlaps CSV row(s) ${conflictingCsvRows.joinToString(", ")}"
-                                else ->
-                                    "Row ${record.rowNumber} overlaps an existing activity in your timeline"
-                            }
                             issues += CsvImportIssue(
-                                code = "TIMELINE_OVERLAP",
-                                message = overlapMessage,
+                                code = "AMBIGUOUS_EXISTING_FLIGHT",
+                                message = "Row ${record.rowNumber} matches a flight with the same number and route on this local date",
                                 sourceRowNumber = record.rowNumber,
-                                relatedRowNumbers = conflictingCsvRows,
-                                relatedActivityId = conflictingExistingIds.firstOrNull()
+                                relatedActivityId = sameDayId.toString()
                             )
-                        } else stagedIntervals += interval
+                        }
+                        if (state != "INVALID") {
+                            priorFingerprints[fingerprint] = record.rowNumber
+                            // Rows that would break timeline/plausibility rules are refused here (INVALID, cannot be kept),
+                            // so a kept row can never make the commit fail.
+                            val origin = runCatching { airports.requireByIataCode(parsed.origin) }.getOrNull()
+                            val destination = runCatching { airports.requireByIataCode(parsed.destination) }.getOrNull()
+                            val durationProblem = FlightQualityRuleEvaluator.durationProblem(
+                                parsed.departure.instant.toEpochMilli(),
+                                parsed.arrival.instant.toEpochMilli(),
+                                origin?.takeIf { it.latitude != null && it.longitude != null }?.let { GeoCoordinate(it.latitude!!, it.longitude!!) },
+                                destination?.takeIf { it.latitude != null && it.longitude != null }?.let { GeoCoordinate(it.latitude!!, it.longitude!!) }
+                            )
+                            val interval = ActivityInterval(
+                                ActivityId("$csvIntervalPrefix${record.rowNumber}"), UserId(userId.toString()), ActivityKind.FLIGHT,
+                                ActivityStatus.PLANNED, TemporalRange(parsed.departure.instant.toEpochMilli(), parsed.arrival.instant.toEpochMilli())
+                            )
+                            val overlap = if (durationProblem == null) {
+                                TimelineValidator.findUnexplainedOverlaps(interval, existingIntervals + stagedIntervals, relations)
+                            } else emptyList()
+                            if (durationProblem != null) {
+                                state = "INVALID"
+                                issues += CsvImportIssue(
+                                    code = "IMPLAUSIBLE_DURATION",
+                                    message = "Row ${record.rowNumber} has an impossible duration or speed ($durationProblem)",
+                                    sourceRowNumber = record.rowNumber
+                                )
+                            } else if (overlap.isNotEmpty()) {
+                                state = "INVALID"
+                                val conflictingCsvRows = overlap
+                                    .mapNotNull { it.conflicting.id.value.takeIf { id -> id.startsWith(csvIntervalPrefix) }?.removePrefix(csvIntervalPrefix)?.toIntOrNull() }
+                                    .distinct()
+                                    .sorted()
+                                val conflictingExistingIds = overlap
+                                    .map { it.conflicting.id.value }
+                                    .filterNot { it.startsWith(csvIntervalPrefix) }
+                                    .distinct()
+                                val overlapMessage = when {
+                                    conflictingCsvRows.isNotEmpty() && conflictingExistingIds.isNotEmpty() ->
+                                        "Row ${record.rowNumber} overlaps CSV row(s) ${conflictingCsvRows.joinToString(", ")} and an existing activity in your timeline"
+                                    conflictingCsvRows.isNotEmpty() ->
+                                        "Row ${record.rowNumber} overlaps CSV row(s) ${conflictingCsvRows.joinToString(", ")}"
+                                    else ->
+                                        "Row ${record.rowNumber} overlaps an existing activity in your timeline"
+                                }
+                                issues += CsvImportIssue(
+                                    code = "TIMELINE_OVERLAP",
+                                    message = overlapMessage,
+                                    sourceRowNumber = record.rowNumber,
+                                    relatedRowNumbers = conflictingCsvRows,
+                                    relatedActivityId = conflictingExistingIds.firstOrNull()
+                                )
+                            } else stagedIntervals += interval
+                        }
                     }
                 }
             }

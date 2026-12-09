@@ -324,6 +324,19 @@ object FlightQualityRuleEvaluator {
         return null
     }
 
+    /** Detail code when a flight's duration or implied speed is impossible, else null. Shared by the inbox and CSV preview. */
+    fun durationProblem(
+        departureEpochMillis: Long,
+        arrivalEpochMillis: Long,
+        originCoords: GeoCoordinate?,
+        destinationCoords: GeoCoordinate?
+    ): String? = evaluateDuration(
+        QualityMomentSnapshot("", "", "", departureEpochMillis),
+        QualityMomentSnapshot("", "", "", arrivalEpochMillis),
+        originCoords,
+        destinationCoords
+    )?.first
+
     private fun evaluateDuration(
         departure: QualityMomentSnapshot,
         arrival: QualityMomentSnapshot,
