@@ -83,7 +83,9 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
         """SELECT e.id, a.current_iata_code, a.current_icao_code, e.canonical_name AS canonical_name,
                   city.canonical_name AS city_name, country.canonical_name AS country_name,
                   a.latitude, a.longitude, e.lifecycle_status, a.timezone_id,
-                  a.source_ident, a.website_url, a.wikipedia_url, a.annual_passengers, a.passengers_year
+                  a.source_ident, a.website_url, a.wikipedia_url, a.annual_passengers, a.passengers_year,
+                  a.scheduled_service, a.elevation_meters, a.shortest_commercial_runway_meters, a.unusual_surface_code,
+                  a.within_150km_major_hub, a.special_approach_code, a.vaulted_historic_tier
              FROM airport_detail a
              JOIN geo_entity e ON e.id = a.geo_entity_id
              LEFT JOIN geo_entity city ON city.id = a.city_geo_entity_id
@@ -93,7 +95,14 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
     ) { rs, _ ->
         mapAirport(rs).copy(
             annualPassengers = rs.getObject("annual_passengers", java.lang.Long::class.java)?.toLong(),
-            passengersYear = rs.getObject("passengers_year", java.lang.Integer::class.java)?.toInt()
+            passengersYear = rs.getObject("passengers_year", java.lang.Integer::class.java)?.toInt(),
+            scheduledService = rs.getObject("scheduled_service", java.lang.Boolean::class.java)?.booleanValue(),
+            elevationMeters = rs.getObject("elevation_meters", java.lang.Integer::class.java)?.toInt(),
+            shortestCommercialRunwayMeters = rs.getObject("shortest_commercial_runway_meters", java.lang.Integer::class.java)?.toInt(),
+            unusualSurfaceCode = rs.getString("unusual_surface_code"),
+            within150kmMajorHub = rs.getObject("within_150km_major_hub", java.lang.Boolean::class.java)?.booleanValue(),
+            specialApproachCode = rs.getString("special_approach_code"),
+            vaultedHistoricTier = rs.getString("vaulted_historic_tier")
         )
     }
 

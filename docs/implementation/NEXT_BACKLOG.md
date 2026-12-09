@@ -101,7 +101,7 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Verify:** `scripts/check.sh backend '*Airport*'`
 
 ### TV-221 - Explainable AirportRarity v2, Aviation Traits and TVAP3 snapshot codec
-**PLANNED** · Sonnet · S · Depends: TV-220
+**IMPLEMENTED** · Sonnet · S · Depends: TV-220
 - **Touch:** `shared/.../AirportRarity.kt`, `AirportSnapshotCodec.kt`, `backend/.../AirportSnapshotService.kt`.
 - **Spec:** Implement Commercial Gate (GA -> `null`) -> Passenger Base -> `150 km` Hub Cap at `RARE` -> `+1` Extremity Promotion -> `VAULTED` Historic Tier, emitting `(tier, isVaulted, traits, explanationCode)` in backward-compatible `TVAP3` offline snapshot.
 - **Verify:** `scripts/check.sh shared '*Airport*' && scripts/check.sh backend '*AirportSnapshot*'`

@@ -6,14 +6,14 @@ import io.tripventory.shared.api.AirportSnapshotEntryDto
 /**
  * Compact, deterministic text form of the airport snapshot used for local storage (a few hundred KB for ~9k airports).
  *
- * Line 1: `TVAP2<TAB>version<TAB>count`; then one tab-separated line per airport. `\N` is null, `\\`, `\t`, `\n` and `\r`
- * escape the separators inside text. TVAP1 copies (10 columns, no passenger figures) are still readable. [decode] is strict and returns null for anything malformed, so a damaged copy is never half-used.
+ * Line 1: `TVAP3<TAB>version<TAB>count`; then one tab-separated line per airport. `\N` is null, `\\`, `\t`, `\n` and `\r`
+ * escape the separators inside text. TVAP2 (12 columns, no rarity v2) and TVAP1 (10 columns, no passenger figures) copies are still readable. TVAP3 appends `rarityTier`, `isVaulted` (`1`/`0`), comma-joined `aviationTraits` and `rarityExplanation`. [decode] is strict and returns null for anything malformed, so a damaged copy is never half-used.
  */
 object AirportSnapshotCodec {
-    private const val MAGIC = "TVAP2"
-    private const val LEGACY_MAGIC = "TVAP1"
-    private const val FIELDS = 12
-    private const val LEGACY_FIELDS = 10
+    private const val MAGIC = "TVAP3"
+    private const val TVAP2 = "TVAP2"
+    private const val TVAP1 = "TVAP1"
+    private val FIELD_COUNTS = mapOf(MAGIC to 16, TVAP2 to 12, TVAP1 to 10)
 
     fun encode(snapshot: AirportSnapshotDto): String = buildString {
         append(MAGIC).append('\t').append(escape(snapshot.version)).append('\t').append(snapshot.airports.size).append('\n')
@@ -21,7 +21,8 @@ object AirportSnapshotCodec {
             listOf(
                 a.geoEntityId, a.iataCode, a.icaoCode, a.name, a.cityName, a.countryName,
                 a.latitude?.toString(), a.longitude?.toString(), a.timeZoneId, a.lifecycleStatus,
-                a.annualPassengers?.toString(), a.passengersYear?.toString()
+                a.annualPassengers?.toString(), a.passengersYear?.toString(),
+                a.rarityTier, if (a.isVaulted) "1" else "0", a.aviationTraits.joinToString(","), a.rarityExplanation
             ).joinTo(this, "\t") { it?.let(::escape) ?: NULL }
             append('\n')
         }
@@ -31,8 +32,8 @@ object AirportSnapshotCodec {
         val lines = text.split('\n')
         if (lines.isEmpty()) return null
         val header = lines[0].split('\t')
-        if (header.size != 3 || header[0] != MAGIC && header[0] != LEGACY_MAGIC) return null
-        val fields = if (header[0] == MAGIC) FIELDS else LEGACY_FIELDS
+        if (header.size != 3 || header[0] !in FIELD_COUNTS) return null
+        val fields = FIELD_COUNTS.getValue(header[0])
         val version = unescape(header[1]) ?: return null
         val count = header[2].toIntOrNull()?.takeIf { it >= 0 } ?: return null
         val rows = lines.drop(1).let { if (it.lastOrNull() == "") it.dropLast(1) else it }
@@ -59,7 +60,11 @@ object AirportSnapshotCodec {
             timeZoneId = f[8],
             lifecycleStatus = f[9] ?: return null,
             annualPassengers = f.getOrNull(10)?.let { it.toLongOrNull() ?: return null },
-            passengersYear = f.getOrNull(11)?.let { it.toIntOrNull() ?: return null }
+            passengersYear = f.getOrNull(11)?.let { it.toIntOrNull() ?: return null },
+            rarityTier = f.getOrNull(12),
+            isVaulted = when (f.getOrNull(13)) { null, "0" -> false; "1" -> true; else -> return null },
+            aviationTraits = f.getOrNull(14)?.split(',')?.filter { it.isNotEmpty() } ?: emptyList(),
+            rarityExplanation = f.getOrNull(15)
         )
     }
 

@@ -17,7 +17,15 @@ data class Airport(
     val websiteUrl: String? = null,
     val wikipediaUrl: String? = null,
     val annualPassengers: Long? = null,
-    val passengersYear: Int? = null
+    val passengersYear: Int? = null,
+    /** Rarity v2 inputs (TV-220 facets); null means unknown. */
+    val scheduledService: Boolean? = null,
+    val elevationMeters: Int? = null,
+    val shortestCommercialRunwayMeters: Int? = null,
+    val unusualSurfaceCode: String? = null,
+    val within150kmMajorHub: Boolean? = null,
+    val specialApproachCode: String? = null,
+    val vaultedHistoricTier: String? = null
 ) {
     init {
         require(iataCode == null || iataCode.matches(Regex("[A-Z0-9]{3}")))

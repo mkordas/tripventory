@@ -34,7 +34,14 @@ data class AirportSnapshotEntryDto(
     val timeZoneId: String? = null,
     val lifecycleStatus: String,
     val annualPassengers: Long? = null,
-    val passengersYear: Int? = null
+    val passengersYear: Int? = null,
+    /** AirportRarity v2 result (TVAP3): a `RarityTier` name, null when the airport has no rarity. Absent in older snapshots. */
+    val rarityTier: String? = null,
+    val isVaulted: Boolean = false,
+    /** `AviationTrait` names. */
+    val aviationTraits: List<String> = emptyList(),
+    /** `AirportRarityExplanation` name. */
+    val rarityExplanation: String? = null
 )
 
 /** Local airport time; [utcOffset] is only sent when the local time is ambiguous because of a clock change. */

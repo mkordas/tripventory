@@ -1,0 +1,97 @@
+package io.tripventory.shared.offline.airports
+
+import io.tripventory.shared.domain.RarityTier
+
+/** Physical or operational facts about an airport that make it more remarkable to visit than its traffic suggests. */
+enum class AviationTrait(val promotesTier: Boolean) {
+    HIGH_ELEVATION(true),
+    SHORT_RUNWAY(true),
+    UNUSUAL_SURFACE(true),
+
+    /** Notable approach (steep, mountain, curved...). Shown to the user but never changes the tier. */
+    SPECIAL_APPROACH(false)
+}
+
+/** Why an airport got its tier (or none); stable codes so every client explains the result the same way, in its own language. */
+enum class AirportRarityExplanation {
+    /** Scheduled service is explicitly absent: a general-aviation field is not a collectible commercial airport. */
+    NOT_COMMERCIAL,
+    NO_PASSENGER_FIGURE,
+    CLOSED_NOT_VAULTED,
+    VAULTED_HISTORIC,
+    PASSENGER_BASE,
+    HUB_CAPPED,
+    EXTREMITY_PROMOTED,
+    HUB_CAPPED_EXTREMITY_PROMOTED
+}
+
+/** Everything AirportRarity v2 reads. `null` always means unknown, which never demotes or promotes an airport. */
+data class AirportRarityInputs(
+    val lifecycleStatus: String,
+    val annualPassengers: Long? = null,
+    val scheduledService: Boolean? = null,
+    val within150kmMajorHub: Boolean? = null,
+    val elevationMeters: Int? = null,
+    /** Length of the longest open runway, in metres; a low value means an extreme short-runway airport. */
+    val shortestCommercialRunwayMeters: Int? = null,
+    val unusualSurfaceCode: String? = null,
+    val specialApproachCode: String? = null,
+    val vaultedHistoricTier: RarityTier? = null
+)
+
+/** [tier] is null when the airport has no rarity (not commercial, no figure, closed and not vaulted). */
+data class AirportRarityAssessment(
+    val tier: RarityTier?,
+    val isVaulted: Boolean,
+    val traits: Set<AviationTrait>,
+    val explanationCode: AirportRarityExplanation
+)
+
+/**
+ * Explainable commercial-airport rarity (FP-01): Commercial Gate -> Passenger Base -> 150 km Hub Cap at RARE ->
+ * +1 Extremity Promotion; a permanently closed commercial icon is VAULTED with its stored historic tier instead.
+ * Pure and deterministic, so it can be derived on the server for the snapshot or on the device from the same inputs.
+ *
+ * Limit: the cap uses hub proximity only. The same-landmass exemption needs a landmass dataset the catalogue does not carry yet.
+ */
+object AirportRarityV2 {
+    const val HIGH_ELEVATION_METERS = 2_400
+    const val SHORT_RUNWAY_METERS = 1_000
+    private val HUB_CAP = RarityTier.RARE
+
+    fun traitsOf(inputs: AirportRarityInputs): Set<AviationTrait> = buildSet {
+        if (inputs.elevationMeters != null && inputs.elevationMeters >= HIGH_ELEVATION_METERS) add(AviationTrait.HIGH_ELEVATION)
+        if (inputs.shortestCommercialRunwayMeters != null && inputs.shortestCommercialRunwayMeters <= SHORT_RUNWAY_METERS) add(AviationTrait.SHORT_RUNWAY)
+        if (!inputs.unusualSurfaceCode.isNullOrBlank()) add(AviationTrait.UNUSUAL_SURFACE)
+        if (!inputs.specialApproachCode.isNullOrBlank()) add(AviationTrait.SPECIAL_APPROACH)
+    }
+
+    fun assess(inputs: AirportRarityInputs): AirportRarityAssessment {
+        val traits = traitsOf(inputs)
+        if (inputs.lifecycleStatus != "ACTIVE") {
+            val vault = inputs.vaultedHistoricTier
+            return if (inputs.lifecycleStatus == "CLOSED" && vault != null) {
+                AirportRarityAssessment(vault, true, traits, AirportRarityExplanation.VAULTED_HISTORIC)
+            } else {
+                AirportRarityAssessment(null, false, traits, AirportRarityExplanation.CLOSED_NOT_VAULTED)
+            }
+        }
+        if (inputs.scheduledService == false) {
+            return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.NOT_COMMERCIAL)
+        }
+        val base = AirportRarity.of(inputs.annualPassengers)?.tier
+            ?: return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.NO_PASSENGER_FIGURE)
+
+        val capped = inputs.within150kmMajorHub == true && base > HUB_CAP
+        val afterCap = if (capped) HUB_CAP else base
+        val promoted = traits.any { it.promotesTier } && afterCap != RarityTier.MYTHIC
+        val tier = if (promoted) RarityTier.entries[afterCap.ordinal + 1] else afterCap
+        val code = when {
+            capped && promoted -> AirportRarityExplanation.HUB_CAPPED_EXTREMITY_PROMOTED
+            capped -> AirportRarityExplanation.HUB_CAPPED
+            promoted -> AirportRarityExplanation.EXTREMITY_PROMOTED
+            else -> AirportRarityExplanation.PASSENGER_BASE
+        }
+        return AirportRarityAssessment(tier, false, traits, code)
+    }
+}
