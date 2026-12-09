@@ -5,6 +5,7 @@ import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.domain.RarityTier
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 
 class RarityFilterBarTest {
@@ -16,23 +17,30 @@ class RarityFilterBarTest {
     }
 
     @Test
-    fun collectedFractionIsClampedAndEmptyTiersReadAsZero() {
-        assertEquals(0f, collectedFraction(collected = 0, total = 0))
-        assertEquals(0f, collectedFraction(collected = 3, total = -1))
-        assertEquals(0.5f, collectedFraction(collected = 2, total = 4))
-        assertEquals(1f, collectedFraction(collected = 9, total = 4))
-        assertEquals(0f, collectedFraction(collected = -2, total = 4))
+    fun togglingAddsThenRemovesOneTierAndKeepsTheRest() {
+        val afterFirst = emptySet<RarityTier>().toggled(RarityTier.EPIC)
+        assertEquals(setOf(RarityTier.EPIC), afterFirst)
+
+        val afterSecond = afterFirst.toggled(RarityTier.COMMON)
+        assertEquals(setOf(RarityTier.EPIC, RarityTier.COMMON), afterSecond)
+
+        val afterThird = afterSecond.toggled(RarityTier.EPIC)
+        assertEquals(setOf(RarityTier.COMMON), afterThird)
+        assertFalse(RarityTier.EPIC in afterThird)
     }
 
     @Test
-    fun togglingSwitchesOneTierAndKeepsTheRest() {
-        val none = emptySet<RarityTier>()
-        val one = none.toggled(RarityTier.EPIC)
-        assertEquals(setOf(RarityTier.EPIC), one)
-        val two = one.toggled(RarityTier.COMMON)
-        assertEquals(setOf(RarityTier.EPIC, RarityTier.COMMON), two)
-        assertEquals(setOf(RarityTier.COMMON), two.toggled(RarityTier.EPIC))
-        assertEquals(none, one.toggled(RarityTier.EPIC))
+    fun fractionIsCollectedShareWithinBounds() {
+        assertEquals(0.5f, RarityTally(collected = 1, total = 2).fraction())
+        assertEquals(1f, RarityTally(collected = 3, total = 3).fraction())
+        assertEquals(0f, RarityTally(collected = 0, total = 9).fraction())
+    }
+
+    @Test
+    fun emptyOrOverfullTalliesNeverDivideByZeroOrExceedOne() {
+        assertEquals(0f, RarityTally(collected = 0, total = 0).fraction())
+        assertEquals(0f, RarityTally(collected = 2, total = -1).fraction())
+        assertEquals(1f, RarityTally(collected = 5, total = 4).fraction())
     }
 
     @Test

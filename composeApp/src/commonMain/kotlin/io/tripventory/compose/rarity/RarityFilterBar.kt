@@ -1,31 +1,25 @@
 package io.tripventory.compose.rarity
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -33,65 +27,78 @@ import io.tripventory.compose.accent
 import io.tripventory.compose.labelKey
 import io.tripventory.shared.domain.RarityTier
 
-/** Tiers in display order, rarest first, so the filter chips and the strip read from Mythic down to Common. */
+/** Tiers in display order, rarest first, the same order as the flag legend. */
 internal val RarityTierOrder: List<RarityTier> = RarityTier.entries.sortedByDescending { it.ordinal }
 
-/** The fraction of a tier that is collected, clamped to 0..1. A tier with nothing in it (total 0) reads as empty. */
-internal fun collectedFraction(collected: Int, total: Int): Float =
-    if (total <= 0) 0f else (collected.coerceIn(0, total).toFloat() / total.toFloat())
+/** How many entities of one rarity tier the user has collected out of all that exist in that tier. */
+internal data class RarityTally(val collected: Int, val total: Int) {
+    /** The share collected, always within 0..1; an empty tier (no total) reads as 0 rather than dividing by zero. */
+    fun fraction(): Float = if (total <= 0) 0f else (collected.toFloat() / total).coerceIn(0f, 1f)
+}
 
-/** [active] with [tier] switched on when it is off, and off when it is on. Several tiers may be on at once. */
+/** [this] with [tier] switched on when it is off, and off when it is on. Several tiers may be on at once; none on means no filter. */
 internal fun Set<RarityTier>.toggled(tier: RarityTier): Set<RarityTier> = if (tier in this) this - tier else this + tier
 
 /**
- * A reusable multi-select filter over the six rarity tiers, plus a collected / total strip per tier.
- *
- * [collected] and [total] are counts per tier; a tier missing from [total] (or with a zero total) gets no segment and no chip.
- * Chips are switched with [onActiveTiersChange]; no chip on means nothing is filtered. [testTagPrefix] namespaces the test tags.
+ * A reusable multi-select over the six rarity tiers, with the collected / total strip under each tier.
+ * Tiers missing from [tallies] count as empty. The bar only reports taps through [onToggle]; the caller decides what to filter.
+ * [testTagPrefix] namespaces the test tags, so several bars can share one screen.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RarityFilterBar(
-    collected: Map<RarityTier, Int>,
-    total: Map<RarityTier, Int>,
-    activeTiers: Set<RarityTier>,
-    onActiveTiersChange: (Set<RarityTier>) -> Unit,
+internal fun RarityFilterBar(
+    tallies: Map<RarityTier, RarityTally>,
+    selected: Set<RarityTier>,
+    onToggle: (RarityTier) -> Unit,
     modifier: Modifier = Modifier,
     testTagPrefix: String = "rarity-filter"
 ) {
     val strings = LocalUiStrings.current
-    val tiers = RarityTierOrder.filter { (total[it] ?: 0) > 0 }
-    if (tiers.isEmpty()) return
-
-    Column(modifier.fillMaxWidth().testTag(testTagPrefix), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            tiers.forEach { tier ->
-                val on = tier in activeTiers
-                val accent = tier.accent()
-                val fill by animateColorAsState(accent.copy(alpha = if (on) 0.9f else 0.14f))
+    Row(
+        modifier = modifier.fillMaxWidth().testTag(testTagPrefix),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        RarityTierOrder.forEach { tier ->
+            val tally = tallies[tier] ?: RarityTally(0, 0)
+            val isOn = tier in selected
+            val accent = tier.accent()
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (isOn) accent.copy(alpha = 0.2f) else Color.Transparent)
+                    .border(1.dp, accent.copy(alpha = if (isOn) 0.9f else 0.4f), RoundedCornerShape(10.dp))
+                    // The tile is one checkbox: its text (name and count) is read out with the checked state.
+                    .selectable(selected = isOn, role = Role.Checkbox, onClick = { onToggle(tier) })
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                    .testTag("$testTagPrefix-${tier.name.lowercase()}"),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Text(
-                    text = "${strings.text(tier.labelKey())} · ${collected[tier] ?: 0}/${total[tier] ?: 0}",
-                    style = MaterialTheme.typography.labelMedium,
+                    text = strings.text(tier.labelKey()),
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (on) Color.White else lerp(accent, MaterialTheme.colorScheme.onSurface, 0.35f),
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(fill)
-                        .semantics { role = Role.Checkbox; selected = on }
-                        .clickable { onActiveTiersChange(activeTiers.toggled(tier)) }
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                        .testTag("$testTagPrefix-tier-${tier.name.lowercase()}")
+                    color = accent,
+                    maxLines = 1
                 )
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().testTag("$testTagPrefix-strip")) {
-            tiers.forEach { tier ->
-                val totalCount = total[tier] ?: 0
-                val fraction = collectedFraction(collected[tier] ?: 0, totalCount)
+                Text(
+                    text = "${tally.collected} / ${tally.total}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Box(
-                    Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50))
-                        .background(tier.accent().copy(alpha = 0.16f))
-                        .testTag("$testTagPrefix-segment-${tier.name.lowercase()}")
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .background(accent.copy(alpha = 0.18f), RoundedCornerShape(2.dp))
                 ) {
-                    if (fraction > 0f) Box(Modifier.fillMaxWidth(fraction).height(6.dp).background(tier.accent()))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(tally.fraction())
+                            .height(4.dp)
+                            .background(accent, RoundedCornerShape(2.dp))
+                            .testTag("$testTagPrefix-fill-${tier.name.lowercase()}")
+                    )
                 }
             }
         }
