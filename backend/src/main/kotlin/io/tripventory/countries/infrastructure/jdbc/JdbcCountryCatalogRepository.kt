@@ -63,7 +63,7 @@ private const val FLIGHT_STAY_SQL = """
                                  AND CASE WHEN COALESCE(n.actual_departure_at, n.scheduled_departure_at) IS NOT NULL AND COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) IS NOT NULL
                                    THEN COALESCE(n.actual_departure_at, n.scheduled_departure_at) >= COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)
                                    ELSE COALESCE(n.actual_departure_local::date, n.scheduled_departure_local::date, n.scheduled_departure_date) >= COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) END
-                               ORDER BY COALESCE(departs_at, dep_date::timestamp AT TIME ZONE 'UTC'), n.activity_id
+                               ORDER BY COALESCE(n.actual_departure_at, n.scheduled_departure_at, COALESCE(n.actual_departure_local::date, n.scheduled_departure_local::date, n.scheduled_departure_date)::timestamp AT TIME ZONE 'UTC'), n.activity_id
                                LIMIT 1
                          ) nxt ON TRUE
                         WHERE f.user_id = ?
@@ -128,7 +128,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                          AND CASE WHEN COALESCE(n.actual_departure_at, n.scheduled_departure_at) IS NOT NULL AND COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) IS NOT NULL
                                    THEN COALESCE(n.actual_departure_at, n.scheduled_departure_at) >= COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)
                                    ELSE COALESCE(n.actual_departure_local::date, n.scheduled_departure_local::date, n.scheduled_departure_date) >= COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) END
-                       ORDER BY COALESCE(departs_at, dep_date::timestamp AT TIME ZONE 'UTC'), n.activity_id
+                       ORDER BY COALESCE(n.actual_departure_at, n.scheduled_departure_at, COALESCE(n.actual_departure_local::date, n.scheduled_departure_local::date, n.scheduled_departure_date)::timestamp AT TIME ZONE 'UTC'), n.activity_id
                        LIMIT 1
                  ) nxt ON TRUE
                 WHERE f.user_id = ? AND f.flight_status IN ('COMPLETED','DIVERTED')
