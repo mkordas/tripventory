@@ -119,10 +119,15 @@ def validate_source(slug: str, verification: dict[str, object], target_crs: str,
     if source.get("derivation") not in ALLOWED_DERIVATIONS:
         fail(errors, f"{slug}: unsupported source.derivation {source.get('derivation')!r}")
     source_crs = str(source.get("crs", "")).strip().upper()
-    if source_crs not in {"EPSG:4326", "WGS84"} and not (
+    target_reference = target_crs.strip().upper()
+    wgs84_aliases = {"EPSG:4326", "WGS84"}
+    same_crs = source_crs == target_reference or (
+        source_crs in wgs84_aliases and target_reference in wgs84_aliases
+    )
+    if not same_crs and not (
         isinstance(source.get("coordinateTransform"), str) and source["coordinateTransform"].strip()
     ):
-        fail(errors, f"{slug}: non-WGS84 source CRS requires coordinateTransform")
+        fail(errors, f"{slug}: source CRS differs from target CRS and no coordinateTransform is recorded")
     license_info = source.get("license")
     if not isinstance(license_info, dict):
         fail(errors, f"{slug}: VERIFIED source must document its data licence")
