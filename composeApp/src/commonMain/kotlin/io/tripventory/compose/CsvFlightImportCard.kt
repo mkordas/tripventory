@@ -91,17 +91,18 @@ internal fun CsvFlightImportCard(
     var qualityInboxRefreshKey by remember(accountNamespace) { mutableStateOf(0) }
     var openQualityCount by remember(accountNamespace) { mutableStateOf(0) }
 
-    fun openQualityInboxIfIssuesPresent() {
+    // Only refresh the count: the compact banner lets the user open the review dialog, so an import never
+    // throws a modal over the page (and unrelated older findings are not forced on the user).
+    fun refreshQualityCount() {
         val fApi = flightApi ?: return
         qualityInboxRefreshKey++
         scope.launch {
             runCatching { fApi.flightQualityInbox(status = io.tripventory.shared.domain.FlightQualityIssueStatus.OPEN.name) }
-                .onSuccess {
-                    openQualityCount = it.openCount
-                    if (it.openCount > 0) showQualityInbox = true
-                }
+                .onSuccess { openQualityCount = it.openCount }
         }
     }
+
+    LaunchedEffect(flightApi) { refreshQualityCount() }
 
     LaunchedEffect(strings.language.code) {
         message = null
@@ -180,7 +181,7 @@ internal fun CsvFlightImportCard(
                 .onSuccess {
                     applyPreviewUpdate(it, strings.text(UiText.IMPORT_COMMITTED))
                     onFlightChanged?.invoke()
-                    openQualityInboxIfIssuesPresent()
+                    refreshQualityCount()
                 }
                 .onFailure {
                     errorMessage = strings.text(UiText.IMPORT_FAILED)
@@ -231,9 +232,7 @@ internal fun CsvFlightImportCard(
                                     selectedRows = emptySet()
                                     focusedRow = it.rows.firstOrNull()?.rowNumber
                                     applyPreviewUpdate(it, strings.text(UiText.PREVIEW_CREATED))
-                                    if (it.rows.any { row -> row.state == "INVALID" }) {
-                                        openQualityInboxIfIssuesPresent()
-                                    }
+                                    refreshQualityCount()
                                 }
                                 .onFailure { errorMessage = strings.text(UiText.PREVIEW_FAILED) }
                             busy = false

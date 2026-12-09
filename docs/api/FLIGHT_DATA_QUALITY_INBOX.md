@@ -1,6 +1,6 @@
 # Flight data quality inbox API (TV-040)
 
-The flight data quality inbox surfaces deterministic data-quality findings across a user's saved flights and uncommitted CSV import rows. In the UI (`FlightQualityInboxDialog`), it opens automatically as a modal popup during CSV import (on preview with invalid rows and on commit when open issues exist) rather than cluttering the Flights tab later. Proposed corrections are stored separately in `flight_quality_issue.proposed_correction` and **never** mutate `flight_activity` until the user explicitly confirms them.
+The flight data quality inbox surfaces deterministic data-quality findings across a user's saved flights and uncommitted CSV import rows. In the UI (`FlightQualityInboxDialog`), it is reachable from a compact banner on the CSV import card. Proposed corrections are stored separately in `flight_quality_issue.proposed_correction` and **never** mutate `flight_activity` until the user explicitly confirms them.
 
 ## Deterministic rule IDs
 

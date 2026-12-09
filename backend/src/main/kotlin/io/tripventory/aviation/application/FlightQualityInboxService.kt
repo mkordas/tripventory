@@ -94,23 +94,24 @@ class FlightQualityInboxService(
         flightRepository.lockUserTimeline(userId)
         syncUserIssues(userId, Instant.now())
 
-        val allIssues = loadUserIssues(userId)
-        val openIssues = allIssues.filter { it.status == FlightQualityIssueStatus.OPEN.name }
-        val resolvedCount = allIssues.count { it.status == FlightQualityIssueStatus.RESOLVED.name }
-        val dismissedCount = allIssues.count { it.status == FlightQualityIssueStatus.DISMISSED.name }
-        val countsByRule = FlightQualityRuleId.entries.associate { rule ->
-            rule.name to openIssues.count { it.ruleId == rule.name }
-        }
-
-        val filtered = allIssues.filter { issue ->
-            (parsedStatus == null || issue.status == parsedStatus.name) &&
-                (parsedRule == null || issue.ruleId == parsedRule.name)
-        }
+        val statusCounts = HashMap<String, Int>()
+        val openByRule = HashMap<String, Int>()
+        jdbc.query(
+            "SELECT status, rule_id, count(*) AS n FROM flight_quality_issue WHERE user_id = ? GROUP BY status, rule_id",
+            { rs, _ ->
+                val n = rs.getInt("n")
+                statusCounts.merge(rs.getString("status"), n, Int::plus)
+                if (rs.getString("status") == FlightQualityIssueStatus.OPEN.name) openByRule[rs.getString("rule_id")] = n
+            },
+            userId
+        )
+        val countsByRule = FlightQualityRuleId.entries.associate { it.name to (openByRule[it.name] ?: 0) }
+        val filtered = loadUserIssues(userId, parsedStatus, parsedRule)
 
         return FlightQualityInboxView(
-            openCount = openIssues.size,
-            resolvedCount = resolvedCount,
-            dismissedCount = dismissedCount,
+            openCount = statusCounts[FlightQualityIssueStatus.OPEN.name] ?: 0,
+            resolvedCount = statusCounts[FlightQualityIssueStatus.RESOLVED.name] ?: 0,
+            dismissedCount = statusCounts[FlightQualityIssueStatus.DISMISSED.name] ?: 0,
             countsByRule = countsByRule,
             issues = filtered
         )
@@ -557,11 +558,14 @@ class FlightQualityInboxService(
         userId
     )
 
-    private fun loadUserIssues(userId: UUID): List<FlightQualityIssueView> = jdbc.query(
-        selectIssuesSql() + " WHERE q.user_id = ? ORDER BY CASE q.status WHEN 'OPEN' THEN 0 WHEN 'DISMISSED' THEN 1 ELSE 2 END, CASE q.severity WHEN 'HIGH' THEN 0 ELSE 1 END, q.created_at DESC",
-        { rs, _ -> mapIssueView(rs) },
-        userId
-    )
+    private fun loadUserIssues(userId: UUID, status: FlightQualityIssueStatus?, rule: FlightQualityRuleId?): List<FlightQualityIssueView> {
+        val sql = StringBuilder(selectIssuesSql()).append(" WHERE q.user_id = ?")
+        val args = mutableListOf<Any>(userId)
+        status?.let { sql.append(" AND q.status = ?"); args += it.name }
+        rule?.let { sql.append(" AND q.rule_id = ?"); args += it.name }
+        sql.append(" ORDER BY CASE q.status WHEN 'OPEN' THEN 0 WHEN 'DISMISSED' THEN 1 ELSE 2 END, CASE q.severity WHEN 'HIGH' THEN 0 ELSE 1 END, q.created_at DESC")
+        return jdbc.query(sql.toString(), { rs, _ -> mapIssueView(rs) }, *args.toTypedArray())
+    }
 
     private fun loadIssueById(userId: UUID, issueId: UUID): FlightQualityIssueView = jdbc.query(
         selectIssuesSql() + " WHERE q.id = ? AND q.user_id = ?",

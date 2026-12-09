@@ -30,8 +30,6 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Import 1 reviewed row(s)")).clickCompose()
         page.getByText("Flight data check", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Close")).clickCompose()
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
         page.selectPlacesTab("Collections")

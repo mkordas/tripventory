@@ -533,7 +533,7 @@ fun FlightQualityInboxDialog(
                                                         reload()
                                                         onFlightChanged?.invoke()
                                                     }
-                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
+                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR); reload() }
                                                 busyIssueId = null
                                             }
                                         },
@@ -546,7 +546,7 @@ fun FlightQualityInboxDialog(
                                                         notice = strings.text(UiText.QUALITY_INBOX_DISMISSED_NOTICE)
                                                         reload()
                                                     }
-                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
+                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR); reload() }
                                                 busyIssueId = null
                                             }
                                         },
@@ -559,7 +559,7 @@ fun FlightQualityInboxDialog(
                                                         notice = strings.text(UiText.QUALITY_INBOX_REOPENED_NOTICE)
                                                         reload()
                                                     }
-                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
+                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR); reload() }
                                                 busyIssueId = null
                                             }
                                         }
