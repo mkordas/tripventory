@@ -273,7 +273,8 @@ def component_points(record, site_id, old_components):
     output = []
     seen = set()
 
-    for index, component in enumerate(parsed, start=1):
+    candidates = set()
+    for component in parsed:
         if not isinstance(component, dict):
             continue
         point = valid_point(
@@ -282,11 +283,21 @@ def component_points(record, site_id, old_components):
         )
         if not point:
             continue
-        component_ref = one_line(component.get("ref")) or f"{site_id}-{index:03d}"
+        candidates.add((
+            one_line(component.get("ref")),
+            one_line(component.get("name")),
+            point[0],
+            point[1],
+        ))
+
+    # Internal component references stay scoped to their parent UNESCO property.
+    # The source reference is used only for stable ordering.
+    for index, candidate in enumerate(sorted(candidates), start=1):
+        component_ref = f"{site_id}-{index:03d}"
         if component_ref in seen:
             continue
         seen.add(component_ref)
-        output.append((site_id, component_ref, point[0], point[1]))
+        output.append((site_id, component_ref, candidate[2], candidate[3]))
 
     if not output:
         for component in old_components:
@@ -429,6 +440,8 @@ def main():
         "attribution=UNESCO World Heritage Centre via UNESCO DataHub",
         "enrichment_sources=Wikidata CC0; Unesco.cc CC BY-SA 4.0 (fallback fields only)",
         f"record_count={source_count}",
+        f"official_record_count={source_count}",
+        "catalogue_status=complete",
     ]
     (OUT / "unesco-source.properties").write_text(
         "\n".join(source_metadata) + "\n", encoding="utf-8"

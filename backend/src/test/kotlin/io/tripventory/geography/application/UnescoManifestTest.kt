@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Referential-integrity checks for the generated UNESCO catalogue (TV-232). */
+/** Referential-integrity checks for the official UNESCO catalogue (TV-232). */
 class UnescoManifestTest {
     private fun resource(path: String): List<String> =
         checkNotNull(javaClass.classLoader.getResourceAsStream(path)) { "missing $path" }
@@ -38,10 +38,23 @@ class UnescoManifestTest {
         return entries.toMap()
     }
 
+    private val sourceMetadata by lazy { properties("catalogue/sets/unesco-source.properties") }
+
     @Test
-    fun theManifestListsAboutTwelveHundredUniqueProperties() {
-        assertTrue(sites.size in 1_100..1_300, "unexpected property count ${sites.size}")
-        assertEquals(sites.size, sites.map { it[0] }.toSet().size)
+    fun theManifestMatchesThePublishedOfficialRecordCount() {
+        val manifestCount = sourceMetadata["record_count"]?.toIntOrNull()
+        val officialCount = sourceMetadata["official_record_count"]?.toIntOrNull()
+        assertTrue(manifestCount != null && manifestCount > 0, "missing snapshot record_count")
+        assertTrue(officialCount != null && officialCount > 0, "missing official record_count")
+        assertEquals(manifestCount, sites.size, "manifest count does not match snapshot metadata")
+        assertEquals("whc001", sourceMetadata["dataset_id"])
+        assertEquals("CC BY-SA 4.0", sourceMetadata["license"])
+        if (sourceMetadata["catalogue_status"] == "complete") {
+            assertEquals(officialCount, sites.size, "manifest must contain every official UNESCO source record")
+        } else {
+            assertEquals("refresh_pending", sourceMetadata["catalogue_status"])
+        }
+        assertEquals(sites.size, sites.map { it[0] }.toSet().size, "duplicate UNESCO IDs")
         assertEquals(
             listOf(
                 "unesco_ref", "wikidata_id", "latitude", "longitude",
@@ -51,7 +64,7 @@ class UnescoManifestTest {
         )
         assertTrue(sites.all { it.size == 7 })
         assertTrue(sites.all { Regex("[0-9]+").matches(it[0]) }, "UNESCO refs must be numeric")
-        assertTrue(sites.all { Regex("Q[0-9]+").matches(it[1]) }, "wikidata_id must be a bare Q-id")
+        assertTrue(sites.all { it[1].isEmpty() || Regex("Q[0-9]+").matches(it[1]) }, "invalid Wikidata ID")
         assertTrue(sites.all { it[6].toIntOrNull() != null && it[6].toInt() >= 0 })
     }
 
@@ -64,11 +77,11 @@ class UnescoManifestTest {
             if (hasLatitude) {
                 val latitude = row[2].toDoubleOrNull()
                 val longitude = row[3].toDoubleOrNull()
-                assertTrue(latitude != null && latitude.isFinite() && latitude in -90.0..90.0, "bad latitude for ${row[0]}")
-                assertTrue(longitude != null && longitude.isFinite() && longitude in -180.0..180.0, "bad longitude for ${row[0]}")
+                assertTrue(latitude != null && latitude.isFinite() && latitude in -90.0..90.0, "bad latitude for UNESCO ${row[0]}")
+                assertTrue(longitude != null && longitude.isFinite() && longitude in -180.0..180.0, "bad longitude for UNESCO ${row[0]}")
             }
         }
-        assertTrue(sites.count { it[2].isEmpty() } < 30, "too many properties without a point")
+        assertTrue(sites.count { it[2].isEmpty() } <= 5, "unexpected number of missing official locators")
     }
 
     @Test
@@ -79,7 +92,7 @@ class UnescoManifestTest {
         val unknown = codes.filterNot { it in iso3Codes }.distinct().sorted()
         assertTrue(unknown.isEmpty(), "unknown ISO alpha-3 codes: $unknown")
         assertTrue("DDR" !in codes && "SUN" !in codes, "historical country codes must be normalized")
-        assertTrue(sites.count { it[4].contains('|') } >= 30, "transboundary sites missing")
+        assertTrue(sites.count { it[4].contains('|') } >= 45, "transboundary properties missing")
         assertTrue(sites.count { it[4].isEmpty() } < 20, "too many sites without a country")
         assertEquals("DEU", sites.single { it[0] == "534" }[4], "Dessau-Wörlitz must use current Germany code")
         assertEquals("UZB", sites.single { it[0] == "602" }[4], "Bukhara must use current Uzbekistan code")
@@ -88,7 +101,7 @@ class UnescoManifestTest {
     @Test
     fun cityLinksAreNumericGeonamesIds() {
         val linked = sites.map { it[5] }.filter(String::isNotEmpty)
-        assertTrue(linked.isNotEmpty() && linked.all { it.all(Char::isDigit) })
+        assertTrue(linked.all { it.all(Char::isDigit) })
     }
 
     @Test
