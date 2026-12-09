@@ -34,6 +34,131 @@ ISO_FILE = ROOT / "backend/src/main/resources/catalogue/iso-territories.json"
 COUNTRY_ALIASES = {"DDR": "DEU"}
 DISSOLVED_COUNTRY_CODES = {"SUN"}
 
+# Curated locale corrections and translations for labels that were missing or
+# demonstrably malformed in the legacy Wikidata label snapshot. These are
+# applied after authoritative source labels so they remain reproducible.
+LOCALE_OVERRIDES = {
+    "pl": {
+        "17": "Dolna Dolina Omo",
+        "18": "Skalne kościoły w Lalibeli",
+        "25": "Narodowy Rezerwat Ptaków Djoudj",
+        "26": "Wyspa Gorée",
+        "34": "Forty i zamki regionów Volta, Greater Accra, Central i Western",
+        "35": "Tradycyjne budowle Aszanti",
+        "37": "Stanowisko archeologiczne w Kartaginie",
+        "55": "Górnicze miasto Røros i okolice",
+        "64": "Park Narodowy Tikal",
+        "99": "Przyrodnicze i kulturowe dziedzictwo regionu Ochrydy",
+        "147": "Park Narodowy Kakadu",
+        "148": "Stare Miasto Jerozolimy i jego mury",
+        "174": "Historyczne centrum Florencji",
+        "183": "Stanowisko archeologiczne w Leptis Magna",
+        "189": "Historyczne centrum miasta Olinda",
+        "205": "Rezerwaty pasma Talamanca-La Amistad / Park Narodowy La Amistad",
+        "228": "Historyczne centrum Awinionu: Pałac Papieski, zespół biskupi i most w Awinionie",
+        "262": "Morski Park Narodowy Sanganeb i Morski Park Narodowy Zatoki Dungonab oraz Wyspy Mukkawar",
+        "289": "Park Narodowy Jeziora Malawi",
+        "302": "Park Narodowy Mana Pools oraz obszary safari Sapi i Chewore",
+        "303": "Park Narodowy Iguazú",
+        "309": "Historyczne centrum Salvador da Bahia",
+        "313": "Historyczne centrum Kordoby",
+        "335": "Parki Narodowe Nanda Devi i Doliny Kwiatów",
+        "357": "Park Narodowy Göreme i stanowiska skalne Kapadocji",
+        "361": "Historyczne centrum Évory",
+        "393": "Stanowisko archeologiczne w Delfach",
+        "411": "Prekolumbijskie miasto i Park Narodowy Palenque",
+        "412": "Historyczne centrum Miasta Meksyk i Xochimilco",
+        "415": "Historyczne centrum Oaxaca i stanowisko archeologiczne Monte Albán",
+        "416": "Historyczne centrum Puebli",
+        "500": "Historyczne centrum Limy",
+        "511": "Stanowisko archeologiczne w Mistrze",
+        "517": "Stanowisko archeologiczne w Olimpii",
+        "540": "Historyczne centrum Petersburga i zespoły zabytkowe",
+        "575": "Stanowisko archeologiczne Ban Chiang",
+        "616": "Historyczne centrum Pragi",
+        "675": "Stanowisko archeologiczne Joya de Cerén",
+        "686": "Park Narodowy Miguasha",
+        "780": "Stanowisko archeologiczne w Aigai (współcześnie Vergina)",
+        "836": "Stanowisko archeologiczne Volubilis",
+        "839": "Park Narodowy Alejandro de Humboldt",
+        "852": "Historyczne centrum Rygi",
+        "885": "Historyczne centrum Szachrisabzu",
+        "931": "Miasto Graz: historyczne centrum i zamek Eggenberg",
+        "951": "Park Narodowy Phong Nha-Ke Bang i Park Narodowy Hin Nam No",
+        "956": "Wyspa Saint-Louis",
+        "1202": "Miejskie centrum historyczne Cienfuegos",
+        "1270": "Historyczne centrum Camagüey",
+        "1277": "Hiraizumi: świątynie, ogrody i stanowiska archeologiczne reprezentujące buddyjską Krainę Czystą",
+    },
+    "de": {
+        "17": "Unteres Omo-Tal",
+        "26": "Insel Gorée",
+        "148": "Altstadt von Jerusalem und ihre Mauern",
+        "174": "Historisches Zentrum von Florenz",
+        "183": "Archäologische Stätte von Leptis Magna",
+        "228": "Historisches Zentrum von Avignon: Papstpalast, Bischofsensemble und Pont d’Avignon",
+        "262": "Sanganeb-Meeresnationalpark und Meeresnationalpark der Dungonab-Bucht mit der Insel Mukkawar",
+        "357": "Göreme-Nationalpark und Felsstätten Kappadokiens",
+        "540": "Historisches Zentrum von Sankt Petersburg und zugehörige Denkmalgruppen",
+        "616": "Historisches Zentrum von Prag",
+        "780": "Archäologische Stätte von Aigai (heute Vergina)",
+    },
+    "es": {
+        "29": "Centro histórico de Cracovia",
+        "32": "Minas reales de sal de Wieliczka y Bochnia",
+    },
+    "fr": {
+        "31": "Auschwitz-Birkenau. Camp allemand nazi de concentration et d'extermination (1940-1945)",
+    },
+    "it": {
+        "17": "Bassa valle dell’Omo",
+    },
+    "pt": {
+        "4": "Sítio Histórico Nacional de L’Anse aux Meadows",
+        "13": "Sítios arqueológicos e paleontológicos de Melka Kunture e Balchit, nas terras altas da Etiópia",
+        "32": "Minas Reais de Sal de Wieliczka e Bochnia",
+        "37": "Sítio arqueológico de Cartago",
+        "55": "Cidade mineira de Røros e arredores",
+        "64": "Parque Nacional de Tikal",
+        "86": "Mênfis e sua necrópole: os campos de pirâmides de Gizé a Dachur",
+        "91": "Centro histórico de Roma, propriedades extraterritoriais da Santa Sé na cidade e San Paolo Fuori le Mura",
+        "93": "Igreja e Convento Dominicano de Santa Maria delle Grazie com A Última Ceia, de Leonardo da Vinci",
+        "95": "Cidade Antiga de Dubrovnik",
+        "99": "Patrimônio natural e cultural da região de Ohrid",
+        "116": "Cidades antigas de Djenné",
+        "129": "Sítio Maia de Copán",
+        "132": "Templos Megalíticos de Malta",
+        "134": "Parques Nacionais de Redwood",
+        "147": "Parque Nacional de Kakadu",
+        "148": "Cidade Antiga de Jerusalém e suas Muralhas",
+        "149": "Parque arqueológico e ruínas de Quiriguá",
+        "174": "Centro histórico de Florença",
+        "205": "Reservas da Cordilheira de Talamanca-La Amistad / Parque Nacional La Amistad",
+        "228": "Centro histórico de Avignon: Palácio dos Papas, conjunto episcopal e Ponte de Avignon",
+        "262": "Parque Nacional Marinho de Sanganeb e Parque Nacional Marinho da Baía de Dungonab e da Ilha Mukkawar",
+        "303": "Parque Nacional do Iguaçu",
+        "357": "Parque Nacional de Göreme e sítios rupestres da Capadócia",
+        "393": "Sítio arqueológico de Delfos",
+        "411": "Cidade pré-hispânica e Parque Nacional de Palenque",
+        "412": "Centro histórico da Cidade do México e Xochimilco",
+        "415": "Centro histórico de Oaxaca e sítio arqueológico de Monte Albán",
+        "500": "Centro histórico de Lima",
+        "540": "Centro histórico de São Petersburgo e conjuntos monumentais associados",
+        "616": "Centro histórico de Praga",
+        "675": "Sítio arqueológico de Joya de Cerén",
+        "686": "Parque Nacional de Miguasha",
+        "780": "Sítio arqueológico de Aigai (nome moderno: Vergina)",
+        "836": "Sítio arqueológico de Volubilis",
+        "839": "Parque Nacional Alejandro de Humboldt",
+        "852": "Centro histórico de Riga",
+        "885": "Centro histórico de Shakhrisyabz",
+        "931": "Cidade de Graz: centro histórico e Schloss Eggenberg",
+        "951": "Parques Nacionais de Phong Nha-Ke Bang e Hin Nam No",
+        "956": "Ilha de Saint-Louis",
+        "1270": "Centro histórico de Camagüey",
+    },
+}
+
 # UNESCO ID 148 is the Old City in East Jerusalem. UNESCO's "site proposed by
 # Jordan" label describes the nominating State Party, not the property's
 # geographic country. UN and ICRC classify East Jerusalem as occupied
@@ -402,12 +527,20 @@ def main():
         for locale in LOCALES:
             old_value = previous_names[locale].get(site_id, "")
             old_is_translation = bool(old_value and old_value != old_english)
+            source_label = one_line(source_labels.get(locale, ""))
+            curated_label = LOCALE_OVERRIDES.get(locale, {}).get(site_id)
             if locale == "en":
                 label = english
+            elif curated_label:
+                label = curated_label
+            elif source_label and source_label != english:
+                # Official UNESCO French/Spanish labels and the licensed Italian
+                # mirror outrank stale labels inherited from Wikidata.
+                label = source_label
             elif old_is_translation:
                 label = old_value
             else:
-                label = source_labels.get(locale) or english
+                label = source_label or english
             locale_names[locale][site_id] = one_line(label) or english
 
     refs = {row["unesco_ref"] for row in sites}
@@ -458,7 +591,9 @@ def main():
         "source_url=https://data.unesco.org/explore/assets/whc001/",
         "license=CC BY-SA 4.0",
         "attribution=UNESCO World Heritage Centre via UNESCO DataHub",
-        "enrichment_sources=Wikidata CC0; Unesco.cc CC BY-SA 4.0 (fallback fields only)",
+        "enrichment_sources=Wikidata CC0; Unesco.cc CC BY-SA 4.0 (geographic and Italian-name fields)",
+        "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
+        "curated_locale_overrides=pl:52,de:11,es:2,fr:1,it:1,pt:45",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
         f"official_record_count={source_count}",
