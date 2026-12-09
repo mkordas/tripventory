@@ -115,7 +115,7 @@ def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dic
 
 
 
-def validate_candidate_sources(slug: str, candidates: object, catalogue_coordinates: dict[str, object], errors: list[str]) -> None:
+def validate_candidate_sources(slug: str, candidates: object, target_crs: str, catalogue_coordinates: dict[str, object], errors: list[str]) -> None:
     """Validate recorded source candidates without treating them as coordinate approval."""
     if not isinstance(candidates, list):
         fail(errors, f"{slug}: candidateSources must be an array")
@@ -139,6 +139,28 @@ def validate_candidate_sources(slug: str, candidates: object, catalogue_coordina
         candidate_status = candidate.get("candidateStatus")
         if not isinstance(candidate_status, str) or candidate_status not in ALLOWED_CANDIDATE_STATUSES:
             fail(errors, f"{prefix} has an unsupported candidateStatus")
+        source_crs = str(candidate.get("crs", "")).strip().upper()
+        target_reference = target_crs.strip().upper()
+        wgs84_aliases = {"EPSG:4326", "WGS84"}
+        same_crs = source_crs == target_reference or (
+            source_crs in wgs84_aliases and target_reference in wgs84_aliases
+        )
+        if not same_crs and not (
+            isinstance(candidate.get("coordinateTransform"), str) and candidate["coordinateTransform"].strip()
+        ):
+            fail(errors, f"{prefix}: source CRS differs from target CRS and no coordinateTransform is recorded")
+        license_info = candidate.get("license")
+        if not isinstance(license_info, dict):
+            fail(errors, f"{prefix}: candidate source must document its data licence")
+        else:
+            for field in ("name", "url", "attribution"):
+                if not isinstance(license_info.get(field), str) or not license_info[field].strip():
+                    fail(errors, f"{prefix}: candidate license is missing non-empty {field}")
+            license_url = urlparse(str(license_info.get("url", "")))
+            if license_url.scheme != "https" or not license_url.netloc:
+                fail(errors, f"{prefix}: candidate license.url must be an absolute HTTPS URL")
+            if not isinstance(license_info.get("shareAlike"), bool):
+                fail(errors, f"{prefix}: candidate license.shareAlike must be an explicit boolean")
         coordinates = candidate.get("coordinates")
         if not isinstance(coordinates, dict) or not valid_coordinate_pair(
             coordinates.get("latitude") if isinstance(coordinates, dict) else None,
@@ -281,7 +303,7 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
             fail(errors, f"{slug}: set membership snapshot does not match the TSV catalogue")
 
         if "candidateSources" in entry:
-            validate_candidate_sources(slug, entry["candidateSources"], catalogue[slug], errors)
+            validate_candidate_sources(slug, entry["candidateSources"], str(sidecar.get("targetCrs", "")), catalogue[slug], errors)
         verification = entry.get("verification")
         if not isinstance(verification, dict):
             fail(errors, f"{slug}: missing verification object")
