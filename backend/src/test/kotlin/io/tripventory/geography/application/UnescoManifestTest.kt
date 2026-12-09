@@ -128,6 +128,8 @@ class UnescoManifestTest {
         assertEquals("Dolna Dolina Omo", polish["unesco.17.name"])
         assertEquals("Skalne kościoły w Lalibeli", polish["unesco.18.name"])
         assertEquals("Narodowy Rezerwat Ptaków Djoudj", polish["unesco.25.name"])
+        assertEquals("Nationales Vogelschutzgebiet Djoudj", german["unesco.25.name"])
+        assertEquals("Santuario Nacional de Aves de Djoudj", spanish["unesco.25.name"])
         assertEquals("Unteres Omo-Tal", german["unesco.17.name"])
         assertEquals("Antike Stadt Bosra", german["unesco.22.name"])
         assertEquals("Parque Nacional de Kakadu", portuguese["unesco.147.name"])
