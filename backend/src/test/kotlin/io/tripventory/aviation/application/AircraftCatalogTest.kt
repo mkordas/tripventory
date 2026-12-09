@@ -1,0 +1,86 @@
+package io.tripventory.aviation.application
+
+import io.tripventory.shared.domain.AircraftRarity
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+
+class AircraftCatalogTest {
+    private val typeHeader = "icao\tmanufacturer\tfamily\tmodel\tpropulsion\tproduced\tproduction_status\tclassic\tsource\n"
+    private val airlineHeader = "icao\tiata\tname\tcountry\tactive_from\tactive_to\tsource\n"
+    private fun resource(name: String) = javaClass.getResourceAsStream("/catalogue/$name")!!.readBytes().toString(Charsets.UTF_8)
+
+    @Test
+    fun parsesAValidAircraftRow() {
+        val rows = AircraftCatalog.parse(typeHeader + "b738\tBoeing\t737\t737-800\tJET\t5000\tOUT_OF_PRODUCTION\tfalse\tsynthetic\n")
+        assertEquals(AircraftTypeEntry("B738", "Boeing", "737", "737-800", "JET", 5000, "OUT_OF_PRODUCTION", false, "synthetic"), rows.single())
+    }
+
+    @Test
+    fun rejectsBadAircraftRows() {
+        listOf(
+            "B738\tBoeing\t737\tm\tROCKET\t1\tOUT_OF_PRODUCTION\tfalse\ts",
+            "B738\tBoeing\t737\tm\tJET\t0\tOUT_OF_PRODUCTION\tfalse\ts",
+            "B738\tBoeing\t737\tm\tJET\tx\tOUT_OF_PRODUCTION\tfalse\ts",
+            "B738\tBoeing\t737\tm\tJET\t1\tMAYBE\tfalse\ts",
+            "B738\tBoeing\t737\tm\tJET\t1\tOUT_OF_PRODUCTION\tyes\ts",
+            "B738\tBoeing\t737\tm\tJET\t1\tIN_PRODUCTION\ttrue\ts",
+            "B738\t\t737\tm\tJET\t1\tOUT_OF_PRODUCTION\tfalse\ts",
+            "B738\tBoeing\t737\tm\tJET\t1\tOUT_OF_PRODUCTION\tfalse\t",
+            "B\tBoeing\t737\tm\tJET\t1\tOUT_OF_PRODUCTION\tfalse\ts",
+            "B738\tBoeing\t737\tm\tJET\t1\tOUT_OF_PRODUCTION\tfalse"
+        ).forEach { row -> assertThrows<IllegalArgumentException>(row) { AircraftCatalog.parse(typeHeader + row + "\n") } }
+        val dup = "B738\tBoeing\t737\tm\tJET\t1\tOUT_OF_PRODUCTION\tfalse\ts\n"
+        assertThrows<IllegalArgumentException> { AircraftCatalog.parse(typeHeader + dup + dup) }
+        assertThrows<IllegalArgumentException> { AircraftCatalog.parse("icao\tx\n") }
+    }
+
+    @Test
+    fun errorsReportTheRealFileLine() {
+        val text = "# note\n\n" + typeHeader + "B738\tBoeing\t737\tm\tJET\t1\tOUT_OF_PRODUCTION\tfalse\ts\nBAD\tBoeing\t737\tm\tJET\tx\tOUT_OF_PRODUCTION\tfalse\ts\n"
+        val error = assertThrows<IllegalArgumentException> { AircraftCatalog.parse(text) }
+        assertTrue(error.message!!.contains("row 5"), error.message)
+    }
+
+    @Test
+    fun parsesAirlinesIncludingHistoricAndReusedDesignators() {
+        val rows = AirlineCatalog.parse(
+            airlineHeader + "SWR\tLX\tSwiss\tCH\t2002\t\ts\nSWR\tSR\tSwissair\tCH\t1931\t2002\ts\nPAA\t\tPan Am\tUS\t1927\t1991\ts\n"
+        )
+        assertEquals(3, rows.size)
+        assertNull(rows[0].activeTo)
+        assertEquals(2002, rows[1].activeTo)
+        assertNull(rows[2].iata)
+    }
+
+    @Test
+    fun rejectsBadAirlineRows() {
+        listOf(
+            "SW\tLX\tn\tCH\t2002\t\ts", "SWR\tLXX\tn\tCH\t2002\t\ts", "SWR\tLX\t\tCH\t2002\t\ts", "SWR\tLX\tn\tCHE\t2002\t\ts",
+            "SWR\tLX\tn\tCH\t1800\t\ts", "SWR\tLX\tn\tCH\t2002\t1990\ts", "SWR\tLX\tn\tCH\t2002\t\t"
+        ).forEach { row -> assertThrows<IllegalArgumentException>(row) { AirlineCatalog.parse(airlineHeader + row + "\n") } }
+        val dup = "SWR\tLX\tn\tCH\t2002\t\ts\n"
+        assertThrows<IllegalArgumentException> { AirlineCatalog.parse(airlineHeader + dup + dup) }
+    }
+
+    @Test
+    fun shippedAircraftCatalogueIsLargeEnoughAndSpansEveryRarityTier() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv"))
+        assertTrue(types.size in 140..200, "expected ~150 types, got ${types.size}")
+        val tiers = types.mapNotNull { AircraftRarity.of(it.produced, it.classic && it.productionStatus == "OUT_OF_PRODUCTION") }.toSet()
+        assertEquals(AircraftRarity.entries.toSet(), tiers)
+        val byIcao = types.associateBy { it.icao }
+        assertEquals(AircraftRarity.MYTHIC, AircraftRarity.of(byIcao.getValue("CONC").produced, byIcao.getValue("CONC").classic))
+        assertEquals(AircraftRarity.COMMON, AircraftRarity.of(byIcao.getValue("B738").produced))
+        assertEquals(AircraftRarity.MYTHIC, AircraftRarity.of(byIcao.getValue("A225").produced))
+    }
+
+    @Test
+    fun shippedAirlineCatalogueHasHistoricAndActiveCarriers() {
+        val airlines = AirlineCatalog.parse(resource("airlines.tsv"))
+        assertTrue(airlines.any { it.name == "Pan American World Airways" && it.activeTo == 1991 })
+        assertTrue(airlines.any { it.name == "Lufthansa" && it.activeTo == null })
+    }
+}

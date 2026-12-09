@@ -1,0 +1,76 @@
+# Notable airlines, active and historical. active_to is blank while the airline still operates; years are the calendar years of first and last scheduled service (approximate).
+# A historic ICAO designator may be reused by a later airline, so a row is identified by (icao, active_from).
+icao	iata	name	country	active_from	active_to	source
+AAL	AA	American Airlines	US	1930		curated-public-record-approx-2026
+DAL	DL	Delta Air Lines	US	1929		curated-public-record-approx-2026
+UAL	UA	United Airlines	US	1926		curated-public-record-approx-2026
+SWA	WN	Southwest Airlines	US	1967		curated-public-record-approx-2026
+PAA	PA	Pan American World Airways	US	1927	1991	curated-public-record-approx-2026
+TWA	TW	Trans World Airlines	US	1925	2001	curated-public-record-approx-2026
+EAL	EA	Eastern Air Lines	US	1926	1991	curated-public-record-approx-2026
+BNF	BN	Braniff International Airways	US	1928	1982	curated-public-record-approx-2026
+NWA	NW	Northwest Airlines	US	1926	2010	curated-public-record-approx-2026
+CAL	CO	Continental Airlines	US	1934	2012	curated-public-record-approx-2026
+USA	US	US Airways	US	1937	2015	curated-public-record-approx-2026
+ASA	AS	Alaska Airlines	US	1932		curated-public-record-approx-2026
+JBU	B6	JetBlue Airways	US	2000		curated-public-record-approx-2026
+HAL	HA	Hawaiian Airlines	US	1929		curated-public-record-approx-2026
+ACA	AC	Air Canada	CA	1937		curated-public-record-approx-2026
+WJA	WS	WestJet	CA	1996		curated-public-record-approx-2026
+AMX	AM	Aeromexico	MX	1934		curated-public-record-approx-2026
+LAN	LA	LATAM Airlines	CL	1929		curated-public-record-approx-2026
+AVA	AV	Avianca	CO	1919		curated-public-record-approx-2026
+ARG	AR	Aerolineas Argentinas	AR	1950		curated-public-record-approx-2026
+VRG	RG	VARIG	BR	1927	2006	curated-public-record-approx-2026
+GLO	G3	Gol Linhas Aereas	BR	2001		curated-public-record-approx-2026
+BAW	BA	British Airways	GB	1974		curated-public-record-approx-2026
+BEA	BE	British European Airways	GB	1946	1974	curated-public-record-approx-2026
+BOA	BA	British Overseas Airways Corporation	GB	1939	1974	curated-public-record-approx-2026
+VIR	VS	Virgin Atlantic	GB	1984		curated-public-record-approx-2026
+EZY	U2	easyJet	GB	1995		curated-public-record-approx-2026
+RYR	FR	Ryanair	IE	1984		curated-public-record-approx-2026
+EIN	EI	Aer Lingus	IE	1936		curated-public-record-approx-2026
+AFR	AF	Air France	FR	1933		curated-public-record-approx-2026
+UTA	UT	UTA French Airlines	FR	1963	1992	curated-public-record-approx-2026
+KLM	KL	KLM Royal Dutch Airlines	NL	1919		curated-public-record-approx-2026
+DLH	LH	Lufthansa	DE	1953		curated-public-record-approx-2026
+BER	AB	Air Berlin	DE	1978	2017	curated-public-record-approx-2026
+SWR	LX	Swiss International Air Lines	CH	2002		curated-public-record-approx-2026
+SWR	SR	Swissair	CH	1931	2002	curated-public-record-approx-2026
+AUA	OS	Austrian Airlines	AT	1957		curated-public-record-approx-2026
+SAB	SN	Sabena	BE	1923	2001	curated-public-record-approx-2026
+IBE	IB	Iberia	ES	1927		curated-public-record-approx-2026
+TAP	TP	TAP Air Portugal	PT	1945		curated-public-record-approx-2026
+AZA	AZ	Alitalia	IT	1946	2021	curated-public-record-approx-2026
+ITY	AZ	ITA Airways	IT	2021		curated-public-record-approx-2026
+SAS	SK	Scandinavian Airlines	SE	1946		curated-public-record-approx-2026
+FIN	AY	Finnair	FI	1923		curated-public-record-approx-2026
+LOT	LO	LOT Polish Airlines	PL	1929		curated-public-record-approx-2026
+CSA	OK	Czech Airlines	CZ	1923		curated-public-record-approx-2026
+AEE	A3	Aegean Airlines	GR	1999		curated-public-record-approx-2026
+THY	TK	Turkish Airlines	TR	1933		curated-public-record-approx-2026
+AFL	SU	Aeroflot	RU	1923		curated-public-record-approx-2026
+UAE	EK	Emirates	AE	1985		curated-public-record-approx-2026
+QTR	QR	Qatar Airways	QA	1993		curated-public-record-approx-2026
+ETD	EY	Etihad Airways	AE	2003		curated-public-record-approx-2026
+ELY	LY	El Al	IL	1948		curated-public-record-approx-2026
+MSR	MS	EgyptAir	EG	1932		curated-public-record-approx-2026
+ETH	ET	Ethiopian Airlines	ET	1945		curated-public-record-approx-2026
+SAA	SA	South African Airways	ZA	1934		curated-public-record-approx-2026
+KQA	KQ	Kenya Airways	KE	1977		curated-public-record-approx-2026
+SIA	SQ	Singapore Airlines	SG	1947		curated-public-record-approx-2026
+CPA	CX	Cathay Pacific	HK	1946		curated-public-record-approx-2026
+JAL	JL	Japan Airlines	JP	1951		curated-public-record-approx-2026
+ANA	NH	All Nippon Airways	JP	1952		curated-public-record-approx-2026
+KAL	KE	Korean Air	KR	1969		curated-public-record-approx-2026
+CCA	CA	Air China	CN	1988		curated-public-record-approx-2026
+CES	MU	China Eastern Airlines	CN	1988		curated-public-record-approx-2026
+CSN	CZ	China Southern Airlines	CN	1988		curated-public-record-approx-2026
+AIC	AI	Air India	IN	1932		curated-public-record-approx-2026
+THA	TG	Thai Airways	TH	1960		curated-public-record-approx-2026
+MAS	MH	Malaysia Airlines	MY	1947		curated-public-record-approx-2026
+GIA	GA	Garuda Indonesia	ID	1949		curated-public-record-approx-2026
+PAL	PR	Philippine Airlines	PH	1941		curated-public-record-approx-2026
+QFA	QF	Qantas	AU	1920		curated-public-record-approx-2026
+ANZ	NZ	Air New Zealand	NZ	1940		curated-public-record-approx-2026
+AAA	AN	Ansett Australia	AU	1936	2002	curated-public-record-approx-2026

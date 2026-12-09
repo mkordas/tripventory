@@ -1,0 +1,174 @@
+# Commercial and notable passenger aircraft types (ICAO type designators). Produced = approximate total airframes built to date (all variants of the row).
+# Figures are rounded public totals used only to rank rarity tiers; they are not authoritative manufacturer delivery statistics.
+icao	manufacturer	family	model	propulsion	produced	production_status	classic	source
+A306	Airbus	A300	A300-600	JET	313	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A30B	Airbus	A300	A300B2/B4	JET	248	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A310	Airbus	A310	A310	JET	255	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A318	Airbus	A320	A318	JET	80	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A319	Airbus	A320	A319ceo	JET	1480	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A19N	Airbus	A320	A319neo	JET	100	IN_PRODUCTION	false	public-production-totals-approx-2026
+A320	Airbus	A320	A320ceo	JET	4800	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A20N	Airbus	A320	A320neo	JET	3200	IN_PRODUCTION	false	public-production-totals-approx-2026
+A321	Airbus	A320	A321ceo	JET	1700	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A21N	Airbus	A320	A321neo	JET	2300	IN_PRODUCTION	false	public-production-totals-approx-2026
+A332	Airbus	A330	A330-200	JET	660	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A333	Airbus	A330	A330-300	JET	790	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A338	Airbus	A330	A330-800neo	JET	15	IN_PRODUCTION	false	public-production-totals-approx-2026
+A339	Airbus	A330	A330-900neo	JET	170	IN_PRODUCTION	false	public-production-totals-approx-2026
+A342	Airbus	A340	A340-200	JET	28	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A343	Airbus	A340	A340-300	JET	218	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A345	Airbus	A340	A340-500	JET	34	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A346	Airbus	A340	A340-600	JET	97	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A359	Airbus	A350	A350-900	JET	520	IN_PRODUCTION	false	public-production-totals-approx-2026
+A35K	Airbus	A350	A350-1000	JET	90	IN_PRODUCTION	false	public-production-totals-approx-2026
+A388	Airbus	A380	A380-800	JET	251	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A225	Antonov	An-225	An-225 Mriya	JET	1	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+A124	Antonov	An-124	An-124 Ruslan	JET	55	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+AN12	Antonov	An-12	An-12	TURBOPROP	1250	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+AN24	Antonov	An-24	An-24	TURBOPROP	1100	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+AN26	Antonov	An-26	An-26	TURBOPROP	1400	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+AN28	Antonov	An-28	An-28	TURBOPROP	190	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A140	Antonov	An-140	An-140	TURBOPROP	50	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+AN32	Antonov	An-32	An-32	TURBOPROP	370	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A148	Antonov	An-148	An-148/158	JET	45	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B712	Boeing	717	717-200	JET	156	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B721	Boeing	727	727-100	JET	407	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+B722	Boeing	727	727-200	JET	1260	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+B731	Boeing	737	737-100/200	JET	1114	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+B733	Boeing	737	737-300	JET	1113	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B734	Boeing	737	737-400	JET	486	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B735	Boeing	737	737-500	JET	389	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B736	Boeing	737	737-600	JET	69	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B737	Boeing	737	737-700	JET	1170	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B738	Boeing	737	737-800	JET	5000	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B739	Boeing	737	737-900/900ER	JET	550	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B37M	Boeing	737	737 MAX 7	JET	5	IN_PRODUCTION	false	public-production-totals-approx-2026
+B38M	Boeing	737	737 MAX 8	JET	1500	IN_PRODUCTION	false	public-production-totals-approx-2026
+B39M	Boeing	737	737 MAX 9	JET	300	IN_PRODUCTION	false	public-production-totals-approx-2026
+B741	Boeing	747	747-100	JET	167	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+B742	Boeing	747	747-200	JET	393	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+B743	Boeing	747	747-300	JET	81	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B744	Boeing	747	747-400	JET	694	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B748	Boeing	747	747-8	JET	155	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B74S	Boeing	747	747SP	JET	45	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+B752	Boeing	757	757-200	JET	913	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B753	Boeing	757	757-300	JET	55	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B762	Boeing	767	767-200	JET	128	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B763	Boeing	767	767-300	JET	1000	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B764	Boeing	767	767-400ER	JET	38	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B772	Boeing	777	777-200/200ER	JET	430	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B77L	Boeing	777	777-200LR	JET	60	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B773	Boeing	777	777-300	JET	60	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B77W	Boeing	777	777-300ER	JET	830	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B788	Boeing	787	787-8	JET	400	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B789	Boeing	787	787-9	JET	650	IN_PRODUCTION	false	public-production-totals-approx-2026
+B78X	Boeing	787	787-10	JET	60	IN_PRODUCTION	false	public-production-totals-approx-2026
+CONC	BAC/Aerospatiale	Concorde	Concorde	JET	20	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+T144	Tupolev	Tu-144	Tu-144	JET	16	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+B461	BAE Systems	BAe 146	146-100	JET	40	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B462	BAE Systems	BAe 146	146-200	JET	100	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B463	BAE Systems	BAe 146	146-300	JET	60	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+RJ1H	BAE Systems	Avro RJ	RJ100	JET	70	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+RJ85	BAE Systems	Avro RJ	RJ85	JET	90	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+BA11	BAC	One-Eleven	BAC 1-11	JET	244	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+VC10	Vickers	VC10	VC10	JET	54	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+TRID	Hawker Siddeley	Trident	Trident	JET	117	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+COMT	de Havilland	Comet	Comet 4	JET	76	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+VISC	Vickers	Viscount	Viscount	TURBOPROP	444	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+L188	Lockheed	Electra	L-188 Electra	TURBOPROP	170	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+BRIT	Bristol	Britannia	Britannia	TURBOPROP	85	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+L101	Lockheed	L-1011	TriStar	JET	250	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+DC10	McDonnell Douglas	DC-10	DC-10	JET	386	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+MD11	McDonnell Douglas	MD-11	MD-11	JET	200	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+DC85	Douglas	DC-8	DC-8-50	JET	293	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+DC86	Douglas	DC-8	DC-8-60	JET	262	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+DC87	Douglas	DC-8	DC-8-70	JET	110	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+DC91	Douglas	DC-9	DC-9-10	JET	137	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+DC93	Douglas	DC-9	DC-9-30	JET	662	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+MD82	McDonnell Douglas	MD-80	MD-82	JET	1191	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+MD83	McDonnell Douglas	MD-80	MD-83	JET	264	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+MD87	McDonnell Douglas	MD-80	MD-87	JET	75	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+MD88	McDonnell Douglas	MD-80	MD-88	JET	160	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+MD90	McDonnell Douglas	MD-90	MD-90	JET	116	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+DC3	Douglas	DC-3	DC-3/C-47	PISTON	16000	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+DC6	Douglas	DC-6	DC-6	PISTON	704	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+DC7	Douglas	DC-7	DC-7	PISTON	338	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+CVLP	Convair	CV-240	CV-240/340/440	PISTON	1000	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+L049	Lockheed	Constellation	L-049/749/1049	PISTON	856	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+F28	Fokker	F28	F28 Fellowship	JET	241	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+F70	Fokker	Fokker 70/100	Fokker 70	JET	47	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+F100	Fokker	Fokker 70/100	Fokker 100	JET	283	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+F50	Fokker	F50	Fokker 50	TURBOPROP	213	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+F27	Fokker	F27	F27 Friendship	TURBOPROP	586	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+E170	Embraer	E-Jet	E170	JET	191	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+E75S	Embraer	E-Jet	E175	JET	800	IN_PRODUCTION	false	public-production-totals-approx-2026
+E190	Embraer	E-Jet	E190	JET	570	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+E195	Embraer	E-Jet	E195	JET	170	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+E290	Embraer	E-Jet E2	E190-E2	JET	50	IN_PRODUCTION	false	public-production-totals-approx-2026
+E295	Embraer	E-Jet E2	E195-E2	JET	110	IN_PRODUCTION	false	public-production-totals-approx-2026
+E135	Embraer	ERJ	ERJ-135	JET	108	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+E145	Embraer	ERJ	ERJ-145	JET	708	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+E120	Embraer	EMB 120	Brasilia	TURBOPROP	350	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+E110	Embraer	EMB 110	Bandeirante	TURBOPROP	500	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+CRJ1	Bombardier	CRJ	CRJ100	JET	226	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+CRJ2	Bombardier	CRJ	CRJ200	JET	730	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+CRJ7	Bombardier	CRJ	CRJ700	JET	330	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+CRJ9	Bombardier	CRJ	CRJ900	JET	390	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+CRJX	Bombardier	CRJ	CRJ1000	JET	63	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+DH8A	de Havilland Canada	Dash 8	Dash 8-100	TURBOPROP	299	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+DH8B	de Havilland Canada	Dash 8	Dash 8-200	TURBOPROP	105	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+DH8C	de Havilland Canada	Dash 8	Dash 8-300	TURBOPROP	267	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+DH8D	de Havilland Canada	Dash 8	Q400	TURBOPROP	610	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+DHC6	de Havilland Canada	DHC-6	Twin Otter	TURBOPROP	990	IN_PRODUCTION	false	public-production-totals-approx-2026
+DHC2	de Havilland Canada	DHC-2	Beaver	PISTON	1657	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+DHC3	de Havilland Canada	DHC-3	Otter	PISTON	466	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+DHC7	de Havilland Canada	DHC-7	Dash 7	TURBOPROP	113	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+DHC5	de Havilland Canada	DHC-5	Buffalo	TURBOPROP	126	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+AT43	ATR	ATR 42	ATR 42-300/320	TURBOPROP	200	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+AT45	ATR	ATR 42	ATR 42-500	TURBOPROP	80	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+AT46	ATR	ATR 42	ATR 42-600	TURBOPROP	70	IN_PRODUCTION	false	public-production-totals-approx-2026
+AT72	ATR	ATR 72	ATR 72-200/500	TURBOPROP	700	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+AT76	ATR	ATR 72	ATR 72-600	TURBOPROP	550	IN_PRODUCTION	false	public-production-totals-approx-2026
+SF34	Saab	Saab 340	Saab 340	TURBOPROP	459	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+SB20	Saab	Saab 2000	Saab 2000	TURBOPROP	63	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+JS31	British Aerospace	Jetstream	Jetstream 31	TURBOPROP	386	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+JS41	British Aerospace	Jetstream	Jetstream 41	TURBOPROP	104	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+B190	Beechcraft	1900	1900D	TURBOPROP	695	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+SW4	Fairchild	Metroliner	Metro	TURBOPROP	600	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+D328	Dornier	328	328-100	TURBOPROP	110	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+J328	Fairchild Dornier	328JET	328JET	JET	110	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+DO28	Dornier	Do 28	Do 28 Skyservant	PISTON	120	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+SH36	Short	360	Short 360	TURBOPROP	165	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+SH33	Short	330	Short 330	TURBOPROP	125	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+BN2P	Britten-Norman	Islander	BN-2 Islander	PISTON	1280	IN_PRODUCTION	false	public-production-totals-approx-2026
+TRIN	Britten-Norman	Trislander	BN-2A Trislander	PISTON	73	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+C208	Cessna	Caravan	208 Caravan	TURBOPROP	3000	IN_PRODUCTION	false	public-production-totals-approx-2026
+C172	Cessna	172	172 Skyhawk	PISTON	44000	IN_PRODUCTION	false	public-production-totals-approx-2026
+C402	Cessna	400	402	PISTON	1500	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+PC12	Pilatus	PC-12	PC-12	TURBOPROP	1900	IN_PRODUCTION	false	public-production-totals-approx-2026
+PC6	Pilatus	PC-6	Porter	TURBOPROP	650	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+TBM9	Daher	TBM	TBM 900	TURBOPROP	350	IN_PRODUCTION	false	public-production-totals-approx-2026
+IL62	Ilyushin	Il-62	Il-62	JET	292	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+IL76	Ilyushin	Il-76	Il-76	JET	960	IN_PRODUCTION	false	public-production-totals-approx-2026
+IL86	Ilyushin	Il-86	Il-86	JET	106	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+IL96	Ilyushin	Il-96	Il-96	JET	30	IN_PRODUCTION	false	public-production-totals-approx-2026
+IL18	Ilyushin	Il-18	Il-18	TURBOPROP	678	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+T134	Tupolev	Tu-134	Tu-134	JET	852	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+T154	Tupolev	Tu-154	Tu-154	JET	923	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+T204	Tupolev	Tu-204	Tu-204/214	JET	85	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+TU95	Tupolev	Tu-114	Tu-114	TURBOPROP	32	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+YK40	Yakovlev	Yak-40	Yak-40	JET	1011	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+YK42	Yakovlev	Yak-42	Yak-42	JET	185	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+SU95	Sukhoi	Superjet	Superjet 100	JET	230	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+MC21	Irkut	MC-21	MC-21-300	JET	2	IN_PRODUCTION	false	public-production-totals-approx-2026
+C919	COMAC	C919	C919	JET	25	IN_PRODUCTION	false	public-production-totals-approx-2026
+AR21	COMAC	ARJ21	ARJ21	JET	150	IN_PRODUCTION	false	public-production-totals-approx-2026
+MA60	Xian	MA60	MA60	TURBOPROP	160	IN_PRODUCTION	false	public-production-totals-approx-2026
+DC82	Douglas	DC-8	DC-8-20/30	JET	95	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+CVLT	Convair	CV-580	Convair 580	TURBOPROP	170	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+HERN	de Havilland	Heron	DH.114 Heron	PISTON	150	OUT_OF_PRODUCTION	true	public-production-totals-approx-2026
+A400	Airbus	A400M	A400M Atlas	TURBOPROP	120	IN_PRODUCTION	false	public-production-totals-approx-2026
+BLCF	Boeing	747	747 Dreamlifter	JET	4	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A3ST	Airbus	A300	Beluga ST	JET	5	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+A337	Airbus	A330	Beluga XL	JET	6	OUT_OF_PRODUCTION	false	public-production-totals-approx-2026
+SF50	Cirrus	Vision	SF50 Vision Jet	JET	700	IN_PRODUCTION	false	public-production-totals-approx-2026
