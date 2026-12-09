@@ -75,6 +75,12 @@ The `death-valley` record currently stores catalogue point `36.4623, -116.8672` 
 
 This strongly suggests the record may combine a representative/visitor-area coordinate near Furnace Creek with the feature's lowest elevation at Badwater Basin. It is not proof that the coordinate is wrong: a desert/valley can have an area-wide representative point and an extremal elevation. The domain contract for `elevation_m` must decide whether it means elevation at the stored point or a feature-level high/low extreme. Both candidate records and their source elevations are in the sidecar; no catalogue value was changed.
 
+## Branch integration and CI follow-up
+
+- Integrated `main` through commit `96d74b5d3fd308b72c63bf4770a6eab0ee2c2f11` (TV-243) with a two-parent merge commit. The merge also restores `docs/implementation/NEXT_BACKLOG.md` from the authoritative mainline version; the earlier feature branch snapshot had accidentally replaced that backlog with the agent context digest.
+- The previous CI run exposed one assertion-message mismatch in `test_candidate_source_with_different_crs_requires_transform`. The validator's message now explicitly identifies the candidate source. The validation logic itself passed; 17 other tests passed.
+- A fresh CI run on the merged head is required. Do not treat the previous partial run as green.
+
 ## Required provenance model before claiming verification
 
 Keep provenance in the sidecar keyed by stable slug (so app-facing TSV columns need not change immediately). The validator requires each `SOURCE_MATCHED` and `VERIFIED` record to contain:
