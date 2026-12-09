@@ -107,7 +107,7 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Verify:** `scripts/check.sh shared '*Airport*' && scripts/check.sh backend '*AirportSnapshot*'`
 
 ### TV-222 - Graduated Airport Collector UI (FLOWN_GATEWAY, FLOWN_TRANSIT, GROUND_VISITED, VAULTED)
-**PLANNED** · Sonnet · M · Depends: TV-210, TV-221
+**IMPLEMENTED** · Sonnet · M · Depends: TV-210, TV-221
 - **Touch:** `VisitedAirports.kt`, `RarestVisitedAirportsPanel.kt`, `AirportExplorerPanel.kt`, `OverviewStatTiles.kt`.
 - **Spec:** Render graduated airport states, verbatim rarity explanation, `VAULTED` Golden Crest, Trait pills, and personal takeoff/stay/transit counts on Airport Profiles, Flight detail cards, Rarest Flown Airports shelf, and a new Overview *"Rarest Airport"* tile.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`

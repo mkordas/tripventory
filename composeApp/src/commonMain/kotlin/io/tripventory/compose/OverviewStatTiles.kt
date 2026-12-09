@@ -38,7 +38,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.OverviewFlightHighlightDto
+import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.domain.CountryRarity
 import kotlin.math.roundToLong
@@ -92,12 +94,12 @@ internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, mod
 
 /** The figures as modern tiles: the five headline numbers, then everything that can be derived from the flights. */
 @Composable
-internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Modifier) {
+internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Modifier, rarestAirport: AirportSnapshotEntryDto? = null) {
     val strings = LocalUiStrings.current
     // Airline codes become full names once the bundled name list is read; until then the code stands in.
     var namesLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { runCatching { FlightReferenceNames.ensureLoaded() }; namesLoaded = true }
-    val tiles = remember(stats, strings, namesLoaded) { statTiles(stats, strings, namesLoaded) }
+    val tiles = remember(stats, strings, namesLoaded, rarestAirport) { statTiles(stats, strings, namesLoaded, rarestAirport) }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val columns = when {
             maxWidth < 360.dp -> 2
@@ -116,7 +118,7 @@ internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Mod
     }
 }
 
-private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: Boolean): List<StatTileSpec> {
+private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: Boolean, rarestAirport: AirportSnapshotEntryDto?): List<StatTileSpec> {
     val blue = Color(0xFF2F80ED)
     val teal = Color(0xFF14A38B)
     val orange = Color(0xFFF2800A)
@@ -141,6 +143,11 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
     }
     stats.longestFlight?.let { tiles += StatTileSpec(StatIcons.EmojiEvents, strings.text(UiTextWorld.OVERVIEW_STAT_LONGEST), it.route(), it.caption(strings), "overview-stat-longest", gold) }
     stats.shortestFlight?.takeIf { it != stats.longestFlight }?.let { tiles += StatTileSpec(StatIcons.Bolt, strings.text(UiTextWorld.OVERVIEW_STAT_SHORTEST), it.route(), it.caption(strings), "overview-stat-shortest", orange) }
+    rarestAirport?.let { airport ->
+        val rarity = airport.displayRarity()
+        val caption = listOfNotNull(rarity.tier?.let { strings.text(it.labelKey()) }, if (rarity.isVaulted) strings.text(UiTextAviation.AIRPORT_RARITY_VAULTED) else null).joinToString(" · ")
+        tiles += StatTileSpec(StatIcons.EmojiEvents, strings.text(UiTextAviation.OVERVIEW_STAT_RAREST_AIRPORT), airport.iataCode, caption.ifBlank { null }, "overview-stat-rarest-airport", rarity.tier?.accent() ?: gold)
+    }
     stats.topAirport?.let { tiles += StatTileSpec(StatIcons.Favorite, strings.text(UiTextWorld.OVERVIEW_STAT_TOP_AIRPORT), it.label, strings.text(UiTextWorld.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-airport", gold) }
     stats.topRoute?.let { tiles += StatTileSpec(StatIcons.Repeat, strings.text(UiTextWorld.OVERVIEW_STAT_TOP_ROUTE), it.label, strings.text(UiTextWorld.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-route", teal) }
     stats.topAirline?.let { tiles += StatTileSpec(StatIcons.Luggage, strings.text(UiTextWorld.OVERVIEW_STAT_TOP_AIRLINE), (if (namesLoaded) FlightReferenceNames.airlineName(it.label, "") else null) ?: it.label, strings.text(UiTextWorld.OVERVIEW_STAT_FLIGHTS_COUNT, strings.integer(it.count.toLong())), "overview-stat-top-airline", pink) }

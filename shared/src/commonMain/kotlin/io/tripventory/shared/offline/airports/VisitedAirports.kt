@@ -3,7 +3,9 @@ package io.tripventory.shared.offline.airports
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 
 /** A flight reduced to what decides airport visits; built from synced flights and from still-queued manual flights alike. */
-data class FlightEndpoints(val status: String, val originIata: String, val destinationIata: String, val actualDestinationIata: String? = null)
+data class FlightEndpoints(val status: String, val originIata: String, val destinationIata: String, val actualDestinationIata: String? = null,
+    /** Optional UTC instants (epoch millis); without them a landing counts as a stay, never as a transit. */
+    val departureUtcMillis: Long? = null, val arrivalUtcMillis: Long? = null)
 
 /**
  * Airports the user counts as visited. Sources, and nothing else (domain rule 7: a city or country visit never counts):

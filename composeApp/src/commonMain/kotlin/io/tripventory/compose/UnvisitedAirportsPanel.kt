@@ -31,6 +31,9 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.FlightEndpoints
 import io.tripventory.shared.offline.airports.UnvisitedAirportRanking
+import io.tripventory.shared.domain.parseInstantMillis
+import io.tripventory.shared.offline.airports.AirportCollection
+import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.offline.airports.VisitedAirports
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -89,8 +92,25 @@ internal fun UnvisitedAirportsPanel(
 
 /** Airports the user counts as visited: synced and still-queued completed flights plus airport visits (never city/country visits). */
 internal suspend fun loadVisitedAirportIds(airports: List<AirportSnapshotEntryDto>, readCache: OfflineReadCache, outbox: OfflineOutbox): Set<String> {
+    val (flights, visits) = loadAirportFacts(readCache, outbox)
+    return VisitedAirports.ids(airports, flights, visits)
+}
+
+/** The personal take-off / stay / transit / ground counters per airport, from the same sources as [loadVisitedAirportIds]. */
+internal suspend fun loadAirportCounters(airports: List<AirportSnapshotEntryDto>, readCache: OfflineReadCache, outbox: OfflineOutbox): Map<String, AirportCounters> {
+    val (flights, visits) = loadAirportFacts(readCache, outbox)
+    return AirportCollection.counters(airports, flights, visits)
+}
+
+private suspend fun loadAirportFacts(readCache: OfflineReadCache, outbox: OfflineOutbox): Pair<List<FlightEndpoints>, List<String>> {
     val flights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
-        .map { FlightEndpoints(it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata) }
+        .map {
+            FlightEndpoints(
+                it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata,
+                departureUtcMillis = parseInstantMillis((it.actualDeparture ?: it.flight.scheduledDeparture).instantUtc),
+                arrivalUtcMillis = parseInstantMillis((it.actualArrival ?: it.flight.scheduledArrival).instantUtc)
+            )
+        }
     val visits = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
         .filter { it.eventType == "VISIT" }.map { it.geoEntityId }
     val pending = outbox.pending()
@@ -99,7 +119,7 @@ internal suspend fun loadVisitedAirportIds(airports: List<AirportSnapshotEntryDt
         .map { f: ManualFlightDto -> FlightEndpoints(f.status, f.originIata, f.destinationIata) }
     val queuedVisits = pending.filter { it.mutationType == "VISIT_CREATE" }
         .mapNotNull { runCatching { Json.decodeFromString<VisitCreateOfflinePayload>(it.payloadJson).visit.geoEntityId }.getOrNull() }
-    return VisitedAirports.ids(airports, flights + queuedFlights, visits + queuedVisits)
+    return (flights + queuedFlights) to (visits + queuedVisits)
 }
 
 internal fun groupDigits(value: Long): String = value.toString().reversed().chunked(3).joinToString(" ").reversed()

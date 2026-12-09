@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.RarestVisitedAirports
 
@@ -37,8 +38,10 @@ internal fun RarestVisitedAirportsPanel(
     refreshKey: Any? = null
 ) {
     var rows by remember { mutableStateOf<List<AirportSnapshotEntryDto>?>(null) }
+    var counters by remember { mutableStateOf<Map<String, AirportCounters>>(emptyMap()) }
     LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
         val airports = catalogue.all()
+        counters = loadAirportCounters(airports, readCache, outbox)
         rows = RarestVisitedAirports.top(airports, loadVisitedAirportIds(airports, readCache, outbox))
     }
     val list = rows ?: return
@@ -60,6 +63,7 @@ internal fun RarestVisitedAirportsPanel(
                     }
                     Text(listOfNotNull(airport.cityName, airport.countryName).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                     Text(strings.passengersLine(airport.annualPassengers ?: 0, airport.passengersYear), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    AirportCollectorDetails(airport, counters[airport.geoEntityId])
                 }
             }
         }

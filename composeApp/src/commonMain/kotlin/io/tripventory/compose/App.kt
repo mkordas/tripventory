@@ -69,6 +69,7 @@ import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
+import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.domain.AddFlightEvent.*
 import io.tripventory.shared.domain.AirportOption
 import io.tripventory.shared.domain.FlightOption
@@ -252,6 +253,9 @@ fun App(
             if (current != route) route = current
         }
     }
+    val airportCounters by produceState(emptyMap<String, AirportCounters>(), airportCatalogue, pendingMutations.size, state.savedFlights.size, route is AppRoute.FlightDetail) {
+        if (route is AppRoute.FlightDetail) value = loadAirportCounters(airportCatalogue.all(), readCache, offlineOutbox)
+    }
     val airportsByIata by produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, pendingMutations.size, selectedDestination == AppDestination.FLIGHTS) {
         if (selectedDestination == AppDestination.FLIGHTS) value = runCatching { airportCatalogue.all().associateBy { it.iataCode } }.getOrDefault(emptyMap())
     }
@@ -389,7 +393,8 @@ fun App(
                                 navigate(AppRoute.Flights)
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
-                            onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
+                            onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
+                            airportCounters = airportCounters
                         )
                     }
                 }
