@@ -3167,7 +3167,14 @@
           "distanceMetersFromCatalogue": 96.2,
           "candidateStatus": "OUTSIDE_TOLERANCE",
           "pointRole": "SUMMIT",
-          "note": "GNIS feature 1525360 classifies Mount Saint Helens as a summit and labels the coordinate as its high point. The catalogue point is about 96.2 m away. GNIS identifies its source as a USGS 1:24,000 topographic map with distribution date 1981-12-31. Treat this as a historic authoritative candidate, not an automatic correction; compare against current high-resolution survey evidence before changing the catalogue point."
+          "note": "GNIS feature 1525360 classifies Mount Saint Helens as a summit and labels the coordinate as its high point. The catalogue point is about 96.2 m away. GNIS identifies its source as a USGS 1:24,000 topographic map with distribution date 1981-12-31. Treat this as a historic authoritative candidate, not an automatic correction; compare against current high-resolution survey evidence before changing the catalogue point.",
+          "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1), published operation accuracy 4.0 m; GNIS candidate coordinate is retained in its native EPSG:4269 source CRS and has not been used to update the catalogue point.",
+          "license": {
+            "name": "U.S. Geological Survey National Map data, public domain",
+            "url": "https://www.usgs.gov/science/faqs/information-systems",
+            "attribution": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+            "shareAlike": false
+          }
         }
       ]
     },
@@ -5089,7 +5096,14 @@
           "distanceMetersFromCatalogue": 251.6,
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
           "pointRole": "UNSPECIFIED",
-          "note": "GNIS feature 252230 is classified as a waterfall but provides no landform point type for this coordinate. The National Park Service separately describes upper fall, middle cascades, lower fall, and an identified lower-fall viewing area. The mismatch may be a different valid feature/viewpoint role, not an incorrect coordinate. Keep the existing catalogue point until the intended role is decided."
+          "note": "GNIS feature 252230 is classified as a waterfall but provides no landform point type for this coordinate. The National Park Service separately describes upper fall, middle cascades, lower fall, and an identified lower-fall viewing area. The mismatch may be a different valid feature/viewpoint role, not an incorrect coordinate. Keep the existing catalogue point until the intended role is decided.",
+          "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1), published operation accuracy 4.0 m; GNIS candidate coordinate is retained in its native EPSG:4269 source CRS and has not been used to update the catalogue point.",
+          "license": {
+            "name": "U.S. Geological Survey National Map data, public domain",
+            "url": "https://www.usgs.gov/science/faqs/information-systems",
+            "attribution": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+            "shareAlike": false
+          }
         }
       ]
     },
