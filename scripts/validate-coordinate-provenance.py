@@ -29,6 +29,7 @@ ALLOWED_DERIVATIONS = {
     "DIRECT_SOURCE_POINT", "POINT_ON_SURFACE", "OFFICIAL_VISITOR_POINT",
     "MANUAL_REVIEWED_ADJUSTMENT",
 }
+ALLOWED_CANDIDATE_STATUSES = {"SEMANTIC_REVIEW_REQUIRED", "OUTSIDE_TOLERANCE", "NAME_CONFLICT"}
 
 
 def fail(errors: list[str], message: str) -> None:
@@ -111,6 +112,49 @@ def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dic
         except OSError as exc:
             fail(errors, f"Cannot read {path}: {exc}")
     return records, memberships
+
+
+
+def validate_candidate_sources(slug: str, candidates: object, catalogue_coordinates: dict[str, object], errors: list[str]) -> None:
+    """Validate recorded source candidates without treating them as coordinate approval."""
+    if not isinstance(candidates, list):
+        fail(errors, f"{slug}: candidateSources must be an array")
+        return
+    for index, candidate in enumerate(candidates):
+        prefix = f"{slug}: candidateSources[{index}]"
+        if not isinstance(candidate, dict):
+            fail(errors, f"{prefix} must be an object")
+            continue
+        for field in ("system", "featureId", "url", "crs", "retrievedAt", "candidateStatus", "pointRole", "note"):
+            if not isinstance(candidate.get(field), str) or not candidate[field].strip():
+                fail(errors, f"{prefix} is missing non-empty {field}")
+        system = candidate.get("system")
+        if isinstance(system, str) and not re.fullmatch(r"[A-Z][A-Z0-9_]{1,63}", system):
+            fail(errors, f"{prefix}.system must be a stable uppercase identifier")
+        parsed = urlparse(str(candidate.get("url", "")))
+        if parsed.scheme != "https" or not parsed.netloc:
+            fail(errors, f"{prefix}.url must be an absolute HTTPS URL")
+        if not valid_iso_date(candidate.get("retrievedAt")):
+            fail(errors, f"{prefix}.retrievedAt must be YYYY-MM-DD")
+        if candidate.get("candidateStatus") not in ALLOWED_CANDIDATE_STATUSES:
+            fail(errors, f"{prefix} has an unsupported candidateStatus")
+        coordinates = candidate.get("coordinates")
+        if not isinstance(coordinates, dict) or not valid_coordinate_pair(
+            coordinates.get("latitude") if isinstance(coordinates, dict) else None,
+            coordinates.get("longitude") if isinstance(coordinates, dict) else None,
+        ):
+            fail(errors, f"{prefix}.coordinates must be a valid latitude/longitude pair")
+            continue
+        try:
+            declared_distance = float(candidate.get("distanceMetersFromCatalogue"))
+            if not math.isfinite(declared_distance) or declared_distance < 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            fail(errors, f"{prefix}.distanceMetersFromCatalogue must be a non-negative finite number")
+        else:
+            measured_distance = distance_meters(coordinates, catalogue_coordinates)
+            if abs(measured_distance - declared_distance) > 1.0:
+                fail(errors, f"{prefix} records {declared_distance:.1f}m separation but measured separation is {measured_distance:.1f}m")
 
 
 def validate_source(slug: str, verification: dict[str, object], target_crs: str, catalogue_coordinates: dict[str, object], errors: list[str]) -> None:
@@ -235,6 +279,8 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
         if not isinstance(declared_memberships, list) or sorted(declared_memberships) != actual_memberships:
             fail(errors, f"{slug}: set membership snapshot does not match the TSV catalogue")
 
+        if "candidateSources" in entry:
+            validate_candidate_sources(slug, entry["candidateSources"], catalogue[slug], errors)
         verification = entry.get("verification")
         if not isinstance(verification, dict):
             fail(errors, f"{slug}: missing verification object")
