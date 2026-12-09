@@ -18,7 +18,8 @@ import org.springframework.transaction.annotation.Transactional
 @Component
 class AirportFacetReconciler(
     private val jdbc: JdbcTemplate,
-    private val snapshots: io.tripventory.geography.application.AirportSnapshotService
+    private val snapshots: io.tripventory.geography.application.AirportSnapshotService,
+    private val historicalCodes: HistoricalAirportCodeReconciler
 ) {
     private val log = org.slf4j.LoggerFactory.getLogger(AirportFacetReconciler::class.java)
 
@@ -27,6 +28,7 @@ class AirportFacetReconciler(
         reconcileHubProximity()
         reconcileSpecialApproaches()
         reconcileVault()
+        historicalCodes.reconcile()
         snapshots.invalidate()
     }
 

@@ -58,3 +58,7 @@ Other rules: departure must be before arrival in real time and a flight cannot l
 - **Airport visits**: `VISIT_CREATE` for the airport's `geoEntityId`, precision `EXACT_DAY`, no stay group, so nothing propagates to a city or country (domain rule 7).
 
 Not covered yet: a visible list of flights still waiting in the queue, an optional flight number, and browser/device E2E.
+
+## Dated airport codes (`TV-223`)
+
+`originIata` / `destinationIata` are resolved with the flight's local departure / arrival date. Reused or retired codes (`HKG`, `IST`, `TXL`, `THF`, `DEN`, `OSL`, `MUC`, `ATH`) select the airport that held them that day. On a cutover day shared by two airports the request fails with `400` asking for the ICAO code, which is also accepted in these fields (for example `VHHX`). A flight dated after an airport's confirmed closure date is rejected with `400` naming the cited source.

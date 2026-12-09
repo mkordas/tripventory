@@ -1,0 +1,20 @@
+# Dated IATA code lineage for reused or retired codes (TV-223). Each row says which airport held `iata` and when.
+# valid_from / valid_to are inclusive ISO dates; `-` means open-ended. On a cutover day two rows can both match: the flight is then ambiguous
+# and the user must name the airport by ICAO code. ident is the ICAO / OurAirports ident (`-` matches by name only). lifecycle is the expected
+# catalogue state of the airport record (ACTIVE, CLOSED or ANY) so a re-used ident (KDEN) never links the wrong airport.
+# valid_to of a closed airport equals the confirmed closure date in airport-historic-vault.tsv; source cites the dates.
+iata	ident	name	lifecycle	valid_from	valid_to	source
+HKG	VHHX	Kai Tak Airport	CLOSED	-	1998-07-06	wikipedia:Kai_Tak_Airport
+HKG	VHHH	Hong Kong International Airport	ACTIVE	1998-07-06	-	wikipedia:Hong_Kong_International_Airport
+IST	LTBA	Istanbul Atatürk Airport	ANY	-	2019-04-06	wikipedia:Istanbul_Airport
+IST	LTFM	Istanbul Airport	ACTIVE	2019-04-06	-	wikipedia:Istanbul_Airport
+TXL	EDDT	Berlin Tegel Airport	CLOSED	-	2020-11-08	wikipedia:Berlin_Tegel_Airport
+THF	EDDI	Berlin Tempelhof Airport	CLOSED	-	2008-10-30	wikipedia:Berlin_Tempelhof_Airport
+DEN	KDEN	Stapleton International Airport	CLOSED	-	1995-02-27	wikipedia:Stapleton_International_Airport
+DEN	KDEN	Denver International Airport	ACTIVE	1995-02-28	-	wikipedia:Denver_International_Airport
+OSL	ENFB	Oslo Fornebu Airport	CLOSED	-	1998-10-07	wikipedia:Oslo_Airport,_Fornebu
+OSL	ENGM	Oslo Airport, Gardermoen	ACTIVE	1998-10-08	-	wikipedia:Oslo_Airport,_Gardermoen
+MUC	-	Munich-Riem Airport	CLOSED	-	1992-05-16	wikipedia:Munich-Riem_Airport
+MUC	EDDM	Munich Airport	ACTIVE	1992-05-17	-	wikipedia:Munich_Airport
+ATH	LGAT	Hellinikon International Airport	CLOSED	-	2001-03-28	wikipedia:Ellinikon_International_Airport
+ATH	LGAV	Athens Eleftherios Venizelos International Airport	ACTIVE	2001-03-28	-	wikipedia:Athens_International_Airport

@@ -23,6 +23,8 @@ interface FlightActivityRepository {
     fun findActiveTimelineIntervals(userId: UUID): List<ActivityInterval>
     fun findRelationsForUser(userId: UUID): List<ActivityRelation>
     fun save(activity: FlightActivity): FlightActivity
+    /** Saves with the exact airports the user's flight date resolved to (TV-223); [save] looks them up by today's IATA code instead. */
+    fun saveWithAirports(activity: FlightActivity, originAirportId: UUID, destinationAirportId: UUID): FlightActivity = save(activity)
     fun findAllForUser(userId: UUID): List<FlightActivity>
     fun findByIdForUser(userId: UUID, flightId: UUID): FlightActivity?
 }
