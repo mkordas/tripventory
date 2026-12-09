@@ -168,6 +168,14 @@ def validate_candidate_sources(slug: str, candidates: object, target_crs: str, c
         ):
             fail(errors, f"{prefix}.coordinates must be a valid latitude/longitude pair")
             continue
+        candidate_elevation = candidate.get("elevationMeters")
+        if candidate_elevation is not None:
+            try:
+                elevation_value = float(candidate_elevation)
+                if not math.isfinite(elevation_value):
+                    raise ValueError
+            except (TypeError, ValueError):
+                fail(errors, f"{prefix}.elevationMeters must be a finite number when supplied")
         try:
             declared_distance = float(candidate.get("distanceMetersFromCatalogue"))
             if not math.isfinite(declared_distance) or declared_distance < 0:
