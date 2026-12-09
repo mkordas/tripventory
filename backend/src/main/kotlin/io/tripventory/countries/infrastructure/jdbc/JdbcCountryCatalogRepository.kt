@@ -262,7 +262,8 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                           AND trip.status = 'COMPLETED'
                           AND NOT stop.is_transit
                        UNION ALL
-                       $FLIGHT_STAY_SQL
+                       SELECT flight_stay.geo_entity_id, flight_stay.visited_on, flight_stay.origin_entity_type
+                         FROM ($FLIGHT_STAY_SQL) flight_stay
                    ),
                    user_visit_locations AS (
                        SELECT geo_entity_id, visited_on, origin_entity_type FROM raw_user_visit_locations
