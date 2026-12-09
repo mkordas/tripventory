@@ -17,7 +17,8 @@ data class AirportImportSummary(val processedRows: Int, val importedAirports: In
 @Service
 class OurAirportsImportService(
     private val jdbc: JdbcTemplate,
-    private val passengers: io.tripventory.geography.infrastructure.jdbc.AirportPassengerReconciler
+    private val passengers: io.tripventory.geography.infrastructure.jdbc.AirportPassengerReconciler,
+    private val constituentLinks: io.tripventory.countries.application.ConstituentAirportLinker
 ) {
     @Transactional
     fun import(csv: String): AirportImportSummary {
@@ -153,6 +154,7 @@ class OurAirportsImportService(
             imported++
         }
         passengers.reconcile() // airports added now get their curated passenger figure without a restart
+        constituentLinks.reconcile() // and their constituent unit (England, Saba, ...) when the ISO country is split
         return AirportImportSummary(dataRows.size, imported, skipped, duplicateIata)
     }
 
