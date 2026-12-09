@@ -313,7 +313,7 @@ private fun VisitHistoryCard(
                     scope.launch {
                         runCatching { api.restoreActivity(gone.activityId) }
                             .onSuccess { justDeleted = justDeleted - gone; message = strings.text(UiTextVisitEdit.RESTORED); refreshTimeline() }
-                            .onFailure { justDeleted = justDeleted - gone; message = strings.text(UiTextVisitEdit.RESTORE_FAILED) }
+                            .onFailure { message = strings.text(UiTextVisitEdit.RESTORE_FAILED) }
                     }
                 }
             }
