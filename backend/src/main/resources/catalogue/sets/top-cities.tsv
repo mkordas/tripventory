@@ -1,0 +1,256 @@
+# World Top Cities 250 set (TV-231, OD-11). Hand-curated, editorially chosen list of 250 cities that travellers commonly visit.
+# NOT ranked by population, census or visitor statistics. Columns: ISO 3166-1 alpha-3 country code, then the English city name.
+# EDITORIAL DRAFT: this list still needs owner/editorial vetting before it is shown in the product; it is not a statistic.
+# Each row is linked at sync time to the GeoNames CITY entity of the same name inside that country.
+# Capitals may appear here as well as in world-capitals.tsv (the two sets overlap by design). Tab-separated, UTF-8.
+iso3	city
+GBR	London
+FRA	Paris
+ITA	Rome
+ESP	Barcelona
+ESP	Madrid
+PRT	Lisbon
+PRT	Porto
+NLD	Amsterdam
+BEL	Bruges
+DEU	Berlin
+DEU	Munich
+DEU	Hamburg
+AUT	Vienna
+AUT	Salzburg
+CHE	Zurich
+CHE	Geneva
+CZE	Prague
+HUN	Budapest
+POL	Krakow
+POL	Gdańsk
+POL	Warsaw
+GRC	Athens
+GRC	Santorini
+HRV	Dubrovnik
+HRV	Split
+SVN	Ljubljana
+TUR	Istanbul
+TUR	Cappadocia
+RUS	Saint Petersburg
+DNK	Copenhagen
+SWE	Stockholm
+NOR	Bergen
+NOR	Oslo
+FIN	Helsinki
+ISL	Reykjavík
+IRL	Dublin
+GBR	Edinburgh
+MLT	Valletta
+ITA	Florence
+ITA	Venice
+ITA	Naples
+ITA	Milan
+ITA	Amalfi
+MCO	Monaco
+MAR	Marrakesh
+MAR	Fez
+MAR	Casablanca
+EGY	Cairo
+EGY	Luxor
+EGY	Hurghada
+TUN	Tunis
+ZAF	Cape Town
+ZAF	Johannesburg
+KEN	Nairobi
+TZA	Zanzibar
+ETH	Addis Ababa
+SEN	Dakar
+GHA	Accra
+NGA	Lagos
+MUS	Port Louis
+SYC	Victoria
+MDG	Antananarivo
+NAM	Windhoek
+BWA	Gaborone
+UGA	Kampala
+RWA	Kigali
+ARE	Dubai
+ARE	Abu Dhabi
+QAT	Doha
+OMN	Muscat
+JOR	Amman
+ISR	Tel Aviv
+ISR	Jerusalem
+LBN	Beirut
+SAU	Riyadh
+BHR	Manama
+IRN	Isfahan
+IRN	Shiraz
+IRQ	Erbil
+GEO	Tbilisi
+ARM	Yerevan
+AZE	Baku
+KAZ	Almaty
+UZB	Samarkand
+UZB	Bukhara
+TJK	Dushanbe
+KGZ	Bishkek
+MNG	Ulaanbaatar
+IND	New Delhi
+IND	Mumbai
+IND	Jaipur
+IND	Agra
+IND	Varanasi
+IND	Kolkata
+IND	Goa
+IND	Kochi
+IND	Udaipur
+IND	Chennai
+NPL	Kathmandu
+BTN	Thimphu
+BGD	Dhaka
+LKA	Colombo
+MDV	Malé
+PAK	Lahore
+AFG	Herat
+THA	Bangkok
+THA	Chiang Mai
+THA	Phuket
+KHM	Siem Reap
+KHM	Phnom Penh
+LAO	Luang Prabang
+VNM	Hanoi
+VNM	Ho Chi Minh City
+VNM	Hoi An
+MMR	Yangon
+MYS	Kuala Lumpur
+MYS	Penang
+SGP	Singapore
+IDN	Jakarta
+IDN	Yogyakarta
+IDN	Bali
+IDN	Denpasar
+PHL	Manila
+PHL	Cebu City
+BRN	Bandar Seri Begawan
+CHN	Beijing
+CHN	Shanghai
+CHN	Xi'an
+CHN	Chengdu
+CHN	Guilin
+CHN	Hong Kong
+TWN	Taipei
+JPN	Tokyo
+JPN	Kyoto
+JPN	Osaka
+JPN	Hiroshima
+JPN	Sapporo
+KOR	Seoul
+KOR	Busan
+PRK	Pyongyang
+MAC	Macau
+AUS	Sydney
+AUS	Melbourne
+AUS	Brisbane
+AUS	Perth
+AUS	Cairns
+NZL	Auckland
+NZL	Queenstown
+NZL	Christchurch
+FJI	Suva
+PNG	Port Moresby
+USA	New York City
+USA	Los Angeles
+USA	San Francisco
+USA	Chicago
+USA	Las Vegas
+USA	Miami
+USA	New Orleans
+USA	Seattle
+USA	Honolulu
+USA	Washington, D.C.
+USA	Boston
+USA	Orlando
+CAN	Toronto
+CAN	Vancouver
+CAN	Montreal
+CAN	Quebec City
+MEX	Mexico City
+MEX	Cancún
+MEX	Oaxaca
+MEX	Guadalajara
+GTM	Antigua Guatemala
+PAN	Panama City
+CRI	San José
+CUB	Havana
+JAM	Kingston
+DOM	Santo Domingo
+PRI	San Juan
+BHS	Nassau
+BRB	Bridgetown
+ATG	Saint John's
+TTO	Port of Spain
+COL	Bogotá
+COL	Cartagena
+COL	Medellín
+ECU	Quito
+ECU	Guayaquil
+PER	Lima
+PER	Cusco
+BOL	La Paz
+CHL	Santiago
+CHL	Valparaíso
+ARG	Buenos Aires
+ARG	Mendoza
+URY	Montevideo
+BRA	Rio de Janeiro
+BRA	São Paulo
+BRA	Salvador
+BRA	Florianópolis
+VEN	Caracas
+GUY	Georgetown
+PRY	Asunción
+CHE	Lucerne
+FRA	Nice
+FRA	Lyon
+FRA	Marseille
+FRA	Bordeaux
+FRA	Strasbourg
+ESP	Seville
+ESP	Valencia
+ESP	Granada
+ESP	Palma
+ESP	Bilbao
+ESP	San Sebastián
+ITA	Verona
+ITA	Bologna
+ITA	Palermo
+ITA	Turin
+DEU	Cologne
+DEU	Frankfurt
+DEU	Dresden
+NLD	Rotterdam
+AUT	Innsbruck
+CZE	Český Krumlov
+SVK	Bratislava
+ROU	Bucharest
+BGR	Sofia
+SRB	Belgrade
+MNE	Kotor
+ALB	Tirana
+BIH	Sarajevo
+EST	Tallinn
+LVA	Riga
+LTU	Vilnius
+UKR	Kyiv
+USA	Philadelphia
+USA	San Diego
+USA	Nashville
+USA	Denver
+CAN	Calgary
+JPN	Nara
+JPN	Naha
+KOR	Jeju
+VNM	Da Nang
+IND	Hyderabad
+IND	Bengaluru
+LKA	Kandy
+EGY	Aswan
+ZWE	Victoria Falls
+ZMB	Livingstone

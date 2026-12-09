@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-09",
+  "source": "TRIPVENTORY_CURATED_SET",
+  "description": "Microstates (small sovereign states) and enclaves (a territory wholly inside another, or wholly surrounded by one). Every iso3 must exist in catalogue/iso-territories.json; an ENCLAVE names its surrounding country in enclaveOf.",
+  "entries": [
+    { "iso3": "MCO", "kind": "MICROSTATE" },
+    { "iso3": "SMR", "kind": "MICROSTATE" },
+    { "iso3": "LIE", "kind": "MICROSTATE" },
+    { "iso3": "AND", "kind": "MICROSTATE" },
+    { "iso3": "MLT", "kind": "MICROSTATE" },
+    { "iso3": "SGP", "kind": "MICROSTATE" },
+    { "iso3": "BHR", "kind": "MICROSTATE" },
+    { "iso3": "MDV", "kind": "MICROSTATE" },
+    { "iso3": "NRU", "kind": "MICROSTATE" },
+    { "iso3": "TUV", "kind": "MICROSTATE" },
+    { "iso3": "MHL", "kind": "MICROSTATE" },
+    { "iso3": "PLW", "kind": "MICROSTATE" },
+    { "iso3": "KNA", "kind": "MICROSTATE" },
+    { "iso3": "ATG", "kind": "MICROSTATE" },
+    { "iso3": "VAT", "kind": "ENCLAVE", "enclaveOf": "ITA" },
+    { "iso3": "LSO", "kind": "ENCLAVE", "enclaveOf": "ZAF" }
+  ]
+}
