@@ -8,7 +8,7 @@ import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
-import io.tripventory.geography.application.AirportCatalogService
+import io.tripventory.geography.application.HistoricalAirportResolver
 import io.tripventory.imports.domain.Rfc4180Parser
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.FlightQualityRuleEvaluator
@@ -59,7 +59,7 @@ data class CsvReviewDecision(val rowNumber: Int, val keep: Boolean)
 @Service
 class FlightCsvImportService(
     private val jdbc: JdbcTemplate,
-    private val airports: AirportCatalogService,
+    private val airports: HistoricalAirportResolver,
     private val flightRepository: FlightActivityRepository,
     private val objectMapper: ObjectMapper
 ) {
@@ -104,8 +104,8 @@ class FlightCsvImportService(
         val existingExactByKey = mutableMapOf<String, UUID>()
         val existingSameDayByKey = mutableMapOf<String, UUID>()
         jdbc.query(
-            """SELECT f.activity_id, f.flight_number, o.current_iata_code AS origin_iata,
-                      d.current_iata_code AS destination_iata, f.scheduled_departure_at,
+            """SELECT f.activity_id, f.flight_number, airport_iata_on(o.geo_entity_id, f.scheduled_departure_local::date) AS origin_iata,
+                      airport_iata_on(d.geo_entity_id, f.scheduled_arrival_local::date) AS destination_iata, f.scheduled_departure_at,
                       f.scheduled_departure_local::date AS departure_date
                FROM flight_activity f
                JOIN activity a ON a.id = f.activity_id
@@ -125,7 +125,7 @@ class FlightCsvImportService(
             userId
         )
 
-        val airportExistsCache = mutableMapOf<String, Boolean>()
+        val airportExistsCache = mutableMapOf<String, AirportCheck>()
         val priorFingerprints = mutableMapOf<String, Int>()
         val stagedIntervals = mutableListOf<ActivityInterval>()
         val existingIntervals = flightRepository.findActiveTimelineIntervals(userId)
@@ -176,8 +176,8 @@ class FlightCsvImportService(
                             priorFingerprints[fingerprint] = record.rowNumber
                             // Rows that would break timeline/plausibility rules are refused here (INVALID, cannot be kept),
                             // so a kept row can never make the commit fail.
-                            val origin = runCatching { airports.requireByIataCode(parsed.origin) }.getOrNull()
-                            val destination = runCatching { airports.requireByIataCode(parsed.destination) }.getOrNull()
+                            val origin = runCatching { airports.resolve(parsed.origin, parsed.departure.localDateTime.toLocalDate(), "Origin").airport }.getOrNull()
+                            val destination = runCatching { airports.resolve(parsed.destination, parsed.arrival.localDateTime.toLocalDate(), "Destination").airport }.getOrNull()
                             val durationProblem = FlightQualityRuleEvaluator.durationProblem(
                                 parsed.departure.instant.toEpochMilli(),
                                 parsed.arrival.instant.toEpochMilli(),
@@ -344,7 +344,16 @@ class FlightCsvImportService(
                 "CSV_IMPORT", "csv:$batchId:${row.rowNumber}", row.flightNumber, null, null,
                 row.originIata, row.destinationIata, values.departure, values.arrival, null, "USER_IMPORTED_UNCONFIRMED"
             )
-            val saved = flightRepository.save(FlightActivity(UUID.randomUUID(), userId, candidate, FlightStatus.UNCONFIRMED, java.time.Instant.now()))
+            // The same date-aware resolution as the preview, so a historical code is stored against the airport that held it that day.
+            val route = try {
+                airports.resolve(row.originIata, values.departure.localDateTime.toLocalDate(), "Origin").airport.geoEntityId to
+                    airports.resolve(row.destinationIata, values.arrival.localDateTime.toLocalDate(), "Destination").airport.geoEntityId
+            } catch (error: IllegalArgumentException) {
+                throw ConflictException("CSV row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
+            }
+            val saved = flightRepository.saveWithAirports(
+                FlightActivity(UUID.randomUUID(), userId, candidate, FlightStatus.UNCONFIRMED, java.time.Instant.now()), route.first, route.second
+            )
             jdbc.update("UPDATE csv_import_row SET row_state = 'COMMITTED', committed_activity_id = ? WHERE batch_id = ? AND row_number = ?", saved.id, batchId, row.rowNumber)
             committedRowByActivityId[saved.id.toString()] = row.rowNumber
             existing += interval.copy(id = ActivityId(saved.id.toString()))
@@ -389,11 +398,18 @@ class FlightCsvImportService(
     private fun validateRow(
         record: io.tripventory.imports.domain.CsvRecord,
         positions: Map<String, Int>,
-        airportExistsCache: MutableMap<String, Boolean>
+        airportExistsCache: MutableMap<String, AirportCheck>
     ): ParsedRow {
         fun value(key: String) = record.values.getOrNull(positions.getValue(key))?.trim().orEmpty()
-        fun airportExists(iata: String): Boolean = airportExistsCache.getOrPut(iata) {
-            runCatching { airports.requireByIataCode(iata) }.isSuccess
+        // The airport depends on the flight's local date: reused or retired codes (HKG, IST, DEN...) and closed airports (TV-223).
+        fun check(iata: String, date: LocalDate, label: String): AirportCheck = airportExistsCache.getOrPut("$iata|$date") {
+            try {
+                airports.resolve(iata, date, label); AirportCheck.Valid
+            } catch (_: io.tripventory.common.NotFoundException) {
+                AirportCheck.Unknown
+            } catch (error: IllegalArgumentException) {
+                AirportCheck.NotValidOnDate(error.message ?: "$label airport is not valid on $date")
+            }
         }
         val issues = mutableListOf<CsvImportIssue>()
         val number = value("flight_number").takeIf(String::isNotBlank)
@@ -416,8 +432,17 @@ class FlightCsvImportService(
             val arrOffset = ZoneOffset.of(value("scheduled_arrival_offset"))
             arrival = FlightTime.resolve(arrLocal, arrZone, arrOffset)
         } catch (_: Exception) { issues += CsvImportIssue("INVALID_ARRIVAL_TIME", "Arrival local time, IANA zone and offset must be valid and consistent", sourceRowNumber = record.rowNumber) }
-        if (origin != null && origin.matches(Regex("[A-Z0-9]{3}")) && !airportExists(origin)) issues += CsvImportIssue("UNKNOWN_ORIGIN", "Origin airport is not in the catalogue", sourceRowNumber = record.rowNumber)
-        if (destination != null && destination.matches(Regex("[A-Z0-9]{3}")) && !airportExists(destination)) issues += CsvImportIssue("UNKNOWN_DESTINATION", "Destination airport is not in the catalogue", sourceRowNumber = record.rowNumber)
+        // Without a valid time there is no date to resolve against; the row is already INVALID for that.
+        if (origin != null && departure != null && origin.matches(Regex("[A-Z0-9]{3}"))) when (val result = check(origin, departure.localDateTime.toLocalDate(), "Origin")) {
+            AirportCheck.Unknown -> issues += CsvImportIssue("UNKNOWN_ORIGIN", "Origin airport is not in the catalogue", sourceRowNumber = record.rowNumber)
+            is AirportCheck.NotValidOnDate -> issues += CsvImportIssue("ORIGIN_AIRPORT_NOT_VALID_ON_DATE", "${result.message.trimEnd('.')}. Fix the date, or add this flight manually and type the airport's ICAO code.", sourceRowNumber = record.rowNumber)
+            AirportCheck.Valid -> Unit
+        }
+        if (destination != null && arrival != null && destination.matches(Regex("[A-Z0-9]{3}"))) when (val result = check(destination, arrival.localDateTime.toLocalDate(), "Destination")) {
+            AirportCheck.Unknown -> issues += CsvImportIssue("UNKNOWN_DESTINATION", "Destination airport is not in the catalogue", sourceRowNumber = record.rowNumber)
+            is AirportCheck.NotValidOnDate -> issues += CsvImportIssue("DESTINATION_AIRPORT_NOT_VALID_ON_DATE", "${result.message.trimEnd('.')}. Fix the date, or add this flight manually and type the airport's ICAO code.", sourceRowNumber = record.rowNumber)
+            AirportCheck.Valid -> Unit
+        }
         if (departure != null && arrival != null && !departure.instant.isBefore(arrival.instant)) issues += CsvImportIssue("INVALID_ROUTE_TIME", "Arrival must be after departure", sourceRowNumber = record.rowNumber)
         return ParsedRow(if (issues.isEmpty()) "READY" else "INVALID", issues, number, origin, destination, departure, arrival)
     }
@@ -443,6 +468,11 @@ class FlightCsvImportService(
     )
 
     private data class ParsedRow(val state: String, val issues: List<CsvImportIssue>, val flightNumber: String?, val origin: String?, val destination: String?, val departure: FlightTime?, val arrival: FlightTime?)
+    private sealed interface AirportCheck {
+        data object Valid : AirportCheck
+        data object Unknown : AirportCheck
+        data class NotValidOnDate(val message: String) : AirportCheck
+    }
     private data class Parts(val departure: FlightTime, val arrival: FlightTime)
     private data class ImportRow(val rowNumber: Int, val flightNumber: String, val originIata: String, val destinationIata: String,
         val departureLocal: LocalDateTime?, val departureZone: String?, val departureOffset: String?, val departureInstant: java.time.Instant?,

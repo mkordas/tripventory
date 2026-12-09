@@ -32,6 +32,7 @@ Each row in `CsvImportPreview.rows` carries `rowNumber` (1-indexed CSV line numb
 - `ALREADY_IMPORTED`: exact match of an active (non-soft-deleted) flight already in the user's travel log (`relatedActivityId` contains the existing activity ID).
 - `AMBIGUOUS_EXISTING_FLIGHT`: same flight number, route and local departure date as an active flight with a different time (`relatedActivityId` contains the existing activity ID; marked `REQUIRES_REVIEW`).
 - `TIMELINE_OVERLAP`: overlaps one or more earlier staged CSV rows (`relatedRowNumbers`) and/or an existing active timeline activity (`relatedActivityId`); marked `INVALID` (refused: cannot be kept, only removed). Times are never shifted automatically.
+- `ORIGIN_AIRPORT_NOT_VALID_ON_DATE` / `DESTINATION_AIRPORT_NOT_VALID_ON_DATE` (`TV-223`): the IATA code was shared by two airports on that local date (cutover day), is retired (for example `VDA` after 2019-03-31) or the airport closed before it, with the cited source in the message; marked `INVALID`. Other dates resolve to the airport that held the code that day (a 1996 `HKG` row is stored against Kai Tak).
 - `IMPLAUSIBLE_DURATION`: duration < 10 min, > 24 h or implied speed > 1,300 km/h over >= 200 km; marked `INVALID`.
 
 Only rows that can actually be committed are ever `READY`/keepable; `REQUIRES_REVIEW` is reserved for `AMBIGUOUS_EXISTING_FLIGHT` (possible duplicate of a saved flight).

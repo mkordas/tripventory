@@ -72,10 +72,15 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
     )
 
     @Transactional
-    override fun save(activity: FlightActivity): FlightActivity {
+    override fun save(activity: FlightActivity): FlightActivity = persist(activity, null, null)
+
+    override fun saveWithAirports(activity: FlightActivity, originAirportId: UUID, destinationAirportId: UUID): FlightActivity =
+        persist(activity, originAirportId, destinationAirportId)
+
+    private fun persist(activity: FlightActivity, originAirportId: UUID?, destinationAirportId: UUID?): FlightActivity {
         val flight = activity.candidate
-        val originId = requireAirportId(flight.originIata)
-        val destinationId = requireAirportId(flight.destinationIata)
+        val originId = originAirportId ?: requireAirportId(flight.originIata)
+        val destinationId = destinationAirportId ?: requireAirportId(flight.destinationIata)
         jdbc.update(
             """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
                VALUES (?, ?, 'FLIGHT', ?, ?, ?)""".trimIndent(),
@@ -142,7 +147,8 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
                f.actual_aircraft_registration, f.actual_destination_airport_id,
                f.provider_code, f.provider_candidate_id, f.flight_number,
                f.marketing_carrier_code, f.operating_carrier_code,
-               origin.current_iata_code AS origin_iata, destination.current_iata_code AS destination_iata,
+               airport_iata_on(origin.geo_entity_id, f.scheduled_departure_local::date) AS origin_iata,
+               airport_iata_on(destination.geo_entity_id, f.scheduled_arrival_local::date) AS destination_iata,
                f.scheduled_departure_local, f.scheduled_departure_zone, f.scheduled_departure_offset, f.scheduled_departure_at,
                f.scheduled_arrival_local, f.scheduled_arrival_zone, f.scheduled_arrival_offset, f.scheduled_arrival_at,
                f.aircraft_type_code,

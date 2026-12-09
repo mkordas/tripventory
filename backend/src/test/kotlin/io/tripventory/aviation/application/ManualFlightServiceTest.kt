@@ -6,6 +6,10 @@ import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.application.AirportCatalog
 import io.tripventory.geography.application.AirportCatalogService
+import io.tripventory.geography.application.AirportCodeLineage
+import io.tripventory.geography.application.ConfirmedClosure
+import io.tripventory.geography.application.HistoricalAirportResolver
+import io.tripventory.geography.application.IataHolding
 import io.tripventory.geography.domain.Airport
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.ActivityInterval
@@ -40,7 +44,7 @@ class ManualFlightServiceTest {
 
     private class Fixture(intervals: List<ActivityInterval> = emptyList(), now: Instant) {
         val repository = FakeRepository(intervals)
-        val service = ManualFlightService(AirportCatalogService(catalog), repository, Clock.fixed(now, ZoneOffset.UTC))
+        val service = ManualFlightService(HistoricalAirportResolver(AirportCatalogService(catalog), NoLineage), repository, Clock.fixed(now, ZoneOffset.UTC))
     }
 
     private fun fixture(intervals: List<ActivityInterval> = emptyList()) = Fixture(intervals, now)
@@ -211,6 +215,12 @@ class ManualFlightServiceTest {
         override fun save(activity: FlightActivity): FlightActivity = activity.also { saved += it }
         override fun findAllForUser(userId: UUID) = saved.filter { it.userId == userId }
         override fun findByIdForUser(userId: UUID, flightId: UUID) = saved.firstOrNull { it.userId == userId && it.id == flightId }
+    }
+
+    private object NoLineage : AirportCodeLineage {
+        override fun holdings(iata: String) = emptyList<IataHolding>()
+        override fun closure(airportId: UUID): ConfirmedClosure? = null
+        override fun iataOn(airportId: UUID, date: java.time.LocalDate): String? = null
     }
 
     private companion object {

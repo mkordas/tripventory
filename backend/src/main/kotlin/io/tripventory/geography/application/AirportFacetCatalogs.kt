@@ -10,7 +10,7 @@ data class AirportVaultEntry(val ident: String, val name: String, val closedOn: 
 data class AirportSpecialApproach(val ident: String, val code: String, val source: String)
 
 /** Strict TSV parsing shared by the facet catalogues: `#` comments, a required header, loud failures with real line numbers. */
-private fun tsvRows(file: String, text: String, header: List<String>): List<Pair<Int, List<String>>> {
+internal fun tsvRows(file: String, text: String, header: List<String>): List<Pair<Int, List<String>>> {
     val lines = text.lineSequence().mapIndexed { i, line -> (i + 1) to line.trimEnd('\r') }
         .filter { it.second.isNotBlank() && !it.second.startsWith("#") }.toList()
     if (lines.isEmpty()) return emptyList()

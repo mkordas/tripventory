@@ -233,3 +233,5 @@ Country-category tests must cover independent user toggles and per-category prog
 - Every pull request and push runs the `@Tag("smoke")` Playwright tests on Chromium only (app loads, Overview and its addresses, one add-flight-by-number flow). Keep that set small and stable.
 - The full Playwright suite (every test on Chromium, `cross-browser` tests on Firefox and WebKit) runs nightly (`schedule`), on manual dispatch (`full_e2e`, default on) and must be green before a release.
 - New e2e tests are not tagged `smoke` unless they are stable and cover a release-critical path.
+
+`TV-223` adds `HistoricalAirportResolverTest` (pure: dated resolution, cutover ambiguity, ICAO override, closure block with source, manifest parsing and vault-date consistency) and `HistoricalAirportLineageIntegrationTest` (PostGIS: lineage seeding, idempotent reseed, persisted historical airport and IATA read-back through `airport_iata_on`).

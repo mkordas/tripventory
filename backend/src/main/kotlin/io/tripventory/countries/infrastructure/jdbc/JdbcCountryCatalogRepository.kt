@@ -92,7 +92,8 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
 
     override fun findFlightLandings(userId: UUID, thresholdMinutes: Int): List<FlightLanding> = jdbc.query(
         """SELECT f.activity_id, f.flight_number,
-                      origin.current_iata_code AS origin_iata, airport.current_iata_code AS destination_iata,
+                      COALESCE(airport_iata_on(origin.geo_entity_id, f.scheduled_departure_local::date), '') AS origin_iata,
+                      COALESCE(airport_iata_on(airport.geo_entity_id, COALESCE(f.actual_arrival_local, f.scheduled_arrival_local)::date), '') AS destination_iata,
                       country.id AS country_id, country.canonical_name AS country_name, unit.iso_3166_1_alpha2,
                       COALESCE(f.actual_arrival_local, f.scheduled_arrival_local)::date AS arrived_on,
                       CASE WHEN nxt.origin_airport_id = airport.geo_entity_id
