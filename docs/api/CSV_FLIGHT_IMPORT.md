@@ -8,7 +8,7 @@ All endpoints require an authenticated user and are scoped to `currentUser.requi
 
 | Method | Path | Purpose | Idempotency |
 | --- | --- | --- | --- |
-| `POST` | `/api/v1/imports/flights/csv/preview` | Validate and stage up to 1,000 CSV data rows (max 5 MB). | Re-uploading the exact same CSV (`SHA-256` match for the user) while that batch is still unfinished returns it with `reused: true` (the UI says the review is being continued). Once a batch is `COMMITTED`, the same file creates a fresh batch, so rows already in the travel log are flagged `DUPLICATE` / `ALREADY_IMPORTED` (or are importable again if the flights were deleted). |
+| `POST` | `/api/v1/imports/flights/csv/preview` | Validate and stage up to 5,000 CSV data rows (max 5 MB). The layout is detected from the header row (see "Supported layouts"). | Re-uploading the exact same CSV (`SHA-256` match for the user) while that batch is still unfinished returns it with `reused: true` (the UI says the review is being continued). Once a batch is `COMMITTED`, the same file creates a fresh batch, so rows already in the travel log are flagged `DUPLICATE` / `ALREADY_IMPORTED` (or are importable again if the flights were deleted). |
 | `GET` | `/api/v1/imports/flights/csv/{batchId}` | Read a staged or committed batch preview. | Safe / read-only. Used by clients to resume an open batch across restarts. |
 | `POST` | `/api/v1/imports/flights/csv/{batchId}/review` | Apply one or more row decisions (`keep: true` -> `READY`, `keep: false` -> `SKIPPED`). | Re-sending the same decisions is idempotent. Previously reviewed rows (`reviewed = true`, state `READY` or `SKIPPED`) can be updated before commit. Rejected with `409 Conflict` if the batch is already `COMMITTED` or a target row is not reviewable. |
 | `POST` | `/api/v1/imports/flights/csv/{batchId}/reset-review` | Reset all reviewed pending rows (`READY`/`SKIPPED` with `reviewed = true`) back to `REQUIRES_REVIEW`. | Idempotent on uncommitted batches. Rejected with `409 Conflict` if the batch is already `COMMITTED`. |
@@ -40,10 +40,27 @@ Only rows that can actually be committed are ever `READY`/keepable; `REQUIRES_RE
 ## Limits and verification
 
 - Maximum file size: 5 MB (`5_000_000` characters).
-- Maximum data rows per batch: 1,000.
+- Maximum data rows per batch: 5,000 (airport lookups are cached per code and date within one preview).
 - Verified with PostGIS Testcontainers integration tests (`FlightCsvImportIntegrationTest`: source-row references, batch keep/skip, idempotent retry/reset, concurrent/repeated commit, 1,000-row batch, and CORS preflight) and shared client unit tests (`CsvImportReviewLogicTest`, `UiStringsTest`).
 
 
 ## Removing broken rows
 
 `POST .../review` with `keep: false` on an `INVALID` row moves it to `SKIPPED` and marks it `removed: true` (column `skipped_invalid`). Removed rows can never be kept and survive `reset-review`; the flight data check stops reporting them. `keep: true` on an `INVALID` row is rejected with `409`.
+
+
+## Supported layouts (`TV-252`)
+
+`CsvSchemaDetector` matches the header row (case-insensitive, BOM ignored) and the preview reports it as `sourceSchema`. An unrecognised header is rejected with `400` naming the supported layouts.
+
+| `sourceSchema` | Header columns used | Notes |
+| --- | --- | --- |
+| `NATIVE` | the nine template columns (`flight_number`, `origin_iata`, ... `scheduled_arrival_offset`) | Unchanged: exact local time + IANA zone + offset, flight number required. |
+| `MYFLIGHTRADAR24` | `Date`, `Flight number`, `From`, `To`, `Dep time`, `Arr time`, optional `Duration` | The IATA code is read from the end of `From`/`To` (`Warsaw / Chopin (WAW/EPWA)`). Times are airport-local; zones come from the airport catalogue and the arrival day is the one whose length best matches `Duration`. |
+| `OPENFLIGHTS` | `Date`, `From`, `To`, `Flight_Number` | No clock times, so every row is `DATE_ONLY`. |
+
+Codes are resolved with the dated lookup of `TV-223`, so a 1996 `HKG` row is stored against the airport that held it that day.
+
+`DATE_ONLY` rows (`timePrecision: "DATE_ONLY"`, `departureLocal`/`arrivalLocal` are plain dates) are used whenever clock times are absent, or present but unplaceable (no flight number, or an airport without a time zone; the row carries the informational issue `TIMES_NOT_USED_DATE_ONLY`). They never get a made-up time, occupy no timeline window and commit as `COMPLETED` flights with an optional flight number. A date-only row dated after tomorrow is `INVALID` (`FUTURE_FLIGHT_WITHOUT_TIME`). Their duplicate key is flight number (or none) + route + date: a repeat in the file is `DUPLICATE_IN_FILE`, a saved date-only flight is `ALREADY_IMPORTED`, and a timed flight with the same number/route/day is `AMBIGUOUS_EXISTING_FLIGHT`.
+
+Field problems of third-party rows use `INVALID_DATE`, `INVALID_ORIGIN`, `INVALID_DESTINATION`, `INVALID_FLIGHT_NUMBER`, `INVALID_DEPARTURE_TIME` and `INVALID_ARRIVAL_TIME`.
