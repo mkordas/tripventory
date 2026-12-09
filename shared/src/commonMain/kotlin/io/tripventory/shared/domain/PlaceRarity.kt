@@ -63,7 +63,14 @@ object PlaceRarity {
             extra += 1; reasons += "roadless island"
         }
         val index = (countryPoints + hubPoints + extra).coerceAtMost(RarityTier.LEGENDARY.ordinal)
-        val because = if (reasons.isEmpty()) "no visitor figure or accessibility data" else reasons.joinToString(", ")
+        val hasAccessibilityData = inputs.countryRarity != null ||
+            inputs.nearestHubKm?.let { it.isFinite() && it >= 0 } == true ||
+            inputs.elevationMeters != null || inputs.isRoadlessIsland
+        val because = when {
+            reasons.isNotEmpty() -> reasons.joinToString(", ")
+            hasAccessibilityData -> "known accessibility data does not increase rarity"
+            else -> "no visitor figure or accessibility data"
+        }
         return PlaceRarityResult(RarityTier.entries[index], PlaceRarityBasis.ACCESSIBILITY, because)
     }
 }
