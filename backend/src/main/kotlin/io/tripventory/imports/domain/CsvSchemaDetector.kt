@@ -65,6 +65,7 @@ object CsvSchemaDetector {
 /** Shared value parsing for the adapters. Every parser returns `null` for a blank cell. */
 internal object CsvFieldParsers {
     private val flightNumberPattern = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
+    private val durationPattern = Regex("(\\d+):(\\d{2})(?::(\\d{2}))?")
 
     fun flightNumber(raw: String, problems: MutableList<CsvFieldProblem>): String? {
         val value = raw.filterNot(Char::isWhitespace).uppercase().takeIf(String::isNotEmpty) ?: return null
@@ -90,9 +91,12 @@ internal object CsvFieldParsers {
 
     /** `HH:MM[:SS]`; a zero or unreadable duration is treated as unknown rather than as a problem. */
     fun duration(raw: String): Duration? {
-        val parts = raw.trim().split(':').mapNotNull { it.toLongOrNull() }
-        if (parts.size !in 2..3) return null
-        val total = Duration.ofHours(parts[0]).plusMinutes(parts[1]).plusSeconds(parts.getOrElse(2) { 0 })
+        val match = durationPattern.matchEntire(raw.trim()) ?: return null
+        val hours = match.groupValues[1].toLongOrNull() ?: return null
+        val minutes = match.groupValues[2].toLongOrNull() ?: return null
+        val seconds = match.groupValues[3].ifEmpty { "0" }.toLongOrNull() ?: return null
+        if (minutes > 59 || seconds > 59) return null
+        val total = runCatching { Duration.ofHours(hours).plusMinutes(minutes).plusSeconds(seconds) }.getOrNull() ?: return null
         return total.takeIf { !it.isZero && !it.isNegative }
     }
 }
