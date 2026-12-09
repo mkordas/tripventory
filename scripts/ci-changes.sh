@@ -19,6 +19,7 @@ while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
+    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh) ;; # tested by digest job
     *.gradle.kts|gradle/*|.github/workflows/*|scripts/*) all ;;        # build and CI plumbing
     shared/*|composeApp/src/commonMain/*) all ;;
     composeApp/src/androidMain/*|androidApp/*) jvm=true; android=true ;;
