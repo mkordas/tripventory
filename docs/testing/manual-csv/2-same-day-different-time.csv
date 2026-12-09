@@ -1,0 +1,3 @@
+flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset
+LO381,KRK,FRA,2025-06-15T18:00:00,Europe/Warsaw,+02:00,2025-06-15T19:40:00,Europe/Berlin,+02:00
+LO500,KRK,WAW,2025-09-01T08:00:00,Europe/Warsaw,+02:00,2025-09-01T09:00:00,Europe/Warsaw,+02:00

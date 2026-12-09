@@ -1,0 +1,12 @@
+flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset
+LO381,KRK,FRA,2025-06-15T10:00:00,Europe/Warsaw,+02:00,2025-06-15T11:40:00,Europe/Berlin,+02:00
+LH1357,FRA,LHR,2025-06-16T09:00:00,Europe/Berlin,+02:00,2025-06-16T09:45:00,Europe/London,+01:00
+BA117,LHR,JFK,2025-06-20T10:00:00,Europe/London,+01:00,2025-06-20T12:30:00,America/New_York,-04:00
+LO381,KRK,FRA,2025-06-15T10:00:00,Europe/Warsaw,+02:00,2025-06-15T11:40:00,Europe/Berlin,+02:00
+LO282,WAW,KRK,2025-06-15T10:30:00,Europe/Warsaw,+02:00,2025-06-15T11:30:00,Europe/Warsaw,+02:00
+LO999,KRK,ZZZ,2025-07-01T08:00:00,Europe/Warsaw,+02:00,2025-07-01T09:30:00,Europe/Warsaw,+02:00
+LO100,KRK,WAW,2025-13-45T99:00:00,Europe/Warsaw,+02:00,2025-07-02T09:30:00,Europe/Warsaw,+02:00
+LO200,KRK,WAW,2025-07-03T12:00:00,Europe/Warsaw,+02:00,2025-07-03T11:00:00,Europe/Warsaw,+02:00
+LO017,KRK,JFK,2025-07-10T09:00:00,Europe/Warsaw,+02:00,2025-07-10T10:00:00,America/New_York,-04:00
+LO385,KRK,FRA,2025-08-01T10:00:00,UTC,+00:00,2025-08-01T11:40:00,UTC,+00:00
+LO383,KRK,FRA,2027-03-10T07:00:00,Europe/Warsaw,+01:00,2027-03-10T08:40:00,Europe/Berlin,+01:00
