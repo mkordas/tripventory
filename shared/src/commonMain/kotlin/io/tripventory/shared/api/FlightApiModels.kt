@@ -767,10 +767,11 @@ data class OverviewFlightHighlightDto(val originIata: String, val destinationIat
 @Serializable
 data class OverviewTopDto(val label: String, val count: Int)
 
-/** Figures under the Overview map; [year] null means all time. */
+/** Figures under the Overview map; [year] null means all time, [through] set means cumulative up to that year (Era scrubber). */
 @Serializable
 data class OverviewStatsDto(
     val year: Int? = null,
+    val through: Int? = null,
     val availableYears: List<Int> = emptyList(),
     val visitedCountries: Int = 0,
     val totalCountries: Int = 0,

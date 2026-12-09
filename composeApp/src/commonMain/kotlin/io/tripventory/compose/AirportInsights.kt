@@ -37,10 +37,12 @@ internal fun rememberFlightRouteMap(
     outbox: OfflineOutbox,
     refreshKey: Any? = null,
     /** Draws only the flights that departed in this calendar year; null draws every year. */
-    year: Int? = null
+    year: Int? = null,
+    /** Draws only the flights that departed in this year or earlier (Overview Era scrubber); null draws every year. */
+    throughYear: Int? = null
 ): FlightRouteMap? {
     var routeMap by remember { mutableStateOf<FlightRouteMap?>(null) }
-    LaunchedEffect(catalogue, readCache, outbox, refreshKey, year) {
+    LaunchedEffect(catalogue, readCache, outbox, refreshKey, year, throughYear) {
         // One entry per IATA code; an active airport wins over a closed one that used the same code.
         val byIata = catalogue.all()
             .filter { it.iataCode.isNotBlank() }
@@ -66,7 +68,7 @@ internal fun rememberFlightRouteMap(
         val queued = outbox.pending().filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
             .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
             .map { f: ManualFlightDto -> FlightRouteInput(f.status, f.originIata, f.destinationIata, null, FlightYear.ofLocal(f.departure.localDateTime)) }
-        routeMap = FlightRouteMapBuilder.build(synced + dateOnly + queued, labelOf = { labels[it] }, year = year) { coordinates[it] }
+        routeMap = FlightRouteMapBuilder.build(synced + dateOnly + queued, labelOf = { labels[it] }, year = year, throughYear = throughYear) { coordinates[it] }
     }
     return routeMap
 }

@@ -381,7 +381,8 @@ fun App(
                             onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             refreshKey = state.savedFlights.size + pendingMutations.size,
                             countryPrefsVersion = countryPrefsVersion,
-                            onCountryPreferencesChanged = { countryPrefsVersion++ }
+                            onCountryPreferencesChanged = { countryPrefsVersion++ },
+                            logbook = activeLogbookApi
                         )
                     }
                     item {

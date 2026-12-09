@@ -47,8 +47,8 @@ interface TravelDataApi {
     /** Why each visited country counts across flights, road trips and visits; empty when unavailable. */
     suspend fun countryReasons(): List<CountryReasonsDto> = emptyList()
     suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto
-    /** Overview strip figures for all time (`year` null) or one calendar year. */
-    suspend fun overviewStats(year: Int?, timeZoneId: String?): OverviewStatsDto? = null
+    /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
+    suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
     suspend fun getFlightCsvPreview(batchId: String): CsvImportPreviewDto
@@ -92,10 +92,11 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/countries/flight-reasons") { auth(token) }.body()
     }
 
-    override suspend fun overviewStats(year: Int?, timeZoneId: String?): OverviewStatsDto? = call { token ->
+    override suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int?): OverviewStatsDto? = call { token ->
         http.get("$baseUrl/api/v1/dashboard/overview-stats") {
             auth(token)
             year?.let { parameter("year", it) }
+            through?.let { parameter("through", it) }
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
         }.body<OverviewStatsDto>()
     }

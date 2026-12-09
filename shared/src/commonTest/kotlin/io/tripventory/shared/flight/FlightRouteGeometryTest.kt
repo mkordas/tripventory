@@ -134,6 +134,22 @@ class FlightRouteGeometryTest {
     }
 
     @Test
+    fun throughAYearKeepsEveryDatedFlightUpToItCumulatively() {
+        val coords = mapOf("KRK" to krk, "FRA" to fra, "LAX" to lax)
+        val flights = listOf(
+            FlightRouteInput("COMPLETED", "KRK", "FRA", departureYear = 2024),
+            FlightRouteInput("COMPLETED", "FRA", "LAX", departureYear = 2025),
+            FlightRouteInput("COMPLETED", "LAX", "KRK", departureYear = null)
+        )
+        fun pairs(through: Int) = FlightRouteMapBuilder.build(flights, throughYear = through) { coords[it] }.routes.map { setOf(it.originIata, it.destinationIata) }.toSet()
+        assertEquals(emptySet(), pairs(2023))
+        assertEquals(setOf(setOf("KRK", "FRA")), pairs(2024))
+        // 2025 keeps 2024's route too; the undated flight belongs to all time only.
+        assertEquals(setOf(setOf("KRK", "FRA"), setOf("FRA", "LAX")), pairs(2025))
+        assertEquals(setOf(setOf("KRK", "FRA"), setOf("FRA", "LAX")), pairs(2099))
+    }
+
+    @Test
     fun theYearOfAFlightIsTheYearOfItsLocalDeparture() {
         assertEquals(2027, FlightYear.ofLocal("2027-06-15T06:35"))
         assertEquals(2025, FlightYear.ofLocal("2025-12-31T23:59"))
