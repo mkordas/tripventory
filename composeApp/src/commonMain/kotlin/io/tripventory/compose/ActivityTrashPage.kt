@@ -39,13 +39,12 @@ internal fun ActivityTrashPage(
     var items by remember { mutableStateOf<List<TrashedActivityDto>?>(null) }
     var loadFailed by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
-    var restoring by remember { mutableStateOf<String?>(null) }
+    var restoring by remember { mutableStateOf(setOf<String>()) }
 
     suspend fun load() {
-        loadFailed = false
         runCatching { api.listTrash() }
-            .onSuccess { items = it }
-            .onFailure { loadFailed = true }
+            .onSuccess { items = it; loadFailed = false }
+            .onFailure { if (items == null) loadFailed = true }
     }
     LaunchedEffect(api) { load() }
 
@@ -59,14 +58,14 @@ internal fun ActivityTrashPage(
         when {
             loadFailed -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(strings.text(UiTextTrash.LOAD_FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("trash-load-failed"))
-                TextButton(onClick = { scope.launch { load() } }) { Text(strings.text(UiTextTrash.RETRY)) }
+                TextButton(onClick = { scope.launch { loadFailed = false; load() } }) { Text(strings.text(UiTextTrash.RETRY)) }
             }
             list == null -> Text(strings.text(UiTextTrash.LOADING))
             list.isEmpty() -> Text(strings.text(UiTextTrash.EMPTY), modifier = Modifier.testTag("trash-empty"))
             else -> list.forEach { item ->
-                TrashRow(item, strings, busy = restoring == item.activityId) {
+                TrashRow(item, strings, busy = restoring.isNotEmpty()) {
                     scope.launch {
-                        restoring = item.activityId
+                        restoring = restoring + item.activityId
                         runCatching { api.restoreActivity(item.activityId) }
                             .onSuccess { notice = strings.text(UiTextTrash.RESTORED); onRestored(); load() }
                             .onFailure { error ->
@@ -74,7 +73,7 @@ internal fun ActivityTrashPage(
                                     ?: if (ActivityTrashLogic.isExpired(error)) strings.text(UiTextTrash.RESTORE_EXPIRED).also { scope.launch { load() } }
                                     else strings.text(UiTextTrash.RESTORE_FAILED)
                             }
-                        restoring = null
+                        restoring = restoring - item.activityId
                     }
                 }
             }
