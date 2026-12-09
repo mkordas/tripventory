@@ -207,9 +207,9 @@ private fun VisitHistoryCard(
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<VisitTimelineEntryDto?>(null) }
-    var justDeleted by remember { mutableStateOf<VisitTimelineEntryDto?>(null) }
+    var justDeleted by remember { mutableStateOf(emptyList<VisitTimelineEntryDto>()) }
     LaunchedEffect(strings.language.code) { message = null }
-    LaunchedEffect(justDeleted) { if (justDeleted != null) { delay(8_000); justDeleted = null } }
+    LaunchedEffect(justDeleted) { if (justDeleted.isNotEmpty()) { delay(8_000); justDeleted = emptyList() } }
 
     suspend fun refreshTimeline() {
         runCatching { api.listVisitTimeline() }.onSuccess {
@@ -308,12 +308,12 @@ private fun VisitHistoryCard(
             ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
             Text(strings.text(UiText.VISITS_COUNT, timeline.count { it.eventType == "VISIT" }), fontWeight = FontWeight.SemiBold)
-            justDeleted?.let { gone ->
+            justDeleted.forEach { gone ->
                 VisitUndoRow(strings, gone.placeName) {
                     scope.launch {
                         runCatching { api.restoreActivity(gone.activityId) }
-                            .onSuccess { justDeleted = null; message = strings.text(UiTextVisitEdit.RESTORED); refreshTimeline() }
-                            .onFailure { justDeleted = null; message = strings.text(UiTextVisitEdit.RESTORE_FAILED) }
+                            .onSuccess { justDeleted = justDeleted - gone; message = strings.text(UiTextVisitEdit.RESTORED); refreshTimeline() }
+                            .onFailure { justDeleted = justDeleted - gone; message = strings.text(UiTextVisitEdit.RESTORE_FAILED) }
                     }
                 }
             }
@@ -355,7 +355,7 @@ private fun VisitHistoryCard(
                         onClick = {
                             scope.launch {
                                 runCatching { api.deleteVisit(episodeId) }
-                                    .onSuccess { justDeleted = entry; message = null; refreshTimeline() }
+                                    .onSuccess { justDeleted = justDeleted + entry; message = null; refreshTimeline() }
                                     .onFailure { message = strings.text(UiTextVisitEdit.DELETE_FAILED) }
                             }
                         },

@@ -119,6 +119,9 @@ internal fun VisitEditSheet(
                     TextButton(onClick = { country = place; countryQuery = place.name; countryResults = emptyList() }) { Text(place.name) }
                 }
                 country?.let { Text(strings.text(UiText.SELECTED, it.name), color = MaterialTheme.colorScheme.primary) }
+                if (episode == null && error != null) {
+                    OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.testTag("visit-edit-retry")) { Text(strings.text(UiTextVisitEdit.RELOAD)) }
+                }
                 if (stale) {
                     Text(strings.text(UiTextVisitEdit.STALE), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("visit-edit-stale"))
                     OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.testTag("visit-edit-reload")) { Text(strings.text(UiTextVisitEdit.RELOAD)) }
