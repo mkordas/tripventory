@@ -7,10 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -48,7 +45,7 @@ internal fun AppDestination.route(): AppRoute = when (this) {
 internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Overview -> AppDestination.OVERVIEW
     AppRoute.Flights, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
-    AppRoute.RoadTrips -> AppDestination.ROAD_TRIPS
+    AppRoute.RoadTrips, is AppRoute.RoadTripDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Places -> AppDestination.PLACES
 }
 
@@ -56,9 +53,9 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
 @Composable
 internal fun AppDestinationIcon(destination: AppDestination) {
     when (destination) {
-        AppDestination.OVERVIEW -> androidx.compose.material3.Icon(Icons.Filled.Dashboard, contentDescription = null)
-        AppDestination.FLIGHTS -> androidx.compose.material3.Icon(Icons.Filled.Flight, contentDescription = null)
-        AppDestination.ROAD_TRIPS -> androidx.compose.material3.Icon(Icons.Filled.Route, contentDescription = null)
+        AppDestination.OVERVIEW -> androidx.compose.material3.Icon(TripventoryIcons.Dashboard, contentDescription = null)
+        AppDestination.FLIGHTS -> androidx.compose.material3.Icon(TripventoryIcons.Flight, contentDescription = null)
+        AppDestination.ROAD_TRIPS -> androidx.compose.material3.Icon(TripventoryIcons.Route, contentDescription = null)
         AppDestination.PLACES -> androidx.compose.material3.Icon(Icons.Filled.Place, contentDescription = null)
     }
 }

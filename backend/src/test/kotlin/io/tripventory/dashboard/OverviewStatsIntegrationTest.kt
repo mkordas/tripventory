@@ -60,6 +60,13 @@ class OverviewStatsIntegrationTest {
         assertEquals(3, all.airports)
         assertEquals(2, all.airlines)
         assertTrue(all.distanceKm > 1000.0)
+        assertEquals(12, all.monthly.size)
+        assertEquals(all.flights, all.monthly.sumOf { it.flights })
+        assertEquals(12, stats.stats(userId, "UTC", 2020, "en").monthly.size)
+        assertTrue(all.longestFlight != null && all.topAirport != null && all.topRoute != null)
+        // Countries come rarest first: estimates never decrease along the list, unknown ones last.
+        val visitors = all.countries.map { it.annualVisitors ?: Long.MAX_VALUE }
+        assertEquals(visitors.sorted(), visitors)
         assertTrue(all.minutesInAir > 0)
         assertTrue(all.worldPercent > 0.0 && all.totalCountries > 100)
 

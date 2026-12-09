@@ -20,6 +20,12 @@ class RoadTripRulesTest {
     }
 
     @Test
+    fun `a trip may know only its start date or only its end date`() {
+        assertDoesNotThrow { RoadTripRules.validateHistorical(null, LocalDate.parse("2026-01-02"), null, listOf(UUID.randomUUID()), null) }
+        assertDoesNotThrow { RoadTripRules.validateHistorical(null, null, LocalDate.parse("2026-01-02"), listOf(UUID.randomUUID()), null) }
+    }
+
+    @Test
     fun `historical trip requires at least one city and valid date order`() {
         assertThrows(IllegalArgumentException::class.java) {
             RoadTripRules.validateHistorical("Empty", LocalDate.parse("2026-01-10"), LocalDate.parse("2026-01-01"), listOf(UUID.randomUUID()), null)
@@ -64,4 +70,21 @@ class RoadTripRulesTest {
         latitude = 49.0 + sequence / 1000.0, longitude = 19.0 + sequence / 1000.0,
         accuracyMeters = 8.0, speedMetersPerSecond = 12.0, headingDegrees = 180.0
     )
+
+    @Test
+    fun `country codes become flag emoji and anything else is ignored`() {
+        assertEquals("\uD83C\uDDEB\uD83C\uDDF7", flagEmoji("fr"))
+        assertEquals("\uD83C\uDDE9\uD83C\uDDEA", flagEmoji(" DE "))
+        assertEquals(null, flagEmoji("FRA"))
+        assertEquals(null, flagEmoji("1A"))
+        assertEquals(null, flagEmoji(null))
+    }
+
+    @Test
+    fun `a territory without an iso code gets an asset flag token`() {
+        assertEquals("\uD83C\uDDEB\uD83C\uDDF7", flagToken("FR"))
+        assertEquals("asset:TRANSNISTRIA", flagToken("TRANSNISTRIA"))
+        assertEquals(null, flagToken(null))
+        assertEquals(null, flagToken(" "))
+    }
 }

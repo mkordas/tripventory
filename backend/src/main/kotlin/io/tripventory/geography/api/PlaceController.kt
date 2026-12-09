@@ -25,7 +25,18 @@ class PlaceController(private val jdbc: JdbcTemplate) {
         }
         val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
         return jdbc.query(
-            """SELECT e.id, e.entity_type,
+            """SELECT found.*,
+                      (found.entity_type = 'CITY'
+                       AND NOT EXISTS (SELECT 1 FROM geo_entity_external_id own WHERE own.geo_entity_id = found.id AND own.source_code = 'GEONAMES')
+                       AND EXISTS (SELECT 1
+                                     FROM geo_entity_relationship own_rel
+                                     JOIN geo_entity_relationship twin_rel ON twin_rel.parent_geo_entity_id = own_rel.parent_geo_entity_id
+                                                                          AND twin_rel.relationship_type = own_rel.relationship_type
+                                     JOIN geo_entity twin ON twin.id = twin_rel.child_geo_entity_id
+                                     JOIN geo_entity_external_id twin_id ON twin_id.geo_entity_id = twin.id AND twin_id.source_code = 'GEONAMES'
+                                    WHERE own_rel.child_geo_entity_id = found.id AND twin.entity_type = 'CITY' AND twin.id <> found.id
+                                      AND lower(twin.canonical_name) = lower(found.display_name))) AS shadowed
+                 FROM (SELECT e.id, e.entity_type,
                       COALESCE(
                         (SELECT n.name FROM geo_entity_name n
                           WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
@@ -33,7 +44,7 @@ class PlaceController(private val jdbc: JdbcTemplate) {
                                    n.is_preferred_name DESC, n.name_type, n.name
                           LIMIT 1), e.canonical_name) AS display_name,
                       e.lifecycle_status,
-                      ST_X(g.geom) AS longitude, ST_Y(g.geom) AS latitude,
+                      ST_X(ST_PointOnSurface(g.geom)) AS longitude, ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
                       (SELECT string_agg(country_label, ', ' ORDER BY country_label)
                          FROM (
                            SELECT DISTINCT COALESCE(
@@ -56,18 +67,20 @@ class PlaceController(private val jdbc: JdbcTemplate) {
                   AND (CAST(? AS TEXT) IS NULL OR e.entity_type = CAST(? AS TEXT))
                   AND (e.canonical_name ILIKE ? OR EXISTS (
                       SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND n.name ILIKE ?))
-                ORDER BY CASE WHEN lower(e.canonical_name) = lower(?) THEN 0 ELSE 1 END,
+                ORDER BY CASE WHEN lower(e.canonical_name) = lower(?) THEN 0
+                              WHEN e.canonical_name ILIKE ? OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND n.name ILIKE ?) THEN 1
+                              ELSE 2 END,
                          COALESCE(city.population, 0) DESC, display_name
-                LIMIT ?""".trimIndent(),
-            { rs, _ -> PlaceResponse(
+                LIMIT ?) found""".trimIndent(),
+            { rs, _ -> if (rs.getBoolean("shadowed")) null else PlaceResponse(
                 rs.getObject("id", UUID::class.java), rs.getString("entity_type"), rs.getString("display_name"),
                 rs.getString("lifecycle_status"), rs.getObject("latitude", java.lang.Double::class.java)?.toDouble(),
                 rs.getObject("longitude", java.lang.Double::class.java)?.toDouble(), rs.getString("country_name")
             ) },
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,
-            normalizedType, normalizedType, "%$query%", "%$query%", query.trim(), limit
-        )
+            normalizedType, normalizedType, "%$query%", "%$query%", query.trim(), "${query.trim()}%", "${query.trim()}%", limit * 3
+        ).filterNotNull().take(limit)
     }
 }
 

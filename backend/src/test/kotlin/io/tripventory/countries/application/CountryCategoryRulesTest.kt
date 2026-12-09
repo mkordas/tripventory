@@ -39,6 +39,11 @@ class CountryCategoryRulesTest {
     }
 
     @Test
+    fun `Antarctica is an ISO territory and a special area`() {
+        assertEquals(listOf("ISO_3166_1_ENTITY", "SPECIAL_AREA"), CountryCategoryRules.categoryCodes("AQ").filter { it == "ISO_3166_1_ENTITY" || it == "SPECIAL_AREA" })
+    }
+
+    @Test
     fun `GeoNames Kosovo pseudo-code is not mislabelled as ISO`() {
         val codes = CountryCategoryRules.categoryCodes("XK")
         assertFalse("ISO_3166_1_ENTITY" in codes)

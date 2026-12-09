@@ -63,7 +63,7 @@ class LocalDemoDataTest {
     fun visitsPointAtKnownPlaces() {
         val cities = places.map { it.city }.toSet() + setOf("Kraków")
         LocalDemoData.visits().forEach { v ->
-            if (v.kind == 'K') assertTrue(v.key in cities, v.key) else assertEquals(2, v.key.length)
+            if (v.kind == 'K') assertTrue(v.key in cities, v.key) else assertTrue(Regex("[A-Z][A-Z_]+").matches(v.key), v.key)
         }
     }
 }

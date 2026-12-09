@@ -33,10 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Flight
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Route
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
@@ -236,11 +232,11 @@ fun App(
     LaunchedEffect(controller) { controller.start() }
     val state by controller.state.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
-    val flightStatsState by controller.flightStats.collectAsState()
     val pendingMutations by controller.pendingMutations.collectAsState()
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
     var flightFilter by remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
+    var roadTripToEdit by remember { mutableStateOf<String?>(null) }
     val selectedDestination = route.destination()
     fun navigate(target: AppRoute) {
         route = target
@@ -364,20 +360,20 @@ fun App(
                             accountNamespace = accountNamespace, year = selectedRecapYear,
                             onYearSelected = controller::selectRecapYear,
                             onOpenSettings = { showOptionsDialog = true },
-                            refreshKey = state.savedFlights.size + pendingMutations.size
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                            onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
+                            refreshKey = state.savedFlights.size + pendingMutations.size,
+                            countryPrefsVersion = countryPrefsVersion,
+                            onCountryPreferencesChanged = { countryPrefsVersion++ }
                         )
                     }
                     item {
                         DashboardOverviewPanel(
                             dashboardState = dashboardState,
-                            flightStatsState = flightStatsState,
-                            selectedRecapYear = selectedRecapYear,
                             strings = strings,
                             onRetryDashboard = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
-                            onSelectRecapYear = {},
                             onOpenPlaces = { navigateTo(AppDestination.PLACES) },
-                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                            onOpenTransport = { navigateTo(AppDestination.ROAD_TRIPS) }
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) }
                         )
                     }
                     item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }
@@ -526,8 +522,22 @@ fun App(
                 item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace) }
                 }
-                if (selectedDestination == AppDestination.ROAD_TRIPS) {
-                    item { RoadTripPanel(activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace) { controller.performOfflineSync() } }
+                (route as? AppRoute.RoadTripDetail)?.let { detail ->
+                    item {
+                        RoadTripDetailPage(
+                            activeRoadTripApi, detail.tripId, accountNamespace, strings,
+                            onBack = { navigate(AppRoute.RoadTrips) },
+                            onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) }
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail) {
+                    item {
+                        RoadTripPanel(
+                            activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
+                            onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null }
+                        ) { controller.performOfflineSync() }
+                    }
                 }
                 if (selectedDestination == AppDestination.PLACES) {
                     item {
