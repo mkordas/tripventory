@@ -6,7 +6,7 @@ Generated, never hand-typed, by `scripts/generate-unesco-manifest.py` (Python st
 
 | File | Content |
 |---|---|
-| `unesco-sites.tsv` | One row per inscribed property: `unesco_ref`, `wikidata_id`, `latitude`, `longitude`, `country_codes` (ISO alpha-3, `\|` separated; several = transboundary), `city_geonames_id`, `component_count`, `in_danger`. |
+| `unesco-sites.tsv` | One row per inscribed property: `unesco_ref`, `wikidata_id`, `latitude`, `longitude`, `country_codes` (ISO alpha-3, `\|` separated; several = transboundary), `city_geonames_id`, `component_count`. |
 | `unesco-components.tsv` | One row per serial component point (`COMPONENT_POINT`): `unesco_ref`, `component_ref` (`<ref>-<nnn>`), `latitude`, `longitude`. |
 | `unesco-i18n/{en,pl,de,es,fr,it,pt}.properties` | `unesco.<ref>.name=` localized labels (Wikidata label, English fallback; rare properties may lack a label). |
 

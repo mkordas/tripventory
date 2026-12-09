@@ -19,8 +19,9 @@ class UnescoManifestTest {
     fun theManifestListsAboutTwelveHundredUniqueProperties() {
         assertTrue(sites.size in 1_100..1_300, "unexpected property count ${sites.size}")
         assertEquals(sites.size, sites.map { it[0] }.toSet().size)
-        assertTrue(siteRows.first() == listOf("unesco_ref", "wikidata_id", "latitude", "longitude", "country_codes", "city_geonames_id", "component_count", "in_danger"))
-        assertTrue(sites.all { it.size == 8 })
+        assertTrue(siteRows.first() == listOf("unesco_ref", "wikidata_id", "latitude", "longitude", "country_codes", "city_geonames_id", "component_count"))
+        assertTrue(sites.all { it.size == 7 })
+        assertTrue(sites.all { Regex("Q[0-9]+").matches(it[1]) }, "wikidata_id must be a bare Q-id")
     }
 
     @Test
