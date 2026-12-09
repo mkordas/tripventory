@@ -2,6 +2,16 @@
 
 The manifest is generated from UNESCO DataHub dataset **whc001 (World Heritage List)**. The source publisher is UNESCO, and the dataset is licensed **CC BY-SA 4.0**. UNESCO remains the authority for membership and official property identifiers.
 
+## Current snapshot (2026-12-09)
+
+- **1,273 official properties**, exactly matching the DataHub API \`total_count\`.
+- **6,472 component points**, including existing Wikidata component points only where the official source has no usable component list.
+- **51 transboundary properties**.
+- **Zero missing representative coordinates** in this snapshot.
+- **One blank country attribution**: UNESCO ID \`148\`, *Old City of Jerusalem and its Walls*. The UNESCO World Heritage Centre describes it as “Jerusalem (Site proposed by Jordan)” and explicitly disclaims any opinion on legal status. Since the DataHub record has no usable ISO country code, Tripventory leaves \`country_codes\` blank rather than making a sovereignty inference.
+- **100 properties have no Wikidata Q-ID enrichment**. This does not affect their inclusion or official identity.
+- All seven locale files contain exactly 1,273 non-empty keys. Existing translations are retained where available; missing names fall back to English.
+
 ## Files
 
 | File | Content |
@@ -14,7 +24,7 @@ The manifest is generated from UNESCO DataHub dataset **whc001 (World Heritage L
 ## Source and enrichment rules
 
 - The generator paginates the public UNESCO DataHub Records API and fails if pagination does not retrieve every record in the API's reported \`total_count\`.
-- UNESCO \`id_no\` is the canonical site key. The catalogue no longer depends on a Wikidata \`P757\` mapping to include a property.
+- UNESCO \`id_no\` is the canonical site key. The catalogue does not depend on a Wikidata \`P757\` mapping to include a property.
 - \`wikidata_id\` is optional enrichment. A blank value means no matching Wikidata record was present in the previous mapping; it never removes the official UNESCO property.
 - Country codes come first from DataHub \`iso_codes\`. If that field is empty, the generator may use the matching \`stati_iso\` country values from Unesco.cc's CC BY-SA 4.0 mirror; existing validated Tripventory ISO codes are the final fallback. Two-letter ISO codes are converted to Tripventory's alpha-3 territory codes. Unknown codes are never guessed.
 - Representative coordinates come first from DataHub's \`geo_point_2d\` or supplied GeoJSON locator. The matching Unesco.cc coordinate is a fallback only. A point is a locator, not a property boundary.
@@ -35,8 +45,9 @@ python3 -I scripts/generate-unesco-manifest.py --cache-dir /tmp/unesco-cache
 The generated files are deterministic for the same source responses. The generator uses Python standard library only. Keep the UNESCO attribution and CC BY-SA 4.0 notice with this catalogue and with any adapted redistribution. Wikidata enrichment is CC0; Unesco.cc fallback fields are CC BY-SA 4.0.
 
 Sources:
-- UNESCO DataHub: https://data.unesco.org/explore/assets/whc001/
-- UNESCO World Heritage Centre: https://whc.unesco.org/en/list/
+- UNESCO DataHub dataset and API: https://data.unesco.org/explore/assets/whc001/
+- UNESCO World Heritage Centre master list: https://whc.unesco.org/en/list/
+- UNESCO record 148 and its nomination note: https://whc.unesco.org/en/list/148/
 - Unesco.cc mirror used only for fallback fields: https://www.unesco.cc/en/world-heritage-observatory.htm
 
 The importer into \`geo_entity\` / \`place_detail\` and the Explore UI remain follow-up work.
