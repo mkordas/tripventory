@@ -1,12 +1,12 @@
 # TV-233 coordinate provenance audit
 
 **Audit date:** 2026-12-09  
-**Audited revision:** `5d91fc1d758cddd494799946d33ed7ad42bfc703`  
+**Audited revision:** PR branch after the source-match follow-up (see current PR head).  
 **Result:** **PROVENANCE NOT VERIFIED**. The coordinates are syntactically valid and internally consistent, but their original sources cannot be reconstructed from the repository.
 
 ## Scope and reproducible checks
 
-The five generated TSVs contain 300 rows and 297 distinct slugs:
+The five generated TSVs contain 300 rows and 297 distinct slugs. Of these, one record (`denali`) is now `SOURCE_MATCHED` against a specific authority record; zero have received final human `VERIFIED` sign-off and 296 remain `UNVERIFIED`:
 
 | Set | Rows |
 |---|---:|
@@ -41,15 +41,27 @@ There is no single best global source for this catalogue. Select a source by fea
 
 **Recommended policy:** prefer official source data for the final coordinate where available; use Wikidata and GeoNames to find candidate records and cross-check names; use OSM geometry only where its licence is acceptable and where it provides the required feature semantics. Record the licence per source record, not as one global licence for the whole catalogue. If a source has no usable licence or the rights are unclear, do not import its coordinate into the distributed dataset until resolved.
 
+## First source match: Denali summit
+
+The catalogue entry `denali` is `63.0692, -151.0070`. It matches **USGS GNIS Feature ID 1414314**:
+
+- The GNIS record publishes the summit high-point coordinate `63.0692281, -151.0069913`. Rounded to the catalogue's four decimal places, this is exactly `63.0692, -151.0070`. The unrounded source point is approximately **3.16 m** from the catalogue point.
+- USGS states that primary coordinates for features classified as summit, ridge and range are recorded at the highest point, and that GNIS geographic coordinates use NAD83. [GNIS coordinate semantics and datum](https://www.usgs.gov/us-board-on-geographic-names/what-geographic-names-information-system-gnis).
+- The source record identifies feature ID 1414314 and currently displays the name **Mount McKinley**; it also records **Denali** as a prior official designation. The catalogue's English label remains Denali pending a separate product naming decision. [USGS GNIS feature 1414314](https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1414314).
+- Source CRS is recorded as EPSG:4269 (NAD83). The sidecar records EPSG:1188, “NAD83 to WGS 84 (1)”, as the stated operation, with 4 m published accuracy. The point comparison tolerance is 10 m to account for the operation accuracy and four-decimal catalogue rounding. [EPSG:1188 transformation](https://epsg.io/1188).
+- USGS says data downloaded from The National Map is public domain and requests an agency acknowledgement. The sidecar stores that attribution and the licensing reference. [USGS National Map terms](https://www.usgs.gov/science/faqs/information-systems).
+
+This record is deliberately marked `SOURCE_MATCHED`, **not** `VERIFIED`: the coordinate has a matching official source and point role, but the current GNIS naming discrepancy still needs a product-owner decision and final reviewer sign-off. It demonstrates the audit pipeline without overstating what has been approved.
+
 ## Required provenance model before claiming verification
 
-Keep provenance in the sidecar keyed by stable slug (so app-facing TSV columns need not change immediately). The validator expects each VERIFIED record to contain:
+Keep provenance in the sidecar keyed by stable slug (so app-facing TSV columns need not change immediately). The validator requires each `SOURCE_MATCHED` and `VERIFIED` record to contain:
 
 - source `system`, `featureId`, HTTPS `url`, `crs`, `retrievedAt`, and `derivation`;
 - `license` with `name`, HTTPS `url`, `attribution`, and an explicit `shareAlike` boolean;
 - `pointRole` (for example `SUMMIT`, `ENTRANCE`, `VIEWPOINT`, `FEATURE_POINT`, or `REPRESENTATIVE_POINT`);
-- source coordinates and `precisionMeters` only when the source provides them (never infer accuracy from decimal places);
-- `verifiedAt`, `reviewedBy`, and a review note explaining the comparison and any editorial choice.
+- source coordinates and a positive `matchToleranceMeters`; the validator calculates the great-circle separation and rejects a point outside that tolerance. `precisionMeters` is optional and must be sourced, never inferred from decimal places;
+- `matchedAt`, `matchedBy`, and a review note for `SOURCE_MATCHED`; `verifiedAt` and `reviewedBy` are required for `VERIFIED`.
 
 For area features, record the source polygon/feature ID and derivation method (for example `POINT_ON_SURFACE` or `OFFICIAL_VISITOR_POINT`). Do not use a raw polygon centroid if it falls outside the feature. Retain the source licence and attribution separately for each record; do not assume all catalogue data shares one licence.
 
@@ -71,9 +83,9 @@ Before marking the coordinates verified:
 
 The follow-up implementation adds:
 
-- `scripts/data/coordinate-provenance.json`: one review record for each of the 297 canonical slugs, snapshotting the exact TSV latitude/longitude strings and World Set memberships. All 297 are explicitly marked `UNVERIFIED`; no source IDs or URLs have been fabricated.
-- `scripts/validate-coordinate-provenance.py`: a standard-library-only validator that checks exact slug coverage, stale coordinate snapshots, set memberships, numeric latitude/longitude range values, allowed verification states, and required fields for any future `VERIFIED` record. It does not make network calls.
+- `scripts/data/coordinate-provenance.json`: one review record for each of the 297 canonical slugs, snapshotting the exact TSV latitude/longitude strings and World Set memberships. All 297 have explicit states: one `SOURCE_MATCHED` (Denali), zero `VERIFIED`, and 296 `UNVERIFIED`. Only the Denali record carries an external source ID/URL; no other provenance has been fabricated.
+- `scripts/validate-coordinate-provenance.py`: a standard-library-only validator that checks exact slug coverage, stale coordinate snapshots, set memberships, numeric latitude/longitude range values, allowed verification states, required source/licence/CRS metadata, and the measured distance between each source coordinate and catalogue point. It distinguishes `SOURCE_MATCHED` from final `VERIFIED` sign-off. It does not make network calls.
 - `python3 scripts/validate-coordinate-provenance.py --require-verified`: strict release gate; intentionally fails while any record remains unverified.
-- CI invokes the default structural validator and six standard-library unit tests in the JVM verification job. This prevents new or changed catalogue coordinates from silently losing their review record, without falsely claiming the current records have authoritative provenance.
+- CI invokes the default validator and nine standard-library unit tests in the JVM verification job. This prevents new or changed catalogue coordinates from silently losing their review record, without falsely claiming the current records have authoritative provenance.
 
-The PostGIS sync writes points using SRID 4326 (`ST_SetSRID(ST_Point(longitude, latitude), 4326)`). The sidecar's `targetCrs` records this storage target only; the original source CRS/datum remains unknown until each source is documented. The validator now also requires per-record licence identity, a licence URL, attribution text, and an explicit share-alike flag before a record may be marked VERIFIED.
+The PostGIS sync writes points using SRID 4326 (`ST_SetSRID(ST_Point(longitude, latitude), 4326)`). The sidecar's `targetCrs` records this storage target. Source CRS/datum is retained per matched record. The validator requires per-record licence identity, a licence URL, attribution text, and an explicit share-alike flag for both source-matched and verified records. `--require-verified` fails while any record is unverified or only source-matched.
