@@ -30,6 +30,7 @@ ALLOWED_DERIVATIONS = {
     "MANUAL_REVIEWED_ADJUSTMENT",
 }
 ALLOWED_CANDIDATE_STATUSES = {"SEMANTIC_REVIEW_REQUIRED", "OUTSIDE_TOLERANCE", "NAME_CONFLICT"}
+ALLOWED_ELEVATION_SEMANTICS = {"POINT_ELEVATION", "FEATURE_MINIMUM", "FEATURE_MAXIMUM", "FEATURE_RANGE", "FEATURE_MINIMUM_CANDIDATE", "UNREVIEWED"}
 
 
 def fail(errors: list[str], message: str) -> None:
@@ -65,15 +66,16 @@ def distance_meters(first: dict[str, object], second: dict[str, object]) -> floa
     return 6_371_008.8 * 2 * math.asin(min(1.0, math.sqrt(haversine)))
 
 
-def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dict[str, set[str]]]:
+def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dict[str, set[str]], dict[str, str | None]]:
     try:
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         fail(errors, f"Cannot read catalogue manifest: {exc}")
-        return {}, {}
+        return {}, {}, {}
 
     records: dict[str, dict[str, object]] = {}
     memberships: dict[str, set[str]] = {}
+    elevations: dict[str, str | None] = {}
     for item in manifest.get("sets", []):
         collection_code = item.get("code")
         relative = PurePosixPath(str(item.get("file", "")))
@@ -84,7 +86,7 @@ def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dic
         try:
             with path.open(encoding="utf-8", newline="") as stream:
                 reader = csv.DictReader(stream, delimiter="\t")
-                required = {"slug", "latitude", "longitude"}
+                required = {"slug", "latitude", "longitude", "elevation_m"}
                 if not required.issubset(set(reader.fieldnames or [])):
                     fail(errors, f"{path}: missing required TSV columns {sorted(required)}")
                     continue
@@ -103,15 +105,26 @@ def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dic
                         fail(errors, f"{path}: invalid coordinate pair for {slug}: {lat}, {lon}")
                         continue
                     current = {"latitude": lat, "longitude": lon}
+                    raw_elevation = row.get("elevation_m", "").strip()
+                    elevation = raw_elevation if raw_elevation else None
+                    if elevation is not None:
+                        try:
+                            int(elevation)
+                        except ValueError:
+                            fail(errors, f"{path}: elevation_m must be an integer for {slug}, got {elevation!r}")
                     prior = records.get(slug)
                     if prior and prior != current:
                         fail(errors, f"{slug}: coordinate values differ between World Sets")
                     else:
                         records[slug] = current
+                    if slug in elevations and elevations[slug] != elevation:
+                        fail(errors, f"{slug}: elevation_m differs between World Sets")
+                    else:
+                        elevations[slug] = elevation
                     memberships.setdefault(slug, set()).add(path.name)
         except OSError as exc:
             fail(errors, f"Cannot read {path}: {exc}")
-    return records, memberships
+    return records, memberships, elevations
 
 
 
@@ -266,7 +279,7 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
     MANIFEST = ROOT / "backend/src/main/resources/catalogue/sets/manifest.json"
     SIDECAR = ROOT / "scripts/data/coordinate-provenance.json"
     errors: list[str] = []
-    catalogue, memberships = load_catalogue(errors)
+    catalogue, memberships, elevations = load_catalogue(errors)
     try:
         sidecar = json.loads(SIDECAR.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -305,6 +318,16 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
             fail(errors, f"{slug}: missing coordinate snapshot")
         elif coords != catalogue[slug]:
             fail(errors, f"{slug}: coordinate snapshot is stale; update the review record after checking the new point")
+        if "elevationMeters" not in entry:
+            fail(errors, f"{slug}: missing elevation_m snapshot")
+        elif entry.get("elevationMeters") != elevations.get(slug):
+            fail(errors, f"{slug}: elevation_m snapshot is stale; review point/elevation semantics before updating it")
+        elevation_semantics = entry.get("elevationSemantics")
+        if elevations.get(slug) is None:
+            if elevation_semantics is not None:
+                fail(errors, f"{slug}: elevationSemantics must be null when catalogue elevation_m is empty")
+        elif not isinstance(elevation_semantics, str) or elevation_semantics not in ALLOWED_ELEVATION_SEMANTICS:
+            fail(errors, f"{slug}: non-null elevation_m requires a valid elevationSemantics value")
         actual_memberships = sorted(memberships[slug])
         declared_memberships = entry.get("sets")
         if not isinstance(declared_memberships, list) or sorted(declared_memberships) != actual_memberships:
