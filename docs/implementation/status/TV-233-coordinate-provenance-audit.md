@@ -54,6 +54,12 @@ The catalogue entry `denali` is `63.0692, -151.0070`. It matches **USGS GNIS Fea
 Both `denali` and `mauna-kea` are deliberately marked `SOURCE_MATCHED`, **not** `VERIFIED`: their official GNIS coordinate and the role of the point match, but they still need final human reviewer approval. Denali also has a current naming discrepancy that needs a product-owner decision. Mauna Kea's GNIS description explicitly notes a summit platform with multiple cinder cones, so the catalogue point is the named feature's official high point, not a claim that the mountain has one singular cone summit. These records exercise the pipeline without overstating approval.
 
 
+## Candidate needing point-role review: Yosemite Falls
+
+The catalogue currently stores `yosemite-falls` at `37.7563, -119.5966`. The USGS GNIS record for Yosemite Falls (Feature ID `252230`) publishes `37.7582583, -119.5951658`, approximately **251.6 m** away. The GNIS record classifies it as a waterfall but does not publish a specific landform point type for this coordinate. [USGS GNIS Yosemite Falls record](https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/252230).
+
+This is a **review flag, not proof that either coordinate is wrong**. The two points could represent different valid roles (for example a feature reference point versus a lower-falls viewing/access point). Until Tripventory defines and records the intended point role for waterfalls, keep the current point unchanged and leave this place `UNVERIFIED`. The catalogue should not use a broad tolerance to conceal this discrepancy.
+
 ## Required provenance model before claiming verification
 
 Keep provenance in the sidecar keyed by stable slug (so app-facing TSV columns need not change immediately). The validator requires each `SOURCE_MATCHED` and `VERIFIED` record to contain:
