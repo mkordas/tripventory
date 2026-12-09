@@ -18,7 +18,8 @@ data class AirportImportSummary(val processedRows: Int, val importedAirports: In
 class OurAirportsImportService(
     private val jdbc: JdbcTemplate,
     private val passengers: io.tripventory.geography.infrastructure.jdbc.AirportPassengerReconciler,
-    private val constituentLinks: io.tripventory.countries.application.ConstituentAirportLinker
+    private val constituentLinks: io.tripventory.countries.application.ConstituentAirportLinker,
+    private val facets: io.tripventory.geography.infrastructure.jdbc.AirportFacetReconciler
 ) {
     @Transactional
     fun import(csv: String): AirportImportSummary {
@@ -79,14 +80,17 @@ class OurAirportsImportService(
             val timeZone = CsvRowValue(row, "timezone_id").takeIf { it.isNotBlank() }
             val websiteUrl = CsvRowValue(row, "home_link").takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
             val wikipediaUrl = CsvRowValue(row, "wikipedia_link").takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
+            val scheduledService = when (CsvRowValue(row, "scheduled_service").lowercase()) { "yes" -> true; "no" -> false; else -> null }
+            val elevationMeters = CsvRowValue(row, "elevation_ft").toDoubleOrNull()?.let { Math.round(it * 0.3048).toInt() }?.takeIf { it in -500..6000 }
             val previousCityId = jdbc.query(
                 "SELECT city_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?",
                 { rs, _ -> rs.getObject(1, UUID::class.java) }, airportId
             ).firstOrNull()
             jdbc.update(
                 """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, city_geo_entity_id,
-                       country_geo_entity_id, latitude, longitude, timezone_id, source_ident, website_url, wikipedia_url)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       country_geo_entity_id, latitude, longitude, timezone_id, source_ident, website_url, wikipedia_url,
+                       scheduled_service, elevation_meters)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                    ON CONFLICT (geo_entity_id) DO UPDATE SET
                        current_iata_code = COALESCE(airport_detail.current_iata_code, EXCLUDED.current_iata_code),
                        current_icao_code = COALESCE(airport_detail.current_icao_code, EXCLUDED.current_icao_code),
@@ -103,8 +107,10 @@ class OurAirportsImportService(
                        timezone_id = COALESCE(airport_detail.timezone_id, EXCLUDED.timezone_id),
                        source_ident = EXCLUDED.source_ident,
                        website_url = EXCLUDED.website_url,
-                       wikipedia_url = EXCLUDED.wikipedia_url""".trimIndent(),
-                airportId, iata, icao, cityId, countryId, latitude, longitude, timeZone, ident, websiteUrl, wikipediaUrl
+                       wikipedia_url = EXCLUDED.wikipedia_url,
+                       scheduled_service = COALESCE(EXCLUDED.scheduled_service, airport_detail.scheduled_service),
+                       elevation_meters = COALESCE(EXCLUDED.elevation_meters, airport_detail.elevation_meters)""".trimIndent(),
+                airportId, iata, icao, cityId, countryId, latitude, longitude, timeZone, ident, websiteUrl, wikipediaUrl, scheduledService, elevationMeters
             )
             // Store canonical geography as explicit catalogue edges. These edges do not create
             // visits by themselves; VisitEpisodeService requires a separately enabled rule.
@@ -155,7 +161,69 @@ class OurAirportsImportService(
         }
         passengers.reconcile() // airports added now get their curated passenger figure without a restart
         constituentLinks.reconcile() // and their constituent unit (England, Saba, ...) when the ISO country is split
+        facets.reconcile() // hub proximity, special approaches and the closed-airport Vault
         return AirportImportSummary(dataRows.size, imported, skipped, duplicateIata)
+    }
+
+    /**
+     * Applies the OurAirports `runways.csv` to existing airports (matched by `airport_ident`): the longest open runway length in metres
+     * (`shortest_commercial_runway_meters`, low values mark extreme short-runway airports) and the surface of that runway when unusual
+     * (`unusual_surface_code`). Unknown airports are skipped. Runway facets stay NULL until this file is imported.
+     */
+    @Transactional
+    fun importRunways(csv: String): Int {
+        require(csv.length <= 50_000_000) { "Runway CSV exceeds 50 MB" }
+        val records = Rfc4180Parser.parse(csv)
+        require(records.size >= 2) { "Runway CSV must contain a header and data" }
+        val headers = records.first().values.map { it.trim().lowercase() }
+        val missing = setOf("airport_ident", "length_ft", "surface", "closed") - headers.toSet()
+        require(missing.isEmpty()) { "Runway CSV is missing columns: ${missing.joinToString(", ")}" }
+        val idx = headers.withIndex().associate { it.value to it.index }
+        fun cell(r: io.tripventory.imports.domain.CsvRecord, k: String) = r.values.getOrNull(idx[k] ?: -1)?.trim().orEmpty()
+        val best = HashMap<String, Pair<Int, String?>>()
+        records.drop(1).forEach { r ->
+            if (cell(r, "closed") == "1") return@forEach
+            val ident = cell(r, "airport_ident")
+            val metres = cell(r, "length_ft").toDoubleOrNull()?.let { Math.round(it * 0.3048).toInt() }?.takeIf { it in 1..8000 } ?: return@forEach
+            if (ident.isBlank()) return@forEach
+            val current = best[ident]
+            if (current == null || metres > current.first) best[ident] = metres to unusualSurface(cell(r, "surface"))
+        }
+        // Airports whose runways are now all closed or unmeasurable lose their stale runway facets.
+        jdbc.update(
+            """UPDATE airport_detail SET shortest_commercial_runway_meters = NULL, unusual_surface_code = NULL
+                WHERE (shortest_commercial_runway_meters IS NOT NULL OR unusual_surface_code IS NOT NULL)
+                  AND source_ident IS NOT NULL AND source_ident <> ALL (?::text[])""",
+            best.keys.toTypedArray()
+        )
+        var updated = 0
+        best.forEach { (ident, v) ->
+            updated += jdbc.update(
+                """UPDATE airport_detail SET shortest_commercial_runway_meters = ?, unusual_surface_code = ?
+                    WHERE source_ident = ?
+                      AND (shortest_commercial_runway_meters, unusual_surface_code) IS DISTINCT FROM (?::integer, ?::varchar)""",
+                v.first, v.second, ident, v.first, v.second
+            )
+        }
+        return updated
+    }
+
+    private val PAVED_TOKENS = listOf("ASP", "CON", "PEM", "BIT", "PAVED", "TAR", "MAC")
+
+    /** Maps OurAirports surface text to a closed code set; paved/common surfaces return null (not unusual). */
+    private fun unusualSurface(raw: String): String? {
+        val s = raw.uppercase()
+        return when {
+            s.isBlank() -> null
+            PAVED_TOKENS.any { it in s } -> null // mixed surfaces such as ASP-GRS keep a paved main surface: not unusual
+            "WATER" in s -> "WATER"
+            "ICE" in s || "SNOW" in s -> "ICE_SNOW"
+            "SAND" in s || "BEACH" in s -> "SAND"
+            "GRVL" in s || "GRAVEL" in s || "COR" in s -> "GRAVEL"
+            "TURF" in s || "GRASS" in s || "GRS" in s -> "GRASS"
+            "DIRT" in s || "EARTH" in s || "CLAY" in s -> "DIRT"
+            else -> null
+        }
     }
 
     /** Prefer the nearest GeoNames populated place with an exact canonical or alternate name. */

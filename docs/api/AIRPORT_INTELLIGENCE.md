@@ -31,3 +31,7 @@ The weather and board fields are nullable. Missing provider configuration, stati
 ## Existing flight autocomplete
 
 `GET /api/v1/airports?query={query}&limit=12` remains unchanged for flight entry and continues to return only airports with a current IATA code. The directory endpoint is deliberately separate so that IATA-less aerodromes do not break flight creation.
+
+## Collector facets (`TV-220`, no API change yet)
+
+`airport_detail` now stores nullable Collector inputs: `scheduled_service`, `elevation_meters`, `shortest_commercial_runway_meters` (longest open runway), `unusual_surface_code`, `within_150km_major_hub`, `special_approach_code`, `vaulted_historic_tier`/`vaulted_source`. They are not exposed on any DTO until AirportRarity v2 and the TVAP3 snapshot (`TV-221`). `NULL` means unknown.

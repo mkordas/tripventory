@@ -1,0 +1,11 @@
+# Airports famous for a distinctive approach or operating profile (Aviation Trait input for TV-221).
+# ident is compared with airport_detail.current_icao_code or source_ident. Unknown codes are skipped.
+ident	code	source
+LXGB	RUNWAY_CROSSES_ROAD	wikipedia:Gibraltar_International_Airport
+TNCM	BEACH_APPROACH	wikipedia:Princess_Juliana_International_Airport
+TNCS	SHORTEST_COMMERCIAL_RUNWAY	wikipedia:Juancho_E._Yrausquin_Airport
+VNLK	STEEP_MOUNTAIN_STRIP	wikipedia:Tenzing-Hillary_Airport
+VQPR	NARROW_VALLEY_APPROACH	wikipedia:Paro_Airport
+LFLJ	ALTIPORT	wikipedia:Courchevel_Altiport
+EGPR	TIDAL_BEACH_RUNWAY	wikipedia:Barra_Airport
+LPMA	ELEVATED_RUNWAY_ON_PILLARS	wikipedia:Madeira_Airport

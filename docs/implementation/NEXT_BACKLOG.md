@@ -95,7 +95,7 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 ## E2 - Airport Collector 2.0 and aircraft fleet heritage
 
 ### TV-220 - Airport physical facets, PostGIS 150 km hub-proximity cap and VAULTED manifest
-**PLANNED** · Sonnet · S · Depends: TV-204
+**IMPLEMENTED** · Sonnet · S · Depends: TV-204
 - **Touch:** Flyway `V38__airport_collector_facets.sql`, `backend/src/main/resources/catalogue/{airport-historic-vault.tsv,airport-special-approaches.tsv}`, `OurAirportsImportService.kt`.
 - **Spec:** Add `scheduled_service`, `elevation_meters`, `shortest_commercial_runway_meters`, `unusual_surface_code`, `within_150km_major_hub` (computed via PostGIS `ST_DWithin` `150 km` to active `>=1M`-pax airports), `special_approach_code`, and `vaulted_historic_tier` on `airport_detail`; seed closed commercial legends (Kai Tak, Tempelhof, Tegel, Ellinikon, Stapleton, Fornebu).
 - **Verify:** `scripts/check.sh backend '*Airport*'`

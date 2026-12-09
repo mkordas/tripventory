@@ -1,0 +1,11 @@
+# Permanently closed commercial airports that keep a historical rarity in the Vault (FP-01, TV-220).
+# A row applies to a CLOSED airport whose source_ident or ICAO equals `ident`, or whose canonical name equals `name` (case-insensitive).
+# Absent airports and airports that are not CLOSED are skipped, so a re-used code (KDEN, EDDT) can never vault an open airport.
+# closed_on is the confirmed end of commercial service (ISO date); tier is a RarityTier name; source cites the closure.
+ident	name	closed_on	tier	source
+VHHX	Kai Tak Airport	1998-07-06	MYTHIC	wikipedia:Kai_Tak_Airport
+EDDI	Berlin Tempelhof Airport	2008-10-30	LEGENDARY	wikipedia:Berlin_Tempelhof_Airport
+EDDT	Berlin Tegel Airport	2020-11-08	EPIC	wikipedia:Berlin_Tegel_Airport
+LGAT	Hellinikon International Airport	2001-03-28	LEGENDARY	wikipedia:Ellinikon_International_Airport
+KDEN	Stapleton International Airport	1995-02-27	EPIC	wikipedia:Stapleton_International_Airport
+ENFB	Oslo Fornebu Airport	1998-10-07	EPIC	wikipedia:Oslo_Airport,_Fornebu
