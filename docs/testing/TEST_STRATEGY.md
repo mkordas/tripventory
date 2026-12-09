@@ -17,6 +17,8 @@ Location: `shared/src/commonTest` and `composeApp/src/commonTest`
 
 Rarity scale (`TV-204`): `RarityTierTest` pins the TP weights and the one-to-one mapping from `CountryRarity` and `AirportRarity`; `RarityGlowTest` checks that the glow table gets stronger, faster and deeper with rarity and that "no tier" draws as Common.
 
+Aircraft catalogue (`TV-224`): `AircraftRarityTest` (common/JVM) pins the production bands, the retired-classic Mythic rule and the one-to-one `RarityTier` mapping; `AircraftCatalogTest` checks the strict TSV parsers and that the shipped catalogue is ~150 types spanning all six tiers; `AircraftCatalogIntegrationTest` (PostGIS, CI-verified) checks startup seeding and idempotent self-healing reconcile.
+
 Tools:
 - Kotlin Test for portable unit tests.
 - Kotest property testing for generated invariants, with checked-in deterministic seeds and shrinking.
