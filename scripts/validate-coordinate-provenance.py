@@ -103,7 +103,7 @@ def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dic
     return records, memberships
 
 
-def validate_source(slug: str, verification: dict[str, object], errors: list[str]) -> None:
+def validate_source(slug: str, verification: dict[str, object], target_crs: str, errors: list[str]) -> None:
     source = verification.get("source")
     if not isinstance(source, dict):
         fail(errors, f"{slug}: VERIFIED record must contain a source object")
@@ -118,6 +118,11 @@ def validate_source(slug: str, verification: dict[str, object], errors: list[str
         fail(errors, f"{slug}: source.retrievedAt must be YYYY-MM-DD")
     if source.get("derivation") not in ALLOWED_DERIVATIONS:
         fail(errors, f"{slug}: unsupported source.derivation {source.get('derivation')!r}")
+    source_crs = str(source.get("crs", "")).strip().upper()
+    if source_crs not in {"EPSG:4326", "WGS84"} and not (
+        isinstance(source.get("coordinateTransform"), str) and source["coordinateTransform"].strip()
+    ):
+        fail(errors, f"{slug}: non-WGS84 source CRS requires coordinateTransform")
     license_info = source.get("license")
     if not isinstance(license_info, dict):
         fail(errors, f"{slug}: VERIFIED source must document its data licence")
@@ -131,11 +136,16 @@ def validate_source(slug: str, verification: dict[str, object], errors: list[str
         if not isinstance(license_info.get("shareAlike"), bool):
             fail(errors, f"{slug}: source.license.shareAlike must be an explicit boolean")
     source_coordinates = source.get("coordinates")
+    if source.get("derivation") in {"DIRECT_SOURCE_POINT", "OFFICIAL_VISITOR_POINT", "MANUAL_REVIEWED_ADJUSTMENT"} and source_coordinates is None:
+        fail(errors, f"{slug}: selected derivation requires the original source coordinate")
     if source_coordinates is not None:
         if not isinstance(source_coordinates, dict) or not valid_coordinate_pair(
             source_coordinates.get("latitude"), source_coordinates.get("longitude")
         ):
             fail(errors, f"{slug}: source.coordinates must be a valid latitude/longitude pair")
+    if source.get("derivation") == "MANUAL_REVIEWED_ADJUSTMENT":
+        if not isinstance(source.get("adjustmentNote"), str) or not source["adjustmentNote"].strip():
+            fail(errors, f"{slug}: manual coordinate adjustment requires adjustmentNote")
     precision = source.get("precisionMeters")
     if precision is not None:
         try:
@@ -212,7 +222,7 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
             verified += 1
             if role == "UNREVIEWED":
                 fail(errors, f"{slug}: VERIFIED record must declare a reviewed pointRole")
-            validate_source(slug, verification, errors)
+            validate_source(slug, verification, str(sidecar.get('targetCrs', '')), errors)
             if not valid_iso_date(verification.get("verifiedAt")):
                 fail(errors, f"{slug}: VERIFIED record needs verifiedAt (YYYY-MM-DD)")
             if not isinstance(verification.get("reviewedBy"), str) or not verification["reviewedBy"].strip():
