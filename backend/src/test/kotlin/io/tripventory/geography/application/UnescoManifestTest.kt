@@ -165,16 +165,24 @@ class UnescoManifestTest {
     }
 
     @Test
-    fun legacyHalfTranslatedNamesFallBackToTheCompleteOfficialTitle() {
+    fun publishedLocalizedNamesDoNotContainHalfTranslatedEnglishFragments() {
         val english = properties("catalogue/sets/unesco-i18n/en.properties")
-        val polish = properties("catalogue/sets/unesco-i18n/pl.properties")
-        val german = properties("catalogue/sets/unesco-i18n/de.properties")
+        val englishFragments = Regex(
+            """\\b(?:and|the|of|with|from|including|its)\\b|\\b(?:national park|national historic site|historic centre|historic center|archaeological site|old city|old town|ancient city|bird sanctuary)\\b""",
+            RegexOption.IGNORE_CASE
+        )
 
-        assertEquals(english["unesco.91.name"], polish["unesco.91.name"])
-        assertEquals(english["unesco.311.name"], polish["unesco.311.name"])
-        assertEquals(english["unesco.311.name"], german["unesco.311.name"])
-        assertEquals(english["unesco.931.name"], german["unesco.931.name"])
-        assertEquals(english["unesco.951.name"], german["unesco.951.name"])
+        locales.filterNot { it == "en" }.forEach { locale ->
+            val localized = properties("catalogue/sets/unesco-i18n/$locale.properties")
+            localized.forEach { (key, value) ->
+                if (value != english[key]) {
+                    assertTrue(
+                        !englishFragments.containsMatchIn(value),
+                        "Half-translated English fragment in $locale ($key): $value"
+                    )
+                }
+            }
+        }
     }
 
     @Test
@@ -182,6 +190,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("UNESCO DataHub") == true)
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
+        assertEquals("pl:68,de:18,es:3,fr:1,it:1,pt:49", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
