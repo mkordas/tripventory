@@ -1,6 +1,6 @@
 package io.tripventory.compose
 
-/** TV-040 keys for removing broken rows/flights and for duplicate-import feedback (kept apart: `UiText.kt` is at its size budget). */
+/** TV-040 keys for removing broken rows/flights and for duplicate-import feedback (kept apart from `UiText`, `UiTextAviation` and `UiTextWorld` so each stays under its size budget). */
 object UiTextImportCleanup {
     const val REMOVE_FROM_IMPORT = "csv.remove_from_import"
     const val REUSED_PREVIEW = "csv.reused_preview"

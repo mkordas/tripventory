@@ -76,10 +76,10 @@ internal fun RoadTripDetailPage(
     }
 
     Column(Modifier.fillMaxWidth().testTag("road-trip-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.testTag("road-trip-detail-back")) { Text("← " + strings.text(UiText.ROAD_TITLE)) }
+        TextButton(onClick = onBack, modifier = Modifier.testTag("road-trip-detail-back")) { Text("← " + strings.text(UiTextWorld.ROAD_TITLE)) }
         val trip = trips.firstOrNull { it.id == tripId }
         if (trip == null) {
-            if (loaded) Text(strings.text(UiText.ROAD_NOT_FOUND), modifier = Modifier.testTag("road-trip-detail-not-found"))
+            if (loaded) Text(strings.text(UiTextWorld.ROAD_NOT_FOUND), modifier = Modifier.testTag("road-trip-detail-not-found"))
             return@Column
         }
         SelectionContainer {
@@ -103,7 +103,7 @@ internal fun RoadTripDetailPage(
                         }
                         // The mode in words, not only as an icon.
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("road-trip-detail-mode")) {
-                            Text(strings.text(UiText.ROAD_BY_MODE) + ":", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(strings.text(UiTextWorld.ROAD_BY_MODE) + ":", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(localizedTravelMode(strings, mode), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         }
                         if (trip.countriesVisited.isNotEmpty()) {
@@ -112,16 +112,17 @@ internal fun RoadTripDetailPage(
                                 TripCountriesRow(trip, strings, MaterialTheme.typography.bodyMedium, Modifier.weight(1f))
                             }
                             if (trip.firstTimeCountries.isNotEmpty()) {
-                                Text(strings.text(UiText.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("road-trip-detail-first-time"))
+                                Text(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("road-trip-detail-first-time"))
                             }
                         }
                         trip.distanceKm?.let { km ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("${strings.decimal(km)} km", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("road-trip-detail-distance"))
-                                InfoHint(localizedTripDistance(strings, trip.captureMode))
+                                InfoHint(localizedDistanceMethodology(strings, trip))
                             }
                         }
-                        if (isGps) Text(strings.text(UiText.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall)
+                        if (trip.distanceKm == null) Text(localizedDistanceMethodology(strings, trip), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("road-trip-detail-distance-note"))
+                        if (isGps) Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall)
                     }
                 }
 
@@ -132,9 +133,9 @@ internal fun RoadTripDetailPage(
                 val track = (withTrack?.trackPoints ?: emptyList()).map { GeoCoordinate(it.latitude, it.longitude) }
                 if (stops.isNotEmpty() || track.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        RoadTripMap(stops, track, "$name · ${strings.text(if (track.isNotEmpty()) UiText.ROAD_MAP_GPS else UiText.ROAD_PLACES)}")
+                        RoadTripMap(stops, track, "$name · ${strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_PLACES)}")
                         Text(
-                            strings.text(if (track.isNotEmpty()) UiText.ROAD_MAP_GPS else UiText.ROAD_MAP_NOTE),
+                            strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_MAP_NOTE),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -144,7 +145,7 @@ internal fun RoadTripDetailPage(
                     val legs = routeDistance(trip.cityStops.map { PlaceDto(it.geoEntityId, "CITY", it.cityName, "ACTIVE", it.latitude, it.longitude) }).legsKm
                     Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(strings.text(UiText.STOP_ORDER), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(strings.text(UiTextWorld.STOP_ORDER), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             RoadTripRouteStrip(trip.cityStops, Modifier.fillMaxWidth())
                             trip.cityStops.forEachIndexed { index, stop ->
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -153,7 +154,7 @@ internal fun RoadTripDetailPage(
                                         Text(stop.cityName, fontWeight = FontWeight.SemiBold)
                                         val detail = listOfNotNull(
                                             stop.countryNames.firstOrNull(),
-                                            strings.text(UiText.STOP_TRANSIT).takeIf { stop.transit },
+                                            strings.text(UiTextWorld.STOP_TRANSIT).takeIf { stop.transit },
                                             legs.getOrNull(index - 1)?.let { "+${strings.decimal(it, 0)} km" }
                                         ).joinToString(" · ")
                                         if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -166,7 +167,7 @@ internal fun RoadTripDetailPage(
 
                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("road-trip-detail-notice")) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { shareText = roadTripSummary(trip, strings) }, modifier = Modifier.weight(1f).testTag("road-trip-detail-share")) { Text(strings.text(UiText.ROAD_SHARE)) }
+                    OutlinedButton(onClick = { shareText = roadTripSummary(trip, strings) }, modifier = Modifier.weight(1f).testTag("road-trip-detail-share")) { Text(strings.text(UiTextWorld.ROAD_SHARE)) }
                     if (!isGps) Button(onClick = onEdit, modifier = Modifier.weight(1f).testTag("road-trip-detail-edit")) { Text(strings.text(UiText.EDIT)) }
                 }
             }
@@ -174,14 +175,14 @@ internal fun RoadTripDetailPage(
         shareText?.let { text ->
             androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
                 onDismissRequest = { shareText = null },
-                title = { Text(strings.text(UiText.ROAD_SHARE_TITLE)) },
+                title = { Text(strings.text(UiTextWorld.ROAD_SHARE_TITLE)) },
                 text = { SelectionContainer { Text(text, modifier = Modifier.testTag("road-trip-detail-share-text")) } },
                 confirmButton = {
-                    TextButton(onClick = { scope.launch { if (copyText(text)) notice = strings.text(UiText.ROAD_COPIED) }; shareText = null }, modifier = Modifier.testTag("road-trip-detail-share-copy")) {
-                        Text(strings.text(UiText.ROAD_SHARE))
+                    TextButton(onClick = { scope.launch { if (copyText(text)) notice = strings.text(UiTextWorld.ROAD_COPIED) }; shareText = null }, modifier = Modifier.testTag("road-trip-detail-share-copy")) {
+                        Text(strings.text(UiTextWorld.ROAD_SHARE))
                     }
                 },
-                dismissButton = { TextButton(onClick = { shareText = null }) { Text(strings.text(UiText.FLIGHTD_CLOSE)) } }
+                dismissButton = { TextButton(onClick = { shareText = null }) { Text(strings.text(UiTextAviation.FLIGHTD_CLOSE)) } }
             ) }
         }
     }

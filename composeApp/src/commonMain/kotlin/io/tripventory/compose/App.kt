@@ -409,7 +409,7 @@ fun App(
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(strings.text(UiText.FLIGHT_ADD), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                            Text(strings.text(UiTextAviation.FLIGHT_ADD), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                             if (expandedLayout) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -421,7 +421,7 @@ fun App(
                                         onValueChange = onOriginChange,
                                         modifier = Modifier.weight(1f).testTag("origin-airport-field"),
                                         label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
-                                        placeholder = { Text(strings.text(UiText.FLIGHT_ORIGIN_SEARCH)) },
+                                        placeholder = { Text(strings.text(UiTextAviation.FLIGHT_ORIGIN_SEARCH)) },
                                         singleLine = true
                                     )
                                     AnimatedVisibility(
@@ -433,7 +433,7 @@ fun App(
                                             onValueChange = onDestinationChange,
                                             modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
                                             label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
-                                            placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                                            placeholder = { Text(strings.text(UiTextAviation.AIRPORT_SEARCH)) },
                                             singleLine = true
                                         )
                                     }
@@ -450,7 +450,7 @@ fun App(
                                     onValueChange = onOriginChange,
                                     modifier = Modifier.fillMaxWidth().testTag("origin-airport-field"),
                                     label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
-                                    placeholder = { Text(strings.text(UiText.FLIGHT_ORIGIN_SEARCH)) },
+                                    placeholder = { Text(strings.text(UiTextAviation.FLIGHT_ORIGIN_SEARCH)) },
                                     singleLine = true
                                 )
                                 AnimatedVisibility(visible = showDestination) {
@@ -459,7 +459,7 @@ fun App(
                                         onValueChange = onDestinationChange,
                                         modifier = Modifier.fillMaxWidth().testTag("destination-airport-field"),
                                         label = { Text(strings.text(UiText.DESTINATION_AIRPORT)) },
-                                        placeholder = { Text(strings.text(UiText.AIRPORT_SEARCH)) },
+                                        placeholder = { Text(strings.text(UiTextAviation.AIRPORT_SEARCH)) },
                                         singleLine = true
                                     )
                                 }
@@ -470,7 +470,7 @@ fun App(
                                     modifier = Modifier.fillMaxWidth().testTag("departure-date-field")
                                 )
                             }
-                            if (numberMode) Text(strings.text(UiText.FLIGHT_NUMBER_MODE_HINT), style = MaterialTheme.typography.bodySmall)
+                            if (numberMode) Text(strings.text(UiTextAviation.FLIGHT_NUMBER_MODE_HINT), style = MaterialTheme.typography.bodySmall)
                             if (state.originOptions.isNotEmpty()) {
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     state.originOptions.forEach { airport ->
@@ -512,7 +512,7 @@ fun App(
                     item { Text(strings.text(UiText.MY_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
                     item { FlightListFilterBar(state.savedFlights, flightFilter, countryOf, strings) { flightFilter = it } }
                     if (flightFilter.hasActiveFilters) {
-                        item { Text(if (shown.isEmpty()) strings.text(UiText.FLIGHT_TIMELINE_EMPTY_FILTERED) else strings.text(UiText.FLIGHT_TIMELINE_COUNT_SUMMARY, shown.size, state.savedFlights.size), style = MaterialTheme.typography.labelMedium) }
+                        item { Text(if (shown.isEmpty()) strings.text(UiTextAviation.FLIGHT_TIMELINE_EMPTY_FILTERED) else strings.text(UiTextAviation.FLIGHT_TIMELINE_COUNT_SUMMARY, shown.size, state.savedFlights.size), style = MaterialTheme.typography.labelMedium) }
                     }
                     items(shown, key = { it.id }) { flight ->
                         FlightListItem(flight, airportsByIata, strings) { navigate(AppRoute.FlightDetail(flight.id)) }
@@ -578,7 +578,7 @@ fun App(
                                         .padding(20.dp)
                                         .testTag("global-add-flight")
                                 ) {
-                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiText.FLIGHT_ADD))
+                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextAviation.FLIGHT_ADD))
                                 }
                             }
                         }
@@ -632,7 +632,7 @@ fun App(
                     },
                     confirmButton = {
                         TextButton(onClick = { showOptionsDialog = false }) {
-                            Text(strings.text(UiText.COUNTRY_CLOSE))
+                            Text(strings.text(UiTextWorld.COUNTRY_CLOSE))
                         }
                     }
                 ) }

@@ -14,7 +14,7 @@ class FlightDetailSupportTest {
         val weather = parseOpenMeteo("""{"latitude":47.6,"current":{"time":"2026-12-07T10:00","temperature_2m":3.4,"wind_speed_10m":12.2,"weather_code":61}}""")
         assertNotNull(weather)
         assertEquals(3.4, weather.temperatureC)
-        assertEquals(UiText.WEATHER_RAIN, weather.conditionKey)
+        assertEquals(UiTextAviation.WEATHER_RAIN, weather.conditionKey)
     }
 
     @Test
@@ -26,10 +26,10 @@ class FlightDetailSupportTest {
 
     @Test
     fun `weather codes map to the few named conditions`() {
-        assertEquals(UiText.WEATHER_CLEAR, weatherConditionKey(0))
-        assertEquals(UiText.WEATHER_SNOW, weatherConditionKey(73))
-        assertEquals(UiText.WEATHER_THUNDER, weatherConditionKey(95))
-        assertEquals(UiText.WEATHER_FOG, weatherConditionKey(45))
+        assertEquals(UiTextAviation.WEATHER_CLEAR, weatherConditionKey(0))
+        assertEquals(UiTextAviation.WEATHER_SNOW, weatherConditionKey(73))
+        assertEquals(UiTextAviation.WEATHER_THUNDER, weatherConditionKey(95))
+        assertEquals(UiTextAviation.WEATHER_FOG, weatherConditionKey(45))
     }
 
     @Test

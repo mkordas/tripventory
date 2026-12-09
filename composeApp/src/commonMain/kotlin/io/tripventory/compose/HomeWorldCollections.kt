@@ -97,13 +97,13 @@ internal fun HomeWorldCollections(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = strings.text(UiText.HOME_COLLECTIONS_ERROR),
+                        text = strings.text(UiTextWorld.HOME_COLLECTIONS_ERROR),
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(onClick = { retryTick++ }) {
-                        Text(strings.text(UiText.DASHBOARD_RETRY))
+                        Text(strings.text(UiTextWorld.DASHBOARD_RETRY))
                     }
                 }
             }
@@ -120,9 +120,9 @@ internal fun HomeWorldCollections(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(strings.text(UiText.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.titleMedium)
+                    Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        strings.text(UiText.HOME_SIGHTS_PROGRESS, visitedSights.size.toString(), totalCatalogCount.toString()),
+                        strings.text(UiTextWorld.HOME_SIGHTS_PROGRESS, visitedSights.size.toString(), totalCatalogCount.toString()),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.testTag("home-sights-progress")
@@ -157,7 +157,7 @@ internal fun HomeWorldCollections(
                     }
                 } else if (!loading) {
                     Text(
-                        strings.text(UiText.HOME_SIGHTS_EMPTY, totalCatalogCount.toString()),
+                        strings.text(UiTextWorld.HOME_SIGHTS_EMPTY, totalCatalogCount.toString()),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -168,7 +168,7 @@ internal fun HomeWorldCollections(
                         onClick = { expanded = true },
                         modifier = Modifier.testTag("home-sights-browse-all")
                     ) {
-                        Text(strings.text(UiText.HOME_SIGHTS_BROWSE_ALL))
+                        Text(strings.text(UiTextWorld.HOME_SIGHTS_BROWSE_ALL))
                     }
                 }
             }
@@ -179,19 +179,19 @@ internal fun HomeWorldCollections(
         val visibleSights = if (showVisitedOnly) visitedSights else sights
         androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { expanded = false },
-            title = { Text(strings.text(UiText.HOME_SIGHTS_DIALOG_TITLE)) },
+            title = { Text(strings.text(UiTextWorld.HOME_SIGHTS_DIALOG_TITLE)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = !showVisitedOnly,
                             onClick = { showVisitedOnly = false },
-                            label = { Text(strings.text(UiText.HOME_SIGHTS_FILTER_ALL)) }
+                            label = { Text(strings.text(UiTextWorld.HOME_SIGHTS_FILTER_ALL)) }
                         )
                         FilterChip(
                             selected = showVisitedOnly,
                             onClick = { showVisitedOnly = true },
-                            label = { Text(strings.text(UiText.HOME_SIGHTS_FILTER_VISITED)) }
+                            label = { Text(strings.text(UiTextWorld.HOME_SIGHTS_FILTER_VISITED)) }
                         )
                     }
                     Column(
@@ -209,7 +209,7 @@ internal fun HomeWorldCollections(
             },
             confirmButton = {
                 TextButton(onClick = { expanded = false }) {
-                    Text(strings.text(UiText.COUNTRY_CLOSE))
+                    Text(strings.text(UiTextWorld.COUNTRY_CLOSE))
                 }
             }
         ) }
@@ -222,8 +222,8 @@ private fun SightCatalogDialogRow(
     strings: UiStrings
 ) {
     val categoryLabel = when (sight.categoryCode) {
-        "NATURAL" -> strings.text(UiText.HOME_SIGHTS_CATEGORY_NATURAL)
-        else -> strings.text(UiText.HOME_SIGHTS_CATEGORY_CULTURAL)
+        "NATURAL" -> strings.text(UiTextWorld.HOME_SIGHTS_CATEGORY_NATURAL)
+        else -> strings.text(UiTextWorld.HOME_SIGHTS_CATEGORY_CULTURAL)
     }
 
     Surface(

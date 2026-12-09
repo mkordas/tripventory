@@ -1,5 +1,6 @@
 package io.tripventory.compose.map
 
+import io.tripventory.compose.UiTextAviation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -28,9 +29,9 @@ internal fun FlightRoutePopup(route: FlightRoute, map: FlightRouteMap, onDismiss
     val destination = airportLabel(route.destinationIata, map, strings)
     val status = strings.text(
         when (route.style) {
-            FlightRouteStyle.COMPLETED -> UiText.FM_POPUP_COMPLETED
-            FlightRouteStyle.PLANNED -> UiText.FM_POPUP_PLANNED
-            FlightRouteStyle.UNCONFIRMED -> UiText.FM_POPUP_UNCONFIRMED
+            FlightRouteStyle.COMPLETED -> UiTextAviation.FM_POPUP_COMPLETED
+            FlightRouteStyle.PLANNED -> UiTextAviation.FM_POPUP_PLANNED
+            FlightRouteStyle.UNCONFIRMED -> UiTextAviation.FM_POPUP_UNCONFIRMED
         }
     )
     Surface(
@@ -39,13 +40,13 @@ internal fun FlightRoutePopup(route: FlightRoute, map: FlightRouteMap, onDismiss
         tonalElevation = 4.dp,
         shadowElevation = 4.dp,
         modifier = modifier.clickable(onClick = onDismiss).testTag("flight-route-popup")
-            .semantics(mergeDescendants = true) { contentDescription = strings.text(UiText.FM_POPUP_DESCRIPTION, origin, destination) }
+            .semantics(mergeDescendants = true) { contentDescription = strings.text(UiTextAviation.FM_POPUP_DESCRIPTION, origin, destination) }
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Text(strings.text(UiText.FM_POPUP_ORIGIN, origin), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiText.FM_POPUP_DESTINATION, destination), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextAviation.FM_POPUP_ORIGIN, origin), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextAviation.FM_POPUP_DESTINATION, destination), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             Text(
-                strings.text(UiText.FM_POPUP_DETAIL, status, route.flightCount),
+                strings.text(UiTextAviation.FM_POPUP_DETAIL, status, route.flightCount),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -54,4 +55,4 @@ internal fun FlightRoutePopup(route: FlightRoute, map: FlightRouteMap, onDismiss
 }
 
 private fun airportLabel(iata: String, map: FlightRouteMap, strings: io.tripventory.compose.UiStrings): String =
-    map.airportLabels[iata]?.let { strings.text(UiText.FM_POPUP_AIRPORT, iata, it) } ?: iata
+    map.airportLabels[iata]?.let { strings.text(UiTextAviation.FM_POPUP_AIRPORT, iata, it) } ?: iata

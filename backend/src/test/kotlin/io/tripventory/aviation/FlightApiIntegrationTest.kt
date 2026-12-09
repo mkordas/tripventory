@@ -578,7 +578,7 @@ class FlightApiIntegrationTest {
         val totalKm = Regex("\"distanceKm\":([0-9.]+)").find(saved.body())?.groupValues?.get(1)?.toDouble()
             ?: error("Straight-line estimate missing: ${saved.body()}")
         assertTrue(totalKm in 1250.0..1300.0, "Expected two straight-line legs totalling about 1,281 km, got $totalKm")
-        assertTrue(saved.body().contains("Haversine straight-line estimate between GeoNames place points"), saved.body())
+        assertTrue(saved.body().contains("\"distanceMethodology\":\"HAVERSINE_ESTIMATE\""), saved.body())
         val activityType = jdbc.queryForObject("SELECT activity_type FROM activity WHERE id = (SELECT activity_id FROM road_trip_entry WHERE id = ?)", String::class.java, UUID.fromString(tripId))
         assertEquals("FERRY_RIDE", activityType)
     }
@@ -599,7 +599,7 @@ class FlightApiIntegrationTest {
         val km = Regex("\"distanceKm\":([0-9.]+)").find(saved.body())?.groupValues?.get(1)?.toDouble()
             ?: error("Haversine estimate missing: ${saved.body()}")
         assertTrue(km in 795.0..810.0, "Expected Kraków-Frankfurt great-circle distance near 803 km, got $km")
-        assertTrue(saved.body().contains("Haversine straight-line estimate"), saved.body())
+        assertTrue(saved.body().contains("\"distanceMethodology\":\"HAVERSINE_ESTIMATE\""), saved.body())
         val citySearch = get("/api/v1/places?query=Paris&type=CITY")
         assertTrue(citySearch.body().contains("\"countryName\":\"France\""), citySearch.body())
     }

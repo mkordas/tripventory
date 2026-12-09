@@ -35,13 +35,13 @@ internal fun TravelSafety.accent(): Color = when (this) {
 }
 
 internal fun TravelSafety.labelKey(): String = when (this) {
-    TravelSafety.SAFE_HAVEN -> UiText.OVERVIEW_SAFETY_1
-    TravelSafety.LOW_ALERT -> UiText.OVERVIEW_SAFETY_2
-    TravelSafety.CAUTION -> UiText.OVERVIEW_SAFETY_3
-    TravelSafety.HIGH_ALERT -> UiText.OVERVIEW_SAFETY_4
-    TravelSafety.DANGER_ZONE -> UiText.OVERVIEW_SAFETY_5
-    TravelSafety.RED_ZONE -> UiText.OVERVIEW_SAFETY_6
-    TravelSafety.NO_GO_ZONE -> UiText.OVERVIEW_SAFETY_7
+    TravelSafety.SAFE_HAVEN -> UiTextWorld.OVERVIEW_SAFETY_1
+    TravelSafety.LOW_ALERT -> UiTextWorld.OVERVIEW_SAFETY_2
+    TravelSafety.CAUTION -> UiTextWorld.OVERVIEW_SAFETY_3
+    TravelSafety.HIGH_ALERT -> UiTextWorld.OVERVIEW_SAFETY_4
+    TravelSafety.DANGER_ZONE -> UiTextWorld.OVERVIEW_SAFETY_5
+    TravelSafety.RED_ZONE -> UiTextWorld.OVERVIEW_SAFETY_6
+    TravelSafety.NO_GO_ZONE -> UiTextWorld.OVERVIEW_SAFETY_7
 }
 
 /** A quiet one-line safety tier: a small shield in the tier colour and the tier name. */
@@ -50,7 +50,7 @@ internal fun TravelSafetyBadge(safety: TravelSafety, modifier: Modifier = Modifi
     val strings = LocalUiStrings.current
     val accent = safety.accent()
     Row(modifier.testTag("travel-safety-${safety.name.lowercase()}"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(StatIcons.Shield, contentDescription = strings.text(UiText.OVERVIEW_SAFETY_TITLE), tint = accent, modifier = Modifier.size(14.dp))
+        Icon(StatIcons.Shield, contentDescription = strings.text(UiTextWorld.OVERVIEW_SAFETY_TITLE), tint = accent, modifier = Modifier.size(14.dp))
         Text(
             strings.text(safety.labelKey()), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
             color = lerp(accent, MaterialTheme.colorScheme.onSurface, 0.3f)

@@ -24,7 +24,7 @@ import io.tripventory.shared.api.CountryItemDto
 @Composable
 internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
-    val flagDescription = strings.text(UiText.COUNTRY_FLAG, item.name)
+    val flagDescription = strings.text(UiTextWorld.COUNTRY_FLAG, item.name)
     // Ascension and Tristan da Cunha share Saint Helena's catalogue flag key but fly their own ensigns.
     val key = if (item.mapKey in OWN_ENSIGNS) item.mapKey else item.flagAssetKey ?: item.mapKey
     if (key in CUSTOM_FLAGS) {

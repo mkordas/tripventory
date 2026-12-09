@@ -43,13 +43,13 @@ internal fun CountryFactsRow(population: Long?, annualVisitors: Long?, accent: a
     LaunchedEffect(population, annualVisitors) { progress.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FactBox(
-            icon = StatIcons.Groups, label = strings.text(UiText.OVERVIEW_FACT_POPULATION),
+            icon = StatIcons.Groups, label = strings.text(UiTextWorld.OVERVIEW_FACT_POPULATION),
             value = population?.let { if (it == 0L) "0" else strings.compactVisitors((it * progress.value).toLong().coerceAtLeast(1)) } ?: "–",
             share = benchmarks?.populationShare(population), population = true, fraction = logFraction(population, 10.0, 1.5e9), progress = progress.value, accent = accent,
             modifier = Modifier.weight(1f).testTag("$tagPrefix-population")
         )
         FactBox(
-            icon = StatIcons.Luggage, label = strings.text(UiText.OVERVIEW_FACT_VISITORS),
+            icon = StatIcons.Luggage, label = strings.text(UiTextWorld.OVERVIEW_FACT_VISITORS),
             value = when {
                 annualVisitors == null -> "–"
                 annualVisitors < 100 -> "<100"
@@ -90,9 +90,9 @@ private fun FactBox(
 
 /** The rank in words: the extremes read as "Among the 2% smallest countries", the middle as "More populous than 40% of countries". */
 private fun rankCaption(strings: UiStrings, share: Float, population: Boolean): String {
-    val low = if (population) UiText.OVERVIEW_FACT_POP_LOW else UiText.OVERVIEW_FACT_VIS_LOW
-    val high = if (population) UiText.OVERVIEW_FACT_POP_HIGH else UiText.OVERVIEW_FACT_VIS_HIGH
-    val mid = if (population) UiText.OVERVIEW_FACT_POP_MID else UiText.OVERVIEW_FACT_VIS_MID
+    val low = if (population) UiTextWorld.OVERVIEW_FACT_POP_LOW else UiTextWorld.OVERVIEW_FACT_VIS_LOW
+    val high = if (population) UiTextWorld.OVERVIEW_FACT_POP_HIGH else UiTextWorld.OVERVIEW_FACT_VIS_HIGH
+    val mid = if (population) UiTextWorld.OVERVIEW_FACT_POP_MID else UiTextWorld.OVERVIEW_FACT_VIS_MID
     return when {
         share <= 0.10f -> strings.text(low, kotlin.math.ceil(share * 100f).toInt().coerceIn(1, 10))
         share >= 0.90f -> strings.text(high, kotlin.math.ceil((1f - share) * 100f).toInt().coerceIn(1, 10))

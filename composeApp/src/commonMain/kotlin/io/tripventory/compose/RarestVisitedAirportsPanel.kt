@@ -48,9 +48,9 @@ internal fun RarestVisitedAirportsPanel(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(strings.text(UiText.RAREST_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiText.RAREST_INTRO), style = MaterialTheme.typography.bodySmall)
-            if (list.isEmpty()) Text(strings.text(UiText.RAREST_EMPTY), style = MaterialTheme.typography.bodyMedium)
+            Text(strings.text(UiTextWorld.RAREST_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextWorld.RAREST_INTRO), style = MaterialTheme.typography.bodySmall)
+            if (list.isEmpty()) Text(strings.text(UiTextWorld.RAREST_EMPTY), style = MaterialTheme.typography.bodyMedium)
             list.forEach { airport ->
                 // 16 dp of space around each card holds its glow.
                 AirportRarityCard(airport, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp)) {

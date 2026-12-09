@@ -69,11 +69,11 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
                 if (trip.countriesVisited.isNotEmpty()) {
                     TripCountriesRow(trip, strings, MaterialTheme.typography.bodySmall, Modifier.weight(1f).then(fresh), maxLines = 2)
                 } else {
-                    Text(if (isGps) strings.text(UiText.GPS_POINTS_SAVED, trip.trackPointCount) else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
+                    Text(if (isGps) strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount) else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
                 }
                 trip.distanceKm?.let { km ->
                     Text("${strings.decimal(km)} km", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("road-trip-distance-${trip.id}"))
-                    InfoHint(localizedTripDistance(strings, trip.captureMode), tag = "road-trip-distance-hint-${trip.id}")
+                    InfoHint(localizedDistanceMethodology(strings, trip), tag = "road-trip-distance-hint-${trip.id}")
                 }
             }
         }
@@ -92,7 +92,7 @@ private fun RecordingPill(strings: UiStrings) {
 internal fun RoadTripUndoRow(strings: UiStrings, onUndo: () -> Unit) {
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface, modifier = Modifier.fillMaxWidth().testTag("road-trip-undo-row")) {
         Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(strings.text(UiText.TRIP_DELETED), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text(strings.text(UiTextWorld.TRIP_DELETED), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             TextButton(onClick = onUndo, modifier = Modifier.testTag("road-trip-undo-delete")) {
                 Text(strings.text(UiText.UNDO), color = MaterialTheme.colorScheme.inversePrimary, fontWeight = FontWeight.Bold)
             }

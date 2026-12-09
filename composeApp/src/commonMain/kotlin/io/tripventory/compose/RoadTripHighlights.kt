@@ -66,7 +66,7 @@ internal fun RoadTripHighlightsRow(highlights: TripHighlights, strings: UiString
         highlights.longest?.let {
             add(
                 HighlightTile(
-                    "road-trip-highlight-longest", TripventoryIcons.Trophy, Color(0xFFFDEBC8), Color(0xFF7C4A03), strings.text(UiText.ROAD_HL_LONGEST),
+                    "road-trip-highlight-longest", TripventoryIcons.Trophy, Color(0xFFFDEBC8), Color(0xFF7C4A03), strings.text(UiTextWorld.ROAD_HL_LONGEST),
                     it.distanceKm ?: 0.0, " km", "", roadTripDisplayName(it, strings)
                 )
             )
@@ -75,16 +75,16 @@ internal fun RoadTripHighlightsRow(highlights: TripHighlights, strings: UiString
             val (container, content) = it.accent()
             add(
                 HighlightTile(
-                    "road-trip-highlight-mode", it.icon(), container, content, strings.text(UiText.ROAD_HL_MODE),
-                    null, "", localizedTravelMode(strings, it), strings.text(UiText.ROAD_HL_TRIPS, highlights.favouriteModeTrips)
+                    "road-trip-highlight-mode", it.icon(), container, content, strings.text(UiTextWorld.ROAD_HL_MODE),
+                    null, "", localizedTravelMode(strings, it), strings.text(UiTextWorld.ROAD_HL_TRIPS, highlights.favouriteModeTrips)
                 )
             )
         }
         highlights.bestYear?.let {
             add(
                 HighlightTile(
-                    "road-trip-highlight-year", Icons.Filled.DateRange, Color(0xFFD7F0DD), Color(0xFF14532D), strings.text(UiText.ROAD_HL_YEAR),
-                    null, "", it, strings.text(UiText.ROAD_HL_COUNTRIES, highlights.bestYearCountries)
+                    "road-trip-highlight-year", Icons.Filled.DateRange, Color(0xFFD7F0DD), Color(0xFF14532D), strings.text(UiTextWorld.ROAD_HL_YEAR),
+                    null, "", it, strings.text(UiTextWorld.ROAD_HL_COUNTRIES, highlights.bestYearCountries)
                 )
             )
         }

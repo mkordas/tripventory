@@ -116,7 +116,7 @@ internal fun CsvFlightImportCard(
         runCatching { api.getFlightCsvPreview(savedBatchId) }
             .onSuccess { resumed ->
                 preview = resumed
-                message = strings.text(UiText.CSV_RESUMED_BATCH)
+                message = strings.text(UiTextAviation.CSV_RESUMED_BATCH)
             }
             .onFailure {
                 readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
@@ -161,10 +161,10 @@ internal fun CsvFlightImportCard(
             runCatching { api.resetFlightCsvReview(batchId) }
                 .onSuccess {
                     selectedRows = emptySet()
-                    applyPreviewUpdate(it, strings.text(UiText.CSV_RESET_REVIEW_DONE))
+                    applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESET_REVIEW_DONE))
                 }
                 .onFailure {
-                    errorMessage = strings.text(UiText.CSV_RESET_REVIEW_FAILED)
+                    errorMessage = strings.text(UiTextAviation.CSV_RESET_REVIEW_FAILED)
                     retryAction = CsvRetryAction.ResetReview(batchId)
                 }
             busy = false
@@ -179,12 +179,12 @@ internal fun CsvFlightImportCard(
         scope.launch {
             runCatching { api.commitFlightCsv(batchId) }
                 .onSuccess {
-                    applyPreviewUpdate(it, strings.text(UiText.IMPORT_COMMITTED))
+                    applyPreviewUpdate(it, strings.text(UiTextAviation.IMPORT_COMMITTED))
                     onFlightChanged?.invoke()
                     refreshQualityCount()
                 }
                 .onFailure {
-                    errorMessage = strings.text(UiText.IMPORT_FAILED)
+                    errorMessage = strings.text(UiTextAviation.IMPORT_FAILED)
                     retryAction = CsvRetryAction.Commit(batchId)
                 }
             busy = false
@@ -206,13 +206,13 @@ internal fun CsvFlightImportCard(
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(strings.text(UiText.IMPORT_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.text(UiText.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
+            Text(strings.text(UiTextAviation.IMPORT_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(strings.text(UiTextAviation.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = csvText,
                 onValueChange = { csvText = it },
                 modifier = Modifier.fillMaxWidth().testTag("flight-csv-input"),
-                label = { Text(strings.text(UiText.CSV_CONTENT)) },
+                label = { Text(strings.text(UiTextAviation.CSV_CONTENT)) },
                 placeholder = { Text("flight_number,origin_iata,destination_iata,...") },
                 minLines = 4,
                 maxLines = 8
@@ -238,18 +238,18 @@ internal fun CsvFlightImportCard(
                                         when {
                                             it.reused -> strings.text(UiTextImportCleanup.REUSED_PREVIEW)
                                             nothingNew -> strings.text(UiTextImportCleanup.ALL_ALREADY_IMPORTED)
-                                            else -> strings.text(UiText.PREVIEW_CREATED)
+                                            else -> strings.text(UiTextWorld.PREVIEW_CREATED)
                                         }
                                     )
                                     refreshQualityCount()
                                 }
-                                .onFailure { errorMessage = strings.text(UiText.PREVIEW_FAILED) }
+                                .onFailure { errorMessage = strings.text(UiTextWorld.PREVIEW_FAILED) }
                             busy = false
                         }
                     },
                     enabled = !busy && csvText.isNotBlank(),
                     modifier = Modifier.weight(1f).testTag("flight-csv-preview")
-                ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiText.PREVIEW_CSV)) }
+                ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiTextWorld.PREVIEW_CSV)) }
                 if (preview != null) {
                     OutlinedButton(
                         onClick = {
@@ -266,7 +266,7 @@ internal fun CsvFlightImportCard(
                         },
                         enabled = !busy,
                         modifier = Modifier.testTag("flight-csv-new")
-                    ) { Text(strings.text(UiText.CSV_NEW_IMPORT)) }
+                    ) { Text(strings.text(UiTextAviation.CSV_NEW_IMPORT)) }
                 }
             }
 
@@ -297,7 +297,7 @@ internal fun CsvFlightImportCard(
                             },
                             enabled = !busy,
                             modifier = Modifier.testTag("flight-csv-retry")
-                        ) { Text(strings.text(UiText.CSV_RETRY)) }
+                        ) { Text(strings.text(UiTextAviation.CSV_RETRY)) }
                     }
                 }
             }
@@ -316,14 +316,14 @@ internal fun CsvFlightImportCard(
                     FilterChip(
                         selected = filter == CsvRowFilter.ALL,
                         onClick = { filter = CsvRowFilter.ALL; visibleLimit = CSV_PAGE_SIZE },
-                        label = { Text(strings.text(UiText.CSV_FILTER_ALL, summary.total)) },
+                        label = { Text(strings.text(UiTextAviation.CSV_FILTER_ALL, summary.total)) },
                         modifier = Modifier.testTag("flight-csv-filter-all")
                     )
                     if (summary.needsReview > 0) {
                         FilterChip(
                             selected = filter == CsvRowFilter.NEEDS_REVIEW,
                             onClick = { filter = CsvRowFilter.NEEDS_REVIEW; visibleLimit = CSV_PAGE_SIZE },
-                            label = { Text(strings.text(UiText.CSV_FILTER_REVIEW, summary.needsReview)) },
+                            label = { Text(strings.text(UiTextAviation.CSV_FILTER_REVIEW, summary.needsReview)) },
                             modifier = Modifier.testTag("flight-csv-filter-review")
                         )
                     }
@@ -331,7 +331,7 @@ internal fun CsvFlightImportCard(
                         FilterChip(
                             selected = filter == CsvRowFilter.READY,
                             onClick = { filter = CsvRowFilter.READY; visibleLimit = CSV_PAGE_SIZE },
-                            label = { Text(strings.text(UiText.CSV_FILTER_READY, summary.ready)) },
+                            label = { Text(strings.text(UiTextAviation.CSV_FILTER_READY, summary.ready)) },
                             modifier = Modifier.testTag("flight-csv-filter-ready")
                         )
                     }
@@ -340,7 +340,7 @@ internal fun CsvFlightImportCard(
                         FilterChip(
                             selected = filter == CsvRowFilter.ISSUES,
                             onClick = { filter = CsvRowFilter.ISSUES; visibleLimit = CSV_PAGE_SIZE },
-                            label = { Text(strings.text(UiText.CSV_FILTER_ISSUES, issueCount)) },
+                            label = { Text(strings.text(UiTextAviation.CSV_FILTER_ISSUES, issueCount)) },
                             modifier = Modifier.testTag("flight-csv-filter-issues")
                         )
                     }
@@ -349,7 +349,7 @@ internal fun CsvFlightImportCard(
                         FilterChip(
                             selected = filter == CsvRowFilter.DONE,
                             onClick = { filter = CsvRowFilter.DONE; visibleLimit = CSV_PAGE_SIZE },
-                            label = { Text(strings.text(UiText.CSV_FILTER_DONE, doneCount)) },
+                            label = { Text(strings.text(UiTextAviation.CSV_FILTER_DONE, doneCount)) },
                             modifier = Modifier.testTag("flight-csv-filter-done")
                         )
                     }
@@ -361,39 +361,39 @@ internal fun CsvFlightImportCard(
                             val keepSelected = buildBatchReviewDecisions(current.rows, selectedRows, keep = true, batchStatus = current.status)
                             val skipSelected = buildBatchReviewDecisions(current.rows, selectedRows, keep = false, batchStatus = current.status)
                             OutlinedButton(
-                                onClick = { submitReview(current.batchId, keepSelected, UiText.CSV_BATCH_REVIEW_FAILED) },
+                                onClick = { submitReview(current.batchId, keepSelected, UiTextAviation.CSV_BATCH_REVIEW_FAILED) },
                                 enabled = !busy && keepSelected.isNotEmpty(),
                                 modifier = Modifier.testTag("flight-csv-keep-selected")
-                            ) { Text(strings.text(UiText.CSV_BATCH_KEEP_SELECTED, keepSelected.size)) }
+                            ) { Text(strings.text(UiTextAviation.CSV_BATCH_KEEP_SELECTED, keepSelected.size)) }
                             OutlinedButton(
-                                onClick = { submitReview(current.batchId, skipSelected, UiText.CSV_BATCH_REVIEW_FAILED) },
+                                onClick = { submitReview(current.batchId, skipSelected, UiTextAviation.CSV_BATCH_REVIEW_FAILED) },
                                 enabled = !busy && skipSelected.isNotEmpty(),
                                 modifier = Modifier.testTag("flight-csv-skip-selected")
-                            ) { Text(strings.text(UiText.CSV_BATCH_SKIP_SELECTED, skipSelected.size)) }
+                            ) { Text(strings.text(UiTextAviation.CSV_BATCH_SKIP_SELECTED, skipSelected.size)) }
                         } else if (summary.needsReview > 0) {
                             val keepAll = buildBatchReviewDecisions(current.rows, emptySet(), keep = true, batchStatus = current.status)
                             val skipAll = buildBatchReviewDecisions(current.rows, emptySet(), keep = false, batchStatus = current.status)
                             OutlinedButton(
-                                onClick = { submitReview(current.batchId, keepAll, UiText.CSV_BATCH_REVIEW_FAILED) },
+                                onClick = { submitReview(current.batchId, keepAll, UiTextAviation.CSV_BATCH_REVIEW_FAILED) },
                                 enabled = !busy,
                                 modifier = Modifier.testTag("flight-csv-keep-all")
-                            ) { Text(strings.text(UiText.CSV_BATCH_KEEP_ALL, keepAll.size)) }
+                            ) { Text(strings.text(UiTextAviation.CSV_BATCH_KEEP_ALL, keepAll.size)) }
                             OutlinedButton(
-                                onClick = { submitReview(current.batchId, skipAll, UiText.CSV_BATCH_REVIEW_FAILED) },
+                                onClick = { submitReview(current.batchId, skipAll, UiTextAviation.CSV_BATCH_REVIEW_FAILED) },
                                 enabled = !busy,
                                 modifier = Modifier.testTag("flight-csv-skip-all")
-                            ) { Text(strings.text(UiText.CSV_BATCH_SKIP_ALL, skipAll.size)) }
+                            ) { Text(strings.text(UiTextAviation.CSV_BATCH_SKIP_ALL, skipAll.size)) }
                         }
                         if (summary.reviewedPending > 0) {
                             TextButton(
                                 onClick = { submitResetReview(current.batchId) },
                                 enabled = !busy,
                                 modifier = Modifier.testTag("flight-csv-reset-review")
-                            ) { Text(strings.text(UiText.CSV_RESET_REVIEW)) }
+                            ) { Text(strings.text(UiTextAviation.CSV_RESET_REVIEW)) }
                         }
                     }
                     Text(
-                        strings.text(UiText.CSV_KEYBOARD_HINT),
+                        strings.text(UiTextAviation.CSV_KEYBOARD_HINT),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -418,7 +418,7 @@ internal fun CsvFlightImportCard(
                             focusedRow = result.focusedRowNumber
                             selectedRows = result.selectedRowNumbers
                             result.decisionToSubmit?.let { decision ->
-                                val failKey = if (decision.keep) UiText.KEEP_ROW_FAILED else UiText.SKIP_ROW_FAILED
+                                val failKey = if (decision.keep) UiText.KEEP_ROW_FAILED else UiTextWorld.SKIP_ROW_FAILED
                                 submitReview(current.batchId, listOf(decision), failKey)
                             }
                             true
@@ -554,7 +554,7 @@ internal fun CsvFlightImportCard(
                                                         visibleLimit = jumped.visibleLimit
                                                         focusedRow = jumped.focusedRowNumber
                                                     },
-                                                    label = { Text(strings.text(UiText.CSV_JUMP_TO_ROW, related)) },
+                                                    label = { Text(strings.text(UiTextAviation.CSV_JUMP_TO_ROW, related)) },
                                                     modifier = Modifier.testTag("flight-csv-jump-${row.rowNumber}-to-$related")
                                                 )
                                             }
@@ -578,18 +578,18 @@ internal fun CsvFlightImportCard(
                                             TextButton(
                                                 onClick = {
                                                     focusedRow = row.rowNumber
-                                                    submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiText.SKIP_ROW_FAILED)
+                                                    submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiTextWorld.SKIP_ROW_FAILED)
                                                 },
                                                 enabled = !busy,
                                                 modifier = Modifier.testTag("flight-csv-skip-${row.rowNumber}")
-                                            ) { Text(strings.text(UiText.SKIP_ROW)) }
+                                            ) { Text(strings.text(UiTextWorld.SKIP_ROW)) }
                                         }
                                     }
                                     if (row.state == "INVALID" && current.status != "COMMITTED") {
                                         TextButton(
                                             onClick = {
                                                 focusedRow = row.rowNumber
-                                                submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiText.SKIP_ROW_FAILED)
+                                                submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiTextWorld.SKIP_ROW_FAILED)
                                             },
                                             enabled = !busy,
                                             modifier = Modifier.testTag("flight-csv-remove-${row.rowNumber}")
@@ -601,7 +601,7 @@ internal fun CsvFlightImportCard(
                                         },
                                         modifier = Modifier.testTag("flight-csv-raw-toggle-${row.rowNumber}")
                                     ) {
-                                        Text(strings.text(if (rawExpanded) UiText.CSV_HIDE_RAW else UiText.CSV_SHOW_RAW))
+                                        Text(strings.text(if (rawExpanded) UiTextAviation.CSV_HIDE_RAW else UiTextAviation.CSV_SHOW_RAW))
                                     }
                                 }
                             }
@@ -614,14 +614,14 @@ internal fun CsvFlightImportCard(
                     OutlinedButton(
                         onClick = { visibleLimit += CSV_PAGE_SIZE },
                         modifier = Modifier.fillMaxWidth().testTag("flight-csv-show-more")
-                    ) { Text(strings.text(UiText.CSV_SHOW_MORE, remaining)) }
+                    ) { Text(strings.text(UiTextAviation.CSV_SHOW_MORE, remaining)) }
                 }
 
                 Button(
                     onClick = { submitCommit(current.batchId) },
                     enabled = !busy && summary.ready > 0 && current.status != "COMMITTED",
                     modifier = Modifier.fillMaxWidth().testTag("flight-csv-commit")
-                ) { Text(strings.text(UiText.IMPORT_REVIEWED, summary.ready)) }
+                ) { Text(strings.text(UiTextAviation.IMPORT_REVIEWED, summary.ready)) }
             }
         }
     }
