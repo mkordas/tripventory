@@ -67,7 +67,8 @@ internal fun FlightCountryImpactCard(flight: ManualFlightDto, api: FlightApi, st
                     result.lost.forEach { country ->
                         Text(strings.text(UiTextAviation.IMPACT_LOSE, country.name), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("flight-impact-lose"))
                         country.causes.forEach { cause ->
-                            Text(
+                            // A date-only landing has no stay length, so there is nothing honest to quote.
+                            if (cause.stayMinutes != null) Text(
                                 strings.text(UiTextAviation.IMPACT_LOSE_CAUSE, cause.flightNumber, "${cause.originIata.orEmpty()} → ${cause.destinationIata.orEmpty()}", formatDuration(cause.stayMinutes ?: 0), limit),
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -81,7 +82,8 @@ internal fun FlightCountryImpactCard(flight: ManualFlightDto, api: FlightApi, st
                     }
                     if (result.newFlightCounted == false) {
                         Text(
-                            strings.text(UiTextAviation.IMPACT_THIS_TRANSIT, formatDuration(result.newFlightStayMinutes ?: 0), limit, result.newFlightCountryName.orEmpty()),
+                            if (flight.timePrecision == "DATE_ONLY") strings.text(UiTextAviation.IMPACT_THIS_TRANSIT_DATE_ONLY, result.newFlightCountryName.orEmpty())
+                            else strings.text(UiTextAviation.IMPACT_THIS_TRANSIT, formatDuration(result.newFlightStayMinutes ?: 0), limit, result.newFlightCountryName.orEmpty()),
                             style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("flight-impact-this-transit")
                         )
                     }
