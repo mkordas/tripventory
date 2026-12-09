@@ -1,0 +1,69 @@
+package io.tripventory.shared.domain
+
+/** Where a place or city tier came from; [CITED_VISITORS] is a published figure, [ACCESSIBILITY] a derived estimate (RV-03). */
+enum class PlaceRarityBasis { CITED_VISITORS, ACCESSIBILITY }
+
+/** A place tier plus the plain-language `because` provenance behind it (Tier B, never a stored fact). */
+data class PlaceRarityResult(val tier: RarityTier, val basis: PlaceRarityBasis, val because: String)
+
+/** The catalogue facts a rarity needs. Every field may be unknown; unknowns are never guessed (Tier E). */
+data class PlaceRarityInputs(
+    val annualVisitors: Long? = null,
+    val visitorsSource: String? = null,
+    val countryRarity: RarityTier? = null,
+    val nearestHubKm: Double? = null,
+    val elevationMeters: Int? = null,
+    val isRoadlessIsland: Boolean = false,
+)
+
+/**
+ * Rarity of an attraction-like place (RV-03). A published, cited annual visitor count decides the tier;
+ * a count without a source is ignored. Otherwise the Geographic Accessibility Tier is derived from the parent
+ * country's leisure rarity, the distance to the nearest 1M-passenger airport, and altitude / roadless islands.
+ * Derived tiers stop at [RarityTier.LEGENDARY]; only a cited count can make a place Mythic.
+ */
+object PlaceRarity {
+    private val citedBands: List<Pair<Long, RarityTier>> = listOf(
+        5_000L to RarityTier.MYTHIC,
+        25_000L to RarityTier.LEGENDARY,
+        100_000L to RarityTier.EPIC,
+        500_000L to RarityTier.RARE,
+        2_000_000L to RarityTier.UNCOMMON,
+    )
+    const val HIGH_ELEVATION_METERS = 3_000
+
+    fun of(inputs: PlaceRarityInputs): PlaceRarityResult {
+        val visitors = inputs.annualVisitors
+        val source = inputs.visitorsSource?.trim().orEmpty()
+        if (visitors != null && visitors >= 0 && source.isNotEmpty()) {
+            val tier = citedBands.firstOrNull { visitors < it.first }?.second ?: RarityTier.COMMON
+            return PlaceRarityResult(tier, PlaceRarityBasis.CITED_VISITORS, "$visitors visitors a year ($source)")
+        }
+        return accessibility(inputs)
+    }
+
+    private fun accessibility(inputs: PlaceRarityInputs): PlaceRarityResult {
+        val reasons = mutableListOf<String>()
+        val countryPoints = inputs.countryRarity?.let { (it.ordinal + 1) / 2 } ?: 0
+        if (inputs.countryRarity != null) reasons += "country is ${inputs.countryRarity.name.lowercase()}"
+        val hubPoints = when (val km = inputs.nearestHubKm) {
+            null -> 0
+            else -> when {
+                km < 50 -> 0
+                km < 150 -> 1
+                km < 400 -> 2
+                else -> 3
+            }.also { reasons += "${km.toLong()} km from a major airport" }
+        }
+        var extra = 0
+        if ((inputs.elevationMeters ?: Int.MIN_VALUE) > HIGH_ELEVATION_METERS) {
+            extra += 1; reasons += "above $HIGH_ELEVATION_METERS m"
+        }
+        if (inputs.isRoadlessIsland) {
+            extra += 1; reasons += "roadless island"
+        }
+        val index = (countryPoints + hubPoints + extra).coerceAtMost(RarityTier.LEGENDARY.ordinal)
+        val because = if (reasons.isEmpty()) "no visitor figure or accessibility data" else reasons.joinToString(", ")
+        return PlaceRarityResult(RarityTier.entries[index], PlaceRarityBasis.ACCESSIBILITY, because)
+    }
+}
