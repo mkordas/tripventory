@@ -94,6 +94,7 @@ LOCALE_OVERRIDES = {
     },
     "de": {
         "17": "Unteres Omo-Tal",
+        "25": "Nationales Vogelschutzgebiet Djoudj",
         "26": "Insel Gorée",
         "148": "Altstadt von Jerusalem und ihre Mauern",
         "174": "Historisches Zentrum von Florenz",
@@ -106,6 +107,7 @@ LOCALE_OVERRIDES = {
         "780": "Archäologische Stätte von Aigai (heute Vergina)",
     },
     "es": {
+        "25": "Santuario Nacional de Aves de Djoudj",
         "29": "Centro histórico de Cracovia",
         "32": "Minas reales de sal de Wieliczka y Bochnia",
     },
@@ -707,7 +709,7 @@ def main():
         "enrichment_sources=Wikidata CC0; Unesco.cc CC BY-SA 4.0 (geographic and Italian-name fields)",
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
-        "curated_locale_overrides=pl:52,de:11,es:2,fr:1,it:1,pt:42",
+        "curated_locale_overrides=pl:52,de:12,es:3,fr:1,it:1,pt:42",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
         f"official_record_count={source_count}",
