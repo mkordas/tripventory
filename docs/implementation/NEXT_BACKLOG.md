@@ -219,6 +219,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** Compute home-free personal records: N/S/E/W & highest-elevation Airport/Place, Rarest Country/Airport/Place/Aircraft, Longest/Shortest Flight, Most-Flown Route/Aircraft/Tail/Airline, Busiest Month/Year, and Longest Trip (GPS vs. straight-line labelled).
 - **Verify:** `scripts/check.sh shared '*Records*' && scripts/check.sh composeApp`
 
+### TV-278 - Feed place, country, trip and elevation data into Personal Records
+**PLANNED** · Sonnet · S · Depends: TV-243, TV-233
+- **Touch:** `composeApp/.../achievements/PersonalRecordsGrid.kt`, airport snapshot elevation field if absent.
+- **Spec:** TV-243 computes place/country/trip records and "Highest" but the grid only feeds airports and flights. Supply visited places (with `place_detail` elevation and tier), country tiers, trips (GPS vs straight-line km) and airport elevation so those tiles appear.
+- **Verify:** `scripts/check.sh composeApp`
+
 ### TV-244 - Keyset-paginated chronological Life Logbook, Era scrubber and stop-visit links
 **PLANNED** · Sonnet · M · Depends: TV-212
 - **Touch:** `backend/.../timeline/{LogbookController.kt,LogbookService.kt}`, `composeApp/.../timeline/LifeLogbookPanel.kt`.

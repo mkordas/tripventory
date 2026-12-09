@@ -1,0 +1,172 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AircraftTypeDto
+import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.domain.AircraftRarity
+import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.records.Extreme
+import io.tripventory.shared.domain.records.PersonalRecords
+import io.tripventory.shared.domain.records.PersonalRecordsCalculator
+import io.tripventory.shared.domain.records.RecordDistanceBasis
+import io.tripventory.shared.domain.records.RecordEntry
+import io.tripventory.shared.domain.records.RecordFlight
+import io.tripventory.shared.domain.records.RecordSite
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import kotlinx.serialization.builtins.ListSerializer
+import kotlin.math.roundToLong
+
+/**
+ * Personal all-time records (TV-243): airport extremes, rarest airport/aircraft, longest/shortest flight and the most-flown route,
+ * aircraft, tail and airline, busiest month and year. Derived on the device from cached completed flights; a record without data is hidden.
+ * Place, country and trip records need data that no screen records yet, so they are not fed in here.
+ */
+@Composable
+internal fun PersonalRecordsCard(
+    catalogue: AirportOfflineCatalogue,
+    readCache: OfflineReadCache,
+    outbox: OfflineOutbox,
+    aircraftTypeApi: AircraftTypeApi?,
+    strings: UiStrings,
+    refreshKey: Any? = null
+) {
+    var records by remember { mutableStateOf<PersonalRecords?>(null) }
+    LaunchedEffect(catalogue, readCache, outbox, aircraftTypeApi, refreshKey) {
+        val airports = catalogue.all()
+        val visited = loadVisitedAirportIds(airports, readCache, outbox)
+        val byIata = airports.associateBy { it.iataCode }
+        val flown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
+            .filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
+        val types = runCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
+        val flights = flown.mapNotNull { a ->
+            val destination = a.actualDestinationIata ?: a.flight.destinationIata
+            val ym = a.flight.scheduledDeparture.localDateTime.take(7).split("-")
+            val year = ym.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+            val month = ym.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..12 } ?: return@mapNotNull null
+            val origin = byIata[a.flight.originIata]
+            val dest = byIata[destination]
+            RecordFlight(
+                id = a.id, originId = a.flight.originIata, destinationId = destination,
+                originLabel = a.flight.originIata, destinationLabel = destination,
+                originCoordinate = origin?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
+                destinationCoordinate = dest?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
+                year = year, month = month, aircraftType = a.flight.aircraftTypeCode, registration = a.actualAircraftRegistration,
+                airline = a.flight.marketingCarrierCode ?: a.flight.operatingCarrierCode
+            )
+        }
+        val sites = airports.filter { it.geoEntityId in visited }.map {
+            RecordSite(
+                it.geoEntityId, it.iataCode, GeoCoordinate.fromNullable(it.latitude, it.longitude),
+                tier = if (it.isVaulted) null else it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } }
+            )
+        }
+        val tiers = types.associate { t: AircraftTypeDto -> t.icao to AircraftRarity.of(t.produced, t.classic)?.tier }
+            .mapNotNull { (k, v) -> v?.let { k to it } }.toMap()
+        records = PersonalRecordsCalculator.compute(sites, emptyList(), emptyList(), flights, emptyList(), tiers)
+    }
+    val r = records ?: return
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("personal-records"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(strings.text(UiTextAviation.RECORDS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextAviation.RECORDS_INTRO), style = MaterialTheme.typography.bodySmall)
+            if (r.isEmpty) {
+                Text(strings.text(UiTextAviation.RECORDS_EMPTY), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("records-empty"))
+            } else {
+                PersonalRecordsGrid(r, strings)
+            }
+        }
+    }
+}
+
+/** The records as label/value tiles, two per row. */
+@Composable
+internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings) {
+    val tiles = recordTiles(records, strings)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        tiles.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { RecordTile(it, Modifier.weight(1f)) }
+                if (pair.size == 1) Column(Modifier.weight(1f)) {}
+            }
+        }
+    }
+}
+
+private data class RecordTileData(val tag: String, val label: String, val value: String, val note: String? = null)
+
+@Composable
+private fun RecordTile(tile: RecordTileData, modifier: Modifier) {
+    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier.testTag("record-${tile.tag}")) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tile.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            tile.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+}
+
+private fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData> = buildList {
+    fun km(v: Double?) = s.text(UiTextAviation.RECORDS_VALUE_KM, (v ?: 0.0).roundToLong())
+    fun times(v: Double?) = s.text(UiTextAviation.RECORDS_VALUE_TIMES, (v ?: 0.0).roundToLong())
+    fun add(tag: String, labelKey: String, e: RecordEntry?, note: String? = null, value: (RecordEntry) -> String? = { null }) {
+        if (e == null) return
+        add(RecordTileData(tag, s.text(labelKey), e.label, note ?: value(e)))
+    }
+    fun group(prefix: String, heading: String, extremes: Map<Extreme, RecordEntry>) {
+        listOf(
+            Extreme.NORTH to UiTextAviation.RECORDS_NORTH, Extreme.SOUTH to UiTextAviation.RECORDS_SOUTH,
+            Extreme.EAST to UiTextAviation.RECORDS_EAST, Extreme.WEST to UiTextAviation.RECORDS_WEST,
+            Extreme.HIGHEST to UiTextAviation.RECORDS_HIGHEST
+        ).forEach { (ex, key) ->
+            extremes[ex]?.let { e ->
+                val note = if (ex == Extreme.HIGHEST) s.text(UiTextAviation.RECORDS_VALUE_M, (e.value ?: 0.0).roundToLong()) else null
+                add(RecordTileData("$prefix-${ex.name.lowercase()}", "$heading · ${s.text(key)}", e.label, note))
+            }
+        }
+    }
+    group("airport", s.text(UiTextAviation.RECORDS_AIRPORTS), r.airportExtremes)
+    group("place", s.text(UiTextAviation.RECORDS_PLACES), r.placeExtremes)
+    add("rarest-country", UiTextAviation.RECORDS_RAREST_COUNTRY, r.rarestCountry) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }
+    add("rarest-airport", UiTextAviation.RECORDS_RAREST_AIRPORT, r.rarestAirport) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }
+    add("rarest-place", UiTextAviation.RECORDS_RAREST_PLACE, r.rarestPlace) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }
+    add("rarest-aircraft", UiTextAviation.RECORDS_RAREST_AIRCRAFT, r.rarestAircraft) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }
+    add("longest-flight", UiTextAviation.RECORDS_LONGEST_FLIGHT, r.longestFlight) { km(it.value) }
+    add("shortest-flight", UiTextAviation.RECORDS_SHORTEST_FLIGHT, r.shortestFlight) { km(it.value) }
+    add("route", UiTextAviation.RECORDS_ROUTE, r.mostFlownRoute) { times(it.value) }
+    add("aircraft", UiTextAviation.RECORDS_AIRCRAFT, r.mostFlownAircraft) { times(it.value) }
+    add("tail", UiTextAviation.RECORDS_TAIL, r.mostFlownTail) { times(it.value) }
+    add("airline", UiTextAviation.RECORDS_AIRLINE, r.mostFlownAirline) { times(it.value) }
+    add("busiest-month", UiTextAviation.RECORDS_BUSIEST_MONTH, r.busiestMonth) { times(it.value) }
+    add("busiest-year", UiTextAviation.RECORDS_BUSIEST_YEAR, r.busiestYear) { times(it.value) }
+    add("trip", UiTextAviation.RECORDS_LONGEST_TRIP, r.longestTrip) {
+        val basis = if (it.basis == RecordDistanceBasis.GPS_RECORDED) UiTextAviation.RECORDS_BASIS_GPS else UiTextAviation.RECORDS_BASIS_ESTIMATE
+        "${km(it.value)} · ${s.text(basis)}"
+    }
+}
