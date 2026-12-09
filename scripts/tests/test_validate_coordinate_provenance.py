@@ -30,6 +30,8 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         )
         self.record = {
             "coordinates": {"latitude": "50.054", "longitude": "19.9354"},
+            "elevationMeters": None,
+            "elevationSemantics": None,
             "sets": ["sample.tsv"],
             "verification": {
                 "status": "UNVERIFIED",
@@ -124,6 +126,41 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         self.assertEqual(0, source_matched)
         self.assertEqual(1, unverified)
         self.assertTrue(any("Release gate" in error for error in errors))
+
+    def test_detects_elevation_snapshot_drift(self):
+        path = self.root / "backend/src/main/resources/catalogue/sets/sample.tsv"
+        path.write_text(
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "sample-place\t1\tLANDMARK\tPOL\t50.054\t19.9354\t100\t\n",
+            encoding="utf-8",
+        )
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("elevation_m snapshot is stale" in error for error in errors))
+
+    def test_non_null_elevation_requires_semantic_classification(self):
+        path = self.root / "backend/src/main/resources/catalogue/sets/sample.tsv"
+        path.write_text(
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "sample-place\t1\tLANDMARK\tPOL\t50.054\t19.9354\t-86\t\n",
+            encoding="utf-8",
+        )
+        self.record["elevationMeters"] = "-86"
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("requires a valid elevationSemantics value" in error for error in errors))
+
+    def test_accepts_feature_minimum_candidate_elevation_semantics(self):
+        path = self.root / "backend/src/main/resources/catalogue/sets/sample.tsv"
+        path.write_text(
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "sample-place\t1\tLANDMARK\tPOL\t50.054\t19.9354\t-86\t\n",
+            encoding="utf-8",
+        )
+        self.record["elevationMeters"] = "-86"
+        self.record["elevationSemantics"] = "FEATURE_MINIMUM_CANDIDATE"
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertEqual([], errors)
 
     def test_detects_coordinate_snapshot_drift(self):
         self.record["coordinates"]["latitude"] = "50.055"
