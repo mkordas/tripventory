@@ -60,7 +60,7 @@ class SightCatalogIntegrationTest {
 
     @Test
     fun `curated sights catalog syncs canonical geometry, multilingual search aliases, soft-delete safe progress and multi-country edges`() {
-        val bySlug = sightCatalogLoader.catalog.entries.associateBy { it.slug }
+        val bySlug = sightCatalogLoader.catalog("WORLD_ICONS_250").entries.associateBy { it.slug }
         val colosseum = bySlug.getValue("colosseum")
         val iguazu = bySlug.getValue("iguazu-falls")
         val victoria = bySlug.getValue("victoria-falls")
@@ -69,10 +69,19 @@ class SightCatalogIntegrationTest {
             """SELECT COUNT(*)::int
                  FROM sight_catalog_entry e
                  JOIN sight_collection c ON c.id = e.collection_id
-                WHERE c.collection_code = 'TOP_1000_SIGHTS' AND e.active = TRUE""",
+                WHERE c.collection_code = 'WORLD_ICONS_250' AND e.active = TRUE""",
             Int::class.java
         )
-        assertEquals(15, activeEntries)
+        assertEquals(sightCatalogLoader.catalog("WORLD_ICONS_250").entries.size, activeEntries)
+
+        assertEquals(
+            "LANDMARK",
+            jdbc.queryForObject("SELECT category_code FROM place_detail WHERE geo_entity_id = ?", String::class.java, colosseum.geoEntityId)
+        )
+        assertEquals(
+            4478,
+            jdbc.queryForObject("SELECT elevation_meters FROM place_detail WHERE geo_entity_id = ?", Int::class.java, bySlug.getValue("matterhorn").geoEntityId)
+        )
 
         val storedColosseumId = jdbc.queryForObject(
             "SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'colosseum'",
@@ -111,8 +120,8 @@ class SightCatalogIntegrationTest {
         val initialProgress = get("/api/v1/sights/top-1000/progress")
         assertEquals(200, initialProgress.statusCode())
         val initialJson = objectMapper.readTree(initialProgress.body())
-        assertEquals("TOP_1000_SIGHTS", initialJson.path("collectionCode").asText())
-        assertEquals(15, initialJson.path("totalCount").asInt())
+        assertEquals("WORLD_ICONS_250", initialJson.path("collectionCode").asText())
+        assertEquals(sightCatalogLoader.catalog("WORLD_ICONS_250").entries.size, initialJson.path("totalCount").asInt())
         assertEquals(0, initialJson.path("visitedGeoEntityIds").size())
 
         // Log a visit to Colosseum.
