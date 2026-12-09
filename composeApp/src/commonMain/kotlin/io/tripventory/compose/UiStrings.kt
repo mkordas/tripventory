@@ -202,7 +202,12 @@ class UiStrings(val language: UiLanguage) {
             "AMBIGUOUS_EXISTING_FLIGHT" -> strings.text(UiTextAviation.CSV_AMBIGUOUS)
             "TIMELINE_OVERLAP" -> strings.text(UiTextAviation.CSV_OVERLAP)
             "IMPLAUSIBLE_DURATION" -> strings.text(UiTextImportCleanup.IMPLAUSIBLE_DURATION)
-            else -> strings.text(UiText.GENERIC_ERROR)
+            "CANCELED_FLIGHT" -> strings.text(UiTextImportCleanup.CANCELED_FLIGHT)
+            "INVALID_DATE" -> strings.text(UiTextImportCleanup.INVALID_DATE)
+            "INVALID_FLIGHT_NUMBER" -> strings.text(UiTextImportCleanup.INVALID_FLIGHT_NUMBER)
+            "FUTURE_FLIGHT_WITHOUT_TIME" -> strings.text(UiTextImportCleanup.FUTURE_DATE_ONLY)
+            "TIMES_NOT_USED_DATE_ONLY" -> strings.text(UiTextImportCleanup.TIMES_NOT_USED_DATE_ONLY)
+            else -> fallbackMessage.ifBlank { strings.text(UiText.GENERIC_ERROR) }
         }
     }
 }

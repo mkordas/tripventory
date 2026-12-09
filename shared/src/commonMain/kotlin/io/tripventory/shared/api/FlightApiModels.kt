@@ -542,7 +542,9 @@ data class CsvImportRowDto(
     val destinationIata: String? = null,
     val departureLocal: String? = null,
     val arrivalLocal: String? = null,
-    val removed: Boolean = false
+    val removed: Boolean = false,
+    val timePrecision: String = "EXACT_INSTANT",
+    val passengerHint: String? = null
 )
 
 @Serializable
@@ -551,7 +553,11 @@ data class CsvImportPreviewDto(
     val status: String,
     val rows: List<CsvImportRowDto>,
     /** True when the identical file was already previewed and that unfinished batch is being continued. */
-    val reused: Boolean = false
+    val reused: Boolean = false,
+    val sourceSchema: String = "NATIVE",
+    val requiresPassengerConfirmation: Boolean = false,
+    val passengerConfirmed: Boolean = false,
+    val passengerConfirmedName: String? = null
 )
 
 @Serializable
@@ -562,6 +568,15 @@ data class CsvRowDecisionDto(val rowNumber: Int, val keep: Boolean)
 
 @Serializable
 data class CsvReviewRequestDto(val decisions: List<CsvRowDecisionDto>)
+
+@Serializable
+data class IcsPreviewRequestDto(val icsText: String)
+
+@Serializable
+data class IcsPassengerConfirmRequestDto(val confirmed: Boolean, val passengerName: String? = null)
+
+@Serializable
+data class IcsCommitRequestDto(val passengerConfirmed: Boolean = false, val passengerName: String? = null)
 
 @Serializable
 data class FlightTimelineProvenanceDto(

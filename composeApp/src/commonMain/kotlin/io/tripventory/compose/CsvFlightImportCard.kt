@@ -207,6 +207,7 @@ internal fun CsvFlightImportCard(
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(strings.text(UiTextAviation.IMPORT_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(strings.text(UiTextImportCleanup.IMPORT_CSV_FORMATS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(strings.text(UiTextAviation.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = csvText,
@@ -308,7 +309,8 @@ internal fun CsvFlightImportCard(
                 val visibleRows = remember(filteredRows, visibleLimit) { filteredRows.take(visibleLimit) }
 
                 Text(
-                    strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)),
+                    strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)) +
+                        " · " + strings.text(UiTextImportCleanup.IMPORT_SCHEMA_LABEL, io.tripventory.compose.imports.displaySourceSchema(current.sourceSchema)),
                     fontWeight = FontWeight.SemiBold
                 )
 
@@ -498,17 +500,28 @@ internal fun CsvFlightImportCard(
                                                 airports = airports,
                                                 strings = strings,
                                                 statusBadge = {
-                                                    Surface(
-                                                        shape = RoundedCornerShape(50),
-                                                        color = MaterialTheme.colorScheme.surfaceContainerHighest
-                                                    ) {
-                                                        Text(
-                                                            "#${row.rowNumber} · ${localizedCsvStatus(strings, row.state)}",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            fontWeight = FontWeight.SemiBold,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                                                        )
+                                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                        if (row.timePrecision == "DATE_ONLY") {
+                                                            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                                                                Text(
+                                                                    strings.text(UiTextImportCleanup.IMPORT_DATE_ONLY_BADGE),
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                                                )
+                                                            }
+                                                        }
+                                                        Surface(
+                                                            shape = RoundedCornerShape(50),
+                                                            color = MaterialTheme.colorScheme.surfaceContainerHighest
+                                                        ) {
+                                                            Text(
+                                                                "#${row.rowNumber} · ${localizedCsvStatus(strings, row.state)}",
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                fontWeight = FontWeight.SemiBold,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             )
