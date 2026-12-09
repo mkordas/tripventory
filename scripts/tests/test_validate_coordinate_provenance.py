@@ -54,25 +54,8 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
             "records": {"sample-place": self.record},
         }), encoding="utf-8")
 
-    def test_accepts_complete_unverified_record_in_report_mode(self):
-        errors, verified, unverified = VALIDATOR.validate(self.root)
-        self.assertEqual([], errors)
-        self.assertEqual(0, verified)
-        self.assertEqual(1, unverified)
-
-    def test_strict_release_gate_rejects_unverified_record(self):
-        errors, _, unverified = VALIDATOR.validate(self.root, require_verified=True)
-        self.assertEqual(1, unverified)
-        self.assertTrue(any("Release gate" in error for error in errors))
-
-    def test_detects_coordinate_snapshot_drift(self):
-        self.record["coordinates"]["latitude"] = "50.055"
-        self.write_sidecar()
-        errors, _, _ = VALIDATOR.validate(self.root)
-        self.assertTrue(any("coordinate snapshot is stale" in error for error in errors))
-
-    def test_accepts_complete_verified_source_record(self):
-        self.record["verification"] = {
+    def verified_record(self):
+        return {
             "status": "VERIFIED",
             "pointRole": "FEATURE_POINT",
             "source": {
@@ -94,11 +77,45 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
             "reviewedBy": "fixture",
             "reviewNote": "Fixture record for validator tests.",
         }
+
+    def test_accepts_complete_unverified_record_in_report_mode(self):
+        errors, verified, unverified = VALIDATOR.validate(self.root)
+        self.assertEqual([], errors)
+        self.assertEqual(0, verified)
+        self.assertEqual(1, unverified)
+
+    def test_strict_release_gate_rejects_unverified_record(self):
+        errors, _, unverified = VALIDATOR.validate(self.root, require_verified=True)
+        self.assertEqual(1, unverified)
+        self.assertTrue(any("Release gate" in error for error in errors))
+
+    def test_detects_coordinate_snapshot_drift(self):
+        self.record["coordinates"]["latitude"] = "50.055"
+        self.write_sidecar()
+        errors, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("coordinate snapshot is stale" in error for error in errors))
+
+    def test_accepts_complete_verified_source_record(self):
+        self.record["verification"] = self.verified_record()
         self.write_sidecar()
         errors, verified, unverified = VALIDATOR.validate(self.root, require_verified=True)
         self.assertEqual([], errors)
         self.assertEqual(1, verified)
         self.assertEqual(0, unverified)
+
+    def test_verified_record_requires_licence_metadata(self):
+        self.record["verification"] = self.verified_record()
+        del self.record["verification"]["source"]["license"]
+        self.write_sidecar()
+        errors, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("must document its data licence" in error for error in errors))
+
+    def test_non_target_source_crs_requires_explicit_transform(self):
+        self.record["verification"] = self.verified_record()
+        self.record["verification"]["source"]["crs"] = "EPSG:3857"
+        self.write_sidecar()
+        errors, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("no coordinateTransform is recorded" in error for error in errors))
 
 
 if __name__ == "__main__":
