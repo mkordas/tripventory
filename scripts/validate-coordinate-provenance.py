@@ -54,6 +54,16 @@ def valid_coordinate_pair(latitude: object, longitude: object) -> bool:
     return math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180
 
 
+def distance_meters(first: dict[str, object], second: dict[str, object]) -> float:
+    """Great-circle distance between two latitude/longitude pairs."""
+    lat1, lon1 = math.radians(float(first["latitude"])), math.radians(float(first["longitude"]))
+    lat2, lon2 = math.radians(float(second["latitude"])), math.radians(float(second["longitude"]))
+    delta_lat = lat2 - lat1
+    delta_lon = lon2 - lon1
+    haversine = math.sin(delta_lat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(delta_lon / 2) ** 2
+    return 6_371_008.8 * 2 * math.asin(min(1.0, math.sqrt(haversine)))
+
+
 def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dict[str, set[str]]]:
     try:
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -103,7 +113,7 @@ def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dic
     return records, memberships
 
 
-def validate_source(slug: str, verification: dict[str, object], target_crs: str, errors: list[str]) -> None:
+def validate_source(slug: str, verification: dict[str, object], target_crs: str, catalogue_coordinates: dict[str, object], errors: list[str]) -> None:
     source = verification.get("source")
     if not isinstance(source, dict):
         fail(errors, f"{slug}: VERIFIED record must contain a source object")
@@ -150,6 +160,18 @@ def validate_source(slug: str, verification: dict[str, object], target_crs: str,
             source_coordinates.get("latitude"), source_coordinates.get("longitude")
         ):
             fail(errors, f"{slug}: source.coordinates must be a valid latitude/longitude pair")
+        else:
+            tolerance = source.get("matchToleranceMeters")
+            try:
+                tolerance_value = float(tolerance)
+                if not math.isfinite(tolerance_value) or tolerance_value <= 0:
+                    raise ValueError
+            except (TypeError, ValueError):
+                fail(errors, f"{slug}: source.matchToleranceMeters must be a positive finite number")
+            else:
+                separation = distance_meters(source_coordinates, catalogue_coordinates)
+                if separation > tolerance_value:
+                    fail(errors, f"{slug}: catalogue point is {separation:.1f}m from source point, beyond the {tolerance_value:.1f}m match tolerance")
     if source.get("derivation") == "MANUAL_REVIEWED_ADJUSTMENT":
         if not isinstance(source.get("adjustmentNote"), str) or not source["adjustmentNote"].strip():
             fail(errors, f"{slug}: manual coordinate adjustment requires adjustmentNote")
