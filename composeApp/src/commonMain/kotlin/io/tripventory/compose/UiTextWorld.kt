@@ -281,6 +281,8 @@ object UiTextWorld {
     const val COUNTRIES_REASON_FLIGHT = "countries.reason_flight"
     const val COUNTRIES_REASON_MORE = "countries.reason_more"
     const val COUNTRIES_REASON_OTHER = "countries.reason_other"
+    const val COUNTRIES_REASON_TRIP = "countries.reason_trip"
+    const val COUNTRIES_REASON_VISIT = "countries.reason_visit"
     const val COUNTRY_CATEGORY_DE_FACTO_KOSOVO = "country.category.de_facto_kosovo"
     const val COUNTRY_CATEGORY_DE_FACTO_KOSOVO_DESC = "country.category.de_facto_kosovo_desc"
     const val COUNTRY_CATEGORY_DE_FACTO_NORTHERN_CYPRUS = "country.category.de_facto_northern_cyprus"

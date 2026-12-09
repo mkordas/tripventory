@@ -654,6 +654,24 @@ data class CountryFlightReasonsDto(
     val otherSources: Boolean = false
 )
 
+/** A road trip behind a counted country; [occurredOn] is the earliest dated stop there, null when undated. */
+@Serializable
+data class CountryTripReasonDto(val tripId: String, val title: String, val occurredOn: String? = null)
+
+/** A direct visit (city or sight) behind a counted country. */
+@Serializable
+data class CountryVisitReasonDto(val visitId: String, val placeName: String, val occurredOn: String? = null)
+
+/** Why a country counts across every source (`GET /api/v1/countries/reasons`). [otherSources] means a by-hand mark with no flight, trip or visit. */
+@Serializable
+data class CountryReasonsDto(
+    val countryId: String,
+    val flights: List<FlightLandingDto> = emptyList(),
+    val trips: List<CountryTripReasonDto> = emptyList(),
+    val visits: List<CountryVisitReasonDto> = emptyList(),
+    val otherSources: Boolean = false
+)
+
 @Serializable
 data class ImpactCountryDto(
     val countryId: String,
