@@ -41,10 +41,10 @@ data class FlightSegmentFact(
 )
 
 /** A confirmed trip stop at [entityId]; [selectedTerritorialUnitId] resolves transboundary sights. */
-data class TripStopFact(val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null)
+data class TripStopFact(val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null, val occurredOn: LocalDate? = null)
 
 /** A direct (check-in/manual) visit. */
-data class DirectVisitFact(val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null)
+data class DirectVisitFact(val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null, val occurredOn: LocalDate? = null)
 
 enum class LandingClass { STAY, TRANSIT }
 
@@ -69,7 +69,8 @@ data class AirportFootprint(
 enum class BecauseKind { STAY_LANDING, TRIP_STOP, DIRECT_VISIT, PROPAGATED }
 
 /** Tier-B provenance: which fact caused a derived visit and the entity path it travelled. */
-data class Because(val kind: BecauseKind, val sourceId: String, val path: List<String>)
+/** [occurredOn] is the fact's local date; null when the fact is undated (never fabricated). */
+data class Because(val kind: BecauseKind, val sourceId: String, val path: List<String>, val occurredOn: LocalDate? = null)
 
 data class UnresolvedFact(val factId: String, val entityId: String, val reason: String)
 

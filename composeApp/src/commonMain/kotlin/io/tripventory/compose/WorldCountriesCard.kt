@@ -62,7 +62,7 @@ import io.tripventory.compose.map.OptionalVisitDateParser
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.CountryItemDto
-import io.tripventory.shared.api.CountryFlightReasonsDto
+import io.tripventory.shared.api.CountryReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.PlaceDto
@@ -101,9 +101,9 @@ internal fun WorldCountriesCard(
     var query by remember { mutableStateOf("") }
     var remoteMatches by remember { mutableStateOf(emptyList<PlaceDto>()) }
     var selectedCountryId by remember { mutableStateOf<String?>(null) }
-    var reasons by remember(accountNamespace) { mutableStateOf<Map<String, CountryFlightReasonsDto>>(emptyMap()) }
+    var reasons by remember(accountNamespace) { mutableStateOf<Map<String, CountryReasonsDto>>(emptyMap()) }
     androidx.compose.runtime.LaunchedEffect(accountNamespace, countryPrefsVersion, progress?.visitedCount, active) {
-        if (active) reasons = runCatching { api.countryFlightReasons() }.getOrDefault(emptyList()).associateBy { it.countryId }
+        if (active) reasons = runCatching { api.countryReasons() }.getOrDefault(emptyList()).associateBy { it.countryId }
     }
     var visitYear by remember { mutableStateOf("") }
     var visitMonth by remember { mutableStateOf("") }

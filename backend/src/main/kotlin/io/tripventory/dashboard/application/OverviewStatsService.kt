@@ -1,6 +1,7 @@
 package io.tripventory.dashboard.application
 
 import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.FlightDistanceCalculator
 import org.springframework.jdbc.core.JdbcTemplate
@@ -57,10 +58,14 @@ data class OverviewStats(
  * Figures for the Overview strip under the map. Flights counted are the flown ones (COMPLETED, DIVERTED); a flight belongs to the
  * calendar year of its effective departure in the caller's time zone (same policy as the other statistics). Distance is the
  * airport-to-airport great-circle estimate; time in air is effective arrival minus effective departure. Countries follow the
- * user's counting rules (listed rarest first by estimated tourist arrivals): all time uses the visited countries, a single year only those whose counted landing was in that year.
+ * user's counting rules (listed rarest first by estimated tourist arrivals): all time uses the visited countries, a single year only those reached that year by a counted landing, a dated trip stop or a dated visit (undated trips and visits count for all time only).
  */
 @Service
-class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries: CountryCatalogService) {
+class OverviewStatsService(
+    private val jdbc: JdbcTemplate,
+    private val countries: CountryCatalogService,
+    private val footprint: UserFootprintService
+) {
     fun stats(userId: UUID, requestedTimeZone: String?, year: Int?, acceptLanguage: String?): OverviewStats {
         require(year == null || year in 1900..2200) { "Year must be between 1900 and 2200" }
         val zone = zone(requestedTimeZone)
@@ -95,7 +100,9 @@ class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries
             },
             userId
         )
-        val years = flown.map { it.departure.atZone(zone).year }.distinct().sortedDescending()
+        val sources = footprint.nonFlightSources(userId)
+        val years = (flown.map { it.departure.atZone(zone).year } + sources.values.flatMap { list -> list.mapNotNull { it.occurredOn?.year } })
+            .distinct().sortedDescending()
         val selected = if (year == null) flown else flown.filter { it.departure.atZone(zone).year == year }
 
         val progress = countries.progress(userId, acceptLanguage)
@@ -106,13 +113,18 @@ class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries
             .flatMap { landing -> landing.countryEntityIds.map { it to landing.destinationIata!!.trim().uppercase() } }
             .groupBy({ it.first }, { it.second })
             .mapValues { (_, iatas) -> iatas.distinct().sorted() }
+        // Trips and visits count alongside flights; an undated trip or visit only counts for "all time".
+        val sourceVisits = sources.mapValues { (_, list) -> list.count { year == null || it.occurredOn?.year == year } }
+            .mapKeys { UUID.fromString(it.key) }
         val visited = if (year == null) {
-            counting.filter { it.visited }
+            counting.filter { it.visited || (sourceVisits[it.geoEntityId] ?: 0) > 0 }
         } else {
-            val ids = landings.filter { it.counted && it.arrivedOn.startsWith("$year-") }.flatMap { it.countryEntityIds }.toSet()
+            val ids = landings.filter { it.counted && it.arrivedOn.startsWith("$year-") }.flatMap { it.countryEntityIds }.toSet() +
+                sourceVisits.filterValues { it > 0 }.keys
             counting.filter { it.geoEntityId in ids }
         }.distinctBy { it.geoEntityId }
-        val visitsByCountry = landings.filter { it.counted && (year == null || it.arrivedOn.startsWith("$year-")) }.flatMap { it.countryEntityIds }.groupingBy { it }.eachCount()
+        val flightVisits = landings.filter { it.counted && (year == null || it.arrivedOn.startsWith("$year-")) }
+            .flatMap { it.countryEntityIds }.groupingBy { it }.eachCount()
         val total = counting.distinctBy { it.geoEntityId }.size
 
         return OverviewStats(
@@ -127,7 +139,7 @@ class OverviewStatsService(private val jdbc: JdbcTemplate, private val countries
                     flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors, lastVisitedOn = it.lastVisitedOn,
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
                     airportIatas = airportsByCountry[it.geoEntityId].orEmpty(), population = it.population, safetyLevel = it.safetyLevel,
-                    visits = (visitsByCountry[it.geoEntityId] ?: 1).coerceAtLeast(1)
+                    visits = ((flightVisits[it.geoEntityId] ?: 0) + (sourceVisits[it.geoEntityId] ?: 0)).coerceAtLeast(1)
                 )
             },
             flights = selected.size,

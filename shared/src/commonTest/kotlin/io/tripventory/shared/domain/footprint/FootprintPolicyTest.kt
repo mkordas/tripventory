@@ -133,4 +133,16 @@ class FootprintPolicyTest {
         assertTrue(r.countedCountries.isEmpty())
         assertEquals("v", r.unresolved.single().factId)
     }
+
+    @Test
+    fun becauseCarriesTheFactDateAndUndatedFactsStayUndated() {
+        val dated = LocalDate(2018, 8, 3)
+        val r = eval(
+            stops = listOf(TripStopFact("s1", "ROME", occurredOn = dated)),
+            visits = listOf(DirectVisitFact("v1", "ROME")),
+        )
+        val because = r.territorialUnits.getValue("IT").associateBy { it.sourceId }
+        assertEquals(dated, because.getValue("s1").occurredOn)
+        assertEquals(null, because.getValue("v1").occurredOn)
+    }
 }

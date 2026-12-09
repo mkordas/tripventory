@@ -1,6 +1,7 @@
 package io.tripventory.footprint.infrastructure.jdbc
 
 import io.tripventory.footprint.application.UserFootprintFacts
+import io.tripventory.footprint.application.SourceLabel
 import io.tripventory.footprint.application.UserFootprintRepository
 import io.tripventory.shared.domain.footprint.DirectVisitFact
 import io.tripventory.shared.domain.footprint.FlightPrecision
@@ -57,25 +58,44 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     )
 
     private fun stops(userId: UUID): List<TripStopFact> = jdbc.query(
-        """SELECT s.id, s.city_geo_entity_id
+        """SELECT s.id, s.city_geo_entity_id, COALESCE(s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS on_date
              FROM road_trip_city_stop s
              JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
              JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
             WHERE s.user_id = ? AND NOT s.is_transit AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
-        { rs, _ -> TripStopFact(rs.getString("id"), rs.getString("city_geo_entity_id")) }, userId
+        { rs, _ -> TripStopFact(rs.getString("id"), rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx()) }, userId
     )
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
     private fun visits(userId: UUID): List<DirectVisitFact> = jdbc.query(
-        """SELECT v.id, v.geo_entity_id,
+        """SELECT v.id, v.geo_entity_id, v.starts_on,
                   (SELECT s.country_geo_entity_id FROM visit_episode_country_scope s
                     WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id LIMIT 1) AS selected_unit
              FROM visit_episode v
              JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
             WHERE v.user_id = ? AND v.source <> 'DERIVED_PROPAGATION'
               AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
-        { rs, _ -> DirectVisitFact(rs.getString("id"), rs.getString("geo_entity_id"), rs.getString("selected_unit")) }, userId
+        { rs, _ -> DirectVisitFact(rs.getString("id"), rs.getString("geo_entity_id"), rs.getString("selected_unit"), rs.getDate("starts_on")?.toLocalDate()?.toKx()) }, userId
     )
+
+    override fun describeSources(userId: UUID, factIds: Set<String>): Map<String, SourceLabel> {
+        val labels = HashMap<String, SourceLabel>()
+        val ids = factIds.map(UUID::fromString).toTypedArray()
+        jdbc.query(
+            """SELECT s.id, t.id AS trip_id, t.title FROM road_trip_city_stop s
+                 JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
+                WHERE s.user_id = ? AND s.id = ANY(?)""".trimIndent(),
+            { rs, _ -> labels[rs.getString("id")] = SourceLabel(rs.getString("trip_id"), rs.getString("title"), isTrip = true) },
+            userId, ids
+        )
+        jdbc.query(
+            """SELECT v.id, g.canonical_name FROM visit_episode v JOIN geo_entity g ON g.id = v.geo_entity_id
+                WHERE v.user_id = ? AND v.id = ANY(?)""".trimIndent(),
+            { rs, _ -> labels[rs.getString("id")] = SourceLabel(rs.getString("id"), rs.getString("canonical_name"), isTrip = false) },
+            userId, ids
+        )
+        return labels
+    }
 
     override fun loadNodes(userId: UUID, entityIds: Set<String>): Map<String, GeoNode> {
         val nodes = linkedMapOf<String, GeoNode>()
