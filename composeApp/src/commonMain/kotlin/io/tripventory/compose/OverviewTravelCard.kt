@@ -83,7 +83,9 @@ internal fun OverviewTravelCard(
     /** Source of the Era scrubber's years (the Life Logbook's dated eras); null falls back to the years the figures report. */
     logbook: LogbookApi? = null,
     /** Store for per-account secondary Overview section visibility switches (TV-245). */
-    sectionPrefsStore: OverviewSectionPrefsStore? = null
+    sectionPrefsStore: OverviewSectionPrefsStore? = null,
+    /** Offline place catalogue behind the pending-edit Footprint/TP hint (TV-295); null hides the hint. */
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -335,6 +337,9 @@ internal fun OverviewTravelCard(
             }
             if (current != null) {
                 WorldHero(current, onOpenUnvisited = { showUnvisited = true })
+                if (year == null && through == null) {
+                    io.tripventory.compose.offline.OfflineFootprintHost(current, placeCatalogue, readCache, outbox, refreshKey)
+                }
                 OverviewStatTiles(current, rarestAirport = rarestAirport)
             }
             OverviewSectionSwitches(prefs = sectionPrefs, onToggle = ::toggleSection)

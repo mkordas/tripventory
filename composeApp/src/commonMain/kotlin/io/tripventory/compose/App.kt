@@ -226,7 +226,7 @@ fun App(
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
     val readCache = remember(accountNamespace) {
-        OfflineReadCache(preferences, namespace = accountNamespace, onSave = offlineCopyStatus::record)
+        OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
     }
     val offlineTransport = remember(tokenProvider) { KtorOfflineMutationTransport.create(tokenProvider) }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
@@ -393,10 +393,11 @@ fun App(
                             onOpenSettings = { showOptionsDialog = true },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-                            refreshKey = state.savedFlights.size + pendingMutations.size,
+                            refreshKey = Triple(state.savedFlights.size, pendingMutations.size, pendingMutations.map { it.state }),
                             countryPrefsVersion = countryPrefsVersion,
                             onCountryPreferencesChanged = { countryPrefsVersion++ },
-                            logbook = activeLogbookApi
+                            logbook = activeLogbookApi,
+                            placeCatalogue = placeCatalogue
                         )
                     }
                     item {
@@ -710,14 +711,18 @@ fun App(
                 io.tripventory.compose.offline.SyncConflictDrawer(
                     queue = pendingMutations,
                     onDismiss = { showConflictDrawer = false },
+                    onSaveTimes = { mutation, payload ->
+                        scope.launch {
+                            runCatching { offlineOutbox.resolveConflict(mutation.clientMutationId, payload, mutation.baseVersion) }
+                            controller.refreshPendingMutations()
+                            controller.performOfflineSync()
+                        }
+                    },
                     onChoice = { mutation, choice ->
                         scope.launch {
                             runCatching {
-                                if (choice == io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) {
-                                    // Edit Times reopens the owning editor (flights / road trips); nothing is changed until it saves.
-                                    showConflictDrawer = false
-                                    navigateTo(if (mutation.mutationType == "TRIP_HISTORICAL_UPSERT") AppDestination.ROAD_TRIPS else AppDestination.FLIGHTS)
-                                } else io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
+                                // Edit Times is handled by the drawer's own editor (onSaveTimes); only Save Date-Only / Discard arrive here.
+                                if (choice != io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
                             }
                             controller.refreshPendingMutations()
                             controller.performOfflineSync()
