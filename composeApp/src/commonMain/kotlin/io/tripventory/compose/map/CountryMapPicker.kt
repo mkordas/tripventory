@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.icons.CollectibleEmblems
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import io.tripventory.compose.UiText
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.flight.FlightRoute
@@ -102,11 +104,12 @@ internal fun CountryMapPicker(
     var tappedRoute by remember(flightRoutes) { mutableStateOf<FlightRoute?>(null) }
     // Collected-landmark pins are on by default; the pill in the control row switches them off.
     var showLandmarks by remember { mutableStateOf(true) }
-    val emblemPainters = rememberCollectibleEmblemPainters()
+    val attractionIcon = rememberVectorPainter(CollectibleEmblems.Attraction)
+    var tappedLandmark by remember { mutableStateOf<CollectedLandmarkPin?>(null) }
     val landmarkPoints = remember(landmarkPins) {
         landmarkPins.map { it to WorldMapProjection.project(it.longitude, it.latitude) }
     }
-    LaunchedEffect(zoom, panX, panY, selectedCountryId) { tappedRoute = null }
+    LaunchedEffect(zoom, panX, panY, selectedCountryId) { tappedRoute = null; tappedLandmark = null }
 
     val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -207,6 +210,21 @@ internal fun CountryMapPicker(
                                 val ny = mapY / size.height
                                 val hitRadius = (10.dp.toPx() / zoom)
                                 val hitRadiusSq = hitRadius * hitRadius
+                                // A tap on a landmark names it and does not pick a country underneath.
+                                val pinHitSq = (9.dp.toPx() / zoom).let { it * it }
+                                val landmark = if (showLandmarks) landmarkPoints.asSequence()
+                                    .map { (pin, p) ->
+                                        val dx = mapX - p.first * size.width
+                                        val dy = mapY - p.second * size.height
+                                        pin to (dx * dx + dy * dy)
+                                    }
+                                    .filter { it.second <= pinHitSq }
+                                    .minByOrNull { it.second }?.first else null
+                                tappedLandmark = landmark
+                                if (landmark != null) {
+                                    tappedRoute = null
+                                    return@detectTapGestures
+                                }
                                 val route = flightRoutes?.let {
                                     FlightRouteHitTest.nearest(it, mapX, mapY, size.width.toFloat(), size.height.toFloat(), 8.dp.toPx() / zoom)
                                 }
@@ -316,8 +334,28 @@ internal fun CountryMapPicker(
 
                         // Collected landmarks: emblem pins above the tap-assist markers, so they are never hidden by them
                         if (showLandmarks) {
-                            drawCollectedLandmarkPins(landmarkPoints, emblemPainters, invZoom, fill = markerVisited)
+                            drawCollectedLandmarkPins(
+                                landmarkPoints, attractionIcon, invZoom,
+                                fill = markerVisited, selectedId = tappedLandmark?.geoEntityId, selectedFill = markerSelected
+                            )
                         }
+                    }
+                }
+
+                // The name of the landmark last tapped; tapping the map again clears it.
+                tappedLandmark?.let { landmark ->
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+                        tonalElevation = 2.dp,
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
+                    ) {
+                        Text(
+                            text = landmark.name,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
 
