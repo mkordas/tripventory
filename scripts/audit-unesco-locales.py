@@ -122,6 +122,8 @@ def main():
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     stats = {}
+    reviewed_corrections = 0
+    reviewed_regressions = 0
     with args.output.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
         writer.writerow(("locale", "unesco_id", "english_name", "localized_name", "audit_status"))
@@ -135,8 +137,10 @@ def main():
                 elif site_id in EXPECTED_LOCALE_NAMES.get(locale, {}):
                     expected_label = EXPECTED_LOCALE_NAMES[locale][site_id]
                     if localized == expected_label:
+                        reviewed_corrections += 1
                         status = "reviewed-locale-correction"
                     else:
+                        reviewed_regressions += 1
                         status = "reviewed-locale-correction-regression"
                 elif localized == english:
                     same += 1
@@ -170,7 +174,11 @@ def main():
         same, descriptive, fragments, capitalization, encoding, lowercase_initial = stats[locale]
         print(f"{locale},1273,{same},{descriptive},{fragments},{capitalization},{encoding},{lowercase_initial}")
     print(f"audit_rows={len(LOCALES) * len(expected)}")
+    print(f"reviewed_locale_corrections={reviewed_corrections}")
+    print(f"reviewed_locale_regressions={reviewed_regressions}")
     print(f"output={args.output}")
+    if reviewed_regressions:
+        raise SystemExit(f"{reviewed_regressions} reviewed locale corrections have regressed")
 
 
 if __name__ == "__main__":
