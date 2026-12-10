@@ -1673,6 +1673,32 @@ LOCALE_OVERRIDES["pt"].update({
     "766": "Área central de Sikhote-Alin",
 })
 
+LOCALE_OVERRIDES["pl"].update({
+    "185": "Atol Aldabra",
+    "769": "Kotlina Uvs Nuur",
+    "854": "Rennell Wschodni",
+    "1314": "Morze Wattowe",
+    "1335": "Danxia w Chinach",
+    "1359": "Delta Saloum",
+    "1380": "Trójnarodowy obszar Sangha",
+})
+
+LOCALE_OVERRIDES["de"].update({
+    "185": "Aldabra-Atoll",
+    "769": "Uvs-Nuur-Becken",
+    "854": "Ost-Rennell",
+    "1280": "Herrschaftsgebiet des Häuptlings Roi Mata",
+    "1285": "Fossilklippen von Joggins",
+    "1335": "Danxia in China",
+    "1380": "Trinationales Schutzgebiet Sangha",
+})
+
+LOCALE_OVERRIDES["pt"].update({
+    "769": "Bacia de Uvs Nuur",
+    "1280": "Domínio do chefe Roi Mata",
+    "1380": "Área trinacional de Sangha",
+})
+
 GEOGRAPHIC_COUNTRY_OVERRIDES = {"148": ("PSE",)}
 
 
@@ -2402,7 +2428,7 @@ def main():
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
         "locale_quality_policy=reject half-translated legacy labels; preserve full official English when no reliable localized name exists",
-        "curated_locale_overrides=pl:651,de:271,es:41,fr:19,it:5,pt:519",
+        "curated_locale_overrides=pl:658,de:278,es:41,fr:19,it:5,pt:522",
         "locale_capitalization_overrides=es:58,pt:92",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
