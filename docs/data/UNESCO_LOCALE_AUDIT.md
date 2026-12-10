@@ -13,7 +13,7 @@ The audit compares all **8,911 locale/property cells** (1,273 UNESCO properties 
 
 The earlier automated audit was too permissive. It checked structural completeness and a narrow set of English connector words, but it missed mixed-language geographic compounds and several sentence-case errors. The follow-up review compared the actual locale values against the English source, checked all values identical to English, and reviewed the newly surfaced capitalization cases. The earlier zero-candidate result should therefore be read as a limitation of the old patterns, not proof that every label had been editorially verified.
 
-This follow-up changed **57 additional locale/property values**:
+This follow-up changed **63 additional locale/property values** after the earlier audit, including the final official-name refinements below:
 
 - Polish: replaced English geographic descriptors in the Bale, Rwenzori, Carlsbad, Mount Kenya, and Brimstone Hill titles; corrected the official spelling of `‘Uruq Bani Ma’arid`.
 - German: corrected the Bale Mountains, Great Barrier Reef, Sinharaja Forest Reserve, Carlsbad Caverns, and Mount Kenya titles; corrected At-Turaif capitalization and the same Arabic place-name spelling.
@@ -22,6 +22,8 @@ This follow-up changed **57 additional locale/property values**:
 - Portuguese: corrected the Sinharaja Forest Reserve title, Gyeongju spelling, Rideau Canal word order, the Ho dynasty citadel and Thang Long citadel titles, and sentence-style capitalization across archaeological, historic, botanical, industrial, and cultural-landscape names.
 
 Examples include Polish *Park Narodowy Gór Rwenzori* and *Park Narodowy Jaskiń Carlsbad*; German *Großes Barriereriff* and *Sinharaja-Waldreservat*; Spanish *Montaña sagrada de Sulaiman-Too*; French *baie des Glaciers*; Italian *Baia dei Ghiacciai*; and Portuguese *Cidadela da dinastia Ho* and *Canal Rideau*.
+
+The final targeted scan also found and corrected the Polish mixed-language title `Park Narodowy Mount Sanqingshan` to `Park Narodowy Góry Sanqingshan`, and corrected the German grammar in `Englisches Lake District` to `Der englische Lake District`. The generator and regression tests now preserve and guard these entries too.
 
 The generator was updated alongside the locale files, so these changes survive regeneration. Curated overrides are counted dynamically in the generated metadata rather than maintained as a separate manually updated total.
 
