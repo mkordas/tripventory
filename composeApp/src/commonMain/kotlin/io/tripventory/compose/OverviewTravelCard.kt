@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,6 +12,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -21,10 +23,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.achievements.AchievementsLogic
+import io.tripventory.compose.achievements.VaultDomain
+import io.tripventory.compose.achievements.VaultEntry
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.compose.map.WorldMapData
@@ -35,6 +41,9 @@ import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.OverviewStatsDto
+import io.tripventory.shared.offline.airports.AirportSetProgress
+import io.tripventory.shared.offline.airports.AirportWorldSet
+import io.tripventory.shared.offline.airports.AirportWorldSets
 import io.tripventory.shared.offline.airports.RarestVisitedAirports
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
@@ -69,10 +78,19 @@ internal fun OverviewTravelCard(
     /** Called after a quick change of the country definition made from a country card, so other screens refresh too. */
     onCountryPreferencesChanged: () -> Unit = {},
     /** Source of the Era scrubber's years (the Life Logbook's dated eras); null falls back to the years the figures report. */
-    logbook: LogbookApi? = null
+    logbook: LogbookApi? = null,
+    /** Store for per-account secondary Overview section visibility switches (TV-245). */
+    sectionPrefsStore: OverviewSectionPrefsStore? = null
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val prefsStore = sectionPrefsStore ?: remember { OverviewSectionPrefsStore() }
+    var sectionPrefs by remember(accountNamespace, prefsStore) { mutableStateOf(prefsStore.load(accountNamespace)) }
+    fun toggleSection(section: OverviewSection) {
+        val updated = sectionPrefs.toggled(section)
+        sectionPrefs = updated
+        prefsStore.save(accountNamespace, updated)
+    }
     var years by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
     var eraYears by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
     // Era scrubber position: cumulative "up to the end of this year", only in the all-time view; null is all time itself.
@@ -85,9 +103,22 @@ internal fun OverviewTravelCard(
     var marking by remember { mutableStateOf(false) }
     var showUnvisited by remember { mutableStateOf(false) }
     var rarestAirport by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
+    var airportSets by remember(accountNamespace) { mutableStateOf<List<AirportSetProgress>>(emptyList()) }
     LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
         val airports = catalogue.all()
-        rarestAirport = RarestVisitedAirports.top(airports, loadVisitedAirportIds(airports, readCache, outbox), limit = 1).firstOrNull()
+        val visitedIds = loadVisitedAirportIds(airports, readCache, outbox)
+        rarestAirport = RarestVisitedAirports.top(airports, visitedIds, limit = 1).firstOrNull()
+        airportSets = AirportWorldSets.progress(airports, visitedIds).filter { it.total > 0 }
+    }
+    var vault by remember(accountNamespace) { mutableStateOf<Map<VaultDomain, List<VaultEntry>>?>(null) }
+    var vaultLoaded by remember(accountNamespace) { mutableStateOf(false) }
+    LaunchedEffect(api, accountNamespace, refreshKey, reload, sectionPrefs.showRarityVaultPreview) {
+        if (!sectionPrefs.showRarityVaultPreview) return@LaunchedEffect
+        val dto = cancellableRunCatching { api.achievements() }.getOrNull()
+        if (dto != null) {
+            vault = AchievementsLogic.vault(dto.families)
+        }
+        vaultLoaded = true
     }
     // Rarity tiers switched on in the flag legend; they narrow the flags, the map and its flight lines together.
     var activeTiers by remember(accountNamespace) { mutableStateOf(emptySet<CountryRarity>()) }
@@ -300,12 +331,157 @@ internal fun OverviewTravelCard(
             if (current != null) {
                 WorldHero(current, onOpenUnvisited = { showUnvisited = true })
                 OverviewStatTiles(current, rarestAirport = rarestAirport)
+            }
+            OverviewSectionSwitches(prefs = sectionPrefs, onToggle = ::toggleSection)
+            if (sectionPrefs.showActiveWorldSets) {
+                OverviewActiveWorldSetsBand(airportSets)
+            }
+            if (sectionPrefs.showRarityVaultPreview) {
+                OverviewRarityVaultPreviewBand(vault = vault, loaded = vaultLoaded)
+            }
+            if (current != null && sectionPrefs.showMonthlyChart && (current.monthly.isNotEmpty() || current.flights == 0)) {
                 // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
-                if (current.monthly.isNotEmpty() || current.flights == 0) OverviewMonthlyChart(current.monthly, year)
+                OverviewMonthlyChart(current.monthly, year)
             }
         }
     }
     if (showUnvisited) UnvisitedCountriesDialog(unvisited, onClose = { showUnvisited = false })
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OverviewSectionSwitches(
+    prefs: OverviewSectionPrefs,
+    onToggle: (OverviewSection) -> Unit
+) {
+    val strings = LocalUiStrings.current
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("overview-section-switches"),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            strings.text(UiTextWorld.OVERVIEW_SECTIONS_LABEL),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            OverviewSection.entries.forEach { section ->
+                FilterChip(
+                    selected = prefs.isVisible(section),
+                    onClick = { onToggle(section) },
+                    label = { Text(strings.text(section.labelKey)) },
+                    modifier = Modifier.testTag(section.toggleTestTag)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OverviewActiveWorldSetsBand(sets: List<AirportSetProgress>) {
+    val strings = LocalUiStrings.current
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth().testTag(OverviewSection.ACTIVE_WORLD_SETS.bandTestTag)
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                strings.text(UiTextWorld.OVERVIEW_SECTION_WORLD_SETS),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            if (sets.isEmpty()) {
+                Text(
+                    strings.text(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                sets.forEach { set ->
+                    Row(
+                        Modifier.fillMaxWidth().testTag("overview-world-set-${set.set.name.lowercase()}"),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            strings.text(set.set.overviewTitleKey()),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            strings.text(UiTextAviation.SETS_PROGRESS, set.done, set.total),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun AirportWorldSet.overviewTitleKey(): String = when (this) {
+    AirportWorldSet.MEGA_HUBS -> UiTextAviation.SET_MEGA_HUBS
+    AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextAviation.SET_EXTREME
+    AirportWorldSet.POLAR_RUNWAYS -> UiTextAviation.SET_POLAR
+    AirportWorldSet.VAULTED_LEGENDS -> UiTextAviation.SET_VAULTED
+}
+
+@Composable
+private fun OverviewRarityVaultPreviewBand(
+    vault: Map<VaultDomain, List<VaultEntry>>?,
+    loaded: Boolean
+) {
+    val strings = LocalUiStrings.current
+    val highlights = remember(vault) {
+        VaultDomain.entries.flatMap { domain -> vault?.get(domain).orEmpty() }
+            .sortedByDescending { it.tier.ordinal }
+            .take(5)
+    }
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth().testTag(OverviewSection.RARITY_VAULT_PREVIEW.bandTestTag)
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                strings.text(UiTextWorld.OVERVIEW_SECTION_RARITY_VAULT),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            when {
+                !loaded -> Text(
+                    strings.text(UiTextAchievements.LOADING),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                vault == null -> Text(
+                    strings.text(UiTextWorld.OVERVIEW_RARITY_VAULT_UNAVAILABLE),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                highlights.isEmpty() -> Text(
+                    strings.text(UiTextAchievements.VAULT_EMPTY),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                else -> highlights.forEach { entry ->
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RarityBadge(entry.tier)
+                        Text(strings.text(entry.family.titleKey), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        if (entry.vaulted) {
+                            Text(strings.text(UiTextAchievements.VAULTED), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
