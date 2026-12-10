@@ -253,6 +253,33 @@ class UnescoManifestTest {
         assertEquals("Cidade medieval de Rodes", portuguese["unesco.493.name"])
         assertEquals("Centro histórico de Vilnius", portuguese["unesco.541.name"])
 
+        // Deep-audit corrections: native exonyms, English conjunctions, and PT sentence case.
+        assertEquals("Pafos", polish["unesco.79.name"])
+        assertEquals("Babilon", polish["unesco.278.name"])
+        assertEquals("Tyr", polish["unesco.299.name"])
+        assertEquals("Obszar ochrony Guanacaste", polish["unesco.928.name"])
+        assertEquals("Efez", polish["unesco.1018.name"])
+        assertEquals("Twyfelfontein lub /Ui-//aes", polish["unesco.1255.name"])
+        assertEquals("Talajocka Minorka", polish["unesco.1528.name"])
+        assertEquals("Ephesos", german["unesco.1018.name"])
+        assertEquals("Twyfelfontein oder /Ui-//aes", german["unesco.1255.name"])
+        assertEquals("Twyfelfontein o /Ui-//aes", italian["unesco.1255.name"])
+        assertEquals("Pafos", portuguese["unesco.79.name"])
+        assertEquals("Babilônia", portuguese["unesco.278.name"])
+        assertEquals("Tiro", portuguese["unesco.299.name"])
+        assertEquals("Éfeso", portuguese["unesco.1018.name"])
+        assertEquals("Twyfelfontein ou /Ui-//aes", portuguese["unesco.1255.name"])
+        assertEquals("Menorca talayótica", portuguese["unesco.1528.name"])
+        assertEquals("Planetário de Eisinga em Franeker", portuguese["unesco.1683.name"])
+        assertEquals("Parques nacionais e estaduais de Redwood", portuguese["unesco.134.name"])
+        assertEquals("Palácios reais de Abomei", portuguese["unesco.323.name"])
+        assertEquals("Palácios imperiais das dinastias Ming e Qing em Pequim e Shenyang", portuguese["unesco.439.name"])
+        assertEquals("Túmulos imperiais das dinastias Ming e Qing", portuguese["unesco.1004.name"])
+        assertEquals("Locais sagrados e rotas de peregrinação nos Montes Kii", portuguese["unesco.1142.name"])
+        assertEquals("Planaltos centrais do Sri Lanka", portuguese["unesco.1203.name"])
+        assertEquals("Túmulos reais da dinastia Joseon", portuguese["unesco.1319.name"])
+        assertEquals("Paisagem cultural de Risco Caído e das montanhas sagradas de Gran Canaria", portuguese["unesco.1578.name"])
+
 
     }
 
@@ -264,6 +291,7 @@ class UnescoManifestTest {
         assertTrue(spanish.none { Regex("""\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural|Montaña Sagrada|Ciudad Sagrada|Jardín Botánico)\b""").containsMatchIn(it) })
         assertTrue(french.none { Regex("""\bSite Archéologique\b|l’Ordre idéal""").containsMatchIn(it) })
         assertTrue(portuguese.none { Regex("""\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|Vale Inferior|Igrejas Rupestres|Ruínas Arqueológicas|Monumentos Históricos|Cidade Sagrada|Cidade Colonial|Sítios de Arte Rupestre|Gravuras Rupestres|Parque Marinho|Pinturas Rupestres|Jardim Botânico|Esculturas Rupestres|Áreas Históricas|Centros Históricos|Centro histórico Urbano|Complexo de Conservação|Reserva Florestal|Reserva Marinha|Paisagem Industrial|Complexo Industrial|Eixo Central|Itália Central|Amazônia Central|Suriname Central)\b""").containsMatchIn(it) })
+        assertTrue(portuguese.none { Regex("""\b(?:Minas Reais|Parques Nacionais|Grandes Salinas|Salinas Reais|Palácios Reais|Palácios Imperiais|Mosteiro Real|Monumentos Medievais|Túmulos Imperiais|Locais Sagrados|Rotas de Peregrinação|Planaltos Centrais|Túmulos Reais|Montanhas Sagradas|Corte Real)\b""").containsMatchIn(it) })
     }
 
     @Test
@@ -275,7 +303,7 @@ class UnescoManifestTest {
             "fr" to setOf("unesco.916.name")
         )
         val descriptiveEnglish = Regex(
-            """(?<![\p{L}\p{N}_])(?:and|the|of|with|from|including|its|ancient|historic|historical|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle|rock-art area|chaco culture|upper svaneti|south west new zealand|central sikhote-alin|maritime greenwich|cocos island|rock islands|mammoth cave|niah caves|kenozero lake|head-smashed-in buffalo jump|forest research institute malaysia|world heritage site|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational)(?![\p{L}\p{N}_])""",
+            """(?<![\p{L}\p{N}_])(?:and|or|the|of|with|from|including|its|planetarium in|ancient|historic|historical|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle|rock-art area|chaco culture|upper svaneti|south west new zealand|central sikhote-alin|maritime greenwich|cocos island|rock islands|mammoth cave|niah caves|kenozero lake|head-smashed-in buffalo jump|forest research institute malaysia|world heritage site|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational)(?![\p{L}\p{N}_])""",
             RegexOption.IGNORE_CASE
         )
         locales.filterNot { it == "en" }.forEach { locale ->
