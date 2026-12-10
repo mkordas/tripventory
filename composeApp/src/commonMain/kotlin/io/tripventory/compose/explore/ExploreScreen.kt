@@ -53,16 +53,19 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 
 internal enum class ExploreSection(val routeSegment: String?) {
     DISCOVER(null),
-    COUNTRIES("countries"),
-    VISITS("visits"),
-    COLLECTIONS("collections");
+    VISITS("visits");
 
     companion object {
+        /** `countries` and `collections` are now hub sections, so those legacy links open the hub. */
         fun fromSegment(segment: String?): ExploreSection =
             entries.firstOrNull { it.routeSegment == segment } ?: DISCOVER
     }
@@ -79,7 +82,7 @@ internal fun ExploreScreen(
     onOpenRoadTrips: (() -> Unit)? = null,
     onOpenFlights: (() -> Unit)? = null,
     onOpenFlight: ((String) -> Unit)? = null,
-    /** Route segment (`countries`, `visits`, `collections`); null opens the Explore hub. */
+    /** Route segment: `visits` opens the Visits tab; `countries`, `collections` and null open the Explore hub. */
     section: String? = null,
     onSectionChanged: ((String?) -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit
@@ -117,9 +120,7 @@ internal fun ExploreScreen(
                         Text(
                             when (tab) {
                                 ExploreSection.DISCOVER -> strings.text(UiText.NAV_EXPLORE)
-                                ExploreSection.COUNTRIES -> strings.text(UiTextWorld.COUNTRY_LOG)
                                 ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
-                                ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
                             },
                             maxLines = 1
                         )
@@ -143,31 +144,19 @@ internal fun ExploreScreen(
                                 accountNamespace = accountNamespace,
                                 countryPrefsVersion = countryPrefsVersion,
                                 active = tab == selectedSection,
-                                onOpenCountries = { selectSection(ExploreSection.COUNTRIES) },
+                                focusSegment = section,
                                 onOpenVisits = { selectSection(ExploreSection.VISITS) },
-                                onOpenFlights = onOpenFlights
-                            )
-                            ExploreSection.COUNTRIES -> WorldCountriesCard(
-                                api = api,
-                                offlineOutbox = offlineOutbox,
-                                accountNamespace = accountNamespace,
-                                countryPrefsVersion = countryPrefsVersion,
                                 onOpenRoadTrips = onOpenRoadTrips,
                                 onOpenFlights = onOpenFlights,
                                 onOpenFlight = onOpenFlight,
-                                active = tab == selectedSection
-                            ) { refreshOfflineQueue() }
+                                refreshOfflineQueue = refreshOfflineQueue
+                            )
                             ExploreSection.VISITS -> VisitHistoryCard(
                                 api = api,
                                 offlineOutbox = offlineOutbox,
                                 accountNamespace = accountNamespace,
                                 active = tab == selectedSection,
                                 refreshOfflineQueue = refreshOfflineQueue
-                            )
-                            ExploreSection.COLLECTIONS -> CollectionsCard(
-                                api = api,
-                                accountNamespace = accountNamespace,
-                                active = tab == selectedSection
                             )
                         }
                     }
@@ -189,11 +178,26 @@ private fun ExploreHubContent(
     accountNamespace: String,
     countryPrefsVersion: Int,
     active: Boolean,
-    onOpenCountries: () -> Unit,
+    /** Legacy route segment: `countries` / `collections` scroll the matching section into view. */
+    focusSegment: String?,
     onOpenVisits: () -> Unit,
-    onOpenFlights: (() -> Unit)?
+    onOpenRoadTrips: (() -> Unit)?,
+    onOpenFlights: (() -> Unit)?,
+    onOpenFlight: ((String) -> Unit)?,
+    refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    val countriesInView = remember { BringIntoViewRequester() }
+    val collectionsInView = remember { BringIntoViewRequester() }
+    LaunchedEffect(focusSegment, active) {
+        if (!active) return@LaunchedEffect
+        delay(300) // let the sections below compose before scrolling to them
+        when (focusSegment) {
+            "countries" -> countriesInView.bringIntoView()
+            "collections" -> collectionsInView.bringIntoView()
+        }
+    }
     var query by remember(accountNamespace) { mutableStateOf("") }
     var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
     var selectedRarities by remember(accountNamespace) { mutableStateOf<Set<RarityTier>>(emptySet()) }
@@ -276,7 +280,7 @@ private fun ExploreHubContent(
 
     fun handleResultClick(item: OmniSearchResult) {
         when (item.category) {
-            OmniSearchCategory.COUNTRIES -> onOpenCountries()
+            OmniSearchCategory.COUNTRIES -> scope.launch { countriesInView.bringIntoView() }
             OmniSearchCategory.CITIES, OmniSearchCategory.UNESCO_NATURE -> onOpenVisits()
             OmniSearchCategory.AIRPORTS -> onOpenFlights?.invoke()
             OmniSearchCategory.ALL -> Unit
@@ -293,9 +297,8 @@ private fun ExploreHubContent(
                         subtitle = strings.text(UiTextWorld.EXPLORE_SET_COUNTRIES_SUBTITLE),
                         collected = progress.visitedCount,
                         total = activeCountries.size,
-                        category = CollectibleCategory.LANDMARK,
-                        actionLabel = strings.text(UiTextWorld.EXPLORE_OPEN_COUNTRIES)
-                    ) to onOpenCountries
+                        category = CollectibleCategory.LANDMARK
+                    ) to null
                 )
             }
             if (sights.isNotEmpty()) {
@@ -462,5 +465,30 @@ private fun ExploreHubContent(
                 }
             }
         }
+
+        ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
+        CollectionsCard(api = api, accountNamespace = accountNamespace, active = active)
+
+        ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
+        WorldCountriesCard(
+            api = api,
+            offlineOutbox = offlineOutbox,
+            accountNamespace = accountNamespace,
+            countryPrefsVersion = countryPrefsVersion,
+            onOpenRoadTrips = onOpenRoadTrips,
+            onOpenFlights = onOpenFlights,
+            onOpenFlight = onOpenFlight,
+            active = active
+        ) { refreshOfflineQueue() }
     }
+}
+
+@Composable
+private fun ExploreSectionHeader(title: String, tag: String, inView: BringIntoViewRequester) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.fillMaxWidth().bringIntoViewRequester(inView).testTag(tag)
+    )
 }

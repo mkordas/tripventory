@@ -33,7 +33,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.selectPlacesTab("Visits")
         page.fillCompose("Search a city, attraction or place", "Paris")
 
-        page.selectPlacesTab("Collections")
+        page.selectPlacesTab("Explore")
         page.fillCompose("New collection", "Places I loved")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Create")).clickCompose()
@@ -55,7 +55,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Visit saved").waitFor()
         page.getByText("Visit · Paris · November 10, 2025 · Exact day", Page.GetByTextOptions().setExact(true)).waitFor()
 
-        page.selectPlacesTab("Collections")
+        page.selectPlacesTab("Explore")
         page.getByText("Places I loved · 1/1 visited").waitFor()
         page.getByLabel("Visited: Paris", Page.GetByLabelOptions().setExact(true)).waitFor()
     }
@@ -97,7 +97,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         enableManualCountryMarking()
         page.navigate(webBaseUrl)
         page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.selectPlacesTab("Countries")
+        page.selectPlacesTab("Explore")
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
         page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()
