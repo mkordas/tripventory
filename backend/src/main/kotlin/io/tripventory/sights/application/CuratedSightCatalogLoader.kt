@@ -96,10 +96,10 @@ class CuratedSightCatalogLoader {
         val seenFacts = HashMap<String, Pair<String, Int?>>()
         return (0 until setsNode.size()).map { idx ->
             val node = setsNode.get(idx)
-            val code = node.get("code").asText()
+            val code = node.get("code").asString()
             require(seenCodes.add(code)) { "Duplicate world set code '$code'" }
-            val file = node.get("file").asText()
-            val keyPrefix = node.get("keyPrefix").asText()
+            val file = node.get("file").asString()
+            val keyPrefix = node.get("keyPrefix").asString()
             val expectedCount = node.get("expectedCount").asInt(-1)
             require(expectedCount > 0) { "Missing or invalid expectedCount for world set '$code'" }
             val titles = SUPPORTED_LOCALES.associateWith { lang ->
@@ -114,7 +114,7 @@ class CuratedSightCatalogLoader {
                 "World set '$code' expected $expectedCount rows but loaded ${entries.size} from $file"
             }
             CuratedSightCatalog(
-                collectionId = UUID.fromString(node.get("id").asText()),
+                collectionId = UUID.fromString(node.get("id").asString()),
                 collectionCode = code,
                 expectedCount = expectedCount,
                 nameKey = "$keyPrefix.name",

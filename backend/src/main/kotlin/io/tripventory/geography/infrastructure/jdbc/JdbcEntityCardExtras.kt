@@ -52,7 +52,7 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
 
     private fun collect(node: JsonNode, points: MutableList<GeoPointDto>, outlines: MutableList<List<GeoPointDto>>) {
         val coords = node.get("coordinates")
-        when (node.get("type")?.asText()) {
+        when (node.get("type")?.asString()) {
             "Point" -> point(coords)?.let(points::add)
             "MultiPoint" -> coords?.forEach { c -> point(c)?.let(points::add) }
             "Polygon" -> coords?.forEach { ring -> ring(ring).takeIf { it.size >= 3 }?.let(outlines::add) }

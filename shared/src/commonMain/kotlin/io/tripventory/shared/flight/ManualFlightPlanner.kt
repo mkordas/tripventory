@@ -113,8 +113,8 @@ object ManualFlightPlanner {
         }
         if (problems.isNotEmpty() || departure == null || arrival == null) return ManualFlightPlan.Invalid(problems)
 
-        val originAirport = draft.origin!!
-        val destinationAirport = draft.destination!!
+        val originAirport = draft.origin
+        val destinationAirport = draft.destination
         val status = if (arrival.instant <= now) "COMPLETED" else "PLANNED"
         val flight = ManualFlightDto(
             flightNumber = number,
@@ -197,7 +197,7 @@ object ManualFlightPlanner {
     ): Resolved? {
         val zoneId = airport.timeZoneId
         val zone = zoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() }
-        if (zone == null || zoneId == null) { problems += ManualFlightProblem.ZoneUnknown(end); return null }
+        if (zone == null) { problems += ManualFlightProblem.ZoneUnknown(end); return null }
         val local = runCatching { LocalDateTime.parse(text.trim()) }.getOrNull()
         if (local == null) { problems += ManualFlightProblem.TimeFormat(end); return null }
         val canonical = local.toString() // ISO local time, as the server parses it

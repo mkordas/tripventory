@@ -39,8 +39,8 @@ class JdbcPlaceSearchRepository(private val jdbc: JdbcTemplate) {
         return jdbc.query(sql(matchSql), { rs, _ ->
             if (rs.getBoolean("shadowed")) null else PlaceResponse(
                 rs.getObject("id", UUID::class.java), rs.getString("entity_type"), rs.getString("display_name"),
-                rs.getString("lifecycle_status"), rs.getObject("latitude", java.lang.Double::class.java)?.toDouble(),
-                rs.getObject("longitude", java.lang.Double::class.java)?.toDouble(), rs.getString("country_name")
+                rs.getString("lifecycle_status"), rs.getObject("latitude", Double::class.javaObjectType),
+                rs.getObject("longitude", Double::class.javaObjectType), rs.getString("country_name")
             )
         }, *args.toTypedArray()).filterNotNull().take(limit)
     }

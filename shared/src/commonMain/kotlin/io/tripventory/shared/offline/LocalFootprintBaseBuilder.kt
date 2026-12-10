@@ -44,10 +44,10 @@ object LocalFootprintBaseBuilder {
             )
             p.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name.uppercase() } }?.let { tiers[p.geoEntityId] = it }
             // Parents are only known by id here; they are the countable sovereign/territorial parents the snapshot lists.
-            p.parentCountryIds.forEach { id -> nodes.getOrPut(id) { GeoNode(id, GeoType.TERRITORIAL_UNIT, countsAsCountry = true) } }
+            p.parentCountryIds.forEach { id -> if (id !in nodes) nodes[id] = GeoNode(id, GeoType.TERRITORIAL_UNIT, countsAsCountry = true) }
         }
         val serverIds = sources.serverCountryIds.toSet()
-        serverIds.forEach { id -> nodes.getOrPut(id) { GeoNode(id, GeoType.TERRITORIAL_UNIT, countsAsCountry = true) } }
+        serverIds.forEach { id -> if (id !in nodes) nodes[id] = GeoNode(id, GeoType.TERRITORIAL_UNIT, countsAsCountry = true) }
 
         // Derived rows are never inputs (`RV-01`): only visits the user recorded or confirmed.
         val recorded = sources.visits.filter { it.eventType == "VISIT" && it.source != "DERIVED_PROPAGATION" }.map { v ->

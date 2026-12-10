@@ -6,7 +6,10 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.border
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
@@ -198,8 +201,16 @@ private fun StatusPill(visited: Boolean, onMapOtherYear: Boolean, strings: UiStr
 @Composable
 private fun MarkVisitedRow(actions: CountryCardActions.Record) {
     val strings = LocalUiStrings.current
-    var year by remember { mutableStateOf("") }
     var info by remember { mutableStateOf(false) }
+    val yearState = rememberTextFieldState()
+    // Digits only, at most four, enforced by rewriting the field whenever a non-digit slips in.
+    LaunchedEffect(yearState) {
+        snapshotFlow { yearState.text.toString() }.collect { raw ->
+            val digits = raw.filter(Char::isDigit).take(4)
+            if (digits != raw) yearState.edit { replace(0, length, digits) }
+        }
+    }
+    val year = yearState.text.toString()
     val parsedYear = year.toIntOrNull()?.takeIf { it in 1900..2100 }
     val yearValid = year.isEmpty() || parsedYear != null
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
@@ -207,12 +218,12 @@ private fun MarkVisitedRow(actions: CountryCardActions.Record) {
             // A compact pill field (the stock outlined field is 56 dp tall and dwarfs the button beside it).
             val outline = if (yearValid) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.error
             androidx.compose.foundation.text.BasicTextField(
-                value = year, onValueChange = { year = it.filter(Char::isDigit).take(4) }, singleLine = true,
+                state = yearState, lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                 modifier = Modifier.width(150.dp).height(40.dp).testTag("overview-mark-year"),
-                decorationBox = { inner ->
+                decorator = { inner ->
                     Box(
                         Modifier.fillMaxSize().border(1.dp, outline, RoundedCornerShape(50)).padding(horizontal = 16.dp),
                         contentAlignment = Alignment.CenterStart

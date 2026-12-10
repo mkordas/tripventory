@@ -78,7 +78,7 @@ fun TravelDataPanel(
         if (selectedSection != routedSection) { openedSections = openedSections + routedSection; selectedSection = routedSection }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        androidx.compose.material3.ScrollableTabRow(
+        androidx.compose.material3.PrimaryScrollableTabRow(
             selectedTabIndex = selectedSection.ordinal,
             containerColor = MaterialTheme.colorScheme.surface,
             edgePadding = 8.dp,

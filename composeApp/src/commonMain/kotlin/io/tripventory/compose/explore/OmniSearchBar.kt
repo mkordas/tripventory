@@ -15,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
@@ -27,6 +29,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.drop
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.UiText
@@ -317,6 +322,16 @@ internal fun OmniSearchBar(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        // The field edits a TextFieldState; `query` stays the hoisted source of truth. Parent-side resets (the clear button)
+        // flow into the field, and typing flows back out through onQueryChange.
+        val queryState = rememberTextFieldState(initialText = query)
+        LaunchedEffect(query) {
+            if (queryState.text.toString() != query) queryState.edit { replace(0, length, query) }
+        }
+        LaunchedEffect(queryState) {
+            snapshotFlow { queryState.text.toString() }.drop(1).collect { onQueryChange(it) }
+        }
+
         // Compact, modern pill-shaped search input without a bulky outer card.
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -349,9 +364,8 @@ internal fun OmniSearchBar(
                         )
                     }
                     BasicTextField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        singleLine = true,
+                        state = queryState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         textStyle = MaterialTheme.typography.bodyMedium.copy(
                             color = MaterialTheme.colorScheme.onSurface
                         ),

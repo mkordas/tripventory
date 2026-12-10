@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
@@ -712,14 +713,14 @@ fun App(
                     onDismiss = { showConflictDrawer = false },
                     onSaveTimes = { mutation, payload ->
                         scope.launch {
-                            runCatching { offlineOutbox.resolveConflict(mutation.clientMutationId, payload, mutation.baseVersion) }
+                            bestEffort { offlineOutbox.resolveConflict(mutation.clientMutationId, payload, mutation.baseVersion) }
                             controller.refreshPendingMutations()
                             controller.performOfflineSync()
                         }
                     },
                     onChoice = { mutation, choice ->
                         scope.launch {
-                            runCatching {
+                            bestEffort {
                                 // Edit Times is handled by the drawer's own editor (onSaveTimes); only Save Date-Only / Discard arrive here.
                                 if (choice != io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
                             }
