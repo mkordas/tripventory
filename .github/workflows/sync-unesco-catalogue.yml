@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   sync:
@@ -27,47 +27,25 @@ jobs:
       - name: Verify static-data policy and UNESCO integrity
         run: |
           ./gradlew -q verifyStaticDataPolicy
-          scripts/check.sh backend '*Unesco*'
+          ./gradlew --no-daemon --console=plain :backend:test --tests '*Unesco*' --stacktrace
 
-      - name: Commit refreshed generated data
-        env:
-          BRANCH_NAME: ${{ github.ref_name }}
+      - name: Upload UNESCO Gradle test reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: unesco-gradle-test-reports
+          path: |
+            backend/build/reports/tests/test/
+            backend/build/test-results/test/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Fail if the committed catalogue drifted from the source
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          stage_generated_data() {
-            git add backend/src/main/resources/catalogue/sets/unesco-sites.tsv
-            git add backend/src/main/resources/catalogue/sets/unesco-components.tsv
-            git add backend/src/main/resources/catalogue/sets/unesco-source.properties
-            git add backend/src/main/resources/catalogue/sets/unesco-i18n/
-          }
-
-          stage_generated_data
-          if git diff --cached --quiet; then
-            echo "UNESCO catalogue is already up to date."
-            exit 0
+          git add -N backend/src/main/resources/catalogue/sets
+          if ! git diff --quiet -- backend/src/main/resources/catalogue/sets; then
+            git diff --stat -- backend/src/main/resources/catalogue/sets
+            echo "UNESCO catalogue differs from the source. Regenerate locally, review and commit it in a PR." >&2
+            exit 1
           fi
-
-          for attempt in 1 2 3; do
-            git commit -m "data(catalogue): sync official UNESCO World Heritage List"
-            if git push origin "HEAD:$BRANCH_NAME"; then
-              exit 0
-            fi
-
-            echo "Branch moved during push; regenerating against its latest HEAD (attempt $attempt/3)."
-            git fetch origin "$BRANCH_NAME"
-            git reset --hard "origin/$BRANCH_NAME"
-            python3 -I scripts/generate-unesco-manifest.py
-            ./gradlew -q verifyStaticDataPolicy
-            scripts/check.sh backend '*Unesco*'
-            stage_generated_data
-            if git diff --cached --quiet; then
-              echo "Latest branch already contains the generated UNESCO catalogue."
-              exit 0
-            fi
-          done
-
-          echo "Unable to push a fresh UNESCO snapshot after three attempts." >&2
-          exit 1
