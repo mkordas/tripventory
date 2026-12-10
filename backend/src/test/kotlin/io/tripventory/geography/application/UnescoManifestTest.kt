@@ -195,6 +195,9 @@ class UnescoManifestTest {
         assertEquals("Dinosaurier-Provinzpark", german["unesco.71.name"])
         assertEquals("Opernhaus von Sydney", german["unesco.166.name"])
         assertEquals("Schloss Blenheim", german["unesco.425.name"])
+        assertEquals("Robben Island", german["unesco.916.name"])
+        assertEquals("Robben Island", french["unesco.916.name"])
+
 
 
         assertEquals("Medyna Tunisu", polish["unesco.36.name"])
