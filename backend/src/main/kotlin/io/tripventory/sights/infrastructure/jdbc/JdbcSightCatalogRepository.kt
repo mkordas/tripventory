@@ -2,6 +2,9 @@ package io.tripventory.sights.infrastructure.jdbc
 
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.domain.PlaceRarity
+import io.tripventory.shared.domain.PlaceRarityBasis
+import io.tripventory.shared.domain.PlaceRarityInputs
 import io.tripventory.sights.application.CuratedSightCatalog
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.sights.application.CuratedSightDefinition
@@ -74,14 +77,37 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                         ELSE 2
                     END
                     LIMIT 1) AS localized_description,
+                  ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
+                  ST_X(ST_PointOnSurface(g.geom)) AS longitude,
+                  pd.elevation_meters,
+                  pd.annual_visitors,
+                  pd.visitors_source,
+                  pd.nearest_hub_km,
+                  COALESCE(pd.is_roadless_island, FALSE) AS is_roadless_island,
                   $visited AS visited
              FROM sight_catalog_entry entry
              JOIN sight_collection collection ON collection.id = entry.collection_id
              JOIN geo_entity ge ON ge.id = entry.geo_entity_id
+             LEFT JOIN place_detail pd ON pd.geo_entity_id = entry.geo_entity_id
+             LEFT JOIN LATERAL (
+                 SELECT geom FROM geo_entity_geometry
+                  WHERE geo_entity_id = entry.geo_entity_id AND geometry_role = 'PRIMARY'
+                  ORDER BY created_at LIMIT 1
+             ) g ON TRUE
             WHERE collection.collection_code = ?
               AND entry.active = TRUE
             ORDER BY entry.rank""".trimIndent(),
         { rs, _ ->
+            val elevation = rs.getObject("elevation_meters")?.let { (it as Number).toInt() }
+            val rarity = PlaceRarity.of(
+                PlaceRarityInputs(
+                    annualVisitors = rs.getObject("annual_visitors")?.let { (it as Number).toLong() },
+                    visitorsSource = rs.getString("visitors_source"),
+                    nearestHubKm = rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() },
+                    elevationMeters = elevation,
+                    isRoadlessIsland = rs.getBoolean("is_roadless_island")
+                )
+            ).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != NO_DATA_BECAUSE }
             SightCatalogItemDto(
                 catalogEntryId = rs.getObject("catalog_entry_id", UUID::class.java).toString(),
                 geoEntityId = rs.getObject("geo_entity_id", UUID::class.java).toString(),
@@ -91,7 +117,11 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 countryName = rs.getString("localized_country"),
                 illustrationAssetKey = rs.getString("illustration_asset_key"),
                 shortDescription = rs.getString("localized_description"),
-                visited = rs.getBoolean("visited")
+                visited = rs.getBoolean("visited"),
+                latitude = rs.getObject("latitude")?.let { (it as Number).toDouble() },
+                longitude = rs.getObject("longitude")?.let { (it as Number).toDouble() },
+                elevationMeters = elevation,
+                rarityTier = rarity?.tier?.name
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
@@ -334,5 +364,9 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 )
             }
         }
+    }
+
+    private companion object {
+        const val NO_DATA_BECAUSE = "no visitor figure or accessibility data"
     }
 }
