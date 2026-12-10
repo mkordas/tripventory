@@ -13,7 +13,7 @@ The audit compares all **8,911 locale/property cells** (1,273 UNESCO properties 
 
 The deeper editorial review found shortcomings in the earlier audit: exact English matches were not tested as descriptions, several generic title constructions were missing from the lexical rules, and the capitalization regression used an incorrectly escaped word-boundary expression. The locale files, generator overrides, tests, and audit matrix have been updated together.
 
-- Added **245 Polish**, **87 German**, **2 Spanish**, and **190 Portuguese** curated translations for descriptive titles that had remained in English.
+- Added **245 Polish**, **88 German**, **2 Spanish**, and **190 Portuguese** curated translations for descriptive titles that had remained in English.
 - Corrected sentence-style capitalization patterns in **85 Spanish**, **135 Portuguese**, and **1 French** title occurrence.
 - Added reviewed, record-specific sentence-case corrections for **58 Spanish** and **92 Portuguese** titles where generic nouns/adjectives had been capitalized mid-title. These exact title corrections are stored in the generator and recorded as `locale_capitalization_overrides=es:58,pt:92`.
 - Added generator-side capitalization normalization for the audited Spanish, Portuguese, and French patterns, plus explicit per-record overrides for generic noun capitalization. Corrected seven Spanish labels with visibly corrupted character encoding, including `panorí¡mico`, `clí¡sicos`, `atlí¡ntico`, and `Louvií¨re`, and added a regression check for mojibake in all six non-English locale files.
@@ -27,7 +27,7 @@ Examples fixed include Polish *Stare miasta Dżenne*, *Wenecja i jej laguna*, *W
 | Locale | Keys | Same as English | Descriptive English candidates | English fragment candidates | Capitalization candidates | Encoding corruption candidates |
 |---|---:|---:|---:|---:|---:|---:|
 | pl | 1,273 | 103 | 0 | 0 | 0 | 0 |
-| de | 1,273 | 100 | 0 | 0 | 0 | 0 |
+| de | 1,273 | 99 | 0 | 0 | 0 | 0 |
 | es | 1,273 | 57 | 0 | 0 | 0 | 0 |
 | fr | 1,273 | 61 | 0 | 0 | 0 | 0 |
 | it | 1,273 | 52 | 0 | 0 | 0 | 0 |
