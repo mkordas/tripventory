@@ -343,12 +343,18 @@ fun App(
                             } else {
                                 Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            if (!expandedLayout) {
-                                IconButton(
-                                    onClick = { showOptionsDialog = true },
-                                    modifier = Modifier.testTag("navigation-options")
-                                ) {
-                                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                DevBuildBadge(enabled = api == null && platformIsDevEnvironment())
+                                if (!expandedLayout) {
+                                    IconButton(
+                                        onClick = { showOptionsDialog = true },
+                                        modifier = Modifier.testTag("navigation-options")
+                                    ) {
+                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                                    }
                                 }
                             }
                         }
