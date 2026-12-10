@@ -1938,13 +1938,13 @@ def normalize_locale_capitalization(locale, value, site_id):
 def has_encoding_corruption(value):
     if value is None:
         return False
-    return bool(re.search(r"(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�|\\u00ad)", str(value)))
+    return bool(re.search(r"(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�|\u00ad)", str(value)))
 
 
 def one_line(value):
     if value is None:
         return ""
-    return " ".join(str(value).replace("\\u00ad", "").split())
+    return " ".join(str(value).replace("\u00ad", "").split())
 
 
 def is_genuine_legacy_translation(value, english):
