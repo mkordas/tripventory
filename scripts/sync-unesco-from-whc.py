@@ -2321,6 +2321,51 @@ REVIEWED_TITLE_OVERRIDES.setdefault("de", {}).update({"914":"iSimangaliso-Feucht
 REVIEWED_TITLE_OVERRIDES.setdefault("pt", {}).update({"914":"Parque de áreas úmidas de iSimangaliso – parque nacional de Maputo"})
 
 
+REVIEWED_TITLE_OVERRIDES.setdefault("pl", {}).update({
+    "638": "Obszar krajobrazowy i historyczny Huanglong",
+    "743": "Narodowy park archeologiczny Tierradentro",
+    "865": "Lwów – zespół historycznego centrum",
+    "886": "Państwowy park historyczno-kulturowy „Starożytny Merw”",
+    "1027": "Obszar górniczy Wielkiej Góry Miedzianej w Falun",
+    "1096": "Białe Miasto w Tel Awiwie – modernizm",
+    "1178": "Saletrzane zakłady przemysłowe Humberstone i Santa Laura",
+    "1252": "Tadżycki Park Narodowy (góry Pamiru)",
+    "1587": "Megalitowe stanowiska dzbanów w Xiengkhuang – Równina Dzbanów",
+    "1610": "Dziedzictwo górnictwa węgla Ombilin w Sawahlunto",
+    "1712": "Krajobraz kulturowy obszaru archeologicznego Al-Faw",
+})
+
+REVIEWED_TITLE_OVERRIDES.setdefault("de", {}).update({
+    "637": "Landschafts- und historische Stätte des Jiuzhaigou-Tals",
+    "638": "Landschafts- und historische Stätte Huanglong",
+    "1096": "Weiße Stadt von Tel Aviv – die Moderne",
+    "1111": "Kulturlandschaft der Honghe-Hani-Reisterrassen",
+    "1475": "Ennedi-Massiv: Natur- und Kulturlandschaft",
+    "1563": "Oase Al-Ahsa – eine sich entwickelnde Kulturlandschaft",
+    "1570": "Kakatiya-Rudreshwara-Tempel (Ramappa), Telangana",
+    "1587": "Megalithische Krugstätten in Xiengkhuang – Ebene der Steinkrüge",
+    "1610": "Steinkohlebergbauerbe Ombilin in Sawahlunto",
+    "1638": "Badain-Jaran-Wüste – Sandtürme und Seen",
+    "1720": "Historische Stadt und archäologische Stätte Gedi",
+})
+
+REVIEWED_TITLE_OVERRIDES.setdefault("it", {}).update({
+    "688": "Monumenti storici dell’antica Kyoto (città di Kyoto, Uji e Otsu)",
+    "1096": "Città bianca di Tel Aviv – il Movimento moderno",
+    "1593": "Gruppo di kofun di Mozu-Furuichi: tombe a tumulo dell’antico Giappone",
+})
+
+REVIEWED_TITLE_OVERRIDES.setdefault("pt", {}).update({
+    "637": "Área de interesse paisagístico e histórico do vale de Jiuzhaigou",
+    "638": "Área de interesse paisagístico e histórico de Huanglong",
+    "1035": "Áreas protegidas do Cerrado: parques nacionais da Chapada dos Veadeiros e das Emas",
+    "1096": "Cidade branca de Tel Aviv – o Movimento moderno",
+    "1471": "Necrópole de Bet She’arim: marco da renovação judaica",
+    "1610": "Patrimônio da mineração de carvão de Ombilin em Sawahlunto",
+    "1638": "Deserto de Badain Jaran – torres de areia e lagos",
+})
+
+
 def normalize_locale_capitalization(locale, value, site_id):
     """Apply generic case corrections, then authoritative reviewed record titles."""
     for old, new in LOCALE_CASE_REPLACEMENTS.get(locale, ()):
