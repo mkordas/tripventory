@@ -21,3 +21,15 @@ Follows [Static Data Storage Policy](../architecture/STATIC_DATA_STORAGE.md):
 - Requires authentication.
 - Respects `Accept-Language` (falling back to English).
 - Returns ranked `SightCatalogItemDto` entries with localized `name`, `countryName`, `shortDescription`, and soft-delete-safe `visited` flag.
+
+## Manual attraction achievements
+
+All three endpoints require authentication. The path uses the canonical attraction UUID and the stable slug of the achievement within that attraction.
+
+- `GET /api/v1/sights/{parentId}/achievements` lists published entries with `slug`, localized `title`, `criterion` and the current user's `confirmation` (or null). It resolves `Accept-Language` to a supported base language, with English as the fallback. Publication requires all seven title and criterion translations.
+- `PUT /api/v1/sights/{parentId}/achievements/{slug}/confirmation` explicitly confirms an entry and returns 204. Send an empty JSON object for an undated observation or supply `observedOn` (ISO date), `observedTerritoryId` (territorial-unit UUID), and `observedElevationMeters`, all optional. Repeating the request preserves the confirmation ID and timestamp. Missing or unpublished definitions return 404.
+- `DELETE /api/v1/sights/{parentId}/achievements/{slug}/confirmation` revokes the current user's confirmation and returns 204. Repeating the request leaves the state unchanged.
+
+An active confirmation contributes one parent attraction to collection and curated sight progress. The footprint records the confirmation ID as its provenance. Observation territory and elevation are independent fields. Achievement confirmation affects attraction-level progress only. An independent visit continues to count after revocation.
+
+The editorial draft is excluded from publication. TV-238 covers the reviewed catalogue import and the Explore checklist.

@@ -3,6 +3,7 @@ package io.tripventory.footprint.infrastructure.jdbc
 import io.tripventory.footprint.application.UserFootprintFacts
 import io.tripventory.footprint.application.SourceLabel
 import io.tripventory.footprint.application.UserFootprintRepository
+import io.tripventory.shared.domain.footprint.AchievementVisitFact
 import io.tripventory.shared.domain.footprint.DirectVisitFact
 import io.tripventory.shared.domain.footprint.FlightPrecision
 import io.tripventory.shared.domain.footprint.FlightSegmentFact
@@ -24,6 +25,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         flights = flights(userId),
         stops = stops(userId),
         visits = visits(userId),
+        achievements = achievements(userId),
         transitThresholdMinutes = jdbc.query(
             "SELECT transit_threshold_minutes FROM user_country_counting_options WHERE user_id = ?",
             { rs, _ -> rs.getInt(1) }, userId
@@ -77,6 +79,14 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
             WHERE v.user_id = ? AND v.source <> 'DERIVED_PROPAGATION'
               AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
         { rs, _ -> DirectVisitFact(rs.getString("id"), rs.getString("geo_entity_id"), rs.getString("selected_unit"), rs.getDate("starts_on")?.toLocalDate()?.toKx()) }, userId
+    )
+
+    private fun achievements(userId: UUID): List<AchievementVisitFact> = jdbc.query(
+        """SELECT id, parent_geo_entity_id, observed_on
+             FROM attraction_achievement_confirmation
+            WHERE user_id = ? AND revoked_at IS NULL""".trimIndent(),
+        { rs, _ -> AchievementVisitFact(rs.getString("id"), rs.getString("parent_geo_entity_id"), rs.getDate("observed_on")?.toLocalDate()?.toKx()) },
+        userId
     )
 
     override fun describeSources(userId: UUID, factIds: Set<String>): Map<String, SourceLabel> {

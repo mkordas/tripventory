@@ -26,17 +26,12 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
         """SELECT entry.geo_entity_id
              FROM sight_catalog_entry entry
              JOIN sight_collection collection ON collection.id = entry.collection_id
-             JOIN visit_episode visit
-               ON visit.geo_entity_id = entry.geo_entity_id AND visit.user_id = ?
-             LEFT JOIN activity a
-               ON a.id = visit.activity_id AND a.user_id = visit.user_id
             WHERE collection.collection_code = ?
               AND entry.active = TRUE
-              AND (visit.activity_id IS NULL OR (a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'))
-            GROUP BY entry.geo_entity_id, entry.rank
+              AND $visited
             ORDER BY entry.rank""".trimIndent(),
         { rs, _ -> rs.getObject("geo_entity_id", UUID::class.java) },
-        userId, collectionCode
+        collectionCode, userId, userId
     )
 
     override fun findCatalogItems(
@@ -79,15 +74,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                         ELSE 2
                     END
                     LIMIT 1) AS localized_description,
-                  EXISTS (
-                      SELECT 1
-                        FROM visit_episode visit
-                        LEFT JOIN activity a
-                          ON a.id = visit.activity_id AND a.user_id = visit.user_id
-                       WHERE visit.user_id = ?
-                         AND visit.geo_entity_id = entry.geo_entity_id
-                         AND (visit.activity_id IS NULL OR (a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'))
-                  ) AS visited
+                  $visited AS visited
              FROM sight_catalog_entry entry
              JOIN sight_collection collection ON collection.id = entry.collection_id
              JOIN geo_entity ge ON ge.id = entry.geo_entity_id
@@ -110,8 +97,22 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
-        userId, collectionCode
+        userId, userId, collectionCode
     )
+
+    private val visited = """(
+        EXISTS (
+            SELECT 1
+              FROM visit_episode visit
+              LEFT JOIN activity a ON a.id = visit.activity_id AND a.user_id = visit.user_id
+             WHERE visit.user_id = ? AND visit.geo_entity_id = entry.geo_entity_id
+               AND (visit.activity_id IS NULL OR (a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'))
+        ) OR EXISTS (
+            SELECT 1 FROM attraction_achievement_confirmation confirmation
+             WHERE confirmation.user_id = ? AND confirmation.parent_geo_entity_id = entry.geo_entity_id
+               AND confirmation.revoked_at IS NULL
+        )
+    )""".trimIndent()
 
     override fun syncCatalog(catalog: CuratedSightCatalog) {
         val collectionId = catalog.collectionId
