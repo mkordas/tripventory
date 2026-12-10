@@ -1576,8 +1576,8 @@ def normalize_api_record(record):
     }
 
 
-def normalize_locale_capitalization(locale, value):
-    """Apply sentence-style capitalization to generic descriptive phrases in locale labels."""
+def normalize_locale_capitalization(locale, value, site_id):
+    """Apply sentence-style capitalization and reviewed per-record case corrections."""
     replacements = {
         "es": (("Parque Nacional", "Parque nacional"), ("Centro Histórico", "Centro histórico"),
                ("Santuario Nacional", "Santuario nacional"), ("Paisaje Cultural", "Paisaje cultural"),
@@ -1588,10 +1588,138 @@ def normalize_locale_capitalization(locale, value):
                ("Igrejas Rupestres", "Igrejas rupestres")),
         "fr": (("Site Archéologique", "Site archéologique"),),
     }
+    reviewed_title_overrides = {
+        "es": {
+            "180": "Parque histórico nacional – ciudadela, Sans Souci y Ramiers",
+            "189": "Centro histórico de la ciudad de Olinda",
+            "208": "Paisaje cultural y vestigios arqueológicos del valle de Bamiyán",
+            "262": "Parque nacional marino de Sanganeb y parque nacional marino de la bahía de Dungonab y la isla de Mukkawar",
+            "632": "Conjunto histórico, cultural y natural de las islas Solovetsky",
+            "637": "Región de interés panorámico e histórico del valle de Jiuzhaigou",
+            "653": "Parque natural de los arrecifes de Tubbataha",
+            "659": "Brú na Bóinne – conjunto arqueológico del valle del Boyne",
+            "665": "Real monasterio de Santa María de Guadalupe",
+            "707": "Conjunto histórico del palacio del Potala en Lhasa",
+            "743": "Parque arqueológico nacional de Tierradentro",
+            "753": "Medina de Esauira (antigua Mogador)",
+            "826": "Portovenere, Cinque Terre y las islas (Palmaria, Tino y Tinetto)",
+            "886": "Parque nacional histórico y cultural de la antigua Merv",
+            "914": "Parque del humedal de iSimangaliso – parque nacional Maputo",
+            "1007": "Áreas protegidas de la región floral de El Cabo",
+            "1014": "Patrimonio arqueológico del conjunto de cuevas del parque nacional de Niah",
+            "1035": "Zonas protegidas del Cerrado – parques nacionales de Chapada dos Veadeiros y las Emas",
+            "1101": "Parque arqueológico de Champaner-Pavagadh",
+            "1107": "Ruta del incienso – ciudades del desierto del Neguev",
+            "1121": "El paisaje cultural del café de Colombia",
+            "1137": "Sitio arqueológico de Kernavė (reserva cultural de Kernavė)",
+            "1147": "Ecosistema y paisaje cultural arcaico de Lopé-Okanda",
+            "1181": "Le Havre – ciudad reconstruida por Auguste Perret",
+            "1186": "Uadi Al Hitan (el valle de las ballenas)",
+            "1253": "Gamzigrado-Romuliana – palacio de Galerio",
+            "1299": "Parque natural de los Pilares del Lena",
+            "1371": "El paisaje cultural de la Serra de Tramuntana",
+            "1376": "El centro histórico de Bridgetown y su guarnición militar",
+            "1433": "El lugar de nacimiento de Jesús: iglesia de la Natividad y ruta de peregrinación en Belén",
+            "1471": "Necrópolis de Bet She’arim – sitio histórico de la renovación judía",
+            "1492": "Palestina: tierra de olivares y viñas – paisaje cultural del sur de Jerusalén, Battir (Palestina)",
+            "1549": "Centro histórico de Sheki con el palacio del Kan",
+            "1573": "Real Obra de Mafra – palacio, basílica, convento, jardín del ‘Cerco’ y parque de caza real de la Tapada",
+            "1627": "Sitios del patrimonio cultural del antiguo Khuttal",
+            "1681": "Museo y sitio de la memoria ESMA - ex centro clandestino de detención, tortura y exterminio",
+            "1685": "Bosques de tugai de la reserva natural de Tigrovaya Balka",
+        },
+        "pt": {
+            "4": "Sítio histórico nacional de L’Anse aux Meadows",
+            "84": "Vézelay, igreja e colina",
+            "87": "Tebas antiga e sua necrópole",
+            "94": "Arte rupestre do vale Camonica",
+            "97": "Núcleo histórico de Split com o palácio de Diocleciano",
+            "125": "Região natural e histórico-cultural de Kotor",
+            "144": "Ruínas de Kilwa Kisiwani e ruínas de Songo Mnara",
+            "186": "Grupo de ilhas Lord Howe",
+            "187": "Catedral de Santa Maria e igreja de São Miguel em Hildesheim",
+            "189": "Centro histórico da cidade de Olinda",
+            "204": "Havana antiga e seu sistema de fortificações",
+            "206": "Zona central da cidade de Angra do Heroísmo nos Açores",
+            "208": "Paisagem cultural e vestígios arqueológicos do vale de Bamiyan",
+            "219": "Reserva natural de Srebarna",
+            "241": "Conjunto monumental de Hampi",
+            "249": "Conjunto monumental de Mahabalipuram",
+            "258": "Golfo do Porto: Calanche de Piana, Golfo de Girolata e reserva de Scandola",
+            "262": "Parque nacional marinho de Sanganeb e parque nacional marinho da Baía de Dungonab e da ilha Mukkawar",
+            "266": "Fortaleza e sítio histórico de San Juan em Porto Rico",
+            "274": "Santuário histórico de Machu Picchu",
+            "309": "Conjunto arquitetônico, paisagístico e urbanístico: centro histórico da cidade de Salvador",
+            "318": "Mosteiro e sítio do Escorial",
+            "335": "Parques nacionais de Nanda Devi e do vale das Flores",
+            "351": "Igrejas pintadas na região de Troodos",
+            "365": "Monumento nacional das ruínas de Khami",
+            "367": "Monumentos românicos, catedral de São Pedro e igreja de Nossa Senhora, Trier",
+            "374": "Castelos-fortes e fortificações do rei Eduardo I no antigo principado de Gwynedd",
+            "411": "Cidade pré-hispânica e parque nacional de Palenque",
+            "412": "Centro histórico da cidade do México e Xochimilco",
+            "426": "Palácio de Westminster, Abadia de Westminster e igreja de Santa Margarida",
+            "460": "Trinidad e o vale dos Engenhos",
+            "494": "Reserva natural integral do Tsingy de Bemaraha",
+            "496": "Catedral de Canterbury, Abadia de Santo Agostinho e igreja de São Martinho",
+            "527": "Kyiv: catedral de Santa Sofia e edifícios monásticos associados, Lavra das Grutas de Kyiv",
+            "535": "Igreja da Colegiada, castelo e centro histórico de Quedlinburg",
+            "573": "Reserva natural de Aïr e Ténéré",
+            "582": "Rauma antiga",
+            "584": "Igreja antiga de Petäjävesi",
+            "590": "Complexo de florestas de Dong Phayayen-Khao Yai",
+            "659": "Conjunto arqueológico do vale do Boyne",
+            "670": "Os Sassi e o parque das igrejas rupestres de Matera",
+            "688": "Monumentos históricos da antiga Quioto",
+            "702": "Primeiros mosteiros do século XVI nas encostas do Popocatépetl",
+            "705": "Conjunto das edificações antigas nas montanhas de Wudang",
+            "707": "Conjunto histórico do palácio de Potala, Lhasa",
+            "732": "Kutná Hora: centro histórico com a igreja de Santa Bárbara e a catedral de Nossa Senhora em Sedlec",
+            "743": "Parque arqueológico nacional de Tierradentro",
+            "744": "Parque arqueológico de San Agustín",
+            "747": "Bairro histórico da cidade de Colônia do Sacramento",
+            "755": "Centro histórico do Porto, ponte Luís I e mosteiro da Serra do Pilar",
+            "800": "Parque nacional e floresta natural do Monte Quénia",
+            "850": "Uádi Qadisha (vale sagrado) e a floresta dos cedros de Deus (Horsh Arz el-Rab)",
+            "870": "Monumentos históricos da antiga Nara",
+            "886": "Parque histórico e cultural estatal da antiga Merv",
+            "940": "Centro histórico da cidade de Paramaribo",
+            "942": "Centro histórico (Chora) com o mosteiro de São João o Teólogo e a caverna do Apocalipse na ilha de Patmos",
+            "960": "Mosteiro de Geghard e o alto vale do Azat",
+            "980": "Complexo arquitetônico e histórico do Kremlin de Kazan",
+            "1016": "Centro histórico da cidade de Arequipa",
+            "1017": "Reserva natural do Suriname Central",
+            "1023": "Sistema natural da reserva da ilha Wrangel",
+            "1030": "Moinhos do vale do Derwent",
+            "1055": "Antiga cidade de Lamu",
+            "1081": "Paisagem cultural do vale de Orkhon",
+            "1101": "Parque arqueológico de Champaner-Pavagadh",
+            "1135": "Capitais e túmulos do antigo reino de Koguryo",
+            "1137": "Sítio arqueológico de Kernavė (reserva cultural de Kernavė)",
+            "1170": "Centro histórico da cidade de Yaroslavl",
+            "1186": "Uádi Al-Hitan (vale das baleias)",
+            "1196": "Complexo arquitetônico, residencial e cultural da família Radziwill em Nesvizh",
+            "1253": "Gamzigrad-Romuliana, palácio de Galério",
+            "1274": "Cidade protetora de San Miguel e santuário de Jesús Nazareno de Atotonilco",
+            "1315": "Sistema hidráulico histórico de Shushtar",
+            "1325": "Área protegida das ilhas Fénix",
+            "1345": "Conjunto do Khānegāh e do santuário do Xeque Safi al-Din",
+            "1393": "Reserva natural Nahal Me'arot",
+            "1396": "Património arqueológico do vale de Lenggong",
+            "1495": "Sítios cristãos escondidos na região de Nagasaki",
+            "1549": "Centro histórico de Şəki com o palácio do Khan",
+            "1568": "Paisagem arqueológica sassânida da região de Fars",
+            "1663": "Parque arqueológico nacional Tak’alik Ab’aj",
+            "1685": "Reserva natural Tigrovaya Balka",
+            "1687": "Jericó antiga / Tell es-Sultan",
+            "1744": "Sítios pré-históricos do vale de Khorramabad",
+            "1751": "Refúgio nacional de vida selvagem de Okefenokee",
+        },
+    }
+    value = reviewed_title_overrides.get(locale, {}).get(site_id, value)
     for old, new in replacements.get(locale, ()):
         value = value.replace(old, new)
     return value
-
 
 def one_line(value):
     if value is None:
@@ -1993,7 +2121,7 @@ def main():
                 label = old_value
             else:
                 label = source_label or translate_title_fallback(locale, english)
-            locale_names[locale][site_id] = one_line(normalize_locale_capitalization(locale, label)) or english
+            locale_names[locale][site_id] = one_line(normalize_locale_capitalization(locale, label, site_id)) or english
 
     refs = {row["unesco_ref"] for row in sites}
     if len(refs) != source_count:
