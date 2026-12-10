@@ -217,6 +217,7 @@ private fun ExploreHubContent(
             readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
         )
     }
+    var unescoSights by remember(accountNamespace) { mutableStateOf(emptyList<SightCatalogItemDto>()) }
     var airports by remember(accountNamespace) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
     var visitedAirportIds by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
 
@@ -230,6 +231,7 @@ private fun ExploreHubContent(
             countryProgress = progress
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
         }
+        cancellableRunCatching { api.listUnescoSights() }.onSuccess { unescoSights = it }
         cancellableRunCatching { api.listTopSights() }.onSuccess { list ->
             val sorted = list.sortedBy(SightCatalogItemDto::rank)
             sights = sorted
@@ -298,7 +300,7 @@ private fun ExploreHubContent(
         }
     }
 
-    val worldSetEntries = remember(countryProgress, activeCountries, sights, airportSets, strings) {
+    val worldSetEntries = remember(countryProgress, activeCountries, sights, unescoSights, airportSets, strings) {
         buildList<Pair<WorldSetSummary, (() -> Unit)?>> {
             countryProgress?.let { progress ->
                 add(
@@ -330,6 +332,17 @@ private fun ExploreHubContent(
                                 visited = sight.visited
                             )
                         }
+                    ) to null
+                )
+            }
+            if (unescoSights.isNotEmpty()) {
+                add(
+                    UnescoSetSummary.summary(
+                        items = unescoSights,
+                        title = strings.text(UiTextWorld.EXPLORE_SET_UNESCO_TITLE),
+                        subtitle = strings.text(UiTextWorld.EXPLORE_SET_UNESCO_SUBTITLE),
+                        countries = { strings.text(UiTextWorld.EXPLORE_SET_UNESCO_COUNTRIES, it) },
+                        components = { strings.text(UiTextWorld.EXPLORE_SET_UNESCO_COMPONENTS, it) }
                     ) to null
                 )
             }
@@ -453,12 +466,14 @@ private fun ExploreHubContent(
                                 WorldSetCard(
                                     summary = pair[0].first,
                                     onAction = pair[0].second,
+                                    onOpenMember = onOpenEntity,
                                     modifier = Modifier.weight(1f)
                                 )
                                 if (pair.size > 1) {
                                     WorldSetCard(
                                         summary = pair[1].first,
                                         onAction = pair[1].second,
+                                        onOpenMember = onOpenEntity,
                                         modifier = Modifier.weight(1f)
                                     )
                                 } else {
@@ -470,7 +485,7 @@ private fun ExploreHubContent(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         worldSetEntries.forEach { (summary, action) ->
-                            WorldSetCard(summary = summary, onAction = action)
+                            WorldSetCard(summary = summary, onAction = action, onOpenMember = onOpenEntity)
                         }
                     }
                 }

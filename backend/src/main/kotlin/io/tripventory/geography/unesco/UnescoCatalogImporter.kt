@@ -16,7 +16,9 @@ data class UnescoImportSummary(
     val reusedEntities: Int,
     val componentPoints: Int,
     val countryLinks: Int,
-    val unresolvedCountryLinks: Int
+    val unresolvedCountryLinks: Int,
+    val linkedCurated: Int = 0,
+    val retired: Int = 0
 )
 
 /**
@@ -25,7 +27,8 @@ data class UnescoImportSummary(
  * never by name or distance matching. Serial properties keep one entity with `COMPONENT_POINT` geometries.
  * Country links are `LOCATED_IN` only. No `WITHIN_CITY_BOUNDARY` edge is written: the manifest's city column is a
  * GeoNames candidate, not an official municipal boundary (OD-01).
- * Known gap: curated World Set sights that are also UNESCO sites are not linked automatically (no name/distance merging); see TV-294.
+ * Curated World Set sights that are also UNESCO properties are linked only through the reviewed
+ * `unesco-curated-map.tsv` (TV-294), never by name or distance. Properties dropped from a later snapshot are retired.
  */
 @Service
 @Order(20)
@@ -45,6 +48,7 @@ class UnescoCatalogImporter(
     @Transactional
     fun importCatalog(): UnescoImportSummary {
         val sites = loader.sites
+        val linkedCurated = reconcileCuratedLinks()
         val existing = HashMap<String, UUID>()
         jdbc.query("SELECT external_id, geo_entity_id FROM geo_entity_external_id WHERE source_code = ?", { rs ->
             existing[rs.getString(1)] = rs.getObject(2, UUID::class.java)
@@ -56,6 +60,7 @@ class UnescoCatalogImporter(
 
         val ids = sites.associate { it.unescoRef to (existing[it.unescoRef] ?: UnescoCatalogLoader.entityId(it.unescoRef)) }
         val created = sites.count { it.unescoRef !in existing }
+        val importerIds = sites.mapTo(hashSetOf()) { UnescoCatalogLoader.entityId(it.unescoRef) }
 
         jdbc.batchUpdate(
             "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', ?, 'ACTIVE') ON CONFLICT (id) DO NOTHING",
@@ -132,6 +137,76 @@ class UnescoCatalogImporter(
                 if (n > 0) links++ else unresolved++
             }
         }
-        return UnescoImportSummary(sites.size, created, sites.size - created, componentArgs.size, links, unresolved)
+        val reviving = sites.map { ids.getValue(it.unescoRef) }.filter { it in importerIds }
+        jdbc.update(
+            "UPDATE geo_entity SET lifecycle_status = 'ACTIVE', updated_at = now() WHERE id = ANY (?::uuid[]) AND lifecycle_status = 'DEPRECATED'",
+            reviving.toTypedArray()
+        )
+        val retired = retireDropped(sites.map { it.unescoRef })
+        return UnescoImportSummary(sites.size, created, sites.size - created, componentArgs.size, links, unresolved, linkedCurated, retired)
+    }
+
+    /**
+     * Applies the reviewed curated-sight mapping: the curated entity takes over the UNESCO id so the import reuses it.
+     * A standalone entity this importer created earlier for the same id is retired (never deleted) when nobody references it;
+     * otherwise the link is skipped with a warning, because merging referenced entities needs an owner decision.
+     */
+    private fun reconcileCuratedLinks(): Int {
+        var linked = 0
+        loader.curatedLinks.forEach { link ->
+            val curated = jdbc.query(
+                "SELECT DISTINCT geo_entity_id FROM sight_catalog_entry WHERE slug = ?",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, link.slug
+            ).singleOrNull() ?: return@forEach
+            val holder = jdbc.query(
+                "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = ? AND external_id = ?",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, SOURCE_CODE, link.unescoRef
+            ).firstOrNull()
+            if (holder == curated) return@forEach
+            val carried = jdbc.queryForObject("SELECT unesco_ref FROM place_detail WHERE geo_entity_id = ?", String::class.java, curated)
+            if (carried != null && carried != link.unescoRef) {
+                log.warn("UNESCO link '{}' skipped: curated entity already carries UNESCO id {}", link.slug, carried)
+                return@forEach
+            }
+            if (holder != null) {
+                if (holder != UnescoCatalogLoader.entityId(link.unescoRef) || isReferenced(holder)) {
+                    log.warn("UNESCO link '{}' skipped: id {} already belongs to a referenced entity {}", link.slug, link.unescoRef, holder)
+                    return@forEach
+                }
+                jdbc.update("UPDATE place_detail SET unesco_ref = NULL, updated_at = now() WHERE geo_entity_id = ?", holder)
+                jdbc.update("DELETE FROM geo_entity_external_id WHERE source_code = ? AND external_id = ?", SOURCE_CODE, link.unescoRef)
+                jdbc.update("UPDATE geo_entity SET lifecycle_status = 'DEPRECATED', updated_at = now() WHERE id = ?", holder)
+            }
+            jdbc.update("UPDATE place_detail SET unesco_ref = ?, updated_at = now() WHERE geo_entity_id = ?", link.unescoRef, curated)
+            linked++
+        }
+        return linked
+    }
+
+    private fun isReferenced(entityId: UUID): Boolean = jdbc.queryForObject(
+        """SELECT EXISTS (SELECT 1 FROM visit_episode WHERE geo_entity_id = ?)
+               OR EXISTS (SELECT 1 FROM attraction_achievement_confirmation WHERE parent_geo_entity_id = ?)
+               OR EXISTS (SELECT 1 FROM collection_member m JOIN collection c ON c.id = m.collection_id
+                           WHERE m.geo_entity_id = ? AND c.system_code IS DISTINCT FROM 'WORLD_UNESCO')""".trimIndent(),
+        Boolean::class.java, entityId, entityId, entityId
+    ) ?: true
+
+    /**
+     * Retires properties missing from the current snapshot: the importer's own entities become `DEPRECATED`
+     * (history is preserved); a reused curated entity merely loses its UNESCO link.
+     */
+    private fun retireDropped(currentRefs: List<String>): Int {
+        val dropped = jdbc.query(
+            "SELECT external_id, geo_entity_id FROM geo_entity_external_id WHERE source_code = ? AND NOT (external_id = ANY (?::text[]))",
+            { rs, _ -> rs.getString(1) to rs.getObject(2, UUID::class.java) }, SOURCE_CODE, currentRefs.toTypedArray()
+        )
+        dropped.forEach { (ref, entityId) ->
+            jdbc.update("UPDATE place_detail SET unesco_ref = NULL, updated_at = now() WHERE geo_entity_id = ? AND unesco_ref = ?", entityId, ref)
+            jdbc.update("DELETE FROM geo_entity_external_id WHERE source_code = ? AND external_id = ?", SOURCE_CODE, ref)
+            if (entityId == UnescoCatalogLoader.entityId(ref)) {
+                jdbc.update("UPDATE geo_entity SET lifecycle_status = 'DEPRECATED', updated_at = now() WHERE id = ?", entityId)
+            }
+        }
+        return dropped.size
     }
 }

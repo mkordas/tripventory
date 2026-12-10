@@ -84,6 +84,11 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                   pd.visitors_source,
                   pd.nearest_hub_km,
                   COALESCE(pd.is_roadless_island, FALSE) AS is_roadless_island,
+                  (SELECT COUNT(*)::int FROM geo_entity_relationship rel
+                     JOIN territorial_unit_detail tu ON tu.geo_entity_id = rel.parent_geo_entity_id
+                    WHERE rel.child_geo_entity_id = entry.geo_entity_id AND rel.relationship_type = 'LOCATED_IN') AS country_count,
+                  (SELECT COUNT(*)::int FROM geo_entity_geometry comp
+                    WHERE comp.geo_entity_id = entry.geo_entity_id AND comp.geometry_role = 'COMPONENT_POINT') AS component_count,
                   $visited AS visited
              FROM sight_catalog_entry entry
              JOIN sight_collection collection ON collection.id = entry.collection_id
@@ -121,7 +126,9 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 latitude = rs.getObject("latitude")?.let { (it as Number).toDouble() },
                 longitude = rs.getObject("longitude")?.let { (it as Number).toDouble() },
                 elevationMeters = elevation,
-                rarityTier = rarity?.tier?.name
+                rarityTier = rarity?.tier?.name,
+                countryCount = rs.getInt("country_count"),
+                componentCount = rs.getInt("component_count")
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,

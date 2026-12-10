@@ -701,7 +701,11 @@ data class SightCatalogItemDto(
     val longitude: Double? = null,
     val elevationMeters: Int? = null,
     /** `RarityTier` name from PlaceRarity when known (Tier E: null when no visitor/accessibility data). */
-    val rarityTier: String? = null
+    val rarityTier: String? = null,
+    /** Number of countries a property spans (transboundary when above 1); 0 when no country link is known. */
+    val countryCount: Int = 0,
+    /** Number of `COMPONENT_POINT` places of a serial property; 0 or 1 for a single-site entity. */
+    val componentCount: Int = 0
 )
 
 @Serializable
