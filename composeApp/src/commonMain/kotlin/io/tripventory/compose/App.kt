@@ -608,6 +608,15 @@ fun App(
                         ) { androidx.compose.material3.Text(strings.text(UiTextWorld.LOGBOOK_OPEN)) }
                     }
                 }
+                if (selectedDestination == AppDestination.ACHIEVEMENTS) {
+                    item {
+                        io.tripventory.compose.achievements.AchievementsScreen(
+                            api = activeTravelDataApi,
+                            readCache = readCache,
+                            accountNamespace = accountNamespace
+                        )
+                    }
+                }
                 if (selectedDestination == AppDestination.EXPLORE) {
                     item {
                         io.tripventory.compose.explore.ExploreScreen(
