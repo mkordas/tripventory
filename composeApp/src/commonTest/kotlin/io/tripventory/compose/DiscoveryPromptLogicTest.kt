@@ -74,7 +74,7 @@ class DiscoveryPromptLogicTest {
     @Test
     fun `the visit hint only states when the user landed and never shows route maths`() {
         val sameDay = DiscoveryPromptLogic.visitHint(en, wonder())!!
-        assertEquals("You arrived at the airport at 10:00, so you could have visited it the same day. Only the date is saved for now.", sameDay)
+        assertEquals("You arrived at the airport at 10:00, so you could have visited it the same day.", sameDay)
         assertFalse(sameDay.contains("car") || sameDay.contains("min"))
         val nextDay = DiscoveryPromptLogic.visitHint(en, wonder(date = "2025-04-13", time = "01:03", arrivalTime = "23:30"))!!
         assertTrue(nextDay.contains("23:30") && nextDay.contains("the next day"))

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +36,7 @@ import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.offline.airports.displayRarity
 
 /** Where the Discovery Inbox can send the user from a prompt (TV-256): the add-flight and past-trip screens, and a place's full card. */
 class DiscoveryNavigation(
@@ -50,6 +54,7 @@ class DiscoveryNavigation(
 internal fun PromptSentence(
     segments: List<DiscoveryPromptLogic.Segment>,
     sightCategory: CollectibleCategory,
+    airportTier: (String) -> RarityTier?,
     onAirport: (String) -> Unit,
     onSight: (DiscoveryPromptLogic.Segment.Sight) -> Unit,
     modifier: Modifier = Modifier
@@ -59,7 +64,7 @@ internal fun PromptSentence(
             when (segment) {
                 is DiscoveryPromptLogic.Segment.Words -> words(segment.text).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 is DiscoveryPromptLogic.Segment.Airport ->
-                    PlaceChip(TripventoryIcons.Flight, segment.iata, "discovery-chip-airport-${segment.iata}") { onAirport(segment.iata) }
+                    PlaceChip(TripventoryIcons.Flight, segment.iata, "discovery-chip-airport-${segment.iata}", airportTier(segment.iata)?.accent()) { onAirport(segment.iata) }
                 is DiscoveryPromptLogic.Segment.Sight ->
                     PlaceChip(CollectibleEmblems.of(sightCategory), segment.name, "discovery-chip-sight") { onSight(segment) }
             }
@@ -86,12 +91,13 @@ internal fun words(text: String): List<String> {
 }
 
 @Composable
-private fun PlaceChip(icon: ImageVector, label: String, tag: String, onClick: () -> Unit) {
+private fun PlaceChip(icon: ImageVector, label: String, tag: String, accent: Color? = null, onClick: () -> Unit) {
+    val base = accent ?: MaterialTheme.colorScheme.secondary
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
+        color = if (accent != null) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.secondaryContainer,
+        border = BorderStroke(1.dp, base.copy(alpha = if (accent != null) 0.8f else 0.4f)),
         modifier = Modifier.padding(horizontal = 2.dp).testTag(tag)
     ) {
         Row(
@@ -99,8 +105,8 @@ private fun PlaceChip(icon: ImageVector, label: String, tag: String, onClick: ()
             horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(14.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(icon, contentDescription = null, tint = accent ?: MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(14.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -109,26 +115,28 @@ private fun PlaceChip(icon: ImageVector, label: String, tag: String, onClick: ()
 @Composable
 internal fun AirportChipDialog(iata: String, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings, onDismiss: () -> Unit) {
     val airport = airports[iata]
+    val tint = airport?.displayRarity()?.tier?.accent() ?: MaterialTheme.colorScheme.primary
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("discovery-airport-card"),
+        icon = { Icon(TripventoryIcons.Flight, contentDescription = null, tint = tint, modifier = Modifier.size(32.dp)) },
         title = { Text(airport?.name ?: iata, fontWeight = FontWeight.SemiBold) },
         text = {
             if (airport == null) {
                 Text(iata, style = MaterialTheme.typography.titleMedium)
             } else {
                 AirportRarityCard(airport) {
-                    Text(
-                        listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · "),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Place, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+                        Text(listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+                    }
                     Text(
                         listOfNotNull(airport.iataCode, airport.icaoCode).joinToString(" · "),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     AirportRarityBadge(airport)
-                    AirportCollectorDetails(airport, counters = null)
+                    AirportCollectorDetails(airport, counters = null, showExplanation = false)
                 }
             }
         },
@@ -171,7 +179,12 @@ internal fun SightChipDialog(
                 when {
                     card != null -> {
                         Text(strings.text(UiTextEntity.TYPE_ATTRACTION), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        country?.let { Text(strings.text(UiTextWorld.ENTITY_COUNTRY) + ": " + it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("discovery-sight-country")) }
+                        country?.let {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Place, contentDescription = null, tint = tier?.accent() ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("discovery-sight-country"))
+                            }
+                        }
                         if (tier != null) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 RarityBadge(tier)

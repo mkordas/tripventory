@@ -26,9 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -62,6 +60,8 @@ import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.DiscoveryPromptDto
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -202,6 +202,7 @@ fun DiscoveryPromptsSection(
                     strings = strings,
                     onOpenFlight = onOpenFlight,
                     navigation = navigation,
+                    airportTier = { iata -> airports[iata]?.displayRarity()?.tier },
                     onAirport = { airportCard = it },
                     onSight = { sight, category -> sightCard = sight; sightCardCategory = category },
                     onAnswerStay = { mode ->
@@ -307,6 +308,7 @@ private fun PromptCard(
     strings: UiStrings,
     onOpenFlight: ((String) -> Unit)?,
     navigation: DiscoveryNavigation?,
+    airportTier: (String) -> RarityTier?,
     onAirport: (String) -> Unit,
     onSight: (DiscoveryPromptLogic.Segment.Sight, CollectibleCategory) -> Unit,
     onAnswerStay: (String) -> Unit,
@@ -325,8 +327,8 @@ private fun PromptCard(
             CollectibleEmblems.of(CollectibleCategory.fromPlaceCode(prompt.sightCategory) ?: CollectibleCategory.LANDMARK),
             MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer
         )
-        DiscoveryPromptKind.OPEN_JAW_GAP -> Triple(Icons.Default.ArrowForward, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
-        else -> Triple(Icons.Default.Refresh, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+        DiscoveryPromptKind.OPEN_JAW_GAP -> Triple(TripventoryIcons.Route, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
+        else -> Triple(TripventoryIcons.Flight, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
     }
     AnimatedVisibility(
         visible = entered && !leaving,
@@ -348,6 +350,7 @@ private fun PromptCard(
                     PromptSentence(
                         segments = DiscoveryPromptLogic.segments(strings, prompt),
                         sightCategory = pin,
+                        airportTier = airportTier,
                         onAirport = onAirport,
                         onSight = { sight -> onSight(sight, pin) },
                         modifier = Modifier.testTag("discovery-sentence")
