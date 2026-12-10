@@ -459,7 +459,7 @@ def main():
         out += ["", "# --- places ---"]
         for slug, r in places.items():
             ov = overrides.get(slug, {})
-            name = ov.get("name", {}).get(lang) or r["tr"].get(lang)
+            name = ov.get("name", {}).get(lang) or (r["name"] if lang == "en" else r["tr"].get(lang))
             if not name:
                 raise ValueError(
                     f"Missing reviewed {lang} name for '{slug}'. Add a translation or an explicit unchanged proper name to curated-nature-sets-i18n.json."
