@@ -2,6 +2,8 @@ package io.tripventory.achievements.infrastructure
 
 import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.achievements.application.FlightAchievementMembership
+import io.tripventory.achievements.application.ResolvedMembership
+import io.tripventory.countries.application.CountryItem
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.achievements.AchievementManifest
@@ -37,13 +39,17 @@ class CountryAchievementMembership(
 ) {
     private fun visited(userId: UUID) = countries.progress(userId, null).countries.filter { it.visited }
 
-    fun collectedBySet(userId: UUID): Map<String, Set<String>> {
+    fun resolve(userId: UUID): ResolvedMembership {
         val visited = visited(userId)
+        return ResolvedMembership(collectedBySet(visited), tpEntities(visited))
+    }
+
+    private fun collectedBySet(visited: List<CountryItem>): Map<String, Set<String>> {
         fun ids(category: String) = visited.filter { category in it.categoryCodes }.mapTo(linkedSetOf()) { it.geoEntityId.toString() }
         return mapOf(UN_SET to ids("UN_MEMBER_STATE"), ISO_SET to ids("ISO_3166_1_ENTITY"))
     }
 
-    fun tpEntities(userId: UUID): List<CanonicalTpEntity> = visited(userId)
+    private fun tpEntities(visited: List<CountryItem>): List<CanonicalTpEntity> = visited
         .filter { "ISO_3166_1_ENTITY" in it.categoryCodes }
         .mapNotNull { item ->
             CountryRarity.of(item.annualVisitors)?.let { CanonicalTpEntity(item.geoEntityId.toString(), it.tier) }
@@ -63,10 +69,15 @@ class CompositeAchievementMembership(
     private val countries: CountryAchievementMembership,
     private val flights: FlightAchievementMembership,
 ) : AchievementMembershipSource {
-    override fun collectedBySet(userId: UUID): Map<String, Set<String>> =
-        countries.collectedBySet(userId) + flights.collectedBySet(userId)
+    override fun resolve(userId: UUID): ResolvedMembership {
+        val c = countries.resolve(userId)
+        val f = flights.resolve(userId)
+        return ResolvedMembership(c.collected + f.collected, c.tpEntities + f.tpEntities)
+    }
 
-    override fun tpEntities(userId: UUID): List<CanonicalTpEntity> = countries.tpEntities(userId) + flights.tpEntities(userId)
+    override fun collectedBySet(userId: UUID): Map<String, Set<String>> = resolve(userId).collected
+
+    override fun tpEntities(userId: UUID): List<CanonicalTpEntity> = resolve(userId).tpEntities
 
     override fun resolvedSets(): Set<String> = countries.resolvedSets() + flights.resolvedSets()
 }

@@ -17,11 +17,12 @@ class AchievementServiceTest {
     private fun service(
         collected: Map<String, Set<String>>,
         entities: List<CanonicalTpEntity> = emptyList(),
+        rankEnabled: Boolean = true,
     ) = AchievementService(manifest, object : AchievementMembershipSource {
         override fun collectedBySet(userId: UUID) = collected
         override fun tpEntities(userId: UUID) = entities
         override fun resolvedSets() = setOf("UN_193_COUNTRIES")
-    })
+    }, rankEnabled)
 
     @Test
     fun `unlocked tiers list the first qualifying members and next tier is the lowest locked`() {
@@ -78,5 +79,12 @@ class AchievementServiceTest {
 
         assertEquals(600, view.totalTp.entityTp)
         assertEquals("VOYAGER", view.explorerRank)
+    }
+
+    @Test
+    fun `explorer rank stays hidden until the owner confirms the bands`() {
+        val entities = (1..10).map { CanonicalTpEntity("e$it", RarityTier.RARE) }
+
+        assertNull(service(emptyMap(), entities, rankEnabled = false).achievements(userId).explorerRank)
     }
 }

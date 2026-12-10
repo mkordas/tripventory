@@ -15,13 +15,9 @@ class FlightAchievementMembership(
     private val airports: AirportSnapshotService,
     private val aircraft: AircraftTypeService,
 ) {
-    private class Resolved(val sets: Map<String, Set<String>>, val entities: List<CanonicalTpEntity>)
+    private val aircraftByIcao by lazy { aircraft.all().associateBy { it.icao.uppercase() } }
 
-    fun collectedBySet(userId: UUID): Map<String, Set<String>> = resolve(userId).sets
-
-    fun tpEntities(userId: UUID): List<CanonicalTpEntity> = resolve(userId).entities
-
-    private fun resolve(userId: UUID): Resolved {
+    fun resolve(userId: UUID): ResolvedMembership {
         val facts = flights.completedFlights(userId)
         val airportIds = facts.flatMapTo(linkedSetOf()) { listOf(it.originAirportId, it.destinationAirportId) }
         val typeCodes = facts.mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
@@ -35,28 +31,28 @@ class FlightAchievementMembership(
                 val tier = assessment.tier ?: return@forEach // gated out (general aviation) or unknown: not a collectible
                 val id = airport.geoEntityId.toString()
                 if (assessment.isVaulted) vaulted += id else if (tier >= RarityTier.RARE) rareOrBetter += id
-                entities += CanonicalTpEntity(id, tier)
+                // A vaulted (closed) airport earns set progress but no entity TP until the owner decides it should (OD-06).
+                if (!assessment.isVaulted) entities += CanonicalTpEntity(id, tier)
             }
         }
 
         val rareAircraft = linkedSetOf<String>()
         if (typeCodes.isNotEmpty()) {
-            val byIcao = aircraft.all().associateBy { it.icao.uppercase() }
             typeCodes.forEach { code ->
-                val type = byIcao[code] ?: return@forEach // unknown type: never guessed (Tier E)
+                val type = aircraftByIcao[code] ?: return@forEach // unknown type: never guessed (Tier E)
                 val tier = AircraftRarity.of(type.produced, type.classic)?.tier ?: return@forEach
                 if (tier >= RarityTier.RARE) rareAircraft += code
                 entities += CanonicalTpEntity("aircraft:$code", tier)
             }
         }
 
-        return Resolved(
-            sets = mapOf(
+        return ResolvedMembership(
+            collected = mapOf(
                 "AIRPORTS_RARE_OR_BETTER" to rareOrBetter,
                 "AIRPORTS_VAULTED" to vaulted,
                 "AIRCRAFT_RARE_OR_BETTER" to rareAircraft,
             ),
-            entities = entities,
+            tpEntities = entities,
         )
     }
 

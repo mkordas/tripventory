@@ -19,9 +19,14 @@ interface AchievementMembershipSource {
     /** Entities that earn entity TP for this user (canonical IDs with their fixed tier). */
     fun tpEntities(userId: UUID): List<CanonicalTpEntity>
 
+    /** Sets and TP entities together; override to compute both from one read instead of two. */
+    fun resolve(userId: UUID): ResolvedMembership = ResolvedMembership(collectedBySet(userId), tpEntities(userId))
+
     /** Set ids this source resolves; every other set reports zero progress and `resolved = false`. */
     fun resolvedSets(): Set<String>
 }
+
+data class ResolvedMembership(val collected: Map<String, Set<String>>, val tpEntities: List<CanonicalTpEntity>)
 
 data class TierEvidence(val tier: RarityTier, val threshold: Int, val unlocked: Boolean, val evidenceIds: List<String>)
 
@@ -40,7 +45,7 @@ data class FamilyView(
 
 data class AchievementsView(
     val totalTp: TpScore,
-    /** Explorer Rank name (OD-14, derived from total TP); null while the user has no TP. */
+    /** Explorer Rank name (OD-14, derived from total TP); null while the user has no TP or the bands are not yet owner-confirmed. */
     val explorerRank: String?,
     val families: List<FamilyView>,
 )
@@ -49,9 +54,13 @@ data class AchievementsView(
 class AchievementService(
     private val manifest: AchievementManifest,
     private val membership: AchievementMembershipSource,
+    /** Explorer Rank bands (`OD-14`) are proposed, not confirmed: the rank stays hidden until the owner approves them. */
+    @org.springframework.beans.factory.annotation.Value("\${tripventory.achievements.explorer-rank-enabled:false}")
+    private val explorerRankEnabled: Boolean = false,
 ) {
     fun achievements(userId: UUID): AchievementsView {
-        val collected = membership.collectedBySet(userId)
+        val resolvedMembership = membership.resolve(userId)
+        val collected = resolvedMembership.collected
         val progress = AchievementEvaluator.evaluate(manifest, collected)
         val progressByFamily: Map<String, FamilyProgress> = progress.associateBy { it.familyId }
         val resolvedSets = membership.resolvedSets()
@@ -83,10 +92,10 @@ class AchievementService(
                 },
             )
         }
-        val totalTp = TpScoreCalculator.score(membership.tpEntities(userId), progress)
+        val totalTp = TpScoreCalculator.score(resolvedMembership.tpEntities, progress)
         return AchievementsView(
             totalTp = totalTp,
-            explorerRank = ExplorerRank.of(totalTp.total)?.name,
+            explorerRank = if (explorerRankEnabled) ExplorerRank.of(totalTp.total)?.name else null,
             families = families,
         )
     }

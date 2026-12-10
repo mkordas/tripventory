@@ -34,7 +34,7 @@ class FlightAchievementMembershipTest {
 
     @Test
     fun `airport sets only hold touched airports and vaulted ones are kept apart from rare-or-better`() {
-        val sets = membership(listOf(CompletedFlightFact(small.geoEntityId, closed.geoEntityId, null))).collectedBySet(userId)
+        val sets = membership(listOf(CompletedFlightFact(small.geoEntityId, closed.geoEntityId, null))).resolve(userId).collected
 
         assertEquals(setOf(small.geoEntityId.toString()), sets.getValue("AIRPORTS_RARE_OR_BETTER"))
         assertEquals(setOf(closed.geoEntityId.toString()), sets.getValue("AIRPORTS_VAULTED"))
@@ -44,17 +44,24 @@ class FlightAchievementMembershipTest {
     fun `a common airport earns TP but is not rare-or-better`() {
         val m = membership(listOf(CompletedFlightFact(big.geoEntityId, small.geoEntityId, null)))
 
-        assertTrue(big.geoEntityId.toString() !in m.collectedBySet(userId).getValue("AIRPORTS_RARE_OR_BETTER"))
-        val tiers = m.tpEntities(userId).associate { it.id to it.tier }
+        assertTrue(big.geoEntityId.toString() !in m.resolve(userId).collected.getValue("AIRPORTS_RARE_OR_BETTER"))
+        val tiers = m.resolve(userId).tpEntities.associate { it.id to it.tier }
         assertEquals(RarityTier.COMMON, tiers[big.geoEntityId.toString()])
     }
 
     @Test
     fun `unknown aircraft types are ignored and no flights means empty sets`() {
         val unknown = membership(listOf(CompletedFlightFact(big.geoEntityId, small.geoEntityId, "ZZZZ")))
-        assertEquals(emptySet<String>(), unknown.collectedBySet(userId).getValue("AIRCRAFT_RARE_OR_BETTER"))
+        assertEquals(emptySet<String>(), unknown.resolve(userId).collected.getValue("AIRCRAFT_RARE_OR_BETTER"))
 
         val none = membership(emptyList())
-        assertEquals(emptyList<Any>(), none.tpEntities(userId))
+        assertEquals(emptyList<Any>(), none.resolve(userId).tpEntities)
+    }
+
+    @Test
+    fun `a vaulted airport counts for its set but earns no entity TP`() {
+        val m = membership(listOf(CompletedFlightFact(small.geoEntityId, closed.geoEntityId, null)))
+
+        assertTrue(m.resolve(userId).tpEntities.none { it.id == closed.geoEntityId.toString() })
     }
 }
