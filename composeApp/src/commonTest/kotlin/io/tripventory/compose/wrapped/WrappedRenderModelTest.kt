@@ -9,6 +9,7 @@ import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.wrapped.WrappedDomain
 import io.tripventory.shared.domain.wrapped.WrappedLine
 import io.tripventory.shared.domain.wrapped.WrappedLineKind
+import io.tripventory.shared.domain.wrapped.WrappedNote
 import io.tripventory.shared.domain.wrapped.WrappedSlide
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
 import io.tripventory.shared.domain.wrapped.WrappedValue
@@ -32,6 +33,8 @@ class WrappedRenderModelTest {
         assertEquals("2025", WrappedValue.Year(2025).format(en))
         assertEquals("5 / 10", WrappedValue.Progress(5, 10).format(en))
         assertEquals("50%", WrappedValue.Percent(50).format(en))
+        assertEquals("12 flights", WrappedValue.Counted(12, "wrapped.note.flights").format(en))
+        assertEquals("1,200 visits", WrappedValue.Counted(1200, "wrapped.note.visits").format(en))
         assertEquals("UN member states", WrappedValue.TextKey("achievement.family.un193.title").format(en))
     }
 
@@ -40,14 +43,14 @@ class WrappedRenderModelTest {
         val keys = listOf(
             "wrapped.line.year", "wrapped.line.flights", "wrapped.line.distance", "wrapped.line.earth_laps", "wrapped.line.airports",
             "wrapped.line.airport_countries", "wrapped.line.countries", "wrapped.line.airlines", "wrapped.line.aircraft_types",
-            "wrapped.line.longest_flight", "wrapped.line.longest_flight_distance", "wrapped.line.longest_flight_number",
-            "wrapped.line.shortest_flight", "wrapped.line.shortest_flight_distance", "wrapped.line.busiest_month", "wrapped.line.busiest_month_flights",
-            "wrapped.line.top_route", "wrapped.line.top_route_flights", "wrapped.line.most_visited_airport", "wrapped.line.most_visited_airport_visits",
+            "wrapped.line.longest_flight",
+            "wrapped.line.shortest_flight", "wrapped.line.busiest_month",
+            "wrapped.line.top_route", "wrapped.line.most_visited_airport",
             "wrapped.line.rarest_airport", "wrapped.line.closed_airports", "wrapped.line.northernmost", "wrapped.line.southernmost",
-            "wrapped.line.easternmost", "wrapped.line.westernmost", "wrapped.line.top_aircraft", "wrapped.line.top_aircraft_flights",
-            "wrapped.line.rarest_aircraft", "wrapped.line.top_airline", "wrapped.line.top_airline_flights", "wrapped.line.top_tail",
+            "wrapped.line.easternmost", "wrapped.line.westernmost", "wrapped.line.top_aircraft",
+            "wrapped.line.rarest_aircraft", "wrapped.line.top_airline", "wrapped.line.top_tail",
             "wrapped.line.set_progress", "wrapped.line.set_percent", "wrapped.line.set_left", "wrapped.line.visits", "wrapped.line.code",
-            "wrapped.line.departures", "wrapped.line.arrivals"
+            "wrapped.line.departures", "wrapped.line.arrivals", "wrapped.note.flights", "wrapped.note.visits", "wrapped.save", "wrapped.share", "wrapped.saved", "wrapped.save_failed"
         ) + WrappedSlideKind.entries.map { it.titleKey() } + WrappedDomain.entries.map { it.labelKey() }
         UiLanguages.supported.forEach { lang ->
             val strings = UiStrings(lang)
@@ -93,7 +96,8 @@ class WrappedRenderModelTest {
             lines = listOf(
                 WrappedLine("wrapped.line.flights", WrappedValue.Count(1200), WrappedLineKind.FIGURE),
                 WrappedLine("wrapped.line.airports", WrappedValue.Count(40), WrappedLineKind.FIGURE),
-                WrappedLine("wrapped.line.rarest_airport", WrappedValue.Text("Vágar"), WrappedLineKind.NAME, "Faroe Islands")
+                WrappedLine("wrapped.line.rarest_airport", WrappedValue.Text("Vágar"), WrappedLineKind.NAME, "Faroe Islands"),
+                WrappedLine("wrapped.line.longest_flight", WrappedValue.Text("KRK → JFK"), WrappedLineKind.NAME, notes = listOf(WrappedNote(WrappedValue.Kilometres(6800)), WrappedNote(WrappedValue.Text("LO26"), WrappedLineKind.FLIGHT_NUMBER)))
             )
         ).toRenderModel(en)
         assertEquals("1,200", model.heroValue)
@@ -101,6 +105,7 @@ class WrappedRenderModelTest {
         assertFalse(model.tiles[0].wide)
         assertTrue(model.tiles[1].wide)
         assertEquals("Faroe Islands", model.tiles[1].detail)
+        assertEquals(listOf("6,800 km", "LO26"), model.tiles[2].notes)
     }
 
     @Test

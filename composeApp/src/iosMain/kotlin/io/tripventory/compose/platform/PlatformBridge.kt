@@ -4,7 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.asSkiaBitmap
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSString
 import platform.Foundation.NSTemporaryDirectory
@@ -64,6 +68,30 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { fileN
         val presenter = topViewController() ?: return@runCatching false
         val sheet = UIActivityViewController(activityItems = listOf(NSURL.fileURLWithPath(path)), applicationActivities = null)
         // iPad needs an anchor for the popover.
+        sheet.popoverPresentationController?.apply {
+            sourceView = presenter.view
+            sourceRect = presenter.view.bounds
+            permittedArrowDirections = 0uL
+        }
+        presenter.presentViewController(sheet, animated = true, completion = null)
+        true
+    }.getOrDefault(false)
+}
+
+actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray? =
+    org.jetbrains.skia.Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes
+
+/** Writes a temporary file and opens the iOS share sheet (Photos, Files, Messages, Mail). */
+@OptIn(ExperimentalForeignApi::class)
+@Composable
+actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boolean = { fileName, _, bytes, _ ->
+    runCatching {
+        val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        val path = NSTemporaryDirectory() + safeName
+        val data = bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()) }
+        if (!NSFileManager.defaultManager.createFileAtPath(path, contents = data, attributes = null)) return@runCatching false
+        val presenter = topViewController() ?: return@runCatching false
+        val sheet = UIActivityViewController(activityItems = listOf(NSURL.fileURLWithPath(path)), applicationActivities = null)
         sheet.popoverPresentationController?.apply {
             sourceView = presenter.view
             sourceRect = presenter.view.bounds

@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.ui.graphics.asSkiaBitmap
+
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("() => (typeof location !== 'undefined' ? location.hash : '')")
 private external fun browserHash(): String
@@ -65,6 +67,33 @@ private external fun browserDownload(name: String, mime: String, content: String
 }""")
 private external fun browserOpenTextFile(accept: String, onLoaded: (String, String) -> Unit, onCancelled: () -> Unit)
 
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("""(name, mime, b64, share) => {
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  const blob = new Blob([arr], { type: mime });
+  const download = () => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  try {
+    if (share && navigator.canShare && navigator.share) {
+      const file = new File([blob], name, { type: mime });
+      if (navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch((e) => { if (!e || e.name !== 'AbortError') download(); });
+        return true;
+      }
+    }
+  } catch (e) { }
+  download();
+  return true;
+}""")
+private external fun browserSaveBytes(name: String, mime: String, base64: String, share: Boolean): Boolean
+
 actual fun platformRouteHash(): String = browserHash()
 
 actual fun platformSetRouteHash(hash: String) = setBrowserHash(hash)
@@ -93,4 +122,13 @@ actual fun rememberOpenTextFile(
             )
         }
     }
+}
+
+actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray? =
+    org.jetbrains.skia.Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes
+
+@OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+@androidx.compose.runtime.Composable
+actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boolean = { fileName, mimeType, bytes, share ->
+    browserSaveBytes(fileName, mimeType, kotlin.io.encoding.Base64.encode(bytes), share)
 }

@@ -285,6 +285,8 @@ fun App(
     CompositionLocalProvider(LocalUiStrings provides uiStrings) {
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            // One container around the whole app (navigation, headers, lists) so text can be selected and copied anywhere; dialogs opt out below.
+            androidx.compose.foundation.text.selection.SelectionContainer {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
                 Row(modifier = Modifier.fillMaxSize()) {
@@ -688,6 +690,7 @@ fun App(
                         }
                     }
                 }
+            }
             }
             if (showOptionsDialog) {
                 androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(

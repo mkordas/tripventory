@@ -38,10 +38,21 @@ sealed interface WrappedValue {
     /** A UI text key resolved by the renderer (for example the title of a world set). */
     data class TextKey(val key: String) : WrappedValue
     data class Progress(val collected: Int, val total: Int) : WrappedValue
+    /** A count with a unit sentence, for example "{0} flights" ([unitKey] is a UI text key taking the count). */
+    data class Counted(val value: Long, val unitKey: String) : WrappedValue
 }
 
-/** One label/value row of a slide. [labelKey] is a UI text key; [detail] is a small line under a name (for example "Frankfurt, Germany"). */
-data class WrappedLine(val labelKey: String, val value: WrappedValue, val kind: WrappedLineKind, val detail: String? = null)
+/** A small extra fact printed under a tile's value (distance, flight number, number of flights); [kind] is its privacy class. */
+data class WrappedNote(val value: WrappedValue, val kind: WrappedLineKind = WrappedLineKind.FIGURE)
+
+/**
+ * One label/value tile of a slide. [labelKey] is a UI text key; [detail] is a small line under a name (for example "Frankfurt, Germany");
+ * [notes] are extra facts about the same thing. When redaction removes the value, an allowed note takes its place under the same label.
+ */
+data class WrappedLine(
+    val labelKey: String, val value: WrappedValue, val kind: WrappedLineKind,
+    val detail: String? = null, val notes: List<WrappedNote> = emptyList()
+)
 
 /**
  * [tier] only picks the accent colour of the slide, it is never written on it. [subject] is the title or hero name of the slide (the
@@ -70,8 +81,15 @@ data class WrappedRedaction(
         WrappedLineKind.NAME -> !numbersOnly
     }
 
+    private fun redact(line: WrappedLine): WrappedLine? {
+        val notes = line.notes.filter { allows(it.kind) }
+        if (allows(line.kind)) return line.copy(notes = notes)
+        val promoted = notes.firstOrNull() ?: return null
+        return WrappedLine(line.labelKey, promoted.value, promoted.kind, notes = notes.drop(1))
+    }
+
     fun apply(slide: WrappedSlide): WrappedSlide =
-        slide.copy(lines = slide.lines.filter { allows(it.kind) }, subject = slide.subject?.takeIf { allows(it.kind) })
+        slide.copy(lines = slide.lines.mapNotNull(::redact), subject = slide.subject?.takeIf { allows(it.kind) })
 }
 
 /** A completed flight reduced to what the Wrapped slides use. Unknown facts stay null (Tier E). */
@@ -160,7 +178,9 @@ object WrappedDeckBuilder {
     }
 
     private fun fig(key: String, value: WrappedValue) = WrappedLine(key, value, WrappedLineKind.FIGURE)
-    private fun name(key: String, text: String, detail: String? = null) = WrappedLine(key, WrappedValue.Text(text), WrappedLineKind.NAME, detail)
+    private fun name(key: String, text: String, detail: String? = null, notes: List<WrappedNote> = emptyList()) =
+        WrappedLine(key, WrappedValue.Text(text), WrappedLineKind.NAME, detail, notes)
+    private fun counted(n: Int, unitKey: String) = WrappedNote(WrappedValue.Counted(n.toLong(), unitKey))
     private fun route(f: WrappedFlight) = "${f.originCode} → ${f.destinationCode}"
     private fun codes(flights: List<WrappedFlight>) = flights.flatMap { listOf(it.originCode, it.destinationCode) }
 
@@ -173,6 +193,8 @@ object WrappedDeckBuilder {
             .maxWithOrNull(compareBy<WrappedAirport> { it.tier!!.ordinal }.thenByDescending { it.code })
 
     private fun airportLine(key: String, a: WrappedAirport) = name(key, a.name, a.place)
+    private fun mostVisited(a: WrappedAirport?, code: String, visits: Int) =
+        name("wrapped.line.most_visited_airport", a?.name ?: code, a?.place, listOf(counted(visits, "wrapped.note.visits")))
 
     private fun passport(input: WrappedInput, flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>, year: Int?): WrappedSlide? {
         val lifetime = year == null
@@ -199,26 +221,23 @@ object WrappedDeckBuilder {
             val types = flights.mapNotNull { it.aircraftType }.toSet()
             if (types.isNotEmpty()) add(fig("wrapped.line.aircraft_types", WrappedValue.Count(types.size.toLong())))
             if (longest != null) {
-                add(name("wrapped.line.longest_flight", route(longest)))
-                add(fig("wrapped.line.longest_flight_distance", WrappedValue.Kilometres(longest.distanceKm!!.toLong())))
-                longest.flightNumber?.let { add(WrappedLine("wrapped.line.longest_flight_number", WrappedValue.Text(it), WrappedLineKind.FLIGHT_NUMBER)) }
+                add(name("wrapped.line.longest_flight", route(longest), notes = listOfNotNull(
+                    WrappedNote(WrappedValue.Kilometres(longest.distanceKm!!.toLong())),
+                    longest.flightNumber?.let { WrappedNote(WrappedValue.Text(it), WrappedLineKind.FLIGHT_NUMBER) }
+                )))
             }
             if (shortest != null) {
-                add(name("wrapped.line.shortest_flight", route(shortest)))
-                add(fig("wrapped.line.shortest_flight_distance", WrappedValue.Kilometres(shortest.distanceKm!!.toLong())))
+                add(name("wrapped.line.shortest_flight", route(shortest), notes = listOf(WrappedNote(WrappedValue.Kilometres(shortest.distanceKm!!.toLong())))))
             }
             if (busiest != null && flights.size >= 2) {
                 val (y, m) = busiest.key
-                add(WrappedLine("wrapped.line.busiest_month", WrappedValue.Month(m, if (lifetime) y else null), WrappedLineKind.DATE))
-                add(fig("wrapped.line.busiest_month_flights", WrappedValue.Count(busiest.value.toLong())))
+                add(WrappedLine("wrapped.line.busiest_month", WrappedValue.Month(m, if (lifetime) y else null), WrappedLineKind.DATE, notes = listOf(counted(busiest.value, "wrapped.note.flights"))))
             }
             topBy(flights) { route(it) }?.takeIf { it.second >= 2 }?.let {
-                add(name("wrapped.line.top_route", it.first))
-                add(fig("wrapped.line.top_route_flights", WrappedValue.Count(it.second.toLong())))
+                add(name("wrapped.line.top_route", it.first, notes = listOf(counted(it.second, "wrapped.note.flights"))))
             }
             topBy(codes(flights)) { it }?.takeIf { it.second >= 2 }?.let { (code, n) ->
-                add(airports[code]?.let { airportLine("wrapped.line.most_visited_airport", it) } ?: name("wrapped.line.most_visited_airport", code))
-                add(fig("wrapped.line.most_visited_airport_visits", WrappedValue.Count(n.toLong())))
+                add(mostVisited(airports[code], code, n))
             }
             rarest?.let { add(airportLine("wrapped.line.rarest_airport", it)) }
         }
@@ -236,8 +255,7 @@ object WrappedDeckBuilder {
             add(fig("wrapped.line.airports", WrappedValue.Count(visited.size.toLong())))
             if (countries.isNotEmpty()) add(fig("wrapped.line.airport_countries", WrappedValue.Count(countries.size.toLong())))
             topBy(codes(flights)) { it }?.takeIf { it.second >= 2 }?.let { (code, n) ->
-                airports[code]?.let { add(airportLine("wrapped.line.most_visited_airport", it)) }
-                add(fig("wrapped.line.most_visited_airport_visits", WrappedValue.Count(n.toLong())))
+                add(mostVisited(airports[code], code, n))
             }
             rarest?.let { add(airportLine("wrapped.line.rarest_airport", it)) }
             if (closed > 0) add(fig("wrapped.line.closed_airports", WrappedValue.Count(closed.toLong())))
@@ -262,13 +280,11 @@ object WrappedDeckBuilder {
             add(fig("wrapped.line.aircraft_types", WrappedValue.Count(types.size.toLong())))
             if (airlines.isNotEmpty()) add(fig("wrapped.line.airlines", WrappedValue.Count(airlines.size.toLong())))
             topBy(typed) { it.aircraftType }?.let { (type, n) ->
-                add(name("wrapped.line.top_aircraft", type))
-                add(fig("wrapped.line.top_aircraft_flights", WrappedValue.Count(n.toLong())))
+                add(name("wrapped.line.top_aircraft", type, notes = listOf(counted(n, "wrapped.note.flights"))))
             }
             rarest?.let { add(name("wrapped.line.rarest_aircraft", it.aircraftType!!)) }
             topBy(flights) { it.airline }?.let { (airline, n) ->
-                add(name("wrapped.line.top_airline", airline))
-                add(fig("wrapped.line.top_airline_flights", WrappedValue.Count(n.toLong())))
+                add(name("wrapped.line.top_airline", airline, notes = listOf(counted(n, "wrapped.note.flights"))))
             }
             topBy(flights) { it.registration }?.let { add(WrappedLine("wrapped.line.top_tail", WrappedValue.Text(it.first), WrappedLineKind.FLIGHT_NUMBER)) }
         }

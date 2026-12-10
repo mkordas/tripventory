@@ -1,13 +1,15 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Page
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.nio.file.Files
 
 class WrappedWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
-    fun `travel wrapped renders a slide at export size in both formats with redaction switches`() = withFailureArtifact {
+    fun `travel wrapped saves a png in both formats and offers the privacy chips`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickCompose()
@@ -18,12 +20,13 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.getByText("2020", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
-        page.getByText("Render image", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("Image rendered: 1080 × 1920 px", Page.GetByTextOptions().setExact(true)).waitFor()
+        val story = page.waitForDownload { page.getByText("Save image", Page.GetByTextOptions().setExact(true)).clickCompose() }
+        assertTrue(story.suggestedFilename().endsWith("1080x1920.png"), story.suggestedFilename())
+        assertTrue(Files.size(story.path()) > 5_000, "the png has content")
 
         page.getByText("Portrait 4:5", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("Render image", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("Image rendered: 1080 × 1350 px", Page.GetByTextOptions().setExact(true)).waitFor()
+        val portrait = page.waitForDownload { page.getByText("Save image", Page.GetByTextOptions().setExact(true)).clickCompose() }
+        assertTrue(portrait.suggestedFilename().endsWith("1080x1350.png"), portrait.suggestedFilename())
 
         page.getByText("Back to achievements", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Trophy Cabinet").waitFor()

@@ -52,9 +52,14 @@ class WrappedDeckBuilderTest {
         assertEquals(WrappedValue.Count(3), p.line("wrapped.line.airport_countries")!!.value)
         assertEquals(WrappedValue.Count(2), p.line("wrapped.line.airlines")!!.value)
         assertEquals(WrappedValue.Text("LHR → SXM"), p.line("wrapped.line.longest_flight")!!.value)
+        assertEquals(
+            listOf(WrappedValue.Kilometres(6500), WrappedValue.Text("BA9")),
+            p.line("wrapped.line.longest_flight")!!.notes.map { it.value }, "distance and flight number sit on the tile of the flight"
+        )
         assertEquals(WrappedValue.Text("FAE → LHR"), p.line("wrapped.line.shortest_flight")!!.value)
         assertEquals(WrappedValue.Month(3, 2025), p.line("wrapped.line.busiest_month")!!.value)
         assertEquals(WrappedValue.Text("London Heathrow"), p.line("wrapped.line.most_visited_airport")!!.value)
+        assertEquals(WrappedValue.Counted(3, "wrapped.note.visits"), p.line("wrapped.line.most_visited_airport")!!.notes.single().value)
         assertEquals("Philipsburg, Sint Maarten", p.line("wrapped.line.rarest_airport")!!.detail)
         assertTrue((p.line("wrapped.line.earth_laps")!!.value as WrappedValue.Decimal).value in 0.2..0.22)
     }
@@ -108,23 +113,27 @@ class WrappedDeckBuilderTest {
         assertTrue(WrappedDeckBuilder.build(input, 2025).none { it.kind == WrappedSlideKind.COLLECTOR_CARD || it.kind == WrappedSlideKind.WORLD_SET_MILESTONE })
     }
 
-    @Test fun hideDatesRemovesYearAndMonth() {
+    @Test fun hideDatesRemovesYearAndKeepsTheFlightCountOfTheBusiestMonth() {
         val p = WrappedDeckBuilder.build(input, 2025, WrappedRedaction(hideDates = true)).first()
         assertNull(p.line("wrapped.line.year"))
-        assertNull(p.line("wrapped.line.busiest_month"))
+        assertEquals(WrappedValue.Counted(2, "wrapped.note.flights"), p.line("wrapped.line.busiest_month")!!.value)
         assertEquals(WrappedValue.Count(2), p.line("wrapped.line.flights")!!.value)
     }
 
     @Test fun hideFlightNumbersRemovesFlightNumbersAndTails() {
         val deck = WrappedDeckBuilder.build(input, redaction = WrappedRedaction(hideFlightNumbers = true))
         assertTrue(deck.flatMap { it.lines }.none { it.kind == WrappedLineKind.FLIGHT_NUMBER })
+        assertTrue(deck.flatMap { it.lines }.flatMap { it.notes }.none { it.kind == WrappedLineKind.FLIGHT_NUMBER })
         assertTrue(deck.flatMap { it.lines }.any { it.kind == WrappedLineKind.NAME })
     }
 
     @Test fun numbersOnlyKeepsFiguresAndTheKindOfCard() {
         val deck = WrappedDeckBuilder.build(input, redaction = WrappedRedaction(numbersOnly = true))
         assertTrue(deck.flatMap { it.lines }.all { it.kind == WrappedLineKind.FIGURE })
+        assertTrue(deck.flatMap { it.lines }.flatMap { it.notes }.all { it.kind == WrappedLineKind.FIGURE })
         assertTrue(deck.all { it.subject == null })
+        val longest = deck.first().lines.first { it.labelKey == "wrapped.line.longest_flight" }
+        assertEquals(WrappedValue.Kilometres(6500), longest.value, "the distance takes the place of the hidden route")
         val card = deck.first { it.kind == WrappedSlideKind.COLLECTOR_CARD }
         assertEquals(WrappedDomain.AIRPORT, card.domain, "the card still says what it is")
     }

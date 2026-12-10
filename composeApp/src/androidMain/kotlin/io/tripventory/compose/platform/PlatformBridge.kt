@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import java.io.File
@@ -41,6 +42,32 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean {
                 }
                 val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(chooser)
+                true
+            }.getOrDefault(false)
+        }
+    }
+}
+
+actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray? = runCatching {
+    java.io.ByteArrayOutputStream().also { image.asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+}.getOrNull()
+
+/** Writes the bytes to the app cache and opens the system share sheet (it also offers saving to Files or Drive). */
+@Composable
+actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        { fileName: String, mimeType: String, bytes: ByteArray, _: Boolean ->
+            runCatching {
+                val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+                val file = File(directory, fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")).apply { writeBytes(bytes) }
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = mimeType
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 true
             }.getOrDefault(false)
         }
