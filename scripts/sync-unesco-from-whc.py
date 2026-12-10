@@ -1856,6 +1856,7 @@ LOCALE_OVERRIDES["pl"].update({
     "1018": "Efez",
     "1255": "Twyfelfontein lub /Ui-//aes",
     "1528": "Talajocka Minorka",
+    "445": "Brasília",
 })
 LOCALE_OVERRIDES["de"].update({
     "1018": "Ephesos",
