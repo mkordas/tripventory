@@ -167,6 +167,9 @@ class UnescoManifestTest {
         )
         assertEquals("Parcs nationaux et d'État de Redwood", french["unesco.134.name"])
         assertEquals("Vale Inferior do Omo", portuguese["unesco.17.name"])
+        assertEquals("Fuertes y castillos de las regiones de Volta, Gran Acra, Central y Occidental", spanish["unesco.34.name"])
+        assertEquals("La Gran Barrera de Coral", spanish["unesco.154.name"])
+        assertEquals("Centro de la ciudad modernista de Gdynia", spanish["unesco.1715.name"])
         assertEquals("Historyczne centrum Krakowa", polish["unesco.29.name"])
         assertEquals("Puszcza Białowieska", polish["unesco.33.name"])
         assertEquals("Dzieła Antoniego Gaudíego", polish["unesco.320.name"])
@@ -202,12 +205,22 @@ class UnescoManifestTest {
     }
 
     @Test
+    fun localizedNamesDoNotEndWithDanglingSeparators() {
+        locales.forEach { locale ->
+            val names = properties("catalogue/sets/unesco-i18n/$locale.properties")
+            names.forEach { (key, value) ->
+                assertTrue(!value.matches(Regex(".*[,;:]\\s*$")), "dangling punctuation in $locale ($key): $value")
+            }
+        }
+    }
+
+    @Test
     fun officialLocalizedSourcesAndCuratedCorrectionsAreRecorded() {
         assertTrue(sourceMetadata["translation_sources"]?.contains("UNESCO DataHub") == true)
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:90,de:47,es:5,fr:2,it:1,pt:76", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:90,de:47,es:8,fr:2,it:1,pt:76", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
