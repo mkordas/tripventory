@@ -140,73 +140,60 @@ fun PrivacySettingsSection(
                 )
             }
 
-            val wrappedEnabled = current.scopes.any {
-                it.scope == PrivacyScopeDto.WRAPPED_SUMMARY && it.visibility == PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT
-            }
-            val trophyEnabled = current.scopes.any {
-                it.scope == PrivacyScopeDto.TROPHY_CABINET && it.visibility == PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT
-            }
-
-            if (wrappedEnabled || trophyEnabled) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (wrappedEnabled) {
-                        OutlinedButton(
-                            onClick = {
-                                if (busy) return@OutlinedButton
-                                busy = true
-                                errorMessage = null
-                                scope.launch {
-                                    runCatching {
-                                        api.createRedactedSnapshot(
-                                            CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY)
-                                        )
-                                    }.onSuccess { created ->
-                                        newlyCreated = created
-                                        runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
-                                    }.onFailure {
-                                        errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
-                                    }
-                                    busy = false
-                                }
-                            },
-                            enabled = !busy,
-                            modifier = Modifier.testTag("privacy-create-wrapped-link")
-                        ) {
-                            Text(
-                                if (busy) strings.text(UiTextPrivacy.CREATING_LINK)
-                                else strings.text(UiTextPrivacy.CREATE_WRAPPED_LINK)
-                            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        if (busy) return@OutlinedButton
+                        busy = true
+                        errorMessage = null
+                        scope.launch {
+                            runCatching {
+                                api.createRedactedSnapshot(
+                                    CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY)
+                                )
+                            }.onSuccess { created ->
+                                newlyCreated = created
+                                runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
+                            }.onFailure {
+                                errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+                            }
+                            busy = false
                         }
-                    }
-                    if (trophyEnabled) {
-                        OutlinedButton(
-                            onClick = {
-                                if (busy) return@OutlinedButton
-                                busy = true
-                                errorMessage = null
-                                scope.launch {
-                                    runCatching {
-                                        api.createRedactedSnapshot(
-                                            CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.TROPHY_CABINET)
-                                        )
-                                    }.onSuccess { created ->
-                                        newlyCreated = created
-                                        runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
-                                    }.onFailure {
-                                        errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
-                                    }
-                                    busy = false
-                                }
-                            },
-                            enabled = !busy,
-                            modifier = Modifier.testTag("privacy-create-trophy-link")
-                        ) {
-                            Text(
-                                if (busy) strings.text(UiTextPrivacy.CREATING_LINK)
-                                else strings.text(UiTextPrivacy.CREATE_TROPHY_LINK)
-                            )
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.testTag("privacy-create-wrapped-link")
+                ) {
+                    Text(
+                        if (busy) strings.text(UiTextPrivacy.CREATING_LINK)
+                        else strings.text(UiTextPrivacy.CREATE_WRAPPED_LINK)
+                    )
+                }
+                OutlinedButton(
+                    onClick = {
+                        if (busy) return@OutlinedButton
+                        busy = true
+                        errorMessage = null
+                        scope.launch {
+                            runCatching {
+                                api.createRedactedSnapshot(
+                                    CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.TROPHY_CABINET)
+                                )
+                            }.onSuccess { created ->
+                                newlyCreated = created
+                                runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
+                            }.onFailure {
+                                errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+                            }
+                            busy = false
                         }
-                    }
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.testTag("privacy-create-trophy-link")
+                ) {
+                    Text(
+                        if (busy) strings.text(UiTextPrivacy.CREATING_LINK)
+                        else strings.text(UiTextPrivacy.CREATE_TROPHY_LINK)
+                    )
                 }
             }
 

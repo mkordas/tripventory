@@ -151,25 +151,31 @@ class PrivacyServiceUnitTest {
     }
 
     @Test
-    fun `blocks creating snapshot while scope is ONLY_ME and resolves after opt-in`() {
+    fun `creating snapshot from ONLY_ME auto-enables eligible scope and resolves publicly`() {
         val repo = InMemoryPrivacyRepository()
         val clock = MutableClock(Instant.parse("2026-06-01T12:00:00Z"))
         val service = PrivacyService(repo, fakeSummaries, clock)
         val userId = UUID.randomUUID()
 
+        // Raw scopes still cannot be shared.
         assertThrows(IllegalArgumentException::class.java) {
             service.createRedactedSnapshot(
                 userId,
-                CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY, year = 2026)
+                CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.FLIGHTS_AND_ROUTES)
             )
         }
 
-        service.updateScope(userId, PrivacyScopeDto.WRAPPED_SUMMARY, PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT)
+        // Scope starts ONLY_ME; pressing Share automatically enables SHARE_LINK_SNAPSHOT for that scope.
+        assertEquals(PrivacyVisibilityDto.ONLY_ME, service.effectiveVisibility(userId, PrivacyScopeDto.WRAPPED_SUMMARY))
         val created = service.createRedactedSnapshot(
             userId,
             CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY, year = 2026, expiresInDays = 7)
         )
 
+        assertEquals(
+            PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT,
+            service.effectiveVisibility(userId, PrivacyScopeDto.WRAPPED_SUMMARY)
+        )
         assertTrue(created.shareToken.startsWith("tvs_snap_"))
         val resolved = service.resolvePublicSnapshot(created.shareToken)
         assertNotNull(resolved)

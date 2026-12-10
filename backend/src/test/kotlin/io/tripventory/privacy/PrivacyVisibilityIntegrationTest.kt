@@ -74,36 +74,17 @@ class PrivacyVisibilityIntegrationTest {
         )
         assertEquals(400, lockedAttempt.statusCode())
 
-        // 3. Creating a snapshot while WRAPPED_SUMMARY is ONLY_ME fails with 400.
-        val blockedSnapshot = http.send(
+        // 3. Creating a snapshot for a locked raw scope still fails with 400.
+        val blockedRawSnapshot = http.send(
             HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/privacy/snapshots"))
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY))))
+                .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.FLIGHTS_AND_ROUTES))))
                 .build(),
             HttpResponse.BodyHandlers.ofString()
         )
-        assertEquals(400, blockedSnapshot.statusCode())
+        assertEquals(400, blockedRawSnapshot.statusCode())
 
-        // 4. Enable SHARE_LINK_SNAPSHOT for WRAPPED_SUMMARY and TROPHY_CABINET.
-        val enableWrapped = http.send(
-            HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/privacy/scopes/WRAPPED_SUMMARY"))
-                .header("Content-Type", "application/json")
-                .PUT(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(UpdatePrivacyScopeRequestDto(PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT))))
-                .build(),
-            HttpResponse.BodyHandlers.ofString()
-        )
-        assertEquals(200, enableWrapped.statusCode())
-
-        val enableTrophy = http.send(
-            HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/privacy/scopes/TROPHY_CABINET"))
-                .header("Content-Type", "application/json")
-                .PUT(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(UpdatePrivacyScopeRequestDto(PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT))))
-                .build(),
-            HttpResponse.BodyHandlers.ofString()
-        )
-        assertEquals(200, enableTrophy.statusCode())
-
-        // 5. Issue a Wrapped snapshot and verify public endpoint returns redacted summary only.
+        // 4. Pressing Share on WRAPPED_SUMMARY from ONLY_ME automatically enables SHARE_LINK_SNAPSHOT and creates the link.
         val createWrapped = http.send(
             HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/privacy/snapshots"))
                 .header("Content-Type", "application/json")
@@ -114,6 +95,21 @@ class PrivacyVisibilityIntegrationTest {
         assertEquals(201, createWrapped.statusCode())
         val createdWrapped = objectMapper.readValue(createWrapped.body(), CreatedRedactedSnapshotDto::class.java)
         assertTrue(createdWrapped.sharePath.startsWith("/api/v1/public/snapshots/tvs_snap_"))
+
+        val afterAutoEnableResponse = http.send(
+            HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/privacy")).GET().build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, afterAutoEnableResponse.statusCode())
+        val afterAutoEnable = objectMapper.readValue(afterAutoEnableResponse.body(), PrivacySettingsResponseDto::class.java)
+        assertEquals(
+            PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT,
+            afterAutoEnable.scopes.first { it.scope == PrivacyScopeDto.WRAPPED_SUMMARY }.visibility
+        )
+        assertEquals(
+            PrivacyVisibilityDto.ONLY_ME,
+            afterAutoEnable.scopes.first { it.scope == PrivacyScopeDto.TROPHY_CABINET }.visibility
+        )
 
         val publicWrapped = http.send(
             HttpRequest.newBuilder(URI.create("http://localhost:$port${createdWrapped.sharePath}")).GET().build(),

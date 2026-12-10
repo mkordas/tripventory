@@ -93,8 +93,9 @@ class LiveRedactedSummarySource(
  * Fail-closed invariants:
  * - Every scope defaults to `ONLY_ME` when no explicit setting exists.
  * - Raw data scopes (`FLIGHTS_AND_ROUTES`, `TRIPS_AND_TRACKS`, `PROFILE_SUMMARY`) cannot be widened beyond `ONLY_ME`.
- * - Redacted snapshot links can only be created when their scope is explicitly `SHARE_LINK_SNAPSHOT`.
- * - Switching a scope back to `ONLY_ME` immediately revokes all active snapshots for that scope.
+ * - Redacted snapshot links can be created for eligible aggregate scopes (`WRAPPED_SUMMARY`, `TROPHY_CABINET`);
+ *   creating a share link automatically enables `SHARE_LINK_SNAPSHOT` for that scope.
+ * - Switching a scope back to `ONLY_ME` in Settings immediately revokes all active snapshots for that scope.
  * - Public snapshot resolution fails closed (returns `null` -> 404) if revoked, expired, unknown, or scope is `ONLY_ME`.
  */
 @Service
@@ -162,11 +163,6 @@ class PrivacyService(
                 "Scope ${scope.name} does not support redacted snapshot links."
             )
         }
-        if (effectiveVisibility(userId, scope) != PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT) {
-            throw IllegalArgumentException(
-                "Scope ${scope.name} is set to ONLY_ME. Enable redacted snapshot links for this scope before creating a link."
-            )
-        }
         if (request.year != null) {
             require(scope == PrivacyScopeDto.WRAPPED_SUMMARY) {
                 "Year filter is only supported for WRAPPED_SUMMARY snapshots."
@@ -182,6 +178,11 @@ class PrivacyService(
         }
 
         val now = clock.instant()
+        // Scopes default to ONLY_ME; pressing Share explicitly opts this aggregate scope into SHARE_LINK_SNAPSHOT.
+        // The user can later switch it back to ONLY_ME in Settings to revoke all active links for this scope.
+        if (effectiveVisibility(userId, scope) != PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT) {
+            repository.upsertScope(userId, scope, PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT, now)
+        }
         val generatedDate = now.atZone(ZoneOffset.UTC).toLocalDate().toString()
         val resolvedTitle = sanitizeTitle(request.title, scope, request.year)
 
