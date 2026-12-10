@@ -1382,7 +1382,7 @@ pl	162	Amiens Cathedral	Katedra w Amiens	localized-or-valid-local-form
 pl	163	Roman Theatre and its Surroundings and the "Triumphal Arch" of Orange	Teatr rzymski z otoczeniem i Łuk Triumfalny w Orange	localized-or-valid-local-form
 pl	164	Arles, Roman and Romanesque Monuments	Arles: zabytki rzymskie i romańskie	localized-or-valid-local-form
 pl	165	Cistercian Abbey of Fontenay	Opactwo Fontenay	localized-or-valid-local-form
-pl	166	Sydney Opera House	Sydney Opera House	unchanged-descriptive-title-review
+pl	166	Sydney Opera House	Opera w Sydney	localized-or-valid-local-form
 pl	167	Willandra Lakes Region	Region Wyschniętych Jezior Willandra	localized-or-valid-local-form
 pl	168	Speyer Cathedral	Katedra w Spirze	localized-or-valid-local-form
 pl	169	Würzburg Residence with the Court Gardens and Residence Square	Rezydencja w Würzburgu z ogrodami dworskimi i placem rezydencji	localized-or-valid-local-form
@@ -1752,7 +1752,7 @@ pl	701	Canaima National Park	Park Narodowy Canaima	localized-or-valid-local-form
 pl	702	Earliest 16th-Century Monasteries on the Slopes of Popocatepetl	Earliest 16th-Century Monasteries on the Slopes of Popocatepetl	unchanged-name-review
 pl	703	Mountain Resort and its Outlying Temples, Chengde	Kompleks pałacowy i świątynie w Chengde	localized-or-valid-local-form
 pl	704	Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu	Świątynia i cmentarz Konfucjusza oraz rezydencja rodu Kongów w Qufu	localized-or-valid-local-form
-pl	705	Ancient Building Complex in the Wudang Mountains	Ancient Building Complex in the Wudang Mountains	unchanged-descriptive-title-review
+pl	705	Ancient Building Complex in the Wudang Mountains	Starożytny kompleks architektoniczny w górach Wudang	localized-or-valid-local-form
 pl	707	Historic Ensemble of the Potala Palace, Lhasa	Historyczny zespół Pałacu Potala w Lhasie	localized-or-valid-local-form
 pl	708	Historical Monuments of Mtskheta	Zabytki historyczne Mcchety	localized-or-valid-local-form
 pl	709	Upper Svaneti	Upper Svaneti	unchanged-name-review
@@ -1788,7 +1788,7 @@ pl	742	Historic Centre of Santa Cruz de Mompox	Santa Cruz de Mompox	localized-or
 pl	743	National Archeological Park of Tierradentro	Kultura Tierradentro	localized-or-valid-local-form
 pl	744	San Agustín Archaeological Park	Park archeologiczny San Agustín	localized-or-valid-local-form
 pl	747	Historic Quarter of the City of Colonia del Sacramento	Historyczna dzielnica miasta Colonia del Sacramento	localized-or-valid-local-form
-pl	749	W-Arly-Pendjari Complex	W-Arly-Pendjari Complex	unchanged-descriptive-title-review
+pl	749	W-Arly-Pendjari Complex	Kompleks W-Arly-Pendjari	localized-or-valid-local-form
 pl	750	Ancient Ksour of Ouadane, Chinguetti, Tichitt and Oualata	Ancient Ksour of Ouadane, Chinguetti, Tichitt and Oualata	unchanged-name-review
 pl	751	Verla Groundwood and Board Mill	Verla Groundwood and Board Mill	unchanged-name-review
 pl	753	Medina of Essaouira (formerly Mogador)	Medyna As-Suwajry (dawniej Mogador)	localized-or-valid-local-form
@@ -2316,7 +2316,7 @@ pl	1472	Rock Art in the Hail Region of Saudi Arabia	Sztuka naskalna w regionie H
 pl	1473	Brâncuși Monumental Ensemble of Târgu Jiu	Brâncuși Monumental Ensemble of Târgu Jiu	unchanged-name-review
 pl	1474	Tusi Sites	Tusi Sites	unchanged-name-review
 pl	1475	Ennedi Massif: Natural and Cultural Landscape	Ennedi	localized-or-valid-local-form
-pl	1477	Baekje Historic Areas	Baekje Historic Areas	unchanged-descriptive-title-review
+pl	1477	Baekje Historic Areas	Historyczne obszary Baekje	localized-or-valid-local-form
 pl	1478	Erzgebirge/Krušnohoří Mining Region	Erzgebirge/Krušnohoří Mining Region	unchanged-name-review
 pl	1480	Victorian Gothic and Art Deco Ensembles of Mumbai	Victorian Gothic and Art Deco Ensembles of Mumbai	unchanged-name-review
 pl	1481	The Ahwar of Southern Iraq: Refuge of Biodiversity and the Relict Landscape of the Mesopotamian Cities	Ahwar w południowym Iraku	localized-or-valid-local-form
@@ -2588,7 +2588,7 @@ de	59	Bryggen	Bryggen	unchanged-name-review
 de	63	Virunga National Park	Nationalpark Virunga	localized-or-valid-local-form
 de	64	Tikal National Park	Nationalpark Tikal	localized-or-valid-local-form
 de	65	Antigua Guatemala	Antigua Guatemala	unchanged-name-review
-de	71	Dinosaur Provincial Park	Dinosaur Provincial Park	unchanged-descriptive-title-review
+de	71	Dinosaur Provincial Park	Dinosaurier-Provinzpark	localized-or-valid-local-form
 de	72	Kluane / Wrangell-St. Elias / Glacier Bay / Tatshenshini-Alsek	Kluane / Wrangell-St. Elias / Glacier Bay / Tatshenshini-Alsek	unchanged-name-review
 de	75	Grand Canyon National Park	Grand-Canyon-Nationalpark	localized-or-valid-local-form
 de	76	Everglades National Park	Everglades-Nationalpark	localized-or-valid-local-form
@@ -2655,7 +2655,7 @@ de	162	Amiens Cathedral	Kathedrale von Amiens	localized-or-valid-local-form
 de	163	Roman Theatre and its Surroundings and the "Triumphal Arch" of Orange	Römisches Theater und seine Umgebung und „Triumphbogen“ von Orange	localized-or-valid-local-form
 de	164	Arles, Roman and Romanesque Monuments	Römische und romanische Denkmäler von Arles	localized-or-valid-local-form
 de	165	Cistercian Abbey of Fontenay	Abtei Fontenay	localized-or-valid-local-form
-de	166	Sydney Opera House	Sydney Opera House	unchanged-descriptive-title-review
+de	166	Sydney Opera House	Opernhaus von Sydney	localized-or-valid-local-form
 de	167	Willandra Lakes Region	Willandra-Seenregion	localized-or-valid-local-form
 de	168	Speyer Cathedral	Speyerer Dom	localized-or-valid-local-form
 de	169	Würzburg Residence with the Court Gardens and Residence Square	Würzburger Residenz und Hofgarten	localized-or-valid-local-form
@@ -2841,7 +2841,7 @@ de	419	Gros Morne National Park	Gros-Morne-Nationalpark	localized-or-valid-local
 de	420	City of Potosí	Stadt Potosí	localized-or-valid-local-form
 de	421	Tongariro National Park	Tongariro-Nationalpark	localized-or-valid-local-form
 de	422	The English Lake District	Englisches Lake District	localized-or-valid-local-form
-de	425	Blenheim Palace	Blenheim Palace	unchanged-descriptive-title-review
+de	425	Blenheim Palace	Schloss Blenheim	localized-or-valid-local-form
 de	426	Palace of Westminster and Westminster Abbey including Saint Margaret’s Church	Palast und Abtei von Westminster mit Margarethenkirche	localized-or-valid-local-form
 de	428	City of Bath	Stadt Bath	localized-or-valid-local-form
 de	429	New Lanark	New Lanark	unchanged-name-review
