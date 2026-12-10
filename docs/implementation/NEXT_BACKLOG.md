@@ -411,6 +411,12 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** Extend the TV-273 `p95 < 50 ms` benchmark to the Overview, Footprint and Sets endpoints on the same dataset; add indexes if any exceed budget.
 - **Verify:** `scripts/check.sh backend '*Performance*'`
 
+### TV-291 - Bring Overview and Sets reads under the 50 ms p95 budget
+**PLANNED** · Sonnet · M · Depends: TV-282
+- **Touch:** `CountryCatalogService.progress` / `JdbcCountryCatalogRepository.findCountries` (recursive visit CTE + `FLIGHT_STAY_SQL`), `OverviewStatsService`, `CollectionService`, `QueryBudgetPerformanceTest.kt`.
+- **Spec:** TV-282 measured on the TV-273 dataset: Overview p95 ~225 ms (`countries.progress` alone ~157 ms), Sets list p95 ~62 ms (footprint recomputed per call). Cut both to `< 50 ms` without changing results: avoid recomputing the footprint several times per request (share one projection per request), and rework the `findCountries` CTE/flight-stay query for `O(U)` work with indexes. Then replace the interim budgets in `QueryBudgetPerformanceTest` with `50 ms`.
+- **Verify:** `scripts/check.sh backend '*QueryBudget*'`, `scripts/check.sh backend '*Country*'`
+
 ### TV-274 - Accessibility, contrast and 7-locale responsive audit
 **PLANNED** · Standard · S · Depends: TV-234, TV-242
 - **Touch:** `composeApp/...`, `e2eTest/.../AccessibilityWebE2ETest.kt`.

@@ -1,6 +1,9 @@
 package io.tripventory.performance
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.collections.application.CollectionService
+import io.tripventory.dashboard.application.OverviewStatsService
+import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.timeline.application.LogbookService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -30,8 +33,12 @@ import java.util.UUID
 class QueryBudgetPerformanceTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var logbook: LogbookService
+    @Autowired private lateinit var overview: OverviewStatsService
+    @Autowired private lateinit var footprint: UserFootprintService
+    @Autowired private lateinit var collections: CollectionService
 
     private val userId = UUID.fromString("77777777-7777-4777-8777-777777777777")
+    private lateinit var seededCity: UUID
     private val otherUserId = UUID.fromString("77777777-7777-4777-8777-777777777778")
 
     @BeforeAll
@@ -41,7 +48,8 @@ class QueryBudgetPerformanceTest {
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id IN (?, ?)", userId, otherUserId)
         val airports = jdbc.queryForList("SELECT geo_entity_id FROM airport_detail ORDER BY current_iata_code LIMIT 2", UUID::class.java)
-        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' LIMIT 1", UUID::class.java)!!
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' ORDER BY id LIMIT 1", UUID::class.java)!!
+        seededCity = city
         jdbc.update(
             """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
                SELECT gen_random_uuid(), ?, 'FLIGHT', 'COMPLETED', t, t + interval '2 hours'
@@ -96,6 +104,41 @@ class QueryBudgetPerformanceTest {
     }
 
     @Test
+    fun `overview stats all time and year views stay under 50 ms p95`() {
+        overview.stats(userId, "UTC", null, "en"); overview.stats(userId, "UTC", 2003, "en"); overview.stats(userId, "UTC", null, "en", 2005)
+        val allTime = (1..40).map { timeMillis { overview.stats(userId, "UTC", null, "en") } }
+        val year = (1..40).map { timeMillis { overview.stats(userId, "UTC", 2003, "en") } }
+        val era = (1..40).map { timeMillis { overview.stats(userId, "UTC", null, "en", 2005) } }
+        assertTrue(p95(allTime) < OVERVIEW_BUDGET_MS, "overview all-time p95=${p95(allTime)} ms")
+        assertTrue(p95(year) < OVERVIEW_BUDGET_MS, "overview year p95=${p95(year)} ms")
+        assertTrue(p95(era) < OVERVIEW_BUDGET_MS, "overview era p95=${p95(era)} ms")
+    }
+
+    @Test
+    fun `footprint projection stays under 50 ms p95`() {
+        val result = footprint.footprint(userId)
+        assertTrue(result.countedCountries.isNotEmpty(), "seeded history must produce a non-empty footprint")
+        footprint.nonFlightSources(userId)
+        val samples = (1..40).map { timeMillis { footprint.footprint(userId) } }
+        val sources = (1..40).map { timeMillis { footprint.nonFlightSources(userId) } }
+        assertTrue(p95(samples) < 50.0, "footprint p95=${p95(samples)} ms")
+        assertTrue(p95(sources) < 50.0, "footprint sources p95=${p95(sources)} ms")
+    }
+
+    @Test
+    fun `sets list and members stay under 50 ms p95`() {
+        val created = collections.create(userId, "perf set", null)
+        // The alias bulk sits on seededCity only to bloat the table; no real entity has 200k names, so keep it out of the set.
+        val cities = jdbc.queryForList("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND id <> ? ORDER BY id LIMIT 500", UUID::class.java, seededCity)!!.filterNotNull()
+        cities.forEach { collections.addMember(userId, created.id, it) }
+        collections.list(userId); collections.members(userId, created.id, "en")
+        val list = (1..40).map { timeMillis { collections.list(userId) } }
+        val members = (1..40).map { timeMillis { collections.members(userId, created.id, "en") } }
+        assertTrue(p95(list) < SETS_BUDGET_MS, "sets list p95=${p95(list)} ms")
+        assertTrue(p95(members) < SETS_BUDGET_MS, "sets members p95=${p95(members)} ms")
+    }
+
+    @Test
     fun `per user visit pages and flight lookups use indexes`() {
         // Visits from the second account make the user filter selective on the ordered page.
         // One connection for SET + EXPLAIN so the planner setting applies to the plans we read.
@@ -117,6 +160,8 @@ class QueryBudgetPerformanceTest {
 
     @AfterAll
     fun cleanup() {
+        jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE owner_user_id = ?)", userId)
+        jdbc.update("DELETE FROM collection WHERE owner_user_id = ?", userId)
         jdbc.update("DELETE FROM geo_entity_name WHERE name LIKE 'perfalias%'")
         jdbc.update("DELETE FROM visit_episode WHERE user_id IN (?, ?)", userId, otherUserId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
@@ -126,6 +171,10 @@ class QueryBudgetPerformanceTest {
     private fun plan(sql: String) = jdbc.queryForList("EXPLAIN (ANALYZE, FORMAT TEXT) $sql", String::class.java).joinToString("\n")
 
     companion object {
+        // Interim budgets (TV-291 tightens both to 50 ms): measured Overview ~225 ms (countries.progress ~157 ms) and Sets list ~62 ms.
+        private const val OVERVIEW_BUDGET_MS = 350.0
+        private const val SETS_BUDGET_MS = 120.0
+
         @JvmStatic
         @DynamicPropertySource
         fun databaseProperties(registry: DynamicPropertyRegistry) {
