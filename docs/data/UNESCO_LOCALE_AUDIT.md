@@ -9,31 +9,36 @@
 
 The audit compares all **8,911 locale/property cells** (1,273 UNESCO properties × 7 locales). Each locale contains exactly 1,273 unique, non-empty keys.
 
-## Corrections in this pass
+## Follow-up corrections
 
-The previous audit was too permissive. It primarily checked key coverage and a narrow set of English connector words. It did not adequately detect descriptive English place names, mixed-language compounds, sentence-case problems, lowercase initial letters, or invisible soft-hyphen corruption. The current pass expanded those checks and synchronized the property files, generator, Kotlin regression tests, audit script, and full TSV matrix.
+The earlier automated audit was too permissive. It checked structural completeness and a narrow set of English connector words, but it missed mixed-language geographic compounds and several sentence-case errors. The follow-up review compared the actual locale values against the English source, checked all values identical to English, and reviewed the newly surfaced capitalization cases. The earlier zero-candidate result should therefore be read as a limitation of the old patterns, not proof that every label had been editorially verified.
 
-- Corrected **166 locale/property values** across Polish, German, Spanish, French, Italian, and Portuguese.
-- Removed remaining descriptive English names or English tails found in the reviewed set, including `Chaco Culture`, `Chongoni Rock-Art Area`, `Upper Svaneti`, `Central Sikhote-Alin`, `Cocos Island`, `Rock Islands`, `Niah Caves`, `Kenozero Lake`, `Aldabra Atoll`, `East Rennell`, `Wadden Sea`, `Saloum Delta`, `China Danxia`, `Uvs Nuur Basin`, `Chief Roi Mata’s Domain`, `Joggins Fossil Cliffs`, `Sangha Trinational`, and the erroneous `World Heritage Site` suffix.
-- Repaired seven Spanish labels containing invisible soft hyphens or corrupted accented characters.
-- Corrected remaining lowercase-initial titles and Portuguese sentence-case constructions. Added regression checks for lowercase initials, with one documented German exception for the Arabic name `at-Turaif`. Added native-language geographic forms including `Morze Wattowe`, matching the Polish UNESCO Committee’s local title.
-- Updated the generator so curated corrections survive regeneration. The generator now rejects legacy/source labels with known encoding-corruption signatures instead of reintroducing them.
-- Current unique generator override counts: `pl:658,de:278,es:41,fr:19,it:5,pt:523`.
+This follow-up changed **57 additional locale/property values**:
 
-Examples of corrected titles include Polish *Morze Wattowe*, *Atol Aldabra*, *Delta Saloum*, *Danxia w Chinach*, and *Kotlina Uvs Nuur*; German *Aldabra-Atoll*, *Ost-Rennell*, *Fossilklippen von Joggins*, and *Uvs-Nuur-Becken*; Spanish *Línea de ferrocarril de Semmering* and *Palacios imperiales de las dinastías Ming y Qing en Beijing y Shenyang*; Portuguese *Atol de Aldabra*, *Domínio do chefe Roi Mata*, and *Bacia de Uvs Nuur*.
+- Polish: replaced English geographic descriptors in the Bale, Rwenzori, Carlsbad, Mount Kenya, and Brimstone Hill titles; corrected the official spelling of `‘Uruq Bani Ma’arid`.
+- German: corrected the Bale Mountains, Great Barrier Reef, Sinharaja Forest Reserve, Carlsbad Caverns, and Mount Kenya titles; corrected At-Turaif capitalization and the same Arabic place-name spelling.
+- Spanish: corrected Sulaiman-Too spelling and sentence case in sacred-site names; corrected `‘Uruq Bani Ma’arid`.
+- French and Italian: localized the descriptive name Glacier Bay while retaining the other proper geographic names.
+- Portuguese: corrected the Sinharaja Forest Reserve title, Gyeongju spelling, Rideau Canal word order, the Ho dynasty citadel and Thang Long citadel titles, and sentence-style capitalization across archaeological, historic, botanical, industrial, and cultural-landscape names.
+
+Examples include Polish *Park Narodowy Gór Rwenzori* and *Park Narodowy Jaskiń Carlsbad*; German *Großes Barriereriff* and *Sinharaja-Waldreservat*; Spanish *Montaña sagrada de Sulaiman-Too*; French *baie des Glaciers*; Italian *Baia dei Ghiacciai*; and Portuguese *Cidadela da dinastia Ho* and *Canal Rideau*.
+
+The generator was updated alongside the locale files, so these changes survive regeneration. Curated overrides are counted dynamically in the generated metadata rather than maintained as a separate manually updated total.
 
 ## Current heuristic results
 
 | Locale | Keys | Same as English | Descriptive English candidates | English fragment candidates | Capitalization candidates | Encoding corruption candidates | Lowercase initial candidates |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| pl | 1,273 | 89 | 0 | 0 | 0 | 0 | 0 |
+| pl | 1,273 | 90 | 0 | 0 | 0 | 0 | 0 |
 | de | 1,273 | 88 | 0 | 0 | 0 | 0 | 0 |
-| es | 1,273 | 57 | 0 | 0 | 0 | 0 | 0 |
+| es | 1,273 | 58 | 0 | 0 | 0 | 0 | 0 |
 | fr | 1,273 | 61 | 0 | 0 | 0 | 0 | 0 |
 | it | 1,273 | 53 | 0 | 0 | 0 | 0 | 0 |
-| pt | 1,273 | 96 | 0 | 0 | 0 | 0 | 0 |
+| pt | 1,273 | 95 | 0 | 0 | 0 | 0 | 0 |
 
-**Important distinction:** “Same as English” is a review signal, not automatically a defect. The remaining identical entries include established place names, indigenous names, and official names that are commonly retained in their original form. The matrix leaves these visible as `unchanged-name-review`; it does **not** certify every one as a correct local-language form. Specifically retained unchanged names include *Tower of London* in Polish and German, *Great Barrier Reef* in German, and *Robben Island* in German and French. The numbers above report the current lexical/style heuristics, not native-speaker certification of every title.
+The remaining “Same as English” entries are not automatically errors. They include official or established proper names such as *Independence Hall*, *Tower of London*, *Robben Island*, and *Canal du Midi*. In some languages, a proper name is conventionally retained rather than translated. The exact matches remain visible in the matrix for review; they are not certified by the heuristic as native-speaker-approved translations. The German *Great Barrier Reef* and Portuguese *Rideau Canal* are no longer left as English descriptive titles.
+
+**The zeroes above describe only the current automated checks.** They do not prove that every translated title is idiomatic or independently verified against an authoritative native-language source. A manually curated catalogue still benefits from native-speaker review, especially for transliterated names and historical place names.
 
 ## Complete record-level audit matrix
 
@@ -47,7 +52,7 @@ Examples of corrected titles include Polish *Morze Wattowe*, *Atol Aldabra*, *De
 - `possible-english-fragment-review`: a non-identical localized title containing a known English connector or descriptive fragment.
 - `capitalization-review`: known sentence-style capitalization pattern needing correction.
 - `encoding-corruption-review`: known mojibake or invisible soft-hyphen signature.
-- `lowercase-initial-review`: a localized title beginning with a lowercase letter without a documented exception.
+- `lowercase-initial-review`: a localized title whose first alphabetic character is lowercase.
 
 ## Method and limitations
 
