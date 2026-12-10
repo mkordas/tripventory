@@ -15,7 +15,8 @@ The deeper editorial review found shortcomings in the earlier audit: exact Engli
 
 - Added **245 Polish**, **87 German**, **2 Spanish**, and **190 Portuguese** curated translations for descriptive titles that had remained in English.
 - Corrected sentence-style capitalization patterns in **85 Spanish**, **135 Portuguese**, and **1 French** title occurrence.
-- Added generator-side capitalization normalization for the audited Spanish, Portuguese, and French patterns.
+- Added reviewed, record-specific sentence-case corrections for **37 Spanish** and **85 Portuguese** titles where generic nouns/adjectives had been capitalized mid-title. These exact title corrections are stored in the generator and recorded as `locale_capitalization_overrides=es:37,pt:85`.
+- Added generator-side capitalization normalization for the audited Spanish, Portuguese, and French patterns, plus explicit per-record overrides for generic noun capitalization.
 - Added Kotlin regression checks for unchanged descriptive English titles, established proper-name exceptions, corrected titles, and sentence-style capitalization.
 - Current generator override counts: `pl:625,de:255,es:10,fr:2,it:1,pt:479`.
 
