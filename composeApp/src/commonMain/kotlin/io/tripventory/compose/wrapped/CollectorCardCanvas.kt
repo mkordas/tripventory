@@ -19,6 +19,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,6 +36,10 @@ import io.tripventory.shared.domain.wrapped.WrappedSlide
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
 import io.tripventory.shared.domain.wrapped.WrappedValue
 
+internal data class RankRow(val rank: Int, val name: String?, val detail: String?, val count: String, val fraction: Float)
+
+internal data class BarRow(val label: String?, val value: Long)
+
 /** One fact tile of a slide, already localized. Names are [wide] (full row); numbers share a row two by two. */
 internal data class WrappedTile(val label: String, val value: String, val detail: String? = null, val notes: List<String> = emptyList(), val wide: Boolean = false)
 
@@ -49,6 +54,10 @@ internal data class WrappedRenderModel(
     val heroValue: String?,
     val heroLabel: String?,
     val tiles: List<WrappedTile>,
+    val rank: List<RankRow> = emptyList(),
+    val bars: List<BarRow> = emptyList(),
+    /** 0..1 progress of a world set, drawn as a bar. */
+    val progress: Float? = null,
     val palette: WrappedPalette,
     val badge: String?,
     val brand: String
@@ -81,6 +90,13 @@ internal fun WrappedSlideKind.palette(): WrappedPalette = when (this) {
     WrappedSlideKind.FLEET_RECAP -> WrappedPalette(Color(0xFF0A2420), Color(0xFF14473B), Color(0xFF6EE7A8))
     WrappedSlideKind.WORLD_SET_MILESTONE -> WrappedPalette(Color(0xFF2A1708), Color(0xFF52330F), Color(0xFFFFB454))
     WrappedSlideKind.COLLECTOR_CARD -> WrappedPalette(Color(0xFF14171F), Color(0xFF2A303D), Color(0xFFEBCB7A))
+    WrappedSlideKind.DISTANCE -> WrappedPalette(Color(0xFF0B1B2B), Color(0xFF1D3F5E), Color(0xFF67E8F9))
+    WrappedSlideKind.FLIGHTS_BY_MONTH -> WrappedPalette(Color(0xFF0A2318), Color(0xFF14532D), Color(0xFFA3E635))
+    WrappedSlideKind.FLIGHTS_BY_YEAR -> WrappedPalette(Color(0xFF1F1A08), Color(0xFF4A3B0E), Color(0xFFFACC15))
+    WrappedSlideKind.TOP_ROUTES -> WrappedPalette(Color(0xFF2A120D), Color(0xFF5C2417), Color(0xFFFF9A76))
+    WrappedSlideKind.TOP_AIRPORTS -> WrappedPalette(Color(0xFF111C2E), Color(0xFF283A5E), Color(0xFF93C5FD))
+    WrappedSlideKind.TOP_AIRLINES -> WrappedPalette(Color(0xFF1C1B0E), Color(0xFF45431A), Color(0xFFE5E05A))
+    WrappedSlideKind.TOP_AIRCRAFT -> WrappedPalette(Color(0xFF0E2430), Color(0xFF1D5A73), Color(0xFF7DD3FC))
 }
 
 private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(
@@ -102,54 +118,33 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings): WrappedRenderModel 
         )
         WrappedSlideKind.WORLD_SET_MILESTONE -> {
             val hero = lines.firstOrNull()
+            val progress = (hero?.value as? WrappedValue.Progress)?.let { if (it.total > 0) it.collected.toFloat() / it.total else null }
             WrappedRenderModel(
                 kicker = strings.text(kind.titleKey()), title = subjectText, titleDetail = null,
                 heroValue = hero?.value?.format(strings), heroLabel = hero?.let { strings.text(it.labelKey) },
-                tiles = lines.drop(1).map { it.tile(strings) }, palette = palette, badge = badge, brand = brand
+                tiles = lines.drop(1).map { it.tile(strings) }, progress = progress, palette = palette, badge = badge, brand = brand
             )
         }
         else -> {
             val hero = lines.firstOrNull()
+            val topCount = ranking.maxOfOrNull { it.count }?.coerceAtLeast(1L) ?: 1L
             WrappedRenderModel(
                 kicker = strings.text(kind.titleKey()), title = null, titleDetail = null,
                 heroValue = hero?.value?.format(strings), heroLabel = hero?.let { strings.text(it.labelKey) },
-                tiles = lines.drop(1).map { it.tile(strings) }, palette = palette, badge = badge, brand = brand
+                tiles = lines.drop(1).map { it.tile(strings) },
+                rank = ranking.mapIndexed { i, r -> RankRow(i + 1, r.name, r.detail, strings.text(r.unitKey, strings.integer(r.count)), r.count.toFloat() / topCount) },
+                bars = chart.map { BarRow(it.label?.format(strings)?.let { l -> if (it.label is WrappedValue.Month) strings.shortMonthName((it.label as WrappedValue.Month).month) else l }, it.value) },
+                palette = palette, badge = badge, brand = brand
             )
         }
     }
 }
 
-private val Muted = Color(0xFFB9C4D6)
-private val Closed = Color(0xFFFFC857)
-
-/**
- * Draws a slide filling the receiver's size; everything scales from a 1080 px wide design so the on-screen preview and the full-size
- * export are the same picture. Decoration and glow are clipped to the frame. Tiles that do not fit above the footer are dropped from the
- * end; a slide with few tiles is centred between the header and the footer.
- */
-internal fun DrawScope.drawWrappedSlide(model: WrappedRenderModel, measurer: TextMeasurer) {
-    val s = size.width / 1080f
+/** Draws the background decoration and every placed shape of [layout]; with [drawTexts] also the texts (the export does, the preview overlays real text). */
+internal fun DrawScope.drawWrappedSlide(model: WrappedRenderModel, layout: WrappedLayout, drawTexts: Boolean) {
+    val s = layout.scale
     val margin = 40f * s
-    val pad = 76f * s
-    val innerWidth = size.width - 2 * pad
     val accent = model.palette.accent
-    fun sp(px: Float): TextUnit = (px * s).toSp()
-    fun text(value: String, px: Float, color: Color, weight: FontWeight, maxLines: Int, width: Float, align: TextAlign = TextAlign.Center, spacing: Float = 0f): TextLayoutResult =
-        measurer.measure(
-            value,
-            TextStyle(color = color, fontSize = sp(px), fontWeight = weight, textAlign = align, letterSpacing = sp(spacing)),
-            overflow = TextOverflow.Ellipsis,
-            maxLines = maxLines,
-            layoutDirection = layoutDirection,
-            // The measurer's own density is the screen's; this scope's keeps the 1:1 export identical to the preview.
-            density = this,
-            constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(1), minWidth = if (align == TextAlign.Center) width.toInt().coerceAtLeast(1) else 0)
-        )
-    fun centered(layout: TextLayoutResult, y: Float): Float {
-        drawText(layout, topLeft = Offset(pad, y))
-        return y + layout.size.height
-    }
-
     val frame = RoundRect(Rect(Offset(margin, margin), Size(size.width - 2 * margin, size.height - 2 * margin)), CornerRadius(56f * s))
     drawRect(Brush.verticalGradient(listOf(model.palette.top, model.palette.bottom)))
     clipPath(Path().apply { addRoundRect(frame) }) {
@@ -161,104 +156,44 @@ internal fun DrawScope.drawWrappedSlide(model: WrappedRenderModel, measurer: Tex
             moveTo(margin, size.height * 0.30f)
             quadraticTo(size.width / 2f, size.height * 0.04f, size.width - margin, size.height * 0.30f)
         }
-        drawPath(path, accent.copy(alpha = 0.28f), style = Stroke(3f * s, pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f * s, 14f * s))))
-        drawCircle(accent.copy(alpha = 0.6f), 8f * s, Offset(margin + 30f * s, size.height * 0.30f))
-        drawCircle(accent.copy(alpha = 0.6f), 8f * s, Offset(size.width - margin - 30f * s, size.height * 0.30f))
+        drawPath(path, accent.copy(alpha = 0.22f), style = Stroke(3f * s, pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f * s, 14f * s))))
     }
     drawRoundRect(Brush.verticalGradient(listOf(accent.copy(alpha = 0.9f), accent.copy(alpha = 0.25f))), Offset(margin, margin), Size(frame.width, frame.height), CornerRadius(56f * s), style = Stroke(5f * s))
-
-    var y = margin + 64f * s
-    y = centered(text(model.brand.uppercase(), 26f, Muted, FontWeight.SemiBold, 1, innerWidth, spacing = 6f), y) + 26f * s
-    // Kicker pill.
-    val kicker = text(model.kicker.uppercase(), 34f, accent, FontWeight.Bold, 1, innerWidth, TextAlign.Start, spacing = 3f)
-    val pillW = kicker.size.width + 64f * s
-    val pillH = kicker.size.height + 28f * s
-    val pillX = (size.width - pillW) / 2f
-    drawRoundRect(accent.copy(alpha = 0.14f), Offset(pillX, y), Size(pillW, pillH), CornerRadius(pillH / 2f))
-    drawRoundRect(accent.copy(alpha = 0.7f), Offset(pillX, y), Size(pillW, pillH), CornerRadius(pillH / 2f), style = Stroke(2f * s))
-    drawText(kicker, topLeft = Offset(pillX + 32f * s, y + 14f * s))
-    y += pillH + 22f * s
-    model.badge?.let { y = centered(text(it.uppercase(), 28f, Closed, FontWeight.Bold, 2, innerWidth, spacing = 2f), y) + 12f * s }
-    y += 34f * s
-    model.title?.let {
-        y = centered(text(it, 84f, Color.White, FontWeight.Black, 3, innerWidth), y) + 10f * s
-        model.titleDetail?.let { d -> y = centered(text(d, 38f, Muted, FontWeight.Medium, 2, innerWidth), y) + 10f * s }
-        y += 16f * s
-    }
-    model.heroValue?.let { y = centered(text(it, 168f, Color.White, FontWeight.Black, 1, innerWidth), y) + 2f * s }
-    model.heroLabel?.let { y = centered(text(it, 38f, Muted, FontWeight.Medium, 2, innerWidth), y) + 18f * s }
-    if (model.heroValue != null || model.title != null) {
-        drawRoundRect(accent, Offset(size.width / 2f - 40f * s, y), Size(80f * s, 6f * s), CornerRadius(3f * s))
-        y += 6f * s
-    }
-    y += 40f * s
-
-    val limit = size.height - margin - 150f * s
-    val gap = 22f * s
-    val half = (innerWidth - gap) / 2f
-    val tilePad = 28f * s
-    val tileRadius = CornerRadius(30f * s)
-    class Laid(val width: Float, val wide: Boolean, val label: TextLayoutResult, val value: TextLayoutResult, val detail: TextLayoutResult?, val notes: TextLayoutResult?) {
-        val height = tilePad * 2 + label.size.height + value.size.height + (detail?.size?.height ?: 0) + (notes?.size?.height ?: 0)
-    }
-    fun lay(t: WrappedTile, wide: Boolean): Laid {
-        val w = if (wide) innerWidth else half
-        val inner = w - 2 * tilePad
-        return Laid(
-            w, wide,
-            text(t.label, 28f, Muted, FontWeight.Medium, 1, inner, TextAlign.Start),
-            text(t.value, if (wide) 50f else 58f, Color.White, FontWeight.Bold, if (wide) 2 else 1, inner, TextAlign.Start),
-            t.detail?.let { text(it, 28f, Muted, FontWeight.Normal, 1, inner, TextAlign.Start) },
-            t.notes.takeIf { it.isNotEmpty() }?.let { text(it.joinToString("  ·  "), 30f, accent, FontWeight.SemiBold, 1, inner, TextAlign.Start) }
-        )
-    }
-    // Rows: a wide tile alone, narrow tiles in pairs (each narrow tile pairs with the next unused narrow one).
-    val used = BooleanArray(model.tiles.size)
-    val rows = buildList<List<Laid>> {
-        for (i in model.tiles.indices) {
-            if (used[i]) continue
-            used[i] = true
-            val t = model.tiles[i]
-            if (t.wide) { add(listOf(lay(t, true))); continue }
-            val mate = (i + 1 until model.tiles.size).firstOrNull { !used[it] && !model.tiles[it].wide }
-            if (mate != null) { used[mate] = true; add(listOf(lay(t, false), lay(model.tiles[mate], false))) } else add(listOf(lay(t, true)))
+    layout.shapes.forEach { shape ->
+        val r = shape.rect
+        val radius = CornerRadius(shape.radius)
+        when (shape.role) {
+            ShapeRole.LOGO -> drawRoundRect(Brush.linearGradient(listOf(Color.White, accent), r.topLeft, r.bottomRight), r.topLeft, r.size, radius)
+            ShapeRole.PILL -> {
+                drawRoundRect(accent.copy(alpha = 0.14f), r.topLeft, r.size, radius)
+                drawRoundRect(accent.copy(alpha = 0.7f), r.topLeft, r.size, radius, style = Stroke(2f * s))
+            }
+            ShapeRole.RULE -> drawRoundRect(accent, r.topLeft, r.size, radius)
+            ShapeRole.TILE -> {
+                drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.05f)), startY = r.top, endY = r.bottom), r.topLeft, r.size, radius)
+                drawRoundRect(accent.copy(alpha = 0.22f), r.topLeft, r.size, radius, style = Stroke(2f * s))
+            }
+            ShapeRole.TRACK -> drawRoundRect(Color.White.copy(alpha = 0.12f), r.topLeft, r.size, radius)
+            ShapeRole.FILL -> drawRoundRect(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.65f), accent), startX = r.left, endX = r.right), r.topLeft, r.size, radius)
+            ShapeRole.BADGE -> drawRoundRect(accent, r.topLeft, r.size, radius)
+            ShapeRole.BAR -> drawRoundRect(accent.copy(alpha = 0.45f), r.topLeft, r.size, radius)
+            ShapeRole.BAR_TOP -> drawRoundRect(Brush.verticalGradient(listOf(accent, accent.copy(alpha = 0.7f)), startY = r.top, endY = r.bottom), r.topLeft, r.size, radius)
+            ShapeRole.FOOTER -> drawRoundRect(accent.copy(alpha = 0.4f), r.topLeft, r.size, radius)
         }
     }
-    val fitting = ArrayList<List<Laid>>()
-    var used2 = 0f
-    for (row in rows) {
-        val h = row.maxOf { it.height }
-        if (y + used2 + h > limit) break
-        fitting.add(row)
-        used2 += h + gap
-    }
-    // Few tiles: centre them in the free space instead of leaving a void at the bottom.
-    y += ((limit - y - used2) / 2f).coerceIn(0f, 120f * s)
-    for (row in fitting) {
-        val rowHeight = row.maxOf { it.height }
-        row.forEachIndexed { index, cell ->
-            val x = pad + index * (half + gap)
-            drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.05f)), startY = y, endY = y + rowHeight), Offset(x, y), Size(cell.width, rowHeight), tileRadius)
-            drawRoundRect(accent.copy(alpha = 0.22f), Offset(x, y), Size(cell.width, rowHeight), tileRadius, style = Stroke(2f * s))
-            var ty = y + tilePad
-            drawText(cell.label, topLeft = Offset(x + tilePad, ty)); ty += cell.label.size.height
-            drawText(cell.value, topLeft = Offset(x + tilePad, ty)); ty += cell.value.size.height
-            cell.detail?.let { drawText(it, topLeft = Offset(x + tilePad, ty)); ty += it.size.height }
-            cell.notes?.let { drawText(it, topLeft = Offset(x + tilePad, ty)) }
-        }
-        y += rowHeight + gap
-    }
-    drawRoundRect(accent.copy(alpha = 0.4f), Offset(size.width / 2f - 24f * s, size.height - margin - 96f * s), Size(48f * s, 4f * s), CornerRadius(2f * s))
+    if (drawTexts) layout.texts.forEach { drawText(it.layout, topLeft = Offset(it.x, it.y)) }
 }
 
 /**
  * Renders [model] offscreen at the exact pixel size of [format] and returns the bitmap. Uses a 1:1 density, so the result does not
- * depend on the screen it is made on; the same drawing code as the on-screen preview.
+ * depend on the screen it is made on; the same layout as the on-screen preview.
  */
-internal fun renderWrappedBitmap(model: WrappedRenderModel, format: WrappedFormat, measurer: TextMeasurer): ImageBitmap {
+internal fun renderWrappedBitmap(model: WrappedRenderModel, format: WrappedFormat, measurer: TextMeasurer, fonts: FontFamily?): ImageBitmap {
     val bitmap = ImageBitmap(format.widthPx, format.heightPx)
-    CanvasDrawScope().draw(Density(1f, 1f), LayoutDirection.Ltr, Canvas(bitmap), Size(format.widthPx.toFloat(), format.heightPx.toFloat())) {
-        drawWrappedSlide(model, measurer)
+    val density = Density(1f, 1f)
+    val layout = layoutWrappedSlide(model, measurer, format.widthPx.toFloat(), format.heightPx.toFloat(), density, LayoutDirection.Ltr, fonts)
+    CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), Size(format.widthPx.toFloat(), format.heightPx.toFloat())) {
+        drawWrappedSlide(model, layout, drawTexts = true)
     }
     return bitmap
 }

@@ -20,6 +20,15 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.getByText("2020", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
+        // Arrow keys browse the cards (only when the deck has more than one).
+        val counter = page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().textContent().orEmpty()
+        if (!counter.trim().endsWith(" 1")) {
+            page.keyboard().press("ArrowRight")
+            page.getByText("2 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
+            page.keyboard().press("ArrowLeft")
+            page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
+        }
+
         val story = page.waitForDownload { page.getByText("Save image", Page.GetByTextOptions().setExact(true)).clickCompose() }
         assertTrue(story.suggestedFilename().endsWith("1080x1920.png"), story.suggestedFilename())
         assertTrue(Files.size(story.path()) > 5_000, "the png has content")

@@ -8,7 +8,10 @@ enum class WrappedFormat(val widthPx: Int, val heightPx: Int) {
     PORTRAIT_4_5(1080, 1350)
 }
 
-enum class WrappedSlideKind { YEAR_PASSPORT, LIFETIME_PASSPORT, AIRPORT_COLLECTOR, FLEET_RECAP, WORLD_SET_MILESTONE, COLLECTOR_CARD }
+enum class WrappedSlideKind {
+    YEAR_PASSPORT, LIFETIME_PASSPORT, DISTANCE, FLIGHTS_BY_MONTH, FLIGHTS_BY_YEAR, AIRPORT_COLLECTOR,
+    TOP_ROUTES, TOP_AIRPORTS, TOP_AIRLINES, TOP_AIRCRAFT, FLEET_RECAP, WORLD_SET_MILESTONE, COLLECTOR_CARD
+}
 
 /** What a collectible or milestone is about, in words a stranger understands (Airport, Country, ...). */
 enum class WrappedDomain { COUNTRY, AIRPORT, LANDMARK, CAPITAL, AIRCRAFT, SET }
@@ -54,6 +57,12 @@ data class WrappedLine(
     val detail: String? = null, val notes: List<WrappedNote> = emptyList()
 )
 
+/** One row of a ranking slide. [name] and [detail] are dropped when names are redacted; [count] is printed with [unitKey] ("{0} flights"). */
+data class WrappedRank(val name: String?, val detail: String?, val count: Long, val unitKey: String)
+
+/** One bar of a chart slide; [label] is a month or year and is dropped when dates are redacted. */
+data class WrappedBar(val label: WrappedValue?, val value: Long)
+
 /**
  * [tier] only picks the accent colour of the slide, it is never written on it. [subject] is the title or hero name of the slide (the
  * world set, the collected item); it is dropped with the other names when names are redacted. [vaulted] marks an airport that no longer
@@ -65,7 +74,9 @@ data class WrappedSlide(
     val tier: RarityTier? = null,
     val vaulted: Boolean = false,
     val subject: WrappedLine? = null,
-    val lines: List<WrappedLine>
+    val lines: List<WrappedLine>,
+    val ranking: List<WrappedRank> = emptyList(),
+    val chart: List<WrappedBar> = emptyList()
 )
 
 /** Redaction switches (all off by default): *Hide dates*, *Hide flight numbers* and *Numbers only* (no names, dates or flight numbers). */
@@ -89,7 +100,12 @@ data class WrappedRedaction(
     }
 
     fun apply(slide: WrappedSlide): WrappedSlide =
-        slide.copy(lines = slide.lines.mapNotNull(::redact), subject = slide.subject?.takeIf { allows(it.kind) })
+        slide.copy(
+            lines = slide.lines.mapNotNull(::redact),
+            subject = slide.subject?.takeIf { allows(it.kind) },
+            ranking = if (allows(WrappedLineKind.NAME)) slide.ranking else slide.ranking.map { it.copy(name = null, detail = null) },
+            chart = if (allows(WrappedLineKind.DATE)) slide.chart else slide.chart.map { it.copy(label = null) }
+        )
 }
 
 /** A completed flight reduced to what the Wrapped slides use. Unknown facts stay null (Tier E). */
@@ -164,7 +180,13 @@ object WrappedDeckBuilder {
         val airports = input.airports.associateBy { it.code }
         val slides = buildList {
             passport(input, flights, airports, year)?.let(::add)
+            distance(flights)?.let(::add)
+            (if (year == null) byYear(flights) else byMonth(flights))?.let(::add)
             airportCollector(flights, airports)?.let(::add)
+            topRoutes(flights)?.let(::add)
+            topAirports(flights, airports)?.let(::add)
+            topAirlines(flights)?.let(::add)
+            topAircraft(flights)?.let(::add)
             fleetRecap(flights)?.let(::add)
             // Sets and collectibles carry no acquisition date (Tier E), so they only appear in the lifetime deck.
             if (year == null) input.sets.filter { it.tier != null && it.total > 0 }
@@ -174,7 +196,7 @@ object WrappedDeckBuilder {
                 .sortedWith(compareByDescending<WrappedCollectible> { it.vaulted }.thenByDescending { it.tier?.ordinal ?: -1 }.thenBy { it.id })
                 .forEach { add(card(it)) }
         }
-        return slides.map(redaction::apply).filter { it.lines.isNotEmpty() || it.subject != null || it.kind == WrappedSlideKind.COLLECTOR_CARD }
+        return slides.map(redaction::apply).filter { it.lines.isNotEmpty() || it.subject != null || it.ranking.isNotEmpty() || it.chart.isNotEmpty() || it.kind == WrappedSlideKind.COLLECTOR_CARD }
     }
 
     private fun fig(key: String, value: WrappedValue) = WrappedLine(key, value, WrappedLineKind.FIGURE)
@@ -291,6 +313,100 @@ object WrappedDeckBuilder {
         return WrappedSlide(WrappedSlideKind.FLEET_RECAP, WrappedDomain.AIRCRAFT, rarest?.aircraftTier, lines = lines)
     }
 
+    private const val MOON_KM = 384_400.0
+    private const val TOP = 5
+
+    private fun distance(flights: List<WrappedFlight>): WrappedSlide? {
+        val measured = flights.filter { it.distanceKm != null }
+        val km = measured.sumOf { it.distanceKm!! }
+        if (km < 1000) return null
+        val longest = measured.maxOf { it.distanceKm!! }
+        return WrappedSlide(
+            WrappedSlideKind.DISTANCE,
+            lines = listOf(
+                fig("wrapped.line.earth_laps", WrappedValue.Decimal(km / EARTH_CIRCUMFERENCE_KM)),
+                fig("wrapped.line.distance", WrappedValue.Kilometres(km.toLong())),
+                fig("wrapped.line.moon_trips", WrappedValue.Decimal(km / MOON_KM)),
+                fig("wrapped.line.avg_flight", WrappedValue.Kilometres((km / measured.size).toLong())),
+                fig("wrapped.line.flights", WrappedValue.Count(measured.size.toLong())),
+                fig("wrapped.line.longest_flight", WrappedValue.Kilometres(longest.toLong()))
+            )
+        )
+    }
+
+    private fun byMonth(flights: List<WrappedFlight>): WrappedSlide? {
+        if (flights.size < 2) return null
+        val perMonth = flights.groupingBy { it.month }.eachCount()
+        val busiest = perMonth.entries.sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenBy { it.key }).first()
+        return WrappedSlide(
+            WrappedSlideKind.FLIGHTS_BY_MONTH,
+            lines = listOf(
+                fig("wrapped.line.flights", WrappedValue.Count(flights.size.toLong())),
+                WrappedLine("wrapped.line.busiest_month", WrappedValue.Month(busiest.key), WrappedLineKind.DATE, notes = listOf(counted(busiest.value, "wrapped.note.flights"))),
+                fig("wrapped.line.active_months", WrappedValue.Count(perMonth.size.toLong()))
+            ),
+            chart = (1..12).map { WrappedBar(WrappedValue.Month(it), (perMonth[it] ?: 0).toLong()) }
+        )
+    }
+
+    private fun byYear(flights: List<WrappedFlight>): WrappedSlide? {
+        val perYear = flights.groupingBy { it.year }.eachCount()
+        if (perYear.size < 2) return null
+        val busiest = perYear.entries.sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenBy { it.key }).first()
+        val last = perYear.keys.max()
+        val years = (maxOf(perYear.keys.min(), last - 11)..last)
+        return WrappedSlide(
+            WrappedSlideKind.FLIGHTS_BY_YEAR,
+            lines = listOf(
+                fig("wrapped.line.flights", WrappedValue.Count(flights.size.toLong())),
+                WrappedLine("wrapped.line.busiest_year", WrappedValue.Year(busiest.key), WrappedLineKind.DATE, notes = listOf(counted(busiest.value, "wrapped.note.flights"))),
+                fig("wrapped.line.years_flying", WrappedValue.Count((last - perYear.keys.min() + 1).toLong()))
+            ),
+            chart = years.map { WrappedBar(WrappedValue.Year(it), (perYear[it] ?: 0).toLong()) }
+        )
+    }
+
+    private fun ranking(kind: WrappedSlideKind, heroKey: String, hero: Int, rows: List<WrappedRank>) =
+        WrappedSlide(kind, lines = listOf(fig(heroKey, WrappedValue.Count(hero.toLong()))), ranking = rows)
+
+    private fun <T> counts(items: List<T>, key: (T) -> String?): List<Pair<String, Int>> =
+        items.mapNotNull(key).groupingBy { it }.eachCount().entries
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).map { it.key to it.value }
+
+    private fun topRoutes(flights: List<WrappedFlight>): WrappedSlide? {
+        val routes = counts(flights) { route(it) }
+        if (routes.size < 3) return null
+        return ranking(WrappedSlideKind.TOP_ROUTES, "wrapped.line.routes", routes.size,
+            routes.take(TOP).map { WrappedRank(it.first, null, it.second.toLong(), "wrapped.note.flights") })
+    }
+
+    private fun topAirports(flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>): WrappedSlide? {
+        val visits = counts(codes(flights)) { it }
+        if (visits.size < 3) return null
+        return ranking(WrappedSlideKind.TOP_AIRPORTS, "wrapped.line.airports", visits.size,
+            visits.take(TOP).map { (code, n) -> WrappedRank(airports[code]?.name ?: code, airports[code]?.place, n.toLong(), "wrapped.note.visits") })
+    }
+
+    private fun topAirlines(flights: List<WrappedFlight>): WrappedSlide? {
+        val airlines = counts(flights) { it.airline }
+        if (airlines.size < 2) return null
+        return ranking(WrappedSlideKind.TOP_AIRLINES, "wrapped.line.airlines", airlines.size,
+            airlines.take(TOP).map { WrappedRank(it.first, null, it.second.toLong(), "wrapped.note.flights") })
+    }
+
+    private fun topAircraft(flights: List<WrappedFlight>): WrappedSlide? {
+        val types = counts(flights) { it.aircraftType }
+        if (types.size < 2) return null
+        return ranking(WrappedSlideKind.TOP_AIRCRAFT, "wrapped.line.aircraft_types", types.size,
+            types.take(TOP).map { WrappedRank(it.first, null, it.second.toLong(), "wrapped.note.flights") })
+    }
+
+    /** The next quarter of the set (25/50/75/100 %) above the current count, with how many are still missing. */
+    private fun nextGoal(set: WrappedSetProgress): WrappedLine? {
+        val goal = listOf(25, 50, 75, 100).map { (set.total * it + 99) / 100 }.firstOrNull { it > set.collected } ?: return null
+        return fig("wrapped.line.set_next", WrappedValue.Count(goal.toLong())).copy(notes = listOf(counted(goal - set.collected, "wrapped.note.to_go")))
+    }
+
     private fun milestone(set: WrappedSetProgress) = WrappedSlide(
         kind = WrappedSlideKind.WORLD_SET_MILESTONE,
         domain = WrappedDomain.SET,
@@ -300,7 +416,7 @@ object WrappedDeckBuilder {
             fig("wrapped.line.set_progress", WrappedValue.Progress(set.collected, set.total)),
             fig("wrapped.line.set_percent", WrappedValue.Percent((set.collected * 100) / set.total)),
             fig("wrapped.line.set_left", WrappedValue.Count((set.total - set.collected).coerceAtLeast(0).toLong()))
-        )
+        ) + listOfNotNull(nextGoal(set))
     )
 
     private fun card(item: WrappedCollectible) = WrappedSlide(

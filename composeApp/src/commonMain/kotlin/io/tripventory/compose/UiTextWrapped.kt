@@ -17,6 +17,7 @@ object UiTextWrapped {
     const val PREV = "wrapped.prev"
     const val NEXT = "wrapped.next"
     const val COUNTER = "wrapped.counter"
+    const val KEYS_HINT = "wrapped.keys_hint"
     const val SAVE = "wrapped.save"
     const val SHARE = "wrapped.share"
     const val SAVED = "wrapped.saved"

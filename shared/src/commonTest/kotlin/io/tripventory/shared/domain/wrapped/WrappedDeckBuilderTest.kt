@@ -138,6 +138,44 @@ class WrappedDeckBuilderTest {
         assertEquals(WrappedDomain.AIRPORT, card.domain, "the card still says what it is")
     }
 
+    @Test fun distanceInPerspective() {
+        val d = WrappedDeckBuilder.build(input).first { it.kind == WrappedSlideKind.DISTANCE }
+        assertEquals(WrappedValue.Kilometres(8500), d.line("wrapped.line.distance")!!.value)
+        assertEquals(WrappedValue.Kilometres(2833), d.line("wrapped.line.avg_flight")!!.value)
+        assertTrue((d.line("wrapped.line.moon_trips")!!.value as WrappedValue.Decimal).value in 0.02..0.03)
+    }
+
+    @Test fun rankingsNeedEnoughVarietyAndAreSorted() {
+        val routes = (1..4).flatMap { i -> List(i) { WrappedFlight(2025, 1, "A$i", "B$i") } }
+        val deck = WrappedDeckBuilder.build(WrappedInput(flights = routes))
+        val top = deck.first { it.kind == WrappedSlideKind.TOP_ROUTES }
+        assertEquals(listOf("A4 → B4", "A3 → B3", "A2 → B2", "A1 → B1"), top.ranking.map { it.name })
+        assertEquals(4, (top.lines.single().value as WrappedValue.Count).value)
+        assertTrue(WrappedDeckBuilder.build(WrappedInput(flights = flights.take(2))).none { it.kind == WrappedSlideKind.TOP_ROUTES }, "two routes are not a ranking")
+    }
+
+    @Test fun yearDeckHasAMonthChartAndLifetimeAYearChart() {
+        val month = WrappedDeckBuilder.build(input, 2025).first { it.kind == WrappedSlideKind.FLIGHTS_BY_MONTH }
+        assertEquals(12, month.chart.size)
+        assertEquals(2L, month.chart[2].value)
+        val year = WrappedDeckBuilder.build(input).first { it.kind == WrappedSlideKind.FLIGHTS_BY_YEAR }
+        assertEquals(listOf(2024, 2025), year.chart.map { (it.label as WrappedValue.Year).value })
+        assertEquals(WrappedValue.Count(2), year.line("wrapped.line.years_flying")!!.value)
+    }
+
+    @Test fun redactionBlanksRankingNamesAndChartLabels() {
+        val routes = (1..4).flatMap { i -> List(i) { WrappedFlight(2025, 1 + i, "A$i", "B$i") } }
+        val deck = WrappedDeckBuilder.build(WrappedInput(flights = routes), redaction = WrappedRedaction(numbersOnly = true))
+        assertTrue(deck.first { it.kind == WrappedSlideKind.TOP_ROUTES }.ranking.all { it.name == null && it.count > 0 })
+        assertTrue(deck.first { it.kind == WrappedSlideKind.LIFETIME_PASSPORT || it.kind == WrappedSlideKind.YEAR_PASSPORT }.lines.isNotEmpty())
+    }
+
+    @Test fun milestoneHasANextGoal() {
+        val m = WrappedDeckBuilder.build(input).first { it.kind == WrappedSlideKind.WORLD_SET_MILESTONE }
+        assertEquals(WrappedValue.Count(8), m.line("wrapped.line.set_next")!!.value)
+        assertEquals(WrappedValue.Counted(3, "wrapped.note.to_go"), m.line("wrapped.line.set_next")!!.notes.single().value)
+    }
+
     @Test fun formatsHaveTheRequestedSizes() {
         assertEquals(1080 to 1920, WrappedFormat.STORY_9_16.widthPx to WrappedFormat.STORY_9_16.heightPx)
         assertEquals(1080 to 1350, WrappedFormat.PORTRAIT_4_5.widthPx to WrappedFormat.PORTRAIT_4_5.heightPx)

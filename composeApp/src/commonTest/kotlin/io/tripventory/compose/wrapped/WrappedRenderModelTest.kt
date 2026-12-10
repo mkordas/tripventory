@@ -9,6 +9,8 @@ import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.wrapped.WrappedDomain
 import io.tripventory.shared.domain.wrapped.WrappedLine
 import io.tripventory.shared.domain.wrapped.WrappedLineKind
+import io.tripventory.shared.domain.wrapped.WrappedBar
+import io.tripventory.shared.domain.wrapped.WrappedRank
 import io.tripventory.shared.domain.wrapped.WrappedNote
 import io.tripventory.shared.domain.wrapped.WrappedSlide
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
@@ -50,7 +52,7 @@ class WrappedRenderModelTest {
             "wrapped.line.easternmost", "wrapped.line.westernmost", "wrapped.line.top_aircraft",
             "wrapped.line.rarest_aircraft", "wrapped.line.top_airline", "wrapped.line.top_tail",
             "wrapped.line.set_progress", "wrapped.line.set_percent", "wrapped.line.set_left", "wrapped.line.visits", "wrapped.line.code",
-            "wrapped.line.departures", "wrapped.line.arrivals", "wrapped.note.flights", "wrapped.note.visits", "wrapped.save", "wrapped.share", "wrapped.saved", "wrapped.save_failed"
+            "wrapped.line.departures", "wrapped.line.arrivals", "wrapped.note.flights", "wrapped.note.visits", "wrapped.note.to_go", "wrapped.keys_hint", "wrapped.line.routes", "wrapped.line.moon_trips", "wrapped.line.avg_flight", "wrapped.line.active_months", "wrapped.line.busiest_year", "wrapped.line.years_flying", "wrapped.line.set_next", "wrapped.save", "wrapped.share", "wrapped.saved", "wrapped.save_failed"
         ) + WrappedSlideKind.entries.map { it.titleKey() } + WrappedDomain.entries.map { it.labelKey() }
         UiLanguages.supported.forEach { lang ->
             val strings = UiStrings(lang)
@@ -106,6 +108,32 @@ class WrappedRenderModelTest {
         assertTrue(model.tiles[1].wide)
         assertEquals("Faroe Islands", model.tiles[1].detail)
         assertEquals(listOf("6,800 km", "LO26"), model.tiles[2].notes)
+    }
+
+    @Test
+    fun `a ranking slide has proportional rows and a chart slide has labelled bars`() {
+        val ranking = WrappedSlide(
+            WrappedSlideKind.TOP_ROUTES, lines = listOf(WrappedLine("wrapped.line.routes", WrappedValue.Count(4), WrappedLineKind.FIGURE)),
+            ranking = listOf(WrappedRank("A → B", null, 8, "wrapped.note.flights"), WrappedRank(null, null, 2, "wrapped.note.flights"))
+        ).toRenderModel(en)
+        assertEquals(listOf("8 flights", "2 flights"), ranking.rank.map { it.count })
+        assertEquals(listOf(1f, 0.25f), ranking.rank.map { it.fraction })
+        assertNull(ranking.rank[1].name)
+        val chart = WrappedSlide(
+            WrappedSlideKind.FLIGHTS_BY_MONTH, lines = listOf(WrappedLine("wrapped.line.flights", WrappedValue.Count(3), WrappedLineKind.FIGURE)),
+            chart = listOf(WrappedBar(WrappedValue.Month(1), 2), WrappedBar(null, 1))
+        ).toRenderModel(en)
+        assertEquals(listOf("Jan", null), chart.bars.map { it.label })
+    }
+
+    @Test
+    fun `a world set slide carries its progress as a bar`() {
+        val model = WrappedSlide(
+            WrappedSlideKind.WORLD_SET_MILESTONE, subject = WrappedLine("wrapped.line.set_name", WrappedValue.Text("UNESCO"), WrappedLineKind.NAME),
+            lines = listOf(WrappedLine("wrapped.line.set_progress", WrappedValue.Progress(5, 10), WrappedLineKind.FIGURE))
+        ).toRenderModel(en)
+        assertEquals(0.5f, model.progress)
+        assertEquals("UNESCO", model.title)
     }
 
     @Test

@@ -8,15 +8,9 @@ import io.tripventory.shared.domain.FlightDistanceCalculator
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.wrapped.WrappedAirport
-import io.tripventory.shared.domain.wrapped.WrappedCollectible
-import io.tripventory.shared.domain.wrapped.WrappedDeckBuilder
-import io.tripventory.shared.domain.wrapped.WrappedDomain
 import io.tripventory.shared.domain.wrapped.WrappedFlight
 import io.tripventory.shared.domain.wrapped.WrappedInput
-import io.tripventory.shared.domain.wrapped.WrappedLine
-import io.tripventory.shared.domain.wrapped.WrappedLineKind
 import io.tripventory.shared.domain.wrapped.WrappedSetProgress
-import io.tripventory.shared.domain.wrapped.WrappedValue
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.serialization.builtins.ListSerializer
@@ -27,8 +21,6 @@ internal fun achievementsToSets(dto: AchievementsDto): List<WrappedSetProgress> 
     val total = f.total ?: return@mapNotNull null
     WrappedSetProgress(f.familyId, f.titleKey, f.collected ?: 0, total, best)
 }
-
-private fun fact(key: String, count: Int) = WrappedLine(key, WrappedValue.Count(count.toLong()), WrappedLineKind.FIGURE)
 
 /** Builds the Wrapped input from the achievements response and the flights and airports already cached on the device. */
 internal suspend fun loadWrappedInput(
@@ -62,16 +54,5 @@ internal suspend fun loadWrappedInput(
             tier = if (it.isVaulted) null else it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } }, vaulted = it.isVaulted
         )
     }
-    val cards = wrappedAirports.filter { it.vaulted || (it.tier ?: RarityTier.COMMON) >= WrappedDeckBuilder.CARD_FROM }.map { a ->
-        WrappedCollectible(
-            id = "airport:${a.code}", domain = WrappedDomain.AIRPORT, tier = a.tier, vaulted = a.vaulted, name = a.name, detail = a.place,
-            facts = listOf(
-                WrappedLine("wrapped.line.code", WrappedValue.Text(a.code), WrappedLineKind.NAME),
-                fact("wrapped.line.visits", flights.count { it.originCode == a.code || it.destinationCode == a.code }),
-                fact("wrapped.line.departures", flights.count { it.originCode == a.code }),
-                fact("wrapped.line.arrivals", flights.count { it.destinationCode == a.code })
-            ).filter { it.kind == WrappedLineKind.NAME || (it.value as WrappedValue.Count).value > 0 }
-        )
-    }
-    return WrappedInput(flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto), collectibles = cards)
+    return WrappedInput(flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto))
 }

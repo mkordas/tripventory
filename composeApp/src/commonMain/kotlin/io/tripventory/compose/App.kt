@@ -66,6 +66,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.width
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.offline.OfflineOutbox
@@ -292,6 +294,7 @@ fun App(
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
+                            modifier = Modifier.width(96.dp),
                             containerColor = MaterialTheme.colorScheme.surface,
                             header = {
                                 Text(
@@ -308,7 +311,8 @@ fun App(
                                     selected = selectedDestination == destination,
                                     onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
-                                    label = { Text(strings.text(destination.labelKey)) },
+                                    // One line, smaller type and an ellipsis: long names ("Achievements", "Osiągnięcia") must not spill out of the rail.
+                                    label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                 )
@@ -681,7 +685,7 @@ fun App(
                                         selected = selectedDestination == destination,
                                         onClick = { navigateTo(destination) },
                                         icon = { AppDestinationIcon(destination) },
-                                        label = { Text(strings.text(destination.labelKey), maxLines = 1) },
+                                        label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                         alwaysShowLabel = true,
                                         modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                     )
