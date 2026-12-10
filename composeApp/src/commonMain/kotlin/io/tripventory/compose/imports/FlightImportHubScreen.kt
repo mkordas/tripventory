@@ -47,6 +47,7 @@ import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.filterCsvRows
 import io.tripventory.compose.isReviewableRow
 import io.tripventory.compose.localizedCsvStatus
+import io.tripventory.compose.rememberOfflineReadCache
 import io.tripventory.compose.summarizeCsvPreview
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CsvImportPreviewDto
@@ -123,7 +124,7 @@ private fun IcsFlightImportCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
 
     var icsText by remember(accountNamespace) { mutableStateOf("") }
     var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
