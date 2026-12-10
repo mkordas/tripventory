@@ -185,6 +185,35 @@ class KtorTravelDataApiTest {
     }
 
     @Test
+    fun `attraction achievements list confirm and revoke use the sight achievement endpoints`() = runBlocking {
+        val calls = mutableListOf<String>()
+        val client = testClient(MockEngine { request ->
+            calls += "${request.method.value} ${request.url.encodedPath} ${request.headers[HttpHeaders.AcceptLanguage]}"
+            if (request.method.value == "GET") respond(
+                """[{"slug":"summit","title":"Szczyt","criterion":"c","confirmation":{"id":"c1","confirmedAt":"2026-12-10T10:00:00Z",
+                    "observation":{"observedOn":"2019-08-03","observedElevationMeters":4300}}},{"slug":"x","title":"X","criterion":"c"}]""",
+                HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")
+            ) else respond("", HttpStatusCode.NoContent)
+        })
+        try {
+            val api = KtorTravelDataApi(client, "https://api.tripventory.test", languageTag = "pl")
+            val items = api.attractionAchievements("p1")
+            assertEquals(4300, items[0].confirmation?.observation?.observedElevationMeters)
+            assertEquals(null, items[1].confirmation)
+            api.confirmAttractionAchievement("p1", "summit", io.tripventory.shared.api.AchievementObservationDto("2019-08-03"))
+            api.revokeAttractionAchievement("p1", "summit")
+            assertEquals(
+                listOf(
+                    "GET /api/v1/sights/p1/achievements pl",
+                    "PUT /api/v1/sights/p1/achievements/summit/confirmation pl",
+                    "DELETE /api/v1/sights/p1/achievements/summit/confirmation pl",
+                ),
+                calls
+            )
+        } finally { client.close() }
+    }
+
+    @Test
     fun `listTrash reads the trash endpoint`() = runBlocking {
         val client = testClient(MockEngine { request ->
             assertEquals("/api/v1/activities/trash", request.url.encodedPath)

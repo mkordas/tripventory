@@ -10,45 +10,40 @@ validator = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(validator)
 
 
-class AchievementValidationTest(unittest.TestCase):
-    def catalogue(self):
-        return {
-            "schemaVersion": 1,
-            "status": "EDITORIAL_DRAFT",
-            "achievements": [{
-                "parentSlug": "matterhorn",
-                "achievementSlug": "summit",
-                "confirmation": "MANUAL",
-                "criterion": {"en": "Reach the summit."},
-            }],
-        }
+def copy_for(*keys):
+    return {lang: {f"{k}.{f}": "x" for k in keys for f in ("title", "criterion")} for lang in validator.LOCALES}
 
+
+class AchievementValidationTest(unittest.TestCase):
     def test_valid(self):
-        self.assertEqual(1, validator.validate(self.catalogue(), {"matterhorn"}))
+        self.assertEqual(1, validator.validate([("matterhorn", "summit")], {"matterhorn"}, copy_for("matterhorn.summit")))
 
     def test_invalid_records(self):
-        for field, value in [
-            ("parentSlug", "missing"),
-            ("achievementSlug", "Invalid slug"),
-            ("confirmation", "AUTO"),
-            ("criterion", {"en": " "}),
-        ]:
-            with self.subTest(field=field):
-                data = self.catalogue()
-                data["achievements"][0][field] = value
-                with self.assertRaises(ValueError):
-                    validator.validate(data, {"matterhorn"})
+        for row in [("missing", "summit"), ("matterhorn", "Invalid slug")]:
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                validator.validate([row], {"matterhorn"}, copy_for("matterhorn.summit"))
 
     def test_duplicate(self):
-        data = self.catalogue()
-        data["achievements"].append(dict(data["achievements"][0]))
         with self.assertRaises(ValueError):
-            validator.validate(data, {"matterhorn"})
+            validator.validate([("matterhorn", "summit")] * 2, {"matterhorn"}, copy_for("matterhorn.summit"))
 
     def test_same_slug_different_parent(self):
-        data = self.catalogue()
-        data["achievements"].append(dict(data["achievements"][0], parentSlug="everest"))
-        self.assertEqual(2, validator.validate(data, {"matterhorn", "everest"}))
+        rows = [("matterhorn", "summit"), ("everest", "summit")]
+        copy = copy_for("matterhorn.summit", "everest.summit")
+        self.assertEqual(2, validator.validate(rows, {"matterhorn", "everest"}, copy))
+
+    def test_missing_or_blank_locale_copy(self):
+        for locale, field in [("pl", "title"), ("pt", "criterion")]:
+            with self.subTest(locale=locale):
+                copy = copy_for("matterhorn.summit")
+                copy[locale][f"matterhorn.summit.{field}"] = " "
+                with self.assertRaises(ValueError):
+                    validator.validate([("matterhorn", "summit")], {"matterhorn"}, copy)
+
+    def test_orphan_copy_rejected(self):
+        copy = copy_for("matterhorn.summit", "matterhorn.other")
+        with self.assertRaises(ValueError):
+            validator.validate([("matterhorn", "summit")], {"matterhorn"}, copy)
 
 
 if __name__ == "__main__":

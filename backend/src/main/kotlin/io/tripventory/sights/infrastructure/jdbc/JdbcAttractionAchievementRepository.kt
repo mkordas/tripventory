@@ -1,5 +1,6 @@
 package io.tripventory.sights.infrastructure.jdbc
 
+import io.tripventory.sights.application.AttractionAchievementDefinition
 import io.tripventory.sights.application.AttractionAchievementRepository
 import io.tripventory.sights.domain.AchievementConfirmation
 import io.tripventory.sights.domain.AchievementObservation
@@ -58,6 +59,31 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
                 WHERE user_id = ? AND parent_geo_entity_id = ? AND slug = ? AND revoked_at IS NULL""".trimIndent(),
             userId, key.parentGeoEntityId, key.slug
         )
+    }
+
+    override fun syncCatalog(definitions: List<AttractionAchievementDefinition>) {
+        val keys = definitions.map { "${it.parentGeoEntityId}/${it.slug}" }
+        jdbc.update(
+            "UPDATE attraction_achievement SET published = false WHERE published AND (parent_geo_entity_id::text || '/' || slug) <> ALL (?::text[])",
+            { ps -> ps.setArray(1, ps.connection.createArrayOf("text", keys.toTypedArray())) }
+        )
+        definitions.forEach { d ->
+            jdbc.update(
+                """INSERT INTO attraction_achievement (parent_geo_entity_id, slug, published) VALUES (?, ?, false)
+                   ON CONFLICT (parent_geo_entity_id, slug) DO NOTHING""".trimIndent(), d.parentGeoEntityId, d.slug
+            )
+            d.titles.forEach { (lang, title) ->
+                jdbc.update(
+                    """INSERT INTO attraction_achievement_text (parent_geo_entity_id, slug, language_tag, title, criterion)
+                       VALUES (?, ?, ?, ?, ?)
+                       ON CONFLICT (parent_geo_entity_id, slug, language_tag)
+                       DO UPDATE SET title = EXCLUDED.title, criterion = EXCLUDED.criterion""".trimIndent(),
+                    d.parentGeoEntityId, d.slug, lang, title, d.criteria.getValue(lang)
+                )
+            }
+            // Publish only after all seven locales exist (the published view also enforces this).
+            jdbc.update("UPDATE attraction_achievement SET published = true WHERE parent_geo_entity_id = ? AND slug = ?", d.parentGeoEntityId, d.slug)
+        }
     }
 
     private fun ResultSet.confirmation(): AchievementConfirmation? =

@@ -139,6 +139,11 @@ internal fun EntityDetailPage(
                         Text(set.rank?.let { strings.text(UiTextEntity.SET_RANK, name, it) } ?: name, modifier = Modifier.testTag("entity-set"))
                     }
                 }
+                if (card.entityType == "ATTRACTION") {
+                    // Achievements are tracked apart from visits (TV-238); observation territories are the card's own country sides and parents.
+                    val territories = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).distinctBy { it.id }
+                    AttractionAchievementChecklist(api, card.id, territories, today, onChanged = onChanged)
+                }
                 Text(strings.text(UiTextEntity.YOUR_VISITS), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), modifier = Modifier.testTag("entity-no-visits"))
                 card.visits.forEach { visit ->

@@ -19,7 +19,9 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AccountErasureResponseDto
+import io.tripventory.shared.api.AchievementObservationDto
 import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.AttractionAchievementDto
 import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.CollectionDto
 import io.tripventory.shared.api.CountryFlightReasonsDto
@@ -81,6 +83,11 @@ interface TravelDataApi {
     suspend fun listTopSights(): List<SightCatalogItemDto>
     /** Collectible Entity Card read model; null when the place does not exist. */
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
+    suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = emptyList()
+    suspend fun confirmAttractionAchievement(attractionId: String, slug: String, observation: AchievementObservationDto): Unit =
+        throw UnsupportedOperationException("Attraction achievements not configured")
+    suspend fun revokeAttractionAchievement(attractionId: String, slug: String): Unit =
+        throw UnsupportedOperationException("Attraction achievements not configured")
     suspend fun listVisits(): List<VisitEpisodeDto>
     suspend fun listVisitTimeline(): List<VisitTimelineEntryDto>
     suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto
@@ -224,6 +231,22 @@ class KtorTravelDataApi(
         } catch (error: ClientRequestException) {
             if (error.response.status.value == 404) null else throw error
         }
+    }
+
+    override suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = call { token ->
+        http.get("$baseUrl/api/v1/sights/$attractionId/achievements") { auth(token) }.body()
+    }
+
+    override suspend fun confirmAttractionAchievement(attractionId: String, slug: String, observation: AchievementObservationDto) = call { token ->
+        http.put("$baseUrl/api/v1/sights/$attractionId/achievements/$slug/confirmation") {
+            auth(token); contentType(ContentType.Application.Json); setBody(observation)
+        }
+        Unit
+    }
+
+    override suspend fun revokeAttractionAchievement(attractionId: String, slug: String) = call { token ->
+        http.delete("$baseUrl/api/v1/sights/$attractionId/achievements/$slug/confirmation") { auth(token) }
+        Unit
     }
 
     override suspend fun listVisits(): List<VisitEpisodeDto> = call { token -> http.get("$baseUrl/api/v1/visits") { auth(token) }.body() }

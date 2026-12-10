@@ -130,4 +130,31 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Marked as visited").waitFor()
         page.getByText("Mark another visit").waitFor()
     }
+
+    @Test
+    @Tag("smoke")
+    fun `attraction card shows a separate achievement checklist that survives reload and can be undone`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#sightach-checklist").waitFor()
+        page.getByText("0 of 1 confirmed").waitFor()
+
+        page.locator("#sightach-confirm-summit").clickCompose()
+        page.locator("#sightach-confirmed-summit").waitFor()
+        page.getByText("1 of 1 confirmed").waitFor()
+        // A confirmation is not a visit.
+        page.locator("#entity-no-visits").waitFor()
+
+        page.reload()
+        page.locator("#sightach-confirmed-summit").waitFor()
+        page.getByText("1 of 1 confirmed").waitFor()
+
+        page.locator("#sightach-undo-summit").clickCompose()
+        page.locator("#sightach-confirm-summit").waitFor()
+        page.getByText("0 of 1 confirmed").waitFor()
+    }
 }

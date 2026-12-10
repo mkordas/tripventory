@@ -57,13 +57,14 @@ class AttractionAchievementIntegrationTest {
         val summit = "$path/summit/confirmation"
         val approach = "$path/approach/confirmation"
         val draft = "$path/draft/confirmation"
-        insertDefinition(parent, "summit")
+        // "summit" is the approved catalogue entry seeded at startup; the others are test-only fixtures.
         insertDefinition(parent, "approach")
         insertDefinition(parent, "draft", missingLocale = "pt")
 
         val listed = mapper.readTree(request("GET", path).body())
         assertEquals(2, listed.size())
-        assertEquals("pl summit", listed.get(1).path("title").asText())
+        assertEquals("Szczyt Matterhornu", listed.get(1).path("title").asText())
+        assertEquals(34, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
         assertEquals(404, request("PUT", draft, "{}").statusCode())
         assertEquals(400, request("PUT", summit, """{"observedTerritoryId":"$parent"}""").statusCode())
 
