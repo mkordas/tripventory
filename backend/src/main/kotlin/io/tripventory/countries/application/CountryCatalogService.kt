@@ -123,12 +123,17 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
         return progress(userId, acceptLanguage, options, landings) to landings
     }
 
-    @Transactional(readOnly = true)
-    fun overviewProgress(userId: UUID, acceptLanguage: String?): Pair<CountryProgress, CountryFlightOverview> {
+    fun overviewFlights(userId: UUID): Pair<CountryCountingOptions, CountryFlightOverview> {
         val options = loadCountingOptions(userId)
-        val flights = repository.findFlightOverview(userId, options.transitThresholdMinutes)
-        return progress(userId, acceptLanguage, options, flights.landings) to flights
+        return options to repository.findFlightOverview(userId, options.transitThresholdMinutes)
     }
+
+    fun overviewCountries(
+        userId: UUID, acceptLanguage: String?, options: CountryCountingOptions, landings: List<FlightLanding>,
+        candidateIds: Set<UUID>, includeStoredVisits: Boolean
+    ): OverviewCountryCatalog = repository.findOverviewCountries(
+        userId, options, LanguagePreferences.fromAcceptLanguage(acceptLanguage), landings, candidateIds, includeStoredVisits
+    )
 
     private fun progress(
         userId: UUID, acceptLanguage: String?, options: CountryCountingOptions, landings: List<FlightLanding>

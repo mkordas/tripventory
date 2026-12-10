@@ -110,9 +110,8 @@ class QueryBudgetPerformanceTest {
         val allTime = measure { overview.stats(userId, "UTC", null, "en") }
         val year = measure { overview.stats(userId, "UTC", 2003, "en") }
         val era = measure { overview.stats(userId, "UTC", null, "en", 2005) }
-        assertTrue(p95(allTime) < 50.0, "overview all-time p95=${p95(allTime)} ms")
-        assertTrue(p95(year) < 50.0, "overview year p95=${p95(year)} ms")
-        assertTrue(p95(era) < 50.0, "overview era p95=${p95(era)} ms")
+        val overviewP95 = mapOf("all time" to p95(allTime), "year" to p95(year), "era" to p95(era))
+        assertTrue(overviewP95.values.all { it < 50.0 }, "Overview p95 (ms) $overviewP95")
     }
 
     @Test

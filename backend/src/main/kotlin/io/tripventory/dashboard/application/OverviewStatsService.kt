@@ -6,6 +6,7 @@ import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.FlightDistanceCalculator
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.DateTimeException
 import java.time.Duration
 import java.time.Instant
@@ -69,6 +70,7 @@ class OverviewStatsService(
     private val countries: CountryCatalogService,
     private val footprint: UserFootprintService
 ) {
+    @Transactional(readOnly = true)
     fun stats(userId: UUID, requestedTimeZone: String?, year: Int?, acceptLanguage: String?, through: Int? = null): OverviewStats {
         require(year == null || year in 1900..2200) { "Year must be between 1900 and 2200" }
         require(through == null || through in 1900..2200) { "Through year must be between 1900 and 2200" }
@@ -81,7 +83,7 @@ class OverviewStatsService(
         }
         val allTime = year == null && through == null
         val zone = zone(requestedTimeZone)
-        val (progress, flightOverview) = countries.overviewProgress(userId, acceptLanguage)
+        val (countryOptions, flightOverview) = countries.overviewFlights(userId)
         val landings = flightOverview.landings
         val routeDistances = mutableMapOf<Pair<UUID, UUID>, Double>()
         val flown = flightOverview.timedFlights.map { flight ->
@@ -104,8 +106,6 @@ class OverviewStatsService(
         }
         sources.values.forEach { list -> list.forEach { it?.year?.let(years::add) } }
 
-        val included = progress.categoryProgress.filter { it.included }.map { it.code }.toSet()
-        val counting = progress.countries.filter { it.counts(included) }
         val airportsByCountry = mutableMapOf<UUID, MutableSet<String>>()
         val flightVisits = mutableMapOf<UUID, Int>()
         val lastInPeriod = mutableMapOf<UUID, String>()
@@ -127,12 +127,9 @@ class OverviewStatsService(
         // Trips and visits count alongside flights; an undated trip or visit only counts for "all time".
         val sourceVisits = sources.mapValues { (_, list) -> list.count { allTime || inPeriod(it?.year) } }
             .mapKeys { UUID.fromString(it.key) }
-        val visited = if (allTime) {
-            counting.filter { it.visited || (sourceVisits[it.geoEntityId] ?: 0) > 0 }
-        } else {
-            counting.filter { it.geoEntityId in flightVisits || (sourceVisits[it.geoEntityId] ?: 0) > 0 }
-        }.distinctBy { it.geoEntityId }
-        val total = counting.distinctBy { it.geoEntityId }.size
+        val sourceCountryIds = sourceVisits.filterValues { it > 0 }.keys
+        val candidateIds = if (allTime) sourceCountryIds else sourceCountryIds + flightVisits.keys
+        val (total, visited) = countries.overviewCountries(userId, acceptLanguage, countryOptions, landings, candidateIds, allTime)
         // In the Era view the last visit is the latest one up to the chosen year.
         if (through != null) sources.forEach { (id, list) ->
             list.asSequence().filterNotNull().filter { inPeriod(it.year) }.maxOrNull()?.let { date ->

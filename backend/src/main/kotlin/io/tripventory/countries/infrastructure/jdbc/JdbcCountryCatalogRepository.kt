@@ -10,6 +10,7 @@ import io.tripventory.countries.application.CountryPopulation
 import io.tripventory.countries.application.FirstTimeCountryWinner
 import io.tripventory.countries.application.FirstTimeCountry
 import io.tripventory.countries.application.FlightLanding
+import io.tripventory.countries.application.OverviewCountryCatalog
 import io.tripventory.countries.application.TerritorySovereigns
 import io.tripventory.countries.application.TouristArrivals
 import io.tripventory.countries.application.TravelSafetyRatings
@@ -33,6 +34,9 @@ internal const val AIRPORT_CONSTITUENT_LATERAL = """
                                LIMIT 1
                          ) constituent ON TRUE
 """
+
+private const val COUNTRY_CATALOGUE_FILTER =
+    "e.entity_type = 'TERRITORIAL_UNIT' AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')"
 
 // Count at the constituent first; the country hierarchy can then also credit its parent.
 private const val FLIGHT_STAY_SQL = """
@@ -168,7 +172,67 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
 
     override fun findCountries(
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>
-    ): List<CountryItem> = jdbc.query(
+    ): List<CountryItem> = readCountries(userId, options, language, landings)
+
+    override fun findOverviewCountries(
+        userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
+        candidateIds: Set<UUID>, includeStoredVisits: Boolean
+    ): OverviewCountryCatalog {
+        val includedIds = jdbc.query(
+            """WITH enabled_categories AS (
+                   SELECT c.category_code
+                     FROM country_category c
+                     LEFT JOIN user_country_category_preference p ON p.category_code = c.category_code AND p.user_id = ?
+                    WHERE COALESCE(p.included, c.default_included)
+               )
+               SELECT e.id
+                 FROM territorial_unit_detail unit
+                 JOIN geo_entity e ON e.id = unit.geo_entity_id
+                WHERE $COUNTRY_CATALOGUE_FILTER
+                  AND EXISTS (
+                      SELECT 1 FROM geo_entity_country_category m JOIN enabled_categories c USING (category_code)
+                       WHERE m.geo_entity_id = e.id
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM country_category_replacement r JOIN enabled_categories c USING (category_code)
+                       WHERE r.geo_entity_id = e.id
+                  )""".trimIndent(),
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, userId
+        )
+        if (includedIds.isEmpty()) return OverviewCountryCatalog(0, emptyList())
+        val visibleCandidates = includedIds.filter { it in candidateIds }
+        if (!includeStoredVisits && visibleCandidates.isEmpty()) return OverviewCountryCatalog(includedIds.size, emptyList())
+        val countries = readCountries(
+            userId, options, language, landings, OverviewSelection(includedIds, visibleCandidates, includeStoredVisits)
+        )
+        return OverviewCountryCatalog(includedIds.size, countries)
+    }
+
+    private data class OverviewSelection(val included: List<UUID>, val candidates: List<UUID>, val includeStoredVisits: Boolean)
+
+    private fun readCountries(
+        userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
+        selection: OverviewSelection? = null,
+    ): List<CountryItem> {
+        val selectionSql = if (selection == null) "" else
+            "AND e.id = ANY(?::uuid[]) AND ((? = TRUE AND latest.geo_entity_id IS NOT NULL) OR e.id = ANY(?::uuid[]))"
+        val args = buildList<Any> {
+            add(userId)
+            add(userId)
+            addAll(flightStayArgs(landings))
+            add(options.countIntegralOverseasInSovereign)
+            add(options.countWesternSaharaCityVisits)
+            add(language.exactTag)
+            add(language.baseTag)
+            add(language.exactTag)
+            add(language.baseTag)
+            selection?.let {
+                add(it.included.toTypedArray())
+                add(it.includeStoredVisits)
+                add(it.candidates.toTypedArray())
+            }
+        }
+        return jdbc.query(
         """WITH RECURSIVE raw_user_visit_locations AS (
                        SELECT visit.geo_entity_id, visit.ends_on AS visited_on,
                               visited_entity.entity_type AS origin_entity_type
@@ -229,7 +293,8 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                  FROM geo_entity e
                  JOIN territorial_unit_detail unit ON unit.geo_entity_id = e.id
                  LEFT JOIN latest_visits latest ON latest.geo_entity_id = e.id
-                WHERE e.entity_type = 'TERRITORIAL_UNIT' AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
+                WHERE $COUNTRY_CATALOGUE_FILTER
+                      $selectionSql
                 ORDER BY 9, e.id""".trimIndent(),
             { rs, _ ->
                 val alpha2 = rs.getString("iso_3166_1_alpha2")?.trim()?.takeIf(String::isNotBlank)
@@ -260,9 +325,9 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                     dependentOfIso = TerritorySovereigns.of(alpha2)
                 )
             },
-        userId, userId, *flightStayArgs(landings).toTypedArray(), options.countIntegralOverseasInSovereign,
-        options.countWesternSaharaCityVisits, language.exactTag, language.baseTag, language.exactTag, language.baseTag
-    )
+            *args.toTypedArray()
+        )
+    }
 
     override fun findFirstTimeWinners(
         userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences
