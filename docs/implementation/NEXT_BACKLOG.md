@@ -56,7 +56,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Verify:** `scripts/check.sh backend '*Place*'`
 
 ### TV-207 - Reusable RarityFilterBar and CollectibleEmblems vector icons
-**PLANNED** · Standard · S · Depends: TV-204
+**IMPLEMENTED** · Standard · S · Depends: TV-204
 - **Touch:** New `composeApp/.../rarity/RarityFilterBar.kt`, `composeApp/.../icons/CollectibleEmblems.kt`, `composeApp/src/commonTest/.../RarityFilterBarTest.kt`.
 - **Spec:** Extract a standalone, reusable multi-select 6-tier `RarityFilterBar` + `collected / total` rarity distribution strip and crisp pure-Kotlin Compose `ImageVector` category emblems (`< 15 KB` total: `UNESCO, LANDMARK, CAPITAL, ISLAND, NATIONAL_PARK, MOUNTAIN_PEAK, VOLCANO, WATERFALL, CAVE, DESERT, TRANSPORT_HUB`, tinted via `RarityStyle`) ready for `TV-234` and `TV-236` without touching `App.kt` or `.properties` packs.
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh composeApp`
@@ -64,49 +64,49 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E1 - Scalable O(U) UserFootprintEngine and dynamic set schema
 
 ### TV-210 - Pure shared FootprintPolicy over bounded O(U) user-touched entities
-**PLANNED** · Advanced · S · Depends: TV-204
+**IMPLEMENTED** · Advanced · S · Depends: TV-204
 - **Touch:** New `shared/.../domain/footprint/{FootprintModels.kt,FootprintPolicy.kt}`, `FootprintPolicyTest.kt`.
 - **Spec:** Pure KMP policy evaluating a user's `U` touched facts (`FlightSegmentFact` [timed or `DATE_ONLY`], `TripStopFact`, `DirectVisitFact`) + 1–2 hop ancestor edges: track `(flownTakeoffs, qualifyingStayLandings, transitLandings, groundVisits)` separately (take-off never counts a country); default `DATE_ONLY` same-day onward same-airport departure to `TRANSIT` and next-day+ to `STAY` (`RV-02`, locked); propagate `ATTRACTION -> CITY` iff `WITHIN_CITY_BOUNDARY`; propagate `CITY/ATTRACTION -> TERRITORIAL_UNIT` respecting transboundary scope, Western Sahara, Integral Overseas, and Category Replacements.
 - **Verify:** `scripts/check.sh shared '*Footprint*'`
 
 ### TV-211 - Boundary migration, read-time propagation switch and JdbcUserFootprintRepository
-**PLANNED** · Advanced · M · Depends: TV-205, TV-210
+**IMPLEMENTED** · Advanced · M · Depends: TV-205, TV-210
 - **Touch:** Flyway `V211__within_city_boundary_and_read_time_propagation.sql`, `backend/.../footprint/{UserFootprintService.kt,JdbcUserFootprintRepository.kt}`, `VisitEpisodeService.kt`.
 - **Spec:** Add `'WITHIN_CITY_BOUNDARY'` to `geo_entity_relationship` check and create `visit_episode_country_scope(visit_episode_id, country_geo_entity_id)`. Retire write-time `DERIVED_PROPAGATION` insertion in `VisitEpisodeService` and soft-delete legacy note-free synthetic rows in `V211` (`RV-01`, locked). Query only the user's `O(U)` touched entities + 1–2 hop ancestors in indexed SQL and run `FootprintPolicy`.
 - **Verify:** `scripts/check.sh backend '*Footprint*' && scripts/check.sh backend '*Visit*'`
 
 ### TV-212 - Multi-source yearly Overview countries and multi-source country reasons
-**PLANNED** · Advanced · S · Depends: TV-211
+**IMPLEMENTED** · Advanced · S · Depends: TV-211
 - **Touch:** `OverviewStatsService.kt`, `CountryCatalogService.kt`, `composeApp/.../CountryReasonLines.kt`.
 - **Spec:** Back `OverviewStatsService` (`?year=YYYY` countries & repeat `visits` counts) and `GET /api/v1/countries/reasons` (keeping `/flight-reasons` compatible) with `UserFootprintService` so yearly filters and country cards reflect Trips and Sight/City Visits alongside Flights.
 - **Verify:** `scripts/check.sh backend '*Overview*' && scripts/check.sh composeApp`
 
 ### TV-213 - Universal CollectionService footprint evaluation and WorldSet schema
-**PLANNED** · Advanced · S · Depends: TV-211
+**IMPLEMENTED** · Advanced · S · Depends: TV-211
 - **Touch:** Flyway `V213__unified_world_sets_and_collections.sql`, `CollectionService.kt`, `backend/.../sights/...`.
 - **Spec:** Evaluate `CollectionService` against `UserFootprintService` (fixing `0/N` progress for Countries, curated cities (capitals + Top Cities 250), and Airports; no other city progress, `OD-11`). Unify curated system sets (`SYSTEM_SET`) and personal lists (`USER_COLLECTION`) over any `GeoEntity` type, migrating `V21` `sight_collection` while keeping `/api/v1/sights/top-1000` compatible until `TV-234`.
 - **Verify:** `scripts/check.sh backend '*Collection*' && scripts/check.sh backend '*Sight*'`
 
 ### TV-214 - Visit edit/soft-delete and universal 30-day Activity Trash/Restore API
-**PLANNED** · Advanced · S · Depends: TV-211
+**IMPLEMENTED** · Advanced · S · Depends: TV-211
 - **Touch:** `VisitController.kt`, `VisitEpisodeService.kt`, new `ActivityTrashController.kt`.
 - **Spec:** Add `PATCH /api/v1/visits/{id}` (precision incl. `UNKNOWN`, dates, transboundary countries, notes with `row_version`), `DELETE /api/v1/visits/{id}` (soft-delete `activity`), `GET /api/v1/activities/trash`, and `POST /api/v1/activities/{id}/restore` (re-checking `TimelineValidator` under `UserTimelineLock`). Test CORS preflight.
 - **Verify:** `scripts/check.sh backend '*Visit*'`
 
 ### TV-216 - Visit edit and delete UI on the visit timeline (client API + edit sheet)
-**PLANNED** · Advanced · S · Depends: TV-214
+**IMPLEMENTED** · Advanced · S · Depends: TV-214
 - **Touch:** `composeApp/.../TravelDataApi.kt` (PATCH/DELETE visit client), new `VisitEditSheet.kt`, existing visit/timeline list item, `UiText` section anchors in all 7 locales.
 - **Spec:** Make TV-214 usable by hand: an *Edit* and *Delete* action on each visit in the visit timeline. Edit sheet covers date precision (incl. *Not sure when*), dates, notes and the optional country side for transboundary sights; stale `row_version` shows a reload prompt. Delete shows an *Undo* snackbar that calls restore. Never fabricate dates for `UNKNOWN`.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-217 - Trash page with 30-day Restore (#/trash)
-**PLANNED** · Advanced · S · Depends: TV-214, TV-216
+**IMPLEMENTED** · Advanced · S · Depends: TV-214, TV-216
 - **Touch:** new `ActivityTrashPage.kt`, `TravelDataApi.kt` (trash list/restore), navigation entry in Settings/Profile, `UiText` anchors in 7 locales.
 - **Spec:** A *Trash* page listing deleted visits (and other activity types as they gain delete) with deleted date, days left, and *Restore*; show the server's overlap/stay-group conflict message when restore is refused. Empty state explains the 30-day window.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-215 - Universal first-time discovery (star) badges on Flights and Visits
-**PLANNED** · Standard · S · Depends: TV-212
+**IMPLEMENTED** · Standard · S · Depends: TV-212
 - **Touch:** `FlightHistoryService.kt`, `composeApp/.../FlightListItem.kt`, `FlightDetailPage.kt`.
 - **Spec:** Surface `UserFootprintService` earliest-source `★` unlocks on Flights that first unlocked a Country or `Rare..Mythic`/`VAULTED` Airport, matching Trip `★` badges.
 - **Verify:** `scripts/check.sh backend '*Flight*' && scripts/check.sh composeApp`
@@ -126,7 +126,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Verify:** `scripts/check.sh shared '*Airport*' && scripts/check.sh backend '*AirportSnapshot*'`
 
 ### TV-222 - Graduated Airport Collector UI (FLOWN_GATEWAY, FLOWN_TRANSIT, GROUND_VISITED, VAULTED)
-**PLANNED** · Advanced · M · Depends: TV-210, TV-221
+**IMPLEMENTED** · Advanced · M · Depends: TV-210, TV-221
 - **Touch:** `VisitedAirports.kt`, `RarestVisitedAirportsPanel.kt`, `AirportExplorerPanel.kt`, `OverviewStatTiles.kt`.
 - **Spec:** Render graduated airport states, verbatim rarity explanation, `VAULTED` Golden Crest, Trait pills, and personal takeoff/stay/transit counts on Airport Profiles, Flight detail cards, Rarest Flown Airports shelf, and a new Overview *"Rarest Airport"* tile.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
@@ -144,7 +144,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh shared '*Aircraft*' && scripts/check.sh backend '*Aircraft*'`
 
 ### TV-225 - Personal Aircraft Fleet shelf, Airport Sets and Connection Risk UI
-**PLANNED** · Advanced · M · Depends: TV-213, TV-222, TV-224
+**IMPLEMENTED** · Advanced · M · Depends: TV-213, TV-222, TV-224
 - **Touch:** `backend/src/main/resources/catalogue/sets/airport-sets.json`, `shared/.../flight/ConnectionAnalyzer.kt`, `composeApp/.../aviation/{PersonalFleetCard.kt,ConnectionRiskCard.kt}`.
 - **Spec:** Render *Personal Aircraft Fleet* collector cards (`AircraftRarity` glow + repeat tail registrations), seed curated Airport World Sets (*Mega-Hubs 30, Extreme Approaches & STOL, Polar Runways, Vaulted Legends*), and display `PLANNED` connection-risk warnings (`<60m` dom / `<90m` intl / co-terminal transfers).
 - **Verify:** `scripts/check.sh shared '*Connection*' && scripts/check.sh composeApp`
@@ -152,61 +152,61 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E3 - Curated Global Explorer (#/explore) and dynamic World Sets
 
 ### TV-230 - place_detail taxonomy, multi-geometry components and PlaceRarity/CityRarity
-**PLANNED** · Advanced · S · Depends: TV-204, TV-213
+**IMPLEMENTED** · Advanced · S · Depends: TV-204, TV-213
 - **Touch:** Flyway `V230__place_detail_and_multi_geometry.sql`, `shared/.../domain/{PlaceRarity.kt,CityRarity.kt}`, `WorldSetSyncService.kt`.
 - **Spec:** Add `place_detail` (`category_code` for landmarks, parks, islands, peaks, volcanoes, waterfalls, caves, glaciers, deserts, canyons, capes; nullable cited `annual_visitors` + `visitors_source`, `nearest_hub_km`, `elevation_meters`, `is_roadless_island`, `unesco_ref`) and `COMPONENT_POINT` geometries. Derive `PlaceRarity` (and `CityRarity` for the capitals + Top Cities 250 only, `OD-11`) from cited visitors when published, else Geographic Accessibility (`RV-03`, locked).
 - **Verify:** `scripts/check.sh shared '*PlaceRarity*' && scripts/check.sh backend '*WorldSet*'`
 
 ### TV-231 - World Sets I: World Capitals, World Top Cities 250 and Microstates
-**PLANNED** · Standard · S · Depends: TV-230
+**IMPLEMENTED** · Standard · S · Depends: TV-230
 - **Touch:** `backend/src/main/resources/catalogue/sets/{world-capitals.tsv,top-cities.tsv,microstates.json}`, `sets-i18n/*.properties`.
 - **Spec:** Seed all ~195 national capitals (linked to GeoNames `CITY` entities; plus a hand-curated `World Top Cities 250` list, editorially vetted and not population-ranked, `OD-11`) and microstates/enclaves across all 7 locales with referential-integrity tests.
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*WorldSet*'`
 
 ### TV-232 - Scripted UNESCO World Heritage (~1,200 sites) and city-boundary manifest
-**PLANNED** · Advanced · M · Depends: TV-211, TV-230
+**IMPLEMENTED** · Advanced · M · Depends: TV-211, TV-230
 - **Touch:** `scripts/generate-unesco-manifest.py`, `backend/src/main/resources/catalogue/sets/{unesco-sites.tsv,unesco-components.tsv}`, `unesco-i18n/*.properties`, `docs/data/UNESCO_SOURCES.md`.
 - **Spec:** Generate (do not hand-type) the ~1,200 official UNESCO properties (`< 512 KB`/file) from UNESCO/Wikidata CC0 coordinates + localized labels, including transboundary `countryCodes`, serial `COMPONENT_POINT`s, and `WITHIN_CITY_BOUNDARY` links where Wikidata `P131` matches a municipal `CITY`.
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*Unesco*'`
 
 ### TV-233 - World Sets II: World Icons 250, Islands, Parks, Peaks, Volcanoes, Waterfalls, Caves and Deserts
-**PLANNED** · Advanced · M · Depends: TV-230
+**IMPLEMENTED** · Advanced · M · Depends: TV-230
 - **Touch:** `scripts/generate-curated-nature-sets.py`, `backend/src/main/resources/catalogue/sets/{world-icons-250,islands,national-parks,peaks-volcanoes,waterfalls-caves-deserts}.tsv`, `sets-i18n/*.properties`.
 - **Spec:** Retire the 15-item `top-sights.json` stub; seed complete landmark/nature sets plus coordinate-derived spatial sets (*Arctic Circle >66.56°N, Equatorial Belt, High-Altitude >3,000m, Four Hemispheres*).
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*WorldSet*'`
 
 ### TV-234 - Explore (#/explore) primary destination and Omni-Search
-**PLANNED** · Advanced · M · Depends: TV-206, TV-207, TV-225, TV-231
+**IMPLEMENTED** · Advanced · M · Depends: TV-206, TV-207, TV-225, TV-231
 - **Touch:** `AppRoute.kt`, `AppChrome.kt`, new `composeApp/.../explore/{ExploreScreen.kt,OmniSearchBar.kt,WorldSetCard.kt}`.
 - **Spec:** Replace `Places` in primary nav with `Explore` (`#/explore`, redirecting `#/places/...`; moving `CsvFlightImportCard` to `#/flights/import`). Wire unified Omni-Search across Countries, Cities, UNESCO/Nature, and Airports plus `RarityFilterBar` (`TV-207`).
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-235 - Collectible Entity Card page (#/explore/<id>) and 1-tap human check-in
-**PLANNED** · Advanced · M · Depends: TV-214, TV-234
+**IMPLEMENTED** · Advanced · M · Depends: TV-214, TV-234
 - **Touch:** `backend/.../geography/api/EntityDetailController.kt` (`GET /api/v1/entities/{id}`), `composeApp/.../explore/{EntityDetailPage.kt,HumanCheckInSheet.kt}`.
 - **Spec:** Collector card page (`RarityBadge`, glow, `+TP`, scarcity explanation, geometry map, sets, parent/child graph, `because` provenance) + 1-tap **Mark Visited** (*Today · Exact Date/Range · Month/Year · Undated past*), automatic temporal stay-grouping (no exposed `stayGroupId` UUIDs), cascade preview (*"Also collects Rome & Italy"*), and transboundary country-side picker.
 - **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-236 - Map collected-landmark layer and universal Quick Capture sheet
-**PLANNED** · Standard · S · Depends: TV-207, TV-235
+**IMPLEMENTED** · Standard · S · Depends: TV-207, TV-235
 - **Touch:** `CountryMapPicker.kt`, new `QuickCaptureSheet.kt`, `App.kt`.
 - **Spec:** Wire `CollectibleEmblems` (`TV-207`) into a toggleable *Collected Landmarks* pin layer on Overview/Explore maps, and upgrade the FAB into a universal `+` Quick Capture sheet (*Add Flight · Add Trip · Check In Place · Import*).
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-238 - Publish manually confirmed attraction achievements in Explore
-**PLANNED** · Sonnet · M · Depends: TV-233, TV-235
+**PLANNED** · Advanced · M · Depends: TV-233, TV-235
 - **Touch:** Approved attraction-achievement catalogue and loader, Explore entity card, seven UI locale files.
 - **Spec:** Review criteria and access restrictions, publish approved entries with titles and criteria in all seven locales, and show a separate achievement checklist on the attraction card. Let users confirm or undo each entry and optionally supply their observation date, territory and elevation. Show achievement progress separately from attraction progress.
 - **Verify:** PostGIS catalogue integration tests and an Explore smoke flow covering confirmation, reload and undo.
 
 ### TV-283 - Flatten Explore: fold Countries and Collections tabs into the hub
-**PLANNED** · Advanced · S · Depends: TV-234
+**IMPLEMENTED** · Advanced · S · Depends: TV-234
 - **Touch:** `composeApp/.../explore/ExploreScreen.kt`, `shared/.../domain/AppRoute.kt` (`EXPLORE_SECTIONS`), `UiText*` anchors in all 7 locales, e2e smoke.
 - **Spec:** Remove the Countries and Collections sub-tabs; the Explore hub becomes one scrolling page: Omni-Search, rarity filter, World Set cards, **My collections**, **My countries** (the existing `CollectionsCard` / `WorldCountriesCard`, always shown on the page; the Countries set card no longer navigates anywhere). Keep `#/explore/countries` and `#/explore/collections` working as links that open the hub. Keep the Visits tab until `TV-235` (1-tap Mark Visited) and `TV-216` (edit/delete) ship; then `TV-235` removes it and links visit history from entity cards and the Logbook (`TV-244`).
 - **Verify:** `scripts/check.sh composeApp && scripts/check.sh shared '*AppRoute*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-284 - Entity card geometry map, rarity for countries/cities/airports and visit edit on the card
-**PLANNED** · Advanced · M · Depends: TV-235, TV-216
+**IMPLEMENTED** · Advanced · M · Depends: TV-235, TV-216
 - **Touch:** `composeApp/.../explore/EntityDetailPage.kt`, `composeApp/.../map/`, `backend/.../geography/infrastructure/jdbc/JdbcEntityDetailRepository.kt`.
 - **Spec:** On the Collectible Entity Card (`TV-235`) draw the entity geometry (point, polygon, `COMPONENT_POINT` set) on a small map, show rarity + `TP` for countries, capitals/Top-250 cities and airports (reusing `CountryRarity`, `CityRarity`, `AirportRarity`, with `because`), and let each listed visit be edited or deleted in place via the `TV-216` sheet.
 - **Verify:** `scripts/check.sh composeApp && scripts/check.sh backend '*EntityDetail*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
@@ -214,31 +214,31 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E4 - 6-tier Rarity Trophies, TP, Vault and Life Logbook
 
 ### TV-240 - Declarative 6-tier Rarity Achievement manifest and pure AchievementEvaluator
-**PLANNED** · Advanced · M · Depends: TV-210, TV-221, TV-224, TV-230
+**IMPLEMENTED** · Advanced · M · Depends: TV-210, TV-221, TV-224, TV-230
 - **Touch:** `backend/src/main/resources/catalogue/achievements.json`, `achievements-i18n/*.properties`, `shared/.../domain/achievements/{AchievementEvaluator.kt,TpScoreCalculator.kt}`.
 - **Spec:** ~18 Achievement Families progressing `COMMON..MYTHIC` (*UN-193, ISO-249, Extended Atlas, Airport Rarity, Vaulted Time-Traveller, Fleet Collector, UNESCO, Capitals, Islands & Nature, Orbits/Moon, Polar/Hemispheres, Multi-Mode & Border Crosser*). `TpScoreCalculator` sums canonical entity `TP` + Trophy bonuses without sovereign/constituent double-counting.
 - **Verify:** `scripts/check.sh shared '*Achievement*'`
 
 ### TV-241 - Backend Achievements, Explorer Rank and TP breakdown API
-**PLANNED** · Standard · S · Depends: TV-212, TV-240
+**IMPLEMENTED** · Standard · S · Depends: TV-212, TV-240
 - **Touch:** `backend/.../achievements/{AchievementController.kt,AchievementService.kt}`.
 - **Spec:** Expose `GET /api/v1/achievements` returning Explorer Rank, domain `TP` totals, unlocked/next-tier trophies with qualifying evidence IDs, and Rarity Vault highlights. Test CORS preflight.
 - **Verify:** `scripts/check.sh backend '*Achievement*'`
 
 ### TV-242 - Achievements (#/achievements) destination, Trophy Cabinet and Rarity Vault
-**PLANNED** · Advanced · M · Depends: TV-234, TV-241
+**IMPLEMENTED** · Advanced · M · Depends: TV-234, TV-241
 - **Touch:** `AppRoute.kt`, `AppChrome.kt`, `composeApp/.../achievements/{AchievementsScreen.kt,RarityVaultSection.kt,TrophyCard.kt}`.
 - **Spec:** Add 5th primary destination `#/achievements` with Explorer Rank/`TP` banner, **Multi-Domain Rarity Vault** (collected `Mythic/Legendary/Epic/VAULTED` Countries, Airports, Landmarks, Capitals, Aircraft), filterable 6-tier Trophy Cabinet, and `Epic..Mythic` unlock toast.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-243 - Personal all-time records and geographic extremes grid
-**PLANNED** · Advanced · S · Depends: TV-221, TV-230
+**IMPLEMENTED** · Advanced · S · Depends: TV-221, TV-230
 - **Touch:** `shared/.../domain/records/PersonalRecordsCalculator.kt`, `composeApp/.../achievements/PersonalRecordsGrid.kt`.
 - **Spec:** Compute home-free personal records: N/S/E/W & highest-elevation Airport/Place, Rarest Country/Airport/Place/Aircraft, Longest/Shortest Flight, Most-Flown Route/Aircraft/Tail/Airline, Busiest Month/Year, and Longest Trip (GPS vs. straight-line labelled).
 - **Verify:** `scripts/check.sh shared '*Records*' && scripts/check.sh composeApp`
 
 ### TV-280 - Feed place, country, trip and elevation data into Personal Records
-**PLANNED** · Advanced · S · Depends: TV-243, TV-233
+**IMPLEMENTED** · Advanced · S · Depends: TV-243, TV-233
 - **Touch:** `composeApp/.../achievements/PersonalRecordsGrid.kt`, airport snapshot elevation field if absent.
 - **Spec:** TV-243 computes place/country/trip records and "Highest" but the grid only feeds airports and flights. Supply visited places (with `place_detail` elevation and tier), country tiers, trips (GPS vs straight-line km) and airport elevation so those tiles appear.
 - **Verify:** `scripts/check.sh composeApp`
@@ -250,19 +250,19 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Verify:** `scripts/check.sh composeApp '*Wrapped*'` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-290 - Achievement membership sources, Explorer Rank rule and Vault highlights
-**PLANNED** · Advanced · M · Depends: TV-241, TV-242
+**IMPLEMENTED** · Advanced · M · Depends: TV-241, TV-242
 - **Touch:** `backend/.../achievements/infrastructure/AchievementConfiguration.kt`, `AchievementService.kt`, `docs/architecture/OWNER_DECISIONS.md`.
 - **Spec:** `#/achievements` (TV-242) can only show `UN_193_COUNTRIES` today; every other family is "not tracked yet". Add membership sources (ISO-249, capitals, UNESCO, airports by rarity tier/`VAULTED`, aircraft, top cities), supply country/airport tiers to entity `TP`, and lock the Explorer Rank rule with the owner (needs an `OWNER_DECISIONS.md` entry) so the banner shows a real rank. Use indexed `O(U)` SQL, never full graphs.
 - **Verify:** `scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp`
 
 ### TV-244 - Keyset-paginated chronological Life Logbook, Era scrubber and stop-visit links
-**PLANNED** · Advanced · M · Depends: TV-212
+**IMPLEMENTED** · Advanced · M · Depends: TV-212
 - **Touch:** `backend/.../timeline/{LogbookController.kt,LogbookService.kt}`, `composeApp/.../timeline/LifeLogbookPanel.kt`.
 - **Spec:** Interleave Flights, Trips, and Visits in one keyset-paginated stream (`#/trips?view=logbook`), supporting explicit `ActivityRelation` (`VISIT_DURING_TRANSPORT_STOP`, `TREKKING_DURING_TRIP`) without parent `Trip` containers, plus cumulative Year/Era map scrubbing on Overview.
 - **Verify:** `scripts/check.sh backend '*Logbook*'`
 
 ### TV-245 - Lightweight Overview section visibility switches
-**PLANNED** · Standard · XS · Depends: TV-242
+**IMPLEMENTED** · Standard · XS · Depends: TV-242
 - **Touch:** `OverviewTravelCard.kt`, new `OverviewSectionPrefs.kt`.
 - **Spec:** Persist simple show/hide switches per account namespace for secondary Overview bands (*Active World Sets, Rarity Vault Preview, 12-Month Chart*).
 - **Verify:** `scripts/check.sh composeApp`
@@ -270,64 +270,70 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E5 - Cold-start historical ingestion, World Reveal and Discovery Inbox
 
 ### TV-250 - Historical flights backend/shared: optional flight number and DATE_ONLY precision
-**PLANNED** · Advanced · S · Depends: TV-211
+**IMPLEMENTED** · Advanced · S · Depends: TV-211
 - **Touch:** Flyway `V250__date_only_and_optional_number_flights.sql`, `ManualFlightPlanner.kt`, `ManualFlightService.kt`, `FlightCountryImpactService.kt`.
 - **Spec:** Allow nullable `flight_number` (with optional carrier code) and `time_precision IN ('EXACT_INSTANT','DATE_ONLY')` (`occupied_* = NULL`, zero fabricated `12:00` times; same-day onward same-airport `DATE_ONLY` departure = `TRANSIT` default, next-day+ = `STAY`, overridable `COUNT/TRANSIT`).
 - **Verify:** `scripts/check.sh shared '*ManualFlight*' && scripts/check.sh backend '*ManualFlight*'`
 
 ### TV-251 - Historical flights Compose UI (DATE_ONLY switch and optional flight number)
-**PLANNED** · Standard · S · Depends: TV-250
+**IMPLEMENTED** · Standard · S · Depends: TV-250
 - **Touch:** `OfflineAirportCapturePanel.kt`, `FlightCountryImpactCard.kt`.
 - **Spec:** Add *"Times not remembered (date only)"* toggle and optional flight-number/airline inputs to manual/offline flight capture with live country-impact preview.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-277 - Show DATE_ONLY flights in the flight list, detail and map
-**PLANNED** · Standard · S · Depends: TV-251
+**IMPLEMENTED** · Standard · S · Depends: TV-251
 - **Touch:** `FlightListScreen`/flight detail Compose files, `FlightApi.kt`, flight list/detail endpoints (date-only rows).
 - **Spec:** List and open flights saved with *"Times not remembered (date only)"* (no clock times, optional number/airline shown as "unknown"), reachable from the flight list so a saved historical flight can be seen, overridden (`COUNT/TRANSIT`) and soft-deleted.
 - **Verify:** `scripts/check.sh composeApp && scripts/check.sh backend '*Flight*'`
 
 ### TV-278 - Overview Era scrubber: cumulative Year/Era map scrubbing
-**PLANNED** · Advanced · S · Depends: TV-244
+**IMPLEMENTED** · Advanced · S · Depends: TV-244
 - **Touch:** `OverviewTravelCard.kt`, `OverviewStatsService.kt` (`?through=YYYY`), `composeApp/.../timeline/LogbookApi.kt` (`eras`).
 - **Spec:** Drag/tap an Era (year) scrubber on Overview so the map, country count and stat tiles show everything reached *up to and including* that year (cumulative, not single-year); reuse `LogbookEraDto` years from `/api/v1/logbook`; undated trips/visits count for "all time" only.
 - **Verify:** `scripts/check.sh backend '*Overview*' && scripts/check.sh composeApp`
 
 ### TV-252 - CSV schema auto-detector plus myFlightradar24 and OpenFlights adapters (5k rows)
-**PLANNED** · Advanced · M · Depends: TV-223, TV-250
+**IMPLEMENTED** · Advanced · M · Depends: TV-223, TV-250
 - **Touch:** `backend/.../imports/domain/{CsvSchemaDetector.kt,Fr24CsvAdapter.kt,OpenFlightsCsvAdapter.kt}`, `FlightCsvImportService.kt`.
 - **Spec:** Auto-detect CSV headers, resolve dated historical IATA codes (`TV-223`), preserve `DATE_ONLY` rows when clock times are absent, and raise batch limit to 5,000 rows with batched lookups.
 - **Verify:** `scripts/check.sh backend '*CsvImport*'`
 
 ### TV-257 - Import screen: detected CSV layout, date-only rows and 5,000-row review
-**PLANNED** · Advanced · S · Depends: TV-252
+**IMPLEMENTED** · Advanced · S · Depends: TV-252
 - **Touch:** `composeApp/.../` CSV import screen, `shared/.../FlightApiModels.kt` (`sourceSchema`, `timePrecision`), 7-locale i18n.
 - **Spec:** Show which export was recognised (Tripventory template, myFlightradar24, OpenFlights), label date-only rows "date only, no time" and surface the `TIMES_NOT_USED_DATE_ONLY` note; review/commit a 5,000-row list without paging stalls and update the "up to 1,000 rows" copy.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-253 - Flighty and App in the Air CSV adapters plus RFC-5545 .ics flight importer
-**PLANNED** · Advanced · M · Depends: TV-252
+**IMPLEMENTED** · Advanced · M · Depends: TV-252
 - **Touch:** `backend/.../imports/domain/{FlightyCsvAdapter.kt,AppInTheAirCsvAdapter.kt,IcsFlightExtractor.kt}`, `FlightIcsImportController.kt`, `composeApp/.../imports/FlightImportHubScreen.kt`.
 - **Spec:** Add *Flighty* and *App in the Air* CSV adapters plus deterministic `.ics` `VEVENT` flight extraction into staging with mandatory passenger-identity confirmation before commit.
 - **Verify:** `scripts/check.sh backend '*Import*'`
 
 ### TV-254 - GPX 1.1 import/export, GPS track polyline map and dwell-stop confirmation
-**PLANNED** · Advanced · M · Depends: TV-202, TV-211
+**IMPLEMENTED** · Advanced · M · Depends: TV-202, TV-211
 - **Touch:** `shared/.../journey/GpxCodec.kt`, `backend/.../roadtrips/RoadTripGpxController.kt`, `RoadTripMap.kt`, `RoadTripDetailPage.kt`.
 - **Spec:** Draw recorded GPS polylines on Trip maps and add GPX export + previewed GPX import suggesting candidate canonical Cities/Landmarks at endpoints/dwell clusters (`> 20 min` within `3 km`) as user-confirmable stops (unconfirmed GPS points never infer visits).
 - **Verify:** `scripts/check.sh shared '*Gpx*' && scripts/check.sh backend '*Gpx*'`
 
 ### TV-279 - GPX file picker and Landmark candidates for GPX stop suggestions
-**PLANNED** · Advanced · S · Depends: TV-254
+**IMPLEMENTED** · Advanced · S · Depends: TV-254
 - **Touch:** `composeApp/.../RoadTripGpxImportPanel.kt`, `backend/.../roadtrips/infrastructure/jdbc/JdbcGpxCityCandidateRepository.kt`, platform file-open bridge in `PlatformBridge.kt`.
 - **Spec:** Replace the paste box of the GPX import with a real file picker (web, Android, iOS) and also propose canonical `ATTRACTION` candidates (within `1 km`) next to the City candidates; landmark picks stay user-confirmed and propagate to city/country at read time only.
 - **Verify:** `scripts/check.sh backend '*Gpx*' && scripts/check.sh composeApp '*Gpx*'`
 
 ### TV-255 - Post-import World Reveal summary (Your World, Reconstructed)
-**PLANNED** · Advanced · M · Depends: TV-222, TV-234, TV-242, TV-252
+**IMPLEMENTED** · Advanced · M · Depends: TV-222, TV-234, TV-242, TV-252
 - **Touch:** `backend/.../imports/application/ImportRevealService.kt`, `composeApp/.../imports/WorldRevealModal.kt`.
 - **Spec:** Compute pre/post-import footprint & trophy delta and present an interactive **World Reveal**: newly unlocked Countries (noting excluded short-transit hubs), `Epic..Mythic` & `VAULTED` Airports, `AircraftRarity` fleet highlights, populated World Sets, and retroactively unlocked 6-tier Trophies + `TP`.
 - **Verify:** `scripts/check.sh backend '*Reveal*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-293 - Import the UNESCO World Heritage manifest into geo_entity and place_detail
+**PLANNED** · Advanced · M · Depends: TV-232, TV-230
+- **Touch:** `backend/.../geography/` UNESCO importer (idempotent, from `catalogue/sets/unesco-*.tsv`), `geo_entity` / `place_detail` component points, `WITHIN_CITY_BOUNDARY` links.
+- **Spec:** TV-232 shipped only the static manifest; this loads it as `ATTRACTION` entities with `COMPONENT_POINT` geometry and transboundary country links, idempotently, without duplicating existing entities. Needed before UNESCO-based prompts (TV-256) and sets can resolve real entities.
+- **Verify:** `scripts/check.sh backend '*Unesco*'` (PostGIS integration)
 
 ### TV-256 - Deterministic Discovery Inbox extending FlightQualityInbox (Epistemic Tier C)
 **PLANNED** · Advanced · M · Depends: TV-232, TV-252
@@ -338,7 +344,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E6 - Zero-npm chunked offline store and AI staging parser
 
 ### TV-260 - Pure-KMP checksummed chunked local store (eliminating 5 MB Settings cliff)
-**PLANNED** · Advanced · M · Depends: TV-210
+**IMPLEMENTED** · Advanced · M · Depends: TV-210
 - **Touch:** `shared/.../offline/store/{ChunkedLocalStore.kt,PlatformBlobStorage.kt}` (`expect/actual`: Android/iOS app files, JVM disk, Wasm IndexedDB via Kotlin/Wasm interop—zero npm), `OfflineReadCache.kt`.
 - **Spec:** Generalize `AirportLocalStore` atomic generation-manifest storage to account-partitioned flights, trips, GPS buffers, visits, and sets; migrate legacy `Settings` cache keys once and surface explicit quota errors instead of silent `runCatching` drops.
 - **Verify:** `scripts/check.sh shared && TASK=compileKotlinWasmJs scripts/check.sh composeApp`
@@ -388,49 +394,49 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Verify:** `scripts/check.sh shared '*Wrapped*' && scripts/check.sh composeApp`
 
 ### TV-271 - ONLY_ME granular visibility engine and redacted snapshot share links
-**PLANNED** · Advanced · M · Depends: TV-241
+**IMPLEMENTED** · Advanced · M · Depends: TV-241
 - **Touch:** Flyway `V271__privacy_scopes_and_redacted_snapshots.sql`, `backend/.../privacy/...`, `composeApp/.../settings/PrivacySettingsSection.kt`.
 - **Spec:** Fail-closed `ONLY_ME` defaults across all scopes; issue revocable public snapshot tokens for shared Wrapped/Trophy cards containing pre-aggregated summary figures only—zero flight records, booking codes, timestamps, or GPS tracks.
 - **Verify:** `scripts/check.sh backend '*Privacy*'`
 
 ### TV-272 - Personal data archive export/import and GDPR account erasure
-**PLANNED** · Advanced · M · Depends: TV-214
+**IMPLEMENTED** · Advanced · M · Depends: TV-214
 - **Touch:** `backend/.../archive/PersonalArchiveController.kt` (`GET /api/v1/account/export`, `DELETE /api/v1/account`), `composeApp/.../settings/AccountDataSection.kt`.
 - **Spec:** Versioned JSON/ZIP personal archive export (flights, trips, GPX tracks, visits, sets, overrides, provenance) with round-trip import validator + synchronous cascading `DELETE /api/v1/account` leaving zero PII or auth sessions.
 - **Verify:** `scripts/check.sh backend '*Account*'`
 
 ### TV-273 - Large-history pagination, PostGIS query budgets and API error consistency
-**PLANNED** · Advanced · S · Depends: TV-212, TV-244
+**IMPLEMENTED** · Advanced · S · Depends: TV-212, TV-244
 - **Touch:** Flyway `V273__footprint_and_logbook_covering_indexes.sql`, `ApiExceptionHandler.kt`.
 - **Spec:** Verify `p95 < 50 ms` (`EXPLAIN ANALYZE`) on 3,000-flight + 1,000-visit + 10M-alias PostGIS dataset across Overview, Footprint, Sets, and Logbook; standardize localized error envelopes + `X-Request-Id`.
 - **Verify:** `scripts/check.sh backend '*Performance*'`
 
 ### TV-281 - Localized API error details and on-screen support code
-**PLANNED** · Advanced · S · Depends: TV-273
+**IMPLEMENTED** · Advanced · S · Depends: TV-273
 - **Touch:** `ApiExceptionHandler.kt` (resolve `detail` by `Accept-Language`, 7 locales), `composeApp/.../common/ErrorBanner.kt`.
 - **Spec:** Error banners show the localized message plus the `requestId` support code from the TV-273 error envelope ("Copy code"); no stack/internal text.
 - **Verify:** `scripts/check.sh backend '*ApiExceptionHandler*'`, `scripts/check.sh composeApp '*ErrorBanner*'`
 
 ### TV-282 - Overview, Footprint and Sets query budget timings
-**PLANNED** · Advanced · S · Depends: TV-273
+**IMPLEMENTED** · Advanced · S · Depends: TV-273
 - **Touch:** `backend/src/test/.../performance/QueryBudgetPerformanceTest.kt`.
 - **Spec:** Extend the TV-273 `p95 < 50 ms` benchmark to the Overview, Footprint and Sets endpoints on the same dataset; add indexes if any exceed budget.
 - **Verify:** `scripts/check.sh backend '*Performance*'`
 
 ### TV-292 - Achievement membership sources for capitals, top cities, UNESCO, nature, spatial and airport-trait sets
-**PLANNED** · Advanced · M · Depends: TV-290
+**IMPLEMENTED** · Advanced · M · Depends: TV-290
 - **Touch:** `backend/.../achievements/infrastructure/AchievementConfiguration.kt`, `FlightAchievementMembership.kt`, `docs/implementation/status/TV-292.md`.
 - **Spec:** TV-290 resolves `UN_193_COUNTRIES`, `ISO_249_TERRITORIES`, airports (RARE or better, `VAULTED`) and aircraft. Resolve the remaining sets: `NATIONAL_CAPITALS` and `WORLD_TOP_CITIES_250` (read-time city propagation, `OD-11`), `UNESCO_SITES`, `WORLD_ICONS_250`, `ISLANDS_AND_NATURE`, `EXTENDED_ATLAS_UNITS`, spatial sets, `BORDER_CROSSINGS` and the mega-hub / extreme-approach / remote-island airport traits. Each set is `O(U)` indexed SQL; credit entity `TP` for cities and attractions at their tier. Trophies on `#/achievements` then stop saying "not tracked yet".
 - **Verify:** `scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp`
 
 ### TV-291 - Bring Overview and Sets reads under the 50 ms p95 budget
-**PLANNED** · Sonnet · M · Depends: TV-282
+**PLANNED** · Advanced · M · Depends: TV-282
 - **Touch:** `CountryCatalogService.progress` / `JdbcCountryCatalogRepository.findCountries` (recursive visit CTE + `FLIGHT_STAY_SQL`), `OverviewStatsService`, `CollectionService`, `QueryBudgetPerformanceTest.kt`.
 - **Spec:** TV-282 measured on the TV-273 dataset: Overview p95 ~225 ms (`countries.progress` alone ~157 ms), Sets list p95 ~62 ms (footprint recomputed per call). Cut both to `< 50 ms` without changing results: avoid recomputing the footprint several times per request (share one projection per request), and rework the `findCountries` CTE/flight-stay query for `O(U)` work with indexes. Then replace the interim budgets in `QueryBudgetPerformanceTest` with `50 ms`.
 - **Verify:** `scripts/check.sh backend '*QueryBudget*'`, `scripts/check.sh backend '*Country*'`
 
 ### TV-274 - Accessibility, contrast and 7-locale responsive audit
-**PLANNED** · Standard · S · Depends: TV-234, TV-242
+**IMPLEMENTED** · Standard · S · Depends: TV-234, TV-242
 - **Touch:** `composeApp/...`, `e2eTest/.../AccessibilityWebE2ETest.kt`.
 - **Spec:** Audit `>= 48.dp` targets, light/dark contrast across all 6 rarity palettes, screen-reader labels on maps/charts/collector cards, keyboard focus order, and string-expansion layout across all 7 locales.
 - **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
