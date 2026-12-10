@@ -195,7 +195,7 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
 private fun MapZoomButton(icon: ImageVector, description: String, tag: String, onClick: () -> Unit) {
     Surface(
         onClick = onClick, shape = CircleShape, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), shadowElevation = 2.dp,
-        modifier = Modifier.size(34.dp).semantics { contentDescription = description }.testTag(tag)
+        modifier = Modifier.size(48.dp).semantics { contentDescription = description }.testTag(tag)
     ) { Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) } }
 }
 

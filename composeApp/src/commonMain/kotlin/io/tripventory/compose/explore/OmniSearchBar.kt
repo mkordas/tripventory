@@ -365,7 +365,7 @@ internal fun OmniSearchBar(
                 if (query.isNotEmpty()) {
                     IconButton(
                         onClick = { onQueryChange("") },
-                        modifier = Modifier.size(34.dp).testTag("explore-omni-search-clear")
+                        modifier = Modifier.size(48.dp).testTag("explore-omni-search-clear")
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Clear,
