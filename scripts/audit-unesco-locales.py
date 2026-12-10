@@ -23,7 +23,7 @@ ENGLISH_FRAGMENTS = re.compile(
     r"\b(?:and|the|of|with|from|including|its|german nazi|nazi concentration|"
     r"old towns|hill forts|national park|historic centre|historic center|"
     r"archaeological site|old city|old town|ancient city|bird sanctuary|"
-    r"ceremonial centre|pre-hispanic city|groundwood and board mill)\b",
+    r"ceremonial centre|pre-hispanic city|groundwood and board mill|wetland park)\b",
     re.IGNORECASE,
 )
 ENCODING_CORRUPTION = re.compile(r"(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�)")
