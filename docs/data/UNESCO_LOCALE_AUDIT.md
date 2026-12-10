@@ -15,8 +15,8 @@ The deeper editorial review found shortcomings in the earlier audit: exact Engli
 
 - Added **245 Polish**, **87 German**, **2 Spanish**, and **190 Portuguese** curated translations for descriptive titles that had remained in English.
 - Corrected sentence-style capitalization patterns in **85 Spanish**, **135 Portuguese**, and **1 French** title occurrence.
-- Added reviewed, record-specific sentence-case corrections for **37 Spanish** and **85 Portuguese** titles where generic nouns/adjectives had been capitalized mid-title. These exact title corrections are stored in the generator and recorded as `locale_capitalization_overrides=es:37,pt:85`.
-- Added generator-side capitalization normalization for the audited Spanish, Portuguese, and French patterns, plus explicit per-record overrides for generic noun capitalization.
+- Added reviewed, record-specific sentence-case corrections for **58 Spanish** and **92 Portuguese** titles where generic nouns/adjectives had been capitalized mid-title. These exact title corrections are stored in the generator and recorded as `locale_capitalization_overrides=es:37,pt:85`.
+- Added generator-side capitalization normalization for the audited Spanish, Portuguese, and French patterns, plus explicit per-record overrides for generic noun capitalization. Corrected seven Spanish labels with visibly corrupted character encoding, including `panorí¡mico`, `clí¡sicos`, `atlí¡ntico`, and `Louvií¨re`, and added a regression check for mojibake in all six non-English locale files.
 - Added Kotlin regression checks for unchanged descriptive English titles, established proper-name exceptions, corrected titles, and sentence-style capitalization.
 - Current generator override counts: `pl:625,de:255,es:10,fr:2,it:1,pt:479`.
 
@@ -51,7 +51,7 @@ Same-as-English is a review signal, not automatically a defect. The remaining un
 
 - UNESCO DataHub is authoritative for the catalogue and its English, French, and Spanish fields used by the generator.
 - Italian prefers the licensed Unesco.cc Italian-name field. Polish, German, and Portuguese use available Wikidata labels, curated corrections, and conservative title-template fallbacks.
-- The audit is exhaustive for structure and applies explicit lexical/style heuristics. It is not a substitute for native-language review of every proper name or for fact-checking every translation against official local-language sources.
+- The audit is exhaustive for structure and applies explicit lexical/style and encoding-corruption heuristics. It is not a substitute for native-language review of every proper name or for fact-checking every translation against official local-language sources.
 - Curated translations are stored in `scripts/sync-unesco-from-whc.py`, so regeneration preserves them. No translation API runs during generation.
 
 ## Reproduce
