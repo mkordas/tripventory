@@ -275,7 +275,8 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 )
             }
 
-            jdbc.update(
+            // RETURNING captures the ID retained by a natural-key conflict, including rows from older catalogue versions.
+            val persistedCatalogEntryId = jdbc.queryForObject(
                 """INSERT INTO sight_catalog_entry(
                        id, collection_id, geo_entity_id, slug, rank, category_code, illustration_asset_key, active
                    )
@@ -285,17 +286,10 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                      rank = EXCLUDED.rank,
                      category_code = EXCLUDED.category_code,
                      illustration_asset_key = EXCLUDED.illustration_asset_key,
-                     active = TRUE""".trimIndent(),
-                catalogEntryId, collectionId, entityId, entry.slug, entry.rank, entry.categoryCode, entry.illustrationAssetKey
-            )
-
-            // The natural-key upsert may retain an older persisted row ID from a previous catalogue version.
-            // Resolve the actual ID before writing text rows, whose foreign key references sight_catalog_entry.id.
-            val persistedCatalogEntryId = jdbc.queryForObject(
-                "SELECT id FROM sight_catalog_entry WHERE collection_id = ? AND geo_entity_id = ?",
+                     active = TRUE
+                   RETURNING id""".trimIndent(),
                 UUID::class.java,
-                collectionId,
-                entityId
+                catalogEntryId, collectionId, entityId, entry.slug, entry.rank, entry.categoryCode, entry.illustrationAssetKey
             ) ?: error("Missing sight_catalog_entry after upsert for $collectionCode/${entry.slug}")
 
             jdbc.update(
