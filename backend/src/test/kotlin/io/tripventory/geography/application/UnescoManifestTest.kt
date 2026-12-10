@@ -119,13 +119,14 @@ class UnescoManifestTest {
         assertEquals("Miasto Bamberg", polish["unesco.624.name"])
         assertEquals("Zespół archeologiczny Mérida", polish["unesco.664.name"])
         assertEquals("Festung Suomenlinna", german["unesco.583.name"])
-        assertEquals("Redwood-National- und State Parks", german["unesco.134.name"])
+        assertEquals("Redwood-Nationalparks und Staatsparks", german["unesco.134.name"])
         assertEquals("Altstadt von Segovia und ihr Aquädukt", german["unesco.311.name"])
         assertEquals("Historisches Zentrum von Porto, Brücke Dom Luís I und Kloster Serra do Pilar", german["unesco.755.name"])
         assertEquals("Stadt Graz: Historisches Zentrum und Schloss Eggenberg", german["unesco.931.name"])
         assertEquals("Nationalparks Phong Nha-Ke Bang und Hin Nam No", german["unesco.951.name"])
         assertEquals("Antike Stadt Chersonesos Taurica und ihre Chora", german["unesco.1411.name"])
         assertEquals("Stadt Luang Prabang", german["unesco.479.name"])
+        assertEquals("Altstadt von Galle und ihre Befestigungsanlagen", german["unesco.451.name"])
         assertEquals("Cidade histórica de Grand-Bassam", portuguese["unesco.1322.name"])
         assertEquals("Ruínas de León Viejo", portuguese["unesco.613.name"])
         assertEquals("Miasto Quito", polish["unesco.2.name"])
@@ -156,12 +157,16 @@ class UnescoManifestTest {
         assertEquals("Cidade antiga de Quersoneso Táurico e sua chora", portuguese["unesco.1411.name"])
         assertEquals("Centro histórico de Şəki com o Palácio do Khan", portuguese["unesco.1549.name"])
         assertEquals("Bassa valle dell’Omo", italian["unesco.17.name"])
+        assertEquals("Parques nacionales y estatales de Redwood", spanish["unesco.134.name"])
+        assertEquals("Centro histórico de Oporto, puente Dom Luís I y monasterio de Serra do Pilar", spanish["unesco.755.name"])
         assertEquals("Centro histórico de Cracovia", spanish["unesco.29.name"])
         assertEquals("Minas reales de sal de Wieliczka y Bochnia", spanish["unesco.32.name"])
         assertEquals(
             "Auschwitz-Birkenau. Camp allemand nazi de concentration et d'extermination (1940-1945)",
             french["unesco.31.name"]
         )
+        assertEquals("Parcs nationaux et d'État de Redwood", french["unesco.134.name"])
+        assertEquals("Vale Inferior do Omo", portuguese["unesco.17.name"])
     }
 
     @Test
@@ -191,7 +196,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:68,de:18,es:3,fr:1,it:1,pt:49", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:68,de:19,es:5,fr:2,it:1,pt:50", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
