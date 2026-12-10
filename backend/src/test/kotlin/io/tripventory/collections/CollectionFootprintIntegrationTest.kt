@@ -69,7 +69,7 @@ class CollectionFootprintIntegrationTest {
     @Test
     fun `system sets are listed for every user but cannot be edited`() {
         val system = collections.list(userId).filter { it.kind == "SYSTEM_SET" }
-        assertTrue(system.any { it.systemCode == "TOP_1000_SIGHTS" })
+        assertTrue(system.any { it.systemCode == "WORLD_ICONS_250" })
         val id = system.first().id
         val member = entity("CITY", "X")
         assertThrows(NotFoundException::class.java) { collections.addMember(userId, id, member) }

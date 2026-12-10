@@ -40,7 +40,7 @@ data class FamilyView(
 
 data class AchievementsView(
     val totalTp: TpScore,
-    /** Explorer Rank name (OD-12, derived from total TP); null while the user has no TP. */
+    /** Explorer Rank name (OD-14, derived from total TP); null while the user has no TP. */
     val explorerRank: String?,
     val families: List<FamilyView>,
 )

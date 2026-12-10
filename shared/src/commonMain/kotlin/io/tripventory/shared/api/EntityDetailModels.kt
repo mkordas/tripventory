@@ -32,7 +32,25 @@ data class EntityDetailDto(
     val cascade: List<EntityCascadeDto> = emptyList(),
     /** Countries a transboundary place lies in; more than one means the user must pick a side. */
     val countrySides: List<EntityRefDto> = emptyList(),
+    /** Where the place is: a point, outline(s) or serial-place components; null when the catalogue holds no geometry. */
+    val geometry: EntityGeometryDto? = null,
 )
+
+@Serializable
+data class GeoPointDto(val latitude: Double, val longitude: Double)
+
+/**
+ * Drawable shape of an entity (TV-284): [points] for a point place, [outlines] for polygon rings (already simplified),
+ * [components] for the `COMPONENT_POINT` set of a serial place. Never synthetic sub-attractions.
+ */
+@Serializable
+data class EntityGeometryDto(
+    val points: List<GeoPointDto> = emptyList(),
+    val outlines: List<List<GeoPointDto>> = emptyList(),
+    val components: List<GeoPointDto> = emptyList(),
+) {
+    val isEmpty: Boolean get() = points.isEmpty() && outlines.isEmpty() && components.isEmpty()
+}
 
 @Serializable
 data class EntityRefDto(val id: String, val entityType: String, val name: String)

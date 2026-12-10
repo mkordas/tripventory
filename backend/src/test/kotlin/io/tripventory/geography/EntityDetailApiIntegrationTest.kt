@@ -93,6 +93,42 @@ class EntityDetailApiIntegrationTest {
     }
 
     @Test
+    fun `card draws geometry and rates countries and airports`() {
+        val france = entity("TERRITORIAL_UNIT", "Testfrance")
+        jdbc.update("INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind, map_key) VALUES (?, 'SOVEREIGN_STATE', 'FR')", france)
+        jdbc.update(
+            "INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code) VALUES (?, ?, 'PRIMARY', ST_GeomFromText('POLYGON((0 0,4 0,4 4,0 4,0 0))', 4326), 'TEST')",
+            UUID.randomUUID(), france
+        )
+        val country = mapper.readTree(call("GET", "/api/v1/entities/$france").body())
+        assertEquals("COMMON", country.path("rarityTier").asText())
+        assertTrue(country.path("rarityBecause").asText().contains("leisure visitors"))
+        assertTrue(country.path("geometry").path("outlines").size() >= 1)
+
+        val serial = entity("ATTRACTION", "Serial Site")
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, category_code) VALUES (?, 'LANDMARK')", serial)
+        listOf(10, 11, 12).forEach {
+            jdbc.update(
+                "INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code) VALUES (?, ?, 'COMPONENT_POINT', ST_SetSRID(ST_Point(?, 10), 4326), 'TEST')",
+                UUID.randomUUID(), serial, it
+            )
+        }
+        assertEquals(3, mapper.readTree(call("GET", "/api/v1/entities/$serial").body()).path("geometry").path("components").size())
+
+        val airport = entity("AIRPORT", "Test Airfield")
+        jdbc.update(
+            "INSERT INTO airport_detail(geo_entity_id, annual_passengers, passengers_year, scheduled_service) VALUES (?, 40000, 2023, TRUE)", airport
+        )
+        val card = mapper.readTree(call("GET", "/api/v1/entities/$airport").body())
+        assertTrue(card.path("rarityTier").asText().isNotBlank(), card.toString())
+        assertTrue(card.path("tp").asInt() > 0)
+
+        val general = entity("AIRPORT", "Grass Strip")
+        jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service) VALUES (?, FALSE)", general)
+        assertTrue(mapper.readTree(call("GET", "/api/v1/entities/$general").body()).path("rarityTier").isMissingNode)
+    }
+
+    @Test
     fun `unknown entity is a 404`() {
         assertEquals(404, call("GET", "/api/v1/entities/${UUID.randomUUID()}").statusCode())
     }

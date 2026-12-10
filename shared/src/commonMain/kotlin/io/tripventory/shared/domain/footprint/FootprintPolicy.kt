@@ -15,9 +15,12 @@ object FootprintPolicy {
         visits: List<DirectVisitFact>,
         nodes: Map<String, GeoNode>,
         transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES,
+        achievements: List<AchievementVisitFact> = emptyList(),
     ): FootprintResult {
         val active = flights.filter { !it.cancelled }
-        val landings = active.associate { it.id to classify(it, active, transitThresholdMinutes) }
+        // Onward-flight candidates per departure airport, pre-sorted by the tie-break order, so each landing is O(log n).
+        val departuresByAirport = active.groupBy { it.departureAirportId }.mapValues { it.value.sortedWith(onwardOrder) }
+        val landings = active.associate { it.id to classifyAmong(it, departuresByAirport[it.arrivalAirportId].orEmpty(), transitThresholdMinutes) }
 
         val takeoffs = mutableMapOf<String, Int>()
         val stay = mutableMapOf<String, Int>()
@@ -86,6 +89,12 @@ object FootprintPolicy {
         stops.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.TRIP_STOP, it.occurredOn) }
         visits.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.DIRECT_VISIT, it.occurredOn) }
 
+        // A confirmation supplies parent credit. Observation geography is independent of the parent's geography.
+        achievements.forEach { fact ->
+            places.getOrPut(fact.parentAttractionId) { mutableListOf() } +=
+                Because(BecauseKind.ATTRACTION_ACHIEVEMENT, fact.id, listOf(fact.parentAttractionId), fact.occurredOn)
+        }
+
         // Only qualifying stay landings derive a country; the airport's own unit edge is used, never a city.
         active.filter { landings.getValue(it.id) == LandingClass.STAY }.forEach { f ->
             val airport = nodes[f.arrivalAirportId]
@@ -108,18 +117,29 @@ object FootprintPolicy {
         return FootprintResult(airports, landings, cities, units, counted, unresolved, places)
     }
 
-    /** Classifies the landing of [f] (`RV-02`, `FP-02`). */
-    fun classify(f: FlightSegmentFact, active: List<FlightSegmentFact>, thresholdMinutes: Int): LandingClass {
+    private val onwardOrder = compareBy<FlightSegmentFact>({ it.departLocalDate }, { it.departUtcMs ?: Long.MAX_VALUE }, { it.id })
+
+    /** Classifies the landing of [f] (`RV-02`, `FP-02`) against every active flight. */
+    fun classify(f: FlightSegmentFact, active: List<FlightSegmentFact>, thresholdMinutes: Int): LandingClass =
+        classifyAmong(f, active.filter { it.departureAirportId == f.arrivalAirportId }.sortedWith(onwardOrder), thresholdMinutes)
+
+    /** [departures] must be the active flights leaving [f]'s arrival airport, sorted by [onwardOrder]. */
+    private fun classifyAmong(f: FlightSegmentFact, departures: List<FlightSegmentFact>, thresholdMinutes: Int): LandingClass {
         when (f.landingOverride) {
             LandingOverride.COUNT -> return LandingClass.STAY
             LandingOverride.TRANSIT -> return LandingClass.TRANSIT
             null -> Unit
         }
-        val onward = active.filter {
-            it.id != f.id && it.departureAirportId == f.arrivalAirportId && it.departLocalDate >= f.arriveLocalDate &&
-                !(it.departUtcMs != null && f.arriveUtcMs != null && it.departUtcMs < f.arriveUtcMs)
-        }.minWithOrNull(compareBy({ it.departLocalDate }, { it.departUtcMs ?: Long.MAX_VALUE }, { it.id }))
-            ?: return LandingClass.STAY
+        // First candidate on or after the arrival date, in tie-break order, that is not f itself and does not leave before it lands.
+        var lo = 0
+        var hi = departures.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (departures[mid].departLocalDate < f.arriveLocalDate) lo = mid + 1 else hi = mid
+        }
+        val onward = (lo until departures.size).asSequence().map { departures[it] }.firstOrNull {
+            it.id != f.id && !(it.departUtcMs != null && f.arriveUtcMs != null && it.departUtcMs < f.arriveUtcMs)
+        } ?: return LandingClass.STAY
         // Missing UTC instants are treated as DATE_ONLY: nothing is fabricated.
         val arrive = f.arriveUtcMs.takeIf { f.precision == FlightPrecision.TIMED }
         val depart = onward.departUtcMs.takeIf { onward.precision == FlightPrecision.TIMED }

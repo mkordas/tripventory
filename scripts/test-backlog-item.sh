@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-test for scripts/backlog-item.sh (per-ticket status override, Depends:, open-PR filtering, model & lane routing).
+# Self-test for scripts/backlog-item.sh (per-ticket status override, Depends:, open-PR filtering, tier & lane routing).
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
@@ -12,23 +12,23 @@ cat >"$tmp/backlog.md" <<'EOF'
 ## E0 - Test
 
 ### TV-100 - Base shared ticket
-**PLANNED** · Haiku/Flash · XS · Depends: none
+**PLANNED** · Standard · XS · Depends: none
 - **Touch:** New `shared/src/commonMain/Base.kt`.
 
 ### TV-101 - Dependent footprint ticket
-**PLANNED** · Sonnet · S · Depends: TV-100
+**PLANNED** · Advanced · S · Depends: TV-100
 - **Touch:** `backend/footprint/UserFootprintService.kt`.
 
 ### TV-102 - Parallel airport ticket
-**PLANNED** · Sonnet · S · Depends: TV-100
+**PLANNED** · Advanced · S · Depends: TV-100
 - **Touch:** `backend/geography/AirportService.kt`.
 
 ### TV-103 - Parallel UI leaf ticket
-**PLANNED** · Haiku/Flash · S · Depends: TV-100
+**PLANNED** · Standard · S · Depends: TV-100
 - **Touch:** New `composeApp/rarity/RarityFilterBar.kt`.
 
 ### TV-104 - Blocked downstream ticket
-**PLANNED** · Sonnet · M · Depends: TV-101, TV-102
+**PLANNED** · Advanced · M · Depends: TV-101, TV-102
 - **Touch:** `composeApp/App.kt`.
 EOF
 
@@ -54,16 +54,16 @@ if printf '%s\n' "$open_list" | grep -q '^TV-100 '; then
   echo "FAIL TV-100 should be closed via status file: $open_list"; exit 1
 fi
 
-# 3. With TV-100 implemented and an open PR claiming TV-101, --ready excludes TV-101, --next sonnet picks TV-102, --next haiku picks TV-103.
+# 3. With TV-100 implemented and an open PR claiming TV-101, --ready excludes TV-101, --next advanced picks TV-102, --next standard picks TV-103.
 prs="#77 feat(footprint): implement policy (TV-101) footprint-policy"
 r2="$(run_bl "$prs" --ready)"
 if printf '%s\n' "$r2" | grep -q '^TV-101 '; then
   echo "FAIL claimed TV-101 should be excluded: $r2"; exit 1
 fi
-next_sonnet="$(run_bl "$prs" --next sonnet | head -n 1)"
-[ "$next_sonnet" = "### TV-102 - Parallel airport ticket" ] || { echo "FAIL next sonnet: $next_sonnet"; exit 1; }
-next_haiku="$(run_bl "$prs" --next haiku | head -n 1)"
-[ "$next_haiku" = "### TV-103 - Parallel UI leaf ticket" ] || { echo "FAIL next haiku: $next_haiku"; exit 1; }
+next_advanced="$(run_bl "$prs" --next advanced | head -n 1)"
+[ "$next_advanced" = "### TV-102 - Parallel airport ticket" ] || { echo "FAIL next advanced: $next_advanced"; exit 1; }
+next_standard="$(run_bl "$prs" --next standard | head -n 1)"
+[ "$next_standard" = "### TV-103 - Parallel UI leaf ticket" ] || { echo "FAIL next standard: $next_standard"; exit 1; }
 
 # 4. --wave picks disjoint lanes (TV-102 backend-airports + TV-103 compose-leaf), skipping busy backend-footprint lane.
 wave="$(run_bl "$prs" --wave)"

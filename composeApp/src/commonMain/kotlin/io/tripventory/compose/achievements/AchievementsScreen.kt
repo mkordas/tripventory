@@ -106,7 +106,7 @@ private fun TpBanner(dto: AchievementsDto) {
             Text(strings.text(UiTextAchievements.TP_LABEL), style = MaterialTheme.typography.labelLarge)
             Text(dto.totalTp.total.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, modifier = Modifier.testTag("achievements-tp"))
             Text(strings.text(UiTextAchievements.TP_BREAKDOWN, dto.totalTp.entityTp, dto.totalTp.trophyTp), style = MaterialTheme.typography.bodySmall)
-            // The rank comes from total TP (OD-12); with no TP there is no rank yet.
+            // The rank comes from total TP (OD-14); with no TP there is no rank yet.
             Text(
                 dto.explorerRank?.let { strings.text(UiTextAchievements.RANK, strings.text(UiTextAchievements.rankName(it))) } ?: strings.text(UiTextAchievements.RANK_PENDING),
                 modifier = Modifier.testTag("achievements-rank")

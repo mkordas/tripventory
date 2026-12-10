@@ -47,6 +47,9 @@ class SightCatalogIntegrationTest {
     @Autowired
     private lateinit var sightCatalogLoader: CuratedSightCatalogLoader
 
+    @Autowired
+    private lateinit var sightCatalogRepository: io.tripventory.sights.application.SightCatalogRepository
+
     @Value("\${tripventory.local.user-id}")
     private lateinit var localUserId: UUID
 
@@ -60,7 +63,7 @@ class SightCatalogIntegrationTest {
 
     @Test
     fun `curated sights catalog syncs canonical geometry, multilingual search aliases, soft-delete safe progress and multi-country edges`() {
-        val bySlug = sightCatalogLoader.catalog.entries.associateBy { it.slug }
+        val bySlug = sightCatalogLoader.catalog("WORLD_ICONS_250").entries.associateBy { it.slug }
         val colosseum = bySlug.getValue("colosseum")
         val iguazu = bySlug.getValue("iguazu-falls")
         val victoria = bySlug.getValue("victoria-falls")
@@ -69,10 +72,19 @@ class SightCatalogIntegrationTest {
             """SELECT COUNT(*)::int
                  FROM sight_catalog_entry e
                  JOIN sight_collection c ON c.id = e.collection_id
-                WHERE c.collection_code = 'TOP_1000_SIGHTS' AND e.active = TRUE""",
+                WHERE c.collection_code = 'WORLD_ICONS_250' AND e.active = TRUE""",
             Int::class.java
         )
-        assertEquals(15, activeEntries)
+        assertEquals(sightCatalogLoader.catalog("WORLD_ICONS_250").entries.size, activeEntries)
+
+        assertEquals(
+            "LANDMARK",
+            jdbc.queryForObject("SELECT category_code FROM place_detail WHERE geo_entity_id = ?", String::class.java, colosseum.geoEntityId)
+        )
+        assertEquals(
+            4478,
+            jdbc.queryForObject("SELECT elevation_meters FROM place_detail WHERE geo_entity_id = ?", Int::class.java, bySlug.getValue("matterhorn").geoEntityId)
+        )
 
         val storedColosseumId = jdbc.queryForObject(
             "SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'colosseum'",
@@ -111,8 +123,8 @@ class SightCatalogIntegrationTest {
         val initialProgress = get("/api/v1/sights/top-1000/progress")
         assertEquals(200, initialProgress.statusCode())
         val initialJson = objectMapper.readTree(initialProgress.body())
-        assertEquals("TOP_1000_SIGHTS", initialJson.path("collectionCode").asText())
-        assertEquals(15, initialJson.path("totalCount").asInt())
+        assertEquals("WORLD_ICONS_250", initialJson.path("collectionCode").asText())
+        assertEquals(sightCatalogLoader.catalog("WORLD_ICONS_250").entries.size, initialJson.path("totalCount").asInt())
         assertEquals(0, initialJson.path("visitedGeoEntityIds").size())
 
         // Log a visit to Colosseum.
@@ -193,6 +205,133 @@ class SightCatalogIntegrationTest {
             .map { countriesJson.get(it) }
             .first { it.path("isoAlpha3").asText() == "ITA" }
         assertTrue(italy.path("visited").asBoolean(), "Visiting Colosseum should mark Italy visited via LOCATED_IN")
+
+        // Catalogue-owned nullable facts must be able to clear a stale value.
+        val iconCatalog = sightCatalogLoader.catalog("WORLD_ICONS_250")
+        val matterhorn = iconCatalog.entries.single { it.slug == "matterhorn" }
+        sightCatalogRepository.syncCatalog(
+            iconCatalog.copy(entries = iconCatalog.entries.map {
+                if (it.slug == "matterhorn") it.copy(elevationMeters = null) else it
+            })
+        )
+        assertEquals(
+            null,
+            jdbc.queryForObject(
+                "SELECT elevation_meters FROM place_detail WHERE geo_entity_id = ?",
+                Int::class.javaObjectType,
+                matterhorn.geoEntityId
+            )
+        )
+        sightCatalogRepository.syncCatalog(iconCatalog)
+
+        // Removing a locale from the curated definition removes its stale aliases and text rows.
+        val withoutPolish = iconCatalog.copy(entries = iconCatalog.entries.map {
+            if (it.slug == "colosseum") {
+                it.copy(
+                    localizedNames = it.localizedNames - "pl",
+                    localizedDescriptions = it.localizedDescriptions - "pl"
+                )
+            } else it
+        })
+        sightCatalogRepository.syncCatalog(withoutPolish)
+        assertEquals(
+            0,
+            jdbc.queryForObject(
+                """SELECT COUNT(*)::int FROM geo_entity_name
+                    WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT' AND language_tag = 'pl'""",
+                Int::class.java,
+                colosseum.geoEntityId
+            )
+        )
+        assertEquals(
+            0,
+            jdbc.queryForObject(
+                """SELECT COUNT(*)::int FROM sight_catalog_entry_text
+                    WHERE catalog_entry_id = ? AND language_tag = 'pl'""",
+                Int::class.java,
+                colosseum.catalogEntryId
+            )
+        )
+        sightCatalogRepository.syncCatalog(iconCatalog)
+
+        // Reordering occupied ranks must not violate the collection's unique (collection_id, rank) constraint.
+        val reordered = iconCatalog.copy(entries = iconCatalog.entries.map {
+            when (it.slug) {
+                "machu-picchu" -> it.copy(rank = 2)
+                "petra" -> it.copy(rank = 1)
+                else -> it
+            }
+        })
+        sightCatalogRepository.syncCatalog(reordered)
+        assertEquals(
+            1,
+            jdbc.queryForObject(
+                """SELECT rank FROM sight_catalog_entry e
+                     JOIN sight_collection c ON c.id = e.collection_id
+                    WHERE c.collection_code = 'WORLD_ICONS_250' AND e.slug = 'petra'""",
+                Int::class.java,
+            )
+        )
+        assertEquals(
+            2,
+            jdbc.queryForObject(
+                """SELECT rank FROM sight_catalog_entry e
+                     JOIN sight_collection c ON c.id = e.collection_id
+                    WHERE c.collection_code = 'WORLD_ICONS_250' AND e.slug = 'machu-picchu'""",
+                Int::class.java,
+            )
+        )
+        sightCatalogRepository.syncCatalog(iconCatalog)
+
+        // Empty sets must remove all catalogue rows and soft-remove their collection memberships.
+        sightCatalogRepository.syncCatalog(iconCatalog.copy(entries = emptyList()))
+        assertEquals(0, sightCatalogRepository.countActiveEntries("WORLD_ICONS_250"))
+        sightCatalogRepository.syncCatalog(iconCatalog)
+
+        // Reconciliation is a full-snapshot operation. Always restore the complete catalogue after
+        // this focused correction test, including when an assertion fails.
+        val completeCatalogue = sightCatalogLoader.catalogs.flatMap { it.entries }.distinctBy { it.slug }
+        try {
+            sightCatalogRepository.reconcileCountryRelationships(listOf(iguazu.copy(countryCodes = listOf("ARG"))))
+            val correctedParents = jdbc.queryForList(
+                """SELECT t.iso_3166_1_alpha3
+                     FROM geo_entity_relationship r
+                     JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                    WHERE r.child_geo_entity_id = ? AND r.relationship_type = 'LOCATED_IN'
+                      AND r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+                    ORDER BY t.iso_3166_1_alpha3""",
+                String::class.java,
+                iguazu.geoEntityId
+            )
+            assertEquals(listOf("ARG"), correctedParents)
+
+            sightCatalogRepository.reconcileCountryRelationships(listOf(iguazu.copy(countryCodes = listOf("BRA"))))
+            val reassignedParents = jdbc.queryForList(
+                """SELECT t.iso_3166_1_alpha3
+                     FROM geo_entity_relationship r
+                     JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                    WHERE r.child_geo_entity_id = ? AND r.relationship_type = 'LOCATED_IN'
+                      AND r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+                    ORDER BY t.iso_3166_1_alpha3""",
+                String::class.java,
+                iguazu.geoEntityId
+            )
+            assertEquals(listOf("BRA"), reassignedParents)
+        } finally {
+            sightCatalogRepository.reconcileCountryRelationships(completeCatalogue)
+        }
+
+        val restoredVictoriaParents = jdbc.queryForList(
+            """SELECT t.iso_3166_1_alpha3
+                 FROM geo_entity_relationship r
+                 JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                WHERE r.child_geo_entity_id = ? AND r.relationship_type = 'LOCATED_IN'
+                  AND r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+                ORDER BY t.iso_3166_1_alpha3""",
+            String::class.java,
+            victoria.geoEntityId
+        )
+        assertEquals(listOf("ZMB", "ZWE"), restoredVictoriaParents)
     }
 
     private fun importSyntheticCountriesAndSightsHostCountries() {
