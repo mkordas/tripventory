@@ -225,7 +225,7 @@ fun App(
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
     val readCache = remember(accountNamespace) {
-        OfflineReadCache(preferences, namespace = accountNamespace, onSave = offlineCopyStatus::record)
+        OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
     }
     val offlineTransport = remember(tokenProvider) { KtorOfflineMutationTransport.create(tokenProvider) }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }

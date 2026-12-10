@@ -3,6 +3,7 @@ package io.tripventory.shared.offline
 import com.russhwolf.settings.Settings
 import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
+import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
@@ -30,7 +31,7 @@ class SettingsCacheStorage(private val settings: Settings = Settings()) : Offlin
  * browsable offline across Android, iOS, JVM, and Web without leaking data across accounts.
  */
 class OfflineReadCache(
-    private val storage: OfflineCacheStorage = SettingsCacheStorage(),
+    private val storage: OfflineCacheStorage = OfflineStorageProvider.cacheStorage(),
     private val namespace: String = "local",
     private val onSave: ((String, LocalWriteResult) -> Unit)? = null
 ) {
