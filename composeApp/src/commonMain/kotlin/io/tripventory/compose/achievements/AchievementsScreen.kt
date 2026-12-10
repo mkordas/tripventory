@@ -101,7 +101,12 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
             else -> {
                 TpBanner(dto)
                 Button(
-                    onClick = { scope.launch { preparingWrapped = true; wrapped = loadWrappedInput(dto, readCache, airportCatalogue); preparingWrapped = false } },
+                    onClick = {
+                        scope.launch {
+                            preparingWrapped = true
+                            try { wrapped = loadWrappedInput(dto, readCache, airportCatalogue) } finally { preparingWrapped = false }
+                        }
+                    },
                     enabled = !preparingWrapped, modifier = Modifier.testTag("wrapped-open")
                 ) { Text(strings.text(if (preparingWrapped) UiTextWrapped.LOADING else UiTextWrapped.OPEN)) }
                 RarityVaultSection(AchievementsLogic.vault(dto.families))

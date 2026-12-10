@@ -110,6 +110,9 @@ internal fun DrawScope.drawWrappedSlide(model: WrappedRenderModel, measurer: Tex
         TextStyle(color = color, fontSize = sp(px), fontWeight = weight, textAlign = TextAlign.Center),
         overflow = TextOverflow.Ellipsis,
         maxLines = maxLines,
+        layoutDirection = layoutDirection,
+        // The measurer's own density is the screen's; measuring with this scope's keeps the 1:1 export identical to the preview.
+        density = this,
         constraints = Constraints(maxWidth = (size.width - 160f * s).toInt().coerceAtLeast(1))
     )
     fun centered(layout: androidx.compose.ui.text.TextLayoutResult, y: Float): Float {

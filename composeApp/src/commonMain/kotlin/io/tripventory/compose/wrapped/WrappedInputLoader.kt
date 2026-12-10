@@ -37,7 +37,8 @@ internal fun achievementsToWrapped(dto: AchievementsDto): Triple<List<WrappedSet
     val cards = AchievementsLogic.vault(dto.families).values.flatten().map { e ->
         WrappedCollectible(
             id = e.family.familyId, domain = AchievementsLogic.domainOf(e.family.familyId).toWrapped(),
-            tier = e.tier, vaulted = e.vaulted, titleKey = e.family.titleKey
+            // A vaulted family is a mark, not a rarity tier: its card shows the Vaulted stamp only.
+            tier = if (e.vaulted) null else e.tier, vaulted = e.vaulted, titleKey = e.family.titleKey
         )
     }
     return Triple(sets, cards, dto.totalTp.total)

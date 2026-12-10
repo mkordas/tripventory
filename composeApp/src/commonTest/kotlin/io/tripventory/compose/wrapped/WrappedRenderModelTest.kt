@@ -85,5 +85,6 @@ class WrappedRenderModelTest {
         assertEquals(setOf("un193", "unesco", "vaulted_time_traveller"), sets.map { it.familyId }.toSet())
         assertEquals(setOf("un193", "vaulted_time_traveller", "remote_islands"), cards.map { it.id }.toSet())
         assertTrue(cards.first { it.id == "vaulted_time_traveller" }.vaulted)
+        assertNull(cards.first { it.id == "vaulted_time_traveller" }.tier)
     }
 }
