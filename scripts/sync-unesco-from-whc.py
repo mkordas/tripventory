@@ -1712,7 +1712,7 @@ LOCALE_OVERRIDES["pl"].update({
     "684": "Park Narodowy Gór Rwenzori",
     "721": "Park Narodowy Jaskiń Carlsbad",
     "800": "Park Narodowy i Rezerwat Leśny Góry Kenia",
-    "910": "Park Narodowy Fortu Brimstone Hill",
+    "910": "Park Narodowy Twierdzy Brimstone Hill",
     "1699": "‘Uruq Bani Ma’arid",
 })
 LOCALE_OVERRIDES["de"].update({
@@ -1744,6 +1744,7 @@ LOCALE_OVERRIDES["pt"].update({
     "1221": "Canal Rideau",
     "1328": "Setor central da Cidadela imperial de Thang Long-Hanói",
     "1358": "Cidadela da dinastia Ho",
+    "143": "Monumentos históricos de Makli, Thatta",
     "1508": "Paisagem cultural da arte rupestre de Zuojiang Huashan",
 })
 
