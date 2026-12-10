@@ -31,6 +31,7 @@ class UnescoCatalogImporterIntegrationTest {
         val second = importer.importCatalog()
         assertEquals(entitiesAfterFirst, count("SELECT COUNT(*)::int FROM geo_entity WHERE entity_type = 'ATTRACTION'"))
         assertEquals(0, second.createdEntities)
+        assertEquals(0, first.unresolvedCountryLinks, "every UNESCO country code must resolve to a territorial unit")
         assertEquals(loader.sites.size, count("SELECT COUNT(*)::int FROM place_detail WHERE unesco_ref IS NOT NULL"))
         assertEquals(first.componentPoints, count("SELECT COUNT(*)::int FROM geo_entity_geometry WHERE geometry_role = 'COMPONENT_POINT' AND source_code = 'UNESCO_WHC'"))
         assertEquals(0, count("SELECT COUNT(*)::int FROM geo_entity_relationship WHERE source_code = 'UNESCO_WHC' AND relationship_type = 'WITHIN_CITY_BOUNDARY'"))
@@ -54,6 +55,7 @@ class UnescoCatalogImporterIntegrationTest {
         importer.importCatalog()
         assertEquals(preexisting, jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = ?", UUID::class.java, site.unescoRef))
         assertEquals(1, count("SELECT COUNT(*)::int FROM place_detail WHERE unesco_ref = '2'"))
+        assertEquals(7, count("SELECT COUNT(*)::int FROM geo_entity_name WHERE geo_entity_id = ? AND source_code = 'UNESCO_WHC'", preexisting))
     }
 
     companion object {

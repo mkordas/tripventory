@@ -333,7 +333,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ### TV-294 - UNESCO World Heritage set in Sets and Explore (visible, checkable)
 **PLANNED** · Advanced · M · Depends: TV-293, TV-234
 - **Touch:** `backend/.../sights/` (`WORLD_UNESCO` system set built from imported `place_detail.unesco_ref` entities), `composeApp/.../explore/WorldSetCard.kt`, `UiText*.kt` + 7 locale files.
-- **Spec:** TV-293 loads the 1,273 UNESCO properties as canonical attractions but no screen lists them as a set yet. Add a UNESCO World Heritage set (collected / total, transboundary country label, serial-site component count) to Sets and Explore with one-tap check-in, and city links only via official boundaries (`OD-01`).
+- **Spec:** TV-293 loads the 1,273 UNESCO properties as canonical attractions but no screen lists them as a set yet. Add a UNESCO World Heritage set (collected / total, transboundary country label, serial-site component count) to Sets and Explore with one-tap check-in, and city links only via official boundaries (`OD-01`). Also reconcile curated World Set sights that are UNESCO sites (Colosseum, Machu Picchu, ...) through an explicit reviewed slug-to-UNESCO-id mapping (never name/distance auto-merge), and retire entities for properties dropped from a later snapshot.
 - **Verify:** `scripts/check.sh backend '*Unesco*' && scripts/check.sh composeApp`
 
 ### TV-256 - Deterministic Discovery Inbox extending FlightQualityInbox (Epistemic Tier C)

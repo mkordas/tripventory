@@ -25,6 +25,7 @@ data class UnescoImportSummary(
  * never by name or distance matching. Serial properties keep one entity with `COMPONENT_POINT` geometries.
  * Country links are `LOCATED_IN` only. No `WITHIN_CITY_BOUNDARY` edge is written: the manifest's city column is a
  * GeoNames candidate, not an official municipal boundary (OD-01).
+ * Known gap: curated World Set sights that are also UNESCO sites are not linked automatically (no name/distance merging); see TV-294.
  */
 @Service
 @Order(20)
@@ -32,8 +33,13 @@ class UnescoCatalogImporter(
     private val loader: UnescoCatalogLoader,
     private val jdbc: JdbcTemplate
 ) : ApplicationRunner {
+    private val log = org.slf4j.LoggerFactory.getLogger(UnescoCatalogImporter::class.java)
+
+    @Transactional
     override fun run(args: ApplicationArguments) {
-        importCatalog()
+        val summary = importCatalog()
+        if (summary.unresolvedCountryLinks > 0) log.warn("UNESCO import: {} country codes have no territorial unit: {}", summary.unresolvedCountryLinks, summary)
+        else log.info("UNESCO import: {}", summary)
     }
 
     @Transactional
@@ -71,7 +77,7 @@ class UnescoCatalogImporter(
         jdbc.batchUpdate(
             """INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type, source_code, source_external_id, is_preferred_name)
                VALUES (?, ?, ?, ?, 'LOCAL', ?, ?, ?)
-               ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, language_tag = EXCLUDED.language_tag""".trimIndent(),
+               ON CONFLICT (id) DO UPDATE SET geo_entity_id = EXCLUDED.geo_entity_id, name = EXCLUDED.name, language_tag = EXCLUDED.language_tag""".trimIndent(),
             sites.flatMap { site ->
                 val entityId = ids.getValue(site.unescoRef)
                 site.localizedNames.map { (lang, name) ->
@@ -90,7 +96,7 @@ class UnescoCatalogImporter(
                    SELECT ?::uuid, ?::uuid, 'PRIMARY', ST_SetSRID(ST_Point(?, ?), 4326), ?
                     WHERE NOT EXISTS (SELECT 1 FROM geo_entity_geometry g WHERE g.geo_entity_id = ?
                                        AND g.geometry_role = 'PRIMARY' AND g.source_code IS DISTINCT FROM ?)
-                   ON CONFLICT (id) DO UPDATE SET geom = EXCLUDED.geom""".trimIndent(),
+                   ON CONFLICT (id) DO UPDATE SET geo_entity_id = EXCLUDED.geo_entity_id, geom = EXCLUDED.geom""".trimIndent(),
                 uuid("UNESCO_WHC:PRIMARY:${site.unescoRef}"), ids.getValue(site.unescoRef), site.longitude, site.latitude,
                 SOURCE_CODE, ids.getValue(site.unescoRef), SOURCE_CODE
             )
