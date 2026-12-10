@@ -88,7 +88,8 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
     val slides = remember(input, year, redaction) { WrappedDeckBuilder.build(input, year, redaction) }
     val current = index.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    // Keep the arrow keys working after a click on a period chip or a card change by taking the focus back.
+    LaunchedEffect(year, current) { runCatching { focus.requestFocus() } }
 
     fun go(to: Int) {
         index = to.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
@@ -96,7 +97,8 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxWidth().testTag("wrapped-studio").focusRequester(focus).focusable()
+        // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
+        Modifier.fillMaxWidth().testTag("wrapped-studio")
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown || slides.isEmpty()) return@onKeyEvent false
                 when (event.key) {
@@ -106,7 +108,8 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
                     Key.MoveEnd -> { go(slides.size - 1); true }
                     else -> false
                 }
-            },
+            }
+            .focusRequester(focus).focusable(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
