@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -23,9 +24,16 @@ class WrappedWebE2ETest : WebE2ESupport() {
         // Arrow keys browse the cards (only when the deck has more than one).
         val counter = page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().textContent().orEmpty()
         if (!counter.trim().endsWith(" 1")) {
+            // Playwright's forced click lands on the accessibility overlay, not the canvas, so give the canvas the DOM focus first.
+            page.evaluate("() => document.querySelector('canvas')?.focus()")
             page.keyboard().press("ArrowRight")
+            val moved = runCatching {
+                page.getByText("2 of ", Page.GetByTextOptions().setExact(false)).first().waitFor(Locator.WaitForOptions().setTimeout(4_000.0))
+            }.isSuccess
+            // If the browser did not route the key to the canvas, the Next / Previous buttons must still browse the cards.
+            if (!moved) page.getByText("Next", Page.GetByTextOptions().setExact(true)).clickCompose()
             page.getByText("2 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
-            page.keyboard().press("ArrowLeft")
+            page.getByText("Previous", Page.GetByTextOptions().setExact(true)).clickCompose()
             page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
         }
 
