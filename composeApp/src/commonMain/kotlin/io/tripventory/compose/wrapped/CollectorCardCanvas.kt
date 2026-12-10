@@ -97,6 +97,13 @@ internal fun WrappedSlideKind.palette(): WrappedPalette = when (this) {
     WrappedSlideKind.TOP_AIRPORTS -> WrappedPalette(Color(0xFF111C2E), Color(0xFF283A5E), Color(0xFF93C5FD))
     WrappedSlideKind.TOP_AIRLINES -> WrappedPalette(Color(0xFF1C1B0E), Color(0xFF45431A), Color(0xFFE5E05A))
     WrappedSlideKind.TOP_AIRCRAFT -> WrappedPalette(Color(0xFF0E2430), Color(0xFF1D5A73), Color(0xFF7DD3FC))
+    WrappedSlideKind.YEAR_VS_LAST -> WrappedPalette(Color(0xFF081F2E), Color(0xFF17566B), Color(0xFF4ADE80))
+    WrappedSlideKind.MONTH_PATTERN -> WrappedPalette(Color(0xFF0E1236), Color(0xFF2D3A8C), Color(0xFF93A8FF))
+    WrappedSlideKind.FLIGHT_LENGTHS -> WrappedPalette(Color(0xFF101820), Color(0xFF2B3B4A), Color(0xFFBEF264))
+    WrappedSlideKind.TOP_LONGEST -> WrappedPalette(Color(0xFF14102E), Color(0xFF352A70), Color(0xFFFFD166))
+    WrappedSlideKind.TOP_COUNTRIES -> WrappedPalette(Color(0xFF1A1236), Color(0xFF3B2A78), Color(0xFFC4B5FD))
+    WrappedSlideKind.AROUND_THE_GLOBE -> WrappedPalette(Color(0xFF04262B), Color(0xFF0B5560), Color(0xFFFB923C))
+    WrappedSlideKind.HABITS -> WrappedPalette(Color(0xFF0F2A1D), Color(0xFF1F6B4A), Color(0xFFFDE047))
 }
 
 private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(

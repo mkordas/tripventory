@@ -10,7 +10,8 @@ enum class WrappedFormat(val widthPx: Int, val heightPx: Int) {
 
 enum class WrappedSlideKind {
     YEAR_PASSPORT, LIFETIME_PASSPORT, DISTANCE, FLIGHTS_BY_MONTH, FLIGHTS_BY_YEAR, AIRPORT_COLLECTOR,
-    TOP_ROUTES, TOP_AIRPORTS, TOP_AIRLINES, TOP_AIRCRAFT, FLEET_RECAP, WORLD_SET_MILESTONE, COLLECTOR_CARD
+    TOP_ROUTES, TOP_AIRPORTS, TOP_AIRLINES, TOP_AIRCRAFT, FLEET_RECAP, WORLD_SET_MILESTONE, COLLECTOR_CARD,
+    YEAR_VS_LAST, MONTH_PATTERN, FLIGHT_LENGTHS, TOP_LONGEST, TOP_COUNTRIES, AROUND_THE_GLOBE, HABITS
 }
 
 /** What a collectible or milestone is about, in words a stranger understands (Airport, Country, ...). */
@@ -104,7 +105,7 @@ data class WrappedRedaction(
             lines = slide.lines.mapNotNull(::redact),
             subject = slide.subject?.takeIf { allows(it.kind) },
             ranking = if (allows(WrappedLineKind.NAME)) slide.ranking else slide.ranking.map { it.copy(name = null, detail = null) },
-            chart = if (allows(WrappedLineKind.DATE)) slide.chart else slide.chart.map { it.copy(label = null) }
+            chart = if (allows(WrappedLineKind.DATE)) slide.chart else slide.chart.map { if (it.label is WrappedValue.Year || it.label is WrappedValue.Month) it.copy(label = null) else it }
         )
 }
 
@@ -181,13 +182,20 @@ object WrappedDeckBuilder {
         val slides = buildList {
             passport(input, flights, airports, year)?.let(::add)
             distance(flights)?.let(::add)
+            WrappedExtraSlides.yearVsLast(input.flights, year)?.let(::add)
             (if (year == null) byYear(flights) else byMonth(flights))?.let(::add)
+            if (year == null) WrappedExtraSlides.monthPattern(flights)?.let(::add)
+            WrappedExtraSlides.flightLengths(flights)?.let(::add)
+            WrappedExtraSlides.topLongest(flights)?.let(::add)
             airportCollector(flights, airports)?.let(::add)
+            WrappedExtraSlides.aroundTheGlobe(flights, airports)?.let(::add)
             topRoutes(flights)?.let(::add)
             topAirports(flights, airports)?.let(::add)
+            WrappedExtraSlides.topCountries(flights, airports)?.let(::add)
             topAirlines(flights)?.let(::add)
             topAircraft(flights)?.let(::add)
             fleetRecap(flights)?.let(::add)
+            WrappedExtraSlides.habits(flights)?.let(::add)
             // Sets and collectibles carry no acquisition date (Tier E), so they only appear in the lifetime deck.
             if (year == null) input.sets.filter { it.tier != null && it.total > 0 }
                 .sortedWith(compareByDescending<WrappedSetProgress> { it.tier!!.ordinal }.thenBy { it.familyId })

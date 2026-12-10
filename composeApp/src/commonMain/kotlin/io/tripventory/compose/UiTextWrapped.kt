@@ -3,6 +3,9 @@ package io.tripventory.compose
 /** Keys for the Travel Wrapped studio (TV-270); strings live in the `wrapped.*` section of every locale pack. */
 object UiTextWrapped {
     const val TITLE = "wrapped.title"
+    const val GROUP_PERIOD = "wrapped.group.period"
+    const val GROUP_FORMAT = "wrapped.group.format"
+    const val GROUP_PRIVACY = "wrapped.group.privacy"
     const val OPEN = "wrapped.open"
     const val INTRO = "wrapped.intro"
     const val LOADING = "wrapped.loading"

@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -47,6 +45,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.encodePng
 import io.tripventory.compose.rememberSaveBinaryFile
@@ -115,29 +115,20 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
         }
         Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
 
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-            shape = RoundedCornerShape(24.dp),
-            modifier = Modifier.fillMaxWidth().testTag("wrapped-controls")
-        ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                val periods = listOf<Int?>(null) + years
-                PillSelector(
-                    periods.map { y -> Triple(if (y == null) strings.text(UiTextWrapped.LIFETIME) else strings.text(UiTextWrapped.YEAR, y), year == y, "wrapped-period-${y ?: "lifetime"}") },
-                    onSelect = { year = periods[it]; go(0) }, scrollable = true, modifier = Modifier.fillMaxWidth()
-                )
-                PillSelector(
-                    listOf(
-                        Triple(strings.text(UiTextWrapped.FORMAT_STORY), format == WrappedFormat.STORY_9_16, "wrapped-format-story"),
-                        Triple(strings.text(UiTextWrapped.FORMAT_PORTRAIT), format == WrappedFormat.PORTRAIT_4_5, "wrapped-format-portrait")
-                    ),
-                    onSelect = { format = if (it == 0) WrappedFormat.STORY_9_16 else WrappedFormat.PORTRAIT_4_5; message = null }
-                )
-                Column(Modifier.fillMaxWidth()) {
-                    SwitchRow(strings.text(UiTextWrapped.HIDE_DATES), redaction.hideDates, "wrapped-hide-dates") { redaction = redaction.copy(hideDates = it); message = null }
-                    SwitchRow(strings.text(UiTextWrapped.HIDE_FLIGHT_NUMBERS), redaction.hideFlightNumbers, "wrapped-hide-flight-numbers") { redaction = redaction.copy(hideFlightNumbers = it); message = null }
-                    SwitchRow(strings.text(UiTextWrapped.FIGURES_ONLY), redaction.numbersOnly, "wrapped-figures-only") { redaction = redaction.copy(numbersOnly = it); message = null }
-                }
+        WrappedFilterCard(Modifier.testTag("wrapped-controls")) {
+            WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
+                WrappedChip(strings.text(UiTextWrapped.LIFETIME), StatIcons.Public, year == null, "wrapped-period-lifetime") { year = null; go(0) }
+                years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), StatIcons.CalendarMonth, year == y, "wrapped-period-$y") { year = y; go(0) } }
+            }
+            WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_FORMAT)) {
+                WrappedChip(strings.text(UiTextWrapped.FORMAT_STORY), StatIcons.Straighten, format == WrappedFormat.STORY_9_16, "wrapped-format-story") { format = WrappedFormat.STORY_9_16; message = null }
+                WrappedChip(strings.text(UiTextWrapped.FORMAT_PORTRAIT), StatIcons.Explore, format == WrappedFormat.PORTRAIT_4_5, "wrapped-format-portrait") { format = WrappedFormat.PORTRAIT_4_5; message = null }
+            }
+            val on = listOf(redaction.hideDates, redaction.hideFlightNumbers, redaction.numbersOnly).count { it }
+            WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PRIVACY), "$on/3", on > 0) {
+                WrappedChip(strings.text(UiTextWrapped.HIDE_DATES), StatIcons.CalendarMonth, redaction.hideDates, "wrapped-hide-dates") { redaction = redaction.copy(hideDates = !redaction.hideDates); message = null }
+                WrappedChip(strings.text(UiTextWrapped.HIDE_FLIGHT_NUMBERS), TripventoryIcons.Flight, redaction.hideFlightNumbers, "wrapped-hide-flight-numbers") { redaction = redaction.copy(hideFlightNumbers = !redaction.hideFlightNumbers); message = null }
+                WrappedChip(strings.text(UiTextWrapped.FIGURES_ONLY), StatIcons.Shield, redaction.numbersOnly, "wrapped-figures-only") { redaction = redaction.copy(numbersOnly = !redaction.numbersOnly); message = null }
             }
         }
 
