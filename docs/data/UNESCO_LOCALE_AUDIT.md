@@ -13,13 +13,13 @@ The audit compared all **8,911 locale/property cells** (1,273 UNESCO properties 
 |---|---:|---:|---:|---:|
 | en | 1,273 | 1,273 | — | — |
 | pl | 1,273 | 348 | 0 | 0 |
-| de | 1,273 | 187 | 1 | 0 |
+| de | 1,273 | 187 | 0 | 0 |
 | es | 1,273 | 59 | 0 | 0 |
-| fr | 1,273 | 61 | 1 | 0 |
+| fr | 1,273 | 61 | 0 | 0 |
 | it | 1,273 | 52 | 0 | 0 |
 | pt | 1,273 | 296 | 0 | 0 |
 
-**Interpretation:** same-as-English is a review signal, not proof of an error. Many UNESCO entries are proper names, indigenous names, or internationally established names that should remain unchanged. The descriptive-title candidates isolate entries where an English generic phrase (for example *Cathedral*, *National Park*, *Archaeological Site*, *Historic Centre*) remains untranslated. English-fragment candidates are labels that differ from English but retain common English connectors; this heuristic can produce false positives and requires context review.
+**Interpretation:** same-as-English is a review signal, not proof of an error. Many UNESCO entries are proper names, indigenous names, or internationally established names that should remain unchanged. The descriptive-title candidates isolate entries where an English generic phrase (for example *Cathedral*, *National Park*, *Archaeological Site*, *Historic Centre*) remains untranslated. The remaining unchanged descriptive-form checks in German and French are the established proper name *Robben Island*, explicitly exempted in the audit script. English-fragment candidates are labels that differ from English but retain common English connectors; this heuristic can produce false positives and requires context review.
 
 ## Corrections included in this pass
 
@@ -27,12 +27,12 @@ The PR's Polish, German, Spanish and Portuguese locale files were corrected, and
 
 | Locale | Current curated overrides |
 |---|---:|
-| Polish | 174 |
-| German | 72 |
+| Polish | 380 |
+| German | 168 |
 | Spanish | 8 |
 | French | 2 |
 | Italian | 1 |
-| Portuguese | 151 |
+| Portuguese | 289 |
 
 Examples include Polish *Historyczne centrum Krakowa*, *Puszcza Białowieska* and *Dzieła Antoniego Gaudíego*; German *Kölner Dom*, *Białowieża-Urwald* and *Wallfahrtskirche von Wies*; Portuguese *Catedral de Colônia*, *Mosteiro de Rila* and *Cidade Sagrada de Kandy*; Spanish *La Gran Barrera de Coral* and the completed Forts and Castles title.
 
@@ -44,6 +44,7 @@ The companion file `UNESCO_LOCALE_AUDIT.tsv` contains one row for **every** loca
 - `localized-or-valid-local-form`: non-English label without a detected warning.
 - `unchanged-descriptive-title-review`: non-English value equals an English title containing descriptive terms.
 - `unchanged-name-review`: non-English value equals the English title but is not obviously descriptive.
+- `unchanged-established-proper-name`: an unchanged name such as *Robben Island* is deliberately preserved as an established proper name.
 - `possible-english-fragment-review`: a non-identical localized value contains common English connectors or generic title fragments.
 
 These statuses are triage signals. They do not automatically classify a name as wrong. In particular, changing every unchanged title would corrupt legitimate names such as indigenous toponyms and internationally used property names.
