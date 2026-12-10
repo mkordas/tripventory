@@ -41,7 +41,9 @@ data class AirportSnapshotEntryDto(
     /** `AviationTrait` names. */
     val aviationTraits: List<String> = emptyList(),
     /** `AirportRarityExplanation` name. */
-    val rarityExplanation: String? = null
+    val rarityExplanation: String? = null,
+    /** Field elevation in metres above sea level (TVAP4); null when unknown (Tier E). */
+    val elevationMeters: Int? = null
 )
 
 /** Local airport time; [utcOffset] is only sent when the local time is ambiguous because of a clock change. */
@@ -480,7 +482,14 @@ data class VisitTimelineEntryDto(
     val notes: String? = null,
     val relatedActivityTitle: String? = null,
     val travelMode: String? = null,
-    val stopOrdinal: Int? = null
+    val stopOrdinal: Int? = null,
+    /** GeoEntity type (e.g. `ATTRACTION`, `CITY`, `AIRPORT`, `TERRITORIAL_UNIT`); null in older caches. */
+    val entityType: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val elevationMeters: Int? = null,
+    /** `RarityTier` name for the visited place when known (Tier E: null when unknown). */
+    val rarityTier: String? = null
 )
 
 @Serializable
@@ -687,7 +696,12 @@ data class SightCatalogItemDto(
     val countryName: String? = null,
     val illustrationAssetKey: String? = null,
     val shortDescription: String? = null,
-    val visited: Boolean
+    val visited: Boolean,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val elevationMeters: Int? = null,
+    /** `RarityTier` name from PlaceRarity when known (Tier E: null when no visitor/accessibility data). */
+    val rarityTier: String? = null
 )
 
 @Serializable

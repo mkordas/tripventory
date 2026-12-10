@@ -5,6 +5,7 @@ import io.tripventory.achievements.application.FlightAchievementMembership
 import io.tripventory.achievements.application.ResolvedMembership
 import io.tripventory.countries.application.CountryItem
 import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.sights.application.SightCatalogRepository
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.achievements.AchievementManifest
 import io.tripventory.shared.domain.achievements.CanonicalTpEntity
@@ -63,21 +64,57 @@ class CountryAchievementMembership(
     }
 }
 
-/** The one [AchievementMembershipSource] the service sees: country sets plus flight-derived airport and aircraft sets. */
+/**
+ * Membership for the World Set-backed Achievement sets (TV-292): `WORLD_ICONS_250` is the curated icon collection,
+ * `ISLANDS_AND_NATURE` is the union of the island, national-park, peak/volcano and waterfall/cave/desert collections.
+ * Each read is the indexed per-collection visited query (`O(U)`), so a set member counts only when the user has
+ * visited it. These sets earn no entity TP yet: sight tiers are not catalogued, and TP is never guessed (Tier E).
+ */
+@Component
+class SightAchievementMembership(
+    private val sights: SightCatalogRepository,
+) {
+    fun collectedBySet(userId: UUID): Map<String, Set<String>> {
+        fun visitedIn(codes: List<String>) = codes.flatMapTo(linkedSetOf()) { code ->
+            sights.findVisitedGeoEntityIds(userId, code).map(UUID::toString)
+        }
+        return mapOf(
+            WORLD_ICONS_SET to visitedIn(listOf(WORLD_ICONS_COLLECTION)),
+            ISLANDS_AND_NATURE_SET to visitedIn(NATURE_COLLECTIONS),
+        )
+    }
+
+    fun resolvedSets(): Set<String> = setOf(WORLD_ICONS_SET, ISLANDS_AND_NATURE_SET)
+
+    private companion object {
+        const val WORLD_ICONS_SET = "WORLD_ICONS_250"
+        const val ISLANDS_AND_NATURE_SET = "ISLANDS_AND_NATURE"
+        const val WORLD_ICONS_COLLECTION = "WORLD_ICONS_250"
+        val NATURE_COLLECTIONS = listOf(
+            "WORLD_ISLANDS",
+            "WORLD_NATIONAL_PARKS",
+            "WORLD_PEAKS_VOLCANOES",
+            "WORLD_WATERFALLS_CAVES_DESERTS",
+        )
+    }
+}
+
+/** The one [AchievementMembershipSource] the service sees: country sets, flight-derived airport and aircraft sets, and sight sets. */
 @Component
 class CompositeAchievementMembership(
     private val countries: CountryAchievementMembership,
     private val flights: FlightAchievementMembership,
+    private val sights: SightAchievementMembership,
 ) : AchievementMembershipSource {
     override fun resolve(userId: UUID): ResolvedMembership {
         val c = countries.resolve(userId)
         val f = flights.resolve(userId)
-        return ResolvedMembership(c.collected + f.collected, c.tpEntities + f.tpEntities)
+        return ResolvedMembership(c.collected + f.collected + sights.collectedBySet(userId), c.tpEntities + f.tpEntities)
     }
 
     override fun collectedBySet(userId: UUID): Map<String, Set<String>> = resolve(userId).collected
 
     override fun tpEntities(userId: UUID): List<CanonicalTpEntity> = resolve(userId).tpEntities
 
-    override fun resolvedSets(): Set<String> = countries.resolvedSets() + flights.resolvedSets()
+    override fun resolvedSets(): Set<String> = countries.resolvedSets() + flights.resolvedSets() + sights.resolvedSets()
 }
