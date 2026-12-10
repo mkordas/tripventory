@@ -188,6 +188,14 @@ class UnescoManifestTest {
         assertEquals("Kulturlandschaft der Weinregion Tokaj", german["unesco.1063.name"])
         assertEquals("Santuário de fauna e flora de Malpelo", portuguese["unesco.1216.name"])
         assertEquals("Paisagem cultural de Zagori", portuguese["unesco.1695.name"])
+        assertEquals("Opera w Sydney", polish["unesco.166.name"])
+        assertEquals("Starożytny kompleks architektoniczny w górach Wudang", polish["unesco.705.name"])
+        assertEquals("Kompleks W-Arly-Pendjari", polish["unesco.749.name"])
+        assertEquals("Historyczne obszary Baekje", polish["unesco.1477.name"])
+        assertEquals("Dinosaurier-Provinzpark", german["unesco.71.name"])
+        assertEquals("Opernhaus von Sydney", german["unesco.166.name"])
+        assertEquals("Schloss Blenheim", german["unesco.425.name"])
+
 
         assertEquals("Medyna Tunisu", polish["unesco.36.name"])
         assertEquals("Pałac i park w Wersalu", polish["unesco.83.name"])
@@ -248,7 +256,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:376,de:165,es:8,fr:2,it:1,pt:289", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:380,de:168,es:8,fr:2,it:1,pt:289", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
