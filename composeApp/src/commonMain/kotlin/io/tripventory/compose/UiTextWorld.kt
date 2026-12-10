@@ -426,6 +426,5 @@ object UiTextWorld {
     const val EXPLORE_SET_PROGRESS = "explore.set_progress"
     const val EXPLORE_SET_SHOW_MEMBERS = "explore.set_show_members"
     const val EXPLORE_SET_HIDE_MEMBERS = "explore.set_hide_members"
-    const val EXPLORE_OPEN_COUNTRIES = "explore.open_countries"
     const val EXPLORE_BACK_TO_FLIGHTS = "explore.back_to_flights"
 }
