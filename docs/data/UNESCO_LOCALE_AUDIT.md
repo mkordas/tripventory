@@ -13,7 +13,7 @@ The audit compares all **8,911 locale/property cells** (1,273 UNESCO properties 
 
 The deeper editorial pass found shortcomings in the previous audit: exact English matches were not being evaluated as descriptive titles, the fragment vocabulary was too narrow, and capitalization checks were not comprehensive enough. The locale files, generator overrides, tests, and audit matrix have been updated together.
 
-- Added **154 Polish**, **55 German**, **1 Spanish**, and **110 Portuguese** curated translations for descriptive titles that had remained in English.
+- Added **204 Polish**, **71 German**, **1 Spanish**, and **160 Portuguese** curated translations for descriptive titles that had remained in English.
 - Corrected sentence-style capitalization patterns in **85 Spanish**, **135 Portuguese**, and **1 French** title occurrence.
 - Added generator-side capitalization normalization for the audited Spanish, Portuguese, and French patterns.
 - Added Kotlin regression checks for unchanged descriptive English titles, known proper-name exceptions, corrected titles, and sentence-style capitalization.
