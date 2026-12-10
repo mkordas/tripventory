@@ -337,17 +337,26 @@ class UnescoManifestTest {
         assertEquals("Górna Swanetia", polish["unesco.709.name"])
         assertEquals("Park Narodowy Wyspy Kokosowej", polish["unesco.820.name"])
         assertEquals("Park Mokradeł iSimangaliso i Park Narodowy Maputo", polish["unesco.914.name"])
+        assertEquals("Świątynia Apollina Epikuriosa w Bassaj", polish["unesco.392.name"])
+        assertEquals("Linia kolejowa Semmering", polish["unesco.785.name"])
+        assertEquals("Urwisko wykorzystywane do polowań na bizony Head-Smashed-In", polish["unesco.158.name"])
         assertEquals("Pyrenäen – Mont Perdu", german["unesco.773.name"])
         assertEquals("Kulturlandschaft von Aranjuez", german["unesco.1044.name"])
         assertEquals("Kulturlandschaft der Serra de Tramuntana", german["unesco.1371.name"])
         assertEquals("Dolmenstätten von Antequera", german["unesco.1501.name"])
         assertEquals("Waldpark des Malaysischen Forstforschungsinstituts in Selangor", german["unesco.1734.name"])
+        assertEquals("Bisonjagd-Abbruchkante Head-Smashed-In", german["unesco.158.name"])
         assertEquals("Línea de ferrocarril de Semmering", spanish["unesco.785.name"])
+        assertEquals("Kluane / Wrangell-St. Elias / Bahía de los Glaciares / Tatshenshini-Alsek", spanish["unesco.72.name"])
+        assertEquals("Palacios imperiales de las dinastías Ming y Qing en Beijing y Shenyang", spanish["unesco.439.name"])
         assertEquals("Eje central de Pekín: un conjunto de edificios que representa el orden ideal de la capital china", spanish["unesco.1714.name"])
         assertEquals("Greenwich maritime", french["unesco.795.name"])
         assertEquals("K’gari", italian["unesco.630.name"])
-        assertEquals("Patrimônio arqueológico do complexo de cavernas do Parque Nacional de Niah", portuguese["unesco.1014.name"])
+        assertEquals("Patrimônio arqueológico do complexo de cavernas do parque nacional de Niah", portuguese["unesco.1014.name"])
         assertEquals("Lagoa meridional das Ilhas Rochosas", portuguese["unesco.1386.name"])
+        assertEquals("Escarpa de caça aos bisões Head-Smashed-In", portuguese["unesco.158.name"])
+        assertEquals("Área central de Sikhote-Alin", portuguese["unesco.766.name"])
+        assertEquals("Parque das zonas húmidas de iSimangaliso e parque nacional de Maputo", portuguese["unesco.914.name"])
     }
 
     @Test
@@ -398,7 +407,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:648,de:270,es:34,fr:19,it:5,pt:517", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:651,de:271,es:41,fr:19,it:5,pt:519", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
