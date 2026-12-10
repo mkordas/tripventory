@@ -45,7 +45,9 @@ import kotlin.math.pow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
 import io.tripventory.shared.api.CountryItemDto
@@ -338,9 +340,15 @@ internal fun CountryMapPicker(
                         zoom = (zoom * 1.6f).coerceIn(1f, MAX_MAP_ZOOM)
                     }
                     if (landmarkPins.isNotEmpty()) {
-                        MapControlPill("★", strings.text(UiTextWorld.GM_COLLECTED_LANDMARKS), enabled = showLandmarks) {
-                            showLandmarks = !showLandmarks
-                        }
+                        // Clickable in both states; "inactive" only dims it while the pins are hidden.
+                        MapControlPill(
+                            label = "★",
+                            description = strings.text(UiTextWorld.GM_COLLECTED_LANDMARKS),
+                            enabled = true,
+                            inactive = !showLandmarks,
+                            fontSize = 11.sp,
+                            onClick = { showLandmarks = !showLandmarks }
+                        )
                     }
                     if (zoom > 1.01f || panX != 0f || panY != 0f) {
                         MapControlPill("↺", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), enabled = true) {
@@ -362,23 +370,35 @@ internal fun CountryMapPicker(
     }
 }
 
+/**
+ * A small map button. [enabled] decides whether it can be clicked. [inactive] only changes how it looks, so a toggle can stay
+ * clickable while showing that it is switched off. By default a disabled button looks inactive, as before.
+ */
 @Composable
-private fun MapControlPill(label: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+private fun MapControlPill(
+    label: String,
+    description: String,
+    enabled: Boolean,
+    inactive: Boolean = !enabled,
+    fontSize: TextUnit? = null,
+    onClick: () -> Unit
+) {
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = if (enabled) 0.9f else 0.5f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = if (inactive) 0.5f else 0.9f),
         tonalElevation = 2.dp,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .semantics { contentDescription = description }
     ) {
+        val base = MaterialTheme.typography.labelLarge
         Text(
             text = label,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelLarge,
+            style = if (fontSize == null) base else base.copy(fontSize = fontSize),
             fontWeight = FontWeight.Bold,
-            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+            color = if (inactive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
         )
     }
 }
