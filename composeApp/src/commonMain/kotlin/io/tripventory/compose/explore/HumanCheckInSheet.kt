@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -79,12 +77,12 @@ internal fun HumanCheckInSheet(
         onConfirm(resolved, side)
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("checkin-sheet"),
-        title = { Text(strings.text(UiTextEntity.CHECKIN_TITLE, entity.name)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Rendered in the page, not in a Dialog: a separate dialog root made Compose Web throw
+    // 'layouts are not part of the same hierarchy' when focus returned to the page after saving.
+    Card(Modifier.fillMaxWidth().testTag("checkin-sheet")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(strings.text(UiTextEntity.CHECKIN_TITLE, entity.name), style = MaterialTheme.typography.titleMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val labels = listOf(
                     CheckInKind.TODAY to UiTextEntity.CHECKIN_TODAY, CheckInKind.EXACT to UiTextEntity.CHECKIN_EXACT,
                     CheckInKind.RANGE to UiTextEntity.CHECKIN_RANGE, CheckInKind.MONTH to UiTextEntity.CHECKIN_MONTH,
@@ -148,12 +146,12 @@ internal fun HumanCheckInSheet(
                 if (invalid) Text(strings.text(UiTextEntity.CHECKIN_INVALID), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("checkin-invalid"))
                 failedMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("checkin-failed")) }
             }
-        },
-        confirmButton = {
-            Button(onClick = ::submit, enabled = !busy && (!needsSide || side != null), modifier = Modifier.testTag("checkin-confirm")) {
-                Text(strings.text(UiTextEntity.CHECKIN_CONFIRM))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = ::submit, enabled = !busy && (!needsSide || side != null), modifier = Modifier.testTag("checkin-confirm")) {
+                    Text(strings.text(UiTextEntity.CHECKIN_CONFIRM))
+                }
+                TextButton(onClick = onDismiss, modifier = Modifier.testTag("checkin-cancel")) { Text(strings.text(UiTextEntity.CHECKIN_CANCEL)) }
             }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("checkin-cancel")) { Text(strings.text(UiTextEntity.CHECKIN_CANCEL)) } }
-    )
+        }
+    }
 }
