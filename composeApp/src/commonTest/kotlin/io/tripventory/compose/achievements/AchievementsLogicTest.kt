@@ -1,0 +1,63 @@
+package io.tripventory.compose.achievements
+
+import io.tripventory.shared.api.AchievementFamilyDto
+import io.tripventory.shared.api.AchievementTierDto
+import io.tripventory.shared.domain.RarityTier
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class AchievementsLogicTest {
+    private fun family(id: String, unlockedUpTo: RarityTier?, resolved: Boolean = true) = AchievementFamilyDto(
+        familyId = id, titleKey = "achievement.family.$id.title", setId = id.uppercase(), resolved = resolved,
+        tiers = if (!resolved) emptyList() else RarityTier.entries.map {
+            AchievementTierDto(it, threshold = it.ordinal + 1, unlocked = unlockedUpTo != null && it <= unlockedUpTo)
+        }
+    )
+
+    @Test
+    fun `vault keeps only epic or better families grouped by domain best tier first`() {
+        val vault = AchievementsLogic.vault(listOf(
+            family("un193", RarityTier.LEGENDARY), family("iso249", RarityTier.RARE),
+            family("capitals", RarityTier.EPIC), family("fleet_collector", null),
+            family("unesco", RarityTier.MYTHIC, resolved = false)
+        ))
+        assertEquals(setOf(VaultDomain.COUNTRIES, VaultDomain.CAPITALS), vault.keys)
+        assertEquals(listOf("un193"), vault.getValue(VaultDomain.COUNTRIES).map { it.family.familyId })
+        assertEquals(RarityTier.LEGENDARY, vault.getValue(VaultDomain.COUNTRIES).single().tier)
+    }
+
+    @Test
+    fun `any unlocked vaulted family is a vault entry flagged vaulted`() {
+        val entry = AchievementsLogic.vault(listOf(family("vaulted_time_traveller", RarityTier.COMMON))).getValue(VaultDomain.AIRPORTS).single()
+        assertTrue(entry.vaulted)
+    }
+
+    @Test
+    fun `cabinet hides unresolved families filters by tier and lists unlocked first`() {
+        val families = listOf(family("un193", RarityTier.UNCOMMON), family("unesco", null, resolved = false))
+        assertEquals(6, AchievementsLogic.cabinet(families, null).size)
+        assertEquals(1, AchievementsLogic.untrackedCount(families))
+        val rare = AchievementsLogic.cabinet(families, RarityTier.RARE)
+        assertEquals(listOf(RarityTier.RARE), rare.map { it.tier.tier })
+        assertEquals(true, AchievementsLogic.cabinet(families, null).first().tier.unlocked)
+    }
+
+    @Test
+    fun `toast announces only new epic or better unlocks and never on the first load`() {
+        val families = listOf(family("un193", RarityTier.LEGENDARY))
+        assertTrue(AchievementsLogic.newHighUnlocks(null, families).isEmpty())
+        val before = AchievementsLogic.unlockedKeys(listOf(family("un193", RarityTier.EPIC)))
+        assertEquals(listOf(RarityTier.LEGENDARY), AchievementsLogic.newHighUnlocks(before, families).map { it.tier.tier })
+        val commonOnly = AchievementsLogic.unlockedKeys(listOf(family("un193", null)))
+        assertEquals(listOf(RarityTier.LEGENDARY, RarityTier.EPIC), AchievementsLogic.newHighUnlocks(commonOnly, families).map { it.tier.tier })
+        assertTrue(AchievementsLogic.newHighUnlocks(AchievementsLogic.unlockedKeys(families), families).isEmpty())
+    }
+
+    @Test
+    fun `a family that was not tracked before is not announced retroactively`() {
+        val before = AchievementsLogic.unlockedKeys(listOf(family("un193", null), family("capitals", null, resolved = false)))
+        val now = listOf(family("un193", null), family("capitals", RarityTier.LEGENDARY))
+        assertTrue(AchievementsLogic.newHighUnlocks(before, now).isEmpty())
+    }
+}

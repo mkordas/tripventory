@@ -1,0 +1,83 @@
+package io.tripventory.compose.achievements
+
+import io.tripventory.compose.UiTextAchievements
+import io.tripventory.shared.api.AchievementFamilyDto
+import io.tripventory.shared.api.AchievementTierDto
+import io.tripventory.shared.domain.RarityTier
+
+/** Collection domains shown in the Rarity Vault. */
+internal enum class VaultDomain(val labelKey: String) {
+    COUNTRIES(UiTextAchievements.DOMAIN_COUNTRIES),
+    AIRPORTS(UiTextAchievements.DOMAIN_AIRPORTS),
+    LANDMARKS(UiTextAchievements.DOMAIN_LANDMARKS),
+    CAPITALS(UiTextAchievements.DOMAIN_CAPITALS),
+    AIRCRAFT(UiTextAchievements.DOMAIN_AIRCRAFT)
+}
+
+/** One trophy: a tier of one Achievement family. */
+internal data class Trophy(val family: AchievementFamilyDto, val tier: AchievementTierDto) {
+    val key: String get() = AchievementsLogic.unlockKey(family.familyId, tier.tier)
+}
+
+/** A Vault highlight: the best unlocked tier of a family, or a family holding the `VAULTED` mark. */
+internal data class VaultEntry(val family: AchievementFamilyDto, val tier: RarityTier, val vaulted: Boolean)
+
+/** Pure read-time derivations over `GET /api/v1/achievements`; nothing here is stored (`RV-01`). */
+internal object AchievementsLogic {
+    private const val VAULTED_FAMILY = "vaulted_time_traveller"
+    /** `Epic..Mythic` unlocks raise a toast and qualify for the Vault. */
+    private val HIGHLIGHT_FROM = RarityTier.EPIC
+
+    private val domainByFamily = mapOf(
+        "un193" to VaultDomain.COUNTRIES, "iso249" to VaultDomain.COUNTRIES, "extended_atlas" to VaultDomain.COUNTRIES,
+        "border_crosser" to VaultDomain.COUNTRIES, "polar_hemispheres" to VaultDomain.COUNTRIES,
+        "airport_rarity" to VaultDomain.AIRPORTS, "vaulted_time_traveller" to VaultDomain.AIRPORTS, "mega_hubs" to VaultDomain.AIRPORTS,
+        "extreme_approaches" to VaultDomain.AIRPORTS, "remote_islands" to VaultDomain.AIRPORTS,
+        "unesco" to VaultDomain.LANDMARKS, "world_icons" to VaultDomain.LANDMARKS, "islands_nature" to VaultDomain.LANDMARKS,
+        "high_altitude" to VaultDomain.LANDMARKS, "equatorial_belt" to VaultDomain.LANDMARKS,
+        "capitals" to VaultDomain.CAPITALS, "top_cities" to VaultDomain.CAPITALS,
+        "fleet_collector" to VaultDomain.AIRCRAFT
+    )
+
+    fun unlockKey(familyId: String, tier: RarityTier): String = "$familyId:${tier.name}"
+
+    /** Unknown families fall back to Landmarks so a new catalogue family still shows up. */
+    fun domainOf(familyId: String): VaultDomain = domainByFamily[familyId] ?: VaultDomain.LANDMARKS
+
+    /** Highlights per domain: families whose highest unlocked tier is `Epic` or better, plus any unlocked `VAULTED` family. Unresolved families are skipped (unknown, not zero). */
+    fun vault(families: List<AchievementFamilyDto>): Map<VaultDomain, List<VaultEntry>> =
+        families.filter { it.resolved }.mapNotNull { family ->
+            val best = family.tiers.filter { it.unlocked }.maxByOrNull { it.tier.ordinal }?.tier ?: return@mapNotNull null
+            val vaulted = family.familyId == VAULTED_FAMILY
+            if (vaulted || best >= HIGHLIGHT_FROM) VaultEntry(family, best, vaulted) else null
+        }.groupBy { domainOf(it.family.familyId) }
+            .mapValues { (_, entries) -> entries.sortedByDescending { it.tier.ordinal } }
+
+    /** Every tier of every resolved family, highest tier first; [filter] keeps one tier. */
+    fun cabinet(families: List<AchievementFamilyDto>, filter: RarityTier?): List<Trophy> =
+        families.filter { it.resolved }
+            .flatMap { family -> family.tiers.map { Trophy(family, it) } }
+            .filter { filter == null || it.tier.tier == filter }
+            .sortedWith(compareByDescending<Trophy> { it.tier.unlocked }.thenByDescending { it.tier.tier.ordinal })
+
+    fun untrackedCount(families: List<AchievementFamilyDto>): Int = families.count { !it.resolved }
+
+    private fun trackedKey(familyId: String) = "tracked:$familyId"
+
+    /** The baseline to remember: every unlocked tier plus a marker per tracked family, so a family that starts being tracked later is not announced retroactively. */
+    fun unlockedKeys(families: List<AchievementFamilyDto>): Set<String> =
+        families.filter { it.resolved }.flatMap { f ->
+            f.tiers.filter { it.unlocked }.map { unlockKey(f.familyId, it.tier) } + trackedKey(f.familyId)
+        }.toSet()
+
+    /**
+     * `Epic..Mythic` trophies unlocked since [seen]. A null [seen] (first ever load) announces nothing:
+     * it only seeds the baseline so existing history does not flood the user with toasts.
+     */
+    fun newHighUnlocks(seen: Set<String>?, families: List<AchievementFamilyDto>): List<Trophy> {
+        if (seen == null) return emptyList()
+        return families.filter { it.resolved && trackedKey(it.familyId) in seen }.flatMap { f -> f.tiers.map { Trophy(f, it) } }
+            .filter { it.tier.unlocked && it.tier.tier >= HIGHLIGHT_FROM && it.key !in seen }
+            .sortedByDescending { it.tier.tier.ordinal }
+    }
+}

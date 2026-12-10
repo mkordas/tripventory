@@ -1,0 +1,51 @@
+package io.tripventory.compose.achievements
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.UiTextAchievements
+import io.tripventory.compose.accent
+
+/** One tier of one Achievement family: title, tier badge, the threshold and whether it is unlocked. */
+@Composable
+internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
+    val strings = LocalUiStrings.current
+    val tier = trophy.tier
+    val accent = tier.tier.accent()
+    Card(
+        modifier = modifier.fillMaxWidth().alpha(if (tier.unlocked) 1f else 0.6f)
+            .testTag("trophy-${trophy.family.familyId}-${tier.tier.name.lowercase()}"),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, if (tier.unlocked) accent else MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            RarityBadge(tier.tier)
+            Column(Modifier.weight(1f)) {
+                Text(strings.text(trophy.family.titleKey), fontWeight = FontWeight.SemiBold)
+                Text(strings.text(UiTextAchievements.THRESHOLD, tier.threshold), style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                strings.text(if (tier.unlocked) UiTextAchievements.UNLOCKED else UiTextAchievements.LOCKED),
+                style = MaterialTheme.typography.labelMedium
+            )
+        }
+    }
+}
