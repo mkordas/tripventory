@@ -315,6 +315,7 @@ object WrappedDeckBuilder {
 
     private const val MOON_KM = 384_400.0
     private const val TOP = 5
+    private const val CHART_YEARS = 16
 
     private fun distance(flights: List<WrappedFlight>): WrappedSlide? {
         val measured = flights.filter { it.distanceKm != null }
@@ -352,15 +353,17 @@ object WrappedDeckBuilder {
     private fun byYear(flights: List<WrappedFlight>): WrappedSlide? {
         val perYear = flights.groupingBy { it.year }.eachCount()
         if (perYear.size < 2) return null
-        val busiest = perYear.entries.sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenBy { it.key }).first()
         val last = perYear.keys.max()
-        val years = (maxOf(perYear.keys.min(), last - 11)..last)
+        val years = (maxOf(perYear.keys.min(), last - (CHART_YEARS - 1))..last)
+        // The busiest year is picked among the charted years, so the figure and the chart never disagree.
+        val busiest = perYear.entries.filter { it.key in years }
+            .sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenBy { it.key }).first()
         return WrappedSlide(
             WrappedSlideKind.FLIGHTS_BY_YEAR,
             lines = listOf(
                 fig("wrapped.line.flights", WrappedValue.Count(flights.size.toLong())),
                 WrappedLine("wrapped.line.busiest_year", WrappedValue.Year(busiest.key), WrappedLineKind.DATE, notes = listOf(counted(busiest.value, "wrapped.note.flights"))),
-                fig("wrapped.line.years_flying", WrappedValue.Count((last - perYear.keys.min() + 1).toLong()))
+                fig("wrapped.line.years_flying", WrappedValue.Count((last - years.first + 1).toLong()))
             ),
             chart = years.map { WrappedBar(WrappedValue.Year(it), (perYear[it] ?: 0).toLong()) }
         )
@@ -411,7 +414,7 @@ object WrappedDeckBuilder {
         kind = WrappedSlideKind.WORLD_SET_MILESTONE,
         domain = WrappedDomain.SET,
         tier = set.tier,
-        subject = WrappedLine("wrapped.line.set_name", WrappedValue.TextKey(set.titleKey), WrappedLineKind.NAME),
+        subject = WrappedLine("wrapped.line.set_name", WrappedValue.TextKey("wrapped.set.${set.familyId}"), WrappedLineKind.NAME),
         lines = listOf(
             fig("wrapped.line.set_progress", WrappedValue.Progress(set.collected, set.total)),
             fig("wrapped.line.set_percent", WrappedValue.Percent((set.collected * 100) / set.total)),

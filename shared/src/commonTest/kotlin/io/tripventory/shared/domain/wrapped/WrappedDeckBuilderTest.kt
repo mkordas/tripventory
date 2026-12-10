@@ -101,7 +101,7 @@ class WrappedDeckBuilderTest {
         val m = WrappedDeckBuilder.build(input).filter { it.kind == WrappedSlideKind.WORLD_SET_MILESTONE }.single()
         assertEquals(WrappedValue.Progress(5, 10), m.lines.first().value)
         assertEquals(WrappedValue.Percent(50), m.line("wrapped.line.set_percent")!!.value)
-        assertEquals(WrappedValue.TextKey("t.unesco"), m.subject!!.value)
+        assertEquals(WrappedValue.TextKey("wrapped.set.unesco"), m.subject!!.value)
     }
 
     @Test fun collectorCardsOnlyForRareAndClosedAndNeverInAYearDeck() {

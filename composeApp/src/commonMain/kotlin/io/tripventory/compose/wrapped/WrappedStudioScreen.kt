@@ -5,8 +5,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +18,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -76,7 +73,6 @@ private fun wrappedFontFamily(): FontFamily = FontFamily(
  * Travel Wrapped studio (TV-270): pick the period and the 9:16 or 4:5 format, switch redactions on, browse the cards (buttons, or the
  * arrow keys) and save or share the current one as a PNG. Slides are rebuilt from [input] on every change and never stored.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
     val strings = LocalUiStrings.current
@@ -119,25 +115,28 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
         }
         Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
 
-        // Same chips and card as the Overview statistics filters.
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth().testTag("wrapped-controls")
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ControlChip(strings.text(UiTextWrapped.LIFETIME), year == null, "wrapped-period-lifetime") { year = null; go(0) }
-                    years.forEach { y -> ControlChip(strings.text(UiTextWrapped.YEAR, y), year == y, "wrapped-period-$y") { year = y; go(0) } }
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ControlChip(strings.text(UiTextWrapped.FORMAT_STORY), format == WrappedFormat.STORY_9_16, "wrapped-format-story") { format = WrappedFormat.STORY_9_16; message = null }
-                    ControlChip(strings.text(UiTextWrapped.FORMAT_PORTRAIT), format == WrappedFormat.PORTRAIT_4_5, "wrapped-format-portrait") { format = WrappedFormat.PORTRAIT_4_5; message = null }
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ControlChip(strings.text(UiTextWrapped.HIDE_DATES), redaction.hideDates, "wrapped-hide-dates") { redaction = redaction.copy(hideDates = !redaction.hideDates); message = null }
-                    ControlChip(strings.text(UiTextWrapped.HIDE_FLIGHT_NUMBERS), redaction.hideFlightNumbers, "wrapped-hide-flight-numbers") { redaction = redaction.copy(hideFlightNumbers = !redaction.hideFlightNumbers); message = null }
-                    ControlChip(strings.text(UiTextWrapped.FIGURES_ONLY), redaction.numbersOnly, "wrapped-figures-only") { redaction = redaction.copy(numbersOnly = !redaction.numbersOnly); message = null }
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val periods = listOf<Int?>(null) + years
+                PillSelector(
+                    periods.map { y -> Triple(if (y == null) strings.text(UiTextWrapped.LIFETIME) else strings.text(UiTextWrapped.YEAR, y), year == y, "wrapped-period-${y ?: "lifetime"}") },
+                    onSelect = { year = periods[it]; go(0) }, scrollable = true, modifier = Modifier.fillMaxWidth()
+                )
+                PillSelector(
+                    listOf(
+                        Triple(strings.text(UiTextWrapped.FORMAT_STORY), format == WrappedFormat.STORY_9_16, "wrapped-format-story"),
+                        Triple(strings.text(UiTextWrapped.FORMAT_PORTRAIT), format == WrappedFormat.PORTRAIT_4_5, "wrapped-format-portrait")
+                    ),
+                    onSelect = { format = if (it == 0) WrappedFormat.STORY_9_16 else WrappedFormat.PORTRAIT_4_5; message = null }
+                )
+                Column(Modifier.fillMaxWidth()) {
+                    SwitchRow(strings.text(UiTextWrapped.HIDE_DATES), redaction.hideDates, "wrapped-hide-dates") { redaction = redaction.copy(hideDates = it); message = null }
+                    SwitchRow(strings.text(UiTextWrapped.HIDE_FLIGHT_NUMBERS), redaction.hideFlightNumbers, "wrapped-hide-flight-numbers") { redaction = redaction.copy(hideFlightNumbers = it); message = null }
+                    SwitchRow(strings.text(UiTextWrapped.FIGURES_ONLY), redaction.numbersOnly, "wrapped-figures-only") { redaction = redaction.copy(numbersOnly = it); message = null }
                 }
             }
         }
@@ -190,9 +189,4 @@ private fun WrappedPreview(model: WrappedRenderModel, format: WrappedFormat, fon
             )
         }
     }
-}
-
-@Composable
-private fun ControlChip(label: String, selected: Boolean, tag: String, onClick: () -> Unit) {
-    FilterChip(selected = selected, onClick = onClick, label = { Text(label) }, modifier = Modifier.testTag(tag))
 }

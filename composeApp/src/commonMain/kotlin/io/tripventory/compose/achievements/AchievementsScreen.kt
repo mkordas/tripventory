@@ -32,6 +32,7 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.UiTextWrapped
+import io.tripventory.compose.wrapped.WrappedOpenBanner
 import io.tripventory.compose.wrapped.WrappedStudioScreen
 import io.tripventory.compose.wrapped.loadWrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedInput
@@ -100,15 +101,17 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
             dto == null -> Text(strings.text(UiTextAchievements.LOADING))
             else -> {
                 TpBanner(dto)
-                Button(
+                WrappedOpenBanner(
+                    title = strings.text(if (preparingWrapped) UiTextWrapped.LOADING else UiTextWrapped.OPEN),
+                    subtitle = strings.text(UiTextWrapped.INTRO), enabled = !preparingWrapped,
                     onClick = {
                         scope.launch {
                             preparingWrapped = true
                             try { wrapped = loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi) } finally { preparingWrapped = false }
                         }
                     },
-                    enabled = !preparingWrapped, modifier = Modifier.testTag("wrapped-open")
-                ) { Text(strings.text(if (preparingWrapped) UiTextWrapped.LOADING else UiTextWrapped.OPEN)) }
+                    modifier = Modifier.testTag("wrapped-open")
+                )
                 RarityVaultSection(AchievementsLogic.vault(dto.families))
                 TrophyCabinet(dto, filter) { filter = it }
             }

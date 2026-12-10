@@ -37,7 +37,7 @@ class WrappedRenderModelTest {
         assertEquals("50%", WrappedValue.Percent(50).format(en))
         assertEquals("12 flights", WrappedValue.Counted(12, "wrapped.note.flights").format(en))
         assertEquals("1,200 visits", WrappedValue.Counted(1200, "wrapped.note.visits").format(en))
-        assertEquals("UN member states", WrappedValue.TextKey("achievement.family.un193.title").format(en))
+        assertEquals("Countries", WrappedValue.TextKey("wrapped.set.un193").format(en))
     }
 
     @Test
@@ -53,7 +53,10 @@ class WrappedRenderModelTest {
             "wrapped.line.rarest_aircraft", "wrapped.line.top_airline", "wrapped.line.top_tail",
             "wrapped.line.set_progress", "wrapped.line.set_percent", "wrapped.line.set_left", "wrapped.line.visits", "wrapped.line.code",
             "wrapped.line.departures", "wrapped.line.arrivals", "wrapped.note.flights", "wrapped.note.visits", "wrapped.note.to_go", "wrapped.keys_hint", "wrapped.line.routes", "wrapped.line.moon_trips", "wrapped.line.avg_flight", "wrapped.line.active_months", "wrapped.line.busiest_year", "wrapped.line.years_flying", "wrapped.line.set_next", "wrapped.save", "wrapped.share", "wrapped.saved", "wrapped.save_failed"
-        ) + WrappedSlideKind.entries.map { it.titleKey() } + WrappedDomain.entries.map { it.labelKey() }
+        ) + listOf(
+            "un193", "iso249", "extended_atlas", "airport_rarity", "vaulted_time_traveller", "fleet_collector", "unesco", "capitals", "islands_nature",
+            "high_altitude", "polar_hemispheres", "border_crosser", "world_icons", "top_cities", "mega_hubs", "extreme_approaches", "remote_islands", "equatorial_belt"
+        ).map { "wrapped.set.$it" } + WrappedSlideKind.entries.map { it.titleKey() } + WrappedDomain.entries.map { it.labelKey() }
         UiLanguages.supported.forEach { lang ->
             val strings = UiStrings(lang)
             keys.forEach { assertFalse(strings.text(it) == it, "${lang.code} is missing $it") }
