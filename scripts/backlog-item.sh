@@ -3,8 +3,8 @@
 #   scripts/backlog-item.sh TV-210            print one item spec (~130 tokens)
 #   scripts/backlog-item.sh --list            all ids and titles
 #   scripts/backlog-item.sh --open            unimplemented items: "TV-xxx - title [STATUS]"
-#   scripts/backlog-item.sh --ready [model]   unblocked, unclaimed PLANNED items (model: sonnet|haiku)
-#   scripts/backlog-item.sh --next [model]    full spec of top ready item (prefers lane free of open PRs)
+#   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: standard|advanced)
+#   scripts/backlog-item.sh --next [tier]    full spec of top ready item (prefers lane free of open PRs)
 #   scripts/backlog-item.sh --wave            parallelizable batch across disjoint conflict lanes
 #   scripts/backlog-item.sh --claim TV-xxx [branch]
 #                                              CLAIM BEFORE CODING: branch off origin/main, commit status/TV-xxx.md
@@ -43,7 +43,7 @@ if [ "${1:-}" = "--claim" ]; then
     -F draft=true -f body="## What you can try
 Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented." --jq .html_url)"
   echo "$url"
-  echo "Claimed $tid on branch $branch (draft PR open). Now subscribe_pr_activity, implement, then mark ready."
+  echo "Claimed $tid on branch $branch (draft PR open). Continue with the shared next workflow."
   exit 0
 fi
 
@@ -90,7 +90,7 @@ for line in lines:
             "id": m.group(1),
             "title": m.group(2).strip(),
             "status": "NO STATUS",
-            "model": "",
+            "tier": "",
             "size": "",
             "depends": [],
             "touch": "",
@@ -110,10 +110,8 @@ for line in lines:
             cur["status"] = s
             for p in parts[1:]:
                 low = p.lower()
-                if "sonnet" in low:
-                    cur["model"] = "sonnet"
-                elif "haiku" in low or "flash" in low:
-                    cur["model"] = "haiku"
+                if low in ("standard", "advanced"):
+                    cur["tier"] = low
                 elif p in ("XS", "S", "M", "L"):
                     cur["size"] = p
                 elif low.startswith("depends:"):
@@ -181,18 +179,11 @@ claimed_ids = set(re.findall(r"\b(TV-\d+)\b", open_prs_text, flags=re.IGNORECASE
 claimed_ids = {c.upper() for c in claimed_ids}
 busy_lanes = {by_id[c]["lane"] for c in claimed_ids if c in by_id}
 
-def matches_model(it, filt):
-    if not filt:
-        return True
-    f = filt.lower()
-    if f in ("haiku", "flash", "haiku/flash"):
-        return it["model"] == "haiku"
-    if f == "sonnet":
-        return it["model"] == "sonnet"
-    sys.stderr.write(f"Unknown model filter '{filt}' (use sonnet or haiku)\n")
-    sys.exit(2)
-
-def ready_items(model_filter=""):
+def ready_items(tier=""):
+    tier = tier.lower()
+    if tier and tier not in ("standard", "advanced"):
+        sys.stderr.write(f"Unknown tier '{tier}' (use standard or advanced)\n")
+        sys.exit(2)
     out = []
     for it in items:
         if it["status"] != "PLANNED":
@@ -201,7 +192,7 @@ def ready_items(model_filter=""):
             continue
         if not all(is_implemented(d) for d in it["depends"]):
             continue
-        if not matches_model(it, model_filter):
+        if tier and it["tier"] != tier:
             continue
         out.append(it)
     return out
@@ -225,15 +216,15 @@ elif cmd == "--open":
         if not it["status"].startswith("IMPLEMENTED"):
             print(f"{it['id']} - {it['title']} [{it['status']}]")
 elif cmd == "--ready":
-    mf = args[1] if len(args) > 1 else ""
-    for it in ready_items(mf):
+    tier = args[1] if len(args) > 1 else ""
+    for it in ready_items(tier):
         busy = " (lane-busy)" if it["lane"] in busy_lanes else ""
-        print(f"{it['id']} - {it['title']} [{it['model'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}{busy}]")
+        print(f"{it['id']} - {it['title']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}{busy}]")
 elif cmd == "--next":
-    mf = args[1] if len(args) > 1 else ""
-    rdy = ready_items(mf)
+    tier = args[1] if len(args) > 1 else ""
+    rdy = ready_items(tier)
     if not rdy:
-        sys.stderr.write(f"No ready unclaimed tickets{f' for {mf}' if mf else ''}.\n")
+        sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
         sys.exit(1)
     # Prefer a ticket whose conflict lane is not currently busy in an open PR.
     pick = next((it for it in rdy if it["lane"] not in busy_lanes), rdy[0])
@@ -244,12 +235,12 @@ elif cmd == "--wave":
         if it["lane"] in used:
             continue
         used.add(it["lane"])
-        print(f"{it['id']} [{it['model'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}] - {it['title']}")
+        print(f"{it['id']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}] - {it['title']}")
 elif cmd.startswith("TV-"):
     it = by_id.get(cmd)
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [sonnet|haiku] | --next [sonnet|haiku] | --wave]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [standard|advanced] | --next [standard|advanced] | --wave]\n")
     sys.exit(2)
 PY
