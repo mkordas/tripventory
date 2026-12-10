@@ -903,8 +903,8 @@
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
-      "elevationMeters": "1500",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationMeters": null,
+      "elevationSemantics": null,
       "pointDecision": {
         "status": "EDITORIAL_SELECTION",
         "role": "REPRESENTATIVE_POINT",
@@ -4281,8 +4281,8 @@
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
-      "elevationMeters": "1500",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationMeters": null,
+      "elevationSemantics": null,
       "pointDecision": {
         "status": "EDITORIAL_SELECTION",
         "role": "REPRESENTATIVE_POINT",
@@ -5164,8 +5164,8 @@
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
-      "elevationMeters": "930",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationMeters": null,
+      "elevationSemantics": null,
       "pointDecision": {
         "status": "EDITORIAL_SELECTION",
         "role": "REPRESENTATIVE_POINT",
@@ -5840,8 +5840,8 @@
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
-      "elevationMeters": "3440",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationMeters": null,
+      "elevationSemantics": null,
       "pointDecision": {
         "status": "EDITORIAL_SELECTION",
         "role": "REPRESENTATIVE_POINT",
@@ -7166,8 +7166,8 @@
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
-      "elevationMeters": "1978",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationMeters": null,
+      "elevationSemantics": null,
       "pointDecision": {
         "status": "EDITORIAL_SELECTION",
         "role": "REPRESENTATIVE_POINT",
@@ -7374,8 +7374,8 @@
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
-      "elevationMeters": "2110",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationMeters": null,
+      "elevationSemantics": null,
       "pointDecision": {
         "status": "EDITORIAL_SELECTION",
         "role": "REPRESENTATIVE_POINT",
@@ -7505,8 +7505,8 @@
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
-      "elevationMeters": "3000",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationMeters": null,
+      "elevationSemantics": null,
       "pointDecision": {
         "status": "EDITORIAL_SELECTION",
         "role": "REPRESENTATIVE_POINT",
@@ -7765,8 +7765,8 @@
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
-      "elevationMeters": "2357",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationMeters": null,
+      "elevationSemantics": null,
       "pointDecision": {
         "status": "EDITORIAL_SELECTION",
         "role": "REPRESENTATIVE_POINT",
@@ -7791,8 +7791,8 @@
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
-      "elevationMeters": "1200",
-      "elevationSemantics": "UNREVIEWED",
+      "elevationMeters": null,
+      "elevationSemantics": null,
       "pointDecision": {
         "status": "EDITORIAL_SELECTION",
         "role": "REPRESENTATIVE_POINT",
