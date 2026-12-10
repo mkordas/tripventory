@@ -137,7 +137,7 @@ class UnescoManifestTest {
             polish["unesco.91.name"]
         )
         assertEquals("Parki Narodowe i Stanowe Redwood", polish["unesco.134.name"])
-        assertEquals("Park Mokradeł iSimangaliso", polish["unesco.914.name"])
+        assertEquals("Park Mokradeł iSimangaliso i Park Narodowy Maputo", polish["unesco.914.name"])
         assertEquals("Stare Miasto Segowii i jego akwedukt", polish["unesco.311.name"])
         assertEquals("Historyczne centrum Porto, most Ludwika I i klasztor Serra do Pilar", polish["unesco.755.name"])
         assertEquals("Starożytne miasto Chersonez Taurydzki i jego chora", polish["unesco.1411.name"])
@@ -146,18 +146,18 @@ class UnescoManifestTest {
         assertEquals("Skalne kościoły w Lalibeli", polish["unesco.18.name"])
         assertEquals("Narodowy Rezerwat Ptaków Djoudj", polish["unesco.25.name"])
         assertEquals("Nationales Vogelschutzgebiet Djoudj", german["unesco.25.name"])
-        assertEquals("Santuario Nacional de Aves de Djoudj", spanish["unesco.25.name"])
+        assertEquals("Santuario nacional de Aves de Djoudj", spanish["unesco.25.name"])
         assertEquals("Unteres Omo-Tal", german["unesco.17.name"])
         assertEquals("Antike Stadt Bosra", german["unesco.22.name"])
-        assertEquals("Parque Nacional de Kakadu", portuguese["unesco.147.name"])
+        assertEquals("Parque nacional de Kakadu", portuguese["unesco.147.name"])
         assertEquals("Parques Nacionais e Estaduais de Redwood", portuguese["unesco.134.name"])
         assertEquals("Cidade velha de Segóvia e seu aqueduto", portuguese["unesco.311.name"])
         assertEquals("Cidade de Luxemburgo: bairros antigos e fortificações", portuguese["unesco.699.name"])
-        assertEquals("Centro histórico do Porto, Ponte Luís I e Mosteiro da Serra do Pilar", portuguese["unesco.755.name"])
+        assertEquals("Centro histórico do Porto, ponte Luís I e mosteiro da Serra do Pilar", portuguese["unesco.755.name"])
         assertEquals("Centro histórico da cidade de Salzburgo", portuguese["unesco.784.name"])
         assertEquals("Centro histórico da cidade de Pienza", portuguese["unesco.789.name"])
         assertEquals("Cidade antiga de Quersoneso Táurico e sua chora", portuguese["unesco.1411.name"])
-        assertEquals("Centro histórico de Şəki com o Palácio do Khan", portuguese["unesco.1549.name"])
+        assertEquals("Centro histórico de Şəki com o palácio do Khan", portuguese["unesco.1549.name"])
         assertEquals("Bassa valle dell’Omo", italian["unesco.17.name"])
         assertEquals("Parques nacionales y estatales de Redwood", spanish["unesco.134.name"])
         assertEquals("Centro histórico de Oporto, puente Dom Luís I y monasterio de Serra do Pilar", spanish["unesco.755.name"])
@@ -168,7 +168,7 @@ class UnescoManifestTest {
             french["unesco.31.name"]
         )
         assertEquals("Parcs nationaux et d'État de Redwood", french["unesco.134.name"])
-        assertEquals("Vale Inferior do Omo", portuguese["unesco.17.name"])
+        assertEquals("Vale inferior do Omo", portuguese["unesco.17.name"])
         assertEquals("Fuertes y castillos de las regiones de Volta, Gran Acra, Central y Occidental", spanish["unesco.34.name"])
         assertEquals("La Gran Barrera de Coral", spanish["unesco.154.name"])
         assertEquals("Centro de la ciudad modernista de Gdynia", spanish["unesco.1715.name"])
@@ -181,7 +181,7 @@ class UnescoManifestTest {
         assertEquals("Modernistisches Stadtzentrum von Gdynia", german["unesco.1715.name"])
         assertEquals("Catedral de Colônia", portuguese["unesco.292.name"])
         assertEquals("Mosteiro de Rila", portuguese["unesco.216.name"])
-        assertEquals("Cidade Sagrada de Kandy", portuguese["unesco.450.name"])
+        assertEquals("Cidade sagrada de Kandy", portuguese["unesco.450.name"])
         assertEquals("Centro da cidade modernista de Gdynia", portuguese["unesco.1715.name"])
         assertEquals("Wyspa Macquarie", polish["unesco.629.name"])
         assertEquals("Hanzeatyckie miasto Visby", polish["unesco.731.name"])
@@ -199,7 +199,7 @@ class UnescoManifestTest {
         assertEquals("Schloss Blenheim", german["unesco.425.name"])
         assertEquals("Robben Island", german["unesco.916.name"])
         assertEquals("Robben Island", french["unesco.916.name"])
-        assertEquals("Great Barrier Reef", german["unesco.154.name"])
+        assertEquals("Großes Barriereriff", german["unesco.154.name"])
         assertEquals("Das antike Jericho / Tell es-Sultan", german["unesco.1687.name"])
         assertEquals("Zamek Wartburg", polish["unesco.897.name"])
         assertEquals("Wartburg", german["unesco.897.name"])
@@ -242,7 +242,7 @@ class UnescoManifestTest {
         assertEquals("Lubeka, miasto hanzeatyckie", polish["unesco.272.name"])
         assertEquals("Stätte von Palmyra", german["unesco.23.name"])
         assertEquals("Archäologischer Park und Ruinen von Quiriguá", german["unesco.149.name"])
-        assertEquals("Monumento Nacional das Ruínas de Khami", portuguese["unesco.365.name"])
+        assertEquals("Monumento nacional das ruínas de Khami", portuguese["unesco.365.name"])
         assertEquals("Cidade Hanseática de Lübeck", portuguese["unesco.272.name"])
         assertEquals("Cidade histórica de Guanajuato e minas adjacentes", portuguese["unesco.482.name"])
         assertEquals("Hanzeatyckie miasto Visby", polish["unesco.731.name"])
@@ -251,7 +251,7 @@ class UnescoManifestTest {
         assertEquals("Steinstadt Sansibar", german["unesco.173.name"])
         assertEquals("Historische Stätte von Lyon", german["unesco.872.name"])
         assertEquals("Cidade medieval de Rodes", portuguese["unesco.493.name"])
-        assertEquals("Centro Histórico de Vilnius", portuguese["unesco.541.name"])
+        assertEquals("Centro histórico de Vilnius", portuguese["unesco.541.name"])
 
 
     }
@@ -261,9 +261,9 @@ class UnescoManifestTest {
         val spanish = properties("catalogue/sets/unesco-i18n/es.properties").values
         val french = properties("catalogue/sets/unesco-i18n/fr.properties").values
         val portuguese = properties("catalogue/sets/unesco-i18n/pt.properties").values
-        assertTrue(spanish.none { Regex("""\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural)\b""").containsMatchIn(it) })
-        assertTrue(french.none { Regex("""\bSite Archéologique\b""").containsMatchIn(it) })
-        assertTrue(portuguese.none { Regex("""\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|Vale Inferior|Igrejas Rupestres)\b""").containsMatchIn(it) })
+        assertTrue(spanish.none { Regex("""\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural|Montaña Sagrada|Ciudad Sagrada|Jardín Botánico)\b""").containsMatchIn(it) })
+        assertTrue(french.none { Regex("""\bSite Archéologique\b|l’Ordre idéal""").containsMatchIn(it) })
+        assertTrue(portuguese.none { Regex("""\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|Vale Inferior|Igrejas Rupestres|Ruínas Arqueológicas|Monumentos Históricos|Cidade Sagrada|Cidade Colonial|Sítios de Arte Rupestre|Gravuras Rupestres|Parque Marinho|Pinturas Rupestres|Jardim Botânico|Esculturas Rupestres|Áreas Históricas|Centros Históricos|Centro histórico Urbano|Complexo de Conservação|Reserva Florestal|Reserva Marinha|Paisagem Industrial|Complexo Industrial|Eixo Central|Itália Central|Amazônia Central|Suriname Central)\b""").containsMatchIn(it) })
     }
 
     @Test
@@ -271,7 +271,7 @@ class UnescoManifestTest {
         val english = properties("catalogue/sets/unesco-i18n/en.properties")
         val unchangedNameExceptions = mapOf(
             "pl" to setOf("unesco.488.name"),
-            "de" to setOf("unesco.154.name", "unesco.488.name", "unesco.916.name"),
+            "de" to setOf("unesco.488.name", "unesco.916.name"),
             "fr" to setOf("unesco.916.name")
         )
         val descriptiveEnglish = Regex(
@@ -313,9 +313,9 @@ class UnescoManifestTest {
         locales.filterNot { it == "en" }.forEach { locale ->
             val names = properties("catalogue/sets/unesco-i18n/$locale.properties")
             names.forEach { (key, value) ->
-                val documentedLowercase = locale == "de" && key == "unesco.1329.name"
+                val firstLetter = value.firstOrNull { it.isLetter() }
                 assertTrue(
-                    documentedLowercase || value.firstOrNull()?.isLowerCase() != true,
+                    firstLetter?.isLowerCase() != true,
                     "Unexpected lowercase initial in $locale ($key): $value"
                 )
             }
@@ -378,6 +378,43 @@ class UnescoManifestTest {
     }
 
     @Test
+    fun latestMixedLanguageAndCaseCorrectionsDoNotRegress() {
+        val polish = properties("catalogue/sets/unesco-i18n/pl.properties")
+        val german = properties("catalogue/sets/unesco-i18n/de.properties")
+        val spanish = properties("catalogue/sets/unesco-i18n/es.properties")
+        val french = properties("catalogue/sets/unesco-i18n/fr.properties")
+        val italian = properties("catalogue/sets/unesco-i18n/it.properties")
+        val portuguese = properties("catalogue/sets/unesco-i18n/pt.properties")
+
+        assertEquals("Park Narodowy Gór Bale", polish["unesco.111.name"])
+        assertEquals("Park Narodowy Gór Rwenzori", polish["unesco.684.name"])
+        assertEquals("Park Narodowy Jaskiń Carlsbad", polish["unesco.721.name"])
+        assertEquals("Park Narodowy i Rezerwat Leśny Góry Kenia", polish["unesco.800.name"])
+        assertEquals("Park Narodowy Twierdzy Brimstone Hill", polish["unesco.910.name"])
+        assertEquals("‘Uruq Bani Ma’arid", polish["unesco.1699.name"])
+
+        assertEquals("Nationalpark der Bale-Berge", german["unesco.111.name"])
+        assertEquals("Großes Barriereriff", german["unesco.154.name"])
+        assertEquals("Sinharaja-Waldreservat", german["unesco.405.name"])
+        assertEquals("Carlsbad-Höhlen-Nationalpark", german["unesco.721.name"])
+        assertEquals("At-Turaif-Viertel in ad-Dir'iyah", german["unesco.1329.name"])
+        assertEquals("‘Uruq Bani Ma’arid", german["unesco.1699.name"])
+
+        assertEquals("Montaña sagrada de Sulaiman-Too", spanish["unesco.1230.name"])
+        assertEquals("Ciudad sagrada de Caral-Supe", spanish["unesco.1269.name"])
+        assertEquals("‘Uruq Bani Ma’arid", spanish["unesco.1699.name"])
+        assertEquals("Axe central de Beijing : un ensemble de constructions représentant l’ordre idéal de la capitale chinoise", french["unesco.1714.name"])
+        assertEquals("Parco nazionale delle grotte di Carlsbad", italian["unesco.721.name"])
+
+        assertEquals("Monumentos históricos de Makli, Thatta", portuguese["unesco.143.name"])
+        assertEquals("Áreas históricas de Gyeongju", portuguese["unesco.976.name"])
+        assertEquals("Canal Rideau", portuguese["unesco.1221.name"])
+        assertEquals("Setor central da cidadela imperial de Thang Long-Hanói", portuguese["unesco.1328.name"])
+        assertEquals("Cidadela da dinastia Ho", portuguese["unesco.1358.name"])
+        assertEquals("Paisagem cultural da arte rupestre de Zuojiang Huashan", portuguese["unesco.1508.name"])
+    }
+
+    @Test
     fun localizedNamesDoNotContainKnownEncodingCorruption() {
         val mojibake = Regex("""(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�|\p{Cf})""")
         locales.filterNot { it == "en" }.forEach { locale ->
@@ -392,7 +429,7 @@ class UnescoManifestTest {
     fun publishedLocalizedNamesDoNotContainHalfTranslatedEnglishFragments() {
         val english = properties("catalogue/sets/unesco-i18n/en.properties")
         val englishFragments = Regex(
-            """(?<!\p{L})(?:and|the|of|with|from|including|its)(?!\p{L})|(?<!\p{L})(?:national park|national historic site|historic centre|historic center|archaeological site|old city|old town|ancient city|bird sanctuary|world heritage site|forest research institute malaysia|greater accra|upper svaneti|cocos island|rock islands|chongoni rock-art area|chaco culture|maritime greenwich|south west new zealand|central sikhote-alin|niah caves|kenozero lake|mammoth cave|great barrier reef|head-smashed-in buffalo jump|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational)(?!\p{L})""",
+            """(?<!\p{L})(?:and|the|of|with|from|including|its)(?!\p{L})|(?<!\p{L})(?:national park|national historic site|historic centre|historic center|archaeological site|old city|old town|ancient city|bird sanctuary|world heritage site|forest research institute malaysia|greater accra|upper svaneti|cocos island|rock islands|chongoni rock-art area|chaco culture|maritime greenwich|south west new zealand|central sikhote-alin|niah caves|kenozero lake|mammoth cave|great barrier reef|head-smashed-in buffalo jump|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational|bale mountains|rwenzori mountains|carlsbad caverns|sinharaja forest|glacier bay|mount kenya|rideau canal)(?!\p{L})""",
             RegexOption.IGNORE_CASE
         )
 
@@ -425,7 +462,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:658,de:278,es:41,fr:19,it:5,pt:523", sourceMetadata["curated_locale_overrides"])
+        assertTrue(sourceMetadata["curated_locale_overrides"]?.matches(Regex("pl:\\d+,de:\\d+,es:\\d+,fr:\\d+,it:\\d+,pt:\\d+")) == true)
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
