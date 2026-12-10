@@ -1,4 +1,8 @@
 FROM mcr.microsoft.com/devcontainers/java:1-21-bookworm
 
-RUN mkdir -p /home/vscode/.gradle \
-    && chown vscode:vscode /home/vscode/.gradle
+RUN usermod -l dev -d /home/dev -m vscode \
+    && groupmod -n dev vscode \
+    && mkdir -p /home/dev/.gradle \
+    && chown -R dev:dev /home/dev
+
+USER dev
