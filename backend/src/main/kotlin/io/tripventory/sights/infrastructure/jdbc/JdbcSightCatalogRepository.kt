@@ -289,6 +289,15 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 catalogEntryId, collectionId, entityId, entry.slug, entry.rank, entry.categoryCode, entry.illustrationAssetKey
             )
 
+            // The natural-key upsert may retain an older persisted row ID from a previous catalogue version.
+            // Resolve the actual ID before writing text rows, whose foreign key references sight_catalog_entry.id.
+            val persistedCatalogEntryId = jdbc.queryForObject(
+                "SELECT id FROM sight_catalog_entry WHERE collection_id = ? AND geo_entity_id = ?",
+                UUID::class.java,
+                collectionId,
+                entityId
+            ) ?: error("Missing sight_catalog_entry after upsert for $collectionCode/${entry.slug}")
+
             jdbc.update(
                 """INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)
                    ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL""".trimIndent(),
@@ -296,7 +305,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
             )
 
             // The catalogue owns the complete localized text set for each catalog entry.
-            jdbc.update("DELETE FROM sight_catalog_entry_text WHERE catalog_entry_id = ?", catalogEntryId)
+            jdbc.update("DELETE FROM sight_catalog_entry_text WHERE catalog_entry_id = ?", persistedCatalogEntryId)
             entry.localizedDescriptions.forEach { (lang, description) ->
                 val countryLabel = entry.localizedCountryLabels[lang] ?: entry.localizedCountryLabels["en"] ?: ""
                 jdbc.update(
@@ -305,7 +314,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                        ON CONFLICT (catalog_entry_id, language_tag) DO UPDATE SET
                          country_label = EXCLUDED.country_label,
                          short_description = EXCLUDED.short_description""".trimIndent(),
-                    catalogEntryId, lang, countryLabel, description
+                    persistedCatalogEntryId, lang, countryLabel, description
                 )
             }
         }
