@@ -38,6 +38,7 @@ class QueryBudgetPerformanceTest {
     @Autowired private lateinit var collections: CollectionService
 
     private val userId = UUID.fromString("77777777-7777-4777-8777-777777777777")
+    private lateinit var seededCity: UUID
 
     @BeforeAll
     fun seed() {
@@ -46,7 +47,8 @@ class QueryBudgetPerformanceTest {
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         val airports = jdbc.queryForList("SELECT geo_entity_id FROM airport_detail ORDER BY current_iata_code LIMIT 2", UUID::class.java)
-        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' LIMIT 1", UUID::class.java)!!
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' ORDER BY id LIMIT 1", UUID::class.java)!!
+        seededCity = city
         jdbc.update(
             """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
                SELECT gen_random_uuid(), ?, 'FLIGHT', 'COMPLETED', t, t + interval '2 hours'
@@ -99,7 +101,7 @@ class QueryBudgetPerformanceTest {
 
     @Test
     fun `overview stats all time and year views stay under 50 ms p95`() {
-        overview.stats(userId, "UTC", null, "en")
+        overview.stats(userId, "UTC", null, "en"); overview.stats(userId, "UTC", 2003, "en"); overview.stats(userId, "UTC", null, "en", 2005)
         val allTime = (1..40).map { timeMillis { overview.stats(userId, "UTC", null, "en") } }
         val year = (1..40).map { timeMillis { overview.stats(userId, "UTC", 2003, "en") } }
         val era = (1..40).map { timeMillis { overview.stats(userId, "UTC", null, "en", 2005) } }
@@ -111,7 +113,8 @@ class QueryBudgetPerformanceTest {
     @Test
     fun `footprint projection stays under 50 ms p95`() {
         val result = footprint.footprint(userId)
-        assertTrue(result.territorialUnits.isNotEmpty() || result.countedCountries.isEmpty())
+        assertTrue(result.countedCountries.isNotEmpty(), "seeded history must produce a non-empty footprint")
+        footprint.nonFlightSources(userId)
         val samples = (1..40).map { timeMillis { footprint.footprint(userId) } }
         val sources = (1..40).map { timeMillis { footprint.nonFlightSources(userId) } }
         assertTrue(p95(samples) < 50.0, "footprint p95=${p95(samples)} ms")
@@ -120,9 +123,10 @@ class QueryBudgetPerformanceTest {
 
     @Test
     fun `sets list and members stay under 50 ms p95`() {
-        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' LIMIT 1", UUID::class.java)!!
         val created = collections.create(userId, "perf set", null)
-        collections.addMember(userId, created.id, city)
+        val cities = jdbc.queryForList("SELECT id FROM geo_entity WHERE entity_type = 'CITY' ORDER BY id LIMIT 500", UUID::class.java)
+        (cities + seededCity).filterNotNull().distinct().forEach { collections.addMember(userId, created.id, it) }
+        collections.list(userId); collections.members(userId, created.id, "en")
         val list = (1..40).map { timeMillis { collections.list(userId) } }
         val members = (1..40).map { timeMillis { collections.members(userId, created.id, "en") } }
         assertTrue(p95(list) < 50.0, "sets list p95=${p95(list)} ms")
