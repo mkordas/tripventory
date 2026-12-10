@@ -1469,6 +1469,24 @@ LOCALE_OVERRIDES["pt"].update({
     "900": "Cáucaso Ocidental",
 })
 
+
+# Last remaining descriptive titles surfaced by the broadened editorial audit.
+LOCALE_OVERRIDES["pl"].update({
+    "897": "Zamek Wartburg",
+})
+LOCALE_OVERRIDES["de"].update({
+    "738": "Jongmyo-Schrein",
+    "897": "Wartburg",
+    "1243": "Weinbauterrassen von Lavaux",
+})
+LOCALE_OVERRIDES["es"].update({
+    "1774": "Teatros de la Amazonía",
+})
+LOCALE_OVERRIDES["pt"].update({
+    "1243": "Terraços vinícolas de Lavaux",
+    "1591": "Getbol, planícies de maré coreanas",
+})
+
 GEOGRAPHIC_COUNTRY_OVERRIDES = {"148": ("PSE",)}
 
 
@@ -2029,7 +2047,7 @@ def main():
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
         "locale_quality_policy=reject half-translated legacy labels; preserve full official English when no reliable localized name exists",
-        "curated_locale_overrides=pl:624,de:252,es:9,fr:2,it:1,pt:477",
+        "curated_locale_overrides=pl:625,de:255,es:10,fr:2,it:1,pt:479",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
         f"official_record_count={source_count}",
