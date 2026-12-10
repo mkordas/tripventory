@@ -86,14 +86,42 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
      * Trips and visits (never flights, which the flight landing rule explains) behind each counted country, keyed by country id.
      * One entry per fact, so several stops of one trip in a country each count as a separate fact.
      */
-    fun nonFlightSources(userId: UUID, airportIds: Set<String>? = null): Map<String, List<CountrySource>> {
-        val facts = repository.loadNonFlightFacts(userId, airportIds)
+    fun nonFlightSources(userId: UUID): Map<String, List<CountrySource>> {
+        val facts = repository.loadNonFlightFacts(userId, airportIds = null)
         // Keep all the same graph roots so the ancestors available to these facts match the full projection.
         val nodes = nodes(userId, facts.stops, facts.visits, facts.touchedAirportIds)
         val result = FootprintPolicy.evaluate(emptyList(), facts.stops, facts.visits, nodes)
         return result.countedCountries.associateWith { id ->
             result.territorialUnits.getValue(id)
                 .distinctBy { it.sourceId }.map { CountrySource(it.kind, it.sourceId, it.occurredOn) }
+        }
+    }
+
+    /** Overview only needs which dates contributed. Resolve each distinct place and country-side selection once. */
+    fun nonFlightCountryDates(userId: UUID, airportIds: Set<String>): Map<String, List<LocalDate?>> {
+        val facts = repository.loadNonFlightFacts(userId, airportIds)
+        val datesBySource = mutableMapOf<String, List<Pair<String, LocalDate?>>>()
+        val stops = facts.stops.groupBy { it.entityId to it.selectedTerritorialUnitId }.values.mapIndexed { index, group ->
+            val representative = group.first().copy(id = "stop:$index")
+            datesBySource[representative.id] = group.map { it.id to it.occurredOn }
+            representative
+        }
+        val visits = facts.visits.groupBy { it.entityId to it.selectedTerritorialUnitId }.values.mapIndexed { index, group ->
+            val representative = group.first().copy(id = "visit:$index")
+            datesBySource[representative.id] = group.map { it.id to it.occurredOn }
+            representative
+        }
+        val nodes = nodes(userId, stops, visits, airportIds)
+        val result = FootprintPolicy.evaluate(emptyList(), stops, visits, nodes)
+        return result.countedCountries.associateWith { country ->
+            val seen = mutableSetOf<String>()
+            buildList {
+                result.territorialUnits.getValue(country).forEach { because ->
+                    datesBySource.getValue(because.sourceId).forEach { (factId, date) ->
+                        if (seen.add(factId)) add(date)
+                    }
+                }
+            }
         }
     }
 

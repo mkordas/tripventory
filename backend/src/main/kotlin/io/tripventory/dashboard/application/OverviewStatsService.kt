@@ -95,14 +95,14 @@ class OverviewStatsService(
             FlownFlight(flight.departure, flight.arrival, origin.id, destination.id,
                 origin.iata.trim().uppercase(), destination.iata.trim().uppercase(), km, flight.carrier)
         }
-        val sources = footprint.nonFlightSources(userId, flightOverview.footprintAirportIds)
+        val sources = footprint.nonFlightCountryDates(userId, flightOverview.footprintAirportIds)
         val years = mutableSetOf<Int>()
         val selected = flown.filter { flight ->
             val flightYear = flight.departure.atZone(zone).year
             years.add(flightYear)
             inPeriod(flightYear)
         }
-        sources.values.forEach { list -> list.forEach { it.occurredOn?.year?.let(years::add) } }
+        sources.values.forEach { list -> list.forEach { it?.year?.let(years::add) } }
 
         val included = progress.categoryProgress.filter { it.included }.map { it.code }.toSet()
         val counting = progress.countries.filter { it.counts(included) }
@@ -125,7 +125,7 @@ class OverviewStatsService(
             }
         }
         // Trips and visits count alongside flights; an undated trip or visit only counts for "all time".
-        val sourceVisits = sources.mapValues { (_, list) -> list.count { allTime || inPeriod(it.occurredOn?.year) } }
+        val sourceVisits = sources.mapValues { (_, list) -> list.count { allTime || inPeriod(it?.year) } }
             .mapKeys { UUID.fromString(it.key) }
         val visited = if (allTime) {
             counting.filter { it.visited || (sourceVisits[it.geoEntityId] ?: 0) > 0 }
@@ -135,7 +135,7 @@ class OverviewStatsService(
         val total = counting.distinctBy { it.geoEntityId }.size
         // In the Era view the last visit is the latest one up to the chosen year.
         if (through != null) sources.forEach { (id, list) ->
-            list.asSequence().mapNotNull { it.occurredOn }.filter { inPeriod(it.year) }.maxOrNull()?.let { date ->
+            list.asSequence().filterNotNull().filter { inPeriod(it.year) }.maxOrNull()?.let { date ->
                 lastInPeriod.merge(UUID.fromString(id), date.toString(), ::maxOf)
             }
         }

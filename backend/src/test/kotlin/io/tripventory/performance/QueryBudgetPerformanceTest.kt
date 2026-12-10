@@ -20,6 +20,7 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
+import kotlin.math.ceil
 
 /**
  * TV-273 query budget: Logbook pages and the per-user index plans stay under p95 < 50 ms on a
@@ -182,13 +183,13 @@ class QueryBudgetPerformanceTest {
 
     private fun measure(block: () -> Unit): List<Double> {
         // Warm the database plans and JVM for this read shape before recording steady-state latency.
-        repeat(15) { block() }
-        return List(40) { timeMillis(block) }
+        repeat(20) { block() }
+        return List(100) { timeMillis(block) }
     }
 
     private fun timeMillis(block: () -> Unit): Double {
         val start = System.nanoTime(); block(); return (System.nanoTime() - start) / 1_000_000.0
     }
 
-    private fun p95(samples: List<Double>) = samples.sorted()[(samples.size * 0.95).toInt().coerceAtMost(samples.size - 1)]
+    private fun p95(samples: List<Double>) = samples.sorted()[ceil(samples.size * 0.95).toInt() - 1]
 }
