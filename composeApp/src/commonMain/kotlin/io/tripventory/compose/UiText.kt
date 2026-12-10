@@ -133,6 +133,7 @@ object UiText {
     const val NAV_OVERVIEW = "nav.overview"
     const val NAV_FLIGHTS = "nav.flights"
     const val NAV_ROAD_TRIPS = "nav.road_trips"
+    const val NAV_EXPLORE = "nav.explore"
     const val NAV_PLACES = "nav.places"
     const val SETTINGS_TRANSIT_TITLE = "settings.transit_title"
     const val SETTINGS_TRANSIT_DESC = "settings.transit_desc"

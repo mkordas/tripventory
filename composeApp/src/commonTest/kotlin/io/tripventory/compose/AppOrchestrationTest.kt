@@ -43,7 +43,7 @@ class AppOrchestrationTest {
     @Test
     fun `only Overview loads on open`() {
         assertEquals(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS), loadsOnOpen(AppDestination.OVERVIEW))
-        listOf(AppDestination.FLIGHTS, AppDestination.ROAD_TRIPS, AppDestination.PLACES).forEach {
+        listOf(AppDestination.FLIGHTS, AppDestination.ROAD_TRIPS, AppDestination.EXPLORE).forEach {
             assertEquals(emptyList(), loadsOnOpen(it), it.name)
         }
     }
@@ -51,6 +51,8 @@ class AppOrchestrationTest {
     @Test
     fun `routes map to their destination and back`() {
         assertEquals(AppDestination.FLIGHTS, AppRoute.FlightDetail("f1").destination())
+        assertEquals(AppDestination.FLIGHTS, AppRoute.FlightImport.destination())
+        assertEquals(AppDestination.EXPLORE, AppRoute.Explore("visits").destination())
         AppDestination.entries.forEach { assertEquals(it, it.route().destination(), it.name) }
     }
 }

@@ -252,11 +252,15 @@ fun App(
     fun navigateTo(destination: AppDestination) = navigate(destination.route())
     LaunchedEffect(Unit) {
         // The address bar is the source of truth, so Back/Forward, a pasted link and a refresh all land on the same screen.
-        if (platformRouteHash().isBlank()) platformSetRouteHash(AppRoutes.toHash(route))
+        val initialHash = AppRoutes.toHash(route)
+        if (platformRouteHash() != initialHash) platformSetRouteHash(initialHash)
         while (true) {
             delay(250)
-            val current = AppRoutes.parse(platformRouteHash())
+            val raw = platformRouteHash()
+            val current = AppRoutes.parse(raw)
             if (current != route) route = current
+            val canonical = AppRoutes.toHash(current)
+            if (raw.isNotBlank() && raw != canonical) platformSetRouteHash(canonical)
         }
     }
     val airportCounters by produceState(emptyMap<String, AirportCounters>(), airportCatalogue, pendingMutations.size, state.savedFlights.size, route is AppRoute.FlightDetail) {
@@ -392,7 +396,7 @@ fun App(
                             dashboardState = dashboardState,
                             strings = strings,
                             onRetryDashboard = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
-                            onOpenPlaces = { navigateTo(AppDestination.PLACES) },
+                            onOpenPlaces = { navigateTo(AppDestination.EXPLORE) },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) }
                         )
                     }
@@ -414,7 +418,25 @@ fun App(
                         )
                     }
                 }
-                if (selectedDestination == AppDestination.FLIGHTS && route !is AppRoute.FlightDetail) {
+                if (route == AppRoute.FlightImport) {
+                    item {
+                        TextButton(
+                            onClick = { navigate(AppRoute.Flights) },
+                            modifier = Modifier.testTag("flight-import-back")
+                        ) { Text(strings.text(UiTextWorld.EXPLORE_BACK_TO_FLIGHTS)) }
+                    }
+                    item {
+                        io.tripventory.compose.imports.FlightImportHubScreen(
+                            api = activeTravelDataApi,
+                            accountNamespace = accountNamespace,
+                            flightApi = activeFlightApi,
+                            airports = airportsByIata,
+                            onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
+                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.FLIGHTS && route == AppRoute.Flights) {
                 item {
                     val numberMode = FlightNumberInput.isFlightNumber(state.originInput)
                     val showDestination = !numberMode && (state.originInput.isNotBlank() || state.selectedOrigin != null)
@@ -539,6 +561,12 @@ fun App(
                         FlightListItem(flight, airportsByIata, strings) { navigate(AppRoute.FlightDetail(flight.id)) }
                     }
                 }
+                item {
+                    OutlinedButton(
+                        onClick = { navigate(AppRoute.FlightImport) },
+                        modifier = Modifier.testTag("open-flight-import")
+                    ) { Text(strings.text(UiTextAviation.IMPORT_FLIGHTS)) }
+                }
                 item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                 item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations, activeAircraftTypeApi) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }) }
@@ -580,25 +608,24 @@ fun App(
                         ) { androidx.compose.material3.Text(strings.text(UiTextWorld.LOGBOOK_OPEN)) }
                     }
                 }
-                if (selectedDestination == AppDestination.PLACES) {
+                if (selectedDestination == AppDestination.EXPLORE) {
                     item {
-                        TravelDataPanel(
+                        io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
+                            airportCatalogue = airportCatalogue,
+                            readCache = readCache,
                             offlineOutbox = offlineOutbox,
                             accountNamespace = accountNamespace,
                             countryPrefsVersion = countryPrefsVersion,
                             onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                            flightApi = activeFlightApi,
-                            airports = airportsByIata,
-                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-                            section = (route as? AppRoute.Places)?.section,
-                            onSectionChanged = { navigate(AppRoute.Places(it)) }
+                            section = (route as? AppRoute.Explore)?.section,
+                            onSectionChanged = { navigate(AppRoute.Explore(it)) }
                         ) { controller.refreshPendingMutations() }
                     }
                 }
-                if (selectedDestination == AppDestination.PLACES) {
+                if (selectedDestination == AppDestination.EXPLORE) {
                     item {
                         Spacer(Modifier.height(8.dp))
                         Text(strings.text(UiText.SHARED_UI_NOTE), style = MaterialTheme.typography.labelSmall)

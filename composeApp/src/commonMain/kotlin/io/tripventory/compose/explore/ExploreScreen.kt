@@ -1,0 +1,466 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.CollectionsCard
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextAviation
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.VisitHistoryCard
+import io.tripventory.compose.WorldCountriesCard
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.compose.loadVisitedAirportIds
+import io.tripventory.compose.rarity.RarityFilterBar
+import io.tripventory.compose.rarity.toggled
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import io.tripventory.shared.offline.airports.AirportWorldSet
+import io.tripventory.shared.offline.airports.AirportWorldSets
+import kotlinx.coroutines.delay
+import kotlinx.serialization.builtins.ListSerializer
+
+internal enum class ExploreSection(val routeSegment: String?) {
+    DISCOVER(null),
+    COUNTRIES("countries"),
+    VISITS("visits"),
+    COLLECTIONS("collections");
+
+    companion object {
+        fun fromSegment(segment: String?): ExploreSection =
+            entries.firstOrNull { it.routeSegment == segment } ?: DISCOVER
+    }
+}
+
+@Composable
+internal fun ExploreScreen(
+    api: TravelDataApi,
+    airportCatalogue: AirportOfflineCatalogue,
+    readCache: OfflineReadCache,
+    offlineOutbox: OfflineOutbox,
+    accountNamespace: String = "local",
+    countryPrefsVersion: Int = 0,
+    onOpenRoadTrips: (() -> Unit)? = null,
+    onOpenFlights: (() -> Unit)? = null,
+    onOpenFlight: ((String) -> Unit)? = null,
+    /** Route segment (`countries`, `visits`, `collections`); null opens the Explore hub. */
+    section: String? = null,
+    onSectionChanged: ((String?) -> Unit)? = null,
+    refreshOfflineQueue: suspend () -> Unit
+) {
+    val strings = LocalUiStrings.current
+    val routedSection = ExploreSection.fromSegment(section)
+    var selectedSection by remember(accountNamespace) { mutableStateOf(routedSection) }
+    var openedSections by remember(accountNamespace) { mutableStateOf(setOf(ExploreSection.DISCOVER, routedSection)) }
+    LaunchedEffect(routedSection) {
+        if (selectedSection != routedSection) {
+            openedSections = openedSections + routedSection
+            selectedSection = routedSection
+        }
+    }
+
+    fun selectSection(target: ExploreSection) {
+        openedSections = openedSections + target
+        selectedSection = target
+        onSectionChanged?.invoke(target.routeSegment)
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ScrollableTabRow(
+            selectedTabIndex = selectedSection.ordinal,
+            containerColor = MaterialTheme.colorScheme.background,
+            edgePadding = 0.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            ExploreSection.entries.forEach { tab ->
+                Tab(
+                    selected = selectedSection == tab,
+                    onClick = { selectSection(tab) },
+                    modifier = Modifier.testTag("explore-tab-${tab.name.lowercase()}"),
+                    text = {
+                        Text(
+                            when (tab) {
+                                ExploreSection.DISCOVER -> strings.text(UiText.NAV_EXPLORE)
+                                ExploreSection.COUNTRIES -> strings.text(UiTextWorld.COUNTRY_LOG)
+                                ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
+                                ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
+                            },
+                            maxLines = 1
+                        )
+                    }
+                )
+            }
+        }
+
+        val sections = ExploreSection.entries.filter { it in openedSections }
+        // Keep opened tabs composed so drafts and in-flight work survive switching; place only the active tab.
+        Layout(content = {
+            sections.forEach { tab ->
+                key(accountNamespace, tab) {
+                    Box {
+                        when (tab) {
+                            ExploreSection.DISCOVER -> ExploreHubContent(
+                                api = api,
+                                airportCatalogue = airportCatalogue,
+                                readCache = readCache,
+                                offlineOutbox = offlineOutbox,
+                                accountNamespace = accountNamespace,
+                                countryPrefsVersion = countryPrefsVersion,
+                                active = tab == selectedSection,
+                                onOpenCountries = { selectSection(ExploreSection.COUNTRIES) },
+                                onOpenVisits = { selectSection(ExploreSection.VISITS) },
+                                onOpenFlights = onOpenFlights
+                            )
+                            ExploreSection.COUNTRIES -> WorldCountriesCard(
+                                api = api,
+                                offlineOutbox = offlineOutbox,
+                                accountNamespace = accountNamespace,
+                                countryPrefsVersion = countryPrefsVersion,
+                                onOpenRoadTrips = onOpenRoadTrips,
+                                onOpenFlights = onOpenFlights,
+                                onOpenFlight = onOpenFlight,
+                                active = tab == selectedSection
+                            ) { refreshOfflineQueue() }
+                            ExploreSection.VISITS -> VisitHistoryCard(
+                                api = api,
+                                offlineOutbox = offlineOutbox,
+                                accountNamespace = accountNamespace,
+                                active = tab == selectedSection,
+                                refreshOfflineQueue = refreshOfflineQueue
+                            )
+                            ExploreSection.COLLECTIONS -> CollectionsCard(
+                                api = api,
+                                accountNamespace = accountNamespace,
+                                active = tab == selectedSection
+                            )
+                        }
+                    }
+                }
+            }
+        }) { measurables, constraints ->
+            val placeable = measurables[sections.indexOf(selectedSection)].measure(constraints)
+            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        }
+    }
+}
+
+@Composable
+private fun ExploreHubContent(
+    api: TravelDataApi,
+    airportCatalogue: AirportOfflineCatalogue,
+    readCache: OfflineReadCache,
+    offlineOutbox: OfflineOutbox,
+    accountNamespace: String,
+    countryPrefsVersion: Int,
+    active: Boolean,
+    onOpenCountries: () -> Unit,
+    onOpenVisits: () -> Unit,
+    onOpenFlights: (() -> Unit)?
+) {
+    val strings = LocalUiStrings.current
+    var query by remember(accountNamespace) { mutableStateOf("") }
+    var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
+    var selectedRarities by remember(accountNamespace) { mutableStateOf<Set<RarityTier>>(emptySet()) }
+    var remotePlaces by remember(accountNamespace) { mutableStateOf(emptyList<PlaceDto>()) }
+    var searchingRemote by remember(accountNamespace) { mutableStateOf(false) }
+
+    var countryProgress by remember(accountNamespace) {
+        mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
+    }
+    var sights by remember(accountNamespace) {
+        mutableStateOf(
+            readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
+        )
+    }
+    var airports by remember(accountNamespace) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
+    var visitedAirportIds by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
+
+    LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active) {
+        if (!active) return@LaunchedEffect
+        val loadedAirports = runCatching { airportCatalogue.all() }.getOrDefault(emptyList())
+        airports = loadedAirports
+        visitedAirportIds = runCatching { loadVisitedAirportIds(loadedAirports, readCache, offlineOutbox) }.getOrDefault(emptySet())
+
+        cancellableRunCatching { api.countriesProgress() }.onSuccess { progress ->
+            countryProgress = progress
+            readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
+        }
+        cancellableRunCatching { api.listTopSights() }.onSuccess { list ->
+            val sorted = list.sortedBy(SightCatalogItemDto::rank)
+            sights = sorted
+            readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sorted)
+        }
+    }
+
+    LaunchedEffect(query, selectedCategory, api) {
+        val trimmed = query.trim()
+        if (trimmed.length < OmniSearchEngine.MIN_QUERY_LENGTH) {
+            remotePlaces = emptyList()
+            searchingRemote = false
+            return@LaunchedEffect
+        }
+        val remoteType = when (selectedCategory) {
+            OmniSearchCategory.ALL -> null
+            OmniSearchCategory.CITIES -> "CITY"
+            OmniSearchCategory.UNESCO_NATURE -> "ATTRACTION"
+            OmniSearchCategory.COUNTRIES -> "TERRITORIAL_UNIT"
+            OmniSearchCategory.AIRPORTS -> "AIRPORT"
+        }
+        searchingRemote = true
+        delay(250)
+        cancellableRunCatching { api.searchPlaces(trimmed, remoteType) }
+            .onSuccess { remotePlaces = it }
+            .onFailure { remotePlaces = emptyList() }
+        searchingRemote = false
+    }
+
+    val activeCountries = remember(countryProgress) {
+        val progress = countryProgress ?: return@remember emptyList()
+        val included = progress.categoryProgress.filter { it.included }.map { it.code }.toSet()
+        if (included.isEmpty()) progress.countries else progress.countries.filter { it.counts(included) }
+    }
+
+    val searchResults = remember(query, selectedCategory, selectedRarities, activeCountries, sights, airports, visitedAirportIds, remotePlaces) {
+        val local = OmniSearchEngine.searchLocal(query, activeCountries, sights, airports, visitedAirportIds)
+        val merged = OmniSearchEngine.mergeRemotePlaces(local, remotePlaces)
+        OmniSearchEngine.filterResults(merged, selectedCategory, selectedRarities)
+    }
+
+    val rarityTallies = remember(activeCountries, airports, visitedAirportIds, selectedCategory) {
+        OmniSearchEngine.computeRarityTallies(activeCountries, airports, visitedAirportIds, selectedCategory)
+    }
+
+    val rarityBrowseItems = remember(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds) {
+        OmniSearchEngine.browseByRarity(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds)
+    }
+
+    val airportSets = remember(airports, visitedAirportIds) {
+        AirportWorldSets.progress(airports, visitedAirportIds).filter { it.total > 0 }
+    }
+
+    fun handleResultClick(item: OmniSearchResult) {
+        when (item.category) {
+            OmniSearchCategory.COUNTRIES -> onOpenCountries()
+            OmniSearchCategory.CITIES, OmniSearchCategory.UNESCO_NATURE -> onOpenVisits()
+            OmniSearchCategory.AIRPORTS -> onOpenFlights?.invoke()
+            OmniSearchCategory.ALL -> Unit
+        }
+    }
+
+    val worldSetEntries = remember(countryProgress, activeCountries, sights, airportSets, strings) {
+        buildList<Pair<WorldSetSummary, (() -> Unit)?>> {
+            countryProgress?.let { progress ->
+                add(
+                    WorldSetSummary(
+                        id = "countries",
+                        title = strings.text(UiTextWorld.EXPLORE_SET_COUNTRIES_TITLE),
+                        subtitle = strings.text(UiTextWorld.EXPLORE_SET_COUNTRIES_SUBTITLE),
+                        collected = progress.visitedCount,
+                        total = activeCountries.size,
+                        category = CollectibleCategory.LANDMARK,
+                        actionLabel = strings.text(UiTextWorld.EXPLORE_OPEN_COUNTRIES)
+                    ) to onOpenCountries
+                )
+            }
+            if (sights.isNotEmpty()) {
+                val visitedSights = sights.count(SightCatalogItemDto::visited)
+                add(
+                    WorldSetSummary(
+                        id = "unesco-sights",
+                        title = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_TITLE),
+                        subtitle = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_SUBTITLE),
+                        collected = visitedSights,
+                        total = sights.size,
+                        category = CollectibleCategory.UNESCO,
+                        accentTier = RarityTier.EPIC,
+                        members = sights.map { sight ->
+                            WorldSetMemberPreview(
+                                label = "#${sight.rank} · ${sight.name}",
+                                detail = sight.countryName,
+                                visited = sight.visited
+                            )
+                        }
+                    ) to null
+                )
+            }
+            airportSets.forEach { setProgress ->
+                val (titleKey, tier) = when (setProgress.set) {
+                    AirportWorldSet.MEGA_HUBS -> UiTextAviation.SET_MEGA_HUBS to RarityTier.COMMON
+                    AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextAviation.SET_EXTREME to RarityTier.EPIC
+                    AirportWorldSet.POLAR_RUNWAYS -> UiTextAviation.SET_POLAR to RarityTier.LEGENDARY
+                    AirportWorldSet.VAULTED_LEGENDS -> UiTextAviation.SET_VAULTED to RarityTier.MYTHIC
+                }
+                val visitedIds = setProgress.visited.mapTo(HashSet()) { it.geoEntityId }
+                add(
+                    WorldSetSummary(
+                        id = "airports-${setProgress.set.name.lowercase()}",
+                        title = strings.text(titleKey),
+                        collected = setProgress.done,
+                        total = setProgress.total,
+                        category = CollectibleCategory.TRANSPORT_HUB,
+                        accentTier = tier,
+                        members = setProgress.members.map { airport ->
+                            WorldSetMemberPreview(
+                                label = "${airport.iataCode} · ${airport.name}",
+                                detail = listOfNotNull(airport.cityName, airport.countryName).joinToString(", ").ifBlank { null },
+                                visited = airport.geoEntityId in visitedIds
+                            )
+                        }
+                    ) to null
+                )
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("explore-hub"),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        OmniSearchBar(
+            query = query,
+            onQueryChange = { query = it },
+            selectedCategory = selectedCategory,
+            onCategorySelected = { selectedCategory = it },
+            results = searchResults,
+            searching = searchingRemote,
+            onResultClick = ::handleResultClick
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = strings.text(UiTextWorld.EXPLORE_RARITY_TITLE),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (selectedRarities.isNotEmpty()) {
+                    TextButton(
+                        onClick = { selectedRarities = emptySet() },
+                        modifier = Modifier.testTag("explore-rarity-clear")
+                    ) {
+                        Text(strings.text(UiTextWorld.EXPLORE_RARITY_CLEAR), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+            RarityFilterBar(
+                tallies = rarityTallies,
+                selected = selectedRarities,
+                onToggle = { tier -> selectedRarities = selectedRarities.toggled(tier) },
+                testTagPrefix = "explore-rarity-filter"
+            )
+            if (selectedRarities.isNotEmpty() && query.trim().length < OmniSearchEngine.MIN_QUERY_LENGTH) {
+                Text(
+                    text = strings.text(UiTextWorld.EXPLORE_RARITY_RESULTS, rarityBrowseItems.size),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp).testTag("explore-rarity-results-count")
+                )
+                if (rarityBrowseItems.isNotEmpty()) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            rarityBrowseItems.forEachIndexed { index, item ->
+                                if (index > 0) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                                        modifier = Modifier.padding(horizontal = 14.dp)
+                                    )
+                                }
+                                OmniSearchResultRow(item = item, onClick = { handleResultClick(item) })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = strings.text(UiTextWorld.EXPLORE_WORLD_SETS_TITLE),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val twoColumns = maxWidth >= 640.dp
+                if (twoColumns) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        worldSetEntries.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                WorldSetCard(
+                                    summary = pair[0].first,
+                                    onAction = pair[0].second,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (pair.size > 1) {
+                                    WorldSetCard(
+                                        summary = pair[1].first,
+                                        onAction = pair[1].second,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                } else {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        worldSetEntries.forEach { (summary, action) ->
+                            WorldSetCard(summary = summary, onAction = action)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

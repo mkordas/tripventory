@@ -76,13 +76,31 @@ class FlightPresentationTest {
 
     @Test
     fun `routes round trip and unknown paths open the overview`() {
-        listOf(AppRoute.Overview, AppRoute.Flights, AppRoute.RoadTrips, AppRoute.Places(), AppRoute.Places("visits"), AppRoute.Trash, AppRoute.FlightDetail("0a1b2c3d-4e5f"), AppRoute.RoadTripDetail("0a1b2c3d-4e5f"))
-            .forEach { assertEquals(it, AppRoutes.parse(AppRoutes.toHash(it))) }
+        listOf(
+            AppRoute.Overview,
+            AppRoute.Flights,
+            AppRoute.FlightImport,
+            AppRoute.RoadTrips,
+            AppRoute.Explore(),
+            AppRoute.Explore("countries"),
+            AppRoute.Explore("visits"),
+            AppRoute.Explore("collections"),
+            AppRoute.Trash,
+            AppRoute.FlightDetail("0a1b2c3d-4e5f"),
+            AppRoute.RoadTripDetail("0a1b2c3d-4e5f")
+        ).forEach { assertEquals(it, AppRoutes.parse(AppRoutes.toHash(it))) }
         assertEquals(AppRoute.Overview, AppRoutes.parse(""))
         assertEquals(AppRoute.Overview, AppRoutes.parse("#/nonsense"))
         assertEquals(AppRoute.Flights, AppRoutes.parse("#/flights/<script>"))
         assertEquals(AppRoute.Flights, AppRoutes.parse("#/flights/"))
         assertEquals(AppRoute.RoadTrips, AppRoutes.parse("#/trips/<script>"))
-        assertEquals(AppRoute.Places(), AppRoutes.parse("#/places/unknown"))
+        assertEquals(AppRoute.Explore(), AppRoutes.parse("#/explore/unknown"))
+        // Legacy #/places/... redirects
+        assertEquals(AppRoute.Explore(), AppRoutes.parse("#/places"))
+        assertEquals(AppRoute.Explore("countries"), AppRoutes.parse("#/places/countries"))
+        assertEquals(AppRoute.Explore("visits"), AppRoutes.parse("#/places/visits"))
+        assertEquals(AppRoute.Explore("collections"), AppRoutes.parse("#/places/collections"))
+        assertEquals(AppRoute.Explore(), AppRoutes.parse("#/places/unknown"))
+        assertEquals(AppRoute.FlightImport, AppRoutes.parse("#/places/import"))
     }
 }
