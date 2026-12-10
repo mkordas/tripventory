@@ -13,6 +13,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +37,19 @@ internal object UiTextOffline {
     const val HINT = "offline.drawer_hint"
     const val BLOCKED = "offline.drawer_blocked"
     const val FOOTPRINT_PENDING = "offline.footprint_pending"
+    const val EDIT_TITLE = "offline.edit_times_title"
+    const val EDIT_START = "offline.edit_times_start"
+    const val EDIT_END = "offline.edit_times_end"
+    const val EDIT_START_OFFSET = "offline.edit_times_start_offset"
+    const val EDIT_END_OFFSET = "offline.edit_times_end_offset"
+    const val EDIT_ZONE = "offline.edit_times_zone"
+    const val EDIT_SAVE = "offline.edit_times_save"
+    const val EDIT_CANCEL = "offline.edit_times_cancel"
+    const val EDIT_INVALID = "offline.edit_times_invalid"
+    const val FOOTPRINT_TITLE = "offline.footprint_title"
+    const val FOOTPRINT_COUNTRIES = "offline.footprint_countries"
+    const val FOOTPRINT_TP = "offline.footprint_tp"
+    const val FOOTPRINT_HELD = "offline.footprint_held"
 }
 
 /**
@@ -46,9 +63,19 @@ internal fun SyncConflictDrawer(
     queue: List<PendingMutation>,
     onChoice: (PendingMutation, ConflictChoice) -> Unit,
     onDismiss: () -> Unit,
+    /** Called with the reviewed payload from *Edit Times*; the caller resolves it through `OfflineOutbox.resolveConflict`. */
+    onSaveTimes: (PendingMutation, String) -> Unit = { _, _ -> },
 ) {
     val strings = LocalUiStrings.current
+    var editing by remember { mutableStateOf<PendingMutation?>(null) }
     val conflicts = queue.filter { it.state == MutationState.CONFLICT }
+    editing?.let { target ->
+        ConflictTimesEditor(
+            mutation = target,
+            onSave = { payload -> editing = null; onSaveTimes(target, payload) },
+            onCancel = { editing = null },
+        )
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("sync-conflict-drawer")) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
@@ -70,8 +97,9 @@ internal fun SyncConflictDrawer(
                                 ConflictChoice.DISCARD -> UiTextOffline.DISCARD
                             })
                             val tag = "sync-conflict-${choice.name.lowercase()}"
-                            if (choice == ConflictChoice.SAVE_DATE_ONLY) Button(onClick = { onChoice(mutation, choice) }, modifier = Modifier.testTag(tag)) { Text(label) }
-                            else OutlinedButton(onClick = { onChoice(mutation, choice) }, modifier = Modifier.testTag(tag)) { Text(label) }
+                            val act = { if (choice == ConflictChoice.EDIT_TIMES) editing = mutation else onChoice(mutation, choice) }
+                            if (choice == ConflictChoice.SAVE_DATE_ONLY) Button(onClick = act, modifier = Modifier.testTag(tag)) { Text(label) }
+                            else OutlinedButton(onClick = act, modifier = Modifier.testTag(tag)) { Text(label) }
                         }
                     }
                 }
