@@ -375,6 +375,18 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** Verify `p95 < 50 ms` (`EXPLAIN ANALYZE`) on 3,000-flight + 1,000-visit + 10M-alias PostGIS dataset across Overview, Footprint, Sets, and Logbook; standardize localized error envelopes + `X-Request-Id`.
 - **Verify:** `scripts/check.sh backend '*Performance*'`
 
+### TV-281 - Localized API error details and on-screen support code
+**PLANNED** · Sonnet · S · Depends: TV-273
+- **Touch:** `ApiExceptionHandler.kt` (resolve `detail` by `Accept-Language`, 7 locales), `composeApp/.../common/ErrorBanner.kt`.
+- **Spec:** Error banners show the localized message plus the `requestId` support code from the TV-273 error envelope ("Copy code"); no stack/internal text.
+- **Verify:** `scripts/check.sh backend '*ApiExceptionHandler*'`, `scripts/check.sh composeApp '*ErrorBanner*'`
+
+### TV-282 - Overview, Footprint and Sets query budget timings
+**PLANNED** · Sonnet · S · Depends: TV-273
+- **Touch:** `backend/src/test/.../performance/QueryBudgetPerformanceTest.kt`.
+- **Spec:** Extend the TV-273 `p95 < 50 ms` benchmark to the Overview, Footprint and Sets endpoints on the same dataset; add indexes if any exceed budget.
+- **Verify:** `scripts/check.sh backend '*Performance*'`
+
 ### TV-274 - Accessibility, contrast and 7-locale responsive audit
 **PLANNED** · Haiku/Flash · S · Depends: TV-234, TV-242
 - **Touch:** `composeApp/...`, `e2eTest/.../AccessibilityWebE2ETest.kt`.
