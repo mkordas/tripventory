@@ -20,8 +20,8 @@ data class LocalFootprintSources(
 )
 
 /** The offline Footprint/`TP` shown on Overview: the server-confirmed totals plus what pending edits would add (Tier B, read-time). */
-data class OfflineFootprintDelta(val newCountries: Int, val tpGain: Int, val pendingEdits: Int, val heldBackEdits: Int) {
-    val isEmpty: Boolean get() = newCountries == 0 && tpGain == 0 && pendingEdits == 0
+data class OfflineFootprintDelta(val newCountries: Int, val tpGain: Int?, val pendingEdits: Int, val heldBackEdits: Int) {
+    val isEmpty: Boolean get() = newCountries == 0 && (tpGain ?: 0) == 0 && pendingEdits == 0 && heldBackEdits == 0
 }
 
 /**
@@ -63,13 +63,20 @@ object LocalFootprintBaseBuilder {
         return LocalFootprintBase(trips = trips, visits = recorded + seeded, nodes = nodes, tiers = tiers)
     }
 
-    /** What the outbox adds to [base] (`delta`, never an absolute number, so missing offline facts cannot understate it). */
-    fun delta(base: LocalFootprintBase, outbox: List<PendingMutation>): OfflineFootprintDelta {
+    /** Mutation types the projection reads; other queued edits (flights, toggles, prefs) change no projected number. */
+    private val PROJECTED_TYPES = setOf("VISIT_CREATE", "VISIT_UPDATE", "ACTIVITY_SOFT_DELETE", "TRIP_HISTORICAL_UPSERT")
+
+    /**
+     * What the outbox adds to [base] (a delta, never an absolute number, so missing offline facts cannot understate it).
+     * [tpKnown] is false when a source cache was never filled: the `TP` gain is then unknown (Tier E), not zero.
+     */
+    fun delta(base: LocalFootprintBase, outbox: List<PendingMutation>, tpKnown: Boolean = true): OfflineFootprintDelta {
+        val relevant = outbox.filter { it.mutationType in PROJECTED_TYPES }
         val before = LocalFootprintProjection.project(base, emptyList())
-        val after = LocalFootprintProjection.project(base, outbox)
+        val after = LocalFootprintProjection.project(base, relevant)
         return OfflineFootprintDelta(
             newCountries = (after.footprint.countedCountries - before.footprint.countedCountries).size,
-            tpGain = after.tp.total - before.tp.total,
+            tpGain = if (tpKnown) after.tp.total - before.tp.total else null,
             pendingEdits = after.appliedPending,
             heldBackEdits = after.heldBack,
         )

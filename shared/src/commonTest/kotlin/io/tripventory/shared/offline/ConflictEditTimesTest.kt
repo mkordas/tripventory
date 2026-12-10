@@ -43,6 +43,8 @@ class ConflictEditTimesTest {
         assertNull(ConflictResolution.editedPayload(flight, d.copy(endLocal = "2026-05-01T08:00")))
         assertNull(ConflictResolution.editedPayload(flight, d.copy(startLocal = "2026-05-01 9am")))
         assertNull(ConflictResolution.editedPayload(flight, d.copy(startOffset = "CEST")))
+        // One offset alone cannot be ordered against the other.
+        assertNull(ConflictResolution.editedPayload(flight, d.copy(startOffset = "+02:00", endOffset = "", endLocal = "2026-05-01T08:00")))
         // Offsets decide the order across zones: 09:00+02:00 is before 08:30+00:00 only when later in UTC.
         assertNotNull(ConflictResolution.editedPayload(flight, d.copy(startLocal = "2026-05-01T09:00", startOffset = "+02:00", endLocal = "2026-05-01T08:30", endOffset = "+00:00")))
         assertNull(ConflictResolution.editedPayload(flight, d.copy(startLocal = "2026-05-01T09:00", startOffset = "+00:00", endLocal = "2026-05-01T08:30", endOffset = "+02:00")))
@@ -69,5 +71,12 @@ class ConflictEditTimesTest {
     fun `date-only flights and other mutations have no times to edit`() {
         assertNull(ConflictResolution.timesDraft(conflict("COLLECTION_MEMBER_TOGGLE", "{}")))
         assertNull(ConflictResolution.editedPayload(flight, ConflictResolution.timesDraft(trip)!!))
+    }
+
+    @Test
+    fun `an open-ended trip keeps its null end date`() {
+        val open = conflict("TRIP_HISTORICAL_UPSERT", """{"tripHistoricalUpsert":{"startsOn":"2026-05-01","startTime":"08:00","timeZoneId":"Europe/Zurich","cityStops":[]}}""")
+        val payload = assertNotNull(ConflictResolution.editedPayload(open, ConflictResolution.timesDraft(open)!!))
+        assertTrue("endsOn" !in payload)
     }
 }

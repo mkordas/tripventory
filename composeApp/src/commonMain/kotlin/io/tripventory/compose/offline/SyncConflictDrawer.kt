@@ -69,13 +69,6 @@ internal fun SyncConflictDrawer(
     val strings = LocalUiStrings.current
     var editing by remember { mutableStateOf<PendingMutation?>(null) }
     val conflicts = queue.filter { it.state == MutationState.CONFLICT }
-    editing?.let { target ->
-        ConflictTimesEditor(
-            mutation = target,
-            onSave = { payload -> editing = null; onSaveTimes(target, payload) },
-            onCancel = { editing = null },
-        )
-    }
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("sync-conflict-drawer")) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
@@ -105,5 +98,13 @@ internal fun SyncConflictDrawer(
                 }
             }
         }
+    }
+    // Composed after the sheet so its dialog layer sits above the sheet and its scrim.
+    editing?.let { target ->
+        ConflictTimesEditor(
+            mutation = target,
+            onSave = { payload -> editing = null; onSaveTimes(target, payload) },
+            onCancel = { editing = null },
+        )
     }
 }

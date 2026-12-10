@@ -76,11 +76,13 @@ object ConflictResolution {
                 val arr = runCatching { LocalDateTime.parse(draft.endLocal.trim()) }.getOrNull() ?: return null
                 val depOffset = offset(draft.startOffset) ?: return null
                 val arrOffset = offset(draft.endOffset) ?: return null
-                if (depOffset.value != null && arrOffset.value != null) {
-                    val d = dep.toInstantMs(depOffset.value)
-                    val a = arr.toInstantMs(arrOffset.value)
-                    if (a <= d) return null
-                } else if (arr <= dep && depOffset.value == null && arrOffset.value == null) return null
+                val depZone = depOffset.value
+                val arrZone = arrOffset.value
+                // Both offsets or neither: one alone cannot be ordered against the other.
+                if ((depZone == null) != (arrZone == null)) return null
+                if (depZone != null && arrZone != null) {
+                    if (arr.toInstantMs(arrZone) <= dep.toInstantMs(depZone)) return null
+                } else if (arr <= dep) return null
                 val edited = flight.copy(
                     departure = ManualFlightMomentDto(dep.toString(), depOffset.value?.toString()),
                     arrival = ManualFlightMomentDto(arr.toString(), arrOffset.value?.toString())
@@ -96,7 +98,8 @@ object ConflictResolution {
                 val zone = draft.zoneId.trim().takeIf(String::isNotEmpty)
                 if ((startTime != null || endTime != null) && (zone == null || runCatching { TimeZone.of(zone) }.isFailure)) return null
                 val edited = base.copy(
-                    startsOn = startDate.toString(), endsOn = endDate.toString(),
+                    startsOn = startDate.toString(),
+                    endsOn = if (base.endsOn == null && endDate == startDate) null else endDate.toString(),
                     startTime = startTime?.toString(), endTime = endTime?.toString(), timeZoneId = zone.takeIf { startTime != null || endTime != null }
                 )
                 json.encodeToString(JsonObject.serializer(), JsonObject(root + (tripPayload to json.encodeToJsonElement(TripHistoricalUpsertPayload.serializer(), edited))))
@@ -122,11 +125,7 @@ object ConflictResolution {
         return date to time
     }
 
-    private fun hasTimes(mutation: PendingMutation): Boolean = when (mutation.mutationType) {
-        "FLIGHT_MANUAL_CREATE" -> manualFlight(mutation)?.timePrecision != "DATE_ONLY"
-        "TRIP_HISTORICAL_UPSERT" -> trip(mutation)?.let { it.startTime != null || it.endTime != null } == true
-        else -> false
-    }
+    private fun hasTimes(mutation: PendingMutation): Boolean = timesDraft(mutation) != null
 
     /** The payload that keeps the dates and drops the times, or null when the mutation has no time to drop. */
     fun dateOnlyPayload(mutation: PendingMutation): String? = when (mutation.mutationType) {

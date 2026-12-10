@@ -47,15 +47,19 @@ internal fun OfflineFootprintHost(
         val pending = outbox.pending()
         if (stats == null || pending.isEmpty()) { delta = null; return@LaunchedEffect }
         val places = runCatching { placeCatalogue?.all().orEmpty() }.getOrDefault(emptyList())
-        val visits = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()))
-            ?: readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())).orEmpty().map {
+        val cachedVisits = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()))
+            ?: readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer()))?.map {
                 VisitTimelineEntryDto("visit:${it.id}", "VISIT", it.activityId, it.geoEntityId, it.placeName, it.startsOn, it.endsOn, it.precision, it.source, "USER_RECORDED")
             }
-        val trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
+        val cachedTrips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()))
+        // A cache that was never filled is unknown, not empty: the TP gain is then withheld instead of guessed (Tier E).
+        val tpKnown = cachedVisits != null && cachedTrips != null && places.isNotEmpty()
+        val visits = cachedVisits.orEmpty()
+        val trips = cachedTrips.orEmpty()
         val base = LocalFootprintBaseBuilder.build(
             LocalFootprintSources(places, visits, trips, stats.countries.mapNotNull { it.geoEntityId })
         )
-        delta = LocalFootprintBaseBuilder.delta(base, pending)
+        delta = LocalFootprintBaseBuilder.delta(base, pending, tpKnown)
     }
     delta?.takeUnless { it.isEmpty }?.let { OfflineFootprintCard(it) }
 }
@@ -67,7 +71,7 @@ internal fun OfflineFootprintCard(delta: OfflineFootprintDelta, modifier: Modifi
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(strings.text(UiTextOffline.FOOTPRINT_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             if (delta.newCountries > 0) Text(strings.text(UiTextOffline.FOOTPRINT_COUNTRIES, delta.newCountries), modifier = Modifier.testTag("offline-footprint-countries"))
-            if (delta.tpGain > 0) Text(strings.text(UiTextOffline.FOOTPRINT_TP, delta.tpGain), modifier = Modifier.testTag("offline-footprint-tp"))
+            if ((delta.tpGain ?: 0) > 0) Text(strings.text(UiTextOffline.FOOTPRINT_TP, delta.tpGain ?: 0), modifier = Modifier.testTag("offline-footprint-tp"))
             if (delta.pendingEdits > 0) Text(strings.text(UiTextOffline.FOOTPRINT_PENDING, delta.pendingEdits), style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("offline-footprint-pending"))
             if (delta.heldBackEdits > 0) Text(strings.text(UiTextOffline.FOOTPRINT_HELD, delta.heldBackEdits), style = MaterialTheme.typography.labelSmall)
         }

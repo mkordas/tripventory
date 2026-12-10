@@ -26,7 +26,7 @@ class LocalFootprintBaseBuilderTest {
         val base = LocalFootprintBaseBuilder.build(LocalFootprintSources(places = places, serverCountryIds = listOf("fr")))
         val delta = LocalFootprintBaseBuilder.delta(base, listOf(pendingVisit("colosseum")))
         assertEquals(1, delta.newCountries)
-        assertTrue(delta.tpGain > 0)
+        assertTrue((delta.tpGain ?: 0) > 0)
         assertEquals(1, delta.pendingEdits)
     }
 
@@ -53,5 +53,28 @@ class LocalFootprintBaseBuilderTest {
     fun `an empty outbox gives an empty delta`() {
         val base = LocalFootprintBaseBuilder.build(LocalFootprintSources(places = places))
         assertTrue(LocalFootprintBaseBuilder.delta(base, emptyList()).isEmpty)
+    }
+
+    @Test
+    fun `an unknown cache withholds the tp gain and unprojected edits are not counted`() {
+        val base = LocalFootprintBaseBuilder.build(LocalFootprintSources(places = places, serverCountryIds = listOf("fr")))
+        val toggle = PendingMutation("123e4567-e89b-42d3-a456-426614174009", "COLLECTION_MEMBER_TOGGLE", """{"collectionMember":{"collectionId":"c","geoEntityId":"x","member":true}}""", null, 2L)
+        assertEquals(null, LocalFootprintBaseBuilder.delta(base, listOf(pendingVisit("colosseum")), tpKnown = false).tpGain)
+        assertTrue(LocalFootprintBaseBuilder.delta(base, listOf(toggle)).isEmpty)
+    }
+
+    @Test
+    fun `a conflicted edit alone still shows as held back`() {
+        val base = LocalFootprintBaseBuilder.build(LocalFootprintSources(places = places))
+        val d = LocalFootprintBaseBuilder.delta(base, listOf(pendingVisit("colosseum").copy(state = MutationState.CONFLICT)))
+        assertEquals(1, d.heldBackEdits)
+        assertTrue(!d.isEmpty)
+    }
+
+    @Test
+    fun `an entity with two candidate parents never adds a guessed country`() {
+        val twoParents = places + PlaceSnapshotEntryDto("border", "ATTRACTION", "Border sight", parentCountryIds = listOf("fr", "it"))
+        val base = LocalFootprintBaseBuilder.build(LocalFootprintSources(places = twoParents))
+        assertEquals(0, LocalFootprintBaseBuilder.delta(base, listOf(pendingVisit("border"))).newCountries)
     }
 }
