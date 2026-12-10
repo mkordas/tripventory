@@ -32,13 +32,23 @@ ENGLISH_FRAGMENTS = re.compile(
 )
 ENCODING_CORRUPTION = re.compile(r"(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�|\u00ad)")
 CAPITALIZATION_PATTERNS = {
-    "es": re.compile(r"\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural)\b"),
-    "fr": re.compile(r"\bSite Archéologique\b"),
-    "pt": re.compile(r"\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|Vale Inferior|Igrejas Rupestres)\b"),
+    "es": re.compile(
+        r"\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural|"
+        r"Montaña Sagrada|Ciudad Sagrada|Jardín Botánico)\b"
+    ),
+    "fr": re.compile(r"\bSite Archéologique\b|l’Ordre idéal"),
+    "pt": re.compile(
+        r"\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|"
+        r"Vale Inferior|Igrejas Rupestres|Ruínas Arqueológicas|Monumentos Históricos|Cidade Sagrada|"
+        r"Cidade Colonial|Sítios de Arte Rupestre|Gravuras Rupestres|Parque Marinho|Pinturas Rupestres|"
+        r"Jardim Botânico|Esculturas Rupestres|Áreas Históricas|Centros Históricos|Centro histórico Urbano|"
+        r"Complexo de Conservação|Reserva Florestal|Reserva Marinha|Paisagem Industrial|Complexo Industrial|"
+        r"Eixo Central|Itália Central|Amazônia Central|Suriname Central)\b"
+    ),
 }
 # The unchanged proper name is valid in both German and French.
-UNCHANGED_TITLE_EXEMPTIONS = {"pl": {"488"}, "de": {"154", "488", "916"}, "fr": {"916"}}
-LOWERCASE_INITIAL_EXEMPTIONS = {"de": {"1329"}}
+UNCHANGED_TITLE_EXEMPTIONS = {"pl": {"488"}, "de": {"488", "916"}, "fr": {"916"}}
+LOWERCASE_INITIAL_EXEMPTIONS = {}
 
 
 def read_properties(path):
@@ -105,7 +115,7 @@ def main():
                 elif CAPITALIZATION_PATTERNS.get(locale) and CAPITALIZATION_PATTERNS[locale].search(localized):
                     capitalization += 1
                     status = "capitalization-review"
-                elif locale != "en" and localized[:1].islower() and site_id not in LOWERCASE_INITIAL_EXEMPTIONS.get(locale, set()):
+                elif locale != "en" and next((char for char in localized if char.isalpha()), "").islower() and site_id not in LOWERCASE_INITIAL_EXEMPTIONS.get(locale, set()):
                     lowercase_initial += 1
                     status = "lowercase-initial-review"
                 else:
