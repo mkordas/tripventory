@@ -12,6 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
+import io.tripventory.testing.SharedPostgisContainer
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
 
@@ -90,15 +93,21 @@ class QueryBudgetPerformanceTest {
 
     @Test
     fun `per user lookups use the V273 covering indexes`() {
-        jdbc.execute("SET enable_seqscan = off")
-        try {
-            val visitPlan = plan("SELECT geo_entity_id, starts_on FROM visit_episode WHERE user_id = '$userId'")
-            val flightPlan = plan("SELECT origin_airport_id FROM flight_activity WHERE user_id = '$userId'")
-            assertTrue(visitPlan.contains("ix_visit_"), visitPlan)
-            assertTrue(flightPlan.contains("ix_flight_"), flightPlan)
-        } finally {
-            jdbc.execute("RESET enable_seqscan")
-        }
+        // One connection for SET + EXPLAIN so the planner setting applies to the plans we read.
+        val (visitPlan, flightPlan) = jdbc.execute { c: java.sql.Connection ->
+            fun explain(sql: String) = c.createStatement().use { st ->
+                st.executeQuery("EXPLAIN $sql").use { rs -> generateSequence { if (rs.next()) rs.getString(1) else null }.joinToString("\n") }
+            }
+            c.createStatement().use { it.execute("SET enable_seqscan = off") }
+            try {
+                explain("SELECT geo_entity_id, starts_on FROM visit_episode WHERE user_id = '$userId'") to
+                    explain("SELECT origin_airport_id FROM flight_activity WHERE user_id = '$userId'")
+            } finally {
+                c.createStatement().use { it.execute("RESET enable_seqscan") }
+            }
+        }!!
+        assertTrue(visitPlan.contains("ix_visit_"), visitPlan)
+        assertTrue(flightPlan.contains("ix_flight_"), flightPlan)
     }
 
     @AfterAll
@@ -110,6 +119,16 @@ class QueryBudgetPerformanceTest {
     }
 
     private fun plan(sql: String) = jdbc.queryForList("EXPLAIN (ANALYZE, FORMAT TEXT) $sql", String::class.java).joinToString("\n")
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun databaseProperties(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_perf_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
 
     private fun timeMillis(block: () -> Unit): Double {
         val start = System.nanoTime(); block(); return (System.nanoTime() - start) / 1_000_000.0
