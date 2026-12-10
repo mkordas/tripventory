@@ -24,7 +24,11 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertTrue(story.suggestedFilename().endsWith("1080x1920.png"), story.suggestedFilename())
         assertTrue(Files.size(story.path()) > 5_000, "the png has content")
 
+        page.getByText("Saved tripventory-wrapped", Page.GetByTextOptions().setExact(false)).waitFor()
         page.getByText("Portrait 4:5", Page.GetByTextOptions().setExact(true)).clickCompose()
+        // Changing the format clears the "Saved ..." line: proof the chip registered and the layout settled before the next click.
+        page.getByText("Saved tripventory-wrapped", Page.GetByTextOptions().setExact(false))
+            .waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val portrait = page.waitForDownload { page.getByText("Save image", Page.GetByTextOptions().setExact(true)).clickCompose() }
         assertTrue(portrait.suggestedFilename().endsWith("1080x1350.png"), portrait.suggestedFilename())
 
