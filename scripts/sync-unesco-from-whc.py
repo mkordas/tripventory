@@ -1844,6 +1844,52 @@ def normalize_api_record(record):
     }
 
 
+
+# Corrections from the deeper all-locale editorial audit (2026-12-10).
+# Keep these final overrides after legacy and incremental batches so regeneration
+# cannot restore English connectors, non-localized exonyms, or title-case drift.
+LOCALE_OVERRIDES["pl"].update({
+    "79": "Pafos",
+    "278": "Babilon",
+    "299": "Tyr",
+    "928": "Obszar ochrony Guanacaste",
+    "1018": "Efez",
+    "1255": "Twyfelfontein lub /Ui-//aes",
+    "1528": "Talajocka Minorka",
+})
+LOCALE_OVERRIDES["de"].update({
+    "1018": "Ephesos",
+    "1255": "Twyfelfontein oder /Ui-//aes",
+})
+LOCALE_OVERRIDES["it"].update({
+    "1255": "Twyfelfontein o /Ui-//aes",
+})
+LOCALE_OVERRIDES["pt"].update({
+    "32": "Minas reais de sal de Wieliczka e Bochnia",
+    "79": "Pafos",
+    "134": "Parques nacionais e estaduais de Redwood",
+    "203": "Das grandes salinas de Salins-les-Bains às salinas reais de Arc-et-Senans: produção de sal em tachos abertos",
+    "278": "Babilônia",
+    "299": "Tiro",
+    "323": "Palácios reais de Abomei",
+    "439": "Palácios imperiais das dinastias Ming e Qing em Pequim e Shenyang",
+    "665": "Mosteiro real de Santa Maria de Guadalupe",
+    "724": "Monumentos medievais do Kosovo",
+    "951": "Parques nacionais de Phong Nha-Ke Bang e Hin Nam No",
+    "1004": "Túmulos imperiais das dinastias Ming e Qing",
+    "1018": "Éfeso",
+    "1084": "Reais jardins botânicos de Kew",
+    "1131": "Edifício real de exposições e jardins Carlton",
+    "1142": "Locais sagrados e rotas de peregrinação nos Montes Kii",
+    "1203": "Planaltos centrais do Sri Lanka",
+    "1255": "Twyfelfontein ou /Ui-//aes",
+    "1319": "Túmulos reais da dinastia Joseon",
+    "1528": "Menorca talayótica",
+    "1578": "Paisagem cultural de Risco Caído e das montanhas sagradas de Gran Canaria",
+    "1683": "Planetário de Eisinga em Franeker",
+    "1713": "Corte real de Tiébélé",
+})
+
 def normalize_locale_capitalization(locale, value, site_id):
     """Apply sentence-style capitalization and reviewed per-record case corrections."""
     replacements = {
