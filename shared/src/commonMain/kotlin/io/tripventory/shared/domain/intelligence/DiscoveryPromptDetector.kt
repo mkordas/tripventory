@@ -66,11 +66,24 @@ data class DiscoveryPrompt(
  */
 object DiscoveryPromptDetector {
     const val DEFAULT_TRANSIT_THRESHOLD_MINUTES = 360
+    /** Connections from this length (or the user's lower threshold) up to [BORDERLINE_UPPER_MINUTES] are worth asking about. */
+    const val BORDERLINE_LOWER_MINUTES = 240
     const val BORDERLINE_UPPER_MINUTES = 720
     const val OPEN_JAW_MAX_GAP_DAYS = 30L
     const val OPEN_JAW_MAX_DISTANCE_KM = 1_500.0
-    const val WONDER_RADIUS_KM = 80.0
+    const val WONDER_RADIUS_KM = 100.0
+
+    /** Without clock times only a stay of at least this many calendar days is long enough for a day trip. */
     const val MULTI_DAY_STAY_DAYS = 2L
+
+    // Realistic day-trip budget: time to leave the airport, to get back, to travel by car, and to actually be there.
+    const val POST_LANDING_BUFFER_MINUTES = 60
+    const val PRE_DEPARTURE_BUFFER_MINUTES = 120
+    const val MIN_TIME_ON_SITE_MINUTES = 60
+    const val CAR_SPEED_KMH = 70.0
+
+    /** Roads are longer than the straight line between two points. */
+    const val ROAD_DETOUR_FACTOR = 1.3
     const val MAX_WONDERS_PER_STAY = 3
     private const val MILLIS_PER_DAY = 86_400_000L
 
@@ -127,7 +140,7 @@ object DiscoveryPromptDetector {
         val departure = departing.departureAtMillis
         if (arrival != null && departure != null) {
             val stayMinutes = (departure - arrival) / 60_000L
-            if (stayMinutes < threshold || stayMinutes >= BORDERLINE_UPPER_MINUTES) return null
+            if (stayMinutes < minOf(threshold, BORDERLINE_LOWER_MINUTES) || stayMinutes >= BORDERLINE_UPPER_MINUTES) return null
             return DiscoveryPrompt(
                 key = key(DiscoveryPromptKind.BORDERLINE_LAYOVER, arriving.flightId, departing.flightId),
                 kind = DiscoveryPromptKind.BORDERLINE_LAYOVER,
@@ -167,21 +180,38 @@ object DiscoveryPromptDetector {
         )
     }
 
+    /** Minutes by car between two airports/sights, using road length (straight line times a detour factor). */
+    private fun carMinutes(from: GeoCoordinate, to: GeoCoordinate): Double =
+        FlightDistanceCalculator.greatCircleKm(from, to) * ROAD_DETOUR_FACTOR / CAR_SPEED_KMH * 60.0
+
     private fun wonderPrompts(
         arriving: DiscoveryFlight,
         departing: DiscoveryFlight,
         sightsNear: (DiscoveryAirport) -> List<DiscoverySight>
     ): List<DiscoveryPrompt> {
-        val stayDays = departing.departureDay - arriving.arrivalDay
-        if (stayDays < MULTI_DAY_STAY_DAYS) return emptyList()
         val anchor = arriving.destination
         val anchorCoordinates = anchor.coordinates ?: return emptyList()
         val iata = anchor.iata ?: return emptyList()
+        val arrival = arriving.arrivalAtMillis
+        val departure = departing.departureAtMillis
+        val timed = arrival != null && departure != null
+        val stayMinutes: Long = if (timed) (departure!! - arrival!!) / 60_000L
+        else (departing.departureDay - arriving.arrivalDay) * 24 * 60
+        // Without clock times, only a multi-day stay is certainly long enough for a day trip.
+        if (!timed && departing.departureDay - arriving.arrivalDay < MULTI_DAY_STAY_DAYS) return emptyList()
+        // A short stay cannot fit even a sight at the airport: skip the catalogue lookup altogether.
+        val fixedMinutes = POST_LANDING_BUFFER_MINUTES + PRE_DEPARTURE_BUFFER_MINUTES + MIN_TIME_ON_SITE_MINUTES
+        if (stayMinutes < fixedMinutes) return emptyList()
+        val onwardCoordinates = departing.origin.coordinates ?: anchorCoordinates
         return sightsNear(anchor)
             .asSequence()
             .filter { !it.alreadyVisited && (it.unesco || (it.tier != null && it.tier >= RarityTier.RARE)) }
             .map { it to FlightDistanceCalculator.greatCircleKm(anchorCoordinates, it.coordinates) }
-            .filter { (_, km) -> km <= WONDER_RADIUS_KM }
+            .filter { (sight, km) ->
+                km <= WONDER_RADIUS_KM &&
+                    // There from the arrival airport, back to the airport the next flight leaves from, and still time to look around.
+                    stayMinutes - fixedMinutes >= carMinutes(anchorCoordinates, sight.coordinates) + carMinutes(sight.coordinates, onwardCoordinates)
+            }
             .sortedWith(compareByDescending<Pair<DiscoverySight, Double>> { it.first.tier?.ordinal ?: -1 }.thenBy { it.second }.thenBy { it.first.id })
             .take(MAX_WONDERS_PER_STAY)
             .map { (sight, km) ->
@@ -191,7 +221,7 @@ object DiscoveryPromptDetector {
                     flightId = arriving.flightId,
                     nextFlightId = departing.flightId,
                     sightId = sight.id,
-                    args = listOf(sight.name, iata, km.roundToInt().toString(), stayDays.toString())
+                    args = listOf(sight.name, iata, km.roundToInt().toString(), stayMinutes.toString())
                 )
             }
             .toList()

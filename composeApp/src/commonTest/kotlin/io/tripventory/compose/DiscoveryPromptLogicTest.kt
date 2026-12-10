@@ -14,6 +14,8 @@ class DiscoveryPromptLogicTest {
     fun `durations are language neutral`() {
         assertEquals("7 h 20 min", DiscoveryPromptLogic.duration(440))
         assertEquals("6 h", DiscoveryPromptLogic.duration(360))
+        assertEquals("2 d 3 h", DiscoveryPromptLogic.duration(2 * 1_440 + 190))
+        assertEquals("3 d", DiscoveryPromptLogic.duration(3 * 1_440))
     }
 
     @Test
@@ -31,7 +33,7 @@ class DiscoveryPromptLogicTest {
             "You spent about 8 h at FRA between two flights. Was it a stay, or just a connection?",
             DiscoveryPromptLogic.message(en, prompt("BORDERLINE_LAYOVER", "FRA", "480"))
         )
-        assertTrue(DiscoveryPromptLogic.message(en, prompt("NEARBY_WONDER", "Sintra", "LIS", "28", "3")).contains("Sintra"))
+        assertTrue(DiscoveryPromptLogic.message(en, prompt("NEARBY_WONDER", "Sintra", "LIS", "28", "4320")).contains("3 d"))
         assertEquals("", DiscoveryPromptLogic.message(en, prompt("SOMETHING_NEW")))
     }
 

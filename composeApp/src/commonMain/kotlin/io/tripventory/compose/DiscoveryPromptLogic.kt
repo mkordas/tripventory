@@ -11,8 +11,13 @@ object DiscoveryPromptLogic {
     fun canAnswerStay(prompt: DiscoveryPromptDto): Boolean =
         kindOf(prompt) == DiscoveryPromptKind.BORDERLINE_LAYOVER || kindOf(prompt) == DiscoveryPromptKind.DATE_ONLY_LAYOVER
 
-    /** "7 h 20 min" style, language neutral. */
+    /** "7 h 20 min" / "2 d 3 h" style, language neutral. */
     fun duration(minutes: Int): String {
+        if (minutes >= 1_440) {
+            val days = minutes / 1_440
+            val hoursLeft = minutes % 1_440 / 60
+            return if (hoursLeft == 0) "$days d" else "$days d $hoursLeft h"
+        }
         val hours = minutes / 60
         val rest = minutes % 60
         return if (rest == 0) "$hours h" else "$hours h $rest min"
@@ -26,7 +31,7 @@ object DiscoveryPromptLogic {
                 strings.text(UiTextDiscovery.BORDERLINE_LAYOVER, arg(0), duration(arg(1).toIntOrNull() ?: 0))
             DiscoveryPromptKind.DATE_ONLY_LAYOVER -> strings.text(UiTextDiscovery.DATE_ONLY_LAYOVER, arg(0), arg(1))
             DiscoveryPromptKind.OPEN_JAW_GAP -> strings.text(UiTextDiscovery.OPEN_JAW_GAP, arg(0), arg(1), arg(2))
-            DiscoveryPromptKind.NEARBY_WONDER -> strings.text(UiTextDiscovery.NEARBY_WONDER, arg(0), arg(1), arg(2), arg(3))
+            DiscoveryPromptKind.NEARBY_WONDER -> strings.text(UiTextDiscovery.NEARBY_WONDER, arg(0), arg(1), arg(2), duration(arg(3).toIntOrNull() ?: 0))
             null -> ""
         }
     }

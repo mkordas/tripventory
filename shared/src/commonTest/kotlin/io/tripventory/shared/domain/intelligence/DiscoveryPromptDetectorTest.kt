@@ -27,7 +27,7 @@ class DiscoveryPromptDetectorTest {
         DiscoveryPromptDetector.detect(flights.toList()) { sights }
 
     @Test
-    fun borderlineLayoverBetweenSixAndTwelveHoursIsAsked() {
+    fun borderlineLayoverBetweenFourAndTwelveHoursIsAsked() {
         val a = timed("a", waw, dxb, 0, 6 * hour)
         val b = timed("b", dxb, bkk, 6 * hour + 8 * hour, 6 * hour + 14 * hour)
         val prompts = detect(a, b)
@@ -39,15 +39,16 @@ class DiscoveryPromptDetectorTest {
 
     @Test
     fun layoverOutsideTheBorderlineWindowIsNotAsked() {
-        val shortStay = detect(timed("a", waw, dxb, 0, 6 * hour), timed("b", dxb, bkk, 6 * hour + 5 * hour, 20 * hour))
+        val shortStay = detect(timed("a", waw, dxb, 0, 6 * hour), timed("b", dxb, bkk, 6 * hour + 3 * hour, 20 * hour))
         val longStay = detect(timed("a", waw, dxb, 0, 6 * hour), timed("b", dxb, bkk, 6 * hour + 12 * hour, 30 * hour))
         assertTrue(shortStay.isEmpty())
         assertTrue(longStay.isEmpty())
     }
 
     @Test
-    fun exactlyAtThresholdIsBorderlineAndExactlyTwelveHoursIsNot() {
-        assertEquals(1, detect(timed("a", waw, dxb, 0, hour), timed("b", dxb, bkk, 7 * hour, 12 * hour)).size)
+    fun fourHoursIsAlreadyAskedAboutAndExactlyTwelveHoursIsNot() {
+        assertEquals(1, detect(timed("a", waw, dxb, 0, hour), timed("b", dxb, bkk, 5 * hour, 12 * hour)).size)
+        assertTrue(detect(timed("a", waw, dxb, 0, hour), timed("b", dxb, bkk, 5 * hour - 60_000L, 12 * hour)).isEmpty())
         assertTrue(detect(timed("a", waw, dxb, 0, hour), timed("b", dxb, bkk, 13 * hour, 20 * hour)).isEmpty())
     }
 
@@ -109,7 +110,7 @@ class DiscoveryPromptDetectorTest {
         DiscoverySight(id, "Sight $id", GeoCoordinate(lat, lon), tier, unesco, visited)
 
     @Test
-    fun rareOrUnescoSightsNearAMultiDayStayAreSuggestedWithinEightyKilometres() {
+    fun rareOrUnescoSightsNearAMultiDayStayAreSuggestedWithinOneHundredKilometres() {
         val stay = arrayOf(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, 3 * day, 3 * day + 4 * hour))
         val sights = listOf(
             sight("sintra", RarityTier.COMMON, true, 38.80, -9.38),
@@ -121,13 +122,38 @@ class DiscoveryPromptDetectorTest {
         val prompts = detect(*stay, sights = sights)
         assertEquals(listOf("epic", "sintra"), prompts.mapNotNull { it.sightId })
         assertTrue(prompts.all { it.kind == DiscoveryPromptKind.NEARBY_WONDER })
-        assertEquals("3", prompts.first().args[3])
+        assertEquals("4080", prompts.first().args[3])
     }
 
     @Test
     fun shortStaysDoNotSuggestWonders() {
         val sights = listOf(sight("epic", RarityTier.EPIC, false, 38.70, -9.20))
-        assertTrue(detect(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, day + 4 * hour, day + 8 * hour), sights = sights).isEmpty())
+        // Landing 4 h in, leaving 4 h later: the 1 h + 2 h buffers and 1 h on site already use the whole stay.
+        assertTrue(detect(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, 8 * hour, 12 * hour), sights = sights).none { it.kind == DiscoveryPromptKind.NEARBY_WONDER })
+    }
+
+    @Test
+    fun aLongEnoughLayoverFitsANearbySightButNotAFarOne() {
+        val a = timed("a", waw, lis, 0, 4 * hour)
+        val b = timed("b", lis, waw, 11 * hour, 15 * hour) // 7 h on the ground
+        val near = sight("near", RarityTier.EPIC, false, 39.04, -9.13)   // ~30 km: about 47 min each way by car
+        val far = sight("far", RarityTier.EPIC, false, 39.63, -9.13)     // ~95 km: about 106 min each way by car
+        val ids = detect(a, b, sights = listOf(near, far)).filter { it.kind == DiscoveryPromptKind.NEARBY_WONDER }.mapNotNull { it.sightId }
+        assertEquals(listOf("near"), ids)
+    }
+
+    @Test
+    fun sightsBeyondOneHundredKilometresAreNeverAskedEvenWithDaysToSpare() {
+        val a = timed("a", waw, lis, 0, 4 * hour)
+        val b = timed("b", lis, waw, 10 * day, 10 * day + 4 * hour)
+        val tooFar = sight("tooFar", RarityTier.MYTHIC, true, 39.80, -9.13) // ~115 km
+        assertTrue(detect(a, b, sights = listOf(tooFar)).isEmpty())
+    }
+
+    @Test
+    fun aOneDayDateOnlyStayIsTooVagueForASight() {
+        val sights = listOf(sight("near", RarityTier.EPIC, false, 39.04, -9.13))
+        assertTrue(detect(dateOnly("a", waw, lis, 100, 100), dateOnly("b", lis, waw, 101, 101), sights = sights).isEmpty())
     }
 
     @Test
