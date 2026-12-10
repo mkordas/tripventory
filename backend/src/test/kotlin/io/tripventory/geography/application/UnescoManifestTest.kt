@@ -261,6 +261,7 @@ class UnescoManifestTest {
         assertEquals("Efez", polish["unesco.1018.name"])
         assertEquals("Twyfelfontein lub /Ui-//aes", polish["unesco.1255.name"])
         assertEquals("Talajocka Minorka", polish["unesco.1528.name"])
+        assertEquals("Brasília", polish["unesco.445.name"])
         assertEquals("Ephesos", german["unesco.1018.name"])
         assertEquals("Twyfelfontein oder /Ui-//aes", german["unesco.1255.name"])
         assertEquals("Twyfelfontein o /Ui-//aes", italian["unesco.1255.name"])
@@ -505,7 +506,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:671,de:287,es:44,fr:21,it:9,pt:549", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:672,de:287,es:44,fr:21,it:9,pt:549", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
