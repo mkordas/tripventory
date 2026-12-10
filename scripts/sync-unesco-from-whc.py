@@ -2366,6 +2366,11 @@ REVIEWED_TITLE_OVERRIDES.setdefault("pt", {}).update({
 })
 
 
+# Distinct official park names in Argentina and Brazil.
+REVIEWED_TITLE_OVERRIDES.setdefault("es", {}).update({"355":"Parque nacional do Iguaçu"})
+REVIEWED_TITLE_OVERRIDES.setdefault("pt", {}).update({"303":"Parque nacional del Iguazú"})
+
+
 def normalize_locale_capitalization(locale, value, site_id):
     """Apply generic case corrections, then authoritative reviewed record titles."""
     for old, new in LOCALE_CASE_REPLACEMENTS.get(locale, ()):
