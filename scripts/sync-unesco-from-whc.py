@@ -1723,6 +1723,7 @@ LOCALE_OVERRIDES["de"].update({
     "721": "Carlsbad-Höhlen-Nationalpark",
     "1329": "At-Turaif-Viertel in ad-Dir'iyah",
     "1699": "‘Uruq Bani Ma’arid",
+    "800": "Nationalpark und Naturwald am Mount Kenya",
 })
 LOCALE_OVERRIDES["es"].update({
     "1230": "Montaña sagrada de Sulaiman-Too",
@@ -1738,6 +1739,7 @@ LOCALE_OVERRIDES["it"].update({
     "721": "Parco nazionale delle grotte di Carlsbad",
 })
 LOCALE_OVERRIDES["pt"].update({
+    "405": "Reserva florestal de Sinharaja",
     "72": "Kluane/Wrangell-St Elias/Baía dos Glaciares/Tatshenshini-Alsek",
     "684": "Parque nacional dos montes Rwenzori",
     "976": "Áreas históricas de Gyeongju",
