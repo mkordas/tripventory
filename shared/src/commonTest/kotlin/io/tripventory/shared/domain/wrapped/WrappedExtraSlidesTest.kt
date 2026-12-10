@@ -29,7 +29,7 @@ class WrappedExtraSlidesTest {
     private fun WrappedSlide.line(key: String) = lines.firstOrNull { it.labelKey == key }
 
     @Test fun thereAreTwentySlideKinds() {
-        assertEquals(20, WrappedSlideKind.entries.size)
+        assertEquals(50, WrappedSlideKind.entries.size)
     }
 
     @Test fun yearOnYearComparesWithThePreviousYearOnly() {

@@ -54,5 +54,6 @@ internal suspend fun loadWrappedInput(
             tier = if (it.isVaulted) null else it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } }, vaulted = it.isVaulted
         )
     }
-    return WrappedInput(flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto))
+    val more = loadMoreInput(dto, readCache)
+    return more.copy(flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto))
 }

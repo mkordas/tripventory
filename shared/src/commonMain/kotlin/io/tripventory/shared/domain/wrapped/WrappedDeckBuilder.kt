@@ -11,7 +11,13 @@ enum class WrappedFormat(val widthPx: Int, val heightPx: Int) {
 enum class WrappedSlideKind {
     YEAR_PASSPORT, LIFETIME_PASSPORT, DISTANCE, FLIGHTS_BY_MONTH, FLIGHTS_BY_YEAR, AIRPORT_COLLECTOR,
     TOP_ROUTES, TOP_AIRPORTS, TOP_AIRLINES, TOP_AIRCRAFT, FLEET_RECAP, WORLD_SET_MILESTONE, COLLECTOR_CARD,
-    YEAR_VS_LAST, MONTH_PATTERN, FLIGHT_LENGTHS, TOP_LONGEST, TOP_COUNTRIES, AROUND_THE_GLOBE, HABITS
+    YEAR_VS_LAST, MONTH_PATTERN, FLIGHT_LENGTHS, TOP_LONGEST, TOP_COUNTRIES, AROUND_THE_GLOBE, HABITS,
+    COUNTRY_TALLY, RAREST_COUNTRIES, COUNTRY_EXTREMES, RECENT_COUNTRIES, POPULATION_REACH,
+    LANDMARKS, HIGHEST_PLACES, PLACES_TIMELINE, HIDDEN_GEMS, MOST_REVISITED,
+    SIGHTS_PROGRESS, TOP_SIGHTS_SEEN, SIGHT_EXTREMES,
+    ROAD_TRIPS_OVERVIEW, LONGEST_TRIPS, TRAVEL_MODES, ROAD_COUNTRIES, ROAD_FIRSTS, ROAD_PACE,
+    JOURNEYS_TOTAL, ALL_IN_ONE, TRAVEL_STREAK, TROPHY_CABINET, CLOSEST_SETS, EXPLORER_SCORE,
+    COMPASS, FARTHEST_APART, AIRPORTS_BY_COUNTRY, ROUND_TRIPS, REPEAT_AIRCRAFT
 }
 
 /** What a collectible or milestone is about, in words a stranger understands (Airport, Country, ...). */
@@ -59,7 +65,13 @@ data class WrappedLine(
 )
 
 /** One row of a ranking slide. [name] and [detail] are dropped when names are redacted; [count] is printed with [unitKey] ("{0} flights"). */
-data class WrappedRank(val name: String?, val detail: String?, val count: Long, val unitKey: String)
+data class WrappedRank(
+    val name: String?, val detail: String?, val count: Long, val unitKey: String,
+    /** A UI text key used instead of [name] (for example the title of a world set); dropped with the names. */
+    val nameKey: String? = null,
+    /** Length of the bar, 0..1; by default the count relative to the first row. */
+    val fraction: Float? = null
+)
 
 /** One bar of a chart slide; [label] is a month or year and is dropped when dates are redacted. */
 data class WrappedBar(val label: WrappedValue?, val value: Long)
@@ -104,7 +116,7 @@ data class WrappedRedaction(
         slide.copy(
             lines = slide.lines.mapNotNull(::redact),
             subject = slide.subject?.takeIf { allows(it.kind) },
-            ranking = if (allows(WrappedLineKind.NAME)) slide.ranking else slide.ranking.map { it.copy(name = null, detail = null) },
+            ranking = if (allows(WrappedLineKind.NAME)) slide.ranking else slide.ranking.map { it.copy(name = null, nameKey = null, detail = null) },
             chart = if (allows(WrappedLineKind.DATE)) slide.chart else slide.chart.map { if (it.label is WrappedValue.Year || it.label is WrappedValue.Month) it.copy(label = null) else it }
         )
 }
@@ -161,7 +173,19 @@ data class WrappedInput(
     /** Lifetime figures; null when unknown (never shown as zero). */
     val countriesVisited: Int? = null,
     val sets: List<WrappedSetProgress> = emptyList(),
-    val collectibles: List<WrappedCollectible> = emptyList()
+    val collectibles: List<WrappedCollectible> = emptyList(),
+    /** Countries the user has visited under their own counting rules; [countriesTotal] is the size of the list they count against. */
+    val countries: List<WrappedCountry> = emptyList(),
+    val countriesTotal: Int? = null,
+    /** Visits to landmarks and sights, one per visit. */
+    val places: List<WrappedPlace> = emptyList(),
+    /** The curated top sights with whether each was visited. */
+    val sights: List<WrappedSight> = emptyList(),
+    val trips: List<WrappedTrip> = emptyList(),
+    /** Every world set with its progress, trophy or not (the milestone slides use [sets]). */
+    val setProgress: List<WrappedSetProgress> = emptyList(),
+    val trophies: Int? = null,
+    val score: WrappedScore? = null
 )
 
 /**
@@ -183,10 +207,12 @@ object WrappedDeckBuilder {
             passport(input, flights, airports, year)?.let(::add)
             distance(flights)?.let(::add)
             WrappedExtraSlides.yearVsLast(input.flights, year)?.let(::add)
+            addAll(WrappedMoreSlides.early(input, year, flights))
             (if (year == null) byYear(flights) else byMonth(flights))?.let(::add)
             if (year == null) WrappedExtraSlides.monthPattern(flights)?.let(::add)
             WrappedExtraSlides.flightLengths(flights)?.let(::add)
             WrappedExtraSlides.topLongest(flights)?.let(::add)
+            WrappedGeoSlides.compass(flights, airports)?.let(::add)
             airportCollector(flights, airports)?.let(::add)
             WrappedExtraSlides.aroundTheGlobe(flights, airports)?.let(::add)
             topRoutes(flights)?.let(::add)
@@ -196,6 +222,7 @@ object WrappedDeckBuilder {
             topAircraft(flights)?.let(::add)
             fleetRecap(flights)?.let(::add)
             WrappedExtraSlides.habits(flights)?.let(::add)
+            addAll(WrappedMoreSlides.late(input, year, flights, airports))
             // Sets and collectibles carry no acquisition date (Tier E), so they only appear in the lifetime deck.
             if (year == null) input.sets.filter { it.tier != null && it.total > 0 }
                 .sortedWith(compareByDescending<WrappedSetProgress> { it.tier!!.ordinal }.thenBy { it.familyId })

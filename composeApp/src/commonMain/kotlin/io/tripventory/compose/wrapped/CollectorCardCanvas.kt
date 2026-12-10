@@ -104,6 +104,36 @@ internal fun WrappedSlideKind.palette(): WrappedPalette = when (this) {
     WrappedSlideKind.TOP_COUNTRIES -> WrappedPalette(Color(0xFF1A1236), Color(0xFF3B2A78), Color(0xFFC4B5FD))
     WrappedSlideKind.AROUND_THE_GLOBE -> WrappedPalette(Color(0xFF04262B), Color(0xFF0B5560), Color(0xFFFB923C))
     WrappedSlideKind.HABITS -> WrappedPalette(Color(0xFF0F2A1D), Color(0xFF1F6B4A), Color(0xFFFDE047))
+    WrappedSlideKind.COUNTRY_TALLY -> WrappedPalette(Color(0xFF06222B), Color(0xFF0E4F63), Color(0xFF22D3EE))
+    WrappedSlideKind.RAREST_COUNTRIES -> WrappedPalette(Color(0xFF1A1030), Color(0xFF3A2670), Color(0xFFA78BFA))
+    WrappedSlideKind.COUNTRY_EXTREMES -> WrappedPalette(Color(0xFF0B1F2A), Color(0xFF1D4E5F), Color(0xFF5EEAD4))
+    WrappedSlideKind.RECENT_COUNTRIES -> WrappedPalette(Color(0xFF1B1A0A), Color(0xFF4A4413), Color(0xFFFDE047))
+    WrappedSlideKind.POPULATION_REACH -> WrappedPalette(Color(0xFF2A1408), Color(0xFF63330F), Color(0xFFFB923C))
+    WrappedSlideKind.LANDMARKS -> WrappedPalette(Color(0xFF0F2318), Color(0xFF1E5A3A), Color(0xFF86EFAC))
+    WrappedSlideKind.HIGHEST_PLACES -> WrappedPalette(Color(0xFF101C30), Color(0xFF2A4A7A), Color(0xFFBAE6FD))
+    WrappedSlideKind.PLACES_TIMELINE -> WrappedPalette(Color(0xFF1C1408), Color(0xFF4F3A12), Color(0xFFFCD34D))
+    WrappedSlideKind.HIDDEN_GEMS -> WrappedPalette(Color(0xFF0C2A2A), Color(0xFF146666), Color(0xFF2DD4BF))
+    WrappedSlideKind.MOST_REVISITED -> WrappedPalette(Color(0xFF241410), Color(0xFF5A2E1E), Color(0xFFFDBA74))
+    WrappedSlideKind.SIGHTS_PROGRESS -> WrappedPalette(Color(0xFF14233A), Color(0xFF2C4F86), Color(0xFF7DD3FC))
+    WrappedSlideKind.TOP_SIGHTS_SEEN -> WrappedPalette(Color(0xFF221A0C), Color(0xFF5B4515), Color(0xFFFACC15))
+    WrappedSlideKind.SIGHT_EXTREMES -> WrappedPalette(Color(0xFF0B2420), Color(0xFF17594C), Color(0xFF6EE7B7))
+    WrappedSlideKind.ROAD_TRIPS_OVERVIEW -> WrappedPalette(Color(0xFF1F1A12), Color(0xFF4A3C26), Color(0xFFF59E0B))
+    WrappedSlideKind.LONGEST_TRIPS -> WrappedPalette(Color(0xFF1A1630), Color(0xFF3B3470), Color(0xFFC7D2FE))
+    WrappedSlideKind.TRAVEL_MODES -> WrappedPalette(Color(0xFF0F2430), Color(0xFF1E586E), Color(0xFF67E8F9))
+    WrappedSlideKind.ROAD_COUNTRIES -> WrappedPalette(Color(0xFF2A1810), Color(0xFF5E3520), Color(0xFFFDBA74))
+    WrappedSlideKind.ROAD_FIRSTS -> WrappedPalette(Color(0xFF0E2A12), Color(0xFF1E6B2C), Color(0xFFBEF264))
+    WrappedSlideKind.ROAD_PACE -> WrappedPalette(Color(0xFF1E1B2E), Color(0xFF3F3A66), Color(0xFFFDE68A))
+    WrappedSlideKind.JOURNEYS_TOTAL -> WrappedPalette(Color(0xFF081A2E), Color(0xFF174A7C), Color(0xFF38BDF8))
+    WrappedSlideKind.ALL_IN_ONE -> WrappedPalette(Color(0xFF161616), Color(0xFF2E2E3A), Color(0xFFF5C95C))
+    WrappedSlideKind.TRAVEL_STREAK -> WrappedPalette(Color(0xFF1B2A0F), Color(0xFF3F6B1B), Color(0xFFA3E635))
+    WrappedSlideKind.TROPHY_CABINET -> WrappedPalette(Color(0xFF2A2008), Color(0xFF6B5210), Color(0xFFFFD166))
+    WrappedSlideKind.CLOSEST_SETS -> WrappedPalette(Color(0xFF14212E), Color(0xFF2E5675), Color(0xFF93C5FD))
+    WrappedSlideKind.EXPLORER_SCORE -> WrappedPalette(Color(0xFF0F1B2E), Color(0xFF1F3F7A), Color(0xFFFBBF24))
+    WrappedSlideKind.COMPASS -> WrappedPalette(Color(0xFF0A1F2E), Color(0xFF14506E), Color(0xFF22D3EE))
+    WrappedSlideKind.FARTHEST_APART -> WrappedPalette(Color(0xFF120F2E), Color(0xFF2F2A78), Color(0xFF818CF8))
+    WrappedSlideKind.AIRPORTS_BY_COUNTRY -> WrappedPalette(Color(0xFF0C2030), Color(0xFF1C5272), Color(0xFF7DD3FC))
+    WrappedSlideKind.ROUND_TRIPS -> WrappedPalette(Color(0xFF1F1410), Color(0xFF4D3426), Color(0xFFFCD34D))
+    WrappedSlideKind.REPEAT_AIRCRAFT -> WrappedPalette(Color(0xFF0E2220), Color(0xFF1A5750), Color(0xFF5EEAD4))
 }
 
 private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(
@@ -135,13 +165,14 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings): WrappedRenderModel 
         else -> {
             val hero = lines.firstOrNull()
             val topCount = ranking.maxOfOrNull { it.count }?.coerceAtLeast(1L) ?: 1L
+            val heroProgress = (hero?.value as? WrappedValue.Progress)?.let { if (it.total > 0) it.collected.toFloat() / it.total else null }
             WrappedRenderModel(
                 kicker = strings.text(kind.titleKey()), title = null, titleDetail = null,
                 heroValue = hero?.value?.format(strings), heroLabel = hero?.let { strings.text(it.labelKey) },
                 tiles = lines.drop(1).map { it.tile(strings) },
-                rank = ranking.mapIndexed { i, r -> RankRow(i + 1, r.name, r.detail, strings.text(r.unitKey, strings.integer(r.count)), r.count.toFloat() / topCount) },
+                rank = ranking.mapIndexed { i, r -> RankRow(i + 1, r.nameKey?.let(strings::text) ?: r.name, r.detail, strings.text(r.unitKey, strings.integer(r.count)), r.fraction ?: (r.count.toFloat() / topCount)) },
                 bars = chart.map { BarRow(it.label?.format(strings)?.let { l -> if (it.label is WrappedValue.Month) strings.shortMonthName((it.label as WrappedValue.Month).month) else l }, it.value) },
-                palette = palette, badge = badge, brand = brand
+                progress = heroProgress, palette = palette, badge = badge, brand = brand
             )
         }
     }
