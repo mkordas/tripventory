@@ -435,7 +435,7 @@ fun RoadTripPanel(
         val to = endsOn.trim()
         val startRaw = normalizeClockTime(startTime)
         val endRaw = normalizeClockTime(endTime)
-        if (cities.isEmpty()) { draft.queuedId?.let { id -> scope.launch { runCatching { offlineOutbox.discard(id) }; refresh() } }; resetEditor(); return }
+        if (cities.isEmpty()) { draft.queuedId?.let { id -> scope.launch { bestEffort { offlineOutbox.discard(id) }; refresh() } }; resetEditor(); return }
         if (!isDraftSavable(from, to, startRaw, endRaw)) {
             serverError = null // a local refusal: no support code from an earlier request
             errorMessage = strings.text(UiText.SAVE_TRIP_FAILED)
