@@ -17,6 +17,7 @@ The catalogue is structurally consistent and several high-impact geographic ambi
 | Coordinate status: `SOURCE_MATCHED` | 4 |
 | Coordinate status: `VERIFIED` | 0 |
 | Coordinate status: `UNVERIFIED` | 292 |
+| Attractions with an explicit primary-point role decision | 296 |
 | Populated elevations | 69 |
 | Null elevations | 227 |
 | Elevations with a separate source record | 6 |
@@ -33,6 +34,10 @@ Set counts: World Icons 125, Islands 49, National Parks 32, Peaks & Volcanoes 48
 6. The bundled Natural Earth 1:10m map geometry is a cartographic/offline map layer, not a point-accuracy authority. It is deliberately not used to auto-correct attraction countries or declare pin errors. Natural Earth describes its country layer as de-facto by default and provides alternate worldview/map-unit layers for different political/display needs. [Natural Earth Admin-0 countries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/) · [Natural Earth worldview policy](https://www.naturalearthdata.com/about/disputed-boundaries-policy/).
 
 The three repeated attractions are one canonical `ATTRACTION` each. Country memberships express the feature footprint; they do not have to match the one primary pin. OD-01 continues to require explicit side selection for confirmed visits to transboundary attractions.
+
+## Primary-point role now defined for all 296 attractions
+
+Every canonical attraction now has a `pointDecision`. Nine previously discussed edge cases have individual editorial/source-selected decisions; the remaining entries receive conservative category-based defaults: peaks use a summit/high-point role, volcanoes default to the principal summit/crater (with explicit representative-point exceptions for Hekla and Krakatau), islands/parks/deserts/canyons and area-like landmarks use a representative point, and point-like landmarks/waterfalls/caves use a named-feature point. These are **decisions about what the pin is intended to mean**, not geographic verification. The 292 `UNVERIFIED` coordinate records remain unverified until individual source matches and final sign-off are present.
 
 ## Product rule now locked: one useful pin, one well-defined elevation
 
