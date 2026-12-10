@@ -206,7 +206,11 @@ class CuratedSightCatalogLoader {
                 localizedCountryLabels = labels,
                 localizedDescriptions = descriptions
             )
-        }.sortedBy { it.rank }
+        }.sortedBy { it.rank }.also { entries ->
+            require(entries.map { it.rank } == (1..entries.size).toList()) {
+                "Ranks in $file must be contiguous from 1 to ${entries.size}"
+            }
+        }
     }
 
     private fun readResource(path: String): String {

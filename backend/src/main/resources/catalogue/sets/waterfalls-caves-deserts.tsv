@@ -15,33 +15,32 @@ rhine-falls	13	WATERFALL	CHE	47.6779	8.6153
 krka-falls	14	WATERFALL	HRV	43.8089	15.9726		
 gocta	15	WATERFALL	PER	-6.0214	-77.8919		
 blue-nile-falls	16	WATERFALL	ETH	11.4883	37.5889		
-fingal-cave	18	CAVE	GBR	56.4328	-6.3394		
-blue-grotto	19	CAVE	ITA	40.5604	14.2008		
-postojna	20	CAVE	SVN	45.7826	14.2038		
-waitomo	21	CAVE	NZL	-38.2606	175.1033		
-son-doong	22	CAVE	VNM	17.4586	106.2864		
-carlsbad-caverns	23	CAVE	USA	32.1479	-104.5567		
-mammoth-cave	24	CAVE	USA	37.1862	-86.1005		
-cave-of-crystals	25	CAVE	MEX	27.8514	-105.4983		
-reed-flute-cave	26	CAVE	CHN	25.3139	110.2736		
-eisriesenwelt	27	CAVE	AUT	47.5058	13.1903		
-skocjan-caves	28	CAVE	SVN	45.6633	13.9928		
-dachstein-ice-cave	29	CAVE	AUT	47.5333	13.6167		
-sahara	30	DESERT	DZA|EGY|LBY|MAR|MRT|MLI|NER|TCD|SDN|TUN	23.4162	25.6628		
-namib	31	DESERT	NAM	-24.7	15.2		
-atacama	32	DESERT	CHL	-24.5	-69.25	2400	
-gobi	33	DESERT	MNG|CHN	42.5	105.0		
-kalahari	34	DESERT	BWA|NAM|ZAF	-23.0	22.0		
-arabian-rub-al-khali	35	DESERT	SAU|OMN|ARE|YEM	20.0	51.0		
-thar	36	DESERT	IND|PAK	27.0	71.0		
-taklamakan	37	DESERT	CHN	38.5	83.5		
-mojave	38	DESERT	USA	35.0	-115.5		
-death-valley	39	DESERT	USA	36.4623	-116.8672	-86	
-sonoran	40	DESERT	USA|MEX	32.5	-112.0		
-great-victoria-desert	41	DESERT	AUS	-29.5	127.0		
-wahiba-sands	42	DESERT	OMN	22.0	58.8		
-white-desert	43	DESERT	EGY	27.3	28.1		
-danakil	44	DESERT	ETH	14.2417	40.3	-125	
-antarctic-polar-desert	45	DESERT	ATA	-82.0	0.0		
-sossusvlei	46	DESERT	NAM	-24.7333	15.4667		
-
+fingal-cave	17	CAVE	GBR	56.4328	-6.3394		
+blue-grotto	18	CAVE	ITA	40.5604	14.2008		
+postojna	19	CAVE	SVN	45.7826	14.2038		
+waitomo	20	CAVE	NZL	-38.2606	175.1033		
+son-doong	21	CAVE	VNM	17.4586	106.2864		
+carlsbad-caverns	22	CAVE	USA	32.1479	-104.5567		
+mammoth-cave	23	CAVE	USA	37.1862	-86.1005		
+cave-of-crystals	24	CAVE	MEX	27.8514	-105.4983		
+reed-flute-cave	25	CAVE	CHN	25.3139	110.2736		
+eisriesenwelt	26	CAVE	AUT	47.5058	13.1903		
+skocjan-caves	27	CAVE	SVN	45.6633	13.9928		
+dachstein-ice-cave	28	CAVE	AUT	47.5333	13.6167		
+sahara	29	DESERT	DZA|EGY|LBY|MAR|MRT|MLI|NER|TCD|SDN|TUN	23.4162	25.6628		
+namib	30	DESERT	NAM	-24.7	15.2		
+atacama	31	DESERT	CHL	-24.5	-69.25	2400	
+gobi	32	DESERT	MNG|CHN	42.5	105.0		
+kalahari	33	DESERT	BWA|NAM|ZAF	-23.0	22.0		
+arabian-rub-al-khali	34	DESERT	SAU|OMN|ARE|YEM	20.0	51.0		
+thar	35	DESERT	IND|PAK	27.0	71.0		
+taklamakan	36	DESERT	CHN	38.5	83.5		
+mojave	37	DESERT	USA	35.0	-115.5		
+death-valley	38	DESERT	USA	36.4623	-116.8672	-86	
+sonoran	39	DESERT	USA|MEX	32.5	-112.0		
+great-victoria-desert	40	DESERT	AUS	-29.5	127.0		
+wahiba-sands	41	DESERT	OMN	22.0	58.8		
+white-desert	42	DESERT	EGY	27.3	28.1		
+danakil	43	DESERT	ETH	14.2417	40.3	-125	
+antarctic-polar-desert	44	DESERT	ATA	-82.0	0.0		
+sossusvlei	45	DESERT	NAM	-24.7333	15.4667

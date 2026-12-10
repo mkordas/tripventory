@@ -20,7 +20,10 @@ class WorldSetCatalogTest {
             catalogs.map { it.collectionCode }
         )
         assertEquals(catalogs.size, catalogs.map { it.collectionId }.toSet().size)
-        catalogs.forEach { assertEquals(it.expectedCount, it.entries.size, "${it.collectionCode} manifest count") }
+        catalogs.forEach { catalog ->
+            assertEquals(catalog.expectedCount, catalog.entries.size, "${catalog.collectionCode} manifest count")
+            assertEquals((1..catalog.entries.size).toList(), catalog.entries.map { it.rank }, "${catalog.collectionCode} ranks")
+        }
         assertEquals(125, loader.catalog("WORLD_ICONS_250").expectedCount, "World Icons is currently a 125-place phase, not the completed 250-place roadmap target")
     }
 
