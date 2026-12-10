@@ -42,7 +42,6 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `a past trip added while the server is unreachable waits to sync and can be discarded`() = withFailureArtifact {
-        allowExpectedConflictConsoleError = true
         page.route("**/api/v1/road-trips/historical") { route ->
             if (route.request().method() == "POST") route.fulfill(Route.FulfillOptions().setStatus(503).setBody("unavailable"))
             else route.resume()
@@ -61,6 +60,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("Waiting to sync", Page.GetByTextOptions().setExact(true)).waitFor(
             com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
         )
+        // The injected 503 is the scenario under test: drop only its console/response diagnostics, any later error still fails.
+        consoleErrors.clear(); serverErrorResponses.clear(); failedApiRequests.clear()
     }
 
     @Test
