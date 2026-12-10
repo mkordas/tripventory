@@ -398,6 +398,7 @@ class UnescoManifestTest {
         assertEquals("Sinharaja-Waldreservat", german["unesco.405.name"])
         assertEquals("Carlsbad-Höhlen-Nationalpark", german["unesco.721.name"])
         assertEquals("At-Turaif-Viertel in ad-Dir'iyah", german["unesco.1329.name"])
+        assertEquals("Nationalpark und Naturwald am Mount Kenya", german["unesco.800.name"])
         assertEquals("‘Uruq Bani Ma’arid", german["unesco.1699.name"])
 
         assertEquals("Montaña sagrada de Sulaiman-Too", spanish["unesco.1230.name"])
@@ -407,6 +408,7 @@ class UnescoManifestTest {
         assertEquals("Parco nazionale delle grotte di Carlsbad", italian["unesco.721.name"])
 
         assertEquals("Monumentos históricos de Makli, Thatta", portuguese["unesco.143.name"])
+        assertEquals("Reserva florestal de Sinharaja", portuguese["unesco.405.name"])
         assertEquals("Áreas históricas de Gyeongju", portuguese["unesco.976.name"])
         assertEquals("Canal Rideau", portuguese["unesco.1221.name"])
         assertEquals("Setor central da cidadela imperial de Thang Long-Hanói", portuguese["unesco.1328.name"])
