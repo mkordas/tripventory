@@ -150,7 +150,7 @@ class UnescoManifestTest {
         assertEquals("Unteres Omo-Tal", german["unesco.17.name"])
         assertEquals("Antike Stadt Bosra", german["unesco.22.name"])
         assertEquals("Parque nacional de Kakadu", portuguese["unesco.147.name"])
-        assertEquals("Parques Nacionais e Estaduais de Redwood", portuguese["unesco.134.name"])
+        assertEquals("Parques nacionais e estaduais de Redwood", portuguese["unesco.134.name"])
         assertEquals("Cidade velha de Segóvia e seu aqueduto", portuguese["unesco.311.name"])
         assertEquals("Cidade de Luxemburgo: bairros antigos e fortificações", portuguese["unesco.699.name"])
         assertEquals("Centro histórico do Porto, ponte Luís I e mosteiro da Serra do Pilar", portuguese["unesco.755.name"])
@@ -279,6 +279,15 @@ class UnescoManifestTest {
         assertEquals("Planaltos centrais do Sri Lanka", portuguese["unesco.1203.name"])
         assertEquals("Túmulos reais da dinastia Joseon", portuguese["unesco.1319.name"])
         assertEquals("Paisagem cultural de Risco Caído e das montanhas sagradas de Gran Canaria", portuguese["unesco.1578.name"])
+
+        assertEquals("Minas reais de sal de Wieliczka e Bochnia", portuguese["unesco.32.name"])
+        assertEquals("Das grandes salinas de Salins-les-Bains às salinas reais de Arc-et-Senans: produção de sal em tachos abertos", portuguese["unesco.203.name"])
+        assertEquals("Mosteiro real de Santa Maria de Guadalupe", portuguese["unesco.665.name"])
+        assertEquals("Monumentos medievais do Kosovo", portuguese["unesco.724.name"])
+        assertEquals("Parques nacionais de Phong Nha-Ke Bang e Hin Nam No", portuguese["unesco.951.name"])
+        assertEquals("Reais jardins botânicos de Kew", portuguese["unesco.1084.name"])
+        assertEquals("Edifício real de exposições e jardins Carlton", portuguese["unesco.1131.name"])
+        assertEquals("Corte real de Tiébélé", portuguese["unesco.1713.name"])
 
 
     }
