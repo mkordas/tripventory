@@ -426,7 +426,7 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
             validate_point_decision(slug, entry["pointDecision"], errors)
         if "elevationSource" in entry:
             validate_elevation_source(slug, entry["elevationSource"], elevations.get(slug), elevation_semantics, errors)
-        elif elevations.get(slug) is not None and elevation_semantics not in (None, "UNREVIEWED"):
+        elif elevations.get(slug) is not None and elevation_semantics not in (None, "UNREVIEWED", "FEATURE_MINIMUM_CANDIDATE"):
             fail(errors, f"{slug}: resolved elevationSemantics requires an elevationSource record")
 
         if "candidateSources" in entry:
