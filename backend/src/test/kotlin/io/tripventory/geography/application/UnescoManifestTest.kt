@@ -309,7 +309,7 @@ class UnescoManifestTest {
     }
 
     @Test
-    fun localizedNamesUseUppercaseInitialsExceptDocumentedNativeName() {
+    fun localizedNamesUseUppercaseInitials() {
         locales.filterNot { it == "en" }.forEach { locale ->
             val names = properties("catalogue/sets/unesco-i18n/$locale.properties")
             names.forEach { (key, value) ->
