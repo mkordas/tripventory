@@ -904,6 +904,156 @@ LOCALE_OVERRIDES = {
 # Jordan" label describes the nominating State Party, not the property's
 # geographic country. UN and ICRC classify East Jerusalem as occupied
 # Palestinian territory, so Tripventory uses the ISO alpha-3 location code.
+
+# Second-pass translations for descriptive UNESCO labels that had survived as English fallbacks.
+# Kept separate from the first curated batch to make the review provenance explicit.
+LOCALE_OVERRIDES["pl"].update({
+    "80": "Mont-Saint-Michel i jego zatoka",
+    "86": "Memfis i jego nekropolia: pola piramid od Gizy do Dahszur",
+    "116": "Stare miasta Dżenne",
+    "204": "Stara Hawana i jej system fortyfikacji",
+    "247": "Forty na wzgórzach Radżastanu",
+    "250": "Wielkie świątynie dynastii Ćolów",
+    "368": "Lasy deszczowe Gondwany w Australii",
+    "373": "Stonehenge, Avebury i powiązane obiekty",
+    "377": "Hattusa: stolica Hetytów",
+    "378": "Architektura mudejar w Aragonii",
+    "394": "Wenecja i jej laguna",
+    "400": "Budapeszt: nabrzeża Dunaju, dzielnica Zamku w Budzie i aleja Andrássyego",
+    "430": "Granice Imperium Rzymskiego",
+    "438": "Wielki Mur Chiński",
+    "439": "Cesarskie pałace dynastii Ming i Qing w Pekinie i Shenyang",
+    "441": "Mauzoleum Pierwszego Cesarza Qin",
+    "509": "Mosi-oa-Tunya / Wodospady Wiktorii",
+    "514": "Serce neolitycznych Orkadów",
+    "522": "Renesansowe zespoły monumentalne Úbedy i Baezy",
+    "537": "Klasztory Dafni, Osiosa Lukasa i Nea Moni na Chios",
+    "565": "Kazba Algieru",
+    "573": "Rezerwaty przyrody Aïr i Ténéré",
+    "577": "Wyspy Heard i McDonalda",
+    "578": "Zatoka Rekina w Australii Zachodniej",
+    "591": "Rezerwaty dzikiej przyrody Thungyai i Huai Kha Khaeng",
+    "593": "Stanowisko człowieka pierwotnego w Sangiran",
+    "595": "Pitagorejon i Herajon na Samos",
+    "598": "Kościoły Mołdawii",
+    "603": "Samarkanda: skrzyżowanie kultur",
+    "631": "El Tajín, miasto prekolumbijskie",
+    "658": "Coro i jego port",
+    "666": "Lumbini, miejsce narodzin Buddy",
+    "669": "Szlaki Santiago de Compostela: Camino Francés i szlaki północnej Hiszpanii",
+    "702": "Najstarsze klasztory XVI wieku na stokach Popocatépetl",
+    "714": "Malowidła naskalne Sierra de San Francisco",
+    "722": "Tarasy ryżowe filipińskich Kordylierów",
+    "728": "Stare i nowe miasta Edynburga",
+    "739": "Schokland i okolice",
+    "751": "Fabryka masy drzewnej i tektury w Verli",
+    "759": "Holenderskie linie obrony wodnej",
+    "765": "Wulkany Kamczatki",
+    "768": "Złote Góry Ałtaju",
+    "777": "Klasztory Haghpat i Sanahin",
+    "783": "Miejsca pamięci Lutra w Eisleben i Wittenberdze",
+    "804": "Palau de la Música Catalana i szpital Sant Pau w Barcelonie",
+    "805": "Klasztory Yuso i Suso w San Millán",
+    "826": "Portovenere, Cinque Terre i wyspy Palmaria, Tino i Tinetto",
+    "868": "Szlaki Santiago de Compostela we Francji",
+    "871": "Port wojenny w Karlskronie",
+    "874": "Sztuka naskalna basenu Morza Śródziemnego na Półwyspie Iberyjskim",
+    "915": "Stanowiska skamieniałych hominidów w Afryce Południowej",
+    "917": "Obszar Wielkich Gór Błękitnych",
+    "934": "Lasy wawrzynolistne Madery",
+    "948": "Stare miasto Hoi An",
+    "966": "Parki przyrodnicze Ischigualasto i Talampaya",
+    "977": "Stanowiska dolmenów Gochang, Hwasun i Ganghwa",
+})
+LOCALE_OVERRIDES["de"].update({
+    "116": "Altstädte von Djenné",
+    "247": "Bergfestungen Rajasthans",
+    "307": "Freiheitsstatue",
+    "486": "Feuchttropen von Queensland",
+    "598": "Kirchen der Moldau",
+    "631": "El Tajín, präkolumbische Stadt",
+    "658": "Coro und sein Hafen",
+    "666": "Lumbini, Geburtsort des Buddha",
+    "739": "Schokland und Umgebung",
+    "751": "Verla-Holzschliff- und Kartonfabrik",
+    "777": "Klöster von Haghpat und Sanahin",
+    "779": "Landschaftsgebiet des Emei Shan einschließlich des Großen Buddha von Leshan",
+    "1024": "Spätbarocke Städte des Val di Noto (Südostsizilien)",
+    "1029": "Küste von Dorset und East Devon",
+    "1046": "Weinregion Alto Douro",
+    "1102": "Saryarka: Steppen und Seen Nordkasachstans",
+    "1140": "Koutammakou, das Land der Batammariba",
+    "1183": "Felskunststätten von Kondoa",
+    "1195": "Westnorwegische Fjorde: Geirangerfjord und Nærøyfjord",
+    "1214": "Bergbaustadt Sewell",
+    "1220": "Bahá’í-Heiligtümer in Haifa und Westgaliläa",
+    "1231": "Heilige Kaya-Wälder der Mijikenda",
+    "1237": "Dolomiten",
+    "1242": "Parthische Festungen von Nisa",
+    "1256": "Bordeaux, Hafen des Mondes",
+    "1295": "Fort Jesus in Mombasa",
+    "1306": "Australische Strafgefangenenstätten",
+    "1321": "Das architektonische Werk von Le Corbusier: ein herausragender Beitrag zur Moderne",
+    "1338": "Das Jantar Mantar in Jaipur",
+    "1369": "Ningaloo-Küste",
+    "1387": "Universität Coimbra: Alta und Sofia",
+    "1418": "Fujisan, heiliger Ort und Quelle künstlerischer Inspiration",
+    "1435": "Monumentale Erdwerke von Poverty Point",
+    "1449": "Seidenspinnerei von Tomioka und zugehörige Stätten",
+    "1453": "Präkolumbische Häuptlingssiedlungen mit Steinkugeln von Diquís",
+    "1496": "Architektur des 20. Jahrhunderts von Frank Lloyd Wright",
+    "1503": "Nan Madol: Zeremonialzentrum Ost-Mikronesiens",
+    "1536": "Kujataa, Grönland: nordische und inuitische Landwirtschaft am Rande des Inlandeises",
+    "1557": "Aasivissuit–Nipisat: Inuit-Jagdgebiet zwischen Eis und Meer",
+    "1561": "Quanzhou: Welthandelszentrum der Song- und Yuan-Zeit",
+    "1567": "Begräbnis- und Gedenkstätten des Ersten Weltkriegs (Westfront)",
+    "1569": "Die Maison Carrée von Nîmes",
+    "1605": "Jaipur in Rajasthan",
+    "1608": "Grenzen des Römischen Reiches: Donaulimes (westlicher Abschnitt)",
+    "1645": "Dholavira: eine Harappa-Stadt",
+    "1704": "Wixárika-Route zu den heiligen Stätten von Wirikuta (Tatehuarí Huajuyé)",
+    "1714": "Pekinger Zentralachse: ein Bauensemble, das die ideale Ordnung der chinesischen Hauptstadt zeigt",
+    "1725": "Megalithen von Carnac und an der Küste des Morbihan",
+    "1731": "Sardes und die lydischen Tumuli von Bin Tepe",
+    "1740": "Petroglyphen am Bangucheon-Bach",
+    "1748": "Kambodschanische Gedenkstätten: von Orten der Repression zu Orten des Friedens und der Besinnung",
+})
+LOCALE_OVERRIDES["es"].update({
+    "1503": "Nan Madol: centro ceremonial de Micronesia oriental",
+})
+LOCALE_OVERRIDES["pt"].update({
+    "31": "Auschwitz-Birkenau. Campo alemão nazi de concentração e extermínio (1940–1945)",
+    "203": "Das Grandes Salinas de Salins-les-Bains às Salinas Reais de Arc-et-Senans: produção de sal em tachos abertos",
+    "204": "Havana Antiga e seu sistema de fortificações",
+    "229": "Praças Stanislas, de la Carrière e d'Alliance em Nancy",
+    "247": "Fortes das colinas do Rajastão",
+    "287": "Sítios de arte rupestre de Tadrart Acacus",
+    "306": "Colinas de Matobo",
+    "373": "Stonehenge, Avebury e sítios associados",
+    "377": "Hattusha: a capital dos hititas",
+    "378": "Arquitetura mudéjar de Aragão",
+    "394": "Veneza e sua lagoa",
+    "438": "Grande Muralha da China",
+    "454": "Monte Athos",
+    "495": "Estrasburgo, Grande-Île e Neustadt",
+    "509": "Mosi-oa-Tunya / Cataratas Vitória",
+    "522": "Conjuntos monumentais renascentistas de Úbeda e Baeza",
+    "537": "Mosteiros de Dafni, Hosios Loukas e Nea Moni de Quios",
+    "567": "Tiwanaku: centro espiritual e político da cultura Tiwanaku",
+    "577": "Ilhas Heard e McDonald",
+    "578": "Baía dos Tubarões, Austrália Ocidental",
+    "593": "Sítio do Homem Primitivo de Sangiran",
+    "595": "Pitagoreion e Heraion de Samos",
+    "598": "Igrejas da Moldávia",
+    "603": "Samarcanda: encruzilhada de culturas",
+    "631": "El Tajín, cidade pré-hispânica",
+    "648": "Missões jesuíticas de La Santísima Trinidad de Paraná e Jesús de Tavarangue",
+    "658": "Coro e seu porto",
+    "666": "Lumbini, local de nascimento do Senhor Buda",
+    "669": "Rotas de Santiago de Compostela: Caminho Francês e rotas do norte da Espanha",
+    "728": "Cidades antiga e nova de Edimburgo",
+})
+
 GEOGRAPHIC_COUNTRY_OVERRIDES = {"148": ("PSE",)}
 
 
@@ -991,6 +1141,23 @@ def normalize_api_record(record):
         "coordinates": record.get("coordinates"),
         "components_list": record.get("components_list"),
     }
+
+
+def normalize_locale_capitalization(locale, value):
+    """Apply sentence-style capitalization to generic descriptive phrases in locale labels."""
+    replacements = {
+        "es": (("Parque Nacional", "Parque nacional"), ("Centro Histórico", "Centro histórico"),
+               ("Santuario Nacional", "Santuario nacional"), ("Paisaje Cultural", "Paisaje cultural"),
+               ("Reserva Natural", "Reserva natural")),
+        "pt": (("Parque Nacional", "Parque nacional"), ("Centro Histórico", "Centro histórico"),
+               ("Cidade Antiga", "Cidade antiga"), ("Paisagem Cultural", "Paisagem cultural"),
+               ("Santuário Nacional", "Santuário nacional"), ("Vale Inferior", "Vale inferior"),
+               ("Igrejas Rupestres", "Igrejas rupestres")),
+        "fr": (("Site Archéologique", "Site archéologique"),),
+    }
+    for old, new in replacements.get(locale, ()):
+        value = value.replace(old, new)
+    return value
 
 
 def one_line(value):
@@ -1393,7 +1560,7 @@ def main():
                 label = old_value
             else:
                 label = source_label or translate_title_fallback(locale, english)
-            locale_names[locale][site_id] = one_line(label) or english
+            locale_names[locale][site_id] = one_line(normalize_locale_capitalization(locale, label)) or english
 
     refs = {row["unesco_ref"] for row in sites}
     if len(refs) != source_count:
@@ -1447,7 +1614,7 @@ def main():
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
         "locale_quality_policy=reject half-translated legacy labels; preserve full official English when no reliable localized name exists",
-        "curated_locale_overrides=pl:380,de:168,es:8,fr:2,it:1,pt:289",
+        "curated_locale_overrides=pl:436,de:219,es:9,fr:2,it:1,pt:319",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
         f"official_record_count={source_count}",
