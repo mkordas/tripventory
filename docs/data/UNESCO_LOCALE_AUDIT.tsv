@@ -1388,7 +1388,7 @@ pl	168	Speyer Cathedral	Katedra w Spirze	localized-or-valid-local-form
 pl	169	Würzburg Residence with the Court Gardens and Residence Square	Rezydencja w Würzburgu z ogrodami dworskimi i placem rezydencji	localized-or-valid-local-form
 pl	170	Medina of Fez	Medyna Fezu	localized-or-valid-local-form
 pl	171	Fort and Shalamar Gardens in Lahore	Fort i ogrody Shalimar w Lahore	localized-or-valid-local-form
-pl	173	Stone Town of Zanzibar	Stone Town of Zanzibar	unchanged-descriptive-title-review
+pl	173	Stone Town of Zanzibar	Kamienne Miasto Zanzibaru	localized-or-valid-local-form
 pl	174	Historic Centre of Florence	Historyczne centrum Florencji	localized-or-valid-local-form
 pl	175	Medici Villas and Gardens in Tuscany	Wille Medyceuszy	localized-or-valid-local-form
 pl	179	Tassili n'Ajjer	Tasili Wan Ahdżar	localized-or-valid-local-form
@@ -1744,19 +1744,19 @@ pl	690	Pilgrimage Church of St John of Nepomuk at Zelená Hora	Sanktuarium pielg
 pl	692	Forest Massif of Odzala-Kokoua	Park Narodowy Odzala-Kokoua	localized-or-valid-local-form
 pl	695	Roskilde Cathedral	katedra w Roskilde	localized-or-valid-local-form
 pl	696	Kronborg Castle	Kronborg Castle	unchanged-name-review
-pl	697	Jelling Mounds, Runic Stones and Church	Jelling Mounds, Runic Stones and Church	unchanged-descriptive-title-review
+pl	697	Jelling Mounds, Runic Stones and Church	Kurhany w Jelling, kamienie runiczne i kościół	localized-or-valid-local-form
 pl	698	Australian Fossil Mammal Sites (Riversleigh / Naracoorte)	Australian Fossil Mammal Sites (Riversleigh / Naracoorte)	unchanged-name-review
 pl	699	City of Luxembourg: its Old Quarters and Fortifications	Miasto Luksemburg: stare dzielnice i fortyfikacje	localized-or-valid-local-form
 pl	700	Lines and Geoglyphs of Nasca and Palpa	Rysunki z Nazca	localized-or-valid-local-form
 pl	701	Canaima National Park	Park Narodowy Canaima	localized-or-valid-local-form
 pl	702	Earliest 16th-Century Monasteries on the Slopes of Popocatepetl	Earliest 16th-Century Monasteries on the Slopes of Popocatepetl	unchanged-name-review
-pl	703	Mountain Resort and its Outlying Temples, Chengde	Mountain Resort and its Outlying Temples, Chengde	unchanged-descriptive-title-review
-pl	704	Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu	Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu	unchanged-descriptive-title-review
+pl	703	Mountain Resort and its Outlying Temples, Chengde	Kompleks pałacowy i świątynie w Chengde	localized-or-valid-local-form
+pl	704	Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu	Świątynia i cmentarz Konfucjusza oraz rezydencja rodu Kongów w Qufu	localized-or-valid-local-form
 pl	705	Ancient Building Complex in the Wudang Mountains	Ancient Building Complex in the Wudang Mountains	unchanged-descriptive-title-review
-pl	707	Historic Ensemble of the Potala Palace, Lhasa	Historic Ensemble of the Potala Palace, Lhasa	unchanged-descriptive-title-review
-pl	708	Historical Monuments of Mtskheta	Historical Monuments of Mtskheta	unchanged-descriptive-title-review
+pl	707	Historic Ensemble of the Potala Palace, Lhasa	Historyczny zespół Pałacu Potala w Lhasie	localized-or-valid-local-form
+pl	708	Historical Monuments of Mtskheta	Zabytki historyczne Mcchety	localized-or-valid-local-form
 pl	709	Upper Svaneti	Upper Svaneti	unchanged-name-review
-pl	710	Gelati Monastery	Gelati Monastery	unchanged-descriptive-title-review
+pl	710	Gelati Monastery	Klasztor Gelati	localized-or-valid-local-form
 pl	711	Los Katíos National Park	Park Narodowy Los Katíos	localized-or-valid-local-form
 pl	712	City of Vicenza and the Palladian Villas of the Veneto	Miasto Vicenza i wille palladiańskie w Wenecji Euganejskiej	localized-or-valid-local-form
 pl	714	Rock Paintings of the Sierra de San Francisco	Rock Paintings of the Sierra de San Francisco	unchanged-name-review
@@ -1767,46 +1767,46 @@ pl	719	Virgin Komi Forests	Dziewicze lasy Komi	localized-or-valid-local-form
 pl	720	Messel Pit Fossil Site	Grube Messel	localized-or-valid-local-form
 pl	721	Carlsbad Caverns National Park	Park Narodowy Carlsbad Caverns	localized-or-valid-local-form
 pl	722	Rice Terraces of the Philippine Cordilleras	Rice Terraces of the Philippine Cordilleras	unchanged-name-review
-pl	723	Cultural Landscape of Sintra	Cultural Landscape of Sintra	unchanged-descriptive-title-review
-pl	724	Medieval Monuments in Kosovo	Medieval Monuments in Kosovo	unchanged-descriptive-title-review
-pl	725	Caves of Aggtelek Karst and Slovak Karst	Caves of Aggtelek Karst and Slovak Karst	unchanged-descriptive-title-review
+pl	723	Cultural Landscape of Sintra	Krajobraz kulturowy Sintry	localized-or-valid-local-form
+pl	724	Medieval Monuments in Kosovo	Średniowieczne zabytki Kosowa	localized-or-valid-local-form
+pl	725	Caves of Aggtelek Karst and Slovak Karst	Jaskinie Krasu Aggtelek i Krasu Słowackiego	localized-or-valid-local-form
 pl	726	Historic Centre of Naples	Historyczne centrum Neapolu	localized-or-valid-local-form
 pl	728	Old and New Towns of Edinburgh	Old and New Towns of Edinburgh	unchanged-name-review
 pl	729	Bauhaus and its Sites in Weimar, Dessau and Bernau	Bauhaus and its Sites in Weimar, Dessau and Bernau	unchanged-name-review
 pl	730	Crespi d'Adda	Crespi d'Adda	unchanged-name-review
-pl	731	Hanseatic Town of Visby	Hanseatic Town of Visby	unchanged-descriptive-title-review
-pl	732	Kutná Hora: Historical Town Centre with the Church of St Barbara and the Cathedral of Our Lady at Sedlec	Kutná Hora: Historical Town Centre with the Church of St Barbara and the Cathedral of Our Lady at Sedlec	unchanged-descriptive-title-review
-pl	733	Ferrara, City of the Renaissance, and its Po Delta	Ferrara, City of the Renaissance, and its Po Delta	unchanged-descriptive-title-review
+pl	731	Hanseatic Town of Visby	Hanzeatyckie miasto Visby	localized-or-valid-local-form
+pl	732	Kutná Hora: Historical Town Centre with the Church of St Barbara and the Cathedral of Our Lady at Sedlec	Kutná Hora: historyczne centrum z kościołem św. Barbary i katedrą Najświętszej Marii Panny w Sedlcu	localized-or-valid-local-form
+pl	733	Ferrara, City of the Renaissance, and its Po Delta	Ferrara, miasto renesansu i delta Padu	localized-or-valid-local-form
 pl	734	Historic Villages of Shirakawa-go and Gokayama	Zabytkowe wioski Shirakawa-go i Gokayama	localized-or-valid-local-form
-pl	736	Seokguram Grotto and Bulguksa Temple	Seokguram Grotto and Bulguksa Temple	unchanged-descriptive-title-review
-pl	737	Haeinsa Temple Janggyeong Panjeon, the Depositories for the Tripitaka Koreana Woodblocks	Haeinsa Temple Janggyeong Panjeon, the Depositories for the Tripitaka Koreana Woodblocks	unchanged-descriptive-title-review
+pl	736	Seokguram Grotto and Bulguksa Temple	Grota Seokguram i świątynia Bulguksa	localized-or-valid-local-form
+pl	737	Haeinsa Temple Janggyeong Panjeon, the Depositories for the Tripitaka Koreana Woodblocks	Świątynia Haeinsa: budynek Janggyeong Panjeon z drewnianymi tablicami Tripitaka Koreana	localized-or-valid-local-form
 pl	738	Jongmyo Shrine	Jongmyo Shrine	unchanged-name-review
 pl	739	Schokland and Surroundings	Schokland and Surroundings	unchanged-name-review
 pl	740	Gough and Inaccessible Islands	Gough and Inaccessible Islands	unchanged-name-review
-pl	741	Old Town Lunenburg	Old Town Lunenburg	unchanged-descriptive-title-review
+pl	741	Old Town Lunenburg	Stare Miasto Lunenburg	localized-or-valid-local-form
 pl	742	Historic Centre of Santa Cruz de Mompox	Santa Cruz de Mompox	localized-or-valid-local-form
 pl	743	National Archeological Park of Tierradentro	Kultura Tierradentro	localized-or-valid-local-form
-pl	744	San Agustín Archaeological Park	San Agustín Archaeological Park	unchanged-descriptive-title-review
-pl	747	Historic Quarter of the City of Colonia del Sacramento	Historic Quarter of the City of Colonia del Sacramento	unchanged-descriptive-title-review
+pl	744	San Agustín Archaeological Park	Park archeologiczny San Agustín	localized-or-valid-local-form
+pl	747	Historic Quarter of the City of Colonia del Sacramento	Historyczna dzielnica miasta Colonia del Sacramento	localized-or-valid-local-form
 pl	749	W-Arly-Pendjari Complex	W-Arly-Pendjari Complex	unchanged-descriptive-title-review
 pl	750	Ancient Ksour of Ouadane, Chinguetti, Tichitt and Oualata	Ancient Ksour of Ouadane, Chinguetti, Tichitt and Oualata	unchanged-name-review
 pl	751	Verla Groundwood and Board Mill	Verla Groundwood and Board Mill	unchanged-name-review
-pl	753	Medina of Essaouira (formerly Mogador)	Medina of Essaouira (formerly Mogador)	unchanged-descriptive-title-review
+pl	753	Medina of Essaouira (formerly Mogador)	Medyna As-Suwajry (dawniej Mogador)	localized-or-valid-local-form
 pl	754	Lake Baikal	Bajkał	localized-or-valid-local-form
 pl	755	Historic Centre of Oporto, Luiz I Bridge and Monastery of Serra do Pilar	Historyczne centrum Porto, most Ludwika I i klasztor Serra do Pilar	localized-or-valid-local-form
 pl	757	Sceilg Mhichíl	Sceilg Mhichíl	unchanged-name-review
 pl	758	Millenary Benedictine Abbey of Pannonhalma and its Natural Environment	Opactwo benedyktyńskie Pannonhalma	localized-or-valid-local-form
 pl	759	Dutch Water Defence Lines	Dutch Water Defence Lines	unchanged-name-review
-pl	761	Kunta Kinteh Island and Related Sites	Kunta Kinteh Island and Related Sites	unchanged-descriptive-title-review
+pl	761	Kunta Kinteh Island and Related Sites	Wyspa Kunta Kinteh i powiązane miejsca	localized-or-valid-local-form
 pl	762	Church Town of Gammelstad, Luleå	Gammelstad	localized-or-valid-local-form
-pl	763	Lednice-Valtice Cultural Landscape	Lednice-Valtice Cultural Landscape	unchanged-descriptive-title-review
+pl	763	Lednice-Valtice Cultural Landscape	Krajobraz kulturowy Lednice-Valtice	localized-or-valid-local-form
 pl	764	Belize Barrier Reef Reserve System	Rafa Koralowa Belize	localized-or-valid-local-form
 pl	765	Volcanoes of Kamchatka	Volcanoes of Kamchatka	unchanged-name-review
 pl	766	Central Sikhote-Alin	Central Sikhote-Alin	unchanged-name-review
 pl	768	Golden Mountains of Altai	Golden Mountains of Altai	unchanged-name-review
 pl	769	Uvs Nuur Basin	Uvs Nuur Basin	unchanged-name-review
 pl	770	Canal du Midi	Kanał Południowy	localized-or-valid-local-form
-pl	772	Fertö / Neusiedlersee Cultural Landscape	Fertö / Neusiedlersee Cultural Landscape	unchanged-descriptive-title-review
+pl	772	Fertö / Neusiedlersee Cultural Landscape	Krajobraz kulturowy Fertő–Neusiedlersee	localized-or-valid-local-form
 pl	773	Pyrénées - Mont Perdu	Pyrénées - Mont Perdu	unchanged-name-review
 pl	774	Laponian Area	Laponian Area	unchanged-name-review
 pl	775	Hiroshima Peace Memorial (Genbaku Dome)	Kopuła Bomby Atomowej	localized-or-valid-local-form
@@ -1815,65 +1815,65 @@ pl	777	Monasteries of Haghpat and Sanahin	Monasteries of Haghpat and Sanahin	unc
 pl	778	Lushan National Park	Park Narodowy Lushan	localized-or-valid-local-form
 pl	779	Mount Emei Scenic Area, including Leshan Giant Buddha Scenic Area	Mount Emei Scenic Area, including Leshan Giant Buddha Scenic Area	unchanged-name-review
 pl	780	Archaeological Site of Aigai (modern name Vergina)	Stanowisko archeologiczne w Aigai (współcześnie Vergina)	localized-or-valid-local-form
-pl	781	Historic Walled Town of Cuenca	Historic Walled Town of Cuenca	unchanged-descriptive-title-review
+pl	781	Historic Walled Town of Cuenca	Historyczne ufortyfikowane miasto Cuenca	localized-or-valid-local-form
 pl	782	La Lonja de la Seda de Valencia	La Lonja de la Seda de Valencia	unchanged-name-review
 pl	783	Luther Memorials in Eisleben and Wittenberg	Luther Memorials in Eisleben and Wittenberg	unchanged-name-review
 pl	784	Historic Centre of the City of Salzburg	Historyczne centrum Salzburga	localized-or-valid-local-form
 pl	785	Semmering Railway	linia kolejowa Semmering	localized-or-valid-local-form
-pl	786	Palace and Gardens of Schönbrunn	Palace and Gardens of Schönbrunn	unchanged-descriptive-title-review
+pl	786	Palace and Gardens of Schönbrunn	Pałac i ogrody Schönbrunn	localized-or-valid-local-form
 pl	787	The Trulli of Alberobello	The Trulli of Alberobello	unchanged-name-review
-pl	788	Early Christian Monuments of Ravenna	Early Christian Monuments of Ravenna	unchanged-descriptive-title-review
+pl	788	Early Christian Monuments of Ravenna	Wczesnochrześcijańskie zabytki Rawenny	localized-or-valid-local-form
 pl	789	Historic Centre of the City of Pienza	Historyczne centrum Pienzy	localized-or-valid-local-form
-pl	791	Pre-Hispanic Town of Uxmal	Pre-Hispanic Town of Uxmal	unchanged-descriptive-title-review
-pl	792	Historic Monuments Zone of Querétaro	Historic Monuments Zone of Querétaro	unchanged-descriptive-title-review
+pl	791	Pre-Hispanic Town of Uxmal	Prehiszpańskie miasto Uxmal	localized-or-valid-local-form
+pl	792	Historic Monuments Zone of Querétaro	Strefa zabytków historycznych Querétaro	localized-or-valid-local-form
 pl	793	Historic City of Meknes	Historyczne miasto Meknes	localized-or-valid-local-form
 pl	794	Dougga / Thugga	Thugga	localized-or-valid-local-form
 pl	795	Maritime Greenwich	Maritime Greenwich	unchanged-name-review
 pl	797	City of Verona	Miasto Verona	localized-or-valid-local-form
 pl	798	The Sundarbans	The Sundarbans	unchanged-name-review
-pl	800	Mount Kenya National Park/Natural Forest	Mount Kenya National Park/Natural Forest	unchanged-descriptive-title-review
-pl	801	Lake Turkana National Parks	Lake Turkana National Parks	unchanged-descriptive-title-review
+pl	800	Mount Kenya National Park/Natural Forest	Park Narodowy i Rezerwat Leśny Mount Kenya	localized-or-valid-local-form
+pl	801	Lake Turkana National Parks	Parki Narodowe Jeziora Turkana	localized-or-valid-local-form
 pl	803	Las Médulas	Las Médulas	unchanged-name-review
 pl	804	Palau de la Música Catalana and Hospital de Sant Pau, Barcelona	Palau de la Música Catalana and Hospital de Sant Pau, Barcelona	unchanged-name-review
 pl	805	San Millán Yuso and Suso Monasteries	San Millán Yuso and Suso Monasteries	unchanged-name-review
-pl	806	Hallstatt-Dachstein / Salzkammergut Cultural Landscape	Hallstatt-Dachstein / Salzkammergut Cultural Landscape	unchanged-descriptive-title-review
+pl	806	Hallstatt-Dachstein / Salzkammergut Cultural Landscape	Krajobraz kulturowy Hallstatt-Dachstein/Salzkammergut	localized-or-valid-local-form
 pl	809	Episcopal Complex of the Euphrasian Basilica in the Historic Centre of Poreč	Bazylika Eufrazjana w Poreču	localized-or-valid-local-form
 pl	810	Historic City of Trogir	historyczne miasto Trogir	localized-or-valid-local-form
 pl	811	Old Town of Lijiang	Stare Miasto Lijiang	localized-or-valid-local-form
 pl	812	Ancient City of Ping Yao	Starożytne miasto Ping Yao	localized-or-valid-local-form
-pl	813	Classical Gardens of Suzhou	Classical Gardens of Suzhou	unchanged-descriptive-title-review
+pl	813	Classical Gardens of Suzhou	Klasyczne ogrody Suzhou	localized-or-valid-local-form
 pl	814	Morne Trois Pitons National Park	Park Narodowy Morne Trois Pitons	localized-or-valid-local-form
 pl	815	Hospicio Cabañas, Guadalajara	Hospicio Cabañas, Guadalajara	unchanged-name-review
-pl	816	Changdeokgung Palace Complex	Changdeokgung Palace Complex	unchanged-descriptive-title-review
-pl	817	Hwaseong Fortress	Hwaseong Fortress	unchanged-descriptive-title-review
+pl	816	Changdeokgung Palace Complex	Kompleks pałacowy Changdeokgung	localized-or-valid-local-form
+pl	817	Hwaseong Fortress	Twierdza Hwaseong	localized-or-valid-local-form
 pl	818	Mill Network at Kinderdijk-Elshout	Wiatraki w Kinderdijk	localized-or-valid-local-form
-pl	819	Historic Area of Willemstad, Inner City and Harbour, Curaçao	Historic Area of Willemstad, Inner City and Harbour, Curaçao	unchanged-descriptive-title-review
+pl	819	Historic Area of Willemstad, Inner City and Harbour, Curaçao	Historyczny obszar Willemstad: centrum miasta i port na Curaçao	localized-or-valid-local-form
 pl	820	Cocos Island National Park	Park Narodowy Cocos Island	localized-or-valid-local-form
 pl	821	Historic Centre of São Luís	Historyczne centrum São Luís	localized-or-valid-local-form
 pl	822	Historic Centre (Old Town) of Tallinn	Stare Miasto w Tallinnie	localized-or-valid-local-form
 pl	823	Residences of the Royal House of Savoy	Rezydencje królewskie dynastii sabaudzkiej	localized-or-valid-local-form
 pl	824	Botanical Garden (Orto Botanico), Padua	Ogród botaniczny w Padwie	localized-or-valid-local-form
-pl	825	Archaeological Area and the Patriarchal Basilica of Aquileia	Archaeological Area and the Patriarchal Basilica of Aquileia	unchanged-descriptive-title-review
+pl	825	Archaeological Area and the Patriarchal Basilica of Aquileia	Obszar archeologiczny i bazylika patriarchalna w Akwilei	localized-or-valid-local-form
 pl	826	Portovenere, Cinque Terre, and the Islands (Palmaria, Tino and Tinetto)	Portovenere, Cinque Terre, and the Islands (Palmaria, Tino and Tinetto)	unchanged-name-review
-pl	827	Cathedral, Torre Civica and Piazza Grande, Modena	Cathedral, Torre Civica and Piazza Grande, Modena	unchanged-descriptive-title-review
+pl	827	Cathedral, Torre Civica and Piazza Grande, Modena	Katedra, Torre Civica i Piazza Grande w Modenie	localized-or-valid-local-form
 pl	828	Historic Centre of Urbino	Historyczne centrum Urbino	localized-or-valid-local-form
-pl	829	Archaeological Areas of Pompei, Herculaneum and Torre Annunziata	Archaeological Areas of Pompei, Herculaneum and Torre Annunziata	unchanged-descriptive-title-review
+pl	829	Archaeological Areas of Pompei, Herculaneum and Torre Annunziata	Obszary archeologiczne Pompejów, Herkulanum i Torre Annunziata	localized-or-valid-local-form
 pl	830	Costiera Amalfitana	Wybrzeże Amalfitańskie	localized-or-valid-local-form
 pl	831	Archaeological Area of Agrigento	Dolina Świątyń	localized-or-valid-local-form
 pl	832	Villa Romana del Casale	Villa Romana del Casale	unchanged-name-review
 pl	833	Su Nuraxi di Barumini	Nurag „Su Nuraxi” w Barumini	localized-or-valid-local-form
 pl	835	Medieval Town of Toruń	Zespół staromiejski Torunia	localized-or-valid-local-form
 pl	836	Archaeological Site of Volubilis	Stanowisko archeologiczne Volubilis	localized-or-valid-local-form
-pl	837	Medina of Tétouan (formerly known as Titawin)	Medina of Tétouan (formerly known as Titawin)	unchanged-descriptive-title-review
+pl	837	Medina of Tétouan (formerly known as Titawin)	Medyna Tetouanu (dawniej Titawin)	localized-or-valid-local-form
 pl	839	Alejandro de Humboldt National Park	Park Narodowy Alejandro de Humboldt	localized-or-valid-local-form
-pl	840	Viñales Valley	Viñales Valley	unchanged-descriptive-title-review
+pl	840	Viñales Valley	Dolina Viñales	localized-or-valid-local-form
 pl	841	San Pedro de la Roca Castle, Santiago de Cuba	San Pedro de la Roca Castle, Santiago de Cuba	unchanged-name-review
 pl	842	Cilento and Vallo di Diano National Park with the Archeological Sites of Paestum and Velia, and the Certosa di Padula	Cilento and Vallo di Diano National Park with the Archeological Sites of Paestum and Velia, and the Certosa di Padula	unchanged-descriptive-title-review
 pl	846	Classical Weimar	Classical Weimar	unchanged-name-review
 pl	847	Castle of the Teutonic Order in Malbork	Zamek w Malborku	localized-or-valid-local-form
 pl	848	Choirokoitia	Chirokitia	localized-or-valid-local-form
 pl	849	Archaeological Site of Troy	Troja	localized-or-valid-local-form
-pl	850	Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)	Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)	unchanged-descriptive-title-review
+pl	850	Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)	Wadi Kadisza (Święta Dolina) i Las Cedrów Bożych	localized-or-valid-local-form
 pl	852	Historic Centre of Riga	Historyczne centrum Rygi	localized-or-valid-local-form
 pl	853	Early Christian Necropolis of Pécs (Sopianae)	Cmentarz wczesnochrześcijański w Peczu	localized-or-valid-local-form
 pl	854	East Rennell	East Rennell	unchanged-name-review
@@ -1881,17 +1881,17 @@ pl	855	Flemish Béguinages	Beginaż	localized-or-valid-local-form
 pl	856	The Four Lifts on the Canal du Centre and their Environs, La Louvière and Le Roeulx (Hainaut)	Podnośnie statków na Kanale Centralnym	localized-or-valid-local-form
 pl	857	La Grand-Place, Brussels	Grand Place	localized-or-valid-local-form
 pl	859	Holy Trinity Column in Olomouc	Holy Trinity Column in Olomouc	unchanged-name-review
-pl	860	Gardens and Castle at Kroměříž	Gardens and Castle at Kroměříž	unchanged-descriptive-title-review
+pl	860	Gardens and Castle at Kroměříž	Ogrody i zamek w Kromieryżu	localized-or-valid-local-form
 pl	861	Holašovice Historic Village	Holaszowice	localized-or-valid-local-form
-pl	862	Historic Monuments Zone of Tlacotalpan	Historic Monuments Zone of Tlacotalpan	unchanged-descriptive-title-review
+pl	862	Historic Monuments Zone of Tlacotalpan	Strefa zabytków historycznych Tlacotalpan	localized-or-valid-local-form
 pl	863	Historic Centre of Santa Ana de los Ríos de Cuenca	Historyczne centrum Santa Ana de los Ríos de Cuenca	localized-or-valid-local-form
 pl	865	L'viv – the Ensemble of the Historic Centre	Stare Miasto	localized-or-valid-local-form
-pl	866	Prehistoric Rock Art Sites in the Côa Valley and Siega Verde	Prehistoric Rock Art Sites in the Côa Valley and Siega Verde	unchanged-descriptive-title-review
+pl	866	Prehistoric Rock Art Sites in the Côa Valley and Siega Verde	Prehistoryczne stanowiska sztuki naskalnej w dolinie Côa i Siega Verde	localized-or-valid-local-form
 pl	867	Ir.D.F. Woudagemaal (D.F. Wouda Steam Pumping Station)	Woudagemaal	localized-or-valid-local-form
 pl	868	Routes of Santiago de Compostela in France	Routes of Santiago de Compostela in France	unchanged-name-review
 pl	870	Historic Monuments of Ancient Nara	Zespół zabytkowy miasta Nara	localized-or-valid-local-form
 pl	871	Naval Port of Karlskrona	Naval Port of Karlskrona	unchanged-name-review
-pl	872	Historic Site of Lyon	Historic Site of Lyon	unchanged-descriptive-title-review
+pl	872	Historic Site of Lyon	Zabytkowe centrum Lyonu	localized-or-valid-local-form
 pl	873	Provins, Town of Medieval Fairs	Provins, Town of Medieval Fairs	unchanged-descriptive-title-review
 pl	874	Rock Art of the Mediterranean Basin on the Iberian Peninsula	Rock Art of the Mediterranean Basin on the Iberian Peninsula	unchanged-name-review
 pl	875	Archaeological Ensemble of Tarraco	Zespół archeologiczny Tarraco	localized-or-valid-local-form
@@ -2661,7 +2661,7 @@ de	168	Speyer Cathedral	Speyerer Dom	localized-or-valid-local-form
 de	169	Würzburg Residence with the Court Gardens and Residence Square	Würzburger Residenz und Hofgarten	localized-or-valid-local-form
 de	170	Medina of Fez	Medina von Fès	localized-or-valid-local-form
 de	171	Fort and Shalamar Gardens in Lahore	Festung und Shalimar-Gärten in Lahore	localized-or-valid-local-form
-de	173	Stone Town of Zanzibar	Stone Town of Zanzibar	unchanged-descriptive-title-review
+de	173	Stone Town of Zanzibar	Steinstadt Sansibar	localized-or-valid-local-form
 de	174	Historic Centre of Florence	Historisches Zentrum von Florenz	localized-or-valid-local-form
 de	175	Medici Villas and Gardens in Tuscany	Medici-Villen	localized-or-valid-local-form
 de	179	Tassili n'Ajjer	Tassili n’Ajjer	localized-or-valid-local-form
@@ -2681,7 +2681,7 @@ de	193	Tipasa	Tipasa	unchanged-name-review
 de	194	Timgad	Timgad	unchanged-name-review
 de	195	Taï National Park	Nationalpark Taï	localized-or-valid-local-form
 de	196	Río Plátano Biosphere Reserve	Biosphärenreservat Río Plátano	localized-or-valid-local-form
-de	198	Cahokia Mounds State Historic Site	Cahokia Mounds State Historic Site	unchanged-descriptive-title-review
+de	198	Cahokia Mounds State Historic Site	Historische Stätte Cahokia Mounds	localized-or-valid-local-form
 de	199	Selous Game Reserve	Wildreservat von Selous	localized-or-valid-local-form
 de	200	Sacred City of Anuradhapura	Heilige Stadt Anuradhapura	localized-or-valid-local-form
 de	201	Ancient City of Polonnaruwa	Antike Stadt Polonnaruwa	localized-or-valid-local-form
@@ -2726,7 +2726,7 @@ de	262	Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine
 de	263	Monastery of the Hieronymites and Tower of Belém in Lisbon	Hieronymitenkloster und Turm von Belém in Lissabon	localized-or-valid-local-form
 de	264	Monastery of Batalha	Mosteiro da Batalha	localized-or-valid-local-form
 de	265	Convent of Christ in Tomar	Convento de Cristo	localized-or-valid-local-form
-de	266	La Fortaleza and San Juan National Historic Site in Puerto Rico	La Fortaleza and San Juan National Historic Site in Puerto Rico	unchanged-descriptive-title-review
+de	266	La Fortaleza and San Juan National Historic Site in Puerto Rico	La Fortaleza und die nationale historische Stätte San Juan in Puerto Rico	localized-or-valid-local-form
 de	267	Old City of Berne	Berner Altstadt	localized-or-valid-local-form
 de	268	Abbey of St Gall	Fürstabtei St. Gallen	localized-or-valid-local-form
 de	269	Benedictine Convent of St John at Müstair	Kloster St. Johann	localized-or-valid-local-form
@@ -2735,7 +2735,7 @@ de	272	Hanseatic City of Lübeck	Hansestadt Lübeck	localized-or-valid-local-for
 de	273	City of Cuzco	Stadt Cuzco	localized-or-valid-local-form
 de	274	Historic Sanctuary of Machu Picchu	Santuario Histórico de Machupicchu	localized-or-valid-local-form
 de	275	Jesuit Missions of the Guaranis: San Ignacio Mini, Santa Ana, Nuestra Señora de Loreto and Santa Maria Mayor (Argentina), Ruins of Sao Miguel das Missoes (Brazil)	Jesuitenreduktionen der Guaraní	localized-or-valid-local-form
-de	276	Samarra Archaeological City	Samarra Archaeological City	unchanged-descriptive-title-review
+de	276	Samarra Archaeological City	Archäologische Stadt Samarra	localized-or-valid-local-form
 de	277	Hatra	Hatra	unchanged-name-review
 de	278	Babylon	Babylon	unchanged-name-review
 de	280	Salonga National Park	Nationalpark Salonga	localized-or-valid-local-form
@@ -2787,7 +2787,7 @@ de	348	Old Town of Ávila with its Extra-Muros Churches	Altstadt von Ávila und 
 de	351	Painted Churches in the Troodos Region	Bemalte Kirchen im Gebiet von Troodos	localized-or-valid-local-form
 de	352	Rock Art of Alta	Felsbildkunst von Alta	localized-or-valid-local-form
 de	353	Chaco Culture	Chaco Culture	unchanged-name-review
-de	354	Waterton Glacier International Peace Park	Waterton Glacier International Peace Park	unchanged-descriptive-title-review
+de	354	Waterton Glacier International Peace Park	Internationaler Friedenspark Waterton–Glacier	localized-or-valid-local-form
 de	355	Iguaçu National Park	Nationalpark Iguaçu	localized-or-valid-local-form
 de	356	Historic Areas of Istanbul	Historische Bereiche von Istanbul	localized-or-valid-local-form
 de	357	Göreme National Park and the Rock Sites of Cappadocia	Göreme-Nationalpark und Felsstätten Kappadokiens	localized-or-valid-local-form
@@ -2801,9 +2801,9 @@ de	366	Chan Chan Archaeological Zone	Archäologische Zone von Chan Chan	localize
 de	367	Roman Monuments, Cathedral of St Peter and Church of Our Lady in Trier	Römische Baudenkmäler, Dom und Liebfrauenkirche in Trier	localized-or-valid-local-form
 de	368	Gondwana Rainforests of Australia	Gondwana-Regenwälder Australiens	localized-or-valid-local-form
 de	369	Giant's Causeway and Causeway Coast	Giant’s Causeway	localized-or-valid-local-form
-de	370	Durham Castle and Cathedral	Durham Castle and Cathedral	unchanged-descriptive-title-review
+de	370	Durham Castle and Cathedral	Schloss und Kathedrale von Durham	localized-or-valid-local-form
 de	371	Ironbridge Gorge	Ironbridge-Schlucht	localized-or-valid-local-form
-de	372	Studley Royal Park including the Ruins of Fountains Abbey	Studley Royal Park including the Ruins of Fountains Abbey	unchanged-descriptive-title-review
+de	372	Studley Royal Park including the Ruins of Fountains Abbey	Studley-Royal-Park mit den Ruinen der Fountains Abbey	localized-or-valid-local-form
 de	373	Stonehenge, Avebury and Associated Sites	Stonehenge, Avebury und zugehörige Stätten	localized-or-valid-local-form
 de	374	Castles and Town Walls of King Edward in Gwynedd	Burgen und Stadtbefestigungen König Edwards I. in Gwynedd	localized-or-valid-local-form
 de	377	Hattusha: the Hittite Capital	Hattusha: die Hethiter-Hauptstadt	localized-or-valid-local-form
@@ -2974,7 +2974,7 @@ de	622	Vlkolínec	Vlkolínec	unchanged-name-review
 de	623	Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Management System	Bergwerk Rammelsberg, Altstadt von Goslar und Oberharzer Wasserregal	localized-or-valid-local-form
 de	624	Town of Bamberg	Altstadt von Bamberg	localized-or-valid-local-form
 de	625	Mir Castle Complex	Schloss Mir	localized-or-valid-local-form
-de	629	Macquarie Island	Macquarie Island	unchanged-descriptive-title-review
+de	629	Macquarie Island	Insel Macquarie	localized-or-valid-local-form
 de	630	K’gari	K’gari	unchanged-name-review
 de	631	El Tajin, Pre-Hispanic City	El Tajin, Pre-Hispanic City	unchanged-name-review
 de	632	Cultural and Historic Ensemble of the Solovetsky Islands	Solowezki-Inseln	localized-or-valid-local-form
@@ -3017,7 +3017,7 @@ de	690	Pilgrimage Church of St John of Nepomuk at Zelená Hora	Wallfahrtskirche 
 de	692	Forest Massif of Odzala-Kokoua	Nationalpark Odzala	localized-or-valid-local-form
 de	695	Roskilde Cathedral	Dom zu Roskilde	localized-or-valid-local-form
 de	696	Kronborg Castle	Schloss Kronborg	localized-or-valid-local-form
-de	697	Jelling Mounds, Runic Stones and Church	Jelling Mounds, Runic Stones and Church	unchanged-descriptive-title-review
+de	697	Jelling Mounds, Runic Stones and Church	Jelling-Hügel, Runensteine und Kirche	localized-or-valid-local-form
 de	698	Australian Fossil Mammal Sites (Riversleigh / Naracoorte)	Fossilienlagerstätten Riversleigh und Naracoorte	localized-or-valid-local-form
 de	699	City of Luxembourg: its Old Quarters and Fortifications	Altstadtviertel und Festungen von Luxemburg	localized-or-valid-local-form
 de	700	Lines and Geoglyphs of Nasca and Palpa	Nazca-Linien	localized-or-valid-local-form
@@ -3056,7 +3056,7 @@ de	737	Haeinsa Temple Janggyeong Panjeon, the Depositories for the Tripitaka Kor
 de	738	Jongmyo Shrine	Jongmyo Shrine	unchanged-name-review
 de	739	Schokland and Surroundings	Schokland and Surroundings	unchanged-name-review
 de	740	Gough and Inaccessible Islands	Inseln Gough und Inaccessible	localized-or-valid-local-form
-de	741	Old Town Lunenburg	Old Town Lunenburg	unchanged-descriptive-title-review
+de	741	Old Town Lunenburg	Altstadt von Lunenburg	localized-or-valid-local-form
 de	742	Historic Centre of Santa Cruz de Mompox	Mompox	localized-or-valid-local-form
 de	743	National Archeological Park of Tierradentro	Tierradentro Nationalpark	localized-or-valid-local-form
 de	744	San Agustín Archaeological Park	Archäologischer Park San Agustín	localized-or-valid-local-form
@@ -3070,16 +3070,16 @@ de	755	Historic Centre of Oporto, Luiz I Bridge and Monastery of Serra do Pilar	
 de	757	Sceilg Mhichíl	Sceilg Mhichíl	unchanged-name-review
 de	758	Millenary Benedictine Abbey of Pannonhalma and its Natural Environment	Territorialabtei Pannonhalma	localized-or-valid-local-form
 de	759	Dutch Water Defence Lines	Holländische Wasserverteidigungslinien	localized-or-valid-local-form
-de	761	Kunta Kinteh Island and Related Sites	Kunta Kinteh Island and Related Sites	unchanged-descriptive-title-review
+de	761	Kunta Kinteh Island and Related Sites	Insel Kunta Kinteh und zugehörige Stätten	localized-or-valid-local-form
 de	762	Church Town of Gammelstad, Luleå	Kirchenstadt Gammelstad	localized-or-valid-local-form
 de	763	Lednice-Valtice Cultural Landscape	Kulturlandschaft Lednice-Valtice	localized-or-valid-local-form
-de	764	Belize Barrier Reef Reserve System	Belize Barrier Reef Reserve System	unchanged-descriptive-title-review
+de	764	Belize Barrier Reef Reserve System	Belize-Barrier-Riff-Reservatssystem	localized-or-valid-local-form
 de	765	Volcanoes of Kamchatka	Vulkane von Kamtschatka	localized-or-valid-local-form
 de	766	Central Sikhote-Alin	Bikin-Flusstal	localized-or-valid-local-form
 de	768	Golden Mountains of Altai	Goldene Berge von Altai	localized-or-valid-local-form
 de	769	Uvs Nuur Basin	Uvs Nuur Basin	unchanged-name-review
 de	770	Canal du Midi	Canal du Midi	unchanged-name-review
-de	772	Fertö / Neusiedlersee Cultural Landscape	Fertö / Neusiedlersee Cultural Landscape	unchanged-descriptive-title-review
+de	772	Fertö / Neusiedlersee Cultural Landscape	Kulturlandschaft Fertő–Neusiedlersee	localized-or-valid-local-form
 de	773	Pyrénées - Mont Perdu	Pyrénées - Mont Perdu World Heritage Site	localized-or-valid-local-form
 de	774	Laponian Area	Laponian Area	unchanged-name-review
 de	775	Hiroshima Peace Memorial (Genbaku Dome)	Friedensdenkmal in Hiroshima	localized-or-valid-local-form
@@ -3097,7 +3097,7 @@ de	786	Palace and Gardens of Schönbrunn	Schloss und Gärten von Schönbrunn	loc
 de	787	The Trulli of Alberobello	Trulli von Alberobello	localized-or-valid-local-form
 de	788	Early Christian Monuments of Ravenna	Frühchristliche Bauwerke in Ravenna	localized-or-valid-local-form
 de	789	Historic Centre of the City of Pienza	Das historische Zentrum von Pienza	localized-or-valid-local-form
-de	791	Pre-Hispanic Town of Uxmal	Pre-Hispanic Town of Uxmal	unchanged-descriptive-title-review
+de	791	Pre-Hispanic Town of Uxmal	Präkolumbische Stadt Uxmal	localized-or-valid-local-form
 de	792	Historic Monuments Zone of Querétaro	Denkmalensemble von Querétaro	localized-or-valid-local-form
 de	793	Historic City of Meknes	Historische Stadt Meknes	localized-or-valid-local-form
 de	794	Dougga / Thugga	Dougga / Thugga	unchanged-name-review
@@ -3117,7 +3117,7 @@ de	812	Ancient City of Ping Yao	Antike Stadt Ping Yao	localized-or-valid-local-f
 de	813	Classical Gardens of Suzhou	Klassische Gärten von Suzhou	localized-or-valid-local-form
 de	814	Morne Trois Pitons National Park	Morne-Trois-Pitons-Nationalpark	localized-or-valid-local-form
 de	815	Hospicio Cabañas, Guadalajara	Hospicio Cabañas, Guadalajara	unchanged-name-review
-de	816	Changdeokgung Palace Complex	Changdeokgung Palace Complex	unchanged-descriptive-title-review
+de	816	Changdeokgung Palace Complex	Changdeokgung-Palastkomplex	localized-or-valid-local-form
 de	817	Hwaseong Fortress	Festung Hwaseong	localized-or-valid-local-form
 de	818	Mill Network at Kinderdijk-Elshout	Mühlenanlagen in Kinderdijk-Elshout	localized-or-valid-local-form
 de	819	Historic Area of Willemstad, Inner City and Harbour, Curaçao	Historisches Viertel von Willemstad, Innenstadt und Hafen, Curaçao	localized-or-valid-local-form
@@ -3126,7 +3126,7 @@ de	821	Historic Centre of São Luís	Altstadt von São Luís do Maranhão	locali
 de	822	Historic Centre (Old Town) of Tallinn	Altstadt von Tallinn	localized-or-valid-local-form
 de	823	Residences of the Royal House of Savoy	Residenzen des Hauses Savoyen	localized-or-valid-local-form
 de	824	Botanical Garden (Orto Botanico), Padua	Botanischer Garten Padua	localized-or-valid-local-form
-de	825	Archaeological Area and the Patriarchal Basilica of Aquileia	Archaeological Area and the Patriarchal Basilica of Aquileia	unchanged-descriptive-title-review
+de	825	Archaeological Area and the Patriarchal Basilica of Aquileia	Archäologisches Gebiet und Patriarchalbasilika von Aquileia	localized-or-valid-local-form
 de	826	Portovenere, Cinque Terre, and the Islands (Palmaria, Tino and Tinetto)	Portovenere und Cinque Terre mit den Inseln Palmaria, Tino und Tinetto	localized-or-valid-local-form
 de	827	Cathedral, Torre Civica and Piazza Grande, Modena	Kathedrale von Modena, Glockenturm und Piazza Grande	localized-or-valid-local-form
 de	828	Historic Centre of Urbino	Das historische Zentrum von Urbino	localized-or-valid-local-form
@@ -3139,7 +3139,7 @@ de	835	Medieval Town of Toruń	Mittelalterliche Altstadt von Toruń	localized-or
 de	836	Archaeological Site of Volubilis	Archäologische Stätte von Volubilis	localized-or-valid-local-form
 de	837	Medina of Tétouan (formerly known as Titawin)	Medina von Tétouan	localized-or-valid-local-form
 de	839	Alejandro de Humboldt National Park	Nationalpark Alejandro de Humboldt	localized-or-valid-local-form
-de	840	Viñales Valley	Viñales Valley	unchanged-descriptive-title-review
+de	840	Viñales Valley	Viñales-Tal	localized-or-valid-local-form
 de	841	San Pedro de la Roca Castle, Santiago de Cuba	San Pedro de la Roca Castle, Santiago de Cuba	unchanged-name-review
 de	842	Cilento and Vallo di Diano National Park with the Archeological Sites of Paestum and Velia, and the Certosa di Padula	Nationalpark Cilento und Vallo di Diano mit den archäologischen Stätten von Paestum und Elea und der Kartause von Padula	localized-or-valid-local-form
 de	846	Classical Weimar	Klassisches Weimar	localized-or-valid-local-form
@@ -3155,16 +3155,16 @@ de	856	The Four Lifts on the Canal du Centre and their Environs, La Louvière an
 de	857	La Grand-Place, Brussels	Großer Markt	localized-or-valid-local-form
 de	859	Holy Trinity Column in Olomouc	Holy Trinity Column in Olomouc	unchanged-name-review
 de	860	Gardens and Castle at Kroměříž	Gärten und Schloss von Kroměříž (Kremsier)	localized-or-valid-local-form
-de	861	Holašovice Historic Village	Holašovice Historic Village	unchanged-descriptive-title-review
-de	862	Historic Monuments Zone of Tlacotalpan	Historic Monuments Zone of Tlacotalpan	unchanged-descriptive-title-review
+de	861	Holašovice Historic Village	Historisches Dorf Holašovice	localized-or-valid-local-form
+de	862	Historic Monuments Zone of Tlacotalpan	Zone historischer Denkmäler von Tlacotalpan	localized-or-valid-local-form
 de	863	Historic Centre of Santa Ana de los Ríos de Cuenca	Historisches Zentrum von Santa Ana de los Rios de Cuenca	localized-or-valid-local-form
 de	865	L'viv – the Ensemble of the Historic Centre	Historisches Zentrum von Lwiw	localized-or-valid-local-form
-de	866	Prehistoric Rock Art Sites in the Côa Valley and Siega Verde	Prehistoric Rock Art Sites in the Côa Valley and Siega Verde	unchanged-descriptive-title-review
+de	866	Prehistoric Rock Art Sites in the Côa Valley and Siega Verde	Prähistorische Felskunststätten im Côa-Tal und in Siega Verde	localized-or-valid-local-form
 de	867	Ir.D.F. Woudagemaal (D.F. Wouda Steam Pumping Station)	Woudagemaal	localized-or-valid-local-form
 de	868	Routes of Santiago de Compostela in France	Jakobsweg in Frankreich: Via Turonensis, Via Lemovicensis, Via Podiensis und Via Tolosana	localized-or-valid-local-form
 de	870	Historic Monuments of Ancient Nara	Baudenkmäler und Gärten der Kaiserstadt Nara	localized-or-valid-local-form
 de	871	Naval Port of Karlskrona	Marinehafen von Karlskrona	localized-or-valid-local-form
-de	872	Historic Site of Lyon	Historic Site of Lyon	unchanged-descriptive-title-review
+de	872	Historic Site of Lyon	Historische Stätte von Lyon	localized-or-valid-local-form
 de	873	Provins, Town of Medieval Fairs	Mittelalterliche Handelsstadt Provins	localized-or-valid-local-form
 de	874	Rock Art of the Mediterranean Basin on the Iberian Peninsula	Felsmalereien in der spanischen Levante	localized-or-valid-local-form
 de	875	Archaeological Ensemble of Tarraco	Archäologisches Ensemble von Tarraco	localized-or-valid-local-form
@@ -3179,7 +3179,7 @@ de	886	State Historical and Cultural Park “Ancient Merv”	Merw	localized-or-v
 de	887	Kuk Early Agricultural Site	Historische Agrarlandschaft von Kuk	localized-or-valid-local-form
 de	889	Desembarco del Granma National Park	Nationalpark Desembarco del Granma	localized-or-valid-local-form
 de	890	Historic Centre of the Town of Diamantina	Historisches Zentrum der Stadt Diamantina	localized-or-valid-local-form
-de	892	Discovery Coast Atlantic Forest Reserves	Discovery Coast Atlantic Forest Reserves	unchanged-descriptive-title-review
+de	892	Discovery Coast Atlantic Forest Reserves	Schutzgebiete des Entdeckerküsten-Atlantikwaldes	localized-or-valid-local-form
 de	893	Atlantic Forest South-East Reserves	Reservat Südöstliche Atlantische Wälder	localized-or-valid-local-form
 de	895	Historic Fortified Town of Campeche	Historische Festungsstadt Campeche	localized-or-valid-local-form
 de	896	Museumsinsel (Museum Island), Berlin	Museumsinsel	localized-or-valid-local-form
@@ -3190,7 +3190,7 @@ de	900	Western Caucasus	Western Caucasus	unchanged-name-review
 de	901	Litomyšl Castle	Schloss Leitomischl	localized-or-valid-local-form
 de	902	Historic Centre of Sighişoara	Altstadt von Schäßburg	localized-or-valid-local-form
 de	904	Wooden Churches of Maramureş	Holzkirchen in der Maramureș	localized-or-valid-local-form
-de	905	Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park	Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park	unchanged-descriptive-title-review
+de	905	Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park	Kalwaria Zebrzydowska: manieristischer Architektur- und Parkkomplex mit Wallfahrtspark	localized-or-valid-local-form
 de	906	Dacian Fortresses of the Orastie Mountains	Festungsanlagen der Daker in den Bergen von Orăștie	localized-or-valid-local-form
 de	907	Villa Adriana (Tivoli)	Villa Adriana	localized-or-valid-local-form
 de	908	Isole Eolie (Aeolian Islands)	Liparische Inseln	localized-or-valid-local-form
@@ -3204,7 +3204,7 @@ de	916	Robben Island	Robben Island	unchanged-descriptive-title-review
 de	917	Greater Blue Mountains Area	Greater Blue Mountains	localized-or-valid-local-form
 de	922	Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat	Rani-Ki-Vav-Stufenbrunnen	localized-or-valid-local-form
 de	925	Rock Shelters of Bhimbetka	Bhimbetka	localized-or-valid-local-form
-de	927	Ancient Buddhist Site of Sarnath	Ancient Buddhist Site of Sarnath	unchanged-descriptive-title-review
+de	927	Ancient Buddhist Site of Sarnath	Antike buddhistische Stätte von Sarnath	localized-or-valid-local-form
 de	928	Area de Conservación Guanacaste	Schutzgebiet Guanacaste	localized-or-valid-local-form
 de	929	San Cristóbal de La Laguna	San Cristóbal de La Laguna	unchanged-name-review
 de	930	Palmeral of Elche	Palmenhain von Elche	localized-or-valid-local-form
@@ -8063,10 +8063,10 @@ pt	618	Historic Town of Banská Štiavnica and the Technical Monuments in its Vi
 pt	620	Levoča, Spišský Hrad and the Associated Cultural Monuments	Levoča, Castelo de Spiš e monumentos culturais associados	localized-or-valid-local-form
 pt	621	Historic Centre of Telč	Centro histórico de Telč	localized-or-valid-local-form
 pt	622	Vlkolínec	Vlkolínec	unchanged-name-review
-pt	623	Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Management System	Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Management System	unchanged-descriptive-title-review
+pt	623	Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Management System	Minas de Rammelsberg, cidade histórica de Goslar e sistema de gestão de água do Alto Harz	localized-or-valid-local-form
 pt	624	Town of Bamberg	Cidade de Bamberg	localized-or-valid-local-form
 pt	625	Mir Castle Complex	Complexo do Castelo de Mir	localized-or-valid-local-form
-pt	629	Macquarie Island	Macquarie Island	unchanged-descriptive-title-review
+pt	629	Macquarie Island	Ilha Macquarie	localized-or-valid-local-form
 pt	630	K’gari	Ilha Fraser	localized-or-valid-local-form
 pt	631	El Tajin, Pre-Hispanic City	El Tajin, Pre-Hispanic City	unchanged-name-review
 pt	632	Cultural and Historic Ensemble of the Solovetsky Islands	Ilhas Solovetsky	localized-or-valid-local-form
@@ -8233,12 +8233,12 @@ pt	837	Medina of Tétouan (formerly known as Titawin)	Almedina de Tetuão	locali
 pt	839	Alejandro de Humboldt National Park	Parque Nacional Alejandro de Humboldt	localized-or-valid-local-form
 pt	840	Viñales Valley	Vale de Viñales	localized-or-valid-local-form
 pt	841	San Pedro de la Roca Castle, Santiago de Cuba	Castelo de San Pedro de la Roca	localized-or-valid-local-form
-pt	842	Cilento and Vallo di Diano National Park with the Archeological Sites of Paestum and Velia, and the Certosa di Padula	Cilento and Vallo di Diano National Park with the Archeological Sites of Paestum and Velia, and the Certosa di Padula	unchanged-descriptive-title-review
+pt	842	Cilento and Vallo di Diano National Park with the Archeological Sites of Paestum and Velia, and the Certosa di Padula	Parque Nacional do Cilento e Vallo di Diano com os sítios arqueológicos de Paestum e Velia e a Certosa di Padula	localized-or-valid-local-form
 pt	846	Classical Weimar	Weimar Clássica	localized-or-valid-local-form
 pt	847	Castle of the Teutonic Order in Malbork	Castelo de Malbork	localized-or-valid-local-form
 pt	848	Choirokoitia	Choirokoitia	unchanged-name-review
 pt	849	Archaeological Site of Troy	Troia	localized-or-valid-local-form
-pt	850	Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)	Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)	unchanged-descriptive-title-review
+pt	850	Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)	Uádi Qadisha (Vale Sagrado) e a Floresta dos Cedros de Deus (Horsh Arz el-Rab)	localized-or-valid-local-form
 pt	852	Historic Centre of Riga	Centro histórico de Riga	localized-or-valid-local-form
 pt	853	Early Christian Necropolis of Pécs (Sopianae)	Necrópole Paleocristã de Pécs	localized-or-valid-local-form
 pt	854	East Rennell	Rennell Oriental	localized-or-valid-local-form
@@ -8257,32 +8257,32 @@ pt	868	Routes of Santiago de Compostela in France	Routes of Santiago de Composte
 pt	870	Historic Monuments of Ancient Nara	Monumentos Históricos da Antiga Nara	localized-or-valid-local-form
 pt	871	Naval Port of Karlskrona	Naval Port of Karlskrona	unchanged-name-review
 pt	872	Historic Site of Lyon	Sítio histórico de Lyon	localized-or-valid-local-form
-pt	873	Provins, Town of Medieval Fairs	Provins, Town of Medieval Fairs	unchanged-descriptive-title-review
+pt	873	Provins, Town of Medieval Fairs	Provins, cidade das feiras medievais	localized-or-valid-local-form
 pt	874	Rock Art of the Mediterranean Basin on the Iberian Peninsula	Arte rupestre da bacia mediterrânica da península Ibérica	localized-or-valid-local-form
 pt	875	Archaeological Ensemble of Tarraco	Conjunto arqueológico de Tarraco	localized-or-valid-local-form
-pt	876	University and Historic Precinct of Alcalá de Henares	University and Historic Precinct of Alcalá de Henares	unchanged-descriptive-title-review
+pt	876	University and Historic Precinct of Alcalá de Henares	Universidade e recinto histórico de Alcalá de Henares	localized-or-valid-local-form
 pt	877	New Zealand Sub-Antarctic Islands	Ilhas Subantárcticas Neozelandesas	localized-or-valid-local-form
 pt	880	Summer Palace, an Imperial Garden in Beijing	Yiheyuan	localized-or-valid-local-form
 pt	881	Temple of Heaven: an Imperial Sacrificial Altar in Beijing	Templo do Céu	localized-or-valid-local-form
 pt	883	Fuerte de Samaipata	Forte de Samaipata	localized-or-valid-local-form
 pt	884	Three Castles, Defensive Wall and Ramparts of the Market-Town of Bellinzona	Três Castelos, Muralhas e Defesas do Burgo de Bellinzona	localized-or-valid-local-form
 pt	885	Historic Centre of Shakhrisyabz	Centro histórico de Shakhrisyabz	localized-or-valid-local-form
-pt	886	State Historical and Cultural Park “Ancient Merv”	State Historical and Cultural Park “Ancient Merv”	unchanged-descriptive-title-review
+pt	886	State Historical and Cultural Park “Ancient Merv”	Parque Histórico e Cultural Estatal da Antiga Merv	localized-or-valid-local-form
 pt	887	Kuk Early Agricultural Site	Antiga Área Agrícola de Kuk	localized-or-valid-local-form
 pt	889	Desembarco del Granma National Park	Parque Nacional Desembarco del Granma	localized-or-valid-local-form
 pt	890	Historic Centre of the Town of Diamantina	Centro Histórico de Diamantina	localized-or-valid-local-form
-pt	892	Discovery Coast Atlantic Forest Reserves	Discovery Coast Atlantic Forest Reserves	unchanged-descriptive-title-review
+pt	892	Discovery Coast Atlantic Forest Reserves	Reservas da Mata Atlântica da Costa do Descobrimento	localized-or-valid-local-form
 pt	893	Atlantic Forest South-East Reserves	Reservas de Mata Atlântica do Sudeste	localized-or-valid-local-form
-pt	895	Historic Fortified Town of Campeche	Historic Fortified Town of Campeche	unchanged-descriptive-title-review
+pt	895	Historic Fortified Town of Campeche	Cidade fortificada histórica de Campeche	localized-or-valid-local-form
 pt	896	Museumsinsel (Museum Island), Berlin	Ilha dos Museus	localized-or-valid-local-form
 pt	897	Wartburg Castle	Castelo de Wartburg	localized-or-valid-local-form
-pt	898	High Coast / Kvarken Archipelago	High Coast / Kvarken Archipelago	unchanged-descriptive-title-review
+pt	898	High Coast / Kvarken Archipelago	Costa Alta / Arquipélago de Kvarken	localized-or-valid-local-form
 pt	899	Droogmakerij de Beemster (Beemster Polder)	Droogmakerij de Beemster (Beemster Polder)	unchanged-name-review
 pt	900	Western Caucasus	Western Caucasus	unchanged-name-review
 pt	901	Litomyšl Castle	Castelo de Litomyšl	localized-or-valid-local-form
 pt	902	Historic Centre of Sighişoara	Centro histórico de Sighișoara	localized-or-valid-local-form
 pt	904	Wooden Churches of Maramureş	Igrejas de Madeira de Maramureș	localized-or-valid-local-form
-pt	905	Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park	Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park	unchanged-descriptive-title-review
+pt	905	Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park	Kalwaria Zebrzydowska: conjunto paisagístico maneirista arquitetônico e parque de peregrinação	localized-or-valid-local-form
 pt	906	Dacian Fortresses of the Orastie Mountains	Fortalezas dácias dos montes de Orăștie	localized-or-valid-local-form
 pt	907	Villa Adriana (Tivoli)	Villa Adriana	localized-or-valid-local-form
 pt	908	Isole Eolie (Aeolian Islands)	Ilhas Eólias	localized-or-valid-local-form
@@ -8296,25 +8296,25 @@ pt	916	Robben Island	Ilha Robben	localized-or-valid-local-form
 pt	917	Greater Blue Mountains Area	Greater Blue Mountains Area	unchanged-name-review
 pt	922	Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat	Rani ki kav	localized-or-valid-local-form
 pt	925	Rock Shelters of Bhimbetka	Abrigos na Rocha de Bhimbetka	localized-or-valid-local-form
-pt	927	Ancient Buddhist Site of Sarnath	Ancient Buddhist Site of Sarnath	unchanged-descriptive-title-review
+pt	927	Ancient Buddhist Site of Sarnath	Antigo sítio budista de Sarnath	localized-or-valid-local-form
 pt	928	Area de Conservación Guanacaste	Zona de Conservação de Guanacaste	localized-or-valid-local-form
 pt	929	San Cristóbal de La Laguna	San Cristóbal de La Laguna	unchanged-name-review
 pt	930	Palmeral of Elche	Palmeiral de Elche	localized-or-valid-local-form
 pt	931	City of Graz – Historic Centre and Schloss Eggenberg	Cidade de Graz: centro histórico e Schloss Eggenberg	localized-or-valid-local-form
 pt	932	Jurisdiction of Saint-Emilion	Jurisdiction of Saint-Emilion	unchanged-name-review
-pt	933	The Loire Valley between Sully-sur-Loire and Chalonnes	The Loire Valley between Sully-sur-Loire and Chalonnes	unchanged-descriptive-title-review
+pt	933	The Loire Valley between Sully-sur-Loire and Chalonnes	Vale do Loire entre Sully-sur-Loire e Chalonnes	localized-or-valid-local-form
 pt	934	Laurisilva of Madeira	Floresta Laurissilva na Madeira	localized-or-valid-local-form
 pt	936	Cueva de las Manos, Río Pinturas	Cueva de las Manos, Río Pinturas	unchanged-name-review
 pt	937	Península Valdés	Península Valdés	unchanged-name-review
 pt	938	Sukur Cultural Landscape	Paisagem Cultural de Sukur	localized-or-valid-local-form
-pt	939	Archaeological Monuments Zone of Xochicalco	Archaeological Monuments Zone of Xochicalco	unchanged-descriptive-title-review
+pt	939	Archaeological Monuments Zone of Xochicalco	Zona de monumentos arqueológicos de Xochicalco	localized-or-valid-local-form
 pt	940	Historic Inner City of Paramaribo	Centro Histórico da Cidade de Paramaribo	localized-or-valid-local-form
-pt	941	Archaeological Sites of Mycenae and Tiryns	Archaeological Sites of Mycenae and Tiryns	unchanged-descriptive-title-review
+pt	941	Archaeological Sites of Mycenae and Tiryns	Sítios arqueológicos de Micenas e Tirinto	localized-or-valid-local-form
 pt	942	The Historic Centre (Chorá) with the Monastery of Saint-John the Theologian and the Cave of the Apocalypse on the Island of Pátmos	Centro Histórico (Chora) com o Mosteiro de São João o Teólogo e a Caverna do Apocalipse na Ilha de Patmos	localized-or-valid-local-form
 pt	943	Belfries of Belgium and France	Campanários da Bélgica e da França	localized-or-valid-local-form
 pt	944	Mountain Railways of India	Caminhos de Ferro de Montanha na Índia	localized-or-valid-local-form
 pt	945	Chhatrapati Shivaji Terminus (formerly Victoria Terminus)	Estação Chhatrapati Shivaji Maharaj	localized-or-valid-local-form
-pt	946	Old Bridge Area of the Old City of Mostar	Old Bridge Area of the Old City of Mostar	unchanged-descriptive-title-review
+pt	946	Old Bridge Area of the Old City of Mostar	Área da Ponte Velha da Cidade Velha de Mostar	localized-or-valid-local-form
 pt	948	Hoi An Ancient Town	Cidade Antiga de Hoi An	localized-or-valid-local-form
 pt	949	My Son Sanctuary	Santuário de Mi-sön	localized-or-valid-local-form
 pt	950	Royal Hill of Ambohimanga	Colina Real de Ambohimanga	localized-or-valid-local-form
@@ -8322,9 +8322,9 @@ pt	951	Phong Nha-Ke Bang National Park and Hin Nam No National Park	Parques Naci
 pt	954	Saint Catherine Area	Área de Santa Catarina	localized-or-valid-local-form
 pt	955	Lorentz National Park	Parque Nacional de Lorentz	localized-or-valid-local-form
 pt	956	Island of Saint-Louis	Ilha de Saint-Louis	localized-or-valid-local-form
-pt	958	Walled City of Baku with the Shirvanshah's Palace and Maiden Tower	Walled City of Baku with the Shirvanshah's Palace and Maiden Tower	unchanged-descriptive-title-review
-pt	959	Historic Quarter of the Seaport City of Valparaíso	Historic Quarter of the Seaport City of Valparaíso	unchanged-descriptive-title-review
-pt	960	Monastery of Geghard and the Upper Azat Valley	Monastery of Geghard and the Upper Azat Valley	unchanged-descriptive-title-review
+pt	958	Walled City of Baku with the Shirvanshah's Palace and Maiden Tower	Cidade murada de Baku com o Palácio dos Shirvanshahs e a Torre da Donzela	localized-or-valid-local-form
+pt	959	Historic Quarter of the Seaport City of Valparaíso	Bairro histórico da cidade portuária de Valparaíso	localized-or-valid-local-form
+pt	960	Monastery of Geghard and the Upper Azat Valley	Mosteiro de Geghard e o Alto Vale do Azat	localized-or-valid-local-form
 pt	963	The Cathedral of St James in Šibenik	Catedral de São Tiago	localized-or-valid-local-form
 pt	965	Rietveld Schröderhuis (Rietveld Schröder House)	Casa Rietveld Schröder	localized-or-valid-local-form
 pt	966	Ischigualasto / Talampaya Natural Parks	Ischigualasto / Talampaya Natural Parks	unchanged-name-review
@@ -8333,14 +8333,14 @@ pt	968	Agricultural Landscape of Southern Öland	Paisagem Agrícola do Sul de Ö
 pt	970	Wachau Cultural Landscape	Paisagem Cultural de Wachau	localized-or-valid-local-form
 pt	971	Churches of Chiloé	Igrejas de Chiloé	localized-or-valid-local-form
 pt	972	Gusuku Sites and Related Properties of the Kingdom of Ryukyu	Sítios Gusuku e Propriedades Relacionadas do Reino de Ryukyu	localized-or-valid-local-form
-pt	973	Bardejov Town Conservation Reserve	Bardejov Town Conservation Reserve	unchanged-descriptive-title-review
+pt	973	Bardejov Town Conservation Reserve	Reserva de conservação da cidade de Bardejov	localized-or-valid-local-form
 pt	974	Monastic Island of Reichenau	Ilha de Reichenau	localized-or-valid-local-form
 pt	975	Zollverein Coal Mine Industrial Complex in Essen	Complexo Industrial da Mina de Carvão de Zollverein	localized-or-valid-local-form
 pt	976	Gyeongju Historic Areas	Áreas Históricas de Gyeongiu	localized-or-valid-local-form
 pt	977	Gochang, Hwasun and Ganghwa Dolmen Sites	Sítios dos Dólmenes de Gochang, Hwasun, e Ganghwa	localized-or-valid-local-form
 pt	978	Old Town of Corfu	Cidade antiga de Corfu	localized-or-valid-local-form
 pt	980	Historic and Architectural Complex of the Kazan Kremlin	Complexo Arquitectónico e Histórico do Kremlin de Kazan	localized-or-valid-local-form
-pt	981	Bolgar Historical and Archaeological Complex	Bolgar Historical and Archaeological Complex	unchanged-descriptive-title-review
+pt	981	Bolgar Historical and Archaeological Complex	Complexo histórico e arqueológico de Bolgar	localized-or-valid-local-form
 pt	982	Ensemble of the Ferapontov Monastery	Mosteiro de Ferapontov	localized-or-valid-local-form
 pt	983	Historic Town of St George and Related Fortifications, Bermuda	Historic Town of St George and Related Fortifications, Bermuda	unchanged-descriptive-title-review
 pt	984	Blaenavon Industrial Landscape	Blaenavon Industrial Landscape	unchanged-descriptive-title-review
