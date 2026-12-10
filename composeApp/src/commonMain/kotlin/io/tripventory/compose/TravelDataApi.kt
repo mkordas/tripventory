@@ -40,6 +40,11 @@ import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.TopSightsProgressDto
 import io.tripventory.shared.api.TrashedActivityDto
 import io.tripventory.shared.api.UpdateVisitRequestDto
+import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
+import io.tripventory.shared.api.CreatedRedactedSnapshotDto
+import io.tripventory.shared.api.PrivacyScopeDto
+import io.tripventory.shared.api.PrivacySettingsResponseDto
+import io.tripventory.shared.api.UpdatePrivacyScopeRequestDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import kotlinx.serialization.json.Json
@@ -83,6 +88,13 @@ interface TravelDataApi {
     suspend fun exportPersonalArchiveJson(): String = throw UnsupportedOperationException("Archive export not configured")
     suspend fun validatePersonalArchiveJson(rawJson: String): ArchiveValidationResultDto = throw UnsupportedOperationException("Archive validation not configured")
     suspend fun deleteAccount(): AccountErasureResponseDto = throw UnsupportedOperationException("Account erasure not configured")
+    suspend fun getPrivacySettings(): PrivacySettingsResponseDto = throw UnsupportedOperationException("Privacy settings not configured")
+    suspend fun updatePrivacyScope(scope: PrivacyScopeDto, request: UpdatePrivacyScopeRequestDto): PrivacySettingsResponseDto =
+        throw UnsupportedOperationException("Privacy settings not configured")
+    suspend fun createRedactedSnapshot(request: CreateRedactedSnapshotRequestDto): CreatedRedactedSnapshotDto =
+        throw UnsupportedOperationException("Redacted snapshots not configured")
+    suspend fun revokeRedactedSnapshot(snapshotId: String): Unit =
+        throw UnsupportedOperationException("Redacted snapshots not configured")
 }
 
 class KtorTravelDataApi(
@@ -252,6 +264,36 @@ class KtorTravelDataApi(
 
     override suspend fun deleteAccount(): AccountErasureResponseDto = call { token ->
         http.delete("$baseUrl/api/v1/account") { auth(token) }.body()
+    }
+
+    override suspend fun getPrivacySettings(): PrivacySettingsResponseDto = call { token ->
+        http.get("$baseUrl/api/v1/privacy") { auth(token) }.body()
+    }
+
+    override suspend fun updatePrivacyScope(
+        scope: PrivacyScopeDto,
+        request: UpdatePrivacyScopeRequestDto
+    ): PrivacySettingsResponseDto = call { token ->
+        http.put("$baseUrl/api/v1/privacy/scopes/${scope.name}") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun createRedactedSnapshot(
+        request: CreateRedactedSnapshotRequestDto
+    ): CreatedRedactedSnapshotDto = call { token ->
+        http.post("$baseUrl/api/v1/privacy/snapshots") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun revokeRedactedSnapshot(snapshotId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/privacy/snapshots/$snapshotId") { auth(token) }
+        Unit
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?) {
