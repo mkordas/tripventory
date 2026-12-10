@@ -5,13 +5,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -56,75 +57,117 @@ internal fun RarityFilterBar(
     modifier: Modifier = Modifier,
     testTagPrefix: String = "rarity-filter"
 ) {
-    val strings = LocalUiStrings.current
-    Row(
-        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag(testTagPrefix),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        RarityTierOrder.forEach { tier ->
-            val tally = tallies[tier] ?: RarityTally(0, 0)
-            val isOn = tier in selected
-            val accent = tier.accent()
-            val containerColor = if (isOn) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerLow
-            val borderColor = if (isOn) accent else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-            Column(
-                modifier = Modifier
-                    .widthIn(min = 104.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(containerColor)
-                    .border(1.dp, borderColor, RoundedCornerShape(14.dp))
-                    // The tile is one checkbox: its text (name and count) is read out with the checked state.
-                    .selectable(selected = isOn, role = Role.Checkbox, onClick = { onToggle(tier) })
-                    .padding(horizontal = 12.dp, vertical = 9.dp)
-                    .testTag("$testTagPrefix-${tier.name.lowercase()}"),
-                horizontalAlignment = Alignment.Start,
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val fitAllSix = maxWidth >= 600.dp
+        if (fitAllSix) {
+            Row(
+                modifier = Modifier.fillMaxWidth().testTag(testTagPrefix),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(7.dp)
-                            .clip(CircleShape)
-                            .background(accent)
-                    )
-                    Text(
-                        text = strings.text(tier.labelKey()),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (isOn) accent else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-                Text(
-                    text = "${tally.collected} / ${tally.total}",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    softWrap = false
-                )
-                Box(
-                    modifier = Modifier
-                        .padding(top = 2.dp)
-                        .fillMaxWidth()
-                        .height(3.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(accent.copy(alpha = 0.18f))
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(tally.fraction())
-                            .height(3.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(accent)
-                            .testTag("$testTagPrefix-fill-${tier.name.lowercase()}")
+                RarityTierOrder.forEach { tier ->
+                    RarityTierTile(
+                        tier = tier,
+                        tally = tallies[tier] ?: RarityTally(0, 0),
+                        isOn = tier in selected,
+                        onToggle = { onToggle(tier) },
+                        testTagPrefix = testTagPrefix,
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag(testTagPrefix),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                RarityTierOrder.forEach { tier ->
+                    RarityTierTile(
+                        tier = tier,
+                        tally = tallies[tier] ?: RarityTally(0, 0),
+                        isOn = tier in selected,
+                        onToggle = { onToggle(tier) },
+                        testTagPrefix = testTagPrefix,
+                        modifier = Modifier.width(116.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RarityTierTile(
+    tier: RarityTier,
+    tally: RarityTally,
+    isOn: Boolean,
+    onToggle: () -> Unit,
+    testTagPrefix: String,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalUiStrings.current
+    val accent = tier.accent()
+    val shape = RoundedCornerShape(12.dp)
+    val containerColor = if (isOn) accent.copy(alpha = 0.16f) else accent.copy(alpha = 0.05f)
+    val borderColor = if (isOn) accent else accent.copy(alpha = 0.24f)
+
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(containerColor)
+            .border(1.dp, borderColor, shape)
+            // The tile is one checkbox: its text (name and count) is read out with the checked state.
+            .selectable(selected = isOn, role = Role.Checkbox, onClick = onToggle)
+            .testTag("$testTagPrefix-${tier.name.lowercase()}")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 7.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(accent)
+                )
+                Text(
+                    text = strings.text(tier.labelKey()),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isOn) accent else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            Text(
+                text = "${tally.collected} / ${tally.total}",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(start = 13.dp)
+            )
+        }
+        // Flush bottom edge progress bar eliminates wasted bottom whitespace and frames the tile cleanly.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .background(accent.copy(alpha = 0.14f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(tally.fraction())
+                    .height(3.dp)
+                    .background(accent)
+                    .testTag("$testTagPrefix-fill-${tier.name.lowercase()}")
+            )
         }
     }
 }
