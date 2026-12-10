@@ -480,7 +480,7 @@ LOCALE_OVERRIDES = {
         "365": "Nationaldenkmal der Khami-Ruinen",
         "366": "Archäologische Zone von Chan Chan",
         "401": "Altes Dorf Hollókő und seine Umgebung",
-        "422": "Englisches Lake District",
+        "422": "Der englische Lake District",
         "560": "Archäologische Zone von Paquimé, Casas Grandes",
         "604": "Historische Denkmäler von Nowgorod und Umgebung",
         "640": "Landschaftlich und historisch bedeutendes Gebiet Wulingyuan",
@@ -1707,6 +1707,7 @@ LOCALE_OVERRIDES["pt"].update({
 # normalize the transliteration of the 2023 Saudi Arabian property, and preserve
 # these values when the static catalogue is regenerated.
 LOCALE_OVERRIDES["pl"].update({
+    "1292": "Park Narodowy Góry Sanqingshan",
     "72": "Kluane, Wrangell–St. Elias, Zatoka Lodowcowa i Tatshenshini-Alsek",
     "111": "Park Narodowy Gór Bale",
     "684": "Park Narodowy Gór Rwenzori",
