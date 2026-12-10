@@ -11,28 +11,28 @@ The audit compares all **8,911 locale/property cells** (1,273 UNESCO properties 
 
 ## Corrections in this pass
 
-The deeper editorial pass found shortcomings in the previous audit: exact English matches were not being evaluated as descriptive titles, the fragment vocabulary was too narrow, and capitalization checks were not comprehensive enough. The locale files, generator overrides, tests, and audit matrix have been updated together.
+The deeper editorial review found shortcomings in the earlier audit: exact English matches were not tested as descriptions, several generic title constructions were missing from the lexical rules, and the capitalization regression used an incorrectly escaped word-boundary expression. The locale files, generator overrides, tests, and audit matrix have been updated together.
 
-- Added **204 Polish**, **71 German**, **1 Spanish**, and **160 Portuguese** curated translations for descriptive titles that had remained in English.
+- Added **245 Polish**, **87 German**, **2 Spanish**, and **190 Portuguese** curated translations for descriptive titles that had remained in English.
 - Corrected sentence-style capitalization patterns in **85 Spanish**, **135 Portuguese**, and **1 French** title occurrence.
 - Added generator-side capitalization normalization for the audited Spanish, Portuguese, and French patterns.
-- Added Kotlin regression checks for unchanged descriptive English titles, known proper-name exceptions, corrected titles, and sentence-style capitalization.
-- Current generator override counts: `pl:584,de:239,es:9,fr:2,it:1,pt:449`.
+- Added Kotlin regression checks for unchanged descriptive English titles, established proper-name exceptions, corrected titles, and sentence-style capitalization.
+- Current generator override counts: `pl:625,de:255,es:10,fr:2,it:1,pt:479`.
 
-Examples fixed include Polish *Stare miasta Dżenne*, *Wenecja i jej laguna*, *Wielki Mur Chiński*, *Sundarbany*, *Architektura XX wieku Franka Lloyda Wrighta* and *Miejsca pochówku i pamięci I wojny światowej*; German *Altstädte von Djenné*, *Bergfestungen Rajasthans* and *Freiheitsstatue*; Portuguese *Auschwitz-Birkenau. Campo alemão nazi de concentração e extermínio*, *Grande Muralha da China*, *Vulcões de Kamchatka* and *Mesquitas de estilo sudanês no norte da Côte d’Ivoire*; Spanish *Nan Madol: centro ceremonial de Micronesia oriental*.
+Examples fixed include Polish *Stare miasta Dżenne*, *Wenecja i jej laguna*, *Wielki Mur Chiński*, *Dzika przyroda Tasmanii*, *Zamek Wartburg* and *Teatry Amazonii*; German *Altstädte von Djenné*, *Bergfestungen Rajasthans*, *Freiheitsstatue*, *Wattenmeer* and *Jongmyo-Schrein*; Portuguese *Auschwitz-Birkenau. Campo alemão nazi de concentração e extermínio*, *Grande Muralha da China*, *Mar de Wadden*, *Cidades antigas de Pyu* and *Getbol, planícies de maré coreanas*; Spanish *Nan Madol: centro ceremonial de Micronesia oriental* and *Teatros de la Amazonía*.
 
 ## Current heuristic results
 
 | Locale | Keys | Same as English | Descriptive English candidates | English fragment candidates | Capitalization candidates |
 |---|---:|---:|---:|---:|---:|
-| pl | 1,273 | 144 | 0 | 0 | 0 |
-| de | 1,273 | 116 | 0 | 0 | 0 |
-| es | 1,273 | 58 | 0 | 0 | 0 |
+| pl | 1,273 | 103 | 0 | 0 | 0 |
+| de | 1,273 | 100 | 0 | 0 | 0 |
+| es | 1,273 | 57 | 0 | 0 | 0 |
 | fr | 1,273 | 61 | 0 | 0 | 0 |
 | it | 1,273 | 52 | 0 | 0 | 0 |
-| pt | 1,273 | 136 | 0 | 0 | 0 |
+| pt | 1,273 | 106 | 0 | 0 | 0 |
 
-Same-as-English is a review signal, not automatically a defect. The remaining unchanged titles include established place names, indigenous names, and official proper names. The audit explicitly treats *Tower of London* as an established proper name in Polish and German, and *Robben Island* in German and French. The numbers above report results from defined lexical/style heuristics, not a native-speaker certification of every name.
+Same-as-English is a review signal, not automatically a defect. The remaining unchanged titles include established place names, indigenous names, and official proper names. The audit explicitly treats *Tower of London* as an established proper name in Polish and German, *Robben Island* in German and French, and *Great Barrier Reef* in German. The numbers above report results from defined lexical/style heuristics, not a native-speaker certification of every name.
 
 ## Complete record-level audit matrix
 
@@ -42,7 +42,7 @@ Same-as-English is a review signal, not automatically a defect. The remaining un
 - `localized-or-valid-local-form`: non-English title without a detected warning.
 - `unchanged-descriptive-title-review`: title still identical to English and containing a descriptive phrase or geographic descriptor.
 - `unchanged-name-review`: identical title without a detected descriptive phrase; may be a valid proper name, but remains reviewable.
-- `unchanged-established-proper-name`: specifically reviewed unchanged proper name, such as *Tower of London* or *Robben Island*.
+- `unchanged-established-proper-name`: specifically reviewed unchanged proper name, such as *Tower of London*, *Robben Island*, or *Great Barrier Reef*.
 - `possible-english-fragment-review`: a non-identical localized title containing common English connectors or generic title fragments.
 - `capitalization-review`: known sentence-style capitalization pattern needing correction.
 
