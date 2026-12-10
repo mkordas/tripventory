@@ -197,6 +197,19 @@ class UnescoManifestTest {
         assertEquals("Schloss Blenheim", german["unesco.425.name"])
         assertEquals("Robben Island", german["unesco.916.name"])
         assertEquals("Robben Island", french["unesco.916.name"])
+        assertEquals("Great Barrier Reef", german["unesco.154.name"])
+        assertEquals("Zamek Wartburg", polish["unesco.897.name"])
+        assertEquals("Wartburg", german["unesco.897.name"])
+        assertEquals("Jongmyo-Schrein", german["unesco.738.name"])
+        assertEquals("Weinbauterrassen von Lavaux", german["unesco.1243.name"])
+        assertEquals("Teatros de la Amazonía", spanish["unesco.1774.name"])
+        assertEquals("Terraços vinícolas de Lavaux", portuguese["unesco.1243.name"])
+        assertEquals("Getbol, planícies de maré coreanas", portuguese["unesco.1591.name"])
+        assertEquals("Wąwóz Ironbridge", polish["unesco.371.name"])
+        assertEquals("Burg San Pedro de la Roca in Santiago de Cuba", german["unesco.841.name"])
+        assertEquals("Zamek San Pedro de la Roca w Santiago de Cuba", polish["unesco.841.name"])
+        assertEquals("Coluna da Santíssima Trindade de Olomouc", portuguese["unesco.859.name"])
+        assertEquals("Cáucaso Ocidental", portuguese["unesco.900.name"])
         assertEquals("Tower of London", polish["unesco.488.name"])
         assertEquals("Tower of London", german["unesco.488.name"])
         assertEquals("Megality Carnac i wybrzeża Morbihan", polish["unesco.1725.name"])
@@ -255,11 +268,11 @@ class UnescoManifestTest {
         val english = properties("catalogue/sets/unesco-i18n/en.properties")
         val unchangedNameExceptions = mapOf(
             "pl" to setOf("unesco.488.name"),
-            "de" to setOf("unesco.488.name", "unesco.916.name"),
+            "de" to setOf("unesco.154.name", "unesco.488.name", "unesco.916.name"),
             "fr" to setOf("unesco.916.name")
         )
         val descriptiveEnglish = Regex(
-            """(?<!\p{L})(?:and|the|of|with|from|including|its|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses)(?!\p{L})""",
+            """(?<![\\p{L}\\p{N}_])(?:and|the|of|with|from|including|its|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle)(?![\\p{L}\\p{N}_])""",
             RegexOption.IGNORE_CASE
         )
         locales.filterNot { it == "en" }.forEach { locale ->
@@ -310,7 +323,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:584,de:239,es:9,fr:2,it:1,pt:449", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:625,de:255,es:10,fr:2,it:1,pt:479", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
