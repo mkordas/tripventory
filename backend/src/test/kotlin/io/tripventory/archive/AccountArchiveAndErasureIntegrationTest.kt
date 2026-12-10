@@ -243,7 +243,7 @@ class AccountArchiveAndErasureIntegrationTest {
         assertTrue("archive.json" in entryNames)
         assertNotNull(gpxContent)
         assertTrue(gpxContent!!.contains("<gpx version=\"1.1\""))
-        assertTrue(gpxContent!!.contains("lat=\"47.3769\" lon=\"8.5417\""))
+        assertTrue(gpxContent.contains("lat=\"47.3769\" lon=\"8.5417\""))
     }
 
     @Test

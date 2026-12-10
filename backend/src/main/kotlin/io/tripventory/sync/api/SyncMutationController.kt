@@ -28,7 +28,11 @@ class SyncMutationController(private val sync: SyncMutationService, private val 
             request.manualFlight,
             request.visit,
             request.roadTripTrackAppend,
-            request.countryPreferences
+            request.countryPreferences,
+            request.tripHistoricalUpsert,
+            request.visitUpdate,
+            request.activitySoftDelete,
+            request.collectionMember
         )
     )
 }
@@ -43,5 +47,9 @@ data class SyncMutationRequest(
     @field:Valid val manualFlight: io.tripventory.aviation.api.ManualFlightBody? = null,
     val visit: SyncVisitPayload? = null,
     val roadTripTrackAppend: SyncRoadTripTrackPayload? = null,
-    val countryPreferences: SyncCountryPreferencesPayload? = null
+    val countryPreferences: SyncCountryPreferencesPayload? = null,
+    val tripHistoricalUpsert: io.tripventory.sync.application.SyncTripUpsertPayload? = null,
+    val visitUpdate: io.tripventory.sync.application.SyncVisitUpdatePayload? = null,
+    val activitySoftDelete: io.tripventory.sync.application.SyncActivitySoftDeletePayload? = null,
+    val collectionMember: io.tripventory.sync.application.SyncCollectionMemberPayload? = null
 )

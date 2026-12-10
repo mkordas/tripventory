@@ -8,6 +8,7 @@ import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
+import io.tripventory.common.batchInsert
 import io.tripventory.geography.application.HistoricalAirportResolver
 import io.tripventory.aviation.domain.DateOnlyFlight
 import io.tripventory.geography.application.ResolvedAirport
@@ -294,13 +295,12 @@ class FlightCsvImportService(
             )
         }
 
-        jdbc.batchUpdate(
+        jdbc.batchInsert(
             """INSERT INTO csv_import_row(batch_id, row_number, original_row, flight_number, origin_iata, destination_iata,
                 departure_local, departure_zone, departure_offset, departure_at, arrival_local, arrival_zone, arrival_offset,
                 arrival_at, row_state, issues, duplicate_of_row, time_precision, departure_date, arrival_date)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?)""".trimIndent(),
-            stagedRows,
-            250
+            stagedRows
         ) { ps, row ->
             ps.setObject(1, batchId)
             ps.setInt(2, row.rowNumber)

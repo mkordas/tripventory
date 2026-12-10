@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import io.tripventory.android.BuildConfig
 import io.tripventory.compose.App
+import io.tripventory.compose.platform.initAndroidOfflineStorage
 import io.tripventory.compose.platformGoogleAuthProvider
 
 class MainActivity : ComponentActivity() {
@@ -12,6 +13,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        initAndroidOfflineStorage(filesDir)
         locationRecorder = AndroidGpsLocationRecorder(this)
         val googleAuthProvider = platformGoogleAuthProvider(this, BuildConfig.GOOGLE_WEB_CLIENT_ID)
         setContent { App(googleAuthProvider = googleAuthProvider, locationRecorder = locationRecorder) }

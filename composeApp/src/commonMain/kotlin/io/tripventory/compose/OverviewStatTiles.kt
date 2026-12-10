@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.OverviewFlightHighlightDto
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.domain.CountryRarity
@@ -98,7 +99,7 @@ internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Mod
     val strings = LocalUiStrings.current
     // Airline codes become full names once the bundled name list is read; until then the code stands in.
     var namesLoaded by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { runCatching { FlightReferenceNames.ensureLoaded() }; namesLoaded = true }
+    LaunchedEffect(Unit) { bestEffort { FlightReferenceNames.ensureLoaded() }; namesLoaded = true }
     val tiles = remember(stats, strings, namesLoaded, rarestAirport) { statTiles(stats, strings, namesLoaded, rarestAirport) }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val columns = when {

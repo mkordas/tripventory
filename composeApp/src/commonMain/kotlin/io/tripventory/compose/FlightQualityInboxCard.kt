@@ -311,7 +311,10 @@ fun FlightQualityInboxDialog(
     onDismissDialog: () -> Unit,
     onOpenFlight: ((String) -> Unit)? = null,
     onFlightChanged: (() -> Unit)? = null,
-    onOpenCountChanged: ((Int) -> Unit)? = null
+    onOpenCountChanged: ((Int) -> Unit)? = null,
+    onDiscoveryCountChanged: ((Int) -> Unit)? = null,
+    travelApi: TravelDataApi? = null,
+    discoveryNavigation: DiscoveryNavigation? = null
 ) {
     val scope = rememberCoroutineScope()
     var statusFilter by remember(api) { mutableStateOf(FlightQualityIssueStatus.OPEN.name) }
@@ -480,6 +483,22 @@ fun FlightQualityInboxDialog(
                         exit = fadeOut(tween(150)) + shrinkVertically()
                     ) {
                         errorMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                    }
+
+                    if (statusFilter == FlightQualityIssueStatus.OPEN.name && ruleFilter == null) {
+                        DiscoveryPromptsSection(
+                            api = api,
+                            refreshKey = refreshKey,
+                            strings = strings,
+                            airports = airports,
+                            travelApi = travelApi,
+                            navigation = discoveryNavigation,
+                            onOpenFlight = onOpenFlight,
+                            onFlightChanged = onFlightChanged,
+                            onMessage = { notice = it },
+                            onError = { errorMessage = it },
+                            onCountChanged = { onDiscoveryCountChanged?.invoke(it) }
+                        )
                     }
 
                     AnimatedContent(

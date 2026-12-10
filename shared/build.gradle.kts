@@ -16,6 +16,10 @@ if (!webOnly && !backendOnly && !iosSimOnly) {
 
 kotlin {
     jvmToolchain(21)
+    compilerOptions {
+        // expect/actual classes (PlatformBlobStorage) are still Beta in Kotlin 2.5; opt in explicitly rather than warn on every build.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
     if (!iosSimOnly) {
         jvm()
     }

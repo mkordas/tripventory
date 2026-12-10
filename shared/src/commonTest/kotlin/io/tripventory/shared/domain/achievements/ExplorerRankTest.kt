@@ -3,6 +3,7 @@ package io.tripventory.shared.domain.achievements
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ExplorerRankTest {
     @Test
@@ -23,6 +24,6 @@ class ExplorerRankTest {
 
     @Test
     fun `thresholds strictly increase`() {
-        ExplorerRank.entries.zipWithNext().forEach { (a, b) -> assert(b.minTp > a.minTp) }
+        ExplorerRank.entries.zipWithNext().forEach { (a, b) -> assertTrue(b.minTp > a.minTp) }
     }
 }

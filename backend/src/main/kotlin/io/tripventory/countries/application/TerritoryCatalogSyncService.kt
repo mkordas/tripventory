@@ -72,12 +72,12 @@ class TerritoryCatalogSyncService(private val jdbc: JdbcTemplate) : ApplicationR
 
         for (i in 0 until territoriesNode.size()) {
             val node = territoriesNode.get(i)
-            val iso2 = node.get("isoAlpha2").asText().uppercase()
-            val iso3 = node.get("isoAlpha3").asText().uppercase()
-            val mapKey = node.get("mapKey").asText().uppercase()
+            val iso2 = node.get("isoAlpha2").asString().uppercase()
+            val iso3 = node.get("isoAlpha3").asString().uppercase()
+            val mapKey = node.get("mapKey").asString().uppercase()
             val centerLat = node.get("centerLatitude").asDouble()
             val centerLon = node.get("centerLongitude").asDouble()
-            val flagAssetKey = node.get("flagAssetKey")?.asText()?.takeIf(String::isNotBlank)
+            val flagAssetKey = node.get("flagAssetKey")?.asString()?.takeIf(String::isNotBlank)
             val canonicalName = englishNames[mapKey] ?: iso3
 
             val entityId = existingByIso2[iso2]

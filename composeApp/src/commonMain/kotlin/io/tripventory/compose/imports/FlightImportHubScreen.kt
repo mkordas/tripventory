@@ -74,7 +74,8 @@ fun FlightImportHubScreen(
     flightApi: FlightApi? = null,
     airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     onOpenFlight: ((String) -> Unit)? = null,
-    onFlightChanged: (() -> Unit)? = null
+    onFlightChanged: (() -> Unit)? = null,
+    discoveryNavigation: io.tripventory.compose.DiscoveryNavigation? = null
 ) {
     val strings = LocalUiStrings.current
     var activeTab by remember(accountNamespace) { mutableStateOf(FlightImportSourceTab.CSV) }
@@ -102,7 +103,8 @@ fun FlightImportHubScreen(
                 flightApi = flightApi,
                 airports = airports,
                 onOpenFlight = onOpenFlight,
-                onFlightChanged = onFlightChanged
+                onFlightChanged = onFlightChanged,
+                discoveryNavigation = discoveryNavigation
             )
             FlightImportSourceTab.ICS -> IcsFlightImportCard(
                 api = api,

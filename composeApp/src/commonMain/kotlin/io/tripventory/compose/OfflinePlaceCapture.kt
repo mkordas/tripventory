@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.russhwolf.settings.Settings
 import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.SettingsCacheStorage
 import io.tripventory.shared.offline.places.PlaceCatalogSync
 import io.tripventory.shared.offline.places.PlaceLocalStore
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
+import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 
@@ -19,7 +21,7 @@ private const val PLACE_REFRESH_TIMEOUT_MS = 90_000L
 /** Public World Sets and core cities reference copy, shared across accounts. Lazy until the first offline search. */
 @Composable
 internal fun rememberPlaceCatalogue(api: TravelDataApi, preferences: Settings): PlaceOfflineCatalogue = remember(api) {
-    val store = PlaceLocalStore(SettingsCacheStorage(preferences))
+    val store = PlaceLocalStore(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(preferences)))
     PlaceOfflineCatalogue(store, PlaceCatalogSync({ known -> api.placeSnapshot(known) }, store))
 }
 
@@ -29,7 +31,7 @@ internal fun rememberPlaceCatalogue(api: TravelDataApi, preferences: Settings): 
  */
 internal suspend fun PlaceOfflineCatalogue.refreshInBackground() {
     delay(PLACE_REFRESH_DELAY_MS)
-    runCatching { withTimeout(PLACE_REFRESH_TIMEOUT_MS) { refresh() } }
+    bestEffort { withTimeout(PLACE_REFRESH_TIMEOUT_MS) { refresh() } }
 }
 
 /** Offline place search for Check-Ins, Collections, and Explore Omni-Search. */

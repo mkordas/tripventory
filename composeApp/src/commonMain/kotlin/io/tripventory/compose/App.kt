@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
@@ -140,9 +141,9 @@ fun App(
     val strings = uiStrings
     val latestStrings by rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
-    val mainListState = rememberLazyListState()
     var showOptionsDialog by remember { mutableStateOf(false) }
     var showQuickCapture by remember { mutableStateOf(false) }
+    var showConflictDrawer by remember { mutableStateOf(false) }
     var countryPrefsVersion by remember { mutableIntStateOf(0) }
     val uriHandler = LocalUriHandler.current
     var googleAccount by remember(googleAuthProvider) { mutableStateOf(googleAuthProvider?.currentAccountOrNull()) }
@@ -227,7 +228,7 @@ fun App(
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
     val readCache = remember(accountNamespace) {
-        OfflineReadCache(preferences, namespace = accountNamespace, onSave = offlineCopyStatus::record)
+        OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
     }
     val offlineTransport = remember(tokenProvider) { KtorOfflineMutationTransport.create(tokenProvider) }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
@@ -252,6 +253,8 @@ fun App(
     var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
     var roadTripToEdit by remember { mutableStateOf<String?>(null) }
     val selectedDestination = route.destination()
+    // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
+    val mainListState = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
     fun navigate(target: AppRoute) {
         route = target
         platformSetRouteHash(AppRoutes.toHash(target))
@@ -355,12 +358,18 @@ fun App(
                             } else {
                                 Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            if (!expandedLayout) {
-                                IconButton(
-                                    onClick = { showOptionsDialog = true },
-                                    modifier = Modifier.testTag("navigation-options")
-                                ) {
-                                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                DevBuildBadge(enabled = api == null && platformIsDevEnvironment())
+                                if (!expandedLayout) {
+                                    IconButton(
+                                        onClick = { showOptionsDialog = true },
+                                        modifier = Modifier.testTag("navigation-options")
+                                    ) {
+                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                                    }
                                 }
                             }
                         }
@@ -398,10 +407,11 @@ fun App(
                             onOpenSettings = { showOptionsDialog = true },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-                            refreshKey = state.savedFlights.size + pendingMutations.size,
+                            refreshKey = Triple(state.savedFlights.size, pendingMutations.size, pendingMutations.map { it.state }),
                             countryPrefsVersion = countryPrefsVersion,
                             onCountryPreferencesChanged = { countryPrefsVersion++ },
-                            logbook = activeLogbookApi
+                            logbook = activeLogbookApi,
+                            placeCatalogue = placeCatalogue
                         )
                     }
                     item {
@@ -445,7 +455,15 @@ fun App(
                             flightApi = activeFlightApi,
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
+                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            discoveryNavigation = DiscoveryNavigation(
+                                addFlight = {
+                                    navigateTo(AppDestination.FLIGHTS)
+                                    scope.launch { mainListState.scrollToItem(0) }
+                                },
+                                addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
+                                openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
+                            )
                         )
                     }
                 }
@@ -672,6 +690,12 @@ fun App(
                     }
                 }
             }}
+                            if (pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }) {
+                                OutlinedButton(
+                                    onClick = { showConflictDrawer = true },
+                                    modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
+                                ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
+                            }
                             FloatingActionButton(
                                 onClick = { showQuickCapture = true },
                                 modifier = Modifier
@@ -699,6 +723,29 @@ fun App(
                     }
                 }
             }
+            }  // closes the SelectionContainer around the app content
+            if (showConflictDrawer) {
+                io.tripventory.compose.offline.SyncConflictDrawer(
+                    queue = pendingMutations,
+                    onDismiss = { showConflictDrawer = false },
+                    onSaveTimes = { mutation, payload ->
+                        scope.launch {
+                            bestEffort { offlineOutbox.resolveConflict(mutation.clientMutationId, payload, mutation.baseVersion) }
+                            controller.refreshPendingMutations()
+                            controller.performOfflineSync()
+                        }
+                    },
+                    onChoice = { mutation, choice ->
+                        scope.launch {
+                            bestEffort {
+                                // Edit Times is handled by the drawer's own editor (onSaveTimes); only Save Date-Only / Discard arrive here.
+                                if (choice != io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
+                            }
+                            controller.refreshPendingMutations()
+                            controller.performOfflineSync()
+                        }
+                    }
+                )
             }
             if (showQuickCapture) {
                 QuickCaptureSheet(

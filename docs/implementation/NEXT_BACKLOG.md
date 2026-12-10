@@ -343,10 +343,16 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Verify:** `scripts/check.sh backend '*Unesco*' && scripts/check.sh composeApp`
 
 ### TV-256 - Deterministic Discovery Inbox extending FlightQualityInbox (Epistemic Tier C)
-**PLANNED** · Advanced · M · Depends: TV-232, TV-252
+**IMPLEMENTED** · Advanced · M · Depends: TV-232, TV-252
 - **Touch:** Flyway `V256__discovery_inbox_dismissals.sql`, `shared/.../domain/intelligence/DiscoveryPromptDetector.kt`, `FlightQualityInboxService.kt`, `FlightQualityInboxCard.kt`.
 - **Spec:** Extend shipped `FlightQualityInbox` (`TV-040`, `V35..V36`) with dismissible Tier C prompts: `6h–12h` borderline & same-day `DATE_ONLY` layovers, open-jaw airport overland gaps, and `Rare..Mythic`/UNESCO wonders within `80 km` of multi-day destination stays.
 - **Verify:** `scripts/check.sh shared '*DiscoveryPrompt*' && scripts/check.sh composeApp`
+
+### TV-289 - Answer open-jaw Discovery prompts in place (overland leg)
+**PLANNED** · Standard · S · Depends: TV-256
+- **Touch:** `composeApp/.../DiscoveryPromptsSection.kt`, `DiscoveryPromptLogic.kt`, the optional road-trip stop entry flow.
+- **Spec:** TV-256 shows `OPEN_JAW_GAP` prompts that can only be opened or dismissed (sight prompts already register a visit in place). Add the user-initiated answer "Add the overland leg", which opens the optional road-trip stop entry prefilled with both airports. Nothing is written until the user taps; dismissal stays as is.
+- **Verify:** `scripts/check.sh composeApp '*DiscoveryPrompt*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ## E6 - Zero-npm chunked offline store and AI staging parser
 
@@ -367,6 +373,18 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Touch:** `OfflineOutbox.kt`, `SyncMutationService.kt`, `composeApp/.../offline/{LocalFootprintState.kt,SyncConflictDrawer.kt}`.
 - **Spec:** Add offline `TRIP_HISTORICAL_UPSERT`, `VISIT_UPDATE`, `ACTIVITY_SOFT_DELETE`, and `COLLECTION_MEMBER_TOGGLE`; partition FIFO streams (`TIMELINE`, `TRIP_TRACK:<id>`, `ENTITY:<id>`, `PREFS`); project `FootprintPolicy` + `TpScoreCalculator` optimistically over `(local store + outbox)`; add Conflict Drawer (*Edit Times · Save Date-Only · Discard*).
 - **Verify:** `scripts/check.sh shared '*Offline*'`
+
+### TV-295 - Show offline-aware Footprint and TP on Overview, local store feed for the projection, Edit Times from the Conflict Drawer
+**PLANNED** · Advanced · M · Depends: TV-262
+- **Touch:** `composeApp/.../offline/LocalFootprintState.kt` (feed `LocalFootprintBase` from `OfflineReadCache` + `PlaceOfflineCatalogue`), `OverviewStatTiles.kt`, `UiText*.kt` + 7 locale files, `SyncConflictDrawer.kt`.
+- **Spec:** TV-262 ships the projection (`LocalFootprintProjection`), its state holder and the Conflict Drawer, but no screen reads the projected country/TP numbers yet and *Edit Times* only navigates to the owning screen. Load the user's touched facts into `LocalFootprintBase` while offline, show the projected countries/TP on Overview with the `offline.footprint_pending` hint ("Includes N edit(s) not synced yet"), and open the flight / road-trip editor pre-filled from the conflicted payload so *Edit Times* resolves via `OfflineOutbox.resolveConflict`.
+- **Verify:** `scripts/check.sh composeApp` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-296 - Add past road trips offline (queue `TRIP_HISTORICAL_UPSERT` from the Road Trips screen)
+**PLANNED** · Standard · S · Depends: TV-295
+- **Touch:** `composeApp/.../RoadTripPanel.kt` (past-trip form), `OfflineOutbox` enqueue helper, `UiText*.kt` + 7 locale files.
+- **Spec:** TV-262/TV-295 handle `TRIP_HISTORICAL_UPSERT` in the sync, the Footprint projection and *Edit Times*, but no screen queues one yet, so a past trip added offline is not possible and the trip branch of *Edit Times* cannot be tried by hand. Queue the past-trip form as `TRIP_HISTORICAL_UPSERT` while offline (optional times, IANA zone kept, no invented `12:00`), show it in the trip list as "waiting to sync", and let it feed the Overview pending Footprint hint.
+- **Verify:** `scripts/check.sh composeApp` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-263 - AI proposal staging table and deterministic gatekeeper
 **PLANNED** · Advanced · S · Depends: TV-214, TV-256

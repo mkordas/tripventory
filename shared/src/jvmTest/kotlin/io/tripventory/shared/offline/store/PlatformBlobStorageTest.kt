@@ -1,0 +1,112 @@
+package io.tripventory.shared.offline.store
+
+import io.tripventory.shared.offline.airports.MapStorage
+import kotlinx.coroutines.test.runTest
+import java.io.File
+import kotlin.io.path.createTempDirectory
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class PlatformBlobStorageTest {
+    private fun opened(dir: File): PlatformBlobStorage {
+        System.setProperty("tripventory.offline.dir", dir.absolutePath)
+        return PlatformBlobStorage("blobs")
+    }
+
+    @Test
+    fun `values survive a reopen and removal deletes them`() = runTest {
+        val dir = createTempDirectory("blob").toFile()
+        val first = opened(dir)
+        assertTrue(first.open())
+        first.putString("a/b:c", "héllo\nworld")
+        first.putString("a/b:c", "second")
+
+        val second = opened(dir)
+        assertTrue(second.open())
+        assertEquals("second", second.getStringOrNull("a/b:c"))
+        second.remove("a/b:c")
+        assertNull(second.getStringOrNull("a/b:c"))
+        assertNull(second.getStringOrNull("never"))
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun `a payload far above the five megabyte Settings ceiling is chunked and read back exactly`() = runTest {
+        val dir = createTempDirectory("blob").toFile()
+        val storage = opened(dir).also { assertTrue(it.open()) }
+        val store = ChunkedLocalStore(storage, "tripventory.test.large")
+        val big = (1..200_000).joinToString("\n") { "row $it with padding to make the line long enough......" }
+        assertTrue(big.length > 10_000_000)
+
+        assertEquals(LocalWriteResult.Stored, store.write(big, "v1"))
+
+        assertEquals(big, ChunkedLocalStore(storage, "tripventory.test.large").read())
+        store.clear()
+        assertEquals(0, dir.walk().filter { it.isFile }.count())
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun `an interrupted write leftover is cleaned on open and never read`() = runTest {
+        val dir = createTempDirectory("blob").toFile()
+        val storage = opened(dir).also { assertTrue(it.open()) }
+        storage.putString("k", "v")
+        File(dir, "blobs").listFiles()!!.first().let { File(it.parentFile, "x.blob.tmp").writeText("partial") }
+
+        assertTrue(opened(dir).open())
+
+        assertEquals(1, File(dir, "blobs").listFiles()!!.size)
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun `migrating storage reads legacy copies, writes only to the platform store and removes from both`() {
+        val primary = MapStorage()
+        val legacy = MapStorage().also { it.putString("old", "legacy value") }
+        val storage = MigratingStorage(primary, legacy)
+
+        assertEquals("legacy value", storage.getStringOrNull("old"))
+        storage.putString("new", "fresh")
+        assertEquals("fresh", primary.getStringOrNull("new"))
+        assertNull(legacy.getStringOrNull("new"))
+
+        storage.remove("old")
+        assertNull(legacy.getStringOrNull("old"))
+        assertNull(storage.getStringOrNull("old"))
+    }
+
+    @Test
+    fun `a legacy chunked copy stays readable and replacing it frees the legacy space`() {
+        val legacy = MapStorage()
+        val key = "tripventory.test.migrate"
+        ChunkedLocalStore(legacy, key, maxChunkChars = 1_000).write("old text", "v1")
+        val primary = MapStorage()
+        val store = ChunkedLocalStore(MigratingStorage(primary, legacy), key, maxChunkChars = 1_000)
+
+        assertEquals("old text", store.read())
+        assertEquals(LocalWriteResult.Stored, store.write("new text", "v2"))
+
+        assertEquals("new text", store.read())
+        // Only the tiny stale manifest may remain in the legacy store; its chunks are gone.
+        assertTrue(legacy.data.keys.none { ".g" in it })
+    }
+
+    @Test
+    fun `a deferred storage failure is reported against its own cache key`() {
+        val reported = mutableListOf<Pair<String, LocalWriteResult>>()
+        io.tripventory.shared.offline.OfflineReadCache(
+            storage = MapStorage(), namespace = "acct", onSave = { key, result -> reported += key to result }
+        )
+
+        OfflineStorageProvider.reportDeferredFailure("tripventory.store.cache.acct.overview_stats_all.g123.c0", LocalWriteResult.QuotaExceeded)
+        OfflineStorageProvider.reportDeferredFailure("tripventory.store.cache.acct.flights.manifest", LocalWriteResult.QuotaExceeded)
+        OfflineStorageProvider.reportDeferredFailure("tripventory.store.cache.other.flights.manifest", LocalWriteResult.QuotaExceeded)
+
+        assertEquals(
+            listOf<Pair<String, LocalWriteResult>>("overview_stats_all" to LocalWriteResult.QuotaExceeded, "flights" to LocalWriteResult.QuotaExceeded),
+            reported
+        )
+    }
+}

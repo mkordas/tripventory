@@ -75,7 +75,7 @@ class AirportWeatherService(
         if (isArray && size() > 0) get(0) else null
 
     private fun JsonNode.textOrNull(field: String): String? =
-        path(field).takeIf { !it.isMissingNode && !it.isNull }?.asText()?.takeIf(String::isNotBlank)
+        path(field).takeIf { !it.isMissingNode && !it.isNull }?.asString()?.takeIf(String::isNotBlank)
 
     private fun JsonNode.numberOrNull(field: String): Double? =
         path(field).takeIf { it.isNumber }?.asDouble()

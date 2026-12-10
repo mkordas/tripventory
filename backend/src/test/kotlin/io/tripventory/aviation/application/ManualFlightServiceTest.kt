@@ -64,7 +64,7 @@ class ManualFlightServiceTest {
         assertEquals("Europe/Berlin", c.scheduledArrival.zoneId.id)
         assertEquals(Instant.parse("2026-12-20T05:30:00Z"), c.scheduledDeparture.instant)
         assertEquals(Instant.parse("2026-12-20T07:05:00Z"), c.scheduledArrival.instant)
-        assertEquals(FlightStatus.COMPLETED, result.activity!!.status)
+        assertEquals(FlightStatus.COMPLETED, result.activity.status)
         assertTrue(f.repository.locked.contains(userId))
     }
 

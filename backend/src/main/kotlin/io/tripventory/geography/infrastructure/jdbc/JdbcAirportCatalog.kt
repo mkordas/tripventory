@@ -94,13 +94,13 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
             ORDER BY a.current_iata_code, e.id""".trimIndent()
     ) { rs, _ ->
         mapAirport(rs).copy(
-            annualPassengers = rs.getObject("annual_passengers", java.lang.Long::class.java)?.toLong(),
-            passengersYear = rs.getObject("passengers_year", java.lang.Integer::class.java)?.toInt(),
-            scheduledService = rs.getObject("scheduled_service", java.lang.Boolean::class.java)?.booleanValue(),
-            elevationMeters = rs.getObject("elevation_meters", java.lang.Integer::class.java)?.toInt(),
-            shortestCommercialRunwayMeters = rs.getObject("shortest_commercial_runway_meters", java.lang.Integer::class.java)?.toInt(),
+            annualPassengers = rs.getObject("annual_passengers", Long::class.javaObjectType),
+            passengersYear = rs.getObject("passengers_year", Int::class.javaObjectType),
+            scheduledService = rs.getObject("scheduled_service", Boolean::class.javaObjectType),
+            elevationMeters = rs.getObject("elevation_meters", Int::class.javaObjectType),
+            shortestCommercialRunwayMeters = rs.getObject("shortest_commercial_runway_meters", Int::class.javaObjectType),
             unusualSurfaceCode = rs.getString("unusual_surface_code"),
-            within150kmMajorHub = rs.getObject("within_150km_major_hub", java.lang.Boolean::class.java)?.booleanValue(),
+            within150kmMajorHub = rs.getObject("within_150km_major_hub", Boolean::class.javaObjectType),
             specialApproachCode = rs.getString("special_approach_code"),
             vaultedHistoricTier = rs.getString("vaulted_historic_tier")
         )
@@ -150,8 +150,8 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
         name = rs.getString("canonical_name"),
         cityName = rs.getString("city_name"),
         countryName = rs.getString("country_name"),
-        latitude = rs.getObject("latitude", java.lang.Double::class.java)?.toDouble(),
-        longitude = rs.getObject("longitude", java.lang.Double::class.java)?.toDouble(),
+        latitude = rs.getObject("latitude", Double::class.javaObjectType),
+        longitude = rs.getObject("longitude", Double::class.javaObjectType),
         lifecycleStatus = rs.getString("lifecycle_status"),
         timeZoneId = rs.getString("timezone_id"),
         sourceIdent = rs.getString("source_ident"),
