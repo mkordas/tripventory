@@ -193,6 +193,12 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** Wire `CollectibleEmblems` (`TV-207`) into a toggleable *Collected Landmarks* pin layer on Overview/Explore maps, and upgrade the FAB into a universal `+` Quick Capture sheet (*Add Flight · Add Trip · Check In Place · Import*).
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
+### TV-238 - Publish manually confirmed attraction achievements in Explore
+**PLANNED** · Sonnet · M · Depends: TV-233, TV-235
+- **Touch:** Approved attraction-achievement catalogue and loader, Explore entity card, seven UI locale files.
+- **Spec:** Review criteria and access restrictions, publish approved entries with titles and criteria in all seven locales, and show a separate achievement checklist on the attraction card. Let users confirm or undo each entry and optionally supply their observation date, territory and elevation. Show achievement progress separately from attraction progress.
+- **Verify:** PostGIS catalogue integration tests and an Explore smoke flow covering confirmation, reload and undo.
+
 ### TV-283 - Flatten Explore: fold Countries and Collections tabs into the hub
 **PLANNED** · Advanced · S · Depends: TV-234
 - **Touch:** `composeApp/.../explore/ExploreScreen.kt`, `shared/.../domain/AppRoute.kt` (`EXPLORE_SECTIONS`), `UiText*` anchors in all 7 locales, e2e smoke.

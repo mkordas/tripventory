@@ -1,0 +1,566 @@
+{
+  "acropolis": {
+    "description": {
+      "de": "Antike Zitadelle mit dem Parthenon hoch über Athen.",
+      "en": "Ancient limestone citadel crowned by the Parthenon overlooking Athens.",
+      "es": "Antigua ciudadela coronada por el Partenón con vistas sobre Atenas.",
+      "fr": "Citadelle antique couronnée par le Parthénon au-dessus d'Athènes.",
+      "it": "Antica cittadella sormontata dal Partenone che domina Atene.",
+      "pl": "Starożytne wzgórze świątynne z Partenonem górujące nad Atenami.",
+      "pt": "Antiga cidadela coroada pelo Partenon com vista sobre Atenas."
+    },
+    "name": {
+      "de": "Akropolis von Athen",
+      "en": "Acropolis of Athens",
+      "es": "Acrópolis de Atenas",
+      "fr": "Acropole d'Athènes",
+      "it": "Acropoli di Atene",
+      "pl": "Akropol",
+      "pt": "Acrópole de Atenas"
+    }
+  },
+  "angkor-wat": {
+    "description": {
+      "de": "Monumentaler Tempelkomplex im Herzen der alten Khmer-Hauptstadt.",
+      "en": "Monumental temple complex at the heart of the ancient Khmer capital.",
+      "es": "Monumental complejo de templos en el corazón de la antigua capital jemer.",
+      "fr": "Complexe monumental de temples au cœur de l'ancienne capitale khmère.",
+      "it": "Monumentale complesso templare nel cuore dell'antica capitale khmer.",
+      "pl": "Monumentalny kompleks świątynny w sercu dawnej stolicy Khmerów.",
+      "pt": "Complexo monumental de templos no coração da antiga capital khmer."
+    },
+    "name": {
+      "de": "Angkor Wat",
+      "en": "Angkor Wat",
+      "es": "Angkor Wat",
+      "fr": "Angkor Vat",
+      "it": "Angkor Wat",
+      "pl": "Angkor Wat",
+      "pt": "Angkor Wat"
+    }
+  },
+  "colosseum": {
+    "description": {
+      "de": "Römisches Amphitheater der Flavier im Zentrum Roms.",
+      "en": "Flavian amphitheatre in central Rome built from travertine limestone and tuff.",
+      "es": "Anfiteatro Flavio en el centro de Roma construido en travertino y toba.",
+      "fr": "Amphithéâtre flavien au cœur de Rome bâti en travertin et tuf.",
+      "it": "Anfiteatro Flavio nel centro di Roma costruito in travertino e tufo.",
+      "pl": "Rzymski amfiteatr Flawiuszów zbudowany z trawertynu i tufu.",
+      "pt": "Anfiteatro Flaviano no centro de Roma construído em travertino e tufo."
+    },
+    "name": {
+      "de": "Kolosseum",
+      "en": "Colosseum",
+      "es": "Coliseo",
+      "fr": "Colisée",
+      "it": "Colosseo",
+      "pl": "Koloseum",
+      "pt": "Coliseu"
+    }
+  },
+  "grand-canyon": {
+    "description": {
+      "de": "Steile Schlucht, die der Colorado River in Nordarizona geformt hat.",
+      "en": "Steep-sided gorge carved by the Colorado River across northern Arizona.",
+      "es": "Garganta escarpada excavada por el río Colorado en el norte de Arizona.",
+      "fr": "Gorge vertigineuse creusée par le fleuve Colorado dans le nord de l'Arizona.",
+      "it": "Profonda gola scavata dal fiume Colorado nel nord dell'Arizona.",
+      "pl": "Głęboki przełom wyrzeźbiony przez rzekę Kolorado na północy Arizony.",
+      "pt": "Desfiladeiro íngreme escavado pelo rio Colorado no norte do Arizona."
+    },
+    "name": {
+      "de": "Grand Canyon",
+      "en": "Grand Canyon",
+      "es": "Gran Cañón",
+      "fr": "Grand Canyon",
+      "it": "Grand Canyon",
+      "pl": "Wielki Kanion Kolorado",
+      "pt": "Grand Canyon"
+    }
+  },
+  "great-wall": {
+    "description": {
+      "de": "Historische Befestigungsanlage entlang der Nordgrenze Chinas.",
+      "en": "Historic stone and earthen fortifications stretching across northern China.",
+      "es": "Histórico sistema de fortificaciones de piedra y tierra al norte de China.",
+      "fr": "Fortifications historiques en pierre et terre s'étendant au nord de la Chine.",
+      "it": "Storico sistema di fortificazioni attraverso la Cina settentrionale.",
+      "pl": "Historyczny system fortyfikacji obronnych ciągnący się przez północne Chiny.",
+      "pt": "Fortificações históricas de pedra e terra pelo norte da China."
+    },
+    "name": {
+      "de": "Chinesische Mauer",
+      "en": "Great Wall of China",
+      "es": "Gran Muralla China",
+      "fr": "Grande Muraille de Chine",
+      "it": "Grande Muraglia Cinese",
+      "pl": "Wielki Mur Chiński",
+      "pt": "Grande Muralha da China"
+    }
+  },
+  "ha-long-bay": {
+    "description": {
+      "de": "Smaragdgrüne Bucht mit Tausenden steiler Kalksteinfelsen und Inseln.",
+      "en": "Emerald bay dotted with thousands of towering karst limestone islands.",
+      "es": "Bahía esmeralda salpicada de miles de torres calizas kársticas.",
+      "fr": "Baie émeraude parsemée de milliers d'îlots karstiques calcaires.",
+      "it": "Baia color smeraldo punteggiata da migliaia di faraglioni carsici.",
+      "pl": "Szmaragdowa zatoka z tysiącami strzelistych wysp krasowych.",
+      "pt": "Baía esmeralda repleta de milhares de ilhotas calcárias cársticas."
+    },
+    "name": {
+      "de": "Halong-Bucht",
+      "en": "Ha Long Bay",
+      "es": "Bahía de Ha Long",
+      "fr": "Baie d'Ha Long",
+      "it": "Baia di Ha Long",
+      "pl": "Zatoka Ha Long",
+      "pt": "Baía de Ha Long"
+    }
+  },
+  "iguazu-falls": {
+    "description": {
+      "de": "Halbkreisförmiger Gürtel gewaltiger Wasserfälle entlang der Iguazú-Schlucht.",
+      "en": "Vast semi-circular curtain of waterfalls spanning the Iguazú River gorge.",
+      "es": "Inmenso arco de saltos de agua a lo largo del cañón del río Iguazú.",
+      "fr": "Immense rideau semi-circulaire de cascades le long du fleuve Iguazú.",
+      "it": "Vasto arco di cascate lungo la gola del fiume Iguazú.",
+      "pl": "Potężny łuk kaskad wodnych rozciągający się wzdłuż przełomu rzeki Iguazu.",
+      "pt": "Vasto arco de quedas d'água ao longo do cânion do rio Iguaçu."
+    },
+    "name": {
+      "de": "Iguazú-Wasserfälle",
+      "en": "Iguazú Falls",
+      "es": "Cataratas del Iguazú",
+      "fr": "Chutes d'Iguazú",
+      "it": "Cascate dell'Iguazú",
+      "pl": "Wodospady Iguazu",
+      "pt": "Cataratas do Iguaçu"
+    }
+  },
+  "machu-picchu": {
+    "description": {
+      "de": "Inka-Zitadelle aus dem 15. Jahrhundert hoch auf einem Bergrücken der Anden.",
+      "en": "15th-century Inca citadel perched high on an Andean mountain ridge.",
+      "es": "Ciudadela inca del siglo XV situada en lo alto de una cresta andina.",
+      "fr": "Citadelle inca du XVe siècle perchée sur une crête des Andes.",
+      "it": "Cittadella inca del XV secolo arroccata su un crinale andino.",
+      "pl": "XV-wieczna inkaska cytadela położona wysoko na andyjskiej grani.",
+      "pt": "Cidadela inca do século XV no alto de uma crista dos Andes."
+    },
+    "name": {
+      "de": "Machu Picchu",
+      "en": "Machu Picchu",
+      "es": "Machu Picchu",
+      "fr": "Machu Picchu",
+      "it": "Machu Picchu",
+      "pl": "Machu Picchu",
+      "pt": "Machu Picchu"
+    }
+  },
+  "matterhorn": {
+    "description": {
+      "de": "Markanter pyramidenförmiger Alpengipfel mit vier scharfen Graten.",
+      "en": "Pyramidal Alpine peak famed for its four sharp ridge faces.",
+      "es": "Cima alpina piramidal célebre por sus cuatro aristas afiladas.",
+      "fr": "Sommet alpin pyramidal célèbre pour ses quatre arêtes tranchantes.",
+      "it": "Vetta alpina piramidale celebre per le sue quattro creste affilate.",
+      "pl": "Charakterystyczny piramidalny szczyt alpejski o czterech stromych graniach.",
+      "pt": "Pico alpino piramidal famoso por suas quatro arestas acentuadas."
+    },
+    "name": {
+      "de": "Matterhorn",
+      "en": "Matterhorn",
+      "es": "Cervino",
+      "fr": "Cervin",
+      "it": "Cervino",
+      "pl": "Matterhorn",
+      "pt": "Matterhorn"
+    }
+  },
+  "petra": {
+    "description": {
+      "de": "Nabatäische Felsenstadt, direkt in rosafarbenen Sandstein geschlagen.",
+      "en": "Nabataean archaeological city carved directly into rose-red sandstone cliffs.",
+      "es": "Ciudad arqueológica nabatea excavada directamente en acantilados de arenisca rosada.",
+      "fr": "Cité archéologique nabatéenne taillée directement dans la roche rose.",
+      "it": "Città archeologica nabatea scolpita direttamente nella roccia rosata.",
+      "pl": "Starożytne miasto Nabatejczyków wykute w różowych piaskowcach.",
+      "pt": "Cidade arqueológica nabateia esculpida diretamente em penhascos rosados."
+    },
+    "name": {
+      "de": "Petra",
+      "en": "Petra",
+      "es": "Petra",
+      "fr": "Pétra",
+      "it": "Petra",
+      "pl": "Petra",
+      "pt": "Petra"
+    }
+  },
+  "pyramids-giza": {
+    "description": {
+      "de": "Königliche Nekropole des Alten Reiches neben der Großen Sphinx.",
+      "en": "Old Kingdom royal necropolis guarded by the Great Sphinx on the Giza plateau.",
+      "es": "Necrópolis real del Imperio Antiguo custodiada por la Gran Esfinge.",
+      "fr": "Nécropole royale de l'Ancien Empire veillée par le Grand Sphinx.",
+      "it": "Necropoli reale dell'Antico Regno custodita dalla Grande Sfinge.",
+      "pl": "Królewska nekropolia Starego Państwa strzeżona przez Wielkiego Sfinksa.",
+      "pt": "Necrópole real do Império Antigo guardada pela Grande Esfinge."
+    },
+    "name": {
+      "de": "Pyramiden von Gizeh",
+      "en": "Pyramids of Giza",
+      "es": "Pirámides de Guiza",
+      "fr": "Pyramides de Gizeh",
+      "it": "Piramidi di Giza",
+      "pl": "Piramidy w Gizie",
+      "pt": "Pirâmides de Gizé"
+    }
+  },
+  "sagrada-familia": {
+    "description": {
+      "de": "Antoni Gaudís berühmte modernistische Basilika im Herzen Barcelonas.",
+      "en": "Antoni Gaudí's iconic modernist basilica rising above Barcelona.",
+      "es": "Emblemática basílica modernista de Antoni Gaudí en Barcelona.",
+      "fr": "Célèbre basilique moderniste d'Antoni Gaudí dominant Barcelone.",
+      "it": "Iconica basilica modernista di Antoni Gaudí sopra Barcellona.",
+      "pl": "Słynna modernistyczna bazylika zaprojektowana przez Antoniego Gaudíego w Barcelonie.",
+      "pt": "Icônica basílica modernista de Antoni Gaudí em Barcelona."
+    },
+    "name": {
+      "de": "Sagrada Família",
+      "en": "Sagrada Família",
+      "es": "Sagrada Família",
+      "fr": "Sagrada Família",
+      "it": "Sagrada Família",
+      "pl": "Sagrada Família",
+      "pt": "Sagrada Família"
+    }
+  },
+  "taj-mahal": {
+    "description": {
+      "de": "Weißes Marmormausoleum am Südufer des Yamuna-Flusses.",
+      "en": "Ivory-white marble mausoleum on the southern bank of the Yamuna River.",
+      "es": "Mausoleo de mármol blanco en la orilla sur del río Yamuna.",
+      "fr": "Mausolée de marbre blanc sur la rive sud de la rivière Yamuna.",
+      "it": "Mausoleo in marmo bianco sulla riva meridionale del fiume Yamuna.",
+      "pl": "Marmurowe mauzoleum z XVII wieku nad brzegiem rzeki Jamuny.",
+      "pt": "Mausoléu de mármore branco na margem sul do rio Yamuna."
+    },
+    "name": {
+      "de": "Tadsch Mahal",
+      "en": "Taj Mahal",
+      "es": "Taj Mahal",
+      "fr": "Taj Mahal",
+      "it": "Taj Mahal",
+      "pl": "Tadź Mahal",
+      "pt": "Taj Mahal"
+    }
+  },
+  "torres-del-paine": {
+    "description": {
+      "de": "Granittürme, Gletscherseen und patagonische Steppe im Süden Chiles.",
+      "en": "Granite spires, glacial lakes, and windswept steppe in Chilean Patagonia.",
+      "es": "Agujas de granito, lagos glaciares y estepa patagónica en el sur de Chile.",
+      "fr": "Aiguilles de granit, lacs glaciaires et steppe patagonienne au Chili.",
+      "it": "Guglie di granito, laghi glaciali e steppa patagonica nel sud del Cile.",
+      "pl": "Granitowe wieże, polodowcowe jeziora i patagoński step na południu Chile.",
+      "pt": "Torres de granito, lagos glaciais e estepe patagônica no Chile."
+    },
+    "name": {
+      "de": "Torres del Paine",
+      "en": "Torres del Paine",
+      "es": "Torres del Paine",
+      "fr": "Torres del Paine",
+      "it": "Torres del Paine",
+      "pl": "Torres del Paine",
+      "pt": "Torres del Paine"
+    }
+  },
+  "victoria-falls": {
+    "description": {
+      "de": "Mächtiger Wasserfall des Sambesi, lokal bekannt als Mosi-oa-Tunya.",
+      "en": "Mighty Zambezi River cataract known locally as Mosi-oa-Tunya.",
+      "es": "Poderosa cascada del río Zambeze conocida localmente como Mosi-oa-Tunya.",
+      "fr": "Puissante cataracte du Zambèze appelée localement Mosi-oa-Tunya.",
+      "it": "Imponente cateratta dello Zambesi nota localmente come Mosi-oa-Tunya.",
+      "pl": "Imponujące wodospady na Zambezi znane lokalnie jako Mosi-oa-Tunya.",
+      "pt": "Grandiosa queda no rio Zambeze conhecida localmente como Mosi-oa-Tunya."
+    },
+    "name": {
+      "de": "Victoriafälle",
+      "en": "Victoria Falls",
+      "es": "Cataratas Victoria",
+      "fr": "Chutes Victoria",
+      "it": "Cascate Vittoria",
+      "pl": "Wodospady Wiktorii",
+      "pt": "Cataratas Vitória"
+    }
+  },
+  "stonehenge": {
+    "name": {
+      "pl": "Stonehenge",
+      "de": "Stonehenge",
+      "es": "Stonehenge",
+      "fr": "Stonehenge",
+      "it": "Stonehenge",
+      "pt": "Stonehenge"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "mont-saint-michel": {
+    "name": {
+      "pl": "Mont-Saint-Michel",
+      "de": "Mont-Saint-Michel",
+      "es": "Mont-Saint-Michel",
+      "fr": "Mont-Saint-Michel",
+      "it": "Mont-Saint-Michel",
+      "pt": "Mont-Saint-Michel"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "park-guell": {
+    "name": {
+      "pl": "Park Güell",
+      "de": "Park Güell",
+      "es": "Park Güell",
+      "fr": "Park Güell",
+      "it": "Park Güell",
+      "pt": "Park Güell"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "masada": {
+    "name": {
+      "pl": "Masada",
+      "de": "Masada",
+      "es": "Masada",
+      "fr": "Masada",
+      "it": "Masada",
+      "pt": "Masada"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "burj-khalifa": {
+    "name": {
+      "pl": "Burj Khalifa",
+      "de": "Burj Khalifa",
+      "es": "Burj Khalifa",
+      "fr": "Burj Khalifa",
+      "it": "Burj Khalifa",
+      "pt": "Burj Khalifa"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "marina-bay-sands": {
+    "name": {
+      "pl": "Marina Bay Sands",
+      "de": "Marina Bay Sands",
+      "es": "Marina Bay Sands",
+      "fr": "Marina Bay Sands",
+      "it": "Marina Bay Sands",
+      "pt": "Marina Bay Sands"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "wat-arun": {
+    "name": {
+      "pl": "Wat Arun",
+      "de": "Wat Arun",
+      "es": "Wat Arun",
+      "fr": "Wat Arun",
+      "it": "Wat Arun",
+      "pt": "Wat Arun"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "borobudur": {
+    "name": {
+      "pl": "Borobudur",
+      "de": "Borobudur",
+      "es": "Borobudur",
+      "fr": "Borobudur",
+      "it": "Borobudur",
+      "pt": "Borobudur"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "prambanan": {
+    "name": {
+      "pl": "Prambanan",
+      "de": "Prambanan",
+      "es": "Prambanan",
+      "fr": "Prambanan",
+      "it": "Prambanan",
+      "pt": "Prambanan"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "hobbiton": {
+    "name": {
+      "pl": "Hobbiton Movie Set",
+      "de": "Hobbiton Movie Set",
+      "es": "Hobbiton Movie Set",
+      "fr": "Hobbiton Movie Set",
+      "it": "Hobbiton Movie Set",
+      "pt": "Hobbiton Movie Set"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "malta": {
+    "name": {
+      "pl": "Malta",
+      "de": "Malta",
+      "es": "Malta",
+      "fr": "Malta",
+      "it": "Malta",
+      "pt": "Malta"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "lofoten": {
+    "name": {
+      "pl": "Lofoten",
+      "de": "Lofoten",
+      "es": "Lofoten",
+      "fr": "Lofoten",
+      "it": "Lofoten",
+      "pt": "Lofoten"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "gotland": {
+    "name": {
+      "pl": "Gotland",
+      "de": "Gotland",
+      "es": "Gotland",
+      "fr": "Gotland",
+      "it": "Gotland",
+      "pt": "Gotland"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "phuket": {
+    "name": {
+      "pl": "Phuket",
+      "de": "Phuket",
+      "es": "Phuket",
+      "fr": "Phuket",
+      "it": "Phuket",
+      "pt": "Phuket"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "palawan": {
+    "name": {
+      "pl": "Palawan",
+      "de": "Palawan",
+      "es": "Palawan",
+      "fr": "Palawan",
+      "it": "Palawan",
+      "pt": "Palawan"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "zanzibar": {
+    "name": {
+      "pl": "Zanzibar",
+      "de": "Zanzibar",
+      "es": "Zanzibar",
+      "fr": "Zanzibar",
+      "it": "Zanzibar",
+      "pt": "Zanzibar"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "bora-bora": {
+    "name": {
+      "pl": "Bora Bora",
+      "de": "Bora Bora",
+      "es": "Bora Bora",
+      "fr": "Bora Bora",
+      "it": "Bora Bora",
+      "pt": "Bora Bora"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "oahu": {
+    "name": {
+      "pl": "Oʻahu",
+      "de": "Oʻahu",
+      "es": "Oʻahu",
+      "fr": "Oʻahu",
+      "it": "Oʻahu",
+      "pt": "Oʻahu"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "okinawa": {
+    "name": {
+      "pl": "Okinawa",
+      "de": "Okinawa",
+      "es": "Okinawa",
+      "fr": "Okinawa",
+      "it": "Okinawa",
+      "pt": "Okinawa"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "tonga-tongatapu": {
+    "name": {
+      "pl": "Tongatapu",
+      "de": "Tongatapu",
+      "es": "Tongatapu",
+      "fr": "Tongatapu",
+      "it": "Tongatapu",
+      "pt": "Tongatapu"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "milford-sound": {
+    "name": {
+      "pl": "Milford Sound",
+      "de": "Milford Sound",
+      "es": "Fiordo de Milford",
+      "fr": "Fjord de Milford",
+      "it": "Fiordo di Milford",
+      "pt": "Fiorde de Milford"
+    },
+    "nameReview": "LOCALIZED_EXONYM"
+  },
+  "jeju": {
+    "name": {
+      "pl": "Jeju",
+      "de": "Jeju",
+      "es": "Jeju",
+      "fr": "Jeju",
+      "it": "Jeju",
+      "pt": "Jeju"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "fiji-viti-levu": {
+    "name": {
+      "pl": "Viti Levu",
+      "de": "Viti Levu",
+      "es": "Viti Levu",
+      "fr": "Viti Levu",
+      "it": "Viti Levu",
+      "pt": "Viti Levu"
+    },
+    "nameReview": "UNCHANGED_PROPER_NAME"
+  },
+  "cuba": {
+    "name": {
+      "pl": "Kuba",
+      "de": "Kuba",
+      "es": "Cuba",
+      "fr": "Cuba",
+      "it": "Cuba",
+      "pt": "Cuba"
+    },
+    "nameReview": "LOCALIZED_EXONYM"
+  }
+}
