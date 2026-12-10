@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Audit every UNESCO localized label against the committed English catalogue.
+"""Exhaustive UNESCO locale snapshot audit with explicit review signals.
 
-Deterministic, dependency-free static audit. A lexical signal is not proof of
-mistranslation: unchanged toponyms and established names may be correct.
+The audit separates structural validity from editorial review. Matching the
+English source is not automatically wrong for a proper name, but descriptive
+English phrases are surfaced rather than silently counted as clean.
 """
 import argparse
 import csv
@@ -13,27 +14,33 @@ ROOT = Path(__file__).resolve().parent.parent
 I18N = ROOT / "backend/src/main/resources/catalogue/sets/unesco-i18n"
 DEFAULT_OUTPUT = ROOT / "docs/data/UNESCO_LOCALE_AUDIT.tsv"
 LOCALES = ("en", "pl", "de", "es", "fr", "it", "pt")
-DESCRIPTIVE = re.compile(
-    r"\b(?:national park|national historic site|historic(?:al)?|old town|old city|"
-    r"historic centre|historic center|historic town|city of|ancient city|cathedral|"
-    r"church|monastery|abbey|temple|cave|caves|ruins|archaeological|cultural landscape|"
-    r"landscape|fortress|fortifications|palace|bridge|mountain|island|forest|river|lake|"
-    r"valley|natural reserve|nature reserve|sanctuary|national monument|site of|group of|"
-    r"monuments|historic sites|historic areas|park|reserve|complex|mosque|basilica|"
-    r"theatre|theater|aqueduct|cemetery|cemeteries|settlement|town of|village of|city and|"
-    r"medina of|walls of|archipelago|garden|gardens|opera house)\b",
-    re.IGNORECASE,
-)
-# These unchanged strings are established proper names in both locales.
-# Keep the lexical audit from misclassifying them as untranslated descriptive titles.
-UNCHANGED_TITLE_EXEMPTIONS = {"de": {"916"}, "fr": {"916"}}
 
-ENGLISH_FRAGMENTS = re.compile(
-    r"\b(?:and|the|of|with|from|including|its)\b|\b(?:national park|national historic site|"
-    r"historic centre|historic center|archaeological site|old city|old town|ancient city|"
-    r"bird sanctuary)\b",
+DESCRIPTIVE = re.compile(
+    r"\b(?:and|the|of|with|from|including|its|national park|old town|old towns|"
+    r"hill fort|hill forts|historic centre|historic center|archaeological site|"
+    r"old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|"
+    r"mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|"
+    r"cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|"
+    r"walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|"
+    r"waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|"
+    r"mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|"
+    r"memorial sites|rock art|rainforest|rainforests|mount|mountains|fortress|fortresses)\b",
     re.IGNORECASE,
 )
+ENGLISH_FRAGMENTS = re.compile(
+    r"\b(?:and|the|of|with|from|including|its|german nazi|nazi concentration|"
+    r"old towns|hill forts|national park|historic centre|historic center|"
+    r"archaeological site|old city|old town|ancient city|bird sanctuary|"
+    r"ceremonial centre|pre-hispanic city|groundwood and board mill)\b",
+    re.IGNORECASE,
+)
+CAPITALIZATION_PATTERNS = {
+    "es": re.compile(r"\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural)\b"),
+    "fr": re.compile(r"\bSite Archéologique\b"),
+    "pt": re.compile(r"\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|Vale Inferior|Igrejas Rupestres)\b"),
+}
+# The unchanged proper name is valid in both German and French.
+UNCHANGED_TITLE_EXEMPTIONS = {"de": {"916"}, "fr": {"916"}}
 
 
 def read_properties(path):
@@ -76,7 +83,7 @@ def main():
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
         writer.writerow(("locale", "unesco_id", "english_name", "localized_name", "audit_status"))
         for locale in LOCALES:
-            same = descriptive = fragments = 0
+            same = descriptive = fragments = capitalization = 0
             for site_id in sorted(expected, key=int):
                 english = names["en"][site_id]
                 localized = names[locale][site_id]
@@ -94,16 +101,19 @@ def main():
                 elif ENGLISH_FRAGMENTS.search(localized):
                     fragments += 1
                     status = "possible-english-fragment-review"
+                elif CAPITALIZATION_PATTERNS.get(locale) and CAPITALIZATION_PATTERNS[locale].search(localized):
+                    capitalization += 1
+                    status = "capitalization-review"
                 else:
                     status = "localized-or-valid-local-form"
                 writer.writerow((locale, site_id, english, localized, status))
             if locale != "en":
-                stats[locale] = same, descriptive, fragments
+                stats[locale] = same, descriptive, fragments, capitalization
 
-    print("locale,keys,same_as_english,descriptive_title_candidates,english_fragment_candidates")
+    print("locale,keys,same_as_english,descriptive_title_candidates,english_fragment_candidates,capitalization_candidates")
     for locale in LOCALES[1:]:
-        same, descriptive, fragments = stats[locale]
-        print(f"{locale},1273,{same},{descriptive},{fragments}")
+        same, descriptive, fragments, capitalization = stats[locale]
+        print(f"{locale},1273,{same},{descriptive},{fragments},{capitalization}")
     print(f"audit_rows={len(LOCALES) * len(expected)}")
     print(f"output={args.output}")
 
