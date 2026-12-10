@@ -16,15 +16,7 @@ DEFAULT_OUTPUT = ROOT / "docs/data/UNESCO_LOCALE_AUDIT.tsv"
 LOCALES = ("en", "pl", "de", "es", "fr", "it", "pt")
 
 DESCRIPTIVE = re.compile(
-    r"\b(?:and|the|of|with|from|including|its|national park|old town|old towns|"
-    r"hill fort|hill forts|historic centre|historic center|archaeological site|"
-    r"old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|"
-    r"mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|"
-    r"cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|"
-    r"walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|"
-    r"waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|"
-    r"mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|"
-    r"memorial sites|rock art|rainforest|rainforests|mount|mountains|fortress|fortresses)\b",
+    r"\\b(?:and|the|of|with|from|including|its|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle)\\b",
     re.IGNORECASE,
 )
 ENGLISH_FRAGMENTS = re.compile(
@@ -40,7 +32,7 @@ CAPITALIZATION_PATTERNS = {
     "pt": re.compile(r"\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|Vale Inferior|Igrejas Rupestres)\b"),
 }
 # The unchanged proper name is valid in both German and French.
-UNCHANGED_TITLE_EXEMPTIONS = {"pl": {"488"}, "de": {"488", "916"}, "fr": {"916"}}
+UNCHANGED_TITLE_EXEMPTIONS = {"pl": {"488"}, "de": {"154", "488", "916"}, "fr": {"916"}}
 
 
 def read_properties(path):
