@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -138,7 +138,6 @@ fun App(
     val strings = uiStrings
     val latestStrings by rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
-    val mainListState = rememberLazyListState()
     var showOptionsDialog by remember { mutableStateOf(false) }
     var showQuickCapture by remember { mutableStateOf(false) }
     var showConflictDrawer by remember { mutableStateOf(false) }
@@ -251,6 +250,8 @@ fun App(
     var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
     var roadTripToEdit by remember { mutableStateOf<String?>(null) }
     val selectedDestination = route.destination()
+    // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
+    val mainListState = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
     fun navigate(target: AppRoute) {
         route = target
         platformSetRouteHash(AppRoutes.toHash(target))
@@ -350,12 +351,18 @@ fun App(
                             } else {
                                 Text(strings.text(selectedDestination.labelKey), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            if (!expandedLayout) {
-                                IconButton(
-                                    onClick = { showOptionsDialog = true },
-                                    modifier = Modifier.testTag("navigation-options")
-                                ) {
-                                    Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                DevBuildBadge(enabled = api == null && platformIsDevEnvironment())
+                                if (!expandedLayout) {
+                                    IconButton(
+                                        onClick = { showOptionsDialog = true },
+                                        modifier = Modifier.testTag("navigation-options")
+                                    ) {
+                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                                    }
                                 }
                             }
                         }
