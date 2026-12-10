@@ -96,7 +96,7 @@ class UnescoManifestTest {
         assertTrue(sites.all { it[4].isNotEmpty() }, "every UNESCO property must have a geographic country")
         assertEquals("PSE", sites.single { it[0] == "148" }[4], "Old City of Jerusalem must use its geographic country")
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
-        assertEquals("es:37,pt:85", sourceMetadata["locale_capitalization_overrides"])
+        assertEquals("es:58,pt:92", sourceMetadata["locale_capitalization_overrides"])
         assertEquals("DEU", sites.single { it[0] == "534" }[4], "Dessau-Wörlitz must use current Germany code")
         assertEquals("UZB", sites.single { it[0] == "602" }[4], "Bukhara must use current Uzbekistan code")
     }
@@ -299,6 +299,22 @@ class UnescoManifestTest {
         assertEquals("Conjunto monumental de Hampi", portuguese["unesco.241.name"])
         assertEquals("Jericó antiga / Tell es-Sultan", portuguese["unesco.1687.name"])
         assertEquals("Refúgio nacional de vida selvagem de Okefenokee", portuguese["unesco.1751.name"])
+        assertEquals("Jardines clásicos de Suzhou", spanish["unesco.813.name"])
+        assertEquals("Los cuatro elevadores del Canal del Centro y sus alrededores, La Louvière y Le Roeulx (Hainault)", spanish["unesco.856.name"])
+        assertEquals("Bosque atlántico - reserva del sudeste", spanish["unesco.893.name"])
+        assertEquals("Parque nacional histórico", portuguese["unesco.180.name"])
+        assertEquals("Santiago de Compostela (cidade velha)", portuguese["unesco.347.name"])
+    }
+
+    @Test
+    fun localizedNamesDoNotContainKnownEncodingCorruption() {
+        val mojibake = Regex("""(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�)""")
+        locales.filterNot { it == "en" }.forEach { locale ->
+            val names = properties("catalogue/sets/unesco-i18n/$locale.properties")
+            names.forEach { (key, value) ->
+                assertTrue(!mojibake.containsMatchIn(value), "Encoding corruption in $locale ($key): $value")
+            }
+        }
     }
 
     @Test
