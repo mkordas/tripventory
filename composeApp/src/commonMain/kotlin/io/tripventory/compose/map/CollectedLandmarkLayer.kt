@@ -7,14 +7,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.icons.CollectibleCategory
@@ -83,25 +89,43 @@ internal fun rememberCollectibleEmblemPainters(): Map<CollectibleCategory, Paint
     CollectibleCategory.entries.associateWith { rememberVectorPainter(CollectibleEmblems.of(it)) }
 
 /**
- * Draws each pin as its emblem on a light disc. The size is in screen pixels (divided by [invZoom] inside the zoomed transform),
- * so the emblems stay readable when the map is zoomed in. Pins are projected to normalised map coordinates.
+ * Draws each pin as a map marker: a teardrop whose tip sits exactly on the sight, with a white outline, a small ground shadow
+ * under the tip, and the category emblem in white inside the head. Sizes are in screen pixels (divided by [invZoom] inside the
+ * zoomed transform), so markers keep the same size when the map is zoomed in.
  */
 internal fun DrawScope.drawCollectedLandmarkPins(
     pins: List<Pair<CollectedLandmarkPin, Pair<Float, Float>>>,
     painters: Map<CollectibleCategory, Painter>,
     invZoom: Float,
-    tint: Color,
-    disc: Color
+    fill: Color
 ) {
-    val side = 14.dp.toPx() * invZoom
-    val half = side / 2f
+    val height = 28.dp.toPx() * invZoom
+    val radius = height * 0.36f
+    val outline = 1.5.dp.toPx() * invZoom
     pins.forEach { (pin, projected) ->
-        val cx = projected.first * size.width
-        val cy = projected.second * size.height
-        drawCircle(disc, radius = half * 1.3f, center = Offset(cx, cy))
+        val tipX = projected.first * size.width
+        val tipY = projected.second * size.height
+        val headY = tipY - height + radius
+        // A soft shadow on the ground at the tip, so the marker reads as standing on the place.
+        drawOval(
+            Color.Black.copy(alpha = 0.28f),
+            topLeft = Offset(tipX - radius * 0.7f, tipY - radius * 0.22f),
+            size = Size(radius * 1.4f, radius * 0.44f)
+        )
+        val marker = Path().apply {
+            moveTo(tipX, tipY)
+            // Leave the tip along the tangent of the head, go around the head the long way, and come back to the tip.
+            val start = 120.0 * PI / 180.0
+            lineTo(tipX + radius * cos(start).toFloat(), headY + radius * sin(start).toFloat())
+            arcTo(Rect(tipX - radius, headY - radius, tipX + radius, headY + radius), 120f, 300f, false)
+            close()
+        }
+        drawPath(marker, color = fill)
+        drawPath(marker, color = Color.White, style = Stroke(width = outline))
         val painter = painters[pin.category] ?: return@forEach
-        translate(left = cx - half, top = cy - half) {
-            with(painter) { draw(size = Size(side, side), colorFilter = ColorFilter.tint(tint)) }
+        val icon = radius * 1.15f
+        translate(left = tipX - icon / 2f, top = headY - icon / 2f) {
+            with(painter) { draw(size = Size(icon, icon), colorFilter = ColorFilter.tint(Color.White)) }
         }
     }
 }

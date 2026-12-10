@@ -316,7 +316,7 @@ internal fun CountryMapPicker(
 
                         // Collected landmarks: emblem pins above the tap-assist markers, so they are never hidden by them
                         if (showLandmarks) {
-                            drawCollectedLandmarkPins(landmarkPoints, emblemPainters, invZoom, tint = markerVisited, disc = markerOutline)
+                            drawCollectedLandmarkPins(landmarkPoints, emblemPainters, invZoom, fill = markerVisited)
                         }
                     }
                 }
