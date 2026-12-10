@@ -147,10 +147,10 @@ internal fun EntityDetailPage(
                     EntityGeometryMap(geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name))
                 }
                 if (card.ancestors.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {
-                    PlaceChips(card.ancestors.map { it.id to it.name }, "entity-parents", onOpenEntity)
+                    PlaceChips(card.ancestors, "entity-parents", onOpenEntity)
                 }
-                if (card.children.isNotEmpty()) EntitySection(strings.text(UiTextEntity.INSIDE)) {
-                    PlaceChips(card.children.map { it.id to it.name }, "entity-children", onOpenEntity)
+                if (card.children.isNotEmpty()) EntitySection(strings.text(insideKey(card.entityType))) {
+                    PlaceChips(card.children, "entity-children", onOpenEntity)
                 }
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -231,6 +231,12 @@ private fun VisitEpisodeDto.asTimelineEntry(placeName: String) = VisitTimelineEn
     id = "visit:$id", eventType = "VISIT", activityId = activityId, geoEntityId = geoEntityId, placeName = placeName,
     startsOn = startsOn, endsOn = endsOn, precision = precision, source = source, confidence = "CONFIRMED", notes = notes
 )
+
+private fun insideKey(type: String) = when (type) {
+    "TERRITORIAL_UNIT" -> UiTextEntity.INSIDE_COUNTRY
+    "CITY" -> UiTextEntity.INSIDE_CITY
+    else -> UiTextEntity.INSIDE
+}
 
 private fun visitLabel(visit: VisitEpisodeDto, undated: String): String = when {
     visit.startsOn == null -> undated

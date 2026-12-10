@@ -39,7 +39,7 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val ext
                  FROM geo_entity_relationship r JOIN geo_entity c ON c.id = r.child_geo_entity_id
                 WHERE r.parent_geo_entity_id = ? AND c.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
                 GROUP BY c.id, c.entity_type, c.canonical_name
-                ORDER BY c.canonical_name LIMIT 30""".trimIndent(),
+                ORDER BY c.canonical_name""".trimIndent(),
             { rs, _ -> EntityRefDto(rs.getString("id"), rs.getString("entity_type"), rs.getString("display_name")) },
             language.exactTag, language.baseTag, language.exactTag, language.baseTag, id
         )

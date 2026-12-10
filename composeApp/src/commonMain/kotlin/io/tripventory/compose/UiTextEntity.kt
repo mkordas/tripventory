@@ -17,6 +17,8 @@ object UiTextEntity {
     const val NO_RARITY = "entity.no_rarity"
     const val PART_OF = "entity.part_of"
     const val INSIDE = "entity.inside"
+    const val INSIDE_COUNTRY = "entity.inside_country"
+    const val INSIDE_CITY = "entity.inside_city"
     const val SETS = "entity.sets"
     const val SET_TOP_1000 = "entity.set_top_1000"
     const val SET_WORLD_ICONS = "entity.set_world_icons"

@@ -37,7 +37,7 @@ object PlaceRarity {
         val source = inputs.visitorsSource?.trim().orEmpty()
         if (visitors != null && visitors >= 0 && source.isNotEmpty()) {
             val tier = citedBands.firstOrNull { visitors < it.first }?.second ?: RarityTier.COMMON
-            return PlaceRarityResult(tier, PlaceRarityBasis.CITED_VISITORS, "$visitors visitors a year ($source)")
+            return PlaceRarityResult(tier, PlaceRarityBasis.CITED_VISITORS, "${HumanCount.of(visitors)} visitors a year ($source)")
         }
         return accessibility(inputs)
     }

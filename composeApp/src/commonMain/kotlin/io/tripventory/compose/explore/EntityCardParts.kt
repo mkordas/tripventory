@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiTextEntity
+import io.tripventory.shared.api.EntityRefDto
 
 /** A rounded, softly outlined container with a small accent bar before its title; every block of the Entity Card uses it. */
 @Composable
@@ -77,17 +78,27 @@ internal fun StatusBadge(icon: ImageVector, active: Boolean, modifier: Modifier 
 /** Clickable place chips that wrap onto several lines (parents and contents). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PlaceChips(items: List<Pair<String, String>>, tag: String, onOpen: (String) -> Unit) {
+internal fun PlaceChips(items: List<EntityRefDto>, tag: String, onOpen: (String) -> Unit) {
     FlowRow(Modifier.fillMaxWidth().testTag(tag), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        items.forEach { (id, name) ->
+        items.forEach { place ->
             AssistChip(
-                onClick = { onOpen(id) },
-                label = { Text(name) },
-                leadingIcon = { Icon(StatIcons.Public, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+                onClick = { onOpen(place.id) },
+                label = { Text(place.name) },
+                leadingIcon = { Icon(entityTypeIcon(place.entityType), contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
                 shape = RoundedCornerShape(50),
             )
         }
     }
+}
+
+/** One Material vector per canonical entity type, so a list of mixed places reads at a glance. */
+internal fun entityTypeIcon(entityType: String): ImageVector = when (entityType) {
+    "CITY" -> StatIcons.LocationCity
+    "ATTRACTION" -> StatIcons.Landscape
+    "AIRPORT" -> StatIcons.FlightTakeoff
+    "TRANSPORT_HUB" -> StatIcons.Train
+    "TERRITORIAL_UNIT" -> StatIcons.Flag
+    else -> StatIcons.Public
 }
 
 /** A set membership pill: localized set name plus its rank as a small accent badge. */
