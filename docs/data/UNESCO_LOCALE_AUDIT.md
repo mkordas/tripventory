@@ -19,7 +19,7 @@ The audit compared all **8,911 locale/property cells** (1,273 UNESCO properties 
 | it | 1,273 | 52 | 0 | 0 |
 | pt | 1,273 | 296 | 0 | 0 |
 
-**Interpretation:** same-as-English is a review signal, not proof of an error. Many UNESCO entries are proper names, indigenous names, or internationally established names that should remain unchanged. The descriptive-title candidates isolate entries where an English generic phrase (for example *Cathedral*, *National Park*, *Archaeological Site*, *Historic Centre*) remains untranslated. The remaining unchanged descriptive-form checks in German and French are the established proper name *Robben Island*, explicitly exempted in the audit script. English-fragment candidates are labels that differ from English but retain common English connectors; this heuristic can produce false positives and requires context review.
+**Interpretation:** same-as-English is a review signal, not proof of an error. Many UNESCO entries are proper names, indigenous names, or internationally established names that should remain unchanged. The descriptive-title candidates isolate entries where an English generic phrase (for example *Cathedral*, *National Park*, *Archaeological Site*, *Historic Centre*) remains untranslated. The established proper name *Robben Island* is deliberately retained in German and French and explicitly classified as `unchanged-established-proper-name`, not as an untranslated description. English-fragment candidates are labels that differ from English but retain common English connectors; this heuristic can produce false positives and requires context review.
 
 ## Corrections included in this pass
 
