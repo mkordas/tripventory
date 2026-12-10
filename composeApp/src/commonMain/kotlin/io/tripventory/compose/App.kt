@@ -569,7 +569,7 @@ fun App(
                     ) { Text(strings.text(UiTextAviation.IMPORT_FLIGHTS)) }
                 }
                 item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-                item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations, activeAircraftTypeApi) }
+                item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations, activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }) }
                 }
                 (route as? AppRoute.RoadTripDetail)?.let { detail ->

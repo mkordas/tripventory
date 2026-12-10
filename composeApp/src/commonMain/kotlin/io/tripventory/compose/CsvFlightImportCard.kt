@@ -107,6 +107,8 @@ internal fun CsvFlightImportCard(
     var showQualityInbox by remember(accountNamespace) { mutableStateOf(false) }
     var qualityInboxRefreshKey by remember(accountNamespace) { mutableStateOf(0) }
     var openQualityCount by remember(accountNamespace) { mutableStateOf(0) }
+    var worldReveal by remember(accountNamespace) { mutableStateOf<io.tripventory.shared.api.ImportRevealDto?>(null) }
+    var showWorldReveal by remember(accountNamespace) { mutableStateOf(false) }
 
     // Only refresh the count: the compact banner lets the user open the review dialog, so an import never
     // throws a modal over the page (and unrelated older findings are not forced on the user).
@@ -195,10 +197,16 @@ internal fun CsvFlightImportCard(
         retryAction = null
         scope.launch {
             runCatching { api.commitFlightCsv(batchId) }
-                .onSuccess {
-                    applyPreviewUpdate(it, strings.text(UiTextAviation.IMPORT_COMMITTED))
+                .onSuccess { committed ->
+                    applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                     onFlightChanged?.invoke()
                     refreshQualityCount()
+                    if (committed.rows.any { it.state == "COMMITTED" }) {
+                        runCatching { api.importReveal(committed.batchId) }.getOrNull()?.let { reveal ->
+                            worldReveal = reveal
+                            showWorldReveal = true
+                        }
+                    }
                 }
                 .onFailure {
                     errorMessage = strings.text(UiTextAviation.IMPORT_FAILED)
@@ -206,6 +214,13 @@ internal fun CsvFlightImportCard(
                 }
             busy = false
         }
+    }
+
+    if (showWorldReveal && worldReveal != null) {
+        io.tripventory.compose.imports.WorldRevealModal(
+            reveal = worldReveal!!,
+            onDismiss = { showWorldReveal = false }
+        )
     }
 
     if (showQualityInbox && flightApi != null) {
@@ -280,6 +295,8 @@ internal fun CsvFlightImportCard(
                             message = null
                             errorMessage = null
                             retryAction = null
+                            worldReveal = null
+                            showWorldReveal = false
                             readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
                         },
                         enabled = !busy,
@@ -300,6 +317,12 @@ internal fun CsvFlightImportCard(
             }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+            if (worldReveal != null) {
+                OutlinedButton(
+                    onClick = { showWorldReveal = true },
+                    modifier = Modifier.testTag("flight-csv-open-reveal")
+                ) { Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_VIEW_BUTTON)) }
+            }
             errorMessage?.let { err ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(err, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))

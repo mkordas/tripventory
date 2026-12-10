@@ -46,29 +46,36 @@ class AirportSnapshotCodecTest {
     }
 
     @Test
-    fun `TVAP3 round trips rarity v2 fields`() {
+    fun `TVAP4 round trips rarity v2 and elevation fields`() {
         val a = airport("KRK").copy(
-            rarityTier = "EPIC", isVaulted = true, aviationTraits = listOf("HIGH_ELEVATION", "SHORT_RUNWAY"), rarityExplanation = "VAULTED_HISTORIC"
+            rarityTier = "EPIC", isVaulted = true, aviationTraits = listOf("HIGH_ELEVATION", "SHORT_RUNWAY"),
+            rarityExplanation = "VAULTED_HISTORIC", elevationMeters = 4061
         )
-        val text = AirportSnapshotCodec.encode(snapshot("v3", a, airport("FRA")))
-        assertEquals("TVAP3", text.substringBefore('\t'))
-        assertEquals(snapshot("v3", a, airport("FRA")), AirportSnapshotCodec.decode(text))
+        val text = AirportSnapshotCodec.encode(snapshot("v4", a, airport("FRA")))
+        assertEquals("TVAP4", text.substringBefore('\t'))
+        assertEquals(snapshot("v4", a, airport("FRA")), AirportSnapshotCodec.decode(text))
     }
 
     @Test
-    fun `TVAP2 and TVAP1 copies stay readable with default rarity fields`() {
+    fun `TVAP3, TVAP2 and TVAP1 copies stay readable with default newer fields`() {
+        val v3 = "TVAP3\tv\t1\nid\tKRK\t\\N\tKrakow\t\\N\t\\N\t50.0\t19.0\t\\N\tACTIVE\t100000\t2023\tRARE\t0\tHIGH_ELEVATION\tPASSENGER_BAND\n"
+        val d3 = AirportSnapshotCodec.decode(v3)!!.airports.single()
+        assertEquals("RARE", d3.rarityTier)
+        assertNull(d3.elevationMeters)
         val v2 = "TVAP2\tv\t1\nid\tKRK\t\\N\tKrakow\t\\N\t\\N\t50.0\t19.0\t\\N\tACTIVE\t100000\t2023\n"
         val d2 = AirportSnapshotCodec.decode(v2)!!.airports.single()
         assertEquals(100_000L, d2.annualPassengers)
         assertNull(d2.rarityTier)
         assertEquals(emptyList(), d2.aviationTraits)
+        assertNull(d2.elevationMeters)
         val v1 = "TVAP1\tv\t1\nid\tKRK\t\\N\tKrakow\t\\N\t\\N\t50.0\t19.0\t\\N\tACTIVE\n"
         assertNull(AirportSnapshotCodec.decode(v1)!!.airports.single().annualPassengers)
     }
 
     @Test
-    fun `a bad vaulted flag rejects the copy`() {
-        val text = AirportSnapshotCodec.encode(snapshot("v", airport("KRK")))
+    fun `a bad vaulted flag or elevation rejects the copy`() {
+        val text = AirportSnapshotCodec.encode(snapshot("v", airport("KRK").copy(elevationMeters = 241)))
         assertNull(AirportSnapshotCodec.decode(text.replace("\t0\t", "\t2\t")))
+        assertNull(AirportSnapshotCodec.decode(text.replace("\t241\n", "\thigh\n")))
     }
 }

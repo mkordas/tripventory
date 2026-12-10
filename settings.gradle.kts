@@ -50,7 +50,17 @@ dependencyResolutionManagement {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
-if (webOnly) {
+val backendOnly = providers.gradleProperty("tripventory.backendOnly").map(String::toBoolean).getOrElse(false)
+require(!(webOnly && backendOnly)) {
+    "Pass either -Ptripventory.webOnly=true or -Ptripventory.backendOnly=true, not both"
+}
+if (backendOnly) {
+    val excluded = listOf(":composeApp", ":androidApp", ":e2eTest", ":iosApp")
+    val requested = gradle.startParameter.taskNames.filter { name -> excluded.any { name.startsWith("$it:") } }
+    require(requested.isEmpty()) {
+        "-Ptripventory.backendOnly=true excludes :composeApp, :androidApp and :e2eTest; drop the flag to run $requested"
+    }
+} else if (webOnly) {
     val excluded = listOf(":androidApp", ":e2eTest", ":iosApp")
     val requested = gradle.startParameter.taskNames.filter { name -> excluded.any { name.startsWith("$it:") } }
     require(requested.isEmpty()) {
@@ -59,7 +69,9 @@ if (webOnly) {
 }
 
 rootProject.name = "tripventory"
-if (webOnly) {
+if (backendOnly) {
+    include(":backend", ":shared")
+} else if (webOnly) {
     include(":backend", ":shared", ":composeApp")
 } else {
     include(":backend", ":shared", ":composeApp", ":androidApp", ":e2eTest")
