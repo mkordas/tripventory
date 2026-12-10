@@ -73,6 +73,14 @@ object DiscoveryPromptDetector {
     const val OPEN_JAW_MAX_DISTANCE_KM = 1_500.0
     const val WONDER_RADIUS_KM = 100.0
 
+    /** The user can widen the sight search in steps of [WONDER_RADIUS_STEP_KM] up to this distance. */
+    const val WONDER_MAX_RADIUS_KM = 500.0
+    const val WONDER_RADIUS_STEP_KM = 100
+
+    /** At most this much driving a day; every extra day also needs a night's rest. */
+    const val MAX_DRIVING_MINUTES_PER_DAY = 480
+    const val OVERNIGHT_REST_MINUTES = 960
+
     /** Without clock times only a stay of at least this many calendar days is long enough for a day trip. */
     const val MULTI_DAY_STAY_DAYS = 2L
 
@@ -90,6 +98,8 @@ object DiscoveryPromptDetector {
     fun detect(
         flights: List<DiscoveryFlight>,
         transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES,
+        wonderRadiusKm: Double = WONDER_RADIUS_KM,
+        isDismissed: (String) -> Boolean = { false },
         sightsNear: (DiscoveryAirport) -> List<DiscoverySight> = { emptyList() }
     ): List<DiscoveryPrompt> {
         val ordered = chronological(flights)
@@ -100,7 +110,7 @@ object DiscoveryPromptDetector {
             val connection = layoverPrompt(arriving, departing, transitThresholdMinutes)
                 ?: openJawPrompt(arriving, departing)
             if (connection != null) prompts += connection
-            prompts += wonderPrompts(arriving, departing, sightsNear)
+            prompts += wonderPrompts(arriving, departing, wonderRadiusKm, isDismissed, sightsNear)
         }
         return prompts.sortedBy { it.kind.ordinal }
     }
@@ -184,9 +194,21 @@ object DiscoveryPromptDetector {
     private fun carMinutes(from: GeoCoordinate, to: GeoCoordinate): Double =
         FlightDistanceCalculator.greatCircleKm(from, to) * ROAD_DETOUR_FACTOR / CAR_SPEED_KMH * 60.0
 
+    /**
+     * Elapsed minutes for the car part of a sight trip: driving never exceeds [MAX_DRIVING_MINUTES_PER_DAY] a day, and each
+     * additional driving day adds a night's rest. A sight 100 km away is one short drive; one 500 km away needs days.
+     */
+    private fun tripMinutes(there: Double, back: Double): Double {
+        val driving = there + back
+        val drivingDays = kotlin.math.ceil(driving / MAX_DRIVING_MINUTES_PER_DAY).toInt().coerceAtLeast(1)
+        return driving + (drivingDays - 1) * OVERNIGHT_REST_MINUTES
+    }
+
     private fun wonderPrompts(
         arriving: DiscoveryFlight,
         departing: DiscoveryFlight,
+        radiusKm: Double,
+        isDismissed: (String) -> Boolean,
         sightsNear: (DiscoveryAirport) -> List<DiscoverySight>
     ): List<DiscoveryPrompt> {
         val anchor = arriving.destination
@@ -205,12 +227,13 @@ object DiscoveryPromptDetector {
         val onwardCoordinates = departing.origin.coordinates ?: anchorCoordinates
         return sightsNear(anchor)
             .asSequence()
-            .filter { !it.alreadyVisited && (it.unesco || (it.tier != null && it.tier >= RarityTier.RARE)) }
+            .filter { !it.alreadyVisited && !isDismissed(key(DiscoveryPromptKind.NEARBY_WONDER, arriving.flightId, it.id)) && (it.unesco || (it.tier != null && it.tier >= RarityTier.RARE)) }
             .map { it to FlightDistanceCalculator.greatCircleKm(anchorCoordinates, it.coordinates) }
             .filter { (sight, km) ->
-                km <= WONDER_RADIUS_KM &&
-                    // There from the arrival airport, back to the airport the next flight leaves from, and still time to look around.
-                    stayMinutes - fixedMinutes >= carMinutes(anchorCoordinates, sight.coordinates) + carMinutes(sight.coordinates, onwardCoordinates)
+                km <= radiusKm && stayMinutes - fixedMinutes >= tripMinutes(
+                    // There from the arrival airport and back to the airport the next flight leaves from.
+                    carMinutes(anchorCoordinates, sight.coordinates), carMinutes(sight.coordinates, onwardCoordinates)
+                )
             }
             .sortedWith(compareByDescending<Pair<DiscoverySight, Double>> { it.first.tier?.ordinal ?: -1 }.thenBy { it.second }.thenBy { it.first.id })
             .take(MAX_WONDERS_PER_STAY)

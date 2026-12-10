@@ -108,6 +108,20 @@ class DiscoveryPromptIntegrationTest {
         assertEquals(listOf("CDG", "FRA"), gaps.single().args.take(2))
     }
 
+    @Test
+    fun `the search distance steps from 100 to 500 km and is clamped`() {
+        flight(userId, "KRK", "FRA", "2025-04-12T08:00", "2025-04-12T09:40", "LO401")
+        flight(userId, "FRA", "KRK", "2025-04-12T17:00", "2025-04-12T18:40", "LO402")
+        val first = prompts.prompts(userId, en)
+        assertEquals(100, first.radiusKm)
+        assertEquals(200, first.nextRadiusKm)
+        val widest = prompts.prompts(userId, en, requestedRadiusKm = 9_999)
+        assertEquals(500, widest.radiusKm)
+        assertEquals(null, widest.nextRadiusKm)
+        assertEquals(100, prompts.prompts(userId, en, requestedRadiusKm = -5).radiusKm)
+        assertEquals(300, prompts.prompts(userId, en, requestedRadiusKm = 349).radiusKm)
+    }
+
     companion object {
         @JvmStatic
         @DynamicPropertySource

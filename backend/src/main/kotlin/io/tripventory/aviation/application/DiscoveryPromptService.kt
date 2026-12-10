@@ -16,7 +16,14 @@ import java.time.LocalDate
 import java.util.UUID
 import kotlin.math.cos
 
-data class DiscoveryPromptsView(val prompts: List<DiscoveryPrompt>, val dismissedCount: Int)
+data class DiscoveryPromptsView(
+    val prompts: List<DiscoveryPrompt>,
+    val dismissedCount: Int,
+    /** The sight search distance used for this answer. */
+    val radiusKm: Int = DiscoveryPromptDetector.WONDER_RADIUS_KM.toInt(),
+    /** The next wider search distance the user may ask for, or `null` at the maximum or with fewer than two flights. */
+    val nextRadiusKm: Int? = null
+)
 
 /**
  * TV-256: Discovery Inbox (Epistemic Tier C). Prompts are derived at read time from the user's completed flights
@@ -26,23 +33,27 @@ data class DiscoveryPromptsView(val prompts: List<DiscoveryPrompt>, val dismisse
 class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
 
     @Transactional(readOnly = true)
-    fun prompts(userId: UUID, language: LanguagePreferences): DiscoveryPromptsView {
+    fun prompts(userId: UUID, language: LanguagePreferences, requestedRadiusKm: Int? = null): DiscoveryPromptsView {
+        val step = DiscoveryPromptDetector.WONDER_RADIUS_STEP_KM
+        val maxRadius = DiscoveryPromptDetector.WONDER_MAX_RADIUS_KM.toInt()
+        val radiusKm = ((requestedRadiusKm ?: step) / step * step).coerceIn(step, maxRadius)
         val flights = loadFlights(userId)
-        if (flights.size < 2) return DiscoveryPromptsView(emptyList(), 0)
+        if (flights.size < 2) return DiscoveryPromptsView(emptyList(), 0, radiusKm, null)
         val threshold = jdbc.query(
             "SELECT transit_threshold_minutes FROM user_country_counting_options WHERE user_id = ?",
             { rs, _ -> rs.getInt(1) },
             userId
         ).firstOrNull() ?: DiscoveryPromptDetector.DEFAULT_TRANSIT_THRESHOLD_MINUTES
         val sightCache = HashMap<String, List<DiscoverySight>>()
-        val detected = DiscoveryPromptDetector.detect(flights, threshold) { airport ->
-            sightCache.getOrPut(airport.id) { sightsNear(userId, airport, language) }
-        }
         val dismissed = jdbc.queryForList(
             "SELECT prompt_key FROM discovery_prompt_dismissal WHERE user_id = ?", String::class.java, userId
         ).toSet()
+        // Dismissed sights are dropped before the per-stay cap, so a wider search can surface the next ones.
+        val detected = DiscoveryPromptDetector.detect(flights, threshold, radiusKm.toDouble(), { it in dismissed }) { airport ->
+            sightCache.getOrPut(airport.id) { sightsNear(userId, airport, language, radiusKm) }
+        }
         val open = detected.filter { it.key !in dismissed }
-        return DiscoveryPromptsView(open, detected.size - open.size)
+        return DiscoveryPromptsView(open, detected.size - open.size, radiusKm, (radiusKm + step).takeIf { it <= maxRadius })
     }
 
     @Transactional
@@ -97,12 +108,12 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
     }
 
     /** Catalogue attractions within the prompt radius of [airport]: an indexed bounding-box scan, never the whole catalogue. */
-    private fun sightsNear(userId: UUID, airport: DiscoveryAirport, language: LanguagePreferences): List<DiscoverySight> {
+    private fun sightsNear(userId: UUID, airport: DiscoveryAirport, language: LanguagePreferences, radiusKm: Int): List<DiscoverySight> {
         val at = airport.coordinates ?: return emptyList()
-        val radiusMeters = DiscoveryPromptDetector.WONDER_RADIUS_KM * 1000.0
+        val radiusMeters = radiusKm * 1000.0
         // Bounding box in degrees wide enough for the radius in longitude at this latitude (a degree shrinks towards the poles).
-        val boxDegrees = (DiscoveryPromptDetector.WONDER_RADIUS_KM / (111.0 * cos(Math.toRadians(at.latitude)).coerceAtLeast(0.05)))
-            .coerceIn(1.0, 180.0)
+        val boxDegrees = (radiusKm / (111.0 * cos(Math.toRadians(at.latitude)).coerceAtLeast(0.05)))
+            .coerceIn(1.0, 90.0)
         return jdbc.query(
             """WITH origin AS (SELECT ST_SetSRID(ST_MakePoint(?, ?), 4326) AS pt)
                SELECT ge.id,

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 /** TV-256: derived Tier C prompts. GET is a pure read; the only write is a user's dismissal. */
@@ -22,13 +23,18 @@ class DiscoveryPromptController(
     private val currentUser: CurrentUserProvider
 ) {
     @GetMapping
-    fun list(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?): DiscoveryPromptsResponseDto {
-        val view = prompts.prompts(currentUser.requireUserId(), LanguagePreferences.fromAcceptLanguage(acceptLanguage))
+    fun list(
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
+        @RequestParam(name = "radiusKm", required = false) radiusKm: Int? = null
+    ): DiscoveryPromptsResponseDto {
+        val view = prompts.prompts(currentUser.requireUserId(), LanguagePreferences.fromAcceptLanguage(acceptLanguage), radiusKm)
         return DiscoveryPromptsResponseDto(
             prompts = view.prompts.map {
                 DiscoveryPromptDto(it.key, it.kind.name, it.flightId, it.nextFlightId, it.sightId, it.args)
             },
-            dismissedCount = view.dismissedCount
+            dismissedCount = view.dismissedCount,
+            radiusKm = view.radiusKm,
+            nextRadiusKm = view.nextRadiusKm
         )
     }
 

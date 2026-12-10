@@ -14,5 +14,7 @@ object UiTextDiscovery {
     const val ACTION_DISMISS = "discovery.action_dismiss"
     const val DISMISSED_NOTICE = "discovery.dismissed_notice"
     const val SAVED_NOTICE = "discovery.saved_notice"
+    const val ASK_MORE = "discovery.ask_more"
+    const val NOTHING_MORE = "discovery.nothing_more"
     const val LOAD_FAILED = "discovery.load_failed"
 }

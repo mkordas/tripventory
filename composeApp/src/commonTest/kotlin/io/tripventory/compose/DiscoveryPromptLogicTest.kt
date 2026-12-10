@@ -43,7 +43,7 @@ class DiscoveryPromptLogicTest {
             UiTextDiscovery.TITLE, UiTextDiscovery.SUBTITLE, UiTextDiscovery.BORDERLINE_LAYOVER, UiTextDiscovery.DATE_ONLY_LAYOVER,
             UiTextDiscovery.OPEN_JAW_GAP, UiTextDiscovery.NEARBY_WONDER, UiTextDiscovery.ACTION_STAY, UiTextDiscovery.ACTION_TRANSIT,
             UiTextDiscovery.ACTION_OPEN, UiTextDiscovery.ACTION_DISMISS, UiTextDiscovery.DISMISSED_NOTICE, UiTextDiscovery.SAVED_NOTICE,
-            UiTextDiscovery.LOAD_FAILED
+            UiTextDiscovery.LOAD_FAILED, UiTextDiscovery.ASK_MORE, UiTextDiscovery.NOTHING_MORE
         )
         UiLanguages.supported.forEach { language ->
             val strings = UiStrings(language)

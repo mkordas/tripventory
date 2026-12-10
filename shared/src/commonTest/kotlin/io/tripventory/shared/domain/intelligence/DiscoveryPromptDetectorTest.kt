@@ -188,4 +188,48 @@ class DiscoveryPromptDetectorTest {
         val prompts = detect(landing, onward)
         assertEquals(listOf("DATE_ONLY_LAYOVER|a|b"), prompts.map { it.key })
     }
+
+    private fun wondersAt(radiusKm: Double, stayHours: Long, vararg sights: DiscoverySight, dismissed: Set<String> = emptySet()) =
+        DiscoveryPromptDetector.detect(
+            listOf(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, (4 + stayHours) * hour, (8 + stayHours) * hour)),
+            DiscoveryPromptDetector.DEFAULT_TRANSIT_THRESHOLD_MINUTES, radiusKm, { it in dismissed }
+        ) { sights.toList() }.filter { it.kind == DiscoveryPromptKind.NEARBY_WONDER }.mapNotNull { it.sightId }
+
+    private val at200 = sight("at200", RarityTier.EPIC, false, 40.55, -9.13)  // ~198 km
+    private val at300 = sight("at300", RarityTier.EPIC, false, 41.45, -9.13)  // ~298 km
+    private val at500 = sight("at500", RarityTier.EPIC, false, 43.25, -9.13)  // ~498 km
+
+    @Test
+    fun aWiderRadiusReachesFurtherSightsButNeverBeyondItself() {
+        assertTrue(wondersAt(100.0, 72, at200).isEmpty())
+        assertEquals(listOf("at200"), wondersAt(200.0, 72, at200))
+        assertTrue(wondersAt(200.0, 72, at300).isEmpty())
+        assertEquals(listOf("at300"), wondersAt(300.0, 72, at300))
+        assertEquals(listOf("at500"), wondersAt(500.0, 72, at500))
+    }
+
+    @Test
+    fun twoHundredKilometresNeedsAboutTwelveHoursOfStay() {
+        // ~446 min of driving in one day + 1 h + 2 h + 1 h = about 11.5 h.
+        assertTrue(wondersAt(200.0, 10, at200).isEmpty())
+        assertEquals(listOf("at200"), wondersAt(200.0, 13, at200))
+    }
+
+    @Test
+    fun drivingIsCappedAtEightHoursADayAndLongTripsNeedRestNights() {
+        // 300 km: ~11 h of driving does not fit one 8 h day, so it needs a night's rest: about 31 h in total.
+        assertTrue(wondersAt(300.0, 24, at300).isEmpty())
+        assertEquals(listOf("at300"), wondersAt(300.0, 36, at300))
+        // 500 km: ~18.5 h of driving over three days: about 55 h in total.
+        assertTrue(wondersAt(500.0, 48, at500).isEmpty())
+        assertEquals(listOf("at500"), wondersAt(500.0, 60, at500))
+    }
+
+    @Test
+    fun dismissedSightsDoNotUseUpThePerStayCap() {
+        val sights = (1..4).map { sight("s$it", RarityTier.RARE, false, 38.77 + it * 0.01, -9.13) }.toTypedArray()
+        assertEquals(listOf("s1", "s2", "s3"), wondersAt(100.0, 72, *sights))
+        val dismissed = setOf("NEARBY_WONDER|a|s1")
+        assertEquals(listOf("s2", "s3", "s4"), wondersAt(100.0, 72, *sights, dismissed = dismissed))
+    }
 }

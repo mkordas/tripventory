@@ -915,7 +915,11 @@ data class DiscoveryPromptDto(
 @Serializable
 data class DiscoveryPromptsResponseDto(
     val prompts: List<DiscoveryPromptDto> = emptyList(),
-    val dismissedCount: Int = 0
+    val dismissedCount: Int = 0,
+    /** How far (km) the sight search reached for this answer. */
+    val radiusKm: Int = 100,
+    /** The next wider search the user may ask for; `null` at the maximum. */
+    val nextRadiusKm: Int? = null
 )
 
 @Serializable

@@ -48,16 +48,25 @@ fun DiscoveryPromptsSection(
     val scope = rememberCoroutineScope()
     var prompts by remember(api) { mutableStateOf<List<DiscoveryPromptDto>>(emptyList()) }
     var busyKey by remember(api) { mutableStateOf<String?>(null) }
+    var radiusKm by remember(api) { mutableStateOf(100) }
+    var nextRadiusKm by remember(api) { mutableStateOf<Int?>(null) }
+    var loaded by remember(api) { mutableStateOf(false) }
 
     suspend fun reload() {
-        runCatching { api.discoveryPrompts() }
-            .onSuccess { prompts = it.prompts; onCountChanged(it.prompts.size) }
+        runCatching { api.discoveryPrompts(radiusKm) }
+            .onSuccess {
+                prompts = it.prompts
+                nextRadiusKm = it.nextRadiusKm
+                loaded = true
+                onCountChanged(it.prompts.size)
+            }
             .onFailure { onError(strings.text(UiTextDiscovery.LOAD_FAILED)) }
     }
 
-    LaunchedEffect(api, refreshKey) { reload() }
+    LaunchedEffect(api, refreshKey, radiusKm) { reload() }
 
-    if (prompts.isEmpty()) return
+    // Nothing to ask and nothing wider to try (fewer than two flights, or not loaded): stay out of the way.
+    if (!loaded || (prompts.isEmpty() && nextRadiusKm == null && radiusKm == 100)) return
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -72,6 +81,21 @@ fun DiscoveryPromptsSection(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (prompts.isEmpty()) {
+                if (radiusKm > 100) {
+                    Text(
+                        strings.text(UiTextDiscovery.NOTHING_MORE, radiusKm),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("discovery-nothing-more")
+                    )
+                }
+                nextRadiusKm?.let { next ->
+                    FilledTonalButton(
+                        onClick = { radiusKm = next },
+                        modifier = Modifier.testTag("discovery-ask-more")
+                    ) { Text(strings.text(UiTextDiscovery.ASK_MORE, next)) }
+                }
+            }
             prompts.forEach { prompt ->
                 val busy = busyKey == prompt.key
                 Surface(

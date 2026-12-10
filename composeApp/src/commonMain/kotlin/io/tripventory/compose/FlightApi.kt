@@ -93,7 +93,7 @@ interface FlightApi {
     suspend fun reopenFlightQualityIssue(issueId: String): FlightQualityIssueDto =
         throw UnsupportedOperationException("Flight quality inbox is not supported by this FlightApi")
     /** TV-256: derived Tier C Discovery Inbox prompts; a pure read. */
-    suspend fun discoveryPrompts(): DiscoveryPromptsResponseDto = DiscoveryPromptsResponseDto()
+    suspend fun discoveryPrompts(radiusKm: Int = 100): DiscoveryPromptsResponseDto = DiscoveryPromptsResponseDto(radiusKm = radiusKm)
     suspend fun dismissDiscoveryPrompt(key: String) {}
 }
 
@@ -315,8 +315,8 @@ class KtorFlightApi(
         }.body()
     }
 
-    override suspend fun discoveryPrompts(): DiscoveryPromptsResponseDto = call { token ->
-        http.get("$baseUrl/api/v1/flights/discovery-prompts") { authed(token) }.body()
+    override suspend fun discoveryPrompts(radiusKm: Int): DiscoveryPromptsResponseDto = call { token ->
+        http.get("$baseUrl/api/v1/flights/discovery-prompts") { authed(token); parameter("radiusKm", radiusKm) }.body()
     }
 
     override suspend fun dismissDiscoveryPrompt(key: String) = call { token ->
