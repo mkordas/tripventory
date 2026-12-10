@@ -16,7 +16,9 @@ import io.tripventory.countries.application.TouristArrivals
 import io.tripventory.countries.application.TravelSafetyRatings
 import io.tripventory.geography.api.LanguagePreferences
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.ResultSetExtractor
 import org.springframework.stereotype.Repository
+import java.sql.ResultSet
 import java.util.UUID
 
 /**
@@ -54,6 +56,37 @@ private const val VISITED_PARENT_LOOKUP = """
             AND (relation.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ? = TRUE)
           OFFSET 0
     ) relation ON TRUE
+"""
+
+// Overview counts eligible catalogue entries separately from the rows it localizes and returns.
+private const val OVERVIEW_INCLUDED_COUNTRIES = """
+    , enabled_categories AS (
+        SELECT c.category_code
+          FROM country_category c
+          LEFT JOIN user_country_category_preference p ON p.category_code = c.category_code AND p.user_id = ?
+         WHERE COALESCE(p.included, c.default_included)
+    ), included_countries AS (
+        SELECT e.id
+          FROM territorial_unit_detail unit
+          JOIN geo_entity e ON e.id = unit.geo_entity_id
+         WHERE $COUNTRY_CATALOGUE_FILTER
+           AND EXISTS (
+               SELECT 1 FROM geo_entity_country_category m JOIN enabled_categories c USING (category_code)
+                WHERE m.geo_entity_id = e.id
+           )
+           AND NOT EXISTS (
+               SELECT 1 FROM country_category_replacement r JOIN enabled_categories c USING (category_code)
+                WHERE r.geo_entity_id = e.id
+           )
+    ), cards AS (
+"""
+
+private const val OVERVIEW_COUNTRY_RESULT = """
+    )
+    SELECT total.country_count, cards.*
+      FROM (SELECT COUNT(*)::int AS country_count FROM included_countries) total
+      LEFT JOIN cards ON TRUE
+     ORDER BY cards.display_name, cards.id
 """
 
 @Repository
@@ -172,62 +205,39 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
 
     override fun findCountries(
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>
-    ): List<CountryItem> = readCountries(userId, options, language, landings)
+    ): List<CountryItem> = readCountries(userId, options, language, landings).countries
 
     override fun findOverviewCountries(
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
         candidateIds: Set<UUID>, includeStoredVisits: Boolean
-    ): OverviewCountryCatalog {
-        val includedIds = jdbc.query(
-            """WITH enabled_categories AS (
-                   SELECT c.category_code
-                     FROM country_category c
-                     LEFT JOIN user_country_category_preference p ON p.category_code = c.category_code AND p.user_id = ?
-                    WHERE COALESCE(p.included, c.default_included)
-               )
-               SELECT e.id
-                 FROM territorial_unit_detail unit
-                 JOIN geo_entity e ON e.id = unit.geo_entity_id
-                WHERE $COUNTRY_CATALOGUE_FILTER
-                  AND EXISTS (
-                      SELECT 1 FROM geo_entity_country_category m JOIN enabled_categories c USING (category_code)
-                       WHERE m.geo_entity_id = e.id
-                  )
-                  AND NOT EXISTS (
-                      SELECT 1 FROM country_category_replacement r JOIN enabled_categories c USING (category_code)
-                       WHERE r.geo_entity_id = e.id
-                  )""".trimIndent(),
-            { rs, _ -> rs.getObject(1, UUID::class.java) }, userId
-        )
-        if (includedIds.isEmpty()) return OverviewCountryCatalog(0, emptyList())
-        val visibleCandidates = includedIds.filter { it in candidateIds }
-        if (!includeStoredVisits && visibleCandidates.isEmpty()) return OverviewCountryCatalog(includedIds.size, emptyList())
-        val countries = readCountries(
-            userId, options, language, landings, OverviewSelection(includedIds, visibleCandidates, includeStoredVisits)
-        )
-        return OverviewCountryCatalog(includedIds.size, countries)
-    }
+    ): OverviewCountryCatalog = readCountries(
+        userId, options, language, landings, OverviewSelection(candidateIds, includeStoredVisits)
+    )
 
-    private data class OverviewSelection(val included: List<UUID>, val candidates: List<UUID>, val includeStoredVisits: Boolean)
+    private data class OverviewSelection(val candidates: Set<UUID>, val includeStoredVisits: Boolean)
 
     private fun readCountries(
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
         selection: OverviewSelection? = null,
-    ): List<CountryItem> {
-        val selectionSql = if (selection == null) "" else
-            "AND e.id = ANY(?::uuid[]) AND ((? = TRUE AND latest.geo_entity_id IS NOT NULL) OR e.id = ANY(?::uuid[]))"
+    ): OverviewCountryCatalog {
+        val includedCtes = if (selection == null) "" else OVERVIEW_INCLUDED_COUNTRIES
+        val selectionSql = if (selection == null) "" else """
+            AND e.id IN (SELECT id FROM included_countries)
+            AND ((? = TRUE AND latest.geo_entity_id IS NOT NULL) OR e.id = ANY(?::uuid[]))
+        """.trimIndent()
+        val resultSql = if (selection == null) "ORDER BY display_name, e.id" else OVERVIEW_COUNTRY_RESULT
         val args = buildList<Any> {
             add(userId)
             add(userId)
             addAll(flightStayArgs(landings))
             add(options.countIntegralOverseasInSovereign)
             add(options.countWesternSaharaCityVisits)
+            if (selection != null) add(userId)
             add(language.exactTag)
             add(language.baseTag)
             add(language.exactTag)
             add(language.baseTag)
             selection?.let {
-                add(it.included.toTypedArray())
                 add(it.includeStoredVisits)
                 add(it.candidates.toTypedArray())
             }
@@ -278,6 +288,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                            OR ? = TRUE OR visit.origin_entity_type <> 'CITY'
                         GROUP BY visit.geo_entity_id
                    )
+                 $includedCtes
                  SELECT e.id, e.canonical_name,
                       unit.iso_3166_1_alpha2, unit.iso_3166_1_alpha3, unit.map_key, unit.flag_asset_key,
                       unit.center_latitude, unit.center_longitude,
@@ -295,37 +306,48 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                  LEFT JOIN latest_visits latest ON latest.geo_entity_id = e.id
                 WHERE $COUNTRY_CATALOGUE_FILTER
                       $selectionSql
-                ORDER BY 9, e.id""".trimIndent(),
-            { rs, _ ->
-                val alpha2 = rs.getString("iso_3166_1_alpha2")?.trim()?.takeIf(String::isNotBlank)
-                val flagAssetKey = rs.getString("flag_asset_key")?.trim()?.takeIf(String::isNotBlank)
-                val flagEmoji = alpha2?.let(::regionalFlagEmoji)
-                require(flagEmoji != null || flagAssetKey != null) {
-                    "Country catalogue entry ${rs.getString("canonical_name")} has no flag mapping"
+                $resultSql""".trimIndent(),
+            ResultSetExtractor { rs ->
+                var totalCount = 0
+                val countries = buildList {
+                    while (rs.next()) {
+                        if (selection != null) totalCount = rs.getInt("country_count")
+                        if (selection == null || rs.getObject("id") != null) add(readCountry(rs))
+                    }
                 }
-                CountryItem(
-                    geoEntityId = rs.getObject("id", UUID::class.java),
-                    name = rs.getString("display_name"),
-                    isoAlpha2 = alpha2,
-                    isoAlpha3 = rs.getString("iso_3166_1_alpha3")?.trim()?.takeIf(String::isNotBlank),
-                    mapKey = rs.getString("map_key")?.takeIf(String::isNotBlank)
-                        ?: rs.getString("iso_3166_1_alpha3")?.trim()?.takeIf(String::isNotBlank)
-                        ?: "CUSTOM:${rs.getObject("id", UUID::class.java)}",
-                    flagEmoji = flagEmoji,
-                    flagAssetKey = flagAssetKey,
-                    mapLatitude = rs.getObject("center_latitude", Double::class.javaObjectType),
-                    mapLongitude = rs.getObject("center_longitude", Double::class.javaObjectType),
-                    categoryCodes = rs.getString("category_codes").split(',').filter(String::isNotBlank),
-                    visited = rs.getBoolean("visited"),
-                    lastVisitedOn = rs.getDate("last_visited_on")?.toLocalDate()?.toString(),
-                    replacedByCategories = rs.getString("replaced_by").split(',').filter(String::isNotBlank),
-                    annualVisitors = TouristArrivals.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
-                    population = CountryPopulation.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
-                    safetyLevel = TravelSafetyRatings.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
-                    dependentOfIso = TerritorySovereigns.of(alpha2)
-                )
+                OverviewCountryCatalog(if (selection == null) countries.size else totalCount, countries)
             },
             *args.toTypedArray()
+        ) ?: OverviewCountryCatalog(0, emptyList())
+    }
+
+    private fun readCountry(rs: ResultSet): CountryItem {
+        val alpha2 = rs.getString("iso_3166_1_alpha2")?.trim()?.takeIf(String::isNotBlank)
+        val flagAssetKey = rs.getString("flag_asset_key")?.trim()?.takeIf(String::isNotBlank)
+        val flagEmoji = alpha2?.let(::regionalFlagEmoji)
+        require(flagEmoji != null || flagAssetKey != null) {
+            "Country catalogue entry ${rs.getString("canonical_name")} has no flag mapping"
+        }
+        return CountryItem(
+            geoEntityId = rs.getObject("id", UUID::class.java),
+            name = rs.getString("display_name"),
+            isoAlpha2 = alpha2,
+            isoAlpha3 = rs.getString("iso_3166_1_alpha3")?.trim()?.takeIf(String::isNotBlank),
+            mapKey = rs.getString("map_key")?.takeIf(String::isNotBlank)
+                ?: rs.getString("iso_3166_1_alpha3")?.trim()?.takeIf(String::isNotBlank)
+                ?: "CUSTOM:${rs.getObject("id", UUID::class.java)}",
+            flagEmoji = flagEmoji,
+            flagAssetKey = flagAssetKey,
+            mapLatitude = rs.getObject("center_latitude", Double::class.javaObjectType),
+            mapLongitude = rs.getObject("center_longitude", Double::class.javaObjectType),
+            categoryCodes = rs.getString("category_codes").split(',').filter(String::isNotBlank),
+            visited = rs.getBoolean("visited"),
+            lastVisitedOn = rs.getDate("last_visited_on")?.toLocalDate()?.toString(),
+            replacedByCategories = rs.getString("replaced_by").split(',').filter(String::isNotBlank),
+            annualVisitors = TouristArrivals.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
+            population = CountryPopulation.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
+            safetyLevel = TravelSafetyRatings.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
+            dependentOfIso = TerritorySovereigns.of(alpha2)
         )
     }
 
