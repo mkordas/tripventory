@@ -32,4 +32,6 @@ All three endpoints require authentication. The path uses the canonical attracti
 
 An active confirmation contributes one parent attraction to collection and curated sight progress. The footprint records the confirmation ID as its provenance. Observation territory and elevation are independent fields. Achievement confirmation affects attraction-level progress only. An independent visit continues to count after revocation.
 
+Personal archive exports include active and revoked confirmations. Account erasure deletes both.
+
 The editorial draft is excluded from publication. TV-238 covers the reviewed catalogue import and the Explore checklist.

@@ -118,7 +118,8 @@ object PersonalArchiveValidator {
             countryCategoryPreferences = archive.overrides.countryCategoryPreferences.size,
             flightAuditEntries = archive.provenance.flightAuditEntries.size,
             activityRelations = archive.provenance.activityRelations.size,
-            importBatches = archive.provenance.importBatches.size
+            importBatches = archive.provenance.importBatches.size,
+            attractionAchievements = archive.attractionAchievements.size
         )
 
         if (archive.account.counts != actualCounts) {

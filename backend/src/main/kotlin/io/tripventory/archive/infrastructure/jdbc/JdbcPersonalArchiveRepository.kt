@@ -1,6 +1,7 @@
 package io.tripventory.archive.infrastructure.jdbc
 
 import io.tripventory.shared.api.ArchiveActivityRelationDto
+import io.tripventory.shared.api.ArchiveAttractionAchievementDto
 import io.tripventory.shared.api.ArchiveCollectionDto
 import io.tripventory.shared.api.ArchiveCollectionMemberDto
 import io.tripventory.shared.api.ArchiveCountryCategoryPrefDto
@@ -282,6 +283,27 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         )
     }
 
+    fun loadAttractionAchievements(userId: UUID): List<ArchiveAttractionAchievementDto> = jdbc.query(
+        """SELECT id, parent_geo_entity_id, slug, confirmed_at, revoked_at,
+                  observed_on, observed_territory_id, observed_elevation_meters
+             FROM attraction_achievement_confirmation
+            WHERE user_id = ?
+            ORDER BY confirmed_at, id""".trimIndent(),
+        { rs, _ ->
+            ArchiveAttractionAchievementDto(
+                confirmationId = rs.getString("id"),
+                parentGeoEntityId = rs.getString("parent_geo_entity_id"),
+                slug = rs.getString("slug"),
+                confirmedAt = rs.instantIso("confirmed_at")!!,
+                revokedAt = rs.instantIso("revoked_at"),
+                observedOn = rs.getDate("observed_on")?.toLocalDate()?.toString(),
+                observedTerritoryId = rs.getString("observed_territory_id"),
+                observedElevationMeters = rs.getObject("observed_elevation_meters", Int::class.javaObjectType),
+            )
+        },
+        userId
+    )
+
     fun loadUserCollections(userId: UUID): List<ArchiveCollectionDto> {
         val membersByCollection = mutableMapOf<UUID, MutableList<ArchiveCollectionMemberDto>>()
         jdbc.query(
@@ -462,6 +484,9 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         counts["road_trip_city_stop"] = jdbc.update("DELETE FROM road_trip_city_stop WHERE user_id = ?", userId)
         counts["road_trip_entry"] = jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", userId)
 
+        counts["attraction_achievement_confirmation"] = jdbc.update(
+            "DELETE FROM attraction_achievement_confirmation WHERE user_id = ?", userId
+        )
         counts["visit_episode_country_scope"] = jdbc.update(
             "DELETE FROM visit_episode_country_scope WHERE visit_episode_id IN (SELECT id FROM visit_episode WHERE user_id = ?)",
             userId

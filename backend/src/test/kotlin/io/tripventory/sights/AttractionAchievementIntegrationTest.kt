@@ -1,10 +1,13 @@
 package io.tripventory.sights
 
+import io.tripventory.archive.application.PersonalArchiveService
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.footprint.BecauseKind
 import io.tripventory.sights.application.AttractionAchievementService
 import io.tripventory.sights.application.CuratedSightCatalogLoader
+import io.tripventory.sights.domain.AchievementObservation
+import io.tripventory.sights.domain.AttractionAchievementKey
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
@@ -39,6 +42,7 @@ class AttractionAchievementIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var mapper: ObjectMapper
     @Autowired private lateinit var catalogue: CuratedSightCatalogLoader
+    @Autowired private lateinit var archive: PersonalArchiveService
     @Autowired private lateinit var achievements: AttractionAchievementService
     @Autowired private lateinit var footprint: UserFootprintService
     @Autowired private lateinit var visits: VisitEpisodeService
@@ -103,6 +107,17 @@ class AttractionAchievementIntegrationTest {
         assertEquals(204, request("DELETE", summit).statusCode())
         assertEquals(204, request("DELETE", summit).statusCode())
         assertEquals(BecauseKind.DIRECT_VISIT, footprint.footprint(userId).places.getValue(parent.toString()).single().kind)
+
+        val archiveJson = mapper.readTree(archive.exportArchiveJson(userId))
+        assertEquals(2, archiveJson.path("account").path("counts").path("attractionAchievements").asInt())
+        assertTrue(archiveJson.path("attractionAchievements").get(0).hasNonNull("revokedAt"))
+
+        val otherUser = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", otherUser)
+        achievements.confirm(otherUser, AttractionAchievementKey(parent, "summit"), AchievementObservation())
+        assertEquals(1, archive.eraseAccount(otherUser).deletedCounts["attraction_achievement_confirmation"])
+        assertTrue(achievements.list(otherUser, parent, "en").all { it.confirmation == null })
+        assertEquals(2, archive.exportArchive(userId).attractionAchievements.size)
     }
 
     private fun insertDefinition(parent: UUID, slug: String, missingLocale: String? = null) {

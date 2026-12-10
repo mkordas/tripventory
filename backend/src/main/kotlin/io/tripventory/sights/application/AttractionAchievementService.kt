@@ -1,6 +1,7 @@
 package io.tripventory.sights.application
 
 import io.tripventory.common.NotFoundException
+import io.tripventory.common.UserTimelineLock
 import io.tripventory.sights.domain.AchievementObservation
 import io.tripventory.sights.domain.AttractionAchievement
 import io.tripventory.sights.domain.AttractionAchievementKey
@@ -16,7 +17,10 @@ interface AttractionAchievementRepository {
 }
 
 @Service
-class AttractionAchievementService(private val repository: AttractionAchievementRepository) {
+class AttractionAchievementService(
+    private val repository: AttractionAchievementRepository,
+    private val timelineLock: UserTimelineLock,
+) {
     @Transactional(readOnly = true)
     fun list(userId: UUID, parentId: UUID, language: String) = repository.list(userId, parentId, language)
 
@@ -25,9 +29,13 @@ class AttractionAchievementService(private val repository: AttractionAchievement
         observation.observedTerritoryId?.let {
             require(repository.isTerritorialUnit(it)) { "Observation territory must be a territorial unit" }
         }
+        timelineLock.lock(userId)
         if (!repository.confirm(userId, key, observation)) throw NotFoundException("Achievement is unavailable")
     }
 
     @Transactional
-    fun revoke(userId: UUID, key: AttractionAchievementKey) = repository.revoke(userId, key)
+    fun revoke(userId: UUID, key: AttractionAchievementKey) {
+        timelineLock.lockIfExists(userId)
+        repository.revoke(userId, key)
+    }
 }
