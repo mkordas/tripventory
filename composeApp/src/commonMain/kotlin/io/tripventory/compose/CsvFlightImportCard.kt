@@ -72,7 +72,8 @@ internal fun CsvFlightImportCard(
     flightApi: FlightApi? = null,
     airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     onOpenFlight: ((String) -> Unit)? = null,
-    onFlightChanged: (() -> Unit)? = null
+    onFlightChanged: (() -> Unit)? = null,
+    discoveryNavigation: DiscoveryNavigation? = null
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -236,7 +237,16 @@ internal fun CsvFlightImportCard(
             onOpenFlight = onOpenFlight,
             onFlightChanged = onFlightChanged,
             onOpenCountChanged = { openQualityCount = it },
-            onDiscoveryCountChanged = { discoveryPromptCount = it }
+            onDiscoveryCountChanged = { discoveryPromptCount = it },
+            travelApi = api,
+            // Leaving for another screen closes the inbox; the prompt stays until it is answered or accepted.
+            discoveryNavigation = discoveryNavigation?.let { nav ->
+                DiscoveryNavigation(
+                    addFlight = { showQualityInbox = false; nav.addFlight() },
+                    addPastTrip = { showQualityInbox = false; nav.addPastTrip() },
+                    openEntity = { showQualityInbox = false; nav.openEntity(it) }
+                )
+            }
         )
     }
 

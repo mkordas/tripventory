@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import io.tripventory.shared.api.DiscoveryPromptDto
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
+import kotlinx.datetime.LocalDate
 
 /** Presentation rules for Discovery Inbox prompts (TV-256, Tier C: questions, never facts). */
 object DiscoveryPromptLogic {
@@ -23,29 +24,81 @@ object DiscoveryPromptLogic {
         return if (rest == 0) "$hours h" else "$hours h $rest min"
     }
 
-    fun message(strings: UiStrings, prompt: DiscoveryPromptDto): String {
+    /** A piece of a prompt sentence: plain words, an airport mention, or the sight's name. */
+    sealed interface Segment {
+        data class Words(val text: String) : Segment
+        data class Airport(val iata: String) : Segment
+        data class Sight(val name: String, val sightId: String?) : Segment
+    }
+
+    private const val OPEN = '\u0001'
+    private const val CLOSE = '\u0002'
+
+    fun message(strings: UiStrings, prompt: DiscoveryPromptDto): String = render(strings, prompt) { _, value -> value }
+
+    /**
+     * The sentence split into words, airport mentions and the sight name, so the UI can draw the last two as tappable chips.
+     * The translated sentence decides the order; the arguments are only swapped in.
+     */
+    fun segments(strings: UiStrings, prompt: DiscoveryPromptDto): List<Segment> {
+        val marked = render(strings, prompt) { role, value -> "$OPEN${role.code}$value$CLOSE" }
+        val result = mutableListOf<Segment>()
+        var cursor = 0
+        while (cursor < marked.length) {
+            val open = marked.indexOf(OPEN, cursor)
+            if (open < 0) { result += Segment.Words(marked.substring(cursor)); break }
+            if (open > cursor) result += Segment.Words(marked.substring(cursor, open))
+            val close = marked.indexOf(CLOSE, open)
+            if (close < 0) { result += Segment.Words(marked.substring(open + 1)); break }
+            val value = marked.substring(open + 2, close)
+            result += if (marked[open + 1] == ArgRole.AIRPORT.code) Segment.Airport(value) else Segment.Sight(value, prompt.sightId)
+            cursor = close + 1
+        }
+        return result
+    }
+
+    private enum class ArgRole(val code: Char) { AIRPORT('A'), SIGHT('S'), PLAIN('P') }
+
+    private fun render(strings: UiStrings, prompt: DiscoveryPromptDto, mark: (ArgRole, String) -> String): String {
         val args = prompt.args
         fun arg(i: Int) = args.getOrElse(i) { "?" }
+        fun airport(i: Int) = mark(ArgRole.AIRPORT, arg(i))
         return when (kindOf(prompt)) {
             DiscoveryPromptKind.BORDERLINE_LAYOVER ->
-                strings.text(UiTextDiscovery.BORDERLINE_LAYOVER, arg(0), duration(arg(1).toIntOrNull() ?: 0))
-            DiscoveryPromptKind.DATE_ONLY_LAYOVER -> strings.text(UiTextDiscovery.DATE_ONLY_LAYOVER, arg(0), arg(1))
-            DiscoveryPromptKind.OPEN_JAW_GAP -> strings.text(UiTextDiscovery.OPEN_JAW_GAP, arg(0), arg(1), arg(2))
-            DiscoveryPromptKind.NEARBY_WONDER -> strings.text(UiTextDiscovery.NEARBY_WONDER, arg(0), arg(1), arg(2), duration(arg(3).toIntOrNull() ?: 0))
+                strings.text(UiTextDiscovery.BORDERLINE_LAYOVER, airport(0), duration(arg(1).toIntOrNull() ?: 0))
+            DiscoveryPromptKind.DATE_ONLY_LAYOVER -> strings.text(UiTextDiscovery.DATE_ONLY_LAYOVER, airport(0), arg(1))
+            DiscoveryPromptKind.OPEN_JAW_GAP -> strings.text(UiTextDiscovery.OPEN_JAW_GAP, airport(0), airport(1), arg(2))
+            DiscoveryPromptKind.NEARBY_WONDER -> strings.text(
+                UiTextDiscovery.NEARBY_WONDER, mark(ArgRole.SIGHT, arg(0)), airport(1), arg(2), duration(arg(3).toIntOrNull() ?: 0)
+            )
             null -> ""
         }
     }
+
+    /** An open-jaw gap (landed at one airport, left from another) is settled by adding what happened in between. */
+    fun canFillGap(prompt: DiscoveryPromptDto): Boolean = kindOf(prompt) == DiscoveryPromptKind.OPEN_JAW_GAP
 
     /** Only a sight prompt (which carries the sight's id) can register a visit. */
     fun canRegisterVisit(prompt: DiscoveryPromptDto): Boolean =
         kindOf(prompt) == DiscoveryPromptKind.NEARBY_WONDER && prompt.sightId != null
 
-    /** "You could have arrived around 11:33 on ...": the earliest realistic arrival, shown as a hint next to the editable date. */
+    /**
+     * "You arrived at the airport at 11:33, so you could have visited it the same day" (or "the next day"). It only states when the user
+     * landed: how they would have travelled (car, train, nothing at all) is unknown, so no route or drive time is shown.
+     */
     fun visitHint(strings: UiStrings, prompt: DiscoveryPromptDto): String? {
-        val date = prompt.suggestedDate ?: return null
-        val drive = duration(prompt.driveMinutes ?: return null)
-        val time = prompt.suggestedTime
-        return if (time != null) strings.text(UiTextDiscovery.VISIT_HINT, time, strings.date(date), drive)
-        else strings.text(UiTextDiscovery.VISIT_HINT_DATE, strings.date(date), drive)
+        val suggested = prompt.suggestedDate ?: return null
+        val arrivalDate = prompt.arrivalDate
+        val time = prompt.arrivalTime
+        if (time == null) return strings.text(UiTextDiscovery.VISIT_HINT_DATE, strings.date(arrivalDate ?: suggested))
+        return when (dayGap(arrivalDate, suggested)) {
+            0 -> strings.text(UiTextDiscovery.VISIT_HINT_SAME_DAY, time)
+            1 -> strings.text(UiTextDiscovery.VISIT_HINT_NEXT_DAY, time)
+            else -> strings.text(UiTextDiscovery.VISIT_HINT_LATER, time, strings.date(suggested))
+        }
     }
+
+    private fun dayGap(from: String?, to: String): Int? = runCatching {
+        (LocalDate.parse(to).toEpochDays() - LocalDate.parse(from ?: return null).toEpochDays()).toInt()
+    }.getOrNull()
 }

@@ -274,6 +274,9 @@ class DiscoveryPromptDetectorTest {
         assertEquals("1970-01-06", prompt.suggestedDate)
         assertEquals("11:33", prompt.suggestedTime)
         assertEquals(33, prompt.driveMinutes)
+        // The hint quotes the landing itself, not the drive.
+        assertEquals("1970-01-06", prompt.arrivalDate)
+        assertEquals("10:00", prompt.arrivalTime)
     }
 
     @Test
@@ -281,6 +284,8 @@ class DiscoveryPromptDetectorTest {
         val prompt = suggestion(landing(23 * 60 + 30), listOf(sight("near", RarityTier.EPIC, false, 39.04, -9.13)))
         assertEquals("1970-01-07", prompt.suggestedDate)
         assertEquals("01:03", prompt.suggestedTime)
+        assertEquals("1970-01-06", prompt.arrivalDate)
+        assertEquals("23:30", prompt.arrivalTime)
     }
 
     @Test
@@ -298,5 +303,7 @@ class DiscoveryPromptDetectorTest {
             .single { it.kind == DiscoveryPromptKind.NEARBY_WONDER }
         assertEquals("1970-01-06", prompt.suggestedDate)
         assertEquals(null, prompt.suggestedTime)
+        assertEquals("1970-01-06", prompt.arrivalDate)
+        assertEquals(null, prompt.arrivalTime)
     }
 }

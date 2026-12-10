@@ -136,7 +136,11 @@ internal object OmniSearchEngine {
                     category = OmniSearchCategory.UNESCO_NATURE,
                     rarityTier = null,
                     visited = sight.visited,
-                    emblem = if (sight.categoryCode == "NATURAL") CollectibleCategory.NATIONAL_PARK else CollectibleCategory.UNESCO
+                    emblem = when (sight.categoryCode) {
+                        "NATURAL" -> CollectibleCategory.NATIONAL_PARK
+                        "CULTURAL" -> CollectibleCategory.MONUMENT
+                        else -> CollectibleCategory.UNESCO
+                    }
                 )
             }
             .toList()

@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 class DiscoveryPromptLogicTest {
     private val en = UiStrings(UiLanguages.fromTag("en"))
-    private fun prompt(kind: String, vararg args: String) = DiscoveryPromptDto("$kind|a|b", kind, "a", "b", null, args.toList())
+    private fun prompt(kind: String, vararg args: String) = DiscoveryPromptDto("$kind|a|b", kind, "a", "b", null, null, args.toList())
 
     @Test
     fun `durations are language neutral`() {
@@ -30,7 +30,7 @@ class DiscoveryPromptLogicTest {
     @Test
     fun `messages fill their arguments and an unknown kind renders nothing`() {
         assertEquals(
-            "You had about 8 h at FRA between two flights. Did you leave the airport, or just change planes?",
+            "You had about 8 h at FRA between two flights. Did you leave the airport, or was it just transit?",
             DiscoveryPromptLogic.message(en, prompt("BORDERLINE_LAYOVER", "FRA", "480"))
         )
         assertTrue(DiscoveryPromptLogic.message(en, prompt("NEARBY_WONDER", "Sintra", "LIS", "28", "4320")).contains("3 d"))
@@ -44,8 +44,9 @@ class DiscoveryPromptLogicTest {
             UiTextDiscovery.OPEN_JAW_GAP, UiTextDiscovery.NEARBY_WONDER, UiTextDiscovery.ACTION_STAY, UiTextDiscovery.ACTION_TRANSIT,
             UiTextDiscovery.ACTION_OPEN, UiTextDiscovery.ACTION_DISMISS, UiTextDiscovery.DISMISSED_NOTICE, UiTextDiscovery.SAVED_NOTICE,
             UiTextDiscovery.LOAD_FAILED, UiTextDiscovery.ASK_MORE, UiTextDiscovery.NOTHING_MORE,
-            UiTextDiscovery.ACTION_VISITED, UiTextDiscovery.ALL_DONE, UiTextDiscovery.PROGRESS, UiTextDiscovery.VISIT_TITLE, UiTextDiscovery.VISIT_HINT,
-            UiTextDiscovery.VISIT_HINT_DATE, UiTextDiscovery.VISIT_DATE, UiTextDiscovery.VISIT_SAVE, UiTextDiscovery.VISIT_SAVED,
+            UiTextDiscovery.ACTION_VISITED, UiTextDiscovery.ALL_DONE, UiTextDiscovery.PROGRESS, UiTextDiscovery.VISIT_TITLE, UiTextDiscovery.VISIT_HINT_SAME_DAY, UiTextDiscovery.VISIT_HINT_NEXT_DAY,
+            UiTextDiscovery.VISIT_HINT_LATER, UiTextDiscovery.ACTION_ADD_FLIGHT, UiTextDiscovery.ACTION_ADD_TRIP, UiTextDiscovery.ACTION_ACCEPT,
+            UiTextDiscovery.CARD_CLOSE, UiTextDiscovery.CARD_OPEN_FULL, UiTextDiscovery.VISIT_HINT_DATE, UiTextDiscovery.VISIT_DATE, UiTextDiscovery.VISIT_SAVE, UiTextDiscovery.VISIT_SAVED,
             UiTextDiscovery.VISIT_DATE_INVALID
         )
         UiLanguages.supported.forEach { language ->
@@ -54,8 +55,13 @@ class DiscoveryPromptLogicTest {
         }
     }
 
-    private fun wonder(sightId: String? = "sight-1", date: String? = "2025-04-12", time: String? = "11:33", drive: Int? = 33) =
-        DiscoveryPromptDto("NEARBY_WONDER|sight-1", "NEARBY_WONDER", "a", "b", sightId, listOf("Sintra", "LIS", "28", "4320"), date, time, drive)
+    private fun wonder(
+        sightId: String? = "sight-1", date: String? = "2025-04-12", time: String? = "11:33", drive: Int? = 33,
+        arrivalDate: String? = "2025-04-12", arrivalTime: String? = "10:00", category: String? = "PARK"
+    ) = DiscoveryPromptDto(
+        "NEARBY_WONDER|sight-1", "NEARBY_WONDER", "a", "b", sightId, category, listOf("Sintra", "LIS", "28", "4320"), date, time,
+        arrivalDate, arrivalTime, drive
+    )
 
     @Test
     fun `only a sight prompt with a sight id can register a visit`() {
@@ -66,11 +72,47 @@ class DiscoveryPromptLogicTest {
     }
 
     @Test
-    fun `the visit hint shows the earliest realistic arrival and never invents a time`() {
-        val withTime = DiscoveryPromptLogic.visitHint(en, wonder())
-        assertTrue(withTime!!.contains("11:33") && withTime.contains("33 min"))
-        val dateOnly = DiscoveryPromptLogic.visitHint(en, wonder(time = null))
-        assertTrue(dateOnly!!.contains("33 min") && !dateOnly.contains("11:33"))
+    fun `the visit hint only states when the user landed and never shows route maths`() {
+        val sameDay = DiscoveryPromptLogic.visitHint(en, wonder())!!
+        assertEquals("You arrived at the airport at 10:00, so you could have visited it the same day. Only the date is saved for now.", sameDay)
+        assertFalse(sameDay.contains("car") || sameDay.contains("min"))
+        val nextDay = DiscoveryPromptLogic.visitHint(en, wonder(date = "2025-04-13", time = "01:03", arrivalTime = "23:30"))!!
+        assertTrue(nextDay.contains("23:30") && nextDay.contains("the next day"))
+        val later = DiscoveryPromptLogic.visitHint(en, wonder(date = "2025-04-14"))!!
+        assertTrue(later.contains("April 14, 2025"))
+        val dateOnly = DiscoveryPromptLogic.visitHint(en, wonder(time = null, arrivalTime = null))!!
+        assertTrue(dateOnly.contains("April 12, 2025") && !dateOnly.contains(":"))
         assertEquals(null, DiscoveryPromptLogic.visitHint(en, wonder(date = null)))
+    }
+
+    @Test
+    fun `airports and the sight name are split out as chips and the wording keeps its order`() {
+        val segments = DiscoveryPromptLogic.segments(en, wonder())
+        assertEquals(DiscoveryPromptLogic.Segment.Sight("Sintra", "sight-1"), segments.filterIsInstance<DiscoveryPromptLogic.Segment.Sight>().single())
+        assertEquals(listOf("LIS"), segments.filterIsInstance<DiscoveryPromptLogic.Segment.Airport>().map { it.iata })
+        val plain = segments.joinToString("") {
+            when (it) {
+                is DiscoveryPromptLogic.Segment.Words -> it.text
+                is DiscoveryPromptLogic.Segment.Airport -> it.iata
+                is DiscoveryPromptLogic.Segment.Sight -> it.name
+            }
+        }
+        assertEquals(DiscoveryPromptLogic.message(en, wonder()), plain)
+        val jaw = DiscoveryPromptLogic.segments(en, prompt("OPEN_JAW_GAP", "KRK", "WAW", "290"))
+        assertEquals(listOf("KRK", "WAW"), jaw.filterIsInstance<DiscoveryPromptLogic.Segment.Airport>().map { it.iata })
+    }
+
+    @Test
+    fun `only open jaw prompts offer to fill the gap`() {
+        assertTrue(DiscoveryPromptLogic.canFillGap(prompt("OPEN_JAW_GAP")))
+        assertFalse(DiscoveryPromptLogic.canFillGap(prompt("BORDERLINE_LAYOVER")))
+        assertFalse(DiscoveryPromptLogic.canFillGap(wonder()))
+    }
+
+    @Test
+    fun `words keep their trailing space so punctuation next to a chip stays tight`() {
+        assertEquals(listOf("Hello ", "big  ", "world."), words("Hello big  world."))
+        assertEquals(listOf(". "), words(". "))
+        assertEquals(emptyList(), words(""))
     }
 }

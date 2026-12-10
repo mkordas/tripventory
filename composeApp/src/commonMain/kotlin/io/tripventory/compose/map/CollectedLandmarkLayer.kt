@@ -34,11 +34,9 @@ internal data class CollectedLandmarkPin(
  * `CULTURAL` / `NATURAL` split decides; the catalogue has no finer category, so that fallback is deliberately coarse.
  */
 internal fun collectibleCategoryFor(sightCategoryCode: String, entityCategoryCode: String?): CollectibleCategory {
-    val fromEntity = entityCategoryCode?.trim()?.uppercase()?.let { code ->
-        CollectibleCategory.entries.firstOrNull { it.name == code }
-    }
-    return fromEntity ?: when (sightCategoryCode.trim().uppercase()) {
+    return CollectibleCategory.fromPlaceCode(entityCategoryCode) ?: when (sightCategoryCode.trim().uppercase()) {
         "NATURAL" -> CollectibleCategory.NATIONAL_PARK
+        "CULTURAL" -> CollectibleCategory.MONUMENT
         else -> CollectibleCategory.LANDMARK
     }
 }

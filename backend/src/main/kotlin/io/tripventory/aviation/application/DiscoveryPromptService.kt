@@ -129,7 +129,7 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                           ge.canonical_name
                       ) AS name,
                       ST_Y(near.point) AS latitude, ST_X(near.point) AS longitude,
-                      pd.unesco_ref, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km,
+                      pd.unesco_ref, pd.category_code, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km,
                       pd.elevation_meters, pd.is_roadless_island,
                       EXISTS (
                           SELECT 1 FROM visit_episode v
@@ -167,7 +167,8 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                     coordinates = GeoCoordinate(rs.getDouble("latitude"), rs.getDouble("longitude")),
                     tier = rarity.tier,
                     unesco = rs.getString("unesco_ref") != null,
-                    alreadyVisited = rs.getBoolean("visited")
+                    alreadyVisited = rs.getBoolean("visited"),
+                    categoryCode = rs.getString("category_code")
                 )
             },
             at.longitude, at.latitude,

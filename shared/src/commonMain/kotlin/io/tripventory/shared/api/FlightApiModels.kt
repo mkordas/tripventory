@@ -913,10 +913,15 @@ data class DiscoveryPromptDto(
     val flightId: String,
     val nextFlightId: String? = null,
     val sightId: String? = null,
+    /** Sight prompts: the sight's category (`LANDMARK`, `PARK`, `VOLCANO`, ...), used to pick its pin. */
+    val sightCategory: String? = null,
     val args: List<String> = emptyList(),
     /** Sight prompts: the earliest realistic local date (`yyyy-MM-dd`) and time (`HH:mm`, absent without a landing clock time) of reaching it. */
     val suggestedDate: String? = null,
     val suggestedTime: String? = null,
+    /** Sight prompts: the local date and time (`HH:mm`, absent without a landing clock time) the flight landed. */
+    val arrivalDate: String? = null,
+    val arrivalTime: String? = null,
     /** Sight prompts: one-way car minutes from the airport. */
     val driveMinutes: Int? = null
 )

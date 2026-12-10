@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -58,6 +57,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.compose.icons.CollectibleEmblems
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.DiscoveryPromptDto
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
@@ -75,6 +77,9 @@ fun DiscoveryPromptsSection(
     api: FlightApi,
     refreshKey: Int,
     strings: UiStrings,
+    airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
+    travelApi: TravelDataApi? = null,
+    navigation: DiscoveryNavigation? = null,
     onOpenFlight: ((String) -> Unit)? = null,
     onFlightChanged: (() -> Unit)? = null,
     onMessage: (String) -> Unit = {},
@@ -90,6 +95,9 @@ fun DiscoveryPromptsSection(
     var loaded by remember(api) { mutableStateOf(false) }
     var answered by remember(api) { mutableStateOf(0) }
     var visitFor by remember(api) { mutableStateOf<DiscoveryPromptDto?>(null) }
+    var airportCard by remember(api) { mutableStateOf<String?>(null) }
+    var sightCard by remember(api) { mutableStateOf<DiscoveryPromptLogic.Segment.Sight?>(null) }
+    var sightCardCategory by remember(api) { mutableStateOf(CollectibleCategory.LANDMARK) }
 
     suspend fun reload() {
         runCatching { api.discoveryPrompts(radiusKm) }
@@ -193,6 +201,9 @@ fun DiscoveryPromptsSection(
                     busy = busyKey == prompt.key,
                     strings = strings,
                     onOpenFlight = onOpenFlight,
+                    navigation = navigation,
+                    onAirport = { airportCard = it },
+                    onSight = { sight, category -> sightCard = sight; sightCardCategory = category },
                     onAnswerStay = { mode ->
                         answer(
                             prompt,
@@ -249,6 +260,14 @@ fun DiscoveryPromptsSection(
         }
     }
 
+    airportCard?.let { iata -> AirportChipDialog(iata, airports, strings) { airportCard = null } }
+    sightCard?.let { sight ->
+        val sightId = sight.sightId
+        if (sightId != null) {
+            SightChipDialog(sightId, sight.name, sightCardCategory, travelApi, strings, navigation?.openEntity) { sightCard = null }
+        }
+    }
+
     visitFor?.let { prompt ->
         VisitSheet(
             prompt = prompt,
@@ -287,6 +306,9 @@ private fun PromptCard(
     busy: Boolean,
     strings: UiStrings,
     onOpenFlight: ((String) -> Unit)?,
+    navigation: DiscoveryNavigation?,
+    onAirport: (String) -> Unit,
+    onSight: (DiscoveryPromptLogic.Segment.Sight, CollectibleCategory) -> Unit,
     onAnswerStay: (String) -> Unit,
     onVisited: () -> Unit,
     onDismiss: () -> Unit
@@ -299,7 +321,10 @@ private fun PromptCard(
     }
     val kind = DiscoveryPromptLogic.kindOf(prompt)
     val (icon, container, content) = when (kind) {
-        DiscoveryPromptKind.NEARBY_WONDER -> Triple(Icons.Default.Place, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+        DiscoveryPromptKind.NEARBY_WONDER -> Triple(
+            CollectibleEmblems.of(CollectibleCategory.fromPlaceCode(prompt.sightCategory) ?: CollectibleCategory.LANDMARK),
+            MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer
+        )
         DiscoveryPromptKind.OPEN_JAW_GAP -> Triple(Icons.Default.ArrowForward, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
         else -> Triple(Icons.Default.Refresh, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
     }
@@ -319,7 +344,14 @@ private fun PromptCard(
             Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 IconBadge(icon, container, content)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(DiscoveryPromptLogic.message(strings, prompt), style = MaterialTheme.typography.bodyMedium)
+                    val pin = CollectibleCategory.fromPlaceCode(prompt.sightCategory) ?: CollectibleCategory.LANDMARK
+                    PromptSentence(
+                        segments = DiscoveryPromptLogic.segments(strings, prompt),
+                        sightCategory = pin,
+                        onAirport = onAirport,
+                        onSight = { sight -> onSight(sight, pin) },
+                        modifier = Modifier.testTag("discovery-sentence")
+                    )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
                             Button(
@@ -333,6 +365,14 @@ private fun PromptCard(
                                 modifier = Modifier.testTag("discovery-answer-transit")
                             ) { Text(strings.text(UiTextDiscovery.ACTION_TRANSIT)) }
                         } else {
+                            if (DiscoveryPromptLogic.canFillGap(prompt) && navigation != null) {
+                                Button(onClick = navigation.addFlight, modifier = Modifier.testTag("discovery-add-flight")) {
+                                    Text(strings.text(UiTextDiscovery.ACTION_ADD_FLIGHT))
+                                }
+                                FilledTonalButton(onClick = navigation.addPastTrip, modifier = Modifier.testTag("discovery-add-trip")) {
+                                    Text(strings.text(UiTextDiscovery.ACTION_ADD_TRIP))
+                                }
+                            }
                             if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
                                 Button(
                                     enabled = !busy,
@@ -351,7 +391,9 @@ private fun PromptCard(
                             enabled = !busy,
                             onClick = onDismiss,
                             modifier = Modifier.testTag("discovery-dismiss")
-                        ) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
+                        ) {
+                            Text(strings.text(if (DiscoveryPromptLogic.canFillGap(prompt)) UiTextDiscovery.ACTION_ACCEPT else UiTextDiscovery.ACTION_DISMISS))
+                        }
                     }
                 }
             }

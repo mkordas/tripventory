@@ -312,7 +312,9 @@ fun FlightQualityInboxDialog(
     onOpenFlight: ((String) -> Unit)? = null,
     onFlightChanged: (() -> Unit)? = null,
     onOpenCountChanged: ((Int) -> Unit)? = null,
-    onDiscoveryCountChanged: ((Int) -> Unit)? = null
+    onDiscoveryCountChanged: ((Int) -> Unit)? = null,
+    travelApi: TravelDataApi? = null,
+    discoveryNavigation: DiscoveryNavigation? = null
 ) {
     val scope = rememberCoroutineScope()
     var statusFilter by remember(api) { mutableStateOf(FlightQualityIssueStatus.OPEN.name) }
@@ -488,6 +490,9 @@ fun FlightQualityInboxDialog(
                             api = api,
                             refreshKey = refreshKey,
                             strings = strings,
+                            airports = airports,
+                            travelApi = travelApi,
+                            navigation = discoveryNavigation,
                             onOpenFlight = onOpenFlight,
                             onFlightChanged = onFlightChanged,
                             onMessage = { notice = it },

@@ -31,8 +31,8 @@ class DiscoveryPromptController(
         return DiscoveryPromptsResponseDto(
             prompts = view.prompts.map {
                 DiscoveryPromptDto(
-                    it.key, it.kind.name, it.flightId, it.nextFlightId, it.sightId, it.args,
-                    it.suggestedDate, it.suggestedTime, it.driveMinutes
+                    it.key, it.kind.name, it.flightId, it.nextFlightId, it.sightId, it.sightCategory, it.args,
+                    it.suggestedDate, it.suggestedTime, it.arrivalDate, it.arrivalTime, it.driveMinutes
                 )
             },
             dismissedCount = view.dismissedCount,

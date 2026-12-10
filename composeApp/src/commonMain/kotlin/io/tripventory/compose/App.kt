@@ -440,7 +440,15 @@ fun App(
                             flightApi = activeFlightApi,
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
+                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            discoveryNavigation = DiscoveryNavigation(
+                                addFlight = {
+                                    navigateTo(AppDestination.FLIGHTS)
+                                    scope.launch { mainListState.scrollToItem(0) }
+                                },
+                                addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
+                                openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
+                            )
                         )
                     }
                 }

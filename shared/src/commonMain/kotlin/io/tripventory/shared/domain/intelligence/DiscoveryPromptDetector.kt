@@ -48,7 +48,9 @@ data class DiscoverySight(
     val coordinates: GeoCoordinate,
     val tier: RarityTier?,
     val unesco: Boolean,
-    val alreadyVisited: Boolean = false
+    val alreadyVisited: Boolean = false,
+    /** `place_detail.category_code` (`LANDMARK`, `PARK`, `VOLCANO`, ...); picks the pin shown for the sight. */
+    val categoryCode: String? = null
 )
 
 data class DiscoveryPrompt(
@@ -59,10 +61,15 @@ data class DiscoveryPrompt(
     /** The next flight in the user's history, when the prompt compares two flights. */
     val nextFlightId: String? = null,
     val sightId: String? = null,
+    /** The sight's `place_detail.category_code`, when known. */
+    val sightCategory: String? = null,
     val args: List<String> = emptyList(),
     /** Wonder prompts: the earliest realistic local date (`yyyy-MM-dd`) and time (`HH:mm`) of reaching the sight. The time is `null` without a landing clock time. */
     val suggestedDate: String? = null,
     val suggestedTime: String? = null,
+    /** Wonder prompts: the local date (`yyyy-MM-dd`) and time (`HH:mm`, `null` without a clock time) the flight landed. */
+    val arrivalDate: String? = null,
+    val arrivalTime: String? = null,
     /** Wonder prompts: one-way car minutes from the airport. */
     val driveMinutes: Int? = null
 )
@@ -240,9 +247,11 @@ object DiscoveryPromptDetector {
         val total = arriving.arrivalDay * 1_440L + minuteOfDay + elapsed.roundToInt()
         val day = total.floorDiv(1_440L)
         val minute = (total - day * 1_440L).toInt()
-        val time = "${(minute / 60).toString().padStart(2, '0')}:${(minute % 60).toString().padStart(2, '0')}"
-        return LocalDate.fromEpochDays(day.toInt()).toString() to time
+        return LocalDate.fromEpochDays(day.toInt()).toString() to clock(minute)
     }
+
+    private fun clock(minuteOfDay: Int): String =
+        "${(minuteOfDay / 60).toString().padStart(2, '0')}:${(minuteOfDay % 60).toString().padStart(2, '0')}"
 
     private fun wonderCandidates(
         arriving: DiscoveryFlight,
@@ -285,9 +294,12 @@ object DiscoveryPromptDetector {
                         flightId = arriving.flightId,
                         nextFlightId = departing.flightId,
                         sightId = sight.id,
+                        sightCategory = sight.categoryCode,
                         args = listOf(sight.name, iata, km.roundToInt().toString(), stayMinutes.toString()),
                         suggestedDate = reachable.first,
                         suggestedTime = reachable.second,
+                        arrivalDate = LocalDate.fromEpochDays(arriving.arrivalDay.toInt()).toString(),
+                        arrivalTime = arriving.arrivalMinuteOfDay?.takeIf { arriving.arrivalAtMillis != null }?.let(::clock),
                         driveMinutes = driveMinutes.roundToInt()
                     ),
                     km,
