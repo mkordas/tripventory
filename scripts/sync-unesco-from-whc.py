@@ -185,6 +185,9 @@ LOCALE_OVERRIDES = {
         "134": "Parques nacionales y estatales de Redwood",
         "755": "Centro histórico de Oporto, puente Dom Luís I y monasterio de Serra do Pilar",
         "32": "Minas reales de sal de Wieliczka y Bochnia",
+        "34": "Fuertes y castillos de las regiones de Volta, Gran Acra, Central y Occidental",
+        "154": "La Gran Barrera de Coral",
+        "1715": "Centro de la ciudad modernista de Gdynia",
     },
     "fr": {
         "31": "Auschwitz-Birkenau. Camp allemand nazi de concentration et d'extermination (1940-1945)",
@@ -820,7 +823,7 @@ def main():
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
         "locale_quality_policy=reject half-translated legacy labels; preserve full official English when no reliable localized name exists",
-        "curated_locale_overrides=pl:90,de:47,es:5,fr:2,it:1,pt:76",
+        "curated_locale_overrides=pl:90,de:47,es:8,fr:2,it:1,pt:76",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
         f"official_record_count={source_count}",
