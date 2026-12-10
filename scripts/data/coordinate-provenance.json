@@ -476,7 +476,31 @@
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
       "elevationMeters": null,
-      "elevationSemantics": null
+      "elevationSemantics": null,
+      "candidateSources": [
+        {
+          "system": "BLUE_GROTTO_VISITOR_INFO",
+          "featureId": "Via Grotta Azzurra / land access",
+          "url": "https://bluegrotto.org/plan-your-visit/",
+          "crs": "UNSPECIFIED",
+          "retrievedAt": "2026-12-10",
+          "coordinates": {
+            "latitude": "40.561",
+            "longitude": "14.2054"
+          },
+          "distanceMetersFromCatalogue": 394.3,
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "ACCESS_POINT",
+          "note": "The page publishes a Via Grotta Azzurra address and GPS coordinate for the land-side visitor approach/terminal. It explicitly describes a separate boat transfer to the grotto entrance. This is not evidence that the cave-mouth pin is wrong."
+        }
+      ],
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "FEATURE_POINT",
+        "label": "Blue Grotto sea-cave feature point",
+        "rationale": "Keep the pin at the cave feature rather than moving it to the Via Grotta Azzurra land-side address. The latter is a visitor access location, while boat tours also approach the actual sea-cave opening. Tripventory's attraction pin should represent the named natural feature; a future access-point component can be modeled separately.",
+        "decidedAt": "2026-12-10"
+      }
     },
     "blue-mosque": {
       "coordinates": {
@@ -970,7 +994,26 @@
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
       "elevationMeters": "5897",
-      "elevationSemantics": "UNREVIEWED"
+      "elevationSemantics": "FEATURE_MAXIMUM",
+      "elevationSource": {
+        "status": "SOURCE_MATCHED",
+        "system": "IG_EPN",
+        "featureId": "Cotopaxi",
+        "url": "https://www2.igepn.edu.ec/sensores-sismicos-y-acusticos/content/9-cotopaxi",
+        "retrievedAt": "2026-12-10",
+        "valueMeters": 5897,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "Instituto Geofísico, Escuela Politécnica Nacional (IG-EPN), Ecuador.",
+        "rightsStatus": "NOT_ASSESSED",
+        "note": "The national volcano-monitoring institute lists Cotopaxi at 5,897 m above sea level. A 2019 Ecuadorian GPS-levelled comparison reports 5,897 m as the official cartographic value. Smithsonian GVP lists 5,911 m, but its volcano reference point/elevation methodology is not the national cartographic datum selected for this catalogue. The IG-EPN location coordinate is a general volcano reference and is not used to verify this catalogue's more specific pin."
+      },
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "SUMMIT",
+        "label": "Cotopaxi summit attraction",
+        "rationale": "This entry is a summit-oriented volcano attraction. Retain the current editorial summit-area pin pending a precise published summit coordinate; do not replace it with IG-EPN's generalized volcano monitoring coordinate.",
+        "decidedAt": "2026-12-10"
+      }
     },
     "crete": {
       "coordinates": {
@@ -1088,8 +1131,8 @@
     },
     "death-valley": {
       "coordinates": {
-        "latitude": "36.4623",
-        "longitude": "-116.8672"
+        "latitude": "36.2298",
+        "longitude": "-116.7674"
       },
       "sets": [
         "waterfalls-caves-deserts.tsv"
@@ -1100,7 +1143,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "Elevation semantics need review: the catalogue stores -86 m, which NPS associates with Badwater Basin at a separate point about 27.35 km away. The catalogue coordinate is about 36.7 m from NOAA GHCN-Daily station USC00042319, whose metadata lists station elevation -59.1 m. These are candidate checks, not a final surveyed elevation for the attraction. Decide whether elevation_m means elevation at the representative point or the feature's lowest point; keep both existing values unchanged until that domain meaning is defined."
+        "reviewNote": "The primary map pin is deliberately moved from Furnace Creek to the Badwater Basin visitor area: this is the defining, directly visitable low point that gives Death Valley its collector significance. The NPS event page publishes a coordinate at this location, but no datum/CRS is declared, so coordinate provenance remains UNVERIFIED. The -86 m value is the documented feature minimum of Badwater Basin, not the NOAA weather-station altitude near the old Furnace Creek pin."
       },
       "candidateSources": [
         {
@@ -1114,7 +1157,7 @@
             "longitude": "-116.8672"
           },
           "elevationMeters": -59.1,
-          "distanceMetersFromCatalogue": 36.7,
+          "distanceMetersFromCatalogue": 27389.1,
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
           "pointRole": "WEATHER_STATION",
           "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1), published operation accuracy 4.0 m; the NOAA GHCN map service declares NAD83 spatial reference.",
@@ -1137,7 +1180,7 @@
             "longitude": "-116.767413"
           },
           "elevationMeters": -86,
-          "distanceMetersFromCatalogue": 27353.5,
+          "distanceMetersFromCatalogue": 1.3,
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
           "pointRole": "LOWEST_POINT",
           "coordinateTransform": "Not applied: the NPS event page publishes decimal latitude/longitude but does not state the coordinate datum. The 27.35 km separation is a nominal display-coordinate comparison only.",
@@ -1147,11 +1190,30 @@
             "attribution": "National Park Service, Death Valley National Park, Badwater Basin Ranger Talk location metadata.",
             "shareAlike": false
           },
-          "note": "The NPS page identifies the event location as Badwater Basin at these coordinates; NPS states Badwater Basin is 282 ft (86 m) below sea level and the lowest point in North America. The catalogue's -86 m elevation therefore corresponds to Badwater Basin, while the catalogue coordinate is near the Furnace Creek/NOAA station area about 27.35 km away. Likely point/elevation semantic mismatch; do not silently alter either value."
+          "note": "This NPS-published event coordinate is effectively at the selected Badwater Basin visitor location. The NPS event metadata does not declare a coordinate datum, so this is useful location evidence but not sufficient for SOURCE_MATCHED coordinate provenance."
         }
       ],
       "elevationMeters": "-86",
-      "elevationSemantics": "FEATURE_MINIMUM_CANDIDATE"
+      "elevationSemantics": "FEATURE_MINIMUM",
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "ACCESS_POINT",
+        "label": "Badwater Basin visitor access",
+        "rationale": "Tripventory's single primary pin should take a traveller to the iconic, publicly visitable Badwater Basin salt-flat/boardwalk area, not to Furnace Creek. The elevation describes the basin's lowest point (-86 m), a feature-level minimum, and is intentionally not presented as a surveyed elevation for every point on the salt flat.",
+        "decidedAt": "2026-12-10"
+      },
+      "elevationSource": {
+        "status": "SOURCE_MATCHED",
+        "system": "NPS",
+        "featureId": "Badwater Basin",
+        "url": "https://www.nps.gov/deva/learn/nature/geology.htm",
+        "retrievedAt": "2026-12-10",
+        "valueMeters": -86,
+        "semantics": "FEATURE_MINIMUM",
+        "attribution": "National Park Service, Death Valley National Park.",
+        "rightsStatus": "US_GOVERNMENT_PUBLIC_DOMAIN",
+        "note": "NPS identifies Badwater Basin as the lowest point in North America at 282 ft below sea level. The rounded metric value is -86 m. This source supports the feature minimum, not the precise map-pin coordinate."
+      }
     },
     "denali": {
       "coordinates": {
@@ -1189,7 +1251,26 @@
         "reviewNote": "GNIS feature ID 1414314 lists the summit high-point coordinate 63.0692281, -151.0069913. Rounded to four decimal places this is exactly the catalogue point 63.0692, -151.0070; the great-circle difference is about 3.2 m, within the explicit 10 m tolerance. GNIS states summit coordinates represent the highest point and all GNIS coordinates use NAD83. The GNIS record currently displays Mount McKinley as its name and also documents Denali as a prior official designation; Tripventory keeps the Denali label pending a separate product naming decision. This is a source match, not final human reviewer approval."
       },
       "elevationMeters": "6190",
-      "elevationSemantics": "UNREVIEWED"
+      "elevationSemantics": "FEATURE_MAXIMUM",
+      "elevationSource": {
+        "status": "SOURCE_MATCHED",
+        "system": "USGS_GNIS",
+        "featureId": "1414314",
+        "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/gaz-record/1414314",
+        "retrievedAt": "2026-12-10",
+        "valueMeters": 6190,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "U.S. Geological Survey, Geographic Names Information System.",
+        "rightsStatus": "US_GOVERNMENT_PUBLIC_DOMAIN",
+        "note": "GNIS describes this as the highest point in North America and gives 20,310 ft; rounded to whole metres this is 6,190 m."
+      },
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "SUMMIT",
+        "label": "Denali summit high point",
+        "rationale": "The official GNIS point is explicitly the summit high point. Retain the Denali display name as the product's geographic/Indigenous naming choice while recording the current federal GNIS naming history in its coordinate provenance.",
+        "decidedAt": "2026-12-10"
+      }
     },
     "denali-national-park": {
       "coordinates": {
@@ -2119,8 +2200,27 @@
         "reviewedBy": null,
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
-      "elevationMeters": "1491",
-      "elevationSemantics": "UNREVIEWED"
+      "elevationMeters": "1490",
+      "elevationSemantics": "FEATURE_MAXIMUM",
+      "elevationSource": {
+        "status": "SOURCE_MATCHED",
+        "system": "ICELANDIC_MET_OFFICE",
+        "featureId": "Hekla central volcano",
+        "url": "https://en.vedur.is/volcanoes/about-volcanoes/hekla/",
+        "retrievedAt": "2026-12-10",
+        "valueMeters": 1490,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "Icelandic Meteorological Office (Veðurstofa Íslands).",
+        "rightsStatus": "NOT_ASSESSED",
+        "note": "The Icelandic Meteorological Office describes the Hekla central volcano as rising to 1,490 m above sea level. This national authority takes precedence over the catalogue's previous 1,491 m editorial value and the rounded GVP profile. Its public profile does not supply a summit coordinate, so the existing representative point remains unverified."
+      },
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "REPRESENTATIVE_POINT",
+        "label": "Hekla central volcano representative point",
+        "rationale": "Hekla is a long volcanic ridge and its system includes a much larger fissure swarm. The catalogue coordinate remains a representative pin for the named central volcano, not a claim of a surveyed summit coordinate.",
+        "decidedAt": "2026-12-10"
+      }
     },
     "hermitage-winter-palace": {
       "coordinates": {
@@ -2672,7 +2772,26 @@
         "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
       },
       "elevationMeters": "813",
-      "elevationSemantics": "UNREVIEWED"
+      "elevationSemantics": "FEATURE_MAXIMUM",
+      "elevationSource": {
+        "status": "SOURCE_MATCHED",
+        "system": "BADAN_GEOLOGI_ESDM",
+        "featureId": "PVG06335 / PVG A.03-4",
+        "url": "https://geologi.esdm.go.id/perpustakaan/?id=20553&keywords=&p=show_detail",
+        "retrievedAt": "2026-12-10",
+        "valueMeters": 813,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "Badan Geologi, Kementerian Energi dan Sumber Daya Mineral, Indonesia; publication PVG A.03-4 (2003).",
+        "rightsStatus": "NOT_ASSESSED",
+        "note": "The Indonesian Geological Agency source explicitly describes Krakatau as a volcanic island group and distinguishes Anak Krakatau's lower cone from the 813 m Rakata summit. Therefore 813 m is retained only as the highest elevation of the whole named Krakatau complex, not as the elevation of the representative map pin or the present Anak Krakatau cone."
+      },
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "REPRESENTATIVE_POINT",
+        "label": "Krakatau volcanic complex representative point",
+        "rationale": "The attraction represents the multi-island Krakatau volcanic complex. Keep one representative pin near the central caldera/Anak Krakatau rather than moving the pin to Rakata's 813 m summit and implying that the whole complex is a single summit visit. The elevation is explicitly the complex's highest point on Rakata.",
+        "decidedAt": "2026-12-10"
+      }
     },
     "kremlin-red-square": {
       "coordinates": {
@@ -3167,7 +3286,14 @@
         "reviewNote": "GNIS feature ID 366215 identifies Mauna Kea as a summit and lists the high-point coordinate 19.8206065, -155.4681155. Rounded to four decimal places this is exactly the catalogue point 19.8206, -155.4681; the great-circle difference is about 1.8 m, within the explicit 10 m tolerance. GNIS states summit coordinates represent the highest point and all GNIS coordinates use NAD83. The GNIS description notes Mauna Kea has a summit platform with multiple cinder cones rather than a single sharply defined peak; the app's SUMMIT point role therefore denotes the GNIS high point."
       },
       "elevationMeters": "4207",
-      "elevationSemantics": "UNREVIEWED"
+      "elevationSemantics": "UNREVIEWED",
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "SUMMIT",
+        "label": "Mauna Kea summit platform high point",
+        "rationale": "GNIS identifies the point as a High Point and explains that Mauna Kea has a summit platform with multiple cinder cones rather than one sharp summit. The map pin represents the official high point. The catalogue's 4,207 m elevation remains unreviewed because GNIS's older rounded feet value is not an exact numerical match.",
+        "decidedAt": "2026-12-10"
+      }
     },
     "mauritius": {
       "coordinates": {
@@ -3532,46 +3658,60 @@
     },
     "mount-st-helens": {
       "coordinates": {
-        "latitude": "46.1914",
-        "longitude": "-122.1956"
+        "latitude": "46.1912",
+        "longitude": "-122.1944"
       },
       "sets": [
         "peaks-volcanoes.tsv"
       ],
       "verification": {
-        "status": "UNVERIFIED",
-        "pointRole": "UNREVIEWED",
-        "source": null,
-        "verifiedAt": null,
-        "reviewedBy": null,
-        "reviewNote": "USGS GNIS candidate 1525360 identifies a summit high point but is about 96.2 m from the catalogue point. The candidate is retained in candidateSources with OUTSIDE_TOLERANCE; current value is unchanged pending comparison with newer survey evidence."
-      },
-      "candidateSources": [
-        {
+        "status": "SOURCE_MATCHED",
+        "pointRole": "SUMMIT",
+        "source": {
           "system": "USGS_GNIS",
           "featureId": "1525360",
           "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1525360",
           "crs": "EPSG:4269",
-          "retrievedAt": "2026-12-09",
+          "retrievedAt": "2026-12-10",
+          "derivation": "DIRECT_SOURCE_POINT",
           "coordinates": {
             "latitude": "46.1911944",
             "longitude": "-122.1943855"
           },
-          "distanceMetersFromCatalogue": 96.2,
-          "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "SUMMIT",
-          "note": "GNIS feature 1525360 classifies Mount Saint Helens as a summit and labels the coordinate as its high point. The catalogue point is about 96.2 m away. GNIS identifies its source as a USGS 1:24,000 topographic map with distribution date 1981-12-31. Treat this as a historic authoritative candidate, not an automatic correction; compare against current high-resolution survey evidence before changing the catalogue point.",
-          "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1), published operation accuracy 4.0 m; GNIS candidate coordinate is retained in its native EPSG:4269 source CRS and has not been used to update the catalogue point.",
+          "matchToleranceMeters": 10,
+          "coordinateTransform": "GNIS coordinates use NAD83. Transform EPSG:4269 to WGS 84 / EPSG:4326; catalogue stores the official high point rounded to four decimal places.",
           "license": {
             "name": "U.S. Geological Survey National Map data, public domain",
             "url": "https://www.usgs.gov/science/faqs/information-systems",
-            "attribution": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+            "attribution": "U.S. Geological Survey, National Geospatial Program / Geographic Names Information System.",
             "shareAlike": false
           }
-        }
-      ],
-      "elevationMeters": "2549",
-      "elevationSemantics": "UNREVIEWED"
+        },
+        "matchedAt": "2026-12-10",
+        "matchedBy": "editorial-audit: selected GNIS summit high point",
+        "reviewNote": "GNIS feature 1525360 explicitly classifies Mount Saint Helens as a Summit and its coordinate's Landform Point Type is High Point. The official NAD83 coordinate rounds to the catalogue point within 10 m. This is stronger and more semantically specific than the old editorial coordinate. Elevation is sourced separately from the current USGS volcano profile."
+      },
+      "elevationMeters": "2539",
+      "elevationSemantics": "FEATURE_MAXIMUM",
+      "pointDecision": {
+        "status": "SOURCE_SELECTED",
+        "role": "SUMMIT",
+        "label": "Mount St. Helens summit high point",
+        "rationale": "A mountain/volcano collection entry should use the named summit high point, not the approximate centre of the volcano. The selected coordinate is the GNIS high point.",
+        "decidedAt": "2026-12-10"
+      },
+      "elevationSource": {
+        "status": "SOURCE_MATCHED",
+        "system": "USGS",
+        "featureId": "Mount St. Helens summit / 2009 lidar maximum",
+        "url": "https://www.usgs.gov/volcanoes/mount-st.-helens",
+        "retrievedAt": "2026-12-10",
+        "valueMeters": 2539,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "U.S. Geological Survey, Cascades Volcano Observatory.",
+        "rightsStatus": "US_GOVERNMENT_PUBLIC_DOMAIN",
+        "note": "USGS's current volcano profile reports the 2009 lidar maximum elevation as 2,539 m (8,330 ft), explaining that the summit decreased after erosion and crater-wall collapses. This replaces the stale 2,549 m value derived from an earlier survey."
+      }
     },
     "namib": {
       "coordinates": {
@@ -5685,46 +5825,48 @@
     },
     "yosemite-falls": {
       "coordinates": {
-        "latitude": "37.7563",
-        "longitude": "-119.5966"
+        "latitude": "37.7583",
+        "longitude": "-119.5952"
       },
       "sets": [
         "waterfalls-caves-deserts.tsv"
       ],
       "verification": {
-        "status": "UNVERIFIED",
-        "pointRole": "UNREVIEWED",
-        "source": null,
-        "verifiedAt": null,
-        "reviewedBy": null,
-        "reviewNote": "A USGS GNIS candidate (Feature ID 252230) is recorded in candidateSources. Its coordinate is about 251.6 m from the catalogue point; point semantics are unspecified, so no change or source match is claimed."
-      },
-      "candidateSources": [
-        {
+        "status": "SOURCE_MATCHED",
+        "pointRole": "FEATURE_POINT",
+        "source": {
           "system": "USGS_GNIS",
           "featureId": "252230",
           "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/252230",
           "crs": "EPSG:4269",
-          "retrievedAt": "2026-12-09",
+          "retrievedAt": "2026-12-10",
+          "derivation": "DIRECT_SOURCE_POINT",
           "coordinates": {
             "latitude": "37.7582583",
             "longitude": "-119.5951658"
           },
-          "distanceMetersFromCatalogue": 251.6,
-          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "UNSPECIFIED",
-          "note": "GNIS feature 252230 is classified as a waterfall but provides no landform point type for this coordinate. The National Park Service separately describes upper fall, middle cascades, lower fall, and an identified lower-fall viewing area. The mismatch may be a different valid feature/viewpoint role, not an incorrect coordinate. Keep the existing catalogue point until the intended role is decided.",
-          "coordinateTransform": "EPSG:1188, NAD83 to WGS 84 (1), published operation accuracy 4.0 m; GNIS candidate coordinate is retained in its native EPSG:4269 source CRS and has not been used to update the catalogue point.",
+          "matchToleranceMeters": 10,
+          "coordinateTransform": "GNIS coordinates use NAD83. Transform EPSG:4269 to WGS 84 / EPSG:4326; catalogue stores the official point rounded to four decimal places.",
           "license": {
             "name": "U.S. Geological Survey National Map data, public domain",
             "url": "https://www.usgs.gov/science/faqs/information-systems",
-            "attribution": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+            "attribution": "U.S. Geological Survey, National Geospatial Program / Geographic Names Information System.",
             "shareAlike": false
           }
-        }
-      ],
+        },
+        "matchedAt": "2026-12-10",
+        "matchedBy": "editorial-audit: select official GNIS point for the named Yosemite Falls feature",
+        "reviewNote": "The catalogue item is the complete named Yosemite Falls attraction, not Upper Yosemite Fall alone. USGS GNIS feature 252230 is the official named feature (Class Falls, Feature Code Waterfall); its NAD83 primary coordinate rounds to the stored point within 10 m. NPS confirms the overall attraction consists of upper fall, middle cascades and lower fall. The selected point is the named feature anchor, not a claim that the pin is a panoramic viewing spot."
+      },
       "elevationMeters": null,
-      "elevationSemantics": null
+      "elevationSemantics": null,
+      "pointDecision": {
+        "status": "SOURCE_SELECTED",
+        "role": "FEATURE_POINT",
+        "label": "Yosemite Falls named-feature point",
+        "rationale": "Use the official GNIS coordinate for the named waterfall as the canonical attraction anchor. Do not retain the old coordinate, which landed substantially closer to the upper-fall segment and could misrepresent the complete three-part attraction.",
+        "decidedAt": "2026-12-10"
+      }
     },
     "zanzibar": {
       "coordinates": {
