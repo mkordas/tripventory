@@ -11,48 +11,51 @@ The audit compares all **8,911 locale/property cells** (1,273 UNESCO properties 
 
 ## Corrections in this pass
 
-The deeper editorial review found shortcomings in the earlier audit: exact English matches were not tested as descriptions, several generic title constructions were missing from the lexical rules, and the capitalization regression used an incorrectly escaped word-boundary expression. The locale files, generator overrides, tests, and audit matrix have been updated together.
+The previous audit was too permissive. It primarily checked key coverage and a narrow set of English connector words. It did not adequately detect descriptive English place names, mixed-language compounds, sentence-case problems, lowercase initial letters, or invisible soft-hyphen corruption. The current pass expanded those checks and synchronized the property files, generator, Kotlin regression tests, audit script, and full TSV matrix.
 
-- Added **246 Polish**, **88 German**, **2 Spanish**, and **190 Portuguese** curated translations for descriptive titles that had remained in English.
-- Corrected sentence-style capitalization patterns in **85 Spanish**, **135 Portuguese**, and **1 French** title occurrence.
-- Added reviewed, record-specific sentence-case corrections for **58 Spanish** and **92 Portuguese** titles where generic nouns/adjectives had been capitalized mid-title. These exact title corrections are stored in the generator and recorded as `locale_capitalization_overrides=es:58,pt:92`.
-- Added generator-side capitalization normalization for the audited Spanish, Portuguese, and French patterns, plus explicit per-record overrides for generic noun capitalization. Corrected seven Spanish labels with visibly corrupted character encoding, including `panorí¡mico`, `clí¡sicos`, `atlí¡ntico`, and `Louvií¨re`, and added a regression check for mojibake in all six non-English locale files.
-- Added Kotlin regression checks for unchanged descriptive English titles, established proper-name exceptions, corrected titles, and sentence-style capitalization.
-- Current generator override counts: `pl:625,de:256,es:10,fr:2,it:1,pt:479`.
+- Corrected **148 locale/property values** across Polish, German, Spanish, French, Italian, and Portuguese.
+- Removed remaining descriptive English names or English tails found in the reviewed set, including `Chaco Culture`, `Chongoni Rock-Art Area`, `Upper Svaneti`, `Central Sikhote-Alin`, `Cocos Island`, `Rock Islands`, `Niah Caves`, `Kenozero Lake`, and the erroneous `World Heritage Site` suffix.
+- Repaired seven Spanish labels containing invisible soft hyphens or corrupted accented characters.
+- Corrected remaining lowercase-initial titles and Portuguese sentence-case constructions. Added regression checks for lowercase initials, with one documented German exception for the Arabic name `at-Turaif`.
+- Updated the generator so curated corrections survive regeneration. The generator now rejects legacy/source labels with known encoding-corruption signatures instead of reintroducing them.
+- Current unique generator override counts: `pl:651,de:271,es:41,fr:19,it:5,pt:519`.
 
-Examples fixed include Polish *Stare miasta Dżenne*, *Wenecja i jej laguna*, *Wielki Mur Chiński*, *Dzika przyroda Tasmanii*, *Zamek Wartburg* and *Teatry Amazonii*; German *Altstädte von Djenné*, *Bergfestungen Rajasthans*, *Freiheitsstatue*, *Wattenmeer* and *Jongmyo-Schrein*; Portuguese *Auschwitz-Birkenau. Campo alemão nazi de concentração e extermínio*, *Grande Muralha da China*, *Mar de Wadden*, *Cidades antigas de Pyu* and *Getbol, planícies de maré coreanas*; Spanish *Nan Madol: centro ceremonial de Micronesia oriental* and *Teatros de la Amazonía*.
+Examples of corrected titles include Polish *Forty i zamki w regionach Wolty, Wielkiej Akry, Centralnym i Zachodnim*, *Kutb Minar i jego zabytki w Delhi*, and *Urwisko wykorzystywane do polowań na bizony Head-Smashed-In*; German *Pyrenäen – Mont Perdu*, *Kulturlandschaft von Aranjuez*, and *Bisonjagd-Abbruchkante Head-Smashed-In*; Spanish *Línea de ferrocarril de Semmering* and *Palacios imperiales de las dinastías Ming y Qing en Beijing y Shenyang*; Portuguese *Patrimônio arqueológico do complexo de cavernas do parque nacional de Niah* and *Área central de Sikhote-Alin*.
 
 ## Current heuristic results
 
-| Locale | Keys | Same as English | Descriptive English candidates | English fragment candidates | Capitalization candidates | Encoding corruption candidates |
-|---|---:|---:|---:|---:|---:|---:|
-| pl | 1,273 | 103 | 0 | 0 | 0 | 0 |
-| de | 1,273 | 99 | 0 | 0 | 0 | 0 |
-| es | 1,273 | 57 | 0 | 0 | 0 | 0 |
-| fr | 1,273 | 61 | 0 | 0 | 0 | 0 |
-| it | 1,273 | 52 | 0 | 0 | 0 | 0 |
-| pt | 1,273 | 106 | 0 | 0 | 0 | 0 |
+| Locale | Keys | Same as English | Descriptive English candidates | English fragment candidates | Capitalization candidates | Encoding corruption candidates | Lowercase initial candidates |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| pl | 1,273 | 96 | 0 | 0 | 0 | 0 | 0 |
+| de | 1,273 | 95 | 0 | 0 | 0 | 0 | 0 |
+| es | 1,273 | 57 | 0 | 0 | 0 | 0 | 0 |
+| fr | 1,273 | 61 | 0 | 0 | 0 | 0 | 0 |
+| it | 1,273 | 53 | 0 | 0 | 0 | 0 | 0 |
+| pt | 1,273 | 100 | 0 | 0 | 0 | 0 | 0 |
 
-Same-as-English is a review signal, not automatically a defect. The remaining unchanged titles include established place names, indigenous names, and official proper names. The audit explicitly treats *Tower of London* as an established proper name in Polish and German, *Robben Island* in German and French, and *Great Barrier Reef* in German. The numbers above report results from defined lexical/style heuristics, not a native-speaker certification of every name.
+**Important distinction:** “Same as English” is a review signal, not automatically a defect. The remaining identical entries include established place names, indigenous names, and official names that are commonly retained in their original form. The matrix leaves these visible as `unchanged-name-review`; it does **not** certify every one as a correct local-language form. Specifically retained unchanged names include *Tower of London* in Polish and German, *Great Barrier Reef* in German, and *Robben Island* in German and French. The numbers above report the current lexical/style heuristics, not native-speaker certification of every title.
 
 ## Complete record-level audit matrix
 
 `UNESCO_LOCALE_AUDIT.tsv` contains one row for every locale/property cell, with the UNESCO ID, English source title, stored localized title, and one audit status:
 
 - `canonical-english-source`: canonical English title.
-- `localized-or-valid-local-form`: non-English title without a detected warning.
+- `localized-or-valid-local-form`: non-English title with no detected issue under the current checks.
 - `unchanged-descriptive-title-review`: title still identical to English and containing a descriptive phrase or geographic descriptor.
 - `unchanged-name-review`: identical title without a detected descriptive phrase; may be a valid proper name, but remains reviewable.
-- `unchanged-established-proper-name`: specifically reviewed unchanged proper name, such as *Tower of London*, *Robben Island*, or *Great Barrier Reef*.
-- `possible-english-fragment-review`: a non-identical localized title containing common English connectors or generic title fragments.
+- `unchanged-established-proper-name`: specifically documented unchanged proper name.
+- `possible-english-fragment-review`: a non-identical localized title containing a known English connector or descriptive fragment.
 - `capitalization-review`: known sentence-style capitalization pattern needing correction.
+- `encoding-corruption-review`: known mojibake or invisible soft-hyphen signature.
+- `lowercase-initial-review`: a localized title beginning with a lowercase letter without a documented exception.
 
 ## Method and limitations
 
 - UNESCO DataHub is authoritative for the catalogue and its English, French, and Spanish fields used by the generator.
 - Italian prefers the licensed Unesco.cc Italian-name field. Polish, German, and Portuguese use available Wikidata labels, curated corrections, and conservative title-template fallbacks.
-- The audit is exhaustive for structure and applies explicit lexical/style and encoding-corruption heuristics. It checks all six non-English locale files for the currently known mojibake signatures (including `í¡`, `í¨`, `Ã`, `Â`, and replacement characters); the current matrix contains zero encoding-corruption candidates. It is not a substitute for native-language review of every proper name or for fact-checking every translation against official local-language sources.
-- Curated translations are stored in `scripts/sync-unesco-from-whc.py`, so regeneration preserves them. No translation API runs during generation.
+- The audit checks structure, exact-English descriptive phrases, known mixed-language fragments, known capitalization patterns, lowercase initials, and known encoding-corruption signatures across all 1,273 records in all seven locale files.
+- This is a reproducible automated editorial screen, not a substitute for native-language review of every proper name or fact-checking every translation against official local-language sources. The remaining `unchanged-name-review` rows are intentionally visible for future editorial review.
+- Curated translations and source-label rejection rules are stored in `scripts/sync-unesco-from-whc.py`, so regeneration preserves the corrections. No translation API runs during generation.
 
 ## Reproduce
 
