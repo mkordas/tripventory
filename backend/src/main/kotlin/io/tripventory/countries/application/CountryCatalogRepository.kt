@@ -7,11 +7,11 @@ import java.util.UUID
 interface CountryCatalogRepository {
     /** The user's saved counting options, or null when none were ever stored (defaults apply). */
     fun findCountingOptions(userId: UUID): CountryCountingOptions?
-    fun findFlightLandings(userId: UUID, thresholdMinutes: Int): List<FlightLanding>
+    fun findFlightLandings(userId: UUID, thresholdMinutes: Int, includeIata: Boolean = true): List<FlightLanding>
     fun findCategoryDefinitions(): List<CountryCategoryDefinition>
     fun findCategoryPreferences(userId: UUID): Map<String, Boolean>
     fun countVisitedCountries(userId: UUID, includedCodes: List<String>, options: CountryCountingOptions): Int
-    fun findCountries(userId: UUID, options: CountryCountingOptions, language: LanguagePreferences): List<CountryItem>
+    fun findCountries(userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>): List<CountryItem>
     fun findFirstTimeWinners(
         userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences
     ): List<FirstTimeCountryWinner>

@@ -90,7 +90,7 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
 
     /**
      * Every completed or diverted landing with its stay and whether it counts, using the same rule as the country count
-     * ([FLIGHT_STAY_SQL]). Used to explain why a country counts and what a new flight changes.
+     * (the country visit projection). Used to explain why a country counts and what a new flight changes.
      */
     @Transactional(readOnly = true)
     fun flightLandings(userId: UUID): List<FlightLanding> {
@@ -110,13 +110,27 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
 
     @Transactional(readOnly = true)
     fun progress(userId: UUID, acceptLanguage: String?): CountryProgress {
+        val options = loadCountingOptions(userId)
+        val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false)
+        return progress(userId, acceptLanguage, options, landings)
+    }
+
+    /** Share one landing projection between country progress and callers that also display landing details. */
+    @Transactional(readOnly = true)
+    fun progressWithLandings(userId: UUID, acceptLanguage: String?): Pair<CountryProgress, List<FlightLanding>> {
+        val options = loadCountingOptions(userId)
+        val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes)
+        return progress(userId, acceptLanguage, options, landings) to landings
+    }
+
+    private fun progress(
+        userId: UUID, acceptLanguage: String?, options: CountryCountingOptions, landings: List<FlightLanding>
+    ): CountryProgress {
         val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
         val defaultByCode = repository.findCategoryDefinitions()
         val preferences = repository.findCategoryPreferences(userId)
         val includedCodes = defaultByCode.filter { preferences[it.code] ?: it.defaultIncluded }.mapTo(mutableSetOf()) { it.code }
-        val options = loadCountingOptions(userId)
-
-        val countries = repository.findCountries(userId, options, language)
+        val countries = repository.findCountries(userId, options, language, landings)
         val categoryProgress = defaultByCode.map { category ->
             val members = countries.filter { category.code in it.categoryCodes }
             CountryCategoryProgress(

@@ -21,8 +21,15 @@ data class UserFootprintFacts(
     val achievements: List<AchievementVisitFact> = emptyList(),
 )
 
+data class NonFlightFootprintFacts(
+    val stops: List<TripStopFact>,
+    val visits: List<DirectVisitFact>,
+    val touchedAirportIds: Set<String>,
+)
+
 interface UserFootprintRepository {
     fun loadFacts(userId: UUID): UserFootprintFacts
+    fun loadNonFlightFacts(userId: UUID): NonFlightFootprintFacts
 
     /** Nodes for [entityIds] plus their 1–2 hop ancestors (city, territorial units). */
     fun loadNodes(userId: UUID, entityIds: Set<String>): Map<String, GeoNode>
@@ -39,17 +46,40 @@ data class CountrySource(val kind: BecauseKind, val factId: String, val occurred
 /** Read-time footprint projection (`RV-01`): nothing derived here is ever written back as a visit. */
 @Service
 class UserFootprintService(private val repository: UserFootprintRepository) {
-    fun footprint(userId: UUID): FootprintResult {
-        val facts = repository.loadFacts(userId)
-        val touched = buildSet {
-            facts.flights.forEach { add(it.departureAirportId); add(it.arrivalAirportId) }
-            facts.stops.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
-            facts.visits.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
+    fun footprint(userId: UUID): FootprintResult = project(userId, presenceOnly = false)
+
+    /** Sets use presence alone, so repeated facts at the same place need a single provenance path. */
+    fun visitedEntityIds(userId: UUID): Set<UUID> {
+        val result = project(userId, presenceOnly = true)
+        return buildSet {
+            result.cities.keys.forEach { add(UUID.fromString(it)) }
+            result.territorialUnits.keys.forEach { add(UUID.fromString(it)) }
+            result.places.keys.forEach { add(UUID.fromString(it)) }
+            result.airports.values.filter { it.states.isNotEmpty() }.forEach { add(UUID.fromString(it.airportId)) }
         }
-        val nodes = if (touched.isEmpty()) emptyMap() else repository.loadNodes(userId, touched)
+    }
+
+    private fun project(userId: UUID, presenceOnly: Boolean): FootprintResult {
+        val facts = repository.loadFacts(userId)
+        val stops = if (presenceOnly) facts.stops.distinctBy { it.entityId to it.selectedTerritorialUnitId } else facts.stops
+        val visits = if (presenceOnly) facts.visits.distinctBy { it.entityId to it.selectedTerritorialUnitId } else facts.visits
+        val achievements = if (presenceOnly) facts.achievements.distinctBy { it.parentAttractionId } else facts.achievements
+        val airports = buildSet {
+            facts.flights.forEach { add(it.departureAirportId); add(it.arrivalAirportId) }
+        }
+        val nodes = nodes(userId, stops, visits, airports)
         return FootprintPolicy.evaluate(
-            facts.flights, facts.stops, facts.visits, nodes, facts.transitThresholdMinutes, facts.achievements
+            facts.flights, stops, visits, nodes, facts.transitThresholdMinutes, achievements
         )
+    }
+
+    private fun nodes(userId: UUID, stops: List<TripStopFact>, visits: List<DirectVisitFact>, airports: Set<String>): Map<String, GeoNode> {
+        val touched = buildSet {
+            addAll(airports)
+            stops.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
+            visits.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
+        }
+        return if (touched.isEmpty()) emptyMap() else repository.loadNodes(userId, touched)
     }
 
     /**
@@ -57,11 +87,14 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
      * One entry per fact, so several stops of one trip in a country each count as a separate fact.
      */
     fun nonFlightSources(userId: UUID): Map<String, List<CountrySource>> {
-        val result = footprint(userId)
+        val facts = repository.loadNonFlightFacts(userId)
+        // Keep all the same graph roots so the ancestors available to these facts match the full projection.
+        val nodes = nodes(userId, facts.stops, facts.visits, facts.touchedAirportIds)
+        val result = FootprintPolicy.evaluate(emptyList(), facts.stops, facts.visits, nodes)
         return result.countedCountries.associateWith { id ->
-            result.territorialUnits[id].orEmpty().filter { it.kind != BecauseKind.STAY_LANDING }
+            result.territorialUnits.getValue(id)
                 .distinctBy { it.sourceId }.map { CountrySource(it.kind, it.sourceId, it.occurredOn) }
-        }.filterValues { it.isNotEmpty() }
+        }
     }
 
     fun labels(userId: UUID, sources: Collection<CountrySource>): Map<String, SourceLabel> =

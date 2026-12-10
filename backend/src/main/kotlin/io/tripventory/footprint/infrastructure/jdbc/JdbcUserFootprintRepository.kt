@@ -1,5 +1,6 @@
 package io.tripventory.footprint.infrastructure.jdbc
 
+import io.tripventory.footprint.application.NonFlightFootprintFacts
 import io.tripventory.footprint.application.UserFootprintFacts
 import io.tripventory.footprint.application.SourceLabel
 import io.tripventory.footprint.application.UserFootprintRepository
@@ -32,6 +33,19 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         ).firstOrNull() ?: FootprintPolicy.DEFAULT_TRANSIT_THRESHOLD_MINUTES
     )
 
+    override fun loadNonFlightFacts(userId: UUID): NonFlightFootprintFacts {
+        val airports = jdbc.query(
+            """SELECT DISTINCT f.origin_airport_id, f.destination_airport_id
+                 FROM flight_activity f
+                 JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id
+                WHERE $FLOWN_BY_USER""".trimIndent(),
+            { rs, _ -> rs.getString(1) to rs.getString(2) }, userId
+        )
+        return NonFlightFootprintFacts(
+            stops(userId), visits(userId), buildSet { airports.forEach { (origin, destination) -> add(origin); add(destination) } }
+        )
+    }
+
     // Only landed flights count: PLANNED/CONFIRMED candidates never imply a completed trip.
     private fun flights(userId: UUID): List<FlightSegmentFact> = jdbc.query(
         """SELECT f.activity_id, f.origin_airport_id, f.destination_airport_id,
@@ -44,7 +58,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
              FROM flight_activity f
              JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id
              LEFT JOIN flight_country_stay_override o ON o.activity_id = f.activity_id
-            WHERE f.user_id = ? AND a.status = 'COMPLETED' AND a.deleted_at IS NULL""".trimIndent(),
+            WHERE $FLOWN_BY_USER""".trimIndent(),
         { rs, _ -> rs.toFlight() }, userId
     )
 
@@ -176,3 +190,5 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
 
     private fun java.time.LocalDate.toKx() = LocalDate(year, monthValue, dayOfMonth)
 }
+
+private const val FLOWN_BY_USER = "f.user_id = ? AND a.status = 'COMPLETED' AND a.deleted_at IS NULL"

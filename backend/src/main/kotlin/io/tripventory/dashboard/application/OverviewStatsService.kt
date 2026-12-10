@@ -118,32 +118,35 @@ class OverviewStatsService(
             .distinct().sortedDescending()
         val selected = if (allTime) flown else flown.filter { inPeriod(it.departure.atZone(zone).year) }
 
-        val progress = countries.progress(userId, acceptLanguage)
+        val (progress, landings) = countries.progressWithLandings(userId, acceptLanguage)
         val included = progress.categoryProgress.filter { it.included }.map { it.code }.toSet()
         val counting = progress.countries.filter { it.counts(included) }
-        val landings = countries.flightLandings(userId)
+        val periodLandings = if (allTime) landings else landings.filter { inPeriod(landingYear(it.arrivedOn)) }
+        val countedLandings = periodLandings.filter { it.counted }
         // Only airports reached in the period, so the rarity filter never keeps a route to an airport first used later.
-        val airportsByCountry = landings.filter { !it.destinationIata.isNullOrBlank() && (allTime || inPeriod(landingYear(it.arrivedOn))) }
-            .flatMap { landing -> landing.countryEntityIds.map { it to landing.destinationIata!!.trim().uppercase() } }
-            .groupBy({ it.first }, { it.second })
-            .mapValues { (_, iatas) -> iatas.distinct().sorted() }
+        val airportsByCountry = buildMap<UUID, MutableSet<String>> {
+            periodLandings.forEach { landing ->
+                val iata = landing.destinationIata?.trim()?.uppercase()
+                if (!iata.isNullOrEmpty()) {
+                    landing.countryEntityIds.forEach { getOrPut(it) { mutableSetOf() }.add(iata) }
+                }
+            }
+        }.mapValues { (_, iatas) -> iatas.sorted() }
+        val flightVisits = countedLandings.flatMap { it.countryEntityIds }.groupingBy { it }.eachCount()
         // Trips and visits count alongside flights; an undated trip or visit only counts for "all time".
         val sourceVisits = sources.mapValues { (_, list) -> list.count { allTime || inPeriod(it.occurredOn?.year) } }
             .mapKeys { UUID.fromString(it.key) }
         val visited = if (allTime) {
             counting.filter { it.visited || (sourceVisits[it.geoEntityId] ?: 0) > 0 }
         } else {
-            val ids = landings.filter { it.counted && inPeriod(landingYear(it.arrivedOn)) }.flatMap { it.countryEntityIds }.toSet() +
-                sourceVisits.filterValues { it > 0 }.keys
-            counting.filter { it.geoEntityId in ids }
+            counting.filter { it.geoEntityId in flightVisits || (sourceVisits[it.geoEntityId] ?: 0) > 0 }
         }.distinctBy { it.geoEntityId }
-        val flightVisits = landings.filter { it.counted && (allTime || inPeriod(landingYear(it.arrivedOn))) }
-            .flatMap { it.countryEntityIds }.groupingBy { it }.eachCount()
         val total = counting.distinctBy { it.geoEntityId }.size
         // In the Era view the last visit is the latest one up to the chosen year, never a later one.
         val lastInPeriod: Map<UUID, String> = if (through == null) emptyMap() else {
-            val fromFlights = landings.filter { it.counted && inPeriod(landingYear(it.arrivedOn)) }
-                .flatMap { landing -> landing.countryEntityIds.map { it to landing.arrivedOn.take(10) } }
+            val fromFlights = countedLandings.flatMap { landing ->
+                landing.countryEntityIds.map { it to landing.arrivedOn.take(10) }
+            }
             val fromSources = sources.flatMap { (id, list) ->
                 list.mapNotNull { source -> source.occurredOn?.takeIf { inPeriod(it.year) }?.let { UUID.fromString(id) to it.toString() } }
             }
