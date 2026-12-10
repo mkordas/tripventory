@@ -153,6 +153,38 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
             "World Set $collectionCode is already bound to unexpected collection id $storedCollectionId"
         }
 
+        val activeEntityIds = entries.map { it.geoEntityId }
+        if (activeEntityIds.isEmpty()) {
+            jdbc.update("DELETE FROM sight_catalog_entry WHERE collection_id = ?", collectionId)
+            jdbc.update(
+                "UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND removed_at IS NULL",
+                collectionId
+            )
+        } else {
+            val placeholders = activeEntityIds.joinToString(",") { "?" }
+            // Remove obsolete rows before upserting, freeing their unique slug/rank/entity keys.
+            jdbc.update(
+                "DELETE FROM sight_catalog_entry WHERE collection_id = ? AND geo_entity_id NOT IN ($placeholders)",
+                collectionId, *activeEntityIds.toTypedArray()
+            )
+            jdbc.update(
+                "UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND removed_at IS NULL AND geo_entity_id NOT IN ($placeholders)",
+                collectionId, *activeEntityIds.toTypedArray()
+            )
+            // Free the complete incoming rank range before any row is reordered/upserted.
+            val highestIncomingRank = entries.maxOf { it.rank }
+            jdbc.update(
+                """UPDATE sight_catalog_entry
+                      SET rank = rank + (
+                          SELECT COALESCE(MAX(rank), 0) + ? + 1
+                            FROM sight_catalog_entry
+                           WHERE collection_id = ?
+                      )
+                    WHERE collection_id = ?""".trimIndent(),
+                highestIncomingRank, collectionId, collectionId
+            )
+        }
+
         entries.forEach { entry ->
             val entityId = entry.geoEntityId
             val catalogEntryId = entry.catalogEntryId
@@ -278,39 +310,6 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
             }
         }
 
-        val activeEntityIds = entries.map { it.geoEntityId }
-        if (activeEntityIds.isEmpty()) {
-            jdbc.update("DELETE FROM sight_catalog_entry WHERE collection_id = ?", collectionId)
-            jdbc.update(
-                "UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND removed_at IS NULL",
-                collectionId
-            )
-        } else {
-            val placeholders = activeEntityIds.joinToString(",") { "?" }
-            // Delete obsolete rows before inserting, because the collection has an unconditional unique rank
-            // constraint. Keeping inactive rows would prevent a new sight from taking a retired rank.
-            jdbc.update(
-                "DELETE FROM sight_catalog_entry WHERE collection_id = ? AND geo_entity_id NOT IN ($placeholders)",
-                collectionId, *activeEntityIds.toTypedArray()
-            )
-            jdbc.update(
-                "UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND removed_at IS NULL AND geo_entity_id NOT IN ($placeholders)",
-                collectionId, *activeEntityIds.toTypedArray()
-            )
-            // Move existing ranks out of the incoming range before applying the new order. This supports
-            // rank swaps/reordering without transient unique-key collisions.
-            val highestIncomingRank = entries.maxOf { it.rank }
-            jdbc.update(
-                """UPDATE sight_catalog_entry
-                      SET rank = rank + (
-                          SELECT COALESCE(MAX(rank), 0) + ? + 1
-                            FROM sight_catalog_entry
-                           WHERE collection_id = ?
-                      )
-                    WHERE collection_id = ?""".trimIndent(),
-                highestIncomingRank, collectionId, collectionId
-            )
-        }
         // Country links are reconciled once for the complete multi-set catalogue by CuratedSightCatalogSyncService.
     }
 
