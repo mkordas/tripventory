@@ -108,7 +108,7 @@ class OmniSearchEngineTest {
         val sightResults = OmniSearchEngine.searchLocal("Colosseum", countries, sights, airports, emptySet())
         assertEquals(1, sightResults.size)
         assertEquals(OmniSearchCategory.UNESCO_NATURE, sightResults.first().category)
-        assertEquals(CollectibleCategory.UNESCO, sightResults.first().emblem)
+        assertEquals(CollectibleCategory.MONUMENT, sightResults.first().emblem)
         assertTrue(sightResults.first().visited)
     }
 

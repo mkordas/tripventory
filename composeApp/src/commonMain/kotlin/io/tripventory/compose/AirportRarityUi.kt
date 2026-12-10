@@ -60,11 +60,16 @@ internal fun GoldenCrest(modifier: Modifier = Modifier) {
  * the personal take-off / stay / transit / ground counts with the collector state.
  */
 @Composable
-internal fun AirportCollectorDetails(airport: AirportSnapshotEntryDto, counters: AirportCounters?, modifier: Modifier = Modifier) {
+internal fun AirportCollectorDetails(
+    airport: AirportSnapshotEntryDto,
+    counters: AirportCounters?,
+    modifier: Modifier = Modifier,
+    showExplanation: Boolean = true
+) {
     val strings = LocalUiStrings.current
     val rarity = airport.displayRarity()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        rarity.explanation?.let {
+        rarity.explanation?.takeIf { showExplanation }?.let {
             Text(strings.text(UiTextAviation.AIRPORT_RARITY_EXPLAIN_PREFIX + it.name), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("airport-rarity-explanation-${airport.iataCode}"))
         }
         if (rarity.traits.isNotEmpty()) {
