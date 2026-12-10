@@ -66,6 +66,7 @@ internal fun CountryMapPicker(
     description: String,
     selection: CountryCategorySelection = CountryCategorySelection(emptySet()),
     flightRoutes: io.tripventory.shared.flight.FlightRouteMap? = null,
+    landmarkPins: List<CollectedLandmarkPin> = emptyList(),
     onSelect: (CountryItemDto) -> Unit
 ) {
     val includeUkConstituents = selection.includeUkConstituents
@@ -97,6 +98,12 @@ internal fun CountryMapPicker(
     var panX by remember { mutableFloatStateOf(0f) }
     var panY by remember { mutableFloatStateOf(0f) }
     var tappedRoute by remember(flightRoutes) { mutableStateOf<FlightRoute?>(null) }
+    // Collected-landmark pins are on by default; the pill in the control row switches them off.
+    var showLandmarks by remember { mutableStateOf(true) }
+    val emblemPainters = rememberCollectibleEmblemPainters()
+    val landmarkPoints = remember(landmarkPins) {
+        landmarkPins.map { it to WorldMapProjection.project(it.longitude, it.latitude) }
+    }
     LaunchedEffect(zoom, panX, panY, selectedCountryId) { tappedRoute = null }
 
     val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
@@ -304,6 +311,11 @@ internal fun CountryMapPicker(
                             drawCircle(color, radius = radius, center = point)
                             drawCircle(markerOutline, radius = radius + 0.8.dp.toPx() * invZoom, center = point, style = Stroke(width = 0.8.dp.toPx() * invZoom))
                         }
+
+                        // Collected landmarks: emblem pins above the tap-assist markers, so they are never hidden by them
+                        if (showLandmarks) {
+                            drawCollectedLandmarkPins(landmarkPoints, emblemPainters, invZoom, tint = markerVisited, disc = markerOutline)
+                        }
                     }
                 }
 
@@ -324,6 +336,11 @@ internal fun CountryMapPicker(
                     }
                     MapControlPill("+", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN), enabled = zoom < MAX_MAP_ZOOM) {
                         zoom = (zoom * 1.6f).coerceIn(1f, MAX_MAP_ZOOM)
+                    }
+                    if (landmarkPins.isNotEmpty()) {
+                        MapControlPill("★", strings.text(UiTextWorld.GM_COLLECTED_LANDMARKS), enabled = showLandmarks) {
+                            showLandmarks = !showLandmarks
+                        }
                     }
                     if (zoom > 1.01f || panX != 0f || panY != 0f) {
                         MapControlPill("↺", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), enabled = true) {

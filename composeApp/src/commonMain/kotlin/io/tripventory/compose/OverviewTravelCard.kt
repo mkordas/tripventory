@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
+import io.tripventory.compose.map.rememberCollectedLandmarkPins
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.timeline.LogbookApi
 import io.tripventory.shared.domain.CountryRarity
@@ -73,6 +74,7 @@ internal fun OverviewTravelCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val landmarkPins = rememberCollectedLandmarkPins(api, accountNamespace, refreshKey)
     var years by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
     var eraYears by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
     // Era scrubber position: cumulative "up to the end of this year", only in the all-time view; null is all time itself.
@@ -238,6 +240,7 @@ internal fun OverviewTravelCard(
                 description = strings.text(UiTextWorld.GM_TITLE),
                 selection = selection,
                 flightRoutes = shownRoutes?.takeIf { it.routes.isNotEmpty() },
+                landmarkPins = landmarkPins,
                 onSelect = { selectedId = it.geoEntityId }
             )
             if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it; selectedId = null }, selectedId = selectedId, onSelect = { selectedId = it })
