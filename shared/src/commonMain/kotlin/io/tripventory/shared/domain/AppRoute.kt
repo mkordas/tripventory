@@ -13,6 +13,8 @@ sealed interface AppRoute {
     data object Logbook : AppRoute
     /** Explore destination (`#/explore`); [section] is countries, visits or collections; null opens the Explore hub. */
     data class Explore(val section: String? = null) : AppRoute
+    /** Collectible Entity Card of one place (`#/explore/<entity id>`, TV-235). */
+    data class EntityCard(val entityId: String) : AppRoute
     /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
     data object Achievements : AppRoute
     /** Deleted activities kept for 30 days, each with *Restore* (TV-217). */
@@ -20,7 +22,7 @@ sealed interface AppRoute {
 }
 
 /**
- * Maps routes to URL fragments (`#/overview`, `#/flights`, `#/flights/import`, `#/flights/<id>`, `#/trips`, `#/trips/<id>`, `#/explore`, `#/achievements`, `#/trash`).
+ * Maps routes to URL fragments (`#/overview`, `#/flights`, `#/flights/import`, `#/flights/<id>`, `#/trips`, `#/trips/<id>`, `#/explore`, `#/explore/<entity id>`, `#/achievements`, `#/trash`).
  * Legacy `#/places/...` fragments redirect to `#/explore/...` (and `#/places/import` to `#/flights/import`).
  * Fragments work on any static host without a server-side fallback. Unknown or empty input opens the Overview, the default screen.
  */
@@ -37,6 +39,7 @@ object AppRoutes {
         is AppRoute.RoadTripDetail -> "#/trips/${route.tripId}"
         AppRoute.Logbook -> "#/trips?view=logbook"
         is AppRoute.Explore -> "#/explore" + (route.section?.let { "/$it" } ?: "")
+        is AppRoute.EntityCard -> "#/explore/${route.entityId}"
         AppRoute.Achievements -> "#/achievements"
         AppRoute.Trash -> "#/trash"
     }
@@ -53,7 +56,10 @@ object AppRoutes {
                 else second.takeIf(::isSafeId)?.let(AppRoute::FlightDetail) ?: AppRoute.Flights
             }
             "trips" -> if (segments.size == 1 && "view=logbook" in query.split('&')) AppRoute.Logbook else segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::RoadTripDetail) ?: AppRoute.RoadTrips
-            "explore" -> AppRoute.Explore(segments.getOrNull(1)?.lowercase()?.takeIf { it in EXPLORE_SECTIONS })
+            "explore" -> segments.getOrNull(1).let { second ->
+                if (second != null && second.lowercase() !in EXPLORE_SECTIONS && isUuid(second)) AppRoute.EntityCard(second.lowercase())
+                else AppRoute.Explore(second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS })
+            }
             "places" -> when (val second = segments.getOrNull(1)?.lowercase()) {
                 "import" -> AppRoute.FlightImport
                 else -> AppRoute.Explore(second?.takeIf { it in EXPLORE_SECTIONS })
@@ -63,6 +69,8 @@ object AppRoutes {
             else -> DEFAULT
         }
     }
+
+    private fun isUuid(value: String): Boolean = value.length == 36 && value.withIndex().all { (i, c) -> if (i in intArrayOf(8, 13, 18, 23)) c == '-' else c.isDigit() || c.lowercaseChar() in 'a'..'f' }
 
     private fun isSafeId(value: String): Boolean = value.length in 8..64 && value.all { it.isLetterOrDigit() || it == '-' }
 }

@@ -167,7 +167,7 @@ class QueryBudgetPerformanceTest {
     private fun plan(sql: String) = jdbc.queryForList("EXPLAIN (ANALYZE, FORMAT TEXT) $sql", String::class.java).joinToString("\n")
 
     companion object {
-        // Interim budgets (TV-284 tightens both to 50 ms): measured Overview ~225 ms (countries.progress ~157 ms) and Sets list ~62 ms.
+        // Interim budgets (TV-291 tightens both to 50 ms): measured Overview ~225 ms (countries.progress ~157 ms) and Sets list ~62 ms.
         private const val OVERVIEW_BUDGET_MS = 350.0
         private const val SETS_BUDGET_MS = 120.0
 

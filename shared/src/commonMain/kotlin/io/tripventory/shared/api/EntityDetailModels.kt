@@ -1,0 +1,45 @@
+package io.tripventory.shared.api
+
+import kotlinx.serialization.Serializable
+
+/** `GET /api/v1/entities/{id}`: the collector card of one place, with the caller's own visits and read-time ancestors. */
+@Serializable
+data class EntityDetailDto(
+    val id: String,
+    /** One of the five canonical GeoEntity types. */
+    val entityType: String,
+    val name: String,
+    val lifecycleStatus: String,
+    /** Subcategory of an attraction (`place_detail.category_code`), null for other types. */
+    val categoryCode: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    /** `COMMON`..`MYTHIC`; null when the entity has no rarity (Tier E: nothing is guessed). */
+    val rarityTier: String? = null,
+    /** Plain-language `because` provenance behind [rarityTier] (Tier B, derived at read time). */
+    val rarityBecause: String? = null,
+    /** TP this entity is worth at its tier; null when there is no tier. */
+    val tp: Int? = null,
+    val visited: Boolean = false,
+    /** Closest first: the city the place lies within, then territorial units, nearest to farthest. */
+    val ancestors: List<EntityRefDto> = emptyList(),
+    val children: List<EntityRefDto> = emptyList(),
+    /** Curated sets that include this place. */
+    val sets: List<EntitySetDto> = emptyList(),
+    /** The caller's own visits to exactly this place, newest first. */
+    val visits: List<VisitEpisodeDto> = emptyList(),
+    /** Parents that checking in here also collects (Tier B, never written as rows); drives the cascade preview. */
+    val cascade: List<EntityCascadeDto> = emptyList(),
+    /** Countries a transboundary place lies in; more than one means the user must pick a side. */
+    val countrySides: List<EntityRefDto> = emptyList(),
+)
+
+@Serializable
+data class EntityRefDto(val id: String, val entityType: String, val name: String)
+
+@Serializable
+data class EntitySetDto(val collectionCode: String, val rank: Int? = null)
+
+/** One parent a check-in would also collect. [alreadyCollected] parents are not announced as new. */
+@Serializable
+data class EntityCascadeDto(val id: String, val entityType: String, val name: String, val alreadyCollected: Boolean)

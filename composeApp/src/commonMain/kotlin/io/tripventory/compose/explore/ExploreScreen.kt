@@ -85,6 +85,8 @@ internal fun ExploreScreen(
     /** Route segment: `visits` opens the Visits tab; `countries`, `collections` and null open the Explore hub. */
     section: String? = null,
     onSectionChanged: ((String?) -> Unit)? = null,
+    /** Opens the Collectible Entity Card (`#/explore/<id>`) for a search result; null keeps the older per-category jumps. */
+    onOpenEntity: ((String) -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -149,6 +151,7 @@ internal fun ExploreScreen(
                                 onOpenRoadTrips = onOpenRoadTrips,
                                 onOpenFlights = onOpenFlights,
                                 onOpenFlight = onOpenFlight,
+                                onOpenEntity = onOpenEntity,
                                 refreshOfflineQueue = refreshOfflineQueue
                             )
                             ExploreSection.VISITS -> VisitHistoryCard(
@@ -184,9 +187,11 @@ private fun ExploreHubContent(
     onOpenRoadTrips: (() -> Unit)?,
     onOpenFlights: (() -> Unit)?,
     onOpenFlight: ((String) -> Unit)?,
+    onOpenEntity: ((String) -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val countriesInView = remember { BringIntoViewRequester() }
     val collectionsInView = remember { BringIntoViewRequester() }
@@ -279,6 +284,12 @@ private fun ExploreHubContent(
     }
 
     fun handleResultClick(item: OmniSearchResult) {
+        if (onOpenEntity != null && item.id.length == 36 && item.id.count { it == '-' } == 4) {
+            // Drop focus first: removing a focused search field mid-navigation makes Compose throw 'layouts are not part of the same hierarchy'.
+            focusManager.clearFocus(force = true)
+            onOpenEntity(item.id)
+            return
+        }
         when (item.category) {
             OmniSearchCategory.COUNTRIES -> scope.launch { countriesInView.bringIntoView() }
             OmniSearchCategory.CITIES, OmniSearchCategory.UNESCO_NATURE -> onOpenVisits()

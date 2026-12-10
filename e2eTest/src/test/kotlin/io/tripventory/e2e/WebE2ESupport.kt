@@ -222,6 +222,7 @@ abstract class WebE2ESupport {
             "Actual arrival UTC offset" -> "flight-actual-arrival-offset"
             "Search airports" -> "airport-search"
             "Search flights" -> "flight-filter-search"
+            "Search countries, cities, sights or airports" -> "explore-omni-search"
             else -> error("No stable Compose test tag mapped for field '$label'")
         }
         val field = locator("#$testTag")

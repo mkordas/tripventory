@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -108,5 +109,25 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Start your travel logbook").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { loadedCollections.size == 1 }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        // Compose testTags render as DOM ids.
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#entity-name").waitFor()
+        page.locator("#entity-no-visits").waitFor()
+
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+        page.getByText("Mark another visit").waitFor()
     }
 }
