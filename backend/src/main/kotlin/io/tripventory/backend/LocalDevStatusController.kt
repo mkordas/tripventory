@@ -56,7 +56,7 @@ class LocalDevStatusController(
         val detected = if (initialBranch.isBlank() || initialRevision.isBlank()) detectGitMetadata() else null
         val branch = initialBranch.trim().ifEmpty { detected?.branch ?: "local" }
         val revision = initialRevision.trim().ifEmpty { detected?.revision ?: "dev" }
-        val dirty = if (initialBranch.isBlank() && initialRevision.isBlank()) (detected?.dirty ?: initialDirty) else initialDirty
+        val dirty = if (initialBranch.isBlank() && initialRevision.isBlank()) (detected?.dirty ?: initialDirty) else initialDirty // unknown (null) falls back to the configured value
         val buildId = initialBuildId.trim().ifEmpty { Instant.now().toEpochMilli().toString() }
         currentStatus = AtomicReference(
             DevStatusDto(
@@ -78,7 +78,7 @@ class LocalDevStatusController(
             .cacheControl(CacheControl.noStore())
             .body(currentStatus.get())
 
-    @PostMapping("/status")
+    @PostMapping("/status", consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun updateStatus(@RequestBody request: DevStatusUpdateRequest): ResponseEntity<DevStatusDto> {
         val updated = currentStatus.updateAndGet { prev ->
             prev.copy(
@@ -98,7 +98,8 @@ class LocalDevStatusController(
             .body(updated)
     }
 
-    @PostMapping("/restarting")
+    // JSON-only: a body-less cross-site form POST needs no CORS preflight and must not be able to flip the state.
+    @PostMapping("/restarting", consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun notifyRestarting(@RequestBody(required = false) request: DevStatusUpdateRequest?): ResponseEntity<DevStatusDto> {
         val updated = currentStatus.updateAndGet { prev ->
             prev.copy(
@@ -175,28 +176,38 @@ class LocalDevStatusController(
     /** Stop before Spring Boot's WebServerGracefulShutdownLifecycle so open SSE streams never delay shutdown. */
     override fun getPhase(): Int = Int.MAX_VALUE
 
-    internal data class GitMetadata(val branch: String, val revision: String, val dirty: Boolean)
+    internal data class GitMetadata(val branch: String, val revision: String, val dirty: Boolean?)
 
     companion object {
         internal fun detectGitMetadata(workingDir: File = File(".")): GitMetadata? {
             val branch = runGit(workingDir, "rev-parse", "--abbrev-ref", "HEAD") ?: return null
             val revision = runGit(workingDir, "rev-parse", "--short", "HEAD") ?: return null
-            val dirty = runGit(workingDir, "status", "--porcelain")?.isNotBlank() ?: false
+            val dirty = runGit(workingDir, "status", "--porcelain")?.isNotBlank()
             return GitMetadata(branch = branch, revision = revision, dirty = dirty)
         }
 
-        private fun runGit(workingDir: File, vararg args: String): String? = runCatching {
-            val process = ProcessBuilder(listOf("git") + args)
-                .directory(workingDir)
-                .redirectErrorStream(true)
-                .start()
-            val finished = process.waitFor(2, TimeUnit.SECONDS)
-            if (!finished) {
-                process.destroyForcibly()
-                return null
+        private fun runGit(workingDir: File, vararg args: String): String? {
+            // Output goes to a temp file, not a pipe: a large `git status` would otherwise fill the pipe buffer and stall.
+            val out = File.createTempFile("tv-git", ".out")
+            return try {
+                val process = ProcessBuilder(listOf("git") + args)
+                    .directory(workingDir)
+                    .redirectErrorStream(true)
+                    .redirectOutput(out)
+                    .start()
+                if (!process.waitFor(2, TimeUnit.SECONDS)) {
+                    process.destroyForcibly()
+                    null
+                } else if (process.exitValue() != 0) {
+                    null
+                } else {
+                    out.readText().trim()
+                }
+            } catch (_: Exception) {
+                null
+            } finally {
+                out.delete()
             }
-            if (process.exitValue() != 0) return null
-            process.inputStream.bufferedReader().readText().trim()
-        }.getOrNull()
+        }
     }
 }

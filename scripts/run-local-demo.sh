@@ -174,6 +174,7 @@ json_escape() {
   s="${s//$'\n'/\\n}"
   s="${s//$'\r'/}"
   s="${s//$'\t'/\\t}"
+  s="$(printf '%s' "$s" | LC_ALL=C tr -d '\000-\037')" # drop remaining control chars (ANSI escapes etc.) that are invalid in JSON
   printf '%s' "$s"
 }
 
@@ -278,6 +279,11 @@ if ! $REBUILD && [[ -f "$WEB_DIST_DIR/index.html" && -f "$WEB_DIST_DIR/composeAp
   fi
 fi
 
+# Snapshot BEFORE building so edits made during the build are noticed by the watcher instead of being stamped as built.
+LAST_BACKEND_FP="$(build_fingerprint "${BACKEND_BUILD_PATHS[@]}" || true)"
+LAST_WEB_FP="$(build_fingerprint "${WEB_BUILD_PATHS[@]}" || true)"
+LAST_GIT_ID="$(git_identity)"
+
 if $NEED_BACKEND_BUILD && $NEED_WEB_BUILD; then
   say "Building the backend and the web UI (first build takes a few minutes; subsequent runs are incremental)"
   run_gradle_build true true
@@ -290,10 +296,6 @@ elif $NEED_WEB_BUILD; then
 else
   say "Build is up to date (skipping Gradle; pass --rebuild to force)"
 fi
-
-LAST_BACKEND_FP="$(build_fingerprint "${BACKEND_BUILD_PATHS[@]}" || true)"
-LAST_WEB_FP="$(build_fingerprint "${WEB_BUILD_PATHS[@]}" || true)"
-LAST_GIT_ID="$(git_identity)"
 
 if $NEED_BACKEND_BUILD && [[ -n "$LAST_BACKEND_FP" ]]; then
   printf '%s\n' "$LAST_BACKEND_FP" >"$BACKEND_STAMP_FILE"
@@ -384,6 +386,8 @@ next_build_id() {
   printf 'dev-%s-%s' "$(date +%s)" "$BUILD_SEQ"
 }
 CURRENT_BUILD_ID="dev-$(date +%s)-1"
+LAST_ERROR_MSG=""      # non-empty while the last rebuild/restart failed; keeps the ERROR badge until a rebuild succeeds
+BACKEND_FAILED=false   # true when the rebuilt backend did not come up; forces a backend rebuild on the next change
 
 start_backend() { # build_id
   local build_id="$1"
@@ -486,7 +490,7 @@ fi
 while true; do
   sleep "$WATCH_INTERVAL"
 
-  if [[ -n "$BACKEND_PID" ]] && ! kill -0 "$BACKEND_PID" 2>/dev/null; then
+  if ! $BACKEND_FAILED && [[ -n "$BACKEND_PID" ]] && ! kill -0 "$BACKEND_PID" 2>/dev/null; then
     tail -n 30 "$LOG_DIR/backend.log" >&2 || true
     die "Backend process stopped unexpectedly (see $LOG_DIR/backend.log)."
   fi
@@ -524,11 +528,16 @@ while true; do
   REBUILD_WEB=false
   [[ "$NEW_BACKEND_FP" != "$LAST_BACKEND_FP" ]] && REBUILD_BACKEND=true
   [[ "$NEW_WEB_FP" != "$LAST_WEB_FP" ]] && REBUILD_WEB=true
+  if $BACKEND_FAILED; then REBUILD_BACKEND=true; fi
 
   if ! $REBUILD_BACKEND && ! $REBUILD_WEB; then
     LAST_GIT_ID="$NEW_GIT_ID"
     say "Branch/revision changed: $(git_label) (no rebuild needed)"
-    push_dev_status "READY" "$CURRENT_BUILD_ID" ""
+    if [[ -n "$LAST_ERROR_MSG" ]]; then
+      push_dev_status "ERROR" "$CURRENT_BUILD_ID" "$LAST_ERROR_MSG"
+    else
+      push_dev_status "READY" "$CURRENT_BUILD_ID" ""
+    fi
     continue
   fi
 
@@ -559,7 +568,8 @@ while true; do
       start_web
       if ! wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log"; then
         echo "Web server failed to restart after rebuild (see $LOG_DIR/web.log)." >&2
-        push_dev_status "ERROR" "$CURRENT_BUILD_ID" "Web server failed to restart"
+        LAST_ERROR_MSG="Web server failed to restart"
+        push_dev_status "ERROR" "$CURRENT_BUILD_ID" "$LAST_ERROR_MSG"
         continue
       fi
     fi
@@ -569,12 +579,19 @@ while true; do
       start_backend "$NEW_BUILD_ID"
       if wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log" "$WEB_PID" "$LOG_DIR/web.log" "Web server"; then
         CURRENT_BUILD_ID="$NEW_BUILD_ID"
+        BACKEND_FAILED=false
+        LAST_ERROR_MSG=""
         say "Reloaded $REBUILD_DESC in $(elapsed "$STARTED_AT") — $(git_label) (browser will refresh automatically)"
       else
         echo "Backend failed to start after rebuild (see $LOG_DIR/backend.log). Fix the issue and save to retry." >&2
+        BACKEND_FAILED=true
+        LAST_ERROR_MSG="Backend failed to start (see .local/demo/logs/backend.log)"
+        # No backend is running to publish an ERROR, so the badge shows 'Reconnecting…' until the next edit retries
+        # (BACKEND_FAILED forces a backend rebuild and keeps the liveness check from ending the script).
       fi
     else
       CURRENT_BUILD_ID="$NEW_BUILD_ID"
+      LAST_ERROR_MSG=""
       push_dev_status "READY" "$CURRENT_BUILD_ID" ""
       say "Reloaded $REBUILD_DESC in $(elapsed "$STARTED_AT") — $(git_label) (browser will refresh automatically)"
     fi
@@ -587,6 +604,7 @@ while true; do
     [[ -n "$ERR_SUMMARY" ]] || ERR_SUMMARY="Gradle build failed (see .local/demo/logs/rebuild.log)"
     echo "Rebuild failed after $(elapsed "$STARTED_AT"):" >&2
     tail -n 20 "$REBUILD_LOG" >&2 || true
+    LAST_ERROR_MSG="$ERR_SUMMARY"
     push_dev_status "ERROR" "$CURRENT_BUILD_ID" "$ERR_SUMMARY"
   fi
 done

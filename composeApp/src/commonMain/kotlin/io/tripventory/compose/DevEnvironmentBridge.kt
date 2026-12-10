@@ -1,6 +1,10 @@
 package io.tripventory.compose
 
-/** True only when running against a local development host/backend (never in production). */
+/**
+ * Best-effort hint that the app targets a local development host. NOT a production guard: native targets derive it from
+ * a hard-coded API URL. The badge stays hidden unless the backend serves `/api/v1/dev/status`, which only the `local`
+ * Spring profile registers.
+ */
 expect fun platformIsDevEnvironment(): Boolean
 
 /** Reloads the current page in browser targets; no-op on native platforms. */

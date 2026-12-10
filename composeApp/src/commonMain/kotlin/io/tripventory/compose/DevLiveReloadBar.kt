@@ -69,6 +69,7 @@ internal fun decodeDevStatusOrNull(rawJson: String): DevStatusDto? =
 private suspend fun fetchDevStatus(client: HttpClient, baseUrl: String): DevStatusDto? =
     runCatching { client.get("${baseUrl.trimEnd('/')}/api/v1/dev/status").body<DevStatusDto>() }.getOrNull()
 
+/** Developer-only badge: its English labels are intentionally not localized (never shown to end users). */
 @Composable
 internal fun DevBuildBadge(
     enabled: Boolean,
