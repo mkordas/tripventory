@@ -22,17 +22,26 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AircraftTypeDto
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.RoadTripDistanceMethodology
+import io.tripventory.shared.api.RoadTripDto
+import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.AircraftRarity
+import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.records.Extreme
 import io.tripventory.shared.domain.records.PersonalRecords
 import io.tripventory.shared.domain.records.PersonalRecordsCalculator
+import io.tripventory.shared.domain.records.RecordCountry
 import io.tripventory.shared.domain.records.RecordDistanceBasis
 import io.tripventory.shared.domain.records.RecordEntry
 import io.tripventory.shared.domain.records.RecordFlight
 import io.tripventory.shared.domain.records.RecordSite
+import io.tripventory.shared.domain.records.RecordTrip
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
@@ -40,9 +49,9 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlin.math.roundToLong
 
 /**
- * Personal all-time records (TV-243): airport extremes, rarest airport/aircraft, longest/shortest flight and the most-flown route,
- * aircraft, tail and airline, busiest month and year. Derived on the device from cached completed flights; a record without data is hidden.
- * Place, country and trip records need data that no screen records yet, so they are not fed in here.
+ * Personal all-time records (TV-243, TV-280): airport & place extremes (including Highest), rarest country/airport/place/aircraft,
+ * longest/shortest flight, most-flown route/aircraft/tail/airline, busiest month/year, and longest trip (GPS vs straight-line km).
+ * Derived on the device from cached and refreshed travel data; a record without qualifying data is hidden (Tier E).
  */
 @Composable
 internal fun PersonalRecordsCard(
@@ -51,41 +60,45 @@ internal fun PersonalRecordsCard(
     outbox: OfflineOutbox,
     aircraftTypeApi: AircraftTypeApi?,
     strings: UiStrings,
-    refreshKey: Any? = null
+    refreshKey: Any? = null,
+    travelDataApi: TravelDataApi? = null,
+    roadTripApi: RoadTripApi? = null
 ) {
     var records by remember { mutableStateOf<PersonalRecords?>(null) }
-    LaunchedEffect(catalogue, readCache, outbox, aircraftTypeApi, refreshKey) {
+    LaunchedEffect(catalogue, readCache, outbox, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey) {
         val airports = catalogue.all()
         val visited = loadVisitedAirportIds(airports, readCache, outbox)
-        val byIata = airports.associateBy { it.iataCode }
         val flown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
-            .filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
-        val types = runCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
-        val flights = flown.mapNotNull { a ->
-            val destination = a.actualDestinationIata ?: a.flight.destinationIata
-            val ym = a.flight.scheduledDeparture.localDateTime.take(7).split("-")
-            val year = ym.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
-            val month = ym.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..12 } ?: return@mapNotNull null
-            val origin = byIata[a.flight.originIata]
-            val dest = byIata[destination]
-            RecordFlight(
-                id = a.id, originId = a.flight.originIata, destinationId = destination,
-                originLabel = a.flight.originIata, destinationLabel = destination,
-                originCoordinate = origin?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
-                destinationCoordinate = dest?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
-                year = year, month = month, aircraftType = a.flight.aircraftTypeCode, registration = a.actualAircraftRegistration,
-                airline = a.flight.marketingCarrierCode ?: a.flight.operatingCarrierCode
-            )
+        var countries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
+        var sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
+        var timeline = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
+        var trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
+        val labelOf: (RoadTripDto) -> String = { roadTripDisplayName(it, strings) }
+
+        records = buildPersonalRecords(airports, visited, flown, emptyList(), countries, sights, timeline, trips, labelOf)
+
+        val types = cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
+        if (travelDataApi != null) {
+            cancellableRunCatching { travelDataApi.countriesProgress() }.onSuccess {
+                countries = it
+                readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+            }
+            cancellableRunCatching { travelDataApi.listTopSights() }.onSuccess {
+                sights = it
+                readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), it)
+            }
+            cancellableRunCatching { travelDataApi.listVisitTimeline() }.onSuccess {
+                timeline = it
+                readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
+            }
         }
-        val sites = airports.filter { it.geoEntityId in visited }.map {
-            RecordSite(
-                it.geoEntityId, it.iataCode, GeoCoordinate.fromNullable(it.latitude, it.longitude),
-                tier = if (it.isVaulted) null else it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } }
-            )
+        if (roadTripApi != null) {
+            cancellableRunCatching { roadTripApi.list() }.onSuccess {
+                trips = it
+                readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), it)
+            }
         }
-        val tiers = types.associate { t: AircraftTypeDto -> t.icao to AircraftRarity.of(t.produced, t.classic)?.tier }
-            .mapNotNull { (k, v) -> v?.let { k to it } }.toMap()
-        records = PersonalRecordsCalculator.compute(sites, emptyList(), emptyList(), flights, emptyList(), tiers)
+        records = buildPersonalRecords(airports, visited, flown, types, countries, sights, timeline, trips, labelOf)
     }
     val r = records ?: return
     Card(
@@ -104,6 +117,118 @@ internal fun PersonalRecordsCard(
         }
     }
 }
+
+/** Pure assembly of all personal-record inputs from airports, flights, visited places, countries, and completed trips (TV-280). */
+internal fun buildPersonalRecords(
+    airports: List<AirportSnapshotEntryDto>,
+    visitedAirportIds: Set<String>,
+    flights: List<FlightActivityDto>,
+    aircraftTypes: List<AircraftTypeDto>,
+    countryProgress: CountryProgressDto?,
+    sights: List<SightCatalogItemDto>,
+    timeline: List<VisitTimelineEntryDto>,
+    trips: List<RoadTripDto>,
+    tripLabelOf: (RoadTripDto) -> String = { it.title }
+): PersonalRecords {
+    val byIata = airports.associateBy { it.iataCode }
+    val flown = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }.mapNotNull { a ->
+        val destination = a.actualDestinationIata ?: a.flight.destinationIata
+        val ym = a.flight.scheduledDeparture.localDateTime.take(7).split("-")
+        val year = ym.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+        val month = ym.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..12 } ?: return@mapNotNull null
+        val origin = byIata[a.flight.originIata]
+        val dest = byIata[destination]
+        RecordFlight(
+            id = a.id, originId = a.flight.originIata, destinationId = destination,
+            originLabel = a.flight.originIata, destinationLabel = destination,
+            originCoordinate = origin?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
+            destinationCoordinate = dest?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
+            year = year, month = month, aircraftType = a.flight.aircraftTypeCode, registration = a.actualAircraftRegistration,
+            airline = a.flight.marketingCarrierCode ?: a.flight.operatingCarrierCode
+        )
+    }
+    val airportSites = airports.filter { it.geoEntityId in visitedAirportIds }.map {
+        RecordSite(
+            id = it.geoEntityId,
+            label = it.iataCode,
+            coordinate = GeoCoordinate.fromNullable(it.latitude, it.longitude),
+            elevationMeters = it.elevationMeters,
+            tier = if (it.isVaulted) null else it.rarityTier.toRarityTier()
+        )
+    }
+    val placeSites = mergeVisitedPlaces(sights, timeline)
+    val countries = visitedRecordCountries(countryProgress)
+    val recordTrips = trips.filter { it.status == "COMPLETED" }.map { trip ->
+        val km = trip.distanceKm?.takeIf { it > 0.0 }
+        val (gpsKm, straightLineKm) = when (trip.distanceMethodology) {
+            RoadTripDistanceMethodology.GPS_TRACK -> km to null
+            RoadTripDistanceMethodology.HAVERSINE, RoadTripDistanceMethodology.PARTIAL_HAVERSINE -> null to km
+            else -> null to null
+        }
+        RecordTrip(id = trip.id, label = tripLabelOf(trip), gpsKm = gpsKm, straightLineKm = straightLineKm)
+    }
+    val aircraftTiers = aircraftTypes.associate { t -> t.icao to AircraftRarity.of(t.produced, t.classic)?.tier }
+        .mapNotNull { (k, v) -> v?.let { k to it } }.toMap()
+    return PersonalRecordsCalculator.compute(airportSites, placeSites, countries, flown, recordTrips, aircraftTiers)
+}
+
+private fun mergeVisitedPlaces(
+    sights: List<SightCatalogItemDto>,
+    timeline: List<VisitTimelineEntryDto>
+): List<RecordSite> {
+    val byId = LinkedHashMap<String, RecordSite>()
+    fun upsert(site: RecordSite) {
+        val prev = byId[site.id]
+        byId[site.id] = if (prev == null) site else RecordSite(
+            id = site.id,
+            label = prev.label.ifBlank { site.label },
+            coordinate = prev.coordinate ?: site.coordinate,
+            elevationMeters = prev.elevationMeters ?: site.elevationMeters,
+            tier = prev.tier ?: site.tier
+        )
+    }
+    sights.filter { it.visited }.forEach { s ->
+        upsert(
+            RecordSite(
+                id = s.geoEntityId,
+                label = s.name,
+                coordinate = GeoCoordinate.fromNullable(s.latitude, s.longitude),
+                elevationMeters = s.elevationMeters,
+                tier = s.rarityTier.toRarityTier()
+            )
+        )
+    }
+    // Only attractions enter place records so airports, countries, and non-curated cities (OD-11) stay separate.
+    timeline.filter { it.entityType == "ATTRACTION" }.forEach { entry ->
+        upsert(
+            RecordSite(
+                id = entry.geoEntityId,
+                label = entry.placeName,
+                coordinate = GeoCoordinate.fromNullable(entry.latitude, entry.longitude),
+                elevationMeters = entry.elevationMeters,
+                tier = entry.rarityTier.toRarityTier()
+            )
+        )
+    }
+    return byId.values.toList()
+}
+
+private fun visitedRecordCountries(progress: CountryProgressDto?): List<RecordCountry> {
+    if (progress == null) return emptyList()
+    val included = progress.categoryProgress.filter { it.included }.mapTo(hashSetOf()) { it.code }
+    return progress.countries
+        .filter { it.visited && (included.isEmpty() || it.counts(included)) }
+        .map { c ->
+            RecordCountry(
+                code = c.isoAlpha2 ?: c.mapKey,
+                label = c.name,
+                tier = CountryRarity.of(c.annualVisitors)?.tier
+            )
+        }
+}
+
+private fun String?.toRarityTier(): RarityTier? =
+    this?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
 
 /** The records as label/value tiles, two per row. */
 @Composable
