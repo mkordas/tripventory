@@ -46,7 +46,7 @@ class DiscoveryPromptController(
 
 data class DismissDiscoveryPromptRequest(
     @field:Pattern(
-        regexp = "^(BORDERLINE_LAYOVER|DATE_ONLY_LAYOVER|OPEN_JAW_GAP|NEARBY_WONDER)\\|[0-9a-fA-F-]{36}\\|[0-9a-fA-F-]{36}$",
+        regexp = "^(BORDERLINE_LAYOVER|DATE_ONLY_LAYOVER|OPEN_JAW_GAP|NEARBY_WONDER)\\|[0-9a-fA-F-]{36}(\\|[0-9a-fA-F-]{36})?$",
         message = "Unknown discovery prompt key"
     )
     val key: String

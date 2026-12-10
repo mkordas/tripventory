@@ -104,14 +104,16 @@ object DiscoveryPromptDetector {
     ): List<DiscoveryPrompt> {
         val ordered = chronological(flights)
         val prompts = mutableListOf<DiscoveryPrompt>()
+        val wonders = mutableListOf<WonderCandidate>()
         for (index in 0 until ordered.size - 1) {
             val arriving = ordered[index]
             val departing = ordered[index + 1]
             val connection = layoverPrompt(arriving, departing, transitThresholdMinutes)
                 ?: openJawPrompt(arriving, departing)
             if (connection != null) prompts += connection
-            prompts += wonderPrompts(arriving, departing, wonderRadiusKm, isDismissed, sightsNear)
+            wonders += wonderCandidates(arriving, departing, wonderRadiusKm, isDismissed, sightsNear)
         }
+        prompts += pickWonders(wonders)
         return prompts.sortedBy { it.kind.ordinal }
     }
 
@@ -204,13 +206,26 @@ object DiscoveryPromptDetector {
         return driving + (drivingDays - 1) * OVERNIGHT_REST_MINUTES
     }
 
-    private fun wonderPrompts(
+    private class WonderCandidate(val prompt: DiscoveryPrompt, val km: Double, val tierRank: Int)
+
+    /** Each sight is asked about once, from the stay it is nearest to; at most [MAX_WONDERS_PER_STAY] per stay, rarest first. */
+    private fun pickWonders(candidates: List<WonderCandidate>): List<DiscoveryPrompt> =
+        candidates.groupBy { it.prompt.sightId }.values
+            .map { sameSight -> sameSight.minByOrNull { it.km }!! }
+            .groupBy { it.prompt.flightId }.values
+            .flatMap { stay ->
+                stay.sortedWith(compareByDescending<WonderCandidate> { it.tierRank }.thenBy { it.km }.thenBy { it.prompt.sightId })
+                    .take(MAX_WONDERS_PER_STAY)
+            }
+            .map { it.prompt }
+
+    private fun wonderCandidates(
         arriving: DiscoveryFlight,
         departing: DiscoveryFlight,
         radiusKm: Double,
         isDismissed: (String) -> Boolean,
         sightsNear: (DiscoveryAirport) -> List<DiscoverySight>
-    ): List<DiscoveryPrompt> {
+    ): List<WonderCandidate> {
         val anchor = arriving.destination
         val anchorCoordinates = anchor.coordinates ?: return emptyList()
         val iata = anchor.iata ?: return emptyList()
@@ -219,15 +234,15 @@ object DiscoveryPromptDetector {
         val timed = arrival != null && departure != null
         val stayMinutes: Long = if (timed) (departure!! - arrival!!) / 60_000L
         else (departing.departureDay - arriving.arrivalDay) * 24 * 60
-        // Without clock times, only a multi-day stay is certainly long enough for a day trip.
+        // Without clock times, only a multi-day gap is certainly long enough for a day trip.
         if (!timed && departing.departureDay - arriving.arrivalDay < MULTI_DAY_STAY_DAYS) return emptyList()
-        // A short stay cannot fit even a sight at the airport: skip the catalogue lookup altogether.
+        // A short gap cannot fit even a sight at the airport: skip the catalogue lookup altogether.
         val fixedMinutes = POST_LANDING_BUFFER_MINUTES + PRE_DEPARTURE_BUFFER_MINUTES + MIN_TIME_ON_SITE_MINUTES
         if (stayMinutes < fixedMinutes) return emptyList()
         val onwardCoordinates = departing.origin.coordinates ?: anchorCoordinates
         return sightsNear(anchor)
             .asSequence()
-            .filter { !it.alreadyVisited && !isDismissed(key(DiscoveryPromptKind.NEARBY_WONDER, arriving.flightId, it.id)) && (it.unesco || (it.tier != null && it.tier >= RarityTier.RARE)) }
+            .filter { !it.alreadyVisited && !isDismissed(wonderKey(it.id)) && (it.unesco || (it.tier != null && it.tier >= RarityTier.RARE)) }
             .map { it to FlightDistanceCalculator.greatCircleKm(anchorCoordinates, it.coordinates) }
             .filter { (sight, km) ->
                 km <= radiusKm && stayMinutes - fixedMinutes >= tripMinutes(
@@ -235,20 +250,25 @@ object DiscoveryPromptDetector {
                     carMinutes(anchorCoordinates, sight.coordinates), carMinutes(sight.coordinates, onwardCoordinates)
                 )
             }
-            .sortedWith(compareByDescending<Pair<DiscoverySight, Double>> { it.first.tier?.ordinal ?: -1 }.thenBy { it.second }.thenBy { it.first.id })
-            .take(MAX_WONDERS_PER_STAY)
             .map { (sight, km) ->
-                DiscoveryPrompt(
-                    key = key(DiscoveryPromptKind.NEARBY_WONDER, arriving.flightId, sight.id),
-                    kind = DiscoveryPromptKind.NEARBY_WONDER,
-                    flightId = arriving.flightId,
-                    nextFlightId = departing.flightId,
-                    sightId = sight.id,
-                    args = listOf(sight.name, iata, km.roundToInt().toString(), stayMinutes.toString())
+                WonderCandidate(
+                    DiscoveryPrompt(
+                        key = wonderKey(sight.id),
+                        kind = DiscoveryPromptKind.NEARBY_WONDER,
+                        flightId = arriving.flightId,
+                        nextFlightId = departing.flightId,
+                        sightId = sight.id,
+                        args = listOf(sight.name, iata, km.roundToInt().toString(), stayMinutes.toString())
+                    ),
+                    km,
+                    sight.tier?.ordinal ?: -1
                 )
             }
             .toList()
     }
+
+    /** A sight has one prompt for the whole history, so dismissing it once hides it everywhere. */
+    private fun wonderKey(sightId: String) = "${DiscoveryPromptKind.NEARBY_WONDER.name}|$sightId"
 
     private fun key(kind: DiscoveryPromptKind, first: String, second: String) = "${kind.name}|$first|$second"
 }

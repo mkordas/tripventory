@@ -229,7 +229,33 @@ class DiscoveryPromptDetectorTest {
     fun dismissedSightsDoNotUseUpThePerStayCap() {
         val sights = (1..4).map { sight("s$it", RarityTier.RARE, false, 38.77 + it * 0.01, -9.13) }.toTypedArray()
         assertEquals(listOf("s1", "s2", "s3"), wondersAt(100.0, 72, *sights))
-        val dismissed = setOf("NEARBY_WONDER|a|s1")
+        val dismissed = setOf("NEARBY_WONDER|s1")
         assertEquals(listOf("s2", "s3", "s4"), wondersAt(100.0, 72, *sights, dismissed = dismissed))
+    }
+
+    @Test
+    fun aSightSeenFromSeveralTripsIsAskedAboutOnlyOnce() {
+        val flights = listOf(
+            timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, 3 * day, 3 * day + 4 * hour),
+            timed("c", waw, lis, 10 * day, 10 * day + 4 * hour), timed("d", lis, waw, 14 * day, 14 * day + 4 * hour)
+        )
+        val sights = listOf(sight("epic", RarityTier.EPIC, false, 38.70, -9.20))
+        val prompts = DiscoveryPromptDetector.detect(flights) { sights }.filter { it.kind == DiscoveryPromptKind.NEARBY_WONDER }
+        assertEquals(listOf("NEARBY_WONDER|epic"), prompts.map { it.key })
+    }
+
+    @Test
+    fun aSightIsAskedFromTheAirportItIsNearestTo() {
+        val opoNear = DiscoveryAirport("opo", "OPO", GeoCoordinate(41.24, -8.68))
+        val flights = listOf(
+            timed("a", waw, lis, 0, 4 * hour), timed("b", lis, opoNear, 3 * day, 3 * day + 2 * hour),
+            timed("c", opoNear, waw, 6 * day, 6 * day + 4 * hour)
+        )
+        // Between the two airports, but closer to Lisbon.
+        val sights = listOf(sight("mid", RarityTier.EPIC, false, 39.30, -9.00))
+        val prompts = DiscoveryPromptDetector.detect(flights) { sights }.filter { it.kind == DiscoveryPromptKind.NEARBY_WONDER }
+        assertEquals(1, prompts.size)
+        assertEquals("a", prompts.single().flightId)
+        assertEquals("LIS", prompts.single().args[1])
     }
 }
