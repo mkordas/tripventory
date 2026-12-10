@@ -12,18 +12,18 @@ The audit compared all **8,911 locale/property cells** (1,273 UNESCO properties 
 | Locale | Keys | Same as English | Same-as-English descriptive-title candidates | Possible English-fragment candidates |
 |---|---:|---:|---:|---:|
 | en | 1,273 | 1,273 | — | — |
-| pl | 1,273 | 637 | undefined | 1 |
-| de | 1,273 | 308 | undefined | 0 |
-| es | 1,273 | 60 | undefined | 0 |
-| fr | 1,273 | 61 | undefined | 0 |
-| it | 1,273 | 52 | undefined | 0 |
-| pt | 1,273 | 508 | undefined | 0 |
+| pl | 1,273 | 637 | 289 | 1 |
+| de | 1,273 | 308 | 122 | 0 |
+| es | 1,273 | 59 | 0 | 0 |
+| fr | 1,273 | 61 | 1 | 0 |
+| it | 1,273 | 52 | 0 | 0 |
+| pt | 1,273 | 508 | 212 | 0 |
 
 **Interpretation:** same-as-English is a review signal, not proof of an error. Many UNESCO entries are proper names, indigenous names, or internationally established names that should remain unchanged. The descriptive-title candidates isolate entries where an English generic phrase (for example *Cathedral*, *National Park*, *Archaeological Site*, *Historic Centre*) remains untranslated. English-fragment candidates are labels that differ from English but retain common English connectors; this heuristic can produce false positives and requires context review.
 
 ## Corrections included in this pass
 
-The PR's Polish, German and Portuguese locale files were corrected, and the same changes were added to the generator's curated override map so they survive regeneration.
+The PR's Polish, German, Spanish and Portuguese locale files were corrected, and the same changes were added to the generator's curated override map so they survive regeneration.
 
 | Locale | Current curated overrides |
 |---|---:|
@@ -34,7 +34,7 @@ The PR's Polish, German and Portuguese locale files were corrected, and the same
 | Italian | 1 |
 | Portuguese | 76 |
 
-Examples include Polish *Historyczne centrum Krakowa*, *Puszcza Białowieska* and *Dzieła Antoniego Gaudíego*; German *Kölner Dom*, *Białowieża-Urwald* and *Wallfahrtskirche von Wies*; Portuguese *Catedral de Colônia*, *Mosteiro de Rila* and *Cidade Sagrada de Kandy*.
+Examples include Polish *Historyczne centrum Krakowa*, *Puszcza Białowieska* and *Dzieła Antoniego Gaudíego*; German *Kölner Dom*, *Białowieża-Urwald* and *Wallfahrtskirche von Wies*; Portuguese *Catedral de Colônia*, *Mosteiro de Rila* and *Cidade Sagrada de Kandy*; Spanish *La Gran Barrera de Coral* and the completed Forts and Castles title.
 
 ## Complete record-level audit matrix
 
