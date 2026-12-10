@@ -46,7 +46,7 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
             val node = runCatching { mapper.readTree(json) }.getOrNull() ?: return@forEach
             if (role == "COMPONENT_POINT") collect(node, components, outlines) else collect(node, points, outlines)
         }
-        return EntityGeometryDto(points.take(MAX_POINTS), outlines.take(MAX_RINGS).map { it.take(MAX_RING_VERTICES) }, components.take(MAX_POINTS))
+        return EntityGeometryDto(points.take(MAX_POINTS), outlines.sortedByDescending { it.size }.take(MAX_RINGS).map(::thin), components.take(MAX_POINTS))
             .takeUnless { it.isEmpty }
     }
 
@@ -62,6 +62,13 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
 
     private fun point(c: JsonNode?): GeoPointDto? =
         if (c != null && c.size() >= 2) GeoPointDto(latitude = c.get(1).asDouble(), longitude = c.get(0).asDouble()) else null
+
+    /** Keeps at most [MAX_RING_VERTICES] evenly spaced vertices, always the first and last, so a ring keeps its shape and closure. */
+    private fun thin(ring: List<GeoPointDto>): List<GeoPointDto> {
+        if (ring.size <= MAX_RING_VERTICES) return ring
+        val step = (ring.size - 1).toDouble() / (MAX_RING_VERTICES - 1)
+        return (0 until MAX_RING_VERTICES).map { ring[(it * step).toInt().coerceAtMost(ring.lastIndex)] }
+    }
 
     private fun ring(r: JsonNode): List<GeoPointDto> = r.mapNotNull(::point)
 

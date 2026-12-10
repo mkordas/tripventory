@@ -102,7 +102,7 @@ class EntityDetailApiIntegrationTest {
         )
         val country = mapper.readTree(call("GET", "/api/v1/entities/$france").body())
         assertEquals("COMMON", country.path("rarityTier").asText())
-        assertTrue(country.path("rarityBecause").asText().contains("90000000"))
+        assertTrue(country.path("rarityBecause").asText().contains("leisure visitors"))
         assertTrue(country.path("geometry").path("outlines").size() >= 1)
 
         val serial = entity("ATTRACTION", "Serial Site")
