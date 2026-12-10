@@ -492,6 +492,14 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
             "DELETE FROM user_country_counting_options WHERE user_id = ?",
             userId
         )
+        counts["redacted_share_snapshot"] = jdbc.update(
+            "DELETE FROM redacted_share_snapshot WHERE user_id = ?",
+            userId
+        )
+        counts["user_privacy_scope"] = jdbc.update(
+            "DELETE FROM user_privacy_scope WHERE user_id = ?",
+            userId
+        )
 
         counts["auth_access_token"] = jdbc.update("DELETE FROM auth_access_token WHERE user_id = ?", userId)
         counts["auth_refresh_token"] = jdbc.update(

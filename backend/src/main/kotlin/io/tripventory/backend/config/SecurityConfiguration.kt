@@ -51,6 +51,7 @@ class SecurityConfiguration {
                     "/api/v1/auth/sessions/refresh",
                     "/api/v1/auth/sessions/logout"
                 ).permitAll()
+                it.requestMatchers(HttpMethod.GET, "/api/v1/public/snapshots/**").permitAll()
                 it.anyRequest().authenticated()
             }
             .oauth2ResourceServer { it.jwt(Customizer.withDefaults()) }

@@ -1,0 +1,354 @@
+package io.tripventory.compose.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiTextPrivacy
+import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
+import io.tripventory.shared.api.CreatedRedactedSnapshotDto
+import io.tripventory.shared.api.PrivacyScopeDto
+import io.tripventory.shared.api.PrivacyScopeSettingDto
+import io.tripventory.shared.api.PrivacySettingsResponseDto
+import io.tripventory.shared.api.PrivacyVisibilityDto
+import io.tripventory.shared.api.UpdatePrivacyScopeRequestDto
+import kotlinx.coroutines.launch
+
+/**
+ * Settings section for TV-271: fail-closed `ONLY_ME` granular visibility scopes and
+ * revocable redacted snapshot share links (pre-aggregated summary figures only).
+ */
+@Composable
+fun PrivacySettingsSection(
+    api: TravelDataApi,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+
+    var settings by remember { mutableStateOf<PrivacySettingsResponseDto?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var busy by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var newlyCreated by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
+
+    fun reload() {
+        scope.launch {
+            loading = true
+            errorMessage = null
+            runCatching { api.getPrivacySettings() }
+                .onSuccess { settings = it }
+                .onFailure { errorMessage = strings.text(UiTextPrivacy.LOAD_FAILED) }
+            loading = false
+        }
+    }
+
+    LaunchedEffect(api) { reload() }
+
+    Column(
+        modifier = modifier.fillMaxWidth().testTag("privacy-settings-section"),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = strings.text(UiTextPrivacy.SECTION_TITLE),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            text = strings.text(UiTextPrivacy.SECTION_INTRO),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = strings.text(UiTextPrivacy.DEFAULT_BADGE),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.testTag("privacy-default-badge")
+        )
+
+        if (loading && settings == null) {
+            Text(
+                text = strings.text(UiTextPrivacy.LOADING),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        errorMessage?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("privacy-error")
+            )
+        }
+
+        val current = settings
+        if (current != null) {
+            current.scopes.forEach { scopeSetting ->
+                PrivacyScopeRow(
+                    setting = scopeSetting,
+                    enabled = !busy,
+                    onToggle = { enableShareLinks ->
+                        if (busy) return@PrivacyScopeRow
+                        busy = true
+                        errorMessage = null
+                        val target = if (enableShareLinks) {
+                            PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT
+                        } else {
+                            PrivacyVisibilityDto.ONLY_ME
+                        }
+                        scope.launch {
+                            runCatching {
+                                api.updatePrivacyScope(
+                                    scopeSetting.scope,
+                                    UpdatePrivacyScopeRequestDto(visibility = target)
+                                )
+                            }.onSuccess { updated ->
+                                settings = updated
+                                if (target == PrivacyVisibilityDto.ONLY_ME && newlyCreated?.snapshot?.scope == scopeSetting.scope) {
+                                    newlyCreated = null
+                                }
+                            }.onFailure {
+                                errorMessage = strings.text(UiTextPrivacy.UPDATE_FAILED)
+                            }
+                            busy = false
+                        }
+                    }
+                )
+            }
+
+            val wrappedEnabled = current.scopes.any {
+                it.scope == PrivacyScopeDto.WRAPPED_SUMMARY && it.visibility == PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT
+            }
+            val trophyEnabled = current.scopes.any {
+                it.scope == PrivacyScopeDto.TROPHY_CABINET && it.visibility == PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT
+            }
+
+            if (wrappedEnabled || trophyEnabled) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (wrappedEnabled) {
+                        OutlinedButton(
+                            onClick = {
+                                if (busy) return@OutlinedButton
+                                busy = true
+                                errorMessage = null
+                                scope.launch {
+                                    runCatching {
+                                        api.createRedactedSnapshot(
+                                            CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY)
+                                        )
+                                    }.onSuccess { created ->
+                                        newlyCreated = created
+                                        runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
+                                    }.onFailure {
+                                        errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+                                    }
+                                    busy = false
+                                }
+                            },
+                            enabled = !busy,
+                            modifier = Modifier.testTag("privacy-create-wrapped-link")
+                        ) {
+                            Text(
+                                if (busy) strings.text(UiTextPrivacy.CREATING_LINK)
+                                else strings.text(UiTextPrivacy.CREATE_WRAPPED_LINK)
+                            )
+                        }
+                    }
+                    if (trophyEnabled) {
+                        OutlinedButton(
+                            onClick = {
+                                if (busy) return@OutlinedButton
+                                busy = true
+                                errorMessage = null
+                                scope.launch {
+                                    runCatching {
+                                        api.createRedactedSnapshot(
+                                            CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.TROPHY_CABINET)
+                                        )
+                                    }.onSuccess { created ->
+                                        newlyCreated = created
+                                        runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
+                                    }.onFailure {
+                                        errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+                                    }
+                                    busy = false
+                                }
+                            },
+                            enabled = !busy,
+                            modifier = Modifier.testTag("privacy-create-trophy-link")
+                        ) {
+                            Text(
+                                if (busy) strings.text(UiTextPrivacy.CREATING_LINK)
+                                else strings.text(UiTextPrivacy.CREATE_TROPHY_LINK)
+                            )
+                        }
+                    }
+                }
+            }
+
+            newlyCreated?.let { created ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                    modifier = Modifier.fillMaxWidth().testTag("privacy-created-link-card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = strings.text(UiTextPrivacy.NEW_LINK_READY),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = created.sharePath,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("privacy-created-link-path")
+                        )
+                        Text(
+                            text = strings.text(UiTextPrivacy.NEW_LINK_HINT),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = strings.text(UiTextPrivacy.ACTIVE_LINKS_TITLE),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            if (current.activeSnapshots.isEmpty()) {
+                Text(
+                    text = strings.text(UiTextPrivacy.NO_ACTIVE_LINKS),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("privacy-no-active-links")
+                )
+            } else {
+                current.activeSnapshots.forEach { snapshot ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().testTag("privacy-snapshot-${snapshot.id}"),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = snapshot.title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = "${scopeLabel(snapshot.scope)} · ${snapshot.tokenPrefix}…",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        TextButton(
+                            onClick = {
+                                if (busy) return@TextButton
+                                busy = true
+                                errorMessage = null
+                                scope.launch {
+                                    runCatching { api.revokeRedactedSnapshot(snapshot.id) }
+                                        .onSuccess {
+                                            if (newlyCreated?.snapshot?.id == snapshot.id) {
+                                                newlyCreated = null
+                                            }
+                                            runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
+                                        }
+                                        .onFailure {
+                                            errorMessage = strings.text(UiTextPrivacy.REVOKE_FAILED)
+                                        }
+                                    busy = false
+                                }
+                            },
+                            enabled = !busy,
+                            modifier = Modifier.testTag("privacy-revoke-${snapshot.id}")
+                        ) {
+                            Text(strings.text(UiTextPrivacy.REVOKE_ACTION))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrivacyScopeRow(
+    setting: PrivacyScopeSettingDto,
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit
+) {
+    val strings = LocalUiStrings.current
+    val isShareEnabled = setting.visibility == PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT
+    Row(
+        modifier = Modifier.fillMaxWidth().testTag("privacy-scope-${setting.scope.name.lowercase()}"),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = scopeLabel(setting.scope),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = when {
+                    !setting.shareLinkEligible -> strings.text(UiTextPrivacy.LOCKED_ONLY_ME)
+                    isShareEnabled -> strings.text(UiTextPrivacy.VISIBILITY_SHARE_LINK)
+                    else -> strings.text(UiTextPrivacy.VISIBILITY_ONLY_ME)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (setting.shareLinkEligible) {
+            Switch(
+                checked = isShareEnabled,
+                onCheckedChange = onToggle,
+                enabled = enabled,
+                modifier = Modifier.testTag("privacy-switch-${setting.scope.name.lowercase()}")
+            )
+        }
+    }
+}
+
+@Composable
+private fun scopeLabel(scope: PrivacyScopeDto): String {
+    val strings = LocalUiStrings.current
+    return when (scope) {
+        PrivacyScopeDto.WRAPPED_SUMMARY -> strings.text(UiTextPrivacy.SCOPE_WRAPPED)
+        PrivacyScopeDto.TROPHY_CABINET -> strings.text(UiTextPrivacy.SCOPE_TROPHY)
+        PrivacyScopeDto.PROFILE_SUMMARY -> strings.text(UiTextPrivacy.SCOPE_PROFILE)
+        PrivacyScopeDto.FLIGHTS_AND_ROUTES -> strings.text(UiTextPrivacy.SCOPE_FLIGHTS)
+        PrivacyScopeDto.TRIPS_AND_TRACKS -> strings.text(UiTextPrivacy.SCOPE_TRIPS)
+    }
+}

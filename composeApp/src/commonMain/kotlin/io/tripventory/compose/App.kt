@@ -673,6 +673,10 @@ fun App(
                                 }
                             )
                             HorizontalDivider()
+                            io.tripventory.compose.settings.PrivacySettingsSection(
+                                api = activeTravelDataApi
+                            )
+                            HorizontalDivider()
                             io.tripventory.compose.settings.AccountDataSection(
                                 api = activeTravelDataApi,
                                 onAccountErased = {
