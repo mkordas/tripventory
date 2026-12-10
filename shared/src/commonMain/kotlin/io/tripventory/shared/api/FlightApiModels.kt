@@ -900,3 +900,23 @@ data class AircraftTypeDto(val icao: String, val label: String, val produced: In
 /** One deleted activity still inside its 30-day Trash window (TV-217); both instants are ISO-8601 UTC. */
 @Serializable
 data class TrashedActivityDto(val activityId: String, val activityType: String, val deletedAt: String, val purgeAfter: String)
+
+/** One Discovery Inbox prompt (TV-256, Tier C): a dismissible question the app never answers on its own. */
+@Serializable
+data class DiscoveryPromptDto(
+    val key: String,
+    val kind: String,
+    val flightId: String,
+    val nextFlightId: String? = null,
+    val sightId: String? = null,
+    val args: List<String> = emptyList()
+)
+
+@Serializable
+data class DiscoveryPromptsResponseDto(
+    val prompts: List<DiscoveryPromptDto> = emptyList(),
+    val dismissedCount: Int = 0
+)
+
+@Serializable
+data class DismissDiscoveryPromptRequestDto(val key: String)

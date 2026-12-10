@@ -482,6 +482,18 @@ fun FlightQualityInboxDialog(
                         errorMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                     }
 
+                    if (statusFilter == FlightQualityIssueStatus.OPEN.name && ruleFilter == null) {
+                        DiscoveryPromptsSection(
+                            api = api,
+                            refreshKey = refreshKey,
+                            strings = strings,
+                            onOpenFlight = onOpenFlight,
+                            onFlightChanged = onFlightChanged,
+                            onMessage = { notice = it },
+                            onError = { errorMessage = it }
+                        )
+                    }
+
                     AnimatedContent(
                         targetState = data.issues.isEmpty(),
                         transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },

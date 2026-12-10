@@ -1,0 +1,157 @@
+package io.tripventory.shared.domain.intelligence
+
+import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.shared.domain.RarityTier
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class DiscoveryPromptDetectorTest {
+    private val hour = 3_600_000L
+    private val day = 86_400_000L
+    private val waw = DiscoveryAirport("waw", "WAW", GeoCoordinate(52.17, 20.97))
+    private val dxb = DiscoveryAirport("dxb", "DXB", GeoCoordinate(25.25, 55.36))
+    private val bkk = DiscoveryAirport("bkk", "BKK", GeoCoordinate(13.69, 100.75))
+    private val cdg = DiscoveryAirport("cdg", "CDG", GeoCoordinate(49.01, 2.55))
+    private val ory = DiscoveryAirport("ory", "ORY", GeoCoordinate(48.72, 2.38))
+    private val lis = DiscoveryAirport("lis", "LIS", GeoCoordinate(38.77, -9.13))
+    private val opo = DiscoveryAirport("opo", "OPO", GeoCoordinate(41.24, -8.68))
+
+    private fun timed(id: String, from: DiscoveryAirport, to: DiscoveryAirport, depart: Long, arrive: Long, decided: Boolean = false) =
+        DiscoveryFlight(id, from, to, depart.floorDiv(day), arrive.floorDiv(day), depart, arrive, decided)
+
+    private fun dateOnly(id: String, from: DiscoveryAirport, to: DiscoveryAirport, departDay: Long, arriveDay: Long) =
+        DiscoveryFlight(id, from, to, departDay, arriveDay)
+
+    private fun detect(vararg flights: DiscoveryFlight, sights: List<DiscoverySight> = emptyList()) =
+        DiscoveryPromptDetector.detect(flights.toList()) { sights }
+
+    @Test
+    fun borderlineLayoverBetweenSixAndTwelveHoursIsAsked() {
+        val a = timed("a", waw, dxb, 0, 6 * hour)
+        val b = timed("b", dxb, bkk, 6 * hour + 8 * hour, 6 * hour + 14 * hour)
+        val prompts = detect(a, b)
+        assertEquals(listOf(DiscoveryPromptKind.BORDERLINE_LAYOVER), prompts.map { it.kind })
+        assertEquals(listOf("DXB", "480"), prompts.single().args)
+        assertEquals("a", prompts.single().flightId)
+        assertEquals("b", prompts.single().nextFlightId)
+    }
+
+    @Test
+    fun layoverOutsideTheBorderlineWindowIsNotAsked() {
+        val shortStay = detect(timed("a", waw, dxb, 0, 6 * hour), timed("b", dxb, bkk, 6 * hour + 5 * hour, 20 * hour))
+        val longStay = detect(timed("a", waw, dxb, 0, 6 * hour), timed("b", dxb, bkk, 6 * hour + 12 * hour, 30 * hour))
+        assertTrue(shortStay.isEmpty())
+        assertTrue(longStay.isEmpty())
+    }
+
+    @Test
+    fun exactlyAtThresholdIsBorderlineAndExactlyTwelveHoursIsNot() {
+        assertEquals(1, detect(timed("a", waw, dxb, 0, hour), timed("b", dxb, bkk, 7 * hour, 12 * hour)).size)
+        assertTrue(detect(timed("a", waw, dxb, 0, hour), timed("b", dxb, bkk, 13 * hour, 20 * hour)).isEmpty())
+    }
+
+    @Test
+    fun customThresholdMovesTheWindow() {
+        val a = timed("a", waw, dxb, 0, hour)
+        val b = timed("b", dxb, bkk, 4 * hour, 9 * hour)
+        assertTrue(DiscoveryPromptDetector.detect(listOf(a, b), 360).isEmpty())
+        assertEquals(1, DiscoveryPromptDetector.detect(listOf(a, b), 120).size)
+    }
+
+    @Test
+    fun alreadyDecidedLayoverIsNotAskedAgain() {
+        val a = timed("a", waw, dxb, 0, 6 * hour, decided = true)
+        val b = timed("b", dxb, bkk, 14 * hour, 20 * hour)
+        assertTrue(detect(a, b).isEmpty())
+    }
+
+    @Test
+    fun sameDayDateOnlyConnectionIsAskedWithoutInventingATime() {
+        val prompts = detect(dateOnly("a", waw, dxb, 100, 100), dateOnly("b", dxb, bkk, 100, 101))
+        assertEquals(listOf(DiscoveryPromptKind.DATE_ONLY_LAYOVER), prompts.map { it.kind })
+        assertEquals(listOf("DXB", "1970-04-11"), prompts.single().args)
+    }
+
+    @Test
+    fun dateOnlyConnectionOnADifferentDayIsNotAsked() {
+        assertTrue(detect(dateOnly("a", waw, dxb, 100, 100), dateOnly("b", dxb, bkk, 101, 101)).isEmpty())
+    }
+
+    @Test
+    fun dateOnlyFlightMixedWithTimedFlightUsesTheCalendarDay() {
+        val prompts = detect(timed("a", waw, dxb, 0, 6 * hour), dateOnly("b", dxb, bkk, 0, 1))
+        assertEquals(listOf(DiscoveryPromptKind.DATE_ONLY_LAYOVER), prompts.map { it.kind })
+    }
+
+    @Test
+    fun openJawBetweenNearbyAirportsIsAsked() {
+        val prompts = detect(timed("a", waw, lis, 0, 4 * hour), timed("b", opo, waw, 3 * day, 3 * day + 4 * hour))
+        assertEquals(listOf(DiscoveryPromptKind.OPEN_JAW_GAP), prompts.map { it.kind })
+        assertEquals("LIS", prompts.single().args[0])
+        assertEquals("OPO", prompts.single().args[1])
+        assertEquals("277", prompts.single().args[2])
+    }
+
+    @Test
+    fun openJawBetweenFarAirportsOrAfterAHugeGapIsNotAnOverlandQuestion() {
+        assertTrue(detect(timed("a", waw, dxb, 0, 6 * hour), timed("b", bkk, waw, 2 * day, 2 * day + hour)).isEmpty())
+        assertTrue(detect(timed("a", waw, cdg, 0, 3 * hour), timed("b", ory, waw, 60 * day, 60 * day + hour)).isEmpty())
+    }
+
+    @Test
+    fun openJawNeedsKnownCoordinates() {
+        val unknown = DiscoveryAirport("zzz", "ZZZ", null)
+        assertTrue(detect(timed("a", waw, cdg, 0, 3 * hour), timed("b", unknown, waw, day, day + hour)).isEmpty())
+    }
+
+    private fun sight(id: String, tier: RarityTier?, unesco: Boolean, lat: Double, lon: Double, visited: Boolean = false) =
+        DiscoverySight(id, "Sight $id", GeoCoordinate(lat, lon), tier, unesco, visited)
+
+    @Test
+    fun rareOrUnescoSightsNearAMultiDayStayAreSuggestedWithinEightyKilometres() {
+        val stay = arrayOf(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, 3 * day, 3 * day + 4 * hour))
+        val sights = listOf(
+            sight("sintra", RarityTier.COMMON, true, 38.80, -9.38),
+            sight("epic", RarityTier.EPIC, false, 38.70, -9.20),
+            sight("common", RarityTier.COMMON, false, 38.75, -9.15),
+            sight("far", RarityTier.MYTHIC, true, 41.15, -8.61),
+            sight("seen", RarityTier.MYTHIC, true, 38.69, -9.21, visited = true)
+        )
+        val prompts = detect(*stay, sights = sights)
+        assertEquals(listOf("epic", "sintra"), prompts.mapNotNull { it.sightId })
+        assertTrue(prompts.all { it.kind == DiscoveryPromptKind.NEARBY_WONDER })
+        assertEquals("3", prompts.first().args[3])
+    }
+
+    @Test
+    fun shortStaysDoNotSuggestWonders() {
+        val sights = listOf(sight("epic", RarityTier.EPIC, false, 38.70, -9.20))
+        assertTrue(detect(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, day + 4 * hour, day + 8 * hour), sights = sights).isEmpty())
+    }
+
+    @Test
+    fun wondersPerStayAreCappedByRarityThenDistance() {
+        val sights = (1..5).map { sight("s$it", RarityTier.RARE, false, 38.77 + it * 0.01, -9.13) } +
+            sight("top", RarityTier.MYTHIC, false, 38.90, -9.13)
+        val prompts = detect(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, 3 * day, 3 * day + 4 * hour), sights = sights)
+        assertEquals(listOf("top", "s1", "s2"), prompts.mapNotNull { it.sightId })
+    }
+
+    @Test
+    fun detectionIsDeterministicRegardlessOfInputOrder() {
+        val a = timed("a", waw, dxb, 0, 6 * hour)
+        val b = timed("b", dxb, bkk, 14 * hour, 20 * hour)
+        assertEquals(detect(a, b), detect(b, a))
+        assertEquals("BORDERLINE_LAYOVER|a|b", detect(b, a).single().key)
+    }
+
+    @Test
+    fun sameDayDateOnlyFlightsAreChainedByAirportNotById() {
+        val out = dateOnly("z-out", waw, dxb, 100, 100)
+        val back = dateOnly("a-back", dxb, bkk, 100, 101)
+        val prompts = detect(back, out)
+        assertEquals(listOf("DATE_ONLY_LAYOVER|z-out|a-back"), prompts.map { it.key })
+        assertEquals(listOf("DXB", "1970-04-11"), prompts.single().args)
+    }
+}

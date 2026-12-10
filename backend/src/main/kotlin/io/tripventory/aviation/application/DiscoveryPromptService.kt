@@ -1,0 +1,160 @@
+package io.tripventory.aviation.application
+
+import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.shared.domain.PlaceRarity
+import io.tripventory.shared.domain.PlaceRarityInputs
+import io.tripventory.shared.domain.intelligence.DiscoveryAirport
+import io.tripventory.shared.domain.intelligence.DiscoveryFlight
+import io.tripventory.shared.domain.intelligence.DiscoveryPrompt
+import io.tripventory.shared.domain.intelligence.DiscoveryPromptDetector
+import io.tripventory.shared.domain.intelligence.DiscoverySight
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
+import java.util.UUID
+
+data class DiscoveryPromptsView(val prompts: List<DiscoveryPrompt>, val dismissedCount: Int)
+
+/**
+ * TV-256: Discovery Inbox (Epistemic Tier C). Prompts are derived at read time from the user's completed flights
+ * and the sight catalogue; nothing here writes to flights, stays or visits. The only stored state is a dismissal.
+ */
+@Service
+class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
+
+    @Transactional(readOnly = true)
+    fun prompts(userId: UUID, language: LanguagePreferences): DiscoveryPromptsView {
+        val flights = loadFlights(userId)
+        if (flights.size < 2) return DiscoveryPromptsView(emptyList(), 0)
+        val threshold = jdbc.query(
+            "SELECT transit_threshold_minutes FROM user_country_counting_options WHERE user_id = ?",
+            { rs, _ -> rs.getInt(1) },
+            userId
+        ).firstOrNull() ?: DiscoveryPromptDetector.DEFAULT_TRANSIT_THRESHOLD_MINUTES
+        val sightCache = HashMap<String, List<DiscoverySight>>()
+        val detected = DiscoveryPromptDetector.detect(flights, threshold) { airport ->
+            sightCache.getOrPut(airport.id) { sightsNear(userId, airport, language) }
+        }
+        val dismissed = jdbc.queryForList(
+            "SELECT prompt_key FROM discovery_prompt_dismissal WHERE user_id = ?", String::class.java, userId
+        ).toSet()
+        val open = detected.filter { it.key !in dismissed }
+        return DiscoveryPromptsView(open, detected.size - open.size)
+    }
+
+    @Transactional
+    fun dismiss(userId: UUID, key: String) {
+        jdbc.update(
+            """INSERT INTO discovery_prompt_dismissal(user_id, prompt_key) VALUES (?, ?)
+               ON CONFLICT (user_id, prompt_key) DO NOTHING""".trimIndent(),
+            userId, key
+        )
+    }
+
+    private fun loadFlights(userId: UUID): List<DiscoveryFlight> = jdbc.query(
+        """SELECT a.id,
+                  f.time_precision,
+                  o.geo_entity_id AS origin_id, o.current_iata_code AS origin_iata, o.latitude AS origin_lat, o.longitude AS origin_lon,
+                  d.geo_entity_id AS dest_id, d.current_iata_code AS dest_iata, d.latitude AS dest_lat, d.longitude AS dest_lon,
+                  COALESCE(f.actual_departure_at, f.scheduled_departure_at) AS departure_at,
+                  COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) AS arrival_at,
+                  COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) AS departure_day,
+                  COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS arrival_day,
+                  EXISTS (SELECT 1 FROM flight_country_stay_override s WHERE s.activity_id = a.id AND s.user_id = a.user_id) AS stay_decided
+             FROM activity a
+             JOIN flight_activity f ON f.activity_id = a.id
+             JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
+             JOIN airport_detail d ON d.geo_entity_id = COALESCE(CASE WHEN f.flight_status = 'DIVERTED' THEN f.actual_destination_airport_id END, f.destination_airport_id)
+            WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+              AND f.flight_status IN ('COMPLETED', 'DIVERTED')""".trimIndent(),
+        { rs, _ ->
+            val dateOnly = rs.getString("time_precision") == "DATE_ONLY"
+            DiscoveryFlight(
+                flightId = rs.getObject("id", UUID::class.java).toString(),
+                origin = airport(rs, "origin"),
+                destination = airport(rs, "dest"),
+                departureDay = rs.getObject("departure_day", LocalDate::class.java).toEpochDay(),
+                arrivalDay = rs.getObject("arrival_day", LocalDate::class.java).toEpochDay(),
+                departureAtMillis = if (dateOnly) null else rs.getTimestamp("departure_at")?.toInstant()?.toEpochMilli(),
+                arrivalAtMillis = if (dateOnly) null else rs.getTimestamp("arrival_at")?.toInstant()?.toEpochMilli(),
+                stayDecided = rs.getBoolean("stay_decided")
+            )
+        },
+        userId
+    )
+
+    private fun airport(rs: java.sql.ResultSet, prefix: String): DiscoveryAirport {
+        val lat = rs.getObject("${prefix}_lat")?.let { (it as Number).toDouble() }
+        val lon = rs.getObject("${prefix}_lon")?.let { (it as Number).toDouble() }
+        return DiscoveryAirport(
+            id = rs.getObject("${prefix}_id", UUID::class.java).toString(),
+            iata = rs.getString("${prefix}_iata")?.trim()?.takeIf(String::isNotEmpty),
+            coordinates = if (lat != null && lon != null) GeoCoordinate(lat, lon) else null
+        )
+    }
+
+    /** Catalogue attractions within the prompt radius of [airport]: an indexed bounding-box scan, never the whole catalogue. */
+    private fun sightsNear(userId: UUID, airport: DiscoveryAirport, language: LanguagePreferences): List<DiscoverySight> {
+        val at = airport.coordinates ?: return emptyList()
+        val radiusMeters = DiscoveryPromptDetector.WONDER_RADIUS_KM * 1000.0
+        return jdbc.query(
+            """WITH origin AS (SELECT ST_SetSRID(ST_MakePoint(?, ?), 4326) AS pt)
+               SELECT ge.id,
+                      COALESCE(
+                          (SELECT n.name FROM geo_entity_name n
+                            WHERE n.geo_entity_id = ge.id AND lower(n.language_tag) IN (?, ?, 'en')
+                            ORDER BY CASE WHEN lower(n.language_tag) = ? THEN 0 WHEN lower(n.language_tag) = ? THEN 1 ELSE 2 END,
+                                     n.is_preferred_name DESC
+                            LIMIT 1),
+                          ge.canonical_name
+                      ) AS name,
+                      ST_Y(near.point) AS latitude, ST_X(near.point) AS longitude,
+                      pd.unesco_ref, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km,
+                      pd.elevation_meters, pd.is_roadless_island,
+                      EXISTS (
+                          SELECT 1 FROM visit_episode v
+                            LEFT JOIN activity va ON va.id = v.activity_id AND va.user_id = v.user_id
+                           WHERE v.user_id = ? AND v.geo_entity_id = ge.id
+                             AND (v.activity_id IS NULL OR (va.deleted_at IS NULL AND va.status <> 'SOFT_DELETED'))
+                      ) AS visited
+                 FROM geo_entity ge
+                 JOIN place_detail pd ON pd.geo_entity_id = ge.id
+                 CROSS JOIN origin
+                 CROSS JOIN LATERAL (
+                     SELECT ST_PointOnSurface(g.geom) AS point
+                       FROM geo_entity_geometry g
+                      WHERE g.geo_entity_id = ge.id
+                        AND g.geometry_role IN ('PRIMARY', 'COMPONENT_POINT')
+                        AND g.geom && ST_Expand(origin.pt, 3)
+                        AND ST_DWithin(g.geom::geography, origin.pt::geography, ?)
+                      ORDER BY ST_Distance(g.geom::geography, origin.pt::geography)
+                      LIMIT 1
+                 ) near
+                WHERE ge.entity_type = 'ATTRACTION' AND ge.lifecycle_status = 'ACTIVE'""".trimIndent(),
+            { rs, _ ->
+                val rarity = PlaceRarity.of(
+                    PlaceRarityInputs(
+                        annualVisitors = rs.getObject("annual_visitors")?.let { (it as Number).toLong() },
+                        visitorsSource = rs.getString("visitors_source"),
+                        nearestHubKm = rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() },
+                        elevationMeters = rs.getObject("elevation_meters")?.let { (it as Number).toInt() },
+                        isRoadlessIsland = rs.getBoolean("is_roadless_island")
+                    )
+                )
+                DiscoverySight(
+                    id = rs.getObject("id", UUID::class.java).toString(),
+                    name = rs.getString("name"),
+                    coordinates = GeoCoordinate(rs.getDouble("latitude"), rs.getDouble("longitude")),
+                    tier = rarity.tier,
+                    unesco = rs.getString("unesco_ref") != null,
+                    alreadyVisited = rs.getBoolean("visited")
+                )
+            },
+            at.longitude, at.latitude,
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+            userId, radiusMeters
+        )
+    }
+}

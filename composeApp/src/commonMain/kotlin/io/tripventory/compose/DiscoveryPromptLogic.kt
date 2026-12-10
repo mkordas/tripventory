@@ -1,0 +1,33 @@
+package io.tripventory.compose
+
+import io.tripventory.shared.api.DiscoveryPromptDto
+import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
+
+/** Presentation rules for Discovery Inbox prompts (TV-256, Tier C: questions, never facts). */
+object DiscoveryPromptLogic {
+    fun kindOf(prompt: DiscoveryPromptDto): DiscoveryPromptKind? = DiscoveryPromptKind.entries.firstOrNull { it.name == prompt.kind }
+
+    /** Only connection prompts can be answered in place, through the existing stay override. */
+    fun canAnswerStay(prompt: DiscoveryPromptDto): Boolean =
+        kindOf(prompt) == DiscoveryPromptKind.BORDERLINE_LAYOVER || kindOf(prompt) == DiscoveryPromptKind.DATE_ONLY_LAYOVER
+
+    /** "7 h 20 min" style, language neutral. */
+    fun duration(minutes: Int): String {
+        val hours = minutes / 60
+        val rest = minutes % 60
+        return if (rest == 0) "$hours h" else "$hours h $rest min"
+    }
+
+    fun message(strings: UiStrings, prompt: DiscoveryPromptDto): String {
+        val args = prompt.args
+        fun arg(i: Int) = args.getOrElse(i) { "?" }
+        return when (kindOf(prompt)) {
+            DiscoveryPromptKind.BORDERLINE_LAYOVER ->
+                strings.text(UiTextDiscovery.BORDERLINE_LAYOVER, arg(0), duration(arg(1).toIntOrNull() ?: 0))
+            DiscoveryPromptKind.DATE_ONLY_LAYOVER -> strings.text(UiTextDiscovery.DATE_ONLY_LAYOVER, arg(0), arg(1))
+            DiscoveryPromptKind.OPEN_JAW_GAP -> strings.text(UiTextDiscovery.OPEN_JAW_GAP, arg(0), arg(1), arg(2))
+            DiscoveryPromptKind.NEARBY_WONDER -> strings.text(UiTextDiscovery.NEARBY_WONDER, arg(0), arg(1), arg(2), arg(3))
+            null -> ""
+        }
+    }
+}
