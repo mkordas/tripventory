@@ -40,7 +40,7 @@ CAPITALIZATION_PATTERNS = {
     "pt": re.compile(r"\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|Vale Inferior|Igrejas Rupestres)\b"),
 }
 # The unchanged proper name is valid in both German and French.
-UNCHANGED_TITLE_EXEMPTIONS = {"de": {"916"}, "fr": {"916"}}
+UNCHANGED_TITLE_EXEMPTIONS = {"pl": {"488"}, "de": {"488", "916"}, "fr": {"916"}}
 
 
 def read_properties(path):
