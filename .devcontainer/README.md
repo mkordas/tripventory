@@ -1,7 +1,29 @@
 # Tripventory development container
 
-Open the repository in VS Code and run **Dev Containers: Reopen in Container**. The first start builds the JDK 21 image and downloads the Gradle wrapper and project configuration; later starts reuse the named `gradle-cache` volume.
+From the repository root, start the development and PostGIS services:
 
-The existing Compose PostGIS service starts alongside the development container and is available as `postgres:5432` from the container. VS Code forwards ports `8080`, `8081` and `5432` to the host.
+```sh
+docker compose -f compose.yaml -f .devcontainer/compose.yaml -f .devcontainer/compose.cli.yaml up --build -d
+```
+
+The checkout is mounted at `/workspaces/tripventory`, Gradle downloads are kept in the named `gradle-cache` volume, and ports 8080 (web), 8081 (API) and 5432 (PostGIS) are available on the host.
+
+Open a shell in the development container:
+
+```sh
+docker compose -f compose.yaml -f .devcontainer/compose.yaml -f .devcontainer/compose.cli.yaml exec dev bash
+```
+
+Run Gradle tasks from that shell or directly with `docker compose exec`. For example:
+
+```sh
+./gradlew --no-daemon help
+```
 
 The container supports the JVM backend and shared Kotlin/Compose development. Android emulator workflows and iOS builds still need their platform toolchains on the host.
+
+Stop the services with:
+
+```sh
+docker compose -f compose.yaml -f .devcontainer/compose.yaml -f .devcontainer/compose.cli.yaml down
+```
