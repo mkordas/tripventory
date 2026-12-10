@@ -13,25 +13,25 @@ The audit compares all **8,911 locale/property cells** (1,273 UNESCO properties 
 
 The previous audit was too permissive. It primarily checked key coverage and a narrow set of English connector words. It did not adequately detect descriptive English place names, mixed-language compounds, sentence-case problems, lowercase initial letters, or invisible soft-hyphen corruption. The current pass expanded those checks and synchronized the property files, generator, Kotlin regression tests, audit script, and full TSV matrix.
 
-- Corrected **148 locale/property values** across Polish, German, Spanish, French, Italian, and Portuguese.
-- Removed remaining descriptive English names or English tails found in the reviewed set, including `Chaco Culture`, `Chongoni Rock-Art Area`, `Upper Svaneti`, `Central Sikhote-Alin`, `Cocos Island`, `Rock Islands`, `Niah Caves`, `Kenozero Lake`, and the erroneous `World Heritage Site` suffix.
+- Corrected **166 locale/property values** across Polish, German, Spanish, French, Italian, and Portuguese.
+- Removed remaining descriptive English names or English tails found in the reviewed set, including `Chaco Culture`, `Chongoni Rock-Art Area`, `Upper Svaneti`, `Central Sikhote-Alin`, `Cocos Island`, `Rock Islands`, `Niah Caves`, `Kenozero Lake`, `Aldabra Atoll`, `East Rennell`, `Wadden Sea`, `Saloum Delta`, `China Danxia`, `Uvs Nuur Basin`, `Chief Roi Mata’s Domain`, `Joggins Fossil Cliffs`, `Sangha Trinational`, and the erroneous `World Heritage Site` suffix.
 - Repaired seven Spanish labels containing invisible soft hyphens or corrupted accented characters.
-- Corrected remaining lowercase-initial titles and Portuguese sentence-case constructions. Added regression checks for lowercase initials, with one documented German exception for the Arabic name `at-Turaif`.
+- Corrected remaining lowercase-initial titles and Portuguese sentence-case constructions. Added regression checks for lowercase initials, with one documented German exception for the Arabic name `at-Turaif`. Added native-language geographic forms including `Morze Wattowe`, matching the Polish UNESCO Committee’s local title.
 - Updated the generator so curated corrections survive regeneration. The generator now rejects legacy/source labels with known encoding-corruption signatures instead of reintroducing them.
-- Current unique generator override counts: `pl:651,de:271,es:41,fr:19,it:5,pt:519`.
+- Current unique generator override counts: `pl:658,de:278,es:41,fr:19,it:5,pt:523`.
 
-Examples of corrected titles include Polish *Forty i zamki w regionach Wolty, Wielkiej Akry, Centralnym i Zachodnim*, *Kutb Minar i jego zabytki w Delhi*, and *Urwisko wykorzystywane do polowań na bizony Head-Smashed-In*; German *Pyrenäen – Mont Perdu*, *Kulturlandschaft von Aranjuez*, and *Bisonjagd-Abbruchkante Head-Smashed-In*; Spanish *Línea de ferrocarril de Semmering* and *Palacios imperiales de las dinastías Ming y Qing en Beijing y Shenyang*; Portuguese *Patrimônio arqueológico do complexo de cavernas do parque nacional de Niah* and *Área central de Sikhote-Alin*.
+Examples of corrected titles include Polish *Morze Wattowe*, *Atol Aldabra*, *Delta Saloum*, *Danxia w Chinach*, and *Kotlina Uvs Nuur*; German *Aldabra-Atoll*, *Ost-Rennell*, *Fossilklippen von Joggins*, and *Uvs-Nuur-Becken*; Spanish *Línea de ferrocarril de Semmering* and *Palacios imperiales de las dinastías Ming y Qing en Beijing y Shenyang*; Portuguese *Atol de Aldabra*, *Domínio do chefe Roi Mata*, and *Bacia de Uvs Nuur*.
 
 ## Current heuristic results
 
 | Locale | Keys | Same as English | Descriptive English candidates | English fragment candidates | Capitalization candidates | Encoding corruption candidates | Lowercase initial candidates |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| pl | 1,273 | 96 | 0 | 0 | 0 | 0 | 0 |
-| de | 1,273 | 95 | 0 | 0 | 0 | 0 | 0 |
+| pl | 1,273 | 89 | 0 | 0 | 0 | 0 | 0 |
+| de | 1,273 | 88 | 0 | 0 | 0 | 0 | 0 |
 | es | 1,273 | 57 | 0 | 0 | 0 | 0 | 0 |
 | fr | 1,273 | 61 | 0 | 0 | 0 | 0 | 0 |
 | it | 1,273 | 53 | 0 | 0 | 0 | 0 | 0 |
-| pt | 1,273 | 100 | 0 | 0 | 0 | 0 | 0 |
+| pt | 1,273 | 96 | 0 | 0 | 0 | 0 | 0 |
 
 **Important distinction:** “Same as English” is a review signal, not automatically a defect. The remaining identical entries include established place names, indigenous names, and official names that are commonly retained in their original form. The matrix leaves these visible as `unchanged-name-review`; it does **not** certify every one as a correct local-language form. Specifically retained unchanged names include *Tower of London* in Polish and German, *Great Barrier Reef* in German, and *Robben Island* in German and French. The numbers above report the current lexical/style heuristics, not native-speaker certification of every title.
 
