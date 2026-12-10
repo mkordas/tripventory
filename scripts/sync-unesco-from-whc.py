@@ -2258,6 +2258,51 @@ REVIEWED_TITLE_OVERRIDES.setdefault("it", {}).update({
     "1766": "Architettura modernista di Tashkent: modernità e tradizione in Asia centrale",
 })
 
+REVIEWED_TITLE_OVERRIDES.setdefault("pl", {}).update({
+    "434": "Stanowiska archeologiczne Bat, Al-Chutm i Al-Ajn",
+    "689": "As-Salt – miejsce tolerancji i miejskiej gościnności",
+    "867": "Parowa stacja pomp D.F. Wouda (Woudagemaal)",
+    "880": "Pałac Letni – cesarski ogród w Pekinie",
+    "922": "Studnia schodkowa królowej Rani ki vav w Patanie, Gudźarat",
+    "1145": "Petroglify krajobrazu archeologicznego Tanbały",
+    "1446": "Miejsce chrztu „Betania za Jordanem” (Al-Maghtas)",
+    "1475": "Masyw Ennedi: krajobraz przyrodniczy i kulturowy",
+    "1563": "Oaza Al-Ahsa – rozwijający się krajobraz kulturowy",
+})
+REVIEWED_TITLE_OVERRIDES.setdefault("de", {}).update({
+    "703": "Sommerresidenz und umliegende Tempel von Chengde",
+    "867": "Dampfpumpwerk D.F. Wouda (Woudagemaal)",
+    "886": "Staatlicher historischer und kultureller Park „Antikes Merw“",
+    "1145": "Felszeichnungen der archäologischen Landschaft von Tamgaly",
+    "1246": "Silbermine Iwami Ginzan und ihre Kulturlandschaft",
+    "1446": "Taufstätte „Bethanien jenseits des Jordan“ (Al-Maghtas)",
+    "1642": "Kŭmgangsan – Diamantberg vom Meer aus",
+    "1711": "Moidams – Grabhügelsystem der Ahom-Dynastie",
+    "1730": "Bestattungstradition im prähistorischen Sardinien – die Domus de Janas",
+})
+REVIEWED_TITLE_OVERRIDES.setdefault("es", {}).update({
+    "1213": "Santuarios del panda gigante de Sichuan: Wolong, monte Siguniang y montañas Jiajin",
+    "1541": "Kulangsu, asentamiento internacional histórico",
+})
+REVIEWED_TITLE_OVERRIDES.setdefault("it", {}).update({
+    "689": "As-Salt – luogo di tolleranza e ospitalità urbana",
+    "884": "Tre castelli, muraglia difensiva e bastioni del borgo di Bellinzona",
+    "1563": "Oasi di Al-Ahsa, paesaggio culturale in evoluzione",
+    "1604": "Parco nazionale del Vatnajökull – natura dinamica di fuoco e ghiaccio",
+    "1638": "Deserto di Badain Jaran – torri di sabbia e laghi",
+    "1661": "Kaunas modernista: architettura dell’ottimismo, 1919-1939",
+})
+REVIEWED_TITLE_OVERRIDES.setdefault("pt", {}).update({
+    "880": "Palácio de Verão, jardim imperial em Pequim",
+    "922": "Rani ki vav (poço escalonado da rainha) em Patan, Gujarat",
+    "1145": "Petroglifos da paisagem arqueológica de Tamgaly",
+    "1446": "Local do batismo «Betânia além do Jordão» (Al-Maghtas)",
+    "1563": "Oásis de Al-Ahsa, paisagem cultural em evolução",
+    "1570": "Templo Kakatiya Rudreshwara (Ramappa), Telangana",
+    "1587": "Sítios de jarros megalíticos em Xiengkhuang – Planície dos Jarros",
+})
+
+
 def normalize_locale_capitalization(locale, value, site_id):
     """Apply generic case corrections, then authoritative reviewed record titles."""
     for old, new in LOCALE_CASE_REPLACEMENTS.get(locale, ()):
