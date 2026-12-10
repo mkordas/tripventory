@@ -1487,6 +1487,8 @@ LOCALE_OVERRIDES["pt"].update({
     "1591": "Getbol, planícies de maré coreanas",
 })
 
+LOCALE_OVERRIDES["de"].update({"1687": "Das antike Jericho / Tell es-Sultan"})
+
 GEOGRAPHIC_COUNTRY_OVERRIDES = {"148": ("PSE",)}
 
 
@@ -2203,7 +2205,7 @@ def main():
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
         "locale_quality_policy=reject half-translated legacy labels; preserve full official English when no reliable localized name exists",
-        "curated_locale_overrides=pl:625,de:255,es:10,fr:2,it:1,pt:479",
+        "curated_locale_overrides=pl:625,de:256,es:10,fr:2,it:1,pt:479",
         "locale_capitalization_overrides=es:58,pt:92",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
