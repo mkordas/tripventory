@@ -33,6 +33,10 @@ ALLOWED_CANDIDATE_STATUSES = {"SEMANTIC_REVIEW_REQUIRED", "OUTSIDE_TOLERANCE", "
 ALLOWED_CANDIDATE_POINT_ROLES = ALLOWED_ROLES | {"WEATHER_STATION", "LOWEST_POINT", "UNSPECIFIED", "NOT_PUBLISHED"}
 ALLOWED_ELEVATION_SEMANTICS = {"POINT_ELEVATION", "FEATURE_MINIMUM", "FEATURE_MAXIMUM", "FEATURE_RANGE", "FEATURE_MINIMUM_CANDIDATE", "UNREVIEWED"}
 
+ALLOWED_POINT_DECISION_STATUSES = {"EDITORIAL_SELECTION", "SOURCE_SELECTED"}
+ALLOWED_ELEVATION_SOURCE_STATUSES = {"SOURCE_MATCHED", "CANDIDATE"}
+ALLOWED_ELEVATION_RIGHTS_STATUSES = {"US_GOVERNMENT_PUBLIC_DOMAIN", "NOT_ASSESSED", "REQUIRES_PERMISSION"}
+
 
 def fail(errors: list[str], message: str) -> None:
     errors.append(message)
@@ -127,6 +131,67 @@ def load_catalogue(errors: list[str]) -> tuple[dict[str, dict[str, object]], dic
             fail(errors, f"Cannot read {path}: {exc}")
     return records, memberships, elevations
 
+
+
+def validate_point_decision(slug: str, decision: object, errors: list[str]) -> None:
+    """Validate the editorial point role separately from source-verification state."""
+    if not isinstance(decision, dict):
+        fail(errors, f"{slug}: pointDecision must be an object")
+        return
+    for field in ("status", "role", "label", "rationale", "decidedAt"):
+        if not isinstance(decision.get(field), str) or not decision[field].strip():
+            fail(errors, f"{slug}: pointDecision is missing non-empty {field}")
+    status = decision.get("status")
+    if isinstance(status, str) and status not in ALLOWED_POINT_DECISION_STATUSES:
+        fail(errors, f"{slug}: unsupported pointDecision.status {status!r}")
+    role = decision.get("role")
+    if isinstance(role, str) and (role not in ALLOWED_ROLES or role == "UNREVIEWED"):
+        fail(errors, f"{slug}: pointDecision.role must be a reviewed point role")
+    if not valid_iso_date(decision.get("decidedAt")):
+        fail(errors, f"{slug}: pointDecision.decidedAt must be YYYY-MM-DD")
+
+
+def validate_elevation_source(
+    slug: str,
+    source: object,
+    catalogue_elevation: object,
+    elevation_semantics: object,
+    errors: list[str],
+) -> None:
+    """Validate elevation evidence independently from horizontal coordinate evidence."""
+    if not isinstance(source, dict):
+        fail(errors, f"{slug}: elevationSource must be an object")
+        return
+    for field in ("status", "system", "featureId", "url", "retrievedAt", "valueMeters",
+                  "semantics", "attribution", "rightsStatus", "note"):
+        if source.get(field) is None or (isinstance(source.get(field), str) and not source[field].strip()):
+            fail(errors, f"{slug}: elevationSource is missing non-empty {field}")
+    status = source.get("status")
+    if not isinstance(status, str) or status not in ALLOWED_ELEVATION_SOURCE_STATUSES:
+        fail(errors, f"{slug}: unsupported elevationSource.status {status!r}")
+    system = source.get("system")
+    if isinstance(system, str) and not re.fullmatch(r"[A-Z][A-Z0-9_]{1,63}", system):
+        fail(errors, f"{slug}: elevationSource.system must be a stable uppercase identifier")
+    parsed = urlparse(str(source.get("url", "")))
+    if parsed.scheme != "https" or not parsed.netloc:
+        fail(errors, f"{slug}: elevationSource.url must be an absolute HTTPS URL")
+    if not valid_iso_date(source.get("retrievedAt")):
+        fail(errors, f"{slug}: elevationSource.retrievedAt must be YYYY-MM-DD")
+    try:
+        value = float(source.get("valueMeters"))
+        expected = float(catalogue_elevation)
+        if not math.isfinite(value) or abs(value - expected) > 0.01:
+            raise ValueError
+    except (TypeError, ValueError):
+        fail(errors, f"{slug}: elevationSource.valueMeters must match the catalogue elevation within 0.01 m")
+    semantics = source.get("semantics")
+    if not isinstance(semantics, str) or semantics not in ALLOWED_ELEVATION_SEMANTICS - {"UNREVIEWED", "FEATURE_MINIMUM_CANDIDATE"}:
+        fail(errors, f"{slug}: elevationSource.semantics must be a resolved elevation semantic")
+    if semantics != elevation_semantics:
+        fail(errors, f"{slug}: elevationSource.semantics must match elevationSemantics")
+    rights = source.get("rightsStatus")
+    if not isinstance(rights, str) or rights not in ALLOWED_ELEVATION_RIGHTS_STATUSES:
+        fail(errors, f"{slug}: elevationSource.rightsStatus is unsupported")
 
 
 def validate_candidate_sources(slug: str, candidates: object, target_crs: str, catalogue_coordinates: dict[str, object], errors: list[str]) -> None:
@@ -356,6 +421,13 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
         declared_memberships = entry.get("sets")
         if not isinstance(declared_memberships, list) or sorted(declared_memberships) != actual_memberships:
             fail(errors, f"{slug}: set membership snapshot does not match the TSV catalogue")
+
+        if "pointDecision" in entry:
+            validate_point_decision(slug, entry["pointDecision"], errors)
+        if "elevationSource" in entry:
+            validate_elevation_source(slug, entry["elevationSource"], elevations.get(slug), elevation_semantics, errors)
+        elif elevations.get(slug) is not None and elevation_semantics not in (None, "UNREVIEWED"):
+            fail(errors, f"{slug}: resolved elevationSemantics requires an elevationSource record")
 
         if "candidateSources" in entry:
             validate_candidate_sources(slug, entry["candidateSources"], str(sidecar.get("targetCrs", "")), catalogue[slug], errors)
