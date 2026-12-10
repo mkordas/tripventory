@@ -27,7 +27,7 @@ ENGLISH_FRAGMENTS = re.compile(
     r"world heritage site|forest research institute malaysia|greater accra|upper svaneti|"
     r"cocos island|rock islands|chongoni rock-art area|chaco culture|maritime greenwich|"
     r"south west new zealand|central sikhote-alin|niah caves|kenozero lake|mammoth cave|"
-    r"great barrier reef|head-smashed-in buffalo jump|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational)\b",
+    r"great barrier reef|head-smashed-in buffalo jump|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational|mount sanqingshan)\b",
     re.IGNORECASE,
 )
 ENCODING_CORRUPTION = re.compile(r"(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�|\u00ad)")
