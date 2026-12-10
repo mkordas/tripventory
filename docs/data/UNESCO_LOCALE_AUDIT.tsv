@@ -1375,7 +1375,7 @@ pl	154	Great Barrier Reef	Wielka Rafa Koralowa	localized-or-valid-local-form
 pl	155	Mount Nimba Strict Nature Reserve	Ścisły rezerwat przyrody Góry Nimba	localized-or-valid-local-form
 pl	156	Serengeti National Park	Park Narodowy Serengeti	localized-or-valid-local-form
 pl	157	SGang Gwaay	SGang Gwaay	unchanged-name-review
-pl	158	Head-Smashed-In Buffalo Jump	Head-Smashed-In Buffalo Jump	unchanged-descriptive-title-review
+pl	158	Head-Smashed-In Buffalo Jump	Urwisko wykorzystywane do polowań na bizony Head-Smashed-In	localized-or-valid-local-form
 pl	159	Darien National Park	Park Narodowy Darién	localized-or-valid-local-form
 pl	160	Palace and Park of Fontainebleau	Rezydencja królewska w Fontainebleau	localized-or-valid-local-form
 pl	162	Amiens Cathedral	Katedra w Amiens	localized-or-valid-local-form
@@ -1544,7 +1544,7 @@ pl	385	Old City of Sana'a	Stare Miasto Sana'a	localized-or-valid-local-form
 pl	387	St Kilda	St Kilda	unchanged-name-review
 pl	389	Studenica Monastery	Monaster Studenica	localized-or-valid-local-form
 pl	390	Škocjan Caves	Jaskinie Szkocjańskie	localized-or-valid-local-form
-pl	392	Temple of Apollo Epicurius at Bassae	świątynia Apollina Epikuriosa w Bassaj	lowercase-initial-review
+pl	392	Temple of Apollo Epicurius at Bassae	Świątynia Apollina Epikuriosa w Bassaj	localized-or-valid-local-form
 pl	393	Archaeological Site of Delphi	Stanowisko archeologiczne w Delfach	localized-or-valid-local-form
 pl	394	Venice and its Lagoon	Wenecja i jej laguna	localized-or-valid-local-form
 pl	395	Piazza del Duomo, Pisa	Piazza del Duomo w Pizie	localized-or-valid-local-form
@@ -1819,7 +1819,7 @@ pl	781	Historic Walled Town of Cuenca	Historyczne ufortyfikowane miasto Cuenca	l
 pl	782	La Lonja de la Seda de Valencia	La Lonja de la Seda de Valencia	unchanged-name-review
 pl	783	Luther Memorials in Eisleben and Wittenberg	Miejsca pamięci Lutra w Eisleben i Wittenberdze	localized-or-valid-local-form
 pl	784	Historic Centre of the City of Salzburg	Historyczne centrum Salzburga	localized-or-valid-local-form
-pl	785	Semmering Railway	linia kolejowa Semmering	lowercase-initial-review
+pl	785	Semmering Railway	Linia kolejowa Semmering	localized-or-valid-local-form
 pl	786	Palace and Gardens of Schönbrunn	Pałac i ogrody Schönbrunn	localized-or-valid-local-form
 pl	787	The Trulli of Alberobello	Trulli z Alberobello	localized-or-valid-local-form
 pl	788	Early Christian Monuments of Ravenna	Wczesnochrześcijańskie zabytki Rawenny	localized-or-valid-local-form
@@ -2648,7 +2648,7 @@ de	154	Great Barrier Reef	Great Barrier Reef	unchanged-established-proper-name
 de	155	Mount Nimba Strict Nature Reserve	Reservat Berg Nimba	localized-or-valid-local-form
 de	156	Serengeti National Park	Serengeti-Nationalpark	localized-or-valid-local-form
 de	157	SGang Gwaay	SGang Gwaay	unchanged-name-review
-de	158	Head-Smashed-In Buffalo Jump	Head-Smashed-In Buffalo Jump	unchanged-descriptive-title-review
+de	158	Head-Smashed-In Buffalo Jump	Bisonjagd-Abbruchkante Head-Smashed-In	localized-or-valid-local-form
 de	159	Darien National Park	Nationalpark Darién	localized-or-valid-local-form
 de	160	Palace and Park of Fontainebleau	Schloss Fontainebleau	localized-or-valid-local-form
 de	162	Amiens Cathedral	Kathedrale von Amiens	localized-or-valid-local-form
@@ -3862,7 +3862,7 @@ es	63	Virunga National Park	Parque nacional de Virunga	localized-or-valid-local-
 es	64	Tikal National Park	Parque nacional Tikal	localized-or-valid-local-form
 es	65	Antigua Guatemala	Ciudad de Antigua	localized-or-valid-local-form
 es	71	Dinosaur Provincial Park	Parque Provincial de los Dinosaurios	localized-or-valid-local-form
-es	72	Kluane / Wrangell-St. Elias / Glacier Bay / Tatshenshini-Alsek	Kluane / Wrangell-St. Elias / Bahí­a de los Glaciares / Tatshenshini-Alsek	encoding-corruption-review
+es	72	Kluane / Wrangell-St. Elias / Glacier Bay / Tatshenshini-Alsek	Kluane / Wrangell-St. Elias / Bahía de los Glaciares / Tatshenshini-Alsek	localized-or-valid-local-form
 es	75	Grand Canyon National Park	Parque nacional del Gran Cañón	localized-or-valid-local-form
 es	76	Everglades National Park	Parque nacional de Everglades	localized-or-valid-local-form
 es	78	Independence Hall	Independence Hall	unchanged-name-review
@@ -4111,7 +4111,7 @@ es	415	Historic Centre of Oaxaca and Archaeological Site of Monte Albán	Centro 
 es	416	Historic Centre of Puebla	Centro histórico de Puebla	localized-or-valid-local-form
 es	417	Ibiza, Biodiversity and Culture	Ibiza, biodiversidad y cultura	localized-or-valid-local-form
 es	419	Gros Morne National Park	Parque nacional de Gros-Morne	localized-or-valid-local-form
-es	420	City of Potosí	Ciudad de Potosí­	encoding-corruption-review
+es	420	City of Potosí	Ciudad de Potosí	localized-or-valid-local-form
 es	421	Tongariro National Park	Parque nacional de Tongariro	localized-or-valid-local-form
 es	422	The English Lake District	Distrito de los Lagos Ingleses	localized-or-valid-local-form
 es	425	Blenheim Palace	Palacio de Blenheim	localized-or-valid-local-form
@@ -4123,7 +4123,7 @@ es	433	Bahla Fort	Fuerte de Bahla	localized-or-valid-local-form
 es	434	Archaeological Sites of Bat, Al-Khutm and Al-Ayn	Sitios arqueológicos de Bat, Al Khutm y Al Ayn	localized-or-valid-local-form
 es	437	Mount Taishan	Monte Taishan	localized-or-valid-local-form
 es	438	The Great Wall	La Gran Muralla	localized-or-valid-local-form
-es	439	Imperial Palaces of the Ming and Qing Dynasties in Beijing and Shenyang	Palacios imperiales de las dinastí­as Ming y Qing en Beijing y Shenyang	encoding-corruption-review
+es	439	Imperial Palaces of the Ming and Qing Dynasties in Beijing and Shenyang	Palacios imperiales de las dinastías Ming y Qing en Beijing y Shenyang	localized-or-valid-local-form
 es	440	Mogao Caves	Grutas de Mogao	localized-or-valid-local-form
 es	441	Mausoleum of the First Qin Emperor	Mausoleo del primer emperador Qin	localized-or-valid-local-form
 es	442	Monticello and the University of Virginia in Charlottesville	Monticello y la Universidad de Virginia en Charlottesville	localized-or-valid-local-form
@@ -4131,7 +4131,7 @@ es	444	Ksar of Ait-Ben-Haddou	Ksar de Ait Ben Hadu	localized-or-valid-local-form
 es	445	Brasilia	Plan Piloto de Brasilia	localized-or-valid-local-form
 es	447	Uluru-Kata Tjuta National Park	Parque nacional de Uluru-Kata Tjuta	localized-or-valid-local-form
 es	448	Nemrut Dağ	Monte Nemrut	localized-or-valid-local-form
-es	449	Peking Man Site at Zhoukoudian	Sitio del hombre de Pekí­n en Zhukudian	encoding-corruption-review
+es	449	Peking Man Site at Zhoukoudian	Sitio del hombre de Pekín en Zhoukoudian	localized-or-valid-local-form
 es	450	Sacred City of Kandy	Ciudad sagrada de Kandy	localized-or-valid-local-form
 es	451	Old Town of Galle and its Fortifications	Ciudad vieja de Galle y sus fortificaciones	localized-or-valid-local-form
 es	452	Sundarbans National Park	Parque nacional de los Sundarbans	localized-or-valid-local-form
@@ -4174,7 +4174,7 @@ es	522	Renaissance Monumental Ensembles of Úbeda and Baeza	Conjuntos monumental
 es	524	Buddhist Monuments at Sanchi	Monumentos budistas de Sanchi	localized-or-valid-local-form
 es	526	Colonial City of Santo Domingo	Ciudad colonial de Santo Domingo	localized-or-valid-local-form
 es	527	Kyiv: Saint-Sophia Cathedral and Related Monastic Buildings, Kyiv-Pechersk Lavra	Kiev: catedral de Santa Sofía, conjunto de edificios monásticos y laura de Kievo-Petchersk	localized-or-valid-local-form
-es	529	Jesuit Missions of the Chiquitos	Misiones jesuí­ticas de Chiquitos	encoding-corruption-review
+es	529	Jesuit Missions of the Chiquitos	Misiones jesuíticas de Chiquitos	localized-or-valid-local-form
 es	530	Delos	Delos	unchanged-name-review
 es	532	Palaces and Parks of Potsdam and Berlin	Palacios y parques de Potsdam y Berlín	localized-or-valid-local-form
 es	534	Garden Kingdom of Dessau-Wörlitz	El Reino de los Jardines de Dessau-Wörlitz	localized-or-valid-local-form
@@ -4443,7 +4443,7 @@ es	874	Rock Art of the Mediterranean Basin on the Iberian Peninsula	Arte rupestr
 es	875	Archaeological Ensemble of Tarraco	Conjunto arqueológico de Tarragona	localized-or-valid-local-form
 es	876	University and Historic Precinct of Alcalá de Henares	Universidad y recinto histórico de Alcalá de Henares	localized-or-valid-local-form
 es	877	New Zealand Sub-Antarctic Islands	Islas subantárticas de Nueva Zelandia	localized-or-valid-local-form
-es	880	Summer Palace, an Imperial Garden in Beijing	Palacio de verano y jardí­n imperial de Beijing	encoding-corruption-review
+es	880	Summer Palace, an Imperial Garden in Beijing	Palacio de verano y jardín imperial de Beijing	localized-or-valid-local-form
 es	881	Temple of Heaven: an Imperial Sacrificial Altar in Beijing	Templo del Cielo, altar imperial de sacrificios en Beijing	localized-or-valid-local-form
 es	883	Fuerte de Samaipata	Fuerte de Samaipata	unchanged-name-review
 es	884	Three Castles, Defensive Wall and Ramparts of the Market-Town of Bellinzona	Tres castillos, murallas y defensas del burgo de Bellinzona	localized-or-valid-local-form
@@ -4542,7 +4542,7 @@ es	1001	Mount Qingcheng and the Dujiangyan Irrigation System	Monte Qingcheng y s
 es	1002	Ancient Villages in Southern Anhui – Xidi and Hongcun	Antiguas aldeas del sur de la provincia de Anhui – Xidi y Hongcun	localized-or-valid-local-form
 es	1003	Longmen Grottoes	Grutas de Longmen	localized-or-valid-local-form
 es	1004	Imperial Tombs of the Ming and Qing Dynasties	Tumbas imperiales de las dinastías Ming y Qing	localized-or-valid-local-form
-es	1005	Major Town Houses of the Architect Victor Horta (Brussels)	Casas principales del arquitecto Ví­ctor Horta (Bruselas)	encoding-corruption-review
+es	1005	Major Town Houses of the Architect Victor Horta (Brussels)	Casas principales del arquitecto Víctor Horta (Bruselas)	localized-or-valid-local-form
 es	1006	Neolithic Flint Mines at Spiennes (Mons)	Minas neolíticas de sílex de Spiennes (Mons)	localized-or-valid-local-form
 es	1007	Cape Floral Region Protected Areas	Áreas protegidas de la región floral de El Cabo	localized-or-valid-local-form
 es	1008	Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba	Paisaje arqueológico de las primeras plantaciones de caféen el sudeste de Cuba	localized-or-valid-local-form
@@ -7740,7 +7740,7 @@ pt	154	Great Barrier Reef	Grande Barreira de Coral	localized-or-valid-local-form
 pt	155	Mount Nimba Strict Nature Reserve	Reserva natural integral do Monte Nimba	localized-or-valid-local-form
 pt	156	Serengeti National Park	Parque nacional de Serengeti	localized-or-valid-local-form
 pt	157	SGang Gwaay	SGaang Gwaii	localized-or-valid-local-form
-pt	158	Head-Smashed-In Buffalo Jump	Precipício de Bisontes de Head-Smashed-In	localized-or-valid-local-form
+pt	158	Head-Smashed-In Buffalo Jump	Escarpa de caça aos bisões Head-Smashed-In	localized-or-valid-local-form
 pt	159	Darien National Park	Parque nacional de Darién	localized-or-valid-local-form
 pt	160	Palace and Park of Fontainebleau	Palácio de Fontainebleau	localized-or-valid-local-form
 pt	162	Amiens Cathedral	Catedral de Amiens	localized-or-valid-local-form
@@ -8167,7 +8167,7 @@ pt	762	Church Town of Gammelstad, Luleå	Aldeia paroquial de Gammelstad	localize
 pt	763	Lednice-Valtice Cultural Landscape	Paisagem cultural de Lednice-Valtice	localized-or-valid-local-form
 pt	764	Belize Barrier Reef Reserve System	Rede de Reservas dos Recifes da Barreira do Belize	localized-or-valid-local-form
 pt	765	Volcanoes of Kamchatka	Vulcões de Kamchatka	localized-or-valid-local-form
-pt	766	Central Sikhote-Alin	Central Sikhote-Alin	unchanged-descriptive-title-review
+pt	766	Central Sikhote-Alin	Área central de Sikhote-Alin	localized-or-valid-local-form
 pt	768	Golden Mountains of Altai	Montanhas Douradas do Altai	localized-or-valid-local-form
 pt	769	Uvs Nuur Basin	Uvs Nuur Basin	unchanged-name-review
 pt	770	Canal du Midi	Canal do Midi	localized-or-valid-local-form
@@ -8290,7 +8290,7 @@ pt	910	Brimstone Hill Fortress National Park	Parque nacional da Fortaleza de Bri
 pt	911	Mount Wuyi	Monte Wuyi	localized-or-valid-local-form
 pt	912	Dazu Rock Carvings	Esculturas Rupestres de Dazu	localized-or-valid-local-form
 pt	913	Shrines and Temples of Nikko	Santuários e Templos de Nikko	localized-or-valid-local-form
-pt	914	iSimangaliso Wetland Park – Maputo National Park	Parque das zonas húmidas de iSimangaliso e Parque Nacional de Maputo	capitalization-review
+pt	914	iSimangaliso Wetland Park – Maputo National Park	Parque das zonas húmidas de iSimangaliso e parque nacional de Maputo	localized-or-valid-local-form
 pt	915	Fossil Hominid Sites of South Africa	Berço da humanidade	localized-or-valid-local-form
 pt	916	Robben Island	Ilha Robben	localized-or-valid-local-form
 pt	917	Greater Blue Mountains Area	Grande área das Montanhas Azuis	localized-or-valid-local-form
@@ -8370,7 +8370,7 @@ pt	1010	Land of Frankincense	Rota do Incenso	localized-or-valid-local-form
 pt	1011	Cathedral and Churches of Echmiatsin and the Archaeological Site of Zvartnots	Catedral e igrejas de Echmiatsin e sítio arqueológico de Zvartnots	localized-or-valid-local-form
 pt	1012	Kinabalu Park	Parque Kinabalu	localized-or-valid-local-form
 pt	1013	Gunung Mulu National Park	Parque nacional Gunung Mulu	localized-or-valid-local-form
-pt	1014	The Archaeological Heritage of Niah National Park’s Caves Complex	Patrimônio arqueológico do complexo de cavernas do Parque Nacional de Niah	capitalization-review
+pt	1014	The Archaeological Heritage of Niah National Park’s Caves Complex	Patrimônio arqueológico do complexo de cavernas do parque nacional de Niah	localized-or-valid-local-form
 pt	1016	Historical Centre of the City of Arequipa	Centro histórico da cidade de Arequipa	localized-or-valid-local-form
 pt	1017	Central Suriname Nature Reserve	Reserva natural do Suriname Central	localized-or-valid-local-form
 pt	1018	Ephesus	Ephesus	unchanged-name-review
