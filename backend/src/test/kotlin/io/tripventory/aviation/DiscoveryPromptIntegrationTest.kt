@@ -88,7 +88,8 @@ class DiscoveryPromptIntegrationTest {
         val first = flight(userId, "KRK", "FRA", "2025-04-12T08:00", "2025-04-12T09:40", "LO401")
         flight(userId, "FRA", "KRK", "2025-04-12T17:00", "2025-04-12T18:40", "LO402")
         jdbc.update("INSERT INTO flight_country_stay_override(activity_id, user_id, mode) VALUES (?, ?, 'COUNT')", first.id, userId)
-        assertTrue(prompts.prompts(userId, en).prompts.isEmpty())
+        // Catalogue sights near the stay may still be suggested; the connection question itself must be gone.
+        assertTrue(prompts.prompts(userId, en).prompts.none { it.kind == DiscoveryPromptKind.BORDERLINE_LAYOVER })
     }
 
     @Test
