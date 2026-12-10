@@ -16,17 +16,21 @@ DEFAULT_OUTPUT = ROOT / "docs/data/UNESCO_LOCALE_AUDIT.tsv"
 LOCALES = ("en", "pl", "de", "es", "fr", "it", "pt")
 
 DESCRIPTIVE = re.compile(
-    r"\b(?:and|the|of|with|from|including|its|ancient|historic|historical|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle)\b",
+    r"\b(?:and|the|of|with|from|including|its|ancient|historic|historical|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle|rock-art area|chaco culture|upper svaneti|south west new zealand|central sikhote-alin|maritime greenwich|cocos island|rock islands|mammoth cave|niah caves|kenozero lake|head-smashed-in buffalo jump|forest research institute malaysia|world heritage site)\b",
     re.IGNORECASE,
 )
 ENGLISH_FRAGMENTS = re.compile(
     r"\b(?:and|the|of|with|from|including|its|german nazi|nazi concentration|"
     r"old towns|hill forts|national park|historic centre|historic center|"
     r"archaeological site|old city|old town|ancient city|bird sanctuary|"
-    r"ceremonial centre|pre-hispanic city|groundwood and board mill|wetland park)\b",
+    r"ceremonial centre|pre-hispanic city|groundwood and board mill|wetland park|"
+    r"world heritage site|forest research institute malaysia|greater accra|upper svaneti|"
+    r"cocos island|rock islands|chongoni rock-art area|chaco culture|maritime greenwich|"
+    r"south west new zealand|central sikhote-alin|niah caves|kenozero lake|mammoth cave|"
+    r"great barrier reef|head-smashed-in buffalo jump)\b",
     re.IGNORECASE,
 )
-ENCODING_CORRUPTION = re.compile(r"(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�)")
+ENCODING_CORRUPTION = re.compile(r"(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�|\u00ad)")
 CAPITALIZATION_PATTERNS = {
     "es": re.compile(r"\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural)\b"),
     "fr": re.compile(r"\bSite Archéologique\b"),
@@ -34,6 +38,7 @@ CAPITALIZATION_PATTERNS = {
 }
 # The unchanged proper name is valid in both German and French.
 UNCHANGED_TITLE_EXEMPTIONS = {"pl": {"488"}, "de": {"154", "488", "916"}, "fr": {"916"}}
+LOWERCASE_INITIAL_EXEMPTIONS = {"de": {"1329"}}
 
 
 def read_properties(path):
@@ -76,7 +81,7 @@ def main():
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
         writer.writerow(("locale", "unesco_id", "english_name", "localized_name", "audit_status"))
         for locale in LOCALES:
-            same = descriptive = fragments = capitalization = encoding = 0
+            same = descriptive = fragments = capitalization = encoding = lowercase_initial = 0
             for site_id in sorted(expected, key=int):
                 english = names["en"][site_id]
                 localized = names[locale][site_id]
@@ -100,16 +105,19 @@ def main():
                 elif CAPITALIZATION_PATTERNS.get(locale) and CAPITALIZATION_PATTERNS[locale].search(localized):
                     capitalization += 1
                     status = "capitalization-review"
+                elif locale != "en" and localized[:1].islower() and site_id not in LOWERCASE_INITIAL_EXEMPTIONS.get(locale, set()):
+                    lowercase_initial += 1
+                    status = "lowercase-initial-review"
                 else:
                     status = "localized-or-valid-local-form"
                 writer.writerow((locale, site_id, english, localized, status))
             if locale != "en":
-                stats[locale] = same, descriptive, fragments, capitalization, encoding
+                stats[locale] = same, descriptive, fragments, capitalization, encoding, lowercase_initial
 
-    print("locale,keys,same_as_english,descriptive_title_candidates,english_fragment_candidates,capitalization_candidates,encoding_corruption_candidates")
+    print("locale,keys,same_as_english,descriptive_title_candidates,english_fragment_candidates,capitalization_candidates,encoding_corruption_candidates,lowercase_initial_candidates")
     for locale in LOCALES[1:]:
-        same, descriptive, fragments, capitalization, encoding = stats[locale]
-        print(f"{locale},1273,{same},{descriptive},{fragments},{capitalization},{encoding}")
+        same, descriptive, fragments, capitalization, encoding, lowercase_initial = stats[locale]
+        print(f"{locale},1273,{same},{descriptive},{fragments},{capitalization},{encoding},{lowercase_initial}")
     print(f"audit_rows={len(LOCALES) * len(expected)}")
     print(f"output={args.output}")
 
