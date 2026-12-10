@@ -118,11 +118,12 @@ fun RoadTripPanel(
     onOpenTrip: (String) -> Unit = {},
     editTripId: String? = null,
     onEditHandled: () -> Unit = {},
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     flushOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
     var trips by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty())
     }
@@ -229,9 +230,17 @@ fun RoadTripPanel(
         if (query.trim().length < 2) { cityOptions = emptyList(); return }
         citySearchJob = scope.launch {
             delay(220)
-            runCatching { api.searchCities(query.trim()) }
-                .onSuccess { if (cityQuery.trim().equals(query.trim(), true)) cityOptions = it }
-                .onFailure { errorMessage = strings.text(UiTextWorld.CITY_SEARCH_FAILED) }
+            val trimmed = query.trim()
+            cancellableRunCatching { api.searchCities(trimmed) }
+                .onSuccess { if (cityQuery.trim().equals(trimmed, true)) cityOptions = it }
+                .onFailure {
+                    val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchCityDtos(trimmed)
+                    if (offline != null) {
+                        if (cityQuery.trim().equals(trimmed, true)) cityOptions = offline
+                    } else {
+                        errorMessage = strings.text(UiTextWorld.CITY_SEARCH_FAILED)
+                    }
+                }
         }
     }
 

@@ -1,0 +1,183 @@
+package io.tripventory.geography
+
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import tools.jackson.databind.ObjectMapper
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.util.UUID
+
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+class PlaceSnapshotIntegrationTest {
+    @LocalServerPort
+    private var port: Int = 0
+
+    @Autowired
+    private lateinit var jdbc: JdbcTemplate
+
+    private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+    private val mapper = ObjectMapper()
+
+    private fun get(path: String, ifNoneMatch: String? = null): HttpResponse<String> {
+        val builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
+            .timeout(Duration.ofSeconds(10))
+            .GET()
+        ifNoneMatch?.let { builder.header("If-None-Match", it) }
+        return client.send(builder.build(), HttpResponse.BodyHandlers.ofString())
+    }
+
+    @Test
+    fun `places snapshot serves ETag-versioned World Sets, Capitals, and core cities with 304 and OD-11 rules`() {
+        val polandId = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = 'POL' LIMIT 1",
+            UUID::class.java
+        )!!
+        val franceId = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = 'FRA' LIMIT 1",
+            UUID::class.java
+        )!!
+        val parisId = UUID.fromString("20000000-0000-4000-8000-000000000003")
+
+        val lodzId = UUID.randomUUID()
+        val unescoId = UUID.randomUUID()
+        val relLodzId = UUID.randomUUID()
+        val relUnescoCityId = UUID.randomUUID()
+        val relUnescoCountryId = UUID.randomUUID()
+
+        try {
+            // Non-curated city (Łódź) must appear for offline search/pick with null rarityTier and no World Sets (OD-11)
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'CITY', 'Łódź')", lodzId)
+            jdbc.update("INSERT INTO city_detail(geo_entity_id, settlement_kind, population) VALUES (?, 'CITY', 670000)", lodzId)
+            jdbc.update(
+                "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST')",
+                relLodzId, polandId, lodzId
+            )
+
+            // UNESCO attraction linked via WITHIN_CITY_BOUNDARY to Paris with cited visitors -> MYTHIC rarity
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Test UNESCO Pavilion')", unescoId)
+            jdbc.update(
+                """INSERT INTO place_detail(geo_entity_id, entity_type, category_code, annual_visitors, visitors_source, unesco_ref)
+                   VALUES (?, 'ATTRACTION', 'LANDMARK', 3200, 'UNESCO 2024', '99999')""".trimIndent(),
+                unescoId
+            )
+            jdbc.update(
+                "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'WITHIN_CITY_BOUNDARY', 'TEST')",
+                relUnescoCityId, parisId, unescoId
+            )
+            jdbc.update(
+                "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST')",
+                relUnescoCountryId, franceId, unescoId
+            )
+
+            val first = get("/api/v1/places/snapshot")
+            assertEquals(200, first.statusCode(), first.body())
+            val etag = first.headers().firstValue("ETag").orElseThrow()
+            assertTrue(first.headers().firstValue("Cache-Control").orElse("").contains("no-cache"))
+
+            val json = mapper.readTree(first.body())
+            assertEquals("\"${json["version"].asText()}\"", etag)
+            val entries = (0 until json["places"].size()).map { json["places"][it] }
+            val byId = entries.associateBy { it["geoEntityId"].asText() }
+
+            // Seeded curated sights (World Icons / Nature sets) are present
+            assertTrue(entries.any { it["entityType"].asText() == "ATTRACTION" && it["worldSetCodes"].toString().contains("WORLD_ICONS_250") })
+
+            // Paris is both a national capital and a World Top City 250
+            val paris = byId.getValue(parisId.toString())
+            val parisSets = (0 until paris["worldSetCodes"].size()).map { paris["worldSetCodes"][it].asText() }
+            assertEquals(listOf("NATIONAL_CAPITALS", "WORLD_TOP_CITIES_250"), parisSets)
+            assertFalse(paris.path("rarityTier").isMissingNode || paris.path("rarityTier").isNull)
+
+            // Kraków matches World Top Cities 250 despite Polish diacritics
+            val krakow = byId.getValue("20000000-0000-4000-8000-000000000001")
+            val krakowSets = (0 until krakow["worldSetCodes"].size()).map { krakow["worldSetCodes"][it].asText() }
+            assertEquals(listOf("WORLD_TOP_CITIES_250"), krakowSets)
+
+            // Non-curated city Łódź is present for search/pick only: no rarityTier, no worldSetCodes (OD-11)
+            val lodz = byId.getValue(lodzId.toString())
+            assertEquals("CITY", lodz["entityType"].asText())
+            assertEquals("Łódź", lodz["name"].asText())
+            assertTrue(lodz.path("rarityTier").isMissingNode || lodz.path("rarityTier").isNull, "non-curated city must not expose rarityTier")
+            assertEquals(0, lodz["worldSetCodes"].size(), "non-curated city must not belong to any World Set")
+
+            // UNESCO attraction carries WITHIN_CITY_BOUNDARY parent ID, parentCountryIds, UNESCO_SITES set, and MYTHIC tier
+            val unesco = byId.getValue(unescoId.toString())
+            assertEquals("ATTRACTION", unesco["entityType"].asText())
+            assertEquals(parisId.toString(), unesco["withinCityBoundaryParentId"].asText())
+            assertEquals("MYTHIC", unesco["rarityTier"].asText())
+            assertTrue(unesco["worldSetCodes"].toString().contains("UNESCO_SITES"))
+            assertTrue(unesco["parentCountryIds"].toString().contains(franceId.toString()))
+
+            // Conditional ETag checks: strong, weak, wildcard, stale
+            val unchanged = get("/api/v1/places/snapshot", ifNoneMatch = etag)
+            assertEquals(304, unchanged.statusCode())
+            assertTrue(unchanged.body().isEmpty())
+            assertEquals(304, get("/api/v1/places/snapshot", ifNoneMatch = "W/$etag").statusCode())
+            assertEquals(304, get("/api/v1/places/snapshot", ifNoneMatch = "*").statusCode())
+            assertEquals(200, get("/api/v1/places/snapshot", ifNoneMatch = "\"stale\"").statusCode())
+
+            // Mutating place_detail changes the ETag and returns 200
+            jdbc.update("UPDATE place_detail SET annual_visitors = 3000000 WHERE geo_entity_id = ?", unescoId)
+            val updated = get("/api/v1/places/snapshot", ifNoneMatch = etag)
+            assertEquals(200, updated.statusCode())
+            assertNotEquals(etag, updated.headers().firstValue("ETag").orElseThrow())
+            val updatedUnesco = mapper.readTree(updated.body())["places"]
+                .first { it["geoEntityId"].asText() == unescoId.toString() }
+            assertEquals("COMMON", updatedUnesco["rarityTier"].asText())
+        } finally {
+            jdbc.update("DELETE FROM geo_entity_relationship WHERE id IN (?, ?, ?)", relLodzId, relUnescoCityId, relUnescoCountryId)
+            jdbc.update("DELETE FROM place_detail WHERE geo_entity_id = ?", unescoId)
+            jdbc.update("DELETE FROM city_detail WHERE geo_entity_id = ?", lodzId)
+            jdbc.update("DELETE FROM geo_entity WHERE id IN (?, ?)", lodzId, unescoId)
+        }
+    }
+
+    @Test
+    fun `browser GET preflight for places snapshot allows If-None-Match from configured origin only`() {
+        fun preflight(origin: String) = client.send(
+            HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/places/snapshot"))
+                .timeout(Duration.ofSeconds(5))
+                .header("Origin", origin)
+                .header("Access-Control-Request-Method", "GET")
+                .header("Access-Control-Request-Headers", "if-none-match,authorization")
+                .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        val allowed = preflight("http://127.0.0.1:8080")
+        assertEquals(200, allowed.statusCode())
+        assertEquals("http://127.0.0.1:8080", allowed.headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+        assertTrue(allowed.headers().firstValue("Access-Control-Allow-Headers").orElse("").contains("If-None-Match", ignoreCase = true))
+        assertNull(preflight("https://untrusted.example").headers().firstValue("Access-Control-Allow-Origin").orElse(null))
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerProperties(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+            registry.add("tripventory.places.snapshot-cache-seconds") { "0" }
+        }
+    }
+}

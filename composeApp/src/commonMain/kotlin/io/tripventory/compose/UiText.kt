@@ -16,6 +16,8 @@ object UiText {
     const val AUTH_SESSION_EXPIRED = "auth.session_expired"
     const val PLANNED_HINT = "app.planned_hint"
     const val OFFLINE_QUEUED = "offline.queued"
+    const val OFFLINE_COPY_STORAGE_FULL = "offline.copy_storage_full"
+    const val OFFLINE_COPY_FAILED = "offline.copy_failed"
     const val SYNC_NOW = "offline.sync_now"
     const val OFFLINE_CONFLICT = "offline.conflict"
     const val CONFLICT_REVIEW = "offline.conflict_review"
