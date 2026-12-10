@@ -1263,7 +1263,7 @@ LOCALE_OVERRIDES["pl"].update({
     "1719": "Rozległy obszar góry Olimp",
     "1722": "Kraina Flow",
     "1723": "Powstanie współczesnych zachowań człowieka: stanowiska osadnictwa plejstoceńskiego w Afryce Południowej",
-    "1725": "Megal ity Carnac i wybrzeża Morbihan",
+    "1725": "Megality Carnac i wybrzeża Morbihan",
     "1726": "Pałace króla Ludwika II Bawarskiego: Neuschwanstein, Linderhof, Schachen i Herrenchiemsee",
     "1730": "Tradycja pogrzebowa w prehistorii Sardynii: domus de janas",
     "1731": "Sardes i kurhany lidyjskie w Bin Tepe",
