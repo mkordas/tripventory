@@ -25,6 +25,19 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    buildTypes {
+        release {
+            // R8 shrinks and optimizes Kotlin/Compose/Ktor code and drops unused resources.
+            // Library consumer rules cover reflection-based code; app-specific keeps live in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
+
     buildFeatures { compose = true; buildConfig = true }
 
     testOptions {

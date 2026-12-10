@@ -1,0 +1,62 @@
+name: Sync official UNESCO catalogue
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Fetch and generate all official UNESCO records
+        run: python3 -I scripts/generate-unesco-manifest.py
+
+      - name: Regenerate and verify the full locale audit matrix
+        run: |
+          set -euo pipefail
+          python3 -I scripts/audit-unesco-locales.py
+          git diff --exit-code -- docs/data/UNESCO_LOCALE_AUDIT.tsv
+
+      - name: Verify static-data policy and UNESCO integrity
+        run: |
+          ./gradlew -q verifyStaticDataPolicy
+          ./gradlew --no-daemon --console=plain :backend:test --tests '*Unesco*' --stacktrace
+
+      - name: Upload UNESCO Gradle test reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: unesco-gradle-test-reports
+          path: |
+            backend/build/reports/tests/test/
+            backend/build/test-results/test/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Fail if the committed catalogue drifted from the source
+        run: |
+          set -euo pipefail
+          git add -N backend/src/main/resources/catalogue/sets
+          if ! git diff --quiet -- backend/src/main/resources/catalogue/sets; then
+            git diff --stat -- backend/src/main/resources/catalogue/sets
+            echo "UNESCO catalogue differs from the source. Regenerate locally, review and commit it in a PR." >&2
+            exit 1
+          fi

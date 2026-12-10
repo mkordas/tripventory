@@ -1,0 +1,137 @@
+package io.tripventory.compose
+
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.CountryCategoryProgressDto
+import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.RoadTripDistanceMethodology
+import io.tripventory.shared.api.RoadTripDto
+import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.records.Extreme
+import io.tripventory.shared.domain.records.RecordDistanceBasis
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class PersonalRecordsFeedTest {
+    @Test
+    fun `airport elevation feeds Highest airport while unknown elevation is omitted`() {
+        val airports = listOf(
+            AirportSnapshotEntryDto("a1", "LPB", name = "El Alto", latitude = -16.51, longitude = -68.19, lifecycleStatus = "ACTIVE", elevationMeters = 4061),
+            AirportSnapshotEntryDto("a2", "KRK", name = "Krakow", latitude = 50.08, longitude = 19.78, lifecycleStatus = "ACTIVE", elevationMeters = 241),
+            AirportSnapshotEntryDto("a3", "ZZZ", name = "Unknown", latitude = 10.0, longitude = 10.0, lifecycleStatus = "ACTIVE", elevationMeters = null)
+        )
+        val records = buildPersonalRecords(
+            airports = airports, visitedAirportIds = setOf("a1", "a2", "a3"),
+            flights = emptyList(), aircraftTypes = emptyList(), countryProgress = null,
+            sights = emptyList(), timeline = emptyList(), trips = emptyList()
+        )
+        assertEquals("LPB", records.airportExtremes[Extreme.HIGHEST]?.label)
+        assertEquals(4061.0, records.airportExtremes[Extreme.HIGHEST]?.value)
+
+        val onlyUnknown = buildPersonalRecords(
+            airports = airports, visitedAirportIds = setOf("a3"),
+            flights = emptyList(), aircraftTypes = emptyList(), countryProgress = null,
+            sights = emptyList(), timeline = emptyList(), trips = emptyList()
+        )
+        assertNull(onlyUnknown.airportExtremes[Extreme.HIGHEST])
+    }
+
+    @Test
+    fun `visited sights and attraction timeline entries feed place extremes, elevation and rarity`() {
+        val sights = listOf(
+            SightCatalogItemDto(
+                catalogEntryId = "c1", geoEntityId = "p-matterhorn", rank = 1, categoryCode = "PEAK",
+                name = "Matterhorn", visited = true, latitude = 45.976, longitude = 7.658,
+                elevationMeters = 4478, rarityTier = "UNCOMMON"
+            ),
+            SightCatalogItemDto(
+                catalogEntryId = "c2", geoEntityId = "p-unvisited", rank = 2, categoryCode = "PEAK",
+                name = "Everest", visited = false, latitude = 27.988, longitude = 86.925,
+                elevationMeters = 8849, rarityTier = "MYTHIC"
+            )
+        )
+        val timeline = listOf(
+            VisitTimelineEntryDto(
+                id = "visit:1", eventType = "VISIT", activityId = "act1", geoEntityId = "p-denali",
+                placeName = "Denali", precision = "EXACT_DAY", source = "MANUAL_USER", confidence = "USER_RECORDED",
+                entityType = "ATTRACTION", latitude = 63.069, longitude = -151.007, elevationMeters = 6190, rarityTier = "EPIC"
+            ),
+            VisitTimelineEntryDto(
+                id = "visit:2", eventType = "VISIT", activityId = "act2", geoEntityId = "city-1",
+                placeName = "La Paz", precision = "EXACT_DAY", source = "MANUAL_USER", confidence = "USER_RECORDED",
+                entityType = "CITY", latitude = -16.5, longitude = -68.15, elevationMeters = 3640, rarityTier = "LEGENDARY"
+            )
+        )
+        val records = buildPersonalRecords(
+            airports = emptyList(), visitedAirportIds = emptySet(),
+            flights = emptyList(), aircraftTypes = emptyList(), countryProgress = null,
+            sights = sights, timeline = timeline, trips = emptyList()
+        )
+        assertEquals("Denali", records.placeExtremes[Extreme.NORTH]?.label)
+        assertEquals("Matterhorn", records.placeExtremes[Extreme.SOUTH]?.label)
+        assertEquals("Denali", records.placeExtremes[Extreme.HIGHEST]?.label)
+        assertEquals(6190.0, records.placeExtremes[Extreme.HIGHEST]?.value)
+        assertEquals("Denali", records.rarestPlace?.label)
+        assertEquals(RarityTier.EPIC, records.rarestPlace?.tier)
+    }
+
+    @Test
+    fun `visited countries respect included categories and feed rarest country`() {
+        val progress = CountryProgressDto(
+            visitedCount = 2,
+            categoryProgress = listOf(
+                CountryCategoryProgressDto("UN_SOVEREIGN", "UN", "desc", totalCount = 193, visitedCount = 2, included = true),
+                CountryCategoryProgressDto("TERRITORY", "Territories", "desc", totalCount = 50, visitedCount = 1, included = false)
+            ),
+            countries = listOf(
+                CountryItemDto("c-fr", "France", "FR", mapKey = "FR", categoryCodes = listOf("UN_SOVEREIGN"), visited = true, annualVisitors = 89_000_000),
+                CountryItemDto("c-tv", "Tuvalu", "TV", mapKey = "TV", categoryCodes = listOf("UN_SOVEREIGN"), visited = true, annualVisitors = 3_000),
+                CountryItemDto("c-aq", "Excluded Territory", "AQ", mapKey = "AQ", categoryCodes = listOf("TERRITORY"), visited = true, annualVisitors = 500),
+                CountryItemDto("c-nr", "Nauru", "NR", mapKey = "NR", categoryCodes = listOf("UN_SOVEREIGN"), visited = false, annualVisitors = 200)
+            )
+        )
+        val records = buildPersonalRecords(
+            airports = emptyList(), visitedAirportIds = emptySet(),
+            flights = emptyList(), aircraftTypes = emptyList(), countryProgress = progress,
+            sights = emptyList(), timeline = emptyList(), trips = emptyList()
+        )
+        assertEquals("Tuvalu", records.rarestCountry?.label)
+        assertEquals(RarityTier.MYTHIC, records.rarestCountry?.tier)
+    }
+
+    @Test
+    fun `completed road trips feed longest trip with GPS vs straight-line basis`() {
+        val trips = listOf(
+            roadTrip("t1", "Alpine GPS", "COMPLETED", 420.5, RoadTripDistanceMethodology.GPS_TRACK),
+            roadTrip("t2", "Coastal Estimate", "COMPLETED", 810.0, RoadTripDistanceMethodology.HAVERSINE),
+            roadTrip("t3", "Live Recording", "RECORDING", 9999.0, RoadTripDistanceMethodology.GPS_TRACK),
+            roadTrip("t4", "No Coordinates", "COMPLETED", 5000.0, RoadTripDistanceMethodology.UNAVAILABLE)
+        )
+        val estimateWins = buildPersonalRecords(
+            airports = emptyList(), visitedAirportIds = emptySet(),
+            flights = emptyList(), aircraftTypes = emptyList(), countryProgress = null,
+            sights = emptyList(), timeline = emptyList(), trips = trips
+        )
+        assertEquals("Coastal Estimate", estimateWins.longestTrip?.label)
+        assertEquals(810.0, estimateWins.longestTrip?.value)
+        assertEquals(RecordDistanceBasis.STRAIGHT_LINE_ESTIMATE, estimateWins.longestTrip?.basis)
+
+        val gpsWins = buildPersonalRecords(
+            airports = emptyList(), visitedAirportIds = emptySet(),
+            flights = emptyList(), aircraftTypes = emptyList(), countryProgress = null,
+            sights = emptyList(), timeline = emptyList(), trips = listOf(trips[0])
+        )
+        assertEquals("Alpine GPS", gpsWins.longestTrip?.label)
+        assertEquals(420.5, gpsWins.longestTrip?.value)
+        assertEquals(RecordDistanceBasis.GPS_RECORDED, gpsWins.longestTrip?.basis)
+    }
+
+    private fun roadTrip(id: String, title: String, status: String, km: Double?, methodology: String) = RoadTripDto(
+        id = id, activityId = "act-$id", title = title, captureMode = "HISTORICAL_CITIES",
+        status = status, rowVersion = 1, createdAt = "2026-01-01T00:00:00Z",
+        distanceKm = km, distanceMethodology = methodology, customTitle = true
+    )
+}
