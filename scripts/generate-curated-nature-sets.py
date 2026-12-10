@@ -26,9 +26,9 @@ LANGS = ["en", "pl", "de", "es", "fr", "it", "pt"]
 SETS = [
     ("world-icons-250", "WORLD_ICONS_250", "World Icons",
      "The landmarks everyone knows: monuments, temples, palaces and natural wonders."),
-    ("islands", "WORLD_ISLANDS", "World Islands",
+    ("islands", "WORLD_ISLANDS", "Islands & Archipelagos",
      "Iconic islands and archipelagos, from tropical atolls to polar outposts."),
-    ("national-parks", "WORLD_NATIONAL_PARKS", "National Parks",
+    ("national-parks", "WORLD_NATIONAL_PARKS", "National Parks & Nature Reserves",
      "Protected landscapes and wildlife reserves worth the journey."),
     ("peaks-volcanoes", "WORLD_PEAKS_VOLCANOES", "Peaks & Volcanoes",
      "Famous summits and volcanoes, from the Seven Summits to active craters."),
@@ -359,11 +359,11 @@ SET_TEXT = {  # set title/description translations (en is the SETS table)
         "pl": "Ikony świata", "de": "Welt-Ikonen", "es": "Iconos del mundo", "fr": "Icônes du monde",
         "it": "Icone del mondo", "pt": "Ícones do mundo"},
     "WORLD_ISLANDS": {
-        "pl": "Wyspy świata", "de": "Inseln der Welt", "es": "Islas del mundo", "fr": "Îles du monde",
-        "it": "Isole del mondo", "pt": "Ilhas do mundo"},
+        "pl": "Wyspy i archipelagi", "de": "Inseln und Archipele", "es": "Islas y archipiélagos", "fr": "Îles et archipels",
+        "it": "Isole e arcipelaghi", "pt": "Ilhas e arquipélagos"},
     "WORLD_NATIONAL_PARKS": {
-        "pl": "Parki narodowe", "de": "Nationalparks", "es": "Parques nacionales", "fr": "Parcs nationaux",
-        "it": "Parchi nazionali", "pt": "Parques nacionais"},
+        "pl": "Parki narodowe i rezerwaty przyrody", "de": "Nationalparks und Naturschutzgebiete", "es": "Parques nacionales y reservas naturales", "fr": "Parcs nationaux et réserves naturelles",
+        "it": "Parchi nazionali e riserve naturali", "pt": "Parques nacionais e reservas naturais"},
     "WORLD_PEAKS_VOLCANOES": {
         "pl": "Szczyty i wulkany", "de": "Gipfel und Vulkane", "es": "Cumbres y volcanes",
         "fr": "Sommets et volcans", "it": "Vette e vulcani", "pt": "Picos e vulcões"},
