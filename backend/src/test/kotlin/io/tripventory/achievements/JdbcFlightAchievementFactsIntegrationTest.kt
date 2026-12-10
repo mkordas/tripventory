@@ -51,7 +51,9 @@ class JdbcFlightAchievementFactsIntegrationTest {
     @Test
     fun `only completed and diverted live flights count and a diversion uses the actual destination`() {
         create("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", FlightStatus.COMPLETED)
-        create("KRK", "CDG", "2020-06-01T08:00", "2020-06-01T10:00", FlightStatus.CANCELLED)
+        val cancelled = create("KRK", "CDG", "2020-06-01T08:00", "2020-06-01T10:00", FlightStatus.COMPLETED)
+        // The manual service only creates PLANNED or COMPLETED flights, so later statuses are set directly.
+        jdbc.update("UPDATE flight_activity SET flight_status = 'CANCELLED' WHERE activity_id = ?", cancelled)
         val deleted = create("FRA", "CDG", "2020-07-01T08:00", "2020-07-01T09:30", FlightStatus.COMPLETED)
         jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id = ?", deleted)
         val diverted = create("CDG", "KRK", "2020-08-01T08:00", "2020-08-01T10:00", FlightStatus.COMPLETED)
