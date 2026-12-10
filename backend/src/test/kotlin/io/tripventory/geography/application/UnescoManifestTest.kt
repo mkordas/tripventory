@@ -417,7 +417,7 @@ class UnescoManifestTest {
         assertEquals("Lagoa meridional das Ilhas Rochosas", portuguese["unesco.1386.name"])
         assertEquals("Escarpa de caça aos bisões Head-Smashed-In", portuguese["unesco.158.name"])
         assertEquals("Área central de Sikhote-Alin", portuguese["unesco.766.name"])
-        assertEquals("Parque das zonas húmidas de iSimangaliso e parque nacional de Maputo", portuguese["unesco.914.name"])
+        assertEquals("Parque de áreas úmidas de iSimangaliso – parque nacional de Maputo", portuguese["unesco.914.name"])
     }
 
     @Test
