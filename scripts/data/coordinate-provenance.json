@@ -477,23 +477,6 @@
       },
       "elevationMeters": null,
       "elevationSemantics": null,
-      "candidateSources": [
-        {
-          "system": "BLUE_GROTTO_VISITOR_INFO",
-          "featureId": "Via Grotta Azzurra / land access",
-          "url": "https://bluegrotto.org/plan-your-visit/",
-          "crs": "UNSPECIFIED",
-          "retrievedAt": "2026-12-10",
-          "coordinates": {
-            "latitude": "40.561",
-            "longitude": "14.2054"
-          },
-          "distanceMetersFromCatalogue": 394.3,
-          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "ACCESS_POINT",
-          "note": "The page publishes a Via Grotta Azzurra address and GPS coordinate for the land-side visitor approach/terminal. It explicitly describes a separate boat transfer to the grotto entrance. This is not evidence that the cave-mouth pin is wrong."
-        }
-      ],
       "pointDecision": {
         "status": "EDITORIAL_SELECTION",
         "role": "FEATURE_POINT",
