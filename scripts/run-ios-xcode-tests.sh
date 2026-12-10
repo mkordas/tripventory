@@ -20,24 +20,76 @@ XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / { version = $2 } END { pri
 }
 
 SIMULATOR_ID="${TRIPVENTORY_IOS_SIMULATOR_ID:-}"
+SIMULATOR_DESC=""
 if [[ -z "$SIMULATOR_ID" ]]; then
-  # Do not exit awk early: with pipefail, that closes xcrun's pipe and makes
-  # simctl exit with SIGPIPE (141), aborting the script before xcodebuild starts.
-  SIMULATOR_ID="$(xcrun simctl list devices available | awk '/iPhone/ && match($0, /\([A-F0-9-]{36}\)/) && !found { id = substr($0, RSTART + 1, RLENGTH - 2); found = 1 } END { if (found) print id }')"
+  # Prefer an available iPhone on the runtime matching Xcode (e.g. iOS 27.2), favoring a lighter
+  # non-Pro/Max model when available to avoid older-runtime boot stalls; fall back to any iPhone.
+  # Do not exit awk early: with pipefail, that closes xcrun's pipe and makes simctl exit with SIGPIPE (141).
+  SIMULATOR_LINE="$(xcrun simctl list devices available | awk -v target="iOS $XCODE_VERSION" '
+    /^-- / {
+      runtime = $0
+      gsub(/^-- | --$/, "", runtime)
+      next
+    }
+    /iPhone/ && match($0, /\([A-F0-9-]{36}\)/) {
+      id = substr($0, RSTART + 1, RLENGTH - 2)
+      name = $0
+      sub(/^[[:space:]]+/, "", name)
+      sub(/[[:space:]]+\([A-F0-9-]{36}\).*/, "", name)
+      entry = id "|" runtime "|" name
+      if (any_iphone == "") any_iphone = entry
+      if (runtime == target) {
+        if (target_any == "") target_any = entry
+        if (target_light == "" && name !~ /(Pro|Max)/) target_light = entry
+      }
+    }
+    END {
+      if (target_light != "") print target_light
+      else if (target_any != "") print target_any
+      else if (any_iphone != "") print any_iphone
+    }
+  ')"
+  IFS='|' read -r SIMULATOR_ID SIMULATOR_RUNTIME SIMULATOR_NAME <<< "$SIMULATOR_LINE"
+  if [[ -n "$SIMULATOR_ID" ]]; then
+    SIMULATOR_DESC="$SIMULATOR_NAME ($SIMULATOR_RUNTIME, $SIMULATOR_ID)"
+  fi
+else
+  SIMULATOR_DESC="$SIMULATOR_ID"
 fi
 [[ -n "$SIMULATOR_ID" ]] || {
   echo "No available iPhone Simulator was found. The xcode-27 runner must include an iOS 27 simulator runtime, or set TRIPVENTORY_IOS_SIMULATOR_ID." >&2
   exit 1
 }
+printf 'Selected iOS Simulator: %s\n' "$SIMULATOR_DESC"
 
 BUILD_DIR="$ROOT_DIR/iosApp/build"
 DERIVED_DATA="$BUILD_DIR/DerivedData"
 SOURCE_PACKAGES_DIR="${TRIPVENTORY_IOS_SOURCE_PACKAGES_DIR:-$BUILD_DIR/SourcePackages}"
 RESULT_BUNDLE="${TRIPVENTORY_XCODE_RESULT_BUNDLE:-$BUILD_DIR/Tripventory.xcresult}"
+FRAMEWORK_ROOT="$ROOT_DIR/composeApp/build/xcode-frameworks"
+FRAMEWORK_BIN="$FRAMEWORK_ROOT/Debug/iphonesimulator${XCODE_VERSION}/ComposeApp.framework/ComposeApp"
+FRAMEWORK_MARKER="$FRAMEWORK_ROOT/.tripventory-framework-ready"
+COMPOSE_RESOURCES_CACHE="$ROOT_DIR/composeApp/build/compose-resources-cache"
 mkdir -p "$BUILD_DIR" "$SOURCE_PACKAGES_DIR"
 rm -rf "$RESULT_BUNDLE"
 
+# On memory/CPU-constrained CI runners (3 vCPU, 7 GB RAM), avoid spawning an extra Gradle daemon
+# that we immediately stop afterwards, and cap JVM heaps to prevent macOS swap thrashing.
+if [[ "${CI:-}" == "true" ]]; then
+  export GRADLE_OPTS="${GRADLE_OPTS:--Xmx2g}"
+  export TRIPVENTORY_IOS_GRADLE_ARGS="${TRIPVENTORY_IOS_GRADLE_ARGS:---no-daemon --max-workers=3 -Dorg.gradle.jvmargs=-Xmx2g -Pkotlin.daemon.jvmargs=-Xmx2g}"
+fi
+
+USE_PREBUILT_FRAMEWORK=false
+XCODEBUILD_EXTRA_ARGS=()
+if [[ "${TRIPVENTORY_IOS_PREBUILT_FRAMEWORK:-false}" == "true" && -f "$FRAMEWORK_BIN" && -f "$FRAMEWORK_MARKER" ]]; then
+  USE_PREBUILT_FRAMEWORK=true
+  XCODEBUILD_EXTRA_ARGS+=("OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED=YES")
+  printf 'Reusing cached ComposeApp.framework (%s); skipping Gradle framework build.\n' "$FRAMEWORK_BIN"
+fi
+
 # Build first with full runner RAM/CPU available for Kotlin/Native and Swift compilation.
+BUILD_START=$SECONDS
 printf 'Building Tripventory and XCUITest bundle with Xcode %s...\n' "$XCODE_VERSION"
 xcodebuild \
   -project iosApp/Tripventory.xcodeproj \
@@ -46,21 +98,46 @@ xcodebuild \
   -derivedDataPath "$DERIVED_DATA" \
   -clonedSourcePackagesDirPath "$SOURCE_PACKAGES_DIR" \
   ARCHS=arm64 \
+  ONLY_ACTIVE_ARCH=YES \
+  DEBUG_INFORMATION_FORMAT=dwarf \
   CODE_SIGNING_ALLOWED=NO \
+  ${XCODEBUILD_EXTRA_ARGS[@]+"${XCODEBUILD_EXTRA_ARGS[@]}"} \
   build-for-testing
+BUILD_ELAPSED=$((SECONDS - BUILD_START))
+printf 'build-for-testing completed in %ds.\n' "$BUILD_ELAPSED"
 
-# Reclaim Gradle/Kotlin daemon memory before booting the iOS Simulator on memory-constrained CI runners.
-if [[ "${CI:-}" == "true" ]]; then
+APP_COMPOSE_RESOURCES="$DERIVED_DATA/Build/Products/Debug-iphonesimulator/Tripventory.app/compose-resources"
+if [[ "$USE_PREBUILT_FRAMEWORK" == "true" ]]; then
+  if [[ -d "$COMPOSE_RESOURCES_CACHE" ]]; then
+    rm -rf "$APP_COMPOSE_RESOURCES"
+    cp -R "$COMPOSE_RESOURCES_CACHE" "$APP_COMPOSE_RESOURCES"
+  fi
+else
+  if [[ -f "$FRAMEWORK_BIN" ]]; then
+    touch "$FRAMEWORK_MARKER"
+    if [[ -d "$APP_COMPOSE_RESOURCES" ]]; then
+      rm -rf "$COMPOSE_RESOURCES_CACHE"
+      cp -R "$APP_COMPOSE_RESOURCES" "$COMPOSE_RESOURCES_CACHE"
+    fi
+  fi
+fi
+
+# Reclaim any remaining Gradle/Kotlin daemon memory before booting the iOS Simulator on CI runners.
+if [[ "${CI:-}" == "true" && "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
   ./gradlew --stop >/dev/null 2>&1 || true
 fi
 
 # Wait for the simulator and its accessibility/SpringBoard services to finish booting
 # before launching TripventoryUITests-Runner (prevents XCTDaemonErrorDomain Code=18 AX timeouts).
-printf 'Booting iOS Simulator %s and waiting for readiness...\n' "$SIMULATOR_ID"
+BOOT_START=$SECONDS
+printf 'Booting iOS Simulator %s and waiting for readiness...\n' "$SIMULATOR_DESC"
 xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
 xcrun simctl bootstatus "$SIMULATOR_ID" -b
+BOOT_ELAPSED=$((SECONDS - BOOT_START))
+printf 'Simulator ready in %ds.\n' "$BOOT_ELAPSED"
 
-printf 'Running Tripventory XCUITest on simulator %s with Xcode %s...\n' "$SIMULATOR_ID" "$XCODE_VERSION"
+TEST_START=$SECONDS
+printf 'Running Tripventory XCUITest on simulator %s with Xcode %s...\n' "$SIMULATOR_DESC" "$XCODE_VERSION"
 XCTESTRUN_FILE="$(find "$DERIVED_DATA/Build/Products" -maxdepth 1 -name '*.xctestrun' | head -n 1 || true)"
 if [[ -n "$XCTESTRUN_FILE" && -f "$XCTESTRUN_FILE" ]]; then
   printf 'Using xctestrun bundle: %s\n' "$(basename "$XCTESTRUN_FILE")"
@@ -84,8 +161,12 @@ else
     -retry-tests-on-failure \
     -test-iterations 2 \
     ARCHS=arm64 \
+    ONLY_ACTIVE_ARCH=YES \
+    DEBUG_INFORMATION_FORMAT=dwarf \
     CODE_SIGNING_ALLOWED=NO \
     test-without-building
 fi
+TEST_ELAPSED=$((SECONDS - TEST_START))
+printf 'XCUITest completed in %ds (build=%ds, boot=%ds, test=%ds).\n' "$TEST_ELAPSED" "$BUILD_ELAPSED" "$BOOT_ELAPSED" "$TEST_ELAPSED"
 
 printf 'Xcode result bundle: %s\n' "$RESULT_BUNDLE"

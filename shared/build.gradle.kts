@@ -8,16 +8,19 @@ plugins {
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
 val backendOnly = providers.gradleProperty("tripventory.backendOnly").map(String::toBoolean).getOrElse(false)
-if (!webOnly && !backendOnly) {
+val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
+if (!webOnly && !backendOnly && !iosSimOnly) {
     apply(plugin = libs.plugins.android.kotlin.multiplatform.library.get().pluginId)
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
 kotlin {
     jvmToolchain(21)
-    jvm()
+    if (!iosSimOnly) {
+        jvm()
+    }
 
-    if (!webOnly && !backendOnly) {
+    if (!webOnly && !backendOnly && !iosSimOnly) {
         (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
             namespace = "io.tripventory.shared"
             compileSdk = 36
@@ -26,9 +29,11 @@ kotlin {
 
         iosArm64()
         iosSimulatorArm64()
+    } else if (iosSimOnly) {
+        iosSimulatorArm64()
     }
 
-    if (!backendOnly) {
+    if (!backendOnly && !iosSimOnly) {
         wasmJs {
             browser()
         }
@@ -47,12 +52,14 @@ kotlin {
             implementation(libs.kotest.property)
             implementation(libs.kotest.framework.engine)
         }
-        jvmTest.dependencies {
-            implementation(libs.kotlin.test.junit5)
-            implementation(libs.junit.jupiter.api)
-            implementation(libs.kotest.runner.junit5)
-            runtimeOnly(libs.junit.jupiter.engine)
-            runtimeOnly(libs.junit.platform.launcher)
+        if (!iosSimOnly) {
+            jvmTest.dependencies {
+                implementation(libs.kotlin.test.junit5)
+                implementation(libs.junit.jupiter.api)
+                implementation(libs.kotest.runner.junit5)
+                runtimeOnly(libs.junit.jupiter.engine)
+                runtimeOnly(libs.junit.platform.launcher)
+            }
         }
     }
 }
