@@ -56,7 +56,7 @@ internal fun HumanCheckInSheet(
     entity: EntityDetailDto,
     today: LocalDate,
     busy: Boolean,
-    failed: Boolean,
+    failedMessage: String?,
     onDismiss: () -> Unit,
     onConfirm: (dates: CheckInDates, countryId: String?) -> Unit
 ) {
@@ -146,7 +146,7 @@ internal fun HumanCheckInSheet(
                     )
                 }
                 if (invalid) Text(strings.text(UiTextEntity.CHECKIN_INVALID), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("checkin-invalid"))
-                if (failed) Text(strings.text(UiTextEntity.CHECKIN_FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("checkin-failed"))
+                failedMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("checkin-failed")) }
             }
         },
         confirmButton = {

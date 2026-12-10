@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextEntity
@@ -66,15 +67,22 @@ internal fun EntityDetailPage(
     var reload by remember { mutableStateOf(0) }
     var sheetOpen by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
-    var saveFailed by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf<String?>(null) }
+    // A visit created before its country-side PATCH failed: a retry only repeats the PATCH, never a second visit.
+    var pendingVisit by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     val today: LocalDate = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
 
     LaunchedEffect(entityId, reload) {
         loadFailed = false
-        runCatching { api.entityDetail(entityId) }
-            .onSuccess { entity = it; missing = it == null }
-            .onFailure { loadFailed = true }
+        try {
+            val loaded = api.entityDetail(entityId)
+            entity = loaded; missing = loaded == null
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            loadFailed = true
+        }
     }
 
     Column(Modifier.fillMaxWidth().testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -108,7 +116,7 @@ internal fun EntityDetailPage(
                     }
                 }
                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("entity-notice")) }
-                Button(onClick = { saveFailed = false; sheetOpen = true }, modifier = Modifier.testTag("entity-mark-visited")) {
+                Button(onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true }, modifier = Modifier.testTag("entity-mark-visited")) {
                     Text(strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED))
                 }
                 if (card.ancestors.isNotEmpty()) RefSection(UiTextEntity.PART_OF, "entity-parents", card.ancestors.map { it.id to it.name }, onOpenEntity)
@@ -125,19 +133,24 @@ internal fun EntityDetailPage(
                 card.visits.forEach { Text(visitLabel(it, strings.text(UiTextEntity.UNDATED)), modifier = Modifier.testTag("entity-visit")) }
 
                 if (sheetOpen) HumanCheckInSheet(
-                    entity = card, today = today, busy = saving, failed = saveFailed,
+                    entity = card, today = today, busy = saving, failedMessage = saveFailed,
                     onDismiss = { sheetOpen = false },
                     onConfirm = { dates, countryId ->
                         scope.launch {
-                            saving = true; saveFailed = false
-                            runCatching {
-                                val created = api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn))
+                            saving = true; saveFailed = null
+                            try {
+                                val created = pendingVisit
+                                    ?: api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisit = it }
                                 if (countryId != null) api.updateVisit(
                                     created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = listOf(countryId))
                                 )
-                            }.onSuccess {
+                                pendingVisit = null
                                 sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
-                            }.onFailure { saveFailed = true }
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
+                            }
                             saving = false
                         }
                     }

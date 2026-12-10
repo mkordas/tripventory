@@ -117,7 +117,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        page.getByText("Colosseum", Page.GetByTextOptions().setExact(false)).first().clickCompose()
+        // The typed query is also a text match; the result row comes after the search field.
+        page.getByText("Colosseum", Page.GetByTextOptions().setExact(false)).last().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.getByText("Colosseum", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("You have not marked this place yet").waitFor()

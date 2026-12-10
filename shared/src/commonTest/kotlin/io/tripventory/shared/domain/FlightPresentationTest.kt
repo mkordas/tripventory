@@ -90,6 +90,7 @@ class FlightPresentationTest {
             AppRoute.FlightDetail("0a1b2c3d-4e5f"),
             AppRoute.RoadTripDetail("0a1b2c3d-4e5f")
         ).forEach { assertEquals(it, AppRoutes.parse(AppRoutes.toHash(it))) }
+        assertEquals(AppRoute.Explore(), AppRoutes.parse("#/explore/something"))
         assertEquals(AppRoute.Overview, AppRoutes.parse(""))
         assertEquals(AppRoute.Overview, AppRoutes.parse("#/nonsense"))
         assertEquals(AppRoute.Flights, AppRoutes.parse("#/flights/<script>"))

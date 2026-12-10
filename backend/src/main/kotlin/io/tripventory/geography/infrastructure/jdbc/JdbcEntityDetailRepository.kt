@@ -7,6 +7,7 @@ import io.tripventory.shared.api.EntityRefDto
 import io.tripventory.shared.api.EntitySetDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.domain.PlaceRarity
+import io.tripventory.shared.domain.PlaceRarityBasis
 import io.tripventory.shared.domain.PlaceRarityInputs
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
@@ -21,20 +22,20 @@ import java.util.UUID
 class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate) {
     fun find(userId: UUID, id: UUID, language: LanguagePreferences): EntityDetailDto? {
         val base = jdbc.query(
-            """SELECT e.id, e.entity_type, e.lifecycle_status, ${NAME_SQL} AS display_name,
+            """SELECT e.id, e.entity_type, e.lifecycle_status, ${nameSql("e")} AS display_name,
                       ST_X(ST_PointOnSurface(g.geom)) AS longitude, ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
                       pd.category_code, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km, pd.elevation_meters, pd.is_roadless_island
                  FROM geo_entity e
                  LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
                  LEFT JOIN LATERAL (SELECT geom FROM geo_entity_geometry WHERE geo_entity_id = e.id AND geometry_role = 'PRIMARY' ORDER BY created_at LIMIT 1) g ON TRUE
-                WHERE e.id = ?""".trimIndent(),
+                WHERE e.id = ? AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')""".trimIndent(),
             { rs, _ -> BaseRow.of(rs) },
             language.exactTag, language.baseTag, language.exactTag, language.baseTag, id
         ).firstOrNull() ?: return null
 
         val ancestors = ancestors(id, language)
         val children = jdbc.query(
-            """SELECT c.id, c.entity_type, ${NAME_SQL.replace("e.", "c.")} AS display_name
+            """SELECT c.id, c.entity_type, ${nameSql("c")} AS display_name
                  FROM geo_entity_relationship r JOIN geo_entity c ON c.id = r.child_geo_entity_id
                 WHERE r.parent_geo_entity_id = ? AND c.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
                 GROUP BY c.id, c.entity_type, c.canonical_name
@@ -65,17 +66,21 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate) {
         )
         // Ancestors are already limited to the city-boundary city and territorial units, exactly what a visit propagates to at read time.
         val collected = collectedIds(userId, ancestors.map { UUID.fromString(it.id) })
-        val cascade = ancestors.map { EntityCascadeDto(it.id, it.entityType, it.name, it.id in collected) }
         val countrySides = if (base.type == "ATTRACTION") sovereignParents(id, language) else emptyList()
+        // A transboundary place does not announce its countries until the user picks a side.
+        val ambiguous = countrySides.map { it.id }.takeIf { it.size > 1 }.orEmpty().toSet()
+        val cascade = ancestors.filter { it.id !in ambiguous }.map { EntityCascadeDto(it.id, it.entityType, it.name, it.id in collected) }
 
+        // No visitor figure and no accessibility data means no tier: an unknown is never drawn as Common (Tier E).
         val rarity = if (base.type == "ATTRACTION") PlaceRarity.of(
             PlaceRarityInputs(base.annualVisitors, base.visitorsSource, null, base.nearestHubKm, base.elevationMeters, base.roadless)
-        ) else null
+        ).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != NO_DATA_BECAUSE } else null
         return EntityDetailDto(
             id = id.toString(), entityType = base.type, name = base.name, lifecycleStatus = base.lifecycle,
             categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
             rarityTier = rarity?.tier?.name, rarityBecause = rarity?.because, tp = rarity?.tier?.entityTp,
-            visited = visits.isNotEmpty(),
+            // Collected at read time: a direct visit, or a visit to something inside this place (RV-01, nothing stored).
+            visited = visits.isNotEmpty() || id.toString() in collectedIds(userId, listOf(id)),
             ancestors = ancestors, children = children, sets = sets, visits = visits,
             cascade = cascade, countrySides = if (countrySides.size > 1) countrySides else emptyList()
         )
@@ -90,7 +95,7 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate) {
             if (frontier.isEmpty()) return result
             val next = mutableListOf<UUID>()
             jdbc.query(
-                """SELECT p.id, p.entity_type, ${NAME_SQL.replace("e.", "p.")} AS display_name
+                """SELECT p.id, p.entity_type, ${nameSql("p")} AS display_name
                      FROM geo_entity_relationship r JOIN geo_entity p ON p.id = r.parent_geo_entity_id
                     WHERE r.child_geo_entity_id = ANY(?) AND (p.entity_type = 'TERRITORIAL_UNIT' OR r.relationship_type = 'WITHIN_CITY_BOUNDARY')
                     GROUP BY p.id, p.entity_type, p.canonical_name
@@ -110,7 +115,7 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate) {
     }
 
     private fun sovereignParents(id: UUID, language: LanguagePreferences): List<EntityRefDto> = jdbc.query(
-        """SELECT p.id, p.entity_type, ${NAME_SQL.replace("e.", "p.")} AS display_name
+        """SELECT p.id, p.entity_type, ${nameSql("p")} AS display_name
              FROM geo_entity_relationship r JOIN geo_entity p ON p.id = r.parent_geo_entity_id
              JOIN territorial_unit_detail u ON u.geo_entity_id = p.id
             WHERE r.child_geo_entity_id = ? AND u.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
@@ -158,12 +163,14 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate) {
     }
 
     private companion object {
+        const val NO_DATA_BECAUSE = "no visitor figure or accessibility data"
+
         /** Localized display name: language-tagged name first, then English, then the canonical name. Takes 4 language args. */
-        const val NAME_SQL = """COALESCE(
+        fun nameSql(a: String) = """COALESCE(
                  (SELECT n.name FROM geo_entity_name n
-                   WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+                   WHERE n.geo_entity_id = $a.id AND lower(n.language_tag) IN (?, ?, 'en')
                    ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                             n.is_preferred_name DESC, n.name_type, n.name
-                   LIMIT 1), e.canonical_name)"""
+                   LIMIT 1), $a.canonical_name)"""
     }
 }

@@ -54,7 +54,7 @@ object AppRoutes {
             }
             "trips" -> if (segments.size == 1 && "view=logbook" in query.split('&')) AppRoute.Logbook else segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::RoadTripDetail) ?: AppRoute.RoadTrips
             "explore" -> segments.getOrNull(1).let { second ->
-                if (second != null && second.lowercase() !in EXPLORE_SECTIONS && isSafeId(second)) AppRoute.EntityCard(second.lowercase())
+                if (second != null && second.lowercase() !in EXPLORE_SECTIONS && isUuid(second)) AppRoute.EntityCard(second.lowercase())
                 else AppRoute.Explore(second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS })
             }
             "places" -> when (val second = segments.getOrNull(1)?.lowercase()) {
@@ -65,6 +65,8 @@ object AppRoutes {
             else -> DEFAULT
         }
     }
+
+    private fun isUuid(value: String): Boolean = value.length == 36 && value.withIndex().all { (i, c) -> if (i in intArrayOf(8, 13, 18, 23)) c == '-' else c.isDigit() || c.lowercaseChar() in 'a'..'f' }
 
     private fun isSafeId(value: String): Boolean = value.length in 8..64 && value.all { it.isLetterOrDigit() || it == '-' }
 }
