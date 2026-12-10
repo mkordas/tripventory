@@ -32,7 +32,8 @@ internal enum class AppDestination(val labelKey: String) {
     OVERVIEW(UiText.NAV_OVERVIEW),
     FLIGHTS(UiText.NAV_FLIGHTS),
     ROAD_TRIPS(UiText.NAV_ROAD_TRIPS),
-    EXPLORE(UiText.NAV_EXPLORE);
+    EXPLORE(UiText.NAV_EXPLORE),
+    ACHIEVEMENTS(UiText.NAV_ACHIEVEMENTS);
 }
 
 internal fun AppDestination.route(): AppRoute = when (this) {
@@ -40,6 +41,7 @@ internal fun AppDestination.route(): AppRoute = when (this) {
     AppDestination.FLIGHTS -> AppRoute.Flights
     AppDestination.ROAD_TRIPS -> AppRoute.RoadTrips
     AppDestination.EXPLORE -> AppRoute.Explore()
+    AppDestination.ACHIEVEMENTS -> AppRoute.Achievements
 }
 
 internal fun AppRoute.destination(): AppDestination = when (this) {
@@ -47,6 +49,7 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Explore, is AppRoute.EntityCard -> AppDestination.EXPLORE
+    AppRoute.Achievements -> AppDestination.ACHIEVEMENTS
     AppRoute.Trash -> AppDestination.OVERVIEW
 }
 
@@ -58,6 +61,7 @@ internal fun AppDestinationIcon(destination: AppDestination) {
         AppDestination.FLIGHTS -> androidx.compose.material3.Icon(TripventoryIcons.Flight, contentDescription = null)
         AppDestination.ROAD_TRIPS -> androidx.compose.material3.Icon(TripventoryIcons.Route, contentDescription = null)
         AppDestination.EXPLORE -> androidx.compose.material3.Icon(TripventoryIcons.Public, contentDescription = null)
+        AppDestination.ACHIEVEMENTS -> androidx.compose.material3.Icon(TripventoryIcons.Trophy, contentDescription = null)
     }
 }
 

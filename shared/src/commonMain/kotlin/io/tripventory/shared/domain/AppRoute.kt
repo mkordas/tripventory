@@ -15,12 +15,14 @@ sealed interface AppRoute {
     data class Explore(val section: String? = null) : AppRoute
     /** Collectible Entity Card of one place (`#/explore/<entity id>`, TV-235). */
     data class EntityCard(val entityId: String) : AppRoute
+    /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
+    data object Achievements : AppRoute
     /** Deleted activities kept for 30 days, each with *Restore* (TV-217). */
     data object Trash : AppRoute
 }
 
 /**
- * Maps routes to URL fragments (`#/overview`, `#/flights`, `#/flights/import`, `#/flights/<id>`, `#/trips`, `#/trips/<id>`, `#/explore`, `#/explore/<entity id>`, `#/trash`).
+ * Maps routes to URL fragments (`#/overview`, `#/flights`, `#/flights/import`, `#/flights/<id>`, `#/trips`, `#/trips/<id>`, `#/explore`, `#/explore/<entity id>`, `#/achievements`, `#/trash`).
  * Legacy `#/places/...` fragments redirect to `#/explore/...` (and `#/places/import` to `#/flights/import`).
  * Fragments work on any static host without a server-side fallback. Unknown or empty input opens the Overview, the default screen.
  */
@@ -38,6 +40,7 @@ object AppRoutes {
         AppRoute.Logbook -> "#/trips?view=logbook"
         is AppRoute.Explore -> "#/explore" + (route.section?.let { "/$it" } ?: "")
         is AppRoute.EntityCard -> "#/explore/${route.entityId}"
+        AppRoute.Achievements -> "#/achievements"
         AppRoute.Trash -> "#/trash"
     }
 
@@ -61,6 +64,7 @@ object AppRoutes {
                 "import" -> AppRoute.FlightImport
                 else -> AppRoute.Explore(second?.takeIf { it in EXPLORE_SECTIONS })
             }
+            "achievements" -> AppRoute.Achievements
             "trash" -> AppRoute.Trash
             else -> DEFAULT
         }

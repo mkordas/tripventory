@@ -1,0 +1,10 @@
+services:
+  dev:
+    working_dir: /workspaces/tripventory
+    volumes:
+      - type: bind
+        source: .
+        target: /workspaces/tripventory
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"

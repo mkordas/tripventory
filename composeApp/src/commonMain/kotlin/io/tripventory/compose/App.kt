@@ -618,6 +618,15 @@ fun App(
                         )
                     }
                 }
+                if (selectedDestination == AppDestination.ACHIEVEMENTS) {
+                    item {
+                        io.tripventory.compose.achievements.AchievementsScreen(
+                            api = activeTravelDataApi,
+                            readCache = readCache,
+                            accountNamespace = accountNamespace
+                        )
+                    }
+                }
                 if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
                     item {
                         io.tripventory.compose.explore.ExploreScreen(

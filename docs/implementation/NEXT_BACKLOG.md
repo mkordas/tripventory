@@ -237,6 +237,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** TV-243 computes place/country/trip records and "Highest" but the grid only feeds airports and flights. Supply visited places (with `place_detail` elevation and tier), country tiers, trips (GPS vs straight-line km) and airport elevation so those tiles appear.
 - **Verify:** `scripts/check.sh composeApp`
 
+### TV-290 - Achievement membership sources, Explorer Rank rule and Vault highlights
+**PLANNED** · Sonnet · M · Depends: TV-241, TV-242
+- **Touch:** `backend/.../achievements/infrastructure/AchievementConfiguration.kt`, `AchievementService.kt`, `docs/architecture/OWNER_DECISIONS.md`.
+- **Spec:** `#/achievements` (TV-242) can only show `UN_193_COUNTRIES` today; every other family is "not tracked yet". Add membership sources (ISO-249, capitals, UNESCO, airports by rarity tier/`VAULTED`, aircraft, top cities), supply country/airport tiers to entity `TP`, and lock the Explorer Rank rule with the owner (needs an `OWNER_DECISIONS.md` entry) so the banner shows a real rank. Use indexed `O(U)` SQL, never full graphs.
+- **Verify:** `scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp`
+
 ### TV-244 - Keyset-paginated chronological Life Logbook, Era scrubber and stop-visit links
 **PLANNED** · Sonnet · M · Depends: TV-212
 - **Touch:** `backend/.../timeline/{LogbookController.kt,LogbookService.kt}`, `composeApp/.../timeline/LifeLogbookPanel.kt`.

@@ -1,0 +1,133 @@
+package io.tripventory.compose.achievements
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextAchievements
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.labelKey
+import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+
+
+/** Achievements (`#/achievements`): `TP` banner, Multi-Domain Rarity Vault, filterable Trophy Cabinet and the `Epic..Mythic` unlock toast. */
+@Composable
+internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local") {
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    var data by remember(accountNamespace) { mutableStateOf<AchievementsDto?>(null) }
+    var failed by remember(accountNamespace) { mutableStateOf(false) }
+    var toasts by remember(accountNamespace) { mutableStateOf<List<Trophy>>(emptyList()) }
+    var filter by remember { mutableStateOf<RarityTier?>(null) }
+
+    suspend fun load() {
+        cancellableRunCatching { api.achievements() }
+            .onSuccess { dto ->
+                if (dto == null) { failed = true; return@onSuccess }
+                failed = false
+                val seen = readCache.load(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()))?.toSet()
+                toasts = AchievementsLogic.newHighUnlocks(seen, dto.families)
+                // Remember what was shown so a trophy is announced once; the first load only seeds the baseline.
+                readCache.save(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()), AchievementsLogic.unlockedKeys(dto.families).sorted())
+                data = dto
+            }
+            .onFailure { if (data == null) failed = true }
+    }
+    LaunchedEffect(api, accountNamespace) { load() }
+
+    Column(Modifier.fillMaxWidth().testTag("achievements-page"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(strings.text(UiTextAchievements.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        toasts.firstOrNull()?.let { trophy ->
+            Card(
+                Modifier.fillMaxWidth().testTag("achievement-toast"),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+            ) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        strings.text(UiTextAchievements.TOAST, strings.text(trophy.family.titleKey), strings.text(trophy.tier.tier.labelKey())),
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = { toasts = toasts.drop(1) }) { Text(strings.text(UiText.DISMISS)) }
+                }
+            }
+        }
+        val dto = data
+        when {
+            failed && dto == null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextAchievements.LOAD_FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("achievements-load-failed"))
+                TextButton(onClick = { scope.launch { failed = false; load() } }) { Text(strings.text(UiTextAchievements.RETRY)) }
+            }
+            dto == null -> Text(strings.text(UiTextAchievements.LOADING))
+            else -> {
+                TpBanner(dto)
+                RarityVaultSection(AchievementsLogic.vault(dto.families))
+                TrophyCabinet(dto, filter) { filter = it }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TpBanner(dto: AchievementsDto) {
+    val strings = LocalUiStrings.current
+    Card(Modifier.fillMaxWidth().testTag("achievements-banner"), shape = RoundedCornerShape(14.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(strings.text(UiTextAchievements.TP_LABEL), style = MaterialTheme.typography.labelLarge)
+            Text(dto.totalTp.total.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, modifier = Modifier.testTag("achievements-tp"))
+            Text(strings.text(UiTextAchievements.TP_BREAKDOWN, dto.totalTp.entityTp, dto.totalTp.trophyTp), style = MaterialTheme.typography.bodySmall)
+            // The Explorer Rank rule is not defined yet: say so rather than inventing a rank.
+            Text(
+                dto.explorerRank?.let { strings.text(UiTextAchievements.RANK, it) } ?: strings.text(UiTextAchievements.RANK_PENDING),
+                modifier = Modifier.testTag("achievements-rank")
+            )
+        }
+    }
+}
+
+@Composable
+private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (RarityTier?) -> Unit) {
+    val strings = LocalUiStrings.current
+    Column(Modifier.fillMaxWidth().testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(strings.text(UiTextAchievements.CABINET_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = filter == null, onClick = { onFilter(null) }, label = { Text(strings.text(UiTextAchievements.FILTER_ALL)) }, modifier = Modifier.testTag("cabinet-filter-all"))
+            RarityTier.entries.forEach { tier ->
+                FilterChip(selected = filter == tier, onClick = { onFilter(tier) }, label = { Text(strings.text(tier.labelKey())) }, modifier = Modifier.testTag("cabinet-filter-${tier.name.lowercase()}"))
+            }
+        }
+        AchievementsLogic.cabinet(dto.families, filter).forEach { TrophyCard(it) }
+        val untracked = AchievementsLogic.untrackedCount(dto.families)
+        if (untracked > 0) Text(strings.text(UiTextAchievements.UNTRACKED, untracked), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("cabinet-untracked"))
+    }
+}
