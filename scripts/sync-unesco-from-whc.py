@@ -1703,6 +1703,50 @@ LOCALE_OVERRIDES["pt"].update({
     "185": "Atol de Aldabra",
 })
 
+# Follow-up editorial corrections: eliminate mixed-language geographic descriptors,
+# normalize the transliteration of the 2023 Saudi Arabian property, and preserve
+# these values when the static catalogue is regenerated.
+LOCALE_OVERRIDES["pl"].update({
+    "72": "Kluane, Wrangell–St. Elias, Zatoka Lodowcowa i Tatshenshini-Alsek",
+    "111": "Park Narodowy Gór Bale",
+    "684": "Park Narodowy Gór Rwenzori",
+    "721": "Park Narodowy Jaskiń Carlsbad",
+    "800": "Park Narodowy i Rezerwat Leśny Góry Kenia",
+    "910": "Park Narodowy Fortu Brimstone Hill",
+    "1699": "‘Uruq Bani Ma’arid",
+})
+LOCALE_OVERRIDES["de"].update({
+    "72": "Kluane, Wrangell-St. Elias, Gletscherbucht und Tatshenshini-Alsek",
+    "111": "Nationalpark der Bale-Berge",
+    "154": "Großes Barriereriff",
+    "405": "Sinharaja-Waldreservat",
+    "721": "Carlsbad-Höhlen-Nationalpark",
+    "1329": "At-Turaif-Viertel in ad-Dir'iyah",
+    "1699": "‘Uruq Bani Ma’arid",
+})
+LOCALE_OVERRIDES["es"].update({
+    "1230": "Montaña sagrada de Sulaiman-Too",
+    "1269": "Ciudad sagrada de Caral-Supe",
+    "1699": "‘Uruq Bani Ma’arid",
+})
+LOCALE_OVERRIDES["fr"].update({
+    "72": "Kluane / Wrangell - Saint-Élie / baie des Glaciers / Tatshenshini-Alsek",
+    "1714": "Axe central de Beijing : un ensemble de constructions représentant l’ordre idéal de la capitale chinoise",
+})
+LOCALE_OVERRIDES["it"].update({
+    "72": "Kluane, Wrangell-St. Elias, Baia dei Ghiacciai e Tatshenshini-Alsek",
+    "721": "Parco nazionale delle grotte di Carlsbad",
+})
+LOCALE_OVERRIDES["pt"].update({
+    "72": "Kluane/Wrangell-St Elias/Baía dos Glaciares/Tatshenshini-Alsek",
+    "684": "Parque nacional dos montes Rwenzori",
+    "976": "Áreas históricas de Gyeongju",
+    "1221": "Canal Rideau",
+    "1328": "Setor central da Cidadela imperial de Thang Long-Hanói",
+    "1358": "Cidadela da dinastia Ho",
+    "1508": "Paisagem cultural da arte rupestre de Zuojiang Huashan",
+})
+
 GEOGRAPHIC_COUNTRY_OVERRIDES = {"148": ("PSE",)}
 
 
@@ -1797,12 +1841,25 @@ def normalize_locale_capitalization(locale, value, site_id):
     replacements = {
         "es": (("Parque Nacional", "Parque nacional"), ("Centro Histórico", "Centro histórico"),
                ("Santuario Nacional", "Santuario nacional"), ("Paisaje Cultural", "Paisaje cultural"),
-               ("Reserva Natural", "Reserva natural")),
+               ("Reserva Natural", "Reserva natural"), ("Montaña Sagrada", "Montaña sagrada"),
+               ("Ciudad Sagrada", "Ciudad sagrada"), ("Jardín Botánico", "Jardín botánico")),
         "pt": (("Parque Nacional", "Parque nacional"), ("Centro Histórico", "Centro histórico"),
                ("Cidade Antiga", "Cidade antiga"), ("Paisagem Cultural", "Paisagem cultural"),
                ("Santuário Nacional", "Santuário nacional"), ("Vale Inferior", "Vale inferior"),
-               ("Igrejas Rupestres", "Igrejas rupestres")),
-        "fr": (("Site Archéologique", "Site archéologique"),),
+               ("Igrejas Rupestres", "Igrejas rupestres"), ("Ruínas Arqueológicas", "Ruínas arqueológicas"),
+               ("Monumentos Históricos", "Monumentos históricos"), ("Cidade Sagrada", "Cidade sagrada"),
+               ("Cidade Colonial", "Cidade colonial"), ("Sítios de Arte Rupestre", "Sítios de arte rupestre"),
+               ("de Arte Rupestre", "de arte rupestre"), ("Gravuras Rupestres", "Gravuras rupestres"),
+               ("Parque Marinho", "Parque marinho"), ("Pinturas Rupestres", "Pinturas rupestres"),
+               ("Jardim Botânico", "Jardim botânico"), ("Esculturas Rupestres", "Esculturas rupestres"),
+               ("Áreas Históricas", "Áreas históricas"), ("Centros Históricos", "Centros históricos"),
+               ("Centro histórico Urbano", "Centro histórico urbano"),
+               ("Complexo de Conservação", "Complexo de conservação"),
+               ("Reserva Florestal", "Reserva florestal"), ("Reserva Marinha", "Reserva marinha"),
+               ("Paisagem Industrial", "Paisagem industrial"), ("Complexo Industrial", "Complexo industrial"),
+               ("Eixo Central", "Eixo central"), ("Itália Central", "Itália central"),
+               ("Amazônia Central", "Amazônia central"), ("Suriname Central", "Suriname central")),
+        "fr": (("Site Archéologique", "Site archéologique"), ("l’Ordre idéal", "l’ordre idéal")),
     }
     reviewed_title_overrides = {
         "es": {
@@ -2432,7 +2489,9 @@ def main():
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
         "locale_quality_policy=reject half-translated legacy labels; preserve full official English when no reliable localized name exists",
-        "curated_locale_overrides=pl:658,de:278,es:41,fr:19,it:5,pt:523",
+        "curated_locale_overrides=" + ",".join(
+            f"{locale}:{len(LOCALE_OVERRIDES[locale])}" for locale in ("pl", "de", "es", "fr", "it", "pt")
+        ),
         "locale_capitalization_overrides=es:58,pt:92",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
