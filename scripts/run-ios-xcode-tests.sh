@@ -39,8 +39,8 @@ if [[ -z "$SIMULATOR_ID" ]]; then
       entry = id "|" runtime "|" name
       if (any_iphone == "") any_iphone = entry
       if (runtime == target) {
-        if (target_any == "") target_any = entry
-        if (target_light == "" && name !~ /(Pro|Max)/) target_light = entry
+        if (target_any == "" && name !~ /(Duo|Fold)/) target_any = entry
+        if (target_light == "" && name !~ /(Pro|Max|Duo|Fold)/) target_light = entry
       }
     }
     END {
