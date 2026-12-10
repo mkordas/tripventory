@@ -7,7 +7,12 @@ import io.tripventory.aviation.application.FlightCorrectionService
 import io.tripventory.aviation.application.FlightSelectionService
 import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.common.ConflictException
+import io.tripventory.collections.application.CollectionService
 import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.roadtrips.application.HistoricalCityStopInput
+import io.tripventory.shared.domain.TravelMode
+import io.tripventory.visits.application.UpdateVisitCommand
+import io.tripventory.common.NotFoundException
 import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.roadtrips.application.TrackPointInput
 import java.time.Instant
@@ -21,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import java.time.LocalDate
+import java.time.LocalTime
 import java.util.UUID
 
 data class SyncMutationCommand(
@@ -33,8 +39,44 @@ data class SyncMutationCommand(
     val manualFlight: ManualFlightBody? = null,
     val visit: SyncVisitPayload? = null,
     val roadTripTrackAppend: SyncRoadTripTrackPayload? = null,
-    val countryPreferences: SyncCountryPreferencesPayload? = null
+    val countryPreferences: SyncCountryPreferencesPayload? = null,
+    val tripHistoricalUpsert: SyncTripUpsertPayload? = null,
+    val visitUpdate: SyncVisitUpdatePayload? = null,
+    val activitySoftDelete: SyncActivitySoftDeletePayload? = null,
+    val collectionMember: SyncCollectionMemberPayload? = null
 )
+data class SyncTripUpsertPayload(
+    /** null creates a trip, otherwise the historical trip is replaced. */
+    val tripId: UUID? = null,
+    val title: String? = null,
+    val startsOn: LocalDate? = null,
+    val endsOn: LocalDate? = null,
+    val startTime: LocalTime? = null,
+    val endTime: LocalTime? = null,
+    val timeZoneId: String? = null,
+    val travelMode: String = "CAR",
+    val notes: String? = null,
+    val cityStops: List<SyncTripCityStop> = emptyList()
+)
+data class SyncTripCityStop(
+    val geoEntityId: UUID,
+    val arrivalOn: LocalDate? = null,
+    val departureOn: LocalDate? = null,
+    val note: String? = null,
+    val transit: Boolean = false
+)
+data class SyncVisitUpdatePayload(
+    val visitId: UUID,
+    /** Only orders the mutation inside its ENTITY stream on the client. */
+    val geoEntityId: UUID? = null,
+    val rowVersion: Long,
+    val precision: VisitDatePrecision,
+    val startsOn: LocalDate? = null,
+    val endsOn: LocalDate? = null,
+    val notes: String? = null
+)
+data class SyncActivitySoftDeletePayload(val activityId: UUID)
+data class SyncCollectionMemberPayload(val collectionId: UUID, val geoEntityId: UUID, val member: Boolean)
 data class SyncRoadTripTrackPayload(
     val tripId: UUID,
     val points: List<SyncRoadTripTrackPoint>
@@ -76,6 +118,7 @@ class SyncMutationService(
     private val visits: VisitEpisodeService,
     private val roadTrips: RoadTripService,
     private val countries: CountryCatalogService,
+    private val collections: CollectionService,
     private val objectMapper: ObjectMapper
 ) {
     /**
@@ -91,7 +134,11 @@ class SyncMutationService(
                 "FLIGHT_MANUAL_CORRECTION",
                 "VISIT_CREATE",
                 "ROAD_TRIP_TRACK_APPEND",
-                "COUNTRY_PREFERENCES_UPDATE"
+                "COUNTRY_PREFERENCES_UPDATE",
+                "TRIP_HISTORICAL_UPSERT",
+                "VISIT_UPDATE",
+                "ACTIVITY_SOFT_DELETE",
+                "COLLECTION_MEMBER_TOGGLE"
             )
         ) { "Unsupported offline mutation type" }
         val id = UUID.randomUUID()
@@ -169,6 +216,36 @@ class SyncMutationService(
                     "countWesternSaharaCityVisits" to updated.countWesternSaharaCityVisits,
                     "countIntegralOverseasInSovereign" to updated.countIntegralOverseasInSovereign
                 ) to null
+            }
+            "TRIP_HISTORICAL_UPSERT" -> {
+                val t = command.tripHistoricalUpsert ?: throw IllegalArgumentException("tripHistoricalUpsert payload is required")
+                val mode = runCatching { TravelMode.valueOf(t.travelMode.uppercase()) }.getOrElse { throw IllegalArgumentException("Unknown travel mode") }
+                val stops = t.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit) }
+                val trip = if (t.tripId == null) roadTrips.createHistorical(userId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId)
+                else roadTrips.updateHistorical(userId, t.tripId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId)
+                mapOf("id" to trip.id) to null
+            }
+            "VISIT_UPDATE" -> {
+                val u = command.visitUpdate ?: throw IllegalArgumentException("visitUpdate payload is required")
+                val updated = visits.update(userId, u.visitId, UpdateVisitCommand(u.rowVersion, u.precision, u.startsOn, u.endsOn, u.notes))
+                mapOf("id" to updated.id, "rowVersion" to updated.rowVersion) to updated.activityId
+            }
+            "ACTIVITY_SOFT_DELETE" -> {
+                val d = command.activitySoftDelete ?: throw IllegalArgumentException("activitySoftDelete payload is required")
+                // Idempotent: an already deleted (or foreign) activity changes nothing and reveals nothing (OD-08).
+                val deleted = jdbc.update(
+                    """UPDATE activity SET status_before_delete = status, status = 'SOFT_DELETED', deleted_at = now(),
+                              updated_at = now(), row_version = row_version + 1
+                         WHERE id = ? AND user_id = ? AND status <> 'SOFT_DELETED'""".trimIndent(),
+                    d.activityId, userId
+                )
+                mapOf("activityId" to d.activityId, "deleted" to (deleted > 0)) to d.activityId
+            }
+            "COLLECTION_MEMBER_TOGGLE" -> {
+                val c = command.collectionMember ?: throw IllegalArgumentException("collectionMember payload is required")
+                if (c.member) collections.addMember(userId, c.collectionId, c.geoEntityId)
+                else try { collections.removeMember(userId, c.collectionId, c.geoEntityId) } catch (_: NotFoundException) { /* already absent: set semantics */ }
+                mapOf("collectionId" to c.collectionId, "geoEntityId" to c.geoEntityId, "member" to c.member) to null
             }
             else -> throw IllegalArgumentException("Unsupported mutation type")
         }

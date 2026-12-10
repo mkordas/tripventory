@@ -141,6 +141,7 @@ fun App(
     val mainListState = rememberLazyListState()
     var showOptionsDialog by remember { mutableStateOf(false) }
     var showQuickCapture by remember { mutableStateOf(false) }
+    var showConflictDrawer by remember { mutableStateOf(false) }
     var countryPrefsVersion by remember { mutableIntStateOf(0) }
     val uriHandler = LocalUriHandler.current
     var googleAccount by remember(googleAuthProvider) { mutableStateOf(googleAuthProvider?.currentAccountOrNull()) }
@@ -660,6 +661,12 @@ fun App(
                     }
                 }
             }}
+                            if (pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }) {
+                                OutlinedButton(
+                                    onClick = { showConflictDrawer = true },
+                                    modifier = Modifier.align(Alignment.BottomStart).padding(20.dp).testTag("open-sync-conflicts")
+                                ) { Text(strings.text(UiText.SYNC_CONFLICTS, pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT })) }
+                            }
                             FloatingActionButton(
                                 onClick = { showQuickCapture = true },
                                 modifier = Modifier
@@ -686,6 +693,25 @@ fun App(
                         }
                     }
                 }
+            }
+            if (showConflictDrawer) {
+                io.tripventory.compose.offline.SyncConflictDrawer(
+                    queue = pendingMutations,
+                    onDismiss = { showConflictDrawer = false },
+                    onChoice = { mutation, choice ->
+                        scope.launch {
+                            runCatching {
+                                if (choice == io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) {
+                                    // Edit Times reopens the owning editor (flights / road trips); nothing is changed until it saves.
+                                    showConflictDrawer = false
+                                    navigateTo(if (mutation.mutationType == "TRIP_HISTORICAL_UPSERT") AppDestination.ROAD_TRIPS else AppDestination.FLIGHTS)
+                                } else io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
+                            }
+                            controller.refreshPendingMutations()
+                            controller.performOfflineSync()
+                        }
+                    }
+                )
             }
             if (showQuickCapture) {
                 QuickCaptureSheet(
