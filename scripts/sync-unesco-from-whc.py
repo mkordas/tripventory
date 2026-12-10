@@ -1991,7 +1991,7 @@ def is_genuine_legacy_translation(value, english):
         r"archaeological site|old city|old town|ancient city|bird sanctuary|world heritage site)\b",
         r"\b(?:greater accra|upper svaneti|cocos island|rock islands|chongoni rock-art area|"
         r"chaco culture|maritime greenwich|south west new zealand|central sikhote-alin|"
-        r"niah caves|kenozero lake|mammoth cave)\b",
+        r"niah caves|kenozero lake|mammoth cave|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational)\b",
     )
     return not any(re.search(pattern, value, flags=re.IGNORECASE) for pattern in english_fragments)
 
