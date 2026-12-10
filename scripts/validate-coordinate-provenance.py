@@ -220,8 +220,10 @@ def validate_source(slug: str, verification: dict[str, object], target_crs: str,
         fail(errors, f"{slug}: source.url must be an absolute HTTPS URL")
     if not valid_iso_date(source.get("retrievedAt")):
         fail(errors, f"{slug}: source.retrievedAt must be YYYY-MM-DD")
-    if source.get("derivation") not in ALLOWED_DERIVATIONS:
-        fail(errors, f"{slug}: unsupported source.derivation {source.get('derivation')!r}")
+    derivation = source.get("derivation")
+    if not isinstance(derivation, str) or derivation not in ALLOWED_DERIVATIONS:
+        fail(errors, f"{slug}: unsupported source.derivation {derivation!r}")
+        return
     source_crs = str(source.get("crs", "")).strip().upper()
     target_reference = target_crs.strip().upper()
     wgs84_aliases = {"EPSG:4326", "WGS84"}
@@ -244,7 +246,6 @@ def validate_source(slug: str, verification: dict[str, object], target_crs: str,
             fail(errors, f"{slug}: source.license.url must be an absolute HTTPS URL")
         if not isinstance(license_info.get("shareAlike"), bool):
             fail(errors, f"{slug}: source.license.shareAlike must be an explicit boolean")
-    derivation = source.get("derivation")
     source_coordinates = source.get("coordinates")
     if derivation == "POINT_ON_SURFACE":
         geometry = source.get("geometry")
@@ -255,7 +256,7 @@ def validate_source(slug: str, verification: dict[str, object], target_crs: str,
             if geometry_url.scheme != "https" or not geometry_url.netloc:
                 fail(errors, f"{slug}: source.geometry.url must be an absolute HTTPS URL")
             geometry_type = geometry.get("type")
-            if geometry_type not in {"Polygon", "MultiPolygon"}:
+            if not isinstance(geometry_type, str) or geometry_type not in {"Polygon", "MultiPolygon"}:
                 fail(errors, f"{slug}: source.geometry.type must be Polygon or MultiPolygon")
             geometry_hash = geometry.get("sha256")
             if not isinstance(geometry_hash, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", geometry_hash):
@@ -364,7 +365,10 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
             continue
         status = verification.get("status")
         role = verification.get("pointRole")
-        if role not in ALLOWED_ROLES:
+        if not isinstance(status, str):
+            fail(errors, f"{slug}: verification.status must be a string")
+            continue
+        if not isinstance(role, str) or role not in ALLOWED_ROLES:
             fail(errors, f"{slug}: invalid pointRole {role!r}")
         if status == "UNVERIFIED":
             unverified += 1

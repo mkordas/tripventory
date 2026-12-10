@@ -211,7 +211,7 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         record = self.point_on_surface_record()
         record["source"]["geometry"] = {
             "url": "http://example.test/geometry.geojson",
-            "type": "Point",
+            "type": ["Point"],
             "sha256": "not-a-hash",
             "method": "CENTROID",
         }
@@ -255,6 +255,25 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         self.assertEqual(0, verified)
         self.assertEqual(0, source_matched)
         self.assertEqual(1, unverified)
+
+    def test_rejects_non_string_source_derivation_without_crashing(self):
+        self.record["verification"] = self.verified_record()
+        self.record["verification"]["source"]["derivation"] = ["DIRECT_SOURCE_POINT"]
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("unsupported source.derivation" in error for error in errors))
+
+    def test_rejects_non_string_verification_status_and_point_role(self):
+        self.record["verification"]["status"] = []
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("verification.status must be a string" in error for error in errors))
+
+        self.record["verification"]["status"] = "UNVERIFIED"
+        self.record["verification"]["pointRole"] = []
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("invalid pointRole" in error for error in errors))
 
     def test_candidate_source_rejects_non_finite_elevation(self):
         self.record["candidateSources"] = [self.candidate_source()]
