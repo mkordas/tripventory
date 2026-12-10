@@ -1,0 +1,165 @@
+package io.tripventory.shared.offline.places
+
+import io.tripventory.shared.api.PlaceSnapshotEntryDto
+import io.tripventory.shared.offline.airports.AirportSearchIndex
+
+/**
+ * In-memory diacritic-insensitive prefix index over the offline places snapshot (~8,000+ cities + World Sets).
+ *
+ * Uses a sorted posting list with binary search so every keystroke inspects only the matching prefix slice
+ * (`O(log P + K)`) instead of scanning the entire catalogue. Diacritics are folded ("krakow" -> Kraków,
+ * "lodz" -> Łódź, "sao paulo" -> São Paulo, "zurich" -> Zürich).
+ *
+ * City entries are indexed strictly for search/pick (Trip stops and Check-Ins); non-curated cities carry no
+ * rarity tier or World Set membership (OD-11).
+ */
+class PlaceSearchIndex(places: List<PlaceSnapshotEntryDto>) {
+    private class Row(val place: PlaceSnapshotEntryDto) {
+        val foldedName = fold(place.name)
+        val nameWords = tokenize(foldedName)
+        val normalizedName = nameWords.joinToString(" ")
+        val foldedCountry = fold(place.countryName.orEmpty())
+        val countryWords = tokenize(foldedCountry)
+        val normalizedCountry = countryWords.joinToString(" ")
+        val countryIso3 = place.countryIso3?.lowercase().orEmpty()
+    }
+
+    private data class Posting(val key: String, val rowIndex: Int)
+
+    private val rows: List<Row> = places.map(::Row)
+    private val byId: Map<String, PlaceSnapshotEntryDto> = places.associateBy { it.geoEntityId }
+    private val postings: List<Posting> = buildPostings(rows)
+
+    val size: Int get() = rows.size
+
+    fun all(): List<PlaceSnapshotEntryDto> = rows.map { it.place }
+
+    fun findById(geoEntityId: String): PlaceSnapshotEntryDto? = byId[geoEntityId]
+
+    fun search(query: String, entityType: String? = null, limit: Int = 12): List<PlaceSnapshotEntryDto> {
+        val foldedQuery = fold(query).trim()
+        if (foldedQuery.isEmpty() || limit <= 0 || rows.isEmpty()) return emptyList()
+        val tokens = tokenize(foldedQuery)
+        if (tokens.isEmpty()) return emptyList()
+        val normalizedQuery = tokens.joinToString(" ")
+        val expectedType = entityType?.trim()?.uppercase()?.takeIf(String::isNotEmpty)
+
+        // Intersect candidate sets across tokens when multi-word; single-word uses one prefix slice.
+        val candidateIndices = lookupCandidates(tokens)
+        if (candidateIndices.isEmpty()) return emptyList()
+
+        return candidateIndices.mapNotNull { rowIndex ->
+            val row = rows[rowIndex]
+            if (expectedType != null && row.place.entityType != expectedType) return@mapNotNull null
+            val score = score(row, normalizedQuery, tokens)
+            if (score <= 0) null else score to row
+        }
+            .sortedWith(
+                compareByDescending<Pair<Int, Row>> { it.first }
+                    .thenBy { it.second.place.lifecycleStatus != "ACTIVE" }
+                    .thenByDescending { it.second.place.worldSetCodes.isNotEmpty() }
+                    .thenByDescending { it.second.place.searchRank ?: -1L }
+                    .thenBy { it.second.normalizedName }
+                    .thenBy { it.second.place.geoEntityId }
+            )
+            .take(limit)
+            .map { it.second.place }
+    }
+
+    private fun lookupCandidates(tokens: List<String>): Set<Int> {
+        // Pick the smallest prefix slice first when multiple tokens are entered (e.g. "paris fr" or "new york").
+        var smallest: IntRange? = null
+        var smallestSize = Int.MAX_VALUE
+        for (token in tokens) {
+            val range = prefixRange(token)
+            val size = range.last - range.first + 1
+            if (size <= 0) return emptySet()
+            if (size < smallestSize) {
+                smallest = range
+                smallestSize = size
+            }
+        }
+        val slice = smallest ?: return emptySet()
+        val candidates = HashSet<Int>(minOf(smallestSize, rows.size))
+        for (i in slice) candidates.add(postings[i].rowIndex)
+        return candidates
+    }
+
+    private fun prefixRange(prefix: String): IntRange {
+        val start = lowerBound(prefix)
+        if (start >= postings.size || !postings[start].key.startsWith(prefix)) return IntRange.EMPTY
+        var end = start
+        while (end + 1 < postings.size && postings[end + 1].key.startsWith(prefix)) end++
+        return start..end
+    }
+
+    private fun lowerBound(prefix: String): Int {
+        var lo = 0
+        var hi = postings.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (postings[mid].key < prefix) lo = mid + 1 else hi = mid
+        }
+        return lo
+    }
+
+    private fun score(row: Row, normalizedQuery: String, tokens: List<String>): Int {
+        // Verify every query token matches a prefix of at least one word in name, country, or ISO3.
+        var nameHits = 0
+        var countryHits = 0
+        for (token in tokens) {
+            val inName = row.nameWords.any { it.startsWith(token) } || row.normalizedName.startsWith(token)
+            val inCountry = row.countryWords.any { it.startsWith(token) } ||
+                row.normalizedCountry.startsWith(token) ||
+                row.countryIso3.startsWith(token)
+            if (!inName && !inCountry) return 0
+            if (inName) nameHits++ else countryHits++
+        }
+        return when {
+            row.normalizedName == normalizedQuery -> 100
+            row.normalizedName.startsWith(normalizedQuery) -> 90
+            tokens.size > 1 && nameHits == tokens.size -> 80
+            tokens.size == 1 && nameHits == 1 -> 70
+            nameHits > 0 && countryHits > 0 -> 60
+            row.normalizedCountry == normalizedQuery || row.countryIso3 == normalizedQuery -> 30
+            countryHits > 0 -> 20
+            else -> 0
+        }
+    }
+
+    companion object {
+        fun fold(value: String): String = AirportSearchIndex.foldForSearch(value)
+
+        private fun tokenize(folded: String): List<String> {
+            val out = mutableListOf<String>()
+            val current = StringBuilder()
+            for (ch in folded) {
+                if (ch.isLetterOrDigit()) {
+                    current.append(ch)
+                } else if (current.isNotEmpty()) {
+                    out += current.toString()
+                    current.clear()
+                }
+            }
+            if (current.isNotEmpty()) out += current.toString()
+            return out
+        }
+
+        private fun buildPostings(rows: List<Row>): List<Posting> {
+            val postings = ArrayList<Posting>(rows.size * 3)
+            rows.forEachIndexed { index, row ->
+                val added = HashSet<String>()
+                fun addKey(key: String) {
+                    if (key.isNotEmpty() && added.add(key)) postings += Posting(key, index)
+                }
+                addKey(row.foldedName)
+                row.nameWords.forEach(::addKey)
+                addKey(row.foldedCountry)
+                row.countryWords.forEach(::addKey)
+                addKey(row.countryIso3)
+            }
+            postings.sortWith(compareBy<Posting> { it.key }.thenBy { it.rowIndex })
+            return postings
+        }
+    }
+}

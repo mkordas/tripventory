@@ -134,6 +134,7 @@ fun App(
     }
     val activeAircraftTypeApi = remember(accessTokenProvider, googleAuthProvider) { KtorAircraftTypeApi.create(googleAuthProvider ?: accessTokenProvider) }
     val airportCatalogue = rememberAirportCatalogue(activeFlightApi, preferences)
+    val placeCatalogue = rememberPlaceCatalogue(activeTravelDataApi, preferences)
     val strings = uiStrings
     val latestStrings by rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
@@ -280,6 +281,7 @@ fun App(
     }
 
     LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
+    LaunchedEffect(placeCatalogue, accountNamespace) { placeCatalogue.refreshInBackground() }
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
 
@@ -590,7 +592,8 @@ fun App(
                     item {
                         RoadTripPanel(
                             activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
-                            onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null }
+                            onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null },
+                            placeCatalogue = placeCatalogue
                         ) { controller.performOfflineSync() }
                     }
                     item {
@@ -642,7 +645,8 @@ fun App(
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             section = (route as? AppRoute.Explore)?.section,
                             onSectionChanged = { navigate(AppRoute.Explore(it)) },
-                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) }
+                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
+                            placeCatalogue = placeCatalogue
                         ) { controller.refreshPendingMutations() }
                     }
                 }

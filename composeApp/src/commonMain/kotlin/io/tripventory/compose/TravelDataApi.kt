@@ -42,6 +42,7 @@ import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.TopSightsProgressDto
 import io.tripventory.shared.api.TrashedActivityDto
+import io.tripventory.shared.api.PlaceSnapshotDto
 import io.tripventory.shared.api.UpdateVisitRequestDto
 import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
 import io.tripventory.shared.api.CreatedRedactedSnapshotDto
@@ -50,6 +51,9 @@ import io.tripventory.shared.api.PrivacySettingsResponseDto
 import io.tripventory.shared.api.UpdatePrivacyScopeRequestDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.offline.places.PlaceSnapshotFetch
+import io.ktor.client.plugins.RedirectResponseException
+import io.ktor.http.HttpStatusCode
 import kotlinx.serialization.json.Json
 
 interface TravelDataApi {
@@ -64,6 +68,8 @@ interface TravelDataApi {
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
+    /** ETag-versioned offline snapshot of World Sets, Capitals, and core cities (`GET /api/v1/places/snapshot`, TV-261). */
+    suspend fun placeSnapshot(knownVersion: String? = null): PlaceSnapshotFetch = PlaceSnapshotFetch.NotModified
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
     suspend fun getFlightCsvPreview(batchId: String): CsvImportPreviewDto
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
@@ -148,6 +154,19 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/places") {
             auth(token); parameter("query", query); type?.let { parameter("type", it) }; parameter("limit", 20)
         }.body()
+    }
+
+    override suspend fun placeSnapshot(knownVersion: String?): PlaceSnapshotFetch = call { token ->
+        try {
+            val response = http.get("$baseUrl/api/v1/places/snapshot") {
+                token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+                knownVersion?.let { header(HttpHeaders.IfNoneMatch, "\"$it\"") }
+            }
+            if (response.status == HttpStatusCode.NotModified) PlaceSnapshotFetch.NotModified
+            else PlaceSnapshotFetch.Updated(response.body<PlaceSnapshotDto>())
+        } catch (error: RedirectResponseException) {
+            if (error.response.status == HttpStatusCode.NotModified) PlaceSnapshotFetch.NotModified else throw error
+        }
     }
 
     override suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto = call { token ->
