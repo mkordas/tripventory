@@ -27,6 +27,7 @@ object UiTextEntity {
     const val MARK_VISITED = "entity.mark_visited"
     const val MARK_AGAIN = "entity.mark_again"
     const val COORDINATES = "entity.coordinates"
+    const val MAP_DESCRIPTION = "entity.map_description"
 
     const val CHECKIN_TITLE = "checkin.title"
     const val CHECKIN_TODAY = "checkin.today"
