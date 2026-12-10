@@ -293,6 +293,7 @@ object UiTextWorld {
     const val RT_BEGINS_AT = "road_trip.begins_at"
     const val RT_ENDS_AT = "road_trip.ends_at"
     const val GM_TITLE = "global_map.title"
+    const val GM_COLLECTED_LANDMARKS = "global_map.collected_landmarks"
     const val GM_INTRO = "global_map.intro"
     const val DISTANCE_INFO = "road.distance_info"
     const val COUNTRY_DERIVED_NOTE = "country.derived_note"

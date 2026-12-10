@@ -36,7 +36,8 @@ class AddFlightScreenSmokeTest {
     @Test
     fun addFlightReturnsToCaptureFormAfterScrolling() {
         composeRule.onNodeWithTag("navigation-overview").performClick()
-        composeRule.onNodeWithTag("global-add-flight").performClick()
+        composeRule.onNodeWithTag("global-quick-capture").performClick()
+        composeRule.onNodeWithTag("quick-capture-add-flight").performClick()
         composeRule.onNodeWithTag("origin-airport-field").assertIsDisplayed()
     }
 

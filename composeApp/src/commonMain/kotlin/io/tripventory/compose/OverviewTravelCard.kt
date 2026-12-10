@@ -36,6 +36,7 @@ import io.tripventory.compose.achievements.VaultDomain
 import io.tripventory.compose.achievements.VaultEntry
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
+import io.tripventory.compose.map.rememberCollectedLandmarkPins
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.timeline.LogbookApi
 import io.tripventory.shared.domain.CountryRarity
@@ -86,6 +87,7 @@ internal fun OverviewTravelCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val landmarkPins = rememberCollectedLandmarkPins(api, accountNamespace, refreshKey)
     val prefsStore = sectionPrefsStore ?: remember { OverviewSectionPrefsStore() }
     var sectionPrefs by remember(accountNamespace, prefsStore) { mutableStateOf(prefsStore.load(accountNamespace)) }
     fun toggleSection(section: OverviewSection) {
@@ -271,6 +273,7 @@ internal fun OverviewTravelCard(
                 description = strings.text(UiTextWorld.GM_TITLE),
                 selection = selection,
                 flightRoutes = shownRoutes?.takeIf { it.routes.isNotEmpty() },
+                landmarkPins = landmarkPins,
                 onSelect = { selectedId = it.geoEntityId }
             )
             if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it; selectedId = null }, selectedId = selectedId, onSelect = { selectedId = it })

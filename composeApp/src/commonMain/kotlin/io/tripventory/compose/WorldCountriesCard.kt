@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
+import io.tripventory.compose.map.rememberCollectedLandmarkPins
 import io.tripventory.compose.map.OptionalVisitDateParser
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.WorldMapData
@@ -90,6 +91,7 @@ internal fun WorldCountriesCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val landmarkPins = rememberCollectedLandmarkPins(api, accountNamespace)
     val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
     var progress by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
@@ -312,7 +314,8 @@ internal fun WorldCountriesCard(
                     countries = countries,
                     selectedCountryId = selectedCountryId,
                     description = strings.text(UiTextWorld.COUNTRY_MAP_HELP),
-                    selection = selection
+                    selection = selection,
+                    landmarkPins = landmarkPins
                 ) { item ->
                     selectedCountryId = item.geoEntityId
                     query = item.name

@@ -73,6 +73,9 @@ internal object CollectibleEmblems {
         "M2 18Q8 10 14 15Q18 11 22 13V20H2Z M17 2A3 3 0 1 0 17 8A3 3 0 1 0 17 2Z"
     )
 
+    /** A five-point star: the generic mark for a place worth seeing. Used on the map, where a category emblem would mislead. */
+    val Attraction: ImageVector = emblem("Attraction", "M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6Z")
+
     /** A train front with two windows, the hub icon. */
     val TransportHub: ImageVector = emblem(
         "TransportHub",
