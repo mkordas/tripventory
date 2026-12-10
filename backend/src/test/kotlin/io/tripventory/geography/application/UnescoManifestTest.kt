@@ -197,6 +197,14 @@ class UnescoManifestTest {
         assertEquals("Schloss Blenheim", german["unesco.425.name"])
         assertEquals("Robben Island", german["unesco.916.name"])
         assertEquals("Robben Island", french["unesco.916.name"])
+        assertEquals("Tower of London", polish["unesco.488.name"])
+        assertEquals("Tower of London", german["unesco.488.name"])
+        assertEquals("Megality Carnac i wybrzeża Morbihan", polish["unesco.1725.name"])
+        assertEquals("Sundarbany", polish["unesco.798.name"])
+        assertEquals("Sundarbans", portuguese["unesco.798.name"])
+        assertEquals("Kolej Retycka w krajobrazach Albula i Bernina", polish["unesco.1276.name"])
+        assertEquals("Estação baleeira basca de Red Bay", portuguese["unesco.1412.name"])
+        assertEquals("Locais funerários e memoriais da Primeira Guerra Mundial (Frente Ocidental)", portuguese["unesco.1567.name"])
         assertEquals("Stare miasta Dżenne", polish["unesco.116.name"])
         assertEquals("Altstädte von Djenné", german["unesco.116.name"])
         assertEquals("Freiheitsstatue", german["unesco.307.name"])
@@ -237,9 +245,32 @@ class UnescoManifestTest {
         val spanish = properties("catalogue/sets/unesco-i18n/es.properties").values
         val french = properties("catalogue/sets/unesco-i18n/fr.properties").values
         val portuguese = properties("catalogue/sets/unesco-i18n/pt.properties").values
-        assertTrue(spanish.none { Regex("""\\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural)\\b""").containsMatchIn(it) })
-        assertTrue(french.none { Regex("""\\bSite Archéologique\\b""").containsMatchIn(it) })
-        assertTrue(portuguese.none { Regex("""\\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|Vale Inferior|Igrejas Rupestres)\\b""").containsMatchIn(it) })
+        assertTrue(spanish.none { Regex("""\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural)\b""").containsMatchIn(it) })
+        assertTrue(french.none { Regex("""\bSite Archéologique\b""").containsMatchIn(it) })
+        assertTrue(portuguese.none { Regex("""\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|Vale Inferior|Igrejas Rupestres)\b""").containsMatchIn(it) })
+    }
+
+    @Test
+    fun unchangedEnglishLabelsAreLimitedToNamesWithoutUntranslatedDescriptions() {
+        val english = properties("catalogue/sets/unesco-i18n/en.properties")
+        val unchangedNameExceptions = mapOf(
+            "pl" to setOf("unesco.488.name"),
+            "de" to setOf("unesco.488.name", "unesco.916.name"),
+            "fr" to setOf("unesco.916.name")
+        )
+        val descriptiveEnglish = Regex(
+            """(?<!\\p{L})(?:and|the|of|with|from|including|its|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses)(?!\\p{L})""",
+            RegexOption.IGNORE_CASE
+        )
+        locales.filterNot { it == "en" }.forEach { locale ->
+            val names = properties("catalogue/sets/unesco-i18n/$locale.properties")
+            names.filter { (key, value) -> value == english[key] }.forEach { (key, value) ->
+                assertTrue(
+                    key in unchangedNameExceptions[locale].orEmpty() || !descriptiveEnglish.containsMatchIn(value),
+                    "Untranslated descriptive English title in $locale ($key): $value"
+                )
+            }
+        }
     }
 
     @Test
@@ -279,7 +310,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:436,de:219,es:9,fr:2,it:1,pt:319", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:584,de:239,es:9,fr:2,it:1,pt:449", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
