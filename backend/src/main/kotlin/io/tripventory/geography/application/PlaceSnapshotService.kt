@@ -1,0 +1,265 @@
+package io.tripventory.geography.application
+
+import io.tripventory.countries.application.TouristArrivals
+import io.tripventory.sets.application.WorldSetCatalogLoader
+import io.tripventory.shared.domain.CityRarity
+import io.tripventory.shared.domain.CountryRarity
+import io.tripventory.shared.domain.PlaceRarity
+import io.tripventory.shared.domain.PlaceRarityBasis
+import io.tripventory.shared.domain.PlaceRarityInputs
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.offline.places.PlaceSearchIndex
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.security.MessageDigest
+import java.util.UUID
+
+/** Territorial parent facts attached to a place for read-time rarity and offline propagation. */
+data class SnapshotCountryParent(
+    val geoEntityId: UUID,
+    val name: String,
+    val iso3: String?,
+    val iso2: String?,
+    val mapKey: String?
+)
+
+/** Raw World Set attraction row loaded from PostgreSQL. */
+data class AttractionSnapshotRow(
+    val geoEntityId: UUID,
+    val name: String,
+    val lifecycleStatus: String,
+    val latitude: Double?,
+    val longitude: Double?,
+    val categoryCode: String?,
+    val annualVisitors: Long?,
+    val visitorsSource: String?,
+    val nearestHubKm: Double?,
+    val elevationMeters: Int?,
+    val isRoadlessIsland: Boolean,
+    val unescoRef: String?,
+    val withinCityBoundaryParentId: UUID?,
+    val worldSetCodes: List<String>,
+    val parentCountries: List<SnapshotCountryParent>
+)
+
+/** Raw city row loaded from PostgreSQL. */
+data class CitySnapshotRow(
+    val geoEntityId: UUID,
+    val canonicalName: String,
+    val displayName: String,
+    val lifecycleStatus: String,
+    val latitude: Double?,
+    val longitude: Double?,
+    val population: Long?,
+    val hasGeoNamesId: Boolean,
+    val parentCountries: List<SnapshotCountryParent>
+)
+
+/** One canonical entry served by `GET /api/v1/places/snapshot`. */
+data class PlaceSnapshotRecord(
+    val geoEntityId: UUID,
+    val entityType: String,
+    val name: String,
+    val countryName: String?,
+    val countryIso3: String?,
+    val lifecycleStatus: String,
+    val latitude: Double?,
+    val longitude: Double?,
+    val categoryCode: String?,
+    val rarityTier: RarityTier?,
+    val withinCityBoundaryParentId: UUID?,
+    val parentCountryIds: List<UUID>,
+    val worldSetCodes: List<String>,
+    val searchRank: Long?
+)
+
+/** Versioned snapshot of World Set attractions, national capitals, World Top Cities 250, and top core cities. */
+data class PlaceSnapshot(val version: String, val places: List<PlaceSnapshotRecord>)
+
+interface PlaceSnapshotRepository {
+    fun loadWorldSetAttractions(): List<AttractionSnapshotRow>
+    fun loadCuratedAndTopCities(curatedIso3: Set<String>, curatedLowerNames: Set<String>, maxCities: Int): List<CitySnapshotRow>
+}
+
+@Service
+class PlaceSnapshotService(
+    private val repository: PlaceSnapshotRepository,
+    private val worldSets: WorldSetCatalogLoader,
+    /** How long a built snapshot is reused; 0 disables caching (used in tests). */
+    @Value("\${tripventory.places.snapshot-cache-seconds:60}")
+    private val cacheSeconds: Long = 0,
+    /** Maximum number of core cities included for offline Trip-stop/Check-In picking (curated cities are always kept). */
+    @Value("\${tripventory.places.snapshot-max-cities:8000}")
+    private val maxCities: Int = DEFAULT_MAX_CITIES
+) {
+    private data class Cached(val snapshot: PlaceSnapshot, val builtAtNanos: Long)
+
+    @Volatile
+    private var cached: Cached? = null
+
+    fun invalidate() {
+        cached = null
+    }
+
+    @Transactional(readOnly = true)
+    fun snapshot(): PlaceSnapshot {
+        val now = System.nanoTime()
+        cached?.takeIf { cacheSeconds > 0 && now - it.builtAtNanos < cacheSeconds * 1_000_000_000L }?.let { return it.snapshot }
+
+        val catalog = worldSets.catalog
+        val capitalKeys = catalog.capitals.mapTo(HashSet()) { it.iso3 to PlaceSearchIndex.fold(it.name) }
+        val topCityKeys = catalog.topCities.mapTo(HashSet()) { it.iso3 to PlaceSearchIndex.fold(it.name) }
+        val curatedEntries = catalog.capitals + catalog.topCities
+        val curatedIso3 = curatedEntries.mapTo(HashSet()) { it.iso3 }
+        val curatedLowerNames = curatedEntries.mapTo(HashSet()) { it.name.lowercase() }
+
+        val attractions = repository.loadWorldSetAttractions().map(::toAttractionRecord)
+        val rawCities = repository.loadCuratedAndTopCities(curatedIso3, curatedLowerNames, maxCities)
+        val cities = buildCityRecords(deduplicateShadowedCities(rawCities), capitalKeys, topCityKeys)
+
+        val places = (attractions + cities).sortedWith(
+            compareBy<PlaceSnapshotRecord>({ it.entityType }, { it.name.lowercase() }, { it.geoEntityId })
+        )
+        return PlaceSnapshot(versionOf(places), places).also { cached = Cached(it, now) }
+    }
+
+    private fun toAttractionRecord(row: AttractionSnapshotRow): PlaceSnapshotRecord {
+        val countries = row.parentCountries.distinctBy { it.geoEntityId }.sortedBy { it.name }
+        val singleCountry = countries.singleOrNull()
+        val countryRarity = singleCountry?.let(::countryRarityOf)
+        val rarity = PlaceRarity.of(
+            PlaceRarityInputs(
+                annualVisitors = row.annualVisitors,
+                visitorsSource = row.visitorsSource,
+                countryRarity = countryRarity,
+                nearestHubKm = row.nearestHubKm,
+                elevationMeters = row.elevationMeters,
+                isRoadlessIsland = row.isRoadlessIsland
+            )
+        ).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != NO_DATA_BECAUSE }
+
+        val sets = buildSet {
+            addAll(row.worldSetCodes)
+            if (!row.unescoRef.isNullOrBlank()) add(UNESCO_SET_CODE)
+        }.sorted()
+
+        return PlaceSnapshotRecord(
+            geoEntityId = row.geoEntityId,
+            entityType = "ATTRACTION",
+            name = row.name,
+            countryName = countries.map { it.name }.distinct().joinToString(", ").ifBlank { null },
+            countryIso3 = singleCountry?.iso3,
+            lifecycleStatus = row.lifecycleStatus,
+            latitude = row.latitude,
+            longitude = row.longitude,
+            categoryCode = row.categoryCode,
+            rarityTier = rarity?.tier,
+            withinCityBoundaryParentId = row.withinCityBoundaryParentId,
+            parentCountryIds = countries.map { it.geoEntityId }.sorted(),
+            worldSetCodes = sets,
+            searchRank = null
+        )
+    }
+
+    private fun buildCityRecords(
+        cities: List<CitySnapshotRow>,
+        capitalKeys: Set<Pair<String, String>>,
+        topCityKeys: Set<Pair<String, String>>
+    ): List<PlaceSnapshotRecord> {
+        val curated = mutableListOf<PlaceSnapshotRecord>()
+        val nonCurated = mutableListOf<PlaceSnapshotRecord>()
+
+        for (city in cities) {
+            val countries = city.parentCountries.distinctBy { it.geoEntityId }.sortedBy { it.name }
+            val singleCountry = countries.singleOrNull()
+            val iso3s = countries.mapNotNull { it.iso3 }
+            val foldedNames = setOf(PlaceSearchIndex.fold(city.canonicalName), PlaceSearchIndex.fold(city.displayName))
+            val isCapital = iso3s.any { iso3 -> foldedNames.any { name -> (iso3 to name) in capitalKeys } }
+            val isTopCity = iso3s.any { iso3 -> foldedNames.any { name -> (iso3 to name) in topCityKeys } }
+
+            val worldSetCodes = buildList {
+                if (isCapital) add(NATIONAL_CAPITALS_SET_CODE)
+                if (isTopCity) add(WORLD_TOP_CITIES_SET_CODE)
+            }
+            // OD-11: only National Capitals and World Top Cities 250 carry a rarity tier; every other city stays null.
+            val countryRarity = singleCountry?.let(::countryRarityOf)
+            val rarityTier = if (countryRarity != null) {
+                CityRarity.of(isCapital, isTopCity, PlaceRarityInputs(countryRarity = countryRarity))?.tier
+            } else null
+
+            val record = PlaceSnapshotRecord(
+                geoEntityId = city.geoEntityId,
+                entityType = "CITY",
+                name = city.displayName,
+                countryName = countries.map { it.name }.distinct().joinToString(", ").ifBlank { null },
+                countryIso3 = singleCountry?.iso3,
+                lifecycleStatus = city.lifecycleStatus,
+                latitude = city.latitude,
+                longitude = city.longitude,
+                categoryCode = null,
+                rarityTier = rarityTier,
+                withinCityBoundaryParentId = null,
+                parentCountryIds = countries.map { it.geoEntityId }.sorted(),
+                worldSetCodes = worldSetCodes,
+                searchRank = city.population
+            )
+            if (worldSetCodes.isNotEmpty()) curated += record else nonCurated += record
+        }
+
+        val remainingSlots = (maxCities - curated.size).coerceAtLeast(0)
+        val trimmedNonCurated = nonCurated
+            .sortedWith(compareByDescending<PlaceSnapshotRecord> { it.searchRank ?: -1L }.thenBy { it.name.lowercase() }.thenBy { it.geoEntityId })
+            .take(remainingSlots)
+        return curated + trimmedNonCurated
+    }
+
+    /**
+     * Drops non-GeoNames fixture/airport twin cities when a canonical GeoNames CITY exists in the same country
+     * with the same lowercase name (matches `JdbcPlaceSearchRepository` shadowing rules).
+     */
+    private fun deduplicateShadowedCities(cities: List<CitySnapshotRow>): List<CitySnapshotRow> {
+        val geoNamesKeys = HashSet<Pair<UUID, String>>()
+        cities.filter { it.hasGeoNamesId }.forEach { city ->
+            val keyName = city.canonicalName.lowercase()
+            city.parentCountries.forEach { country -> geoNamesKeys += country.geoEntityId to keyName }
+        }
+        return cities.filter { city ->
+            if (city.hasGeoNamesId) return@filter true
+            val keyName = city.canonicalName.lowercase()
+            city.parentCountries.none { country -> (country.geoEntityId to keyName) in geoNamesKeys }
+        }
+    }
+
+    private fun countryRarityOf(country: SnapshotCountryParent): RarityTier? {
+        val visitors = TouristArrivals.of(country.iso2, country.mapKey?.takeIf(String::isNotBlank)) ?: return null
+        return CountryRarity.of(visitors)?.tier
+    }
+
+    companion object {
+        const val DEFAULT_MAX_CITIES = 8_000
+        const val NATIONAL_CAPITALS_SET_CODE = "NATIONAL_CAPITALS"
+        const val WORLD_TOP_CITIES_SET_CODE = "WORLD_TOP_CITIES_250"
+        const val UNESCO_SET_CODE = "UNESCO_SITES"
+        private const val NO_DATA_BECAUSE = "no visitor figure or accessibility data"
+
+        /** First 16 hex characters of SHA-256 over every snapshot field so any catalogue change changes the ETag. */
+        fun versionOf(places: List<PlaceSnapshotRecord>): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            places.forEach { p ->
+                listOf(
+                    p.geoEntityId, p.entityType, p.name, p.countryName, p.countryIso3,
+                    p.lifecycleStatus, p.latitude, p.longitude, p.categoryCode, p.rarityTier?.name,
+                    p.withinCityBoundaryParentId, p.parentCountryIds.joinToString(","),
+                    p.worldSetCodes.joinToString(","), p.searchRank
+                ).forEach { field ->
+                    val encoded = field?.toString()?.let { "=${it.length}:$it" } ?: "~"
+                    digest.update(encoded.toByteArray(Charsets.UTF_8))
+                    digest.update(0x1f)
+                }
+                digest.update('\n'.code.toByte())
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }.take(16)
+        }
+    }
+}
