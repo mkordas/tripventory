@@ -33,6 +33,9 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
     )
 
     fun find(userId: UUID, thresholdMinutes: Int, includeIata: Boolean, includeOverview: Boolean = false): CountryFlightOverview {
+        val arrivalOrder = if (includeOverview) "" else
+            """ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at,
+                                  f.scheduled_arrival_date::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
         val flights = jdbc.query(
             """SELECT f.activity_id, f.flight_status, f.flight_number, f.origin_airport_id,
                       CASE WHEN f.flight_status = 'DIVERTED'
@@ -53,8 +56,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                  LEFT JOIN flight_country_stay_override stay_override ON stay_override.activity_id = f.activity_id
                 WHERE f.user_id = ?
                   AND (f.flight_status IN ('COMPLETED', 'DIVERTED', 'PLANNED') OR (? AND a.status = 'COMPLETED'))
-                ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at,
-                                  f.scheduled_arrival_date::timestamp AT TIME ZONE 'UTC'), f.activity_id""".trimIndent(),
+                $arrivalOrder""".trimIndent(),
             { rs, _ ->
                 val id = rs.getObject("activity_id", UUID::class.java)
                 Flight(
@@ -113,7 +115,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             FlightLanding(
                 flightId = arrival.id,
                 flightNumber = flight.flightNumber,
-                originIata = if (includeIata) iataOn(airports[flight.departure.airportId], lineage, flight.scheduledDepartureDate) else "",
+                originIata = if (includeIata && !includeOverview) iataOn(airports[flight.departure.airportId], lineage, flight.scheduledDepartureDate) else "",
                 destinationIata = if (includeIata) iataOn(destination, lineage, arrival.date) else "",
                 countryId = countryId,
                 countryName = countryName,

@@ -1,5 +1,6 @@
 package io.tripventory.dashboard.application
 
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
@@ -14,56 +15,89 @@ data class OverviewMonth(val month: Int, val flights: Int, val distanceKm: Doubl
 data class OverviewFlightHighlight(val originIata: String, val destinationIata: String, val distanceKm: Double, val date: String?)
 data class OverviewTop(val label: String, val count: Int)
 
-/**
- * Pure derivations over the flown flights of the selected period: the 12-month chart and the "favourites" tiles.
- * Distances are the same airport-to-airport great-circle estimates as the headline figures. Ties are broken by label so the
- * result never depends on query order.
- */
+internal data class OverviewFlightSummary(
+    val availableYears: Set<Int>,
+    val flights: Int,
+    val distanceKm: Double,
+    val airports: Int,
+    val minutesInAir: Long,
+    val airlines: Int,
+    val monthly: List<OverviewMonth>,
+    val longestFlight: OverviewFlightHighlight?,
+    val shortestFlight: OverviewFlightHighlight?,
+    val topAirport: OverviewTop?,
+    val topRoute: OverviewTop?,
+    val topAirline: OverviewTop?,
+)
+
+/** Flight totals, monthly chart and favourites all share the same selected period and departure time zone. */
 internal object OverviewHighlights {
-    /** Twelve entries, January to December; all time sums the same calendar month of every year. */
-    fun monthly(flights: List<FlownFlight>, zone: ZoneId): List<OverviewMonth> {
-        val counts = IntArray(12)
-        val distances = DoubleArray(12)
-        flights.forEach { flight ->
-            val index = flight.departure.atZone(zone).monthValue - 1
-            counts[index]++
-            distances[index] += flight.km
-        }
-        return counts.indices.map { OverviewMonth(it + 1, counts[it], distances[it]) }
-    }
+    fun summarize(
+        flights: Sequence<FlownFlight>,
+        zone: ZoneId,
+        inPeriod: (Int) -> Boolean = { true },
+    ): OverviewFlightSummary {
+        val years = mutableSetOf<Int>()
+        val airportIds = mutableSetOf<UUID>()
+        val airportCounts = mutableMapOf<String, Int>()
+        val routeCounts = mutableMapOf<Pair<String, String>, Int>()
+        val carrierCounts = mutableMapOf<String, Int>()
+        val monthlyCounts = IntArray(12)
+        val monthlyDistances = DoubleArray(12)
+        var flightCount = 0
+        var distanceKm = 0.0
+        var minutesInAir = 0L
+        var longest: FlownFlight? = null
+        var shortest: FlownFlight? = null
 
-    fun longest(flights: List<FlownFlight>, zone: ZoneId): OverviewFlightHighlight? =
-        flights.asSequence().filter { it.km > 0.0 }.maxWithOrNull(compareBy<FlownFlight> { it.km }.thenByDescending { it.departure })?.highlight(zone)
+        for (flight in flights) {
+            val departure = flight.departure.atZone(zone)
+            years.add(departure.year)
+            if (!inPeriod(departure.year)) continue
 
-    fun shortest(flights: List<FlownFlight>, zone: ZoneId): OverviewFlightHighlight? =
-        flights.asSequence().filter { it.km > 0.0 }.minWithOrNull(compareBy<FlownFlight> { it.km }.thenBy { it.departure })?.highlight(zone)
+            flightCount++
+            distanceKm += flight.km
+            minutesInAir += Duration.between(flight.departure, flight.arrival).toMinutes().coerceAtLeast(0)
+            val month = departure.monthValue - 1
+            monthlyCounts[month]++
+            monthlyDistances[month] += flight.km
+            airportIds.add(flight.originId)
+            airportIds.add(flight.destinationId)
 
-    /** The airport used most often as a departure or arrival; a flight between two visits of it counts each end. */
-    fun topAirport(flights: List<FlownFlight>): OverviewTop? {
-        val counts = mutableMapOf<String, Int>()
-        flights.forEach { flight ->
-            if (flight.originIata.isNotBlank()) counts.merge(flight.originIata, 1, Int::plus)
-            if (flight.destinationIata.isNotBlank()) counts.merge(flight.destinationIata, 1, Int::plus)
-        }
-        return top(counts)
-    }
+            val originIata = flight.originIata
+            val destinationIata = flight.destinationIata
+            if (originIata.isNotBlank()) airportCounts.merge(originIata, 1, Int::plus)
+            if (destinationIata.isNotBlank()) airportCounts.merge(destinationIata, 1, Int::plus)
+            if (originIata.isNotBlank() && destinationIata.isNotBlank()) {
+                val route = if (originIata <= destinationIata) originIata to destinationIata else destinationIata to originIata
+                routeCounts.merge(route, 1, Int::plus)
+            }
+            flight.carrier?.takeIf(String::isNotBlank)?.let { carrierCounts.merge(it, 1, Int::plus) }
 
-    /** The airport pair flown most often, in either direction, written `AAA–BBB` with the codes in alphabetical order. */
-    fun topRoute(flights: List<FlownFlight>): OverviewTop? {
-        val counts = mutableMapOf<String, Int>()
-        flights.forEach { flight ->
-            val from = flight.originIata
-            val to = flight.destinationIata
-            if (from.isNotBlank() && to.isNotBlank()) {
-                val label = if (from <= to) "$from–$to" else "$to–$from"
-                counts.merge(label, 1, Int::plus)
+            if (flight.km > 0) {
+                val previousLongest = longest
+                val previousShortest = shortest
+                if (previousLongest == null || flight.km > previousLongest.km ||
+                    (flight.km == previousLongest.km && flight.departure < previousLongest.departure)) {
+                    longest = flight
+                }
+                if (previousShortest == null || flight.km < previousShortest.km ||
+                    (flight.km == previousShortest.km && flight.departure < previousShortest.departure)) {
+                    shortest = flight
+                }
             }
         }
-        return top(counts)
-    }
 
-    fun topAirline(flights: List<FlownFlight>): OverviewTop? =
-        top(flights.asSequence().mapNotNull { it.carrier }.filter { it.isNotBlank() }.groupingBy { it }.eachCount())
+        return OverviewFlightSummary(
+            years, flightCount, distanceKm, airportIds.size, minutesInAir, carrierCounts.size,
+            monthlyCounts.indices.map { OverviewMonth(it + 1, monthlyCounts[it], monthlyDistances[it]) },
+            longest?.highlight(zone),
+            shortest?.highlight(zone),
+            top(airportCounts),
+            top(routeCounts.mapKeys { (route, _) -> "${route.first}–${route.second}" }),
+            top(carrierCounts),
+        )
+    }
 
     private fun top(counts: Map<String, Int>): OverviewTop? =
         counts.entries.minWithOrNull(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })

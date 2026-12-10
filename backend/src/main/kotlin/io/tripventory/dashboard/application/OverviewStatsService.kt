@@ -8,7 +8,6 @@ import io.tripventory.shared.domain.FlightDistanceCalculator
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.DateTimeException
-import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -86,7 +85,7 @@ class OverviewStatsService(
         val (countryOptions, flightOverview) = countries.overviewFlights(userId)
         val landings = flightOverview.landings
         val routeDistances = mutableMapOf<Pair<UUID, UUID>, Double>()
-        val flown = flightOverview.timedFlights.map { flight ->
+        val flown = flightOverview.timedFlights.asSequence().map { flight ->
             val origin = flight.origin
             val destination = flight.destination
             val km = routeDistances.getOrPut(origin.id to destination.id) {
@@ -98,12 +97,8 @@ class OverviewStatsService(
                 origin.iata.trim().uppercase(), destination.iata.trim().uppercase(), km, flight.carrier)
         }
         val sources = footprint.nonFlightCountryDates(userId, flightOverview.footprintAirportIds)
-        val years = mutableSetOf<Int>()
-        val selected = flown.filter { flight ->
-            val flightYear = flight.departure.atZone(zone).year
-            years.add(flightYear)
-            inPeriod(flightYear)
-        }
+        val flightStats = OverviewHighlights.summarize(flown, zone, inPeriod)
+        val years = flightStats.availableYears.toMutableSet()
         sources.values.forEach { list -> list.forEach { it?.year?.let(years::add) } }
 
         val airportsByCountry = mutableMapOf<UUID, MutableSet<String>>()
@@ -154,17 +149,17 @@ class OverviewStatsService(
                     visits = ((flightVisits[it.geoEntityId] ?: 0) + (sourceVisits[it.geoEntityId] ?: 0)).coerceAtLeast(1)
                 )
             },
-            flights = selected.size,
-            distanceKm = selected.sumOf { it.km },
-            airports = buildSet { selected.forEach { add(it.originId); add(it.destinationId) } }.size,
-            minutesInAir = selected.sumOf { Duration.between(it.departure, it.arrival).toMinutes().coerceAtLeast(0) },
-            airlines = selected.mapNotNullTo(mutableSetOf()) { it.carrier }.size,
-            monthly = OverviewHighlights.monthly(selected, zone),
-            longestFlight = OverviewHighlights.longest(selected, zone),
-            shortestFlight = OverviewHighlights.shortest(selected, zone),
-            topAirport = OverviewHighlights.topAirport(selected),
-            topRoute = OverviewHighlights.topRoute(selected),
-            topAirline = OverviewHighlights.topAirline(selected)
+            flights = flightStats.flights,
+            distanceKm = flightStats.distanceKm,
+            airports = flightStats.airports,
+            minutesInAir = flightStats.minutesInAir,
+            airlines = flightStats.airlines,
+            monthly = flightStats.monthly,
+            longestFlight = flightStats.longestFlight,
+            shortestFlight = flightStats.shortestFlight,
+            topAirport = flightStats.topAirport,
+            topRoute = flightStats.topRoute,
+            topAirline = flightStats.topAirline
         )
     }
 
