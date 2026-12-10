@@ -118,12 +118,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.addInitScript(
             """
             window.rejectOfflineOverviewSave = true;
-            const originalSetItem = Storage.prototype.setItem;
-            Storage.prototype.setItem = function (key, value) {
-                if (window.rejectOfflineOverviewSave && key.startsWith("tripventory.store.cache.local.overview_stats_")) {
+            // The offline cache lives in IndexedDB, so a full browser is simulated on IDBObjectStore.put.
+            const originalPut = IDBObjectStore.prototype.put;
+            IDBObjectStore.prototype.put = function (value, key) {
+                if (window.rejectOfflineOverviewSave && String(key).startsWith("tripventory.store.cache.local.overview_stats_")) {
                     throw new DOMException("Test storage quota exceeded", "QuotaExceededError");
                 }
-                originalSetItem.call(this, key, value);
+                return originalPut.apply(this, arguments);
             };
             """.trimIndent()
         )
