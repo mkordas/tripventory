@@ -95,7 +95,7 @@ class EntityDetailApiIntegrationTest {
     @Test
     fun `card draws geometry and rates countries and airports`() {
         val france = entity("TERRITORIAL_UNIT", "Testfrance")
-        jdbc.update("INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind, iso_3166_1_alpha2) VALUES (?, 'SOVEREIGN_STATE', 'FR')", france)
+        jdbc.update("INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind, map_key) VALUES (?, 'SOVEREIGN_STATE', 'FR')", france)
         jdbc.update(
             "INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code) VALUES (?, ?, 'PRIMARY', ST_GeomFromText('POLYGON((0 0,4 0,4 4,0 4,0 0))', 4326), 'TEST')",
             UUID.randomUUID(), france
