@@ -185,7 +185,7 @@ class UnescoManifestTest {
         assertEquals("Hanzeatyckie miasto Visby", polish["unesco.731.name"])
         assertEquals("Obszar Starego Mostu w Starym Mieście Mostar", polish["unesco.946.name"])
         assertEquals("Wachauer Kulturlandschaft", german["unesco.970.name"])
-        assertEquals("Kulturlandschaft der Weinregion Tokaj", german["unesco.1063.name"])
+        assertEquals("Historische Kulturlandschaft der Weinregion Tokaj", german["unesco.1063.name"])
         assertEquals("Santuário de fauna e flora de Malpelo", portuguese["unesco.1216.name"])
         assertEquals("Paisagem cultural de Zagori", portuguese["unesco.1695.name"])
         assertEquals("Opera w Sydney", polish["unesco.166.name"])
