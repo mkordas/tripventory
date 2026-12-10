@@ -468,7 +468,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertTrue(sourceMetadata["curated_locale_overrides"]?.matches(Regex("pl:\\d+,de:\\d+,es:\\d+,fr:\\d+,it:\\d+,pt:\\d+")) == true)
+        assertEquals("pl:671,de:287,es:44,fr:21,it:9,pt:549", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
