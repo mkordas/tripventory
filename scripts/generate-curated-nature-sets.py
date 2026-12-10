@@ -420,7 +420,8 @@ def main():
         lines = ["slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key"]
         seen = set()
         for rank, r in enumerate(rows, start=1):
-            assert r["slug"] not in seen, f"duplicate slug in {stem}: {r['slug']}"
+            if r["slug"] in seen:
+                raise ValueError(f"duplicate slug in {stem}: {r['slug']}")
             seen.add(r["slug"])
             prev = places.get(r["slug"])
             if prev:

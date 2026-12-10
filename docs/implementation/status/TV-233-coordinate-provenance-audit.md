@@ -6,7 +6,7 @@
 
 ## Scope and reproducible checks
 
-The five generated TSVs contain 300 rows and 297 distinct slugs. Of these, two records (`denali`, `mauna-kea`) are now `SOURCE_MATCHED` against specific authority records; zero have received final human `VERIFIED` sign-off and 295 remain `UNVERIFIED`:
+The five generated TSVs contain 299 rows and 296 distinct slugs after merging the overlapping Ban Gioc / Detian names into one cross-border attraction. Of these, two records (`denali`, `mauna-kea`) are `SOURCE_MATCHED`; zero have received final human `VERIFIED` sign-off and 294 remain `UNVERIFIED`:
 
 | Set | Rows |
 |---|---:|
@@ -14,10 +14,10 @@ The five generated TSVs contain 300 rows and 297 distinct slugs. Of these, two r
 | Islands | 49 |
 | National Parks | 32 |
 | Peaks & Volcanoes | 48 |
-| Waterfalls, Caves & Deserts | 46 |
-| **Total** | **300** |
+| Waterfalls, Caves & Deserts | 45 |
+| **Total** | **299** |
 
-Three slugs occur in two sets: `iguazu-falls`, `victoria-falls`, and `matterhorn`. Each has matching coordinates across its set occurrences. All 297 distinct slugs have latitude and longitude values; all values pass the generator's numeric latitude/longitude range checks; the source CRS/datum is not recorded. No different slugs share an identical coordinate pair.
+Three slugs occur in two sets: `iguazu-falls`, `victoria-falls`, and `matterhorn`. Each has matching coordinates across its set occurrences. Ban Gioc and Detian now use one canonical `detian-falls` record with CHN and VNM country membership, not two achievement targets. All 296 distinct slugs have latitude and longitude values; all values pass the generator's numeric latitude/longitude range checks; the source CRS/datum is not recorded. No different slugs share an identical coordinate pair.
 
 These checks do **not** establish that a point identifies the intended feature, is inside its boundary, or has the right point semantics.
 
@@ -34,7 +34,7 @@ These checks do **not** establish that a point identifies the intended feature, 
 There is no single best global source for this catalogue. Select a source by feature type and jurisdiction; retain the exact record identifier, geometry/version and licence. A source may be authoritative for an official name without being authoritative for a visitor entrance or a feature's best map pin.
 
 1. **Official national mapping agency or feature manager (primary choice).** Prefer the country's official gazetteer, topographic service, national park authority, heritage authority, or site manager. For U.S. natural features, USGS GNIS is a useful authority: it contains official geographic names and locations, with coordinates and feature information, and offers downloadable/queryable data refreshed every other month. GNIS does not cover every cultural landmark, and an official named-feature coordinate still needs to be checked against the point role needed by the app. [USGS GNIS overview](https://www.usgs.gov/faqs/what-geographic-names-information-system-gnis) · [GNIS downloads and update cadence](https://www.usgs.gov/us-board-on-geographic-names/download-gnis-data).
-2. **UNESCO World Heritage List for matching properties only.** Its whc001 dataset contains site records and has downloadable geographic formats including GeoJSON and KML. The dataset is licensed CC BY-SA 4.0, so its attribution and share-alike obligations must be reviewed before incorporating it into Tripventory's distributed catalogue. It is not a global gazetteer for all 297 places. [UNESCO dataset information](https://data.unesco.org/explore/dataset/whc001/information/) · [UNESCO geographic exports and licence](https://data.unesco.org/explore/assets/whc001/export/).
+2. **UNESCO World Heritage List for matching properties only.** Its whc001 dataset contains site records and has downloadable geographic formats including GeoJSON and KML. The dataset is licensed CC BY-SA 4.0, so its attribution and share-alike obligations must be reviewed before incorporating it into Tripventory's distributed catalogue. It is not a global gazetteer for all 296 places. [UNESCO dataset information](https://data.unesco.org/explore/dataset/whc001/information/) · [UNESCO geographic exports and licence](https://data.unesco.org/explore/assets/whc001/export/).
 3. **Wikidata as a global reconciliation index, not automatic ground truth.** Store the QID and the exact P625 statement. Preserve its precision and globe/datum metadata; the Wikidata coordinate datatype defines a precision parameter and assumes WGS84. Inspect the statement's references and rank, and reject or flag an unreferenced/ambiguous coordinate rather than treating a QID match as proof. [Wikidata geographic-coordinate datatype](https://www.wikidata.org/wiki/Help:Data_type/en).
 4. **GeoNames as a broad fallback and cross-check.** GeoNames documents that its coordinates are WGS84 and its data is published under a Creative Commons Attribution licence. It aggregates more than 100 sources and permits community edits, so a GeoNames match is useful for reconciliation but should not be presented as a national survey authority. Keep the GeoNames feature ID and any discoverable upstream source information. [GeoNames data and source description](https://www.geonames.org/about.html) · [GeoNames data terms](https://www.geonames.org/export/).
 5. **OpenStreetMap for detailed feature geometry, entrances and access points, subject to licence review.** Retain the OSM object type/ID, version or timestamp, relevant tags, and the exact geometry/point derivation. OSM data is ODbL and requires attribution; adaptations of the database can trigger share-alike obligations, so assess compatibility with Tripventory's distribution model before using it as a bulk source. Do not query public Nominatim as a batch geocoder: OSMF sets a maximum of one request per second, requires identification/attribution/caching, discourages periodic bulk geocoding and directs systematic data needs to extracts or other alternatives. [OSM copyright and ODbL attribution](https://www.openstreetmap.org/copyright) · [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
@@ -75,6 +75,19 @@ The `death-valley` record currently stores catalogue point `36.4623, -116.8672` 
 
 This strongly suggests the record may combine a representative/visitor-area coordinate near Furnace Creek with the feature's lowest elevation at Badwater Basin. It is not proof that the coordinate is wrong: a desert/valley can have an area-wide representative point and an extremal elevation. The domain contract for `elevation_m` must decide whether it means elevation at the stored point or a feature-level high/low extreme. Both candidate records and their source elevations are in the sidecar; no catalogue value was changed.
 
+## Synchronization and catalogue-quality fixes
+
+The implementation follow-up now:
+- Rebuilds only `TRIPVENTORY_CURATED_SIGHT` country edges from the complete active multi-set catalogue. Stale country links are removed without touching GeoNames or user-managed relationships.
+- Treats curated category and elevation as catalogue-owned fields, so a newly declared NULL clears an old curated value instead of preserving stale data.
+- Removes stale source-owned locale aliases and replaces localized entry text as a complete per-entry snapshot.
+- Deletes obsolete catalogue rows before reseeding and moves existing ranks above the incoming range, avoiding the unconditional unique-rank constraint during removals and reorderings. Empty sets are handled explicitly.
+- Updates system collection metadata on conflict and fails fast if a collection code is already attached to a different deterministic ID.
+- Requires explicit locale names. Unchanged proper names are declared in the translation override file; accidental English fallback is no longer accepted by the generator. Stale generated place keys are not carried forward.
+- Canonicalizes Ban Gioc / Detian as one two-country feature. Its existing representative point remains unverified; this cleanup does not claim coordinate verification.
+
+The remaining 294 unverified coordinates have deliberately not been promoted. Their source and point-role review remains a release-data task.
+
 ## Branch integration and CI follow-up
 
 - Integrated `main` through commit `96d74b5d3fd308b72c63bf4770a6eab0ee2c2f11` (TV-243) with a two-parent merge commit. The merge also restores `docs/implementation/NEXT_BACKLOG.md` from the authoritative mainline version; the earlier feature branch snapshot had accidentally replaced that backlog with the agent context digest.
@@ -97,7 +110,7 @@ For area features, record the source polygon/feature ID and derivation method (f
 
 Before marking the coordinates verified:
 
-1. Build the sidecar for all 297 distinct slugs; duplicates in multiple sets must reference one canonical coordinate record.
+1. Build the sidecar for all 296 distinct slugs; duplicates in multiple sets must reference one canonical coordinate record.
 2. Check each point against the source feature geometry and expected country/territory coverage. For transboundary features, document whether the coordinate is simply a representative point or is intended to identify a specific access point.
 3. Review the point role by category: summit for peaks, entrance/access point for caves, selected cascade/viewpoint for waterfalls, and documented representative point for large-area features.
 4. Review outliers and ambiguous names manually; record deviations from source coordinates rather than silently replacing them.
@@ -111,7 +124,7 @@ Before marking the coordinates verified:
 
 The follow-up implementation adds:
 
-- `scripts/data/coordinate-provenance.json`: one review record for each of the 297 canonical slugs, snapshotting the exact TSV latitude/longitude and elevation strings, elevation semantic review state, and World Set memberships; it also records explicitly unapproved candidate sources where a source was found but did not yet match or lacks point-role evidence. All 297 have explicit states: two `SOURCE_MATCHED` (Denali and Mauna Kea), zero `VERIFIED`, and 295 `UNVERIFIED`. Denali and Mauna Kea have matching external source records. Yosemite Falls has a separately stored, unapproved GNIS candidate record with a 251.6 m discrepancy (point-role ambiguity); Mount St. Helens has an official GNIS summit candidate 96.2 m away (historical-source disagreement). Both remain UNVERIFIED. No candidate has been promoted or used to silently rewrite a coordinate.
+- `scripts/data/coordinate-provenance.json`: one review record for each of the 297 canonical slugs, snapshotting the exact TSV latitude/longitude and elevation strings, elevation semantic review state, and World Set memberships; it also records explicitly unapproved candidate sources where a source was found but did not yet match or lacks point-role evidence. All 296 have explicit states: two `SOURCE_MATCHED` (Denali and Mauna Kea), zero `VERIFIED`, and 294 `UNVERIFIED`. Denali and Mauna Kea have matching external source records. Yosemite Falls has a separately stored, unapproved GNIS candidate record with a 251.6 m discrepancy (point-role ambiguity); Mount St. Helens has an official GNIS summit candidate 96.2 m away (historical-source disagreement). Both remain UNVERIFIED. No candidate has been promoted or used to silently rewrite a coordinate.
 - `scripts/validate-coordinate-provenance.py`: a standard-library-only validator that checks exact slug coverage, stale coordinate and elevation snapshots, set memberships, numeric latitude/longitude range values, allowed verification states, required source/licence/CRS metadata for both matched and candidate sources, measured distance between matching source coordinates and catalogue points, and the validity of candidate-source URLs, coordinates, CRS transforms, licences, recorded candidate distances and finite optional source elevations, including both unresolved Yosemite Falls, Mount St. Helens and Death Valley records. It distinguishes `SOURCE_MATCHED` from final `VERIFIED` sign-off. It does not make network calls.
 - `python3 scripts/validate-coordinate-provenance.py --require-verified`: strict release gate; intentionally fails while any record remains unverified.
 - CI invokes the default validator and eighteen standard-library unit tests in the JVM verification job. This prevents new or changed catalogue coordinates from silently losing their review record, without falsely claiming the current records have authoritative provenance.
