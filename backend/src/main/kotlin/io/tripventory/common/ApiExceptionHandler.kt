@@ -38,6 +38,16 @@ class ApiExceptionHandler {
     /** Any unexpected failure: stable envelope, no internals leaked; the `requestId` ties it to the logs. */
     @ExceptionHandler(Exception::class)
     fun unexpected(error: Exception): ResponseEntity<ProblemDetail> {
+        // Security failures keep their 401/403 handling (filter chain / entry point), never a 500.
+        if (error is org.springframework.security.core.AuthenticationException || error is org.springframework.security.access.AccessDeniedException) throw error
+        // A client that already hung up: nothing to write, nothing to alarm on.
+        if (error is org.springframework.web.context.request.async.AsyncRequestNotUsableException) {
+            log.debug("Client disconnected (requestId={})", MDC.get(RequestCorrelationFilter.MDC_KEY))
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build()
+        }
+        if (error is org.springframework.beans.TypeMismatchException || error is org.springframework.http.converter.HttpMessageNotReadableException) {
+            return ResponseEntity.badRequest().body(problem(HttpStatus.BAD_REQUEST, "Malformed request"))
+        }
         if (error is ErrorResponse) { // framework 4xx (404, 405, 400 parse errors): keep their status, add the shared envelope fields
             val body = error.body.apply { MDC.get(RequestCorrelationFilter.MDC_KEY)?.let { setProperty("requestId", it) } }
             return ResponseEntity.status(error.statusCode).body(body)

@@ -4,6 +4,7 @@ import io.tripventory.backend.TripventoryApplication
 import io.tripventory.timeline.application.LogbookService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -48,7 +49,7 @@ class QueryBudgetPerformanceTest {
                    origin_airport_id, destination_airport_id,
                    scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
                    scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at)
-               SELECT a.id, a.user_id, 'PERF', a.id::text, 'XX1', ?, ?,
+               SELECT a.id, a.user_id, 'PERF', a.id::text, NULL, ?, ?,
                       a.occupied_start_at AT TIME ZONE 'UTC', 'UTC', '+00:00', a.occupied_start_at,
                       a.occupied_end_at AT TIME ZONE 'UTC', 'UTC', '+00:00', a.occupied_end_at
                  FROM activity a WHERE a.user_id = ? AND a.activity_type = 'FLIGHT'""",
@@ -79,18 +80,33 @@ class QueryBudgetPerformanceTest {
         val first = logbook.page(userId, 30, null, null)
         assertEquals(30, first.entries.size)
         val samples = (1..40).map { timeMillis { logbook.page(userId, 30, null, null) } }
-        val deep = generateSequence(first) { page -> page.nextCursor?.let { logbook.page(userId, 100, it, null) } }.last()
-        val deepSamples = (1..40).map { timeMillis { logbook.page(userId, 30, deep.nextCursor ?: first.nextCursor, null) } }
+        var deepCursor = first.nextCursor
+        var page = first
+        while (page.nextCursor != null) { deepCursor = page.nextCursor; page = logbook.page(userId, 100, deepCursor, null) }
+        val deepSamples = (1..40).map { timeMillis { logbook.page(userId, 30, deepCursor, null) } }
         assertTrue(p95(samples) < 50.0, "logbook first page p95=${p95(samples)} ms")
         assertTrue(p95(deepSamples) < 50.0, "logbook deep page p95=${p95(deepSamples)} ms")
     }
 
     @Test
-    fun `per user flight and visit lookups use covering indexes not sequential scans`() {
-        val flightPlan = plan("SELECT origin_airport_id FROM flight_activity WHERE user_id = '$userId'")
-        val visitPlan = plan("SELECT starts_on FROM visit_episode WHERE user_id = '$userId'")
-        assertTrue(!flightPlan.contains("Seq Scan on flight_activity") || jdbc.queryForObject("SELECT count(DISTINCT user_id) FROM flight_activity", Int::class.java)!! <= 1, flightPlan)
-        assertTrue(visitPlan.contains("visit_episode"), visitPlan)
+    fun `per user lookups use the V273 covering indexes`() {
+        jdbc.execute("SET enable_seqscan = off")
+        try {
+            val visitPlan = plan("SELECT geo_entity_id, starts_on FROM visit_episode WHERE user_id = '$userId'")
+            val flightPlan = plan("SELECT origin_airport_id FROM flight_activity WHERE user_id = '$userId'")
+            assertTrue(visitPlan.contains("ix_visit_"), visitPlan)
+            assertTrue(flightPlan.contains("ix_flight_"), flightPlan)
+        } finally {
+            jdbc.execute("RESET enable_seqscan")
+        }
+    }
+
+    @AfterAll
+    fun cleanup() {
+        jdbc.update("DELETE FROM geo_entity_name WHERE name LIKE 'perfalias%'")
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
     }
 
     private fun plan(sql: String) = jdbc.queryForList("EXPLAIN (ANALYZE, FORMAT TEXT) $sql", String::class.java).joinToString("\n")
