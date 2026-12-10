@@ -253,6 +253,11 @@ class UnescoManifestTest {
         assertEquals("Cidade medieval de Rodes", portuguese["unesco.493.name"])
         assertEquals("Centro histórico de Vilnius", portuguese["unesco.541.name"])
 
+        // Full property scope must survive localization.
+        assertEquals("Schutzgebiete des Cerrado: Nationalparks Chapada dos Veadeiros und Emas", german["unesco.1035.name"])
+        assertEquals("Misje jezuickie Guaranów: San Ignacio Miní, Santa Ana, Nuestra Señora de Loreto i Santa María Mayor (Argentyna), ruiny São Miguel das Missões (Brazylia)", polish["unesco.275.name"])
+        assertEquals("Rio de Janeiro: paisagens cariocas entre a montanha e o mar", portuguese["unesco.1100.name"])
+
         // Deep-audit corrections: native exonyms, English conjunctions, and PT sentence case.
         assertEquals("Pafos", polish["unesco.79.name"])
         assertEquals("Babilon", polish["unesco.278.name"])
@@ -342,7 +347,7 @@ class UnescoManifestTest {
         assertEquals("Jardines clásicos de Suzhou", spanish["unesco.813.name"])
         assertEquals("Los cuatro elevadores del Canal del Centro y sus alrededores, La Louvière y Le Roeulx (Hainault)", spanish["unesco.856.name"])
         assertEquals("Bosque atlántico - reserva del sudeste", spanish["unesco.893.name"])
-        assertEquals("Parque nacional histórico", portuguese["unesco.180.name"])
+        assertEquals("Parque nacional histórico – Citadelle, Sans Souci e Ramiers", portuguese["unesco.180.name"])
         assertEquals("Santiago de Compostela (cidade velha)", portuguese["unesco.347.name"])
     }
 
@@ -448,7 +453,7 @@ class UnescoManifestTest {
         assertEquals("Parco nazionale delle grotte di Carlsbad", italian["unesco.721.name"])
         assertEquals("Parco nazionale/Foresta naturale del Monte Kenya", italian["unesco.800.name"])
 
-        assertEquals("Parque nacional/Floresta natural do Monte Quénia", portuguese["unesco.800.name"])
+        assertEquals("Parque nacional e floresta natural do monte Quênia", portuguese["unesco.800.name"])
         assertEquals("Monumentos históricos de Makli, Thatta", portuguese["unesco.143.name"])
         assertEquals("Reserva florestal de Sinharaja", portuguese["unesco.405.name"])
         assertEquals("Áreas históricas de Gyeongju", portuguese["unesco.976.name"])
