@@ -13,23 +13,5 @@
     "8081": { "label": "Tripventory API" },
     "5432": { "label": "PostGIS" }
   },
-  "postCreateCommand": "./gradlew --no-daemon help",
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "fwcd.kotlin",
-        "vscjava.vscode-gradle"
-      ],
-      "settings": {
-        "files.watcherExclude": {
-          "**/.gradle/**": true,
-          "**/build/**": true
-        },
-        "search.exclude": {
-          "**/.gradle/**": true,
-          "**/build/**": true
-        }
-      }
-    }
-  }
+  "postCreateCommand": "./gradlew --no-daemon help"
 }
