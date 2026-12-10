@@ -113,8 +113,9 @@ class ChunkedLocalStore(
             storage.putString(manifestKey, json.encodeToString(Manifest.serializer(), next))
             previous?.let { removeChunks(it) }
             LocalWriteResult.Stored
-        } catch (error: Exception) {
-            if (error is CancellationException) throw error
+        } catch (error: Throwable) {
+            // Browser storage errors can arrive as JavaScript exceptions on Wasm.
+            if (error is CancellationException || error is Error) throw error
             written.forEach { runCatching { storage.remove(it) } }
             // Only the exception type and message classify the failure; the stored content is never copied into it.
             if (error.isQuotaError()) LocalWriteResult.QuotaExceeded

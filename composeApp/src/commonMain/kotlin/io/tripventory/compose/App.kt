@@ -224,7 +224,10 @@ fun App(
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
     val accountNamespace = googleAccount?.subject ?: "local"
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
-    val readCache = remember(accountNamespace) { OfflineReadCache(preferences, namespace = accountNamespace) }
+    val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
+    val readCache = remember(accountNamespace) {
+        OfflineReadCache(preferences, namespace = accountNamespace, onSave = offlineCopyStatus::record)
+    }
     val offlineTransport = remember(tokenProvider) { KtorOfflineMutationTransport.create(tokenProvider) }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
     val controller = remember(accountNamespace, activeFlightApi, offlineSync, scope) {
@@ -286,7 +289,7 @@ fun App(
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
 
-    CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+    CompositionLocalProvider(LocalUiStrings provides uiStrings, LocalOfflineCopyStatus provides offlineCopyStatus) {
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -327,6 +330,7 @@ fun App(
                         }
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        OfflineCopyNotice(offlineCopyStatus, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
