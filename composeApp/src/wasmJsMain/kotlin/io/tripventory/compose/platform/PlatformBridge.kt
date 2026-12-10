@@ -35,6 +35,36 @@ private external fun browserCopy(text: String): Boolean
 }""")
 private external fun browserDownload(name: String, mime: String, content: String)
 
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("""(accept, onLoaded, onCancelled) => {
+  if (typeof document === 'undefined') { onCancelled(); return; }
+  const input = document.createElement('input');
+  input.type = 'file';
+  if (accept) input.accept = accept;
+  input.style.position = 'fixed';
+  input.style.opacity = '0';
+  input.style.pointerEvents = 'none';
+  let settled = false;
+  const finish = (cb) => {
+    if (settled) return;
+    settled = true;
+    input.remove();
+    cb();
+  };
+  input.addEventListener('change', () => {
+    const file = input.files && input.files[0];
+    if (!file) { finish(onCancelled); return; }
+    const reader = new FileReader();
+    reader.onload = () => finish(() => onLoaded(file.name || '', String(reader.result || '')));
+    reader.onerror = () => finish(onCancelled);
+    reader.readAsText(file);
+  }, { once: true });
+  input.addEventListener('cancel', () => finish(onCancelled), { once: true });
+  document.body.appendChild(input);
+  input.click();
+}""")
+private external fun browserOpenTextFile(accept: String, onLoaded: (String, String) -> Unit, onCancelled: () -> Unit)
+
 actual fun platformRouteHash(): String = browserHash()
 
 actual fun platformSetRouteHash(hash: String) = setBrowserHash(hash)
@@ -45,4 +75,22 @@ actual fun platformCopyText(text: String): Boolean = browserCopy(text)
 actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { fileName, mimeType, content ->
     browserDownload(fileName, mimeType, content)
     true
+}
+
+@androidx.compose.runtime.Composable
+actual fun rememberOpenTextFile(
+    acceptExtensions: List<String>,
+    onPicked: (PickedTextFile?) -> Unit
+): () -> Unit {
+    val currentOnPicked = androidx.compose.runtime.rememberUpdatedState(onPicked)
+    val accept = acceptExtensions.joinToString(",") { ".${it.trimStart('.')}" }
+    return androidx.compose.runtime.remember(accept) {
+        {
+            browserOpenTextFile(
+                accept = accept,
+                onLoaded = { name, content -> currentOnPicked.value(PickedTextFile(name, content)) },
+                onCancelled = { currentOnPicked.value(null) }
+            )
+        }
+    }
 }

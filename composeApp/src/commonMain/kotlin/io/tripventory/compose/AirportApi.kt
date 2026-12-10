@@ -13,7 +13,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AirportDirectoryItemDto
 import io.tripventory.shared.api.AirportProfileDto
-import io.tripventory.shared.api.ApiProblemDto
 import kotlinx.serialization.json.Json
 
 interface AirportDirectoryApi {
@@ -27,7 +26,6 @@ class KtorAirportDirectoryApi(
     private val accessTokens: AccessTokenProvider? = null,
     private val languageTag: String = "en"
 ) : AirportDirectoryApi {
-    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     override suspend fun searchDirectory(query: String, limit: Int): List<AirportDirectoryItemDto> = call { token ->
         http.get("$baseUrl/api/v1/airports/directory") {
@@ -49,14 +47,11 @@ class KtorAirportDirectoryApi(
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
         withAccessTokenRetry(accessTokens, block)
     } catch (error: ClientRequestException) {
-        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+        throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
-        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+        throw apiCallException(error.response.status.value, error.response.bodyAsText())
     }
 
-    private fun parseProblem(body: String, fallback: String): String = runCatching {
-        json.decodeFromString<ApiProblemDto>(body).detail?.takeIf(String::isNotBlank)
-    }.getOrNull() ?: fallback
 
     companion object {
         fun create(accessTokens: AccessTokenProvider? = null, languageTag: String = platformLanguageTag()): KtorAirportDirectoryApi {

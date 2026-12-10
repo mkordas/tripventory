@@ -1,0 +1,40 @@
+name: Dev container
+on:
+  pull_request:
+    paths:
+      - '.devcontainer/**'
+      - '.github/workflows/devcontainer.yml'
+      - 'compose.yaml'
+      - 'gradle/wrapper/gradle-wrapper.properties'
+      - 'gradlew'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    name: Build and verify the dev container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      COMPOSE_FILE: compose.yaml:.devcontainer/compose.yaml:.devcontainer/compose.cli.yaml
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and start the development stack
+        run: docker compose up --build --wait --wait-timeout 90
+      - name: Verify the development shell
+        run: |
+          docker compose exec -T dev bash -euo pipefail -c '
+            test "$(id -un)" = dev
+            test -w "$GRADLE_USER_HOME"
+            "$JAVA_HOME/bin/javac" -version
+            git --version
+            ssh -V
+            workspace=$(mktemp -d)
+            tar --exclude=.git -cf - . | tar -xf - -C "$workspace"
+            cd "$workspace"
+            ./gradlew --no-daemon help
+          '
+      - name: Verify PostGIS
+        run: docker compose exec -T postgres psql -U tripventory -d tripventory -v ON_ERROR_STOP=1 -c 'SELECT PostGIS_Lib_Version();'
+      - name: Stop the development stack
+        if: always()
+        run: docker compose down

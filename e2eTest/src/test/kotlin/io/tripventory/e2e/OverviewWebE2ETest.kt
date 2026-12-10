@@ -23,9 +23,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         page.navigate("$webBaseUrl/#/places/visits")
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.waitForCondition { page.url().endsWith("#/explore/visits") }
         page.reload()
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        assertTrue(page.url().endsWith("#/places/visits"), page.url())
+        assertTrue(page.url().endsWith("#/explore/visits"), page.url())
+
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        page.getByLabel("Search countries, cities, sights or airports").waitFor()
+        page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("World sets", Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     @Test

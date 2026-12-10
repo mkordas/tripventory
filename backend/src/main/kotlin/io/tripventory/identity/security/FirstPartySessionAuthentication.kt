@@ -1,5 +1,8 @@
 package io.tripventory.identity.security
 
+import io.tripventory.backend.observability.RequestCorrelationFilter
+import io.tripventory.common.ApiErrorCode
+import io.tripventory.common.ApiErrorMessages
 import io.tripventory.identity.application.AuthenticatedSessionPrincipal
 import io.tripventory.identity.application.FirstPartySessionService
 import io.tripventory.shared.auth.SessionTokenRules
@@ -7,6 +10,7 @@ import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletRequestWrapper
 import jakarta.servlet.http.HttpServletResponse
+import org.slf4j.MDC
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -84,9 +88,14 @@ class FirstPartySessionAuthenticationFilter(
         response.setHeader(HttpHeaders.WWW_AUTHENTICATE, """Bearer error="invalid_token"""")
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store")
         response.contentType = MediaType.APPLICATION_PROBLEM_JSON_VALUE
-        val problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Session access token is invalid or expired").apply {
+        response.characterEncoding = Charsets.UTF_8.name() // localized detail (TV-281) is not ISO-8859-1
+        val detail = ApiErrorMessages.message(ApiErrorCode.UNAUTHORIZED, request.getHeader(HttpHeaders.ACCEPT_LANGUAGE))
+        val problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, detail).apply {
             type = URI.create("https://tripventory.app/problems/401")
             title = HttpStatus.UNAUTHORIZED.reasonPhrase
+            setProperty("code", ApiErrorCode.UNAUTHORIZED.key)
+            setProperty("reason", "Session access token is invalid or expired")
+            MDC.get(RequestCorrelationFilter.MDC_KEY)?.let { setProperty("requestId", it) }
         }
         response.writer.write(objectMapper.writeValueAsString(problem))
     }

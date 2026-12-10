@@ -18,7 +18,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
-import io.tripventory.shared.api.ApiProblemDto
+import io.tripventory.shared.api.AccountErasureResponseDto
+import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.CollectionDto
 import io.tripventory.shared.api.CountryFlightReasonsDto
 import io.tripventory.shared.api.CountryReasonsDto
@@ -39,12 +41,19 @@ import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.TopSightsProgressDto
 import io.tripventory.shared.api.TrashedActivityDto
 import io.tripventory.shared.api.UpdateVisitRequestDto
+import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
+import io.tripventory.shared.api.CreatedRedactedSnapshotDto
+import io.tripventory.shared.api.PrivacyScopeDto
+import io.tripventory.shared.api.PrivacySettingsResponseDto
+import io.tripventory.shared.api.UpdatePrivacyScopeRequestDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import kotlinx.serialization.json.Json
 
 interface TravelDataApi {
     suspend fun countriesProgress(): CountryProgressDto
+    /** Explorer `TP`, Achievement families and their tier evidence (TV-241); null when the API is not configured. */
+    suspend fun achievements(): AchievementsDto? = null
     /** Why each visited country counts (the landings behind it); empty when unavailable. */
     suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
     /** Why each visited country counts across flights, road trips and visits; empty when unavailable. */
@@ -79,6 +88,16 @@ interface TravelDataApi {
     suspend fun listCollectionMembers(collectionId: String): List<CollectionMemberDto>
     suspend fun addCollectionMember(collectionId: String, geoEntityId: String)
     suspend fun removeCollectionMember(collectionId: String, geoEntityId: String)
+    suspend fun exportPersonalArchiveJson(): String = throw UnsupportedOperationException("Archive export not configured")
+    suspend fun validatePersonalArchiveJson(rawJson: String): ArchiveValidationResultDto = throw UnsupportedOperationException("Archive validation not configured")
+    suspend fun deleteAccount(): AccountErasureResponseDto = throw UnsupportedOperationException("Account erasure not configured")
+    suspend fun getPrivacySettings(): PrivacySettingsResponseDto = throw UnsupportedOperationException("Privacy settings not configured")
+    suspend fun updatePrivacyScope(scope: PrivacyScopeDto, request: UpdatePrivacyScopeRequestDto): PrivacySettingsResponseDto =
+        throw UnsupportedOperationException("Privacy settings not configured")
+    suspend fun createRedactedSnapshot(request: CreateRedactedSnapshotRequestDto): CreatedRedactedSnapshotDto =
+        throw UnsupportedOperationException("Redacted snapshots not configured")
+    suspend fun revokeRedactedSnapshot(snapshotId: String): Unit =
+        throw UnsupportedOperationException("Redacted snapshots not configured")
 }
 
 class KtorTravelDataApi(
@@ -87,10 +106,13 @@ class KtorTravelDataApi(
     private val accessTokens: AccessTokenProvider? = null,
     private val languageTag: String = "en"
 ) : TravelDataApi {
-    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     override suspend fun countriesProgress(): CountryProgressDto = call { token ->
         http.get("$baseUrl/api/v1/countries") { auth(token) }.body()
+    }
+
+    override suspend fun achievements(): AchievementsDto? = call { token ->
+        http.get("$baseUrl/api/v1/achievements") { auth(token) }.body<AchievementsDto>()
     }
 
     override suspend fun countryReasons(): List<CountryReasonsDto> = call { token ->
@@ -232,6 +254,55 @@ class KtorTravelDataApi(
         Unit
     }
 
+    override suspend fun exportPersonalArchiveJson(): String = call { token ->
+        http.get("$baseUrl/api/v1/account/export") {
+            auth(token)
+            parameter("format", "json")
+        }.bodyAsText()
+    }
+
+    override suspend fun validatePersonalArchiveJson(rawJson: String): ArchiveValidationResultDto = call { token ->
+        http.post("$baseUrl/api/v1/account/archive/validate") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(rawJson)
+        }.body()
+    }
+
+    override suspend fun deleteAccount(): AccountErasureResponseDto = call { token ->
+        http.delete("$baseUrl/api/v1/account") { auth(token) }.body()
+    }
+
+    override suspend fun getPrivacySettings(): PrivacySettingsResponseDto = call { token ->
+        http.get("$baseUrl/api/v1/privacy") { auth(token) }.body()
+    }
+
+    override suspend fun updatePrivacyScope(
+        scope: PrivacyScopeDto,
+        request: UpdatePrivacyScopeRequestDto
+    ): PrivacySettingsResponseDto = call { token ->
+        http.put("$baseUrl/api/v1/privacy/scopes/${scope.name}") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun createRedactedSnapshot(
+        request: CreateRedactedSnapshotRequestDto
+    ): CreatedRedactedSnapshotDto = call { token ->
+        http.post("$baseUrl/api/v1/privacy/snapshots") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun revokeRedactedSnapshot(snapshotId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/privacy/snapshots/$snapshotId") { auth(token) }
+        Unit
+    }
+
     private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?) {
         token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         header(HttpHeaders.AcceptLanguage, languageTag)
@@ -240,14 +311,11 @@ class KtorTravelDataApi(
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
         withAccessTokenRetry(accessTokens, block)
     } catch (error: ClientRequestException) {
-        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+        throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
-        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+        throw apiCallException(error.response.status.value, error.response.bodyAsText())
     }
 
-    private fun parseProblem(body: String, fallback: String): String = runCatching {
-        json.decodeFromString<ApiProblemDto>(body).detail?.takeIf(String::isNotBlank)
-    }.getOrNull() ?: fallback
 
     companion object {
         fun create(accessTokens: AccessTokenProvider? = null, languageTag: String = platformLanguageTag()): KtorTravelDataApi {

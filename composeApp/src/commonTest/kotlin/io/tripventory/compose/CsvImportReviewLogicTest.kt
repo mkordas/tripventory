@@ -114,7 +114,7 @@ class CsvImportReviewLogicTest {
     }
 
     @Test
-    fun `jumpToCsvRow switches filter to ALL and expands page limit when needed`() {
+    fun `jumpToCsvRow switches filter to ALL and opens the page holding the row`() {
         val manyRows = (2..121).map { rowNum ->
             CsvImportRowDto(rowNum, "LO$rowNum,...", if (rowNum == 115) "REQUIRES_REVIEW" else "READY", flightNumber = "LO$rowNum")
         }
@@ -122,12 +122,109 @@ class CsvImportReviewLogicTest {
             allRows = manyRows,
             targetRowNumber = 115,
             currentFilter = CsvRowFilter.READY,
-            currentVisibleLimit = 50,
+            currentPage = 0,
             pageSize = 50
         )
         assertEquals(CsvRowFilter.ALL, jumped.filter)
-        assertEquals(150, jumped.visibleLimit)
+        assertEquals(2, jumped.page)
         assertEquals(115, jumped.focusedRowNumber)
+
+        val inFilter = jumpToCsvRow(manyRows, targetRowNumber = 60, currentFilter = CsvRowFilter.READY, currentPage = 0, pageSize = 50)
+        assertEquals(CsvRowFilter.READY, inFilter.filter)
+        assertEquals(1, inFilter.page)
+
+        val missing = jumpToCsvRow(manyRows, targetRowNumber = 999, currentFilter = CsvRowFilter.READY, currentPage = 1, pageSize = 50)
+        assertEquals(CsvRowFilter.READY, missing.filter)
+        assertEquals(1, missing.page)
+    }
+
+    @Test
+    fun `keyboard Down on a page's last row continues on the next page and Up goes back`() {
+        val rows = (2..121).map { CsvImportRowDto(it, "LO$it,...", "READY", flightNumber = "LO$it") }
+        val first = csvPageWindow(rows, page = 0, pageSize = 50)
+        assertEquals(CsvPageTurn(1, 52), csvKeyboardPageTurn(CsvKeyboardAction.MOVE_NEXT, rows, first, focusedRowNumber = 51, pageSize = 50))
+        assertNull(csvKeyboardPageTurn(CsvKeyboardAction.MOVE_NEXT, rows, first, focusedRowNumber = 40, pageSize = 50))
+        assertNull(csvKeyboardPageTurn(CsvKeyboardAction.MOVE_PREV, rows, first, focusedRowNumber = 2, pageSize = 50))
+
+        val second = csvPageWindow(rows, page = 1, pageSize = 50)
+        assertEquals(CsvPageTurn(0, 51), csvKeyboardPageTurn(CsvKeyboardAction.MOVE_PREV, rows, second, focusedRowNumber = 52, pageSize = 50))
+        assertNull(csvKeyboardPageTurn(CsvKeyboardAction.KEEP_FOCUSED, rows, second, focusedRowNumber = 101, pageSize = 50))
+
+        val last = csvPageWindow(rows, page = 2, pageSize = 50)
+        assertNull(csvKeyboardPageTurn(CsvKeyboardAction.MOVE_NEXT, rows, last, focusedRowNumber = 121, pageSize = 50))
+    }
+
+    @Test
+    fun `a 5,000-row batch is reviewed in fixed pages so only one page is rendered`() {
+        val rows = (2..5001).map { CsvImportRowDto(it, "LO$it,...", "READY", flightNumber = "LO$it") }
+        val first = csvPageWindow(rows, page = 0)
+        assertEquals(CSV_PAGE_SIZE, first.rows.size)
+        assertEquals(100, first.pageCount)
+        assertEquals(1, first.firstRow)
+        assertEquals(50, first.lastRow)
+        assertEquals(5000, first.total)
+
+        val last = csvPageWindow(rows, page = 99)
+        assertEquals(4951, last.firstRow)
+        assertEquals(5000, last.lastRow)
+        assertEquals(5001, last.rows.last().rowNumber)
+
+        // A page past the end (after rows left the current filter) clamps to the last page.
+        assertEquals(99, csvPageWindow(rows, page = 140).page)
+        assertEquals(0, csvPageWindow(rows, page = -3).page)
+
+        val empty = csvPageWindow(emptyList(), page = 4)
+        assertEquals(0, empty.page)
+        assertEquals(1, empty.pageCount)
+        assertEquals(0, empty.firstRow)
+        assertEquals(0, empty.lastRow)
+        assertTrue(empty.rows.isEmpty())
+
+        val partial = csvPageWindow(rows.take(120), page = 2)
+        assertEquals(101, partial.firstRow)
+        assertEquals(120, partial.lastRow)
+        assertEquals(20, partial.rows.size)
+    }
+
+    @Test
+    fun `date-only rows are counted and every import issue code has its own text in every locale`() {
+        val preview = CsvImportPreviewDto(
+            batchId = "b",
+            status = "PREVIEWED",
+            sourceSchema = "OPENFLIGHTS",
+            rows = listOf(
+                CsvImportRowDto(2, "2019-05-01,WAW,CDG,", "READY", timePrecision = "DATE_ONLY", departureLocal = "2019-05-01"),
+                CsvImportRowDto(
+                    3, "...", "READY", timePrecision = "DATE_ONLY",
+                    issues = listOf(CsvImportIssueDto("TIMES_NOT_USED_DATE_ONLY", "Times not used"))
+                ),
+                CsvImportRowDto(4, "...", "READY", flightNumber = "LO1"),
+                // Never saved, so not counted in "are saved with their date".
+                CsvImportRowDto(5, "...", "INVALID", timePrecision = "DATE_ONLY"),
+                CsvImportRowDto(6, "...", "SKIPPED", timePrecision = "DATE_ONLY", reviewed = true)
+            )
+        )
+        assertEquals(2, summarizeCsvPreview(preview).dateOnly)
+        assertTrue(isDateOnlyCsvRow(preview.rows[0]))
+        assertTrue(!isDateOnlyCsvRow(preview.rows[2]))
+        assertTrue(isInformationalCsvIssue("TIMES_NOT_USED_DATE_ONLY"))
+        assertTrue(!isInformationalCsvIssue("INVALID_DATE"))
+
+        val en = UiStrings(UiLanguages.supported.first { it.code == "en" })
+        assertEquals("Date only, no time", en.text(UiTextImportCleanup.IMPORT_DATE_ONLY_BADGE))
+        assertEquals("Rows 51–100 of 5000", en.text(UiTextCsvLayouts.PAGE_RANGE, 51, 100, 5000))
+        assertTrue(en.text(UiTextAviation.CSV_REQUIRED).contains("5,000"))
+
+        val codes = listOf(
+            "TIMES_NOT_USED_DATE_ONLY", "INVALID_DATE", "INVALID_FLIGHT_NUMBER", "FUTURE_FLIGHT_WITHOUT_TIME",
+            "ORIGIN_AIRPORT_NOT_VALID_ON_DATE", "DESTINATION_AIRPORT_NOT_VALID_ON_DATE"
+        )
+        UiLanguages.supported.forEach { locale ->
+            val strings = UiStrings(locale)
+            val texts = codes.map { UiStrings.csvIssue(strings, CsvImportIssueDto(it, "server text")) }
+            assertTrue(texts.none { it == strings.text(UiText.GENERIC_ERROR) }, "${locale.code}: $texts")
+            assertEquals(texts.size, texts.toSet().size, "${locale.code}: each code needs its own text")
+        }
     }
 
     @Test

@@ -59,6 +59,9 @@ class RoadTripGpxController(
                 s.kind.name, s.latitude, s.longitude, s.arrivedAtMillis?.let(java.time.Instant::ofEpochMilli), s.departedAtMillis?.let(java.time.Instant::ofEpochMilli), s.dwellMinutes,
                 candidates.nearestCities(s.latitude, s.longitude, CANDIDATE_RADIUS_METERS, CANDIDATES_PER_SUGGESTION).map {
                     GpxCityCandidateResponse(it.geoEntityId, it.name, Math.round(it.distanceKm * 10) / 10.0, it.latitude, it.longitude)
+                },
+                candidates.nearestLandmarks(s.latitude, s.longitude, LANDMARK_RADIUS_METERS, CANDIDATES_PER_SUGGESTION).map {
+                    GpxCityCandidateResponse(it.geoEntityId, it.name, Math.round(it.distanceKm * 100) / 100.0, it.latitude, it.longitude)
                 }
             )
         }
@@ -69,6 +72,7 @@ class RoadTripGpxController(
     private companion object {
         const val MAX_GPX_CHARS = 5_000_000
         const val CANDIDATE_RADIUS_METERS = 25_000.0
+        const val LANDMARK_RADIUS_METERS = 1_000.0
         const val CANDIDATES_PER_SUGGESTION = 3
         const val MAX_SUGGESTIONS = 40
     }
@@ -89,7 +93,8 @@ data class GpxStopSuggestionResponse(
     val arrivedAt: java.time.Instant?,
     val departedAt: java.time.Instant?,
     val dwellMinutes: Long?,
-    val candidateCities: List<GpxCityCandidateResponse>
+    val candidateCities: List<GpxCityCandidateResponse>,
+    val candidateLandmarks: List<GpxCityCandidateResponse> = emptyList()
 )
 
 data class GpxCityCandidateResponse(val geoEntityId: UUID, val name: String, val distanceKm: Double, val latitude: Double, val longitude: Double)

@@ -26,6 +26,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiText
+import io.tripventory.compose.common.ErrorBanner
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.api.LogbookEntryDto
 import kotlinx.coroutines.CancellationException
@@ -37,7 +41,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(LogbookState()) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<UserFacingError?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.year) {
@@ -49,7 +53,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
-            error = failure.message ?: "?"
+            error = userFacingError(failure, strings.text(UiText.GENERIC_ERROR))
             state = state.copy(loaded = true)
         }
     }
@@ -69,7 +73,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
             val shown = state.year?.let { y -> state.eras.firstOrNull { it.year == y } }
             if (shown != null) Text(strings.text(UiTextWorld.LOGBOOK_ERA_TOTAL, shown.year, shown.items), style = MaterialTheme.typography.labelMedium)
         }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        error?.let { ErrorBanner(it) }
         if (state.loaded && state.entries.isEmpty() && error == null) Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
         state.entries.forEach { entry -> LogbookRow(entry) }
         if (state.canLoadMore) {
@@ -83,7 +87,7 @@ fun LifeLogbookPanel(api: LogbookApi, onBack: () -> Unit) {
                         runCatching { api.page(cursor, forYear) }
                             // Ignore a page that belongs to a year the user has since left.
                             .onSuccess { if (state.year == forYear && state.nextCursor == cursor) { state = state.withPage(it, append = true); error = null } }
-                            .onFailure { error = it.message ?: "?" }
+                            .onFailure { error = userFacingError(it, strings.text(UiText.GENERIC_ERROR)) }
                         loadingMore = false
                     }
                 },

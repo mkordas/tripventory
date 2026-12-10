@@ -54,7 +54,8 @@ class KtorOfflineMutationTransport(
             MutationSendResult.Applied
         } catch (error: ClientRequestException) {
             val body = runCatching { error.response.bodyAsText() }.getOrNull().orEmpty()
-            val message = runCatching { json.parseToJsonElement(body).jsonObject["detail"]?.toString()?.trim('"') }.getOrNull()
+            // Localized detail plus the domain reason (TV-281), e.g. which activity overlaps.
+            val message = apiCallException(error.response.status.value, body).message.ifBlank { null }
                 ?: "Server rejected an offline edit (${error.response.status.value})"
             val status = error.response.status.value
             if (status == 409 || status in 400..499 && status != 401 && status != 403) {

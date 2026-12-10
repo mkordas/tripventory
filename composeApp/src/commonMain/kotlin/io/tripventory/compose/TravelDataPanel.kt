@@ -52,8 +52,7 @@ import kotlin.random.Random
 enum class PlacesSection {
     COUNTRIES,
     VISITS,
-    COLLECTIONS,
-    IMPORT
+    COLLECTIONS
 }
 
 @Composable
@@ -65,10 +64,7 @@ fun TravelDataPanel(
     onOpenRoadTrips: (() -> Unit)? = null,
     onOpenFlights: (() -> Unit)? = null,
     onOpenFlight: ((String) -> Unit)? = null,
-    flightApi: FlightApi? = null,
-    airports: Map<String, io.tripventory.shared.api.AirportSnapshotEntryDto> = emptyMap(),
-    onFlightChanged: (() -> Unit)? = null,
-    /** Address of the shown section (`countries`, `visits`, `collections`, `import`); null means the first. */
+    /** Address of the shown section (`countries`, `visits`, `collections`); null means the first. */
     section: String? = null,
     onSectionChanged: ((String) -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit
@@ -102,7 +98,6 @@ fun TravelDataPanel(
                                 PlacesSection.COUNTRIES -> strings.text(UiTextWorld.COUNTRY_LOG)
                                 PlacesSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
                                 PlacesSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
-                                PlacesSection.IMPORT -> strings.text(UiTextAviation.IMPORT_FLIGHTS)
                             },
                             maxLines = 1
                         )
@@ -129,14 +124,6 @@ fun TravelDataPanel(
                             ) { refreshOfflineQueue() }
                             PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, refreshOfflineQueue)
                             PlacesSection.COLLECTIONS -> CollectionsCard(api, accountNamespace, section == selectedSection)
-                            PlacesSection.IMPORT -> io.tripventory.compose.imports.FlightImportHubScreen(
-                                api = api,
-                                accountNamespace = accountNamespace,
-                                flightApi = flightApi,
-                                airports = airports,
-                                onOpenFlight = onOpenFlight,
-                                onFlightChanged = onFlightChanged
-                            )
                         }
                     }
                 }
@@ -149,7 +136,7 @@ fun TravelDataPanel(
 }
 
 @Composable
-private fun VisitHistoryCard(
+internal fun VisitHistoryCard(
     api: TravelDataApi,
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
@@ -374,7 +361,7 @@ private fun VisitHistoryCard(
 }
 
 @Composable
-private fun CollectionsCard(api: TravelDataApi, accountNamespace: String, active: Boolean) {
+internal fun CollectionsCard(api: TravelDataApi, accountNamespace: String, active: Boolean) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }

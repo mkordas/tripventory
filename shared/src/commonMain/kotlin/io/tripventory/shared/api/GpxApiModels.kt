@@ -21,11 +21,21 @@ data class GpxStopSuggestionDto(
     val arrivedAt: String? = null,
     val departedAt: String? = null,
     val dwellMinutes: Long? = null,
-    val candidateCities: List<GpxCityCandidateDto> = emptyList()
+    val candidateCities: List<GpxCityCandidateDto> = emptyList(),
+    val candidateLandmarks: List<GpxLandmarkCandidateDto> = emptyList()
 )
 
 @Serializable
 data class GpxCityCandidateDto(
+    val geoEntityId: String,
+    val name: String,
+    val distanceKm: Double,
+    val latitude: Double,
+    val longitude: Double
+)
+
+@Serializable
+data class GpxLandmarkCandidateDto(
     val geoEntityId: String,
     val name: String,
     val distanceKm: Double,

@@ -1,0 +1,72 @@
+package io.tripventory.achievements.application
+
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.achievements.AchievementManifest
+import io.tripventory.shared.domain.achievements.CanonicalTpEntity
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+import java.util.UUID
+
+class AchievementServiceTest {
+    private val userId = UUID.fromString("11111111-1111-4111-8111-111111111111")
+    private val manifest = AchievementManifest.parse(
+        requireNotNull(javaClass.classLoader.getResource("catalogue/achievements.json")).readText()
+    )
+
+    private fun service(
+        collected: Map<String, Set<String>>,
+        entities: List<CanonicalTpEntity> = emptyList(),
+    ) = AchievementService(manifest, object : AchievementMembershipSource {
+        override fun collectedBySet(userId: UUID) = collected
+        override fun tpEntities(userId: UUID) = entities
+        override fun resolvedSets() = setOf("UN_193_COUNTRIES")
+    })
+
+    @Test
+    fun `unlocked tiers list the first qualifying members and next tier is the lowest locked`() {
+        val members = (1..5).map { "c$it" }.toSet()
+        val un = service(mapOf("UN_193_COUNTRIES" to members)).achievements(userId)
+        val family = un.families.single { it.setId == "UN_193_COUNTRIES" }
+
+        assertEquals(true, family.resolved)
+        assertEquals(5, family.collected)
+        val first = family.tiers.first()
+        assertEquals(RarityTier.COMMON, first.tier)
+        assertEquals(5, first.threshold)
+        assertEquals(true, first.unlocked)
+        assertEquals(members.sorted(), first.evidenceIds)
+        val locked = family.tiers.first { !it.unlocked }
+        assertEquals(emptyList<String>(), locked.evidenceIds)
+        assertEquals(locked.tier, family.next)
+    }
+
+    @Test
+    fun `unresolved sets report zero progress and are flagged unresolved`() {
+        val view = service(emptyMap()).achievements(userId)
+        val unesco = view.families.single { it.setId == "UNESCO_SITES" }
+
+        assertEquals(false, unesco.resolved)
+        assertNull(unesco.collected)
+        assertNull(unesco.highest)
+        assertNull(unesco.next)
+        assertEquals(emptyList<TierEvidence>(), unesco.tiers)
+    }
+
+    @Test
+    fun `explorer rank stays null until its rule is locked and TP has no entities yet`() {
+        val view = service(emptyMap()).achievements(userId)
+
+        assertNull(view.explorerRank)
+        assertEquals(0, view.totalTp.entityTp)
+        assertEquals(0, view.totalTp.trophyTp)
+    }
+
+    @Test
+    fun `trophy TP is the sum of bonuses for every unlocked tier`() {
+        val view = service(mapOf("UN_193_COUNTRIES" to setOf("c1"))).achievements(userId)
+        val expected = view.families.sumOf { family -> family.tiers.filter { it.unlocked }.sumOf { it.tier.trophyBonusTp } }
+
+        assertEquals(expected, view.totalTp.trophyTp)
+    }
+}

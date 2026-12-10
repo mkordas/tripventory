@@ -199,6 +199,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Spec:** Review criteria and access restrictions, publish approved entries with titles and criteria in all seven locales, and show a separate achievement checklist on the attraction card. Let users confirm or undo each entry and optionally supply their observation date, territory and elevation. Show achievement progress separately from attraction progress.
 - **Verify:** PostGIS catalogue integration tests and an Explore smoke flow covering confirmation, reload and undo.
 
+### TV-283 - Flatten Explore: fold Countries and Collections tabs into the hub
+**PLANNED** · Sonnet · S · Depends: TV-234
+- **Touch:** `composeApp/.../explore/ExploreScreen.kt`, `shared/.../domain/AppRoute.kt` (`EXPLORE_SECTIONS`), `UiText*` anchors in all 7 locales, e2e smoke.
+- **Spec:** Remove the Countries and Collections sub-tabs; the Explore hub becomes one scrolling page: Omni-Search, rarity filter, World Set cards, **My collections**, **My countries** (the existing `CollectionsCard` / `WorldCountriesCard`, always shown on the page; the Countries set card no longer navigates anywhere). Keep `#/explore/countries` and `#/explore/collections` working as links that open the hub. Keep the Visits tab until `TV-235` (1-tap Mark Visited) and `TV-216` (edit/delete) ship; then `TV-235` removes it and links visit history from entity cards and the Logbook (`TV-244`).
+- **Verify:** `scripts/check.sh composeApp && scripts/check.sh shared '*AppRoute*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
 ## E4 - 6-tier Rarity Trophies, TP, Vault and Life Logbook
 
 ### TV-240 - Declarative 6-tier Rarity Achievement manifest and pure AchievementEvaluator
@@ -230,6 +236,12 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 - **Touch:** `composeApp/.../achievements/PersonalRecordsGrid.kt`, airport snapshot elevation field if absent.
 - **Spec:** TV-243 computes place/country/trip records and "Highest" but the grid only feeds airports and flights. Supply visited places (with `place_detail` elevation and tier), country tiers, trips (GPS vs straight-line km) and airport elevation so those tiles appear.
 - **Verify:** `scripts/check.sh composeApp`
+
+### TV-290 - Achievement membership sources, Explorer Rank rule and Vault highlights
+**PLANNED** · Sonnet · M · Depends: TV-241, TV-242
+- **Touch:** `backend/.../achievements/infrastructure/AchievementConfiguration.kt`, `AchievementService.kt`, `docs/architecture/OWNER_DECISIONS.md`.
+- **Spec:** `#/achievements` (TV-242) can only show `UN_193_COUNTRIES` today; every other family is "not tracked yet". Add membership sources (ISO-249, capitals, UNESCO, airports by rarity tier/`VAULTED`, aircraft, top cities), supply country/airport tiers to entity `TP`, and lock the Explorer Rank rule with the owner (needs an `OWNER_DECISIONS.md` entry) so the banner shows a real rank. Use indexed `O(U)` SQL, never full graphs.
+- **Verify:** `scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp`
 
 ### TV-244 - Keyset-paginated chronological Life Logbook, Era scrubber and stop-visit links
 **PLANNED** · Sonnet · M · Depends: TV-212
@@ -379,6 +391,18 @@ Prioritized, cheap-model-executable roadmap (`2026-12-09` reset). Query one tick
 **PLANNED** · Sonnet · S · Depends: TV-212, TV-244
 - **Touch:** Flyway `V273__footprint_and_logbook_covering_indexes.sql`, `ApiExceptionHandler.kt`.
 - **Spec:** Verify `p95 < 50 ms` (`EXPLAIN ANALYZE`) on 3,000-flight + 1,000-visit + 10M-alias PostGIS dataset across Overview, Footprint, Sets, and Logbook; standardize localized error envelopes + `X-Request-Id`.
+- **Verify:** `scripts/check.sh backend '*Performance*'`
+
+### TV-281 - Localized API error details and on-screen support code
+**PLANNED** · Sonnet · S · Depends: TV-273
+- **Touch:** `ApiExceptionHandler.kt` (resolve `detail` by `Accept-Language`, 7 locales), `composeApp/.../common/ErrorBanner.kt`.
+- **Spec:** Error banners show the localized message plus the `requestId` support code from the TV-273 error envelope ("Copy code"); no stack/internal text.
+- **Verify:** `scripts/check.sh backend '*ApiExceptionHandler*'`, `scripts/check.sh composeApp '*ErrorBanner*'`
+
+### TV-282 - Overview, Footprint and Sets query budget timings
+**PLANNED** · Sonnet · S · Depends: TV-273
+- **Touch:** `backend/src/test/.../performance/QueryBudgetPerformanceTest.kt`.
+- **Spec:** Extend the TV-273 `p95 < 50 ms` benchmark to the Overview, Footprint and Sets endpoints on the same dataset; add indexes if any exceed budget.
 - **Verify:** `scripts/check.sh backend '*Performance*'`
 
 ### TV-274 - Accessibility, contrast and 7-locale responsive audit

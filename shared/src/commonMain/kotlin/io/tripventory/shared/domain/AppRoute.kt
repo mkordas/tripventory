@@ -4,33 +4,40 @@ package io.tripventory.shared.domain
 sealed interface AppRoute {
     data object Overview : AppRoute
     data object Flights : AppRoute
+    /** CSV flight import screen (`#/flights/import`, moved from `#/places/import` in TV-234). */
+    data object FlightImport : AppRoute
     data class FlightDetail(val flightId: String) : AppRoute
     data object RoadTrips : AppRoute
     data class RoadTripDetail(val tripId: String) : AppRoute
     /** Life Logbook: flights, trips and visits in one stream (`#/trips?view=logbook`). */
     data object Logbook : AppRoute
-    /** [section] is countries, visits, collections or import; null opens the first one. */
-    data class Places(val section: String? = null) : AppRoute
+    /** Explore destination (`#/explore`); [section] is countries, visits or collections; null opens the Explore hub. */
+    data class Explore(val section: String? = null) : AppRoute
+    /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
+    data object Achievements : AppRoute
     /** Deleted activities kept for 30 days, each with *Restore* (TV-217). */
     data object Trash : AppRoute
 }
 
 /**
- * Maps routes to URL fragments (`#/overview`, `#/flights`, `#/flights/<id>`, `#/trips`, `#/trips/<id>`, `#/places`, `#/trash`). Fragments work on any
- * static host without a server-side fallback. Unknown or empty input opens the Overview, the default screen.
+ * Maps routes to URL fragments (`#/overview`, `#/flights`, `#/flights/import`, `#/flights/<id>`, `#/trips`, `#/trips/<id>`, `#/explore`, `#/achievements`, `#/trash`).
+ * Legacy `#/places/...` fragments redirect to `#/explore/...` (and `#/places/import` to `#/flights/import`).
+ * Fragments work on any static host without a server-side fallback. Unknown or empty input opens the Overview, the default screen.
  */
 object AppRoutes {
     val DEFAULT: AppRoute = AppRoute.Overview
-    val PLACES_SECTIONS = setOf("countries", "visits", "collections", "import")
+    val EXPLORE_SECTIONS = setOf("countries", "visits", "collections")
 
     fun toHash(route: AppRoute): String = when (route) {
         AppRoute.Overview -> "#/overview"
         AppRoute.Flights -> "#/flights"
+        AppRoute.FlightImport -> "#/flights/import"
         is AppRoute.FlightDetail -> "#/flights/${route.flightId}"
         AppRoute.RoadTrips -> "#/trips"
         is AppRoute.RoadTripDetail -> "#/trips/${route.tripId}"
         AppRoute.Logbook -> "#/trips?view=logbook"
-        is AppRoute.Places -> "#/places" + (route.section?.let { "/$it" } ?: "")
+        is AppRoute.Explore -> "#/explore" + (route.section?.let { "/$it" } ?: "")
+        AppRoute.Achievements -> "#/achievements"
         AppRoute.Trash -> "#/trash"
     }
 
@@ -40,9 +47,18 @@ object AppRoutes {
         val segments = path.trim('/').split('/').filter(String::isNotEmpty)
         return when (segments.firstOrNull()?.lowercase()) {
             "overview" -> AppRoute.Overview
-            "flights" -> segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::FlightDetail) ?: AppRoute.Flights
+            "flights" -> when (val second = segments.getOrNull(1)) {
+                null -> AppRoute.Flights
+                else -> if (second.equals("import", ignoreCase = true)) AppRoute.FlightImport
+                else second.takeIf(::isSafeId)?.let(AppRoute::FlightDetail) ?: AppRoute.Flights
+            }
             "trips" -> if (segments.size == 1 && "view=logbook" in query.split('&')) AppRoute.Logbook else segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::RoadTripDetail) ?: AppRoute.RoadTrips
-            "places" -> AppRoute.Places(segments.getOrNull(1)?.lowercase()?.takeIf { it in PLACES_SECTIONS })
+            "explore" -> AppRoute.Explore(segments.getOrNull(1)?.lowercase()?.takeIf { it in EXPLORE_SECTIONS })
+            "places" -> when (val second = segments.getOrNull(1)?.lowercase()) {
+                "import" -> AppRoute.FlightImport
+                else -> AppRoute.Explore(second?.takeIf { it in EXPLORE_SECTIONS })
+            }
+            "achievements" -> AppRoute.Achievements
             "trash" -> AppRoute.Trash
             else -> DEFAULT
         }

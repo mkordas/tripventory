@@ -20,7 +20,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.client.request.header
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
-import io.tripventory.shared.api.ApiProblemDto
 import io.tripventory.shared.api.AirportDto
 import io.tripventory.shared.api.AirportSnapshotDto
 import io.tripventory.shared.offline.airports.AirportSnapshotFetch
@@ -319,14 +318,11 @@ class KtorFlightApi(
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
         withAccessTokenRetry(accessTokens, block)
     } catch (error: ClientRequestException) {
-        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+        throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
-        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+        throw apiCallException(error.response.status.value, error.response.bodyAsText())
     }
 
-    private fun parseProblem(body: String, fallback: String): String = runCatching {
-        Json.decodeFromString<ApiProblemDto>(body).detail?.takeIf { it.isNotBlank() }
-    }.getOrNull() ?: fallback
 
     companion object {
         fun create(accessTokens: AccessTokenProvider? = null, languageTag: String = platformLanguageTag()): KtorFlightApi {
@@ -344,7 +340,11 @@ class KtorFlightApi(
     }
 }
 
-class ApiCallException(val statusCode: Int, override val message: String) : RuntimeException(message)
+/**
+ * A non-2xx API response. [message] is the user-facing text from the problem envelope (localized `detail`, then the
+ * server's `reason`), or blank when the body had none; [requestId] is the support code shown next to it (TV-281).
+ */
+class ApiCallException(val statusCode: Int, override val message: String, val requestId: String? = null) : RuntimeException(message)
 
 /**
  * Whether a failed mutation should be queued for offline replay: transport failures (anything that is not an

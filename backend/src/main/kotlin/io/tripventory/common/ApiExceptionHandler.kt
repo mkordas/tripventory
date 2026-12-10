@@ -1,37 +1,104 @@
 package io.tripventory.common
 
+import io.tripventory.backend.observability.RequestCorrelationFilter
+import jakarta.servlet.http.HttpServletRequest
+import org.slf4j.LoggerFactory
+import org.slf4j.MDC
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.HttpStatusCode
 import org.springframework.http.ProblemDetail
+import org.springframework.http.ResponseEntity
+import org.springframework.web.ErrorResponse
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import java.net.URI
 
+/**
+ * Shared problem envelope (TV-273, TV-281): `detail` is a short message localized by `Accept-Language` (7 locales),
+ * `code` is the stable category, `reason` carries the domain explanation (English) when there is a safe one,
+ * and `requestId` is the support code the app shows on screen. Never stack traces or internal text.
+ */
 @RestControllerAdvice
 class ApiExceptionHandler {
     @ExceptionHandler(NotFoundException::class)
-    fun notFound(error: NotFoundException) = problem(HttpStatus.NOT_FOUND, error.message ?: "Resource not found")
+    fun notFound(error: NotFoundException, request: HttpServletRequest?) =
+        problem(HttpStatus.NOT_FOUND, ApiErrorCode.NOT_FOUND, request, error.message)
 
     @ExceptionHandler(ConflictException::class)
-    fun conflict(error: ConflictException) = problem(HttpStatus.CONFLICT, error.message ?: "Conflict")
+    fun conflict(error: ConflictException, request: HttpServletRequest?) =
+        problem(HttpStatus.CONFLICT, ApiErrorCode.CONFLICT, request, error.message)
 
     @ExceptionHandler(UnauthorizedException::class)
-    fun unauthorized(error: UnauthorizedException) = problem(HttpStatus.UNAUTHORIZED, error.message ?: "Authentication required")
+    fun unauthorized(error: UnauthorizedException, request: HttpServletRequest?) =
+        problem(HttpStatus.UNAUTHORIZED, ApiErrorCode.UNAUTHORIZED, request, error.message)
 
     @ExceptionHandler(ServiceUnavailableException::class)
-    fun unavailable(error: ServiceUnavailableException) = problem(HttpStatus.SERVICE_UNAVAILABLE, error.message ?: "Service unavailable")
+    fun unavailable(error: ServiceUnavailableException, request: HttpServletRequest?) =
+        problem(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.UNAVAILABLE, request, error.message)
 
     @ExceptionHandler(IllegalArgumentException::class)
-    fun badRequest(error: IllegalArgumentException) = problem(HttpStatus.BAD_REQUEST, error.message ?: "Invalid request")
+    fun badRequest(error: IllegalArgumentException, request: HttpServletRequest?) =
+        problem(HttpStatus.BAD_REQUEST, ApiErrorCode.BAD_REQUEST, request, error.message?.takeUnless { looksInternal(it) })
 
     @ExceptionHandler(MethodArgumentNotValidException::class)
-    fun validation(error: MethodArgumentNotValidException): ProblemDetail {
-        val detail = error.bindingResult.fieldErrors.joinToString("; ") { "${it.field}: ${it.defaultMessage}" }
-        return problem(HttpStatus.BAD_REQUEST, detail.ifBlank { "Request validation failed" })
+    fun validation(error: MethodArgumentNotValidException, request: HttpServletRequest?): ProblemDetail {
+        val reason = error.bindingResult.fieldErrors.joinToString("; ") { "${it.field}: ${it.defaultMessage}" }
+        return problem(HttpStatus.BAD_REQUEST, ApiErrorCode.VALIDATION, request, reason)
     }
 
-    private fun problem(status: HttpStatus, detail: String) = ProblemDetail.forStatusAndDetail(status, detail).apply {
-        type = URI.create("https://tripventory.app/problems/${status.value()}")
-        title = status.reasonPhrase
+    /** Any unexpected failure: stable envelope, no internals leaked; the `requestId` ties it to the logs. */
+    @ExceptionHandler(Exception::class)
+    fun unexpected(error: Exception, request: HttpServletRequest?): ResponseEntity<ProblemDetail> {
+        // Security failures keep their 401/403 handling (filter chain / entry point), never a 500.
+        if (error is org.springframework.security.core.AuthenticationException || error is org.springframework.security.access.AccessDeniedException) throw error
+        // A client that already hung up: nothing to write, nothing to alarm on.
+        if (error is org.springframework.web.context.request.async.AsyncRequestNotUsableException) {
+            log.debug("Client disconnected (requestId={})", MDC.get(RequestCorrelationFilter.MDC_KEY))
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build()
+        }
+        if (error is org.springframework.beans.TypeMismatchException || error is org.springframework.http.converter.HttpMessageNotReadableException) {
+            return ResponseEntity.badRequest().body(problem(HttpStatus.BAD_REQUEST, ApiErrorCode.MALFORMED, request, reason = null))
+        }
+        if (error is ErrorResponse) { // framework 4xx (404, 405, 400 parse errors): keep their status, replace the text with the shared envelope
+            val body = problem(error.statusCode, frameworkCode(error.statusCode), request, reason = null)
+            return ResponseEntity.status(error.statusCode).headers(error.headers).body(body)
+        }
+        log.error("Unhandled API error (requestId={})", MDC.get(RequestCorrelationFilter.MDC_KEY), error)
+        return ResponseEntity.internalServerError().body(problem(HttpStatus.INTERNAL_SERVER_ERROR, ApiErrorCode.UNEXPECTED, request, reason = null))
+    }
+
+    private fun frameworkCode(status: HttpStatusCode): ApiErrorCode = when {
+        status.value() == HttpStatus.NOT_FOUND.value() -> ApiErrorCode.NOT_FOUND
+        status.value() == HttpStatus.METHOD_NOT_ALLOWED.value() -> ApiErrorCode.METHOD_NOT_ALLOWED
+        status.value() == HttpStatus.UNAUTHORIZED.value() -> ApiErrorCode.UNAUTHORIZED
+        status.value() == HttpStatus.FORBIDDEN.value() -> ApiErrorCode.FORBIDDEN
+        status.value() == 413 -> ApiErrorCode.PAYLOAD_TOO_LARGE
+        status.value() == HttpStatus.UNSUPPORTED_MEDIA_TYPE.value() -> ApiErrorCode.UNSUPPORTED_MEDIA_TYPE
+        status.value() == HttpStatus.TOO_MANY_REQUESTS.value() -> ApiErrorCode.TOO_MANY_REQUESTS
+        status.value() == HttpStatus.CONFLICT.value() -> ApiErrorCode.CONFLICT
+        status.value() == HttpStatus.SERVICE_UNAVAILABLE.value() -> ApiErrorCode.UNAVAILABLE
+        status.is5xxServerError -> ApiErrorCode.UNEXPECTED
+        else -> ApiErrorCode.BAD_REQUEST
+    }
+
+    private fun problem(status: HttpStatusCode, code: ApiErrorCode, request: HttpServletRequest?, reason: String?) =
+        ProblemDetail.forStatusAndDetail(status, ApiErrorMessages.message(code, request?.getHeader(HttpHeaders.ACCEPT_LANGUAGE))).apply {
+            type = URI.create("https://tripventory.app/problems/${status.value()}")
+            title = HttpStatus.resolve(status.value())?.reasonPhrase ?: "Error"
+            setProperty("code", code.key)
+            reason?.trim()?.takeIf(String::isNotEmpty)?.let { setProperty("reason", it) }
+            // Same value as the X-Request-Id response header, so a user can quote it in a support report.
+            MDC.get(RequestCorrelationFilter.MDC_KEY)?.let { setProperty("requestId", it) }
+        }
+
+    private companion object {
+        val log = LoggerFactory.getLogger(ApiExceptionHandler::class.java)
+
+        /** Library/JVM argument failures (enum lookups, UUID parsing, bare `require`) name internals, not a fix. */
+        private val internalMarkers = Regex("""\b(?:java|javax|jakarta|kotlin|kotlinx|org\.springframework|io\.tripventory)\.[a-z]|^No enum constant|^Invalid UUID string|^Failed requirement""")
+
+        fun looksInternal(message: String): Boolean = internalMarkers.containsMatchIn(message)
     }
 }

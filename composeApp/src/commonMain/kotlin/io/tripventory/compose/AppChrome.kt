@@ -32,21 +32,24 @@ internal enum class AppDestination(val labelKey: String) {
     OVERVIEW(UiText.NAV_OVERVIEW),
     FLIGHTS(UiText.NAV_FLIGHTS),
     ROAD_TRIPS(UiText.NAV_ROAD_TRIPS),
-    PLACES(UiText.NAV_PLACES);
+    EXPLORE(UiText.NAV_EXPLORE),
+    ACHIEVEMENTS(UiText.NAV_ACHIEVEMENTS);
 }
 
 internal fun AppDestination.route(): AppRoute = when (this) {
     AppDestination.OVERVIEW -> AppRoute.Overview
     AppDestination.FLIGHTS -> AppRoute.Flights
     AppDestination.ROAD_TRIPS -> AppRoute.RoadTrips
-    AppDestination.PLACES -> AppRoute.Places()
+    AppDestination.EXPLORE -> AppRoute.Explore()
+    AppDestination.ACHIEVEMENTS -> AppRoute.Achievements
 }
 
 internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Overview -> AppDestination.OVERVIEW
-    AppRoute.Flights, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
+    AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail -> AppDestination.ROAD_TRIPS
-    is AppRoute.Places -> AppDestination.PLACES
+    is AppRoute.Explore -> AppDestination.EXPLORE
+    AppRoute.Achievements -> AppDestination.ACHIEVEMENTS
     AppRoute.Trash -> AppDestination.OVERVIEW
 }
 
@@ -57,7 +60,8 @@ internal fun AppDestinationIcon(destination: AppDestination) {
         AppDestination.OVERVIEW -> androidx.compose.material3.Icon(TripventoryIcons.Dashboard, contentDescription = null)
         AppDestination.FLIGHTS -> androidx.compose.material3.Icon(TripventoryIcons.Flight, contentDescription = null)
         AppDestination.ROAD_TRIPS -> androidx.compose.material3.Icon(TripventoryIcons.Route, contentDescription = null)
-        AppDestination.PLACES -> androidx.compose.material3.Icon(Icons.Filled.Place, contentDescription = null)
+        AppDestination.EXPLORE -> androidx.compose.material3.Icon(TripventoryIcons.Public, contentDescription = null)
+        AppDestination.ACHIEVEMENTS -> androidx.compose.material3.Icon(TripventoryIcons.Trophy, contentDescription = null)
     }
 }
 

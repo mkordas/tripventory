@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -31,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -54,15 +58,13 @@ import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
 
-private const val CSV_PAGE_SIZE = 50
-
 private sealed interface CsvRetryAction {
     data class Review(val batchId: String, val decisions: List<CsvRowDecisionDto>, val failureKey: String) : CsvRetryAction
     data class ResetReview(val batchId: String) : CsvRetryAction
     data class Commit(val batchId: String) : CsvRetryAction
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun CsvFlightImportCard(
     api: TravelDataApi,
@@ -83,7 +85,22 @@ internal fun CsvFlightImportCard(
     var errorMessage by remember(accountNamespace) { mutableStateOf<String?>(null) }
     var retryAction by remember(accountNamespace) { mutableStateOf<CsvRetryAction?>(null) }
     var filter by remember(accountNamespace) { mutableStateOf(CsvRowFilter.ALL) }
-    var visibleLimit by remember(accountNamespace) { mutableStateOf(CSV_PAGE_SIZE) }
+    var page by remember(accountNamespace) { mutableStateOf(0) }
+    // Pages replace each other, so after a page change scroll to the list top or, after a jump/keyboard turn, to the focused row.
+    val listTop = remember { BringIntoViewRequester() }
+    val focusedRowPosition = remember { BringIntoViewRequester() }
+    var pageScrollRequests by remember { mutableStateOf(0) }
+    var rowScrollRequests by remember { mutableStateOf(0) }
+    LaunchedEffect(pageScrollRequests) {
+        if (pageScrollRequests == 0) return@LaunchedEffect
+        withFrameNanos { }
+        listTop.bringIntoView()
+    }
+    LaunchedEffect(rowScrollRequests) {
+        if (rowScrollRequests == 0) return@LaunchedEffect
+        withFrameNanos { }
+        focusedRowPosition.bringIntoView()
+    }
     var selectedRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
     var focusedRow by remember(accountNamespace) { mutableStateOf<Int?>(null) }
     var expandedRawRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
@@ -229,7 +246,7 @@ internal fun CsvFlightImportCard(
                             runCatching { api.previewFlightCsv(csvText) }
                                 .onSuccess {
                                     filter = CsvRowFilter.ALL
-                                    visibleLimit = CSV_PAGE_SIZE
+                                    page = 0
                                     selectedRows = emptySet()
                                     focusedRow = it.rows.firstOrNull()?.rowNumber
                                     val nonEmpty = it.rows.isNotEmpty()
@@ -259,7 +276,7 @@ internal fun CsvFlightImportCard(
                             selectedRows = emptySet()
                             focusedRow = null
                             filter = CsvRowFilter.ALL
-                            visibleLimit = CSV_PAGE_SIZE
+                            page = 0
                             message = null
                             errorMessage = null
                             retryAction = null
@@ -306,25 +323,34 @@ internal fun CsvFlightImportCard(
             preview?.let { current ->
                 val summary = remember(current) { summarizeCsvPreview(current) }
                 val filteredRows = remember(current.rows, filter) { filterCsvRows(current.rows, filter) }
-                val visibleRows = remember(filteredRows, visibleLimit) { filteredRows.take(visibleLimit) }
+                val pageWindow = remember(filteredRows, page) { csvPageWindow(filteredRows, page) }
+                val visibleRows = pageWindow.rows
 
                 Text(
                     strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)) +
                         " · " + strings.text(UiTextImportCleanup.IMPORT_SCHEMA_LABEL, io.tripventory.compose.imports.displaySourceSchema(current.sourceSchema)),
                     fontWeight = FontWeight.SemiBold
                 )
+                if (summary.dateOnly > 0) {
+                    Text(
+                        strings.text(UiTextCsvLayouts.DATE_ONLY_COUNT, summary.dateOnly),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("flight-csv-date-only-count")
+                    )
+                }
 
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilterChip(
                         selected = filter == CsvRowFilter.ALL,
-                        onClick = { filter = CsvRowFilter.ALL; visibleLimit = CSV_PAGE_SIZE },
+                        onClick = { filter = CsvRowFilter.ALL; page = 0 },
                         label = { Text(strings.text(UiTextAviation.CSV_FILTER_ALL, summary.total)) },
                         modifier = Modifier.testTag("flight-csv-filter-all")
                     )
                     if (summary.needsReview > 0) {
                         FilterChip(
                             selected = filter == CsvRowFilter.NEEDS_REVIEW,
-                            onClick = { filter = CsvRowFilter.NEEDS_REVIEW; visibleLimit = CSV_PAGE_SIZE },
+                            onClick = { filter = CsvRowFilter.NEEDS_REVIEW; page = 0 },
                             label = { Text(strings.text(UiTextAviation.CSV_FILTER_REVIEW, summary.needsReview)) },
                             modifier = Modifier.testTag("flight-csv-filter-review")
                         )
@@ -332,7 +358,7 @@ internal fun CsvFlightImportCard(
                     if (summary.ready > 0) {
                         FilterChip(
                             selected = filter == CsvRowFilter.READY,
-                            onClick = { filter = CsvRowFilter.READY; visibleLimit = CSV_PAGE_SIZE },
+                            onClick = { filter = CsvRowFilter.READY; page = 0 },
                             label = { Text(strings.text(UiTextAviation.CSV_FILTER_READY, summary.ready)) },
                             modifier = Modifier.testTag("flight-csv-filter-ready")
                         )
@@ -341,7 +367,7 @@ internal fun CsvFlightImportCard(
                     if (issueCount > 0) {
                         FilterChip(
                             selected = filter == CsvRowFilter.ISSUES,
-                            onClick = { filter = CsvRowFilter.ISSUES; visibleLimit = CSV_PAGE_SIZE },
+                            onClick = { filter = CsvRowFilter.ISSUES; page = 0 },
                             label = { Text(strings.text(UiTextAviation.CSV_FILTER_ISSUES, issueCount)) },
                             modifier = Modifier.testTag("flight-csv-filter-issues")
                         )
@@ -350,7 +376,7 @@ internal fun CsvFlightImportCard(
                     if (doneCount > 0) {
                         FilterChip(
                             selected = filter == CsvRowFilter.DONE,
-                            onClick = { filter = CsvRowFilter.DONE; visibleLimit = CSV_PAGE_SIZE },
+                            onClick = { filter = CsvRowFilter.DONE; page = 0 },
                             label = { Text(strings.text(UiTextAviation.CSV_FILTER_DONE, doneCount)) },
                             modifier = Modifier.testTag("flight-csv-filter-done")
                         )
@@ -405,6 +431,7 @@ internal fun CsvFlightImportCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .bringIntoViewRequester(listTop)
                         .focusable()
                         .onPreviewKeyEvent { event ->
                             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -416,6 +443,14 @@ internal fun CsvFlightImportCard(
                                 Key.Backspace, Key.Delete, Key.S -> CsvKeyboardAction.SKIP_FOCUSED
                                 else -> null
                             } ?: return@onPreviewKeyEvent false
+                            val turn = csvKeyboardPageTurn(action, filteredRows, pageWindow, focusedRow)
+                            if (turn != null) {
+                                page = turn.page
+                                focusedRow = turn.focusedRowNumber
+                                selectedRows = emptySet()
+                                rowScrollRequests++
+                                return@onPreviewKeyEvent true
+                            }
                             val result = applyCsvKeyboardAction(action, visibleRows, focusedRow, selectedRows, current.status)
                             focusedRow = result.focusedRowNumber
                             selectedRows = result.selectedRowNumbers
@@ -437,7 +472,8 @@ internal fun CsvFlightImportCard(
                             localizedCsvStatus(strings, row.state)
                         )
                         val issueDescriptions = row.issues.map { UiStrings.csvIssue(strings, it) }
-                        val a11yDescription = (listOf(rowHeader) + issueDescriptions).joinToString(". ")
+                        val dateOnlyLabel = if (isDateOnlyCsvRow(row)) strings.text(UiTextImportCleanup.IMPORT_DATE_ONLY_BADGE) else null
+                        val a11yDescription = (listOfNotNull(rowHeader, dateOnlyLabel) + issueDescriptions).joinToString(". ")
                         val hasParsedRoute = !row.originIata.isNullOrBlank() && !row.destinationIata.isNullOrBlank()
                         val originAirport = row.originIata?.let { airports[it] }
                         val destinationAirport = row.destinationIata?.let { airports[it] }
@@ -452,6 +488,7 @@ internal fun CsvFlightImportCard(
                                 if (rarityTier != null) base.padding(4.dp).rarityGlow(rarityTier, breathing = rarityTier == RarityTier.MYTHIC)
                                 else base
                             }
+                            .let { base -> if (isFocused) base.bringIntoViewRequester(focusedRowPosition) else base }
                             .onFocusChanged { if (it.isFocused) focusedRow = row.rowNumber }
                             .focusable()
                             .semantics { contentDescription = a11yDescription }
@@ -554,7 +591,7 @@ internal fun CsvFlightImportCard(
                                 row.issues.forEach { issue ->
                                     Text(
                                         UiStrings.csvIssue(strings, issue),
-                                        color = MaterialTheme.colorScheme.error,
+                                        color = if (isInformationalCsvIssue(issue.code)) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                     if (issue.relatedRowNumbers.isNotEmpty()) {
@@ -562,9 +599,11 @@ internal fun CsvFlightImportCard(
                                             issue.relatedRowNumbers.forEach { related ->
                                                 AssistChip(
                                                     onClick = {
-                                                        val jumped = jumpToCsvRow(current.rows, related, filter, visibleLimit, CSV_PAGE_SIZE)
+                                                        val jumped = jumpToCsvRow(current.rows, related, filter, pageWindow.page)
+                                                        if (jumped.page != pageWindow.page || jumped.filter != filter) selectedRows = emptySet()
                                                         filter = jumped.filter
-                                                        visibleLimit = jumped.visibleLimit
+                                                        page = jumped.page
+                                                        rowScrollRequests++
                                                         focusedRow = jumped.focusedRowNumber
                                                     },
                                                     label = { Text(strings.text(UiTextAviation.CSV_JUMP_TO_ROW, related)) },
@@ -622,12 +661,28 @@ internal fun CsvFlightImportCard(
                     }
                 }
 
-                val remaining = filteredRows.size - visibleRows.size
-                if (remaining > 0) {
-                    OutlinedButton(
-                        onClick = { visibleLimit += CSV_PAGE_SIZE },
-                        modifier = Modifier.fillMaxWidth().testTag("flight-csv-show-more")
-                    ) { Text(strings.text(UiTextAviation.CSV_SHOW_MORE, remaining)) }
+                if (pageWindow.pageCount > 1) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { page = pageWindow.page - 1; focusedRow = null; selectedRows = emptySet(); pageScrollRequests++ },
+                            enabled = pageWindow.page > 0,
+                            modifier = Modifier.testTag("flight-csv-page-previous")
+                        ) { Text(strings.text(UiTextCsvLayouts.PAGE_PREVIOUS)) }
+                        Text(
+                            strings.text(UiTextCsvLayouts.PAGE_RANGE, pageWindow.firstRow, pageWindow.lastRow, pageWindow.total),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f).testTag("flight-csv-page-range")
+                        )
+                        OutlinedButton(
+                            onClick = { page = pageWindow.page + 1; focusedRow = null; selectedRows = emptySet(); pageScrollRequests++ },
+                            enabled = pageWindow.page < pageWindow.pageCount - 1,
+                            modifier = Modifier.testTag("flight-csv-page-next")
+                        ) { Text(strings.text(UiTextCsvLayouts.PAGE_NEXT)) }
+                    }
                 }
 
                 Button(

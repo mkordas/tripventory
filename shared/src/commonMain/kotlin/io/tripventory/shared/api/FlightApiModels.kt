@@ -238,7 +238,13 @@ data class ApiProblemDto(
     val title: String? = null,
     val status: Int? = null,
     val detail: String? = null,
-    val instance: String? = null
+    val instance: String? = null,
+    /** Stable error category (TV-281), e.g. `conflict`; `detail` is already localized for it. */
+    val code: String? = null,
+    /** Domain explanation from the server (English), e.g. which activity overlaps; absent for internal failures. */
+    val reason: String? = null,
+    /** Support code (TV-273): same value as the `X-Request-Id` response header. */
+    val requestId: String? = null
 )
 
 @Serializable
@@ -543,9 +549,23 @@ data class CsvImportRowDto(
     val departureLocal: String? = null,
     val arrivalLocal: String? = null,
     val removed: Boolean = false,
-    val timePrecision: String = "EXACT_INSTANT",
+    /** `DATE_ONLY` rows carry plain dates in [departureLocal]/[arrivalLocal]; no clock time was recorded (`TV-252`). */
+    val timePrecision: String = CsvImportTimePrecision.EXACT_INSTANT,
     val passengerHint: String? = null
 )
+
+/** Values of [CsvImportRowDto.timePrecision]. */
+object CsvImportTimePrecision {
+    const val EXACT_INSTANT = "EXACT_INSTANT"
+    const val DATE_ONLY = "DATE_ONLY"
+}
+
+/** Values of [CsvImportPreviewDto.sourceSchema]: the export layout recognised from the CSV header row (`TV-252`). */
+object CsvSourceSchema {
+    const val NATIVE = "NATIVE"
+    const val MYFLIGHTRADAR24 = "MYFLIGHTRADAR24"
+    const val OPENFLIGHTS = "OPENFLIGHTS"
+}
 
 @Serializable
 data class CsvImportPreviewDto(
@@ -554,7 +574,8 @@ data class CsvImportPreviewDto(
     val rows: List<CsvImportRowDto>,
     /** True when the identical file was already previewed and that unfinished batch is being continued. */
     val reused: Boolean = false,
-    val sourceSchema: String = "NATIVE",
+    /** Recognised export layout, see [CsvSourceSchema]. */
+    val sourceSchema: String = CsvSourceSchema.NATIVE,
     val requiresPassengerConfirmation: Boolean = false,
     val passengerConfirmed: Boolean = false,
     val passengerConfirmedName: String? = null

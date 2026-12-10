@@ -207,6 +207,8 @@ class UiStrings(val language: UiLanguage) {
             "INVALID_FLIGHT_NUMBER" -> strings.text(UiTextImportCleanup.INVALID_FLIGHT_NUMBER)
             "FUTURE_FLIGHT_WITHOUT_TIME" -> strings.text(UiTextImportCleanup.FUTURE_DATE_ONLY)
             "TIMES_NOT_USED_DATE_ONLY" -> strings.text(UiTextImportCleanup.TIMES_NOT_USED_DATE_ONLY)
+            "ORIGIN_AIRPORT_NOT_VALID_ON_DATE" -> strings.text(UiTextCsvLayouts.ORIGIN_NOT_VALID_ON_DATE)
+            "DESTINATION_AIRPORT_NOT_VALID_ON_DATE" -> strings.text(UiTextCsvLayouts.DESTINATION_NOT_VALID_ON_DATE)
             else -> fallbackMessage.ifBlank { strings.text(UiText.GENERIC_ERROR) }
         }
     }

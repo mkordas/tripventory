@@ -11,8 +11,10 @@ class CountriesWebE2ETest : WebE2ESupport() {
     @Test
     fun `CSV import visit history and dynamic collection progress form one travel data flow`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Places", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.selectPlacesTab("Import")
+        page.getByText("Flights", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Import")).clickCompose()
+        page.waitForCondition { page.url().endsWith("#/flights/import") }
 
         val csv = """flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset
 AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europe/Berlin,+02:00
@@ -22,17 +24,16 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
             Page.GetByRoleOptions().setName("Preview CSV")).clickCompose()
         page.getByText("#2 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("AB777", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.selectPlacesTab("Visits")
-        page.fillCompose("Search a city, attraction or place", "Paris")
-        page.selectPlacesTab("Import")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-csv-input")).hasText(csv.trim())
-        page.getByText("#2 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Import 1 reviewed row(s)")).clickCompose()
         page.getByText("Flight data check", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
-        page.selectPlacesTab("Collections")
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.selectPlacesTab("Visits")
+        page.fillCompose("Search a city, attraction or place", "Paris")
+
+        page.selectPlacesTab("Explore")
         page.fillCompose("New collection", "Places I loved")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Create")).clickCompose()
@@ -54,7 +55,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Visit saved").waitFor()
         page.getByText("Visit · Paris · November 10, 2025 · Exact day", Page.GetByTextOptions().setExact(true)).waitFor()
 
-        page.selectPlacesTab("Collections")
+        page.selectPlacesTab("Explore")
         page.getByText("Places I loved · 1/1 visited").waitFor()
         page.getByLabel("Visited: Paris", Page.GetByLabelOptions().setExact(true)).waitFor()
     }
@@ -62,7 +63,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     @Test
     fun `visiting a curated top sight updates Home World Collections progress cleanly`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.getByText("Places", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.selectPlacesTab("Visits")
 
         page.fillCompose("Search a city, attraction or place", "Colosseum")
@@ -95,7 +96,8 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `country visit dates retain partial precision and can be cleared`() = withFailureArtifact {
         enableManualCountryMarking()
         page.navigate(webBaseUrl)
-        page.getByText("Places", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.selectPlacesTab("Explore")
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
         page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()

@@ -2,7 +2,14 @@ package io.tripventory.compose
 
 import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvImportRowDto
+import io.tripventory.shared.api.CsvImportTimePrecision
 import io.tripventory.shared.api.CsvRowDecisionDto
+
+/** Rows rendered at once: a 5,000-row batch is reviewed page by page so the screen never renders thousands of cards. */
+internal const val CSV_PAGE_SIZE = 50
+
+/** Informational issue (`TV-252`): the row is still importable, just without clock times. */
+internal const val CSV_ISSUE_TIMES_NOT_USED = "TIMES_NOT_USED_DATE_ONLY"
 
 internal enum class CsvRowFilter {
     ALL,
@@ -20,7 +27,8 @@ internal data class CsvPreviewSummary(
     val invalid: Int,
     val skipped: Int,
     val committed: Int,
-    val reviewedPending: Int
+    val reviewedPending: Int,
+    val dateOnly: Int = 0
 )
 
 internal enum class CsvKeyboardAction {
@@ -39,9 +47,70 @@ internal data class CsvKeyboardResult(
 
 internal data class CsvJumpResult(
     val filter: CsvRowFilter,
-    val visibleLimit: Int,
+    val page: Int,
     val focusedRowNumber: Int
 )
+
+/** One page of [rows]: [firstRow]/[lastRow] are 1-based positions within the filtered list (0/0 when it is empty). */
+internal data class CsvPageWindow(
+    val page: Int,
+    val pageCount: Int,
+    val firstRow: Int,
+    val lastRow: Int,
+    val total: Int,
+    val rows: List<CsvImportRowDto>
+)
+
+internal fun csvPageWindow(rows: List<CsvImportRowDto>, page: Int, pageSize: Int = CSV_PAGE_SIZE): CsvPageWindow {
+    val pageCount = maxOf(1, (rows.size + pageSize - 1) / pageSize)
+    val clamped = page.coerceIn(0, pageCount - 1)
+    val from = clamped * pageSize
+    val to = minOf(rows.size, from + pageSize)
+    return CsvPageWindow(
+        page = clamped,
+        pageCount = pageCount,
+        firstRow = if (rows.isEmpty()) 0 else from + 1,
+        lastRow = to,
+        total = rows.size,
+        rows = if (from < to) rows.subList(from, to) else emptyList()
+    )
+}
+
+private val CSV_SAVEABLE_STATES = setOf("READY", "REQUIRES_REVIEW", "COMMITTED")
+
+internal data class CsvPageTurn(val page: Int, val focusedRowNumber: Int)
+
+/**
+ * Keyboard Down on the last row of a page (or Up on the first) continues on the neighbouring page,
+ * so a 5,000-row review never has to leave the keyboard. Null when the move stays inside the page.
+ */
+internal fun csvKeyboardPageTurn(
+    action: CsvKeyboardAction,
+    filteredRows: List<CsvImportRowDto>,
+    window: CsvPageWindow,
+    focusedRowNumber: Int?,
+    pageSize: Int = CSV_PAGE_SIZE
+): CsvPageTurn? {
+    val rows = window.rows
+    if (rows.isEmpty() || focusedRowNumber == null) return null
+    return when (action) {
+        CsvKeyboardAction.MOVE_NEXT ->
+            if (focusedRowNumber == rows.last().rowNumber && window.page < window.pageCount - 1) {
+                val next = window.page + 1
+                filteredRows.getOrNull(next * pageSize)?.let { CsvPageTurn(next, it.rowNumber) }
+            } else null
+        CsvKeyboardAction.MOVE_PREV ->
+            if (focusedRowNumber == rows.first().rowNumber && window.page > 0) {
+                val prev = window.page - 1
+                filteredRows.getOrNull(prev * pageSize + pageSize - 1)?.let { CsvPageTurn(prev, it.rowNumber) }
+            } else null
+        else -> null
+    }
+}
+
+internal fun isDateOnlyCsvRow(row: CsvImportRowDto): Boolean = row.timePrecision == CsvImportTimePrecision.DATE_ONLY
+
+internal fun isInformationalCsvIssue(code: String): Boolean = code == CSV_ISSUE_TIMES_NOT_USED
 
 internal fun summarizeCsvPreview(preview: CsvImportPreviewDto): CsvPreviewSummary {
     var ready = 0
@@ -51,7 +120,10 @@ internal fun summarizeCsvPreview(preview: CsvImportPreviewDto): CsvPreviewSummar
     var skipped = 0
     var committed = 0
     var reviewedPending = 0
+    var dateOnly = 0
     preview.rows.forEach { row ->
+        // Only rows that are (or will be) saved: the banner promises they are stored with their date.
+        if (isDateOnlyCsvRow(row) && !row.removed && row.state in CSV_SAVEABLE_STATES) dateOnly++
         when (row.state) {
             "READY" -> ready++
             "REQUIRES_REVIEW" -> needsReview++
@@ -72,7 +144,8 @@ internal fun summarizeCsvPreview(preview: CsvImportPreviewDto): CsvPreviewSummar
         invalid = invalid,
         skipped = skipped,
         committed = committed,
-        reviewedPending = reviewedPending
+        reviewedPending = reviewedPending,
+        dateOnly = dateOnly
     )
 }
 
@@ -158,23 +231,13 @@ internal fun jumpToCsvRow(
     allRows: List<CsvImportRowDto>,
     targetRowNumber: Int,
     currentFilter: CsvRowFilter,
-    currentVisibleLimit: Int,
-    pageSize: Int = 50
+    currentPage: Int,
+    pageSize: Int = CSV_PAGE_SIZE
 ): CsvJumpResult {
-    val inCurrentFilter = filterCsvRows(allRows, currentFilter)
-    val indexInCurrent = inCurrentFilter.indexOfFirst { it.rowNumber == targetRowNumber }
-    val nextFilter = if (indexInCurrent >= 0) currentFilter else CsvRowFilter.ALL
-    val effectiveRows = if (nextFilter == currentFilter) inCurrentFilter else allRows
-    val targetIndex = effectiveRows.indexOfFirst { it.rowNumber == targetRowNumber }
-    val requiredLimit = if (targetIndex >= 0) {
-        val pages = (targetIndex / pageSize) + 1
-        maxOf(currentVisibleLimit, pages * pageSize)
-    } else {
-        currentVisibleLimit
-    }
-    return CsvJumpResult(
-        filter = nextFilter,
-        visibleLimit = requiredLimit,
-        focusedRowNumber = targetRowNumber
-    )
+    val indexInCurrent = filterCsvRows(allRows, currentFilter).indexOfFirst { it.rowNumber == targetRowNumber }
+    if (indexInCurrent >= 0) return CsvJumpResult(currentFilter, indexInCurrent / pageSize, targetRowNumber)
+    val indexInAll = allRows.indexOfFirst { it.rowNumber == targetRowNumber }
+    // A row that is not in the batch at all leaves the view where it is.
+    if (indexInAll < 0) return CsvJumpResult(currentFilter, currentPage, targetRowNumber)
+    return CsvJumpResult(CsvRowFilter.ALL, indexInAll / pageSize, targetRowNumber)
 }
