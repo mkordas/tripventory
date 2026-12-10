@@ -96,6 +96,7 @@ class UnescoManifestTest {
         assertTrue(sites.all { it[4].isNotEmpty() }, "every UNESCO property must have a geographic country")
         assertEquals("PSE", sites.single { it[0] == "148" }[4], "Old City of Jerusalem must use its geographic country")
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
+        assertEquals("es:37,pt:85", sourceMetadata["locale_capitalization_overrides"])
         assertEquals("DEU", sites.single { it[0] == "534" }[4], "Dessau-Wörlitz must use current Germany code")
         assertEquals("UZB", sites.single { it[0] == "602" }[4], "Bukhara must use current Uzbekistan code")
     }
@@ -284,6 +285,20 @@ class UnescoManifestTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun reviewedSpanishAndPortugueseTitlesKeepSentenceStyleCapitalization() {
+        val spanish = properties("catalogue/sets/unesco-i18n/es.properties")
+        val portuguese = properties("catalogue/sets/unesco-i18n/pt.properties")
+
+        assertEquals("Región de interés panorámico e histórico del valle de Jiuzhaigou", spanish["unesco.637.name"])
+        assertEquals("El centro histórico de Bridgetown y su guarnición militar", spanish["unesco.1376.name"])
+        assertEquals("Museo y sitio de la memoria ESMA - ex centro clandestino de detención, tortura y exterminio", spanish["unesco.1681.name"])
+        assertEquals("Tebas antiga e sua necrópole", portuguese["unesco.87.name"])
+        assertEquals("Conjunto monumental de Hampi", portuguese["unesco.241.name"])
+        assertEquals("Jericó antiga / Tell es-Sultan", portuguese["unesco.1687.name"])
+        assertEquals("Refúgio nacional de vida selvagem de Okefenokee", portuguese["unesco.1751.name"])
     }
 
     @Test
