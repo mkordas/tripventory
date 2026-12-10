@@ -1,0 +1,62 @@
+package io.tripventory.shared.api
+
+import kotlinx.serialization.Serializable
+
+/**
+ * Offline copy of curated World Set entities, national capitals, World Top Cities 250, and top core cities
+ * (TV-261). [version] is the server's ETag value (without quotes).
+ */
+@Serializable
+data class PlaceSnapshotDto(
+    val version: String,
+    val places: List<PlaceSnapshotEntryDto>
+)
+
+/**
+ * One place in the offline snapshot.
+ *
+ * Non-curated core cities are included strictly for offline city search/pick (Trip stops and Check-Ins, OD-11):
+ * their [rarityTier] is always null and [worldSetCodes] is empty, so they never produce city stats or sets.
+ */
+@Serializable
+data class PlaceSnapshotEntryDto(
+    val geoEntityId: String,
+    /** Fixed canonical GeoEntity type (`ATTRACTION` or `CITY`; never `ADMIN_REGION`, FP-04). */
+    val entityType: String,
+    val name: String,
+    val countryName: String? = null,
+    val countryIso3: String? = null,
+    val lifecycleStatus: String = "ACTIVE",
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    /** Subcategory from `place_detail.category_code` for `ATTRACTION` rows; null for `CITY`. */
+    val categoryCode: String? = null,
+    /**
+     * Read-time `RarityTier` name (Tier B, RV-03).
+     * Strictly null for non-curated cities (OD-11) and whenever no cited or accessibility data exists (Tier E).
+     */
+    val rarityTier: String? = null,
+    /** For an `ATTRACTION`, the `CITY` parent linked via `WITHIN_CITY_BOUNDARY` (OD-01); null otherwise. */
+    val withinCityBoundaryParentId: String? = null,
+    /** Sovereign/territorial parent entity IDs for offline read-time country propagation. */
+    val parentCountryIds: List<String> = emptyList(),
+    /** Curated World Set codes this entity belongs to (empty for non-curated search/pick cities, OD-11). */
+    val worldSetCodes: List<String> = emptyList(),
+    /** Tie-breaking search rank only (population for cities); never surfaced as a city stat or rarity (OD-11). */
+    val searchRank: Long? = null
+) {
+    /** True iff this entry is a curated visible city (National Capital or World Top Cities 250, OD-11). */
+    val isCuratedCity: Boolean
+        get() = entityType == "CITY" && ("NATIONAL_CAPITALS" in worldSetCodes || "WORLD_TOP_CITIES_250" in worldSetCodes)
+
+    /** Converts this snapshot entry to a [PlaceDto] for offline Trip stop and Check-In pickers. */
+    fun toPlaceDto(): PlaceDto = PlaceDto(
+        geoEntityId = geoEntityId,
+        entityType = entityType,
+        name = name,
+        lifecycleStatus = lifecycleStatus,
+        latitude = latitude,
+        longitude = longitude,
+        countryName = countryName
+    )
+}

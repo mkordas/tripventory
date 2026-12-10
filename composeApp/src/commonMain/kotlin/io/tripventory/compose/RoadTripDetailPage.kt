@@ -50,7 +50,7 @@ internal fun RoadTripDetailPage(
     onEdit: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
     var trips by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty())
     }

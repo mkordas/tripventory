@@ -1,0 +1,56 @@
+package io.tripventory.compose
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import io.tripventory.compose.common.ErrorBanner
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.store.LocalWriteResult
+
+internal class OfflineCopyStatus {
+    private val failures = mutableStateMapOf<String, LocalWriteResult>()
+
+    val messageKey: String?
+        get() = when {
+            LocalWriteResult.QuotaExceeded in failures.values -> UiText.OFFLINE_COPY_STORAGE_FULL
+            failures.isNotEmpty() -> UiText.OFFLINE_COPY_FAILED
+            else -> null
+        }
+
+    fun record(key: String, result: LocalWriteResult) {
+        when (result) {
+            LocalWriteResult.Stored -> failures.remove(key)
+            LocalWriteResult.QuotaExceeded, is LocalWriteResult.Failed -> failures[key] = result
+        }
+    }
+
+    fun dismiss() {
+        failures.clear()
+    }
+}
+
+internal val LocalOfflineCopyStatus = compositionLocalOf<OfflineCopyStatus?> { null }
+
+@Composable
+internal fun rememberOfflineReadCache(accountNamespace: String): OfflineReadCache {
+    val status = LocalOfflineCopyStatus.current
+    return remember(accountNamespace, status) {
+        OfflineReadCache(namespace = accountNamespace, onSave = status?.let { it::record })
+    }
+}
+
+@Composable
+internal fun OfflineCopyNotice(status: OfflineCopyStatus, modifier: Modifier = Modifier) {
+    val messageKey = status.messageKey ?: return
+    ErrorBanner(
+        error = UserFacingError(LocalUiStrings.current.text(messageKey)),
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        onDismiss = status::dismiss
+    )
+}

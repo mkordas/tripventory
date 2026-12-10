@@ -51,8 +51,9 @@ dependencyResolutionManagement {
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
 val backendOnly = providers.gradleProperty("tripventory.backendOnly").map(String::toBoolean).getOrElse(false)
-require(!(webOnly && backendOnly)) {
-    "Pass either -Ptripventory.webOnly=true or -Ptripventory.backendOnly=true, not both"
+val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
+require(listOf(webOnly, backendOnly, iosSimOnly).count { it } <= 1) {
+    "Pass at most one of -Ptripventory.webOnly=true, -Ptripventory.backendOnly=true, or -Ptripventory.iosSimOnly=true"
 }
 if (backendOnly) {
     val excluded = listOf(":composeApp", ":androidApp", ":e2eTest", ":iosApp")
@@ -66,6 +67,12 @@ if (backendOnly) {
     require(requested.isEmpty()) {
         "-Ptripventory.webOnly=true excludes :androidApp and :e2eTest; drop the flag to run $requested"
     }
+} else if (iosSimOnly) {
+    val excluded = listOf(":backend", ":androidApp", ":e2eTest")
+    val requested = gradle.startParameter.taskNames.filter { name -> excluded.any { name.startsWith("$it:") } }
+    require(requested.isEmpty()) {
+        "-Ptripventory.iosSimOnly=true excludes :backend, :androidApp and :e2eTest; drop the flag to run $requested"
+    }
 }
 
 rootProject.name = "tripventory"
@@ -73,6 +80,8 @@ if (backendOnly) {
     include(":backend", ":shared")
 } else if (webOnly) {
     include(":backend", ":shared", ":composeApp")
+} else if (iosSimOnly) {
+    include(":shared", ":composeApp")
 } else {
     include(":backend", ":shared", ":composeApp", ":androidApp", ":e2eTest")
 }

@@ -76,7 +76,7 @@ internal fun CsvFlightImportCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
 
     var csvText by remember(accountNamespace) { mutableStateOf("") }
     var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }

@@ -57,7 +57,7 @@ internal fun HomeWorldCollections(
     refreshKey: Int = 0
 ) {
     val strings = LocalUiStrings.current
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
     var sights by remember(accountNamespace) {
         mutableStateOf(
             readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()

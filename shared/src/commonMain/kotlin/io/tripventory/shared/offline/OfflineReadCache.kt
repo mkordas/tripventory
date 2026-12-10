@@ -31,9 +31,14 @@ class SettingsCacheStorage(private val settings: Settings = Settings()) : Offlin
  */
 class OfflineReadCache(
     private val storage: OfflineCacheStorage = SettingsCacheStorage(),
-    private val namespace: String = "local"
+    private val namespace: String = "local",
+    private val onSave: ((String, LocalWriteResult) -> Unit)? = null
 ) {
-    constructor(settings: Settings, namespace: String = "local") : this(SettingsCacheStorage(settings), namespace)
+    constructor(
+        settings: Settings,
+        namespace: String = "local",
+        onSave: ((String, LocalWriteResult) -> Unit)? = null
+    ) : this(SettingsCacheStorage(settings), namespace, onSave)
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -52,10 +57,12 @@ class OfflineReadCache(
      */
     fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
         // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
-        val text = runCatching { json.encodeToString(serializer, value) }
-            .getOrElse { return LocalWriteResult.Failed("encode") }
-        val result = store(key).write(text)
+        val result = runCatching { json.encodeToString(serializer, value) }.fold(
+            onSuccess = { store(key).write(it) },
+            onFailure = { LocalWriteResult.Failed("encode") }
+        )
         if (result == LocalWriteResult.Stored) runCatching { storage.remove(legacyStorageKey(key)) }
+        onSave?.invoke(key, result)
         return result
     }
 

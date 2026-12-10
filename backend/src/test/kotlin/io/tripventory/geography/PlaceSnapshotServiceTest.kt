@@ -1,0 +1,182 @@
+package io.tripventory.geography
+
+import io.tripventory.geography.application.AttractionSnapshotRow
+import io.tripventory.geography.application.CitySnapshotRow
+import io.tripventory.geography.application.PlaceSnapshotRepository
+import io.tripventory.geography.application.PlaceSnapshotService
+import io.tripventory.geography.application.SnapshotCountryParent
+import io.tripventory.sets.application.WorldSetCatalogLoader
+import io.tripventory.shared.domain.RarityTier
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.util.UUID
+
+class PlaceSnapshotServiceTest {
+    private val worldSets = WorldSetCatalogLoader()
+    private val france = SnapshotCountryParent(UUID.fromString("10000000-0000-4000-8000-000000000003"), "France", "FRA", "FR", "FRA")
+    private val poland = SnapshotCountryParent(UUID.fromString("10000000-0000-4000-8000-000000000001"), "Poland", "POL", "PL", "POL")
+    private val brazil = SnapshotCountryParent(UUID.fromString("10000000-0000-4000-8000-000000000004"), "Brazil", "BRA", "BR", "BRA")
+    private val argentina = SnapshotCountryParent(UUID.fromString("10000000-0000-4000-8000-000000000005"), "Argentina", "ARG", "AR", "ARG")
+    private val unknownCountry = SnapshotCountryParent(UUID.fromString("10000000-0000-4000-8000-000000000099"), "Unknownland", "XXX", "XX", null)
+
+    private class FakeRepository(
+        var attractions: List<AttractionSnapshotRow> = emptyList(),
+        var cities: List<CitySnapshotRow> = emptyList()
+    ) : PlaceSnapshotRepository {
+        override fun loadWorldSetAttractions(): List<AttractionSnapshotRow> = attractions
+        override fun loadCuratedAndTopCities(curatedIso3: Set<String>, curatedLowerNames: Set<String>, maxCities: Int): List<CitySnapshotRow> = cities
+    }
+
+    @Test
+    fun `attractions expose rarity tier, WITHIN_CITY_BOUNDARY parent id, parent countries, and UNESCO set membership`() {
+        val parisId = UUID.fromString("20000000-0000-4000-8000-000000000003")
+        val eiffelId = UUID.fromString("40000000-0000-4000-8000-000000000001")
+        val remotePeakId = UUID.fromString("40000000-0000-4000-8000-000000000002")
+        val transboundaryId = UUID.fromString("40000000-0000-4000-8000-000000000003")
+        val unknownDataId = UUID.fromString("40000000-0000-4000-8000-000000000004")
+
+        val repo = FakeRepository(
+            attractions = listOf(
+                AttractionSnapshotRow(
+                    geoEntityId = eiffelId,
+                    name = "Eiffel Tower",
+                    lifecycleStatus = "ACTIVE",
+                    latitude = 48.8584,
+                    longitude = 2.2945,
+                    categoryCode = "LANDMARK",
+                    annualVisitors = 6_000_000,
+                    visitorsSource = "SETE 2024",
+                    nearestHubKm = 25.0,
+                    elevationMeters = 33,
+                    isRoadlessIsland = false,
+                    unescoRef = null,
+                    withinCityBoundaryParentId = parisId,
+                    worldSetCodes = listOf("WORLD_ICONS_250"),
+                    parentCountries = listOf(france)
+                ),
+                AttractionSnapshotRow(
+                    geoEntityId = remotePeakId,
+                    name = "Remote High Peak",
+                    lifecycleStatus = "ACTIVE",
+                    latitude = 10.0,
+                    longitude = 10.0,
+                    categoryCode = "PEAK",
+                    annualVisitors = 4_000,
+                    visitorsSource = "National Park Census 2024",
+                    nearestHubKm = 450.0,
+                    elevationMeters = 4_200,
+                    isRoadlessIsland = false,
+                    unescoRef = "999",
+                    withinCityBoundaryParentId = null,
+                    worldSetCodes = listOf("WORLD_PEAKS_VOLCANOES"),
+                    parentCountries = listOf(france)
+                ),
+                AttractionSnapshotRow(
+                    geoEntityId = transboundaryId,
+                    name = "Iguazu Falls",
+                    lifecycleStatus = "ACTIVE",
+                    latitude = -25.6953,
+                    longitude = -54.4367,
+                    categoryCode = "WATERFALL",
+                    annualVisitors = null,
+                    visitorsSource = null,
+                    nearestHubKm = 250.0,
+                    elevationMeters = null,
+                    isRoadlessIsland = false,
+                    unescoRef = "303",
+                    withinCityBoundaryParentId = null,
+                    worldSetCodes = listOf("WORLD_WATERFALLS_CAVES_DESERTS"),
+                    parentCountries = listOf(brazil, argentina)
+                ),
+                AttractionSnapshotRow(
+                    geoEntityId = unknownDataId,
+                    name = "Uncited Site",
+                    lifecycleStatus = "ACTIVE",
+                    latitude = 0.0,
+                    longitude = 0.0,
+                    categoryCode = "LANDMARK",
+                    annualVisitors = 500, // uncited -> ignored per Tier E / RV-03
+                    visitorsSource = null,
+                    nearestHubKm = null,
+                    elevationMeters = null,
+                    isRoadlessIsland = false,
+                    unescoRef = null,
+                    withinCityBoundaryParentId = null,
+                    worldSetCodes = listOf("WORLD_ICONS_250"),
+                    parentCountries = listOf(unknownCountry)
+                )
+            )
+        )
+
+        val snapshot = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0).snapshot()
+        val byId = snapshot.places.associateBy { it.geoEntityId }
+
+        val eiffel = byId.getValue(eiffelId)
+        assertEquals(parisId, eiffel.withinCityBoundaryParentId)
+        assertEquals(RarityTier.COMMON, eiffel.rarityTier)
+        assertEquals(listOf(france.geoEntityId), eiffel.parentCountryIds)
+        assertEquals(listOf("WORLD_ICONS_250"), eiffel.worldSetCodes)
+
+        val peak = byId.getValue(remotePeakId)
+        assertEquals(RarityTier.MYTHIC, peak.rarityTier)
+        assertEquals(listOf("UNESCO_SITES", "WORLD_PEAKS_VOLCANOES"), peak.worldSetCodes)
+
+        val iguazu = byId.getValue(transboundaryId)
+        assertEquals("Argentina, Brazil", iguazu.countryName)
+        assertNull(iguazu.countryIso3, "transboundary attraction must not pick a single ISO3")
+        assertEquals(listOf(brazil.geoEntityId, argentina.geoEntityId).sorted(), iguazu.parentCountryIds)
+        assertEquals(RarityTier.RARE, iguazu.rarityTier) // 250 km from hub -> index 2 -> RARE
+
+        val uncited = byId.getValue(unknownDataId)
+        assertNull(uncited.rarityTier, "uncited visitors without accessibility data must stay null (Tier E)")
+    }
+
+    @Test
+    fun `cities enforce OD-11 visibility, match accented names to curated sets, deduplicate twins, and keep curated cities above cap`() {
+        val parisGeo = UUID.fromString("20000000-0000-4000-8000-000000000010")
+        val parisFixture = UUID.fromString("20000000-0000-4000-8000-000000000011")
+        val krakowId = UUID.fromString("20000000-0000-4000-8000-000000000012")
+        val lodzId = UUID.fromString("20000000-0000-4000-8000-000000000013")
+        val smallTownId = UUID.fromString("20000000-0000-4000-8000-000000000014")
+
+        val repo = FakeRepository(
+            cities = listOf(
+                CitySnapshotRow(parisGeo, "Paris", "Paris", "ACTIVE", 48.8566, 2.3522, 2_100_000, hasGeoNamesId = true, listOf(france)),
+                CitySnapshotRow(parisFixture, "Paris", "Paris", "ACTIVE", 48.8566, 2.3522, 2_100_000, hasGeoNamesId = false, listOf(france)),
+                CitySnapshotRow(krakowId, "Kraków", "Kraków", "ACTIVE", 50.0647, 19.9445, 779_000, hasGeoNamesId = false, listOf(poland)),
+                CitySnapshotRow(lodzId, "Łódź", "Łódź", "ACTIVE", 51.7592, 19.4560, 670_000, hasGeoNamesId = true, listOf(poland)),
+                CitySnapshotRow(smallTownId, "Radom", "Radom", "ACTIVE", 51.4027, 21.1471, 200_000, hasGeoNamesId = true, listOf(poland))
+            )
+        )
+
+        // Cap at 3 cities: curated Paris + Kraków are always kept, plus top remaining city (Łódź), dropping Radom.
+        val service = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, maxCities = 3)
+        val snapshot = service.snapshot()
+        val byId = snapshot.places.associateBy { it.geoEntityId }
+
+        assertEquals(3, snapshot.places.size)
+        assertNull(byId[parisFixture], "non-GeoNames twin must be shadowed by GeoNames Paris")
+
+        val paris = byId.getValue(parisGeo)
+        assertEquals(listOf("NATIONAL_CAPITALS", "WORLD_TOP_CITIES_250"), paris.worldSetCodes)
+        assertNotNull(paris.rarityTier)
+
+        val krakow = byId.getValue(krakowId)
+        assertEquals(listOf("WORLD_TOP_CITIES_250"), krakow.worldSetCodes)
+        assertNotNull(krakow.rarityTier)
+
+        val lodz = byId.getValue(lodzId)
+        assertTrue(lodz.worldSetCodes.isEmpty(), "non-curated city must have empty worldSetCodes (OD-11)")
+        assertNull(lodz.rarityTier, "non-curated city must never receive a rarityTier (OD-11)")
+        assertNull(byId[smallTownId], "city beyond maxCities cap must be trimmed")
+
+        // Version changes when any snapshot field changes
+        val versionBefore = snapshot.version
+        repo.cities = repo.cities.map { if (it.geoEntityId == lodzId) it.copy(population = 680_000) else it }
+        assertNotEquals(versionBefore, service.snapshot().version)
+    }
+}

@@ -106,7 +106,7 @@ internal fun CountryCountingPreferencesSection(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
     var progress by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
     }

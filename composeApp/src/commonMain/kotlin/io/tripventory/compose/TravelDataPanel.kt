@@ -122,7 +122,7 @@ fun TravelDataPanel(
                                 onOpenFlight = onOpenFlight,
                                 active = section == selectedSection
                             ) { refreshOfflineQueue() }
-                            PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, refreshOfflineQueue)
+                            PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, refreshOfflineQueue = refreshOfflineQueue)
                             PlacesSection.COLLECTIONS -> CollectionsCard(api, accountNamespace, section == selectedSection)
                         }
                     }
@@ -141,11 +141,12 @@ internal fun VisitHistoryCard(
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
     active: Boolean,
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
     var query by remember { mutableStateOf("") }
     var places by remember { mutableStateOf(emptyList<PlaceDto>()) }
     var selected by remember { mutableStateOf<PlaceDto?>(null) }
@@ -212,7 +213,15 @@ internal fun VisitHistoryCard(
             OutlinedTextField(query, { value ->
                 query = value; selected = null
                 if (value.trim().length >= 2) scope.launch {
-                    runCatching { api.searchPlaces(value.trim()) }.onSuccess { places = it }.onFailure { message = strings.text(UiText.GENERIC_ERROR) }
+                    val trimmed = value.trim()
+                    cancellableRunCatching { api.searchPlaces(trimmed) }
+                        .onSuccess { if (query.trim().equals(trimmed, true)) places = it }
+                        .onFailure {
+                            val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
+                            if (offline != null) {
+                                if (query.trim().equals(trimmed, true)) { places = offline; message = null }
+                            } else if (query.trim().equals(trimmed, true)) message = strings.text(UiText.GENERIC_ERROR)
+                        }
                 } else places = emptyList()
             }, modifier = Modifier.fillMaxWidth().testTag("visit-place-search"), label = { Text(strings.text(UiText.SEARCH_PLACE)) }, singleLine = true)
             places.forEach { place ->
@@ -361,10 +370,15 @@ internal fun VisitHistoryCard(
 }
 
 @Composable
-internal fun CollectionsCard(api: TravelDataApi, accountNamespace: String, active: Boolean) {
+internal fun CollectionsCard(
+    api: TravelDataApi,
+    accountNamespace: String,
+    active: Boolean,
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
     var name by remember { mutableStateOf("") }
     var collections by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer())).orEmpty())
@@ -414,7 +428,15 @@ internal fun CollectionsCard(api: TravelDataApi, accountNamespace: String, activ
                 OutlinedTextField(memberQuery, { value ->
                     memberQuery = value
                     if (value.trim().length >= 2) scope.launch {
-                        runCatching { api.searchPlaces(value.trim()) }.onSuccess { placeOptions = it }.onFailure { message = strings.text(UiText.GENERIC_ERROR) }
+                        val trimmed = value.trim()
+                        cancellableRunCatching { api.searchPlaces(trimmed) }
+                            .onSuccess { if (memberQuery.trim().equals(trimmed, true)) placeOptions = it }
+                            .onFailure {
+                                val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
+                                if (offline != null) {
+                                    if (memberQuery.trim().equals(trimmed, true)) { placeOptions = offline; message = null }
+                                } else if (memberQuery.trim().equals(trimmed, true)) message = strings.text(UiText.GENERIC_ERROR)
+                            }
                     } else placeOptions = emptyList()
                 }, modifier = Modifier.fillMaxWidth().testTag("collection-place-search"), label = { Text(strings.text(UiText.ADD_PLACE)) }, singleLine = true)
                 placeOptions.forEach { place ->

@@ -136,6 +136,7 @@ fun App(
     }
     val activeAircraftTypeApi = remember(accessTokenProvider, googleAuthProvider) { KtorAircraftTypeApi.create(googleAuthProvider ?: accessTokenProvider) }
     val airportCatalogue = rememberAirportCatalogue(activeFlightApi, preferences)
+    val placeCatalogue = rememberPlaceCatalogue(activeTravelDataApi, preferences)
     val strings = uiStrings
     val latestStrings by rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
@@ -224,7 +225,10 @@ fun App(
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
     val accountNamespace = googleAccount?.subject ?: "local"
     val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
-    val readCache = remember(accountNamespace) { OfflineReadCache(preferences, namespace = accountNamespace) }
+    val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
+    val readCache = remember(accountNamespace) {
+        OfflineReadCache(preferences, namespace = accountNamespace, onSave = offlineCopyStatus::record)
+    }
     val offlineTransport = remember(tokenProvider) { KtorOfflineMutationTransport.create(tokenProvider) }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
     val controller = remember(accountNamespace, activeFlightApi, offlineSync, scope) {
@@ -282,10 +286,11 @@ fun App(
     }
 
     LaunchedEffect(airportCatalogue, accountNamespace) { airportCatalogue.refreshInBackground() }
+    LaunchedEffect(placeCatalogue, accountNamespace) { placeCatalogue.refreshInBackground() }
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
 
-    CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+    CompositionLocalProvider(LocalUiStrings provides uiStrings, LocalOfflineCopyStatus provides offlineCopyStatus) {
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             // One container around the whole app (navigation, headers, lists) so text can be selected and copied anywhere; dialogs opt out below.
@@ -330,6 +335,7 @@ fun App(
                         }
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        OfflineCopyNotice(offlineCopyStatus, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
@@ -596,7 +602,8 @@ fun App(
                     item {
                         RoadTripPanel(
                             activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
-                            onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null }
+                            onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null },
+                            placeCatalogue = placeCatalogue
                         ) { controller.performOfflineSync() }
                     }
                     item {
@@ -650,7 +657,8 @@ fun App(
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             section = (route as? AppRoute.Explore)?.section,
                             onSectionChanged = { navigate(AppRoute.Explore(it)) },
-                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) }
+                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
+                            placeCatalogue = placeCatalogue
                         ) { controller.refreshPendingMutations() }
                     }
                 }
