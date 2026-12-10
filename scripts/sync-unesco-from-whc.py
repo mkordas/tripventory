@@ -1935,15 +1935,21 @@ def normalize_locale_capitalization(locale, value, site_id):
         value = value.replace(old, new)
     return value
 
+def has_encoding_corruption(value):
+    if value is None:
+        return False
+    return bool(re.search(r"(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�|\\u00ad)", str(value)))
+
+
 def one_line(value):
     if value is None:
         return ""
-    return " ".join(str(value).split())
+    return " ".join(str(value).replace("\\u00ad", "").split())
 
 
 def is_genuine_legacy_translation(value, english):
-    """Reject legacy labels that translate only the first words of an English title."""
-    if not value or value == english:
+    """Reject legacy labels that are partial, malformed, or contain corrupted encoding."""
+    if not value or value == english or has_encoding_corruption(value):
         return False
 
     # These are English grammatical connectors and generic title phrases. A
@@ -2323,8 +2329,12 @@ def main():
         }
         for locale in LOCALES:
             old_value = previous_names[locale].get(site_id, "")
+            if has_encoding_corruption(old_value):
+                old_value = ""
             old_is_translation = is_genuine_legacy_translation(old_value, english)
             source_label = one_line(source_labels.get(locale, ""))
+            if has_encoding_corruption(source_label):
+                source_label = ""
             curated_label = LOCALE_OVERRIDES.get(locale, {}).get(site_id)
             if locale == "en":
                 label = english
