@@ -115,9 +115,23 @@ class WorldSetCatalogTest {
         listOf(
             "world-icons-250", "islands", "national-parks", "peaks-volcanoes", "waterfalls-caves-deserts"
         ).forEach { assertTrue(resource("catalogue/sets/$it.tsv").size < 512 * 1024, it) }
-        CuratedSightCatalogLoader.SUPPORTED_LOCALES.forEach {
-            val props = Utf8Properties.parseStrict(String(resource("catalogue/sets-i18n/$it.properties"), Charsets.UTF_8))
-            assertTrue(props.size > 300, "$it has ${props.size} keys")
+        val expectedSlugs = catalogs.flatMap { it.entries }.map { it.slug }.toSet()
+        CuratedSightCatalogLoader.SUPPORTED_LOCALES.forEach { locale ->
+            val props = Utf8Properties.parseStrict(String(resource("catalogue/sets-i18n/$locale.properties"), Charsets.UTF_8))
+            assertTrue(props.size > 300, "$locale has ${props.size} keys")
+            val localizedNameSlugs = props.keys
+                .filter { it.endsWith(".name") && !it.startsWith("set.") }
+                .map { it.removeSuffix(".name") }
+                .toSet()
+            assertEquals(expectedSlugs, localizedNameSlugs, "$locale must contain exactly the active place-name keys")
+            val localizedDescriptionSlugs = props.keys
+                .filter { it.endsWith(".description") && !it.startsWith("set.") }
+                .map { it.removeSuffix(".description") }
+                .toSet()
+            assertTrue(
+                localizedDescriptionSlugs.all { it in expectedSlugs },
+                "$locale contains stale place-description keys"
+            )
         }
     }
 }
