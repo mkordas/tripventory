@@ -608,7 +608,17 @@ fun App(
                         ) { androidx.compose.material3.Text(strings.text(UiTextWorld.LOGBOOK_OPEN)) }
                     }
                 }
-                if (selectedDestination == AppDestination.EXPLORE) {
+                (route as? AppRoute.EntityCard)?.let { card ->
+                    item {
+                        io.tripventory.compose.explore.EntityDetailPage(
+                            api = activeTravelDataApi, entityId = card.entityId,
+                            onBack = { navigate(AppRoute.Explore()) },
+                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
+                            onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
                     item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
@@ -621,11 +631,12 @@ fun App(
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             section = (route as? AppRoute.Explore)?.section,
-                            onSectionChanged = { navigate(AppRoute.Explore(it)) }
+                            onSectionChanged = { navigate(AppRoute.Explore(it)) },
+                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) }
                         ) { controller.refreshPendingMutations() }
                     }
                 }
-                if (selectedDestination == AppDestination.EXPLORE) {
+                if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
                     item {
                         Spacer(Modifier.height(8.dp))
                         Text(strings.text(UiText.SHARED_UI_NOTE), style = MaterialTheme.typography.labelSmall)

@@ -1,0 +1,163 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiTextEntity
+import io.tripventory.compose.rarityGlow
+import io.tripventory.shared.api.CreateVisitRequestDto
+import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.UpdateVisitRequestDto
+import io.tripventory.shared.api.VisitEpisodeDto
+import io.tripventory.shared.domain.RarityTier
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
+
+private fun entityTypeKey(type: String) = when (type) {
+    "CITY" -> UiTextEntity.TYPE_CITY
+    "ATTRACTION" -> UiTextEntity.TYPE_ATTRACTION
+    "AIRPORT" -> UiTextEntity.TYPE_AIRPORT
+    "TRANSPORT_HUB" -> UiTextEntity.TYPE_TRANSPORT_HUB
+    else -> UiTextEntity.TYPE_TERRITORIAL_UNIT
+}
+
+/**
+ * Collectible Entity Card (`#/explore/<id>`): rarity badge with glow and `+TP`, the plain-language `because`, parents and contents,
+ * curated sets, the caller's own visits, and a 1-tap *Mark visited* that opens [HumanCheckInSheet].
+ */
+@Composable
+internal fun EntityDetailPage(
+    api: TravelDataApi,
+    entityId: String,
+    onBack: () -> Unit,
+    onOpenEntity: (String) -> Unit,
+    onChanged: () -> Unit = {}
+) {
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    var entity by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
+    var missing by remember(entityId) { mutableStateOf(false) }
+    var loadFailed by remember(entityId) { mutableStateOf(false) }
+    var reload by remember { mutableStateOf(0) }
+    var sheetOpen by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    val today: LocalDate = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+
+    LaunchedEffect(entityId, reload) {
+        loadFailed = false
+        runCatching { api.entityDetail(entityId) }
+            .onSuccess { entity = it; missing = it == null }
+            .onFailure { loadFailed = true }
+    }
+
+    Column(Modifier.fillMaxWidth().testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back")) { Text(strings.text(UiTextEntity.BACK)) }
+        val card = entity
+        when {
+            missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))
+            loadFailed && card == null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextEntity.LOAD_FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("entity-load-failed"))
+                TextButton(onClick = { reload++ }) { Text(strings.text(UiTextEntity.RETRY)) }
+            }
+            card == null -> Text(strings.text(UiTextEntity.LOADING))
+            else -> {
+                val tier = card.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
+                Card(Modifier.fillMaxWidth().padding(16.dp).rarityGlow(tier).testTag("entity-card")) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(card.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
+                        Text(strings.text(entityTypeKey(card.entityType)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (tier != null) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RarityBadge(tier)
+                                card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-tp")) }
+                            }
+                            card.rarityBecause?.let { Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("entity-because")) }
+                        } else {
+                            Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("entity-no-rarity"))
+                        }
+                        if (card.latitude != null && card.longitude != null) {
+                            Text(strings.text(UiTextEntity.COORDINATES, ((card.latitude!! * 1000).toLong() / 1000.0), ((card.longitude!! * 1000).toLong() / 1000.0)), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+                notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("entity-notice")) }
+                Button(onClick = { saveFailed = false; sheetOpen = true }, modifier = Modifier.testTag("entity-mark-visited")) {
+                    Text(strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED))
+                }
+                if (card.ancestors.isNotEmpty()) RefSection(UiTextEntity.PART_OF, "entity-parents", card.ancestors.map { it.id to it.name }, onOpenEntity)
+                if (card.children.isNotEmpty()) RefSection(UiTextEntity.INSIDE, "entity-children", card.children.map { it.id to it.name }, onOpenEntity)
+                if (card.sets.isNotEmpty()) {
+                    Text(strings.text(UiTextEntity.SETS), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    card.sets.forEach { set ->
+                        val name = if (set.collectionCode == "TOP_1000_SIGHTS") strings.text(UiTextEntity.SET_TOP_1000) else set.collectionCode
+                        Text(set.rank?.let { strings.text(UiTextEntity.SET_RANK, name, it) } ?: name, modifier = Modifier.testTag("entity-set"))
+                    }
+                }
+                Text(strings.text(UiTextEntity.YOUR_VISITS), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), modifier = Modifier.testTag("entity-no-visits"))
+                card.visits.forEach { Text(visitLabel(it, strings.text(UiTextEntity.UNDATED)), modifier = Modifier.testTag("entity-visit")) }
+
+                if (sheetOpen) HumanCheckInSheet(
+                    entity = card, today = today, busy = saving, failed = saveFailed,
+                    onDismiss = { sheetOpen = false },
+                    onConfirm = { dates, countryId ->
+                        scope.launch {
+                            saving = true; saveFailed = false
+                            runCatching {
+                                val created = api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn))
+                                if (countryId != null) api.updateVisit(
+                                    created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = listOf(countryId))
+                                )
+                            }.onSuccess {
+                                sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
+                            }.onFailure { saveFailed = true }
+                            saving = false
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+private fun visitLabel(visit: VisitEpisodeDto, undated: String): String = when {
+    visit.startsOn == null -> undated
+    visit.endsOn == null || visit.endsOn == visit.startsOn -> visit.startsOn!!
+    else -> "${visit.startsOn} – ${visit.endsOn}"
+}
+
+@Composable
+private fun RefSection(titleKey: String, tag: String, items: List<Pair<String, String>>, onOpen: (String) -> Unit) {
+    val strings = LocalUiStrings.current
+    Text(strings.text(titleKey), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    Column(Modifier.testTag(tag)) {
+        items.forEach { (id, name) -> TextButton(onClick = { onOpen(id) }) { Text(name) } }
+    }
+}

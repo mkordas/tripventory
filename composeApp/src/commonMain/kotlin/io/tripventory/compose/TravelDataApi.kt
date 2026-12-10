@@ -37,6 +37,7 @@ import io.tripventory.shared.api.IcsPassengerConfirmRequestDto
 import io.tripventory.shared.api.IcsPreviewRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.TopSightsProgressDto
 import io.tripventory.shared.api.TrashedActivityDto
 import io.tripventory.shared.api.UpdateVisitRequestDto
@@ -72,6 +73,8 @@ interface TravelDataApi {
     suspend fun commitFlightIcs(batchId: String, request: IcsCommitRequestDto = IcsCommitRequestDto()): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
     suspend fun topSightsProgress(): TopSightsProgressDto
     suspend fun listTopSights(): List<SightCatalogItemDto>
+    /** Collectible Entity Card read model; null when the place does not exist. */
+    suspend fun entityDetail(entityId: String): EntityDetailDto? = null
     suspend fun listVisits(): List<VisitEpisodeDto>
     suspend fun listVisitTimeline(): List<VisitTimelineEntryDto>
     suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto
@@ -199,6 +202,14 @@ class KtorTravelDataApi(
 
     override suspend fun listTopSights(): List<SightCatalogItemDto> = call { token ->
         http.get("$baseUrl/api/v1/sights/top-1000") { auth(token) }.body()
+    }
+
+    override suspend fun entityDetail(entityId: String): EntityDetailDto? = call { token ->
+        try {
+            http.get("$baseUrl/api/v1/entities/$entityId") { auth(token) }.body<EntityDetailDto>()
+        } catch (error: ClientRequestException) {
+            if (error.response.status.value == 404) null else throw error
+        }
     }
 
     override suspend fun listVisits(): List<VisitEpisodeDto> = call { token -> http.get("$baseUrl/api/v1/visits") { auth(token) }.body() }

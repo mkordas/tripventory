@@ -82,6 +82,8 @@ internal fun ExploreScreen(
     /** Route segment (`countries`, `visits`, `collections`); null opens the Explore hub. */
     section: String? = null,
     onSectionChanged: ((String?) -> Unit)? = null,
+    /** Opens the Collectible Entity Card (`#/explore/<id>`) for a search result; null keeps the older per-category jumps. */
+    onOpenEntity: ((String) -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -145,7 +147,8 @@ internal fun ExploreScreen(
                                 active = tab == selectedSection,
                                 onOpenCountries = { selectSection(ExploreSection.COUNTRIES) },
                                 onOpenVisits = { selectSection(ExploreSection.VISITS) },
-                                onOpenFlights = onOpenFlights
+                                onOpenFlights = onOpenFlights,
+                                onOpenEntity = onOpenEntity
                             )
                             ExploreSection.COUNTRIES -> WorldCountriesCard(
                                 api = api,
@@ -191,7 +194,8 @@ private fun ExploreHubContent(
     active: Boolean,
     onOpenCountries: () -> Unit,
     onOpenVisits: () -> Unit,
-    onOpenFlights: (() -> Unit)?
+    onOpenFlights: (() -> Unit)?,
+    onOpenEntity: ((String) -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
     var query by remember(accountNamespace) { mutableStateOf("") }
@@ -275,6 +279,7 @@ private fun ExploreHubContent(
     }
 
     fun handleResultClick(item: OmniSearchResult) {
+        if (onOpenEntity != null && item.id.length == 36 && item.id.count { it == '-' } == 4) { onOpenEntity(item.id); return }
         when (item.category) {
             OmniSearchCategory.COUNTRIES -> onOpenCountries()
             OmniSearchCategory.CITIES, OmniSearchCategory.UNESCO_NATURE -> onOpenVisits()

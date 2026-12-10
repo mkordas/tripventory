@@ -109,4 +109,23 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { loadedCollections.size == 1 }
     }
+
+    @Test
+    @Tag("smoke")
+    fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        page.getByText("Colosseum", Page.GetByTextOptions().setExact(false)).first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.getByText("Colosseum", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        page.getByText("You have not marked this place yet").waitFor()
+
+        page.getByText("Mark visited", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.getByText("Mark Colosseum as visited").waitFor()
+        page.getByText("Mark visited", Page.GetByTextOptions().setExact(true)).last().clickCompose()
+        page.getByText("Marked as visited").waitFor()
+        page.getByText("Mark another visit").waitFor()
+    }
 }

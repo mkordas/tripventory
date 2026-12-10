@@ -1,0 +1,169 @@
+package io.tripventory.geography.infrastructure.jdbc
+
+import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.api.EntityCascadeDto
+import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.EntityRefDto
+import io.tripventory.shared.api.EntitySetDto
+import io.tripventory.shared.api.VisitEpisodeDto
+import io.tripventory.shared.domain.PlaceRarity
+import io.tripventory.shared.domain.PlaceRarityInputs
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Repository
+import java.sql.ResultSet
+import java.util.UUID
+
+/**
+ * Collector card read model (TV-235). Touches only the requested entity, its 1-3 hop ancestors, a capped child list and the
+ * caller's own visits, all through indexed lookups (`O(U)`, never the whole `geo_entity` graph).
+ */
+@Repository
+class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate) {
+    fun find(userId: UUID, id: UUID, language: LanguagePreferences): EntityDetailDto? {
+        val base = jdbc.query(
+            """SELECT e.id, e.entity_type, e.lifecycle_status, ${NAME_SQL} AS display_name,
+                      ST_X(ST_PointOnSurface(g.geom)) AS longitude, ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
+                      pd.category_code, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km, pd.elevation_meters, pd.is_roadless_island
+                 FROM geo_entity e
+                 LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
+                 LEFT JOIN LATERAL (SELECT geom FROM geo_entity_geometry WHERE geo_entity_id = e.id AND geometry_role = 'PRIMARY' ORDER BY created_at LIMIT 1) g ON TRUE
+                WHERE e.id = ?""".trimIndent(),
+            { rs, _ -> BaseRow.of(rs) },
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag, id
+        ).firstOrNull() ?: return null
+
+        val ancestors = ancestors(id, language)
+        val children = jdbc.query(
+            """SELECT c.id, c.entity_type, ${NAME_SQL.replace("e.", "c.")} AS display_name
+                 FROM geo_entity_relationship r JOIN geo_entity c ON c.id = r.child_geo_entity_id
+                WHERE r.parent_geo_entity_id = ? AND c.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
+                GROUP BY c.id, c.entity_type, c.canonical_name
+                ORDER BY c.canonical_name LIMIT 30""".trimIndent(),
+            { rs, _ -> EntityRefDto(rs.getString("id"), rs.getString("entity_type"), rs.getString("display_name")) },
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag, id
+        )
+        val sets = jdbc.query(
+            """SELECT c.collection_code, s.rank FROM sight_catalog_entry s JOIN sight_collection c ON c.id = s.collection_id
+                WHERE s.geo_entity_id = ? AND s.active ORDER BY c.collection_code""".trimIndent(),
+            { rs, _ -> EntitySetDto(rs.getString(1), rs.getInt(2)) }, id
+        )
+        val visits = jdbc.query(
+            """SELECT v.id, v.activity_id, v.geo_entity_id, v.date_precision, v.starts_on, v.ends_on, v.stay_group_id,
+                      v.parent_episode_id, v.source, v.notes, v.row_version
+                 FROM visit_episode v JOIN activity a ON a.id = v.activity_id
+                WHERE v.user_id = ? AND v.geo_entity_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+                ORDER BY v.starts_on DESC NULLS LAST, v.created_at DESC LIMIT 50""".trimIndent(),
+            { rs, _ ->
+                VisitEpisodeDto(
+                    id = rs.getString("id"), activityId = rs.getString("activity_id"), geoEntityId = rs.getString("geo_entity_id"),
+                    placeName = base.name, precision = rs.getString("date_precision"),
+                    startsOn = rs.getString("starts_on"), endsOn = rs.getString("ends_on"),
+                    stayGroupId = rs.getString("stay_group_id"), parentEpisodeId = rs.getString("parent_episode_id"),
+                    source = rs.getString("source"), notes = rs.getString("notes"), rowVersion = rs.getLong("row_version")
+                )
+            }, userId, id
+        )
+        // Ancestors are already limited to the city-boundary city and territorial units, exactly what a visit propagates to at read time.
+        val collected = collectedIds(userId, ancestors.map { UUID.fromString(it.id) })
+        val cascade = ancestors.map { EntityCascadeDto(it.id, it.entityType, it.name, it.id in collected) }
+        val countrySides = if (base.type == "ATTRACTION") sovereignParents(id, language) else emptyList()
+
+        val rarity = if (base.type == "ATTRACTION") PlaceRarity.of(
+            PlaceRarityInputs(base.annualVisitors, base.visitorsSource, null, base.nearestHubKm, base.elevationMeters, base.roadless)
+        ) else null
+        return EntityDetailDto(
+            id = id.toString(), entityType = base.type, name = base.name, lifecycleStatus = base.lifecycle,
+            categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
+            rarityTier = rarity?.tier?.name, rarityBecause = rarity?.because, tp = rarity?.tier?.entityTp,
+            visited = visits.isNotEmpty(),
+            ancestors = ancestors, children = children, sets = sets, visits = visits,
+            cascade = cascade, countrySides = if (countrySides.size > 1) countrySides else emptyList()
+        )
+    }
+
+    /** Closest first: the `WITHIN_CITY_BOUNDARY` city, then territorial units, up to three hops. */
+    private fun ancestors(id: UUID, language: LanguagePreferences): List<EntityRefDto> {
+        val seen = linkedSetOf(id)
+        val result = mutableListOf<EntityRefDto>()
+        var frontier = listOf(id)
+        repeat(3) {
+            if (frontier.isEmpty()) return result
+            val next = mutableListOf<UUID>()
+            jdbc.query(
+                """SELECT p.id, p.entity_type, ${NAME_SQL.replace("e.", "p.")} AS display_name
+                     FROM geo_entity_relationship r JOIN geo_entity p ON p.id = r.parent_geo_entity_id
+                    WHERE r.child_geo_entity_id = ANY(?) AND (p.entity_type = 'TERRITORIAL_UNIT' OR r.relationship_type = 'WITHIN_CITY_BOUNDARY')
+                    GROUP BY p.id, p.entity_type, p.canonical_name
+                    ORDER BY (p.entity_type = 'CITY') DESC, p.canonical_name""".trimIndent(),
+                { rs, _ ->
+                    val parent = UUID.fromString(rs.getString("id"))
+                    if (seen.add(parent)) {
+                        result += EntityRefDto(parent.toString(), rs.getString("entity_type"), rs.getString("display_name"))
+                        next += parent
+                    }
+                },
+                language.exactTag, language.baseTag, language.exactTag, language.baseTag, frontier.toTypedArray()
+            )
+            frontier = next
+        }
+        return result
+    }
+
+    private fun sovereignParents(id: UUID, language: LanguagePreferences): List<EntityRefDto> = jdbc.query(
+        """SELECT p.id, p.entity_type, ${NAME_SQL.replace("e.", "p.")} AS display_name
+             FROM geo_entity_relationship r JOIN geo_entity p ON p.id = r.parent_geo_entity_id
+             JOIN territorial_unit_detail u ON u.geo_entity_id = p.id
+            WHERE r.child_geo_entity_id = ? AND u.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
+            GROUP BY p.id, p.entity_type, p.canonical_name ORDER BY p.canonical_name""".trimIndent(),
+        { rs, _ -> EntityRefDto(rs.getString("id"), rs.getString("entity_type"), rs.getString("display_name")) },
+        language.exactTag, language.baseTag, language.exactTag, language.baseTag, id
+    )
+
+    /**
+     * Parents the user already holds at read time: walk up (at most three hops, the same edges a visit propagates over) from the
+     * user's own live visits, `O(U)`, and keep the parents reached. Nothing is written (RV-01).
+     */
+    private fun collectedIds(userId: UUID, parents: List<UUID>): Set<String> {
+        if (parents.isEmpty()) return emptySet()
+        return jdbc.query(
+            """WITH RECURSIVE up(id, depth) AS (
+                   SELECT DISTINCT v.geo_entity_id, 0
+                     FROM visit_episode v JOIN activity a ON a.id = v.activity_id
+                    WHERE v.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+                   UNION
+                   SELECT r.parent_geo_entity_id, up.depth + 1
+                     FROM up JOIN geo_entity_relationship r ON r.child_geo_entity_id = up.id
+                     JOIN geo_entity p ON p.id = r.parent_geo_entity_id
+                    WHERE up.depth < 3 AND (p.entity_type = 'TERRITORIAL_UNIT' OR r.relationship_type = 'WITHIN_CITY_BOUNDARY')
+               )
+               SELECT DISTINCT id FROM up WHERE id = ANY(?)""".trimIndent(),
+            { rs, _ -> rs.getString("id") }, userId, parents.toTypedArray()
+        ).toSet()
+    }
+
+    private data class BaseRow(
+        val type: String, val name: String, val lifecycle: String, val latitude: Double?, val longitude: Double?,
+        val categoryCode: String?, val annualVisitors: Long?, val visitorsSource: String?, val nearestHubKm: Double?,
+        val elevationMeters: Int?, val roadless: Boolean
+    ) {
+        companion object {
+            fun of(rs: ResultSet) = BaseRow(
+                rs.getString("entity_type"), rs.getString("display_name"), rs.getString("lifecycle_status"),
+                rs.getObject("latitude")?.let { (it as Number).toDouble() }, rs.getObject("longitude")?.let { (it as Number).toDouble() },
+                rs.getString("category_code"), rs.getObject("annual_visitors")?.let { (it as Number).toLong() }, rs.getString("visitors_source"),
+                rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() }, rs.getObject("elevation_meters")?.let { (it as Number).toInt() },
+                rs.getBoolean("is_roadless_island")
+            )
+        }
+    }
+
+    private companion object {
+        /** Localized display name: language-tagged name first, then English, then the canonical name. Takes 4 language args. */
+        const val NAME_SQL = """COALESCE(
+                 (SELECT n.name FROM geo_entity_name n
+                   WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+                   ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                            n.is_preferred_name DESC, n.name_type, n.name
+                   LIMIT 1), e.canonical_name)"""
+    }
+}

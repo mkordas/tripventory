@@ -85,6 +85,7 @@ class FlightPresentationTest {
             AppRoute.Explore("countries"),
             AppRoute.Explore("visits"),
             AppRoute.Explore("collections"),
+            AppRoute.EntityCard("3f2c9a52-7b1e-4c1a-9d57-0d3a1f0c6a11"),
             AppRoute.Trash,
             AppRoute.FlightDetail("0a1b2c3d-4e5f"),
             AppRoute.RoadTripDetail("0a1b2c3d-4e5f")
