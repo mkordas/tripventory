@@ -16,11 +16,11 @@ DEFAULT_OUTPUT = ROOT / "docs/data/UNESCO_LOCALE_AUDIT.tsv"
 LOCALES = ("en", "pl", "de", "es", "fr", "it", "pt")
 
 DESCRIPTIVE = re.compile(
-    r"\b(?:and|the|of|with|from|including|its|ancient|historic|historical|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle|rock-art area|chaco culture|upper svaneti|south west new zealand|central sikhote-alin|maritime greenwich|cocos island|rock islands|mammoth cave|niah caves|kenozero lake|head-smashed-in buffalo jump|forest research institute malaysia|world heritage site|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational|bale mountains|rwenzori mountains|carlsbad caverns|sinharaja forest|glacier bay|rideau canal)\b",
+    r"\b(?:and|or|the|of|with|from|including|its|planetarium in|ancient|historic|historical|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle|rock-art area|chaco culture|upper svaneti|south west new zealand|central sikhote-alin|maritime greenwich|cocos island|rock islands|mammoth cave|niah caves|kenozero lake|head-smashed-in buffalo jump|forest research institute malaysia|world heritage site|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational|bale mountains|rwenzori mountains|carlsbad caverns|sinharaja forest|glacier bay|rideau canal)\b",
     re.IGNORECASE,
 )
 ENGLISH_FRAGMENTS = re.compile(
-    r"\b(?:and|the|of|with|from|including|its|german nazi|nazi concentration|"
+    r"\b(?:and|or|the|of|with|from|including|its|eisinga planetarium in franeker|german nazi|nazi concentration|"
     r"old towns|hill forts|national park|historic centre|historic center|"
     r"archaeological site|old city|old town|ancient city|bird sanctuary|"
     r"ceremonial centre|pre-hispanic city|groundwood and board mill|wetland park|"
@@ -49,6 +49,41 @@ CAPITALIZATION_PATTERNS = {
 # The unchanged proper name is valid in both German and French.
 UNCHANGED_TITLE_EXEMPTIONS = {"pl": {"488"}, "de": {"488", "916"}, "fr": {"916"}}
 LOWERCASE_INITIAL_EXEMPTIONS = {}
+
+# Specific entries found in the complete manual cross-locale pass. These are
+# regression-checked against the locale snapshot and shown distinctly in the TSV.
+EXPECTED_LOCALE_NAMES = {
+    "pl": {
+        "79": "Pafos", "278": "Babilon", "299": "Tyr",
+        "928": "Obszar ochrony Guanacaste", "1018": "Efez",
+        "1255": "Twyfelfontein lub /Ui-//aes", "1528": "Talajocka Minorka",
+    },
+    "de": {"1018": "Ephesos", "1255": "Twyfelfontein oder /Ui-//aes"},
+    "it": {"1255": "Twyfelfontein o /Ui-//aes"},
+    "pt": {
+        "32": "Minas reais de sal de Wieliczka e Bochnia",
+        "79": "Pafos",
+        "134": "Parques nacionais e estaduais de Redwood",
+        "203": "Das grandes salinas de Salins-les-Bains às salinas reais de Arc-et-Senans: produção de sal em tachos abertos",
+        "278": "Babilônia", "299": "Tiro", "323": "Palácios reais de Abomei",
+        "439": "Palácios imperiais das dinastias Ming e Qing em Pequim e Shenyang",
+        "665": "Mosteiro real de Santa Maria de Guadalupe",
+        "724": "Monumentos medievais do Kosovo",
+        "951": "Parques nacionais de Phong Nha-Ke Bang e Hin Nam No",
+        "1004": "Túmulos imperiais das dinastias Ming e Qing",
+        "1018": "Éfeso",
+        "1084": "Reais jardins botânicos de Kew",
+        "1131": "Edifício real de exposições e jardins Carlton",
+        "1142": "Locais sagrados e rotas de peregrinação nos Montes Kii",
+        "1203": "Planaltos centrais do Sri Lanka",
+        "1255": "Twyfelfontein ou /Ui-//aes",
+        "1319": "Túmulos reais da dinastia Joseon",
+        "1528": "Menorca talayótica",
+        "1578": "Paisagem cultural de Risco Caído e das montanhas sagradas de Gran Canaria",
+        "1683": "Planetário de Eisinga em Franeker",
+        "1713": "Corte real de Tiébélé",
+    },
+}
 
 
 def read_properties(path):
@@ -97,6 +132,12 @@ def main():
                 localized = names[locale][site_id]
                 if locale == "en":
                     status = "canonical-english-source"
+                elif site_id in EXPECTED_LOCALE_NAMES.get(locale, {}):
+                    expected_label = EXPECTED_LOCALE_NAMES[locale][site_id]
+                    if localized == expected_label:
+                        status = "reviewed-locale-correction"
+                    else:
+                        status = "reviewed-locale-correction-regression"
                 elif localized == english:
                     same += 1
                     if site_id in UNCHANGED_TITLE_EXEMPTIONS.get(locale, set()):
