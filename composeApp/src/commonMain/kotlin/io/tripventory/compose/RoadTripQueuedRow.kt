@@ -20,7 +20,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.offline.MutationState
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.TripHistoricalUpsertPayload
+import kotlin.time.Clock
 import io.tripventory.shared.offline.QueuedPastTrip
+import io.tripventory.shared.offline.QueuedPastTrips
 
 /** A past trip saved on this device that has not synced yet: "waiting to sync", or the reason the server refused it. */
 @Composable
@@ -51,4 +55,17 @@ internal fun RoadTripQueuedRow(item: QueuedPastTrip, strings: UiStrings, onDisca
             TextButton(onClick = onDiscard, modifier = Modifier.testTag("road-trip-queued-discard")) { Text(strings.text(UiTextWorld.ROAD_QUEUED_DISCARD)) }
         }
     }
+}
+
+/**
+ * Queues the form's offline copy and returns the mutation id used. The previous id is reused only while that item is still
+ * pending; if it synced, conflicted or was removed, a new item is queued so the newest edit is never dropped as a replay.
+ */
+internal suspend fun queuePastTripOffline(outbox: OfflineOutbox, currentId: String?, payload: TripHistoricalUpsertPayload): String {
+    val encoded = QueuedPastTrips.encode(payload)
+    val now = Clock.System.now().toEpochMilliseconds()
+    val reusable = currentId?.takeIf { id -> outbox.pending().any { it.clientMutationId == id && it.state == MutationState.PENDING } }
+    val id = reusable ?: outbox.newClientMutationId()
+    outbox.upsertPending(id, QueuedPastTrips.MUTATION_TYPE, encoded, now)
+    return id
 }

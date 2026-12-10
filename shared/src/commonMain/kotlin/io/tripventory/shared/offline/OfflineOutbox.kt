@@ -67,8 +67,9 @@ class OfflineOutbox(
 
     /**
      * Keeps one queued command per [clientMutationId] while a form is still being edited: a still-pending
-     * item gets the newest payload (so autosave never queues the same trip twice); a conflicted or already
-     * synced one is never overwritten silently.
+     * item gets the newest payload (so autosave never queues the same trip twice). A conflicted item is
+     * never overwritten; callers must not reuse the id of an item that already left the queue (the server
+     * would replay the old result and drop the new payload), see `queuePastTripOffline`.
      */
     suspend fun upsertPending(
         clientMutationId: String, mutationType: String, payloadJson: String, createdAtEpochMillis: Long
