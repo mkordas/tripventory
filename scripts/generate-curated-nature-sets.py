@@ -160,7 +160,7 @@ sigiriya|LANDMARK|LKA|7.957|80.7603|370|Sigiriya|Fifth-century rock fortress ris
 tiger-nest-monastery|LANDMARK|BTN|27.4917|89.3636|3120|Tiger's Nest Monastery|Cliffside Buddhist monastery above the Paro valley.|pl=Klasztor Tygrysie Gniazdo;de=Tigernest-Kloster;es=Monasterio del Nido del Tigre;fr=Monastère du Nid du Tigre;it=Monastero del Nido della Tigre;pt=Mosteiro do Ninho do Tigre
 registan-samarkand|LANDMARK|UZB|39.6547|66.9758||Registan, Samarkand|Plaza framed by three tile-covered madrasas.|pl=Registan w Samarkandzie;de=Registan in Samarkand;es=Plaza Registán de Samarcanda;fr=Place du Registan de Samarcande;it=Registan di Samarcanda;pt=Praça Registan de Samarcanda
 persepolis|LANDMARK|IRN|29.9352|52.8916||Persepolis|Ceremonial capital of the Achaemenid Persian Empire.|pl=Persepolis;de=Persepolis;es=Persépolis;fr=Persépolis;it=Persepoli;pt=Persépolis
-dead-sea|LANDMARK|JOR,ISR|31.559|35.4732|-430|Dead Sea|Hypersaline lake, the lowest dry land on Earth.|pl=Morze Martwe;de=Totes Meer;es=Mar Muerto;fr=Mer Morte;it=Mar Morto;pt=Mar Morto
+dead-sea|LANDMARK|JOR,ISR,PSE|31.559|35.4732|-430|Dead Sea|Hypersaline lake, the lowest dry land on Earth.|pl=Morze Martwe;de=Totes Meer;es=Mar Muerto;fr=Mer Morte;it=Mar Morto;pt=Mar Morto
 wadi-rum|LANDMARK|JOR|29.5764|35.4209||Wadi Rum|Sandstone and granite desert valley known as the Valley of the Moon.|pl=Wadi Rum;de=Wadi Rum;es=Wadi Rum;fr=Wadi Rum;it=Wadi Rum;pt=Wadi Rum
 ajanta-caves|LANDMARK|IND|20.5519|75.7033||Ajanta Caves|Rock-cut Buddhist cave temples with ancient murals.|pl=Jaskinie Adźanty;de=Ajanta-Höhlen;es=Cuevas de Ajanta;fr=Grottes d'Ajanta;it=Grotte di Ajanta;pt=Cavernas de Ajanta
 """.strip().splitlines()
@@ -180,7 +180,7 @@ cyprus|ISLAND|CYP|35.1264|33.4299||Cyprus|Eastern Mediterranean island of ancien
 iceland|ISLAND|ISL|64.9631|-19.0208||Iceland|Volcanic island of glaciers, geysers and the northern lights.|pl=Islandia;de=Island;es=Islandia;fr=Islande;it=Islanda;pt=Islândia
 faroe-islands|ISLAND|FRO|61.8926|-6.9118||Faroe Islands|Windswept North Atlantic archipelago of grass-roofed villages.|pl=Wyspy Owcze;de=Färöer;es=Islas Feroe;fr=Îles Féroé;it=Isole Fær Øer;pt=Ilhas Faroé
 lofoten|ISLAND|NOR|68.2|13.9||Lofoten|Arctic archipelago of jagged peaks and red fishing huts.
-svalbard|ISLAND|NOR|78.2232|15.6267||Svalbard|High-Arctic archipelago of glaciers, polar bears and midnight sun.|pl=Svalbard;de=Spitzbergen;es=Svalbard;fr=Svalbard;it=Svalbard;pt=Svalbard
+svalbard|ISLAND|SJM|78.2232|15.6267||Svalbard|High-Arctic archipelago of glaciers, polar bears and midnight sun.|pl=Svalbard;de=Spitzbergen;es=Svalbard;fr=Svalbard;it=Svalbard;pt=Svalbard
 greenland|ISLAND|GRL|72.0|-40.0||Greenland|World's largest island, mostly covered by an ice sheet.|pl=Grenlandia;de=Grönland;es=Groenlandia;fr=Groenland;it=Groenlandia;pt=Gronelândia
 gotland|ISLAND|SWE|57.4684|18.4867||Gotland|Medieval Hanseatic town of Visby and limestone cliffs.
 rugen|ISLAND|DEU|54.4167|13.4167||Rügen|Germany's largest island with chalk cliffs and seaside resorts.|pl=Rugia;de=Rügen;es=Rügen;fr=Rügen;it=Rügen;pt=Rügen
@@ -276,7 +276,7 @@ eiger|PEAK|CHE|46.5775|8.0053|3967|Eiger|North Face giant of the Bernese Alps.|p
 jungfrau|PEAK|CHE|46.5369|7.9625|4158|Jungfrau|Alpine summit above Europe's highest railway station.|pl=Jungfrau;de=Jungfrau;es=Jungfrau;fr=Jungfrau;it=Jungfrau;pt=Jungfrau
 grossglockner|PEAK|AUT|47.0742|12.6944|3798|Grossglockner|Austria's highest mountain.|pl=Grossglockner;de=Großglockner;es=Grossglockner;fr=Grossglockner;it=Grossglockner;pt=Grossglockner
 gerlach|PEAK|SVK|49.1647|20.1325|2655|Gerlach Peak|Highest peak of the Tatras and the Carpathians.|pl=Gerlach;de=Gerlach;es=Gerlach;fr=Gerlach;it=Gerlach;pt=Gerlach
-rysy|PEAK|POL,SVK|49.1794|20.088|2503|Rysy|Highest summit in Poland, on the Slovak border.|pl=Rysy;de=Rysy;es=Rysy;fr=Rysy;it=Rysy;pt=Rysy
+rysy|PEAK|POL,SVK|49.1794|20.088|2503|Rysy|Mountain with three summits, including Poland's highest point on the Slovak border.|pl=Rysy;de=Rysy;es=Rysy;fr=Rysy;it=Rysy;pt=Rysy
 mount-olympus|PEAK|GRC|40.0856|22.3584|2918|Mount Olympus|Mythical home of the Greek gods and Greece's highest peak.|pl=Olimp;de=Olymp;es=Monte Olimpo;fr=Mont Olympe;it=Monte Olimpo;pt=Monte Olimpo
 ben-nevis|PEAK|GBR|56.7969|-5.0036|1345|Ben Nevis|Highest mountain in the British Isles.|pl=Ben Nevis;de=Ben Nevis;es=Ben Nevis;fr=Ben Nevis;it=Ben Nevis;pt=Ben Nevis
 fuji|VOLCANO|JPN|35.3606|138.7274|3776|Mount Fuji|Japan's sacred, symmetrical volcano.|pl=Fudżi;de=Fuji;es=Monte Fuji;fr=Mont Fuji;it=Monte Fuji;pt=Monte Fuji
