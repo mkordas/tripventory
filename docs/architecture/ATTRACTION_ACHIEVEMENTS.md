@@ -37,6 +37,21 @@ Owner direction, 2026-12-10: visiting an attraction and accomplishing a specific
 | great-wall | jinshanling | Visit the Jinshanling section on foot. |
 | great-wall | badaling | Visit the Badaling section on foot. |
 
+| kilimanjaro | uhuru-peak | Reach Uhuru Peak, the highest summit. |
+| fuji | kengamine | Reach Kengamine, the highest point of Mount Fuji. |
+| denali | summit | Reach the highest summit. |
+| aconcagua | summit | Reach the highest summit. |
+| elbrus | west-summit | Reach the higher western summit. |
+| mount-olympus | mytikas | Reach Mytikas, the highest summit. |
+| table-mountain | maclear-beacon | Reach Maclear's Beacon on foot. |
+| burj-khalifa | level-148 | Visit the public observation deck on level 148. |
+| burj-khalifa | the-lounge | Visit The Lounge on levels 152–154. |
+| uluru | base-walk | Complete the authorized base walking circuit; no climbing. |
+| tongariro | alpine-crossing | Complete the authorized Tongariro Alpine Crossing. |
+| yosemite | half-dome-summit | Reach Half Dome summit with required permits. |
+| mauna-kea | summit | Reach the summit area only where public access is authorized. |
+| antarctic-polar-desert | antarctic-circle | Cross the Antarctic Circle while physically visiting Antarctica or its surrounding waters; flight overflight alone does not count. |
+
 ## Acceptance tests
 
 Parent visit never awards child; child awards parent once; two children share one parent; removing a child preserves independent parent visits; cross-border viewing never awards all countries; summit elevation cannot qualify a viewpoint; duplicate collection memberships share achievement identity; inaccessible sites are not promoted as public challenges.
