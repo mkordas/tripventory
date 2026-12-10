@@ -18,7 +18,7 @@ The deeper editorial review found shortcomings in the earlier audit: exact Engli
 - Added reviewed, record-specific sentence-case corrections for **58 Spanish** and **92 Portuguese** titles where generic nouns/adjectives had been capitalized mid-title. These exact title corrections are stored in the generator and recorded as `locale_capitalization_overrides=es:58,pt:92`.
 - Added generator-side capitalization normalization for the audited Spanish, Portuguese, and French patterns, plus explicit per-record overrides for generic noun capitalization. Corrected seven Spanish labels with visibly corrupted character encoding, including `panorí¡mico`, `clí¡sicos`, `atlí¡ntico`, and `Louvií¨re`, and added a regression check for mojibake in all six non-English locale files.
 - Added Kotlin regression checks for unchanged descriptive English titles, established proper-name exceptions, corrected titles, and sentence-style capitalization.
-- Current generator override counts: `pl:625,de:255,es:10,fr:2,it:1,pt:479`.
+- Current generator override counts: `pl:625,de:256,es:10,fr:2,it:1,pt:479`.
 
 Examples fixed include Polish *Stare miasta Dżenne*, *Wenecja i jej laguna*, *Wielki Mur Chiński*, *Dzika przyroda Tasmanii*, *Zamek Wartburg* and *Teatry Amazonii*; German *Altstädte von Djenné*, *Bergfestungen Rajasthans*, *Freiheitsstatue*, *Wattenmeer* and *Jongmyo-Schrein*; Portuguese *Auschwitz-Birkenau. Campo alemão nazi de concentração e extermínio*, *Grande Muralha da China*, *Mar de Wadden*, *Cidades antigas de Pyu* and *Getbol, planícies de maré coreanas*; Spanish *Nan Madol: centro ceremonial de Micronesia oriental* and *Teatros de la Amazonía*.
 
