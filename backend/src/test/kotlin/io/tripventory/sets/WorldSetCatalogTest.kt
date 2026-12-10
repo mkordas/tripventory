@@ -1,0 +1,95 @@
+package io.tripventory.sets
+
+import io.tripventory.sets.application.MicrostateKind
+import io.tripventory.sets.application.WorldSetCatalogLoader
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+
+/** Pure World Sets tests (TV-231): shipped static data, referential integrity, locale coverage. No Spring, no Docker. */
+class WorldSetCatalogTest {
+
+    private val loader = WorldSetCatalogLoader()
+    private val catalog by lazy { loader.catalog }
+    private val territories by lazy { territoryIso3() }
+
+    @Test
+    fun `world capitals cover the 195 national capitals once each`() {
+        assertEquals(WorldSetCatalogLoader.CAPITAL_COUNT, catalog.capitals.size)
+        assertEquals(catalog.capitals.size, catalog.capitals.map { it.iso3 }.toSet().size, "one capital per country")
+        assertTrue(catalog.capitals.all { it.name.isNotBlank() })
+    }
+
+    @Test
+    fun `top cities 250 is a fixed editorial list without duplicates`() {
+        assertEquals(WorldSetCatalogLoader.TOP_CITY_COUNT, catalog.topCities.size)
+        assertEquals(catalog.topCities.size, catalog.topCities.map { it.iso3 to it.name }.toSet().size)
+    }
+
+    @Test
+    fun `every set row references a known ISO 3166 country`() {
+        val unknown = (catalog.capitals + catalog.topCities).map { it.iso3 }.filterNot { it in territories }
+        assertEquals(emptyList<String>(), unknown.distinct())
+    }
+
+    @Test
+    fun `microstates and enclaves reference known countries and their parents`() {
+        assertTrue(catalog.microstates.all { it.iso3 in territories })
+        val enclaves = catalog.microstates.filter { it.kind == MicrostateKind.ENCLAVE }
+        assertTrue(enclaves.isNotEmpty())
+        assertTrue(enclaves.all { it.enclaveOf != null && it.enclaveOf in territories })
+        assertTrue(catalog.microstates.filter { it.kind == MicrostateKind.MICROSTATE }.all { it.enclaveOf == null })
+        assertEquals(catalog.microstates.size, catalog.microstates.map { it.iso3 }.toSet().size)
+    }
+
+    @Test
+    fun `the vatican is an enclave of italy and lesotho of south africa`() {
+        val byIso = catalog.microstates.associateBy { it.iso3 }
+        assertEquals("ITA", byIso.getValue("VAT").enclaveOf)
+        assertEquals("ZAF", byIso.getValue("LSO").enclaveOf)
+    }
+
+    @Test
+    fun `every supported locale carries all set labels`() {
+        WorldSetCatalogLoader.SUPPORTED_LOCALES.forEach { lang ->
+            val labels = catalog.labelsByLanguage.getValue(lang)
+            WorldSetCatalogLoader.LABEL_KEYS.forEach { key ->
+                assertTrue(!labels[key].isNullOrBlank(), "missing '$key' for $lang")
+            }
+        }
+    }
+
+    @Test
+    fun `the shipped catalogue has no integrity errors`() {
+        assertEquals(emptyList<String>(), catalog.integrityErrors(territories))
+    }
+
+    @Test
+    fun `integrity check reports an unknown country, a missing label and a short capital list`() {
+        val broken = catalog.copy(
+            capitals = catalog.capitals.drop(2) + io.tripventory.sets.application.WorldSetEntry("XXX", "Nowhere"),
+            labelsByLanguage = catalog.labelsByLanguage + ("de" to emptyMap())
+        )
+        val errors = broken.integrityErrors(territories)
+        assertTrue(errors.any { it.contains("Unknown country XXX") }, errors.toString())
+        assertTrue(errors.any { it.contains("Expected 195 capitals") }, errors.toString())
+        assertTrue(errors.any { it.contains("de.properties") }, errors.toString())
+    }
+
+    @Test
+    fun `tsv parser rejects rows without exactly two columns`() {
+        assertThrows<IllegalArgumentException> {
+            WorldSetCatalogLoader.parseTsv("iso3\tcapital\nAND\n")
+        }
+    }
+
+    private fun territoryIso3(): Set<String> {
+        val text = javaClass.classLoader.getResourceAsStream("catalogue/iso-territories.json")!!
+            .use { String(it.readBytes(), Charsets.UTF_8) }
+        val root = tools.jackson.module.kotlin.jacksonObjectMapper().readTree(text)
+        val codes = mutableSetOf<String>()
+        for (node in root.get("territories")) codes += node.get("isoAlpha3").asText()
+        return codes
+    }
+}

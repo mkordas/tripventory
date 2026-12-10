@@ -1,0 +1,456 @@
+package io.tripventory.compose.imports
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.CsvFlightImportCard
+import io.tripventory.compose.CsvRowFilter
+import io.tripventory.compose.FlightApi
+import io.tripventory.compose.FlightRouteGraphicBlock
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextAviation
+import io.tripventory.compose.UiTextImportCleanup
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.filterCsvRows
+import io.tripventory.compose.isReviewableRow
+import io.tripventory.compose.localizedCsvStatus
+import io.tripventory.compose.summarizeCsvPreview
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.CsvImportPreviewDto
+import io.tripventory.shared.api.CsvReviewRequestDto
+import io.tripventory.shared.api.CsvRowDecisionDto
+import io.tripventory.shared.api.IcsCommitRequestDto
+import io.tripventory.shared.api.IcsPassengerConfirmRequestDto
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.serializer
+
+enum class FlightImportSourceTab { CSV, ICS }
+
+/**
+ * Unified flight import hub (`TV-253`): switches between multi-format CSV imports
+ * (Tripventory, myFlightradar24, OpenFlights, Flighty, App in the Air) and RFC-5545 `.ics` calendar imports
+ * with mandatory passenger-identity confirmation before commit.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun FlightImportHubScreen(
+    api: TravelDataApi,
+    accountNamespace: String,
+    flightApi: FlightApi? = null,
+    airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
+    onOpenFlight: ((String) -> Unit)? = null,
+    onFlightChanged: (() -> Unit)? = null
+) {
+    val strings = LocalUiStrings.current
+    var activeTab by remember(accountNamespace) { mutableStateOf(FlightImportSourceTab.CSV) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = activeTab == FlightImportSourceTab.CSV,
+                onClick = { activeTab = FlightImportSourceTab.CSV },
+                label = { Text(strings.text(UiTextImportCleanup.IMPORT_TAB_CSV)) },
+                modifier = Modifier.testTag("flight-import-tab-csv")
+            )
+            FilterChip(
+                selected = activeTab == FlightImportSourceTab.ICS,
+                onClick = { activeTab = FlightImportSourceTab.ICS },
+                label = { Text(strings.text(UiTextImportCleanup.IMPORT_TAB_ICS)) },
+                modifier = Modifier.testTag("flight-import-tab-ics")
+            )
+        }
+
+        when (activeTab) {
+            FlightImportSourceTab.CSV -> CsvFlightImportCard(
+                api = api,
+                accountNamespace = accountNamespace,
+                flightApi = flightApi,
+                airports = airports,
+                onOpenFlight = onOpenFlight,
+                onFlightChanged = onFlightChanged
+            )
+            FlightImportSourceTab.ICS -> IcsFlightImportCard(
+                api = api,
+                accountNamespace = accountNamespace,
+                airports = airports,
+                onFlightChanged = onFlightChanged
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IcsFlightImportCard(
+    api: TravelDataApi,
+    accountNamespace: String,
+    airports: Map<String, AirportSnapshotEntryDto>,
+    onFlightChanged: (() -> Unit)?
+) {
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+
+    var icsText by remember(accountNamespace) { mutableStateOf("") }
+    var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
+    var busy by remember(accountNamespace) { mutableStateOf(false) }
+    var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    var errorMessage by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    var filter by remember(accountNamespace) { mutableStateOf(CsvRowFilter.ALL) }
+    var expandedRawRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
+    var passengerConfirmed by remember(accountNamespace) { mutableStateOf(false) }
+    var passengerName by remember(accountNamespace) { mutableStateOf("") }
+
+    fun applyPreviewUpdate(updated: CsvImportPreviewDto, statusMessage: String? = null) {
+        preview = updated
+        passengerConfirmed = updated.passengerConfirmed
+        if (passengerName.isBlank()) {
+            passengerName = updated.passengerConfirmedName
+                ?: updated.rows.firstNotNullOfOrNull { it.passengerHint }.orEmpty()
+        }
+        readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), updated.batchId)
+        errorMessage = null
+        if (statusMessage != null) message = statusMessage
+    }
+
+    LaunchedEffect(api, accountNamespace) {
+        if (preview != null) return@LaunchedEffect
+        val savedBatchId = readCache.load(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer())
+            ?.takeIf(String::isNotBlank) ?: return@LaunchedEffect
+        runCatching { api.getFlightIcsPreview(savedBatchId) }
+            .onSuccess { applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESUMED_BATCH)) }
+            .onFailure { readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "") }
+    }
+
+    fun submitReview(batchId: String, decisions: List<CsvRowDecisionDto>, failureKey: String) {
+        if (decisions.isEmpty() || busy) return
+        busy = true; errorMessage = null
+        scope.launch {
+            runCatching { api.reviewFlightIcs(batchId, CsvReviewRequestDto(decisions)) }
+                .onSuccess { applyPreviewUpdate(it) }
+                .onFailure { errorMessage = strings.text(failureKey) }
+            busy = false
+        }
+    }
+
+    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(strings.text(UiTextImportCleanup.IMPORT_TAB_ICS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(strings.text(UiTextImportCleanup.IMPORT_ICS_HINT), style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(
+                value = icsText,
+                onValueChange = { icsText = it },
+                modifier = Modifier.fillMaxWidth().testTag("flight-ics-input"),
+                label = { Text(strings.text(UiTextImportCleanup.IMPORT_ICS_CONTENT)) },
+                placeholder = { Text("BEGIN:VCALENDAR\nBEGIN:VEVENT\n...") },
+                minLines = 4,
+                maxLines = 8
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = {
+                        busy = true; message = null; errorMessage = null
+                        scope.launch {
+                            runCatching { api.previewFlightIcs(icsText) }
+                                .onSuccess {
+                                    filter = CsvRowFilter.ALL
+                                    passengerName = it.passengerConfirmedName
+                                        ?: it.rows.firstNotNullOfOrNull { row -> row.passengerHint }.orEmpty()
+                                    val nothingNew = it.rows.isNotEmpty() && it.rows.all { row -> row.state == "DUPLICATE" }
+                                    applyPreviewUpdate(
+                                        it,
+                                        when {
+                                            it.reused -> strings.text(UiTextImportCleanup.REUSED_PREVIEW)
+                                            nothingNew -> strings.text(UiTextImportCleanup.ALL_ALREADY_IMPORTED)
+                                            else -> strings.text(UiTextWorld.PREVIEW_CREATED)
+                                        }
+                                    )
+                                }
+                                .onFailure { errorMessage = strings.text(UiTextImportCleanup.IMPORT_ICS_PREVIEW_FAILED) }
+                            busy = false
+                        }
+                    },
+                    enabled = !busy && icsText.isNotBlank(),
+                    modifier = Modifier.weight(1f).testTag("flight-ics-preview")
+                ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiTextImportCleanup.IMPORT_ICS_PREVIEW)) }
+                if (preview != null) {
+                    OutlinedButton(
+                        onClick = {
+                            preview = null; icsText = ""; message = null; errorMessage = null
+                            passengerConfirmed = false; passengerName = ""; filter = CsvRowFilter.ALL
+                            readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "")
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.testTag("flight-ics-new")
+                    ) { Text(strings.text(UiTextAviation.CSV_NEW_IMPORT)) }
+                }
+            }
+
+            message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+            errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+
+            preview?.let { current ->
+                val summary = remember(current) { summarizeCsvPreview(current) }
+                val filteredRows = remember(current.rows, filter) { filterCsvRows(current.rows, filter) }
+
+                Text(
+                    strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)),
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FilterChip(
+                        selected = filter == CsvRowFilter.ALL,
+                        onClick = { filter = CsvRowFilter.ALL },
+                        label = { Text(strings.text(UiTextAviation.CSV_FILTER_ALL, summary.total)) }
+                    )
+                    if (summary.needsReview > 0) {
+                        FilterChip(
+                            selected = filter == CsvRowFilter.NEEDS_REVIEW,
+                            onClick = { filter = CsvRowFilter.NEEDS_REVIEW },
+                            label = { Text(strings.text(UiTextAviation.CSV_FILTER_REVIEW, summary.needsReview)) }
+                        )
+                    }
+                    if (summary.ready > 0) {
+                        FilterChip(
+                            selected = filter == CsvRowFilter.READY,
+                            onClick = { filter = CsvRowFilter.READY },
+                            label = { Text(strings.text(UiTextAviation.CSV_FILTER_READY, summary.ready)) }
+                        )
+                    }
+                    val issueCount = summary.duplicates + summary.invalid
+                    if (issueCount > 0) {
+                        FilterChip(
+                            selected = filter == CsvRowFilter.ISSUES,
+                            onClick = { filter = CsvRowFilter.ISSUES },
+                            label = { Text(strings.text(UiTextAviation.CSV_FILTER_ISSUES, issueCount)) }
+                        )
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    filteredRows.forEach { row ->
+                        val reviewable = isReviewableRow(row, current.status)
+                        val rawExpanded = row.rowNumber in expandedRawRows
+                        val hasParsedRoute = !row.originIata.isNullOrBlank() && !row.destinationIata.isNullOrBlank()
+                        Card(
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.fillMaxWidth().testTag("flight-ics-row-${row.rowNumber}")
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (hasParsedRoute) {
+                                    FlightRouteGraphicBlock(
+                                        flightNumber = row.flightNumber ?: strings.text(UiText.NO_FLIGHT_NUMBER),
+                                        originIata = row.originIata!!,
+                                        destinationIata = row.destinationIata!!,
+                                        departureLocal = row.departureLocal,
+                                        arrivalLocal = row.arrivalLocal,
+                                        airports = airports,
+                                        strings = strings,
+                                        statusBadge = {
+                                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                if (row.timePrecision == "DATE_ONLY") {
+                                                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                                                        Text(
+                                                            strings.text(UiTextImportCleanup.IMPORT_DATE_ONLY_BADGE),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                                        )
+                                                    }
+                                                }
+                                                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                                                    Text(
+                                                        "#${row.rowNumber} · ${localizedCsvStatus(strings, row.state)}",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    )
+                                } else {
+                                    Text(
+                                        strings.text(UiText.ROW, row.rowNumber, row.flightNumber ?: strings.text(UiText.NO_FLIGHT_NUMBER), localizedCsvStatus(strings, row.state)),
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+
+                                row.passengerHint?.let { hint ->
+                                    Text(
+                                        strings.text(UiTextImportCleanup.IMPORT_ICS_PASSENGER_HINT, hint),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+
+                                AnimatedVisibility(visible = rawExpanded) {
+                                    Text(row.originalRow, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+
+                                row.issues.forEach { issue ->
+                                    Text(
+                                        UiStrings.csvIssue(strings, issue),
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (reviewable) {
+                                        if (row.state != "READY") {
+                                            TextButton(
+                                                onClick = { submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, true)), UiText.KEEP_ROW_FAILED) },
+                                                enabled = !busy
+                                            ) { Text(strings.text(UiText.KEEP_ROW)) }
+                                        }
+                                        if (row.state != "SKIPPED") {
+                                            TextButton(
+                                                onClick = { submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiTextWorld.SKIP_ROW_FAILED) },
+                                                enabled = !busy
+                                            ) { Text(strings.text(UiTextWorld.SKIP_ROW)) }
+                                        }
+                                    }
+                                    if (row.state == "INVALID" && current.status != "COMMITTED") {
+                                        TextButton(
+                                            onClick = { submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiTextWorld.SKIP_ROW_FAILED) },
+                                            enabled = !busy
+                                        ) { Text(strings.text(UiTextImportCleanup.REMOVE_FROM_IMPORT)) }
+                                    }
+                                    TextButton(
+                                        onClick = { expandedRawRows = if (rawExpanded) expandedRawRows - row.rowNumber else expandedRawRows + row.rowNumber }
+                                    ) { Text(strings.text(if (rawExpanded) UiTextAviation.CSV_HIDE_RAW else UiTextAviation.CSV_SHOW_RAW)) }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (current.requiresPassengerConfirmation && current.status != "COMMITTED") {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(strings.text(UiTextImportCleanup.IMPORT_ICS_PASSENGER_TITLE), fontWeight = FontWeight.SemiBold)
+                            OutlinedTextField(
+                                value = passengerName,
+                                onValueChange = { passengerName = it },
+                                label = { Text(strings.text(UiTextImportCleanup.IMPORT_ICS_PASSENGER_NAME)) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth().testTag("flight-ics-passenger-name")
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Checkbox(
+                                    checked = passengerConfirmed,
+                                    onCheckedChange = { checked ->
+                                        passengerConfirmed = checked
+                                        busy = true; errorMessage = null
+                                        scope.launch {
+                                            runCatching {
+                                                api.confirmFlightIcsPassenger(
+                                                    current.batchId,
+                                                    IcsPassengerConfirmRequestDto(checked, passengerName.trim().takeIf(String::isNotEmpty))
+                                                )
+                                            }.onSuccess { applyPreviewUpdate(it) }
+                                                .onFailure {
+                                                    passengerConfirmed = !checked
+                                                    errorMessage = strings.text(UiText.GENERIC_ERROR)
+                                                }
+                                            busy = false
+                                        }
+                                    },
+                                    enabled = !busy,
+                                    modifier = Modifier.testTag("flight-ics-passenger-confirm")
+                                )
+                                Text(strings.text(UiTextImportCleanup.IMPORT_ICS_PASSENGER_CHECKBOX), style = MaterialTheme.typography.bodyMedium)
+                            }
+                            if (!passengerConfirmed) {
+                                Text(
+                                    strings.text(UiTextImportCleanup.IMPORT_ICS_PASSENGER_REQUIRED),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+
+                val canCommit = !busy && summary.ready > 0 && current.status != "COMMITTED" &&
+                    (!current.requiresPassengerConfirmation || passengerConfirmed)
+                Button(
+                    onClick = {
+                        busy = true; errorMessage = null
+                        scope.launch {
+                            runCatching {
+                                api.commitFlightIcs(
+                                    current.batchId,
+                                    IcsCommitRequestDto(
+                                        passengerConfirmed = passengerConfirmed,
+                                        passengerName = passengerName.trim().takeIf(String::isNotEmpty)
+                                    )
+                                )
+                            }.onSuccess {
+                                applyPreviewUpdate(it, strings.text(UiTextAviation.IMPORT_COMMITTED))
+                                onFlightChanged?.invoke()
+                            }.onFailure {
+                                errorMessage = strings.text(UiTextAviation.IMPORT_FAILED)
+                            }
+                            busy = false
+                        }
+                    },
+                    enabled = canCommit,
+                    modifier = Modifier.fillMaxWidth().testTag("flight-ics-commit")
+                ) { Text(strings.text(UiTextAviation.IMPORT_REVIEWED, summary.ready)) }
+            }
+        }
+    }
+}
+
+internal fun displaySourceSchema(schema: String): String = when (schema.uppercase()) {
+    "MYFLIGHTRADAR24" -> "myFlightradar24"
+    "OPENFLIGHTS" -> "OpenFlights"
+    "FLIGHTY" -> "Flighty"
+    "APP_IN_THE_AIR" -> "App in the Air"
+    "ICS" -> "Calendar (.ics)"
+    else -> "Tripventory"
+}

@@ -23,6 +23,7 @@ import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /** Overview strip figures: all time by default, one calendar year on request. Uses the local profile airports KRK, FRA, CDG. */
@@ -102,6 +103,39 @@ class OverviewStatsIntegrationTest {
         assertEquals(1, reason.visits.size)
         assertEquals("2018-08-03", reason.visits.single().occurredOn)
         assertEquals(false, reason.otherSources)
+    }
+
+    @Test
+    fun `through a year is cumulative and leaves undated visits to all time`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val germany = jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ?", UUID::class.java, COUNTRY_ISO)!!
+        val france = jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'FR'", UUID::class.java)!!
+        fly("KRK", "CDG", "2019-05-01T08:00", "2019-05-01T10:30", "LO331")
+        fly("CDG", "KRK", "2021-06-01T08:00", "2021-06-01T10:30", "LO332")
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.UNKNOWN, stayGroupId = UUID.randomUUID()))
+
+        val before = stats.stats(userId, "UTC", null, "en", through = 2018)
+        assertEquals(2018, before.through)
+        assertEquals(0, before.flights)
+        assertEquals(0, before.visitedCountries)
+
+        // 2020 has nothing of its own, yet the 2019 flight and France still show: the figures are cumulative.
+        val through2020 = stats.stats(userId, "UTC", null, "en", through = 2020)
+        assertEquals(1, through2020.flights)
+        assertEquals(12, through2020.monthly.size)
+        // The last visit shown is the latest one up to 2020, not a later one.
+        assertEquals("2019-05-01", through2020.countries.first { it.geoEntityId == france }.lastVisitedOn)
+        assertTrue(through2020.countries.none { it.geoEntityId == germany })
+        assertEquals(0, stats.stats(userId, "UTC", 2020, "en").flights)
+
+        val through2021 = stats.stats(userId, "UTC", null, "en", through = 2021)
+        assertEquals(2, through2021.flights)
+        assertTrue(through2021.visitedCountries >= through2020.visitedCountries)
+        // The undated Frankfurt visit belongs to "all time" only.
+        assertTrue(through2021.countries.none { it.geoEntityId == germany })
+        assertTrue(stats.stats(userId, "UTC", null, "en").countries.any { it.geoEntityId == germany })
+
+        assertFailsWith<IllegalArgumentException> { stats.stats(userId, "UTC", 2020, "en", through = 2020) }
     }
 
     companion object {

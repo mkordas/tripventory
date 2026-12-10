@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.timeline.LogbookApi
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -66,13 +67,18 @@ internal fun OverviewTravelCard(
     /** Bumped whenever the user changes the country definition in the settings, so the map, figures and lists follow at once. */
     countryPrefsVersion: Int = 0,
     /** Called after a quick change of the country definition made from a country card, so other screens refresh too. */
-    onCountryPreferencesChanged: () -> Unit = {}
+    onCountryPreferencesChanged: () -> Unit = {},
+    /** Source of the Era scrubber's years (the Life Logbook's dated eras); null falls back to the years the figures report. */
+    logbook: LogbookApi? = null
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var years by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
-    // Figures of another period are never shown for the chosen one: the state restarts from this period's cache on a year change.
-    var stats by remember(accountNamespace, year) { mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year), OverviewStatsDto.serializer())) }
+    var eraYears by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
+    // Era scrubber position: cumulative "up to the end of this year", only in the all-time view; null is all time itself.
+    var through by remember(accountNamespace, year) { mutableStateOf<Int?>(null) }
+    // Figures of another period are never shown for the chosen one: the state restarts from this period's cache on a period change.
+    var stats by remember(accountNamespace, year, through) { mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year, through), OverviewStatsDto.serializer())) }
     var progress by remember(readCache) { mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())) }
     var reload by remember { mutableIntStateOf(0) }
     var selectedId by remember { mutableStateOf<String?>(null) }
@@ -91,17 +97,24 @@ internal fun OverviewTravelCard(
     LaunchedEffect(countryPrefsVersion) {
         if (countryPrefsVersion > 0) readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.let { progress = it }
     }
-    LaunchedEffect(api, accountNamespace, year, refreshKey, reload, countryPrefsVersion) {
+    LaunchedEffect(api, accountNamespace, year, through, refreshKey, reload, countryPrefsVersion) {
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        val fresh = cancellableRunCatching { api.overviewStats(year, zone) }.getOrNull()
+        val fresh = cancellableRunCatching { api.overviewStats(year, zone, through) }.getOrNull()
         if (fresh != null) {
             stats = fresh
-            cache(readCache, year, fresh)
+            cache(readCache, year, through, fresh)
             if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
         } else {
-            stats = readCache.load(statsKey(year), OverviewStatsDto.serializer()) ?: stats?.takeIf { it.year == year }
+            stats = readCache.load(statsKey(year, through), OverviewStatsDto.serializer()) ?: stats?.takeIf { it.year == year && it.through == through }
         }
     }
+    LaunchedEffect(logbook, accountNamespace, refreshKey) {
+        val eras = logbook?.let { cancellableRunCatching { it.eras() }.getOrNull() } ?: return@LaunchedEffect
+        eraYears = eras.map { it.year }
+    }
+    val eraStops = remember(eraYears, years) { EraStops.of(eraYears, years) }
+    // A refresh can drop the chosen year from the stops; the scrubber then goes back to all time instead of disagreeing with the figures.
+    LaunchedEffect(eraStops) { through?.let { if (eraStops.years.isNotEmpty() && it !in eraStops.years) through = null } }
     LaunchedEffect(api, readCache, refreshKey, reload, countryPrefsVersion) {
         cancellableRunCatching { api.countriesProgress() }.getOrNull()?.let {
             progress = it
@@ -110,13 +123,15 @@ internal fun OverviewTravelCard(
     }
 
     // Only the flights of the chosen year are drawn, like the figures above them.
-    val routes = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey, year)
+    val routes = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey, year, through)
     val selection = remember(progress) { CountryCategorySelection.fromProgress(progress) }
     val current = stats
-    // In a single-year view the map highlights the countries of that year, not everything ever visited.
-    val mapCountries = remember(progress, current, year) {
+    // In a single-year (or Era) view the map highlights the countries of that period, not everything ever visited.
+    val mapCountries = remember(progress, current, year, through) {
         val all = progress?.countries.orEmpty()
-        if (year == null || current == null) all
+        if (year == null && through == null) all
+        // While a period's figures load (or offline without a copy), nothing is shown as visited rather than every visit ever.
+        else if (current == null) all.map { it.copy(visited = false) }
         else {
             val names = current.countries.mapTo(hashSetOf()) { it.name }
             val isos = current.countries.mapNotNullTo(hashSetOf()) { it.isoAlpha2 }
@@ -216,6 +231,7 @@ internal fun OverviewTravelCard(
                     )
                 }
             }
+            if (year == null) OverviewEraScrubber(eraStops, through, onThroughChange = { through = it; selectedId = null })
             CountryMapPicker(
                 countries = shownCountries,
                 selectedCountryId = selectedId,
@@ -226,13 +242,15 @@ internal fun OverviewTravelCard(
             )
             if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it; selectedId = null }, selectedId = selectedId, onSelect = { selectedId = it })
             selected?.let { selectedCountry ->
-                // In a single-year view a country can be grey because it was visited in another year, not because it never was.
+                // In a single-year (or Era) view a country can be grey because it was visited in another year, not because it never was.
                 val allTime = allTimeById[selectedCountry.geoEntityId]
-                val inOtherYear = year != null && !selectedCountry.visited && allTime?.visited == true
+                val period = year ?: through
+                val inOtherYear = period != null && !selectedCountry.visited && allTime?.visited == true
                 val country = if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime?.lastVisitedOn) else selectedCountry
                 CountryInfoCard(
                     country = country,
-                    notVisitedInYear = if (inOtherYear) year else null,
+                    notVisitedInYear = if (inOtherYear) period else null,
+                    eraView = through != null,
                     visits = current?.countries?.firstOrNull { it.geoEntityId == selectedCountry.geoEntityId }?.visits ?: 1,
                     dependentOf = selectedCountry.dependentOfIso?.let { iso -> progress?.countries?.firstOrNull { it.isoAlpha2 == iso }?.name },
                     definition = progress?.let { p ->
@@ -291,7 +309,8 @@ internal fun OverviewTravelCard(
     }
 }
 
-private fun statsKey(year: Int?) = "overview_stats_${year ?: "all"}"
+private fun statsKey(year: Int?, through: Int? = null) =
+    if (through != null) "overview_stats_through_$through" else "overview_stats_${year ?: "all"}"
 
-private fun cache(readCache: OfflineReadCache, year: Int?, stats: OverviewStatsDto) =
-    readCache.save(statsKey(year), OverviewStatsDto.serializer(), stats)
+private fun cache(readCache: OfflineReadCache, year: Int?, through: Int?, stats: OverviewStatsDto) =
+    readCache.save(statsKey(year, through), OverviewStatsDto.serializer(), stats)

@@ -118,11 +118,15 @@ data class FlightRouteMap(
 )
 
 object FlightRouteMapBuilder {
-    /** Builds the map of [flights]; with a [year], only flights that departed in that calendar year are drawn or counted. */
+    /**
+     * Builds the map of [flights]; with a [year], only flights that departed in that calendar year are drawn or counted; with
+     * [throughYear] (the Overview Era scrubber), only flights that departed in that year or earlier (an undated one belongs to all time).
+     */
     fun build(
         flights: List<FlightRouteInput>,
         labelOf: (String) -> String? = { null },
         year: Int? = null,
+        throughYear: Int? = null,
         coordinateOf: (String) -> GeoCoordinate?
     ): FlightRouteMap {
         data class Key(val a: String, val b: String, val style: FlightRouteStyle)
@@ -130,6 +134,7 @@ object FlightRouteMapBuilder {
         var unplottable = 0
         for (flight in flights) {
             if (year != null && flight.departureYear != year) continue
+            if (throughYear != null && (flight.departureYear ?: continue) > throughYear) continue
             val style = when (flight.status) {
                 "COMPLETED", "DIVERTED" -> FlightRouteStyle.COMPLETED
                 "PLANNED" -> FlightRouteStyle.PLANNED

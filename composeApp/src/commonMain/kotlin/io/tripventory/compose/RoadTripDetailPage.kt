@@ -61,6 +61,7 @@ internal fun RoadTripDetailPage(
     var shareText by remember(tripId) { mutableStateOf<String?>(null) }
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val saveFile = rememberSaveTextFile()
     suspend fun copyText(text: String): Boolean = platformCopyText(text) ||
         runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(text)); true }.getOrDefault(false)
 
@@ -168,6 +169,16 @@ internal fun RoadTripDetailPage(
                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("road-trip-detail-notice")) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { shareText = roadTripSummary(trip, strings) }, modifier = Modifier.weight(1f).testTag("road-trip-detail-share")) { Text(strings.text(UiTextWorld.ROAD_SHARE)) }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                notice = runCatching { api.exportGpx(tripId) }
+                                    .map { gpx -> if (saveFile("tripventory-$tripId.gpx", "application/gpx+xml", gpx)) strings.text(UiTextWorld.ROAD_GPX_EXPORTED) else strings.text(UiTextWorld.ROAD_GPX_ERROR) }
+                                    .getOrElse { strings.text(UiTextWorld.ROAD_GPX_ERROR) }
+                            }
+                        },
+                        modifier = Modifier.weight(1f).testTag("road-trip-detail-gpx-export")
+                    ) { Text(strings.text(UiTextWorld.ROAD_GPX_EXPORT)) }
                     if (!isGps) Button(onClick = onEdit, modifier = Modifier.weight(1f).testTag("road-trip-detail-edit")) { Text(strings.text(UiText.EDIT)) }
                 }
             }

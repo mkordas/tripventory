@@ -1,0 +1,274 @@
+package io.tripventory.shared.api
+
+import kotlinx.serialization.Serializable
+
+/**
+ * Versioned personal data archive (TV-272).
+ *
+ * Captures all user-owned travel records, overrides, and provenance in a portable format
+ * without exposing authentication secrets or server-internal tokens.
+ */
+@Serializable
+data class PersonalArchiveDto(
+    val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
+    val exportedAt: String,
+    val account: ArchiveAccountSummaryDto,
+    val flights: List<ArchiveFlightDto> = emptyList(),
+    val trips: List<ArchiveRoadTripDto> = emptyList(),
+    val visits: List<ArchiveVisitDto> = emptyList(),
+    val collections: List<ArchiveCollectionDto> = emptyList(),
+    val overrides: ArchiveOverridesDto = ArchiveOverridesDto(),
+    val provenance: ArchiveProvenanceDto = ArchiveProvenanceDto()
+) {
+    companion object {
+        const val CURRENT_SCHEMA_VERSION: Int = 1
+    }
+}
+
+@Serializable
+data class ArchiveAccountSummaryDto(
+    val userId: String,
+    val createdAt: String? = null,
+    val counts: ArchiveCountsDto = ArchiveCountsDto()
+)
+
+@Serializable
+data class ArchiveCountsDto(
+    val flights: Int = 0,
+    val trips: Int = 0,
+    val trackPoints: Int = 0,
+    val visits: Int = 0,
+    val collections: Int = 0,
+    val flightStayOverrides: Int = 0,
+    val countryCategoryPreferences: Int = 0,
+    val flightAuditEntries: Int = 0,
+    val activityRelations: Int = 0,
+    val importBatches: Int = 0
+)
+
+@Serializable
+data class ArchiveFlightDto(
+    val activityId: String,
+    val activityStatus: String,
+    val flightStatus: String,
+    val timePrecision: String = "EXACT_INSTANT",
+    val deletedAt: String? = null,
+    val providerCode: String,
+    val providerCandidateId: String,
+    val flightNumber: String? = null,
+    val marketingCarrierCode: String? = null,
+    val operatingCarrierCode: String? = null,
+    val originAirportId: String,
+    val originAirportIata: String? = null,
+    val destinationAirportId: String,
+    val destinationAirportIata: String? = null,
+    val actualDestinationAirportId: String? = null,
+    val actualDestinationAirportIata: String? = null,
+    val scheduledDepartureDate: String? = null,
+    val scheduledArrivalDate: String? = null,
+    val scheduledDepartureLocal: String? = null,
+    val scheduledDepartureZone: String? = null,
+    val scheduledDepartureOffset: String? = null,
+    val scheduledDepartureAt: String? = null,
+    val scheduledArrivalLocal: String? = null,
+    val scheduledArrivalZone: String? = null,
+    val scheduledArrivalOffset: String? = null,
+    val scheduledArrivalAt: String? = null,
+    val actualDepartureLocal: String? = null,
+    val actualDepartureZone: String? = null,
+    val actualDepartureOffset: String? = null,
+    val actualDepartureAt: String? = null,
+    val actualArrivalLocal: String? = null,
+    val actualArrivalZone: String? = null,
+    val actualArrivalOffset: String? = null,
+    val actualArrivalAt: String? = null,
+    val aircraftTypeCode: String? = null,
+    val actualAircraftRegistration: String? = null,
+    val bookingCode: String? = null,
+    val actualDepartureSource: String? = null,
+    val actualArrivalSource: String? = null,
+    val aircraftSource: String? = null,
+    val actualDestinationSource: String? = null,
+    val manualCorrectionAt: String? = null,
+    val createdAt: String
+)
+
+@Serializable
+data class ArchiveRoadTripDto(
+    val tripId: String,
+    val activityId: String,
+    val activityStatus: String,
+    val tripStatus: String,
+    val deletedAt: String? = null,
+    val title: String,
+    val customTitle: Boolean = false,
+    val captureMode: String,
+    val travelMode: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val timeZoneId: String? = null,
+    val startedAt: String? = null,
+    val endedAt: String? = null,
+    val notes: String? = null,
+    val createdAt: String,
+    val stops: List<ArchiveRoadTripStopDto> = emptyList(),
+    val trackPoints: List<ArchiveTrackPointDto> = emptyList()
+)
+
+@Serializable
+data class ArchiveRoadTripStopDto(
+    val stopId: String,
+    val ordinal: Int,
+    val cityGeoEntityId: String,
+    val cityName: String? = null,
+    val arrivalOn: String? = null,
+    val departureOn: String? = null,
+    val distanceFromPreviousKm: Double? = null,
+    val isTransit: Boolean = false,
+    val note: String? = null
+)
+
+@Serializable
+data class ArchiveTrackPointDto(
+    val sequenceNo: Long,
+    val recordedAt: String,
+    val latitude: Double,
+    val longitude: Double,
+    val accuracyMeters: Double,
+    val altitudeMeters: Double? = null,
+    val speedMps: Double? = null,
+    val headingDegrees: Double? = null
+)
+
+@Serializable
+data class ArchiveVisitDto(
+    val visitId: String,
+    val activityId: String,
+    val activityStatus: String,
+    val deletedAt: String? = null,
+    val geoEntityId: String,
+    val entityName: String? = null,
+    val entityType: String? = null,
+    val datePrecision: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null,
+    val stayGroupId: String? = null,
+    val parentEpisodeId: String? = null,
+    val source: String,
+    val notes: String? = null,
+    val countryScopeIds: List<String> = emptyList(),
+    val createdAt: String
+)
+
+@Serializable
+data class ArchiveCollectionDto(
+    val collectionId: String,
+    val name: String,
+    val description: String? = null,
+    val createdAt: String,
+    val members: List<ArchiveCollectionMemberDto> = emptyList()
+)
+
+@Serializable
+data class ArchiveCollectionMemberDto(
+    val geoEntityId: String,
+    val entityName: String? = null,
+    val entityType: String? = null,
+    val addedAt: String,
+    val removedAt: String? = null
+)
+
+@Serializable
+data class ArchiveOverridesDto(
+    val flightStayOverrides: List<ArchiveFlightStayOverrideDto> = emptyList(),
+    val countryCategoryPreferences: List<ArchiveCountryCategoryPrefDto> = emptyList(),
+    val countryCountingOptions: ArchiveCountryCountingOptionsDto? = null
+)
+
+@Serializable
+data class ArchiveFlightStayOverrideDto(
+    val activityId: String,
+    val mode: String,
+    val updatedAt: String
+)
+
+@Serializable
+data class ArchiveCountryCategoryPrefDto(
+    val categoryCode: String,
+    val included: Boolean,
+    val updatedAt: String
+)
+
+@Serializable
+data class ArchiveCountryCountingOptionsDto(
+    val countWesternSaharaCityVisits: Boolean = true,
+    val transitThresholdMinutes: Int = 360,
+    val allowManualCountryMarking: Boolean = false,
+    val updatedAt: String? = null
+)
+
+@Serializable
+data class ArchiveProvenanceDto(
+    val flightAuditEntries: List<ArchiveFlightAuditDto> = emptyList(),
+    val activityRelations: List<ArchiveActivityRelationDto> = emptyList(),
+    val importBatches: List<ArchiveImportBatchDto> = emptyList()
+)
+
+@Serializable
+data class ArchiveFlightAuditDto(
+    val auditId: String,
+    val activityId: String,
+    val changeSource: String,
+    val changedFieldsJson: String,
+    val previousValuesJson: String,
+    val newValuesJson: String,
+    val createdAt: String
+)
+
+@Serializable
+data class ArchiveActivityRelationDto(
+    val relationId: String,
+    val activityId: String,
+    val relatedActivityId: String,
+    val relationType: String,
+    val createdAt: String
+)
+
+@Serializable
+data class ArchiveImportBatchDto(
+    val batchId: String,
+    val sourceSchema: String,
+    val status: String,
+    val contentSha256: String,
+    val rowCount: Int,
+    val requiresPassengerConfirmation: Boolean = false,
+    val passengerConfirmed: Boolean = false,
+    val passengerConfirmedName: String? = null,
+    val createdAt: String,
+    val committedAt: String? = null
+)
+
+@Serializable
+data class ArchiveValidationResultDto(
+    val valid: Boolean,
+    val schemaVersion: Int? = null,
+    val summary: ArchiveCountsDto? = null,
+    val errors: List<ArchiveValidationIssueDto> = emptyList(),
+    val warnings: List<ArchiveValidationIssueDto> = emptyList()
+)
+
+@Serializable
+data class ArchiveValidationIssueDto(
+    val code: String,
+    val path: String,
+    val message: String
+)
+
+@Serializable
+data class AccountErasureResponseDto(
+    val erasedAt: String,
+    val erasedUserId: String,
+    val deletedCounts: Map<String, Int> = emptyMap()
+)

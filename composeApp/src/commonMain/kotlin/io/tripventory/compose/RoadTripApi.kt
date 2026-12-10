@@ -20,6 +20,7 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.ApiProblemDto
 import io.tripventory.shared.api.AppendRoadTripPointsRequestDto
+import io.tripventory.shared.api.GpxPreviewDto
 import io.tripventory.shared.api.HistoricalRoadTripRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.RoadTripDto
@@ -39,6 +40,10 @@ interface RoadTripApi {
     /** One trip with its GPS track points (for the map). */
     suspend fun get(tripId: String): RoadTripDto
     suspend fun delete(tripId: String)
+    /** The trip as GPX 1.1 text (recorded track, or the city stops of a typed-in trip). */
+    suspend fun exportGpx(tripId: String): String
+    /** Parses GPX text and proposes stops; stores nothing. */
+    suspend fun previewGpx(gpx: String): GpxPreviewDto
 }
 
 class KtorRoadTripApi(
@@ -86,6 +91,16 @@ class KtorRoadTripApi(
     override suspend fun delete(tripId: String) = call { token ->
         http.delete("$baseUrl/api/v1/road-trips/$tripId") { auth(token) }
         Unit
+    }
+
+    override suspend fun exportGpx(tripId: String): String = call { token ->
+        http.get("$baseUrl/api/v1/road-trips/$tripId/gpx") { auth(token) }.bodyAsText()
+    }
+
+    override suspend fun previewGpx(gpx: String): GpxPreviewDto = call { token ->
+        http.post("$baseUrl/api/v1/road-trips/gpx/preview") {
+            auth(token); contentType(ContentType.parse("application/gpx+xml")); setBody(gpx)
+        }.body()
     }
 
     private fun HttpRequestBuilder.auth(token: String?) {
