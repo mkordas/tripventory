@@ -137,6 +137,7 @@ class UnescoManifestTest {
             polish["unesco.91.name"]
         )
         assertEquals("Parki Narodowe i Stanowe Redwood", polish["unesco.134.name"])
+        assertEquals("Park Mokradeł iSimangaliso", polish["unesco.914.name"])
         assertEquals("Stare Miasto Segowii i jego akwedukt", polish["unesco.311.name"])
         assertEquals("Historyczne centrum Porto, most Ludwika I i klasztor Serra do Pilar", polish["unesco.755.name"])
         assertEquals("Starożytne miasto Chersonez Taurydzki i jego chora", polish["unesco.1411.name"])
@@ -355,7 +356,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:625,de:256,es:10,fr:2,it:1,pt:479", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:626,de:256,es:10,fr:2,it:1,pt:479", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
