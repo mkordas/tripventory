@@ -1,12 +1,21 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
+import io.tripventory.compose.StatIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -69,29 +78,54 @@ internal fun AttractionAchievementChecklist(
     val list = items
     if (list == null && !loadFailed) return
     if (list != null && list.isEmpty()) return
-    Column(Modifier.fillMaxWidth().testTag("sightach-checklist"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(strings.text(UiTextSightAchievements.TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    EntitySection(strings.text(UiTextSightAchievements.TITLE), Modifier.testTag("sightach-checklist")) {
         if (list == null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(strings.text(UiTextSightAchievements.LOAD_FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("sightach-load-failed"))
                 TextButton(onClick = { reload++ }) { Text(strings.text(UiTextSightAchievements.RETRY)) }
             }
-            return@Column
+            return@EntitySection
         }
         val progress = achievementProgress(list)
-        Text(strings.text(UiTextSightAchievements.PROGRESS, progress.confirmed, progress.total), modifier = Modifier.testTag("sightach-progress"))
-        Text(strings.text(UiTextSightAchievements.SEPARATE_NOTE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                strings.text(UiTextSightAchievements.PROGRESS, progress.confirmed, progress.total),
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("sightach-progress")
+            )
+            LinearProgressIndicator(
+                progress = { if (progress.total == 0) 0f else progress.confirmed.toFloat() / progress.total },
+                modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                strokeCap = StrokeCap.Round,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            Icon(StatIcons.Info, contentDescription = null, modifier = Modifier.size(16.dp).padding(top = 2.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(strings.text(UiTextSightAchievements.SEPARATE_NOTE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (failed) Text(strings.text(UiTextSightAchievements.FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("sightach-failed"))
         list.forEach { item ->
             val confirmation = item.confirmation
-            Card(Modifier.fillMaxWidth().testTag("sightach-${item.slug}")) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(item.title, fontWeight = FontWeight.SemiBold)
-                    Text(item.criterion, style = MaterialTheme.typography.bodySmall)
-                    if (confirmation != null) {
-                        Text(strings.text(UiTextSightAchievements.CONFIRMED), color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("sightach-confirmed-${item.slug}"))
-                        observationSummary(confirmation.observation, territories, strings.text(UiTextSightAchievements.ELEVATION_VALUE, confirmation.observation.observedElevationMeters ?: 0))
-                            ?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("sightach-summary-${item.slug}")) }
+            val accent = MaterialTheme.colorScheme.primary
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = if (confirmation != null) accent.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, if (confirmation != null) accent.copy(alpha = 0.55f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                modifier = Modifier.fillMaxWidth().testTag("sightach-${item.slug}")
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                        StatusBadge(if (confirmation != null) StatIcons.CheckCircle else StatIcons.EmojiEvents, active = confirmation != null)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(item.criterion, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (confirmation != null) {
+                                Text(strings.text(UiTextSightAchievements.CONFIRMED), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent, modifier = Modifier.padding(top = 4.dp).testTag("sightach-confirmed-${item.slug}"))
+                                observationSummary(confirmation.observation, territories, strings.text(UiTextSightAchievements.ELEVATION_VALUE, confirmation.observation.observedElevationMeters ?: 0))
+                                    ?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("sightach-summary-${item.slug}")) }
+                            }
+                        }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (confirmation == null) {
@@ -103,7 +137,7 @@ internal fun AttractionAchievementChecklist(
                                             .onFailure { if (it is CancellationException) throw it; failed = true }
                                     }
                                 },
-                                modifier = Modifier.testTag("sightach-confirm-${item.slug}")
+                                modifier = Modifier.fillMaxWidth().testTag("sightach-confirm-${item.slug}")
                             ) { Text(strings.text(UiTextSightAchievements.CONFIRM)) }
                         } else {
                             OutlinedButton(

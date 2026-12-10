@@ -1,12 +1,17 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
@@ -57,6 +63,7 @@ private fun entityTypeKey(type: String) = when (type) {
  * Collectible Entity Card (`#/explore/<id>`): rarity badge with glow and `+TP`, the plain-language `because`, parents and contents,
  * curated sets, the caller's own visits, and a 1-tap *Mark visited* that opens [HumanCheckInSheet].
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EntityDetailPage(
     api: TravelDataApi,
@@ -93,7 +100,7 @@ internal fun EntityDetailPage(
         }
     }
 
-    Column(Modifier.fillMaxWidth().testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back")) { Text(strings.text(UiTextEntity.BACK)) }
         val card = entity
         when {
@@ -105,38 +112,49 @@ internal fun EntityDetailPage(
             card == null -> Text(strings.text(UiTextEntity.LOADING))
             else -> {
                 val tier = card.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
-                Card(Modifier.fillMaxWidth().padding(16.dp).rarityGlow(tier).testTag("entity-card")) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(card.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
-                        Text(strings.text(entityTypeKey(card.entityType)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Card(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp).rarityGlow(tier).testTag("entity-card"),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                ) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Text(
+                                strings.text(entityTypeKey(card.entityType)), style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                            )
+                        }
+                        Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
                         if (tier != null) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 RarityBadge(tier)
-                                card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-tp")) }
+                                card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("entity-tp")) }
                             }
-                            card.rarityBecause?.let { Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("entity-because")) }
+                            card.rarityBecause?.let { Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-because")) }
                         } else {
-                            Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("entity-no-rarity"))
+                            Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
                         }
                         if (card.latitude != null && card.longitude != null) {
-                            Text(strings.text(UiTextEntity.COORDINATES, ((card.latitude!! * 1000).toLong() / 1000.0), ((card.longitude!! * 1000).toLong() / 1000.0)), style = MaterialTheme.typography.bodySmall)
+                            Text(strings.text(UiTextEntity.COORDINATES, ((card.latitude!! * 1000).toLong() / 1000.0), ((card.longitude!! * 1000).toLong() / 1000.0)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
+                        Button(onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true }, modifier = Modifier.fillMaxWidth().testTag("entity-mark-visited")) {
+                            Text(strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED))
                         }
                     }
                 }
                 card.geometry?.let { geometry ->
-                    EntityGeometryMap(geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name), Modifier.padding(horizontal = 16.dp))
+                    EntityGeometryMap(geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name))
                 }
-                notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("entity-notice")) }
-                Button(onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true }, modifier = Modifier.testTag("entity-mark-visited")) {
-                    Text(strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED))
+                if (card.ancestors.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {
+                    PlaceChips(card.ancestors.map { it.id to it.name }, "entity-parents", onOpenEntity)
                 }
-                if (card.ancestors.isNotEmpty()) RefSection(UiTextEntity.PART_OF, "entity-parents", card.ancestors.map { it.id to it.name }, onOpenEntity)
-                if (card.children.isNotEmpty()) RefSection(UiTextEntity.INSIDE, "entity-children", card.children.map { it.id to it.name }, onOpenEntity)
-                if (card.sets.isNotEmpty()) {
-                    Text(strings.text(UiTextEntity.SETS), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    card.sets.forEach { set ->
-                        val name = if (set.collectionCode == "TOP_1000_SIGHTS") strings.text(UiTextEntity.SET_TOP_1000) else set.collectionCode
-                        Text(set.rank?.let { strings.text(UiTextEntity.SET_RANK, name, it) } ?: name, modifier = Modifier.testTag("entity-set"))
+                if (card.children.isNotEmpty()) EntitySection(strings.text(UiTextEntity.INSIDE)) {
+                    PlaceChips(card.children.map { it.id to it.name }, "entity-children", onOpenEntity)
+                }
+                if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        card.sets.forEach { set -> SetPill(setDisplayName(set.collectionCode), set.rank) }
                     }
                 }
                 if (card.entityType == "ATTRACTION") {
@@ -144,23 +162,25 @@ internal fun EntityDetailPage(
                     val territories = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).distinctBy { it.id }
                     AttractionAchievementChecklist(api, card.id, territories, today, onChanged = onChanged)
                 }
-                Text(strings.text(UiTextEntity.YOUR_VISITS), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), modifier = Modifier.testTag("entity-no-visits"))
-                card.visits.forEach { visit ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text(visitLabel(visit, strings.text(UiTextEntity.UNDATED)), modifier = Modifier.weight(1f).testTag("entity-visit"))
-                        // Derived rows are never listed here (RV-01); every row is a primary visit, so edit and delete always apply.
-                        TextButton(onClick = { editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}")) { Text(strings.text(UiText.EDIT)) }
-                        TextButton(
-                            onClick = {
-                                scope.launch {
-                                    runCatching { api.deleteVisit(visit.id) }
-                                        .onSuccess { deleted = visit; notice = null; reload++; onChanged() }
-                                        .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
-                                }
-                            },
-                            modifier = Modifier.testTag("entity-visit-delete-${visit.id}")
-                        ) { Text(strings.text(UiTextVisitEdit.DELETE)) }
+                EntitySection(strings.text(UiTextEntity.YOUR_VISITS)) {
+                    if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-visits"))
+                    card.visits.forEach { visit ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            StatusBadge(StatIcons.CalendarMonth, active = true)
+                            Text(visitLabel(visit, strings.text(UiTextEntity.UNDATED)), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).testTag("entity-visit"))
+                            // Derived rows are never listed here (RV-01); every row is a primary visit, so edit and delete always apply.
+                            TextButton(onClick = { editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}")) { Text(strings.text(UiText.EDIT)) }
+                            TextButton(
+                                onClick = {
+                                    scope.launch {
+                                        runCatching { api.deleteVisit(visit.id) }
+                                            .onSuccess { deleted = visit; notice = null; reload++; onChanged() }
+                                            .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
+                                    }
+                                },
+                                modifier = Modifier.testTag("entity-visit-delete-${visit.id}")
+                            ) { Text(strings.text(UiTextVisitEdit.DELETE), color = MaterialTheme.colorScheme.error) }
+                        }
                     }
                 }
                 deleted?.let { gone ->
@@ -216,13 +236,4 @@ private fun visitLabel(visit: VisitEpisodeDto, undated: String): String = when {
     visit.startsOn == null -> undated
     visit.endsOn == null || visit.endsOn == visit.startsOn -> visit.startsOn!!
     else -> "${visit.startsOn} – ${visit.endsOn}"
-}
-
-@Composable
-private fun RefSection(titleKey: String, tag: String, items: List<Pair<String, String>>, onOpen: (String) -> Unit) {
-    val strings = LocalUiStrings.current
-    Text(strings.text(titleKey), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-    Column(Modifier.testTag(tag)) {
-        items.forEach { (id, name) -> TextButton(onClick = { onOpen(id) }) { Text(name) } }
-    }
 }
