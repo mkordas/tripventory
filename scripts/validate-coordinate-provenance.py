@@ -422,7 +422,9 @@ def validate(root: Path, require_verified: bool = False) -> tuple[list[str], int
         if not isinstance(declared_memberships, list) or sorted(declared_memberships) != actual_memberships:
             fail(errors, f"{slug}: set membership snapshot does not match the TSV catalogue")
 
-        if "pointDecision" in entry:
+        if "pointDecision" not in entry:
+            fail(errors, f"{slug}: missing explicit pointDecision for the primary attraction pin")
+        else:
             validate_point_decision(slug, entry["pointDecision"], errors)
         if "elevationSource" in entry:
             validate_elevation_source(slug, entry["elevationSource"], elevations.get(slug), elevation_semantics, errors)
