@@ -389,7 +389,7 @@ class UnescoManifestTest {
         assertEquals("Park Narodowy Gór Bale", polish["unesco.111.name"])
         assertEquals("Park Narodowy Gór Rwenzori", polish["unesco.684.name"])
         assertEquals("Park Narodowy Jaskiń Carlsbad", polish["unesco.721.name"])
-        assertEquals("Park Narodowy i Rezerwat Leśny Góry Kenia", polish["unesco.800.name"])
+        assertEquals("Park Narodowy Góry Kenia / Las Naturalny", polish["unesco.800.name"])
         assertEquals("Park Narodowy Twierdzy Brimstone Hill", polish["unesco.910.name"])
         assertEquals("‘Uruq Bani Ma’arid", polish["unesco.1699.name"])
 
@@ -398,7 +398,7 @@ class UnescoManifestTest {
         assertEquals("Sinharaja-Waldreservat", german["unesco.405.name"])
         assertEquals("Carlsbad-Höhlen-Nationalpark", german["unesco.721.name"])
         assertEquals("At-Turaif-Viertel in ad-Dir'iyah", german["unesco.1329.name"])
-        assertEquals("Nationalpark und Naturwald am Mount Kenya", german["unesco.800.name"])
+        assertEquals("Nationalpark/Naturwald am Mount Kenya", german["unesco.800.name"])
         assertEquals("‘Uruq Bani Ma’arid", german["unesco.1699.name"])
 
         assertEquals("Montaña sagrada de Sulaiman-Too", spanish["unesco.1230.name"])
@@ -406,7 +406,9 @@ class UnescoManifestTest {
         assertEquals("‘Uruq Bani Ma’arid", spanish["unesco.1699.name"])
         assertEquals("Axe central de Beijing : un ensemble de constructions représentant l’ordre idéal de la capitale chinoise", french["unesco.1714.name"])
         assertEquals("Parco nazionale delle grotte di Carlsbad", italian["unesco.721.name"])
+        assertEquals("Parco nazionale/Foresta naturale del Monte Kenya", italian["unesco.800.name"])
 
+        assertEquals("Parque nacional/Floresta natural do Monte Quénia", portuguese["unesco.800.name"])
         assertEquals("Monumentos históricos de Makli, Thatta", portuguese["unesco.143.name"])
         assertEquals("Reserva florestal de Sinharaja", portuguese["unesco.405.name"])
         assertEquals("Áreas históricas de Gyeongju", portuguese["unesco.976.name"])
