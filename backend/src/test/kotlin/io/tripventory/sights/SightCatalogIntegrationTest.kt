@@ -47,6 +47,9 @@ class SightCatalogIntegrationTest {
     @Autowired
     private lateinit var sightCatalogLoader: CuratedSightCatalogLoader
 
+    @Autowired
+    private lateinit var sightCatalogRepository: io.tripventory.sights.application.SightCatalogRepository
+
     @Value("\${tripventory.local.user-id}")
     private lateinit var localUserId: UUID
 
@@ -202,6 +205,86 @@ class SightCatalogIntegrationTest {
             .map { countriesJson.get(it) }
             .first { it.path("isoAlpha3").asText() == "ITA" }
         assertTrue(italy.path("visited").asBoolean(), "Visiting Colosseum should mark Italy visited via LOCATED_IN")
+
+        // Catalogue-owned nullable facts must be able to clear a stale value.
+        val iconCatalog = sightCatalogLoader.catalog("WORLD_ICONS_250")
+        val matterhorn = iconCatalog.entries.single { it.slug == "matterhorn" }
+        sightCatalogRepository.syncCatalog(
+            iconCatalog.copy(entries = iconCatalog.entries.map {
+                if (it.slug == "matterhorn") it.copy(elevationMeters = null) else it
+            })
+        )
+        assertEquals(
+            null,
+            jdbc.queryForObject(
+                "SELECT elevation_meters FROM place_detail WHERE geo_entity_id = ?",
+                Int::class.java,
+                matterhorn.geoEntityId
+            )
+        )
+        sightCatalogRepository.syncCatalog(iconCatalog)
+
+        // Removing a locale from the curated definition removes its stale aliases and text rows.
+        val withoutPolish = iconCatalog.copy(entries = iconCatalog.entries.map {
+            if (it.slug == "colosseum") {
+                it.copy(
+                    localizedNames = it.localizedNames - "pl",
+                    localizedDescriptions = it.localizedDescriptions - "pl"
+                )
+            } else it
+        })
+        sightCatalogRepository.syncCatalog(withoutPolish)
+        assertEquals(
+            0,
+            jdbc.queryForObject(
+                """SELECT COUNT(*)::int FROM geo_entity_name
+                    WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT' AND language_tag = 'pl'""",
+                Int::class.java,
+                colosseum.geoEntityId
+            )
+        )
+        assertEquals(
+            0,
+            jdbc.queryForObject(
+                """SELECT COUNT(*)::int FROM sight_catalog_entry_text
+                    WHERE catalog_entry_id = ? AND language_tag = 'pl'""",
+                Int::class.java,
+                colosseum.catalogEntryId
+            )
+        )
+        sightCatalogRepository.syncCatalog(iconCatalog)
+
+        // Empty sets must remove all catalogue rows and soft-remove their collection memberships.
+        sightCatalogRepository.syncCatalog(iconCatalog.copy(entries = emptyList()))
+        assertEquals(0, sightCatalogRepository.countActiveEntries("WORLD_ICONS_250"))
+        sightCatalogRepository.syncCatalog(iconCatalog)
+
+        // A country correction must replace the catalogue-owned links, not append to them.
+        sightCatalogRepository.reconcileCountryRelationships(listOf(iguazu.copy(countryCodes = listOf("ARG"))))
+        val correctedParents = jdbc.queryForList(
+            """SELECT t.iso_3166_1_alpha3
+                 FROM geo_entity_relationship r
+                 JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                WHERE r.child_geo_entity_id = ? AND r.relationship_type = 'LOCATED_IN'
+                  AND r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+                ORDER BY t.iso_3166_1_alpha3""",
+            String::class.java,
+            iguazu.geoEntityId
+        )
+        assertEquals(listOf("ARG"), correctedParents)
+
+        sightCatalogRepository.reconcileCountryRelationships(listOf(iguazu.copy(countryCodes = listOf("BRA"))))
+        val reassignedParents = jdbc.queryForList(
+            """SELECT t.iso_3166_1_alpha3
+                 FROM geo_entity_relationship r
+                 JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                WHERE r.child_geo_entity_id = ? AND r.relationship_type = 'LOCATED_IN'
+                  AND r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+                ORDER BY t.iso_3166_1_alpha3""",
+            String::class.java,
+            iguazu.geoEntityId
+        )
+        assertEquals(listOf("BRA"), reassignedParents)
     }
 
     private fun importSyntheticCountriesAndSightsHostCountries() {

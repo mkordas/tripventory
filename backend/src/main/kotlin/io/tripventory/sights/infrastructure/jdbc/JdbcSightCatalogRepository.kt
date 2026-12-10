@@ -300,15 +300,16 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
             )
             // Move existing ranks out of the incoming range before applying the new order. This supports
             // rank swaps/reordering without transient unique-key collisions.
+            val highestIncomingRank = entries.maxOf { it.rank }
             jdbc.update(
                 """UPDATE sight_catalog_entry
                       SET rank = rank + (
-                          SELECT COALESCE(MAX(rank), 0) + 1
+                          SELECT COALESCE(MAX(rank), 0) + ? + 1
                             FROM sight_catalog_entry
                            WHERE collection_id = ?
                       )
                     WHERE collection_id = ?""".trimIndent(),
-                collectionId, collectionId
+                highestIncomingRank, collectionId, collectionId
             )
         }
         // Country links are reconciled once for the complete multi-set catalogue by CuratedSightCatalogSyncService.

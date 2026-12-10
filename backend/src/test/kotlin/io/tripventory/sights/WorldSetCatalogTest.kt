@@ -20,7 +20,8 @@ class WorldSetCatalogTest {
             catalogs.map { it.collectionCode }
         )
         assertEquals(catalogs.size, catalogs.map { it.collectionId }.toSet().size)
-        catalogs.forEach { assertTrue(it.entries.size >= 30, "${it.collectionCode} has ${it.entries.size} entries") }
+        catalogs.forEach { assertEquals(it.expectedCount, it.entries.size, "${it.collectionCode} manifest count") }
+        assertEquals(125, loader.catalog("WORLD_ICONS_250").expectedCount, "World Icons is currently a 125-place phase, not the completed 250-place roadmap target")
     }
 
     @Test
@@ -52,6 +53,18 @@ class WorldSetCatalogTest {
             }
             assertTrue(e.latitude in -90.0..90.0 && e.longitude in -180.0..180.0, e.slug)
         }
+    }
+
+    @Test
+    fun `reviewed names and cross-border waterfall identity are explicit`() {
+        val islands = loader.catalog("WORLD_ISLANDS").entries.associateBy { it.slug }
+        assertEquals("Kuba", islands.getValue("cuba").localizedNames.getValue("pl"))
+        assertEquals("Jeju", islands.getValue("jeju").localizedNames.getValue("pl"))
+        assertEquals("Viti Levu", islands.getValue("fiji-viti-levu").localizedNames.getValue("pl"))
+        val waterfalls = loader.catalog("WORLD_WATERFALLS_CAVES_DESERTS").entries
+        assertEquals(1, waterfalls.count { it.slug == "detian-falls" })
+        assertTrue(waterfalls.none { it.slug == "ban-gioc" })
+        assertEquals(listOf("CHN", "VNM"), waterfalls.single { it.slug == "detian-falls" }.countryCodes)
     }
 
     @Test
