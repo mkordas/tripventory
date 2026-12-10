@@ -1,13 +1,19 @@
-FROM mcr.microsoft.com/devcontainers/java:1-21-bookworm
+FROM debian:trixie-slim
 
-RUN old_user="$(getent passwd 1000 | cut -d: -f1)" \
-    && old_gid="$(getent passwd 1000 | cut -d: -f4)" \
-    && old_group="$(getent group "$old_gid" | cut -d: -f1)" \
-    && test -n "$old_user" \
-    && test -n "$old_group" \
-    && usermod -l dev -d /home/dev -m "$old_user" \
-    && groupmod -n dev "$old_group" \
-    && mkdir -p /home/dev/.gradle \
-    && chown -R dev:dev /home/dev
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        git \
+        less \
+        openjdk-21-jdk-headless \
+        openssh-client \
+        unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && javac_path="$(readlink -f "$(command -v javac)")" \
+    && ln -s "${javac_path%/bin/javac}" /opt/java \
+    && useradd --uid 1000 --user-group --create-home --shell /bin/bash dev \
+    && install -d -o dev -g dev /home/dev/.gradle
 
+ENV JAVA_HOME=/opt/java
 USER dev
