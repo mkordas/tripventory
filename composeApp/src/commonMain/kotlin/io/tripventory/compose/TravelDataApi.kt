@@ -36,6 +36,7 @@ import io.tripventory.shared.api.CsvReviewRequestDto
 import io.tripventory.shared.api.IcsCommitRequestDto
 import io.tripventory.shared.api.IcsPassengerConfirmRequestDto
 import io.tripventory.shared.api.IcsPreviewRequestDto
+import io.tripventory.shared.api.ImportRevealDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.EntityDetailDto
@@ -74,6 +75,8 @@ interface TravelDataApi {
     suspend fun resetFlightIcsReview(batchId: String): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
     suspend fun confirmFlightIcsPassenger(batchId: String, request: IcsPassengerConfirmRequestDto): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
     suspend fun commitFlightIcs(batchId: String, request: IcsCommitRequestDto = IcsCommitRequestDto()): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
+    /** Post-import World Reveal summary for a committed CSV or `.ics` batch (`TV-255`); null when unavailable. */
+    suspend fun importReveal(batchId: String): ImportRevealDto? = null
     suspend fun topSightsProgress(): TopSightsProgressDto
     suspend fun listTopSights(): List<SightCatalogItemDto>
     /** Collectible Entity Card read model; null when the place does not exist. */
@@ -201,6 +204,10 @@ class KtorTravelDataApi(
         http.post("$baseUrl/api/v1/imports/flights/ics/$batchId/commit") {
             auth(token); contentType(ContentType.Application.Json); setBody(request)
         }.body()
+    }
+
+    override suspend fun importReveal(batchId: String): ImportRevealDto? = call { token ->
+        http.get("$baseUrl/api/v1/imports/flights/$batchId/reveal") { auth(token) }.body<ImportRevealDto>()
     }
 
     override suspend fun topSightsProgress(): TopSightsProgressDto = call { token ->
