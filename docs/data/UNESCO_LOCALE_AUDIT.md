@@ -39,7 +39,7 @@ A second, targeted pass examined every exact match with the English source and e
 
 Established proper names such as *New Lanark*, *Independence Hall*, *Tower of London*, *Robben Island*, *Canal du Midi* and *Writing-on-Stone / Áísínai’pi* remain unchanged where their form is a recognized endonym or official site name. They remain visible in the matrix for continued editorial review rather than being auto-translated.
 
-The audit script now contains an explicit expected-value regression list for the reviewed corrections. The matrix uses the status `reviewed-locale-correction` for these entries; a future reversion is reported as `reviewed-locale-correction-regression`.
+The audit script now contains an explicit expected-value regression list for the reviewed corrections. The matrix uses `reviewed-locale-correction` for valid entries and `reviewed-locale-correction-regression` for a mismatch; the script exits unsuccessfully if any reviewed value regresses.
 
 ## Current heuristic results
 
