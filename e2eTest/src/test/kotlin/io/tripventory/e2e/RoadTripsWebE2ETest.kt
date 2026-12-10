@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -36,6 +37,31 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("France, Germany", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("477.9 km", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("2 countries · 478 known km").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `a past trip added while the server is unreachable waits to sync and can be discarded`() = withFailureArtifact {
+        page.route("**/api/v1/road-trips/historical") { route ->
+            if (route.request().method() == "POST") route.fulfill(Route.FulfillOptions().setStatus(503).setBody("unavailable"))
+            else route.resume()
+        }
+        page.navigate(webBaseUrl)
+        page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByLabel("Search a place you visited").waitFor()
+        pickTripDate("From (YYYY-MM-DD)", "2026-08-01")
+        page.fillCompose("Search a place you visited", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
+        page.getByText("Trip saved on this device. It will sync when the connection returns.").waitFor()
+        page.locator("#road-trip-done").clickCompose()
+        page.getByText("Waiting to sync", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#road-trip-queued-discard").clickCompose()
+        page.getByText("Waiting to sync", Page.GetByTextOptions().setExact(true)).waitFor(
+            com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        )
+        // The injected 503 is the scenario under test: drop only its console/response diagnostics, any later error still fails.
+        consoleErrors.clear(); serverErrorResponses.clear(); failedApiRequests.clear()
     }
 
     @Test

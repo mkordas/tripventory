@@ -65,6 +65,29 @@ class OfflineOutbox(
         item
     }
 
+    /**
+     * Keeps one queued command per [clientMutationId] while a form is still being edited: a still-pending
+     * item gets the newest payload (so autosave never queues the same trip twice). A conflicted item is
+     * never overwritten; callers must not reuse the id of an item that already left the queue (the server
+     * would replay the old result and drop the new payload), see `queuePastTripOffline`.
+     */
+    suspend fun upsertPending(
+        clientMutationId: String, mutationType: String, payloadJson: String, createdAtEpochMillis: Long
+    ): PendingMutation = mutex.withLock {
+        val current = read()
+        val existing = current.firstOrNull { it.clientMutationId == clientMutationId }
+        if (existing == null) {
+            requirePendingQueueCapacity(current.size)
+            val item = PendingMutation(clientMutationId, mutationType, payloadJson, null, createdAtEpochMillis)
+            write(current + item)
+            return@withLock item
+        }
+        require(existing.state == MutationState.PENDING && existing.mutationType == mutationType) { "Queued mutation can no longer be replaced" }
+        val replaced = existing.copy(payloadJson = payloadJson)
+        write(current.map { if (it.clientMutationId == clientMutationId) replaced else it })
+        replaced
+    }
+
     override suspend fun pending(): List<PendingMutation> = mutex.withLock { read() }
 
     override suspend fun remove(clientMutationId: String) = mutex.withLock {
@@ -101,6 +124,9 @@ class OfflineOutbox(
     private fun write(items: List<PendingMutation>) {
         settings.putString(storageKey, json.encodeToString(ListSerializer(PendingMutation.serializer()), items))
     }
+
+    /** A fresh stable id for a form that may be queued several times while it is edited (see [upsertPending]). */
+    fun newClientMutationId(): String = randomUuid()
 
     private fun randomUuid(): String {
         val hex = "0123456789abcdef"
