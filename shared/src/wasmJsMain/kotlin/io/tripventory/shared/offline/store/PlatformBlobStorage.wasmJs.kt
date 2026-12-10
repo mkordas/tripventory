@@ -35,15 +35,18 @@ private fun idbLoadAll(name: String, onEntry: (String, String) -> Unit, onDone: 
 
 /** Writes or (when [value] is null) deletes one key. [onDone] gets null on success, else the error text. */
 private fun idbWrite(name: String, key: String, value: String?, onDone: (String?) -> Unit): Unit = js("""(() => {
+    // A failed transaction fires both error and abort; the callback must run exactly once.
+    let finished = false;
+    const finish = (result) => { if (!finished) { finished = true; onDone(result); } };
     try {
         const tx = globalThis.__tvIdb[name].transaction('kv', 'readwrite');
         const store = tx.objectStore('kv');
         if (value === null) store.delete(key); else store.put(value, key);
-        tx.oncomplete = () => onDone(null);
-        const fail = () => onDone((tx.error && (tx.error.name + ': ' + tx.error.message)) || 'transaction failed');
+        tx.oncomplete = () => finish(null);
+        const fail = () => finish((tx.error && (tx.error.name + ': ' + tx.error.message)) || 'transaction failed');
         tx.onerror = fail;
         tx.onabort = fail;
-    } catch (e) { onDone(String((e && e.name) || 'Error') + ': ' + String((e && e.message) || e)); }
+    } catch (e) { finish(String((e && e.name) || 'Error') + ': ' + String((e && e.message) || e)); }
 })()""")
 
 /**
@@ -104,9 +107,10 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         val (key, value) = queue.removeFirstOrNull() ?: run { flushing = false; return }
         flushing = true
         idbWrite(name, key, value) { error ->
-            if (error != null) {
+            // A failed delete only leaves a stale entry; it must not make the next unrelated save fail.
+            if (error != null && value != null) {
                 // Not persisted: forget it so it is never read back as if it were durable.
-                if (value != null && memory[key] == value) memory.remove(key)
+                if (memory[key] == value) memory.remove(key)
                 pendingError = error
             }
             flushNext()
