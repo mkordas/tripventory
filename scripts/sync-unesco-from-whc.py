@@ -1454,6 +1454,21 @@ LOCALE_OVERRIDES["pt"].update({
     "1736": "Túmulos imperiais de Xixia",
 })
 
+
+# Final descriptive English fallbacks found during the same-as-English review.
+LOCALE_OVERRIDES["pl"].update({
+    "371": "Wąwóz Ironbridge",
+    "841": "Zamek San Pedro de la Roca w Santiago de Cuba",
+})
+LOCALE_OVERRIDES["de"].update({
+    "841": "Burg San Pedro de la Roca in Santiago de Cuba",
+    "1052": "Villa Tugendhat in Brünn",
+})
+LOCALE_OVERRIDES["pt"].update({
+    "859": "Coluna da Santíssima Trindade de Olomouc",
+    "900": "Cáucaso Ocidental",
+})
+
 GEOGRAPHIC_COUNTRY_OVERRIDES = {"148": ("PSE",)}
 
 
@@ -2014,7 +2029,7 @@ def main():
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
         "locale_quality_policy=reject half-translated legacy labels; preserve full official English when no reliable localized name exists",
-        "curated_locale_overrides=pl:622,de:250,es:9,fr:2,it:1,pt:475",
+        "curated_locale_overrides=pl:624,de:252,es:9,fr:2,it:1,pt:477",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
         f"official_record_count={source_count}",
