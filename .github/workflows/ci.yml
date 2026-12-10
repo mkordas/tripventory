@@ -182,6 +182,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-spm-
       - uses: gradle/actions/setup-gradle@v4
+      - name: Cache Gradle configuration cache
+        # The Xcode Run Script starts a cold Gradle daemon on every run; reusing the configuration cache skips
+        # re-configuring the build. Gradle validates entries and rebuilds them when build inputs change.
+        uses: actions/cache@v5
+        with:
+          path: .gradle/configuration-cache
+          key: ${{ runner.os }}-gradle-config-${{ hashFiles('settings.gradle.kts', 'build.gradle.kts', '**/build.gradle.kts', 'gradle/libs.versions.toml', 'gradle.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-config-
       - name: Build framework, Xcode app, and run XCUITest
         run: bash scripts/run-ios-xcode-tests.sh
       - uses: actions/upload-artifact@v5
