@@ -2850,6 +2850,9 @@ def main():
         "curated_locale_overrides=" + ",".join(
             f"{locale}:{len(LOCALE_OVERRIDES[locale])}" for locale in ("pl", "de", "es", "fr", "it", "pt")
         ),
+        "reviewed_title_overrides=" + ",".join(
+            f"{locale}:{len(REVIEWED_TITLE_OVERRIDES.get(locale, {}))}" for locale in ("pl", "de", "es", "fr", "it", "pt")
+        ),
         "locale_capitalization_overrides=es:58,pt:92",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",

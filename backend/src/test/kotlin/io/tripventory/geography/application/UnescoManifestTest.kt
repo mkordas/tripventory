@@ -512,6 +512,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
         assertEquals("pl:672,de:287,es:44,fr:21,it:9,pt:549", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:63,de:68,es:65,fr:1,it:31,pt:167", sourceMetadata["reviewed_title_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
