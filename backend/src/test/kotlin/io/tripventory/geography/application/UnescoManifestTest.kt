@@ -275,7 +275,7 @@ class UnescoManifestTest {
             "fr" to setOf("unesco.916.name")
         )
         val descriptiveEnglish = Regex(
-            """(?<![\p{L}\p{N}_])(?:and|the|of|with|from|including|its|ancient|historic|historical|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle)(?![\p{L}\p{N}_])""",
+            """(?<![\p{L}\p{N}_])(?:and|the|of|with|from|including|its|ancient|historic|historical|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle|rock-art area|chaco culture|upper svaneti|south west new zealand|central sikhote-alin|maritime greenwich|cocos island|rock islands|mammoth cave|niah caves|kenozero lake|head-smashed-in buffalo jump|forest research institute malaysia|world heritage site)(?![\p{L}\p{N}_])""",
             RegexOption.IGNORE_CASE
         )
         locales.filterNot { it == "en" }.forEach { locale ->
@@ -309,8 +309,50 @@ class UnescoManifestTest {
     }
 
     @Test
+    fun localizedNamesUseUppercaseInitialsExceptDocumentedNativeName() {
+        locales.filterNot { it == "en" }.forEach { locale ->
+            val names = properties("catalogue/sets/unesco-i18n/$locale.properties")
+            names.forEach { (key, value) ->
+                val documentedLowercase = locale == "de" && key == "unesco.1329.name"
+                assertTrue(
+                    documentedLowercase || value.firstOrNull()?.isLowerCase() != true,
+                    "Unexpected lowercase initial in $locale ($key): $value"
+                )
+            }
+        }
+    }
+
+    @Test
+    fun recentlyAuditedTranslationsDoNotRegress() {
+        val polish = properties("catalogue/sets/unesco-i18n/pl.properties")
+        val german = properties("catalogue/sets/unesco-i18n/de.properties")
+        val spanish = properties("catalogue/sets/unesco-i18n/es.properties")
+        val french = properties("catalogue/sets/unesco-i18n/fr.properties")
+        val italian = properties("catalogue/sets/unesco-i18n/it.properties")
+        val portuguese = properties("catalogue/sets/unesco-i18n/pt.properties")
+
+        assertEquals("Forty i zamki w regionach Wolty, Wielkiej Akry, Centralnym i Zachodnim", polish["unesco.34.name"])
+        assertEquals("Kutb Minar i jego zabytki w Delhi", polish["unesco.233.name"])
+        assertEquals("Obszar sztuki naskalnej Chongoni", polish["unesco.476.name"])
+        assertEquals("Górna Swanetia", polish["unesco.709.name"])
+        assertEquals("Park Narodowy Wyspy Kokosowej", polish["unesco.820.name"])
+        assertEquals("Park Mokradeł iSimangaliso i Park Narodowy Maputo", polish["unesco.914.name"])
+        assertEquals("Pyrenäen – Mont Perdu", german["unesco.773.name"])
+        assertEquals("Kulturlandschaft von Aranjuez", german["unesco.1044.name"])
+        assertEquals("Kulturlandschaft der Serra de Tramuntana", german["unesco.1371.name"])
+        assertEquals("Dolmenstätten von Antequera", german["unesco.1501.name"])
+        assertEquals("Waldpark des Malaysischen Forstforschungsinstituts in Selangor", german["unesco.1734.name"])
+        assertEquals("Línea de ferrocarril de Semmering", spanish["unesco.785.name"])
+        assertEquals("Eje central de Pekín: un conjunto de edificios que representa el orden ideal de la capital china", spanish["unesco.1714.name"])
+        assertEquals("Greenwich maritime", french["unesco.795.name"])
+        assertEquals("K’gari", italian["unesco.630.name"])
+        assertEquals("Patrimônio arqueológico do complexo de cavernas do Parque Nacional de Niah", portuguese["unesco.1014.name"])
+        assertEquals("Lagoa meridional das Ilhas Rochosas", portuguese["unesco.1386.name"])
+    }
+
+    @Test
     fun localizedNamesDoNotContainKnownEncodingCorruption() {
-        val mojibake = Regex("""(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�)""")
+        val mojibake = Regex("""(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�|\p{Cf})""")
         locales.filterNot { it == "en" }.forEach { locale ->
             val names = properties("catalogue/sets/unesco-i18n/$locale.properties")
             names.forEach { (key, value) ->
@@ -323,7 +365,7 @@ class UnescoManifestTest {
     fun publishedLocalizedNamesDoNotContainHalfTranslatedEnglishFragments() {
         val english = properties("catalogue/sets/unesco-i18n/en.properties")
         val englishFragments = Regex(
-            """(?<!\p{L})(?:and|the|of|with|from|including|its)(?!\p{L})|(?<!\p{L})(?:national park|national historic site|historic centre|historic center|archaeological site|old city|old town|ancient city|bird sanctuary)(?!\p{L})""",
+            """(?<!\p{L})(?:and|the|of|with|from|including|its)(?!\p{L})|(?<!\p{L})(?:national park|national historic site|historic centre|historic center|archaeological site|old city|old town|ancient city|bird sanctuary|world heritage site|forest research institute malaysia|greater accra|upper svaneti|cocos island|rock islands|chongoni rock-art area|chaco culture|maritime greenwich|south west new zealand|central sikhote-alin|niah caves|kenozero lake|mammoth cave|great barrier reef|head-smashed-in buffalo jump)(?!\p{L})""",
             RegexOption.IGNORE_CASE
         )
 
@@ -356,7 +398,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:626,de:256,es:10,fr:2,it:1,pt:479", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:648,de:270,es:34,fr:19,it:5,pt:517", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
