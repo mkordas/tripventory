@@ -84,7 +84,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                   pd.visitors_source,
                   pd.nearest_hub_km,
                   COALESCE(pd.is_roadless_island, FALSE) AS is_roadless_island,
-                  (SELECT COUNT(*)::int FROM geo_entity_relationship rel
+                  (SELECT COUNT(DISTINCT rel.parent_geo_entity_id)::int FROM geo_entity_relationship rel
                      JOIN territorial_unit_detail tu ON tu.geo_entity_id = rel.parent_geo_entity_id
                     WHERE rel.child_geo_entity_id = entry.geo_entity_id AND rel.relationship_type = 'LOCATED_IN') AS country_count,
                   (SELECT COUNT(*)::int FROM geo_entity_geometry comp

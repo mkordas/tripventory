@@ -11,9 +11,10 @@ import java.util.UUID
 class SightCatalogService(private val repository: SightCatalogRepository) {
     companion object {
         /** The legacy `/top-1000` endpoints now serve World Icons until the Explore UI (TV-234) reads every set. */
+        const val LEGACY_TOP_1000_ENDPOINT_COLLECTION_CODE = "WORLD_ICONS_250"
+
         /** The UNESCO World Heritage set built by `UnescoWorldSetSync` (TV-294). */
         const val UNESCO_COLLECTION_CODE = "WORLD_UNESCO"
-        const val LEGACY_TOP_1000_ENDPOINT_COLLECTION_CODE = "WORLD_ICONS_250"
     }
 
     @Transactional(readOnly = true)

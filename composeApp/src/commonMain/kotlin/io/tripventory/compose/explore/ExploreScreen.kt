@@ -231,12 +231,17 @@ private fun ExploreHubContent(
             countryProgress = progress
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
         }
-        cancellableRunCatching { api.listUnescoSights() }.onSuccess { unescoSights = it }
         cancellableRunCatching { api.listTopSights() }.onSuccess { list ->
             val sorted = list.sortedBy(SightCatalogItemDto::rank)
             sights = sorted
             readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sorted)
         }
+    }
+
+    // Separate effect: the large UNESCO list must never delay the other sets.
+    LaunchedEffect(api, accountNamespace, active) {
+        if (!active) return@LaunchedEffect
+        cancellableRunCatching { api.listUnescoSights() }.onSuccess { unescoSights = it }
     }
 
     LaunchedEffect(query, selectedCategory, api) {

@@ -82,7 +82,8 @@ class UnescoCatalogImporter(
         jdbc.batchUpdate(
             """INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type, source_code, source_external_id, is_preferred_name)
                VALUES (?, ?, ?, ?, 'LOCAL', ?, ?, ?)
-               ON CONFLICT (id) DO UPDATE SET geo_entity_id = EXCLUDED.geo_entity_id, name = EXCLUDED.name, language_tag = EXCLUDED.language_tag""".trimIndent(),
+               ON CONFLICT (id) DO UPDATE SET geo_entity_id = EXCLUDED.geo_entity_id, name = EXCLUDED.name, language_tag = EXCLUDED.language_tag,
+                 is_preferred_name = EXCLUDED.is_preferred_name""".trimIndent(),
             sites.flatMap { site ->
                 val entityId = ids.getValue(site.unescoRef)
                 site.localizedNames.map { (lang, name) ->
