@@ -107,6 +107,7 @@ internal fun CsvFlightImportCard(
     var showQualityInbox by remember(accountNamespace) { mutableStateOf(false) }
     var qualityInboxRefreshKey by remember(accountNamespace) { mutableStateOf(0) }
     var openQualityCount by remember(accountNamespace) { mutableStateOf(0) }
+    var discoveryPromptCount by remember(accountNamespace) { mutableStateOf(0) }
     var worldReveal by remember(accountNamespace) { mutableStateOf<io.tripventory.shared.api.ImportRevealDto?>(null) }
     var showWorldReveal by remember(accountNamespace) { mutableStateOf(false) }
 
@@ -118,6 +119,8 @@ internal fun CsvFlightImportCard(
         scope.launch {
             runCatching { fApi.flightQualityInbox(status = io.tripventory.shared.domain.FlightQualityIssueStatus.OPEN.name) }
                 .onSuccess { openQualityCount = it.openCount }
+            runCatching { fApi.discoveryPrompts() }
+                .onSuccess { discoveryPromptCount = it.prompts.size }
         }
     }
 
@@ -232,7 +235,8 @@ internal fun CsvFlightImportCard(
             onDismissDialog = { showQualityInbox = false },
             onOpenFlight = onOpenFlight,
             onFlightChanged = onFlightChanged,
-            onOpenCountChanged = { openQualityCount = it }
+            onOpenCountChanged = { openQualityCount = it },
+            onDiscoveryCountChanged = { discoveryPromptCount = it }
         )
     }
 
@@ -307,7 +311,7 @@ internal fun CsvFlightImportCard(
 
             if (flightApi != null) {
                 FlightQualityCompactBanner(
-                    openCount = openQualityCount,
+                    openCount = openQualityCount + discoveryPromptCount,
                     strings = strings,
                     onReview = {
                         qualityInboxRefreshKey++

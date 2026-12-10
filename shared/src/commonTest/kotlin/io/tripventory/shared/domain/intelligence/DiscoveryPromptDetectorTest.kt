@@ -154,4 +154,12 @@ class DiscoveryPromptDetectorTest {
         assertEquals(listOf("DATE_ONLY_LAYOVER|z-out|a-back"), prompts.map { it.key })
         assertEquals(listOf("DXB", "1970-04-11"), prompts.single().args)
     }
+
+    @Test
+    fun dateOnlyFlightLeavingAfterATimedLandingOnTheSameDayIsChainedNotSortedFirst() {
+        val landing = timed("a", waw, dxb, 14 * hour, 20 * hour)
+        val onward = dateOnly("b", dxb, bkk, 0, 1)
+        val prompts = detect(landing, onward)
+        assertEquals(listOf("DATE_ONLY_LAYOVER|a|b"), prompts.map { it.key })
+    }
 }

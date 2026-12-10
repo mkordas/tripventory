@@ -79,7 +79,7 @@ object DiscoveryPromptDetector {
         transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES,
         sightsNear: (DiscoveryAirport) -> List<DiscoverySight> = { emptyList() }
     ): List<DiscoveryPrompt> {
-        val ordered = flights.sortedBy { sortKey(it) }.groupBy { sortKey(it) }.values.flatMap(::chainOrder)
+        val ordered = chronological(flights)
         val prompts = mutableListOf<DiscoveryPrompt>()
         for (index in 0 until ordered.size - 1) {
             val arriving = ordered[index]
@@ -92,10 +92,19 @@ object DiscoveryPromptDetector {
         return prompts.sortedBy { it.kind.ordinal }
     }
 
-    /** Flights sharing a sort key (typically same-day `DATE_ONLY` flights) are ordered as a chain: each departs where the last landed. */
+    /**
+     * Orders flights by local departure day. Within a day, timed flights keep their real order; when the day also holds a
+     * `DATE_ONLY` flight (no clock time to compare), the day's flights are chained by airport: each departs where the last landed.
+     */
+    private fun chronological(flights: List<DiscoveryFlight>): List<DiscoveryFlight> =
+        flights.groupBy { it.departureDay }.entries.sortedBy { it.key }.flatMap { (_, day) ->
+            if (day.size < 2) day
+            else if (day.all { it.departureAtMillis != null }) day.sortedWith(compareBy({ it.departureAtMillis }, { it.flightId }))
+            else chainOrder(day)
+        }
+
     private fun chainOrder(group: List<DiscoveryFlight>): List<DiscoveryFlight> {
-        if (group.size < 2) return group
-        val remaining = group.sortedBy { it.flightId }.toMutableList()
+        val remaining = group.sortedWith(compareBy({ sortKey(it) }, { it.flightId })).toMutableList()
         val chain = mutableListOf<DiscoveryFlight>()
         while (remaining.isNotEmpty()) {
             val next = if (chain.isEmpty()) {

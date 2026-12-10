@@ -42,7 +42,8 @@ fun DiscoveryPromptsSection(
     onOpenFlight: ((String) -> Unit)? = null,
     onFlightChanged: (() -> Unit)? = null,
     onMessage: (String) -> Unit = {},
-    onError: (String) -> Unit = {}
+    onError: (String) -> Unit = {},
+    onCountChanged: (Int) -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     var prompts by remember(api) { mutableStateOf<List<DiscoveryPromptDto>>(emptyList()) }
@@ -50,8 +51,8 @@ fun DiscoveryPromptsSection(
 
     suspend fun reload() {
         runCatching { api.discoveryPrompts() }
-            .onSuccess { prompts = it.prompts }
-            .onFailure { prompts = emptyList() }
+            .onSuccess { prompts = it.prompts; onCountChanged(it.prompts.size) }
+            .onFailure { onError(strings.text(UiTextDiscovery.LOAD_FAILED)) }
     }
 
     LaunchedEffect(api, refreshKey) { reload() }

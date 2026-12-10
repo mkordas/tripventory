@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 import java.util.UUID
+import kotlin.math.cos
 
 data class DiscoveryPromptsView(val prompts: List<DiscoveryPrompt>, val dismissedCount: Int)
 
@@ -99,6 +100,9 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
     private fun sightsNear(userId: UUID, airport: DiscoveryAirport, language: LanguagePreferences): List<DiscoverySight> {
         val at = airport.coordinates ?: return emptyList()
         val radiusMeters = DiscoveryPromptDetector.WONDER_RADIUS_KM * 1000.0
+        // Bounding box in degrees wide enough for the radius in longitude at this latitude (a degree shrinks towards the poles).
+        val boxDegrees = (DiscoveryPromptDetector.WONDER_RADIUS_KM / (111.0 * cos(Math.toRadians(at.latitude)).coerceAtLeast(0.05)))
+            .coerceIn(1.0, 180.0)
         return jdbc.query(
             """WITH origin AS (SELECT ST_SetSRID(ST_MakePoint(?, ?), 4326) AS pt)
                SELECT ge.id,
@@ -127,7 +131,7 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                        FROM geo_entity_geometry g
                       WHERE g.geo_entity_id = ge.id
                         AND g.geometry_role IN ('PRIMARY', 'COMPONENT_POINT')
-                        AND g.geom && ST_Expand(origin.pt, 3)
+                        AND g.geom && ST_Expand(origin.pt, ?)
                         AND ST_DWithin(g.geom::geography, origin.pt::geography, ?)
                       ORDER BY ST_Distance(g.geom::geography, origin.pt::geography)
                       LIMIT 1
@@ -154,7 +158,7 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
             },
             at.longitude, at.latitude,
             language.exactTag, language.baseTag, language.exactTag, language.baseTag,
-            userId, radiusMeters
+            userId, boxDegrees, radiusMeters
         )
     }
 }
