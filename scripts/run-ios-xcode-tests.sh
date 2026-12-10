@@ -37,15 +37,7 @@ RESULT_BUNDLE="${TRIPVENTORY_XCODE_RESULT_BUNDLE:-$BUILD_DIR/Tripventory.xcresul
 mkdir -p "$BUILD_DIR" "$SOURCE_PACKAGES_DIR"
 rm -rf "$RESULT_BUNDLE"
 
-# Boot the simulator in the background so its boot overlaps the framework build instead of following it.
-# The readiness gate below still runs after the build, so a failed background boot is retried there.
-(
-  xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
-  xcrun simctl bootstatus "$SIMULATOR_ID" -b >/dev/null 2>&1
-) &
-BOOT_PID=$!
-
-# Build with the runner's RAM/CPU shared by Kotlin/Native, Swift and the simulator boot.
+# Build first with full runner RAM/CPU available for Kotlin/Native and Swift compilation.
 printf 'Building Tripventory and XCUITest bundle with Xcode %s...\n' "$XCODE_VERSION"
 xcodebuild \
   -project iosApp/Tripventory.xcodeproj \
@@ -57,17 +49,14 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO \
   build-for-testing
 
-wait "$BOOT_PID" || true
-
-# Reclaim Gradle/Kotlin daemon memory before the XCUITest run on memory-constrained CI runners.
+# Reclaim Gradle/Kotlin daemon memory before booting the iOS Simulator on memory-constrained CI runners.
 if [[ "${CI:-}" == "true" ]]; then
   ./gradlew --stop >/dev/null 2>&1 || true
 fi
 
 # Wait for the simulator and its accessibility/SpringBoard services to finish booting
 # before launching TripventoryUITests-Runner (prevents XCTDaemonErrorDomain Code=18 AX timeouts).
-# Already booted: boot fails harmlessly and bootstatus returns immediately.
-printf 'Waiting for iOS Simulator %s readiness...\n' "$SIMULATOR_ID"
+printf 'Booting iOS Simulator %s and waiting for readiness...\n' "$SIMULATOR_ID"
 xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
 xcrun simctl bootstatus "$SIMULATOR_ID" -b
 
