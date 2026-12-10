@@ -30,7 +30,7 @@ The generator was updated alongside the locale files, so these changes survive r
 
 ## Deeper cross-locale corrections (2026-12-10)
 
-A second, targeted pass examined every exact match with the English source and every remaining English connector candidate. It separated established endonyms and official proper names from untranslated descriptions. It corrected **33 additional locale values** across Polish, German, Italian and Portuguese:
+A second, targeted pass examined every exact match with the English source and every remaining English connector candidate. It separated established endonyms and official proper names from untranslated descriptions. It corrected **34 additional locale values** across Polish, German, Italian and Portuguese:
 
 - Polish: replaced English/Spanish forms with established Polish forms such as *Pafos*, *Babilon*, *Tyr* and *Efez*; localized the conjunction in the Twyfelfontein title; translated the Guanacaste description and the Talayotic Menorca descriptor.
 - German: changed *Ephesus* to the standard German *Ephesos* and localized the conjunction in the Twyfelfontein title.
@@ -45,7 +45,7 @@ The audit script now contains an explicit expected-value regression list for the
 
 | Locale | Keys | Same as English | Descriptive English candidates | English fragment candidates | Capitalization candidates | Encoding corruption candidates | Lowercase initial candidates |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| pl | 1,273 | 83 | 0 | 0 | 0 | 0 | 0 |
+| pl | 1,273 | 82 | 0 | 0 | 0 | 0 | 0 |
 | de | 1,273 | 86 | 0 | 0 | 0 | 0 | 0 |
 | es | 1,273 | 58 | 0 | 0 | 0 | 0 | 0 |
 | fr | 1,273 | 61 | 0 | 0 | 0 | 0 | 0 |
