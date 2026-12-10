@@ -53,7 +53,11 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 
 internal enum class ExploreSection(val routeSegment: String?) {
@@ -140,6 +144,7 @@ internal fun ExploreScreen(
                                 accountNamespace = accountNamespace,
                                 countryPrefsVersion = countryPrefsVersion,
                                 active = tab == selectedSection,
+                                focusSegment = section,
                                 onOpenVisits = { selectSection(ExploreSection.VISITS) },
                                 onOpenRoadTrips = onOpenRoadTrips,
                                 onOpenFlights = onOpenFlights,
@@ -173,6 +178,8 @@ private fun ExploreHubContent(
     accountNamespace: String,
     countryPrefsVersion: Int,
     active: Boolean,
+    /** Legacy route segment: `countries` / `collections` scroll the matching section into view. */
+    focusSegment: String?,
     onOpenVisits: () -> Unit,
     onOpenRoadTrips: (() -> Unit)?,
     onOpenFlights: (() -> Unit)?,
@@ -180,6 +187,17 @@ private fun ExploreHubContent(
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    val countriesInView = remember { BringIntoViewRequester() }
+    val collectionsInView = remember { BringIntoViewRequester() }
+    LaunchedEffect(focusSegment, active) {
+        if (!active) return@LaunchedEffect
+        delay(300) // let the sections below compose before scrolling to them
+        when (focusSegment) {
+            "countries" -> countriesInView.bringIntoView()
+            "collections" -> collectionsInView.bringIntoView()
+        }
+    }
     var query by remember(accountNamespace) { mutableStateOf("") }
     var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
     var selectedRarities by remember(accountNamespace) { mutableStateOf<Set<RarityTier>>(emptySet()) }
@@ -262,7 +280,7 @@ private fun ExploreHubContent(
 
     fun handleResultClick(item: OmniSearchResult) {
         when (item.category) {
-            OmniSearchCategory.COUNTRIES -> Unit // the country log is on this page, right below
+            OmniSearchCategory.COUNTRIES -> scope.launch { countriesInView.bringIntoView() }
             OmniSearchCategory.CITIES, OmniSearchCategory.UNESCO_NATURE -> onOpenVisits()
             OmniSearchCategory.AIRPORTS -> onOpenFlights?.invoke()
             OmniSearchCategory.ALL -> Unit
@@ -448,10 +466,10 @@ private fun ExploreHubContent(
             }
         }
 
-        ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections")
+        ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
         CollectionsCard(api = api, accountNamespace = accountNamespace, active = active)
 
-        ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries")
+        ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
         WorldCountriesCard(
             api = api,
             offlineOutbox = offlineOutbox,
@@ -466,11 +484,11 @@ private fun ExploreHubContent(
 }
 
 @Composable
-private fun ExploreSectionHeader(title: String, tag: String) {
+private fun ExploreSectionHeader(title: String, tag: String, inView: BringIntoViewRequester) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.fillMaxWidth().testTag(tag)
+        modifier = Modifier.fillMaxWidth().bringIntoViewRequester(inView).testTag(tag)
     )
 }
