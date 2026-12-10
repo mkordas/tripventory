@@ -29,7 +29,7 @@ The PR's Polish, German and Portuguese locale files were corrected, and the same
 |---|---:|
 | Polish | 90 |
 | German | 47 |
-| Spanish | 5 |
+| Spanish | 8 |
 | French | 2 |
 | Italian | 1 |
 | Portuguese | 76 |
