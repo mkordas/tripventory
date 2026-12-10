@@ -114,7 +114,9 @@ Before marking the coordinates verified:
 2. Check each point against the source feature geometry and expected country/territory coverage. For transboundary features, document whether the coordinate is simply a representative point or is intended to identify a specific access point.
 3. Review the point role by category: summit for peaks, entrance/access point for caves, selected cascade/viewpoint for waterfalls, and documented representative point for large-area features.
 4. Review outliers and ambiguous names manually; record deviations from source coordinates rather than silently replacing them.
-5. Keep the CI sidecar validator green, and run `python3 scripts/validate-coordinate-provenance.py --require-verified` as a release gate. Review the source licence and point-role evidence before promoting any record to VERIFIED.
+5. Keep the CI sidecar validator green, and run `python3 scripts/validate-coordinate-provenance.py --require-verified` as a release gate. The **Coordinate provenance release gate** GitHub Actions workflow can be dispatched manually against the exact release ref and also runs for `v*` tag pushes. Do not publish until the gate passes. Review the source licence and point-role evidence before promoting any record to VERIFIED.
+
+For `POINT_ON_SURFACE`, a VERIFIED or SOURCE_MATCHED record must store `source.geometry` with a HTTPS `url` for the exact geometry snapshot, source geometry `type` (`Polygon` or `MultiPolygon`), its 64-character `sha256` digest, and the fixed `method: POSTGIS_ST_POINTONSURFACE`. The source feature ID, URL, CRS and retrieval date identify the upstream feature and version context; the geometry URL and digest pin the exact input. This derivation must not use a point-coordinate/tolerance pair as a substitute for polygon evidence.
 
 ## Decision for PR #89
 

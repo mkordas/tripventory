@@ -36,3 +36,7 @@ replay_pid*
 # Local demo toolchain and database (scripts/run-local-demo.sh)
 .local/
 
+
+# Python bytecode and interpreter caches
+__pycache__/
+*.py[cod]

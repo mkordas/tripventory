@@ -288,22 +288,40 @@ class SightCatalogIntegrationTest {
         assertEquals(0, sightCatalogRepository.countActiveEntries("WORLD_ICONS_250"))
         sightCatalogRepository.syncCatalog(iconCatalog)
 
-        // A country correction must replace the catalogue-owned links, not append to them.
-        sightCatalogRepository.reconcileCountryRelationships(listOf(iguazu.copy(countryCodes = listOf("ARG"))))
-        val correctedParents = jdbc.queryForList(
-            """SELECT t.iso_3166_1_alpha3
-                 FROM geo_entity_relationship r
-                 JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
-                WHERE r.child_geo_entity_id = ? AND r.relationship_type = 'LOCATED_IN'
-                  AND r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
-                ORDER BY t.iso_3166_1_alpha3""",
-            String::class.java,
-            iguazu.geoEntityId
-        )
-        assertEquals(listOf("ARG"), correctedParents)
+        // Reconciliation is a full-snapshot operation. Always restore the complete catalogue after
+        // this focused correction test, including when an assertion fails.
+        val completeCatalogue = sightCatalogLoader.catalogs.flatMap { it.entries }.distinctBy { it.slug }
+        try {
+            sightCatalogRepository.reconcileCountryRelationships(listOf(iguazu.copy(countryCodes = listOf("ARG"))))
+            val correctedParents = jdbc.queryForList(
+                """SELECT t.iso_3166_1_alpha3
+                     FROM geo_entity_relationship r
+                     JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                    WHERE r.child_geo_entity_id = ? AND r.relationship_type = 'LOCATED_IN'
+                      AND r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+                    ORDER BY t.iso_3166_1_alpha3""",
+                String::class.java,
+                iguazu.geoEntityId
+            )
+            assertEquals(listOf("ARG"), correctedParents)
 
-        sightCatalogRepository.reconcileCountryRelationships(listOf(iguazu.copy(countryCodes = listOf("BRA"))))
-        val reassignedParents = jdbc.queryForList(
+            sightCatalogRepository.reconcileCountryRelationships(listOf(iguazu.copy(countryCodes = listOf("BRA"))))
+            val reassignedParents = jdbc.queryForList(
+                """SELECT t.iso_3166_1_alpha3
+                     FROM geo_entity_relationship r
+                     JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                    WHERE r.child_geo_entity_id = ? AND r.relationship_type = 'LOCATED_IN'
+                      AND r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+                    ORDER BY t.iso_3166_1_alpha3""",
+                String::class.java,
+                iguazu.geoEntityId
+            )
+            assertEquals(listOf("BRA"), reassignedParents)
+        } finally {
+            sightCatalogRepository.reconcileCountryRelationships(completeCatalogue)
+        }
+
+        val restoredVictoriaParents = jdbc.queryForList(
             """SELECT t.iso_3166_1_alpha3
                  FROM geo_entity_relationship r
                  JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
@@ -311,9 +329,9 @@ class SightCatalogIntegrationTest {
                   AND r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
                 ORDER BY t.iso_3166_1_alpha3""",
             String::class.java,
-            iguazu.geoEntityId
+            victoria.geoEntityId
         )
-        assertEquals(listOf("BRA"), reassignedParents)
+        assertEquals(listOf("ZMB", "ZWE"), restoredVictoriaParents)
     }
 
     private fun importSyntheticCountriesAndSightsHostCountries() {

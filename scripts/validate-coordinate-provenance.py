@@ -244,11 +244,30 @@ def validate_source(slug: str, verification: dict[str, object], target_crs: str,
             fail(errors, f"{slug}: source.license.url must be an absolute HTTPS URL")
         if not isinstance(license_info.get("shareAlike"), bool):
             fail(errors, f"{slug}: source.license.shareAlike must be an explicit boolean")
+    derivation = source.get("derivation")
     source_coordinates = source.get("coordinates")
-    if source.get("derivation") in {"DIRECT_SOURCE_POINT", "OFFICIAL_VISITOR_POINT", "MANUAL_REVIEWED_ADJUSTMENT"} and source_coordinates is None:
-        fail(errors, f"{slug}: selected derivation requires the original source coordinate")
-    if source_coordinates is not None:
-        if not isinstance(source_coordinates, dict) or not valid_coordinate_pair(
+    if derivation == "POINT_ON_SURFACE":
+        geometry = source.get("geometry")
+        if not isinstance(geometry, dict):
+            fail(errors, f"{slug}: POINT_ON_SURFACE requires source.geometry evidence")
+        else:
+            geometry_url = urlparse(str(geometry.get("url", "")))
+            if geometry_url.scheme != "https" or not geometry_url.netloc:
+                fail(errors, f"{slug}: source.geometry.url must be an absolute HTTPS URL")
+            geometry_type = geometry.get("type")
+            if geometry_type not in {"Polygon", "MultiPolygon"}:
+                fail(errors, f"{slug}: source.geometry.type must be Polygon or MultiPolygon")
+            geometry_hash = geometry.get("sha256")
+            if not isinstance(geometry_hash, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", geometry_hash):
+                fail(errors, f"{slug}: source.geometry.sha256 must be a 64-character SHA-256 digest")
+            if geometry.get("method") != "POSTGIS_ST_POINTONSURFACE":
+                fail(errors, f"{slug}: source.geometry.method must be POSTGIS_ST_POINTONSURFACE")
+        if source_coordinates is not None or source.get("matchToleranceMeters") is not None:
+            fail(errors, f"{slug}: POINT_ON_SURFACE must reference source.geometry, not a source point/tolerance")
+    else:
+        if source_coordinates is None:
+            fail(errors, f"{slug}: selected derivation requires the original source coordinate")
+        elif not isinstance(source_coordinates, dict) or not valid_coordinate_pair(
             source_coordinates.get("latitude"), source_coordinates.get("longitude")
         ):
             fail(errors, f"{slug}: source.coordinates must be a valid latitude/longitude pair")

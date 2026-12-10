@@ -92,6 +92,14 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         record["matchedBy"] = "automated-test"
         return record
 
+    def point_on_surface_record(self):
+        record = self.verified_record()
+        source = record["source"]
+        source["derivation"] = "POINT_ON_SURFACE"
+        source.pop("coordinates")
+        source.pop("matchToleranceMeters")
+        return record
+
     def candidate_source(self):
         return {
             "system": "USGS_GNIS",
@@ -176,6 +184,59 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         self.assertEqual(1, verified)
         self.assertEqual(0, source_matched)
         self.assertEqual(0, unverified)
+
+    def test_point_on_surface_requires_source_geometry_evidence(self):
+        self.record["verification"] = self.point_on_surface_record()
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("POINT_ON_SURFACE requires source.geometry evidence" in error for error in errors))
+
+    def test_accepts_point_on_surface_with_hashed_polygon_and_method(self):
+        record = self.point_on_surface_record()
+        record["source"]["geometry"] = {
+            "url": "https://example.test/feature-1/geometry.geojson",
+            "type": "MultiPolygon",
+            "sha256": "a" * 64,
+            "method": "POSTGIS_ST_POINTONSURFACE",
+        }
+        self.record["verification"] = record
+        self.write_sidecar()
+        errors, verified, source_matched, unverified = VALIDATOR.validate(self.root, require_verified=True)
+        self.assertEqual([], errors)
+        self.assertEqual(1, verified)
+        self.assertEqual(0, source_matched)
+        self.assertEqual(0, unverified)
+
+    def test_point_on_surface_rejects_bad_geometry_evidence(self):
+        record = self.point_on_surface_record()
+        record["source"]["geometry"] = {
+            "url": "http://example.test/geometry.geojson",
+            "type": "Point",
+            "sha256": "not-a-hash",
+            "method": "CENTROID",
+        }
+        self.record["verification"] = record
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("url must be an absolute HTTPS URL" in error for error in errors))
+        self.assertTrue(any("type must be Polygon or MultiPolygon" in error for error in errors))
+        self.assertTrue(any("must be a 64-character SHA-256 digest" in error for error in errors))
+        self.assertTrue(any("method must be POSTGIS_ST_POINTONSURFACE" in error for error in errors))
+
+    def test_point_on_surface_rejects_coordinate_tolerance_fallback(self):
+        record = self.point_on_surface_record()
+        record["source"]["coordinates"] = {"latitude": "50.054", "longitude": "19.9354"}
+        record["source"]["matchToleranceMeters"] = 10
+        record["source"]["geometry"] = {
+            "url": "https://example.test/geometry.geojson",
+            "type": "Polygon",
+            "sha256": "b" * 64,
+            "method": "POSTGIS_ST_POINTONSURFACE",
+        }
+        self.record["verification"] = record
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("must reference source.geometry, not a source point/tolerance" in error for error in errors))
 
     def test_accepts_source_matched_record_without_claiming_final_approval(self):
         self.record["verification"] = self.source_matched_record()
