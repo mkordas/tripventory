@@ -191,6 +191,7 @@ private fun ExploreHubContent(
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val countriesInView = remember { BringIntoViewRequester() }
     val collectionsInView = remember { BringIntoViewRequester() }
@@ -283,7 +284,12 @@ private fun ExploreHubContent(
     }
 
     fun handleResultClick(item: OmniSearchResult) {
-        if (onOpenEntity != null && item.id.length == 36 && item.id.count { it == '-' } == 4) { onOpenEntity(item.id); return }
+        if (onOpenEntity != null && item.id.length == 36 && item.id.count { it == '-' } == 4) {
+            // Drop focus first: removing a focused search field mid-navigation makes Compose throw 'layouts are not part of the same hierarchy'.
+            focusManager.clearFocus(force = true)
+            onOpenEntity(item.id)
+            return
+        }
         when (item.category) {
             OmniSearchCategory.COUNTRIES -> scope.launch { countriesInView.bringIntoView() }
             OmniSearchCategory.CITIES, OmniSearchCategory.UNESCO_NATURE -> onOpenVisits()
