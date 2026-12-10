@@ -602,7 +602,7 @@ fun RoadTripPanel(
                         IconButton(onClick = {
                             startsOn = ""; endsOn = ""; startTime = ""; endTime = ""; tripZoneId = null
                             if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeRaw = "", endTimeRaw = "")
-                        }, modifier = Modifier.size(28.dp).testTag("road-trip-clear-dates")) {
+                        }, modifier = Modifier.size(48.dp).testTag("road-trip-clear-dates")) {
                             Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL), modifier = Modifier.size(16.dp))
                         }
                     }

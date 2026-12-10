@@ -5,7 +5,8 @@ plugins {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
-if (!webOnly) {
+val backendOnly = providers.gradleProperty("tripventory.backendOnly").map(String::toBoolean).getOrElse(false)
+if (!webOnly && !backendOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
 

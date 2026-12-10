@@ -139,6 +139,7 @@ fun App(
     val scope = rememberCoroutineScope()
     val mainListState = rememberLazyListState()
     var showOptionsDialog by remember { mutableStateOf(false) }
+    var showQuickCapture by remember { mutableStateOf(false) }
     var countryPrefsVersion by remember { mutableIntStateOf(0) }
     val uriHandler = LocalUriHandler.current
     var googleAccount by remember(googleAuthProvider) { mutableStateOf(googleAuthProvider?.currentAccountOrNull()) }
@@ -568,7 +569,7 @@ fun App(
                     ) { Text(strings.text(UiTextAviation.IMPORT_FLIGHTS)) }
                 }
                 item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-                item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations, activeAircraftTypeApi) }
+                item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations, activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi) }
                 item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }) }
                 }
                 (route as? AppRoute.RoadTripDetail)?.let { detail ->
@@ -655,19 +656,14 @@ fun App(
                     }
                 }
             }}
-                            if (selectedDestination != AppDestination.FLIGHTS) {
-                                FloatingActionButton(
-                                    onClick = {
-                                        navigateTo(AppDestination.FLIGHTS)
-                                        scope.launch { mainListState.scrollToItem(0) }
-                                    },
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .padding(20.dp)
-                                        .testTag("global-add-flight")
-                                ) {
-                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextAviation.FLIGHT_ADD))
-                                }
+                            FloatingActionButton(
+                                onClick = { showQuickCapture = true },
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(20.dp)
+                                    .testTag("global-quick-capture")
+                            ) {
+                                Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
                             }
                         }
                         if (!expandedLayout) {
@@ -686,6 +682,19 @@ fun App(
                         }
                     }
                 }
+            }
+            if (showQuickCapture) {
+                QuickCaptureSheet(
+                    onDismiss = { showQuickCapture = false },
+                    onAddFlight = {
+                        showQuickCapture = false
+                        navigateTo(AppDestination.FLIGHTS)
+                        scope.launch { mainListState.scrollToItem(0) }
+                    },
+                    onAddTrip = { showQuickCapture = false; navigateTo(AppDestination.ROAD_TRIPS) },
+                    onCheckIn = { showQuickCapture = false; navigateTo(AppDestination.EXPLORE) },
+                    onImport = { showQuickCapture = false; navigateTo(AppDestination.FLIGHTS) }
+                )
             }
             if (showOptionsDialog) {
                 androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(

@@ -16,10 +16,11 @@ if (!webOnly) {
 
 kotlin {
     jvmToolchain(21)
-    // JVM target enables fast client/UI state tests without a device or browser.
-    jvm()
 
     if (!webOnly) {
+        // JVM target enables fast client/UI state tests without a device or browser.
+        jvm()
+
         (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
             namespace = "io.tripventory.compose"
             compileSdk {
@@ -39,7 +40,17 @@ kotlin {
     }
 
     wasmJs {
-        browser()
+        browser {
+            if (webOnly) {
+                commonWebpackConfig {
+                    sourceMaps = false
+                    devtool = null
+                }
+                testTask {
+                    enabled = false
+                }
+            }
+        }
         binaries.executable()
     }
 
@@ -74,15 +85,17 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        jvmTest.dependencies {
-            implementation(libs.kotlin.test.junit5)
-            implementation(libs.kotlinx.coroutines.test)
-            implementation(libs.junit.jupiter.api)
-            runtimeOnly(libs.junit.jupiter.engine)
-            runtimeOnly(libs.junit.platform.launcher)
-            implementation(libs.ktor.client.mock)
-            implementation(libs.ktor.client.content.negotiation)
-            implementation(libs.ktor.client.serialization.json)
+        if (!webOnly) {
+            named("jvmTest").dependencies {
+                implementation(libs.kotlin.test.junit5)
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(libs.junit.jupiter.api)
+                runtimeOnly(libs.junit.jupiter.engine)
+                runtimeOnly(libs.junit.platform.launcher)
+                implementation(libs.ktor.client.mock)
+                implementation(libs.ktor.client.content.negotiation)
+                implementation(libs.ktor.client.serialization.json)
+            }
         }
     }
 }

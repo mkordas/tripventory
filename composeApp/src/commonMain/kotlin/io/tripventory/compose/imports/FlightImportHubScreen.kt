@@ -134,6 +134,8 @@ private fun IcsFlightImportCard(
     var expandedRawRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
     var passengerConfirmed by remember(accountNamespace) { mutableStateOf(false) }
     var passengerName by remember(accountNamespace) { mutableStateOf("") }
+    var worldReveal by remember(accountNamespace) { mutableStateOf<io.tripventory.shared.api.ImportRevealDto?>(null) }
+    var showWorldReveal by remember(accountNamespace) { mutableStateOf(false) }
 
     fun applyPreviewUpdate(updated: CsvImportPreviewDto, statusMessage: String? = null) {
         preview = updated
@@ -165,6 +167,13 @@ private fun IcsFlightImportCard(
                 .onFailure { errorMessage = strings.text(failureKey) }
             busy = false
         }
+    }
+
+    if (showWorldReveal && worldReveal != null) {
+        WorldRevealModal(
+            reveal = worldReveal!!,
+            onDismiss = { showWorldReveal = false }
+        )
     }
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
@@ -212,6 +221,7 @@ private fun IcsFlightImportCard(
                         onClick = {
                             preview = null; icsText = ""; message = null; errorMessage = null
                             passengerConfirmed = false; passengerName = ""; filter = CsvRowFilter.ALL
+                            worldReveal = null; showWorldReveal = false
                             readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "")
                         },
                         enabled = !busy,
@@ -221,6 +231,12 @@ private fun IcsFlightImportCard(
             }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+            if (worldReveal != null) {
+                OutlinedButton(
+                    onClick = { showWorldReveal = true },
+                    modifier = Modifier.testTag("flight-ics-open-reveal")
+                ) { Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_VIEW_BUTTON)) }
+            }
             errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
             preview?.let { current ->
@@ -429,9 +445,15 @@ private fun IcsFlightImportCard(
                                         passengerName = passengerName.trim().takeIf(String::isNotEmpty)
                                     )
                                 )
-                            }.onSuccess {
-                                applyPreviewUpdate(it, strings.text(UiTextAviation.IMPORT_COMMITTED))
+                            }.onSuccess { committed ->
+                                applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                                 onFlightChanged?.invoke()
+                                if (committed.rows.any { it.state == "COMMITTED" }) {
+                                    runCatching { api.importReveal(committed.batchId) }.getOrNull()?.let { reveal ->
+                                        worldReveal = reveal
+                                        showWorldReveal = true
+                                    }
+                                }
                             }.onFailure {
                                 errorMessage = strings.text(UiTextAviation.IMPORT_FAILED)
                             }

@@ -45,8 +45,12 @@ import kotlin.math.pow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.icons.CollectibleEmblems
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import io.tripventory.compose.UiText
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.flight.FlightRoute
@@ -66,6 +70,7 @@ internal fun CountryMapPicker(
     description: String,
     selection: CountryCategorySelection = CountryCategorySelection(emptySet()),
     flightRoutes: io.tripventory.shared.flight.FlightRouteMap? = null,
+    landmarkPins: List<CollectedLandmarkPin> = emptyList(),
     onSelect: (CountryItemDto) -> Unit
 ) {
     val includeUkConstituents = selection.includeUkConstituents
@@ -97,7 +102,14 @@ internal fun CountryMapPicker(
     var panX by remember { mutableFloatStateOf(0f) }
     var panY by remember { mutableFloatStateOf(0f) }
     var tappedRoute by remember(flightRoutes) { mutableStateOf<FlightRoute?>(null) }
-    LaunchedEffect(zoom, panX, panY, selectedCountryId) { tappedRoute = null }
+    // Collected-landmark pins are on by default; the pill in the control row switches them off.
+    var showLandmarks by remember { mutableStateOf(true) }
+    val attractionIcon = rememberVectorPainter(CollectibleEmblems.Attraction)
+    var tappedLandmark by remember { mutableStateOf<CollectedLandmarkPin?>(null) }
+    val landmarkPoints = remember(landmarkPins) {
+        landmarkPins.map { it to WorldMapProjection.project(it.longitude, it.latitude) }
+    }
+    LaunchedEffect(zoom, panX, panY, selectedCountryId) { tappedRoute = null; tappedLandmark = null }
 
     val selected = countries.firstOrNull { it.geoEntityId == selectedCountryId }
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -198,6 +210,21 @@ internal fun CountryMapPicker(
                                 val ny = mapY / size.height
                                 val hitRadius = (10.dp.toPx() / zoom)
                                 val hitRadiusSq = hitRadius * hitRadius
+                                // A tap on a landmark names it and does not pick a country underneath.
+                                val pinHitSq = (9.dp.toPx() / zoom).let { it * it }
+                                val landmark = if (showLandmarks) landmarkPoints.asSequence()
+                                    .map { (pin, p) ->
+                                        val dx = mapX - p.first * size.width
+                                        val dy = mapY - p.second * size.height
+                                        pin to (dx * dx + dy * dy)
+                                    }
+                                    .filter { it.second <= pinHitSq }
+                                    .minByOrNull { it.second }?.first else null
+                                tappedLandmark = landmark
+                                if (landmark != null) {
+                                    tappedRoute = null
+                                    return@detectTapGestures
+                                }
                                 val route = flightRoutes?.let {
                                     FlightRouteHitTest.nearest(it, mapX, mapY, size.width.toFloat(), size.height.toFloat(), 8.dp.toPx() / zoom)
                                 }
@@ -304,6 +331,31 @@ internal fun CountryMapPicker(
                             drawCircle(color, radius = radius, center = point)
                             drawCircle(markerOutline, radius = radius + 0.8.dp.toPx() * invZoom, center = point, style = Stroke(width = 0.8.dp.toPx() * invZoom))
                         }
+
+                        // Collected landmarks: emblem pins above the tap-assist markers, so they are never hidden by them
+                        if (showLandmarks) {
+                            drawCollectedLandmarkPins(
+                                landmarkPoints, attractionIcon, invZoom,
+                                fill = markerVisited, selectedId = tappedLandmark?.geoEntityId, selectedFill = markerSelected
+                            )
+                        }
+                    }
+                }
+
+                // The name of the landmark last tapped; tapping the map again clears it.
+                tappedLandmark?.let { landmark ->
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+                        tonalElevation = 2.dp,
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
+                    ) {
+                        Text(
+                            text = landmark.name,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
 
@@ -325,6 +377,17 @@ internal fun CountryMapPicker(
                     MapControlPill("+", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN), enabled = zoom < MAX_MAP_ZOOM) {
                         zoom = (zoom * 1.6f).coerceIn(1f, MAX_MAP_ZOOM)
                     }
+                    if (landmarkPins.isNotEmpty()) {
+                        // Clickable in both states; "inactive" only dims it while the pins are hidden.
+                        MapControlPill(
+                            label = "★",
+                            description = strings.text(UiTextWorld.GM_COLLECTED_LANDMARKS),
+                            enabled = true,
+                            inactive = !showLandmarks,
+                            fontSize = 11.sp,
+                            onClick = { showLandmarks = !showLandmarks }
+                        )
+                    }
                     if (zoom > 1.01f || panX != 0f || panY != 0f) {
                         MapControlPill("↺", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), enabled = true) {
                             zoom = 1f; panX = 0f; panY = 0f
@@ -345,23 +408,35 @@ internal fun CountryMapPicker(
     }
 }
 
+/**
+ * A small map button. [enabled] decides whether it can be clicked. [inactive] only changes how it looks, so a toggle can stay
+ * clickable while showing that it is switched off. By default a disabled button looks inactive, as before.
+ */
 @Composable
-private fun MapControlPill(label: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+private fun MapControlPill(
+    label: String,
+    description: String,
+    enabled: Boolean,
+    inactive: Boolean = !enabled,
+    fontSize: TextUnit? = null,
+    onClick: () -> Unit
+) {
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = if (enabled) 0.9f else 0.5f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = if (inactive) 0.5f else 0.9f),
         tonalElevation = 2.dp,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .semantics { contentDescription = description }
     ) {
+        val base = MaterialTheme.typography.labelLarge
         Text(
             text = label,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelLarge,
+            style = if (fontSize == null) base else base.copy(fontSize = fontSize),
             fontWeight = FontWeight.Bold,
-            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+            color = if (inactive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
         )
     }
 }

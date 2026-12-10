@@ -53,11 +53,11 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
                 }
                 if (trip.status == "RECORDING") RecordingPill(strings)
                 if (!isGps) {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(40.dp).testTag("road-trip-edit-${trip.id}")) {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(48.dp).testTag("road-trip-edit-${trip.id}")) {
                         Icon(Icons.Filled.Edit, contentDescription = strings.text(UiText.EDIT), modifier = Modifier.size(20.dp))
                     }
                 }
-                IconButton(onClick = onDelete, modifier = Modifier.size(40.dp).testTag("road-trip-delete-${trip.id}")) {
+                IconButton(onClick = onDelete, modifier = Modifier.size(48.dp).testTag("road-trip-delete-${trip.id}")) {
                     Icon(Icons.Filled.Delete, contentDescription = strings.text(UiText.DELETE_TRIP), modifier = Modifier.size(20.dp))
                 }
             }
