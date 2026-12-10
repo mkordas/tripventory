@@ -83,18 +83,18 @@ object DiscoveryPromptLogic {
         kindOf(prompt) == DiscoveryPromptKind.NEARBY_WONDER && prompt.sightId != null
 
     /**
-     * "You arrived at the airport at 11:33, so you could have visited it the same day" (or "the next day"). It only states when the user
+     * "You arrived at the airport on April 12 at 11:33, so you could have visited it the same day" (or "the next day"). It only states when the user
      * landed: how they would have travelled (car, train, nothing at all) is unknown, so no route or drive time is shown.
      */
     fun visitHint(strings: UiStrings, prompt: DiscoveryPromptDto): String? {
         val suggested = prompt.suggestedDate ?: return null
         val arrivalDate = prompt.arrivalDate
-        val time = prompt.arrivalTime
-        if (time == null) return strings.text(UiTextDiscovery.VISIT_HINT_DATE, strings.date(arrivalDate ?: suggested))
+        val landed = strings.date(arrivalDate ?: suggested)
+        val time = prompt.arrivalTime ?: return strings.text(UiTextDiscovery.VISIT_HINT_DATE, landed)
         return when (dayGap(arrivalDate, suggested)) {
-            0 -> strings.text(UiTextDiscovery.VISIT_HINT_SAME_DAY, time)
-            1 -> strings.text(UiTextDiscovery.VISIT_HINT_NEXT_DAY, time)
-            else -> strings.text(UiTextDiscovery.VISIT_HINT_LATER, time, strings.date(suggested))
+            0 -> strings.text(UiTextDiscovery.VISIT_HINT_SAME_DAY, landed, time)
+            1 -> strings.text(UiTextDiscovery.VISIT_HINT_NEXT_DAY, landed, time)
+            else -> strings.text(UiTextDiscovery.VISIT_HINT_LATER, landed, time, strings.date(suggested))
         }
     }
 

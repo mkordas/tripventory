@@ -1,8 +1,19 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -11,7 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -31,6 +42,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -90,24 +102,69 @@ internal fun words(text: String): List<String> {
     return result
 }
 
+/** A compact rounded chip that sits inside a sentence: tight padding, no touch-target inflation, so lines keep their rhythm. */
 @Composable
 private fun PlaceChip(icon: ImageVector, label: String, tag: String, accent: Color? = null, onClick: () -> Unit) {
     val base = accent ?: MaterialTheme.colorScheme.secondary
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(50),
-        color = if (accent != null) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.secondaryContainer,
-        border = BorderStroke(1.dp, base.copy(alpha = if (accent != null) 0.8f else 0.4f)),
-        modifier = Modifier.padding(horizontal = 2.dp).testTag(tag)
+    Row(
+        Modifier
+            .padding(horizontal = 1.dp)
+            .clip(RoundedCornerShape(50))
+            .background(if (accent != null) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.secondaryContainer)
+            .border(1.dp, base.copy(alpha = if (accent != null) 0.8f else 0.4f), RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(start = 6.dp, end = 8.dp, top = 1.dp, bottom = 1.dp)
+            .testTag(tag),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Icon(icon, contentDescription = null, tint = accent ?: MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(13.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/** The shell both chip cards share: a tinted hero circle with the vector, the title, then the details and a close button. */
+@Composable
+private fun ChipCardShell(
+    accent: Color,
+    icon: ImageVector,
+    title: String,
+    tag: String,
+    closeLabel: String,
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.5.dp, accent.copy(alpha = 0.6f)),
+            modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth().testTag(tag)
         ) {
-            Icon(icon, contentDescription = null, tint = accent ?: MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(14.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+            Column(
+                Modifier
+                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.28f), Color.Transparent)))
+                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    Modifier.size(72.dp).clip(CircleShape).background(accent.copy(alpha = 0.2f)).border(1.5.dp, accent.copy(alpha = 0.7f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) { Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(38.dp)) }
+                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                content()
+                FilledTonalButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().testTag("discovery-card-close")) { Text(closeLabel) }
+            }
         }
+    }
+}
+
+@Composable
+private fun IconLine(icon: ImageVector, tint: Color, text: String, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -116,32 +173,20 @@ private fun PlaceChip(icon: ImageVector, label: String, tag: String, accent: Col
 internal fun AirportChipDialog(iata: String, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings, onDismiss: () -> Unit) {
     val airport = airports[iata]
     val tint = airport?.displayRarity()?.tier?.accent() ?: MaterialTheme.colorScheme.primary
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("discovery-airport-card"),
-        icon = { Icon(TripventoryIcons.Flight, contentDescription = null, tint = tint, modifier = Modifier.size(32.dp)) },
-        title = { Text(airport?.name ?: iata, fontWeight = FontWeight.SemiBold) },
-        text = {
-            if (airport == null) {
-                Text(iata, style = MaterialTheme.typography.titleMedium)
-            } else {
-                AirportRarityCard(airport) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Place, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-                        Text(listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Text(
-                        listOfNotNull(airport.iataCode, airport.icaoCode).joinToString(" · "),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    AirportRarityBadge(airport)
-                    AirportCollectorDetails(airport, counters = null, showExplanation = false)
+    ChipCardShell(tint, TripventoryIcons.Flight, airport?.name ?: iata, "discovery-airport-card", strings.text(UiTextDiscovery.CARD_CLOSE), onDismiss) {
+        if (airport != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(airport.iataCode, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = tint, letterSpacing = 2.sp)
+                airport.icaoCode?.let {
+                    Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(strings.text(UiTextDiscovery.CARD_CLOSE)) } }
-    )
+            val place = listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · ")
+            if (place.isNotBlank()) IconLine(Icons.Default.Place, tint, place)
+            AirportRarityBadge(airport)
+            AirportCollectorDetails(airport, counters = null, showExplanation = false)
+        }
+    }
 }
 
 /** The card a sight chip opens: its pin, type, country and rarity tier (with the plain-language reason), loaded from the entity card. */
@@ -166,45 +211,34 @@ internal fun SightChipDialog(
     val card = detail
     val pin = CollectibleCategory.fromPlaceCode(card?.categoryCode) ?: category
     val tier = card?.rarityTier?.let { value -> RarityTier.entries.firstOrNull { it.name == value } }
+    val tint = tier?.accent() ?: MaterialTheme.colorScheme.primary
     val country = card?.let { entity ->
         entity.countrySides.firstOrNull()?.name ?: entity.ancestors.lastOrNull { it.entityType == "TERRITORIAL_UNIT" }?.name
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("discovery-sight-card"),
-        icon = { Icon(CollectibleEmblems.of(pin), contentDescription = null, tint = tier?.accent() ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp)) },
-        title = { Text(card?.name ?: name, fontWeight = FontWeight.SemiBold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                when {
-                    card != null -> {
-                        Text(strings.text(UiTextEntity.TYPE_ATTRACTION), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        country?.let {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Place, contentDescription = null, tint = tier?.accent() ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                                Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("discovery-sight-country"))
-                            }
-                        }
-                        if (tier != null) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                RarityBadge(tier)
-                                card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.SemiBold) }
-                            }
-                            card.rarityBecause?.let { Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall) }
-                        } else {
-                            Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (onOpenFull != null) {
-                            OutlinedButton(onClick = { onDismiss(); onOpenFull(sightId) }, modifier = Modifier.testTag("discovery-sight-open-full")) {
-                                Text(strings.text(UiTextDiscovery.CARD_OPEN_FULL))
-                            }
-                        }
+    ChipCardShell(tint, CollectibleEmblems.of(pin), card?.name ?: name, "discovery-sight-card", strings.text(UiTextDiscovery.CARD_CLOSE), onDismiss) {
+        when {
+            card != null -> {
+                Text(strings.text(UiTextEntity.TYPE_ATTRACTION), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                country?.let { IconLine(Icons.Default.Place, tint, it, Modifier.testTag("discovery-sight-country")) }
+                if (tier != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RarityBadge(tier)
+                        card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.SemiBold) }
                     }
-                    failed -> Text(strings.text(UiTextEntity.LOAD_FAILED), color = MaterialTheme.colorScheme.error)
-                    else -> Text(strings.text(UiTextEntity.LOADING))
+                    card.rarityBecause?.let {
+                        Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    }
+                } else {
+                    Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                }
+                if (onOpenFull != null) {
+                    OutlinedButton(onClick = { onDismiss(); onOpenFull(sightId) }, modifier = Modifier.fillMaxWidth().testTag("discovery-sight-open-full")) {
+                        Text(strings.text(UiTextDiscovery.CARD_OPEN_FULL))
+                    }
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(strings.text(UiTextDiscovery.CARD_CLOSE)) } }
-    )
+            failed -> Text(strings.text(UiTextEntity.LOAD_FAILED), color = MaterialTheme.colorScheme.error)
+            else -> Text(strings.text(UiTextEntity.LOADING))
+        }
+    }
 }
