@@ -2176,6 +2176,7 @@ def main():
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
         "locale_quality_policy=reject half-translated legacy labels; preserve full official English when no reliable localized name exists",
         "curated_locale_overrides=pl:625,de:255,es:10,fr:2,it:1,pt:479",
+        "locale_capitalization_overrides=es:37,pt:85",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
         f"official_record_count={source_count}",
