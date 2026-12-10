@@ -218,7 +218,7 @@ class SightCatalogIntegrationTest {
             null,
             jdbc.queryForObject(
                 "SELECT elevation_meters FROM place_detail WHERE geo_entity_id = ?",
-                Int::class.java,
+                Int::class.javaObjectType,
                 matterhorn.geoEntityId
             )
         )
@@ -250,6 +250,35 @@ class SightCatalogIntegrationTest {
                     WHERE catalog_entry_id = ? AND language_tag = 'pl'""",
                 Int::class.java,
                 colosseum.catalogEntryId
+            )
+        )
+        sightCatalogRepository.syncCatalog(iconCatalog)
+
+        // Reordering occupied ranks must not violate the collection's unique (collection_id, rank) constraint.
+        val reordered = iconCatalog.copy(entries = iconCatalog.entries.map {
+            when (it.slug) {
+                "machu-picchu" -> it.copy(rank = 2)
+                "petra" -> it.copy(rank = 1)
+                else -> it
+            }
+        })
+        sightCatalogRepository.syncCatalog(reordered)
+        assertEquals(
+            1,
+            jdbc.queryForObject(
+                """SELECT rank FROM sight_catalog_entry e
+                     JOIN sight_collection c ON c.id = e.collection_id
+                    WHERE c.collection_code = 'WORLD_ICONS_250' AND e.slug = 'petra'""",
+                Int::class.java,
+            )
+        )
+        assertEquals(
+            2,
+            jdbc.queryForObject(
+                """SELECT rank FROM sight_catalog_entry e
+                     JOIN sight_collection c ON c.id = e.collection_id
+                    WHERE c.collection_code = 'WORLD_ICONS_250' AND e.slug = 'machu-picchu'""",
+                Int::class.java,
             )
         )
         sightCatalogRepository.syncCatalog(iconCatalog)
