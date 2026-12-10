@@ -351,6 +351,7 @@ class UnescoManifestTest {
         assertEquals("Fossilklippen von Joggins", german["unesco.1285.name"])
         assertEquals("Danxia in China", german["unesco.1335.name"])
         assertEquals("Trinationales Schutzgebiet Sangha", german["unesco.1380.name"])
+        assertEquals("Atol de Aldabra", portuguese["unesco.185.name"])
         assertEquals("Bacia de Uvs Nuur", portuguese["unesco.769.name"])
         assertEquals("Domínio do chefe Roi Mata", portuguese["unesco.1280.name"])
         assertEquals("Área trinacional de Sangha", portuguese["unesco.1380.name"])
@@ -424,7 +425,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:658,de:278,es:41,fr:19,it:5,pt:522", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:658,de:278,es:41,fr:19,it:5,pt:523", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
