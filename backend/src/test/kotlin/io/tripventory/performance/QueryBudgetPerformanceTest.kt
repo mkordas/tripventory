@@ -106,7 +106,8 @@ class QueryBudgetPerformanceTest {
                 c.createStatement().use { it.execute("RESET enable_seqscan") }
             }
         }!!
-        assertTrue(visitPlan.contains("ix_visit_"), visitPlan)
+        // Any per-user visit index is fine (the planner may pick the unique ux_visit_* one, also user_id-leading); never a seq scan.
+        assertTrue(Regex("[iu]x_visit_").containsMatchIn(visitPlan) && !visitPlan.contains("Seq Scan"), visitPlan)
         assertTrue(flightPlan.contains("ix_flight_"), flightPlan)
     }
 

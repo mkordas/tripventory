@@ -238,7 +238,13 @@ data class ApiProblemDto(
     val title: String? = null,
     val status: Int? = null,
     val detail: String? = null,
-    val instance: String? = null
+    val instance: String? = null,
+    /** Stable error category (TV-281), e.g. `conflict`; `detail` is already localized for it. */
+    val code: String? = null,
+    /** Domain explanation from the server (English), e.g. which activity overlaps; absent for internal failures. */
+    val reason: String? = null,
+    /** Support code (TV-273): same value as the `X-Request-Id` response header. */
+    val requestId: String? = null
 )
 
 @Serializable

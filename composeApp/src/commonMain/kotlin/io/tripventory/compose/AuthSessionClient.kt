@@ -13,7 +13,6 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
-import io.tripventory.shared.api.ApiProblemDto
 import io.tripventory.shared.api.AuthSessionResponseDto
 import io.tripventory.shared.api.GoogleSessionExchangeRequestDto
 import io.tripventory.shared.api.LogoutSessionRequestDto
@@ -46,7 +45,6 @@ class KtorAuthSessionClient(
     private val http: HttpClient,
     private val baseUrl: String
 ) : AuthSessionClient {
-    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     override suspend fun exchangeGoogleIdToken(
         idToken: String,
@@ -88,14 +86,11 @@ class KtorAuthSessionClient(
     private suspend fun <T> call(block: suspend () -> T): T = try {
         block()
     } catch (error: ClientRequestException) {
-        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+        throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
-        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+        throw apiCallException(error.response.status.value, error.response.bodyAsText())
     }
 
-    private fun parseProblem(body: String, fallback: String): String = runCatching {
-        json.decodeFromString<ApiProblemDto>(body).detail?.takeIf(String::isNotBlank)
-    }.getOrNull() ?: fallback
 
     companion object {
         fun create(): KtorAuthSessionClient {

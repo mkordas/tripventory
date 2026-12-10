@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.common.userFacingError
 import io.tripventory.shared.api.AirportDto
 import io.tripventory.shared.api.DashboardSummaryDto
 import io.tripventory.shared.api.DateOnlyFlightDto
@@ -312,8 +313,6 @@ internal class AppSessionController(
                     runLoads(reloadsAfterFlightChange())
                 }
                 .onFailure { error ->
-                    val apiError = error as? ApiCallException
-                    val statusCode = apiError?.statusCode
                     if (isRetryableForOffline(error)) {
                         val payload = FlightSelectionOfflinePayload(option.providerCode, option.candidateId)
                         outbox.enqueue(
@@ -328,11 +327,16 @@ internal class AppSessionController(
                             errorMessage = null
                         )
                     } else {
-                        val conflictDetail = if (statusCode == 409) apiError.message.takeIf(String::isNotBlank) else null
-                        dispatch(OperationFailed(conflictDetail ?: strings().text(UiText.GENERIC_ERROR)))
+                        dispatchFailure(error)
                     }
                 }
         }
+    }
+
+    /** Server refusal: its localized message (e.g. which activity overlaps) and the support code, never raw internals. */
+    private fun dispatchFailure(error: Throwable) {
+        val shown = userFacingError(error, strings().text(UiText.GENERIC_ERROR))
+        dispatch(OperationFailed(shown.message, shown.supportCode))
     }
 
     suspend fun refreshPendingMutations() {
@@ -374,7 +378,7 @@ internal class AppSessionController(
                         )
                         refreshPendingMutations()
                         _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CORRECTION_QUEUED), errorMessage = null)
-                    } else dispatch(OperationFailed(strings().text(UiText.GENERIC_ERROR)))
+                    } else dispatchFailure(error)
                 }
         }
     }
@@ -394,7 +398,7 @@ internal class AppSessionController(
                         outbox.enqueue("FLIGHT_MANUAL_CORRECTION", Json.encodeToString(payload), Clock.System.now().toEpochMilliseconds(), flight.rowVersion)
                         refreshPendingMutations()
                         _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CANCELLATION_QUEUED), errorMessage = null)
-                    } else dispatch(OperationFailed(strings().text(UiText.GENERIC_ERROR)))
+                    } else dispatchFailure(error)
                 }
         }
     }
