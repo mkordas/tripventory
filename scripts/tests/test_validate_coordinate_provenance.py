@@ -33,6 +33,13 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
             "elevationMeters": None,
             "elevationSemantics": None,
             "sets": ["sample.tsv"],
+            "pointDecision": {
+                "status": "EDITORIAL_SELECTION",
+                "role": "FEATURE_POINT",
+                "label": "Primary feature point",
+                "rationale": "The fixture uses a category-based point role.",
+                "decidedAt": "2026-12-10",
+            },
             "verification": {
                 "status": "UNVERIFIED",
                 "pointRole": "UNREVIEWED",
@@ -337,6 +344,12 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         self.write_sidecar()
         errors, _, _, _ = VALIDATOR.validate(self.root)
         self.assertTrue(any("no coordinateTransform is recorded" in error for error in errors))
+
+    def test_requires_an_explicit_point_decision_for_every_attraction(self):
+        del self.record["pointDecision"]
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("missing explicit pointDecision" in error for error in errors))
 
     def test_accepts_explicit_editorial_point_decision(self):
         self.record["pointDecision"] = {
