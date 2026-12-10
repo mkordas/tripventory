@@ -1,0 +1,63 @@
+package io.tripventory.shared.offline.places
+
+import io.tripventory.shared.api.PlaceSnapshotEntryDto
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * Offline World Sets and core cities catalogue (TV-261).
+ *
+ * Nothing is read or parsed until the first query, so app startup is unaffected; loading from [PlaceLocalStore]
+ * and building the prefix index run on [dispatcher], never on the main thread.
+ *
+ * City search ([searchCities]) is strictly for offline city picking (Trip stops and Check-Ins); non-curated
+ * cities never carry a rarity tier or World Set membership (OD-11).
+ */
+class PlaceOfflineCatalogue(
+    private val store: PlaceLocalStore,
+    private val sync: PlaceCatalogSync,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+) {
+    private val lock = Mutex()
+    private var index: PlaceSearchIndex? = null
+
+    /** Diacritic-insensitive prefix search across offline World Sets and core cities; empty without a verified copy. */
+    suspend fun search(query: String, entityType: String? = null, limit: Int = 12): List<PlaceSnapshotEntryDto> =
+        withContext(dispatcher) { index().search(query, entityType, limit) }
+
+    /** Offline city search/pick only (Trip stops and Check-Ins); never a city stat (OD-11). */
+    suspend fun searchCities(query: String, limit: Int = 12): List<PlaceSnapshotEntryDto> =
+        search(query, entityType = "CITY", limit = limit)
+
+    /** O(1) lookup by canonical `geoEntityId` (used for offline propagation parent lookups). */
+    suspend fun findById(geoEntityId: String): PlaceSnapshotEntryDto? =
+        withContext(dispatcher) { index().findById(geoEntityId) }
+
+    /** Every place in the verified local copy (empty without one). */
+    suspend fun all(): List<PlaceSnapshotEntryDto> =
+        withContext(dispatcher) { index().all() }
+
+    /** Curated World Set entities only (never includes non-curated search/pick cities, OD-11). */
+    suspend fun worldSetEntities(setCode: String? = null): List<PlaceSnapshotEntryDto> =
+        withContext(dispatcher) {
+            index().all().filter { entry ->
+                entry.worldSetCodes.isNotEmpty() && (setCode == null || setCode in entry.worldSetCodes)
+            }
+        }
+
+    /** True when a verified local copy with at least one place exists. */
+    suspend fun isAvailable(): Boolean =
+        withContext(dispatcher) { index().size > 0 }
+
+    /** Refreshes from the server; an updated copy invalidates the in-memory index so the next query reloads it. */
+    suspend fun refresh(): PlaceRefreshResult = withContext(dispatcher) {
+        sync.refresh().also { if (it is PlaceRefreshResult.Updated) lock.withLock { index = null } }
+    }
+
+    private suspend fun index(): PlaceSearchIndex = lock.withLock {
+        index ?: PlaceSearchIndex(store.load()?.places.orEmpty()).also { index = it }
+    }
+}
