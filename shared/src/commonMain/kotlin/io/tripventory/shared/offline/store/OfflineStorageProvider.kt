@@ -1,5 +1,6 @@
 package io.tripventory.shared.offline.store
 
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.SettingsCacheStorage
 
@@ -19,7 +20,7 @@ class MigratingStorage(
 
     override fun remove(key: String) {
         primary.remove(key)
-        runCatching { legacy.remove(key) }
+        bestEffort { legacy.remove(key) }
     }
 }
 
@@ -39,7 +40,7 @@ object OfflineStorageProvider {
 
     /** Fans a rejected write out to every cache listener. */
     internal fun reportDeferredFailure(storageKey: String, result: LocalWriteResult) {
-        failureListeners.toList().forEach { runCatching { it(storageKey, result) } }
+        failureListeners.toList().forEach { listener -> bestEffort { listener(storageKey, result) } }
     }
 
     private const val MAX_LISTENERS = 32

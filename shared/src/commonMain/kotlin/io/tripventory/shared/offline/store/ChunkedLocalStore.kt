@@ -1,5 +1,6 @@
 package io.tripventory.shared.offline.store
 
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineCacheStorage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -92,7 +93,7 @@ class ChunkedLocalStore(
 
     fun clear() {
         manifest()?.let { removeChunks(it) }
-        runCatching { storage.remove(manifestKey) }
+        bestEffort { storage.remove(manifestKey) }
     }
 
     private fun writeGeneration(text: String, label: String): LocalWriteResult {
@@ -116,7 +117,7 @@ class ChunkedLocalStore(
         } catch (error: Throwable) {
             // Browser storage errors can arrive as JavaScript exceptions on Wasm.
             if (error is CancellationException || error is Error) throw error
-            written.forEach { runCatching { storage.remove(it) } }
+            written.forEach { key -> bestEffort { storage.remove(key) } }
             // Only the exception type and message classify the failure; the stored content is never copied into it.
             if (error.isQuotaError()) LocalWriteResult.QuotaExceeded
             else LocalWriteResult.Failed(error::class.simpleName ?: "storage error")
@@ -131,7 +132,7 @@ class ChunkedLocalStore(
     private fun readOrNull(key: String): String? = runCatching { storage.getStringOrNull(key) }.getOrNull()
 
     private fun removeChunks(manifest: Manifest) {
-        for (i in 0 until manifest.chunks) runCatching { storage.remove(chunkKey(manifest.generation, i)) }
+        for (i in 0 until manifest.chunks) bestEffort { storage.remove(chunkKey(manifest.generation, i)) }
     }
 
     /** Splits on line boundaries so no chunk cuts a record (or a surrogate pair) in half. */

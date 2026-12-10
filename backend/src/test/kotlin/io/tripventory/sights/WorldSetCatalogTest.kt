@@ -92,7 +92,7 @@ class WorldSetCatalogTest {
     @Test
     fun `every referenced country exists in the ISO territory catalogue`() {
         val territories = jacksonObjectMapper().readTree(resource("catalogue/iso-territories.json")).get("territories")
-        val iso = (0 until territories.size()).map { territories.get(it).get("isoAlpha3").asText() }.toSet()
+        val iso = (0 until territories.size()).map { territories.get(it).get("isoAlpha3").asString() }.toSet()
         val used = catalogs.flatMap { it.entries }.flatMap { it.countryCodes }.toSet()
         assertEquals(emptySet<String>(), used - iso)
     }

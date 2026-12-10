@@ -240,8 +240,8 @@ class CountryCategoryRulesTest {
         val rules = root.get("rules")
         assertTrue(rules.isArray && rules.size() >= 21, "Expected all curated special territory attribution rules")
         rules.forEach { rule ->
-            assertTrue(rule.get("territoryKey").asText().isNotBlank())
-            assertTrue(rule.get("countryAlpha2").asText().length == 2)
+            assertTrue(rule.get("territoryKey").asString().isNotBlank())
+            assertTrue(rule.get("countryAlpha2").asString().length == 2)
         }
     }
 

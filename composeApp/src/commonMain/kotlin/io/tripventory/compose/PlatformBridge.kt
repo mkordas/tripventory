@@ -14,7 +14,7 @@ expect fun platformCopyText(text: String): Boolean
  * Android and iOS (so it can go to a calendar app, mail or Files). False when nothing could take it.
  */
 @androidx.compose.runtime.Composable
-expect fun rememberSaveTextFile(): (fileName: String, mimeType: String, content: String) -> Boolean
+expect fun rememberSaveTextFile(): (String, String, String) -> Boolean
 
 /** A text file chosen by the user through the platform's file picker. */
 data class PickedTextFile(val name: String, val content: String)

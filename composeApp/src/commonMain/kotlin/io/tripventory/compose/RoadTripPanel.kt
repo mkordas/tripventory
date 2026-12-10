@@ -67,6 +67,7 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.RoadTripTrackPointRequestDto
 import io.tripventory.shared.api.StartRoadTripRecordingRequestDto
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.offline.MutationState
 import io.tripventory.shared.offline.OfflineOutbox
@@ -177,7 +178,7 @@ fun RoadTripPanel(
             val sender = latestApi
             pendingDeletes.toList().forEach { id ->
                 deleteJobs.remove(id)?.cancel()
-                GlobalScope.launch { runCatching { sender.delete(id) } }
+                GlobalScope.launch { bestEffort { sender.delete(id) } }
             }
         }
     }
@@ -633,7 +634,7 @@ fun RoadTripPanel(
                     cityQuery = ""
                     cityOptions = emptyList()
                     autosavePastTrip()
-                    runCatching { cityFocus.requestFocus() }
+                    bestEffort { cityFocus.requestFocus() }
                 }
                 OutlinedTextField(
                     value = cityQuery,

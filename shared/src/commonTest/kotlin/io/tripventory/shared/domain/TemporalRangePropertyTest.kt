@@ -1,3 +1,5 @@
+@file:OptIn(io.kotest.common.ExperimentalKotest::class)
+
 package io.tripventory.shared.domain
 
 import io.kotest.core.spec.style.FunSpec

@@ -72,8 +72,8 @@ abstract class WebE2ESupport {
     @AfterEach
     fun closeBrowserContext() {
         val artifacts = artifactsDirectory().resolve(currentTestName)
-        runCatching { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
-        runCatching { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
+        bestEffortCapture { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
+        bestEffortCapture { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
         val capturedPageErrors = pageErrors.toList()
         val capturedConsoleErrors = consoleErrors.toList()
         val capturedFailedApiRequests = failedApiRequests.toList()
@@ -322,9 +322,9 @@ abstract class WebE2ESupport {
         try {
             block()
         } catch (failure: Throwable) {
-            runCatching { page.screenshot(Page.ScreenshotOptions().setFullPage(true).setPath(artifactsDirectory().resolve(currentTestName).resolve("failure.png"))) }
+            bestEffortCapture { page.screenshot(Page.ScreenshotOptions().setFullPage(true).setPath(artifactsDirectory().resolve(currentTestName).resolve("failure.png"))) }
             // Printed so the CI job log alone shows what was on screen when the test failed.
-            runCatching {
+            bestEffortCapture {
                 println("FAILURE-DIAG [$currentTestName] url=${page.url()}")
                 println("FAILURE-DIAG visible text: " + page.locator("body").innerText().replace('\n', '|').take(1500))
             }
@@ -382,5 +382,17 @@ abstract class WebE2ESupport {
             if (::browser.isInitialized) browser.close()
             if (::playwright.isInitialized) playwright.close()
         }
+    }
+}
+
+/**
+ * Teardown step that captures evidence (screenshots, traces, diagnostics). A failure here must never replace the real
+ * test failure, so it is dropped; the failure itself is the one JUnit reports.
+ */
+internal inline fun bestEffortCapture(block: () -> Unit) {
+    try {
+        block()
+    } catch (ignored: Throwable) {
+        // Intentionally empty: see the KDoc above.
     }
 }

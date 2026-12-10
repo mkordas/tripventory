@@ -153,14 +153,14 @@ class FlightApiIntegrationTest {
         assertEquals(200, first.statusCode(), first.body())
         val etag = first.headers().firstValue("ETag").orElseThrow()
         val json = mapper.readTree(first.body())
-        assertEquals("\"${json["version"].asText()}\"", etag)
+        assertEquals("\"${json["version"].asString()}\"", etag)
         val entries = (0 until json["airports"].size()).map { json["airports"][it] }
-        val codes = entries.map { it["iataCode"].asText() }
+        val codes = entries.map { it["iataCode"].asString() }
         assertTrue(codes.containsAll(listOf("KRK", "FRA", "CDG")), "seeded airports must be present: $codes")
         assertEquals(codes.sorted(), codes, "airports are ordered by IATA code")
-        val krk = entries.first { it["iataCode"].asText() == "KRK" }
-        assertEquals("Europe/Warsaw", krk["timeZoneId"].asText())
-        assertTrue(krk["geoEntityId"].asText().isNotBlank())
+        val krk = entries.first { it["iataCode"].asString() == "KRK" }
+        assertEquals("Europe/Warsaw", krk["timeZoneId"].asString())
+        assertTrue(krk["geoEntityId"].asString().isNotBlank())
 
         fun conditional(value: String) = client.send(
             HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/airports/snapshot"))
@@ -345,14 +345,14 @@ class FlightApiIntegrationTest {
         val created = post("/api/v1/flights/manual", manualFlightBody(requestId))
         assertEquals(201, created.statusCode(), created.body())
         val json = tools.jackson.databind.ObjectMapper().readTree(created.body())
-        assertEquals("COMPLETED", json["status"].asText())
-        assertEquals("LO3912", json["flight"]["flightNumber"].asText())
-        assertEquals("MANUAL_ENTRY", json["flight"]["dataQualityLabel"].asText())
-        assertEquals("KRK", json["flight"]["originIata"].asText())
+        assertEquals("COMPLETED", json["status"].asString())
+        assertEquals("LO3912", json["flight"]["flightNumber"].asString())
+        assertEquals("MANUAL_ENTRY", json["flight"]["dataQualityLabel"].asString())
+        assertEquals("KRK", json["flight"]["originIata"].asString())
 
         val replay = post("/api/v1/flights/manual", manualFlightBody(requestId))
         assertEquals(200, replay.statusCode(), replay.body())
-        assertEquals(json["id"].asText(), tools.jackson.databind.ObjectMapper().readTree(replay.body())["id"].asText())
+        assertEquals(json["id"].asString(), tools.jackson.databind.ObjectMapper().readTree(replay.body())["id"].asString())
         assertEquals(1, activityCount())
 
         val different = post("/api/v1/flights/manual", manualFlightBody(requestId, number = "LO3000"))
@@ -1021,9 +1021,9 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         val planned = get("/api/v1/flights/$flightId")
         assertEquals(200, planned.statusCode(), planned.body())
         val plannedJson = mapper.readTree(planned.body())
-        assertEquals("PLANNED", plannedJson["status"].asText())
+        assertEquals("PLANNED", plannedJson["status"].asString())
         assertEquals(0, plannedJson["rowVersion"].asLong())
-        assertTrue(plannedJson["flight"]["scheduledDeparture"].isObject || plannedJson["flight"]["scheduledDeparture"].isTextual)
+        assertTrue(plannedJson["flight"]["scheduledDeparture"].isObject || plannedJson["flight"]["scheduledDeparture"].isString())
         assertTrue(plannedJson.path("actualDeparture").isAbsent())
         assertTrue(plannedJson.path("provenance").path("actualDeparture").isAbsent())
         assertTrue(plannedJson.path("manualCorrectionAt").isAbsent())
@@ -1037,14 +1037,14 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals(200, corrected.statusCode(), corrected.body())
 
         val detail = mapper.readTree(get("/api/v1/flights/$flightId").body())
-        assertEquals("COMPLETED", detail["status"].asText())
+        assertEquals("COMPLETED", detail["status"].asString())
         assertEquals(1, detail["rowVersion"].asLong())
-        assertEquals("D-ABCD", detail["actualAircraftRegistration"].asText())
-        assertEquals("MANUAL_USER", detail["provenance"]["actualDeparture"].asText())
-        assertEquals("MANUAL_USER", detail["provenance"]["actualArrival"].asText())
-        assertEquals("MANUAL_USER", detail["provenance"]["aircraftRegistration"].asText())
+        assertEquals("D-ABCD", detail["actualAircraftRegistration"].asString())
+        assertEquals("MANUAL_USER", detail["provenance"]["actualDeparture"].asString())
+        assertEquals("MANUAL_USER", detail["provenance"]["actualArrival"].asString())
+        assertEquals("MANUAL_USER", detail["provenance"]["aircraftRegistration"].asString())
         assertTrue(detail.path("provenance").path("actualDestination").isAbsent())
-        assertTrue(detail["manualCorrectionAt"].isTextual)
+        assertTrue(detail["manualCorrectionAt"].isString())
 
         assertEquals(404, get("/api/v1/flights/99999999-9999-4999-8999-999999999999").statusCode())
         jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
@@ -1099,7 +1099,7 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals("Europe/Warsaw", zones["actual_departure_zone"])
         assertEquals("Europe/Paris", zones["actual_arrival_zone"], "the client-sent scheduled zone must not label a diverted arrival")
         val detail = tools.jackson.databind.ObjectMapper().readTree(get("/api/v1/flights/$flightId").body())
-        assertEquals("Europe/Paris", detail["actualArrival"]["timeZoneId"].asText())
+        assertEquals("Europe/Paris", detail["actualArrival"]["timeZoneId"].asString())
     }
 
     @Test
@@ -1190,12 +1190,12 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals(200, history.statusCode(), history.body())
         val historyJson = tools.jackson.databind.ObjectMapper().readTree(history.body())
         assertEquals(1, historyJson.size())
-        assertEquals("MANUAL_USER", historyJson[0]["source"].asText())
+        assertEquals("MANUAL_USER", historyJson[0]["source"].asString())
         assertTrue(historyJson[0]["changedFields"].isArray)
-        assertTrue((0 until historyJson[0]["changedFields"].size()).any { historyJson[0]["changedFields"][it].asText() == "status" })
+        assertTrue((0 until historyJson[0]["changedFields"].size()).any { historyJson[0]["changedFields"][it].asString() == "status" })
         assertTrue(historyJson[0]["previousValues"].isObject)
         assertTrue(historyJson[0]["newValues"].isObject)
-        assertEquals("COMPLETED", historyJson[0]["newValues"]["status"].asText())
+        assertEquals("COMPLETED", historyJson[0]["newValues"]["status"].asString())
 
         val terminalChange = postPatch("/api/v1/flights/$flightId", """{"expectedVersion":1,"status":"PLANNED"}""")
         assertEquals(409, terminalChange.statusCode())
@@ -1230,12 +1230,12 @@ AB123,KRK,FRA,2027-06-17T08:00:00,Europe/Warsaw,+02:00,2027-06-17T09:30:00,Europ
         assertEquals(200, emptyResp.statusCode(), emptyResp.body())
         val emptyJson = mapper.readTree(emptyResp.body())
         assertEquals(2027, emptyJson["referenceYear"].asInt())
-        assertEquals("Europe/Warsaw", emptyJson["timeZoneId"].asText())
+        assertEquals("Europe/Warsaw", emptyJson["timeZoneId"].asString())
         assertEquals(0, emptyJson["allTime"]["completedFlightCount"].asInt())
         assertEquals(0.0, emptyJson["allTime"]["flownDistanceKm"].asDouble(), 1e-6)
         assertFalse(emptyJson["allTime"]["partialFlownDistance"].asBoolean())
         assertFalse(emptyJson["methodology"]["actualFlownGpsDistance"].asBoolean())
-        assertEquals("AIRPORT_GREAT_CIRCLE_HAVERSINE_ESTIMATE", emptyJson["methodology"]["methodCode"].asText())
+        assertEquals("AIRPORT_GREAT_CIRCLE_HAVERSINE_ESTIMATE", emptyJson["methodology"]["methodCode"].asString())
 
         // 2. Select planned flight KRK -> FRA in 2027: counted in planned only, never flown
         searchDemoFlight()
@@ -1271,12 +1271,12 @@ TV2005,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
 """
         val preview = post("/api/v1/imports/flights/csv/preview", """{"csvText":${objectMapperEscape(csv)}}""")
         assertEquals(201, preview.statusCode(), preview.body())
-        val batchId = mapper.readTree(preview.body())["batchId"].asText()
+        val batchId = mapper.readTree(preview.body())["batchId"].asString()
         val commit = post("/api/v1/imports/flights/csv/$batchId/commit", "{}")
         assertEquals(200, commit.statusCode(), commit.body())
 
         val flights = mapper.readTree(get("/api/v1/flights").body())
-        fun idFor(number: String) = flights.first { it["flight"]["flightNumber"].asText() == number }["id"].asText()
+        fun idFor(number: String) = flights.first { it["flight"]["flightNumber"].asString() == number }["id"].asString()
 
         // Complete leg 2 (FRA -> CDG)
         assertEquals(
@@ -1419,7 +1419,7 @@ TV2005,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         assertEquals(200, emptyResp.statusCode(), emptyResp.body())
         val emptyJson = mapper.readTree(emptyResp.body())
         assertEquals(2027, emptyJson["referenceYear"].asInt())
-        assertEquals("UTC", emptyJson["timeZoneId"].asText())
+        assertEquals("UTC", emptyJson["timeZoneId"].asString())
         assertEquals(0, emptyJson["totalFlights"].asInt())
         assertEquals(0, emptyJson["completedFlights"].asInt())
         assertEquals(0, emptyJson["plannedFlights"].asInt())
@@ -1458,7 +1458,7 @@ TV2005,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         searchDemoFlight()
         val selected = selectDemoFlight()
         assertEquals(201, selected.statusCode(), selected.body())
-        val plannedFlightId = mapper.readTree(selected.body())["id"].asText()
+        val plannedFlightId = mapper.readTree(selected.body())["id"].asString()
 
         val plannedJson = mapper.readTree(get("/api/v1/dashboard/summary?timeZone=UTC&year=2027").body())
         assertEquals(1, plannedJson["totalFlights"].asInt())
@@ -1514,10 +1514,10 @@ TV3002,FRA,CDG,2027-08-12T14:00:00,Europe/Berlin,+02:00,2027-08-12T15:20:00,Euro
 TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Europe/Paris,+02:00
 """
         val preview = post("/api/v1/imports/flights/csv/preview", """{"csvText":${objectMapperEscape(csv)}}""")
-        val batchId = mapper.readTree(preview.body())["batchId"].asText()
+        val batchId = mapper.readTree(preview.body())["batchId"].asString()
         assertEquals(200, post("/api/v1/imports/flights/csv/$batchId/commit", "{}").statusCode())
         val allFlights = mapper.readTree(get("/api/v1/flights").body())
-        fun flightIdFor(num: String) = allFlights.first { it["flight"]["flightNumber"].asText() == num }["id"].asText()
+        fun flightIdFor(num: String) = allFlights.first { it["flight"]["flightNumber"].asString() == num }["id"].asString()
 
         // Divert TV3001 (KRK -> FRA) to CDG; cancel TV3003; leave TV3002 UNCONFIRMED
         assertEquals(
@@ -1575,7 +1575,7 @@ TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         // Verify UTC 2027: boundary flight (2026-12-31T23:30Z) is in allTime, NOT thisYear
         val utcJson = mapper.readTree(get("/api/v1/dashboard/summary?timeZone=UTC&year=2027").body())
         assertEquals(2027, utcJson["referenceYear"].asInt())
-        assertEquals("UTC", utcJson["timeZoneId"].asText())
+        assertEquals("UTC", utcJson["timeZoneId"].asString())
         assertEquals(5, utcJson["totalFlights"].asInt())
         assertEquals(3, utcJson["completedFlights"].asInt())
         assertEquals(0, utcJson["plannedFlights"].asInt())
@@ -1597,7 +1597,7 @@ TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
 
         // Verify Europe/Warsaw 2027: boundary flight (2027-01-01T00:30+01:00) IS included in airDistanceThisYearKm
         val warsawJson = mapper.readTree(get("/api/v1/dashboard/summary?timeZone=Europe/Warsaw&year=2027").body())
-        assertEquals("Europe/Warsaw", warsawJson["timeZoneId"].asText())
+        assertEquals("Europe/Warsaw", warsawJson["timeZoneId"].asString())
         assertEquals(krkFraKm + krkCdgKm + fraCdgKm, warsawJson["airDistanceThisYearKm"].asDouble(), 0.05)
         assertEquals(krkFraKm + krkCdgKm + fraCdgKm, warsawJson["airDistanceAllTimeKm"].asDouble(), 0.05)
 
@@ -1762,8 +1762,8 @@ TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         )
         assertEquals(201, created.statusCode(), created.body())
         val createdJson = mapper.readTree(created.body())
-        val tripId = createdJson["id"].asText()
-        assertEquals("Paris", createdJson["title"].asText())
+        val tripId = createdJson["id"].asString()
+        assertEquals("Paris", createdJson["title"].asString())
         assertTrue(createdJson.path("startsOn").isAbsent())
         assertTrue(createdJson.path("endsOn").isAbsent())
 
@@ -1773,13 +1773,13 @@ TV3003,KRK,CDG,2027-09-01T10:00:00,Europe/Warsaw,+02:00,2027-09-01T12:15:00,Euro
         )
         assertEquals(200, updated.statusCode(), updated.body())
         val updatedJson = mapper.readTree(updated.body())
-        assertEquals("Paris → Frankfurt", updatedJson["title"].asText())
-        assertEquals("2026-07-01", updatedJson["startsOn"].asText())
-        assertEquals("FERRY", updatedJson["travelMode"].asText())
+        assertEquals("Paris → Frankfurt", updatedJson["title"].asString())
+        assertEquals("2026-07-01", updatedJson["startsOn"].asString())
+        assertEquals("FERRY", updatedJson["travelMode"].asString())
 
         val gpsStart = post("/api/v1/road-trips/recordings", """{"title":"Live drive","travelMode":"CAR"}""")
         assertEquals(201, gpsStart.statusCode(), gpsStart.body())
-        val gpsId = mapper.readTree(gpsStart.body())["id"].asText()
+        val gpsId = mapper.readTree(gpsStart.body())["id"].asString()
         val hijack = put(
             "/api/v1/road-trips/$gpsId/historical",
             """{"cityStops":[{"geoEntityId":"$parisId"}],"travelMode":"CAR"}"""

@@ -97,7 +97,7 @@ class FlightCountryImpactService(
                 newFlightCounted = newLanding?.counted,
                 newFlightCountryName = newLanding?.countryName
             )
-        }!!
+        }
     }
 
     private fun rejected(threshold: Int, message: String?) = FlightCountryImpact(

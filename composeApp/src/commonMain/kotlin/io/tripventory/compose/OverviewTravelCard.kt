@@ -39,6 +39,7 @@ import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.compose.map.rememberCollectedLandmarkPins
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.timeline.LogbookApi
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -191,7 +192,7 @@ internal fun OverviewTravelCard(
         scope.launch {
             val request = if (year == null) CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "UNKNOWN")
             else CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "YEAR", startsOn = "$year-01-01", endsOn = "$year-12-31")
-            runCatching { api.createVisit(request) }
+            bestEffort { api.createVisit(request) }
             marking = false
             reload++
         }
@@ -284,7 +285,7 @@ internal fun OverviewTravelCard(
                 val allTime = allTimeById[selectedCountry.geoEntityId]
                 val period = year ?: through
                 val inOtherYear = period != null && !selectedCountry.visited && allTime?.visited == true
-                val country = if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime?.lastVisitedOn) else selectedCountry
+                val country = if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime.lastVisitedOn) else selectedCountry
                 CountryInfoCard(
                     country = country,
                     notVisitedInYear = if (inOtherYear) period else null,

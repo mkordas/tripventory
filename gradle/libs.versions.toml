@@ -7,9 +7,9 @@ gradle = "9.8.1"
 ktor = "3.6.2"
 kotlinx-serialization = "1.13.0"
 kover = "0.9.11"
-playwright = "1.65.0"
+playwright = "1.65.2"
 testcontainers = "2.0.5"
-kotest = "6.2.6"
+kotest = "6.2.7"
 junit = "6.1.3"
 multiplatform-settings = "1.3.0"
 
@@ -41,9 +41,16 @@ ktor-client-engine-defaults = { module = "io.ktor:ktor-client-engine-defaults", 
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version = "1.11.0" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version = "1.11.0" }
-kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version = "0.7.1" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version = "0.8.0" }
 
 # Compose
+# Compose Multiplatform artifacts. material3 stays at 1.9.0 (the version that ships with compose-multiplatform 1.13.0);
+# 1.13.0 removes/moves ExposedDropdownMenu and needs a UI migration before it can be bumped.
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version = "1.9.0" }
+compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 # material-icons-core is published only up to 1.7.3 and is not versioned with compose-multiplatform; recheck KMP compatibility before bumping Compose.
 compose-material-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version = "1.7.3" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version = "1.13.0" }

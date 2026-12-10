@@ -24,7 +24,11 @@ class LocalDemoDataTest {
         places.filter { it.iata != null }.forEach {
             assertTrue(Regex("[A-Z]{3}").matches(it.iata!!), it.iata)
             assertTrue(Regex("[A-Z]{4}").matches(it.icao!!), it.icao)
-            runCatching { ZoneId.of(it.timeZone!!) }.getOrElse { error -> throw AssertionError("${it.iata}: ${error.message}") }
+            try {
+                ZoneId.of(it.timeZone!!)
+            } catch (error: Exception) {
+                throw AssertionError("${it.iata}: ${error.message}")
+            }
         }
         assertEquals(places.mapNotNull { it.iata }.size, places.mapNotNull { it.iata }.toSet().size)
     }
