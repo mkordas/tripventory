@@ -2,8 +2,9 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -11,7 +12,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,47 +24,117 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.GpxPreviewDto
 import io.tripventory.shared.api.HistoricalCityStopRequestDto
 import io.tripventory.shared.api.HistoricalRoadTripRequestDto
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+/** User-confirmed cities (in route order, consecutive repeats collapsed) and distinct landmark IDs from a GPX preview. */
+internal data class GpxImportSelection(
+    val cityStopIds: List<String>,
+    val landmarkEntityIds: List<String>
+) {
+    val isEmpty: Boolean get() = cityStopIds.isEmpty() && landmarkEntityIds.isEmpty()
+}
+
+internal data class GpxImportSaveResult(
+    val createdTripId: String?,
+    val savedLandmarkCount: Int
+)
+
+internal fun buildGpxImportSelection(
+    chosenCities: List<String?>,
+    chosenLandmarks: Collection<String>
+): GpxImportSelection {
+    val collapsedCities = chosenCities.filterNotNull().fold(emptyList<String>()) { acc, id ->
+        if (acc.lastOrNull() == id) acc else acc + id
+    }
+    return GpxImportSelection(collapsedCities, chosenLandmarks.distinct())
+}
 
 /**
- * Paste a GPX file, see which known cities lie at its start, its end and its long stays, and tap the ones that were really
- * visited. Only tapped cities become stops (the GPS points on their own never imply a visit), and nothing is saved before the
- * final button.
+ * Persists only the user-confirmed picks: cities become a historical road trip (undated, because GPX timestamps carry no
+ * zone), and landmarks become user-confirmed attraction visit episodes (propagating to city/country at read time only).
  */
+internal suspend fun saveGpxImportSelection(
+    roadTripApi: RoadTripApi,
+    travelDataApi: TravelDataApi,
+    selection: GpxImportSelection
+): GpxImportSaveResult {
+    val tripId = if (selection.cityStopIds.isNotEmpty()) {
+        roadTripApi.createHistorical(
+            HistoricalRoadTripRequestDto(cityStops = selection.cityStopIds.map { HistoricalCityStopRequestDto(it) })
+        ).id
+    } else null
+    selection.landmarkEntityIds.forEach { landmarkId ->
+        travelDataApi.createVisit(CreateVisitRequestDto(geoEntityId = landmarkId, precision = "UNKNOWN"))
+    }
+    return GpxImportSaveResult(createdTripId = tripId, savedLandmarkCount = selection.landmarkEntityIds.size)
+}
+
+internal fun formatLandmarkDistance(distanceKm: Double, strings: UiStrings): String =
+    if (distanceKm < 1.0) "${(distanceKm * 1000.0).roundToInt()} m" else "${strings.decimal(distanceKm, 1)} km"
+
+/**
+ * Pick a GPX file from the device, see which known cities (within 25 km) and landmarks (within 1 km) lie at its start, its
+ * end and its long stays, and tap the ones that were really visited. Only tapped places are saved (the GPS points on their
+ * own never imply a visit), and landmark visits propagate to city/country at read time only.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun RoadTripGpxImportPanel(api: RoadTripApi, strings: UiStrings, onCreated: (tripId: String) -> Unit) {
+internal fun RoadTripGpxImportPanel(
+    api: RoadTripApi,
+    travelDataApi: TravelDataApi,
+    strings: UiStrings,
+    onCreated: (tripId: String) -> Unit,
+    onLandmarksSaved: () -> Unit = {}
+) {
     val scope = rememberCoroutineScope()
-    var text by remember { mutableStateOf("") }
+    var fileName by remember { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf<GpxPreviewDto?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var statusMessage by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     // One slot per suggestion: the confirmed city id, or null while the user has not confirmed any.
-    val chosen = remember { emptyList<String?>().toMutableStateList() }
+    val chosenCities = remember { emptyList<String?>().toMutableStateList() }
+    val chosenLandmarks = remember { emptyList<String>().toMutableStateList() }
+
+    val openFile = rememberOpenTextFile(acceptExtensions = listOf("gpx", "xml")) { picked ->
+        if (picked == null) return@rememberOpenTextFile
+        fileName = picked.name
+        errorMessage = null
+        statusMessage = null
+        busy = true
+        scope.launch {
+            runCatching { api.previewGpx(picked.content) }
+                .onSuccess { result ->
+                    preview = result
+                    chosenCities.clear()
+                    chosenCities.addAll(result.suggestions.map { null })
+                    chosenLandmarks.clear()
+                }
+                .onFailure {
+                    preview = null
+                    errorMessage = strings.text(UiTextWorld.ROAD_GPX_ERROR)
+                }
+            busy = false
+        }
+    }
 
     Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth().testTag("road-trip-gpx-import")) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(strings.text(UiTextWorld.ROAD_GPX_IMPORT_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(strings.text(UiTextWorld.ROAD_GPX_IMPORT_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(
-                value = text, onValueChange = { text = it; preview = null; message = null },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp, max = 160.dp).testTag("road-trip-gpx-input"), maxLines = 6
-            )
             Button(
-                enabled = text.isNotBlank() && !busy,
-                onClick = {
-                    busy = true; message = null
-                    scope.launch {
-                        runCatching { api.previewGpx(text) }
-                            .onSuccess { result -> preview = result; chosen.clear(); chosen.addAll(result.suggestions.map { null }) }
-                            .onFailure { preview = null; message = strings.text(UiTextWorld.ROAD_GPX_ERROR) }
-                        busy = false
-                    }
-                },
-                modifier = Modifier.testTag("road-trip-gpx-preview")
-            ) { Text(strings.text(UiTextWorld.ROAD_GPX_PREVIEW)) }
+                enabled = !busy,
+                onClick = openFile,
+                modifier = Modifier.testTag("road-trip-gpx-pick-file")
+            ) { Text(strings.text(UiTextWorld.ROAD_GPX_CHOOSE_FILE)) }
+            fileName?.let { name ->
+                Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("road-trip-gpx-file-name"))
+            }
 
             preview?.let { result ->
                 Text(strings.text(UiTextWorld.ROAD_GPX_POINTS, result.pointCount), style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("road-trip-gpx-points"))
@@ -77,39 +147,76 @@ internal fun RoadTripGpxImportPanel(api: RoadTripApi, strings: UiStrings, onCrea
                         else -> strings.text(UiTextWorld.ROAD_GPX_DWELL, suggestion.dwellMinutes ?: 0)
                     }
                     Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                    if (suggestion.candidateCities.isEmpty()) {
+                    if (suggestion.candidateCities.isEmpty() && suggestion.candidateLandmarks.isEmpty()) {
                         Text(strings.text(UiTextWorld.ROAD_GPX_NO_CITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    suggestion.candidateCities.forEach { city ->
-                        FilterChip(
-                            selected = chosen.getOrNull(index) == city.geoEntityId,
-                            onClick = { if (index < chosen.size) chosen[index] = if (chosen[index] == city.geoEntityId) null else city.geoEntityId },
-                            label = { Text("${city.name} · ${strings.decimal(city.distanceKm, 1)} km") },
-                            modifier = Modifier.testTag("road-trip-gpx-candidate-$index-${city.geoEntityId}")
-                        )
+                    if (suggestion.candidateCities.isNotEmpty()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            suggestion.candidateCities.forEach { city ->
+                                FilterChip(
+                                    selected = chosenCities.getOrNull(index) == city.geoEntityId,
+                                    onClick = {
+                                        if (index < chosenCities.size) {
+                                            chosenCities[index] = if (chosenCities[index] == city.geoEntityId) null else city.geoEntityId
+                                        }
+                                    },
+                                    label = { Text("${city.name} · ${strings.decimal(city.distanceKm, 1)} km") },
+                                    modifier = Modifier.testTag("road-trip-gpx-candidate-$index-${city.geoEntityId}")
+                                )
+                            }
+                        }
+                    }
+                    if (suggestion.candidateLandmarks.isNotEmpty()) {
+                        Text(strings.text(UiTextWorld.ROAD_GPX_LANDMARKS), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            suggestion.candidateLandmarks.forEach { landmark ->
+                                val selected = landmark.geoEntityId in chosenLandmarks
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = {
+                                        if (selected) chosenLandmarks.remove(landmark.geoEntityId)
+                                        else chosenLandmarks.add(landmark.geoEntityId)
+                                    },
+                                    label = { Text("${landmark.name} · ${formatLandmarkDistance(landmark.distanceKm, strings)}") },
+                                    modifier = Modifier.testTag("road-trip-gpx-landmark-$index-${landmark.geoEntityId}")
+                                )
+                            }
+                        }
                     }
                 }
                 Button(
                     enabled = !busy,
                     onClick = {
-                        // Consecutive repeats (start and end in the same city) collapse to a single stop, in route order.
-                        val stops = chosen.filterNotNull().fold(emptyList<String>()) { acc, id -> if (acc.lastOrNull() == id) acc else acc + id }
-                        if (stops.isEmpty()) { message = strings.text(UiTextWorld.ROAD_GPX_NEED_CITY); return@Button }
-                        busy = true; message = null
+                        val selection = buildGpxImportSelection(chosenCities, chosenLandmarks)
+                        if (selection.isEmpty) {
+                            errorMessage = strings.text(UiTextWorld.ROAD_GPX_NEED_CITY)
+                            return@Button
+                        }
+                        busy = true
+                        errorMessage = null
+                        statusMessage = null
                         scope.launch {
-                            runCatching {
-                                api.createHistorical(HistoricalRoadTripRequestDto(
-                                    // A GPX time is a UTC instant with no zone, so a calendar date would be a guess: the trip stays undated.
-                                    cityStops = stops.map { HistoricalCityStopRequestDto(it) }
-                                ))
-                            }.onSuccess { onCreated(it.id) }.onFailure { message = it.message ?: strings.text(UiTextWorld.ROAD_GPX_ERROR) }
+                            runCatching { saveGpxImportSelection(api, travelDataApi, selection) }
+                                .onSuccess { saved ->
+                                    if (saved.savedLandmarkCount > 0) onLandmarksSaved()
+                                    if (saved.createdTripId != null) {
+                                        onCreated(saved.createdTripId)
+                                    } else {
+                                        preview = null
+                                        chosenCities.clear()
+                                        chosenLandmarks.clear()
+                                        statusMessage = strings.text(UiTextWorld.ROAD_GPX_LANDMARKS_SAVED, saved.savedLandmarkCount)
+                                    }
+                                }
+                                .onFailure { errorMessage = it.message ?: strings.text(UiTextWorld.ROAD_GPX_ERROR) }
                             busy = false
                         }
                     },
                     modifier = Modifier.testTag("road-trip-gpx-create")
                 ) { Text(strings.text(UiTextWorld.ROAD_GPX_CREATE)) }
             }
-            message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("road-trip-gpx-message")) }
+            statusMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("road-trip-gpx-status")) }
+            errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("road-trip-gpx-message")) }
         }
     }
 }

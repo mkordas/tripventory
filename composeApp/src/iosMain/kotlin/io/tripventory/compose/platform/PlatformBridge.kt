@@ -1,23 +1,36 @@
 package io.tripventory.compose
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Foundation.NSFileManager
 import platform.Foundation.NSString
-import platform.Foundation.create
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
-import platform.Foundation.NSFileManager
+import platform.Foundation.create
 import platform.Foundation.dataUsingEncoding
+import platform.Foundation.stringWithContentsOfURL
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
+import platform.UIKit.UIDocumentPickerDelegateProtocol
+import platform.UIKit.UIDocumentPickerViewController
 import platform.UIKit.UIViewController
-import platform.UIKit.popoverPresentationController
 import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
-import kotlinx.cinterop.ExperimentalForeignApi
+import platform.UIKit.popoverPresentationController
+import platform.UniformTypeIdentifiers.UTType
+import platform.UniformTypeIdentifiers.UTTypeData
+import platform.UniformTypeIdentifiers.UTTypeXML
+import platform.darwin.NSObject
 
 // Native hosts keep the route in memory only (no address bar).
 private var memoryHash: String = ""
+
+// Retained while a UIDocumentPickerViewController is presented (UIKit holds its delegate weakly).
+private var activeDocumentPickerDelegate: NSObject? = null
 
 actual fun platformRouteHash(): String = memoryHash
 
@@ -27,6 +40,16 @@ actual fun platformSetRouteHash(hash: String) {
 
 // Native apps copy through the Compose clipboard (see FlightDetailPage), not through a browser call.
 actual fun platformCopyText(text: String): Boolean = false
+
+private fun topViewController(): UIViewController? {
+    val window = UIApplication.sharedApplication.connectedScenes
+        .filterIsInstance<UIWindowScene>()
+        .flatMap { it.windows.filterIsInstance<UIWindow>() }
+        .firstOrNull { it.isKeyWindow() }
+    var top: UIViewController? = window?.rootViewController
+    while (top?.presentedViewController != null) top = top.presentedViewController
+    return top
+}
 
 /** Writes a temporary file and opens the iOS share sheet (Calendar, Mail, Files). */
 @OptIn(ExperimentalForeignApi::class)
@@ -38,13 +61,7 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { fileN
         val data = NSString.create(string = content).dataUsingEncoding(NSUTF8StringEncoding)
         val written = NSFileManager.defaultManager.createFileAtPath(path, contents = data, attributes = null)
         if (!written) return@runCatching false
-        val window = UIApplication.sharedApplication.connectedScenes
-            .filterIsInstance<UIWindowScene>()
-            .flatMap { it.windows.filterIsInstance<UIWindow>() }
-            .firstOrNull { it.isKeyWindow() }
-        var top: UIViewController? = window?.rootViewController
-        while (top?.presentedViewController != null) top = top.presentedViewController
-        val presenter = top ?: return@runCatching false
+        val presenter = topViewController() ?: return@runCatching false
         val sheet = UIActivityViewController(activityItems = listOf(NSURL.fileURLWithPath(path)), applicationActivities = null)
         // iPad needs an anchor for the popover.
         sheet.popoverPresentationController?.apply {
@@ -55,4 +72,55 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { fileN
         presenter.presentViewController(sheet, animated = true, completion = null)
         true
     }.getOrDefault(false)
+}
+
+/** Opens the iOS document picker (Files / iCloud Drive) and reads the chosen file as UTF-8 text. */
+@OptIn(ExperimentalForeignApi::class)
+@Composable
+actual fun rememberOpenTextFile(
+    acceptExtensions: List<String>,
+    onPicked: (PickedTextFile?) -> Unit
+): () -> Unit {
+    val currentOnPicked by rememberUpdatedState(onPicked)
+    return remember(acceptExtensions) {
+        {
+            val presenter = topViewController()
+            if (presenter == null) {
+                currentOnPicked(null)
+            } else {
+                val types = acceptExtensions.mapNotNull { UTType.typeWithFilenameExtension(it.trimStart('.')) }
+                    .ifEmpty { listOf(UTTypeXML, UTTypeData) }
+                val picker = UIDocumentPickerViewController(forOpeningContentTypes = types, asCopy = true)
+                picker.allowsMultipleSelection = false
+                val delegate = object : NSObject(), UIDocumentPickerDelegateProtocol {
+                    override fun documentPicker(
+                        controller: UIDocumentPickerViewController,
+                        didPickDocumentsAtURLs: List<*>
+                    ) {
+                        activeDocumentPickerDelegate = null
+                        val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL
+                        val picked = url?.let { fileUrl ->
+                            val accessed = fileUrl.startAccessingSecurityScopedResource()
+                            try {
+                                val content = NSString.stringWithContentsOfURL(fileUrl, NSUTF8StringEncoding, null)
+                                    ?: return@let null
+                                PickedTextFile(fileUrl.lastPathComponent ?: "track.gpx", content)
+                            } finally {
+                                if (accessed) fileUrl.stopAccessingSecurityScopedResource()
+                            }
+                        }
+                        currentOnPicked(picked)
+                    }
+
+                    override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
+                        activeDocumentPickerDelegate = null
+                        currentOnPicked(null)
+                    }
+                }
+                activeDocumentPickerDelegate = delegate
+                picker.delegate = delegate
+                presenter.presentViewController(picker, animated = true, completion = null)
+            }
+        }
+    }
 }

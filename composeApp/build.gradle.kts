@@ -61,6 +61,7 @@ kotlin {
         }
         if (!webOnly) {
             named("androidMain").dependencies {
+                implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core)
                 implementation(libs.androidx.credentials)
                 implementation(libs.androidx.credentials.play.services.auth)

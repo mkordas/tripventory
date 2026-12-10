@@ -15,3 +15,16 @@ expect fun platformCopyText(text: String): Boolean
  */
 @androidx.compose.runtime.Composable
 expect fun rememberSaveTextFile(): (fileName: String, mimeType: String, content: String) -> Boolean
+
+/** A text file chosen by the user through the platform's file picker. */
+data class PickedTextFile(val name: String, val content: String)
+
+/**
+ * Returns the action that opens the platform file picker (HTML file input on the web, Storage Access Framework on Android,
+ * UIDocumentPicker on iOS) and passes the chosen UTF-8 text file to [onPicked], or null on cancel/error.
+ */
+@androidx.compose.runtime.Composable
+expect fun rememberOpenTextFile(
+    acceptExtensions: List<String>,
+    onPicked: (PickedTextFile?) -> Unit
+): () -> Unit

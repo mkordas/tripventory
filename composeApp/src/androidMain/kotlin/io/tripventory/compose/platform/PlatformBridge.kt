@@ -1,8 +1,13 @@
 package io.tripventory.compose
 
 import android.content.Intent
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import java.io.File
@@ -39,5 +44,45 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean {
                 true
             }.getOrDefault(false)
         }
+    }
+}
+
+private const val MAX_OPEN_TEXT_CHARS = 5_000_000
+
+/** Opens Android's Storage Access Framework document picker and reads the chosen file as UTF-8 text. */
+@Composable
+actual fun rememberOpenTextFile(
+    acceptExtensions: List<String>,
+    onPicked: (PickedTextFile?) -> Unit
+): () -> Unit {
+    val context = LocalContext.current
+    val currentOnPicked by rememberUpdatedState(onPicked)
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) {
+            currentOnPicked(null)
+            return@rememberLauncherForActivityResult
+        }
+        val picked = runCatching {
+            val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            } ?: uri.lastPathSegment ?: "track.gpx"
+            val content = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
+                val buffer = CharArray(MAX_OPEN_TEXT_CHARS + 1)
+                var total = 0
+                while (total < buffer.size) {
+                    val read = reader.read(buffer, total, buffer.size - total)
+                    if (read < 0) break
+                    total += read
+                }
+                String(buffer, 0, total)
+            } ?: return@runCatching null
+            PickedTextFile(name, content)
+        }.getOrNull()
+        currentOnPicked(picked)
+    }
+    val mimeTypes = if (acceptExtensions.isEmpty()) arrayOf("*/*")
+    else arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream", "*/*")
+    return remember(launcher, acceptExtensions) {
+        { launcher.launch(mimeTypes) }
     }
 }
