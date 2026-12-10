@@ -2316,6 +2316,11 @@ REVIEWED_TITLE_OVERRIDES.setdefault("pt", {}).update({"630":"K’gari","1145":"P
 REVIEWED_TITLE_OVERRIDES.setdefault("de", {}).update({"1145":"Felszeichnungen der archäologischen Landschaft von Tanbaly"})
 
 
+# UNESCO decisions 46 COM 8B.1 and 47 COM 8B.3.
+REVIEWED_TITLE_OVERRIDES.setdefault("de", {}).update({"914":"iSimangaliso-Feuchtgebiet – Maputo-Nationalpark","1528":"Talayotisches Menorca"})
+REVIEWED_TITLE_OVERRIDES.setdefault("pt", {}).update({"914":"Parque de áreas úmidas de iSimangaliso – parque nacional de Maputo"})
+
+
 def normalize_locale_capitalization(locale, value, site_id):
     """Apply generic case corrections, then authoritative reviewed record titles."""
     for old, new in LOCALE_CASE_REPLACEMENTS.get(locale, ()):
