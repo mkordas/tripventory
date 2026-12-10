@@ -330,7 +330,19 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Verify:** `scripts/check.sh backend '*Unesco*'` (PostGIS integration)
 
 
-### TV-294 - Answer open-jaw Discovery prompts in place (overland leg)
+### TV-294 - UNESCO World Heritage set in Sets and Explore (visible, checkable)
+**PLANNED** · Advanced · M · Depends: TV-293, TV-234
+- **Touch:** `backend/.../sights/` (`WORLD_UNESCO` system set built from imported `place_detail.unesco_ref` entities), `composeApp/.../explore/WorldSetCard.kt`, `UiText*.kt` + 7 locale files.
+- **Spec:** TV-293 loads the 1,273 UNESCO properties as canonical attractions but no screen lists them as a set yet. Add a UNESCO World Heritage set (collected / total, transboundary country label, serial-site component count) to Sets and Explore with one-tap check-in, and city links only via official boundaries (`OD-01`). Also reconcile curated World Set sights that are UNESCO sites (Colosseum, Machu Picchu, ...) through an explicit reviewed slug-to-UNESCO-id mapping (never name/distance auto-merge), and retire entities for properties dropped from a later snapshot.
+- **Verify:** `scripts/check.sh backend '*Unesco*' && scripts/check.sh composeApp`
+
+### TV-256 - Deterministic Discovery Inbox extending FlightQualityInbox (Epistemic Tier C)
+**IMPLEMENTED** · Advanced · M · Depends: TV-232, TV-252
+- **Touch:** Flyway `V256__discovery_inbox_dismissals.sql`, `shared/.../domain/intelligence/DiscoveryPromptDetector.kt`, `FlightQualityInboxService.kt`, `FlightQualityInboxCard.kt`.
+- **Spec:** Extend shipped `FlightQualityInbox` (`TV-040`, `V35..V36`) with dismissible Tier C prompts: `6h–12h` borderline & same-day `DATE_ONLY` layovers, open-jaw airport overland gaps, and `Rare..Mythic`/UNESCO wonders within `80 km` of multi-day destination stays.
+- **Verify:** `scripts/check.sh shared '*DiscoveryPrompt*' && scripts/check.sh composeApp`
+
+### TV-289 - Answer open-jaw Discovery prompts in place (overland leg)
 **PLANNED** · Standard · S · Depends: TV-256
 - **Touch:** `composeApp/.../DiscoveryPromptsSection.kt`, `DiscoveryPromptLogic.kt`, the optional road-trip stop entry flow.
 - **Spec:** TV-256 shows `OPEN_JAW_GAP` prompts that can only be opened or dismissed (sight prompts already register a visit in place). Add the user-initiated answer "Add the overland leg", which opens the optional road-trip stop entry prefilled with both airports. Nothing is written until the user taps; dismissal stays as is.
