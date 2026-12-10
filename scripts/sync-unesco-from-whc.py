@@ -2078,6 +2078,8 @@ def normalize_locale_capitalization(locale, value, site_id):
         "de": {"899":"Beemster-Polder","936":"Cueva de las Manos (Höhle der Hände), Río Pinturas","1571":"Prosecco-Hügel von Conegliano und Valdobbiadene"},
         "pt": {"773":"Pirenéus – Monte Perdido","782":"Lonja da Seda de Valência","899":"Pôlder de Beemster","936":"Caverna das Mãos, Río Pinturas","1414":"Tian Shan de Xinjiang","1441":"Fábrica Van Nelle","1509":"Shennongjia em Hubei","1571":"Colinas do Prosecco de Conegliano e Valdobbiadene"},
     })
+    for language, corrections in {"pl":{"544":"Pogost w Kiży","815":"Hospicjum Cabañas w Guadalajarze","1077":"Tacht-e Solejman","1113":"Tulou w Fujianie","1199":"Kunia Urgencz","1351":"Królewska droga w głąb lądu (Camino Real de Tierra Adentro)","1519":"Afrodyzja"},"pt":{"119":"Tombuctu","832":"Vila romana del Casale","1025":"Villa d’Este, Tivoli","1351":"Caminho Real de Tierra Adentro"},"de":{"815":"Hospicio Cabañas in Guadalajara","986":"Universitätsstadt Caracas","1113":"Tulou in Fujian"},"es":{"1413":"Parque de montaña Wilhelmshöhe"},"fr":{"936":"Grotte des Mains, Río Pinturas"}}.items():
+        reviewed_title_overrides.setdefault(language, {}).update(corrections)
     value = reviewed_title_overrides.get(locale, {}).get(site_id, value)
     for old, new in replacements.get(locale, ()):
         value = value.replace(old, new)
