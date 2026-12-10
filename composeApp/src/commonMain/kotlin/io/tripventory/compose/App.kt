@@ -664,6 +664,23 @@ fun App(
                                     countryPrefsVersion++
                                 }
                             )
+                            HorizontalDivider()
+                            io.tripventory.compose.settings.AccountDataSection(
+                                api = activeTravelDataApi,
+                                onAccountErased = {
+                                    readCache.clearAll()
+                                    for (mutation in offlineOutbox.pending()) {
+                                        offlineOutbox.remove(mutation.clientMutationId)
+                                    }
+                                    showOptionsDialog = false
+                                    if (googleAuthProvider != null) {
+                                        googleAuthProvider.signOut()
+                                        googleAccount = null
+                                    } else {
+                                        controller.start()
+                                    }
+                                }
+                            )
                         }
                     },
                     confirmButton = {

@@ -1,0 +1,30 @@
+package io.tripventory.compose
+
+/** Keys for the Account data export, validation, and GDPR erasure section (TV-272). */
+object UiTextAccount {
+    const val DATA_TITLE = "account.data_title"
+    const val DATA_INTRO = "account.data_intro"
+    const val EXPORT_JSON = "account.export_json"
+    const val EXPORTING = "account.exporting"
+    const val EXPORT_READY = "account.export_ready"
+    const val EXPORT_SAVED = "account.export_saved"
+    const val EXPORT_FAILED = "account.export_failed"
+    const val VALIDATE_TOGGLE = "account.validate_toggle"
+    const val VALIDATE_HINT = "account.validate_hint"
+    const val VALIDATE_ACTION = "account.validate_action"
+    const val VALIDATING = "account.validating"
+    const val VALIDATE_OK = "account.validate_ok"
+    const val VALIDATE_ERRORS = "account.validate_errors"
+    const val VALIDATE_WARNINGS = "account.validate_warnings"
+    const val VALIDATE_FAILED = "account.validate_failed"
+    const val DELETE_TITLE = "account.delete_title"
+    const val DELETE_INTRO = "account.delete_intro"
+    const val DELETE_ACTION = "account.delete_action"
+    const val DELETE_CONFIRM_TITLE = "account.delete_confirm_title"
+    const val DELETE_CONFIRM_BODY = "account.delete_confirm_body"
+    const val DELETE_CONFIRM_LABEL = "account.delete_confirm_label"
+    const val DELETE_CONFIRM_BUTTON = "account.delete_confirm_button"
+    const val DELETING = "account.deleting"
+    const val DELETE_DONE = "account.delete_done"
+    const val DELETE_FAILED = "account.delete_failed"
+}

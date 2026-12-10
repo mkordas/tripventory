@@ -18,7 +18,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.ApiProblemDto
+import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.CollectionDto
 import io.tripventory.shared.api.CountryFlightReasonsDto
 import io.tripventory.shared.api.CountryReasonsDto
@@ -79,6 +81,9 @@ interface TravelDataApi {
     suspend fun listCollectionMembers(collectionId: String): List<CollectionMemberDto>
     suspend fun addCollectionMember(collectionId: String, geoEntityId: String)
     suspend fun removeCollectionMember(collectionId: String, geoEntityId: String)
+    suspend fun exportPersonalArchiveJson(): String = throw UnsupportedOperationException("Archive export not configured")
+    suspend fun validatePersonalArchiveJson(rawJson: String): ArchiveValidationResultDto = throw UnsupportedOperationException("Archive validation not configured")
+    suspend fun deleteAccount(): AccountErasureResponseDto = throw UnsupportedOperationException("Account erasure not configured")
 }
 
 class KtorTravelDataApi(
@@ -230,6 +235,25 @@ class KtorTravelDataApi(
     override suspend fun removeCollectionMember(collectionId: String, geoEntityId: String) = call { token ->
         http.delete("$baseUrl/api/v1/collections/$collectionId/members/$geoEntityId") { auth(token) }
         Unit
+    }
+
+    override suspend fun exportPersonalArchiveJson(): String = call { token ->
+        http.get("$baseUrl/api/v1/account/export") {
+            auth(token)
+            parameter("format", "json")
+        }.bodyAsText()
+    }
+
+    override suspend fun validatePersonalArchiveJson(rawJson: String): ArchiveValidationResultDto = call { token ->
+        http.post("$baseUrl/api/v1/account/archive/validate") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(rawJson)
+        }.body()
+    }
+
+    override suspend fun deleteAccount(): AccountErasureResponseDto = call { token ->
+        http.delete("$baseUrl/api/v1/account") { auth(token) }.body()
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?) {
