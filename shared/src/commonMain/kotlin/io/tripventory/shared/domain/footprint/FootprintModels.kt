@@ -46,6 +46,9 @@ data class TripStopFact(val id: String, val entityId: String, val selectedTerrit
 /** A direct (check-in/manual) visit. */
 data class DirectVisitFact(val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null, val occurredOn: LocalDate? = null)
 
+/** An explicit achievement confirmation that contributes a visit to its parent attraction. */
+data class AchievementVisitFact(val id: String, val parentAttractionId: String, val occurredOn: LocalDate? = null)
+
 enum class LandingClass { STAY, TRANSIT }
 
 enum class AirportState { FLOWN_GATEWAY, FLOWN_TRANSIT, GROUND_VISITED }
@@ -66,7 +69,7 @@ data class AirportFootprint(
         }
 }
 
-enum class BecauseKind { STAY_LANDING, TRIP_STOP, DIRECT_VISIT, PROPAGATED }
+enum class BecauseKind { STAY_LANDING, TRIP_STOP, DIRECT_VISIT, PROPAGATED, ATTRACTION_ACHIEVEMENT }
 
 /** Tier-B provenance: which fact caused a derived visit and the entity path it travelled. */
 /** [occurredOn] is the fact's local date; null when the fact is undated (never fabricated). */
@@ -82,6 +85,6 @@ data class FootprintResult(
     /** Visited units that count as countries after replacements. */
     val countedCountries: Set<String>,
     val unresolved: List<UnresolvedFact>,
-    /** Directly visited `ATTRACTION`/`TRANSPORT_HUB` entities (Tier A facts) with their provenance. */
+    /** Visited `ATTRACTION`/`TRANSPORT_HUB` entities with direct or achievement-derived provenance. */
     val places: Map<String, List<Because>> = emptyMap(),
 )

@@ -3,7 +3,7 @@
 `AGENTS.md` is already in your prompt—do **not** re-read full docs unless a ticket is ambiguous (`docs/architecture/OWNER_DECISIONS.md`, `docs/architecture/ROADMAP_ARCHITECTURE.md`, `docs/product/PRODUCT_VISION.md`, `docs/architecture/PRODUCT_PRINCIPLES.md`). CI runs `scripts/check-digest.sh`.
 
 ## 1. Fast dispatch & verification commands
-- Pick next ticket for your model (1 call): `scripts/backlog-item.sh --next sonnet` or `scripts/backlog-item.sh --next haiku`
+- Run the [shared next workflow](../../.agents/skills/next/SKILL.md) with `standard` (default) or `advanced`. To inspect a ready ticket without claiming it, run `scripts/backlog-item.sh --next <standard|advanced>`.
 - Inspect parallel disjoint-lane wave / open items: `scripts/backlog-item.sh --wave` · `scripts/backlog-item.sh --ready` · `scripts/backlog-item.sh TV-2xx`
 - Focused test: `scripts/check.sh <shared|composeApp|backend> ['*Filter*']`
 - Pre-push gate: `scripts/check-changed.sh` (+ `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` if UI changed)

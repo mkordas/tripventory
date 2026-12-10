@@ -19,16 +19,14 @@ class CuratedSightCatalogSyncService(
 
     @Transactional
     fun syncCatalog() {
-        val catalog = loader.catalog
-        repository.syncCatalog(
-            collectionId = catalog.collectionId,
-            collectionCode = catalog.collectionCode,
-            entries = catalog.entries
-        )
+        val catalogs = loader.catalogs
+        catalogs.forEach(repository::syncCatalog)
+        val allEntries = catalogs.flatMap { it.entries }.distinctBy { it.slug }
+        repository.reconcileCountryRelationships(allEntries)
     }
 
     @Transactional
     fun reconcileCountryRelationships() {
-        repository.reconcileCountryRelationships(loader.catalog.entries)
+        repository.reconcileCountryRelationships(loader.catalogs.flatMap { it.entries }.distinctBy { it.slug })
     }
 }

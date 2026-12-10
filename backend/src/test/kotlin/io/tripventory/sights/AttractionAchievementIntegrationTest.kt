@@ -1,0 +1,152 @@
+package io.tripventory.sights
+
+import io.tripventory.archive.application.PersonalArchiveService
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.footprint.application.UserFootprintService
+import io.tripventory.shared.domain.footprint.BecauseKind
+import io.tripventory.sights.application.AttractionAchievementService
+import io.tripventory.sights.application.CuratedSightCatalogLoader
+import io.tripventory.sights.domain.AchievementObservation
+import io.tripventory.sights.domain.AttractionAchievementKey
+import io.tripventory.testing.SharedPostgisContainer
+import io.tripventory.visits.application.CreateVisitCommand
+import io.tripventory.visits.application.VisitEpisodeService
+import io.tripventory.visits.domain.VisitDatePrecision
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import tools.jackson.databind.ObjectMapper
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.util.UUID
+
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+class AttractionAchievementIntegrationTest {
+    @LocalServerPort private var port: Int = 0
+
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var mapper: ObjectMapper
+    @Autowired private lateinit var catalogue: CuratedSightCatalogLoader
+    @Autowired private lateinit var archive: PersonalArchiveService
+    @Autowired private lateinit var achievements: AttractionAchievementService
+    @Autowired private lateinit var footprint: UserFootprintService
+    @Autowired private lateinit var visits: VisitEpisodeService
+    @Value("\${tripventory.local.user-id}") private lateinit var userId: UUID
+
+    private val client = HttpClient.newHttpClient()
+
+    @Test
+    fun `manual confirmations share one parent credit and preserve independent visits on revocation`() {
+        val parent = catalogue.catalog("WORLD_ICONS_250").entries.single { it.slug == "matterhorn" }.geoEntityId
+        val path = "/api/v1/sights/$parent/achievements"
+        val summit = "$path/summit/confirmation"
+        val approach = "$path/approach/confirmation"
+        val draft = "$path/draft/confirmation"
+        insertDefinition(parent, "summit")
+        insertDefinition(parent, "approach")
+        insertDefinition(parent, "draft", missingLocale = "pt")
+
+        val listed = mapper.readTree(request("GET", path).body())
+        assertEquals(2, listed.size())
+        assertEquals("pl summit", listed.get(1).path("title").asText())
+        assertEquals(404, request("PUT", draft, "{}").statusCode())
+        assertEquals(400, request("PUT", summit, """{"observedTerritoryId":"$parent"}""").statusCode())
+
+        val independent = visits.create(userId, CreateVisitCommand(parent, VisitDatePrecision.UNKNOWN))
+        assertTrue(achievements.list(userId, parent, "en").all { it.confirmation == null })
+        visits.softDelete(userId, independent.id)
+
+        val territory = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = 'CHE'", UUID::class.java,
+        )!!
+        val observation = """{"observedOn":"2019-08-03","observedTerritoryId":"$territory","observedElevationMeters":4300}"""
+        assertEquals(204, request("PUT", summit, observation).statusCode())
+        val firstConfirmation = achievements.list(userId, parent, "en").last().confirmation!!
+        assertEquals(4300, firstConfirmation.observation.observedElevationMeters)
+        assertEquals(territory, firstConfirmation.observation.observedTerritoryId)
+        assertEquals("2019-08-03", firstConfirmation.observation.observedOn.toString())
+        assertEquals(204, request("PUT", summit, observation).statusCode())
+        assertEquals(firstConfirmation, achievements.list(userId, parent, "en").last().confirmation)
+        assertEquals(204, request("PUT", approach, "{}").statusCode())
+        assertNull(achievements.list(userId, parent, "en").first().confirmation!!.observation.observedElevationMeters)
+        assertTrue(achievements.list(UUID.randomUUID(), parent, "en").all { it.confirmation == null })
+        assertTrue(visits.list(userId).isEmpty())
+
+        val projection = footprint.footprint(userId)
+        val reasons = projection.places.getValue(parent.toString())
+        assertEquals(2, reasons.size)
+        assertTrue(reasons.all { it.kind == BecauseKind.ATTRACTION_ACHIEVEMENT })
+        assertTrue(projection.territorialUnits.isEmpty())
+        val legacyProgress = mapper.readTree(request("GET", "/api/v1/sights/top-1000/progress").body())
+        assertEquals(1, legacyProgress.path("visitedGeoEntityIds").size())
+        assertEquals(parent.toString(), legacyProgress.path("visitedGeoEntityIds").get(0).asText())
+
+        assertEquals(204, request("DELETE", summit).statusCode())
+        assertEquals(1, footprint.footprint(userId).places.getValue(parent.toString()).size)
+        assertEquals(204, request("DELETE", approach).statusCode())
+        assertFalse(parent.toString() in footprint.footprint(userId).places)
+
+        visits.create(userId, CreateVisitCommand(parent, VisitDatePrecision.UNKNOWN))
+        assertEquals(204, request("PUT", summit, "{}").statusCode())
+        assertEquals(firstConfirmation.id, achievements.list(userId, parent, "en").last().confirmation?.id)
+        assertEquals(204, request("DELETE", summit).statusCode())
+        assertEquals(204, request("DELETE", summit).statusCode())
+        assertEquals(BecauseKind.DIRECT_VISIT, footprint.footprint(userId).places.getValue(parent.toString()).single().kind)
+
+        val archiveJson = mapper.readTree(archive.exportArchiveJson(userId))
+        assertEquals(2, archiveJson.path("account").path("counts").path("attractionAchievements").asInt())
+        assertTrue(archiveJson.path("attractionAchievements").get(0).hasNonNull("revokedAt"))
+
+        val otherUser = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", otherUser)
+        achievements.confirm(otherUser, AttractionAchievementKey(parent, "summit"), AchievementObservation())
+        assertEquals(1, archive.eraseAccount(otherUser).deletedCounts["attraction_achievement_confirmation"])
+        assertTrue(achievements.list(otherUser, parent, "en").all { it.confirmation == null })
+        assertEquals(2, archive.exportArchive(userId).attractionAchievements.size)
+    }
+
+    private fun insertDefinition(parent: UUID, slug: String, missingLocale: String? = null) {
+        jdbc.update("INSERT INTO attraction_achievement (parent_geo_entity_id, slug, published) VALUES (?, ?, true)", parent, slug)
+        for (locale in listOf("en", "pl", "de", "es", "fr", "it", "pt").filterNot { it == missingLocale }) {
+            jdbc.update(
+                """INSERT INTO attraction_achievement_text (parent_geo_entity_id, slug, language_tag, title, criterion)
+                    VALUES (?, ?, ?, ?, ?)""",
+                parent, slug, locale, "$locale $slug", "$locale criterion"
+            )
+        }
+    }
+
+    private fun request(method: String, path: String, body: String? = null): HttpResponse<String> {
+        val request = HttpRequest.newBuilder(URI.create("http://localhost:$port$path"))
+            .header("Accept-Language", "pl-PL")
+            .header("Content-Type", "application/json")
+            .method(method, body?.let(HttpRequest.BodyPublishers::ofString) ?: HttpRequest.BodyPublishers.noBody())
+            .build()
+        return client.send(request, HttpResponse.BodyHandlers.ofString())
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_achievement_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}

@@ -15,6 +15,7 @@ object FootprintPolicy {
         visits: List<DirectVisitFact>,
         nodes: Map<String, GeoNode>,
         transitThresholdMinutes: Int = DEFAULT_TRANSIT_THRESHOLD_MINUTES,
+        achievements: List<AchievementVisitFact> = emptyList(),
     ): FootprintResult {
         val active = flights.filter { !it.cancelled }
         // Onward-flight candidates per departure airport, pre-sorted by the tie-break order, so each landing is O(log n).
@@ -87,6 +88,12 @@ object FootprintPolicy {
 
         stops.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.TRIP_STOP, it.occurredOn) }
         visits.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.DIRECT_VISIT, it.occurredOn) }
+
+        // A confirmation supplies parent credit. Observation geography is independent of the parent's geography.
+        achievements.forEach { fact ->
+            places.getOrPut(fact.parentAttractionId) { mutableListOf() } +=
+                Because(BecauseKind.ATTRACTION_ACHIEVEMENT, fact.id, listOf(fact.parentAttractionId), fact.occurredOn)
+        }
 
         // Only qualifying stay landings derive a country; the airport's own unit edge is used, never a city.
         active.filter { landings.getValue(it.id) == LandingClass.STAY }.forEach { f ->

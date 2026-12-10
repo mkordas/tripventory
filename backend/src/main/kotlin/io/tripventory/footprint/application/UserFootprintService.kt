@@ -1,5 +1,6 @@
 package io.tripventory.footprint.application
 
+import io.tripventory.shared.domain.footprint.AchievementVisitFact
 import io.tripventory.shared.domain.footprint.BecauseKind
 import io.tripventory.shared.domain.footprint.DirectVisitFact
 import io.tripventory.shared.domain.footprint.FlightSegmentFact
@@ -17,6 +18,7 @@ data class UserFootprintFacts(
     val stops: List<TripStopFact>,
     val visits: List<DirectVisitFact>,
     val transitThresholdMinutes: Int,
+    val achievements: List<AchievementVisitFact> = emptyList(),
 )
 
 interface UserFootprintRepository {
@@ -46,7 +48,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         }
         val nodes = if (touched.isEmpty()) emptyMap() else repository.loadNodes(userId, touched)
         return FootprintPolicy.evaluate(
-            facts.flights, facts.stops, facts.visits, nodes, facts.transitThresholdMinutes
+            facts.flights, facts.stops, facts.visits, nodes, facts.transitThresholdMinutes, facts.achievements
         )
     }
 

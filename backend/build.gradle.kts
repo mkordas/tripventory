@@ -64,4 +64,6 @@ tasks.register("writeLocalDemoClasspath") {
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     systemProperty("junit.jupiter.execution.parallel.enabled", "false")
+    // Each cached integration context retains a pool against the same PostGIS container.
+    systemProperty("spring.test.context.cache.maxSize", "8")
 }

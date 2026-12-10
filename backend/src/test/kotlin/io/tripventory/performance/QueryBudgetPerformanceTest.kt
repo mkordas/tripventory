@@ -39,13 +39,14 @@ class QueryBudgetPerformanceTest {
 
     private val userId = UUID.fromString("77777777-7777-4777-8777-777777777777")
     private lateinit var seededCity: UUID
+    private val otherUserId = UUID.fromString("77777777-7777-4777-8777-777777777778")
 
     @BeforeAll
     fun seed() {
-        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
-        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
+        jdbc.update("INSERT INTO app_user(id) VALUES (?), (?) ON CONFLICT (id) DO NOTHING", userId, otherUserId)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id IN (?, ?)", userId, otherUserId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
-        jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM activity WHERE user_id IN (?, ?)", userId, otherUserId)
         val airports = jdbc.queryForList("SELECT geo_entity_id FROM airport_detail ORDER BY current_iata_code LIMIT 2", UUID::class.java)
         val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' ORDER BY id LIMIT 1", UUID::class.java)!!
         seededCity = city
@@ -67,15 +68,18 @@ class QueryBudgetPerformanceTest {
             airports[0], airports[1], userId
         )
         jdbc.update(
-            """INSERT INTO activity(id, user_id, activity_type, status) SELECT gen_random_uuid(), ?, 'VISIT', 'COMPLETED' FROM generate_series(1, 1000)""",
-            userId
+            """INSERT INTO activity(id, user_id, activity_type, status)
+               SELECT gen_random_uuid(), seed.user_id, 'VISIT', 'COMPLETED'
+                 FROM (VALUES (?::uuid, 1000), (?::uuid, 10000)) seed(user_id, visits)
+                 CROSS JOIN LATERAL generate_series(1, seed.visits)""",
+            userId, otherUserId
         )
         jdbc.update(
             """INSERT INTO visit_episode(id, user_id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, source)
                SELECT gen_random_uuid(), a.user_id, a.id, ?, 'EXACT_DAY', date '2010-01-01' + (row_number() OVER ())::int,
                       date '2010-01-01' + (row_number() OVER ())::int, 'MANUAL_USER'
-                 FROM activity a WHERE a.user_id = ? AND a.activity_type = 'VISIT'""",
-            city, userId
+                 FROM activity a WHERE a.user_id IN (?, ?) AND a.activity_type = 'VISIT'""",
+            city, userId, otherUserId
         )
         val aliasRows = System.getenv("TRIPVENTORY_PERF_ALIAS_ROWS")?.toLongOrNull() ?: 200_000L
         jdbc.update(
@@ -135,7 +139,8 @@ class QueryBudgetPerformanceTest {
     }
 
     @Test
-    fun `per user lookups use the V273 covering indexes`() {
+    fun `per user visit pages and flight lookups use indexes`() {
+        // Visits from the second account make the user filter selective on the ordered page.
         // One connection for SET + EXPLAIN so the planner setting applies to the plans we read.
         val (visitPlan, flightPlan) = jdbc.execute { c: java.sql.Connection ->
             fun explain(sql: String) = c.createStatement().use { st ->
@@ -143,14 +148,13 @@ class QueryBudgetPerformanceTest {
             }
             c.createStatement().use { it.execute("SET enable_seqscan = off") }
             try {
-                explain("SELECT geo_entity_id, starts_on FROM visit_episode WHERE user_id = '$userId'") to
+                explain("SELECT geo_entity_id, starts_on FROM visit_episode WHERE user_id = '$userId' ORDER BY activity_id LIMIT 30") to
                     explain("SELECT origin_airport_id FROM flight_activity WHERE user_id = '$userId'")
             } finally {
                 c.createStatement().use { it.execute("RESET enable_seqscan") }
             }
         }!!
-        // Any user_id-leading index is fine (the planner may pick ix_visit_*, ux_visit_* or uq_visit_episode_id_user); never a seq scan.
-        assertTrue(visitPlan.contains("Index Cond: (user_id =") && !visitPlan.contains("Seq Scan"), visitPlan)
+        assertTrue(visitPlan.contains("ix_visit_user_activity_cover"), visitPlan)
         assertTrue(flightPlan.contains("ix_flight_"), flightPlan)
     }
 
@@ -159,9 +163,9 @@ class QueryBudgetPerformanceTest {
         jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE owner_user_id = ?)", userId)
         jdbc.update("DELETE FROM collection WHERE owner_user_id = ?", userId)
         jdbc.update("DELETE FROM geo_entity_name WHERE name LIKE 'perfalias%'")
-        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id IN (?, ?)", userId, otherUserId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
-        jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM activity WHERE user_id IN (?, ?)", userId, otherUserId)
     }
 
     private fun plan(sql: String) = jdbc.queryForList("EXPLAIN (ANALYZE, FORMAT TEXT) $sql", String::class.java).joinToString("\n")
