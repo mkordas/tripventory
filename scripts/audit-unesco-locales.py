@@ -56,7 +56,7 @@ EXPECTED_LOCALE_NAMES = {
     "pl": {
         "79": "Pafos", "278": "Babilon", "299": "Tyr",
         "928": "Obszar ochrony Guanacaste", "1018": "Efez",
-        "1255": "Twyfelfontein lub /Ui-//aes", "1528": "Talajocka Minorka",
+        "1255": "Twyfelfontein lub /Ui-//aes", "1528": "Talajocka Minorka", "445": "Brasília",
     },
     "de": {"1018": "Ephesos", "1255": "Twyfelfontein oder /Ui-//aes"},
     "it": {"1255": "Twyfelfontein o /Ui-//aes"},
