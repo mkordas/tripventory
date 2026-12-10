@@ -47,12 +47,12 @@ class DiscoveryPromptIntegrationTest {
         }
     }
 
-    private fun flight(uid: UUID, from: String, to: String, dep: String, arr: String, precision: FlightTimePrecision = FlightTimePrecision.EXACT_INSTANT) =
+    private fun flight(uid: UUID, from: String, to: String, dep: String, arr: String, number: String? = null, precision: FlightTimePrecision = FlightTimePrecision.EXACT_INSTANT) =
         manualFlights.create(
             uid,
             ManualFlightCommand(
                 clientMutationId = UUID.randomUUID(),
-                flightNumber = null,
+                flightNumber = number,
                 originIata = from,
                 destinationIata = to,
                 departure = ManualFlightMoment(dep),
@@ -64,8 +64,8 @@ class DiscoveryPromptIntegrationTest {
 
     @Test
     fun `asks about a borderline layover and keeps the answer a dismissal only`() {
-        val first = flight(userId, "KRK", "FRA", "2025-04-12T08:00", "2025-04-12T09:40")
-        val second = flight(userId, "FRA", "KRK", "2025-04-12T17:00", "2025-04-12T18:40")
+        val first = flight(userId, "KRK", "FRA", "2025-04-12T08:00", "2025-04-12T09:40", "LO401")
+        val second = flight(userId, "FRA", "KRK", "2025-04-12T17:00", "2025-04-12T18:40", "LO402")
 
         val open = prompts.prompts(userId, en)
         val layover = open.prompts.single { it.kind == DiscoveryPromptKind.BORDERLINE_LAYOVER }
@@ -85,27 +85,27 @@ class DiscoveryPromptIntegrationTest {
 
     @Test
     fun `a stay the user already decided is not asked again`() {
-        val first = flight(userId, "KRK", "FRA", "2025-04-12T08:00", "2025-04-12T09:40")
-        flight(userId, "FRA", "KRK", "2025-04-12T17:00", "2025-04-12T18:40")
+        val first = flight(userId, "KRK", "FRA", "2025-04-12T08:00", "2025-04-12T09:40", "LO401")
+        flight(userId, "FRA", "KRK", "2025-04-12T17:00", "2025-04-12T18:40", "LO402")
         jdbc.update("INSERT INTO flight_country_stay_override(activity_id, user_id, mode) VALUES (?, ?, 'COUNT')", first.id, userId)
         assertTrue(prompts.prompts(userId, en).prompts.isEmpty())
     }
 
     @Test
     fun `same day date-only connection is asked without inventing a time`() {
-        flight(userId, "KRK", "FRA", "2025-04-12", "2025-04-12", FlightTimePrecision.DATE_ONLY)
-        flight(userId, "FRA", "WAW", "2025-04-12", "2025-04-12", FlightTimePrecision.DATE_ONLY)
+        flight(userId, "KRK", "FRA", "2025-04-12", "2025-04-12", precision = FlightTimePrecision.DATE_ONLY)
+        flight(userId, "FRA", "CDG", "2025-04-12", "2025-04-12", precision = FlightTimePrecision.DATE_ONLY)
         val kinds = prompts.prompts(userId, en).prompts.map { it.kind }
         assertEquals(listOf(DiscoveryPromptKind.DATE_ONLY_LAYOVER), kinds)
     }
 
     @Test
     fun `open jaw airports in one region are asked about the overland gap`() {
-        flight(userId, "FRA", "WAW", "2025-04-12T08:00", "2025-04-12T09:50")
-        flight(userId, "KRK", "FRA", "2025-04-14T10:00", "2025-04-14T11:40")
+        flight(userId, "KRK", "CDG", "2025-04-12T08:00", "2025-04-12T10:10", "LO501")
+        flight(userId, "FRA", "KRK", "2025-04-14T10:00", "2025-04-14T11:40", "LO502")
         val open = prompts.prompts(userId, en).prompts
         assertEquals(listOf(DiscoveryPromptKind.OPEN_JAW_GAP), open.map { it.kind })
-        assertEquals(listOf("WAW", "KRK"), open.single().args.take(2))
+        assertEquals(listOf("CDG", "FRA"), open.single().args.take(2))
     }
 
     companion object {
