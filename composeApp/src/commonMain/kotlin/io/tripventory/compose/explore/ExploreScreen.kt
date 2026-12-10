@@ -1,16 +1,19 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -98,11 +101,11 @@ internal fun ExploreScreen(
         onSectionChanged?.invoke(target.routeSegment)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         ScrollableTabRow(
             selectedTabIndex = selectedSection.ordinal,
-            containerColor = MaterialTheme.colorScheme.surface,
-            edgePadding = 8.dp,
+            containerColor = MaterialTheme.colorScheme.background,
+            edgePadding = 0.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             ExploreSection.entries.forEach { tab ->
@@ -280,80 +283,11 @@ private fun ExploreHubContent(
         }
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth().testTag("explore-hub"),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        OmniSearchBar(
-            query = query,
-            onQueryChange = { query = it },
-            selectedCategory = selectedCategory,
-            onCategorySelected = { selectedCategory = it },
-            results = searchResults,
-            searching = searchingRemote,
-            onResultClick = ::handleResultClick
-        )
-
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = strings.text(UiTextWorld.EXPLORE_RARITY_TITLE),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    if (selectedRarities.isNotEmpty()) {
-                        TextButton(
-                            onClick = { selectedRarities = emptySet() },
-                            modifier = Modifier.testTag("explore-rarity-clear")
-                        ) {
-                            Text(strings.text(UiTextWorld.EXPLORE_RARITY_CLEAR))
-                        }
-                    }
-                }
-                RarityFilterBar(
-                    tallies = rarityTallies,
-                    selected = selectedRarities,
-                    onToggle = { tier -> selectedRarities = selectedRarities.toggled(tier) },
-                    testTagPrefix = "explore-rarity-filter"
-                )
-                if (selectedRarities.isNotEmpty() && query.trim().length < OmniSearchEngine.MIN_QUERY_LENGTH) {
-                    Text(
-                        text = strings.text(UiTextWorld.EXPLORE_RARITY_RESULTS, rarityBrowseItems.size),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("explore-rarity-results-count")
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        rarityBrowseItems.forEach { item ->
-                            OmniSearchResultRow(item = item, onClick = { handleResultClick(item) })
-                        }
-                    }
-                }
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = strings.text(UiTextWorld.EXPLORE_WORLD_SETS_TITLE),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-
+    val worldSetEntries = remember(countryProgress, activeCountries, sights, airportSets, strings) {
+        buildList<Pair<WorldSetSummary, (() -> Unit)?>> {
             countryProgress?.let { progress ->
-                WorldSetCard(
-                    summary = WorldSetSummary(
+                add(
+                    WorldSetSummary(
                         id = "countries",
                         title = strings.text(UiTextWorld.EXPLORE_SET_COUNTRIES_TITLE),
                         subtitle = strings.text(UiTextWorld.EXPLORE_SET_COUNTRIES_SUBTITLE),
@@ -361,15 +295,13 @@ private fun ExploreHubContent(
                         total = activeCountries.size,
                         category = CollectibleCategory.LANDMARK,
                         actionLabel = strings.text(UiTextWorld.EXPLORE_OPEN_COUNTRIES)
-                    ),
-                    onAction = onOpenCountries
+                    ) to onOpenCountries
                 )
             }
-
             if (sights.isNotEmpty()) {
                 val visitedSights = sights.count(SightCatalogItemDto::visited)
-                WorldSetCard(
-                    summary = WorldSetSummary(
+                add(
+                    WorldSetSummary(
                         id = "unesco-sights",
                         title = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_TITLE),
                         subtitle = strings.text(UiTextWorld.EXPLORE_SET_SIGHTS_SUBTITLE),
@@ -384,10 +316,9 @@ private fun ExploreHubContent(
                                 visited = sight.visited
                             )
                         }
-                    )
+                    ) to null
                 )
             }
-
             airportSets.forEach { setProgress ->
                 val (titleKey, tier) = when (setProgress.set) {
                     AirportWorldSet.MEGA_HUBS -> UiTextAviation.SET_MEGA_HUBS to RarityTier.COMMON
@@ -396,8 +327,8 @@ private fun ExploreHubContent(
                     AirportWorldSet.VAULTED_LEGENDS -> UiTextAviation.SET_VAULTED to RarityTier.MYTHIC
                 }
                 val visitedIds = setProgress.visited.mapTo(HashSet()) { it.geoEntityId }
-                WorldSetCard(
-                    summary = WorldSetSummary(
+                add(
+                    WorldSetSummary(
                         id = "airports-${setProgress.set.name.lowercase()}",
                         title = strings.text(titleKey),
                         collected = setProgress.done,
@@ -411,8 +342,124 @@ private fun ExploreHubContent(
                                 visited = airport.geoEntityId in visitedIds
                             )
                         }
-                    )
+                    ) to null
                 )
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("explore-hub"),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        OmniSearchBar(
+            query = query,
+            onQueryChange = { query = it },
+            selectedCategory = selectedCategory,
+            onCategorySelected = { selectedCategory = it },
+            results = searchResults,
+            searching = searchingRemote,
+            onResultClick = ::handleResultClick
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = strings.text(UiTextWorld.EXPLORE_RARITY_TITLE),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (selectedRarities.isNotEmpty()) {
+                    TextButton(
+                        onClick = { selectedRarities = emptySet() },
+                        modifier = Modifier.testTag("explore-rarity-clear")
+                    ) {
+                        Text(strings.text(UiTextWorld.EXPLORE_RARITY_CLEAR), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+            RarityFilterBar(
+                tallies = rarityTallies,
+                selected = selectedRarities,
+                onToggle = { tier -> selectedRarities = selectedRarities.toggled(tier) },
+                testTagPrefix = "explore-rarity-filter"
+            )
+            if (selectedRarities.isNotEmpty() && query.trim().length < OmniSearchEngine.MIN_QUERY_LENGTH) {
+                Text(
+                    text = strings.text(UiTextWorld.EXPLORE_RARITY_RESULTS, rarityBrowseItems.size),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp).testTag("explore-rarity-results-count")
+                )
+                if (rarityBrowseItems.isNotEmpty()) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            rarityBrowseItems.forEachIndexed { index, item ->
+                                if (index > 0) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                                        modifier = Modifier.padding(horizontal = 14.dp)
+                                    )
+                                }
+                                OmniSearchResultRow(item = item, onClick = { handleResultClick(item) })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = strings.text(UiTextWorld.EXPLORE_WORLD_SETS_TITLE),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val twoColumns = maxWidth >= 640.dp
+                if (twoColumns) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        worldSetEntries.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                WorldSetCard(
+                                    summary = pair[0].first,
+                                    onAction = pair[0].second,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (pair.size > 1) {
+                                    WorldSetCard(
+                                        summary = pair[1].first,
+                                        onAction = pair[1].second,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                } else {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        worldSetEntries.forEach { (summary, action) ->
+                            WorldSetCard(summary = summary, onAction = action)
+                        }
+                    }
+                }
             }
         }
     }

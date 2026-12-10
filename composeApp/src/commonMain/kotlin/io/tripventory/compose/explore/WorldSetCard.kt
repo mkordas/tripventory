@@ -1,20 +1,24 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -69,26 +73,38 @@ internal fun WorldSetCard(
     var expanded by remember(summary.id) { mutableStateOf(false) }
     val tint = summary.accentTier?.accent() ?: MaterialTheme.colorScheme.primary
 
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.25f)),
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
         modifier = modifier.fillMaxWidth().testTag("world-set-${summary.id}")
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CollectibleEmblem(category = summary.category, tint = tint)
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(tint.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CollectibleEmblem(
+                        category = summary.category,
+                        tint = tint,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = summary.title,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -98,68 +114,88 @@ internal fun WorldSetCard(
                             text = sub,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
-                Text(
-                    text = strings.text(UiTextWorld.EXPLORE_SET_PROGRESS, summary.collected, summary.total),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = tint,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.testTag("world-set-progress-${summary.id}")
-                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = tint.copy(alpha = 0.12f)
+                ) {
+                    Text(
+                        text = "${summary.collected} / ${summary.total}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = tint,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
+                            .testTag("world-set-progress-${summary.id}")
+                    )
+                }
             }
 
             LinearProgressIndicator(
                 progress = { summary.fraction() },
                 color = tint,
-                trackColor = tint.copy(alpha = 0.16f),
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+                trackColor = tint.copy(alpha = 0.14f),
+                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50))
             )
 
-            if (summary.members.isNotEmpty() || onAction != null) {
+            if (summary.members.isNotEmpty() || (onAction != null && summary.actionLabel != null)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (summary.members.isNotEmpty()) {
-                        TextButton(
-                            onClick = { expanded = !expanded },
-                            modifier = Modifier.testTag("world-set-toggle-${summary.id}")
-                        ) {
-                            Text(
-                                strings.text(
-                                    if (expanded) UiTextWorld.EXPLORE_SET_HIDE_MEMBERS else UiTextWorld.EXPLORE_SET_SHOW_MEMBERS
+                    Text(
+                        text = strings.text(UiTextWorld.EXPLORE_SET_PROGRESS, summary.collected, summary.total),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (summary.members.isNotEmpty()) {
+                            TextButton(
+                                onClick = { expanded = !expanded },
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                modifier = Modifier.testTag("world-set-toggle-${summary.id}")
+                            ) {
+                                Text(
+                                    text = strings.text(
+                                        if (expanded) UiTextWorld.EXPLORE_SET_HIDE_MEMBERS else UiTextWorld.EXPLORE_SET_SHOW_MEMBERS
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium
                                 )
-                            )
+                            }
                         }
-                    }
-                    if (onAction != null && summary.actionLabel != null) {
-                        TextButton(
-                            onClick = onAction,
-                            modifier = Modifier.testTag("world-set-action-${summary.id}")
-                        ) {
-                            Text(summary.actionLabel)
+                        if (onAction != null && summary.actionLabel != null) {
+                            TextButton(
+                                onClick = onAction,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                modifier = Modifier.testTag("world-set-action-${summary.id}")
+                            ) {
+                                Text(summary.actionLabel, style = MaterialTheme.typography.labelMedium)
+                            }
                         }
                     }
                 }
             }
 
             if (expanded && summary.members.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     summary.members.take(30).forEach { member ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = member.label,
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodySmall,
                                     fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Normal,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -167,7 +203,7 @@ internal fun WorldSetCard(
                                 member.detail?.let { d ->
                                     Text(
                                         text = d,
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -178,7 +214,8 @@ internal fun WorldSetCard(
                                 Icon(
                                     imageVector = Icons.Filled.Check,
                                     contentDescription = strings.text(UiText.VISITED),
-                                    tint = tint
+                                    tint = tint,
+                                    modifier = Modifier.size(16.dp)
                                 )
                             }
                         }
