@@ -35,4 +35,17 @@ object DiscoveryPromptLogic {
             null -> ""
         }
     }
+
+    /** Only a sight prompt (which carries the sight's id) can register a visit. */
+    fun canRegisterVisit(prompt: DiscoveryPromptDto): Boolean =
+        kindOf(prompt) == DiscoveryPromptKind.NEARBY_WONDER && prompt.sightId != null
+
+    /** "You could have arrived around 11:33 on ...": the earliest realistic arrival, shown as a hint next to the editable date. */
+    fun visitHint(strings: UiStrings, prompt: DiscoveryPromptDto): String? {
+        val date = prompt.suggestedDate ?: return null
+        val drive = duration(prompt.driveMinutes ?: return null)
+        val time = prompt.suggestedTime
+        return if (time != null) strings.text(UiTextDiscovery.VISIT_HINT, time, strings.date(date), drive)
+        else strings.text(UiTextDiscovery.VISIT_HINT_DATE, strings.date(date), drive)
+    }
 }

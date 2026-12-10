@@ -258,4 +258,45 @@ class DiscoveryPromptDetectorTest {
         assertEquals("a", prompts.single().flightId)
         assertEquals("LIS", prompts.single().args[1])
     }
+
+    private fun landing(minuteOfDay: Int?, arrivalDay: Long = 5) =
+        DiscoveryFlight("a", waw, lis, arrivalDay, arrivalDay, 0, arrivalDay * day + (minuteOfDay ?: 0) * 60_000L, arrivalMinuteOfDay = minuteOfDay)
+
+    private fun suggestion(first: DiscoveryFlight, sights: List<DiscoverySight>, radiusKm: Double = 100.0) =
+        DiscoveryPromptDetector.detect(
+            listOf(first, timed("b", lis, waw, first.arrivalAtMillis!! + 3 * day, first.arrivalAtMillis!! + 3 * day + 4 * hour)),
+            DiscoveryPromptDetector.DEFAULT_TRANSIT_THRESHOLD_MINUTES, radiusKm
+        ) { sights }.single { it.kind == DiscoveryPromptKind.NEARBY_WONDER }
+
+    @Test
+    fun suggestedVisitIsOneHourAfterLandingPlusTheCarDrive() {
+        val prompt = suggestion(landing(10 * 60), listOf(sight("near", RarityTier.EPIC, false, 39.04, -9.13))) // ~30 km
+        assertEquals("1970-01-06", prompt.suggestedDate)
+        assertEquals("11:33", prompt.suggestedTime)
+        assertEquals(33, prompt.driveMinutes)
+    }
+
+    @Test
+    fun suggestedVisitRollsOverToTheNextDayAfterMidnight() {
+        val prompt = suggestion(landing(23 * 60 + 30), listOf(sight("near", RarityTier.EPIC, false, 39.04, -9.13)))
+        assertEquals("1970-01-07", prompt.suggestedDate)
+        assertEquals("01:03", prompt.suggestedTime)
+    }
+
+    @Test
+    fun farSightSuggestionIncludesTheRestNightsOfALongDrive() {
+        val prompt = suggestion(landing(8 * 60), listOf(sight("at300", RarityTier.EPIC, false, 41.45, -9.13)), 300.0)
+        // 300 km: ~334 min one way fits one day, so no rest night: 08:00 + 1 h + about 5 h 32 min.
+        assertEquals("1970-01-06", prompt.suggestedDate)
+        assertEquals("14:32", prompt.suggestedTime)
+    }
+
+    @Test
+    fun dateOnlyLandingSuggestsOnlyADateNeverATime() {
+        val flights = listOf(dateOnly("a", waw, lis, 5, 5), dateOnly("b", lis, waw, 9, 9))
+        val prompt = DiscoveryPromptDetector.detect(flights) { listOf(sight("near", RarityTier.EPIC, false, 39.04, -9.13)) }
+            .single { it.kind == DiscoveryPromptKind.NEARBY_WONDER }
+        assertEquals("1970-01-06", prompt.suggestedDate)
+        assertEquals(null, prompt.suggestedTime)
+    }
 }

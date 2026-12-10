@@ -95,6 +95,10 @@ interface FlightApi {
     /** TV-256: derived Tier C Discovery Inbox prompts; a pure read. */
     suspend fun discoveryPrompts(radiusKm: Int = 100): DiscoveryPromptsResponseDto = DiscoveryPromptsResponseDto(radiusKm = radiusKm)
     suspend fun dismissDiscoveryPrompt(key: String) {}
+    /** TV-256: registers a visit from a Discovery prompt (`POST /api/v1/visits`, user-initiated). */
+    suspend fun registerDiscoveryVisit(request: io.tripventory.shared.api.CreateVisitRequestDto) {
+        throw UnsupportedOperationException("Registering visits is not supported by this FlightApi")
+    }
 }
 
 fun interface AccessTokenProvider {
@@ -322,6 +326,13 @@ class KtorFlightApi(
     override suspend fun dismissDiscoveryPrompt(key: String) = call { token ->
         http.post("$baseUrl/api/v1/flights/discovery-prompts/dismiss") {
             authed(token); contentType(ContentType.Application.Json); setBody(DismissDiscoveryPromptRequestDto(key))
+        }
+        Unit
+    }
+
+    override suspend fun registerDiscoveryVisit(request: io.tripventory.shared.api.CreateVisitRequestDto) = call { token ->
+        http.post("$baseUrl/api/v1/visits") {
+            authed(token); contentType(ContentType.Application.Json); setBody(request)
         }
         Unit
     }

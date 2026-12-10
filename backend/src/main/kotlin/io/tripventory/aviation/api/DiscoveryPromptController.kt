@@ -30,7 +30,10 @@ class DiscoveryPromptController(
         val view = prompts.prompts(currentUser.requireUserId(), LanguagePreferences.fromAcceptLanguage(acceptLanguage), radiusKm)
         return DiscoveryPromptsResponseDto(
             prompts = view.prompts.map {
-                DiscoveryPromptDto(it.key, it.kind.name, it.flightId, it.nextFlightId, it.sightId, it.args)
+                DiscoveryPromptDto(
+                    it.key, it.kind.name, it.flightId, it.nextFlightId, it.sightId, it.args,
+                    it.suggestedDate, it.suggestedTime, it.driveMinutes
+                )
             },
             dismissedCount = view.dismissedCount,
             radiusKm = view.radiusKm,

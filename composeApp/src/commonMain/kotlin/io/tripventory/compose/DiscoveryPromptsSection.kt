@@ -1,14 +1,41 @@
 package io.tripventory.compose
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -21,17 +48,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.DiscoveryPromptDto
+import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * TV-256 Discovery Inbox: dismissible Tier C questions derived from the user's flights. Answering a connection
- * prompt uses the existing stay override; everything else can only be opened or dismissed. Nothing is applied automatically.
+ * TV-256 Discovery Inbox: dismissible Tier C questions derived from the user's flights, shown as a short, animated
+ * run of cards with a progress bar. Connection prompts are answered through the existing stay override; a sight prompt can
+ * register a visit (the user confirms or edits the suggested date first). Nothing is applied automatically.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -48,14 +84,18 @@ fun DiscoveryPromptsSection(
     val scope = rememberCoroutineScope()
     var prompts by remember(api) { mutableStateOf<List<DiscoveryPromptDto>>(emptyList()) }
     var busyKey by remember(api) { mutableStateOf<String?>(null) }
+    var leaving by remember(api) { mutableStateOf<Set<String>>(emptySet()) }
     var radiusKm by remember(api) { mutableStateOf(100) }
     var nextRadiusKm by remember(api) { mutableStateOf<Int?>(null) }
     var loaded by remember(api) { mutableStateOf(false) }
+    var answered by remember(api) { mutableStateOf(0) }
+    var visitFor by remember(api) { mutableStateOf<DiscoveryPromptDto?>(null) }
 
     suspend fun reload() {
         runCatching { api.discoveryPrompts(radiusKm) }
             .onSuccess {
                 prompts = it.prompts
+                leaving = emptySet()
                 nextRadiusKm = it.nextRadiusKm
                 loaded = true
                 onCountChanged(it.prompts.size)
@@ -63,94 +103,295 @@ fun DiscoveryPromptsSection(
             .onFailure { onError(strings.text(UiTextDiscovery.LOAD_FAILED)) }
     }
 
+    /** Animates a card out, then refreshes the list from the server. */
+    fun answer(prompt: DiscoveryPromptDto, action: suspend () -> Result<Unit>, successMessage: String, changedFlights: Boolean) {
+        busyKey = prompt.key
+        scope.launch {
+            action()
+                .onSuccess {
+                    answered++
+                    leaving = leaving + prompt.key
+                    onMessage(successMessage)
+                    if (changedFlights) onFlightChanged?.invoke()
+                    delay(280)
+                }
+                .onFailure { onError(userFacingError(it, strings.text(UiText.GENERIC_ERROR)).message) }
+            reload()
+            busyKey = null
+        }
+    }
+
     LaunchedEffect(api, refreshKey, radiusKm) { reload() }
 
     // Nothing to ask and nothing wider to try (fewer than two flights, or not loaded): stay out of the way.
-    if (!loaded || (prompts.isEmpty() && nextRadiusKm == null && radiusKm == 100)) return
+    if (!loaded || (prompts.isEmpty() && nextRadiusKm == null && radiusKm == 100 && answered == 0)) return
+
+    val total = answered + prompts.size
+    val progress by animateFloatAsState(
+        targetValue = if (total == 0) 0f else answered.toFloat() / total,
+        animationSpec = tween(450),
+        label = "discovery-progress"
+    )
 
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().testTag("discovery-prompts")
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(strings.text(UiTextDiscovery.TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(
-                strings.text(UiTextDiscovery.SUBTITLE),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (prompts.isEmpty()) {
-                if (radiusKm > 100) {
+        Column(
+            Modifier
+                .background(
+                    Brush.verticalGradient(
+                        listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), Color.Transparent)
+                    )
+                )
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(Icons.Default.Star, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
+                Column(Modifier.weight(1f)) {
+                    Text(strings.text(UiTextDiscovery.TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        strings.text(UiTextDiscovery.NOTHING_MORE, radiusKm),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.testTag("discovery-nothing-more")
+                        strings.text(UiTextDiscovery.SUBTITLE),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                nextRadiusKm?.let { next ->
-                    FilledTonalButton(
-                        onClick = { radiusKm = next },
-                        modifier = Modifier.testTag("discovery-ask-more")
-                    ) { Text(strings.text(UiTextDiscovery.ASK_MORE, next)) }
+                if (prompts.isNotEmpty()) {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
+                        Text(
+                            prompts.size.toString(),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
-            prompts.forEach { prompt ->
-                val busy = busyKey == prompt.key
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth().testTag("discovery-prompt-${prompt.kind.lowercase()}")
+            if (answered > 0) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth().clip(CircleShape).testTag("discovery-progress")
+                    )
+                    Text(
+                        strings.text(UiTextDiscovery.PROGRESS, answered, total),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            prompts.forEachIndexed { index, prompt ->
+                PromptCard(
+                    prompt = prompt,
+                    index = index,
+                    leaving = prompt.key in leaving,
+                    busy = busyKey == prompt.key,
+                    strings = strings,
+                    onOpenFlight = onOpenFlight,
+                    onAnswerStay = { mode ->
+                        answer(
+                            prompt,
+                            { runCatching { api.setFlightStayOverride(prompt.flightId, mode) } },
+                            strings.text(UiTextDiscovery.SAVED_NOTICE),
+                            changedFlights = true
+                        )
+                    },
+                    onVisited = { visitFor = prompt },
+                    onDismiss = {
+                        answer(
+                            prompt,
+                            { runCatching { api.dismissDiscoveryPrompt(prompt.key) } },
+                            strings.text(UiTextDiscovery.DISMISSED_NOTICE),
+                            changedFlights = false
+                        )
+                    }
+                )
+            }
+
+            AnimatedVisibility(
+                visible = prompts.isEmpty(),
+                enter = fadeIn(tween(300)) + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy), initialScale = 0.8f),
+                exit = fadeOut()
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(DiscoveryPromptLogic.message(strings, prompt), style = MaterialTheme.typography.bodyMedium)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
-                                listOf("COUNT" to UiTextDiscovery.ACTION_STAY, "TRANSIT" to UiTextDiscovery.ACTION_TRANSIT).forEach { (mode, label) ->
-                                    FilledTonalButton(
-                                        enabled = !busy,
-                                        onClick = {
-                                            busyKey = prompt.key
-                                            scope.launch {
-                                                runCatching { api.setFlightStayOverride(prompt.flightId, mode) }
-                                                    .onSuccess {
-                                                        onMessage(strings.text(UiTextDiscovery.SAVED_NOTICE))
-                                                        onFlightChanged?.invoke()
-                                                    }
-                                                    .onFailure { onError(userFacingError(it, strings.text(UiText.GENERIC_ERROR)).message) }
-                                                reload()
-                                                busyKey = null
-                                            }
-                                        },
-                                        modifier = Modifier.testTag("discovery-answer-${mode.lowercase()}")
-                                    ) { Text(strings.text(label)) }
-                                }
-                            } else if (onOpenFlight != null) {
-                                OutlinedButton(
-                                    onClick = { onOpenFlight(prompt.flightId) },
-                                    modifier = Modifier.testTag("discovery-open-flight")
-                                ) { Text(strings.text(UiTextDiscovery.ACTION_OPEN)) }
-                            }
-                            TextButton(
-                                enabled = !busy,
-                                onClick = {
-                                    busyKey = prompt.key
-                                    scope.launch {
-                                        runCatching { api.dismissDiscoveryPrompt(prompt.key) }
-                                            .onSuccess { onMessage(strings.text(UiTextDiscovery.DISMISSED_NOTICE)) }
-                                            .onFailure { onError(userFacingError(it, strings.text(UiText.GENERIC_ERROR)).message) }
-                                        reload()
-                                        busyKey = null
-                                    }
-                                },
-                                modifier = Modifier.testTag("discovery-dismiss")
-                            ) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
-                        }
+                    Icon(
+                        Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(40.dp)
+                    )
+                    Text(strings.text(UiTextDiscovery.ALL_DONE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    if (radiusKm > 100) {
+                        Text(
+                            strings.text(UiTextDiscovery.NOTHING_MORE, radiusKm),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("discovery-nothing-more")
+                        )
+                    }
+                    nextRadiusKm?.let { next ->
+                        Button(
+                            onClick = { radiusKm = next; answered = 0 },
+                            modifier = Modifier.testTag("discovery-ask-more")
+                        ) { Text(strings.text(UiTextDiscovery.ASK_MORE, next)) }
                     }
                 }
             }
         }
     }
+
+    visitFor?.let { prompt ->
+        VisitSheet(
+            prompt = prompt,
+            strings = strings,
+            onDismissRequest = { visitFor = null },
+            onSave = { date ->
+                val sightId = prompt.sightId
+                visitFor = null
+                if (sightId != null) {
+                    answer(
+                        prompt,
+                        { runCatching { api.registerDiscoveryVisit(CreateVisitRequestDto(sightId, "EXACT_DAY", date, date)) } },
+                        strings.text(UiTextDiscovery.VISIT_SAVED),
+                        changedFlights = true
+                    )
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun IconBadge(icon: ImageVector, container: Color, content: Color) {
+    Box(
+        Modifier.size(40.dp).clip(CircleShape).background(container),
+        contentAlignment = Alignment.Center
+    ) { Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(22.dp)) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PromptCard(
+    prompt: DiscoveryPromptDto,
+    index: Int,
+    leaving: Boolean,
+    busy: Boolean,
+    strings: UiStrings,
+    onOpenFlight: ((String) -> Unit)?,
+    onAnswerStay: (String) -> Unit,
+    onVisited: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    // Cards float in one after another instead of all at once.
+    var entered by remember(prompt.key) { mutableStateOf(false) }
+    LaunchedEffect(prompt.key) {
+        delay(index * 80L)
+        entered = true
+    }
+    val kind = DiscoveryPromptLogic.kindOf(prompt)
+    val (icon, container, content) = when (kind) {
+        DiscoveryPromptKind.NEARBY_WONDER -> Triple(Icons.Default.Place, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+        DiscoveryPromptKind.OPEN_JAW_GAP -> Triple(Icons.Default.ArrowForward, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
+        else -> Triple(Icons.Default.Refresh, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+    }
+    AnimatedVisibility(
+        visible = entered && !leaving,
+        enter = fadeIn(tween(320)) + slideInVertically(tween(320)) { it / 3 } + expandVertically(tween(320)),
+        exit = fadeOut(tween(220)) + slideOutHorizontally(tween(260)) { it / 2 } + shrinkVertically(tween(260))
+    ) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 2.dp,
+            shadowElevation = 1.dp,
+            border = BorderStroke(1.dp, container),
+            modifier = Modifier.fillMaxWidth().testTag("discovery-prompt-${prompt.kind.lowercase()}")
+        ) {
+            Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconBadge(icon, container, content)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(DiscoveryPromptLogic.message(strings, prompt), style = MaterialTheme.typography.bodyMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
+                            Button(
+                                enabled = !busy,
+                                onClick = { onAnswerStay("COUNT") },
+                                modifier = Modifier.testTag("discovery-answer-count")
+                            ) { Text(strings.text(UiTextDiscovery.ACTION_STAY)) }
+                            FilledTonalButton(
+                                enabled = !busy,
+                                onClick = { onAnswerStay("TRANSIT") },
+                                modifier = Modifier.testTag("discovery-answer-transit")
+                            ) { Text(strings.text(UiTextDiscovery.ACTION_TRANSIT)) }
+                        } else {
+                            if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
+                                Button(
+                                    enabled = !busy,
+                                    onClick = onVisited,
+                                    modifier = Modifier.testTag("discovery-visited")
+                                ) { Text(strings.text(UiTextDiscovery.ACTION_VISITED)) }
+                            }
+                            if (onOpenFlight != null) {
+                                OutlinedButton(
+                                    onClick = { onOpenFlight(prompt.flightId) },
+                                    modifier = Modifier.testTag("discovery-open-flight")
+                                ) { Text(strings.text(UiTextDiscovery.ACTION_OPEN)) }
+                            }
+                        }
+                        TextButton(
+                            enabled = !busy,
+                            onClick = onDismiss,
+                            modifier = Modifier.testTag("discovery-dismiss")
+                        ) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Registers a visit to the sight: the date is prefilled with the earliest realistic arrival and stays editable. */
+@Composable
+private fun VisitSheet(
+    prompt: DiscoveryPromptDto,
+    strings: UiStrings,
+    onDismissRequest: () -> Unit,
+    onSave: (String) -> Unit
+) {
+    var date by remember(prompt.key) { mutableStateOf(prompt.suggestedDate.orEmpty()) }
+    val valid = epochMillisFromIsoDate(date) != null
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        modifier = Modifier.testTag("discovery-visit-sheet"),
+        title = { Text(prompt.args.firstOrNull() ?: strings.text(UiTextDiscovery.VISIT_TITLE), fontWeight = FontWeight.SemiBold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(strings.text(UiTextDiscovery.VISIT_TITLE), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                DiscoveryPromptLogic.visitHint(strings, prompt)?.let {
+                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Text(it, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                }
+                DatePickerField(value = date, onValueChange = { date = it }, label = strings.text(UiTextDiscovery.VISIT_DATE), modifier = Modifier.testTag("discovery-visit-date"))
+                if (!valid) {
+                    Text(strings.text(UiTextDiscovery.VISIT_DATE_INVALID), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            Button(enabled = valid, onClick = { onSave(date) }, modifier = Modifier.testTag("discovery-visit-save")) {
+                Text(strings.text(UiTextDiscovery.VISIT_SAVE))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismissRequest) { Text(strings.text(UiText.COMMON_CANCEL)) } }
+    )
 }

@@ -36,7 +36,9 @@ data class DiscoveryFlight(
     val departureAtMillis: Long? = null,
     val arrivalAtMillis: Long? = null,
     /** The user already chose COUNT or TRANSIT for the landing of this flight: nothing is left to ask. */
-    val stayDecided: Boolean = false
+    val stayDecided: Boolean = false,
+    /** Local minute of the day of the landing (0..1439); `null` for `DATE_ONLY` flights, whose clock time is unknown. */
+    val arrivalMinuteOfDay: Int? = null
 )
 
 /** A catalogue sight near a stay. [tier] is the place rarity (`null` when unknown, never guessed). */
@@ -57,7 +59,12 @@ data class DiscoveryPrompt(
     /** The next flight in the user's history, when the prompt compares two flights. */
     val nextFlightId: String? = null,
     val sightId: String? = null,
-    val args: List<String> = emptyList()
+    val args: List<String> = emptyList(),
+    /** Wonder prompts: the earliest realistic local date (`yyyy-MM-dd`) and time (`HH:mm`) of reaching the sight. The time is `null` without a landing clock time. */
+    val suggestedDate: String? = null,
+    val suggestedTime: String? = null,
+    /** Wonder prompts: one-way car minutes from the airport. */
+    val driveMinutes: Int? = null
 )
 
 /**
@@ -219,6 +226,24 @@ object DiscoveryPromptDetector {
             }
             .map { it.prompt }
 
+    /**
+     * The earliest realistic local date and time of reaching a sight: the landing, [POST_LANDING_BUFFER_MINUTES], then the drive
+     * (with a rest night for each extra driving day). Without a landing clock time only the date is known (and no time is invented).
+     */
+    private fun reachableAt(arriving: DiscoveryFlight, driveMinutes: Double): Pair<String, String?> {
+        val minuteOfDay = arriving.arrivalMinuteOfDay
+        if (arriving.arrivalAtMillis == null || minuteOfDay == null) {
+            return LocalDate.fromEpochDays(arriving.arrivalDay.toInt()).toString() to null
+        }
+        val drivingDays = kotlin.math.ceil(driveMinutes / MAX_DRIVING_MINUTES_PER_DAY).toInt().coerceAtLeast(1)
+        val elapsed = POST_LANDING_BUFFER_MINUTES + driveMinutes + (drivingDays - 1) * OVERNIGHT_REST_MINUTES
+        val total = arriving.arrivalDay * 1_440L + minuteOfDay + elapsed.roundToInt()
+        val day = total.floorDiv(1_440L)
+        val minute = (total - day * 1_440L).toInt()
+        val time = "${(minute / 60).toString().padStart(2, '0')}:${(minute % 60).toString().padStart(2, '0')}"
+        return LocalDate.fromEpochDays(day.toInt()).toString() to time
+    }
+
     private fun wonderCandidates(
         arriving: DiscoveryFlight,
         departing: DiscoveryFlight,
@@ -251,6 +276,8 @@ object DiscoveryPromptDetector {
                 )
             }
             .map { (sight, km) ->
+                val driveMinutes = carMinutes(anchorCoordinates, sight.coordinates)
+                val reachable = reachableAt(arriving, driveMinutes)
                 WonderCandidate(
                     DiscoveryPrompt(
                         key = wonderKey(sight.id),
@@ -258,7 +285,10 @@ object DiscoveryPromptDetector {
                         flightId = arriving.flightId,
                         nextFlightId = departing.flightId,
                         sightId = sight.id,
-                        args = listOf(sight.name, iata, km.roundToInt().toString(), stayMinutes.toString())
+                        args = listOf(sight.name, iata, km.roundToInt().toString(), stayMinutes.toString()),
+                        suggestedDate = reachable.first,
+                        suggestedTime = reachable.second,
+                        driveMinutes = driveMinutes.roundToInt()
                     ),
                     km,
                     sight.tier?.ordinal ?: -1
