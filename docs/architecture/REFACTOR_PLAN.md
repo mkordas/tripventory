@@ -42,7 +42,7 @@ Size: XS < 150 changed lines, S < 400, M < 800 (split if bigger). Each PR keeps
 green; "+ Wasm" means also `TASK=compileKotlinWasmJs scripts/check.sh composeApp`, "+ Android"
 means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in PR CI.
 
-### 1. Buy App.kt headroom by moving leaf composables out — XS, **Haiku**
+### 1. Buy App.kt headroom by moving leaf composables out — XS, **Standard**
 - Goal: ≥ 8 KB headroom without touching `App()` logic.
 - Files: `App.kt` → new `AppChrome.kt` (`AppDestination`, `AppDestinationIcon`, `LanguagePicker`,
   `MessageCard`) and `FlightSearchUi.kt` (`AirportSuggestion`, `FlightCandidateCard`,
@@ -51,7 +51,7 @@ means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in
 - Acceptance: guardrail + composeApp + Wasm + Android green; identical test count; E2E smoke green;
   `App.kt` < 57 KB. Visibility only widened `private` → `internal`, nothing else.
 
-### 2. Pin country-category client logic with tests, then centralise it — S, **Sonnet**
+### 2. Pin country-category client logic with tests, then centralise it — S, **Advanced**
 - Goal: one pure helper decides overlay flags and counted state for every screen.
 - Characterization tests FIRST (`composeApp/src/commonTest/.../countries/`), against today's code:
   `CountryItemDto.counts()` incl. `replacedByCategories` (UK constituents replace GB), empty set =
@@ -64,7 +64,7 @@ means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in
 - Acceptance: new tests green before and after the switch; guardrail + composeApp + Wasm; E2E smoke.
 - Must NOT change which categories count, defaults, or the backend `CountryCategoryRules`.
 
-### 3. Remove the dead preference updater; one optimistic-update function — XS, **Sonnet**
+### 3. Remove the dead preference updater; one optimistic-update function — XS, **Advanced**
 - Goal: delete `WorldCountriesCard.updatePreferences` (unused, diverged) and extract the optimistic
   fallback in `CountryCountingSettings` into a pure `CountryProgressDto.withPendingPreferences(...)`.
 - Characterization FIRST: test the existing optimistic result (codes normalised with
@@ -72,12 +72,12 @@ means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in
   `COUNTRY_PREFERENCES_UPDATE` unchanged).
 - Acceptance: composeApp green; `ManualFlightOfflineSyncTest` unchanged and green; E2E smoke.
 
-### 4. One retry/offline classification — XS, **Sonnet**
+### 4. One retry/offline classification — XS, **Advanced**
 - Goal: `ApiCallException.isRetryableForOffline()` (or a top-level fun on `Throwable`) replaces the 4 copies.
 - Characterization FIRST: table test (null, 400, 404, 408, 409, 429, 500, 503).
 - Acceptance: composeApp + Wasm green; outbox behaviour unchanged.
 
-### 5. Split WorldCountriesCard and UiStrings files — XS, **Haiku**
+### 5. Split WorldCountriesCard and UiStrings files — XS, **Standard**
 - Goal: mechanical file moves only.
 - Files: `WorldCountriesCard.kt` → `CountryFlag.kt` (`CountryFlag`, `drawCustomFlag`, `drawStar`),
   `CountryReasonLines.kt`; `UiStrings.kt` → `UiText.kt` (the `object UiText` keys) and
@@ -85,7 +85,7 @@ means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in
 - Characterization: existing `UiStringsTest` (pack completeness) and `WorldMapDataTest`.
 - Acceptance: guardrail + composeApp + Wasm + Android green; every product `.kt` < 48 KB.
 
-### 6. Extract App() orchestration into a testable state holder — M (2 PRs), **Sonnet**
+### 6. Extract App() orchestration into a testable state holder — M (2 PRs), **Advanced**
 - 6a (S): pure pieces first — sync-summary → message mapping, "what to reload after sync/save",
   destination → loads map (`LaunchedEffect(selectedDestination…)`, line 658). Tests first in
   `commonTest`.
@@ -98,7 +98,7 @@ means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in
 - Acceptance: composeApp + Wasm + Android green; Android `androidTest` smoke and E2E smoke green;
   `App.kt` < 40 KB; no change in network requests on startup (assert in the fake).
 
-### 7. Split the E2E file by feature — S, **Sonnet** — done (#36)
+### 7. Split the E2E file by feature — S, **Advanced** — done (#36)
 - Goal: `WebE2ESupport.kt` (browser lifecycle, `withFailureArtifact`, diagnostics, Compose locator
   helpers lines 679–960) + `OverviewWebE2ETest`, `FlightsWebE2ETest`, `CountriesWebE2ETest`,
   `RoadTripsWebE2ETest`.
@@ -106,7 +106,7 @@ means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in
   fresh browser context per test preserved; no new sleeps.
 - Acceptance: E2E smoke green in PR CI; trigger the full nightly matrix once by manual dispatch.
 
-### 8. Backend: SQL out of application services — M per service, **Sonnet** (can follow later)
+### 8. Backend: SQL out of application services — M per service, **Advanced** (can follow later)
 - Goal: `roadtrips/infrastructure/jdbc/JdbcRoadTripRepository`, `countries/infrastructure/jdbc/...`;
   services keep rules, lock usage and validation; repositories keep parameterized SQL only.
 - Characterization FIRST: existing Testcontainers integration tests for road trips and countries
@@ -114,11 +114,11 @@ means `./gradlew -q verifyAndroidBuild`. iOS link stays in CI. E2E smoke runs in
 - Acceptance: `scripts/check.sh backend '*RoadTrip*'`, `'*Country*'`, `'*Timeline*'` green; no
   migration added; `UserTimelineLock` acquisition order unchanged.
 
-### 9. Optional: early-warning for the size guardrail — XS, **Haiku**
+### 9. Optional: early-warning for the size guardrail — XS, **Standard**
 - `verifyStaticDataPolicy` prints a warning (not a failure) for product files > 52 KB, so the next
   squeeze is visible before it blocks a feature. Build logic only; limit itself unchanged.
 
-### 10. Fast, cheap build and feedback loop — L (3 PRs), **Sonnet**
+### 10. Fast, cheap build and feedback loop — L (3 PRs), **Advanced**
 Evidence (`gh api .../actions/runs`, 2026-12-07):
 - The repo is public, so standard hosted CI minutes are free; the cost is agent sessions waiting on,
   reading and re-running CI. `claude/flight-detail-and-routes` needed 13 CI runs (4 failed,
@@ -194,7 +194,7 @@ appears to require touching one of these, stop and ask the owner.
 - Step 10 is independent of 1–9 and should go first: every later PR gets cheaper CI and local E2E.
   10a → 10b; 10c after 10a. Never put workflow changes (10a/10b) in the same PR as scripts/docs (10c).
 - Step 8 is independent of client work and may be scheduled after feature work resumes.
-- **Never combine** a mechanical move (Haiku steps) with a logic change in one PR — moves must be
+- **Never combine** a mechanical move (Standard steps) with a logic change in one PR — moves must be
   reviewable as pure diffs. Never combine a refactor PR with a feature, string, migration or
   backlog item. Characterization tests land in the same PR as the refactor but in a commit before it.
 - Each PR description: files moved/changed, test count before/after, commands run, file sizes.
