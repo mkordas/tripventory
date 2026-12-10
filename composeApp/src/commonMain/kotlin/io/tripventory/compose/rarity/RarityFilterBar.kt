@@ -122,7 +122,8 @@ private fun RarityTierTile(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 7.dp),
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Row(
@@ -150,8 +151,7 @@ private fun RarityTierTile(
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.padding(start = 13.dp)
+                softWrap = false
             )
         }
         // Flush bottom edge progress bar eliminates wasted bottom whitespace and frames the tile cleanly.
