@@ -1,6 +1,8 @@
 # Tripventory development container
 
-From the repository root, start the development and PostGIS services:
+The slim Debian image includes a Java 21 JDK, Git, SSH, curl and unzip.
+
+From the repository root, build the image and start the development and PostGIS services:
 
 ```sh
 docker compose -f compose.yaml -f .devcontainer/compose.yaml -f .devcontainer/compose.cli.yaml up --build -d
