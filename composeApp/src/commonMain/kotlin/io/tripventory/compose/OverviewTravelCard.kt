@@ -1,5 +1,11 @@
 package io.tripventory.compose
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,8 +31,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.achievements.AchievementsLogic
+import io.tripventory.compose.achievements.VaultDomain
+import io.tripventory.compose.achievements.VaultEntry
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
+import io.tripventory.compose.map.rememberCollectedLandmarkPins
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.timeline.LogbookApi
 import io.tripventory.shared.domain.CountryRarity
@@ -35,6 +45,8 @@ import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.OverviewStatsDto
+import io.tripventory.shared.offline.airports.AirportSetProgress
+import io.tripventory.shared.offline.airports.AirportWorldSets
 import io.tripventory.shared.offline.airports.RarestVisitedAirports
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
@@ -69,10 +81,20 @@ internal fun OverviewTravelCard(
     /** Called after a quick change of the country definition made from a country card, so other screens refresh too. */
     onCountryPreferencesChanged: () -> Unit = {},
     /** Source of the Era scrubber's years (the Life Logbook's dated eras); null falls back to the years the figures report. */
-    logbook: LogbookApi? = null
+    logbook: LogbookApi? = null,
+    /** Store for per-account secondary Overview section visibility switches (TV-245). */
+    sectionPrefsStore: OverviewSectionPrefsStore? = null
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val landmarkPins = rememberCollectedLandmarkPins(api, accountNamespace, refreshKey)
+    val prefsStore = sectionPrefsStore ?: remember { OverviewSectionPrefsStore() }
+    var sectionPrefs by remember(accountNamespace, prefsStore) { mutableStateOf(prefsStore.load(accountNamespace)) }
+    fun toggleSection(section: OverviewSection) {
+        val updated = sectionPrefs.toggled(section)
+        sectionPrefs = updated
+        prefsStore.save(accountNamespace, updated)
+    }
     var years by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
     var eraYears by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
     // Era scrubber position: cumulative "up to the end of this year", only in the all-time view; null is all time itself.
@@ -85,9 +107,22 @@ internal fun OverviewTravelCard(
     var marking by remember { mutableStateOf(false) }
     var showUnvisited by remember { mutableStateOf(false) }
     var rarestAirport by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
+    var airportSets by remember(accountNamespace) { mutableStateOf<List<AirportSetProgress>>(emptyList()) }
     LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
         val airports = catalogue.all()
-        rarestAirport = RarestVisitedAirports.top(airports, loadVisitedAirportIds(airports, readCache, outbox), limit = 1).firstOrNull()
+        val visitedIds = loadVisitedAirportIds(airports, readCache, outbox)
+        rarestAirport = RarestVisitedAirports.top(airports, visitedIds, limit = 1).firstOrNull()
+        airportSets = AirportWorldSets.progress(airports, visitedIds).filter { it.total > 0 }
+    }
+    var vault by remember(accountNamespace) { mutableStateOf<Map<VaultDomain, List<VaultEntry>>?>(null) }
+    var vaultLoaded by remember(accountNamespace) { mutableStateOf(false) }
+    LaunchedEffect(api, accountNamespace, refreshKey, reload, sectionPrefs.showRarityVaultPreview) {
+        if (!sectionPrefs.showRarityVaultPreview) return@LaunchedEffect
+        val dto = cancellableRunCatching { api.achievements() }.getOrNull()
+        if (dto != null) {
+            vault = AchievementsLogic.vault(dto.families)
+        }
+        vaultLoaded = true
     }
     // Rarity tiers switched on in the flag legend; they narrow the flags, the map and its flight lines together.
     var activeTiers by remember(accountNamespace) { mutableStateOf(emptySet<CountryRarity>()) }
@@ -238,6 +273,7 @@ internal fun OverviewTravelCard(
                 description = strings.text(UiTextWorld.GM_TITLE),
                 selection = selection,
                 flightRoutes = shownRoutes?.takeIf { it.routes.isNotEmpty() },
+                landmarkPins = landmarkPins,
                 onSelect = { selectedId = it.geoEntityId }
             )
             if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it; selectedId = null }, selectedId = selectedId, onSelect = { selectedId = it })
@@ -300,8 +336,20 @@ internal fun OverviewTravelCard(
             if (current != null) {
                 WorldHero(current, onOpenUnvisited = { showUnvisited = true })
                 OverviewStatTiles(current, rarestAirport = rarestAirport)
-                // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
-                if (current.monthly.isNotEmpty() || current.flights == 0) OverviewMonthlyChart(current.monthly, year)
+            }
+            OverviewSectionSwitches(prefs = sectionPrefs, onToggle = ::toggleSection)
+            val bandEnter = fadeIn(tween(180)) + expandVertically(tween(220))
+            val bandExit = fadeOut(tween(140)) + shrinkVertically(tween(180))
+            AnimatedVisibility(visible = sectionPrefs.showActiveWorldSets, enter = bandEnter, exit = bandExit) {
+                OverviewActiveWorldSetsBand(airportSets)
+            }
+            AnimatedVisibility(visible = sectionPrefs.showRarityVaultPreview, enter = bandEnter, exit = bandExit) {
+                OverviewRarityVaultPreviewBand(vault = vault, loaded = vaultLoaded)
+            }
+            // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
+            val showChart = current != null && sectionPrefs.showMonthlyChart && (current.monthly.isNotEmpty() || current.flights == 0)
+            AnimatedVisibility(visible = showChart, enter = bandEnter, exit = bandExit) {
+                current?.let { OverviewMonthlyChart(it.monthly, year) }
             }
         }
     }
