@@ -486,14 +486,17 @@ def main():
         )
         target = CAT / "sets-i18n" / f"{lang}.properties"
         generated_keys = {line.split("=", 1)[0] for line in out if "=" in line and not line.startswith("#")}
+        preserved_lines = []
         if target.exists():
             for line in target.read_text(encoding="utf8").splitlines():
                 if not line or line.startswith("#") or "=" not in line:
                     continue
                 key = line.split("=", 1)[0]
                 if key not in generated_keys and key.startswith(preserved_prefixes):
-                    out.append(line)
+                    preserved_lines.append(line)
                     generated_keys.add(key)
+        if preserved_lines:
+            out += ["", "# Preserved World Sets labels from TV-231", *preserved_lines]
         target.write_text("\n".join(out) + "\n", encoding="utf8")
     print(f"{len(places)} places across {len(SETS)} sets")
 
