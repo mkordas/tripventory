@@ -117,4 +117,15 @@ class OfflineStreamsAndProjectionTest {
         assertEquals(emptyList(), ConflictResolution.choices(trip.copy(state = MutationState.PENDING)))
         assertEquals(listOf(ConflictChoice.DISCARD), ConflictResolution.choices(m("COLLECTION_MEMBER_TOGGLE", "{}", MutationState.CONFLICT)))
     }
+
+    @Test
+    fun `deleting a trip activity drops its stops and coarse visit dates are not invented`() {
+        val tripBase = base.copy(trips = listOf(LocalTrip("trip", "act", listOf(io.tripventory.shared.domain.footprint.TripStopFact("s", "paris")))))
+        assertEquals(setOf("fr"), LocalFootprintProjection.project(tripBase, emptyList()).footprint.countedCountries)
+        val delete = m("ACTIVITY_SOFT_DELETE", """{"activitySoftDelete":{"activityId":"act"}}""")
+        assertTrue(LocalFootprintProjection.project(tripBase, listOf(delete)).footprint.countedCountries.isEmpty())
+
+        val year = m("VISIT_CREATE", """{"visit":{"geoEntityId":"louvre","precision":"YEAR","startsOn":"2025-01-01"}}""")
+        assertNull(LocalFootprintProjection.project(base, listOf(year)).footprint.places.getValue("louvre").first().occurredOn)
+    }
 }

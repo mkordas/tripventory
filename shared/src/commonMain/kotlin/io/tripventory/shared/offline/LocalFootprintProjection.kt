@@ -19,7 +19,7 @@ import kotlinx.serialization.json.jsonObject
 data class LocalVisit(val visitId: String, val activityId: String, val fact: DirectVisitFact)
 
 /** A locally stored historical road trip with its confirmed stops. */
-data class LocalTrip(val tripId: String, val stops: List<TripStopFact>)
+data class LocalTrip(val tripId: String, val activityId: String, val stops: List<TripStopFact>)
 
 /** The synced local store the optimistic projection starts from (only the user's touched entities, `O(U)`). */
 data class LocalFootprintBase(
@@ -62,16 +62,16 @@ object LocalFootprintProjection {
                 "VISIT_CREATE" -> {
                     val v = payload["visit"]?.jsonObject ?: continue
                     val entity = v.str("geoEntityId") ?: continue
-                    visits = visits + LocalVisit(m.clientMutationId, m.clientMutationId, DirectVisitFact(m.clientMutationId, entity, occurredOn = date(v.str("startsOn"))))
+                    visits = visits + LocalVisit(m.clientMutationId, m.clientMutationId, DirectVisitFact(m.clientMutationId, entity, occurredOn = exactDate(v.str("precision"), v.str("startsOn"))))
                 }
                 "VISIT_UPDATE" -> {
                     val u = runCatching { json.decodeFromJsonElement(VisitUpdatePayload.serializer(), payload["visitUpdate"]!!) }.getOrNull() ?: continue
-                    visits = visits.map { if (it.visitId == u.visitId) it.copy(fact = it.fact.copy(occurredOn = date(u.startsOn))) else it }
+                    visits = visits.map { if (it.visitId == u.visitId) it.copy(fact = it.fact.copy(occurredOn = exactDate(u.precision, u.startsOn))) else it }
                 }
                 "ACTIVITY_SOFT_DELETE" -> {
                     val id = runCatching { json.decodeFromJsonElement(ActivitySoftDeletePayload.serializer(), payload["activitySoftDelete"]!!).activityId }.getOrNull() ?: continue
                     visits = visits.filterNot { it.activityId == id }
-                    trips = trips.filterNot { it.tripId == id }
+                    trips = trips.filterNot { it.activityId == id }
                 }
                 "TRIP_HISTORICAL_UPSERT" -> {
                     val t = runCatching { json.decodeFromJsonElement(TripHistoricalUpsertPayload.serializer(), payload["tripHistoricalUpsert"]!!) }.getOrNull() ?: continue
@@ -79,7 +79,9 @@ object LocalFootprintProjection {
                     val stops = t.cityStops.filterNot { it.transit }.mapIndexed { i, s ->
                         TripStopFact("$id:$i", s.geoEntityId, occurredOn = date(s.arrivalOn ?: t.startsOn))
                     }
-                    trips = trips.filterNot { it.tripId == id } + LocalTrip(id, stops)
+                    // A replaced trip keeps its activity; a new one is addressed by its mutation id until it syncs.
+                    val activityId = trips.firstOrNull { it.tripId == id }?.activityId ?: id
+                    trips = trips.filterNot { it.tripId == id } + LocalTrip(id, activityId, stops)
                 }
                 // FLIGHT_* mutations change flights only through the server's candidate/airport data, which the
                 // offline store does not hold; COLLECTION_MEMBER_TOGGLE and prefs never change visited facts.
@@ -96,6 +98,10 @@ object LocalFootprintProjection {
 
     private fun kotlinx.serialization.json.JsonObject.str(key: String): String? =
         (this[key] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf(String::isNotBlank)
+
+    /** Coarse precisions (month/year/unknown) store a normalised start date that was never typed: never project it as a day. */
+    private fun exactDate(precision: String?, raw: String?): LocalDate? =
+        if (precision == null || precision == "EXACT_DAY" || precision == "DATE_RANGE") date(raw) else null
 
     private fun date(raw: String?): LocalDate? = raw?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 }
