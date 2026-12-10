@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -117,15 +118,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        // The typed query is also a text match; the result row comes after the search field.
-        page.getByText("Colosseum", Page.GetByTextOptions().setExact(false)).last().clickCompose()
+        // Compose testTags render as DOM ids.
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
-        page.getByText("Colosseum", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        page.getByText("You have not marked this place yet").waitFor()
+        page.locator("#entity-name").waitFor()
+        page.locator("#entity-no-visits").waitFor()
 
-        page.getByText("Mark visited", Page.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.getByText("Mark Colosseum as visited").waitFor()
-        page.getByText("Mark visited", Page.GetByTextOptions().setExact(true)).last().clickCompose()
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         page.getByText("Mark another visit").waitFor()
     }
