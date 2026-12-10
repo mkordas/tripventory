@@ -125,9 +125,16 @@ class UnescoCatalogImporter(
 
         // Country links are owned by this source and rebuilt each run.
         jdbc.update("DELETE FROM geo_entity_relationship WHERE source_code = ?", SOURCE_CODE)
+        // Curated sights keep their own reviewed country links: a UNESCO property can be wider than the sight
+        // (property 91 spans Italy and the Holy See, the Colosseum is Italy only), and adding edges would make a
+        // single-country sight transboundary at check-in (OD-01: explicit country-side selection).
+        val curatedIds = jdbc.query(
+            "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT'",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }
+        ).toHashSet()
         var links = 0
         var unresolved = 0
-        sites.forEach { site ->
+        sites.filter { ids.getValue(it.unescoRef) !in curatedIds }.forEach { site ->
             site.countryCodes.forEach { iso3 ->
                 val n = jdbc.update(
                     """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)

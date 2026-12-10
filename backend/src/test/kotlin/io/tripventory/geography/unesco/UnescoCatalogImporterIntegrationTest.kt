@@ -74,6 +74,8 @@ class UnescoCatalogImporterIntegrationTest {
         val taj = checkNotNull(jdbc.queryForObject("SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'taj-mahal' LIMIT 1", UUID::class.java))
         val items = sightRepository.findCatalogItems(UUID.randomUUID(), "WORLD_UNESCO", io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
         assertEquals(1, items.first { it.geoEntityId == taj.toString() }.countryCount)
+        // The Colosseum keeps its curated Italy-only link even though UNESCO property 91 also lists the Holy See.
+        assertEquals(1, items.first { it.geoEntityId == colosseum.toString() }.countryCount)
         assertTrue(items.any { it.countryCount > 1 }, "a transboundary property reports several countries")
         // The set has no row for the superseded standalone entity.
         assertEquals(0, count("SELECT COUNT(*)::int FROM sight_catalog_entry WHERE geo_entity_id = ?", UnescoCatalogLoader.entityId("91")))

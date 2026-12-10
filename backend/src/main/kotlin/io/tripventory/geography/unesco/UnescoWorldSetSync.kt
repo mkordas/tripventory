@@ -103,13 +103,23 @@ class UnescoWorldSetSync(
             "SELECT id, geo_entity_id FROM sight_catalog_entry WHERE collection_id = ?",
             { rs, _ -> rs.getObject(2, UUID::class.java) to rs.getObject(1, UUID::class.java) }, COLLECTION_ID
         ).toMap()
+        // Labels follow the entity's actual country links (a reused curated sight keeps its own), else the snapshot.
+        val linkedCountries = HashMap<UUID, MutableList<String>>()
+        jdbc.query(
+            """SELECT rel.child_geo_entity_id, tu.iso_3166_1_alpha3
+                 FROM geo_entity_relationship rel JOIN territorial_unit_detail tu ON tu.geo_entity_id = rel.parent_geo_entity_id
+                WHERE rel.relationship_type = 'LOCATED_IN' AND rel.child_geo_entity_id = ANY (?::uuid[])
+                ORDER BY tu.iso_3166_1_alpha3""".trimIndent(),
+            { rs -> linkedCountries.getOrPut(rs.getObject(1, UUID::class.java)) { mutableListOf() }.add(rs.getString(2)) }, entityIds
+        )
         jdbc.batchUpdate(
             """INSERT INTO sight_catalog_entry_text(catalog_entry_id, language_tag, country_label, short_description) VALUES (?, ?, ?, '')
                ON CONFLICT (catalog_entry_id, language_tag) DO UPDATE SET country_label = EXCLUDED.country_label""".trimIndent(),
             members.flatMap { (ref, entityId, _) ->
                 val site = snapshot.getValue(ref)
                 LOCALES.map { lang ->
-                    val label = site.countryCodes.joinToString(", ") { countryNames.getValue(lang)[it] ?: it }.take(200)
+                    val codes = linkedCountries[entityId]?.distinct()?.takeIf { it.isNotEmpty() } ?: site.countryCodes
+                    val label = codes.joinToString(", ") { countryNames.getValue(lang)[it] ?: it }.take(200)
                     arrayOf<Any?>(entryIds.getValue(entityId), lang, label)
                 }
             }
