@@ -200,6 +200,19 @@ jobs:
           path: iosApp/build/*.xcresult
           if-no-files-found: warn
           retention-days: 14
+      - name: Collect CoreSimulator logs
+        # Diagnostics for the slow XCUITest launch: the simulator's own logs are not in the job log.
+        if: always()
+        run: |
+          mkdir -p iosApp/build/sim-logs
+          cp -R "$HOME/Library/Logs/CoreSimulator" iosApp/build/sim-logs/ 2>/dev/null || echo "No CoreSimulator logs found"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: ios-sim-logs
+          path: iosApp/build/sim-logs
+          if-no-files-found: ignore
+          retention-days: 7
 
   build-web-e2e:
     name: Build web E2E bundle
