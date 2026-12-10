@@ -132,10 +132,13 @@ class UnescoCatalogImporter(
                 val n = jdbc.update(
                     """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
                        SELECT ?, c.geo_entity_id, ?, 'LOCATED_IN', ? FROM territorial_unit_detail c WHERE c.iso_3166_1_alpha3 = ?
+                          AND NOT EXISTS (SELECT 1 FROM geo_entity_relationship r WHERE r.parent_geo_entity_id = c.geo_entity_id
+                                             AND r.child_geo_entity_id = ? AND r.relationship_type = 'LOCATED_IN')
                        ON CONFLICT DO NOTHING""".trimIndent(),
-                    uuid("UNESCO_WHC:COUNTRY:${site.unescoRef}:$iso3"), ids.getValue(site.unescoRef), SOURCE_CODE, iso3
+                    uuid("UNESCO_WHC:COUNTRY:${site.unescoRef}:$iso3"), ids.getValue(site.unescoRef), SOURCE_CODE, iso3,
+                    ids.getValue(site.unescoRef)
                 )
-                if (n > 0) links++ else unresolved++
+                if (n > 0) links++ else if (!countryExists(iso3)) unresolved++
             }
         }
         val reviving = sites.map { ids.getValue(it.unescoRef) }.filter { it in importerIds }
@@ -210,4 +213,7 @@ class UnescoCatalogImporter(
         }
         return dropped.size
     }
+
+    private fun countryExists(iso3: String): Boolean =
+        jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = ?)", Boolean::class.java, iso3) == true
 }

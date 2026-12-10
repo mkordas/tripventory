@@ -84,13 +84,13 @@ class UnescoWorldSetSync(
                ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET
                  slug = EXCLUDED.slug, rank = EXCLUDED.rank, category_code = EXCLUDED.category_code, active = TRUE""".trimIndent(),
             members.mapIndexed { index, (ref, entityId, category) ->
-                arrayOf<Any?>(uuid("TRIPVENTORY_SET_ENTRY:$COLLECTION_CODE:$ref"), COLLECTION_ID, entityId, "unesco-$ref", index + 1, category)
+                arrayOf<Any?>(uuid("TRIPVENTORY_SET_ENTRY:$COLLECTION_CODE:$entityId"), COLLECTION_ID, entityId, "unesco-$ref", index + 1, category)
             }
         )
         jdbc.batchUpdate(
             """INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)
                ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL""".trimIndent(),
-            members.map { (ref, entityId, _) -> arrayOf<Any?>(uuid("TRIPVENTORY_SET_MEMBER:$COLLECTION_CODE:$ref"), COLLECTION_ID, entityId) }
+            members.map { (_, entityId, _) -> arrayOf<Any?>(uuid("TRIPVENTORY_SET_MEMBER:$COLLECTION_CODE:$entityId"), COLLECTION_ID, entityId) }
         )
 
         // Localized country label per entry (all countries of a transboundary property, joined); description is intentionally empty.
