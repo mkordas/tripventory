@@ -39,7 +39,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 
-private const val SEEN_KEY = "achievements.seen-unlocks"
 
 /** Achievements (`#/achievements`): `TP` banner, Multi-Domain Rarity Vault, filterable Trophy Cabinet and the `Epic..Mythic` unlock toast. */
 @Composable
@@ -56,10 +55,10 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
             .onSuccess { dto ->
                 if (dto == null) { failed = true; return@onSuccess }
                 failed = false
-                val seen = readCache.load(SEEN_KEY, ListSerializer(String.serializer()))?.toSet()
+                val seen = readCache.load(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()))?.toSet()
                 toasts = AchievementsLogic.newHighUnlocks(seen, dto.families)
                 // Remember what was shown so a trophy is announced once; the first load only seeds the baseline.
-                readCache.save(SEEN_KEY, ListSerializer(String.serializer()), AchievementsLogic.unlockedKeys(dto.families).sorted())
+                readCache.save(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()), AchievementsLogic.unlockedKeys(dto.families).sorted())
                 data = dto
             }
             .onFailure { if (data == null) failed = true }
