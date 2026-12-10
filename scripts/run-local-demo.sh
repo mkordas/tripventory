@@ -13,7 +13,7 @@
 # everything it provisions lives in .local/demo/ inside the checkout (delete that folder to uninstall).
 #   - micromamba (one ~10 MB static binary) installs a private PostgreSQL + PostGIS, and a JDK 21 only when the
 #     machine has none. Anything already present is used as is.
-#   - Gradle (via ./gradlew -Ptripventory.webOnly=true) builds only the backend and Compose web UI. Android and iOS are skipped.
+#   - Gradle builds only what changed (-Ptripventory.webOnly=true for web/full demo, -Ptripventory.backendOnly=true for backend-only); Android, iOS, and tests are skipped.
 # "Signed in": the backend's `local` profile uses one fixed development user, so the web app opens straight into it.
 # This is for local testing only; never expose these ports.
 set -euo pipefail
@@ -103,10 +103,15 @@ else
   if $FRESH; then rm -f "$HOME_DIR"/geonames-*.done; local_postgis_start --fresh; else local_postgis_start; fi
 fi
 
-# ---------------------------------------------------------------- build (skipped when inputs & outputs are unchanged)
+# ---------------------------------------------------------------- build (skipped per side when inputs & outputs are unchanged)
 BACKEND_CLASSPATH_ARGFILE="$ROOT_DIR/backend/build/local-demo/classpath.argfile"
 WEB_DIST_DIR="$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
-BUILD_STAMP_FILE="$HOME_DIR/build.stamp"
+BACKEND_STAMP_FILE="$HOME_DIR/build-backend.stamp"
+WEB_STAMP_FILE="$HOME_DIR/build-web.stamp"
+
+COMMON_BUILD_PATHS=(gradle build.gradle.kts settings.gradle.kts gradle.properties shared/build.gradle.kts shared/src/commonMain)
+BACKEND_BUILD_PATHS=(backend/build.gradle.kts backend/src/main shared/src/jvmMain "${COMMON_BUILD_PATHS[@]}")
+WEB_BUILD_PATHS=(composeApp/build.gradle.kts composeApp/src/commonMain composeApp/src/wasmJsMain composeApp/src/webMain composeApp/webpack.config.d shared/src/wasmJsMain "${COMMON_BUILD_PATHS[@]}")
 
 hash_stdin() {
   if have sha256sum; then sha256sum | awk '{print $1}'
@@ -115,10 +120,13 @@ hash_stdin() {
 
 build_fingerprint() {
   have git && git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
-  local paths=(backend shared composeApp gradle build.gradle.kts settings.gradle.kts gradle.properties)
+  local paths=("$@")
   {
     printf 'java=%s\n' "${JAVA_HOME:-}"
-    printf 'head=%s\n' "$(git rev-parse HEAD 2>/dev/null || true)"
+    local p
+    for p in "${paths[@]}"; do
+      printf 'tree=%s:%s\n' "$p" "$(git rev-parse "HEAD:$p" 2>/dev/null || printf 'absent')"
+    done
     local status_out
     status_out="$(git status --porcelain=v1 -uall -- "${paths[@]}" 2>/dev/null || true)"
     printf 'status:\n%s\n' "$status_out"
@@ -137,30 +145,48 @@ build_fingerprint() {
   } | hash_stdin
 }
 
-CURRENT_FINGERPRINT=""
-NEED_BUILD=true
-if ! $REBUILD && [[ -f "$BACKEND_CLASSPATH_ARGFILE" && -f "$WEB_DIST_DIR/index.html" && -f "$BUILD_STAMP_FILE" ]]; then
-  if CURRENT_FINGERPRINT="$(build_fingerprint)" && [[ "$CURRENT_FINGERPRINT" == "$(cat "$BUILD_STAMP_FILE" 2>/dev/null || true)" ]]; then
-    NEED_BUILD=false
+NEED_BACKEND_BUILD=true
+if ! $REBUILD && [[ -f "$BACKEND_CLASSPATH_ARGFILE" && -f "$BACKEND_STAMP_FILE" ]]; then
+  if BACKEND_FINGERPRINT="$(build_fingerprint "${BACKEND_BUILD_PATHS[@]}")" && [[ "$BACKEND_FINGERPRINT" == "$(cat "$BACKEND_STAMP_FILE" 2>/dev/null || true)" ]]; then
+    NEED_BACKEND_BUILD=false
   fi
 fi
 
-if ! $NEED_BUILD; then
+if ! $NEED_BACKEND_BUILD; then
   # The argfile holds absolute classpath entries (class dirs, Gradle-cache jars); rebuild if any is gone.
   while IFS= read -r entry; do
-    [[ -e "$entry" ]] || { NEED_BUILD=true; break; }
+    [[ -e "$entry" ]] || { NEED_BACKEND_BUILD=true; break; }
   done < <(sed -n '2p' "$BACKEND_CLASSPATH_ARGFILE" | sed 's/^"//; s/"$//; s/\\\\/\\/g' | tr ':' '\n')
 fi
 
-if $NEED_BUILD; then
+NEED_WEB_BUILD=true
+if ! $REBUILD && [[ -f "$WEB_DIST_DIR/index.html" && -f "$WEB_DIST_DIR/composeApp.js" && -f "$WEB_STAMP_FILE" ]]; then
+  if WEB_FINGERPRINT="$(build_fingerprint "${WEB_BUILD_PATHS[@]}")" && [[ "$WEB_FINGERPRINT" == "$(cat "$WEB_STAMP_FILE" 2>/dev/null || true)" ]]; then
+    NEED_WEB_BUILD=false
+  fi
+fi
+
+if $NEED_BACKEND_BUILD && $NEED_WEB_BUILD; then
   say "Building the backend and the web UI (first build takes a few minutes; subsequent runs are incremental)"
   ./gradlew --console=plain -q -Ptripventory.webOnly=true \
     :backend:writeLocalDemoClasspath :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
-  if CURRENT_FINGERPRINT="$(build_fingerprint)"; then
-    printf '%s\n' "$CURRENT_FINGERPRINT" >"$BUILD_STAMP_FILE"
-  fi
+elif $NEED_BACKEND_BUILD; then
+  say "Building the backend (web UI is up to date; pass --rebuild to force both)"
+  ./gradlew --console=plain -q -Ptripventory.backendOnly=true \
+    :backend:writeLocalDemoClasspath
+elif $NEED_WEB_BUILD; then
+  say "Building the web UI (backend is up to date; pass --rebuild to force both)"
+  ./gradlew --console=plain -q -Ptripventory.webOnly=true \
+    :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
 else
   say "Build is up to date (skipping Gradle; pass --rebuild to force)"
+fi
+
+if $NEED_BACKEND_BUILD && BACKEND_FINGERPRINT="$(build_fingerprint "${BACKEND_BUILD_PATHS[@]}")"; then
+  printf '%s\n' "$BACKEND_FINGERPRINT" >"$BACKEND_STAMP_FILE"
+fi
+if $NEED_WEB_BUILD && WEB_FINGERPRINT="$(build_fingerprint "${WEB_BUILD_PATHS[@]}")"; then
+  printf '%s\n' "$WEB_FINGERPRINT" >"$WEB_STAMP_FILE"
 fi
 
 [[ -f "$BACKEND_CLASSPATH_ARGFILE" ]] || die "Backend classpath argfile not found at $BACKEND_CLASSPATH_ARGFILE."
