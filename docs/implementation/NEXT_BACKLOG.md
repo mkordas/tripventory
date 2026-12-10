@@ -237,6 +237,12 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** TV-243 computes place/country/trip records and "Highest" but the grid only feeds airports and flights. Supply visited places (with `place_detail` elevation and tier), country tiers, trips (GPS vs straight-line km) and airport elevation so those tiles appear.
 - **Verify:** `scripts/check.sh composeApp`
 
+### TV-285 - Save and share Wrapped images (PNG download, system share sheet)
+**PLANNED** · Standard · S · Depends: TV-270
+- **Touch:** `composeApp/.../PlatformBridge.kt` (+ `wasmJs`/`android`/`ios` actuals: `rememberSaveBinaryFile`), `composeApp/.../wrapped/WrappedStudioScreen.kt`.
+- **Spec:** TV-270 renders the slide to a `1080x1920` / `1080x1350` `ImageBitmap` but cannot hand it to the user. Add PNG encoding plus a browser download and the Android/iOS share sheet to the studio ("Save image"), and a "Save all slides" action; keep the redaction switches in force and send nothing to a server.
+- **Verify:** `scripts/check.sh composeApp '*Wrapped*'` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
 ### TV-290 - Achievement membership sources, Explorer Rank rule and Vault highlights
 **PLANNED** · Advanced · M · Depends: TV-241, TV-242
 - **Touch:** `backend/.../achievements/infrastructure/AchievementConfiguration.kt`, `AchievementService.kt`, `docs/architecture/OWNER_DECISIONS.md`.

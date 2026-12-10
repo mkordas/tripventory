@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -30,6 +31,11 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextAchievements
+import io.tripventory.compose.UiTextWrapped
+import io.tripventory.compose.wrapped.WrappedStudioScreen
+import io.tripventory.compose.wrapped.loadWrappedInput
+import io.tripventory.shared.domain.wrapped.WrappedInput
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.labelKey
 import io.tripventory.shared.api.AchievementsDto
@@ -42,13 +48,15 @@ import kotlinx.serialization.builtins.serializer
 
 /** Achievements (`#/achievements`): `TP` banner, Multi-Domain Rarity Vault, filterable Trophy Cabinet and the `Epic..Mythic` unlock toast. */
 @Composable
-internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local") {
+internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var data by remember(accountNamespace) { mutableStateOf<AchievementsDto?>(null) }
     var failed by remember(accountNamespace) { mutableStateOf(false) }
     var toasts by remember(accountNamespace) { mutableStateOf<List<Trophy>>(emptyList()) }
     var filter by remember { mutableStateOf<RarityTier?>(null) }
+    var wrapped by remember(accountNamespace) { mutableStateOf<WrappedInput?>(null) }
+    var preparingWrapped by remember { mutableStateOf(false) }
 
     suspend fun load() {
         cancellableRunCatching { api.achievements() }
@@ -65,6 +73,7 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     }
     LaunchedEffect(api, accountNamespace) { load() }
 
+    wrapped?.let { WrappedStudioScreen(it, onBack = { wrapped = null }); return }
     Column(Modifier.fillMaxWidth().testTag("achievements-page"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(strings.text(UiTextAchievements.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         toasts.firstOrNull()?.let { trophy ->
@@ -91,6 +100,10 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
             dto == null -> Text(strings.text(UiTextAchievements.LOADING))
             else -> {
                 TpBanner(dto)
+                Button(
+                    onClick = { scope.launch { preparingWrapped = true; wrapped = loadWrappedInput(dto, readCache, airportCatalogue); preparingWrapped = false } },
+                    enabled = !preparingWrapped, modifier = Modifier.testTag("wrapped-open")
+                ) { Text(strings.text(if (preparingWrapped) UiTextWrapped.LOADING else UiTextWrapped.OPEN)) }
                 RarityVaultSection(AchievementsLogic.vault(dto.families))
                 TrophyCabinet(dto, filter) { filter = it }
             }

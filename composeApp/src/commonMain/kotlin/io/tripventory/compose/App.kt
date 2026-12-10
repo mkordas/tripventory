@@ -623,7 +623,8 @@ fun App(
                         io.tripventory.compose.achievements.AchievementsScreen(
                             api = activeTravelDataApi,
                             readCache = readCache,
-                            accountNamespace = accountNamespace
+                            accountNamespace = accountNamespace,
+                            airportCatalogue = airportCatalogue
                         )
                     }
                 }
