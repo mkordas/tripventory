@@ -1,10 +1,10 @@
 package io.tripventory.dashboard.application
 
 import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.countries.application.FlightLanding
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.FlightDistanceCalculator
-import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import java.time.DateTimeException
 import java.time.Duration
@@ -66,7 +66,6 @@ data class OverviewStats(
  */
 @Service
 class OverviewStatsService(
-    private val jdbc: JdbcTemplate,
     private val countries: CountryCatalogService,
     private val footprint: UserFootprintService
 ) {
@@ -82,57 +81,49 @@ class OverviewStatsService(
         }
         val allTime = year == null && through == null
         val zone = zone(requestedTimeZone)
-        val flown = jdbc.query(
-            """SELECT COALESCE(f.actual_departure_at, f.scheduled_departure_at) AS dep,
-                      COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) AS arr,
-                      f.origin_airport_id, dest.geo_entity_id AS dest_id,
-                      o.current_iata_code AS o_iata, dest.current_iata_code AS d_iata,
-                      o.latitude AS o_lat, o.longitude AS o_lon, dest.latitude AS d_lat, dest.longitude AS d_lon,
-                      UPPER(COALESCE(NULLIF(f.operating_carrier_code, ''), NULLIF(f.marketing_carrier_code, ''),
-                                     SUBSTRING(f.flight_number FROM 1 FOR 2))) AS carrier
-                 FROM activity a
-                 JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
-                 JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
-                 JOIN airport_detail dest ON dest.geo_entity_id = COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
-                WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
-                  AND f.flight_status IN ('COMPLETED', 'DIVERTED')""".trimIndent(),
-            { rs, _ ->
-                FlownFlight(
-                    departure = rs.getTimestamp("dep").toInstant(),
-                    arrival = rs.getTimestamp("arr").toInstant(),
-                    originId = rs.getObject("origin_airport_id", UUID::class.java),
-                    destinationId = rs.getObject("dest_id", UUID::class.java),
-                    originIata = rs.getString("o_iata")?.trim()?.uppercase().orEmpty(),
-                    destinationIata = rs.getString("d_iata")?.trim()?.uppercase().orEmpty(),
-                    km = FlightDistanceCalculator.tryGreatCircleKm(
-                        num(rs.getObject("o_lat")), num(rs.getObject("o_lon")),
-                        num(rs.getObject("d_lat")), num(rs.getObject("d_lon"))
-                    ) ?: 0.0,
-                    carrier = rs.getString("carrier")?.takeIf(String::isNotBlank)
-                )
-            },
-            userId
-        )
-        val sources = footprint.nonFlightSources(userId)
-        val years = (flown.map { it.departure.atZone(zone).year } + sources.values.flatMap { list -> list.mapNotNull { it.occurredOn?.year } })
-            .distinct().sortedDescending()
-        val selected = if (allTime) flown else flown.filter { inPeriod(it.departure.atZone(zone).year) }
+        val (progress, flightOverview) = countries.overviewProgress(userId, acceptLanguage)
+        val landings = flightOverview.landings
+        val routeDistances = mutableMapOf<Pair<UUID, UUID>, Double>()
+        val flown = flightOverview.timedFlights.map { flight ->
+            val origin = flight.origin
+            val destination = flight.destination
+            val km = routeDistances.getOrPut(origin.id to destination.id) {
+                FlightDistanceCalculator.tryGreatCircleKm(
+                    origin.latitude, origin.longitude, destination.latitude, destination.longitude
+                ) ?: 0.0
+            }
+            FlownFlight(flight.departure, flight.arrival, origin.id, destination.id,
+                origin.iata.trim().uppercase(), destination.iata.trim().uppercase(), km, flight.carrier)
+        }
+        val sources = footprint.nonFlightSources(userId, flightOverview.footprintAirportIds)
+        val years = mutableSetOf<Int>()
+        val selected = flown.filter { flight ->
+            val flightYear = flight.departure.atZone(zone).year
+            years.add(flightYear)
+            inPeriod(flightYear)
+        }
+        sources.values.forEach { list -> list.forEach { it.occurredOn?.year?.let(years::add) } }
 
-        val (progress, landings) = countries.progressWithLandings(userId, acceptLanguage)
         val included = progress.categoryProgress.filter { it.included }.map { it.code }.toSet()
         val counting = progress.countries.filter { it.counts(included) }
-        val periodLandings = if (allTime) landings else landings.filter { inPeriod(landingYear(it.arrivedOn)) }
-        val countedLandings = periodLandings.filter { it.counted }
-        // Only airports reached in the period, so the rarity filter never keeps a route to an airport first used later.
-        val airportsByCountry = buildMap<UUID, MutableSet<String>> {
-            periodLandings.forEach { landing ->
-                val iata = landing.destinationIata?.trim()?.uppercase()
-                if (!iata.isNullOrEmpty()) {
-                    landing.countryEntityIds.forEach { getOrPut(it) { mutableSetOf() }.add(iata) }
-                }
+        val airportsByCountry = mutableMapOf<UUID, MutableSet<String>>()
+        val flightVisits = mutableMapOf<UUID, Int>()
+        val lastInPeriod = mutableMapOf<UUID, String>()
+        fun creditLanding(landing: FlightLanding, country: UUID, iata: String?) {
+            if (!iata.isNullOrEmpty()) airportsByCountry.getOrPut(country) { mutableSetOf() }.add(iata)
+            if (landing.counted) {
+                flightVisits.merge(country, 1, Int::plus)
+                if (through != null) lastInPeriod.merge(country, landing.arrivedOn, ::maxOf)
             }
-        }.mapValues { (_, iatas) -> iatas.sorted() }
-        val flightVisits = countedLandings.flatMap { it.countryEntityIds }.groupingBy { it }.eachCount()
+        }
+        // Only airports reached in the selected period contribute to the rarity filter.
+        landings.forEach { landing ->
+            if (allTime || inPeriod(landingYear(landing.arrivedOn))) {
+                val iata = landing.destinationIata?.trim()?.uppercase()
+                creditLanding(landing, landing.countryId, iata)
+                landing.constituentId?.takeIf { it != landing.countryId }?.let { creditLanding(landing, it, iata) }
+            }
+        }
         // Trips and visits count alongside flights; an undated trip or visit only counts for "all time".
         val sourceVisits = sources.mapValues { (_, list) -> list.count { allTime || inPeriod(it.occurredOn?.year) } }
             .mapKeys { UUID.fromString(it.key) }
@@ -142,21 +133,17 @@ class OverviewStatsService(
             counting.filter { it.geoEntityId in flightVisits || (sourceVisits[it.geoEntityId] ?: 0) > 0 }
         }.distinctBy { it.geoEntityId }
         val total = counting.distinctBy { it.geoEntityId }.size
-        // In the Era view the last visit is the latest one up to the chosen year, never a later one.
-        val lastInPeriod: Map<UUID, String> = if (through == null) emptyMap() else {
-            val fromFlights = countedLandings.flatMap { landing ->
-                landing.countryEntityIds.map { it to landing.arrivedOn.take(10) }
+        // In the Era view the last visit is the latest one up to the chosen year.
+        if (through != null) sources.forEach { (id, list) ->
+            list.asSequence().mapNotNull { it.occurredOn }.filter { inPeriod(it.year) }.maxOrNull()?.let { date ->
+                lastInPeriod.merge(UUID.fromString(id), date.toString(), ::maxOf)
             }
-            val fromSources = sources.flatMap { (id, list) ->
-                list.mapNotNull { source -> source.occurredOn?.takeIf { inPeriod(it.year) }?.let { UUID.fromString(id) to it.toString() } }
-            }
-            (fromFlights + fromSources).groupBy({ it.first }, { it.second }).mapValues { (_, dates) -> dates.max() }
         }
 
         return OverviewStats(
             year = year,
             through = through,
-            availableYears = years,
+            availableYears = years.sortedDescending(),
             visitedCountries = visited.size,
             totalCountries = total,
             worldPercent = if (total == 0) 0.0 else Math.round(visited.size * 1000.0 / total) / 10.0,
@@ -166,15 +153,15 @@ class OverviewStatsService(
                     flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors,
                     lastVisitedOn = if (through == null) it.lastVisitedOn else lastInPeriod[it.geoEntityId],
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
-                    airportIatas = airportsByCountry[it.geoEntityId].orEmpty(), population = it.population, safetyLevel = it.safetyLevel,
+                    airportIatas = airportsByCountry[it.geoEntityId].orEmpty().sorted(), population = it.population, safetyLevel = it.safetyLevel,
                     visits = ((flightVisits[it.geoEntityId] ?: 0) + (sourceVisits[it.geoEntityId] ?: 0)).coerceAtLeast(1)
                 )
             },
             flights = selected.size,
             distanceKm = selected.sumOf { it.km },
-            airports = selected.flatMap { listOf(it.originId, it.destinationId) }.distinct().size,
+            airports = buildSet { selected.forEach { add(it.originId); add(it.destinationId) } }.size,
             minutesInAir = selected.sumOf { Duration.between(it.departure, it.arrival).toMinutes().coerceAtLeast(0) },
-            airlines = selected.mapNotNull { it.carrier }.distinct().size,
+            airlines = selected.mapNotNullTo(mutableSetOf()) { it.carrier }.size,
             monthly = OverviewHighlights.monthly(selected, zone),
             longestFlight = OverviewHighlights.longest(selected, zone),
             shortestFlight = OverviewHighlights.shortest(selected, zone),
@@ -185,8 +172,6 @@ class OverviewStatsService(
     }
 
     private fun landingYear(arrivedOn: String): Int? = arrivedOn.substringBefore('-').toIntOrNull()
-
-    private fun num(value: Any?): Double? = (value as? Number)?.toDouble()
 
     private fun zone(requested: String?): ZoneId {
         val trimmed = requested?.trim()

@@ -29,7 +29,7 @@ data class NonFlightFootprintFacts(
 
 interface UserFootprintRepository {
     fun loadFacts(userId: UUID): UserFootprintFacts
-    fun loadNonFlightFacts(userId: UUID): NonFlightFootprintFacts
+    fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?): NonFlightFootprintFacts
 
     /** Nodes for [entityIds] plus their 1–2 hop ancestors (city, territorial units). */
     fun loadNodes(userId: UUID, entityIds: Set<String>): Map<String, GeoNode>
@@ -86,8 +86,8 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
      * Trips and visits (never flights, which the flight landing rule explains) behind each counted country, keyed by country id.
      * One entry per fact, so several stops of one trip in a country each count as a separate fact.
      */
-    fun nonFlightSources(userId: UUID): Map<String, List<CountrySource>> {
-        val facts = repository.loadNonFlightFacts(userId)
+    fun nonFlightSources(userId: UUID, airportIds: Set<String>? = null): Map<String, List<CountrySource>> {
+        val facts = repository.loadNonFlightFacts(userId, airportIds)
         // Keep all the same graph roots so the ancestors available to these facts match the full projection.
         val nodes = nodes(userId, facts.stops, facts.visits, facts.touchedAirportIds)
         val result = FootprintPolicy.evaluate(emptyList(), facts.stops, facts.visits, nodes)

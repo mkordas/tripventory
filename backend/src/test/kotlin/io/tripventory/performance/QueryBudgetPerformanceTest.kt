@@ -106,11 +106,9 @@ class QueryBudgetPerformanceTest {
     @Test
     fun `overview stats all time and year views stay under 50 ms p95`() {
         assertEquals(3000, overview.stats(userId, "UTC", null, "en").flights)
-        overview.stats(userId, "UTC", 2003, "en")
-        overview.stats(userId, "UTC", null, "en", 2005)
-        val allTime = (1..40).map { timeMillis { overview.stats(userId, "UTC", null, "en") } }
-        val year = (1..40).map { timeMillis { overview.stats(userId, "UTC", 2003, "en") } }
-        val era = (1..40).map { timeMillis { overview.stats(userId, "UTC", null, "en", 2005) } }
+        val allTime = measure { overview.stats(userId, "UTC", null, "en") }
+        val year = measure { overview.stats(userId, "UTC", 2003, "en") }
+        val era = measure { overview.stats(userId, "UTC", null, "en", 2005) }
         assertTrue(p95(allTime) < 50.0, "overview all-time p95=${p95(allTime)} ms")
         assertTrue(p95(year) < 50.0, "overview year p95=${p95(year)} ms")
         assertTrue(p95(era) < 50.0, "overview era p95=${p95(era)} ms")
@@ -133,9 +131,8 @@ class QueryBudgetPerformanceTest {
         // The alias bulk sits on seededCity only to bloat the table; no real entity has 200k names, so keep it out of the set.
         val cities = jdbc.queryForList("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND id <> ? ORDER BY id LIMIT 500", UUID::class.java, seededCity)!!.filterNotNull()
         cities.forEach { collections.addMember(userId, created.id, it) }
-        collections.list(userId); collections.members(userId, created.id, "en")
-        val list = (1..40).map { timeMillis { collections.list(userId) } }
-        val members = (1..40).map { timeMillis { collections.members(userId, created.id, "en") } }
+        val list = measure { collections.list(userId) }
+        val members = measure { collections.members(userId, created.id, "en") }
         assertTrue(p95(list) < 50.0, "sets list p95=${p95(list)} ms")
         assertTrue(p95(members) < 50.0, "sets members p95=${p95(members)} ms")
     }
@@ -181,6 +178,12 @@ class QueryBudgetPerformanceTest {
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
+    }
+
+    private fun measure(block: () -> Unit): List<Double> {
+        // Warm the database plans and JVM for this read shape before recording steady-state latency.
+        repeat(15) { block() }
+        return List(40) { timeMillis(block) }
     }
 
     private fun timeMillis(block: () -> Unit): Double {

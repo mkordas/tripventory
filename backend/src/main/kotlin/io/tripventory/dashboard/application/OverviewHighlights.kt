@@ -22,33 +22,52 @@ data class OverviewTop(val label: String, val count: Int)
 internal object OverviewHighlights {
     /** Twelve entries, January to December; all time sums the same calendar month of every year. */
     fun monthly(flights: List<FlownFlight>, zone: ZoneId): List<OverviewMonth> {
-        val byMonth = flights.groupBy { it.departure.atZone(zone).monthValue }
-        return (1..12).map { month ->
-            val inMonth = byMonth[month].orEmpty()
-            OverviewMonth(month, inMonth.size, inMonth.sumOf { it.km })
+        val counts = IntArray(12)
+        val distances = DoubleArray(12)
+        flights.forEach { flight ->
+            val index = flight.departure.atZone(zone).monthValue - 1
+            counts[index]++
+            distances[index] += flight.km
         }
+        return counts.indices.map { OverviewMonth(it + 1, counts[it], distances[it]) }
     }
 
     fun longest(flights: List<FlownFlight>, zone: ZoneId): OverviewFlightHighlight? =
-        flights.filter { it.km > 0.0 }.maxWithOrNull(compareBy<FlownFlight> { it.km }.thenByDescending { it.departure })?.highlight(zone)
+        flights.asSequence().filter { it.km > 0.0 }.maxWithOrNull(compareBy<FlownFlight> { it.km }.thenByDescending { it.departure })?.highlight(zone)
 
     fun shortest(flights: List<FlownFlight>, zone: ZoneId): OverviewFlightHighlight? =
-        flights.filter { it.km > 0.0 }.minWithOrNull(compareBy<FlownFlight> { it.km }.thenBy { it.departure })?.highlight(zone)
+        flights.asSequence().filter { it.km > 0.0 }.minWithOrNull(compareBy<FlownFlight> { it.km }.thenBy { it.departure })?.highlight(zone)
 
     /** The airport used most often as a departure or arrival; a flight between two visits of it counts each end. */
-    fun topAirport(flights: List<FlownFlight>): OverviewTop? =
-        top(flights.flatMap { listOf(it.originIata, it.destinationIata) })
+    fun topAirport(flights: List<FlownFlight>): OverviewTop? {
+        val counts = mutableMapOf<String, Int>()
+        flights.forEach { flight ->
+            if (flight.originIata.isNotBlank()) counts.merge(flight.originIata, 1, Int::plus)
+            if (flight.destinationIata.isNotBlank()) counts.merge(flight.destinationIata, 1, Int::plus)
+        }
+        return top(counts)
+    }
 
     /** The airport pair flown most often, in either direction, written `AAA–BBB` with the codes in alphabetical order. */
-    fun topRoute(flights: List<FlownFlight>): OverviewTop? =
-        top(flights.filter { it.originIata.isNotBlank() && it.destinationIata.isNotBlank() }.map { listOf(it.originIata, it.destinationIata).sorted().joinToString("–") })
+    fun topRoute(flights: List<FlownFlight>): OverviewTop? {
+        val counts = mutableMapOf<String, Int>()
+        flights.forEach { flight ->
+            val from = flight.originIata
+            val to = flight.destinationIata
+            if (from.isNotBlank() && to.isNotBlank()) {
+                val label = if (from <= to) "$from–$to" else "$to–$from"
+                counts.merge(label, 1, Int::plus)
+            }
+        }
+        return top(counts)
+    }
 
-    fun topAirline(flights: List<FlownFlight>): OverviewTop? = top(flights.mapNotNull { it.carrier })
+    fun topAirline(flights: List<FlownFlight>): OverviewTop? =
+        top(flights.asSequence().mapNotNull { it.carrier }.filter { it.isNotBlank() }.groupingBy { it }.eachCount())
 
-    private fun top(labels: List<String>): OverviewTop? =
-        labels.filter { it.isNotBlank() }.groupingBy { it }.eachCount().entries
-            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
-            .firstOrNull()?.let { OverviewTop(it.key, it.value) }
+    private fun top(counts: Map<String, Int>): OverviewTop? =
+        counts.entries.minWithOrNull(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            ?.let { OverviewTop(it.key, it.value) }
 
     private fun FlownFlight.highlight(zone: ZoneId) =
         OverviewFlightHighlight(originIata, destinationIata, km, departure.atZone(zone).toLocalDate().toString())

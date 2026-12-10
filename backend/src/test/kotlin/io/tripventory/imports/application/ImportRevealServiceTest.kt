@@ -257,8 +257,8 @@ class ImportRevealServiceTest {
         private val nodes: Map<String, GeoNode>
     ) : UserFootprintRepository {
         override fun loadFacts(userId: UUID) = facts
-        override fun loadNonFlightFacts(userId: UUID) = NonFlightFootprintFacts(
-            facts.stops, facts.visits, facts.flights.flatMap { listOf(it.departureAirportId, it.arrivalAirportId) }.toSet()
+        override fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?) = NonFlightFootprintFacts(
+            facts.stops, facts.visits, airportIds ?: facts.flights.flatMap { listOf(it.departureAirportId, it.arrivalAirportId) }.toSet()
         )
         override fun loadNodes(userId: UUID, entityIds: Set<String>) = nodes
         override fun describeSources(userId: UUID, factIds: Set<String>): Map<String, SourceLabel> = emptyMap()

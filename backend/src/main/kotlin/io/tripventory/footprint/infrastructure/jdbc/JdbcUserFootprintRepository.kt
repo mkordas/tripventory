@@ -33,7 +33,10 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         ).firstOrNull() ?: FootprintPolicy.DEFAULT_TRANSIT_THRESHOLD_MINUTES
     )
 
-    override fun loadNonFlightFacts(userId: UUID): NonFlightFootprintFacts {
+    override fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?): NonFlightFootprintFacts =
+        NonFlightFootprintFacts(stops(userId), visits(userId), airportIds ?: flightAirportIds(userId))
+
+    private fun flightAirportIds(userId: UUID): Set<String> {
         val airports = jdbc.query(
             """SELECT DISTINCT f.origin_airport_id, f.destination_airport_id
                  FROM flight_activity f
@@ -41,9 +44,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
                 WHERE $FLOWN_BY_USER""".trimIndent(),
             { rs, _ -> rs.getString(1) to rs.getString(2) }, userId
         )
-        return NonFlightFootprintFacts(
-            stops(userId), visits(userId), buildSet { airports.forEach { (origin, destination) -> add(origin); add(destination) } }
-        )
+        return buildSet { airports.forEach { (origin, destination) -> add(origin); add(destination) } }
     }
 
     // Only landed flights count: PLANNED/CONFIRMED candidates never imply a completed trip.
@@ -136,57 +137,37 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         return nodes
     }
 
-    private fun loadLevel(userId: UUID, ids: List<UUID>): Map<String, GeoNode> {
-        val idArray = ids.toTypedArray()
-        val edges = HashMap<UUID, MutableList<Pair<String, UUID>>>()
-        jdbc.query(
-            """SELECT r.child_geo_entity_id AS child, r.parent_geo_entity_id AS parent, r.relationship_type, p.entity_type
-                 FROM geo_entity_relationship r JOIN geo_entity p ON p.id = r.parent_geo_entity_id
-                WHERE r.child_geo_entity_id = ANY(?)""".trimIndent(),
-            { rs, _ ->
-                val kind = when {
-                    rs.getString("relationship_type") == "WITHIN_CITY_BOUNDARY" -> "CITY"
-                    rs.getString("entity_type") == "TERRITORIAL_UNIT" -> "TERRITORIAL_UNIT"
-                    else -> return@query
-                }
-                edges.getOrPut(rs.getObject("child", UUID::class.java)) { mutableListOf() } +=
-                    kind to rs.getObject("parent", UUID::class.java)
-            }, idArray
-        )
-        val airportCountry = HashMap<UUID, UUID>()
-        jdbc.query(
-            "SELECT geo_entity_id, country_geo_entity_id FROM airport_detail WHERE geo_entity_id = ANY(?) AND country_geo_entity_id IS NOT NULL",
-            { rs, _ -> airportCountry[rs.getObject(1, UUID::class.java)] = rs.getObject(2, UUID::class.java) }, idArray
-        )
-        val counted = countingUnits(userId, ids)
-        return jdbc.query(
-            "SELECT id, entity_type FROM geo_entity WHERE id = ANY(?)",
-            { rs, _ ->
-                val id = rs.getObject("id", UUID::class.java)
-                val type = GeoType.valueOf(rs.getString("entity_type"))
-                val own = edges[id].orEmpty()
-                val units = (own.filter { it.first == "TERRITORIAL_UNIT" }.map { it.second } +
-                    listOfNotNull(airportCountry[id].takeIf { type == GeoType.AIRPORT && own.none { e -> e.first == "TERRITORIAL_UNIT" } }))
-                    .map(UUID::toString).distinct().sorted()
-                GeoNode(
-                    id = id.toString(), type = type,
-                    withinCityId = own.firstOrNull { it.first == "CITY" }?.second?.toString(),
-                    territorialUnitIds = units,
-                    countsAsCountry = id in counted,
-                )
-            }, idArray
-        ).associateBy { it.id }
-    }
-
-    /** Units the user's category preferences (falling back to defaults) count as countries. */
-    private fun countingUnits(userId: UUID, ids: List<UUID>): Set<UUID> = jdbc.query(
-        """SELECT DISTINCT gc.geo_entity_id
-             FROM geo_entity_country_category gc
-             JOIN country_category c ON c.category_code = gc.category_code
-             LEFT JOIN user_country_category_preference p ON p.category_code = c.category_code AND p.user_id = ?
-            WHERE gc.geo_entity_id = ANY(?) AND COALESCE(p.included, c.default_included)""".trimIndent(),
-        { rs, _ -> rs.getObject(1, UUID::class.java) }, userId, ids.toTypedArray()
-    ).toSet()
+    private fun loadLevel(userId: UUID, ids: List<UUID>): Map<String, GeoNode> = jdbc.query(
+        """SELECT e.id, e.entity_type, airport.country_geo_entity_id,
+                  (SELECT r.parent_geo_entity_id
+                     FROM geo_entity_relationship r
+                    WHERE r.child_geo_entity_id = e.id AND r.relationship_type = 'WITHIN_CITY_BOUNDARY'
+                    LIMIT 1) AS city_id,
+                  ARRAY(SELECT r.parent_geo_entity_id
+                          FROM geo_entity_relationship r
+                          JOIN geo_entity p ON p.id = r.parent_geo_entity_id AND p.entity_type = 'TERRITORIAL_UNIT'
+                         WHERE r.child_geo_entity_id = e.id AND r.relationship_type <> 'WITHIN_CITY_BOUNDARY') AS units,
+                  EXISTS(SELECT 1 FROM geo_entity_country_category gc
+                          JOIN country_category c ON c.category_code = gc.category_code
+                          LEFT JOIN user_country_category_preference p ON p.category_code = c.category_code AND p.user_id = ?
+                         WHERE gc.geo_entity_id = e.id AND COALESCE(p.included, c.default_included)) AS counted
+             FROM geo_entity e
+             LEFT JOIN airport_detail airport ON airport.geo_entity_id = e.id
+            WHERE e.id = ANY(?)""".trimIndent(),
+        { rs, _ ->
+            val type = GeoType.valueOf(rs.getString("entity_type"))
+            val ownUnits = (rs.getArray("units").array as Array<*>).map { it.toString() }
+            val units = if (type == GeoType.AIRPORT && ownUnits.isEmpty()) {
+                listOfNotNull(rs.getString("country_geo_entity_id"))
+            } else ownUnits.distinct().sorted()
+            GeoNode(
+                id = rs.getString("id"), type = type,
+                withinCityId = rs.getString("city_id"),
+                territorialUnitIds = units,
+                countsAsCountry = rs.getBoolean("counted"),
+            )
+        }, userId, ids.toTypedArray()
+    ).associateBy { it.id }
 
     private fun java.time.LocalDate.toKx() = LocalDate(year, monthValue, dayOfMonth)
 }

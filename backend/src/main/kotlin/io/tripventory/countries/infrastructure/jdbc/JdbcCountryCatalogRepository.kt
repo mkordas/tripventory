@@ -4,6 +4,7 @@ import io.tripventory.countries.application.ConstituentAirportLinker
 import io.tripventory.countries.application.CountryCatalogRepository
 import io.tripventory.countries.application.CountryCategoryDefinition
 import io.tripventory.countries.application.CountryCountingOptions
+import io.tripventory.countries.application.CountryFlightOverview
 import io.tripventory.countries.application.CountryItem
 import io.tripventory.countries.application.CountryPopulation
 import io.tripventory.countries.application.FirstTimeCountryWinner
@@ -71,14 +72,20 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     private val flightLandings = JdbcCountryFlightLandings(jdbc)
 
     override fun findFlightLandings(userId: UUID, thresholdMinutes: Int, includeIata: Boolean): List<FlightLanding> =
-        flightLandings.find(userId, thresholdMinutes, includeIata)
+        flightLandings.find(userId, thresholdMinutes, includeIata).landings
 
-    private fun flightStayArgs(landings: List<FlightLanding>): List<Any> {
+    override fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
+        flightLandings.find(userId, thresholdMinutes, includeIata = true, includeOverview = true)
+
+    private fun flightStayArgs(landings: List<FlightLanding>, keepFlightIds: Boolean = false): List<Any> {
         val counted = landings.filter { it.counted }
+        // Progress and counts need one visit per landing unit with its latest local date.
+        val projected = if (keepFlightIds) counted else counted.groupingBy { it.constituentId ?: it.countryId }
+            .reduce { _, latest, candidate -> if (candidate.arrivedOn > latest.arrivedOn) candidate else latest }.values
         return listOf(
-            counted.map { it.constituentId ?: it.countryId }.toTypedArray(),
-            counted.map { it.arrivedOn }.toTypedArray(),
-            counted.map { it.flightId }.toTypedArray(),
+            projected.map { it.constituentId ?: it.countryId }.toTypedArray(),
+            projected.map { it.arrivedOn }.toTypedArray(),
+            projected.map { it.flightId }.toTypedArray(),
         )
     }
 
@@ -191,7 +198,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                          FROM ($FLIGHT_STAY_SQL) flight_stay
                    ),
                    user_visit_locations AS (
-                       SELECT geo_entity_id, MAX(visited_on), origin_entity_type
+                       SELECT geo_entity_id, MAX(visited_on) AS visited_on, origin_entity_type
                          FROM raw_user_visit_locations
                         GROUP BY geo_entity_id, origin_entity_type
                        UNION
@@ -263,7 +270,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         val placeholders = includedCodes.joinToString(",") { "?" }
         val args = buildList<Any> {
             add(userId); add(userId)
-            addAll(flightStayArgs(findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false)))
+            addAll(flightStayArgs(findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false), keepFlightIds = true))
             add(options.countIntegralOverseasInSovereign)
             add(language.exactTag); add(language.baseTag); add(language.exactTag); add(language.baseTag)
             addAll(includedCodes)
