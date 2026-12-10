@@ -1,0 +1,23 @@
+name: Attraction achievement catalogue
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/data/attraction-achievements-draft.json'
+      - 'scripts/validate-attraction-achievements.py'
+      - 'scripts/tests/test_attraction_achievements.py'
+      - 'backend/src/main/resources/catalogue/sets/**'
+      - '.github/workflows/attraction-achievements.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/validate-attraction-achievements.py
+      - run: python3 -m unittest discover -s scripts/tests -p test_attraction_achievements.py

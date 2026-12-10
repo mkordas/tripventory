@@ -19,11 +19,11 @@ import java.util.UUID
  * caller's own visits, all through indexed lookups (`O(U)`, never the whole `geo_entity` graph).
  */
 @Repository
-class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate) {
+class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val extras: JdbcEntityCardExtras) {
     fun find(userId: UUID, id: UUID, language: LanguagePreferences): EntityDetailDto? {
         val base = jdbc.query(
             """SELECT e.id, e.entity_type, e.lifecycle_status, ${nameSql("e")} AS display_name,
-                      ST_X(ST_PointOnSurface(g.geom)) AS longitude, ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
+                      e.canonical_name, ST_X(ST_PointOnSurface(g.geom)) AS longitude, ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
                       pd.category_code, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km, pd.elevation_meters, pd.is_roadless_island
                  FROM geo_entity e
                  LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
@@ -72,13 +72,20 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate) {
         val cascade = ancestors.filter { it.id !in ambiguous }.map { EntityCascadeDto(it.id, it.entityType, it.name, it.id in collected) }
 
         // No visitor figure and no accessibility data means no tier: an unknown is never drawn as Common (Tier E).
-        val rarity = if (base.type == "ATTRACTION") PlaceRarity.of(
-            PlaceRarityInputs(base.annualVisitors, base.visitorsSource, null, base.nearestHubKm, base.elevationMeters, base.roadless)
-        ).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != NO_DATA_BECAUSE } else null
+        val rarity: CardRarity? = when (base.type) {
+            "ATTRACTION" -> PlaceRarity.of(
+                PlaceRarityInputs(base.annualVisitors, base.visitorsSource, null, base.nearestHubKm, base.elevationMeters, base.roadless)
+            ).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != NO_DATA_BECAUSE }?.let { CardRarity(it.tier, it.because) }
+            "TERRITORIAL_UNIT" -> extras.countryRarity(id)
+            "CITY" -> extras.cityRarity(id, base.canonicalName, ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) })
+            "AIRPORT" -> extras.airportRarity(id, base.lifecycle)
+            else -> null
+        }
         return EntityDetailDto(
             id = id.toString(), entityType = base.type, name = base.name, lifecycleStatus = base.lifecycle,
             categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
             rarityTier = rarity?.tier?.name, rarityBecause = rarity?.because, tp = rarity?.tier?.entityTp,
+            geometry = extras.geometry(id),
             // Collected at read time: a direct visit, or a visit to something inside this place (RV-01, nothing stored).
             visited = visits.isNotEmpty() || id.toString() in collectedIds(userId, listOf(id)),
             ancestors = ancestors, children = children, sets = sets, visits = visits,
@@ -147,13 +154,13 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate) {
     }
 
     private data class BaseRow(
-        val type: String, val name: String, val lifecycle: String, val latitude: Double?, val longitude: Double?,
+        val type: String, val name: String, val canonicalName: String, val lifecycle: String, val latitude: Double?, val longitude: Double?,
         val categoryCode: String?, val annualVisitors: Long?, val visitorsSource: String?, val nearestHubKm: Double?,
         val elevationMeters: Int?, val roadless: Boolean
     ) {
         companion object {
             fun of(rs: ResultSet) = BaseRow(
-                rs.getString("entity_type"), rs.getString("display_name"), rs.getString("lifecycle_status"),
+                rs.getString("entity_type"), rs.getString("display_name"), rs.getString("canonical_name"), rs.getString("lifecycle_status"),
                 rs.getObject("latitude")?.let { (it as Number).toDouble() }, rs.getObject("longitude")?.let { (it as Number).toDouble() },
                 rs.getString("category_code"), rs.getObject("annual_visitors")?.let { (it as Number).toLong() }, rs.getString("visitors_source"),
                 rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() }, rs.getObject("elevation_meters")?.let { (it as Number).toInt() },

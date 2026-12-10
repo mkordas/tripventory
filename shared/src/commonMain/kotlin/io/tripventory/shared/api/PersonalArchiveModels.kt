@@ -1,5 +1,7 @@
 package io.tripventory.shared.api
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /**
@@ -8,6 +10,7 @@ import kotlinx.serialization.Serializable
  * Captures all user-owned travel records, overrides, and provenance in a portable format
  * without exposing authentication secrets or server-internal tokens.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class PersonalArchiveDto(
     val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
@@ -18,7 +21,9 @@ data class PersonalArchiveDto(
     val visits: List<ArchiveVisitDto> = emptyList(),
     val collections: List<ArchiveCollectionDto> = emptyList(),
     val overrides: ArchiveOverridesDto = ArchiveOverridesDto(),
-    val provenance: ArchiveProvenanceDto = ArchiveProvenanceDto()
+    val provenance: ArchiveProvenanceDto = ArchiveProvenanceDto(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val attractionAchievements: List<ArchiveAttractionAchievementDto> = emptyList()
 ) {
     companion object {
         const val CURRENT_SCHEMA_VERSION: Int = 1
@@ -32,6 +37,7 @@ data class ArchiveAccountSummaryDto(
     val counts: ArchiveCountsDto = ArchiveCountsDto()
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ArchiveCountsDto(
     val flights: Int = 0,
@@ -43,7 +49,21 @@ data class ArchiveCountsDto(
     val countryCategoryPreferences: Int = 0,
     val flightAuditEntries: Int = 0,
     val activityRelations: Int = 0,
-    val importBatches: Int = 0
+    val importBatches: Int = 0,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val attractionAchievements: Int = 0
+)
+
+@Serializable
+data class ArchiveAttractionAchievementDto(
+    val confirmationId: String,
+    val parentGeoEntityId: String,
+    val slug: String,
+    val confirmedAt: String,
+    val revokedAt: String? = null,
+    val observedOn: String? = null,
+    val observedTerritoryId: String? = null,
+    val observedElevationMeters: Int? = null,
 )
 
 @Serializable

@@ -35,6 +35,7 @@ class PersonalArchiveService(
         val flights = repository.loadFlights(userId)
         val trips = repository.loadRoadTrips(userId)
         val visits = repository.loadVisits(userId)
+        val attractionAchievements = repository.loadAttractionAchievements(userId)
         val collections = repository.loadUserCollections(userId)
         val flightStayOverrides = repository.loadFlightStayOverrides(userId)
         val countryPrefs = repository.loadCountryCategoryPreferences(userId)
@@ -53,7 +54,8 @@ class PersonalArchiveService(
             countryCategoryPreferences = countryPrefs.size,
             flightAuditEntries = flightAudits.size,
             activityRelations = activityRelations.size,
-            importBatches = importBatches.size
+            importBatches = importBatches.size,
+            attractionAchievements = attractionAchievements.size
         )
 
         return PersonalArchiveDto(
@@ -67,6 +69,7 @@ class PersonalArchiveService(
             flights = flights,
             trips = trips,
             visits = visits,
+            attractionAchievements = attractionAchievements,
             collections = collections,
             overrides = ArchiveOverridesDto(
                 flightStayOverrides = flightStayOverrides,

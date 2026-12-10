@@ -26,12 +26,18 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
+import io.tripventory.compose.UiTextVisitEdit
+import io.tripventory.compose.VisitEditSheet
+import io.tripventory.compose.VisitUndoRow
+import io.tripventory.compose.map.EntityGeometryMap
 import io.tripventory.compose.rarityGlow
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.UpdateVisitRequestDto
 import io.tripventory.shared.api.VisitEpisodeDto
+import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.RarityTier
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -71,6 +77,8 @@ internal fun EntityDetailPage(
     // A visit created before its country-side PATCH failed: a retry only repeats the PATCH, never a second visit.
     var pendingVisit by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var editing by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
+    var deleted by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     val today: LocalDate = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
 
     LaunchedEffect(entityId, reload) {
@@ -115,6 +123,9 @@ internal fun EntityDetailPage(
                         }
                     }
                 }
+                card.geometry?.let { geometry ->
+                    EntityGeometryMap(geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name), Modifier.padding(horizontal = 16.dp))
+                }
                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("entity-notice")) }
                 Button(onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true }, modifier = Modifier.testTag("entity-mark-visited")) {
                     Text(strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED))
@@ -130,7 +141,37 @@ internal fun EntityDetailPage(
                 }
                 Text(strings.text(UiTextEntity.YOUR_VISITS), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), modifier = Modifier.testTag("entity-no-visits"))
-                card.visits.forEach { Text(visitLabel(it, strings.text(UiTextEntity.UNDATED)), modifier = Modifier.testTag("entity-visit")) }
+                card.visits.forEach { visit ->
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Text(visitLabel(visit, strings.text(UiTextEntity.UNDATED)), modifier = Modifier.weight(1f).testTag("entity-visit"))
+                        // Derived rows are never listed here (RV-01); every row is a primary visit, so edit and delete always apply.
+                        TextButton(onClick = { editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}")) { Text(strings.text(UiText.EDIT)) }
+                        TextButton(
+                            onClick = {
+                                scope.launch {
+                                    runCatching { api.deleteVisit(visit.id) }
+                                        .onSuccess { deleted = visit; notice = null; reload++; onChanged() }
+                                        .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
+                                }
+                            },
+                            modifier = Modifier.testTag("entity-visit-delete-${visit.id}")
+                        ) { Text(strings.text(UiTextVisitEdit.DELETE)) }
+                    }
+                }
+                deleted?.let { gone ->
+                    VisitUndoRow(strings, card.name) {
+                        scope.launch {
+                            runCatching { api.restoreActivity(gone.activityId) }
+                                .onSuccess { deleted = null; reload++; onChanged() }
+                                .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
+                        }
+                    }
+                }
+                editing?.let { visit ->
+                    VisitEditSheet(api, visit.asTimelineEntry(card.name), onDismiss = { editing = null }, onSaved = {
+                        editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++; onChanged()
+                    })
+                }
 
                 if (sheetOpen) HumanCheckInSheet(
                     entity = card, today = today, busy = saving, failedMessage = saveFailed,
@@ -159,6 +200,12 @@ internal fun EntityDetailPage(
         }
     }
 }
+
+/** The shape [VisitEditSheet] (TV-216) edits; only the visit id and its current values matter, the sheet reloads the row itself. */
+private fun VisitEpisodeDto.asTimelineEntry(placeName: String) = VisitTimelineEntryDto(
+    id = "visit:$id", eventType = "VISIT", activityId = activityId, geoEntityId = geoEntityId, placeName = placeName,
+    startsOn = startsOn, endsOn = endsOn, precision = precision, source = source, confidence = "CONFIRMED", notes = notes
+)
 
 private fun visitLabel(visit: VisitEpisodeDto, undated: String): String = when {
     visit.startsOn == null -> undated
