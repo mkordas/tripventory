@@ -1640,6 +1640,26 @@ LOCALE_OVERRIDES["pt"].update({
     "1747": "Área de proteção ambiental das cavernas do Peruaçu",
 })
 
+LOCALE_OVERRIDES["pl"].update({
+    "392": "Świątynia Apollina Epikuriosa w Bassaj",
+    "785": "Linia kolejowa Semmering",
+})
+
+LOCALE_OVERRIDES["es"].update({
+    "72": "Kluane / Wrangell-St. Elias / Bahía de los Glaciares / Tatshenshini-Alsek",
+    "420": "Ciudad de Potosí",
+    "439": "Palacios imperiales de las dinastías Ming y Qing en Beijing y Shenyang",
+    "449": "Sitio del hombre de Pekín en Zhoukoudian",
+    "529": "Misiones jesuíticas de Chiquitos",
+    "880": "Palacio de verano y jardín imperial de Beijing",
+    "1005": "Casas principales del arquitecto Víctor Horta (Bruselas)",
+})
+
+LOCALE_OVERRIDES["pt"].update({
+    "914": "Parque das zonas húmidas de iSimangaliso e parque nacional de Maputo",
+    "1014": "Patrimônio arqueológico do complexo de cavernas do parque nacional de Niah",
+})
+
 GEOGRAPHIC_COUNTRY_OVERRIDES = {"148": ("PSE",)}
 
 
@@ -2359,7 +2379,7 @@ def main():
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
         "locale_quality_policy=reject half-translated legacy labels; preserve full official English when no reliable localized name exists",
-        "curated_locale_overrides=pl:648,de:270,es:34,fr:19,it:5,pt:517",
+        "curated_locale_overrides=pl:650,de:270,es:41,fr:19,it:5,pt:519",
         "locale_capitalization_overrides=es:58,pt:92",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
