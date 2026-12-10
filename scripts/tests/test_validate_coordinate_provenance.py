@@ -365,8 +365,8 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
     def test_accepts_separate_elevation_source(self):
         path = self.root / "backend/src/main/resources/catalogue/sets/sample.tsv"
         path.write_text(
-            "slug\\trank\\tcategory\\tcountries\\tlatitude\\tlongitude\\televation_m\\tillustration_key\\n"
-            "sample-place\\t1\\tLANDMARK\\tPOL\\t50.054\\t19.9354\\t100\\t\\n",
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "sample-place\t1\tLANDMARK\tPOL\t50.054\t19.9354\t100\t\n",
             encoding="utf-8",
         )
         self.record["elevationMeters"] = "100"
@@ -390,8 +390,8 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
     def test_elevation_source_must_match_value_and_semantics(self):
         path = self.root / "backend/src/main/resources/catalogue/sets/sample.tsv"
         path.write_text(
-            "slug\\trank\\tcategory\\tcountries\\tlatitude\\tlongitude\\televation_m\\tillustration_key\\n"
-            "sample-place\\t1\\tLANDMARK\\tPOL\\t50.054\\t19.9354\\t100\\t\\n",
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "sample-place\t1\tLANDMARK\tPOL\t50.054\t19.9354\t100\t\n",
             encoding="utf-8",
         )
         self.record["elevationMeters"] = "100"
