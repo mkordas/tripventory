@@ -21,7 +21,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.getByText("Render image", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Image rendered: 1080 × 1920 px", Page.GetByTextOptions().setExact(true)).waitFor()
 
-        page.getByText("4:5 portrait", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Portrait 4:5", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Render image", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Image rendered: 1080 × 1350 px", Page.GetByTextOptions().setExact(true)).waitFor()
 
