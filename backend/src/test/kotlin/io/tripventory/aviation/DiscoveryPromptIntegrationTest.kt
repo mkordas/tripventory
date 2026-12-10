@@ -103,9 +103,9 @@ class DiscoveryPromptIntegrationTest {
     fun `open jaw airports in one region are asked about the overland gap`() {
         flight(userId, "KRK", "CDG", "2025-04-12T08:00", "2025-04-12T10:10", "LO501")
         flight(userId, "FRA", "KRK", "2025-04-14T10:00", "2025-04-14T11:40", "LO502")
-        val open = prompts.prompts(userId, en).prompts
-        assertEquals(listOf(DiscoveryPromptKind.OPEN_JAW_GAP), open.map { it.kind })
-        assertEquals(listOf("CDG", "FRA"), open.single().args.take(2))
+        // The 2-day stay near CDG may also surface catalogue wonders; this test is about the overland gap only.
+        val gaps = prompts.prompts(userId, en).prompts.filter { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }
+        assertEquals(listOf("CDG", "FRA"), gaps.single().args.take(2))
     }
 
     companion object {
