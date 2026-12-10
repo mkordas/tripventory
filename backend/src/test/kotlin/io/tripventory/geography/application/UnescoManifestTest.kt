@@ -197,6 +197,16 @@ class UnescoManifestTest {
         assertEquals("Schloss Blenheim", german["unesco.425.name"])
         assertEquals("Robben Island", german["unesco.916.name"])
         assertEquals("Robben Island", french["unesco.916.name"])
+        assertEquals("Stare miasta Dżenne", polish["unesco.116.name"])
+        assertEquals("Altstädte von Djenné", german["unesco.116.name"])
+        assertEquals("Freiheitsstatue", german["unesco.307.name"])
+        assertEquals("Nan Madol: centro ceremonial de Micronesia oriental", spanish["unesco.1503.name"])
+        assertEquals(
+            "Auschwitz-Birkenau. Campo alemão nazi de concentração e extermínio (1940–1945)",
+            portuguese["unesco.31.name"]
+        )
+        assertEquals("Grande Muralha da China", portuguese["unesco.438.name"])
+        assertEquals("Wielki Mur Chiński", polish["unesco.438.name"])
 
 
 
@@ -220,6 +230,16 @@ class UnescoManifestTest {
         assertEquals("Centro Histórico de Vilnius", portuguese["unesco.541.name"])
 
 
+    }
+
+    @Test
+    fun localeLabelsUseConsistentSentenceStyleCapitalization() {
+        val spanish = properties("catalogue/sets/unesco-i18n/es.properties").values
+        val french = properties("catalogue/sets/unesco-i18n/fr.properties").values
+        val portuguese = properties("catalogue/sets/unesco-i18n/pt.properties").values
+        assertTrue(spanish.none { Regex("""\\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural)\\b""").containsMatchIn(it) })
+        assertTrue(french.none { Regex("""\\bSite Archéologique\\b""").containsMatchIn(it) })
+        assertTrue(portuguese.none { Regex("""\\b(?:Parque Nacional|Centro Histórico|Cidade Antiga|Paisagem Cultural|Santuário Nacional|Vale Inferior|Igrejas Rupestres)\\b""").containsMatchIn(it) })
     }
 
     @Test
@@ -259,7 +279,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:380,de:168,es:8,fr:2,it:1,pt:289", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:436,de:219,es:9,fr:2,it:1,pt:319", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
