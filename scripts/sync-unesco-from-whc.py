@@ -2072,6 +2072,12 @@ def normalize_locale_capitalization(locale, value, site_id):
             "1751": "Refúgio nacional de vida selvagem de Okefenokee",
         },
     }
+    # Reviewed localized descriptive names; preserve genuine proper names.
+    reviewed_title_overrides.update({
+        "pl": {"773":"Pireneje – Mont Perdu/Monte Perdido","782":"Giełda Jedwabiu w Walencji","832":"Willa rzymska del Casale","899":"Polder Beemster","936":"Jaskinia Rąk, Río Pinturas","1025":"Willa d’Este w Tivoli","1414":"Tienszan w Sinciangu","1509":"Shennongjia w prowincji Hubei","1571":"Wzgórza prosecco w Conegliano i Valdobbiadene"},
+        "de": {"899":"Beemster-Polder","936":"Cueva de las Manos (Höhle der Hände), Río Pinturas","1571":"Prosecco-Hügel von Conegliano und Valdobbiadene"},
+        "pt": {"773":"Pirenéus – Monte Perdido","782":"Lonja da Seda de Valência","899":"Pôlder de Beemster","936":"Caverna das Mãos, Río Pinturas","1414":"Tian Shan de Xinjiang","1441":"Fábrica Van Nelle","1509":"Shennongjia em Hubei","1571":"Colinas do Prosecco de Conegliano e Valdobbiadene"},
+    })
     value = reviewed_title_overrides.get(locale, {}).get(site_id, value)
     for old, new in replacements.get(locale, ()):
         value = value.replace(old, new)
