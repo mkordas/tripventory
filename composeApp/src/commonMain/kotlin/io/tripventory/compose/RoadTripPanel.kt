@@ -1,5 +1,8 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.common.ErrorBanner
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.userFacingError
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -142,6 +145,8 @@ fun RoadTripPanel(
     val transitCityIds = remember { mutableStateListOf<String>() }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    // Server refusal shown with its support code (TV-281); only used while errorMessage is still that message.
+    var serverError by remember { mutableStateOf<UserFacingError?>(null) }
     LaunchedEffect(strings.language.code) { statusMessage = null; errorMessage = null }
     var busy by remember { mutableStateOf(false) }
     // One DraftRef per editing session: a save that is still queued when the user opens another trip keeps writing to its own draft.
@@ -348,8 +353,10 @@ fun RoadTripPanel(
             refresh()
         }.onFailure { error ->
             // The server explains refusals (an overlap, a time that does not exist); show that instead of a bare failure.
-            val reason = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() }
-            errorMessage = strings.text(UiText.SAVE_TRIP_FAILED) + (reason?.let { ": $it" } ?: "")
+            val saveFailed = strings.text(UiText.SAVE_TRIP_FAILED)
+            val shown = userFacingError(error, saveFailed).let { if (it.message == saveFailed) it else it.copy(message = "$saveFailed: ${it.message}") }
+            serverError = shown
+            errorMessage = shown.message
         }
         result.isSuccess
     }
@@ -697,7 +704,10 @@ fun RoadTripPanel(
         }
 
         statusMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
-        errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        errorMessage?.let { message ->
+            val withCode = serverError?.takeIf { it.message == message && it.supportCode != null }
+            if (withCode != null) ErrorBanner(withCode) else Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
 
         // 3. Stats.
         val uniqueCountries = liveTrips.flatMap { it.countriesVisited }.toSet().size

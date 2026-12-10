@@ -169,7 +169,9 @@ data class AddFlightState(
     val savedFlights: List<SavedFlightOption> = emptyList(),
     val phase: FlightSearchPhase = FlightSearchPhase.IDLE,
     val errorMessage: String? = null,
-    val noticeMessage: String? = null
+    val noticeMessage: String? = null,
+    /** Support code (API `requestId`, TV-281) belonging to [errorMessage]; null when the error has none. */
+    val errorSupportCode: String? = null
 ) {
     val canSearch: Boolean
         get() = selectedOrigin != null && selectedDestination != null && departureDate.isNotBlank() &&
@@ -241,12 +243,23 @@ sealed interface AddFlightEvent {
     data class SelectionStarted(val candidateId: String) : AddFlightEvent
     data class FlightSaved(val flight: SavedFlightOption) : AddFlightEvent
     data class FlightsLoaded(val flights: List<SavedFlightOption>) : AddFlightEvent
-    data class OperationFailed(val message: String) : AddFlightEvent
+    data class OperationFailed(val message: String, val supportCode: String? = null) : AddFlightEvent
     data object DismissMessage : AddFlightEvent
 }
 
 object AddFlightReducer {
-    fun reduce(state: AddFlightState, event: AddFlightEvent): AddFlightState = when (event) {
+    fun reduce(state: AddFlightState, event: AddFlightEvent): AddFlightState {
+        val next = reduceMessages(state, event)
+        // A support code only ever travels with the error it was issued for.
+        val supportCode = when {
+            event is AddFlightEvent.OperationFailed -> event.supportCode
+            next.errorMessage != null && next.errorMessage == state.errorMessage && event !is AddFlightEvent.SearchFailed -> state.errorSupportCode
+            else -> null
+        }
+        return next.copy(errorSupportCode = supportCode)
+    }
+
+    private fun reduceMessages(state: AddFlightState, event: AddFlightEvent): AddFlightState = when (event) {
         is AddFlightEvent.OriginInputChanged -> state.copy(
             originInput = event.value,
             selectedOrigin = null,

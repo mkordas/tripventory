@@ -18,7 +18,6 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
-import io.tripventory.shared.api.ApiProblemDto
 import io.tripventory.shared.api.AppendRoadTripPointsRequestDto
 import io.tripventory.shared.api.GpxPreviewDto
 import io.tripventory.shared.api.HistoricalRoadTripRequestDto
@@ -52,7 +51,6 @@ class KtorRoadTripApi(
     private val accessTokens: AccessTokenProvider? = null,
     private val languageTag: String = "en"
 ) : RoadTripApi {
-    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     override suspend fun searchCities(query: String): List<PlaceDto> = call { token ->
         http.get("$baseUrl/api/v1/places") {
@@ -111,14 +109,11 @@ class KtorRoadTripApi(
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
         withAccessTokenRetry(accessTokens, block)
     } catch (error: ClientRequestException) {
-        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+        throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
-        throw ApiCallException(error.response.status.value, parseProblem(error.response.bodyAsText(), error.message))
+        throw apiCallException(error.response.status.value, error.response.bodyAsText())
     }
 
-    private fun parseProblem(body: String, fallback: String): String = runCatching {
-        json.decodeFromString<ApiProblemDto>(body).detail?.takeIf(String::isNotBlank)
-    }.getOrNull() ?: fallback
 
     companion object {
         fun create(accessTokens: AccessTokenProvider? = null, languageTag: String = platformLanguageTag()): KtorRoadTripApi {

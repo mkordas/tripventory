@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.common.ErrorBanner
+import io.tripventory.compose.common.UserFacingError
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.NavigationRailItem
@@ -511,7 +513,7 @@ fun App(
                     }
                 }
                 state.errorMessage?.let { message ->
-                    item { MessageCard(message, strings, isError = true) { controller.dispatch(DismissMessage) } }
+                    item { ErrorBanner(UserFacingError(message, state.errorSupportCode)) { controller.dispatch(DismissMessage) } }
                 }
                 state.noticeMessage?.let { message ->
                     item { MessageCard(message, strings, isError = false) { controller.dispatch(DismissMessage) } }

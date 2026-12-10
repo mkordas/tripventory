@@ -1,5 +1,8 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.common.ErrorBanner
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.userFacingError
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -95,6 +98,7 @@ internal fun RoadTripGpxImportPanel(
     var fileName by remember { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf<GpxPreviewDto?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var serverError by remember { mutableStateOf<UserFacingError?>(null) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     // One slot per suggestion: the confirmed city id, or null while the user has not confirmed any.
@@ -208,7 +212,7 @@ internal fun RoadTripGpxImportPanel(
                                         statusMessage = strings.text(UiTextWorld.ROAD_GPX_LANDMARKS_SAVED, saved.savedLandmarkCount)
                                     }
                                 }
-                                .onFailure { errorMessage = it.message ?: strings.text(UiTextWorld.ROAD_GPX_ERROR) }
+                                .onFailure { failure -> userFacingError(failure, strings.text(UiTextWorld.ROAD_GPX_ERROR)).let { serverError = it; errorMessage = it.message } }
                             busy = false
                         }
                     },
@@ -216,7 +220,11 @@ internal fun RoadTripGpxImportPanel(
                 ) { Text(strings.text(UiTextWorld.ROAD_GPX_CREATE)) }
             }
             statusMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("road-trip-gpx-status")) }
-            errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("road-trip-gpx-message")) }
+            errorMessage?.let { message ->
+                val withCode = serverError?.takeIf { it.message == message && it.supportCode != null }
+                if (withCode != null) ErrorBanner(withCode)
+                else Text(message, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("road-trip-gpx-message"))
+            }
         }
     }
 }

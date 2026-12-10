@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.common.userFacingError
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -388,7 +389,7 @@ fun FlightQualityInboxDialog(
                                             .onSuccess { appliedAny = true }
                                             .exceptionOrNull()
                                         if (failure != null) {
-                                            errorMessage = failure.message ?: strings.text(UiText.GENERIC_ERROR)
+                                            errorMessage = userFacingError(failure, strings.text(UiText.GENERIC_ERROR)).message
                                             break
                                         }
                                     }
@@ -533,7 +534,7 @@ fun FlightQualityInboxDialog(
                                                         reload()
                                                         onFlightChanged?.invoke()
                                                     }
-                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR); reload() }
+                                                    .onFailure { errorMessage = userFacingError(it, strings.text(UiText.GENERIC_ERROR)).message; reload() }
                                                 busyIssueId = null
                                             }
                                         },
@@ -551,7 +552,7 @@ fun FlightQualityInboxDialog(
                                                         notice = strings.text(UiTextImportCleanup.REMOVED_NOTICE)
                                                         if (issue.flightId != null) onFlightChanged?.invoke()
                                                     }
-                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR) }
+                                                    .onFailure { errorMessage = userFacingError(it, strings.text(UiText.GENERIC_ERROR)).message }
                                                 reload()
                                                 busyIssueId = null
                                             }
@@ -565,7 +566,7 @@ fun FlightQualityInboxDialog(
                                                         notice = strings.text(UiTextAviation.QUALITY_INBOX_DISMISSED_NOTICE)
                                                         reload()
                                                     }
-                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR); reload() }
+                                                    .onFailure { errorMessage = userFacingError(it, strings.text(UiText.GENERIC_ERROR)).message; reload() }
                                                 busyIssueId = null
                                             }
                                         },
@@ -578,7 +579,7 @@ fun FlightQualityInboxDialog(
                                                         notice = strings.text(UiTextAviation.QUALITY_INBOX_REOPENED_NOTICE)
                                                         reload()
                                                     }
-                                                    .onFailure { errorMessage = it.message ?: strings.text(UiText.GENERIC_ERROR); reload() }
+                                                    .onFailure { errorMessage = userFacingError(it, strings.text(UiText.GENERIC_ERROR)).message; reload() }
                                                 busyIssueId = null
                                             }
                                         }

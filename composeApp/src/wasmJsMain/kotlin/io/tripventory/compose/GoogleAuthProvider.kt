@@ -2,7 +2,6 @@
 
 package io.tripventory.compose
 
-import io.tripventory.shared.api.ApiProblemDto
 import io.tripventory.shared.api.AuthSessionResponseDto
 import io.tripventory.shared.api.GoogleSessionExchangeRequestDto
 import io.tripventory.shared.api.LogoutSessionRequestDto
@@ -181,10 +180,7 @@ private class WasmCookieAuthSessionClient(private val baseUrl: String) : AuthSes
                     if (status in 200..299) {
                         continuation.resume(text)
                     } else {
-                        val detail = runCatching {
-                            json.decodeFromString<ApiProblemDto>(text).detail?.takeIf(String::isNotBlank)
-                        }.getOrNull() ?: "Session request failed ($status)"
-                        continuation.resumeWithException(ApiCallException(status, detail))
+                        continuation.resumeWithException(apiCallException(status, text))
                     }
                 },
                 onError = { message ->
