@@ -1299,13 +1299,13 @@ pl	30	Historic Centre of Warsaw	Stare Miasto w Warszawie	localized-or-valid-loca
 pl	31	Auschwitz Birkenau German Nazi Concentration and Extermination Camp (1940-1945)	Auschwitz-Birkenau	localized-or-valid-local-form
 pl	32	Wieliczka and Bochnia Royal Salt Mines	Królewskie Kopalnie Soli w Wieliczce i Bochni	localized-or-valid-local-form
 pl	33	Białowieża Forest	Puszcza Białowieska	localized-or-valid-local-form
-pl	34	Forts and Castles, Volta, Greater Accra, Central and Western Regions	Forty i zamki regionów Volta, Greater Accra, Central i Western	localized-or-valid-local-form
+pl	34	Forts and Castles, Volta, Greater Accra, Central and Western Regions	Forty i zamki w regionach Wolty, Wielkiej Akry, Centralnym i Zachodnim	localized-or-valid-local-form
 pl	35	Asante Traditional Buildings	Tradycyjne budowle Aszanti	localized-or-valid-local-form
 pl	36	Medina of Tunis	Medyna Tunisu	localized-or-valid-local-form
 pl	37	Archaeological Site of Carthage	Stanowisko archeologiczne w Kartaginie	localized-or-valid-local-form
 pl	38	Amphitheatre of El Jem	Amfiteatr w Al-Dżamm	localized-or-valid-local-form
 pl	39	Ngorongoro Conservation Area	Ngorongoro	localized-or-valid-local-form
-pl	42	Boyana Church	cerkiew Bojańska	localized-or-valid-local-form
+pl	42	Boyana Church	Cerkiew Bojańska	localized-or-valid-local-form
 pl	43	Madara Rider	Jeździec z Madary	localized-or-valid-local-form
 pl	44	Thracian Tomb of Kazanlak	Grobowiec tracki w Kazanłyku	localized-or-valid-local-form
 pl	45	Rock-Hewn Churches of Ivanovo	Skalne cerkwie w Iwanowie	localized-or-valid-local-form
@@ -1375,7 +1375,7 @@ pl	154	Great Barrier Reef	Wielka Rafa Koralowa	localized-or-valid-local-form
 pl	155	Mount Nimba Strict Nature Reserve	Ścisły rezerwat przyrody Góry Nimba	localized-or-valid-local-form
 pl	156	Serengeti National Park	Park Narodowy Serengeti	localized-or-valid-local-form
 pl	157	SGang Gwaay	SGang Gwaay	unchanged-name-review
-pl	158	Head-Smashed-In Buffalo Jump	Head-Smashed-In Buffalo Jump	unchanged-name-review
+pl	158	Head-Smashed-In Buffalo Jump	Head-Smashed-In Buffalo Jump	unchanged-descriptive-title-review
 pl	159	Darien National Park	Park Narodowy Darién	localized-or-valid-local-form
 pl	160	Palace and Park of Fontainebleau	Rezydencja królewska w Fontainebleau	localized-or-valid-local-form
 pl	162	Amiens Cathedral	Katedra w Amiens	localized-or-valid-local-form
@@ -1429,7 +1429,7 @@ pl	229	Place Stanislas, Place de la Carrière and Place d'Alliance in Nancy	Plac
 pl	230	Abbey Church of Saint-Savin sur Gartempe	Kościół opacki w Saint-Savin-sur-Gartempe	localized-or-valid-local-form
 pl	231	Red Fort Complex	Kompleks Czerwonego Fortu	localized-or-valid-local-form
 pl	232	Humayun's Tomb, Delhi	Grobowiec Humajuna	localized-or-valid-local-form
-pl	233	Qutb Minar and its Monuments, Delhi	kompleks Kutb	localized-or-valid-local-form
+pl	233	Qutb Minar and its Monuments, Delhi	Kutb Minar i jego zabytki w Delhi	localized-or-valid-local-form
 pl	234	Churches and Convents of Goa	Kościoły i klasztory Goa	localized-or-valid-local-form
 pl	239	Group of Monuments at Pattadakal	Zespół zabytków w Pattadakal	localized-or-valid-local-form
 pl	240	Khajuraho Group of Monuments	Zespół zabytków w Khajuraho	localized-or-valid-local-form
@@ -1446,7 +1446,7 @@ pl	252	Taj Mahal	Tadź Mahal	localized-or-valid-local-form
 pl	255	Fatehpur Sikri	Fatehpur Sikri	unchanged-name-review
 pl	256	Wood Buffalo National Park	Park Narodowy Bizona Leśnego	localized-or-valid-local-form
 pl	258	Gulf of Porto: Calanche of Piana, Gulf of Girolata, Scandola Reserve	Zatoka Porto: Calanche di Piana, zatoka Girolata i rezerwat Scandola	localized-or-valid-local-form
-pl	259	Great Smoky Mountains National Park	Park Narodowy Great Smoky Mountains	localized-or-valid-local-form
+pl	259	Great Smoky Mountains National Park	Park Narodowy Wielkich Gór Dymnych	localized-or-valid-local-form
 pl	260	Sangay National Park	Park Narodowy Sangay	localized-or-valid-local-form
 pl	261	Vallée de Mai Nature Reserve	Rezerwat przyrody Vallée de Mai	localized-or-valid-local-form
 pl	262	Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park	Morski Park Narodowy Sanganeb i Morski Park Narodowy Zatoki Dungonab oraz Wyspy Mukkawar	localized-or-valid-local-form
@@ -1473,7 +1473,7 @@ pl	287	Rock-Art Sites of Tadrart Acacus	Stanowiska sztuki naskalnej Tadrart Akak
 pl	288	Castles of Augustusburg and Falkenlust at Brühl	Pałace Augustusburg i Falkenlust w Brühl	localized-or-valid-local-form
 pl	289	Lake Malawi National Park	Park Narodowy Jeziora Malawi	localized-or-valid-local-form
 pl	292	Cologne Cathedral	Katedra w Kolonii	localized-or-valid-local-form
-pl	293	Anjar	Andżar	localized-or-valid-local-form
+pl	293	Anjar	Andżar	possible-english-fragment-review
 pl	294	Baalbek	Baalbek	unchanged-name-review
 pl	295	Byblos	Byblos	unchanged-name-review
 pl	299	Tyre	Tyre	unchanged-name-review
@@ -1513,7 +1513,7 @@ pl	347	Santiago de Compostela (Old Town)	Stare Miasto Santiago de Compostela	loc
 pl	348	Old Town of Ávila with its Extra-Muros Churches	Stare Miasto Ávili z kościołami poza murami	localized-or-valid-local-form
 pl	351	Painted Churches in the Troodos Region	Malowane cerkwie w regionie Troodos	localized-or-valid-local-form
 pl	352	Rock Art of Alta	Rysunki naskalne z Alty	localized-or-valid-local-form
-pl	353	Chaco Culture	Chaco Culture	unchanged-name-review
+pl	353	Chaco Culture	Kultura Chaco	localized-or-valid-local-form
 pl	354	Waterton Glacier International Peace Park	Międzynarodowy Park Pokoju Waterton–Glacier	localized-or-valid-local-form
 pl	355	Iguaçu National Park	Park Narodowy Iguaçu	localized-or-valid-local-form
 pl	356	Historic Areas of Istanbul	Historyczne dzielnice Stambułu	localized-or-valid-local-form
@@ -1544,7 +1544,7 @@ pl	385	Old City of Sana'a	Stare Miasto Sana'a	localized-or-valid-local-form
 pl	387	St Kilda	St Kilda	unchanged-name-review
 pl	389	Studenica Monastery	Monaster Studenica	localized-or-valid-local-form
 pl	390	Škocjan Caves	Jaskinie Szkocjańskie	localized-or-valid-local-form
-pl	392	Temple of Apollo Epicurius at Bassae	świątynia Apollina Epikuriosa w Bassaj	localized-or-valid-local-form
+pl	392	Temple of Apollo Epicurius at Bassae	świątynia Apollina Epikuriosa w Bassaj	lowercase-initial-review
 pl	393	Archaeological Site of Delphi	Stanowisko archeologiczne w Delfach	localized-or-valid-local-form
 pl	394	Venice and its Lagoon	Wenecja i jej laguna	localized-or-valid-local-form
 pl	395	Piazza del Duomo, Pisa	Piazza del Duomo w Pizie	localized-or-valid-local-form
@@ -1595,7 +1595,7 @@ pl	456	Paleochristian and Byzantine Monuments of Thessalonika	Zabytki wczesnochr
 pl	460	Trinidad and the Valley de los Ingenios	Trynidad i Dolina Cukrowni	localized-or-valid-local-form
 pl	474	Hortobágy National Park - the Puszta	Park Narodowy Hortobágy	localized-or-valid-local-form
 pl	475	Manovo-Gounda St Floris National Park	Park Narodowy Manovo-Gounda St. Floris	localized-or-valid-local-form
-pl	476	Chongoni Rock-Art Area	Chongoni Rock-Art Area	unchanged-name-review
+pl	476	Chongoni Rock-Art Area	Obszar sztuki naskalnej Chongoni	localized-or-valid-local-form
 pl	479	Town of Luang Prabang	Louangphrabang	localized-or-valid-local-form
 pl	481	Vat Phou and Associated Ancient Settlements within the Champasak Cultural Landscape	Wat Phou i dawne osady w krajobrazie kulturowym Champasak	localized-or-valid-local-form
 pl	482	Historic Town of Guanajuato and Adjacent Mines	Historyczne miasto Guanajuato i sąsiednie kopalnie	localized-or-valid-local-form
@@ -1621,7 +1621,7 @@ pl	509	Mosi-oa-Tunya / Victoria Falls	Mosi-oa-Tunya / Wodospady Wiktorii	localiz
 pl	511	Archaeological Site of Mystras	Stanowisko archeologiczne w Mistrze	localized-or-valid-local-form
 pl	514	Heart of Neolithic Orkney	Serce neolitycznych Orkadów	localized-or-valid-local-form
 pl	515	Abbey and Altenmünster of Lorsch	Opactwo i klasztor Altenmünster w Lorsch	localized-or-valid-local-form
-pl	516	Cliff of Bandiagara (Land of the Dogons)	uskok Bandiagara	localized-or-valid-local-form
+pl	516	Cliff of Bandiagara (Land of the Dogons)	Skarpa Bandiagara (kraina Dogonów)	localized-or-valid-local-form
 pl	517	Archaeological Site of Olympia	Stanowisko archeologiczne w Olimpii	localized-or-valid-local-form
 pl	518	Poblet Monastery	Klasztor w Poblet	localized-or-valid-local-form
 pl	522	Renaissance Monumental Ensembles of Úbeda and Baeza	Renesansowe zespoły monumentalne Úbedy i Baezy	localized-or-valid-local-form
@@ -1644,7 +1644,7 @@ pl	547	Mount Huangshan	Huang Shan	localized-or-valid-local-form
 pl	548	Río Abiseo National Park	Park Narodowy Rio Abiseo	localized-or-valid-local-form
 pl	549	18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex	XVIII-wieczny Pałac Królewski w Casercie z parkiem, akweduktem Vanvitelliego i kompleksem San Leucio	localized-or-valid-local-form
 pl	550	Historic Centre of San Gimignano	Historyczne centrum San Gimignano	localized-or-valid-local-form
-pl	551	Te Wahipounamu – South West New Zealand	Te Wahipounamu – South West New Zealand	unchanged-name-review
+pl	551	Te Wahipounamu – South West New Zealand	Te Wahipounamu – południowo-zachodnia Nowa Zelandia	localized-or-valid-local-form
 pl	554	Whale Sanctuary of El Vizcaino	Rezerwat wielorybów El Vizcaíno	localized-or-valid-local-form
 pl	555	Birka and Hovgården	Birka i Hovgården	localized-or-valid-local-form
 pl	556	Engelsberg Ironworks	Huta żelaza Engelsberg	localized-or-valid-local-form
@@ -1677,7 +1677,7 @@ pl	591	Thungyai-Huai Kha Khaeng Wildlife Sanctuaries	Rezerwaty dzikiej przyrody 
 pl	592	Borobudur Temple Compounds	Zespół świątynny Borobudur	localized-or-valid-local-form
 pl	593	Sangiran Early Man Site	Stanowisko człowieka pierwotnego w Sangiran	localized-or-valid-local-form
 pl	595	Pythagoreion and Heraion of Samos	Pitagorejon i Herajon na Samos	localized-or-valid-local-form
-pl	596	Villages with Fortified Churches in Transylvania	wioski z kościołami obronnymi w Siedmiogrodzie	localized-or-valid-local-form
+pl	596	Villages with Fortified Churches in Transylvania	Wioski z kościołami obronnymi w Siedmiogrodzie	localized-or-valid-local-form
 pl	597	Hurezi Monastery	Monastyr w Horezu	localized-or-valid-local-form
 pl	598	Churches of Moldavia	Kościoły Mołdawii	localized-or-valid-local-form
 pl	599	Island of Mozambique	Mozambik	localized-or-valid-local-form
@@ -1742,7 +1742,7 @@ pl	688	Historic Monuments of Ancient Kyoto (Kyoto, Uji and Otsu Cities)	Zespół
 pl	689	As-Salt - The Place of Tolerance and Urban Hospitality	As-Salt	localized-or-valid-local-form
 pl	690	Pilgrimage Church of St John of Nepomuk at Zelená Hora	Sanktuarium pielgrzymkowe św. Jana Nepomucena	localized-or-valid-local-form
 pl	692	Forest Massif of Odzala-Kokoua	Park Narodowy Odzala-Kokoua	localized-or-valid-local-form
-pl	695	Roskilde Cathedral	katedra w Roskilde	localized-or-valid-local-form
+pl	695	Roskilde Cathedral	Katedra w Roskilde	localized-or-valid-local-form
 pl	696	Kronborg Castle	Zamek Kronborg	localized-or-valid-local-form
 pl	697	Jelling Mounds, Runic Stones and Church	Kurhany w Jelling, kamienie runiczne i kościół	localized-or-valid-local-form
 pl	698	Australian Fossil Mammal Sites (Riversleigh / Naracoorte)	Australijskie stanowiska skamieniałości ssaków (Riversleigh / Naracoorte)	localized-or-valid-local-form
@@ -1755,7 +1755,7 @@ pl	704	Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu	Świ
 pl	705	Ancient Building Complex in the Wudang Mountains	Starożytny kompleks architektoniczny w górach Wudang	localized-or-valid-local-form
 pl	707	Historic Ensemble of the Potala Palace, Lhasa	Historyczny zespół Pałacu Potala w Lhasie	localized-or-valid-local-form
 pl	708	Historical Monuments of Mtskheta	Zabytki historyczne Mcchety	localized-or-valid-local-form
-pl	709	Upper Svaneti	Upper Svaneti	unchanged-name-review
+pl	709	Upper Svaneti	Górna Swanetia	localized-or-valid-local-form
 pl	710	Gelati Monastery	Klasztor Gelati	localized-or-valid-local-form
 pl	711	Los Katíos National Park	Park Narodowy Los Katíos	localized-or-valid-local-form
 pl	712	City of Vicenza and the Palladian Villas of the Veneto	Miasto Vicenza i wille palladiańskie w Wenecji Euganejskiej	localized-or-valid-local-form
@@ -1802,7 +1802,7 @@ pl	762	Church Town of Gammelstad, Luleå	Gammelstad	localized-or-valid-local-for
 pl	763	Lednice-Valtice Cultural Landscape	Krajobraz kulturowy Lednice-Valtice	localized-or-valid-local-form
 pl	764	Belize Barrier Reef Reserve System	Rafa Koralowa Belize	localized-or-valid-local-form
 pl	765	Volcanoes of Kamchatka	Wulkany Kamczatki	localized-or-valid-local-form
-pl	766	Central Sikhote-Alin	Central Sikhote-Alin	unchanged-name-review
+pl	766	Central Sikhote-Alin	Centralny Sikhote-Alin	localized-or-valid-local-form
 pl	768	Golden Mountains of Altai	Złote Góry Ałtaju	localized-or-valid-local-form
 pl	769	Uvs Nuur Basin	Uvs Nuur Basin	unchanged-name-review
 pl	770	Canal du Midi	Kanał Południowy	localized-or-valid-local-form
@@ -1819,7 +1819,7 @@ pl	781	Historic Walled Town of Cuenca	Historyczne ufortyfikowane miasto Cuenca	l
 pl	782	La Lonja de la Seda de Valencia	La Lonja de la Seda de Valencia	unchanged-name-review
 pl	783	Luther Memorials in Eisleben and Wittenberg	Miejsca pamięci Lutra w Eisleben i Wittenberdze	localized-or-valid-local-form
 pl	784	Historic Centre of the City of Salzburg	Historyczne centrum Salzburga	localized-or-valid-local-form
-pl	785	Semmering Railway	linia kolejowa Semmering	localized-or-valid-local-form
+pl	785	Semmering Railway	linia kolejowa Semmering	lowercase-initial-review
 pl	786	Palace and Gardens of Schönbrunn	Pałac i ogrody Schönbrunn	localized-or-valid-local-form
 pl	787	The Trulli of Alberobello	Trulli z Alberobello	localized-or-valid-local-form
 pl	788	Early Christian Monuments of Ravenna	Wczesnochrześcijańskie zabytki Rawenny	localized-or-valid-local-form
@@ -1828,7 +1828,7 @@ pl	791	Pre-Hispanic Town of Uxmal	Prehiszpańskie miasto Uxmal	localized-or-vali
 pl	792	Historic Monuments Zone of Querétaro	Strefa zabytków historycznych Querétaro	localized-or-valid-local-form
 pl	793	Historic City of Meknes	Historyczne miasto Meknes	localized-or-valid-local-form
 pl	794	Dougga / Thugga	Thugga	localized-or-valid-local-form
-pl	795	Maritime Greenwich	Maritime Greenwich	unchanged-name-review
+pl	795	Maritime Greenwich	Greenwich i jego dziedzictwo morskie	localized-or-valid-local-form
 pl	797	City of Verona	Miasto Verona	localized-or-valid-local-form
 pl	798	The Sundarbans	Sundarbany	localized-or-valid-local-form
 pl	800	Mount Kenya National Park/Natural Forest	Park Narodowy i Rezerwat Leśny Mount Kenya	localized-or-valid-local-form
@@ -1838,7 +1838,7 @@ pl	804	Palau de la Música Catalana and Hospital de Sant Pau, Barcelona	Palau de
 pl	805	San Millán Yuso and Suso Monasteries	Klasztory Yuso i Suso w San Millán	localized-or-valid-local-form
 pl	806	Hallstatt-Dachstein / Salzkammergut Cultural Landscape	Krajobraz kulturowy Hallstatt-Dachstein/Salzkammergut	localized-or-valid-local-form
 pl	809	Episcopal Complex of the Euphrasian Basilica in the Historic Centre of Poreč	Bazylika Eufrazjana w Poreču	localized-or-valid-local-form
-pl	810	Historic City of Trogir	historyczne miasto Trogir	localized-or-valid-local-form
+pl	810	Historic City of Trogir	Historyczne miasto Trogir	localized-or-valid-local-form
 pl	811	Old Town of Lijiang	Stare Miasto Lijiang	localized-or-valid-local-form
 pl	812	Ancient City of Ping Yao	Starożytne miasto Ping Yao	localized-or-valid-local-form
 pl	813	Classical Gardens of Suzhou	Klasyczne ogrody Suzhou	localized-or-valid-local-form
@@ -1848,7 +1848,7 @@ pl	816	Changdeokgung Palace Complex	Kompleks pałacowy Changdeokgung	localized-o
 pl	817	Hwaseong Fortress	Twierdza Hwaseong	localized-or-valid-local-form
 pl	818	Mill Network at Kinderdijk-Elshout	Wiatraki w Kinderdijk	localized-or-valid-local-form
 pl	819	Historic Area of Willemstad, Inner City and Harbour, Curaçao	Historyczny obszar Willemstad: centrum miasta i port na Curaçao	localized-or-valid-local-form
-pl	820	Cocos Island National Park	Park Narodowy Cocos Island	localized-or-valid-local-form
+pl	820	Cocos Island National Park	Park Narodowy Wyspy Kokosowej	localized-or-valid-local-form
 pl	821	Historic Centre of São Luís	Historyczne centrum São Luís	localized-or-valid-local-form
 pl	822	Historic Centre (Old Town) of Tallinn	Stare Miasto w Tallinnie	localized-or-valid-local-form
 pl	823	Residences of the Royal House of Savoy	Rezydencje królewskie dynastii sabaudzkiej	localized-or-valid-local-form
@@ -1925,7 +1925,7 @@ pl	910	Brimstone Hill Fortress National Park	Park Narodowy Brimstone Hill Fortre
 pl	911	Mount Wuyi	Wuyi Shan	localized-or-valid-local-form
 pl	912	Dazu Rock Carvings	Rzeźby skalne w Dazu	localized-or-valid-local-form
 pl	913	Shrines and Temples of Nikko	Świątynie i sanktuaria w Nikko	localized-or-valid-local-form
-pl	914	iSimangaliso Wetland Park – Maputo National Park	Park Mokradeł iSimangaliso	localized-or-valid-local-form
+pl	914	iSimangaliso Wetland Park – Maputo National Park	Park Mokradeł iSimangaliso i Park Narodowy Maputo	localized-or-valid-local-form
 pl	915	Fossil Hominid Sites of South Africa	Stanowiska skamieniałych hominidów w Afryce Południowej	localized-or-valid-local-form
 pl	916	Robben Island	Robbeneiland	localized-or-valid-local-form
 pl	917	Greater Blue Mountains Area	Obszar Wielkich Gór Błękitnych	localized-or-valid-local-form
@@ -2190,7 +2190,7 @@ pl	1299	Lena Pillars Nature Park	Słupy Leńskie	localized-or-valid-local-form
 pl	1302	La Chaux-de-Fonds / Le Locle, Watchmaking Town Planning	La Chaux-de-Fonds / Le Locle: urbanistyka ośrodka zegarmistrzowskiego	localized-or-valid-local-form
 pl	1303	Pontcysyllte Aqueduct and Canal	Akwedukt i kanał Pontcysyllte	localized-or-valid-local-form
 pl	1305	Historic Monuments of Dengfeng in “The Centre of Heaven and Earth”	Zabytki historyczne Dengfeng w „Centrum Nieba i Ziemi”	localized-or-valid-local-form
-pl	1306	Australian Convict Sites	brytyjskie kolonie karne w Australii	localized-or-valid-local-form
+pl	1306	Australian Convict Sites	Brytyjskie kolonie karne w Australii	localized-or-valid-local-form
 pl	1308	Paraty and Ilha Grande – Culture and Biodiversity	Paraty i Ilha Grande: kultura i bioróżnorodność	localized-or-valid-local-form
 pl	1310	Cidade Velha, Historic Centre of Ribeira Grande	Cidade Velha, historyczne centrum Ribeira Grande	localized-or-valid-local-form
 pl	1312	Tower of Hercules	Wieża Herkulesa	localized-or-valid-local-form
@@ -2244,8 +2244,8 @@ pl	1376	Historic Bridgetown and its Garrison	Historyczne Bridgetown i jego garni
 pl	1377	Wadi Rum Protected Area	Obszar chroniony Wadi Rum	localized-or-valid-local-form
 pl	1379	Margravial Opera House Bayreuth	Opera Margrabiów	localized-or-valid-local-form
 pl	1380	Sangha Trinational	Sangha Trinational	unchanged-name-review
-pl	1382	Petroglyphic Complexes of the Mongolian Altai	zespoły petroglifów w mongolskim Ałtaju	localized-or-valid-local-form
-pl	1386	Rock Islands Southern Lagoon	Rock Islands	localized-or-valid-local-form
+pl	1382	Petroglyphic Complexes of the Mongolian Altai	Zespoły petroglifów w mongolskim Ałtaju	localized-or-valid-local-form
+pl	1386	Rock Islands Southern Lagoon	Południowa laguna Wysp Skalistych	localized-or-valid-local-form
 pl	1387	University of Coimbra – Alta and Sofia	Uniwersytet w Coimbrze: Alta i Sofia	localized-or-valid-local-form
 pl	1388	Chengjiang Fossil Site	Stanowisko skamieniałości w Chengjiang	localized-or-valid-local-form
 pl	1389	Site of Xanadu	Xanadu	localized-or-valid-local-form
@@ -2396,11 +2396,11 @@ pl	1574	Amami-Oshima Island, Tokunoshima Island, Northern part of Okinawa Island
 pl	1575	Barberton Makhonjwa Mountains	Barberton Makhonjwa	localized-or-valid-local-form
 pl	1577	Budj Bim Cultural Landscape	Krajobraz kulturowy Budj Bim	localized-or-valid-local-form
 pl	1578	Risco Caido and the Sacred Mountains of Gran Canaria Cultural Landscape	Risco Caído	localized-or-valid-local-form
-pl	1580	Water Management System of Augsburg	historyczny system wodociągowy w Augsburgu	localized-or-valid-local-form
+pl	1580	Water Management System of Augsburg	Historyczny system wodociągowy w Augsburgu	localized-or-valid-local-form
 pl	1581	Beaches of the D-Day Landings, Normandy, 1944	Plaże lądowań w Normandii w czasie D-Day, 1944	localized-or-valid-local-form
 pl	1582	The Colonial Transisthmian Route of Panamá	Kolonialny szlak transisthmijski Panamy	localized-or-valid-local-form
 pl	1584	Hyrcanian Forests	Lasy hyrkańskie	localized-or-valid-local-form
-pl	1585	Trans-Iranian Railway	kolej transirańska	localized-or-valid-local-form
+pl	1585	Trans-Iranian Railway	Kolej transirańska	localized-or-valid-local-form
 pl	1586	Memorial sites of the Genocide: Nyamata, Murambi, Gisozi and Bisesero	Miejsca pamięci ludobójstwa: Nyamata, Murambi, Gisozi i Bisesero	localized-or-valid-local-form
 pl	1587	Megalithic Jar Sites in Xiengkhuang – Plain of Jars	Równina Dzbanów	localized-or-valid-local-form
 pl	1588	Bagan	Pagan	localized-or-valid-local-form
@@ -2414,7 +2414,7 @@ pl	1595	The Archaeological Ensemble of 17th Century Port Royal	Zespół archeolo
 pl	1597	Writing-on-Stone / Áísínai’pi	Writing-on-Stone / Áísínai’pi	unchanged-name-review
 pl	1599	Krzemionki Prehistoric Striped Flint Mining Region	Prehistoryczny region wydobycia pasiastego krzemienia w Krzemionkach	localized-or-valid-local-form
 pl	1602	Ancient Ferrous Metallurgy Sites of Burkina Faso	Stanowiska starożytnej metalurgii żelaza w Burkina Faso	localized-or-valid-local-form
-pl	1603	French Austral Lands and Seas	rezerwat naturalny Francuskich Terytoriów Południowych i Antarktycznych	localized-or-valid-local-form
+pl	1603	French Austral Lands and Seas	Francuskie Ziemie Południowe i Antarktyczne	localized-or-valid-local-form
 pl	1604	Vatnajökull National Park - Dynamic Nature of Fire and Ice	Park Narodowy Vatnajökull	localized-or-valid-local-form
 pl	1605	Jaipur City, Rajasthan	Miasto Jaipur w Radżastanie	localized-or-valid-local-form
 pl	1606	Migratory Bird Sanctuaries along the Coast of Yellow Sea-Bohai Gulf of China	Rezerwaty ptaków wędrownych wzdłuż wybrzeża Morza Żółtego i Zatoki Pohajskiej w Chinach	localized-or-valid-local-form
@@ -2435,7 +2435,7 @@ pl	1624	Chankillo Archaeoastronomical Complex	Kompleks archeoastronomiczny Chank
 pl	1625	Cordouan Lighthouse	Latarnia morska Cordouan	localized-or-valid-local-form
 pl	1627	Cultural Heritage Sites of Ancient Khuttal	Obiekty dziedzictwa kulturowego starożytnego Chuttalu	localized-or-valid-local-form
 pl	1631	Frontiers of the Roman Empire – The Lower German Limes	Granice Imperium Rzymskiego: limes dolnogermański	localized-or-valid-local-form
-pl	1632	Jomon Prehistoric Sites in Northern Japan	stanowiska prehistoryczne Jōmon na północy Japonii	localized-or-valid-local-form
+pl	1632	Jomon Prehistoric Sites in Northern Japan	Stanowiska prehistoryczne Jōmon na północy Japonii	localized-or-valid-local-form
 pl	1633	The Slate Landscape of Northwest Wales	Krajobraz łupkowy północno-zachodniej Walii	localized-or-valid-local-form
 pl	1634	Settlement and Artificial Mummification of the Chinchorro Culture in the Arica and Parinacota Region	Osadnictwo i sztuczna mumifikacja kultury Chinchorro w regionie Arica i Parinacota	localized-or-valid-local-form
 pl	1635	Nice, Winter Resort Town of the Riviera	Nicea, zimowy kurort Riwiery	localized-or-valid-local-form
@@ -2501,7 +2501,7 @@ pl	1715	Gdynia Modernist City Centre	Modernistyczne centrum Gdyni	localized-or-v
 pl	1716	Hegmataneh	Ekbatana	localized-or-valid-local-form
 pl	1718	Frontiers of the Roman Empire – Dacia	Granice Imperium Rzymskiego: Dacja	localized-or-valid-local-form
 pl	1719	The wider area of Mount Olympus	Rozległy obszar góry Olimp	localized-or-valid-local-form
-pl	1720	The Historic Town and Archaeological Site of Gedi	ruiny Gedi	localized-or-valid-local-form
+pl	1720	The Historic Town and Archaeological Site of Gedi	Historyczne miasto i stanowisko archeologiczne Gedi	localized-or-valid-local-form
 pl	1721	Umm Al-Jimāl	Umm al-Dżimal	localized-or-valid-local-form
 pl	1722	The Flow Country	Kraina Flow	localized-or-valid-local-form
 pl	1723	The Emergence of Modern Human Behaviour: The Pleistocene Occupation Sites of South Africa	Powstanie współczesnych zachowań człowieka: stanowiska osadnictwa plejstoceńskiego w Afryce Południowej	localized-or-valid-local-form
@@ -2572,7 +2572,7 @@ de	30	Historic Centre of Warsaw	Warschauer Altstadt	localized-or-valid-local-for
 de	31	Auschwitz Birkenau German Nazi Concentration and Extermination Camp (1940-1945)	KZ Auschwitz	localized-or-valid-local-form
 de	32	Wieliczka and Bochnia Royal Salt Mines	Königliche Salzbergwerke Wieliczka und Bochnia	localized-or-valid-local-form
 de	33	Białowieża Forest	Białowieża-Urwald	localized-or-valid-local-form
-de	34	Forts and Castles, Volta, Greater Accra, Central and Western Regions	Festungen und Schlösser in der Volta, Greater Accra, Zentral- und Westregion	localized-or-valid-local-form
+de	34	Forts and Castles, Volta, Greater Accra, Central and Western Regions	Festungen und Schlösser in der Volta-, Groß-Accra-, Zentral- und Westregion	localized-or-valid-local-form
 de	35	Asante Traditional Buildings	Traditionelle Bauten der Aschanti	localized-or-valid-local-form
 de	36	Medina of Tunis	Medina von Tunis	localized-or-valid-local-form
 de	37	Archaeological Site of Carthage	Archäologische Stätte von Karthago	localized-or-valid-local-form
@@ -2641,14 +2641,14 @@ de	145	Los Glaciares National Park	Nationalpark Los Glaciares	localized-or-valid
 de	147	Kakadu National Park	Nationalpark Kakadu	localized-or-valid-local-form
 de	148	Old City of Jerusalem and its Walls	Altstadt von Jerusalem und ihre Mauern	localized-or-valid-local-form
 de	149	Archaeological Park and Ruins of Quirigua	Archäologischer Park und Ruinen von Quiriguá	localized-or-valid-local-form
-de	150	Mammoth Cave National Park	Mammoth-Cave-Nationalpark	localized-or-valid-local-form
+de	150	Mammoth Cave National Park	Mammuthöhlen-Nationalpark	localized-or-valid-local-form
 de	151	Olympic National Park	Olympic-Nationalpark	localized-or-valid-local-form
 de	153	Niokolo-Koba National Park	Nationalpark Niokolo-Koba	localized-or-valid-local-form
 de	154	Great Barrier Reef	Great Barrier Reef	unchanged-established-proper-name
 de	155	Mount Nimba Strict Nature Reserve	Reservat Berg Nimba	localized-or-valid-local-form
 de	156	Serengeti National Park	Serengeti-Nationalpark	localized-or-valid-local-form
 de	157	SGang Gwaay	SGang Gwaay	unchanged-name-review
-de	158	Head-Smashed-In Buffalo Jump	Head-Smashed-In Buffalo Jump	unchanged-name-review
+de	158	Head-Smashed-In Buffalo Jump	Head-Smashed-In Buffalo Jump	unchanged-descriptive-title-review
 de	159	Darien National Park	Nationalpark Darién	localized-or-valid-local-form
 de	160	Palace and Park of Fontainebleau	Schloss Fontainebleau	localized-or-valid-local-form
 de	162	Amiens Cathedral	Kathedrale von Amiens	localized-or-valid-local-form
@@ -2719,7 +2719,7 @@ de	252	Taj Mahal	Taj Mahal	unchanged-name-review
 de	255	Fatehpur Sikri	Fatehpur Sikri	unchanged-name-review
 de	256	Wood Buffalo National Park	Wood-Buffalo-Nationalpark	localized-or-valid-local-form
 de	258	Gulf of Porto: Calanche of Piana, Gulf of Girolata, Scandola Reserve	Golf von Porto: Calanche von Piana, Golf von Girolata und Scandola-Reservat	localized-or-valid-local-form
-de	259	Great Smoky Mountains National Park	Great-Smoky-Mountains-Nationalpark	localized-or-valid-local-form
+de	259	Great Smoky Mountains National Park	Nationalpark der Großen Rauchberge	localized-or-valid-local-form
 de	260	Sangay National Park	Nationalpark Sangay	localized-or-valid-local-form
 de	261	Vallée de Mai Nature Reserve	Naturreservat Vallée de Mai	localized-or-valid-local-form
 de	262	Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park	Sanganeb-Meeresnationalpark und Meeresnationalpark der Dungonab-Bucht mit der Insel Mukkawar	localized-or-valid-local-form
@@ -2786,7 +2786,7 @@ de	347	Santiago de Compostela (Old Town)	Altstadt von Santiago de Compostela	loc
 de	348	Old Town of Ávila with its Extra-Muros Churches	Altstadt von Ávila und Kirchen außerhalb der Stadtmauer	localized-or-valid-local-form
 de	351	Painted Churches in the Troodos Region	Bemalte Kirchen im Gebiet von Troodos	localized-or-valid-local-form
 de	352	Rock Art of Alta	Felsbildkunst von Alta	localized-or-valid-local-form
-de	353	Chaco Culture	Chaco Culture	unchanged-name-review
+de	353	Chaco Culture	Chaco-Kultur	localized-or-valid-local-form
 de	354	Waterton Glacier International Peace Park	Internationaler Friedenspark Waterton–Glacier	localized-or-valid-local-form
 de	355	Iguaçu National Park	Nationalpark Iguaçu	localized-or-valid-local-form
 de	356	Historic Areas of Istanbul	Historische Bereiche von Istanbul	localized-or-valid-local-form
@@ -2868,7 +2868,7 @@ de	456	Paleochristian and Byzantine Monuments of Thessalonika	Frühchristliche u
 de	460	Trinidad and the Valley de los Ingenios	Trinidad und Valle de los Ingenios	localized-or-valid-local-form
 de	474	Hortobágy National Park - the Puszta	Hortobágyi-Nationalpark	localized-or-valid-local-form
 de	475	Manovo-Gounda St Floris National Park	Nationalpark Manovo-Gounda Saint Floris	localized-or-valid-local-form
-de	476	Chongoni Rock-Art Area	Chongoni Rock-Art Area	unchanged-name-review
+de	476	Chongoni Rock-Art Area	Felsbildgebiet Chongoni	localized-or-valid-local-form
 de	479	Town of Luang Prabang	Stadt Luang Prabang	localized-or-valid-local-form
 de	481	Vat Phou and Associated Ancient Settlements within the Champasak Cultural Landscape	Tempelbezirk von Wat Phou und Kulturlandschaft Champasak	localized-or-valid-local-form
 de	482	Historic Town of Guanajuato and Adjacent Mines	Historische Stadt Guanajuato und angrenzende Bergwerke	localized-or-valid-local-form
@@ -2917,7 +2917,7 @@ de	547	Mount Huangshan	Huang Shan	localized-or-valid-local-form
 de	548	Río Abiseo National Park	Nationalpark Río-Abiseo	localized-or-valid-local-form
 de	549	18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex	Königlicher Palast des 18. Jahrhunderts in Caserta mit Park, Vanvitelli-Aquädukt und San-Leucio-Komplex	localized-or-valid-local-form
 de	550	Historic Centre of San Gimignano	Historisches Zentrum von San Gimignano	localized-or-valid-local-form
-de	551	Te Wahipounamu – South West New Zealand	Te Wahipounamu – South West New Zealand	unchanged-name-review
+de	551	Te Wahipounamu – South West New Zealand	Te Wahipounamu – Südwestneuseeland	localized-or-valid-local-form
 de	554	Whale Sanctuary of El Vizcaino	Vizcaíno-Wüste	localized-or-valid-local-form
 de	555	Birka and Hovgården	Birka und Hovgården	localized-or-valid-local-form
 de	556	Engelsberg Ironworks	Hüttenwerk Engelsberg	localized-or-valid-local-form
@@ -3007,7 +3007,7 @@ de	676	Historic Centre of Zacatecas	Altstadt von Zacatecas	localized-or-valid-lo
 de	677	Baroque Churches of the Philippines	Barock-Kirchen auf den Philippinen	localized-or-valid-local-form
 de	678	Complex of Hué Monuments	Denkmalensemble von Huế	localized-or-valid-local-form
 de	682	Bwindi Impenetrable National Park	Bwindi Nationalpark	localized-or-valid-local-form
-de	684	Rwenzori Mountains National Park	Nationalpark Rwenzori Mountains	localized-or-valid-local-form
+de	684	Rwenzori Mountains National Park	Nationalpark des Ruwenzori-Gebirges	localized-or-valid-local-form
 de	685	Doñana National Park	Nationalpark Doñana	localized-or-valid-local-form
 de	686	Miguasha National Park	Nationalpark Miguasha	localized-or-valid-local-form
 de	687	Völklingen Ironworks	Völklinger Hütte	localized-or-valid-local-form
@@ -3080,7 +3080,7 @@ de	768	Golden Mountains of Altai	Goldene Berge von Altai	localized-or-valid-loca
 de	769	Uvs Nuur Basin	Uvs Nuur Basin	unchanged-name-review
 de	770	Canal du Midi	Canal du Midi	unchanged-name-review
 de	772	Fertö / Neusiedlersee Cultural Landscape	Kulturlandschaft Fertő–Neusiedlersee	localized-or-valid-local-form
-de	773	Pyrénées - Mont Perdu	Pyrénées - Mont Perdu World Heritage Site	localized-or-valid-local-form
+de	773	Pyrénées - Mont Perdu	Pyrenäen – Mont Perdu	localized-or-valid-local-form
 de	774	Laponian Area	Lappländisches Gebiet	localized-or-valid-local-form
 de	775	Hiroshima Peace Memorial (Genbaku Dome)	Friedensdenkmal in Hiroshima	localized-or-valid-local-form
 de	776	Itsukushima Shinto Shrine	Itsukushima-Schrein	localized-or-valid-local-form
@@ -3148,7 +3148,7 @@ de	848	Choirokoitia	Chirokitia	localized-or-valid-local-form
 de	849	Archaeological Site of Troy	Troja	localized-or-valid-local-form
 de	850	Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)	Qadisha Tal und Zedern des Herrn	localized-or-valid-local-form
 de	852	Historic Centre of Riga	Historisches Zentrum von Riga	localized-or-valid-local-form
-de	853	Early Christian Necropolis of Pécs (Sopianae)	frühchristlicher Friedhof von Pécs	localized-or-valid-local-form
+de	853	Early Christian Necropolis of Pécs (Sopianae)	Frühchristlicher Friedhof von Pécs	localized-or-valid-local-form
 de	854	East Rennell	East Rennell	unchanged-name-review
 de	855	Flemish Béguinages	Beginenhöfe von Flandern	localized-or-valid-local-form
 de	856	The Four Lifts on the Canal du Centre and their Environs, La Louvière and Le Roeulx (Hainaut)	Schiffshebewerke des belgischen Canal du Centre	localized-or-valid-local-form
@@ -3194,14 +3194,14 @@ de	905	Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Com
 de	906	Dacian Fortresses of the Orastie Mountains	Festungsanlagen der Daker in den Bergen von Orăștie	localized-or-valid-local-form
 de	907	Villa Adriana (Tivoli)	Villa Adriana	localized-or-valid-local-form
 de	908	Isole Eolie (Aeolian Islands)	Liparische Inseln	localized-or-valid-local-form
-de	910	Brimstone Hill Fortress National Park	Nationalpark Brimstone Hill Fortress	localized-or-valid-local-form
+de	910	Brimstone Hill Fortress National Park	Nationalpark der Festung Brimstone Hill	localized-or-valid-local-form
 de	911	Mount Wuyi	Wuyi-Gebirge	localized-or-valid-local-form
 de	912	Dazu Rock Carvings	Felsskulpturen von Dazu	localized-or-valid-local-form
 de	913	Shrines and Temples of Nikko	Schreine und Tempel von Nikko	localized-or-valid-local-form
 de	914	iSimangaliso Wetland Park – Maputo National Park	ISimangaliso-Wetland-Park	localized-or-valid-local-form
 de	915	Fossil Hominid Sites of South Africa	Wiege der Menschheit	localized-or-valid-local-form
 de	916	Robben Island	Robben Island	unchanged-established-proper-name
-de	917	Greater Blue Mountains Area	Greater Blue Mountains	localized-or-valid-local-form
+de	917	Greater Blue Mountains Area	Gebiet der Großen Blauen Berge	localized-or-valid-local-form
 de	922	Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat	Rani-Ki-Vav-Stufenbrunnen	localized-or-valid-local-form
 de	925	Rock Shelters of Bhimbetka	Bhimbetka	localized-or-valid-local-form
 de	927	Ancient Buddhist Site of Sarnath	Antike buddhistische Stätte von Sarnath	localized-or-valid-local-form
@@ -3299,7 +3299,7 @@ de	1037	Swiss Alps Jungfrau-Aletsch	Schweizer Alpen Jungfrau-Aletsch	localized-o
 de	1039	Yungang Grottoes	Yungang-Grotten	localized-or-valid-local-form
 de	1040	Masada	Masada	unchanged-name-review
 de	1042	Old City of Acre	Akkon	localized-or-valid-local-form
-de	1044	Aranjuez Cultural Landscape	Kulturlandschaft Aranjuez World Heritage Site	localized-or-valid-local-form
+de	1044	Aranjuez Cultural Landscape	Kulturlandschaft von Aranjuez	localized-or-valid-local-form
 de	1046	Alto Douro Wine Region	Weinregion Alto Douro	localized-or-valid-local-form
 de	1052	Tugendhat Villa in Brno	Villa Tugendhat in Brünn	localized-or-valid-local-form
 de	1053	Wooden Churches of Southern Małopolska	Holzkirchen im südlichen Kleinpolen	localized-or-valid-local-form
@@ -3510,7 +3510,7 @@ de	1367	Garrison Border Town of Elvas and its Fortifications	Grenz- und Garnison
 de	1368	Fagus Factory in Alfeld	Fagus-Werk	localized-or-valid-local-form
 de	1369	Ningaloo Coast	Ningaloo-Küste	localized-or-valid-local-form
 de	1370	Caves of Maresha and Bet-Guvrin in the Judean Lowlands as a Microcosm of the Land of the Caves	Bet-Guvrin-Marissa-Nationalpark	localized-or-valid-local-form
-de	1371	Cultural Landscape of the Serra de Tramuntana	Kulturlandschaft der Serra de Tramuntana World Heritage Site	localized-or-valid-local-form
+de	1371	Cultural Landscape of the Serra de Tramuntana	Kulturlandschaft der Serra de Tramuntana	localized-or-valid-local-form
 de	1372	The Persian Garden	Der Persische Garten	localized-or-valid-local-form
 de	1375	Santiniketan	Shantiniketan	localized-or-valid-local-form
 de	1376	Historic Bridgetown and its Garrison	Altstadt von Bridgetown mit Garnison	localized-or-valid-local-form
@@ -3518,7 +3518,7 @@ de	1377	Wadi Rum Protected Area	Schutzgebiet Wadi Rum	localized-or-valid-local-f
 de	1379	Margravial Opera House Bayreuth	Markgräfliches Opernhaus	localized-or-valid-local-form
 de	1380	Sangha Trinational	Sangha Trinational	unchanged-name-review
 de	1382	Petroglyphic Complexes of the Mongolian Altai	Petroglyphen des mongolischen Altai	localized-or-valid-local-form
-de	1386	Rock Islands Southern Lagoon	Südliche Lagune der Rock Islands	localized-or-valid-local-form
+de	1386	Rock Islands Southern Lagoon	Südliche Lagune der Felseninseln	localized-or-valid-local-form
 de	1387	University of Coimbra – Alta and Sofia	Universität Coimbra: Alta und Sofia	localized-or-valid-local-form
 de	1388	Chengjiang Fossil Site	Fossilienfundstätte von Chengjiang	localized-or-valid-local-form
 de	1389	Site of Xanadu	Stätte von Xanadu	localized-or-valid-local-form
@@ -3608,7 +3608,7 @@ de	1497	Mistaken Point	Ökoreservat Mistaken Point	localized-or-valid-local-form
 de	1498	Seowon, Korean Neo-Confucian Academies	Seowon, koreanische neokonfuzianische Akademien	localized-or-valid-local-form
 de	1499	Antigua Naval Dockyard and Related Archaeological Sites	Antigua Naval Dockyard und zugehörige archäologische Stätten	localized-or-valid-local-form
 de	1500	Gorham's Cave Complex	Höhlenkomplex von Gorham	localized-or-valid-local-form
-de	1501	Antequera Dolmens Site	Dolmenstätten von Antequera World Heritage Site	localized-or-valid-local-form
+de	1501	Antequera Dolmens Site	Dolmenstätten von Antequera	localized-or-valid-local-form
 de	1502	Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar	Nalanda	localized-or-valid-local-form
 de	1503	Nan Madol: Ceremonial Centre of Eastern Micronesia	Nan Madol: Zeremonialzentrum Ost-Mikronesiens	localized-or-valid-local-form
 de	1504	Stećci Medieval Tombstone Graveyards	Friedhöfe mit Stećci – mittelalterliche Grabsteine	localized-or-valid-local-form
@@ -3786,7 +3786,7 @@ de	1730	Funerary Tradition in the Prehistory of Sardinia – The domus de janas	
 de	1731	Sardis and the Lydian Tumuli of Bin Tepe	Sardes und die lydischen Tumuli von Bin Tepe	localized-or-valid-local-form
 de	1732	Yen Tu-Vinh Nghiem-Con Son, Kiep Bac Complex of Monuments and Landscapes	Denkmal- und Landschaftskomplex Yen Tu–Vinh Nghiem–Con Son–Kiep Bac	localized-or-valid-local-form
 de	1733	Minoan Palatial Centres	Minoische Palast-Zentren	localized-or-valid-local-form
-de	1734	Forest Research Institute Malaysia Forest Park Selangor	Waldpark des Forest Research Institute Malaysia in Selangor	localized-or-valid-local-form
+de	1734	Forest Research Institute Malaysia Forest Park Selangor	Waldpark des Malaysischen Forstforschungsinstituts in Selangor	localized-or-valid-local-form
 de	1735	Faya Palaeolandscape	Jebel Faya	localized-or-valid-local-form
 de	1736	Xixia Imperial Tombs	Nekropole der Tanguten	localized-or-valid-local-form
 de	1739	Maratha Military Landscapes of India	Stätten der Maratha-Militärarchitektur	localized-or-valid-local-form
@@ -3862,7 +3862,7 @@ es	63	Virunga National Park	Parque nacional de Virunga	localized-or-valid-local-
 es	64	Tikal National Park	Parque nacional Tikal	localized-or-valid-local-form
 es	65	Antigua Guatemala	Ciudad de Antigua	localized-or-valid-local-form
 es	71	Dinosaur Provincial Park	Parque Provincial de los Dinosaurios	localized-or-valid-local-form
-es	72	Kluane / Wrangell-St. Elias / Glacier Bay / Tatshenshini-Alsek	Kluane / Wrangell-St. Elias / Bahí­a de los Glaciares / Tatshenshini-Alsek	localized-or-valid-local-form
+es	72	Kluane / Wrangell-St. Elias / Glacier Bay / Tatshenshini-Alsek	Kluane / Wrangell-St. Elias / Bahí­a de los Glaciares / Tatshenshini-Alsek	encoding-corruption-review
 es	75	Grand Canyon National Park	Parque nacional del Gran Cañón	localized-or-valid-local-form
 es	76	Everglades National Park	Parque nacional de Everglades	localized-or-valid-local-form
 es	78	Independence Hall	Independence Hall	unchanged-name-review
@@ -3914,7 +3914,7 @@ es	145	Los Glaciares National Park	Los Glaciares	localized-or-valid-local-form
 es	147	Kakadu National Park	Parque nacional de Kakadu	localized-or-valid-local-form
 es	148	Old City of Jerusalem and its Walls	Ciudad vieja de Jerusalén y sus murallas	localized-or-valid-local-form
 es	149	Archaeological Park and Ruins of Quirigua	Parque arqueológico y ruinas de Quiriguá	localized-or-valid-local-form
-es	150	Mammoth Cave National Park	Parque nacional de Mammoth Cave	localized-or-valid-local-form
+es	150	Mammoth Cave National Park	Parque nacional de la Cueva del Mamut	localized-or-valid-local-form
 es	151	Olympic National Park	Parque nacional Olímpico	localized-or-valid-local-form
 es	153	Niokolo-Koba National Park	Parque nacional de Niokolo-Koba	localized-or-valid-local-form
 es	154	Great Barrier Reef	La Gran Barrera de Coral	localized-or-valid-local-form
@@ -3992,9 +3992,9 @@ es	252	Taj Mahal	Taj Mahal	unchanged-name-review
 es	255	Fatehpur Sikri	Fatehpur Sikri	unchanged-name-review
 es	256	Wood Buffalo National Park	Parque nacional de Wood Buffalo	localized-or-valid-local-form
 es	258	Gulf of Porto: Calanche of Piana, Gulf of Girolata, Scandola Reserve	Golfo de Porto: cala de Piana, golfo de Girolata y reserva de Scandola	localized-or-valid-local-form
-es	259	Great Smoky Mountains National Park	Parque nacional de Great Smoky Mountains	localized-or-valid-local-form
+es	259	Great Smoky Mountains National Park	Parque nacional de las Grandes Montañas Humeantes	localized-or-valid-local-form
 es	260	Sangay National Park	Parque nacional Sangay	localized-or-valid-local-form
-es	261	Vallée de Mai Nature Reserve	Reserva natural del Valle de Mai	localized-or-valid-local-form
+es	261	Vallée de Mai Nature Reserve	Reserva natural del valle de Mai	localized-or-valid-local-form
 es	262	Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park	Parque nacional marino de Sanganeb y parque nacional marino de la bahía de Dungonab y la isla de Mukkawar	localized-or-valid-local-form
 es	263	Monastery of the Hieronymites and Tower of Belém in Lisbon	Monasterio de los Jerónimos y Torre de Belém (Lisboa)	localized-or-valid-local-form
 es	264	Monastery of Batalha	Monasterio de Batalha	localized-or-valid-local-form
@@ -4017,7 +4017,7 @@ es	285	Port, Fortresses and Group of Monuments, Cartagena	Puerto, fortalezas y c
 es	286	Vatican City	Ciudad del Vaticano	localized-or-valid-local-form
 es	287	Rock-Art Sites of Tadrart Acacus	Sitio rupestre de Tadrart Acacus	localized-or-valid-local-form
 es	288	Castles of Augustusburg and Falkenlust at Brühl	Castillos de Augustusburg y Falkenlust en Brühl	localized-or-valid-local-form
-es	289	Lake Malawi National Park	Parque nacional del Lago Malawi	localized-or-valid-local-form
+es	289	Lake Malawi National Park	Parque nacional del lago Malawi	localized-or-valid-local-form
 es	292	Cologne Cathedral	Catedral de Colonia	localized-or-valid-local-form
 es	293	Anjar	Anjar	unchanged-name-review
 es	294	Baalbek	Baalbek	unchanged-name-review
@@ -4049,7 +4049,7 @@ es	331	Medina of Marrakesh	Medina de Marrakech	localized-or-valid-local-form
 es	332	Punic Town of Kerkuane and its Necropolis	Ciudad púnica de Kerkuán y su necrópolis	localized-or-valid-local-form
 es	333	Huascarán National Park	Parque nacional de Huascarán	localized-or-valid-local-form
 es	334	Sanctuary of Bom Jesus do Congonhas	Santuario del Buen Jesús de Congonhas	localized-or-valid-local-form
-es	335	Nanda Devi and Valley of Flowers National Parks	Parques nacionales de Nanda Devi y el Valle de las Flores	localized-or-valid-local-form
+es	335	Nanda Devi and Valley of Flowers National Parks	Parques nacionales de Nanda Devi y el valle de las Flores	localized-or-valid-local-form
 es	337	Kaziranga National Park	Parque nacional de Kaziranga	localized-or-valid-local-form
 es	338	Manas Wildlife Sanctuary	Santuario de fauna de Manas	localized-or-valid-local-form
 es	340	Keoladeo National Park	Parque nacional de Keoloadeo	localized-or-valid-local-form
@@ -4111,7 +4111,7 @@ es	415	Historic Centre of Oaxaca and Archaeological Site of Monte Albán	Centro 
 es	416	Historic Centre of Puebla	Centro histórico de Puebla	localized-or-valid-local-form
 es	417	Ibiza, Biodiversity and Culture	Ibiza, biodiversidad y cultura	localized-or-valid-local-form
 es	419	Gros Morne National Park	Parque nacional de Gros-Morne	localized-or-valid-local-form
-es	420	City of Potosí	Ciudad de Potosí­	localized-or-valid-local-form
+es	420	City of Potosí	Ciudad de Potosí­	encoding-corruption-review
 es	421	Tongariro National Park	Parque nacional de Tongariro	localized-or-valid-local-form
 es	422	The English Lake District	Distrito de los Lagos Ingleses	localized-or-valid-local-form
 es	425	Blenheim Palace	Palacio de Blenheim	localized-or-valid-local-form
@@ -4123,7 +4123,7 @@ es	433	Bahla Fort	Fuerte de Bahla	localized-or-valid-local-form
 es	434	Archaeological Sites of Bat, Al-Khutm and Al-Ayn	Sitios arqueológicos de Bat, Al Khutm y Al Ayn	localized-or-valid-local-form
 es	437	Mount Taishan	Monte Taishan	localized-or-valid-local-form
 es	438	The Great Wall	La Gran Muralla	localized-or-valid-local-form
-es	439	Imperial Palaces of the Ming and Qing Dynasties in Beijing and Shenyang	Palacios imperiales de las dinastí­as Ming y Qing en Beijing y Shenyang	localized-or-valid-local-form
+es	439	Imperial Palaces of the Ming and Qing Dynasties in Beijing and Shenyang	Palacios imperiales de las dinastí­as Ming y Qing en Beijing y Shenyang	encoding-corruption-review
 es	440	Mogao Caves	Grutas de Mogao	localized-or-valid-local-form
 es	441	Mausoleum of the First Qin Emperor	Mausoleo del primer emperador Qin	localized-or-valid-local-form
 es	442	Monticello and the University of Virginia in Charlottesville	Monticello y la Universidad de Virginia en Charlottesville	localized-or-valid-local-form
@@ -4131,7 +4131,7 @@ es	444	Ksar of Ait-Ben-Haddou	Ksar de Ait Ben Hadu	localized-or-valid-local-form
 es	445	Brasilia	Plan Piloto de Brasilia	localized-or-valid-local-form
 es	447	Uluru-Kata Tjuta National Park	Parque nacional de Uluru-Kata Tjuta	localized-or-valid-local-form
 es	448	Nemrut Dağ	Monte Nemrut	localized-or-valid-local-form
-es	449	Peking Man Site at Zhoukoudian	Sitio del hombre de Pekí­n en Zhukudian	localized-or-valid-local-form
+es	449	Peking Man Site at Zhoukoudian	Sitio del hombre de Pekí­n en Zhukudian	encoding-corruption-review
 es	450	Sacred City of Kandy	Ciudad sagrada de Kandy	localized-or-valid-local-form
 es	451	Old Town of Galle and its Fortifications	Ciudad vieja de Galle y sus fortificaciones	localized-or-valid-local-form
 es	452	Sundarbans National Park	Parque nacional de los Sundarbans	localized-or-valid-local-form
@@ -4174,7 +4174,7 @@ es	522	Renaissance Monumental Ensembles of Úbeda and Baeza	Conjuntos monumental
 es	524	Buddhist Monuments at Sanchi	Monumentos budistas de Sanchi	localized-or-valid-local-form
 es	526	Colonial City of Santo Domingo	Ciudad colonial de Santo Domingo	localized-or-valid-local-form
 es	527	Kyiv: Saint-Sophia Cathedral and Related Monastic Buildings, Kyiv-Pechersk Lavra	Kiev: catedral de Santa Sofía, conjunto de edificios monásticos y laura de Kievo-Petchersk	localized-or-valid-local-form
-es	529	Jesuit Missions of the Chiquitos	Misiones jesuí­ticas de Chiquitos	localized-or-valid-local-form
+es	529	Jesuit Missions of the Chiquitos	Misiones jesuí­ticas de Chiquitos	encoding-corruption-review
 es	530	Delos	Delos	unchanged-name-review
 es	532	Palaces and Parks of Potsdam and Berlin	Palacios y parques de Potsdam y Berlín	localized-or-valid-local-form
 es	534	Garden Kingdom of Dessau-Wörlitz	El Reino de los Jardines de Dessau-Wörlitz	localized-or-valid-local-form
@@ -4187,7 +4187,7 @@ es	544	Kizhi Pogost	Kizhi Pogost	unchanged-name-review
 es	545	Kremlin and Red Square, Moscow	El kremlin y la Plaza Roja de Moscú	localized-or-valid-local-form
 es	546	Maulbronn Monastery Complex	Monasterio de Maulbronn	localized-or-valid-local-form
 es	547	Mount Huangshan	Monte Huangshan	localized-or-valid-local-form
-es	548	Río Abiseo National Park	Parque nacional del Río Abiseo	localized-or-valid-local-form
+es	548	Río Abiseo National Park	Parque nacional del río Abiseo	localized-or-valid-local-form
 es	549	18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex	Palacio Real del siglo XVIII de Caserta con el parque, el acueducto de Vanvitelli y el conjunto de San Leucio	localized-or-valid-local-form
 es	550	Historic Centre of San Gimignano	Centro histórico de San Gimignano	localized-or-valid-local-form
 es	551	Te Wahipounamu – South West New Zealand	Te Wahipounamu – Zona sudoccidental de Nueva Zelandia	localized-or-valid-local-form
@@ -4195,7 +4195,7 @@ es	554	Whale Sanctuary of El Vizcaino	Santuario de ballenas de El Vizcaíno	loca
 es	555	Birka and Hovgården	Birka y Hovgården	localized-or-valid-local-form
 es	556	Engelsberg Ironworks	Forjas de Engelsberg	localized-or-valid-local-form
 es	557	Rock Carvings in Tanum	Grabados rupestres de Tanum	localized-or-valid-local-form
-es	558	Skogskyrkogården	Cementerio del Bosque de Estocolmo	localized-or-valid-local-form
+es	558	Skogskyrkogården	Cementerio del bosque de Estocolmo	localized-or-valid-local-form
 es	559	Royal Domain of Drottningholm	Real sitio de Drottningholm	localized-or-valid-local-form
 es	560	Archaeological Zone of Paquimé, Casas Grandes	Zona arqueológica de Paquimé (Casas Grandes)	localized-or-valid-local-form
 es	561	Rangiri Dambulla Cave Temple	Templo de Oro de Dambulla	localized-or-valid-local-form
@@ -4246,7 +4246,7 @@ es	621	Historic Centre of Telč	Centro histórico de Telč	localized-or-valid-lo
 es	622	Vlkolínec	Vlkolínec	unchanged-name-review
 es	623	Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Management System	Sistema de gestión hidráulica del Alto Harz	localized-or-valid-local-form
 es	624	Town of Bamberg	Ciudad de Bamberg	localized-or-valid-local-form
-es	625	Mir Castle Complex	Conjunto del Castillo de Mir	localized-or-valid-local-form
+es	625	Mir Castle Complex	Conjunto del castillo de Mir	localized-or-valid-local-form
 es	629	Macquarie Island	Isla Macquarie	localized-or-valid-local-form
 es	630	K’gari	Isla Fraser	localized-or-valid-local-form
 es	631	El Tajin, Pre-Hispanic City	Ciudad prehispánica de El Tajín	localized-or-valid-local-form
@@ -4311,7 +4311,7 @@ es	717	Historic Centre of Siena	Centro histórico de Siena	localized-or-valid-lo
 es	718	Okapi Wildlife Reserve	Reserva de fauna de Okapis	localized-or-valid-local-form
 es	719	Virgin Komi Forests	Bosques vírgenes de Komi	localized-or-valid-local-form
 es	720	Messel Pit Fossil Site	Sitio fosilífero de Messel	localized-or-valid-local-form
-es	721	Carlsbad Caverns National Park	Parque nacional de las Cuevas de Carlsbad	localized-or-valid-local-form
+es	721	Carlsbad Caverns National Park	Parque nacional de las cuevas de Carlsbad	localized-or-valid-local-form
 es	722	Rice Terraces of the Philippine Cordilleras	Arrozales en terrazas de las cordilleras de Filipinas	localized-or-valid-local-form
 es	723	Cultural Landscape of Sintra	Paisaje cultural de Cintra	localized-or-valid-local-form
 es	724	Medieval Monuments in Kosovo	Monumentos medievales en Kosovo	localized-or-valid-local-form
@@ -4348,7 +4348,7 @@ es	762	Church Town of Gammelstad, Luleå	Aldea-iglesia de Gammelstad (Luleå)	lo
 es	763	Lednice-Valtice Cultural Landscape	Paisaje cultural de Lednice-Valtice	localized-or-valid-local-form
 es	764	Belize Barrier Reef Reserve System	Red de reservas del arrecife de barrera de Belice	localized-or-valid-local-form
 es	765	Volcanoes of Kamchatka	Volcanes de Kamchatka	localized-or-valid-local-form
-es	766	Central Sikhote-Alin	Sijote-Alin Central	localized-or-valid-local-form
+es	766	Central Sikhote-Alin	Sijote-Alin central	localized-or-valid-local-form
 es	768	Golden Mountains of Altai	Montañas Doradas del Altai	localized-or-valid-local-form
 es	769	Uvs Nuur Basin	Cuenca de Ubs Nuur	localized-or-valid-local-form
 es	770	Canal du Midi	Canal del Midi	localized-or-valid-local-form
@@ -4365,7 +4365,7 @@ es	781	Historic Walled Town of Cuenca	Ciudad histórica fortificada de Cuenca	lo
 es	782	La Lonja de la Seda de Valencia	Lonja de la seda de Valencia	localized-or-valid-local-form
 es	783	Luther Memorials in Eisleben and Wittenberg	Monumentos conmemorativos de Lutero en Eisleben y Wittenberg	localized-or-valid-local-form
 es	784	Historic Centre of the City of Salzburg	Centro histórico de Salzburgo	localized-or-valid-local-form
-es	785	Semmering Railway	Lí­nea de ferrocarril de Semmering	localized-or-valid-local-form
+es	785	Semmering Railway	Línea de ferrocarril de Semmering	localized-or-valid-local-form
 es	786	Palace and Gardens of Schönbrunn	Palacio y jardines de Schönbrunn	localized-or-valid-local-form
 es	787	The Trulli of Alberobello	Los trulli de Alberobello	localized-or-valid-local-form
 es	788	Early Christian Monuments of Ravenna	Monumentos paleocristianos de Rávena	localized-or-valid-local-form
@@ -4377,8 +4377,8 @@ es	794	Dougga / Thugga	Duga / Thuga	localized-or-valid-local-form
 es	795	Maritime Greenwich	Greenwich marítimo	localized-or-valid-local-form
 es	797	City of Verona	Ciudad de Verona	localized-or-valid-local-form
 es	798	The Sundarbans	Los Sundarbans	localized-or-valid-local-form
-es	800	Mount Kenya National Park/Natural Forest	Parque nacional/Bosque natural del Monte Kenya	localized-or-valid-local-form
-es	801	Lake Turkana National Parks	Parques nacionales del Lago Turkana	localized-or-valid-local-form
+es	800	Mount Kenya National Park/Natural Forest	Parque nacional/bosque natural del Monte Kenya	localized-or-valid-local-form
+es	801	Lake Turkana National Parks	Parques nacionales del lago Turkana	localized-or-valid-local-form
 es	803	Las Médulas	Las Médulas	unchanged-name-review
 es	804	Palau de la Música Catalana and Hospital de Sant Pau, Barcelona	Palau de la Música Catalana y hospital de Sant Pau en Barcelona	localized-or-valid-local-form
 es	805	San Millán Yuso and Suso Monasteries	Monasterios de San Millán de Yuso y de Suso	localized-or-valid-local-form
@@ -4419,7 +4419,7 @@ es	846	Classical Weimar	Weimar clásica	localized-or-valid-local-form
 es	847	Castle of the Teutonic Order in Malbork	Castillo de la Orden Teutónica en Malbork	localized-or-valid-local-form
 es	848	Choirokoitia	Choirokoitia	unchanged-name-review
 es	849	Archaeological Site of Troy	Sitio arqueológico de Troya	localized-or-valid-local-form
-es	850	Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)	Valle Santo (Uadi Qadisha) y Bosque de los cedros de Dios (Horsh Arz Al Rab)	localized-or-valid-local-form
+es	850	Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)	Valle Santo (Uadi Qadisha) y bosque de los cedros de Dios (Horsh Arz Al Rab)	localized-or-valid-local-form
 es	852	Historic Centre of Riga	Centro histórico de Riga	localized-or-valid-local-form
 es	853	Early Christian Necropolis of Pécs (Sopianae)	Necrópolis paleocristiana de Pécs (Sopianae)	localized-or-valid-local-form
 es	854	East Rennell	Rennell Este	localized-or-valid-local-form
@@ -4443,7 +4443,7 @@ es	874	Rock Art of the Mediterranean Basin on the Iberian Peninsula	Arte rupestr
 es	875	Archaeological Ensemble of Tarraco	Conjunto arqueológico de Tarragona	localized-or-valid-local-form
 es	876	University and Historic Precinct of Alcalá de Henares	Universidad y recinto histórico de Alcalá de Henares	localized-or-valid-local-form
 es	877	New Zealand Sub-Antarctic Islands	Islas subantárticas de Nueva Zelandia	localized-or-valid-local-form
-es	880	Summer Palace, an Imperial Garden in Beijing	Palacio de verano y jardí­n imperial de Beijing	localized-or-valid-local-form
+es	880	Summer Palace, an Imperial Garden in Beijing	Palacio de verano y jardí­n imperial de Beijing	encoding-corruption-review
 es	881	Temple of Heaven: an Imperial Sacrificial Altar in Beijing	Templo del Cielo, altar imperial de sacrificios en Beijing	localized-or-valid-local-form
 es	883	Fuerte de Samaipata	Fuerte de Samaipata	unchanged-name-review
 es	884	Three Castles, Defensive Wall and Ramparts of the Market-Town of Bellinzona	Tres castillos, murallas y defensas del burgo de Bellinzona	localized-or-valid-local-form
@@ -4542,7 +4542,7 @@ es	1001	Mount Qingcheng and the Dujiangyan Irrigation System	Monte Qingcheng y s
 es	1002	Ancient Villages in Southern Anhui – Xidi and Hongcun	Antiguas aldeas del sur de la provincia de Anhui – Xidi y Hongcun	localized-or-valid-local-form
 es	1003	Longmen Grottoes	Grutas de Longmen	localized-or-valid-local-form
 es	1004	Imperial Tombs of the Ming and Qing Dynasties	Tumbas imperiales de las dinastías Ming y Qing	localized-or-valid-local-form
-es	1005	Major Town Houses of the Architect Victor Horta (Brussels)	Casas principales del arquitecto Ví­ctor Horta (Bruselas)	localized-or-valid-local-form
+es	1005	Major Town Houses of the Architect Victor Horta (Brussels)	Casas principales del arquitecto Ví­ctor Horta (Bruselas)	encoding-corruption-review
 es	1006	Neolithic Flint Mines at Spiennes (Mons)	Minas neolíticas de sílex de Spiennes (Mons)	localized-or-valid-local-form
 es	1007	Cape Floral Region Protected Areas	Áreas protegidas de la región floral de El Cabo	localized-or-valid-local-form
 es	1008	Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba	Paisaje arqueológico de las primeras plantaciones de caféen el sudeste de Cuba	localized-or-valid-local-form
@@ -4553,7 +4553,7 @@ es	1012	Kinabalu Park	Parque de Kinabalu	localized-or-valid-local-form
 es	1013	Gunung Mulu National Park	Parque nacional de Gunung Mulu	localized-or-valid-local-form
 es	1014	The Archaeological Heritage of Niah National Park’s Caves Complex	Patrimonio arqueológico del conjunto de cuevas del parque nacional de Niah	localized-or-valid-local-form
 es	1016	Historical Centre of the City of Arequipa	Centro histórico de la ciudad de Arequipa	localized-or-valid-local-form
-es	1017	Central Suriname Nature Reserve	Reserva natural de Suriname Central	localized-or-valid-local-form
+es	1017	Central Suriname Nature Reserve	Reserva natural del Surinam central	localized-or-valid-local-form
 es	1018	Ephesus	Éfeso	localized-or-valid-local-form
 es	1021	Tsodilo	Tsodilo	unchanged-name-review
 es	1022	Tombs of Buganda Kings at Kasubi	Tumbas de los reyes de Buganda en Kasubi	localized-or-valid-local-form
@@ -4565,7 +4565,7 @@ es	1027	Mining Area of the Great Copper Mountain in Falun	Zona de explotación m
 es	1028	Saltaire	Saltaire	unchanged-name-review
 es	1029	Dorset and East Devon Coast	Litoral de Dorset y del este de Devon	localized-or-valid-local-form
 es	1030	Derwent Valley Mills	Fábricas del valle del Derwent	localized-or-valid-local-form
-es	1031	Historic Centre of Guimarães and Couros Zone	Centro histórico de Guimarães y Zona de Couros	localized-or-valid-local-form
+es	1031	Historic Centre of Guimarães and Couros Zone	Centro histórico de Guimarães y zona de Couros	localized-or-valid-local-form
 es	1033	Historic Centre of Vienna	Centro histórico de Viena	localized-or-valid-local-form
 es	1035	Cerrado Protected Areas: Chapada dos Veadeiros and Emas National Parks	Zonas protegidas del Cerrado – parques nacionales de Chapada dos Veadeiros y las Emas	localized-or-valid-local-form
 es	1037	Swiss Alps Jungfrau-Aletsch	Alpes suizos Jungfrau-Aletsch	localized-or-valid-local-form
@@ -4617,7 +4617,7 @@ es	1113	Fujian Tulou	Tulou de Fujian	localized-or-valid-local-form
 es	1114	Yin Xu	Yin Xu	unchanged-name-review
 es	1115	Lagoons of New Caledonia: Reef Diversity and Associated Ecosystems	Lagunas de Nueva Caledonia: diversidad de los arrecifes y ecosistemas conexos	localized-or-valid-local-form
 es	1116	Quebrada de Humahuaca	Quebrada de Humahuaca	unchanged-name-review
-es	1117	Landscape of the Pico Island Vineyard Culture	Paisaje vitícola de la Isla del Pico	localized-or-valid-local-form
+es	1117	Landscape of the Pico Island Vineyard Culture	Paisaje vitícola de la isla del Pico	localized-or-valid-local-form
 es	1118	Osun-Osogbo Sacred Grove	Bosque sagrado de Ochún-Oshogbo	localized-or-valid-local-form
 es	1121	Coffee Cultural Landscape of Colombia	El paisaje cultural del café de Colombia	localized-or-valid-local-form
 es	1127	Muskauer Park / Park Mużakowski	Parque Muskau / Parque Muzakowski	localized-or-valid-local-form
@@ -4709,7 +4709,7 @@ es	1259	Le Morne Cultural Landscape	Paisaje cultural del Morne	localized-or-vali
 es	1260	Mehmed Paša Sokolović Bridge in Višegrad	Puente de Mehmed Pacha Sokolović en Visegrado	localized-or-valid-local-form
 es	1262	Armenian Monastic Ensembles of Iran	Conjuntos monásticos armenios de Irán	localized-or-valid-local-form
 es	1263	Socotra Archipelago	Archipiélago de Socotra	localized-or-valid-local-form
-es	1264	Jeju Volcanic Island and Lava Tubes	Paisaje volcánico y túneles de lava de la Isla de Jeju	localized-or-valid-local-form
+es	1264	Jeju Volcanic Island and Lava Tubes	Paisaje volcánico y túneles de lava de la isla de Jeju	localized-or-valid-local-form
 es	1265	Richtersveld Cultural and Botanical Landscape	Paisaje cultural y botánico de Richtersveld	localized-or-valid-local-form
 es	1267	Surtsey	Surtsey	unchanged-name-review
 es	1268	Historic Centre of Agadez	Centro histórico de la ciudad de Agadez	localized-or-valid-local-form
@@ -4717,7 +4717,7 @@ es	1269	Sacred City of Caral-Supe	Ciudad Sagrada de Caral-Supe	localized-or-vali
 es	1270	Historic Centre of Camagüey	Centro histórico de Camagüey	localized-or-valid-local-form
 es	1272	São Francisco Square in the Town of São Cristóvão	Plaza de São Francisco en São Cristovão	localized-or-valid-local-form
 es	1273	Wooden Churches of the Slovak part of the Carpathian Mountain Area	Iglesias de madera de la parte eslovaca de los Cárpatos	localized-or-valid-local-form
-es	1274	Protective town of San Miguel and the Sanctuary of Jesús Nazareno de Atotonilco	Villa Protectora de San Miguel el Grande y Santuario de Jesús Nazareno de Atotonilco	localized-or-valid-local-form
+es	1274	Protective town of San Miguel and the Sanctuary of Jesús Nazareno de Atotonilco	Villa protectora de San Miguel el Grande y Santuario de Jesús Nazareno de Atotonilco	localized-or-valid-local-form
 es	1276	Rhaetian Railway in the Albula / Bernina Landscapes	Ferrocarril rético en el paisaje de los ríos Albula y Bernina	localized-or-valid-local-form
 es	1277	Hiraizumi – Temples, Gardens and Archaeological Sites Representing the Buddhist Pure Land	Hiraizumi – Templos, jardines y sitios arqueológicos representativos de la Tierra Pura budista	localized-or-valid-local-form
 es	1278	Historic Monuments and Sites in Kaesong	Monumentos y sitios históricos de Kaesong	localized-or-valid-local-form
@@ -4743,7 +4743,7 @@ es	1312	Tower of Hercules	Torre de Hércules	localized-or-valid-local-form
 es	1313	Heritage of Mercury. Almadén and Idrija	Patrimonio del mercurio (Almadén e Idria)	localized-or-valid-local-form
 es	1314	Wadden Sea	Mar de las Wadden	localized-or-valid-local-form
 es	1315	Shushtar Historical Hydraulic System	Sistema hidráulico histórico de Shushtar	localized-or-valid-local-form
-es	1317	Pitons, cirques and remparts of Reunion Island	Pitones, circos y escarpaduras de la Isla de la Reunión	localized-or-valid-local-form
+es	1317	Pitons, cirques and remparts of Reunion Island	Pitones, circos y escarpaduras de la isla de la Reunión	localized-or-valid-local-form
 es	1318	Longobards in Italy. Places of the Power (568-774 A.D.)	Centros de poder de los longobardos en Italia –568-774 d.C	localized-or-valid-local-form
 es	1319	Royal Tombs of the Joseon Dynasty	Tumbas reales de la dinastía Joseon	localized-or-valid-local-form
 es	1321	The Architectural Work of Le Corbusier, an Outstanding Contribution to the Modern Movement	Obra arquitectónica de Le Corbusier – Contribución excepcional al Movimiento Moderno	localized-or-valid-local-form
@@ -4938,7 +4938,7 @@ es	1570	Kakatiya Rudreshwara (Ramappa) Temple, Telangana	Templo Kakatiya Rudresh
 es	1571	Le Colline del Prosecco di Conegliano e Valdobbiadene	Colinas de vides del prosecco de Conegliano y Valdobbiadene	localized-or-valid-local-form
 es	1572	Göbekli Tepe	Göbekli Tepe	unchanged-name-review
 es	1573	Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)	Real Obra de Mafra – palacio, basílica, convento, jardín del ‘Cerco’ y parque de caza real de la Tapada	localized-or-valid-local-form
-es	1574	Amami-Oshima Island, Tokunoshima Island, Northern part of Okinawa Island, and Iriomote Island	Isla de Amami-Oshima, isla de Tokunoshima, parte norte de la isla de Okinawa e Isla de Iriomote	localized-or-valid-local-form
+es	1574	Amami-Oshima Island, Tokunoshima Island, Northern part of Okinawa Island, and Iriomote Island	Isla de Amami-Oshima, isla de Tokunoshima, parte norte de la isla de Okinawa e isla de Iriomote	localized-or-valid-local-form
 es	1575	Barberton Makhonjwa Mountains	Montes de Barberton Makhonjwa	localized-or-valid-local-form
 es	1577	Budj Bim Cultural Landscape	Paisaje cultural de Budj Bim	localized-or-valid-local-form
 es	1578	Risco Caido and the Sacred Mountains of Gran Canaria Cultural Landscape	Paisaje cultural del Risco Caído y montañas sagradas de Gran Canaria	localized-or-valid-local-form
@@ -4989,14 +4989,14 @@ es	1636	ShUM Sites of Speyer, Worms and Mainz	Sitios SchUM de Espira, Worms y Ma
 es	1638	Badain Jaran Desert - Towers of Sand and Lakes	Desierto de Badain Jaran - Torres de arena y lagos	localized-or-valid-local-form
 es	1640	Djerba: Testimony to a settlement pattern in an island territory	Djerba: Testimonio de un patrón de asentamiento en un territorio insular	localized-or-valid-local-form
 es	1641	The Gedeo Cultural Landscape	Paisaje cultural del país gedeo	localized-or-valid-local-form
-es	1642	Mount Kumgang – Diamond Mountain from the Sea	Monte Kumgang – Montaña diamante desde el mar	localized-or-valid-local-form
+es	1642	Mount Kumgang – Diamond Mountain from the Sea	Monte Kumgang – la montaña de diamante junto al mar	localized-or-valid-local-form
 es	1643	The works of Jože Plečnik in Ljubljana – Human Centred Urban Design	Obras de Jože Plečnik en Liubliana – una concepción urbana centrada en lo humano	localized-or-valid-local-form
 es	1645	Dholavira: a Harappan City	Dholavira: una ciudad harapea	localized-or-valid-local-form
 es	1647	Cultural Landscape of Hawraman/Uramanat	Paisaje cultural de Hawraman/Uramanat	localized-or-valid-local-form
 es	1648	Sudanese style mosques in northern Côte d’Ivoire	Mezquitas de estilo sudanés en el norte de Côte d’Ivoire	localized-or-valid-local-form
 es	1650	The Porticoes of Bologna	Pórticos de Bolonia	localized-or-valid-local-form
 es	1653	Ivindo National Park	Parque nacional de Ivindo	localized-or-valid-local-form
-es	1654	Petroglyphs of Lake Onega and the White Sea	Petroglifos del Lago Onega y del mar Blanco	localized-or-valid-local-form
+es	1654	Petroglyphs of Lake Onega and the White Sea	Petroglifos del lago Onega y del mar Blanco	localized-or-valid-local-form
 es	1656	Jewish-Medieval Heritage of Erfurt	Patrimonio medieval judío de Erfurt	localized-or-valid-local-form
 es	1657	Volcanoes and Forests of Mount Pelée and the Pitons of Northern Martinique	Volcanes y bosques de la Montaña Pelada y pitones del Norte de Martinica	localized-or-valid-local-form
 es	1658	Old town of Kuldīga	Ciudad Vieja de Kuldīga	localized-or-valid-local-form
@@ -5042,7 +5042,7 @@ es	1709	Murujuga Cultural Landscape	Paisaje cultural de Murujuga	localized-or-va
 es	1711	Moidams – the Mound-Burial System of the Ahom Dynasty	Moidams – sistema de túmulos funerarios de la dinastía Ahom	localized-or-valid-local-form
 es	1712	The Cultural Landscape of Al-Faw Archaeological Area	Paisaje cultural de la zona arqueológica de Al-Faw	localized-or-valid-local-form
 es	1713	Royal Court of Tiébélé	La Corte real de Tiébélé	localized-or-valid-local-form
-es	1714	Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital	Eje central de Beijing: un conjunto de edificios que representa el Orden ideal de la capital china	localized-or-valid-local-form
+es	1714	Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital	Eje central de Pekín: un conjunto de edificios que representa el orden ideal de la capital china	localized-or-valid-local-form
 es	1715	Gdynia Modernist City Centre	Centro de la ciudad modernista de Gdynia	localized-or-valid-local-form
 es	1716	Hegmataneh	Hegmataneh	unchanged-name-review
 es	1718	Frontiers of the Roman Empire – Dacia	Fronteras del Imperio romano – Dacia	localized-or-valid-local-form
@@ -5098,7 +5098,7 @@ fr	4	L’Anse aux Meadows National Historic Site	Lieu historique national de L�
 fr	8	Ichkeul National Park	Parc national de l'Ichkeul	localized-or-valid-local-form
 fr	9	Simien National Park	Parc national du Simien	localized-or-valid-local-form
 fr	10	Lower Valley of the Awash	Basse vallée de l'Aouache	localized-or-valid-local-form
-fr	12	Tiya	stèles de Tiya	localized-or-valid-local-form
+fr	12	Tiya	Stèles de Tiya	localized-or-valid-local-form
 fr	13	Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia	Melka Kontouré et Balchit : sites archéologiques et paléontologiques de la région des hauts plateaux d’Éthiopie	localized-or-valid-local-form
 fr	15	Aksum	Axoum	localized-or-valid-local-form
 fr	17	Lower Valley of the Omo	Basse vallée de l'Omo	localized-or-valid-local-form
@@ -5187,7 +5187,7 @@ fr	145	Los Glaciares National Park	Parc national de Los Glaciares	localized-or-v
 fr	147	Kakadu National Park	Parc national de Kakadu	localized-or-valid-local-form
 fr	148	Old City of Jerusalem and its Walls	Vieille ville de Jérusalem et ses remparts	localized-or-valid-local-form
 fr	149	Archaeological Park and Ruins of Quirigua	Parc archéologique et ruines de Quirigua	localized-or-valid-local-form
-fr	150	Mammoth Cave National Park	Parc national de Mammoth Cave	localized-or-valid-local-form
+fr	150	Mammoth Cave National Park	Parc national de la grotte du Mammouth	localized-or-valid-local-form
 fr	151	Olympic National Park	Parc national Olympique	localized-or-valid-local-form
 fr	153	Niokolo-Koba National Park	Parc national du Niokolo-Koba	localized-or-valid-local-form
 fr	154	Great Barrier Reef	La Grande Barrière	localized-or-valid-local-form
@@ -5265,7 +5265,7 @@ fr	252	Taj Mahal	Le Taj Mahal	localized-or-valid-local-form
 fr	255	Fatehpur Sikri	Fatehpur-Sikrī	localized-or-valid-local-form
 fr	256	Wood Buffalo National Park	Parc national Wood Buffalo	localized-or-valid-local-form
 fr	258	Gulf of Porto: Calanche of Piana, Gulf of Girolata, Scandola Reserve	Golfe de Porto : calanche de Piana, golfe de Girolata, réserve de Scandola	localized-or-valid-local-form
-fr	259	Great Smoky Mountains National Park	Parc national des Great Smoky Mountains	localized-or-valid-local-form
+fr	259	Great Smoky Mountains National Park	Parc national des Grandes Montagnes Fumantes	localized-or-valid-local-form
 fr	260	Sangay National Park	Parc national Sangay	localized-or-valid-local-form
 fr	261	Vallée de Mai Nature Reserve	Réserve naturelle de la vallée de Mai	localized-or-valid-local-form
 fr	262	Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park	Parc national marin de Sanganeb et Parc national marin de la baie de Dungonab – île de Mukkawar	localized-or-valid-local-form
@@ -5456,7 +5456,7 @@ fr	537	Monasteries of Daphni, Hosios Loukas and Nea Moni of Chios	Monastères de
 fr	540	Historic Centre of Saint Petersburg and Related Groups of Monuments	Centre historique de Saint-Pétersbourg et ensembles monumentaux annexes	localized-or-valid-local-form
 fr	541	Vilnius Historic Centre	Centre historique de Vilnius	localized-or-valid-local-form
 fr	543	Itchan Kala	Itchan Kala	unchanged-name-review
-fr	544	Kizhi Pogost	pogost de Kiji	localized-or-valid-local-form
+fr	544	Kizhi Pogost	Pogost de Kiji	localized-or-valid-local-form
 fr	545	Kremlin and Red Square, Moscow	Le Kremlin et la place Rouge, Moscou	localized-or-valid-local-form
 fr	546	Maulbronn Monastery Complex	Monastère de Maulbronn	localized-or-valid-local-form
 fr	547	Mount Huangshan	Mont Huangshan	localized-or-valid-local-form
@@ -5468,7 +5468,7 @@ fr	554	Whale Sanctuary of El Vizcaino	Sanctuaire de baleines d'El Vizcaino	local
 fr	555	Birka and Hovgården	Birka et Hovgården	localized-or-valid-local-form
 fr	556	Engelsberg Ironworks	Forges d'Engelsberg	localized-or-valid-local-form
 fr	557	Rock Carvings in Tanum	Gravures rupestres de Tanum	localized-or-valid-local-form
-fr	558	Skogskyrkogården	cimetière boisé de Stockholm	localized-or-valid-local-form
+fr	558	Skogskyrkogården	Cimetière boisé de Stockholm	localized-or-valid-local-form
 fr	559	Royal Domain of Drottningholm	Domaine royal de Drottningholm	localized-or-valid-local-form
 fr	560	Archaeological Zone of Paquimé, Casas Grandes	Zone archéologique de Paquimé, Casas Grandes	localized-or-valid-local-form
 fr	561	Rangiri Dambulla Cave Temple	Temple troglodyte de Rangiri Dambulla	localized-or-valid-local-form
@@ -5538,7 +5538,7 @@ fr	657	Architectural Ensemble of the Trinity Sergius Lavra in Sergiev Posad	Ense
 fr	658	Coro and its Port	Coro et son port	localized-or-valid-local-form
 fr	659	Brú na Bóinne - Archaeological Ensemble of the Bend of the Boyne	Brú na Bóinne - Ensemble archéologique de la Vallée de la Boyne	localized-or-valid-local-form
 fr	660	Buddhist Monuments in the Horyu-ji Area	Monuments bouddhiques de la région d'Horyu-ji	localized-or-valid-local-form
-fr	661	Himeji-jo	château de Himeji	localized-or-valid-local-form
+fr	661	Himeji-jo	Château de Himeji	localized-or-valid-local-form
 fr	662	Yakushima	Yakushima	unchanged-name-review
 fr	663	Shirakami-Sanchi	Shirakami-Sanchi	unchanged-name-review
 fr	664	Archaeological Ensemble of Mérida	Ensemble archéologique de Mérida	localized-or-valid-local-form
@@ -5624,7 +5624,7 @@ fr	765	Volcanoes of Kamchatka	Volcans du Kamchatka	localized-or-valid-local-form
 fr	766	Central Sikhote-Alin	Sikhote-Aline central	localized-or-valid-local-form
 fr	768	Golden Mountains of Altai	Montagnes dorées de l'Altaï	localized-or-valid-local-form
 fr	769	Uvs Nuur Basin	Bassin d’Ubs Nuur	localized-or-valid-local-form
-fr	770	Canal du Midi	canal du Midi	localized-or-valid-local-form
+fr	770	Canal du Midi	Canal du Midi	unchanged-name-review
 fr	772	Fertö / Neusiedlersee Cultural Landscape	Paysage culturel de Fertö / Neusiedlersee	localized-or-valid-local-form
 fr	773	Pyrénées - Mont Perdu	Pyrénées-Mont Perdu	localized-or-valid-local-form
 fr	774	Laponian Area	Région de Laponie	localized-or-valid-local-form
@@ -5647,7 +5647,7 @@ fr	791	Pre-Hispanic Town of Uxmal	Ville précolombienne d'Uxmal	localized-or-val
 fr	792	Historic Monuments Zone of Querétaro	Zone de monuments historiques de Querétaro	localized-or-valid-local-form
 fr	793	Historic City of Meknes	Ville historique de Meknès	localized-or-valid-local-form
 fr	794	Dougga / Thugga	Dougga / Thugga	unchanged-name-review
-fr	795	Maritime Greenwich	Maritime Greenwich	unchanged-name-review
+fr	795	Maritime Greenwich	Greenwich maritime	localized-or-valid-local-form
 fr	797	City of Verona	Ville de Vérone	localized-or-valid-local-form
 fr	798	The Sundarbans	Les Sundarbans	localized-or-valid-local-form
 fr	800	Mount Kenya National Park/Natural Forest	Parc national/Forêt naturelle du mont Kenya	localized-or-valid-local-form
@@ -5738,7 +5738,7 @@ fr	902	Historic Centre of Sighişoara	Centre historique de Sighişoara	localized
 fr	904	Wooden Churches of Maramureş	Ensemble « Églises en bois de Maramureş »	localized-or-valid-local-form
 fr	905	Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park	Kalwaria Zebrzydowska : ensemble architectural maniériste et paysager et parc de pèlerinage	localized-or-valid-local-form
 fr	906	Dacian Fortresses of the Orastie Mountains	Forteresses daces des monts d’Orastie	localized-or-valid-local-form
-fr	907	Villa Adriana (Tivoli)	villa d'Hadrien	localized-or-valid-local-form
+fr	907	Villa Adriana (Tivoli)	Villa d'Hadrien	localized-or-valid-local-form
 fr	908	Isole Eolie (Aeolian Islands)	Isole Eolie (Îles Eoliennes)	localized-or-valid-local-form
 fr	910	Brimstone Hill Fortress National Park	Parc national de la forteresse de Brimstone Hill	localized-or-valid-local-form
 fr	911	Mount Wuyi	Mont Wuyi	localized-or-valid-local-form
@@ -5799,7 +5799,7 @@ fr	982	Ensemble of the Ferapontov Monastery	Ensemble du monastère de Ferapontov
 fr	983	Historic Town of St George and Related Fortifications, Bermuda	Ville historique de St George et les fortifications associées, aux Bermudes	localized-or-valid-local-form
 fr	984	Blaenavon Industrial Landscape	Paysage industriel de Blaenavon	localized-or-valid-local-form
 fr	985	Maloti-Drakensberg Park	Parc Maloti-Drakensberg	localized-or-valid-local-form
-fr	986	Ciudad Universitaria de Caracas	cité universitaire de Caracas	localized-or-valid-local-form
+fr	986	Ciudad Universitaria de Caracas	Cité universitaire de Caracas	localized-or-valid-local-form
 fr	987	Roman Walls of Lugo	Remparts romains de Lugo	localized-or-valid-local-form
 fr	988	Catalan Romanesque Churches of the Vall de Boí	Églises romanes catalanes de la Vall de Boí	localized-or-valid-local-form
 fr	989	Archaeological Site of Atapuerca	Site archéologique d'Atapuerca	localized-or-valid-local-form
@@ -5832,7 +5832,7 @@ fr	1021	Tsodilo	Tsodilo	unchanged-name-review
 fr	1022	Tombs of Buganda Kings at Kasubi	Tombes des rois du Buganda à Kasubi	localized-or-valid-local-form
 fr	1023	Natural System of Wrangel Island Reserve	Système naturel de la Réserve de l'île Wrangel	localized-or-valid-local-form
 fr	1024	Late Baroque Towns of the Val di Noto (South-Eastern Sicily)	Villes du baroque tardif de la vallée de Noto (sud-est de la Sicile)	localized-or-valid-local-form
-fr	1025	Villa d'Este, Tivoli	villa d'Este	localized-or-valid-local-form
+fr	1025	Villa d'Este, Tivoli	Villa d'Este	localized-or-valid-local-form
 fr	1026	Val d'Orcia	Vallée de l'Orcia	localized-or-valid-local-form
 fr	1027	Mining Area of the Great Copper Mountain in Falun	Zone d'exploitation minière de la grande montagne de cuivre de Falun	localized-or-valid-local-form
 fr	1028	Saltaire	Saltaire	unchanged-name-review
@@ -5869,7 +5869,7 @@ fr	1081	Orkhon Valley Cultural Landscape	Paysage culturel de la vallée de l’O
 fr	1083	Three Parallel Rivers of Yunnan Protected Areas	Aires protégées des trois fleuves parallèles au Yunnan	localized-or-valid-local-form
 fr	1084	Royal Botanic Gardens, Kew	Jardins botaniques royaux de Kew	localized-or-valid-local-form
 fr	1087	Town Hall and Roland on the Marketplace of Bremen	Hôtel de ville et la statue de Roland sur la place du marché de Brême	localized-or-valid-local-form
-fr	1090	Monte San Giorgio	site fossilifère du Monte San Giorgio	localized-or-valid-local-form
+fr	1090	Monte San Giorgio	Site fossilifère du Monte San Giorgio	localized-or-valid-local-form
 fr	1091	Complex of Koguryo Tombs	Ensemble des tombes de Koguryo	localized-or-valid-local-form
 fr	1093	Um er-Rasas (Kastrom Mefa'a)	Um er-Rasas (Kastrom Mefa’a)	localized-or-valid-local-form
 fr	1094	Purnululu National Park	Parc national de Purnululu	localized-or-valid-local-form
@@ -6023,7 +6023,7 @@ fr	1321	The Architectural Work of Le Corbusier, an Outstanding Contribution to t
 fr	1322	Historic Town of Grand-Bassam	Ville historique de Grand-Bassam	localized-or-valid-local-form
 fr	1324	Historic Villages of Korea: Hahoe and Yangdong	Villages historiques de Corée : Hahoe et Yangdong	localized-or-valid-local-form
 fr	1325	Phoenix Islands Protected Area	Aire protégée des îles Phoenix	localized-or-valid-local-form
-fr	1326	Papahānaumokuākea	monument national marin de Papahānaumokuākea	localized-or-valid-local-form
+fr	1326	Papahānaumokuākea	Monument national marin de Papahānaumokuākea	localized-or-valid-local-form
 fr	1328	Central Sector of the Imperial Citadel of Thang Long - Hanoi	Secteur central de la cité impériale de Thang Long-Hanoï	localized-or-valid-local-form
 fr	1329	At-Turaif District in ad-Dir'iyah	District d’at-Turaif à ad-Dir’iyah	localized-or-valid-local-form
 fr	1330	Residence of Bukovinian and Dalmatian Metropolitans	Résidence des métropolites de Bucovine et de Dalmatie	localized-or-valid-local-form
@@ -6150,7 +6150,7 @@ fr	1492	Palestine: Land of Olives and Vines – Cultural Landscape of Southern J
 fr	1493	Pampulha Modern Ensemble	Ensemble moderne de Pampulha	localized-or-valid-local-form
 fr	1495	Hidden Christian Sites in the Nagasaki Region	Sites chrétiens cachés de la région de Nagasaki	localized-or-valid-local-form
 fr	1496	The 20th-Century Architecture of Frank Lloyd Wright	Les œuvres architecturales du XXe siècle de Frank Lloyd Wright	localized-or-valid-local-form
-fr	1497	Mistaken Point	réserve écologique de Mistaken Point	localized-or-valid-local-form
+fr	1497	Mistaken Point	Réserve écologique de Mistaken Point	localized-or-valid-local-form
 fr	1498	Seowon, Korean Neo-Confucian Academies	Seowon, académies néo-confucéennes coréennes	localized-or-valid-local-form
 fr	1499	Antigua Naval Dockyard and Related Archaeological Sites	Chantier naval d’Antigua et sites archéologiques associés	localized-or-valid-local-form
 fr	1500	Gorham's Cave Complex	Ensemble des grottes de Gorham	localized-or-valid-local-form
@@ -6230,7 +6230,7 @@ fr	1592	Archaeological Ruins of Liangzhu City	Ruines archéologiques de la cité
 fr	1593	Mozu-Furuichi Kofun Group: Mounded Tombs of Ancient Japan	Ensemble de kofun de Mozu-Furuichi : tertres funéraires de l’ancien Japon	localized-or-valid-local-form
 fr	1594	Jodrell Bank Observatory	Observatoire de Jodrell Bank	localized-or-valid-local-form
 fr	1595	The Archaeological Ensemble of 17th Century Port Royal	L’ensemble archéologique de Port Royal au XVIIe siècle	localized-or-valid-local-form
-fr	1597	Writing-on-Stone / Áísínai’pi	parc provincial Writing-on-Stone	localized-or-valid-local-form
+fr	1597	Writing-on-Stone / Áísínai’pi	Parc provincial Writing-on-Stone	localized-or-valid-local-form
 fr	1599	Krzemionki Prehistoric Striped Flint Mining Region	Région minière préhistorique de silex rayé de Krzemionki	localized-or-valid-local-form
 fr	1602	Ancient Ferrous Metallurgy Sites of Burkina Faso	Sites de métallurgie ancienne du fer du Burkina Faso	localized-or-valid-local-form
 fr	1603	French Austral Lands and Seas	Terres et mers australes françaises	localized-or-valid-local-form
@@ -6246,7 +6246,7 @@ fr	1614	Mathildenhöhe Darmstadt	La Mathildenhöhe à Darmstadt	localized-or-val
 fr	1616	Colchic Rainforests and Wetlands	Forêts pluviales et zones humides de Colchide	localized-or-valid-local-form
 fr	1618	Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences	Paseo del Prado et Buen Retiro, un paysage des arts et des sciences	localized-or-valid-local-form
 fr	1619	Ḥimā Cultural Area	Aire culturelle de Ḥimā	localized-or-valid-local-form
-fr	1620	Sítio Roberto Burle Marx	site Roberto Burle Marx	localized-or-valid-local-form
+fr	1620	Sítio Roberto Burle Marx	Site Roberto Burle Marx	localized-or-valid-local-form
 fr	1621	Deer Stone Monuments and Related Bronze Age Sites	Monuments des pierres à cerfs et sites associés de l’âge du bronze	localized-or-valid-local-form
 fr	1622	Arslantepe Mound	Tell d’Arslantepe	localized-or-valid-local-form
 fr	1623	Padua’s fourteenth-century fresco cycles	Cycles de fresques du XIVe siècle à Padoue	localized-or-valid-local-form
@@ -6310,7 +6310,7 @@ fr	1703	The Historic Centre of Odesa	Le centre historique d’Odesa	localized-or
 fr	1704	Wixárika Route through Sacred Sites to Wirikuta (Tatehuarí Huajuyé)	Route de Wixárika à travers les sites sacrés jusqu’à Wirikuta (Tatehuarí Huajuyé)	localized-or-valid-local-form
 fr	1705	Schwerin Residence Ensemble	Ensemble de la résidence de Schwerin	localized-or-valid-local-form
 fr	1707	Te Henua Enata – The Marquesas Islands	Te Henua Enata – Les îles Marquises	localized-or-valid-local-form
-fr	1708	Via Appia. Regina Viarum	voie Appienne	localized-or-valid-local-form
+fr	1708	Via Appia. Regina Viarum	Voie Appienne	localized-or-valid-local-form
 fr	1709	Murujuga Cultural Landscape	Paysage culturel de Murujuga	localized-or-valid-local-form
 fr	1711	Moidams – the Mound-Burial System of the Ahom Dynasty	Moidams – système de tertres funéraires de la dynastie Ahom	localized-or-valid-local-form
 fr	1712	The Cultural Landscape of Al-Faw Archaeological Area	Le paysage culturel de la zone archéologique d’Al-Faw	localized-or-valid-local-form
@@ -6460,7 +6460,7 @@ it	145	Los Glaciares National Park	Parco nazionale Los Glaciares	localized-or-va
 it	147	Kakadu National Park	Parco nazionale di Kakadu	localized-or-valid-local-form
 it	148	Old City of Jerusalem and its Walls	Città vecchia di Gerusalemme e sue mura	localized-or-valid-local-form
 it	149	Archaeological Park and Ruins of Quirigua	Parco archeologico e rovine di Quiriguá	localized-or-valid-local-form
-it	150	Mammoth Cave National Park	Parco nazionale di Mammoth Cave	localized-or-valid-local-form
+it	150	Mammoth Cave National Park	Parco nazionale della Grotta del Mammut	localized-or-valid-local-form
 it	151	Olympic National Park	Parco nazionale dell’Olympic	localized-or-valid-local-form
 it	153	Niokolo-Koba National Park	Parco nazionale di Niokolo-Koba	localized-or-valid-local-form
 it	154	Great Barrier Reef	Grande barriera corallina	localized-or-valid-local-form
@@ -6538,7 +6538,7 @@ it	252	Taj Mahal	Taj Mahal	unchanged-name-review
 it	255	Fatehpur Sikri	Fatehpur Sikri	unchanged-name-review
 it	256	Wood Buffalo National Park	Parco nazionale Wood Buffalo	localized-or-valid-local-form
 it	258	Gulf of Porto: Calanche of Piana, Gulf of Girolata, Scandola Reserve	Golfo di Porto, calanchi di Piana, golfo di Girolata e riserva di Scandola	localized-or-valid-local-form
-it	259	Great Smoky Mountains National Park	Parco nazionale delle Great Smoky Mountains	localized-or-valid-local-form
+it	259	Great Smoky Mountains National Park	Parco nazionale delle Grandi Montagne Fumose	localized-or-valid-local-form
 it	260	Sangay National Park	Parco nazionale del Sangay	localized-or-valid-local-form
 it	261	Vallée de Mai Nature Reserve	Riserva naturale della Vallée de Mai	localized-or-valid-local-form
 it	262	Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park	Parchi marini di Sanganeb, della baia di Dungonab e dell’isola di Mukkawar	localized-or-valid-local-form
@@ -6794,7 +6794,7 @@ it	623	Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Manage
 it	624	Town of Bamberg	Città di Bamberga	localized-or-valid-local-form
 it	625	Mir Castle Complex	Complesso del castello di Mir	localized-or-valid-local-form
 it	629	Macquarie Island	Isola Macquarie	localized-or-valid-local-form
-it	630	K’gari	isola di Fraser	localized-or-valid-local-form
+it	630	K’gari	K’gari	unchanged-name-review
 it	631	El Tajin, Pre-Hispanic City	Città preispanica di El Tajín	localized-or-valid-local-form
 it	632	Cultural and Historic Ensemble of the Solovetsky Islands	Complesso culturale e storico delle isole Soloveckie	localized-or-valid-local-form
 it	633	White Monuments of Vladimir and Suzdal	Monumenti bianchi di Vladimir e Suzdal’	localized-or-valid-local-form
@@ -7337,7 +7337,7 @@ it	1377	Wadi Rum Protected Area	Area protetta del Wadi Rum	localized-or-valid-lo
 it	1379	Margravial Opera House Bayreuth	Teatro dell’Opera dei Margravi di Bayreuth	localized-or-valid-local-form
 it	1380	Sangha Trinational	Complesso trinazionale del Sangha	localized-or-valid-local-form
 it	1382	Petroglyphic Complexes of the Mongolian Altai	Complessi di petroglifi dell’Altaj mongolo	localized-or-valid-local-form
-it	1386	Rock Islands Southern Lagoon	Laguna meridionale delle Rock Islands	localized-or-valid-local-form
+it	1386	Rock Islands Southern Lagoon	Laguna meridionale delle Isole Rocciose	localized-or-valid-local-form
 it	1387	University of Coimbra – Alta and Sofia	Università di Coimbra, Alta e Sofia	localized-or-valid-local-form
 it	1388	Chengjiang Fossil Site	Sito fossilifero di Chengjiang	localized-or-valid-local-form
 it	1389	Site of Xanadu	Sito di Xanadu	localized-or-valid-local-form
@@ -7664,7 +7664,7 @@ pt	30	Historic Centre of Warsaw	Cidade Velha em Varsóvia	localized-or-valid-loc
 pt	31	Auschwitz Birkenau German Nazi Concentration and Extermination Camp (1940-1945)	Auschwitz-Birkenau. Campo alemão nazi de concentração e extermínio (1940–1945)	localized-or-valid-local-form
 pt	32	Wieliczka and Bochnia Royal Salt Mines	Minas Reais de Sal de Wieliczka e Bochnia	localized-or-valid-local-form
 pt	33	Białowieża Forest	Floresta de Białowieża	localized-or-valid-local-form
-pt	34	Forts and Castles, Volta, Greater Accra, Central and Western Regions	Fortalezas e castelos das regiões Volta, Greater Accra, Central e Western	localized-or-valid-local-form
+pt	34	Forts and Castles, Volta, Greater Accra, Central and Western Regions	Fortalezas e castelos das regiões de Volta, Grande Acra, Central e Ocidental	localized-or-valid-local-form
 pt	35	Asante Traditional Buildings	Edifícios Tradicionais da Civilização Ashanti	localized-or-valid-local-form
 pt	36	Medina of Tunis	Almedina de Tunes	localized-or-valid-local-form
 pt	37	Archaeological Site of Carthage	Sítio arqueológico de Cartago	localized-or-valid-local-form
@@ -7687,7 +7687,7 @@ pt	76	Everglades National Park	Parque nacional Everglades	localized-or-valid-loc
 pt	78	Independence Hall	Independence Hall	unchanged-name-review
 pt	79	Paphos	Paphos	unchanged-name-review
 pt	80	Mont-Saint-Michel and its Bay	Monte Saint-Michel e a sua Baía	localized-or-valid-local-form
-pt	81	Chartres Cathedral	catedral de Chartres	localized-or-valid-local-form
+pt	81	Chartres Cathedral	Catedral de Chartres	localized-or-valid-local-form
 pt	83	Palace and Park of Versailles	Palácio e parque de Versalhes	localized-or-valid-local-form
 pt	84	Vézelay, Church and Hill	Vézelay, igreja e colina	localized-or-valid-local-form
 pt	85	Prehistoric Sites and Decorated Caves of the Vézère Valley	Grutas decoradas do vale do Vézère	localized-or-valid-local-form
@@ -7714,7 +7714,7 @@ pt	116	Old Towns of Djenné	Cidades antigas de Djenné	localized-or-valid-local-
 pt	119	Timbuktu	Timbuktu	unchanged-name-review
 pt	120	Sagarmatha National Park	Parque nacional de Sagarmatha	localized-or-valid-local-form
 pt	121	Kathmandu Valley	Vale de Kathmandu	localized-or-valid-local-form
-pt	124	Historic Town of Ouro Preto	Cidade Histórica de Ouro Preto	localized-or-valid-local-form
+pt	124	Historic Town of Ouro Preto	Cidade histórica de Ouro Preto	localized-or-valid-local-form
 pt	125	Natural and Culturo-Historical Region of Kotor	Região natural e histórico-cultural de Kotor	localized-or-valid-local-form
 pt	129	Maya Site of Copan	Sítio Maia de Copán	localized-or-valid-local-form
 pt	130	Ħal Saflieni Hypogeum	Hipogeu de Hal Saflieni	localized-or-valid-local-form
@@ -7731,9 +7731,9 @@ pt	143	Historical Monuments at Makli, Thatta	Monumentos Históricos de Thatta	lo
 pt	144	Ruins of Kilwa Kisiwani and Ruins of Songo Mnara	Ruínas de Kilwa Kisiwani e ruínas de Songo Mnara	localized-or-valid-local-form
 pt	145	Los Glaciares National Park	Parque nacional Los Glaciares	localized-or-valid-local-form
 pt	147	Kakadu National Park	Parque nacional de Kakadu	localized-or-valid-local-form
-pt	148	Old City of Jerusalem and its Walls	Cidade antiga de Jerusalém e suas Muralhas	localized-or-valid-local-form
+pt	148	Old City of Jerusalem and its Walls	Cidade antiga de Jerusalém e suas muralhas	localized-or-valid-local-form
 pt	149	Archaeological Park and Ruins of Quirigua	Parque arqueológico e ruínas de Quiriguá	localized-or-valid-local-form
-pt	150	Mammoth Cave National Park	Parque nacional de Mammoth Cave	localized-or-valid-local-form
+pt	150	Mammoth Cave National Park	Parque nacional da Caverna do Mamute	localized-or-valid-local-form
 pt	151	Olympic National Park	Parque nacional Olympic	localized-or-valid-local-form
 pt	153	Niokolo-Koba National Park	Parque nacional de Niokolo-Koba	localized-or-valid-local-form
 pt	154	Great Barrier Reef	Grande Barreira de Coral	localized-or-valid-local-form
@@ -7750,9 +7750,9 @@ pt	165	Cistercian Abbey of Fontenay	Abadia de Fontenay	localized-or-valid-local-
 pt	166	Sydney Opera House	Ópera de Sydney	localized-or-valid-local-form
 pt	167	Willandra Lakes Region	Região dos Lagos Willandra	localized-or-valid-local-form
 pt	168	Speyer Cathedral	Catedral de Speyer	localized-or-valid-local-form
-pt	169	Würzburg Residence with the Court Gardens and Residence Square	Residência de Würzburg com os Jardins da Corte e a Praça da Residência	localized-or-valid-local-form
-pt	170	Medina of Fez	almedina de Fez	localized-or-valid-local-form
-pt	171	Fort and Shalamar Gardens in Lahore	Forte e Jardins de Shalimar em Lahore	localized-or-valid-local-form
+pt	169	Würzburg Residence with the Court Gardens and Residence Square	Residência de Würzburg com os jardins da corte e a Praça da Residência	localized-or-valid-local-form
+pt	170	Medina of Fez	Almedina de Fez	localized-or-valid-local-form
+pt	171	Fort and Shalamar Gardens in Lahore	Forte e jardins de Shalimar em Lahore	localized-or-valid-local-form
 pt	173	Stone Town of Zanzibar	Cidade de Pedra de Zanzibar	localized-or-valid-local-form
 pt	174	Historic Centre of Florence	Centro histórico de Florença	localized-or-valid-local-form
 pt	175	Medici Villas and Gardens in Tuscany	Vilas dos Médici	localized-or-valid-local-form
@@ -7853,7 +7853,7 @@ pt	309	Historic Centre of Salvador de Bahia	Conjunto arquitetônico, paisagísti
 pt	310	Cave of Altamira and Paleolithic Cave Art of Northern Spain	Caverna de Altamira e arte rupestre paleolítica do norte da Espanha	localized-or-valid-local-form
 pt	311	Old Town of Segovia and its Aqueduct	Cidade velha de Segóvia e seu aqueduto	localized-or-valid-local-form
 pt	312	Monuments of Oviedo and the Kingdom of the Asturias	Monumentos de Oviedo e do Reino das Astúrias	localized-or-valid-local-form
-pt	313	Historic Centre of Cordoba	centro histórico de Córdoba	localized-or-valid-local-form
+pt	313	Historic Centre of Cordoba	Centro histórico de Córdoba	localized-or-valid-local-form
 pt	314	Alhambra, Generalife and Albayzín, Granada	Alhambra, Generalife e Albaicín, Granada	localized-or-valid-local-form
 pt	316	Burgos Cathedral	Catedral de Burgos	localized-or-valid-local-form
 pt	318	Monastery and Site of the Escurial, Madrid	Mosteiro e sítio do Escorial	localized-or-valid-local-form
@@ -7878,7 +7878,7 @@ pt	347	Santiago de Compostela (Old Town)	Santiago de Compostela (cidade velha)	l
 pt	348	Old Town of Ávila with its Extra-Muros Churches	Antiga cidade de Ávila com suas igrejas extra-muros	localized-or-valid-local-form
 pt	351	Painted Churches in the Troodos Region	Igrejas pintadas na região de Troodos	localized-or-valid-local-form
 pt	352	Rock Art of Alta	Sítios de Arte Rupestre de Alta	localized-or-valid-local-form
-pt	353	Chaco Culture	Chaco Culture	unchanged-name-review
+pt	353	Chaco Culture	Cultura Chaco	localized-or-valid-local-form
 pt	354	Waterton Glacier International Peace Park	Parque Internacional da Paz Waterton–Glacier	localized-or-valid-local-form
 pt	355	Iguaçu National Park	Parque nacional do Iguaçu	localized-or-valid-local-form
 pt	356	Historic Areas of Istanbul	Áreas históricas de Istambul	localized-or-valid-local-form
@@ -7900,7 +7900,7 @@ pt	373	Stonehenge, Avebury and Associated Sites	Stonehenge, Avebury e sítios as
 pt	374	Castles and Town Walls of King Edward in Gwynedd	Castelos-fortes e fortificações do rei Eduardo I no antigo principado de Gwynedd	localized-or-valid-local-form
 pt	377	Hattusha: the Hittite Capital	Hattusha: a capital dos hititas	localized-or-valid-local-form
 pt	378	Mudejar Architecture of Aragon	Arquitetura mudéjar de Aragão	localized-or-valid-local-form
-pt	379	Historic City of Toledo	Cidade Histórica de Toledo	localized-or-valid-local-form
+pt	379	Historic City of Toledo	Cidade histórica de Toledo	localized-or-valid-local-form
 pt	380	Garajonay National Park	Parque nacional de Garajonay	localized-or-valid-local-form
 pt	381	Old City of Salamanca	Cidade antiga de Salamanca	localized-or-valid-local-form
 pt	383	Cathedral, Alcázar and Archivo de Indias in Seville	Catedral, Alcazar e Arquivo das Índias em Sevilha	localized-or-valid-local-form
@@ -7960,7 +7960,7 @@ pt	456	Paleochristian and Byzantine Monuments of Thessalonika	Monumentos Paleocr
 pt	460	Trinidad and the Valley de los Ingenios	Trinidad e o vale dos Engenhos	localized-or-valid-local-form
 pt	474	Hortobágy National Park - the Puszta	Parque nacional de Hortobágy	localized-or-valid-local-form
 pt	475	Manovo-Gounda St Floris National Park	Parque nacional de Manovo-Gounda St. Floris	localized-or-valid-local-form
-pt	476	Chongoni Rock-Art Area	Chongoni Rock-Art Area	unchanged-name-review
+pt	476	Chongoni Rock-Art Area	Área de arte rupestre de Chongoni	localized-or-valid-local-form
 pt	479	Town of Luang Prabang	Cidade de Luang Prabang	localized-or-valid-local-form
 pt	481	Vat Phou and Associated Ancient Settlements within the Champasak Cultural Landscape	Paisagem cultural de Champassak	localized-or-valid-local-form
 pt	482	Historic Town of Guanajuato and Adjacent Mines	Cidade histórica de Guanajuato e minas adjacentes	localized-or-valid-local-form
@@ -8009,7 +8009,7 @@ pt	547	Mount Huangshan	Montanhas Huangshan	localized-or-valid-local-form
 pt	548	Río Abiseo National Park	Parque nacional do Rio Abiseo	localized-or-valid-local-form
 pt	549	18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex	Palácio Real do século XVIII de Caserta com o parque, o aqueduto de Vanvitelli e o complexo de San Leucio	localized-or-valid-local-form
 pt	550	Historic Centre of San Gimignano	Centro histórico de San Gimignano	localized-or-valid-local-form
-pt	551	Te Wahipounamu – South West New Zealand	Te Wahipounamu – South West New Zealand	unchanged-name-review
+pt	551	Te Wahipounamu – South West New Zealand	Te Wahipounamu – sudoeste da Nova Zelândia	localized-or-valid-local-form
 pt	554	Whale Sanctuary of El Vizcaino	Santuário de baleias de El Vizcaíno	localized-or-valid-local-form
 pt	555	Birka and Hovgården	Birka e Hovgården	localized-or-valid-local-form
 pt	556	Engelsberg Ironworks	Forjas de Engelsberg	localized-or-valid-local-form
@@ -8027,7 +8027,7 @@ pt	570	Butrint	Butrint	unchanged-name-review
 pt	573	Air and Ténéré Natural Reserves	Reserva natural de Aïr e Ténéré	localized-or-valid-local-form
 pt	574	Historic Town of Sukhothai and Associated Historic Towns	Cidade histórica de Sukhothai e cidades históricas associadas	localized-or-valid-local-form
 pt	575	Ban Chiang Archaeological Site	Sítio arqueológico de Ban Chiang	localized-or-valid-local-form
-pt	576	Historic City of Ayutthaya	Cidade Histórica de Ayutthaya	localized-or-valid-local-form
+pt	576	Historic City of Ayutthaya	Cidade histórica de Ayutthaya	localized-or-valid-local-form
 pt	577	Heard and McDonald Islands	Ilhas Heard e McDonald	localized-or-valid-local-form
 pt	578	Shark Bay, Western Australia	Baía dos Tubarões, Austrália Ocidental	localized-or-valid-local-form
 pt	579	Bronze Age Burial Site of Sammallahdenmäki	Sítio funerário da Idade do Bronze de Sammallahdenmäki	localized-or-valid-local-form
@@ -8036,7 +8036,7 @@ pt	583	Fortress of Suomenlinna	Fortaleza de Suomenlinna	localized-or-valid-local
 pt	584	Petäjävesi Old Church	Igreja antiga de Petäjävesi	localized-or-valid-local-form
 pt	585	Historic Centre of Morelia	Centro histórico de Morelia	localized-or-valid-local-form
 pt	586	Rohtas Fort	Forte de Rohtas	localized-or-valid-local-form
-pt	588	Danube Delta	delta do Danúbio	localized-or-valid-local-form
+pt	588	Danube Delta	Delta do Danúbio	localized-or-valid-local-form
 pt	590	Dong Phayayen-Khao Yai Forest Complex	Complexo de florestas de Dong Phayayen-Khao Yai	localized-or-valid-local-form
 pt	591	Thungyai-Huai Kha Khaeng Wildlife Sanctuaries	Santuário de Fauna de Thungyai Naresuan	localized-or-valid-local-form
 pt	592	Borobudur Temple Compounds	Conjuntos de templos de Borobudur	localized-or-valid-local-form
@@ -8054,7 +8054,7 @@ pt	604	Historic Monuments of Novgorod and Surroundings	Monumentos Históricos de
 pt	606	Serra da Capivara National Park	Parque nacional da Serra da Capivara	localized-or-valid-local-form
 pt	608	Ujung Kulon National Park	Parque nacional de Ujung Kulon	localized-or-valid-local-form
 pt	609	Komodo National Park	Parque nacional de Komodo	localized-or-valid-local-form
-pt	611	Historic Town of Zabid	Cidade Histórica de Zabid	localized-or-valid-local-form
+pt	611	Historic Town of Zabid	Cidade histórica de Zabid	localized-or-valid-local-form
 pt	613	Ruins of León Viejo	Ruínas de León Viejo	localized-or-valid-local-form
 pt	614	City of Safranbolu	Cidade de Safranbolu	localized-or-valid-local-form
 pt	616	Historic Centre of Prague	Centro histórico de Praga	localized-or-valid-local-form
@@ -8115,12 +8115,12 @@ pt	699	City of Luxembourg: its Old Quarters and Fortifications	Cidade de Luxembu
 pt	700	Lines and Geoglyphs of Nasca and Palpa	Linhas e Geóglifos de Nasca e das Pampas de Jumana	localized-or-valid-local-form
 pt	701	Canaima National Park	Parque nacional Canaima	localized-or-valid-local-form
 pt	702	Earliest 16th-Century Monasteries on the Slopes of Popocatepetl	Primeiros mosteiros do século XVI nas encostas do Popocatépetl	localized-or-valid-local-form
-pt	703	Mountain Resort and its Outlying Temples, Chengde	Residência de Montanha e Templos Vizinhos em Chengde	localized-or-valid-local-form
+pt	703	Mountain Resort and its Outlying Temples, Chengde	Residência de montanha e templos vizinhos em Chengde	localized-or-valid-local-form
 pt	704	Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu	Templo e Cemitério de Confúcio e Mansão da Família Kong em Qufu	localized-or-valid-local-form
 pt	705	Ancient Building Complex in the Wudang Mountains	Conjunto das edificações antigas nas montanhas de Wudang	localized-or-valid-local-form
 pt	707	Historic Ensemble of the Potala Palace, Lhasa	Conjunto histórico do palácio de Potala, Lhasa	localized-or-valid-local-form
 pt	708	Historical Monuments of Mtskheta	Monumentos históricos de Mtskheta	localized-or-valid-local-form
-pt	709	Upper Svaneti	Upper Svaneti	unchanged-name-review
+pt	709	Upper Svaneti	Alta Svanetia	localized-or-valid-local-form
 pt	710	Gelati Monastery	Mosteiro de Gelati	localized-or-valid-local-form
 pt	711	Los Katíos National Park	Parque nacional Los Katios	localized-or-valid-local-form
 pt	712	City of Vicenza and the Palladian Villas of the Veneto	Cidade de Vicenza e Villas de Palladio no Véneto	localized-or-valid-local-form
@@ -8130,7 +8130,7 @@ pt	717	Historic Centre of Siena	Centro histórico de Siena	localized-or-valid-lo
 pt	718	Okapi Wildlife Reserve	Reserva de fauna dos ocapis	localized-or-valid-local-form
 pt	719	Virgin Komi Forests	Florestas Virgens de Komi	localized-or-valid-local-form
 pt	720	Messel Pit Fossil Site	Messel	localized-or-valid-local-form
-pt	721	Carlsbad Caverns National Park	Parque nacional das Cavernas de Carlsbad	localized-or-valid-local-form
+pt	721	Carlsbad Caverns National Park	Parque nacional das cavernas de Carlsbad	localized-or-valid-local-form
 pt	722	Rice Terraces of the Philippine Cordilleras	Arrozais em terraços das Cordilheiras das Filipinas	localized-or-valid-local-form
 pt	723	Cultural Landscape of Sintra	Paisagem cultural de Sintra	localized-or-valid-local-form
 pt	724	Medieval Monuments in Kosovo	Monumentos Medievais do Kosovo	localized-or-valid-local-form
@@ -8167,7 +8167,7 @@ pt	762	Church Town of Gammelstad, Luleå	Aldeia paroquial de Gammelstad	localize
 pt	763	Lednice-Valtice Cultural Landscape	Paisagem cultural de Lednice-Valtice	localized-or-valid-local-form
 pt	764	Belize Barrier Reef Reserve System	Rede de Reservas dos Recifes da Barreira do Belize	localized-or-valid-local-form
 pt	765	Volcanoes of Kamchatka	Vulcões de Kamchatka	localized-or-valid-local-form
-pt	766	Central Sikhote-Alin	Central Sikhote-Alin	unchanged-name-review
+pt	766	Central Sikhote-Alin	Central Sikhote-Alin	unchanged-descriptive-title-review
 pt	768	Golden Mountains of Altai	Montanhas Douradas do Altai	localized-or-valid-local-form
 pt	769	Uvs Nuur Basin	Uvs Nuur Basin	unchanged-name-review
 pt	770	Canal du Midi	Canal do Midi	localized-or-valid-local-form
@@ -8191,13 +8191,13 @@ pt	788	Early Christian Monuments of Ravenna	Monumentos paleocristãos de Ravena	
 pt	789	Historic Centre of the City of Pienza	Centro histórico da cidade de Pienza	localized-or-valid-local-form
 pt	791	Pre-Hispanic Town of Uxmal	Cidade pré-hispânica de Uxmal	localized-or-valid-local-form
 pt	792	Historic Monuments Zone of Querétaro	Zona de Monumentos Históricos de Querétaro	localized-or-valid-local-form
-pt	793	Historic City of Meknes	Cidade Histórica de Meknès	localized-or-valid-local-form
+pt	793	Historic City of Meknes	Cidade histórica de Meknès	localized-or-valid-local-form
 pt	794	Dougga / Thugga	Thugga	localized-or-valid-local-form
-pt	795	Maritime Greenwich	Maritime Greenwich	unchanged-name-review
+pt	795	Maritime Greenwich	Greenwich marítimo	localized-or-valid-local-form
 pt	797	City of Verona	Cidade de Verona	localized-or-valid-local-form
 pt	798	The Sundarbans	Sundarbans	localized-or-valid-local-form
 pt	800	Mount Kenya National Park/Natural Forest	Parque nacional e floresta natural do Monte Quénia	localized-or-valid-local-form
-pt	801	Lake Turkana National Parks	Parques Nacionais do Lago Turkana	localized-or-valid-local-form
+pt	801	Lake Turkana National Parks	Parques nacionais do lago Turkana	localized-or-valid-local-form
 pt	803	Las Médulas	Las Médulas	unchanged-name-review
 pt	804	Palau de la Música Catalana and Hospital de Sant Pau, Barcelona	Palau de la Música Catalana e Hospital de Sant Pau, em Barcelona	localized-or-valid-local-form
 pt	805	San Millán Yuso and Suso Monasteries	Mosteiros de Yuso e Suso de San Millán	localized-or-valid-local-form
@@ -8209,11 +8209,11 @@ pt	812	Ancient City of Ping Yao	Cidade antiga de Ping Yao	localized-or-valid-loc
 pt	813	Classical Gardens of Suzhou	Jardins Clássicos de Suzhou	localized-or-valid-local-form
 pt	814	Morne Trois Pitons National Park	Parque nacional de Morne Trois Pitons	localized-or-valid-local-form
 pt	815	Hospicio Cabañas, Guadalajara	Hospício Cabañas	localized-or-valid-local-form
-pt	816	Changdeokgung Palace Complex	Complexo de Palácios de Ch'angdokkgung	localized-or-valid-local-form
+pt	816	Changdeokgung Palace Complex	Complexo de palácios de Ch'angdokkgung	localized-or-valid-local-form
 pt	817	Hwaseong Fortress	Fortaleza de Hwasong	localized-or-valid-local-form
 pt	818	Mill Network at Kinderdijk-Elshout	Rede de moinhos de Kinderdijk-Elshout	localized-or-valid-local-form
 pt	819	Historic Area of Willemstad, Inner City and Harbour, Curaçao	Área histórica de Willemstad, centro da cidade e porto, Curaçao	localized-or-valid-local-form
-pt	820	Cocos Island National Park	Parque nacional de Cocos Island	localized-or-valid-local-form
+pt	820	Cocos Island National Park	Parque nacional da Ilha do Coco	localized-or-valid-local-form
 pt	821	Historic Centre of São Luís	Centro histórico de São Luís	localized-or-valid-local-form
 pt	822	Historic Centre (Old Town) of Tallinn	Centro histórico de Tallinn	localized-or-valid-local-form
 pt	823	Residences of the Royal House of Savoy	Residências da Casa de Saboia	localized-or-valid-local-form
@@ -8265,7 +8265,7 @@ pt	877	New Zealand Sub-Antarctic Islands	Ilhas Subantárcticas Neozelandesas	loc
 pt	880	Summer Palace, an Imperial Garden in Beijing	Yiheyuan	localized-or-valid-local-form
 pt	881	Temple of Heaven: an Imperial Sacrificial Altar in Beijing	Templo do Céu	localized-or-valid-local-form
 pt	883	Fuerte de Samaipata	Forte de Samaipata	localized-or-valid-local-form
-pt	884	Three Castles, Defensive Wall and Ramparts of the Market-Town of Bellinzona	Três Castelos, Muralhas e Defesas do Burgo de Bellinzona	localized-or-valid-local-form
+pt	884	Three Castles, Defensive Wall and Ramparts of the Market-Town of Bellinzona	Três castelos, muralhas e defesas do burgo de Bellinzona	localized-or-valid-local-form
 pt	885	Historic Centre of Shakhrisyabz	Centro histórico de Shakhrisyabz	localized-or-valid-local-form
 pt	886	State Historical and Cultural Park “Ancient Merv”	Parque histórico e cultural estatal da antiga Merv	localized-or-valid-local-form
 pt	887	Kuk Early Agricultural Site	Antiga Área Agrícola de Kuk	localized-or-valid-local-form
@@ -8290,10 +8290,10 @@ pt	910	Brimstone Hill Fortress National Park	Parque nacional da Fortaleza de Bri
 pt	911	Mount Wuyi	Monte Wuyi	localized-or-valid-local-form
 pt	912	Dazu Rock Carvings	Esculturas Rupestres de Dazu	localized-or-valid-local-form
 pt	913	Shrines and Temples of Nikko	Santuários e Templos de Nikko	localized-or-valid-local-form
-pt	914	iSimangaliso Wetland Park – Maputo National Park	Parque da zona húmida de iSimangaliso	localized-or-valid-local-form
+pt	914	iSimangaliso Wetland Park – Maputo National Park	Parque das zonas húmidas de iSimangaliso e Parque Nacional de Maputo	capitalization-review
 pt	915	Fossil Hominid Sites of South Africa	Berço da humanidade	localized-or-valid-local-form
 pt	916	Robben Island	Ilha Robben	localized-or-valid-local-form
-pt	917	Greater Blue Mountains Area	Grande Área das Montanhas Azuis	localized-or-valid-local-form
+pt	917	Greater Blue Mountains Area	Grande área das Montanhas Azuis	localized-or-valid-local-form
 pt	922	Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat	Rani ki kav	localized-or-valid-local-form
 pt	925	Rock Shelters of Bhimbetka	Abrigos na Rocha de Bhimbetka	localized-or-valid-local-form
 pt	927	Ancient Buddhist Site of Sarnath	Antigo sítio budista de Sarnath	localized-or-valid-local-form
@@ -8335,7 +8335,7 @@ pt	971	Churches of Chiloé	Igrejas de Chiloé	localized-or-valid-local-form
 pt	972	Gusuku Sites and Related Properties of the Kingdom of Ryukyu	Sítios Gusuku e Propriedades Relacionadas do Reino de Ryukyu	localized-or-valid-local-form
 pt	973	Bardejov Town Conservation Reserve	Reserva de conservação da cidade de Bardejov	localized-or-valid-local-form
 pt	974	Monastic Island of Reichenau	Ilha de Reichenau	localized-or-valid-local-form
-pt	975	Zollverein Coal Mine Industrial Complex in Essen	Complexo Industrial da Mina de Carvão de Zollverein	localized-or-valid-local-form
+pt	975	Zollverein Coal Mine Industrial Complex in Essen	Complexo industrial da mina de carvão de Zollverein	localized-or-valid-local-form
 pt	976	Gyeongju Historic Areas	Áreas Históricas de Gyeongiu	localized-or-valid-local-form
 pt	977	Gochang, Hwasun and Ganghwa Dolmen Sites	Sítios dos Dólmenes de Gochang, Hwasun, e Ganghwa	localized-or-valid-local-form
 pt	978	Old Town of Corfu	Cidade antiga de Corfu	localized-or-valid-local-form
@@ -8364,13 +8364,13 @@ pt	1004	Imperial Tombs of the Ming and Qing Dynasties	Túmulos Imperiais das Din
 pt	1005	Major Town Houses of the Architect Victor Horta (Brussels)	Principais casas urbanas do arquiteto Victor Horta (Bruxelas)	localized-or-valid-local-form
 pt	1006	Neolithic Flint Mines at Spiennes (Mons)	Minas neolíticas de sílex de Spiennes (Mons)	localized-or-valid-local-form
 pt	1007	Cape Floral Region Protected Areas	Áreas protegidas da região floral do Cabo	localized-or-valid-local-form
-pt	1008	Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba	Paisagem Arqueológica das Primeiras Plantações de Café do Sudeste de Cuba	localized-or-valid-local-form
+pt	1008	Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba	Paisagem arqueológica das primeiras plantações de café do sudeste de Cuba	localized-or-valid-local-form
 pt	1009	Notre-Dame Cathedral in Tournai	Catedral de Nossa Senhora de Tournai	localized-or-valid-local-form
 pt	1010	Land of Frankincense	Rota do Incenso	localized-or-valid-local-form
 pt	1011	Cathedral and Churches of Echmiatsin and the Archaeological Site of Zvartnots	Catedral e igrejas de Echmiatsin e sítio arqueológico de Zvartnots	localized-or-valid-local-form
 pt	1012	Kinabalu Park	Parque Kinabalu	localized-or-valid-local-form
 pt	1013	Gunung Mulu National Park	Parque nacional Gunung Mulu	localized-or-valid-local-form
-pt	1014	The Archaeological Heritage of Niah National Park’s Caves Complex	Niah Caves	localized-or-valid-local-form
+pt	1014	The Archaeological Heritage of Niah National Park’s Caves Complex	Patrimônio arqueológico do complexo de cavernas do Parque Nacional de Niah	capitalization-review
 pt	1016	Historical Centre of the City of Arequipa	Centro histórico da cidade de Arequipa	localized-or-valid-local-form
 pt	1017	Central Suriname Nature Reserve	Reserva natural do Suriname Central	localized-or-valid-local-form
 pt	1018	Ephesus	Ephesus	unchanged-name-review
@@ -8384,9 +8384,9 @@ pt	1027	Mining Area of the Great Copper Mountain in Falun	Mina de cobre de Falun
 pt	1028	Saltaire	Saltaire	unchanged-name-review
 pt	1029	Dorset and East Devon Coast	Costa Jurássica	localized-or-valid-local-form
 pt	1030	Derwent Valley Mills	Moinhos do vale do Derwent	localized-or-valid-local-form
-pt	1031	Historic Centre of Guimarães and Couros Zone	Centro histórico de Guimarães e Zona de Couros	localized-or-valid-local-form
+pt	1031	Historic Centre of Guimarães and Couros Zone	Centro histórico de Guimarães e zona de Couros	localized-or-valid-local-form
 pt	1033	Historic Centre of Vienna	Centro histórico de Vienna	localized-or-valid-local-form
-pt	1035	Cerrado Protected Areas: Chapada dos Veadeiros and Emas National Parks	Parque nacional Cavernas do Peruaçu	localized-or-valid-local-form
+pt	1035	Cerrado Protected Areas: Chapada dos Veadeiros and Emas National Parks	Parque nacional das cavernas do Peruaçu	localized-or-valid-local-form
 pt	1037	Swiss Alps Jungfrau-Aletsch	Jungfrau-Aletsch-Bietschhorn	localized-or-valid-local-form
 pt	1039	Yungang Grottoes	Grutas de Yungang	localized-or-valid-local-form
 pt	1040	Masada	Massada	localized-or-valid-local-form
@@ -8412,7 +8412,7 @@ pt	1077	Takht-e Soleyman	Takht-e Sulaiman	localized-or-valid-local-form
 pt	1078	Jewish Quarter and St Procopius' Basilica in Třebíč	Bairro judeu e Basílica de São Procópio em Třebíč	localized-or-valid-local-form
 pt	1079	Franciscan Missions in the Sierra Gorda of Querétaro	Missões Franciscanas na Sierra Gorda de Querétaro	localized-or-valid-local-form
 pt	1081	Orkhon Valley Cultural Landscape	Paisagem cultural do vale de Orkhon	localized-or-valid-local-form
-pt	1083	Three Parallel Rivers of Yunnan Protected Areas	Três Rios Paralelos das Áreas Protegidas de Yunnan	localized-or-valid-local-form
+pt	1083	Three Parallel Rivers of Yunnan Protected Areas	Três Rios Paralelos das áreas protegidas de Yunnan	localized-or-valid-local-form
 pt	1084	Royal Botanic Gardens, Kew	Reais Jardins Botânicos de Kew	localized-or-valid-local-form
 pt	1087	Town Hall and Roland on the Marketplace of Bremen	Câmara Municipal e Rolando na praça do mercado de Bremen	localized-or-valid-local-form
 pt	1090	Monte San Giorgio	Monte San Giorgio	unchanged-name-review
@@ -8431,12 +8431,12 @@ pt	1107	Incense Route - Desert Cities in the Negev	Rota do Incenso: cidades do d
 pt	1108	Biblical Tels - Megiddo, Hazor, Beer Sheba	Tels bíblicos: Megiddo, Hazor e Beer Sheba	localized-or-valid-local-form
 pt	1110	Historic Centre of Macao	Largo do Senado	localized-or-valid-local-form
 pt	1111	Cultural Landscape of Honghe Hani Rice Terraces	Terraços de arroz Honghe Hani	localized-or-valid-local-form
-pt	1112	Kaiping Diaolou and Villages	diaolou de Kaiping	localized-or-valid-local-form
+pt	1112	Kaiping Diaolou and Villages	Diaolou de Kaiping	localized-or-valid-local-form
 pt	1113	Fujian Tulou	Tulou de Fujian	localized-or-valid-local-form
 pt	1114	Yin Xu	Yin Xu	unchanged-name-review
 pt	1115	Lagoons of New Caledonia: Reef Diversity and Associated Ecosystems	Lagoas da Nova Caledónia	localized-or-valid-local-form
 pt	1116	Quebrada de Humahuaca	Quebrada de Humahuaca	unchanged-name-review
-pt	1117	Landscape of the Pico Island Vineyard Culture	Paisagem da Cultura da Vinha da Ilha do Pico	localized-or-valid-local-form
+pt	1117	Landscape of the Pico Island Vineyard Culture	Paisagem da cultura da vinha da ilha do Pico	localized-or-valid-local-form
 pt	1118	Osun-Osogbo Sacred Grove	Templo de Osun	localized-or-valid-local-form
 pt	1121	Coffee Cultural Landscape of Colombia	Paisagem cultural do café da Colômbia	localized-or-valid-local-form
 pt	1127	Muskauer Park / Park Mużakowski	Parque Muskauer-Muzakowski	localized-or-valid-local-form
@@ -8489,7 +8489,7 @@ pt	1202	Urban Historic Centre of Cienfuegos	Centro histórico Urbano de Cienfueg
 pt	1203	Central Highlands of Sri Lanka	Planaltos Centrais do Sri Lanka	localized-or-valid-local-form
 pt	1207	Aflaj Irrigation Systems of Oman	Sistemas de Irrigação Aflaj	localized-or-valid-local-form
 pt	1208	Bam and its Cultural Landscape	Bam e sua paisagem cultural	localized-or-valid-local-form
-pt	1209	Agave Landscape and Ancient Industrial Facilities of Tequila	Paisagem de Agave e Antigas Instalações Industriais de Tequila	localized-or-valid-local-form
+pt	1209	Agave Landscape and Ancient Industrial Facilities of Tequila	Paisagem de agave e antigas instalações industriais de Tequila	localized-or-valid-local-form
 pt	1211	Genoa: Le Strade Nuove and the system of the Palazzi dei Rolli	Génova: Le Strade Nuove e o sistema dos Palazzi dei Rolli	localized-or-valid-local-form
 pt	1213	Sichuan Giant Panda Sanctuaries - Wolong, Mt Siguniang and Jiajin Mountains	Santuários do Panda-gigante em Sichuan	localized-or-valid-local-form
 pt	1214	Sewell Mining Town	Aldeia Mineira de Sewell	localized-or-valid-local-form
@@ -8517,7 +8517,7 @@ pt	1243	Lavaux, Vineyard Terraces	Terraços vinícolas de Lavaux	localized-or-va
 pt	1245	San Marino Historic Centre and Mount Titano	Centro histórico de San Marino e Monte Titano	localized-or-valid-local-form
 pt	1246	Iwami Ginzan Silver Mine and its Cultural Landscape	Mina de prata de Iwami Ginzan e sua paisagem cultural	localized-or-valid-local-form
 pt	1248	South China Karst	Carste do Sul da China	localized-or-valid-local-form
-pt	1250	Central University City Campus of the Universidad Nacional Autónoma de México (UNAM)	Campus Central da Cidade Universitária da Universidade Nacional Autónoma do México	localized-or-valid-local-form
+pt	1250	Central University City Campus of the Universidad Nacional Autónoma de México (UNAM)	Campus central da Cidade Universitária da Universidade Nacional Autónoma do México	localized-or-valid-local-form
 pt	1252	Tajik National Park (Mountains of the Pamirs)	Parque nacional do Pamir	localized-or-valid-local-form
 pt	1253	Gamzigrad-Romuliana, Palace of Galerius	Gamzigrad-Romuliana, palácio de Galério	localized-or-valid-local-form
 pt	1255	Twyfelfontein or /Ui-//aes	Twyfelfontein or /Ui-//aes	unchanged-name-review
@@ -8562,7 +8562,7 @@ pt	1312	Tower of Hercules	Torre de Hércules	localized-or-valid-local-form
 pt	1313	Heritage of Mercury. Almadén and Idrija	Património do mercúrio. Almadén e Idrija	localized-or-valid-local-form
 pt	1314	Wadden Sea	Mar de Wadden	localized-or-valid-local-form
 pt	1315	Shushtar Historical Hydraulic System	Sistema hidráulico histórico de Shushtar	localized-or-valid-local-form
-pt	1317	Pitons, cirques and remparts of Reunion Island	Pitons, circos e muralhas da Ilha da Reunião	localized-or-valid-local-form
+pt	1317	Pitons, cirques and remparts of Reunion Island	Pitons, circos e muralhas da ilha da Reunião	localized-or-valid-local-form
 pt	1318	Longobards in Italy. Places of the Power (568-774 A.D.)	Longobardos na Itália. Locais do poder (568-774 d.C.)	localized-or-valid-local-form
 pt	1319	Royal Tombs of the Joseon Dynasty	Túmulos Reais da Dinastia Joseon	localized-or-valid-local-form
 pt	1321	The Architectural Work of Le Corbusier, an Outstanding Contribution to the Modern Movement	A obra arquitetônica de Le Corbusier, uma contribuição notável para o movimento moderno	localized-or-valid-local-form
@@ -8610,7 +8610,7 @@ pt	1377	Wadi Rum Protected Area	Área protegida de Wadi Rum	localized-or-valid-l
 pt	1379	Margravial Opera House Bayreuth	Ópera Margrave	localized-or-valid-local-form
 pt	1380	Sangha Trinational	Sangha Trinational	unchanged-name-review
 pt	1382	Petroglyphic Complexes of the Mongolian Altai	Conjuntos de petroglifos do Altai mongol	localized-or-valid-local-form
-pt	1386	Rock Islands Southern Lagoon	Lagoa meridional das Rock Islands	localized-or-valid-local-form
+pt	1386	Rock Islands Southern Lagoon	Lagoa meridional das Ilhas Rochosas	localized-or-valid-local-form
 pt	1387	University of Coimbra – Alta and Sofia	Universidade de Coimbra - Alta e Sofia	localized-or-valid-local-form
 pt	1388	Chengjiang Fossil Site	Sítio fossilífero de Chengjiang	localized-or-valid-local-form
 pt	1389	Site of Xanadu	Sítio de Xanadu	localized-or-valid-local-form
@@ -8628,7 +8628,7 @@ pt	1404	Landscape of Grand Pré	Paisagem de Grand-Pré	localized-or-valid-local-
 pt	1405	Neolithic Site of Çatalhöyük	Sítio neolítico de Çatalhöyük	localized-or-valid-local-form
 pt	1406	Great Himalayan National Park Conservation Area	Parque nacional do Grande Himalaia	localized-or-valid-local-form
 pt	1407	Bassari Country: Bassari, Fula and Bedik Cultural Landscapes	País Bassari	localized-or-valid-local-form
-pt	1410	El Pinacate and Gran Desierto de Altar Biosphere Reserve	Reserva da Biosfera El Pinacate e Grande Deserto de Altar	localized-or-valid-local-form
+pt	1410	El Pinacate and Gran Desierto de Altar Biosphere Reserve	Reserva da biosfera El Pinacate e Grande Deserto de Altar	localized-or-valid-local-form
 pt	1411	Ancient City of Tauric Chersonese and its Chora	Cidade antiga de Quersoneso Táurico e sua chora	localized-or-valid-local-form
 pt	1412	Red Bay Basque Whaling Station	Estação baleeira basca de Red Bay	localized-or-valid-local-form
 pt	1413	Bergpark Wilhelmshöhe	Bergpark Wilhelmshöhe	unchanged-name-review
@@ -8651,7 +8651,7 @@ pt	1435	Monumental Earthworks of Poverty Point	Monumentais obras de terraplenage
 pt	1437	Erbil Citadel	Cidadela de Arbil	localized-or-valid-local-form
 pt	1438	Trang An Landscape Complex	Tràng An	localized-or-valid-local-form
 pt	1439	Namhansanseong	Namhansanseong	unchanged-name-review
-pt	1440	Great Burkhan Khaldun Mountain and its surrounding sacred landscape	Grande Montanha Burkhan Khaldun e sua paisagem sagrada circundante	localized-or-valid-local-form
+pt	1440	Great Burkhan Khaldun Mountain and its surrounding sacred landscape	Grande montanha Burkhan Khaldun e sua paisagem sagrada circundante	localized-or-valid-local-form
 pt	1441	Van Nellefabriek	Van Nellefabriek	unchanged-name-review
 pt	1442	Silk Roads: the Routes Network of Chang'an-Tianshan Corridor	Rota da Seda: Corredor Chang'an-Tianshan	localized-or-valid-local-form
 pt	1443	The Grand Canal	Grande Canal da China	localized-or-valid-local-form
@@ -8757,7 +8757,7 @@ pt	1570	Kakatiya Rudreshwara (Ramappa) Temple, Telangana	Templo Rudreshwara	loca
 pt	1571	Le Colline del Prosecco di Conegliano e Valdobbiadene	Le Colline del Prosecco di Conegliano e Valdobbiadene	unchanged-name-review
 pt	1572	Göbekli Tepe	Göbekli Tepe	unchanged-name-review
 pt	1573	Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)	Palácio Nacional de Mafra e tapada	localized-or-valid-local-form
-pt	1574	Amami-Oshima Island, Tokunoshima Island, Northern part of Okinawa Island, and Iriomote Island	Ilha Amami-Oshima, Ilha Tokunoshima, parte norte da Ilha de Okinawa e Ilha Iriomote	localized-or-valid-local-form
+pt	1574	Amami-Oshima Island, Tokunoshima Island, Northern part of Okinawa Island, and Iriomote Island	Ilha Amami-Oshima, ilha Tokunoshima, parte norte da ilha de Okinawa e ilha Iriomote	localized-or-valid-local-form
 pt	1575	Barberton Makhonjwa Mountains	Montanhas Barberton Makhonjwa	localized-or-valid-local-form
 pt	1577	Budj Bim Cultural Landscape	Paisagem cultural de Budj Bim	localized-or-valid-local-form
 pt	1578	Risco Caido and the Sacred Mountains of Gran Canaria Cultural Landscape	Paisagem cultural de Risco Caído e das Montanhas Sagradas de Gran Canaria	localized-or-valid-local-form
@@ -8815,7 +8815,7 @@ pt	1647	Cultural Landscape of Hawraman/Uramanat	Paisagem cultural de Hawraman/Ur
 pt	1648	Sudanese style mosques in northern Côte d’Ivoire	Mesquitas de estilo sudanês no norte da Côte d’Ivoire	localized-or-valid-local-form
 pt	1650	The Porticoes of Bologna	Pórticos de Bolonha	localized-or-valid-local-form
 pt	1653	Ivindo National Park	Parque nacional de Ivindo	localized-or-valid-local-form
-pt	1654	Petroglyphs of Lake Onega and the White Sea	Petroglifos do Lago Onega e do Mar Branco	localized-or-valid-local-form
+pt	1654	Petroglyphs of Lake Onega and the White Sea	Petroglifos do lago Onega e do mar Branco	localized-or-valid-local-form
 pt	1656	Jewish-Medieval Heritage of Erfurt	Património judaico-medieval de Erfurt	localized-or-valid-local-form
 pt	1657	Volcanoes and Forests of Mount Pelée and the Pitons of Northern Martinique	Vulcões e florestas do Monte Pelée e dos Pitons do norte da Martinica	localized-or-valid-local-form
 pt	1658	Old town of Kuldīga	Cidade antiga de Kuldīga	localized-or-valid-local-form
@@ -8840,7 +8840,7 @@ pt	1683	Eisinga Planetarium in Franeker	Eisinga Planetarium in Franeker	unchange
 pt	1685	Tugay forests of the Tigrovaya Balka Nature Reserve	Reserva natural Tigrovaya Balka	localized-or-valid-local-form
 pt	1686	Anticosti	Anticosti	unchanged-name-review
 pt	1687	Ancient Jericho/Tell es-Sultan	Jericó antiga / Tell es-Sultan	localized-or-valid-local-form
-pt	1688	Cultural Landscape of Kenozero Lake	Paisagem cultural de Kenozero Lake	localized-or-valid-local-form
+pt	1688	Cultural Landscape of Kenozero Lake	Paisagem cultural do lago Kenozero	localized-or-valid-local-form
 pt	1689	Hopewell Ceremonial Earthworks	Obras cerimoniais de terraplenagem de Hopewell	localized-or-valid-local-form
 pt	1692	Evaporitic Karst and Caves of Northern Apennines	Carste evaporítico e cavernas dos Apeninos setentrionais	localized-or-valid-local-form
 pt	1693	Cold Winter Deserts of Turan	Desertos frios de inverno de Turan	localized-or-valid-local-form
@@ -8848,7 +8848,7 @@ pt	1694	Wooden Hypostyle Mosques of Medieval Anatolia	Mesquitas hipostilas de ma
 pt	1695	Zagori Cultural Landscape	Paisagem cultural de Zagori	localized-or-valid-local-form
 pt	1696	Cultural Landscape of Khinalig People and “Köç Yolu” Transhumance Route	Paisagem cultural do povo Khinalig e rota de transumância “Köç Yolu”	localized-or-valid-local-form
 pt	1697	Nyungwe National Park	Floresta Nyungwe	localized-or-valid-local-form
-pt	1698	Sado Island Gold Mines	Minas de ouro da Ilha de Sado	localized-or-valid-local-form
+pt	1698	Sado Island Gold Mines	Minas de ouro da ilha de Sado	localized-or-valid-local-form
 pt	1699	‘Uruq Bani Ma’arid	‘Uruq Bani Ma’arid	unchanged-name-review
 pt	1700	Landmarks of the Ancient Kingdom of Saba, Marib	Marcos do antigo Reino de Sabá, em Marib	localized-or-valid-local-form
 pt	1702	Rachid Karami International Fair-Tripoli	Feira Internacional Rachid Karami de Trípoli	localized-or-valid-local-form
@@ -8888,7 +8888,7 @@ pt	1743	Rock Paintings of Shulgan-Tash Cave	Caverna de Kapova	localized-or-valid
 pt	1744	Prehistoric Sites of the Khorramabad Valley	Sítios pré-históricos do vale de Khorramabad	localized-or-valid-local-form
 pt	1745	Diy-Gid-Biy Cultural Landscape of the Mandara Mountains	Paisagem cultural das Montanhas Mandara de Diy-Gid-Biy	localized-or-valid-local-form
 pt	1746	Gola-Tiwai Complex	Complexo Gola-Tiwai	localized-or-valid-local-form
-pt	1747	Peruaçu River Canyon	Área de Proteção Ambiental Cavernas do Peruaçu	localized-or-valid-local-form
+pt	1747	Peruaçu River Canyon	Área de proteção ambiental das cavernas do Peruaçu	localized-or-valid-local-form
 pt	1748	Cambodian Memorial Sites: From centres of repression to places of peace and reflection	Sítios memoriais do Camboja: de centros de repressão a lugares de paz e reflexão	localized-or-valid-local-form
 pt	1749	Saint Hilarion Monastery/ Tell Umm Amer	Mosteiro de São Hilarion / Tell Umm Amer	localized-or-valid-local-form
 pt	1750	The Roças of Sao Tome and Principe: Colonial Agricultural System and Forced Migration	Roças de São Tomé e Príncipe	localized-or-valid-local-form
