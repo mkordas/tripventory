@@ -7,7 +7,8 @@ plugins {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
-if (!webOnly) {
+val backendOnly = providers.gradleProperty("tripventory.backendOnly").map(String::toBoolean).getOrElse(false)
+if (!webOnly && !backendOnly) {
     apply(plugin = libs.plugins.android.kotlin.multiplatform.library.get().pluginId)
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
@@ -16,7 +17,7 @@ kotlin {
     jvmToolchain(21)
     jvm()
 
-    if (!webOnly) {
+    if (!webOnly && !backendOnly) {
         (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
             namespace = "io.tripventory.shared"
             compileSdk = 36
@@ -27,8 +28,10 @@ kotlin {
         iosSimulatorArm64()
     }
 
-    wasmJs {
-        browser()
+    if (!backendOnly) {
+        wasmJs {
+            browser()
+        }
     }
 
     sourceSets {
