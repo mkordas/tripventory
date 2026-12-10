@@ -53,4 +53,11 @@ class AchievementsLogicTest {
         assertEquals(listOf(RarityTier.LEGENDARY, RarityTier.EPIC), AchievementsLogic.newHighUnlocks(commonOnly, families).map { it.tier.tier })
         assertTrue(AchievementsLogic.newHighUnlocks(AchievementsLogic.unlockedKeys(families), families).isEmpty())
     }
+
+    @Test
+    fun `a family that was not tracked before is not announced retroactively`() {
+        val before = AchievementsLogic.unlockedKeys(listOf(family("un193", null), family("capitals", null, resolved = false)))
+        val now = listOf(family("un193", null), family("capitals", RarityTier.LEGENDARY))
+        assertTrue(AchievementsLogic.newHighUnlocks(before, now).isEmpty())
+    }
 }

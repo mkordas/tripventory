@@ -62,8 +62,13 @@ internal object AchievementsLogic {
 
     fun untrackedCount(families: List<AchievementFamilyDto>): Int = families.count { !it.resolved }
 
+    private fun trackedKey(familyId: String) = "tracked:$familyId"
+
+    /** The baseline to remember: every unlocked tier plus a marker per tracked family, so a family that starts being tracked later is not announced retroactively. */
     fun unlockedKeys(families: List<AchievementFamilyDto>): Set<String> =
-        families.flatMap { f -> f.tiers.filter { it.unlocked }.map { unlockKey(f.familyId, it.tier) } }.toSet()
+        families.filter { it.resolved }.flatMap { f ->
+            f.tiers.filter { it.unlocked }.map { unlockKey(f.familyId, it.tier) } + trackedKey(f.familyId)
+        }.toSet()
 
     /**
      * `Epic..Mythic` trophies unlocked since [seen]. A null [seen] (first ever load) announces nothing:
@@ -71,7 +76,7 @@ internal object AchievementsLogic {
      */
     fun newHighUnlocks(seen: Set<String>?, families: List<AchievementFamilyDto>): List<Trophy> {
         if (seen == null) return emptyList()
-        return families.filter { it.resolved }.flatMap { f -> f.tiers.map { Trophy(f, it) } }
+        return families.filter { it.resolved && trackedKey(it.familyId) in seen }.flatMap { f -> f.tiers.map { Trophy(f, it) } }
             .filter { it.tier.unlocked && it.tier.tier >= HIGHLIGHT_FROM && it.key !in seen }
             .sortedByDescending { it.tier.tier.ordinal }
     }
