@@ -22,6 +22,8 @@ import platform.Foundation.writeToFile
 actual class PlatformBlobStorage actual constructor(private val name: String) : OfflineCacheStorage {
     private var directory: String? = null
 
+    actual var onDeferredFailure: ((key: String, reason: String) -> Unit)? = null
+
     actual suspend fun open(): Boolean {
         val base = NSFileManager.defaultManager.URLsForDirectory(NSApplicationSupportDirectory, NSUserDomainMask)
             .firstOrNull()?.let { (it as? platform.Foundation.NSURL)?.path } ?: return false

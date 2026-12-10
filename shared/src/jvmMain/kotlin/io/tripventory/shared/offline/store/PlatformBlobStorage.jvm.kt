@@ -12,6 +12,8 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
     }
     actual suspend fun open(): Boolean = openDirectory(directory)
 
+    actual var onDeferredFailure: ((key: String, reason: String) -> Unit)? = null
+
     private fun openDirectory(dir: File): Boolean {
         if (!(dir.isDirectory || dir.mkdirs())) return false
         dir.listFiles { f -> f.name.endsWith(TMP) }?.forEach { it.delete() } // leftovers from an interrupted write

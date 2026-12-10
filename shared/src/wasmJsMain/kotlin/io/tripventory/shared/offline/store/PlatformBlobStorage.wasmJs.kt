@@ -53,17 +53,21 @@ private fun idbWrite(name: String, key: String, value: String?, onDone: (String?
  * IndexedDB (no origin-wide 5 MB cap) behind the synchronous [OfflineCacheStorage] contract: [open] loads every entry into
  * memory, reads are served from memory, and writes update memory at once and are flushed to IndexedDB in order.
  *
- * A flush the browser rejects cannot fail the earlier synchronous call, so the failure is kept and the *next* write
- * throws it (with "quota" in the message for QuotaExceededError), so [ChunkedLocalStore] reports
- * [LocalWriteResult.QuotaExceeded] and retries or restores. The entry that failed to flush is dropped from memory, so a
- * read never returns data that was not persisted; the checksum then makes [ChunkedLocalStore.read] return null.
+ * A flush rejected before `putString` returns (idle queue) is thrown from that call, with "quota" in the message for
+ * QuotaExceededError, so [ChunkedLocalStore] reports [LocalWriteResult.QuotaExceeded] and retries or restores. A flush
+ * rejected later cannot fail the earlier call, so it is reported through [onDeferredFailure] against its own key. The
+ * entry that failed to flush is dropped from memory, so a read never returns data that was not persisted; the checksum
+ * then makes [ChunkedLocalStore.read] return null.
  */
 actual class PlatformBlobStorage actual constructor(private val name: String) : OfflineCacheStorage {
     private val memory = HashMap<String, String>()
     private val queue = ArrayDeque<Pair<String, String?>>()
     private var flushing = false
     private var opened = false
-    private var pendingError: String? = null
+    private var failureDuringCall: String? = null
+    private var inPut = false
+
+    actual var onDeferredFailure: ((key: String, reason: String) -> Unit)? = null
 
     actual suspend fun open(): Boolean {
         if (opened) return true
@@ -84,12 +88,15 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
 
     actual override fun putString(key: String, value: String) {
         check(opened) { "Offline storage is not open" }
-        pendingError?.let { error ->
-            pendingError = null
-            throw RuntimeException(if (error.contains("Quota", ignoreCase = true)) "quota: $error" else error)
-        }
         memory[key] = value
-        enqueue(key, value)
+        failureDuringCall = null
+        inPut = true
+        try { enqueue(key, value) } finally { inPut = false }
+        // The backend rejected it before this call returned (idle queue): report it on this very write.
+        failureDuringCall?.let { reason ->
+            failureDuringCall = null
+            throw RuntimeException(if (reason.contains("Quota", ignoreCase = true)) "quota: $reason" else reason)
+        }
     }
 
     actual override fun remove(key: String) {
@@ -107,11 +114,12 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         val (key, value) = queue.removeFirstOrNull() ?: run { flushing = false; return }
         flushing = true
         idbWrite(name, key, value) { error ->
-            // A failed delete only leaves a stale entry; it must not make the next unrelated save fail.
+            // A failed delete only leaves a stale entry; it is not a lost write.
             if (error != null && value != null) {
                 // Not persisted: forget it so it is never read back as if it were durable.
                 if (memory[key] == value) memory.remove(key)
-                pendingError = error
+                if (inPut && queue.isEmpty()) failureDuringCall = error
+                else onDeferredFailure?.invoke(key, error)
             }
             flushNext()
         }

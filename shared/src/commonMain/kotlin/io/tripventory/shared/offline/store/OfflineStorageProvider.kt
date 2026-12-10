@@ -26,12 +26,36 @@ class MigratingStorage(
 /** Where the offline read cache and the public offline catalogues keep their chunked payloads. */
 object OfflineStorageProvider {
     private var blobs: PlatformBlobStorage? = null
+    private val failureListeners = ArrayDeque<(String, LocalWriteResult) -> Unit>()
+
+    /**
+     * Listens for a write that the platform store accepted and rejected later (IndexedDB is asynchronous), with the
+     * storage key it was for. Only the newest [MAX_LISTENERS] are kept, because screens create short-lived caches.
+     */
+    fun addDeferredFailureListener(listener: (storageKey: String, result: LocalWriteResult) -> Unit) {
+        failureListeners.addLast(listener)
+        while (failureListeners.size > MAX_LISTENERS) failureListeners.removeFirst()
+    }
+
+    /** Fans a rejected write out to every cache listener. */
+    internal fun reportDeferredFailure(storageKey: String, result: LocalWriteResult) {
+        failureListeners.toList().forEach { runCatching { it(storageKey, result) } }
+    }
+
+    private const val MAX_LISTENERS = 32
 
     /** Opens the platform blob store. Safe to call more than once; when it is unavailable `Settings` is used. */
     suspend fun prepare() {
         if (blobs != null) return
         val candidate = PlatformBlobStorage("tripventory-offline")
-        if (runCatching { candidate.open() }.getOrDefault(false)) blobs = candidate
+        if (runCatching { candidate.open() }.getOrDefault(false)) {
+            candidate.onDeferredFailure = { key, reason ->
+                val result = if (reason.contains("quota", ignoreCase = true)) LocalWriteResult.QuotaExceeded
+                else LocalWriteResult.Failed("deferred")
+                reportDeferredFailure(key, result)
+            }
+            blobs = candidate
+        }
     }
 
     /** True once [prepare] found a platform store, so payloads no longer share the `Settings` quota. */

@@ -12,6 +12,12 @@ import io.tripventory.shared.offline.OfflineCacheStorage
  * [ChunkedLocalStore] reports as [LocalWriteResult.QuotaExceeded].
  */
 expect class PlatformBlobStorage(name: String) : OfflineCacheStorage {
+    /**
+     * Called for a write that was accepted but later rejected by the backend (only IndexedDB on Wasm is asynchronous);
+     * [reason] contains "quota" when space ran out. A failure known before `putString` returns is thrown instead.
+     */
+    var onDeferredFailure: ((key: String, reason: String) -> Unit)?
+
     suspend fun open(): Boolean
     override fun getStringOrNull(key: String): String?
     override fun putString(key: String, value: String)

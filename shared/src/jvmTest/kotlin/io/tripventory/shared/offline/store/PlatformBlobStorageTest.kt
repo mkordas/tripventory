@@ -92,4 +92,21 @@ class PlatformBlobStorageTest {
         // Only the tiny stale manifest may remain in the legacy store; its chunks are gone.
         assertTrue(legacy.data.keys.none { ".g" in it })
     }
+
+    @Test
+    fun `a deferred storage failure is reported against its own cache key`() {
+        val reported = mutableListOf<Pair<String, LocalWriteResult>>()
+        io.tripventory.shared.offline.OfflineReadCache(
+            storage = MapStorage(), namespace = "acct", onSave = { key, result -> reported += key to result }
+        )
+
+        OfflineStorageProvider.reportDeferredFailure("tripventory.store.cache.acct.overview_stats_all.g123.c0", LocalWriteResult.QuotaExceeded)
+        OfflineStorageProvider.reportDeferredFailure("tripventory.store.cache.acct.flights.manifest", LocalWriteResult.QuotaExceeded)
+        OfflineStorageProvider.reportDeferredFailure("tripventory.store.cache.other.flights.manifest", LocalWriteResult.QuotaExceeded)
+
+        assertEquals(
+            listOf<Pair<String, LocalWriteResult>>("overview_stats_all" to LocalWriteResult.QuotaExceeded, "flights" to LocalWriteResult.QuotaExceeded),
+            reported
+        )
+    }
 }
