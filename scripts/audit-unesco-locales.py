@@ -24,6 +24,10 @@ DESCRIPTIVE = re.compile(
     r"medina of|walls of|archipelago|garden|gardens|opera house)\b",
     re.IGNORECASE,
 )
+# These unchanged strings are established proper names in both locales.
+# Keep the lexical audit from misclassifying them as untranslated descriptive titles.
+UNCHANGED_TITLE_EXEMPTIONS = {"de": {"916"}, "fr": {"916"}}
+
 ENGLISH_FRAGMENTS = re.compile(
     r"\b(?:and|the|of|with|from|including|its)\b|\b(?:national park|national historic site|"
     r"historic centre|historic center|archaeological site|old city|old town|ancient city|"
@@ -80,7 +84,9 @@ def main():
                     status = "canonical-english-source"
                 elif localized == english:
                     same += 1
-                    if DESCRIPTIVE.search(english):
+                    if site_id in UNCHANGED_TITLE_EXEMPTIONS.get(locale, set()):
+                        status = "unchanged-established-proper-name"
+                    elif DESCRIPTIVE.search(english):
                         descriptive += 1
                         status = "unchanged-descriptive-title-review"
                     else:
