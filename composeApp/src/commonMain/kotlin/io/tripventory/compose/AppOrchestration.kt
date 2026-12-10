@@ -35,5 +35,5 @@ internal fun reloadsAfterFlightChange(): List<AppLoad> = FLIGHT_CHANGE_RELOADS
  */
 internal fun loadsOnOpen(destination: AppDestination): List<AppLoad> = when (destination) {
     AppDestination.OVERVIEW -> listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS)
-    AppDestination.FLIGHTS, AppDestination.ROAD_TRIPS, AppDestination.EXPLORE -> emptyList()
+    AppDestination.FLIGHTS, AppDestination.ROAD_TRIPS, AppDestination.EXPLORE, AppDestination.ACHIEVEMENTS -> emptyList()
 }

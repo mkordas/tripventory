@@ -19,6 +19,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AccountErasureResponseDto
+import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.CollectionDto
 import io.tripventory.shared.api.CountryFlightReasonsDto
@@ -51,6 +52,8 @@ import kotlinx.serialization.json.Json
 
 interface TravelDataApi {
     suspend fun countriesProgress(): CountryProgressDto
+    /** Explorer `TP`, Achievement families and their tier evidence (TV-241); null when the API is not configured. */
+    suspend fun achievements(): AchievementsDto? = null
     /** Why each visited country counts (the landings behind it); empty when unavailable. */
     suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
     /** Why each visited country counts across flights, road trips and visits; empty when unavailable. */
@@ -106,6 +109,10 @@ class KtorTravelDataApi(
 
     override suspend fun countriesProgress(): CountryProgressDto = call { token ->
         http.get("$baseUrl/api/v1/countries") { auth(token) }.body()
+    }
+
+    override suspend fun achievements(): AchievementsDto? = call { token ->
+        http.get("$baseUrl/api/v1/achievements") { auth(token) }.body<AchievementsDto>()
     }
 
     override suspend fun countryReasons(): List<CountryReasonsDto> = call { token ->
