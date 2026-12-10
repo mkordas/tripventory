@@ -275,7 +275,7 @@ class UnescoManifestTest {
             "fr" to setOf("unesco.916.name")
         )
         val descriptiveEnglish = Regex(
-            """(?<![\p{L}\p{N}_])(?:and|the|of|with|from|including|its|ancient|historic|historical|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle|rock-art area|chaco culture|upper svaneti|south west new zealand|central sikhote-alin|maritime greenwich|cocos island|rock islands|mammoth cave|niah caves|kenozero lake|head-smashed-in buffalo jump|forest research institute malaysia|world heritage site)(?![\p{L}\p{N}_])""",
+            """(?<![\p{L}\p{N}_])(?:and|the|of|with|from|including|its|ancient|historic|historical|national park|old town|old towns|hill fort|hill forts|historic centre|historic center|archaeological site|old city|ancient city|city|towns|island|islands|valley|parks?|forts?|hills?|mountains?|sites?|archaeological|cultural|landscape|palaces?|temples?|churches?|cathedrals?|monasteries?|rivers?|lakes?|bay|coast|sanctuaries?|reserves?|gardens?|walls?|bridges?|opera|cemeteries?|ruins|monuments?|districts?|archipelago|waterfalls?|caves?|forests?|pyramids?|volcanoes?|regions?|quarters?|fortifications?|mosques?|basilicas?|aqueducts?|mines?|railways?|industrial|refuge|refuges|memorial sites|rock art|rainforest|rainforests|mount|fortress|fortresses|wilderness|gorge|castle|shrine|column|conservation area|biblical tels|management area|mining town|vineyard terraces|karst|watchmaking town planning|watchmaking|water defence lines|ancient cities|missions|neo-confucian academies|neoconfucian academies|medieval tombstone graveyards|tombstone graveyards|tidal flats|fresco cycles|tumuli|silk roads|international fair|residence ensemble|palatial centres|palatial centers|palaeolandscape|paleolandscape|imperial tombs|theaters|theatres|western caucasus|western tian-shan|great barrier reef|laponian area|holy trinity column|old rauma|classical weimar|tasmanian wilderness|pitons management area|ironbridge gorge|san pedro de la roca castle|rock-art area|chaco culture|upper svaneti|south west new zealand|central sikhote-alin|maritime greenwich|cocos island|rock islands|mammoth cave|niah caves|kenozero lake|head-smashed-in buffalo jump|forest research institute malaysia|world heritage site|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational)(?![\p{L}\p{N}_])""",
             RegexOption.IGNORE_CASE
         )
         locales.filterNot { it == "en" }.forEach { locale ->
@@ -337,6 +337,23 @@ class UnescoManifestTest {
         assertEquals("Górna Swanetia", polish["unesco.709.name"])
         assertEquals("Park Narodowy Wyspy Kokosowej", polish["unesco.820.name"])
         assertEquals("Park Mokradeł iSimangaliso i Park Narodowy Maputo", polish["unesco.914.name"])
+        assertEquals("Atol Aldabra", polish["unesco.185.name"])
+        assertEquals("Kotlina Uvs Nuur", polish["unesco.769.name"])
+        assertEquals("Rennell Wschodni", polish["unesco.854.name"])
+        assertEquals("Morze Wattowe", polish["unesco.1314.name"])
+        assertEquals("Danxia w Chinach", polish["unesco.1335.name"])
+        assertEquals("Delta Saloum", polish["unesco.1359.name"])
+        assertEquals("Trójnarodowy obszar Sangha", polish["unesco.1380.name"])
+        assertEquals("Aldabra-Atoll", german["unesco.185.name"])
+        assertEquals("Uvs-Nuur-Becken", german["unesco.769.name"])
+        assertEquals("Ost-Rennell", german["unesco.854.name"])
+        assertEquals("Herrschaftsgebiet des Häuptlings Roi Mata", german["unesco.1280.name"])
+        assertEquals("Fossilklippen von Joggins", german["unesco.1285.name"])
+        assertEquals("Danxia in China", german["unesco.1335.name"])
+        assertEquals("Trinationales Schutzgebiet Sangha", german["unesco.1380.name"])
+        assertEquals("Bacia de Uvs Nuur", portuguese["unesco.769.name"])
+        assertEquals("Domínio do chefe Roi Mata", portuguese["unesco.1280.name"])
+        assertEquals("Área trinacional de Sangha", portuguese["unesco.1380.name"])
         assertEquals("Świątynia Apollina Epikuriosa w Bassaj", polish["unesco.392.name"])
         assertEquals("Linia kolejowa Semmering", polish["unesco.785.name"])
         assertEquals("Urwisko wykorzystywane do polowań na bizony Head-Smashed-In", polish["unesco.158.name"])
@@ -374,7 +391,7 @@ class UnescoManifestTest {
     fun publishedLocalizedNamesDoNotContainHalfTranslatedEnglishFragments() {
         val english = properties("catalogue/sets/unesco-i18n/en.properties")
         val englishFragments = Regex(
-            """(?<!\p{L})(?:and|the|of|with|from|including|its)(?!\p{L})|(?<!\p{L})(?:national park|national historic site|historic centre|historic center|archaeological site|old city|old town|ancient city|bird sanctuary|world heritage site|forest research institute malaysia|greater accra|upper svaneti|cocos island|rock islands|chongoni rock-art area|chaco culture|maritime greenwich|south west new zealand|central sikhote-alin|niah caves|kenozero lake|mammoth cave|great barrier reef|head-smashed-in buffalo jump)(?!\p{L})""",
+            """(?<!\p{L})(?:and|the|of|with|from|including|its)(?!\p{L})|(?<!\p{L})(?:national park|national historic site|historic centre|historic center|archaeological site|old city|old town|ancient city|bird sanctuary|world heritage site|forest research institute malaysia|greater accra|upper svaneti|cocos island|rock islands|chongoni rock-art area|chaco culture|maritime greenwich|south west new zealand|central sikhote-alin|niah caves|kenozero lake|mammoth cave|great barrier reef|head-smashed-in buffalo jump|aldabra atoll|east rennell|wadden sea|saloum delta|china danxia|uvs nuur basin|chief roi mata's domain|joggins fossil cliffs|sangha trinational)(?!\p{L})""",
             RegexOption.IGNORE_CASE
         )
 
@@ -407,7 +424,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:651,de:271,es:41,fr:19,it:5,pt:519", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:658,de:278,es:41,fr:19,it:5,pt:522", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
