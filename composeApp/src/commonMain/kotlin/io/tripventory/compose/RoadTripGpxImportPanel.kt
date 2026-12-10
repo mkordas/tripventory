@@ -121,6 +121,7 @@ internal fun RoadTripGpxImportPanel(
                 }
                 .onFailure {
                     preview = null
+                    serverError = null
                     errorMessage = strings.text(UiTextWorld.ROAD_GPX_ERROR)
                 }
             busy = false

@@ -40,7 +40,7 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException::class)
     fun badRequest(error: IllegalArgumentException, request: HttpServletRequest?) =
-        problem(HttpStatus.BAD_REQUEST, ApiErrorCode.BAD_REQUEST, request, error.message)
+        problem(HttpStatus.BAD_REQUEST, ApiErrorCode.BAD_REQUEST, request, error.message?.takeUnless { looksInternal(it) })
 
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun validation(error: MethodArgumentNotValidException, request: HttpServletRequest?): ProblemDetail {
@@ -73,6 +73,10 @@ class ApiExceptionHandler {
         status.value() == HttpStatus.NOT_FOUND.value() -> ApiErrorCode.NOT_FOUND
         status.value() == HttpStatus.METHOD_NOT_ALLOWED.value() -> ApiErrorCode.METHOD_NOT_ALLOWED
         status.value() == HttpStatus.UNAUTHORIZED.value() -> ApiErrorCode.UNAUTHORIZED
+        status.value() == HttpStatus.FORBIDDEN.value() -> ApiErrorCode.FORBIDDEN
+        status.value() == 413 -> ApiErrorCode.PAYLOAD_TOO_LARGE
+        status.value() == HttpStatus.UNSUPPORTED_MEDIA_TYPE.value() -> ApiErrorCode.UNSUPPORTED_MEDIA_TYPE
+        status.value() == HttpStatus.TOO_MANY_REQUESTS.value() -> ApiErrorCode.TOO_MANY_REQUESTS
         status.value() == HttpStatus.CONFLICT.value() -> ApiErrorCode.CONFLICT
         status.value() == HttpStatus.SERVICE_UNAVAILABLE.value() -> ApiErrorCode.UNAVAILABLE
         status.is5xxServerError -> ApiErrorCode.UNEXPECTED
@@ -91,5 +95,10 @@ class ApiExceptionHandler {
 
     private companion object {
         val log = LoggerFactory.getLogger(ApiExceptionHandler::class.java)
+
+        /** Library/JVM argument failures (enum lookups, UUID parsing, bare `require`) name internals, not a fix. */
+        private val internalMarkers = Regex("""\b(?:java|javax|jakarta|kotlin|kotlinx|org\.springframework|io\.tripventory)\.[a-z]|^No enum constant|^Invalid UUID string|^Failed requirement""")
+
+        fun looksInternal(message: String): Boolean = internalMarkers.containsMatchIn(message)
     }
 }

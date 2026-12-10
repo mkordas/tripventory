@@ -397,6 +397,7 @@ fun RoadTripPanel(
         val endRaw = normalizeClockTime(endTime)
         if (cities.isEmpty()) { resetEditor(); return }
         if (!isDraftSavable(from, to, startRaw, endRaw)) {
+            serverError = null // a local refusal: no support code from an earlier request
             errorMessage = strings.text(UiText.SAVE_TRIP_FAILED)
             return
         }

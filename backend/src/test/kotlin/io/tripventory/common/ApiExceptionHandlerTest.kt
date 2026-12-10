@@ -68,6 +68,31 @@ class ApiExceptionHandlerTest {
     }
 
     @Test
+    fun `the first supported language in preference order wins`() {
+        assertEquals("pl", ApiErrorMessages.languageOf("uk-UA,uk;q=0.9,pl;q=0.8,en;q=0.5"))
+        assertEquals("es", ApiErrorMessages.languageOf("es_MX, de;q=0.9"))
+        assertEquals("de", ApiErrorMessages.languageOf("fr;q=0.2, de;q=0.7, it;q=2.0"))
+        assertEquals("en", ApiErrorMessages.languageOf("ja, zh;q=0.8"))
+    }
+
+    @Test
+    fun `library argument failures keep the localized detail but no internal reason`() {
+        val enumFailure = handler.badRequest(IllegalArgumentException("No enum constant io.tripventory.aviation.FlightStatus.FOO"), request("en"))
+        assertEquals("bad_request", enumFailure.properties?.get("code"))
+        assertNull(enumFailure.properties?.get("reason"))
+        val domain = handler.badRequest(IllegalArgumentException("End date must not be before the start date"), request("en"))
+        assertEquals("End date must not be before the start date", domain.properties?.get("reason"))
+    }
+
+    @Test
+    fun `too large uploads say so`() {
+        val tooLarge = handler.unexpected(ResponseStatusException(HttpStatus.valueOf(413)), request("en"))
+        assertEquals(413, tooLarge.statusCode.value())
+        assertEquals("payload_too_large", tooLarge.body?.properties?.get("code"))
+        assertEquals("This file or request is too large.", tooLarge.body?.detail)
+    }
+
+    @Test
     fun `error catalogue has the same keys in all seven locales`() {
         assertEquals(emptyList<String>(), ApiErrorMessages.catalogueErrors())
     }

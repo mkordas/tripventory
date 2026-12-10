@@ -1,6 +1,5 @@
 package io.tripventory.common
 
-import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.resources.Utf8Properties
 
 /** Stable, client-visible error categories; [key] is the `code` field of the problem envelope. */
@@ -11,6 +10,10 @@ enum class ApiErrorCode(val key: String) {
     UNAUTHORIZED("unauthorized"),
     NOT_FOUND("not_found"),
     METHOD_NOT_ALLOWED("method_not_allowed"),
+    FORBIDDEN("forbidden"),
+    PAYLOAD_TOO_LARGE("payload_too_large"),
+    UNSUPPORTED_MEDIA_TYPE("unsupported_media_type"),
+    TOO_MANY_REQUESTS("too_many_requests"),
     CONFLICT("conflict"),
     UNAVAILABLE("unavailable"),
     UNEXPECTED("unexpected")
@@ -33,8 +36,18 @@ object ApiErrorMessages {
         }
     }
 
+    /** First supported base language in `Accept-Language` preference order (`uk,pl;q=0.8` -> `pl`), else English. */
     fun languageOf(acceptLanguage: String?): String =
-        LanguagePreferences.fromAcceptLanguage(acceptLanguage).baseTag.takeIf { it in SUPPORTED_LOCALES } ?: "en"
+        acceptLanguage.orEmpty().split(',')
+            .mapIndexedNotNull { index, range ->
+                val base = range.substringBefore(';').trim().replace('_', '-').substringBefore('-').lowercase()
+                val q = Regex(";\\s*q=([^;]+)", RegexOption.IGNORE_CASE).find(range)?.groupValues?.get(1)?.trim()
+                val quality = if (q == null) 1.0 else q.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 && it <= 1.0 }
+                if (quality == null || base !in SUPPORTED_LOCALES) null else Triple(base, quality, index)
+            }
+            .sortedWith(compareByDescending<Triple<String, Double, Int>> { it.second }.thenBy { it.third })
+            .firstOrNull()?.first
+            ?: "en"
 
     fun message(code: ApiErrorCode, acceptLanguage: String?): String {
         val key = "error.${code.key}"
