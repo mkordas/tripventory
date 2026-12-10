@@ -1,0 +1,99 @@
+# Reviewed mapping of curated World Set sights to UNESCO World Heritage properties (TV-294).
+# Explicit and human-reviewed: never derived from names or distances at runtime (Tier C, zero auto-merge).
+# One curated slug per UNESCO id (a property is a single entity); sights that are only a component of a
+# larger property (Trevi Fountain, Louvre, ...) are deliberately not mapped.
+slug	unesco_ref	note
+machu-picchu	274	Historic Sanctuary of Machu Picchu
+petra	326	Petra
+taj-mahal	252	Taj Mahal
+angkor-wat	668	Angkor
+colosseum	91	Historic Centre of Rome (Colosseum is its flagship monument)
+victoria-falls	509	Mosi-oa-Tunya / Victoria Falls
+grand-canyon	75	Grand Canyon National Park
+sagrada-familia	320	Works of Antoni Gaudi
+acropolis	404	Acropolis, Athens
+pyramids-giza	86	Memphis and its Necropolis - the Pyramid Fields from Giza to Dahshur
+ha-long-bay	672	Ha Long Bay - Cat Ba Archipelago
+stonehenge	373	Stonehenge, Avebury and Associated Sites
+tower-of-london	488	Tower of London
+big-ben	426	Palace of Westminster and Westminster Abbey
+mont-saint-michel	80	Mont-Saint-Michel and its Bay
+versailles	83	Palace and Park of Versailles
+neuschwanstein	1726	Palaces of King Ludwig II of Bavaria
+cologne-cathedral	292	Cologne Cathedral
+leaning-tower-pisa	395	Piazza del Duomo, Pisa
+pompeii	829	Archaeological Areas of Pompei, Herculaneum and Torre Annunziata
+duomo-florence	174	Historic Centre of Florence
+alhambra	314	Alhambra, Generalife and Albayzin, Granada
+mezquita-cordoba	313	Historic Centre of Cordoba
+belem-tower	263	Monastery of the Hieronymites and Tower of Belem
+pena-palace	723	Cultural Landscape of Sintra
+hagia-sophia	356	Historic Areas of Istanbul
+ephesus	1018	Ephesus
+cappadocia-fairy-chimneys	357	Goreme National Park and the Rock Sites of Cappadocia
+kremlin-red-square	545	Kremlin and Red Square, Moscow
+hermitage-winter-palace	540	Historic Centre of Saint Petersburg
+prague-castle	616	Historic Centre of Prague
+wawel-castle	29	Historic Centre of Krakow
+wieliczka-salt-mine	32	Wieliczka and Bochnia Royal Salt Mines
+auschwitz-birkenau	31	Auschwitz Birkenau
+schonbrunn	786	Palace and Gardens of Schonbrunn
+buda-castle	400	Budapest, Banks of the Danube and Buda Castle Quarter
+dubrovnik-old-town	95	Old City of Dubrovnik
+meteora	455	Meteora
+abu-simbel	88	Nubian Monuments from Abu Simbel to Philae
+karnak-luxor	87	Ancient Thebes with its Necropolis
+masada	1040	Masada
+western-wall-jerusalem	148	Old City of Jerusalem and its Walls
+borobudur	592	Borobudur Temple Compounds
+prambanan	642	Prambanan Temple Compounds
+bagan-temples	1588	Bagan
+forbidden-city	439	Imperial Palaces of the Ming and Qing Dynasties
+terracotta-army	441	Mausoleum of the First Qin Emperor
+potala-palace	707	Historic Ensemble of the Potala Palace
+kinkaku-ji	688	Historic Monuments of Ancient Kyoto
+itsukushima-shrine	776	Itsukushima Shinto Shrine
+himeji-castle	661	Himeji-jo
+sydney-opera-house	166	Sydney Opera House
+uluru	447	Uluru-Kata Tjuta National Park
+great-barrier-reef	154	Great Barrier Reef
+statue-of-liberty	307	Statue of Liberty
+chichen-itza	483	Pre-Hispanic City of Chichen-Itza
+teotihuacan	414	Pre-Hispanic City of Teotihuacan
+tikal	64	Tikal National Park
+christ-the-redeemer	1100	Rio de Janeiro: Carioca Landscapes
+easter-island-moai	715	Rapa Nui National Park
+nazca-lines	700	Lines and Geoglyphs of Nasca and Palpa
+cartagena-old-town	285	Port, Fortresses and Group of Monuments, Cartagena
+pyramids-of-meroe	1336	Archaeological Sites of the Island of Meroe
+great-mosque-djenne	116	Old Towns of Djenne
+robben-island	916	Robben Island
+jemaa-el-fnaa	331	Medina of Marrakesh
+carthage	37	Archaeological Site of Carthage
+fatehpur-sikri	255	Fatehpur Sikri
+amber-fort	247	Hill Forts of Rajasthan
+sigiriya	202	Ancient City of Sigiriya
+registan-samarkand	603	Samarkand - Crossroad of Cultures
+persepolis	114	Persepolis
+ajanta-caves	242	Ajanta Caves
+wadi-rum	1377	Wadi Rum Protected Area
+yosemite	308	Yosemite National Park
+glacier-national-park	354	Waterton Glacier International Peace Park
+ngorongoro	39	Ngorongoro Conservation Area
+okavango-delta	1432	Okavango Delta
+bwindi	682	Bwindi Impenetrable National Park
+chitwan	284	Chitwan National Park
+tongariro	421	Tongariro National Park
+plitvice-lakes	98	Plitvice Lakes National Park
+bialowieza	33	Bialowieza Forest
+komodo	609	Komodo National Park
+everest	120	Sagarmatha National Park
+kilimanjaro	403	Kilimanjaro National Park
+mount-kenya	800	Mount Kenya National Park/Natural Forest
+fuji	1418	Fujisan
+mount-etna	1427	Mount Etna
+teide	1258	Teide National Park
+kilauea	409	Hawaii Volcanoes National Park
+carlsbad-caverns	721	Carlsbad Caverns National Park
+mammoth-cave	150	Mammoth Cave National Park
+skocjan-caves	390	Skocjan Caves

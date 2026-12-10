@@ -24,16 +24,7 @@ data class PendingMutation(
 ) {
     init {
         require(clientMutationId.matches(Regex("[0-9a-fA-F-]{36}"))) { "clientMutationId must be a UUID" }
-        require(
-            mutationType in setOf(
-                "FLIGHT_SELECT",
-                "FLIGHT_MANUAL_CREATE",
-                "FLIGHT_MANUAL_CORRECTION",
-                "VISIT_CREATE",
-                "ROAD_TRIP_TRACK_APPEND",
-                "COUNTRY_PREFERENCES_UPDATE"
-            )
-        ) { "Mutation type is not supported offline" }
+        require(mutationType in OFFLINE_MUTATION_TYPES) { "Mutation type is not supported offline" }
         require(payloadJson.isNotBlank()) { "Mutation payload cannot be blank" }
         require(baseVersion == null || baseVersion >= 0)
     }
@@ -155,26 +146,30 @@ fun interface MutationTransport {
 
 data class SyncSummary(val applied: Int, val conflicts: Int, val remaining: Int)
 
-/** FIFO sync. It stops on the first transport failure and never drops a rejected or conflicting item. */
+/**
+ * Per-stream FIFO sync (see [MutationStream]). Inside a stream it stops at the first conflict or transient
+ * failure and never drops a rejected item, so later edits cannot leapfrog a missing mutation. Other streams
+ * keep syncing past a conflict; a transient failure (usually the network) stops the whole run.
+ */
 class OfflineSyncEngine(private val outbox: PendingMutationStore, private val transport: MutationTransport) {
     suspend fun syncOnce(): SyncSummary {
         var applied = 0
         var conflicts = 0
-        // Mutations are causally ordered (GPS sequence numbers are one example). Stop at the
-        // first conflict or transient failure so later edits cannot leapfrog a missing mutation.
+        val blocked = mutableSetOf<MutationStream>()
         for (mutation in outbox.pending()) {
-            if (mutation.state == MutationState.CONFLICT) break
+            val stream = streamOf(mutation)
+            if (stream in blocked) continue
+            if (mutation.state == MutationState.CONFLICT) { blocked += stream; continue }
             when (val result = transport.send(mutation)) {
                 MutationSendResult.Applied -> { outbox.remove(mutation.clientMutationId); applied++ }
                 is MutationSendResult.Conflict -> {
                     outbox.markConflict(mutation.clientMutationId, result.message)
                     conflicts++
-                    break
+                    blocked += stream
                 }
                 is MutationSendResult.RetryableFailure -> break
             }
         }
-        val remaining = outbox.pending().size
-        return SyncSummary(applied, conflicts, remaining)
+        return SyncSummary(applied, conflicts, outbox.pending().size)
     }
 }

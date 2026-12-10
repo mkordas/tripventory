@@ -85,6 +85,8 @@ interface TravelDataApi {
     suspend fun importReveal(batchId: String): ImportRevealDto? = null
     suspend fun topSightsProgress(): TopSightsProgressDto
     suspend fun listTopSights(): List<SightCatalogItemDto>
+    /** The UNESCO World Heritage set with the caller's collected state (TV-294). */
+    suspend fun listUnescoSights(): List<SightCatalogItemDto>
     /** Collectible Entity Card read model; null when the place does not exist. */
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
     suspend fun listVisits(): List<VisitEpisodeDto>
@@ -231,6 +233,10 @@ class KtorTravelDataApi(
 
     override suspend fun topSightsProgress(): TopSightsProgressDto = call { token ->
         http.get("$baseUrl/api/v1/sights/top-1000/progress") { auth(token) }.body()
+    }
+
+    override suspend fun listUnescoSights(): List<SightCatalogItemDto> = call { token ->
+        http.get("$baseUrl/api/v1/sights/unesco") { auth(token) }.body()
     }
 
     override suspend fun listTopSights(): List<SightCatalogItemDto> = call { token ->

@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,9 @@ import io.tripventory.shared.domain.RarityTier
 internal data class WorldSetMemberPreview(
     val label: String,
     val detail: String? = null,
-    val visited: Boolean = false
+    val visited: Boolean = false,
+    /** Canonical entity id; when set (and the card has `onOpenMember`) the row opens its entity card with 1-tap check-in. */
+    val entityId: String? = null
 )
 
 /** Summary model for a curated collectible World Set card on Explore. */
@@ -63,14 +66,19 @@ internal data class WorldSetSummary(
     fun fraction(): Float = if (total <= 0) 0f else (collected.toFloat() / total).coerceIn(0f, 1f)
 }
 
+/** Members shown per page in an expanded [WorldSetCard]; larger sets (UNESCO, 1,273) page with *Show more*. */
+internal const val WORLD_SET_PAGE_SIZE = 30
+
 @Composable
 internal fun WorldSetCard(
     summary: WorldSetSummary,
     onAction: (() -> Unit)? = null,
+    onOpenMember: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
     var expanded by remember(summary.id) { mutableStateOf(false) }
+    var visibleCount by remember(summary.id) { mutableStateOf(WORLD_SET_PAGE_SIZE) }
     val tint = summary.accentTier?.accent() ?: MaterialTheme.colorScheme.primary
 
     Surface(
@@ -186,9 +194,14 @@ internal fun WorldSetCard(
             if (expanded && summary.members.isNotEmpty()) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    summary.members.take(30).forEach { member ->
+                    summary.members.take(visibleCount).forEach { member ->
+                        val memberId = member.entityId
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().let {
+                                if (memberId != null && onOpenMember != null) {
+                                    it.clickable { onOpenMember(memberId) }.testTag("world-set-member-$memberId")
+                                } else it
+                            },
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -218,6 +231,15 @@ internal fun WorldSetCard(
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
+                        }
+                    }
+                    val remaining = summary.members.size - visibleCount
+                    if (remaining > 0) {
+                        TextButton(
+                            onClick = { visibleCount += WORLD_SET_PAGE_SIZE },
+                            modifier = Modifier.testTag("world-set-more-${summary.id}")
+                        ) {
+                            Text(strings.text(UiTextWorld.EXPLORE_SET_SHOW_MORE, remaining), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }

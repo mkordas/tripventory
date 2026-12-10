@@ -12,6 +12,9 @@ class SightCatalogService(private val repository: SightCatalogRepository) {
     companion object {
         /** The legacy `/top-1000` endpoints now serve World Icons until the Explore UI (TV-234) reads every set. */
         const val LEGACY_TOP_1000_ENDPOINT_COLLECTION_CODE = "WORLD_ICONS_250"
+
+        /** The UNESCO World Heritage set built by `UnescoWorldSetSync` (TV-294). */
+        const val UNESCO_COLLECTION_CODE = "WORLD_UNESCO"
     }
 
     @Transactional(readOnly = true)
@@ -30,4 +33,8 @@ class SightCatalogService(private val repository: SightCatalogRepository) {
         val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
         return repository.findCatalogItems(userId, LEGACY_TOP_1000_ENDPOINT_COLLECTION_CODE, language)
     }
+
+    @Transactional(readOnly = true)
+    fun unescoSet(userId: UUID, acceptLanguage: String?): List<SightCatalogItemDto> =
+        repository.findCatalogItems(userId, UNESCO_COLLECTION_CODE, LanguagePreferences.fromAcceptLanguage(acceptLanguage))
 }
