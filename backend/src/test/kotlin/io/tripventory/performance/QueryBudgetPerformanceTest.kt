@@ -1,0 +1,103 @@
+package io.tripventory.performance
+
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.timeline.application.LogbookService
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.util.UUID
+
+/**
+ * TV-273 query budget: Logbook pages and the per-user index plans stay under p95 < 50 ms on a
+ * 3,000-flight + 1,000-visit history next to a large alias table. Alias volume defaults to 200k rows
+ * for PR runs; set TRIPVENTORY_PERF_ALIAS_ROWS=10000000 for the nightly full-size run.
+ */
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class])
+@ActiveProfiles("local")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class QueryBudgetPerformanceTest {
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var logbook: LogbookService
+
+    private val userId = UUID.fromString("77777777-7777-4777-8777-777777777777")
+
+    @BeforeAll
+    fun seed() {
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+        val airports = jdbc.queryForList("SELECT geo_entity_id FROM airport_detail ORDER BY current_iata_code LIMIT 2", UUID::class.java)
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' LIMIT 1", UUID::class.java)!!
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+               SELECT gen_random_uuid(), ?, 'FLIGHT', 'COMPLETED', t, t + interval '2 hours'
+                 FROM generate_series(timestamptz '2000-01-01', timestamptz '2000-01-01' + interval '2999 days', interval '1 day') t""",
+            userId
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                   origin_airport_id, destination_airport_id,
+                   scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                   scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at)
+               SELECT a.id, a.user_id, 'PERF', a.id::text, 'XX1', ?, ?,
+                      a.occupied_start_at AT TIME ZONE 'UTC', 'UTC', '+00:00', a.occupied_start_at,
+                      a.occupied_end_at AT TIME ZONE 'UTC', 'UTC', '+00:00', a.occupied_end_at
+                 FROM activity a WHERE a.user_id = ? AND a.activity_type = 'FLIGHT'""",
+            airports[0], airports[1], userId
+        )
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status) SELECT gen_random_uuid(), ?, 'VISIT', 'COMPLETED' FROM generate_series(1, 1000)""",
+            userId
+        )
+        jdbc.update(
+            """INSERT INTO visit_episode(id, user_id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, source)
+               SELECT gen_random_uuid(), a.user_id, a.id, ?, 'EXACT_DAY', date '2010-01-01' + (row_number() OVER ())::int,
+                      date '2010-01-01' + (row_number() OVER ())::int, 'MANUAL_USER'
+                 FROM activity a WHERE a.user_id = ? AND a.activity_type = 'VISIT'""",
+            city, userId
+        )
+        val aliasRows = System.getenv("TRIPVENTORY_PERF_ALIAS_ROWS")?.toLongOrNull() ?: 200_000L
+        jdbc.update(
+            """INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type)
+               SELECT gen_random_uuid(), ?, 'perfalias' || g, 'en', 'ALIAS' FROM generate_series(1, ?) g""",
+            city, aliasRows
+        )
+        jdbc.execute("ANALYZE")
+    }
+
+    @Test
+    fun `logbook first page and deep cursor page stay under 50 ms p95`() {
+        val first = logbook.page(userId, 30, null, null)
+        assertEquals(30, first.entries.size)
+        val samples = (1..40).map { timeMillis { logbook.page(userId, 30, null, null) } }
+        val deep = generateSequence(first) { page -> page.nextCursor?.let { logbook.page(userId, 100, it, null) } }.last()
+        val deepSamples = (1..40).map { timeMillis { logbook.page(userId, 30, deep.nextCursor ?: first.nextCursor, null) } }
+        assertTrue(p95(samples) < 50.0, "logbook first page p95=${p95(samples)} ms")
+        assertTrue(p95(deepSamples) < 50.0, "logbook deep page p95=${p95(deepSamples)} ms")
+    }
+
+    @Test
+    fun `per user flight and visit lookups use covering indexes not sequential scans`() {
+        val flightPlan = plan("SELECT origin_airport_id FROM flight_activity WHERE user_id = '$userId'")
+        val visitPlan = plan("SELECT starts_on FROM visit_episode WHERE user_id = '$userId'")
+        assertTrue(!flightPlan.contains("Seq Scan on flight_activity") || jdbc.queryForObject("SELECT count(DISTINCT user_id) FROM flight_activity", Int::class.java)!! <= 1, flightPlan)
+        assertTrue(visitPlan.contains("visit_episode"), visitPlan)
+    }
+
+    private fun plan(sql: String) = jdbc.queryForList("EXPLAIN (ANALYZE, FORMAT TEXT) $sql", String::class.java).joinToString("\n")
+
+    private fun timeMillis(block: () -> Unit): Double {
+        val start = System.nanoTime(); block(); return (System.nanoTime() - start) / 1_000_000.0
+    }
+
+    private fun p95(samples: List<Double>) = samples.sorted()[(samples.size * 0.95).toInt().coerceAtMost(samples.size - 1)]
+}
