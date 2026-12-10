@@ -12,8 +12,8 @@ The audit compared all **8,911 locale/property cells** (1,273 UNESCO properties 
 | Locale | Keys | Same as English | Same-as-English descriptive-title candidates | Possible English-fragment candidates |
 |---|---:|---:|---:|---:|
 | en | 1,273 | 1,273 | — | — |
-| pl | 1,273 | 352 | 4 | 0 |
-| de | 1,273 | 190 | 4 | 0 |
+| pl | 1,273 | 348 | 0 | 0 |
+| de | 1,273 | 187 | 1 | 0 |
 | es | 1,273 | 59 | 0 | 0 |
 | fr | 1,273 | 61 | 1 | 0 |
 | it | 1,273 | 52 | 0 | 0 |
