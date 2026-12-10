@@ -62,7 +62,6 @@ object UiTextAviation {
     const val CSV_FILTER_READY = "csv.filter_ready"
     const val CSV_FILTER_ISSUES = "csv.filter_issues"
     const val CSV_FILTER_DONE = "csv.filter_done"
-    const val CSV_SHOW_MORE = "csv.show_more"
     const val CSV_JUMP_TO_ROW = "csv.jump_to_row"
     const val CSV_KEYBOARD_HINT = "csv.keyboard_hint"
     const val CSV_BATCH_REVIEW_FAILED = "csv.batch_review_failed"
