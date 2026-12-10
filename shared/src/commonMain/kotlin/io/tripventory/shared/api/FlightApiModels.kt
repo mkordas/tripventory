@@ -915,6 +915,8 @@ data class DiscoveryPromptDto(
     val sightId: String? = null,
     /** Sight prompts: the sight's category (`LANDMARK`, `PARK`, `VOLCANO`, ...), used to pick its pin. */
     val sightCategory: String? = null,
+    /** Sight prompts: the sight is a UNESCO World Heritage Site. */
+    val unesco: Boolean = false,
     val args: List<String> = emptyList(),
     /** Sight prompts: the earliest realistic local date (`yyyy-MM-dd`) and time (`HH:mm`, absent without a landing clock time) of reaching it. */
     val suggestedDate: String? = null,

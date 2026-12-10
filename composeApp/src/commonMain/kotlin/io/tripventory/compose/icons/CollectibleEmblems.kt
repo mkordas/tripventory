@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 /** The collectible categories that carry an emblem. Each one has its own vector icon in [CollectibleEmblems]. */
 enum class CollectibleCategory {
     UNESCO, LANDMARK, CAPITAL, ISLAND, NATIONAL_PARK, MOUNTAIN_PEAK, VOLCANO, WATERFALL, CAVE, DESERT, TRANSPORT_HUB,
-    MONUMENT, GLACIER, CANYON, CAPE;
+    MONUMENT, GLACIER, CANYON, CAPE, RUINS, SACRED, CASTLE, OLD_TOWN, PREHISTORIC, INDUSTRIAL, LANDSCAPE;
 
     companion object {
         /**
@@ -111,6 +111,49 @@ internal object CollectibleEmblems {
         "M2 22V19Q9 19 11 14L13 14Q13 18 22 19V22Z M10.5 3H13.5L14.5 12H9.5Z M9 2H15V3H9Z"
     )
 
+    /** Broken columns on a stylobate: ancient ruins. */
+    val Ruins: ImageVector = emblem(
+        "Ruins",
+        "M2 20H22V22H2Z M3 4H9V7H8V18H4V7H3Z M11 18V11L12.5 9.5L13.5 11L15 10V18Z M17 18V14L19 12.5L21 14V18Z"
+    )
+
+    /** A church front with a cross: sacred buildings (cathedrals, abbeys, temples). */
+    val Sacred: ImageVector = emblem(
+        "Sacred",
+        "M11 1H13V3H15V5H13V7.2L19 11V21H5V11L11 7.2V5H9V3H11Z M10 14V21H14V14Z M7.5 12.5H9.5V15H7.5Z M14.5 12.5H16.5V15H14.5Z",
+        PathFillType.EvenOdd
+    )
+
+    /** A crenellated gatehouse: castles, fortresses and city walls. */
+    val Castle: ImageVector = emblem(
+        "Castle",
+        "M3 21V6H6V8H8V6H10V8H14V6H16V8H18V6H21V21H15V15A3 3 0 0 0 9 15V21Z"
+    )
+
+    /** Gabled houses side by side: a historic town or old city. */
+    val OldTown: ImageVector = emblem(
+        "OldTown",
+        "M2 21V12L6 8L10 12V21Z M11 21V8L15 4L19 8V21Z M20 21V14L22 16V21Z"
+    )
+
+    /** A trilithon: two uprights under a lintel, with a small stone between. */
+    val Prehistoric: ImageVector = emblem(
+        "Prehistoric",
+        "M2 5H22V9H2Z M3.5 10H8V21H3.5Z M16 10H20.5V21H16Z M10.5 14H13.5V21H10.5Z"
+    )
+
+    /** An arch bridge: engineering and industrial heritage. */
+    val Industrial: ImageVector = emblem(
+        "Industrial",
+        "M1 7H23V10H1Z M5 10H7V19H5Z M17 10H19V19H17Z M5 19A7 7 0 0 1 19 19H17A5 5 0 0 0 7 19Z M2 20H22V22H2Z"
+    )
+
+    /** Stepped terraces under a sun: cultural landscapes, gardens and vineyards. */
+    val Landscape: ImageVector = emblem(
+        "Landscape",
+        "M2 21V18H7V15H12V12H17V9H22V21Z M5 3A2.5 2.5 0 1 0 5 8A2.5 2.5 0 1 0 5 3Z"
+    )
+
     /** A five-point star: the generic mark for a place worth seeing. Used on the map, where a category emblem would mislead. */
     val Attraction: ImageVector = emblem("Attraction", "M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6Z")
 
@@ -138,6 +181,13 @@ internal object CollectibleEmblems {
         CollectibleCategory.GLACIER -> Glacier
         CollectibleCategory.CANYON -> Canyon
         CollectibleCategory.CAPE -> Cape
+        CollectibleCategory.RUINS -> Ruins
+        CollectibleCategory.SACRED -> Sacred
+        CollectibleCategory.CASTLE -> Castle
+        CollectibleCategory.OLD_TOWN -> OldTown
+        CollectibleCategory.PREHISTORIC -> Prehistoric
+        CollectibleCategory.INDUSTRIAL -> Industrial
+        CollectibleCategory.LANDSCAPE -> Landscape
     }
 }
 

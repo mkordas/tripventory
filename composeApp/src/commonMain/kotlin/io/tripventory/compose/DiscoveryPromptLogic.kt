@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.DiscoveryPromptDto
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
 import kotlinx.datetime.LocalDate
@@ -28,7 +29,7 @@ object DiscoveryPromptLogic {
     sealed interface Segment {
         data class Words(val text: String) : Segment
         data class Airport(val iata: String) : Segment
-        data class Sight(val name: String, val sightId: String?) : Segment
+        data class Sight(val name: String, val sightId: String?, val unesco: Boolean = false) : Segment
     }
 
     private const val OPEN = '\u0001'
@@ -51,7 +52,7 @@ object DiscoveryPromptLogic {
             val close = marked.indexOf(CLOSE, open)
             if (close < 0) { result += Segment.Words(marked.substring(open + 1)); break }
             val value = marked.substring(open + 2, close)
-            result += if (marked[open + 1] == ArgRole.AIRPORT.code) Segment.Airport(value) else Segment.Sight(value, prompt.sightId)
+            result += if (marked[open + 1] == ArgRole.AIRPORT.code) Segment.Airport(value) else Segment.Sight(value, prompt.sightId, prompt.unesco)
             cursor = close + 1
         }
         return result
@@ -69,7 +70,7 @@ object DiscoveryPromptLogic {
             DiscoveryPromptKind.DATE_ONLY_LAYOVER -> strings.text(UiTextDiscovery.DATE_ONLY_LAYOVER, airport(0), arg(1))
             DiscoveryPromptKind.OPEN_JAW_GAP -> strings.text(UiTextDiscovery.OPEN_JAW_GAP, airport(0), airport(1), arg(2))
             DiscoveryPromptKind.NEARBY_WONDER -> strings.text(
-                UiTextDiscovery.NEARBY_WONDER, mark(ArgRole.SIGHT, arg(0)), airport(1), arg(2), duration(arg(3).toIntOrNull() ?: 0)
+                if (prompt.unesco) UiTextDiscovery.NEARBY_WONDER_UNESCO else UiTextDiscovery.NEARBY_WONDER, mark(ArgRole.SIGHT, arg(0)), airport(1), arg(2), duration(arg(3).toIntOrNull() ?: 0)
             )
             null -> ""
         }
@@ -77,6 +78,16 @@ object DiscoveryPromptLogic {
 
     /** An open-jaw gap (landed at one airport, left from another) is settled by adding what happened in between. */
     fun canFillGap(prompt: DiscoveryPromptDto): Boolean = kindOf(prompt) == DiscoveryPromptKind.OPEN_JAW_GAP
+
+    /** The pin of a sight: its category, or the UNESCO mark for a World Heritage Site without a finer category. */
+    fun pinOf(prompt: DiscoveryPromptDto): CollectibleCategory {
+        val category = CollectibleCategory.fromPlaceCode(prompt.sightCategory)
+        return when {
+            category != null && category != CollectibleCategory.LANDMARK -> category
+            prompt.unesco -> CollectibleCategory.UNESCO
+            else -> CollectibleCategory.LANDMARK
+        }
+    }
 
     /** Only a sight prompt (which carries the sight's id) can register a visit. */
     fun canRegisterVisit(prompt: DiscoveryPromptDto): Boolean =

@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 class DiscoveryPromptLogicTest {
     private val en = UiStrings(UiLanguages.fromTag("en"))
-    private fun prompt(kind: String, vararg args: String) = DiscoveryPromptDto("$kind|a|b", kind, "a", "b", null, null, args.toList())
+    private fun prompt(kind: String, vararg args: String) = DiscoveryPromptDto("$kind|a|b", kind, "a", "b", null, null, false, args.toList())
 
     @Test
     fun `durations are language neutral`() {
@@ -46,7 +46,7 @@ class DiscoveryPromptLogicTest {
             UiTextDiscovery.LOAD_FAILED, UiTextDiscovery.ASK_MORE, UiTextDiscovery.NOTHING_MORE,
             UiTextDiscovery.ACTION_VISITED, UiTextDiscovery.ALL_DONE, UiTextDiscovery.PROGRESS, UiTextDiscovery.VISIT_TITLE, UiTextDiscovery.VISIT_HINT_SAME_DAY, UiTextDiscovery.VISIT_HINT_NEXT_DAY,
             UiTextDiscovery.VISIT_HINT_LATER, UiTextDiscovery.ACTION_ADD_FLIGHT, UiTextDiscovery.ACTION_ADD_TRIP, UiTextDiscovery.ACTION_ACCEPT,
-            UiTextDiscovery.CARD_CLOSE, UiTextDiscovery.CARD_OPEN_FULL, UiTextDiscovery.VISIT_HINT_DATE, UiTextDiscovery.VISIT_DATE, UiTextDiscovery.VISIT_SAVE, UiTextDiscovery.VISIT_SAVED,
+            UiTextDiscovery.CARD_CLOSE, UiTextDiscovery.CARD_OPEN_FULL, UiTextDiscovery.NEARBY_WONDER_UNESCO, UiTextDiscovery.TYPE_UNESCO, UiTextDiscovery.VISIT_HINT_DATE, UiTextDiscovery.VISIT_DATE, UiTextDiscovery.VISIT_SAVE, UiTextDiscovery.VISIT_SAVED,
             UiTextDiscovery.VISIT_DATE_INVALID
         )
         UiLanguages.supported.forEach { language ->
@@ -59,7 +59,7 @@ class DiscoveryPromptLogicTest {
         sightId: String? = "sight-1", date: String? = "2025-04-12", time: String? = "11:33", drive: Int? = 33,
         arrivalDate: String? = "2025-04-12", arrivalTime: String? = "10:00", category: String? = "PARK"
     ) = DiscoveryPromptDto(
-        "NEARBY_WONDER|sight-1", "NEARBY_WONDER", "a", "b", sightId, category, listOf("Sintra", "LIS", "28", "4320"), date, time,
+        "NEARBY_WONDER|sight-1", "NEARBY_WONDER", "a", "b", sightId, category, false, listOf("Sintra", "LIS", "28", "4320"), date, time,
         arrivalDate, arrivalTime, drive
     )
 
@@ -114,5 +114,25 @@ class DiscoveryPromptLogicTest {
         assertEquals(listOf("Hello ", "big  ", "world."), words("Hello big  world."))
         assertEquals(listOf(". "), words(". "))
         assertEquals(emptyList(), words(""))
+    }
+
+    @Test
+    fun `a UNESCO sight is always called one and keeps a pin of its own`() {
+        val unesco = wonder().copy(unesco = true, sightCategory = "RUINS")
+        assertTrue(DiscoveryPromptLogic.message(en, unesco).contains("UNESCO World Heritage Site Sintra"))
+        assertFalse(DiscoveryPromptLogic.message(en, wonder()).contains("UNESCO"))
+        assertEquals(io.tripventory.compose.icons.CollectibleCategory.RUINS, DiscoveryPromptLogic.pinOf(unesco))
+        // A World Heritage Site without a finer category shows the UNESCO mark, never the generic pin.
+        assertEquals(io.tripventory.compose.icons.CollectibleCategory.UNESCO, DiscoveryPromptLogic.pinOf(wonder().copy(unesco = true, sightCategory = "LANDMARK")))
+        assertEquals(io.tripventory.compose.icons.CollectibleCategory.LANDMARK, DiscoveryPromptLogic.pinOf(wonder().copy(sightCategory = "LANDMARK")))
+        assertTrue(DiscoveryPromptLogic.segments(en, unesco).filterIsInstance<DiscoveryPromptLogic.Segment.Sight>().single().unesco)
+    }
+
+    @Test
+    fun `punctuation after a chip stays with the chip`() {
+        val units = glueTrailingPunctuation(DiscoveryPromptLogic.segments(en, prompt("OPEN_JAW_GAP", "WAW", "CPH", "672")))
+        val chips = units.filterIsInstance<SentenceUnit.Chip>()
+        assertEquals(listOf("", ","), chips.map { it.trailing })
+        assertFalse(units.filterIsInstance<SentenceUnit.Word>().any { it.text.trim() == "," })
     }
 }

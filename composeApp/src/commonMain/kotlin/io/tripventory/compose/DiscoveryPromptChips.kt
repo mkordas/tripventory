@@ -71,17 +71,51 @@ internal fun PromptSentence(
     onSight: (DiscoveryPromptLogic.Segment.Sight) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Punctuation straight after a chip ("FRA," / "FRA.") stays glued to it, so a wrapped line never starts with a lone comma.
+    val units = glueTrailingPunctuation(segments)
     FlowRow(modifier, verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-        segments.forEach { segment ->
-            when (segment) {
-                is DiscoveryPromptLogic.Segment.Words -> words(segment.text).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                is DiscoveryPromptLogic.Segment.Airport ->
-                    PlaceChip(TripventoryIcons.Flight, segment.iata, "discovery-chip-airport-${segment.iata}", airportTier(segment.iata)?.accent()) { onAirport(segment.iata) }
-                is DiscoveryPromptLogic.Segment.Sight ->
-                    PlaceChip(CollectibleEmblems.of(sightCategory), segment.name, "discovery-chip-sight") { onSight(segment) }
+        units.forEach { unit ->
+            when (unit) {
+                is SentenceUnit.Word -> Text(unit.text, style = MaterialTheme.typography.bodyMedium)
+                is SentenceUnit.Chip -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    when (val segment = unit.segment) {
+                        is DiscoveryPromptLogic.Segment.Airport ->
+                            PlaceChip(TripventoryIcons.Flight, segment.iata, "discovery-chip-airport-${segment.iata}", airportTier(segment.iata)?.accent()) { onAirport(segment.iata) }
+                        is DiscoveryPromptLogic.Segment.Sight ->
+                            PlaceChip(CollectibleEmblems.of(sightCategory), segment.name, "discovery-chip-sight") { onSight(segment) }
+                        is DiscoveryPromptLogic.Segment.Words -> Unit
+                    }
+                    if (unit.trailing.isNotEmpty()) Text(unit.trailing, style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }
+}
+
+internal sealed interface SentenceUnit {
+    data class Word(val text: String) : SentenceUnit
+    data class Chip(val segment: DiscoveryPromptLogic.Segment, val trailing: String) : SentenceUnit
+}
+
+/** Words become one unit each; a chip takes the non-space text that follows it (a comma, a full stop) as its own trailing text. */
+internal fun glueTrailingPunctuation(segments: List<DiscoveryPromptLogic.Segment>): List<SentenceUnit> {
+    val units = mutableListOf<SentenceUnit>()
+    segments.forEachIndexed { index, segment ->
+        when (segment) {
+            is DiscoveryPromptLogic.Segment.Words -> {
+                var text = segment.text
+                val previous = units.lastOrNull()
+                if (index > 0 && previous is SentenceUnit.Chip && text.isNotEmpty() && !text[0].isWhitespace()) {
+                    val glued = text.takeWhile { !it.isWhitespace() }
+                    units[units.lastIndex] = previous.copy(trailing = glued)
+                    text = text.removePrefix(glued)
+                }
+                words(text).forEach { units += SentenceUnit.Word(it) }
+            }
+            else -> units += SentenceUnit.Chip(segment, "")
+        }
+    }
+    return units
 }
 
 /** "Hello big world." -> "Hello ", "big ", "world.": each word keeps its trailing space, so chips next to punctuation stay tight. */
@@ -195,6 +229,7 @@ internal fun SightChipDialog(
     sightId: String,
     name: String,
     category: CollectibleCategory,
+    unesco: Boolean,
     api: TravelDataApi?,
     strings: UiStrings,
     onOpenFull: ((String) -> Unit)?,
@@ -209,7 +244,7 @@ internal fun SightChipDialog(
             .onFailure { failed = true }
     }
     val card = detail
-    val pin = CollectibleCategory.fromPlaceCode(card?.categoryCode) ?: category
+    val pin = category
     val tier = card?.rarityTier?.let { value -> RarityTier.entries.firstOrNull { it.name == value } }
     val tint = tier?.accent() ?: MaterialTheme.colorScheme.primary
     val country = card?.let { entity ->
@@ -218,7 +253,11 @@ internal fun SightChipDialog(
     ChipCardShell(tint, CollectibleEmblems.of(pin), card?.name ?: name, "discovery-sight-card", strings.text(UiTextDiscovery.CARD_CLOSE), onDismiss) {
         when {
             card != null -> {
-                Text(strings.text(UiTextEntity.TYPE_ATTRACTION), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (unesco) {
+                    IconLine(CollectibleEmblems.of(CollectibleCategory.UNESCO), tint, strings.text(UiTextDiscovery.TYPE_UNESCO), Modifier.testTag("discovery-sight-unesco"))
+                } else {
+                    Text(strings.text(UiTextEntity.TYPE_ATTRACTION), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 country?.let { IconLine(Icons.Default.Place, tint, it, Modifier.testTag("discovery-sight-country")) }
                 if (tier != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

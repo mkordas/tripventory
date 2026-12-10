@@ -63,6 +63,8 @@ data class DiscoveryPrompt(
     val sightId: String? = null,
     /** The sight's `place_detail.category_code`, when known. */
     val sightCategory: String? = null,
+    /** Whether the sight is a UNESCO World Heritage Site; the question and the card always say so. */
+    val unesco: Boolean = false,
     val args: List<String> = emptyList(),
     /** Wonder prompts: the earliest realistic local date (`yyyy-MM-dd`) and time (`HH:mm`) of reaching the sight. The time is `null` without a landing clock time. */
     val suggestedDate: String? = null,
@@ -295,6 +297,7 @@ object DiscoveryPromptDetector {
                         nextFlightId = departing.flightId,
                         sightId = sight.id,
                         sightCategory = sight.categoryCode,
+                        unesco = sight.unesco,
                         args = listOf(sight.name, iata, km.roundToInt().toString(), stayMinutes.toString()),
                         suggestedDate = reachable.first,
                         suggestedTime = reachable.second,

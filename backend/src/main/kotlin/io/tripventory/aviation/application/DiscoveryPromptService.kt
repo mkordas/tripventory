@@ -1,6 +1,7 @@
 package io.tripventory.aviation.application
 
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.domain.UnescoPinCategory
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityInputs
@@ -129,7 +130,7 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                           ge.canonical_name
                       ) AS name,
                       ST_Y(near.point) AS latitude, ST_X(near.point) AS longitude,
-                      pd.unesco_ref, pd.category_code, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km,
+                      pd.unesco_ref, pd.category_code, ge.canonical_name AS canonical_name, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km,
                       pd.elevation_meters, pd.is_roadless_island,
                       EXISTS (
                           SELECT 1 FROM visit_episode v
@@ -168,7 +169,7 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                     tier = rarity.tier,
                     unesco = rs.getString("unesco_ref") != null,
                     alreadyVisited = rs.getBoolean("visited"),
-                    categoryCode = rs.getString("category_code")
+                    categoryCode = pinCategory(rs.getString("category_code"), rs.getString("unesco_ref") != null, rs.getString("canonical_name"))
                 )
             },
             at.longitude, at.latitude,
@@ -176,4 +177,10 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
             userId, boxDegrees, radiusMeters
         )
     }
+
+    /** UNESCO sites are all stored as `LANDMARK`; their English name picks a finer pin (ruins, church, castle, ...). Display only. */
+    private fun pinCategory(category: String?, unesco: Boolean, canonicalName: String?): String? =
+        if (unesco && (category == null || category == "LANDMARK") && canonicalName != null) {
+            UnescoPinCategory.classify(canonicalName) ?: category
+        } else category
 }

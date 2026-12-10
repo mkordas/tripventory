@@ -31,7 +31,7 @@ class DiscoveryPromptController(
         return DiscoveryPromptsResponseDto(
             prompts = view.prompts.map {
                 DiscoveryPromptDto(
-                    it.key, it.kind.name, it.flightId, it.nextFlightId, it.sightId, it.sightCategory, it.args,
+                    it.key, it.kind.name, it.flightId, it.nextFlightId, it.sightId, it.sightCategory, it.unesco, it.args,
                     it.suggestedDate, it.suggestedTime, it.arrivalDate, it.arrivalTime, it.driveMinutes
                 )
             },

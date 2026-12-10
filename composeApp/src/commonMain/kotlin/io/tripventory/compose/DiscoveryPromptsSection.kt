@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,11 +32,11 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -265,7 +267,7 @@ fun DiscoveryPromptsSection(
     sightCard?.let { sight ->
         val sightId = sight.sightId
         if (sightId != null) {
-            SightChipDialog(sightId, sight.name, sightCardCategory, travelApi, strings, navigation?.openEntity) { sightCard = null }
+            SightChipDialog(sightId, sight.name, sightCardCategory, sight.unesco, travelApi, strings, navigation?.openEntity) { sightCard = null }
         }
     }
 
@@ -298,6 +300,32 @@ private fun IconBadge(icon: ImageVector, container: Color, content: Color) {
     ) { Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(22.dp)) }
 }
 
+private val CompactPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
+private val CompactHeight = 34.dp
+
+/** The buttons of a prompt card are small and quiet: one filled primary action, outlined alternatives, a plain text dismiss. */
+@Composable
+private fun CompactButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable () -> Unit) {
+    Button(onClick = onClick, enabled = enabled, contentPadding = CompactPadding, modifier = modifier.height(CompactHeight)) {
+        ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
+    }
+}
+
+@Composable
+private fun CompactOutlinedButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable () -> Unit) {
+    OutlinedButton(onClick = onClick, enabled = enabled, contentPadding = CompactPadding, modifier = modifier.height(CompactHeight)) {
+        ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
+    }
+}
+
+@Composable
+private fun CompactTextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable () -> Unit) {
+    TextButton(onClick = onClick, enabled = enabled, contentPadding = CompactPadding, modifier = modifier.height(CompactHeight)) {
+        ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
+    }
+}
+
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PromptCard(
@@ -324,7 +352,7 @@ private fun PromptCard(
     val kind = DiscoveryPromptLogic.kindOf(prompt)
     val (icon, container, content) = when (kind) {
         DiscoveryPromptKind.NEARBY_WONDER -> Triple(
-            CollectibleEmblems.of(CollectibleCategory.fromPlaceCode(prompt.sightCategory) ?: CollectibleCategory.LANDMARK),
+            CollectibleEmblems.of(DiscoveryPromptLogic.pinOf(prompt)),
             MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer
         )
         DiscoveryPromptKind.OPEN_JAW_GAP -> Triple(TripventoryIcons.Route, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
@@ -346,7 +374,7 @@ private fun PromptCard(
             Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 IconBadge(icon, container, content)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val pin = CollectibleCategory.fromPlaceCode(prompt.sightCategory) ?: CollectibleCategory.LANDMARK
+                    val pin = DiscoveryPromptLogic.pinOf(prompt)
                     PromptSentence(
                         segments = DiscoveryPromptLogic.segments(strings, prompt),
                         sightCategory = pin,
@@ -357,40 +385,40 @@ private fun PromptCard(
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (DiscoveryPromptLogic.canAnswerStay(prompt)) {
-                            Button(
+                            CompactButton(
                                 enabled = !busy,
                                 onClick = { onAnswerStay("COUNT") },
                                 modifier = Modifier.testTag("discovery-answer-count")
                             ) { Text(strings.text(UiTextDiscovery.ACTION_STAY)) }
-                            FilledTonalButton(
+                            CompactOutlinedButton(
                                 enabled = !busy,
                                 onClick = { onAnswerStay("TRANSIT") },
                                 modifier = Modifier.testTag("discovery-answer-transit")
                             ) { Text(strings.text(UiTextDiscovery.ACTION_TRANSIT)) }
                         } else {
                             if (DiscoveryPromptLogic.canFillGap(prompt) && navigation != null) {
-                                Button(onClick = navigation.addFlight, modifier = Modifier.testTag("discovery-add-flight")) {
+                                CompactButton(onClick = navigation.addFlight, modifier = Modifier.testTag("discovery-add-flight")) {
                                     Text(strings.text(UiTextDiscovery.ACTION_ADD_FLIGHT))
                                 }
-                                FilledTonalButton(onClick = navigation.addPastTrip, modifier = Modifier.testTag("discovery-add-trip")) {
+                                CompactOutlinedButton(onClick = navigation.addPastTrip, modifier = Modifier.testTag("discovery-add-trip")) {
                                     Text(strings.text(UiTextDiscovery.ACTION_ADD_TRIP))
                                 }
                             }
                             if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
-                                Button(
+                                CompactButton(
                                     enabled = !busy,
                                     onClick = onVisited,
                                     modifier = Modifier.testTag("discovery-visited")
                                 ) { Text(strings.text(UiTextDiscovery.ACTION_VISITED)) }
                             }
                             if (onOpenFlight != null) {
-                                OutlinedButton(
+                                CompactOutlinedButton(
                                     onClick = { onOpenFlight(prompt.flightId) },
                                     modifier = Modifier.testTag("discovery-open-flight")
                                 ) { Text(strings.text(UiTextDiscovery.ACTION_OPEN)) }
                             }
                         }
-                        TextButton(
+                        CompactTextButton(
                             enabled = !busy,
                             onClick = onDismiss,
                             modifier = Modifier.testTag("discovery-dismiss")
