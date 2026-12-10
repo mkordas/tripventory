@@ -9,7 +9,8 @@ plugins {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
-if (!webOnly) {
+val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
+if (!webOnly && !iosSimOnly) {
     apply(plugin = libs.plugins.android.kotlin.multiplatform.library.get().pluginId)
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
@@ -17,7 +18,7 @@ if (!webOnly) {
 kotlin {
     jvmToolchain(21)
 
-    if (!webOnly) {
+    if (!webOnly && !iosSimOnly) {
         // JVM target enables fast client/UI state tests without a device or browser.
         jvm()
 
@@ -37,21 +38,28 @@ kotlin {
                 isStatic = true
             }
         }
+    } else if (iosSimOnly) {
+        iosSimulatorArm64().binaries.framework {
+            baseName = "ComposeApp"
+            isStatic = true
+        }
     }
 
-    wasmJs {
-        browser {
-            if (webOnly) {
-                commonWebpackConfig {
-                    sourceMaps = false
-                    devtool = null
-                }
-                testTask {
-                    enabled = false
+    if (!iosSimOnly) {
+        wasmJs {
+            browser {
+                if (webOnly) {
+                    commonWebpackConfig {
+                        sourceMaps = false
+                        devtool = null
+                    }
+                    testTask {
+                        enabled = false
+                    }
                 }
             }
+            binaries.executable()
         }
-        binaries.executable()
     }
 
     sourceSets {
@@ -71,7 +79,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.multiplatform.settings.no.arg)
         }
-        if (!webOnly) {
+        if (!webOnly && !iosSimOnly) {
             named("androidMain").dependencies {
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core)
@@ -80,12 +88,14 @@ kotlin {
                 implementation(libs.googleid)
             }
         }
-        wasmJsMain.dependencies {
+        if (!iosSimOnly) {
+            wasmJsMain.dependencies {
+            }
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        if (!webOnly) {
+        if (!webOnly && !iosSimOnly) {
             named("jvmTest").dependencies {
                 implementation(libs.kotlin.test.junit5)
                 implementation(libs.kotlinx.coroutines.test)
