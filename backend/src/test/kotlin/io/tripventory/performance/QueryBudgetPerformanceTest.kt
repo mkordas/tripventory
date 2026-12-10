@@ -1,6 +1,9 @@
 package io.tripventory.performance
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.collections.application.CollectionService
+import io.tripventory.dashboard.application.OverviewStatsService
+import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.timeline.application.LogbookService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -30,6 +33,9 @@ import java.util.UUID
 class QueryBudgetPerformanceTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var logbook: LogbookService
+    @Autowired private lateinit var overview: OverviewStatsService
+    @Autowired private lateinit var footprint: UserFootprintService
+    @Autowired private lateinit var collections: CollectionService
 
     private val userId = UUID.fromString("77777777-7777-4777-8777-777777777777")
 
@@ -92,6 +98,38 @@ class QueryBudgetPerformanceTest {
     }
 
     @Test
+    fun `overview stats all time and year views stay under 50 ms p95`() {
+        overview.stats(userId, "UTC", null, "en")
+        val allTime = (1..40).map { timeMillis { overview.stats(userId, "UTC", null, "en") } }
+        val year = (1..40).map { timeMillis { overview.stats(userId, "UTC", 2003, "en") } }
+        val era = (1..40).map { timeMillis { overview.stats(userId, "UTC", null, "en", 2005) } }
+        assertTrue(p95(allTime) < 50.0, "overview all-time p95=${p95(allTime)} ms")
+        assertTrue(p95(year) < 50.0, "overview year p95=${p95(year)} ms")
+        assertTrue(p95(era) < 50.0, "overview era p95=${p95(era)} ms")
+    }
+
+    @Test
+    fun `footprint projection stays under 50 ms p95`() {
+        val result = footprint.footprint(userId)
+        assertTrue(result.territorialUnits.isNotEmpty() || result.countedCountries.isEmpty())
+        val samples = (1..40).map { timeMillis { footprint.footprint(userId) } }
+        val sources = (1..40).map { timeMillis { footprint.nonFlightSources(userId) } }
+        assertTrue(p95(samples) < 50.0, "footprint p95=${p95(samples)} ms")
+        assertTrue(p95(sources) < 50.0, "footprint sources p95=${p95(sources)} ms")
+    }
+
+    @Test
+    fun `sets list and members stay under 50 ms p95`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' LIMIT 1", UUID::class.java)!!
+        val created = collections.create(userId, "perf set", null)
+        collections.addMember(userId, created.id, city)
+        val list = (1..40).map { timeMillis { collections.list(userId) } }
+        val members = (1..40).map { timeMillis { collections.members(userId, created.id, "en") } }
+        assertTrue(p95(list) < 50.0, "sets list p95=${p95(list)} ms")
+        assertTrue(p95(members) < 50.0, "sets members p95=${p95(members)} ms")
+    }
+
+    @Test
     fun `per user lookups use the V273 covering indexes`() {
         // One connection for SET + EXPLAIN so the planner setting applies to the plans we read.
         val (visitPlan, flightPlan) = jdbc.execute { c: java.sql.Connection ->
@@ -113,6 +151,8 @@ class QueryBudgetPerformanceTest {
 
     @AfterAll
     fun cleanup() {
+        jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE owner_user_id = ?)", userId)
+        jdbc.update("DELETE FROM collection WHERE owner_user_id = ?", userId)
         jdbc.update("DELETE FROM geo_entity_name WHERE name LIKE 'perfalias%'")
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
