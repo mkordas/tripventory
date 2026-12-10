@@ -12,12 +12,12 @@ The audit compared all **8,911 locale/property cells** (1,273 UNESCO properties 
 | Locale | Keys | Same as English | Same-as-English descriptive-title candidates | Possible English-fragment candidates |
 |---|---:|---:|---:|---:|
 | en | 1,273 | 1,273 | — | — |
-| pl | 1,273 | 637 | 289 | 0 |
-| de | 1,273 | 308 | 122 | 0 |
+| pl | 1,273 | 553 | 205 | 0 |
+| de | 1,273 | 283 | 97 | 0 |
 | es | 1,273 | 59 | 0 | 0 |
 | fr | 1,273 | 61 | 1 | 0 |
 | it | 1,273 | 52 | 0 | 0 |
-| pt | 1,273 | 508 | 212 | 0 |
+| pt | 1,273 | 433 | 137 | 0 |
 
 **Interpretation:** same-as-English is a review signal, not proof of an error. Many UNESCO entries are proper names, indigenous names, or internationally established names that should remain unchanged. The descriptive-title candidates isolate entries where an English generic phrase (for example *Cathedral*, *National Park*, *Archaeological Site*, *Historic Centre*) remains untranslated. English-fragment candidates are labels that differ from English but retain common English connectors; this heuristic can produce false positives and requires context review.
 
@@ -27,12 +27,12 @@ The PR's Polish, German, Spanish and Portuguese locale files were corrected, and
 
 | Locale | Current curated overrides |
 |---|---:|
-| Polish | 90 |
-| German | 47 |
+| Polish | 174 |
+| German | 72 |
 | Spanish | 8 |
 | French | 2 |
 | Italian | 1 |
-| Portuguese | 76 |
+| Portuguese | 151 |
 
 Examples include Polish *Historyczne centrum Krakowa*, *Puszcza Białowieska* and *Dzieła Antoniego Gaudíego*; German *Kölner Dom*, *Białowieża-Urwald* and *Wallfahrtskirche von Wies*; Portuguese *Catedral de Colônia*, *Mosteiro de Rila* and *Cidade Sagrada de Kandy*; Spanish *La Gran Barrera de Coral* and the completed Forts and Castles title.
 
