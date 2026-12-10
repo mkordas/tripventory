@@ -9,9 +9,9 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      GRADLE_USER_HOME: /home/vscode/.gradle
+      GRADLE_USER_HOME: /home/dev/.gradle
     volumes:
-      - gradle-cache:/home/vscode/.gradle
+      - gradle-cache:/home/dev/.gradle
 
 volumes:
   gradle-cache:
