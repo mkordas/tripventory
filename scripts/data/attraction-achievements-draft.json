@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "status": "EDITORIAL_DRAFT",
+  "achievements": [
+    {
+      "parentSlug": "matterhorn",
+      "achievementSlug": "summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the actual summit on foot or by climbing; viewing it does not qualify."
+      }
+    },
+    {
+      "parentSlug": "death-valley",
+      "achievementSlug": "badwater-basin",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Personally stand on the accessible Badwater Basin salt flat."
+      }
+    },
+    {
+      "parentSlug": "everest",
+      "achievementSlug": "south-base-camp",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the Nepal base camp on the ground."
+      }
+    },
+    {
+      "parentSlug": "everest",
+      "achievementSlug": "north-base-camp",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the designated Tibet base camp on the ground."
+      }
+    },
+    {
+      "parentSlug": "everest",
+      "achievementSlug": "summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the actual summit."
+      }
+    },
+    {
+      "parentSlug": "rysy",
+      "achievementSlug": "polish-summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the Polish border summit (2499 m)."
+      }
+    },
+    {
+      "parentSlug": "rysy",
+      "achievementSlug": "main-summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the highest Slovak summit (2503 m)."
+      }
+    },
+    {
+      "parentSlug": "grand-canyon",
+      "achievementSlug": "canyon-floor",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the Colorado River at the bottom of the canyon on the ground."
+      }
+    },
+    {
+      "parentSlug": "sossusvlei",
+      "achievementSlug": "deadvlei",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Enter Deadvlei on foot."
+      }
+    },
+    {
+      "parentSlug": "sossusvlei",
+      "achievementSlug": "big-daddy-summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the crest of Big Daddy dune."
+      }
+    },
+    {
+      "parentSlug": "petra",
+      "achievementSlug": "monastery",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach Ad Deir in person."
+      }
+    },
+    {
+      "parentSlug": "yellowstone",
+      "achievementSlug": "old-faithful",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "See Old Faithful in person."
+      }
+    },
+    {
+      "parentSlug": "yellowstone",
+      "achievementSlug": "grand-prismatic",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "See Grand Prismatic Spring in person."
+      }
+    },
+    {
+      "parentSlug": "antarctic-polar-desert",
+      "achievementSlug": "south-pole",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the geographic South Pole on the ground."
+      }
+    },
+    {
+      "parentSlug": "teide",
+      "achievementSlug": "summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the actual summit, not merely the cable car station."
+      }
+    },
+    {
+      "parentSlug": "vatnajokull",
+      "achievementSlug": "glacier-walk",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Walk on the glacier with authorized access."
+      }
+    },
+    {
+      "parentSlug": "vatnajokull",
+      "achievementSlug": "hvannadalshnukur",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the summit of Hvannadalshnúkur."
+      }
+    },
+    {
+      "parentSlug": "great-wall",
+      "achievementSlug": "mutianyu",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Visit the Mutianyu section on foot."
+      }
+    },
+    {
+      "parentSlug": "great-wall",
+      "achievementSlug": "jinshanling",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Visit the Jinshanling section on foot."
+      }
+    },
+    {
+      "parentSlug": "great-wall",
+      "achievementSlug": "badaling",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Visit the Badaling section on foot."
+      }
+    },
+    {
+      "parentSlug": "kilimanjaro",
+      "achievementSlug": "uhuru-peak",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach Uhuru Peak, the highest summit."
+      }
+    },
+    {
+      "parentSlug": "fuji",
+      "achievementSlug": "kengamine",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach Kengamine, the highest point of Mount Fuji."
+      }
+    },
+    {
+      "parentSlug": "denali",
+      "achievementSlug": "summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the highest summit."
+      }
+    },
+    {
+      "parentSlug": "aconcagua",
+      "achievementSlug": "summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the highest summit."
+      }
+    },
+    {
+      "parentSlug": "elbrus",
+      "achievementSlug": "west-summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the higher western summit."
+      }
+    },
+    {
+      "parentSlug": "mount-olympus",
+      "achievementSlug": "mytikas",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach Mytikas, the highest summit."
+      }
+    },
+    {
+      "parentSlug": "table-mountain",
+      "achievementSlug": "maclear-beacon",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach Maclear's Beacon on foot."
+      }
+    },
+    {
+      "parentSlug": "burj-khalifa",
+      "achievementSlug": "level-148",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Visit the public observation deck on level 148."
+      }
+    },
+    {
+      "parentSlug": "burj-khalifa",
+      "achievementSlug": "the-lounge",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Visit The Lounge on levels 152–154."
+      }
+    },
+    {
+      "parentSlug": "uluru",
+      "achievementSlug": "base-walk",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Complete the authorized base walking circuit; no climbing."
+      }
+    },
+    {
+      "parentSlug": "tongariro",
+      "achievementSlug": "alpine-crossing",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Complete the authorized Tongariro Alpine Crossing."
+      }
+    },
+    {
+      "parentSlug": "yosemite",
+      "achievementSlug": "half-dome-summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach Half Dome summit with required permits."
+      }
+    },
+    {
+      "parentSlug": "mauna-kea",
+      "achievementSlug": "summit",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Reach the summit area only where public access is authorized."
+      }
+    },
+    {
+      "parentSlug": "antarctic-polar-desert",
+      "achievementSlug": "antarctic-circle",
+      "confirmation": "MANUAL",
+      "criterion": {
+        "en": "Cross the Antarctic Circle while physically visiting Antarctica or its surrounding waters; flight overflight alone does not count."
+      }
+    }
+  ]
+}
