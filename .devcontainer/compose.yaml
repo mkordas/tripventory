@@ -1,0 +1,17 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: .devcontainer/Dockerfile
+    command: sleep infinity
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GRADLE_USER_HOME: /home/dev/.gradle
+    volumes:
+      - gradle-cache:/home/dev/.gradle
+
+volumes:
+  gradle-cache:
