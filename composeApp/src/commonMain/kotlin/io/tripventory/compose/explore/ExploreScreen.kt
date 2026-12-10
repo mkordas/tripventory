@@ -38,6 +38,7 @@ import io.tripventory.compose.UiTextAviation
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.VisitHistoryCard
 import io.tripventory.compose.WorldCountriesCard
+import io.tripventory.compose.searchPlaceDtos
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.loadVisitedAirportIds
@@ -87,6 +88,7 @@ internal fun ExploreScreen(
     onSectionChanged: ((String?) -> Unit)? = null,
     /** Opens the Collectible Entity Card (`#/explore/<id>`) for a search result; null keeps the older per-category jumps. */
     onOpenEntity: ((String) -> Unit)? = null,
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -141,6 +143,7 @@ internal fun ExploreScreen(
                             ExploreSection.DISCOVER -> ExploreHubContent(
                                 api = api,
                                 airportCatalogue = airportCatalogue,
+                                placeCatalogue = placeCatalogue,
                                 readCache = readCache,
                                 offlineOutbox = offlineOutbox,
                                 accountNamespace = accountNamespace,
@@ -159,6 +162,7 @@ internal fun ExploreScreen(
                                 offlineOutbox = offlineOutbox,
                                 accountNamespace = accountNamespace,
                                 active = tab == selectedSection,
+                                placeCatalogue = placeCatalogue,
                                 refreshOfflineQueue = refreshOfflineQueue
                             )
                         }
@@ -176,6 +180,7 @@ internal fun ExploreScreen(
 private fun ExploreHubContent(
     api: TravelDataApi,
     airportCatalogue: AirportOfflineCatalogue,
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue?,
     readCache: OfflineReadCache,
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
@@ -237,7 +242,7 @@ private fun ExploreHubContent(
         }
     }
 
-    LaunchedEffect(query, selectedCategory, api) {
+    LaunchedEffect(query, selectedCategory, api, placeCatalogue) {
         val trimmed = query.trim()
         if (trimmed.length < OmniSearchEngine.MIN_QUERY_LENGTH) {
             remotePlaces = emptyList()
@@ -255,7 +260,9 @@ private fun ExploreHubContent(
         delay(250)
         cancellableRunCatching { api.searchPlaces(trimmed, remoteType) }
             .onSuccess { remotePlaces = it }
-            .onFailure { remotePlaces = emptyList() }
+            .onFailure {
+                remotePlaces = placeCatalogue?.searchPlaceDtos(trimmed, remoteType, limit = 25).orEmpty()
+            }
         searchingRemote = false
     }
 
@@ -478,7 +485,7 @@ private fun ExploreHubContent(
         }
 
         ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
-        CollectionsCard(api = api, accountNamespace = accountNamespace, active = active)
+        CollectionsCard(api = api, accountNamespace = accountNamespace, active = active, placeCatalogue = placeCatalogue)
 
         ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
         WorldCountriesCard(

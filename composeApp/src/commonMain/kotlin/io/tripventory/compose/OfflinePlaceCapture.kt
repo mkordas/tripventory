@@ -1,0 +1,50 @@
+package io.tripventory.compose
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.russhwolf.settings.Settings
+import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.offline.SettingsCacheStorage
+import io.tripventory.shared.offline.places.PlaceCatalogSync
+import io.tripventory.shared.offline.places.PlaceLocalStore
+import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
+
+// Kept out of App.kt, which has a size guardrail (docs/architecture/STATIC_DATA_STORAGE.md).
+
+private const val PLACE_REFRESH_DELAY_MS = 10_000L
+private const val PLACE_REFRESH_TIMEOUT_MS = 90_000L
+
+/** Public World Sets and core cities reference copy, shared across accounts. Lazy until the first offline search. */
+@Composable
+internal fun rememberPlaceCatalogue(api: TravelDataApi, preferences: Settings): PlaceOfflineCatalogue = remember(api) {
+    val store = PlaceLocalStore(SettingsCacheStorage(preferences))
+    PlaceOfflineCatalogue(store, PlaceCatalogSync({ known -> api.placeSnapshot(known) }, store))
+}
+
+/**
+ * Background ETag refresh: starts after initial screen loads, bounded in time, fails silently keeping any verified copy.
+ * An unchanged snapshot returns HTTP 304 and costs almost nothing.
+ */
+internal suspend fun PlaceOfflineCatalogue.refreshInBackground() {
+    delay(PLACE_REFRESH_DELAY_MS)
+    runCatching { withTimeout(PLACE_REFRESH_TIMEOUT_MS) { refresh() } }
+}
+
+/** Offline place search for Check-Ins, Collections, and Explore Omni-Search. */
+internal suspend fun PlaceOfflineCatalogue.searchPlaceDtos(
+    query: String,
+    entityType: String? = null,
+    limit: Int = 20
+): List<PlaceDto> = runCatching { search(query, entityType, limit) }
+    .getOrDefault(emptyList())
+    .map { it.toPlaceDto() }
+
+/** Offline city search/pick for Trip stops only; never a city stat (OD-11). */
+internal suspend fun PlaceOfflineCatalogue.searchCityDtos(
+    query: String,
+    limit: Int = 12
+): List<PlaceDto> = runCatching { searchCities(query, limit) }
+    .getOrDefault(emptyList())
+    .map { it.toPlaceDto() }
