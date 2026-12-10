@@ -46,7 +46,7 @@ class JdbcFlightAchievementFactsIntegrationTest {
         ).activity!!.id
 
     private fun airportId(iata: String) =
-        jdbc.queryForObject("SELECT geo_entity_id FROM airport_detail WHERE iata_code = ?", UUID::class.java, iata)!!
+        jdbc.queryForObject("SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = ?", UUID::class.java, iata)!!
 
     @Test
     fun `only completed and diverted live flights count and a diversion uses the actual destination`() {
