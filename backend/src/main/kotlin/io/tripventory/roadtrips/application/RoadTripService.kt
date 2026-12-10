@@ -135,7 +135,7 @@ class RoadTripService(
         val activityId = UUID.randomUUID()
         if (schedule?.range != null) {
             timelineLock.lock(userId)
-            requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range!!)
+            requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range)
         }
         repository.insertHistoricalActivity(activityId, userId, travelMode, schedule?.range?.startEpochMillis, schedule?.range?.endEpochMillis)
         repository.insertHistoricalTrip(
@@ -171,7 +171,7 @@ class RoadTripService(
         val (activityId, captureMode) = repository.lockHistoricalTrip(tripId, userId) ?: throw NotFoundException("Road trip was not found")
         require(captureMode == "HISTORICAL_CITIES") { "Only historical city trips can be updated via this endpoint" }
 
-        if (schedule?.range != null) requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range!!)
+        if (schedule?.range != null) requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range)
         repository.updateHistoricalActivity(activityId, userId, travelMode, schedule?.range?.startEpochMillis, schedule?.range?.endEpochMillis)
         repository.updateHistoricalTrip(
             tripId, userId, resolvedTitle, isCustomTitle(title), travelMode,

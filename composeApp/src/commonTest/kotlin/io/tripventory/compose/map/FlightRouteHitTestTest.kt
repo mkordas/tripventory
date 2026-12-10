@@ -15,7 +15,7 @@ class FlightRouteHitTestTest {
         labelOf = { if (it == "KRK") "John Paul II" else null }
     ) { coords[it] }
     private val w = 1000f
-    private val h = 1000f / WorldMapProjection.ASPECT_RATIO.toFloat()
+    private val h = 1000f / WorldMapProjection.ASPECT_RATIO
 
     @Test
     fun tapOnLineFindsRouteAndFarTapDoesNot() {

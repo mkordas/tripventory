@@ -67,6 +67,7 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.RoadTripTrackPointRequestDto
 import io.tripventory.shared.api.StartRoadTripRecordingRequestDto
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.offline.MutationState
 import io.tripventory.shared.offline.OfflineOutbox
@@ -184,7 +185,7 @@ fun RoadTripPanel(
             val sender = latestApi
             pendingDeletes.toList().forEach { id ->
                 deleteJobs.remove(id)?.cancel()
-                GlobalScope.launch { runCatching { sender.delete(id) } }
+                GlobalScope.launch { bestEffort { sender.delete(id) } }
             }
         }
     }
@@ -434,7 +435,7 @@ fun RoadTripPanel(
         val to = endsOn.trim()
         val startRaw = normalizeClockTime(startTime)
         val endRaw = normalizeClockTime(endTime)
-        if (cities.isEmpty()) { draft.queuedId?.let { id -> scope.launch { runCatching { offlineOutbox.discard(id) }; refresh() } }; resetEditor(); return }
+        if (cities.isEmpty()) { draft.queuedId?.let { id -> scope.launch { bestEffort { offlineOutbox.discard(id) }; refresh() } }; resetEditor(); return }
         if (!isDraftSavable(from, to, startRaw, endRaw)) {
             serverError = null // a local refusal: no support code from an earlier request
             errorMessage = strings.text(UiText.SAVE_TRIP_FAILED)
@@ -672,7 +673,7 @@ fun RoadTripPanel(
                     cityQuery = ""
                     cityOptions = emptyList()
                     autosavePastTrip()
-                    runCatching { cityFocus.requestFocus() }
+                    bestEffort { cityFocus.requestFocus() }
                 }
                 OutlinedTextField(
                     value = cityQuery,

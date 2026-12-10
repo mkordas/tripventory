@@ -178,16 +178,16 @@ class FlightTimelineIntegrationTest {
         assertTrue(page0["hasNext"].asBoolean())
         assertEquals(
             listOf(nycBoundaryId.toString(), tieHighId.toString()),
-            (0 until page0["items"].size()).map { page0["items"][it]["id"].asText() }
+            (0 until page0["items"].size()).map { page0["items"][it]["id"].asString() }
         )
-        assertFalse((0 until page0["availableAirlines"].size()).map { page0["availableAirlines"][it].asText() }.contains("AF"))
+        assertFalse((0 until page0["availableAirlines"].size()).map { page0["availableAirlines"][it].asString() }.contains("AF"))
 
         val page1Resp = get("/api/v1/flights/timeline?page=1&size=2")
         assertEquals(200, page1Resp.statusCode())
         val page1 = mapper.readTree(page1Resp.body())
         assertFalse(page1["hasNext"].asBoolean())
-        assertEquals(listOf(tieLowId.toString()), (0 until page1["items"].size()).map { page1["items"][it]["id"].asText() })
-        assertEquals("MANUAL_USER", page1["items"][0]["provenance"]["actualDestinationSource"].asText())
+        assertEquals(listOf(tieLowId.toString()), (0 until page1["items"].size()).map { page1["items"][it]["id"].asString() })
+        assertEquals("MANUAL_USER", page1["items"][0]["provenance"]["actualDestinationSource"].asString())
 
         // 2. Timezone boundary: year=2026 in UTC excludes nycBoundaryId (2027-01-01T04:30:00Z),
         //    whereas year=2026 in America/New_York includes nycBoundaryId (2026-12-31T23:30-05:00).
@@ -202,15 +202,15 @@ class FlightTimelineIntegrationTest {
         assertEquals(2L, cdgResp["totalCount"].asLong())
         assertEquals(
             listOf(nycBoundaryId.toString(), tieLowId.toString()),
-            (0 until cdgResp["items"].size()).map { cdgResp["items"][it]["id"].asText() }
+            (0 until cdgResp["items"].size()).map { cdgResp["items"][it]["id"].asString() }
         )
 
         // 4. Airline + status filter
         val loCompleted = mapper.readTree(get("/api/v1/flights/timeline?airline=lo&status=COMPLETED").body())
         assertEquals(1L, loCompleted["totalCount"].asLong())
-        assertEquals(nycBoundaryId.toString(), loCompleted["items"][0]["id"].asText())
-        assertEquals("CSV_IMPORT", loCompleted["items"][0]["provenance"]["scheduleSource"].asText())
-        assertEquals("MANUAL_USER", loCompleted["items"][0]["provenance"]["actualDepartureSource"].asText())
+        assertEquals(nycBoundaryId.toString(), loCompleted["items"][0]["id"].asString())
+        assertEquals("CSV_IMPORT", loCompleted["items"][0]["provenance"]["scheduleSource"].asString())
+        assertEquals("MANUAL_USER", loCompleted["items"][0]["provenance"]["actualDepartureSource"].asString())
     }
 
     private fun airportId(iata: String): UUID = airportCatalog.findByIataCode(iata)!!.geoEntityId

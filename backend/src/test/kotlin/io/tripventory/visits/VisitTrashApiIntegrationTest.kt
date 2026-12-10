@@ -61,18 +61,18 @@ class VisitTrashApiIntegrationTest {
     @Test
     fun `visit can be edited with row version then soft-deleted listed in trash and restored`() {
         val visit = createVisit()
-        val id = visit["id"].asText()
-        val activityId = visit["activityId"].asText()
+        val id = visit["id"].asString()
+        val activityId = visit["activityId"].asString()
 
         val edited = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${visit["rowVersion"].asLong()},"precision":"MONTH","startsOn":"2025-05-01","endsOn":"2025-05-31","notes":"great"}""")
         assertEquals(200, edited.statusCode(), edited.body())
-        assertEquals("MONTH", mapper.readTree(edited.body())["precision"].asText())
+        assertEquals("MONTH", mapper.readTree(edited.body())["precision"].asString())
 
         val stale = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${visit["rowVersion"].asLong()},"precision":"UNKNOWN"}""")
         assertEquals(409, stale.statusCode())
         val unknown = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${mapper.readTree(edited.body())["rowVersion"].asLong()},"precision":"UNKNOWN"}""")
         assertEquals(200, unknown.statusCode(), unknown.body())
-        assertEquals("great", mapper.readTree(unknown.body())["notes"].asText())
+        assertEquals("great", mapper.readTree(unknown.body())["notes"].asString())
 
         assertEquals(204, call("DELETE", "/api/v1/visits/$id").statusCode())
         assertEquals(404, call("DELETE", "/api/v1/visits/$id").statusCode())
@@ -81,8 +81,8 @@ class VisitTrashApiIntegrationTest {
 
         val trash = mapper.readTree(call("GET", "/api/v1/activities/trash").body())
         assertEquals(1, trash.size())
-        assertEquals(activityId, trash[0]["activityId"].asText())
-        assertEquals("VISIT", trash[0]["activityType"].asText())
+        assertEquals(activityId, trash[0]["activityId"].asString())
+        assertEquals("VISIT", trash[0]["activityType"].asString())
 
         assertEquals(200, call("POST", "/api/v1/activities/$activityId/restore").statusCode())
         assertEquals(1, mapper.readTree(call("GET", "/api/v1/visits").body()).size())
@@ -93,7 +93,7 @@ class VisitTrashApiIntegrationTest {
     @Test
     fun `country side must be a real ancestor of the visited place and at most one`() {
         val visit = createVisit()
-        val id = visit["id"].asText()
+        val id = visit["id"].asString()
         val unrelated = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'TERRITORIAL_UNIT' ORDER BY canonical_name LIMIT 1", UUID::class.java)
         val isAncestor = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM geo_entity_relationship WHERE parent_geo_entity_id = ? AND child_geo_entity_id = ?)", Boolean::class.java, unrelated, cityId())
         if (isAncestor != true) {
@@ -107,8 +107,8 @@ class VisitTrashApiIntegrationTest {
     @Test
     fun `trash only holds the last 30 days and restore refuses expired items`() {
         val visit = createVisit()
-        val activityId = visit["activityId"].asText()
-        assertEquals(204, call("DELETE", "/api/v1/visits/${visit["id"].asText()}").statusCode())
+        val activityId = visit["activityId"].asString()
+        assertEquals(204, call("DELETE", "/api/v1/visits/${visit["id"].asString()}").statusCode())
         jdbc.update("UPDATE activity SET deleted_at = now() - interval '31 days' WHERE id = ?::uuid", activityId)
         assertEquals(0, mapper.readTree(call("GET", "/api/v1/activities/trash").body()).size())
         assertEquals(404, call("POST", "/api/v1/activities/$activityId/restore").statusCode())

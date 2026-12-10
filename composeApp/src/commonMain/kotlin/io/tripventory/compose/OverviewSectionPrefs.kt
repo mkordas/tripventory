@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import com.russhwolf.settings.Settings
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.SettingsCacheStorage
 import kotlinx.serialization.Serializable
@@ -81,13 +82,13 @@ internal class OverviewSectionPrefsStore(
     }
 
     fun save(accountNamespace: String, prefs: OverviewSectionPrefs) {
-        runCatching {
+        bestEffort {
             val encoded = json.encodeToString(OverviewSectionPrefs.serializer(), prefs)
             storage.putString(storageKey(accountNamespace), encoded)
         }
     }
 
     fun clear(accountNamespace: String) {
-        runCatching { storage.remove(storageKey(accountNamespace)) }
+        bestEffort { storage.remove(storageKey(accountNamespace)) }
     }
 }

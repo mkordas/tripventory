@@ -11,6 +11,7 @@ import com.russhwolf.settings.Settings
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.ManualFlightDto
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.AirportOption
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.SettingsCacheStorage
@@ -42,7 +43,7 @@ internal fun rememberAirportCatalogue(api: FlightApi, preferences: Settings): Ai
  */
 internal suspend fun AirportOfflineCatalogue.refreshInBackground() {
     delay(AIRPORT_REFRESH_DELAY_MS)
-    runCatching { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { refresh() } }
+    bestEffort { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { refresh() } }
 }
 
 internal suspend fun AirportOfflineCatalogue.searchOptions(query: String): List<AirportOption> =

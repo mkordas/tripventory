@@ -474,6 +474,7 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
      */
     fun eraseAllUserData(userId: UUID): Map<String, Int> {
         val counts = linkedMapOf<String, Int>()
+        counts["discovery_prompt_dismissal"] = jdbc.update("DELETE FROM discovery_prompt_dismissal WHERE user_id = ?", userId)
         counts["flight_quality_issue"] = jdbc.update("DELETE FROM flight_quality_issue WHERE user_id = ?", userId)
         counts["flight_country_stay_override"] = jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)
         counts["flight_booking_detail"] = jdbc.update("DELETE FROM flight_booking_detail WHERE user_id = ?", userId)

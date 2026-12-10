@@ -115,7 +115,7 @@ class FlightCsvImportIntegrationTest {
         assertEquals("DUPLICATE", alreadyImportedRow.state)
         assertEquals("ALREADY_IMPORTED", alreadyImportedRow.issues.single().code)
         assertEquals(6, alreadyImportedRow.issues.single().sourceRowNumber)
-        assertEquals(existing.activity!!.id.toString(), alreadyImportedRow.issues.single().relatedActivityId)
+        assertEquals(existing.activity.id.toString(), alreadyImportedRow.issues.single().relatedActivityId)
     }
 
     @Test

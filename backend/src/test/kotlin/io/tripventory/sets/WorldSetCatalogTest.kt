@@ -89,7 +89,7 @@ class WorldSetCatalogTest {
             .use { String(it.readBytes(), Charsets.UTF_8) }
         val root = tools.jackson.module.kotlin.jacksonObjectMapper().readTree(text)
         val codes = mutableSetOf<String>()
-        for (node in root.get("territories")) codes += node.get("isoAlpha3").asText()
+        for (node in root.get("territories")) codes += node.get("isoAlpha3").asString()
         return codes
     }
 }

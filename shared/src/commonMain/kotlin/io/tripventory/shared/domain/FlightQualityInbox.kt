@@ -385,12 +385,12 @@ object FlightQualityRuleEvaluator {
         val detail: Pair<String, List<String>>? = when {
             (depGeneric && input.origin.timeZoneId != null) || (arrGeneric && effectiveDestination.timeZoneId != null) -> {
                 val badZone = if (depGeneric && input.origin.timeZoneId != null) effectiveDeparture.timeZoneId else effectiveArrival.timeZoneId
-                val expectedZone = if (depGeneric && input.origin.timeZoneId != null) input.origin.timeZoneId!! else effectiveDestination.timeZoneId!!
+                val expectedZone = if (depGeneric && input.origin.timeZoneId != null) input.origin.timeZoneId else effectiveDestination.timeZoneId!!
                 FlightQualityDetailCode.GENERIC_UTC_ZONE to listOf(badZone, expectedZone)
             }
             depMismatch || arrMismatch -> {
                 val actualZone = if (depMismatch) effectiveDeparture.timeZoneId else effectiveArrival.timeZoneId
-                val expectedZone = if (depMismatch) input.origin.timeZoneId!! else effectiveDestination.timeZoneId!!
+                val expectedZone = if (depMismatch) input.origin.timeZoneId else effectiveDestination.timeZoneId!!
                 FlightQualityDetailCode.ZONE_MISMATCH to listOf(actualZone, expectedZone)
             }
             (input.departureDstAmbiguous || input.arrivalDstAmbiguous) && input.status == "UNCONFIRMED" -> {

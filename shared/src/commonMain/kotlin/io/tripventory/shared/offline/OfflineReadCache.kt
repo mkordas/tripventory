@@ -1,6 +1,7 @@
 package io.tripventory.shared.offline
 
 import com.russhwolf.settings.Settings
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.store.OfflineStorageProvider
@@ -74,7 +75,7 @@ class OfflineReadCache(
             onSuccess = { store(key).write(it) },
             onFailure = { LocalWriteResult.Failed("encode") }
         )
-        if (result == LocalWriteResult.Stored) runCatching { storage.remove(legacyStorageKey(key)) }
+        if (result == LocalWriteResult.Stored) bestEffort { storage.remove(legacyStorageKey(key)) }
         onSave?.invoke(key, result)
         return result
     }
@@ -86,7 +87,7 @@ class OfflineReadCache(
 
     fun remove(key: String) {
         store(key).clear()
-        runCatching { storage.remove(legacyStorageKey(key)) }
+        bestEffort { storage.remove(legacyStorageKey(key)) }
     }
 
     /**
@@ -98,10 +99,10 @@ class OfflineReadCache(
         val raw = runCatching { storage.getStringOrNull(legacyKey) }.getOrNull() ?: return null
         val value = decode(serializer, raw)
         if (value == null) {
-            runCatching { storage.remove(legacyKey) }
+            bestEffort { storage.remove(legacyKey) }
             return null
         }
-        if (store(key).write(raw) == LocalWriteResult.Stored) runCatching { storage.remove(legacyKey) }
+        if (store(key).write(raw) == LocalWriteResult.Stored) bestEffort { storage.remove(legacyKey) }
         return value
     }
 

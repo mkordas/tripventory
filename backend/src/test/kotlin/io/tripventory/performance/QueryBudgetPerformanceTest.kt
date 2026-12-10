@@ -130,7 +130,7 @@ class QueryBudgetPerformanceTest {
     fun `sets list and members stay under 50 ms p95`() {
         val created = collections.create(userId, "perf set", null)
         // The alias bulk sits on seededCity only to bloat the table; no real entity has 200k names, so keep it out of the set.
-        val cities = jdbc.queryForList("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND id <> ? ORDER BY id LIMIT 500", UUID::class.java, seededCity)!!.filterNotNull()
+        val cities = jdbc.queryForList("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND id <> ? ORDER BY id LIMIT 500", UUID::class.java, seededCity).filterNotNull()
         cities.forEach { collections.addMember(userId, created.id, it) }
         val list = measure { collections.list(userId) }
         val members = measure { collections.members(userId, created.id, "en") }
@@ -153,7 +153,7 @@ class QueryBudgetPerformanceTest {
             } finally {
                 c.createStatement().use { it.execute("RESET enable_seqscan") }
             }
-        }!!
+        }
         assertTrue(visitPlan.contains("ix_visit_user_activity_cover"), visitPlan)
         assertTrue(flightPlan.contains("ix_flight_"), flightPlan)
     }

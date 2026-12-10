@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -50,17 +53,24 @@ internal fun OverviewEraScrubber(stops: EraStops, through: Int?, onThroughChange
             Text(strings.text(UiTextWorld.OVERVIEW_ERA_TITLE), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("overview-era-label"))
         }
-        Slider(
-            value = index.toFloat(),
-            onValueChange = { value ->
-                val next = value.roundToInt().coerceIn(0, stops.allTimeIndex)
-                if (next != index) onThroughChange(stops.throughAt(next))
-            },
-            valueRange = 0f..stops.allTimeIndex.toFloat(),
-            // One stop per year plus "all time": the slider's own steps are the stops in between its two ends.
-            steps = (stops.allTimeIndex - 1).coerceAtLeast(0),
-            modifier = Modifier.fillMaxWidth().testTag("overview-era-slider").semantics { stateDescription = label }
-        )
+        // A SliderState fixes its range and steps when created, so it is rebuilt whenever the number of stops changes.
+        key(stops.allTimeIndex) {
+            val sliderState = rememberSliderState(
+                value = index.toFloat(),
+                trackRange = 0f..stops.allTimeIndex.toFloat(),
+                // One stop per year plus "all time": the slider's own steps are the stops in between its two ends.
+                steps = (stops.allTimeIndex - 1).coerceAtLeast(0)
+            )
+            LaunchedEffect(index) { if (sliderState.value != index.toFloat()) sliderState.value = index.toFloat() }
+            Slider(
+                state = sliderState,
+                onValueChange = { value ->
+                    val next = value.roundToInt().coerceIn(0, stops.allTimeIndex)
+                    if (next != index) onThroughChange(stops.throughAt(next))
+                },
+                modifier = Modifier.fillMaxWidth().testTag("overview-era-slider").semantics { stateDescription = label }
+            )
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stops.years.first().toString(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(strings.text(UiTextWorld.OVERVIEW_ERA_HINT), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

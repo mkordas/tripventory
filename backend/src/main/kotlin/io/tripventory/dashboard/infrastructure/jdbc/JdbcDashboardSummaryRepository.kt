@@ -21,7 +21,7 @@ class JdbcDashboardSummaryRepository(
                 )
             },
             userId
-        ) ?: Triple(0, 0, 0)
+        )
 
         val gpsDistanceKm = jdbc.queryForObject(GPS_DISTANCE_SQL, Double::class.java, userId) ?: 0.0
         return DashboardRoadTripSummary(
