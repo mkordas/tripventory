@@ -1,5 +1,6 @@
 package io.tripventory.geography.application
 
+import java.text.Normalizer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -532,6 +533,18 @@ class UnescoManifestTest {
         val perRef = componentRows.groupingBy { it[0] }.eachCount()
         refs.forEach { (ref, count) -> assertEquals(count, perRef[ref] ?: 0, "component_count mismatch for ${ref}") }
         assertEquals(componentRows.size, componentRows.map { it[1] }.toSet().size, "duplicate component refs")
+    }
+
+    @Test
+    fun localizedNamesAreNormalizedAndDistinctWithinEachLocale() {
+        locales.forEach { locale ->
+            val names = properties("catalogue/sets/unesco-i18n/$locale.properties")
+            names.forEach { (key, value) ->
+                assertTrue(Normalizer.isNormalized(value, Normalizer.Form.NFC), "non-NFC name in $locale ($key)")
+            }
+            val duplicates = names.entries.groupBy { it.value }.filterValues { it.size > 1 }
+            assertTrue(duplicates.isEmpty(), "duplicate localized names in $locale: $duplicates")
+        }
     }
 
     @Test
