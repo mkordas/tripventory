@@ -167,6 +167,17 @@ class UnescoManifestTest {
         )
         assertEquals("Parcs nationaux et d'État de Redwood", french["unesco.134.name"])
         assertEquals("Vale Inferior do Omo", portuguese["unesco.17.name"])
+        assertEquals("Historyczne centrum Krakowa", polish["unesco.29.name"])
+        assertEquals("Puszcza Białowieska", polish["unesco.33.name"])
+        assertEquals("Dzieła Antoniego Gaudíego", polish["unesco.320.name"])
+        assertEquals("Modernistyczne centrum Gdyni", polish["unesco.1715.name"])
+        assertEquals("Kölner Dom", german["unesco.292.name"])
+        assertEquals("Wallfahrtskirche von Wies", german["unesco.271.name"])
+        assertEquals("Modernistisches Stadtzentrum von Gdynia", german["unesco.1715.name"])
+        assertEquals("Catedral de Colônia", portuguese["unesco.292.name"])
+        assertEquals("Mosteiro de Rila", portuguese["unesco.216.name"])
+        assertEquals("Cidade Sagrada de Kandy", portuguese["unesco.450.name"])
+        assertEquals("Centro da cidade modernista de Gdynia", portuguese["unesco.1715.name"])
     }
 
     @Test
