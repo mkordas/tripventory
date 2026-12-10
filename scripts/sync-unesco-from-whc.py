@@ -2311,6 +2311,11 @@ REVIEWED_TITLE_OVERRIDES.setdefault("it", {})["1293"] = "Sito archeologico di He
 REVIEWED_TITLE_OVERRIDES.setdefault("pt", {})["1293"] = "Sítio arqueológico de Hegra (al-Hijr / Madain Salih)"
 
 
+REVIEWED_TITLE_OVERRIDES.setdefault("es", {}).update({"630":"K’gari"})
+REVIEWED_TITLE_OVERRIDES.setdefault("pt", {}).update({"630":"K’gari","1145":"Petroglifos da paisagem arqueológica de Tanbaly"})
+REVIEWED_TITLE_OVERRIDES.setdefault("de", {}).update({"1145":"Felszeichnungen der archäologischen Landschaft von Tanbaly"})
+
+
 def normalize_locale_capitalization(locale, value, site_id):
     """Apply generic case corrections, then authoritative reviewed record titles."""
     for old, new in LOCALE_CASE_REPLACEMENTS.get(locale, ()):
