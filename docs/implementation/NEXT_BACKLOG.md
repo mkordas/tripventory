@@ -411,6 +411,12 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** Extend the TV-273 `p95 < 50 ms` benchmark to the Overview, Footprint and Sets endpoints on the same dataset; add indexes if any exceed budget.
 - **Verify:** `scripts/check.sh backend '*Performance*'`
 
+### TV-292 - Achievement membership sources for capitals, top cities, UNESCO, nature, spatial and airport-trait sets
+**PLANNED** · Advanced · M · Depends: TV-290
+- **Touch:** `backend/.../achievements/infrastructure/AchievementConfiguration.kt`, `FlightAchievementMembership.kt`, `docs/implementation/status/TV-292.md`.
+- **Spec:** TV-290 resolves `UN_193_COUNTRIES`, `ISO_249_TERRITORIES`, airports (RARE or better, `VAULTED`) and aircraft. Resolve the remaining sets: `NATIONAL_CAPITALS` and `WORLD_TOP_CITIES_250` (read-time city propagation, `OD-11`), `UNESCO_SITES`, `WORLD_ICONS_250`, `ISLANDS_AND_NATURE`, `EXTENDED_ATLAS_UNITS`, spatial sets, `BORDER_CROSSINGS` and the mega-hub / extreme-approach / remote-island airport traits. Each set is `O(U)` indexed SQL; credit entity `TP` for cities and attractions at their tier. Trophies on `#/achievements` then stop saying "not tracked yet".
+- **Verify:** `scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp`
+
 ### TV-291 - Bring Overview and Sets reads under the 50 ms p95 budget
 **PLANNED** · Sonnet · M · Depends: TV-282
 - **Touch:** `CountryCatalogService.progress` / `JdbcCountryCatalogRepository.findCountries` (recursive visit CTE + `FLIGHT_STAY_SQL`), `OverviewStatsService`, `CollectionService`, `QueryBudgetPerformanceTest.kt`.

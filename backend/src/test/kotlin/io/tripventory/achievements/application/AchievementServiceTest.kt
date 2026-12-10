@@ -17,11 +17,12 @@ class AchievementServiceTest {
     private fun service(
         collected: Map<String, Set<String>>,
         entities: List<CanonicalTpEntity> = emptyList(),
+        rankEnabled: Boolean = true,
     ) = AchievementService(manifest, object : AchievementMembershipSource {
         override fun collectedBySet(userId: UUID) = collected
         override fun tpEntities(userId: UUID) = entities
         override fun resolvedSets() = setOf("UN_193_COUNTRIES")
-    })
+    }, rankEnabled)
 
     @Test
     fun `unlocked tiers list the first qualifying members and next tier is the lowest locked`() {
@@ -54,7 +55,7 @@ class AchievementServiceTest {
     }
 
     @Test
-    fun `explorer rank stays null until its rule is locked and TP has no entities yet`() {
+    fun `no TP means no explorer rank`() {
         val view = service(emptyMap()).achievements(userId)
 
         assertNull(view.explorerRank)
@@ -68,5 +69,22 @@ class AchievementServiceTest {
         val expected = view.families.sumOf { family -> family.tiers.filter { it.unlocked }.sumOf { it.tier.trophyBonusTp } }
 
         assertEquals(expected, view.totalTp.trophyTp)
+    }
+
+    @Test
+    fun `explorer rank follows total TP bands`() {
+        // 600 entity TP (10 x RARE) lands in VOYAGER (500..2499) before any trophy bonus is added.
+        val entities = (1..10).map { CanonicalTpEntity("e$it", RarityTier.RARE) }
+        val view = service(emptyMap(), entities).achievements(userId)
+
+        assertEquals(600, view.totalTp.entityTp)
+        assertEquals("VOYAGER", view.explorerRank)
+    }
+
+    @Test
+    fun `explorer rank stays hidden until the owner confirms the bands`() {
+        val entities = (1..10).map { CanonicalTpEntity("e$it", RarityTier.RARE) }
+
+        assertNull(service(emptyMap(), entities, rankEnabled = false).achievements(userId).explorerRank)
     }
 }
