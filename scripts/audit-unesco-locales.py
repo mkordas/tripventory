@@ -26,6 +26,7 @@ ENGLISH_FRAGMENTS = re.compile(
     r"ceremonial centre|pre-hispanic city|groundwood and board mill)\b",
     re.IGNORECASE,
 )
+ENCODING_CORRUPTION = re.compile(r"(?:í¡|í¨|Ã.|Â.|â€™|â€“|â€œ|ï¿|�)")
 CAPITALIZATION_PATTERNS = {
     "es": re.compile(r"\b(?:Parque Nacional|Centro Histórico|Santuario Nacional|Paisaje Cultural|Reserva Natural)\b"),
     "fr": re.compile(r"\bSite Archéologique\b"),
@@ -75,7 +76,7 @@ def main():
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
         writer.writerow(("locale", "unesco_id", "english_name", "localized_name", "audit_status"))
         for locale in LOCALES:
-            same = descriptive = fragments = capitalization = 0
+            same = descriptive = fragments = capitalization = encoding = 0
             for site_id in sorted(expected, key=int):
                 english = names["en"][site_id]
                 localized = names[locale][site_id]
@@ -93,6 +94,9 @@ def main():
                 elif ENGLISH_FRAGMENTS.search(localized):
                     fragments += 1
                     status = "possible-english-fragment-review"
+                elif ENCODING_CORRUPTION.search(localized):
+                    encoding += 1
+                    status = "encoding-corruption-review"
                 elif CAPITALIZATION_PATTERNS.get(locale) and CAPITALIZATION_PATTERNS[locale].search(localized):
                     capitalization += 1
                     status = "capitalization-review"
@@ -100,12 +104,12 @@ def main():
                     status = "localized-or-valid-local-form"
                 writer.writerow((locale, site_id, english, localized, status))
             if locale != "en":
-                stats[locale] = same, descriptive, fragments, capitalization
+                stats[locale] = same, descriptive, fragments, capitalization, encoding
 
-    print("locale,keys,same_as_english,descriptive_title_candidates,english_fragment_candidates,capitalization_candidates")
+    print("locale,keys,same_as_english,descriptive_title_candidates,english_fragment_candidates,capitalization_candidates,encoding_corruption_candidates")
     for locale in LOCALES[1:]:
-        same, descriptive, fragments, capitalization = stats[locale]
-        print(f"{locale},1273,{same},{descriptive},{fragments},{capitalization}")
+        same, descriptive, fragments, capitalization, encoding = stats[locale]
+        print(f"{locale},1273,{same},{descriptive},{fragments},{capitalization},{encoding}")
     print(f"audit_rows={len(LOCALES) * len(expected)}")
     print(f"output={args.output}")
 
