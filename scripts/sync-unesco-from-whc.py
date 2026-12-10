@@ -1699,6 +1699,10 @@ LOCALE_OVERRIDES["pt"].update({
     "1380": "Área trinacional de Sangha",
 })
 
+LOCALE_OVERRIDES["pt"].update({
+    "185": "Atol de Aldabra",
+})
+
 GEOGRAPHIC_COUNTRY_OVERRIDES = {"148": ("PSE",)}
 
 
@@ -2428,7 +2432,7 @@ def main():
         "translation_sources=UNESCO DataHub (English/French/Spanish); Unesco.cc (Italian); Wikidata (Polish/German/Portuguese); curated corrections",
         "title_template_fallbacks=conservative exact-title patterns for Polish/German/Portuguese; unmatched titles retain English",
         "locale_quality_policy=reject half-translated legacy labels; preserve full official English when no reliable localized name exists",
-        "curated_locale_overrides=pl:658,de:278,es:41,fr:19,it:5,pt:522",
+        "curated_locale_overrides=pl:658,de:278,es:41,fr:19,it:5,pt:523",
         "locale_capitalization_overrides=es:58,pt:92",
         "geographic_country_overrides=148:PSE",
         f"record_count={source_count}",
