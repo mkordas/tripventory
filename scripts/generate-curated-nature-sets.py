@@ -443,6 +443,15 @@ def main():
             "expectedCount": len(rows),
         })
 
+    orphaned_overrides = sorted(set(overrides) - set(places))
+    if orphaned_overrides:
+        raise ValueError(f"Translation overrides reference unknown or removed slugs: {orphaned_overrides}")
+
+    for slug, override in overrides.items():
+        review = override.get("nameReview")
+        if review is not None and review not in {"UNCHANGED_PROPER_NAME", "LOCALIZED_EXONYM"}:
+            raise ValueError(f"{slug}: unsupported nameReview value {review!r}")
+
     (sets_dir / "manifest.json").write_text(
         json.dumps({"schemaVersion": 1, "reviewedAt": "2026-12-09", "source": "TRIPVENTORY_CURATED_SIGHT",
                     "sets": manifest}, indent=2) + "\n", encoding="utf8")
