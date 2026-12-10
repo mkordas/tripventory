@@ -2259,11 +2259,11 @@ REVIEWED_TITLE_OVERRIDES.setdefault("it", {}).update({
 })
 
 def normalize_locale_capitalization(locale, value, site_id):
-    """Apply sentence-style capitalization and reviewed per-record case corrections."""
-    value = REVIEWED_TITLE_OVERRIDES.get(locale, {}).get(site_id, value)
+    """Apply generic case corrections, then authoritative reviewed record titles."""
     for old, new in LOCALE_CASE_REPLACEMENTS.get(locale, ()):
         value = value.replace(old, new)
-    return value
+    return REVIEWED_TITLE_OVERRIDES.get(locale, {}).get(site_id, value)
+
 
 def has_encoding_corruption(value):
     if value is None:
