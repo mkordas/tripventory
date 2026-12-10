@@ -70,9 +70,10 @@ class UnescoCatalogImporterIntegrationTest {
         assertEquals("91", jdbc.queryForObject("SELECT unesco_ref FROM place_detail WHERE geo_entity_id = ?", String::class.java, colosseum))
         assertEquals(1, count("SELECT COUNT(*)::int FROM place_detail WHERE unesco_ref = '91'"))
         assertEquals(1, count("SELECT COUNT(*)::int FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id WHERE c.collection_code = 'WORLD_UNESCO' AND e.geo_entity_id = ?", colosseum))
-        // A single-country sight reports one country even though two sources link it to Italy.
+        // A single-country sight (Taj Mahal, India only) reports one country even though two sources link it to India.
+        val taj = checkNotNull(jdbc.queryForObject("SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'taj-mahal' LIMIT 1", UUID::class.java))
         val items = sightRepository.findCatalogItems(UUID.randomUUID(), "WORLD_UNESCO", io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
-        assertEquals(1, items.first { it.geoEntityId == colosseum.toString() }.countryCount)
+        assertEquals(1, items.first { it.geoEntityId == taj.toString() }.countryCount)
         assertTrue(items.any { it.countryCount > 1 }, "a transboundary property reports several countries")
         // The set has no row for the superseded standalone entity.
         assertEquals(0, count("SELECT COUNT(*)::int FROM sight_catalog_entry WHERE geo_entity_id = ?", UnescoCatalogLoader.entityId("91")))
