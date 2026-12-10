@@ -40,6 +40,7 @@ class OfflineSyncMutationsIntegrationTest {
     fun reset() {
         jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
         jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE owner_user_id = ?)", userId)
