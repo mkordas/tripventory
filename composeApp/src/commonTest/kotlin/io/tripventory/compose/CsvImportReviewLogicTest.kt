@@ -187,7 +187,7 @@ class CsvImportReviewLogicTest {
     }
 
     @Test
-    fun `date-only rows are counted and labelled and the detected layout is named in every locale`() {
+    fun `date-only rows are counted and every import issue code has its own text in every locale`() {
         val preview = CsvImportPreviewDto(
             batchId = "b",
             status = "PREVIEWED",
@@ -205,16 +205,13 @@ class CsvImportReviewLogicTest {
             )
         )
         assertEquals(2, summarizeCsvPreview(preview).dateOnly)
-        assertNull(csvSourceSchemaLabelKey(null))
         assertTrue(isDateOnlyCsvRow(preview.rows[0]))
         assertTrue(!isDateOnlyCsvRow(preview.rows[2]))
         assertTrue(isInformationalCsvIssue("TIMES_NOT_USED_DATE_ONLY"))
         assertTrue(!isInformationalCsvIssue("INVALID_DATE"))
-        assertNull(csvSourceSchemaLabelKey("SOMETHING_NEW"))
 
         val en = UiStrings(UiLanguages.supported.first { it.code == "en" })
-        assertEquals("Recognised format: OpenFlights flight log", en.text(UiTextCsvLayouts.LAYOUT_DETECTED, en.text(csvSourceSchemaLabelKey(preview.sourceSchema)!!)))
-        assertEquals("Date only, no time", en.text(UiTextCsvLayouts.DATE_ONLY_ROW))
+        assertEquals("Date only, no time", en.text(UiTextImportCleanup.IMPORT_DATE_ONLY_BADGE))
         assertEquals("Rows 51–100 of 5000", en.text(UiTextCsvLayouts.PAGE_RANGE, 51, 100, 5000))
         assertTrue(en.text(UiTextAviation.CSV_REQUIRED).contains("5,000"))
 
@@ -224,10 +221,6 @@ class CsvImportReviewLogicTest {
         )
         UiLanguages.supported.forEach { locale ->
             val strings = UiStrings(locale)
-            listOf("NATIVE", "MYFLIGHTRADAR24", "OPENFLIGHTS").forEach { schema ->
-                val label = strings.text(csvSourceSchemaLabelKey(schema)!!)
-                assertTrue(!label.startsWith("csv."), "${locale.code}: $schema")
-            }
             val texts = codes.map { UiStrings.csvIssue(strings, CsvImportIssueDto(it, "server text")) }
             assertTrue(texts.none { it == strings.text(UiText.GENERIC_ERROR) }, "${locale.code}: $texts")
             assertEquals(texts.size, texts.toSet().size, "${locale.code}: each code needs its own text")
@@ -249,5 +242,13 @@ class CsvImportReviewLogicTest {
 
         val timelineOnly = CsvImportIssueDto("TIMELINE_OVERLAP", "Row 6 overlaps", sourceRowNumber = 6, relatedActivityId = "act-1")
         assertEquals("This flight overlaps an existing or earlier imported activity", UiStrings.csvIssue(strings, timelineOnly))
+
+        assertEquals(
+            "Flight is marked as canceled in the export",
+            UiStrings.csvIssue(strings, CsvImportIssueDto("CANCELED_FLIGHT", "canceled"))
+        )
+        assertEquals("Flighty", io.tripventory.compose.imports.displaySourceSchema("FLIGHTY"))
+        assertEquals("App in the Air", io.tripventory.compose.imports.displaySourceSchema("APP_IN_THE_AIR"))
+        assertEquals("Calendar (.ics)", io.tripventory.compose.imports.displaySourceSchema("ICS"))
     }
 }

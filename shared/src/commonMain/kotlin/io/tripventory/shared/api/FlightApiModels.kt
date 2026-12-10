@@ -544,7 +544,8 @@ data class CsvImportRowDto(
     val arrivalLocal: String? = null,
     val removed: Boolean = false,
     /** `DATE_ONLY` rows carry plain dates in [departureLocal]/[arrivalLocal]; no clock time was recorded (`TV-252`). */
-    val timePrecision: String = CsvImportTimePrecision.EXACT_INSTANT
+    val timePrecision: String = CsvImportTimePrecision.EXACT_INSTANT,
+    val passengerHint: String? = null
 )
 
 /** Values of [CsvImportRowDto.timePrecision]. */
@@ -567,8 +568,11 @@ data class CsvImportPreviewDto(
     val rows: List<CsvImportRowDto>,
     /** True when the identical file was already previewed and that unfinished batch is being continued. */
     val reused: Boolean = false,
-    /** Recognised export layout, see [CsvSourceSchema]; null when the server did not report one. */
-    val sourceSchema: String? = null
+    /** Recognised export layout, see [CsvSourceSchema]. */
+    val sourceSchema: String = CsvSourceSchema.NATIVE,
+    val requiresPassengerConfirmation: Boolean = false,
+    val passengerConfirmed: Boolean = false,
+    val passengerConfirmedName: String? = null
 )
 
 @Serializable
@@ -579,6 +583,15 @@ data class CsvRowDecisionDto(val rowNumber: Int, val keep: Boolean)
 
 @Serializable
 data class CsvReviewRequestDto(val decisions: List<CsvRowDecisionDto>)
+
+@Serializable
+data class IcsPreviewRequestDto(val icsText: String)
+
+@Serializable
+data class IcsPassengerConfirmRequestDto(val confirmed: Boolean, val passengerName: String? = null)
+
+@Serializable
+data class IcsCommitRequestDto(val passengerConfirmed: Boolean = false, val passengerName: String? = null)
 
 @Serializable
 data class FlightTimelineProvenanceDto(
@@ -784,10 +797,11 @@ data class OverviewFlightHighlightDto(val originIata: String, val destinationIat
 @Serializable
 data class OverviewTopDto(val label: String, val count: Int)
 
-/** Figures under the Overview map; [year] null means all time. */
+/** Figures under the Overview map; [year] null means all time, [through] set means cumulative up to that year (Era scrubber). */
 @Serializable
 data class OverviewStatsDto(
     val year: Int? = null,
+    val through: Int? = null,
     val availableYears: List<Int> = emptyList(),
     val visitedCountries: Int = 0,
     val totalCountries: Int = 0,

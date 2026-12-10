@@ -129,7 +129,7 @@ fun TravelDataPanel(
                             ) { refreshOfflineQueue() }
                             PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, refreshOfflineQueue)
                             PlacesSection.COLLECTIONS -> CollectionsCard(api, accountNamespace, section == selectedSection)
-                            PlacesSection.IMPORT -> CsvFlightImportCard(
+                            PlacesSection.IMPORT -> io.tripventory.compose.imports.FlightImportHubScreen(
                                 api = api,
                                 accountNamespace = accountNamespace,
                                 flightApi = flightApi,

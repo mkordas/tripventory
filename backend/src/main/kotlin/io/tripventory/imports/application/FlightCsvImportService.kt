@@ -59,11 +59,22 @@ data class CsvImportRowPreview(
     /** True when the user removed this (broken) row from the import; it can no longer be kept. */
     val removed: Boolean = false,
     /** `DATE_ONLY` rows carry only [departureLocal]/[arrivalLocal] as plain dates; no clock time was ever recorded. */
-    val timePrecision: String = "EXACT_INSTANT"
+    val timePrecision: String = "EXACT_INSTANT",
+    /** Optional passenger name/email found in a calendar `.ics` event for identity confirmation. */
+    val passengerHint: String? = null
 )
 
 /** [reused] is true when the identical file was already previewed and that unfinished batch is being continued. */
-data class CsvImportPreview(val batchId: UUID, val status: String, val rows: List<CsvImportRowPreview>, val reused: Boolean = false, val sourceSchema: String = CsvSchema.NATIVE.name)
+data class CsvImportPreview(
+    val batchId: UUID,
+    val status: String,
+    val rows: List<CsvImportRowPreview>,
+    val reused: Boolean = false,
+    val sourceSchema: String = CsvSchema.NATIVE.name,
+    val requiresPassengerConfirmation: Boolean = false,
+    val passengerConfirmed: Boolean = false,
+    val passengerConfirmedName: String? = null
+)
 data class CsvReviewDecision(val rowNumber: Int, val keep: Boolean)
 
 @Service
@@ -97,7 +108,7 @@ class FlightCsvImportService(
         val schema = CsvSchemaDetector.detect(headers)
             ?: throw IllegalArgumentException(
                 "CSV layout is not recognised. Use the Tripventory template (missing: ${(CsvSchemaDetector.nativeHeaders - headers.toSet()).joinToString(", ")}), " +
-                    "a myFlightradar24 export (Date, Flight number, From, To, Dep time, Arr time) or an OpenFlights flight log (Date, From, To, Flight_Number)"
+                    "myFlightradar24, OpenFlights, Flighty, or App in the Air export"
             )
         val adapter = CsvSchemaDetector.adapterFor(schema)
         val positions = headers.withIndex().associate { it.value to it.index }
@@ -360,8 +371,14 @@ class FlightCsvImportService(
     @Transactional
     fun commit(userId: UUID, batchId: UUID): CsvImportPreview {
         flightRepository.lockUserTimeline(userId)
-        val status = lockBatchStatus(userId, batchId)
-        if (status == "COMMITTED") return readPreview(userId, batchId)
+        val batch = lockBatchMeta(userId, batchId)
+        if (batch.status == "COMMITTED") return readPreview(userId, batchId)
+        if (batch.requiresPassengerConfirmation && !batch.passengerConfirmed) {
+            throw ConflictException("Passenger identity must be confirmed before committing imported calendar flights")
+        }
+        val isIcs = batch.sourceSchema == CsvSchema.ICS.name
+        val provider = if (isIcs) "ICS_IMPORT" else "CSV_IMPORT"
+        val refPrefix = if (isIcs) "ics" else "csv"
         val rows = jdbc.query(
             "SELECT * FROM csv_import_row WHERE batch_id = ? AND row_state = 'READY' ORDER BY row_number FOR UPDATE",
             { rs, _ -> ImportRow(
@@ -379,25 +396,25 @@ class FlightCsvImportService(
         rows.forEach { row ->
             if (row.dateOnly) {
                 // No clock time and no occupied window: nothing to compare on the timeline.
-                val flight = commitDateOnly(userId, batchId, row, commitResolveCache)
+                val flight = commitDateOnly(userId, batchId, row, commitResolveCache, provider, refPrefix)
                 jdbc.update("UPDATE csv_import_row SET row_state = 'COMMITTED', committed_activity_id = ? WHERE batch_id = ? AND row_number = ?", flight.id, batchId, row.rowNumber)
                 return@forEach
             }
             val values = row.toCandidateParts()
-            val interval = ActivityInterval(ActivityId("csv-${batchId}-${row.rowNumber}"), UserId(userId.toString()), ActivityKind.FLIGHT,
+            val interval = ActivityInterval(ActivityId("$refPrefix-${batchId}-${row.rowNumber}"), UserId(userId.toString()), ActivityKind.FLIGHT,
                 ActivityStatus.PLANNED, TemporalRange(values.departure.instant.toEpochMilli(), values.arrival.instant.toEpochMilli()))
             val overlaps = TimelineValidator.findUnexplainedOverlaps(interval, existing, relations)
             if (overlaps.isNotEmpty()) {
                 val conflictingRows = overlaps.mapNotNull { committedRowByActivityId[it.conflicting.id.value] }.distinct().sorted()
                 val conflictDetail = if (conflictingRows.isNotEmpty()) {
-                    "CSV row ${row.rowNumber} overlaps CSV row(s) ${conflictingRows.joinToString(", ")}. Nothing was imported; review the preview again."
+                    "Row ${row.rowNumber} overlaps row(s) ${conflictingRows.joinToString(", ")}. Nothing was imported; review the preview again."
                 } else {
-                    "CSV row ${row.rowNumber} now conflicts with your timeline. Nothing was imported; review the preview again."
+                    "Row ${row.rowNumber} now conflicts with your timeline. Nothing was imported; review the preview again."
                 }
                 throw ConflictException(conflictDetail)
             }
             val candidate = FlightCandidate(
-                "CSV_IMPORT", "csv:$batchId:${row.rowNumber}", requireNotNull(row.flightNumber), null, null,
+                provider, "$refPrefix:$batchId:${row.rowNumber}", requireNotNull(row.flightNumber), null, null,
                 row.originIata, row.destinationIata, values.departure, values.arrival, null, "USER_IMPORTED_UNCONFIRMED"
             )
             // The same date-aware resolution as the preview, so a historical code is stored against the airport that held it that day.
@@ -405,7 +422,7 @@ class FlightCsvImportService(
                 airports.resolve(row.originIata, values.departure.localDateTime.toLocalDate(), "Origin").airport.geoEntityId to
                     airports.resolve(row.destinationIata, values.arrival.localDateTime.toLocalDate(), "Destination").airport.geoEntityId
             } catch (error: IllegalArgumentException) {
-                throw ConflictException("CSV row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
+                throw ConflictException("Row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
             }
             val saved = flightRepository.saveWithAirports(
                 FlightActivity(UUID.randomUUID(), userId, candidate, FlightStatus.UNCONFIRMED, java.time.Instant.now()), route.first, route.second
@@ -428,10 +445,13 @@ class FlightCsvImportService(
 
     @Transactional(readOnly = true)
     fun readPreview(userId: UUID, batchId: UUID): CsvImportPreview {
-        val (batchStatus, sourceSchema) = jdbc.query("SELECT status, source_schema FROM csv_import_batch WHERE id = ? AND user_id = ?", { rs, _ -> rs.getString(1) to rs.getString(2) }, batchId, userId).firstOrNull()
-            ?: throw NotFoundException("CSV import batch was not found")
+        val batch = jdbc.query(
+            "SELECT status, source_schema, requires_passenger_confirmation, passenger_confirmed, passenger_confirmed_name FROM csv_import_batch WHERE id = ? AND user_id = ?",
+            { rs, _ -> BatchMeta(rs.getString(1), rs.getString(2), rs.getBoolean(3), rs.getBoolean(4), rs.getString(5)) },
+            batchId, userId
+        ).firstOrNull() ?: throw NotFoundException("CSV import batch was not found")
         val rows = jdbc.query(
-            "SELECT row_number, original_row, row_state, issues::text AS issues, flight_number, reviewed, origin_iata, destination_iata, departure_local, arrival_local, skipped_invalid, time_precision, departure_date, arrival_date FROM csv_import_row WHERE batch_id = ? ORDER BY row_number",
+            "SELECT row_number, original_row, row_state, issues::text AS issues, flight_number, reviewed, origin_iata, destination_iata, departure_local, arrival_local, skipped_invalid, time_precision, departure_date, arrival_date, passenger_hint FROM csv_import_row WHERE batch_id = ? ORDER BY row_number",
             { rs, _ ->
                 val issues: List<CsvImportIssue> = objectMapper.readValue(rs.getString("issues"), objectMapper.typeFactory.constructCollectionType(List::class.java, CsvImportIssue::class.java))
                 CsvImportRowPreview(
@@ -446,10 +466,19 @@ class FlightCsvImportService(
                     departureLocal = (rs.getObject("departure_local", LocalDateTime::class.java) ?: rs.getObject("departure_date", LocalDate::class.java))?.toString(),
                     arrivalLocal = (rs.getObject("arrival_local", LocalDateTime::class.java) ?: rs.getObject("arrival_date", LocalDate::class.java))?.toString(),
                     removed = rs.getBoolean("skipped_invalid"),
-                    timePrecision = rs.getString("time_precision")
+                    timePrecision = rs.getString("time_precision"),
+                    passengerHint = rs.getString("passenger_hint")
                 )
             }, batchId)
-        return CsvImportPreview(batchId, batchStatus, rows, sourceSchema = sourceSchema)
+        return CsvImportPreview(
+            batchId = batchId,
+            status = batch.status,
+            rows = rows,
+            sourceSchema = batch.sourceSchema,
+            requiresPassengerConfirmation = batch.requiresPassengerConfirmation,
+            passengerConfirmed = batch.passengerConfirmed,
+            passengerConfirmedName = batch.passengerConfirmedName
+        )
     }
 
     private fun validateRow(
@@ -533,7 +562,8 @@ class FlightCsvImportService(
                 try { airports.resolve(iata, on, label); AirportCheck.Valid } catch (_: io.tripventory.common.NotFoundException) { AirportCheck.Unknown }
                 catch (error: IllegalArgumentException) { AirportCheck.NotValidOnDate(error.message ?: "$label airport is not valid on $on") }
             }
-            val sameDayArrival = if (fields.arrivalTime != null && fields.departureTime != null && fields.arrivalTime < fields.departureTime) date.plusDays(1) else date
+            val sameDayArrival = fields.arrivalDate
+                ?: if (fields.arrivalTime != null && fields.departureTime != null && fields.arrivalTime < fields.departureTime) date.plusDays(1) else date
             for ((iata, on, label, prefix) in listOf(Quad(origin, date, "Origin", "ORIGIN"), Quad(destination, sameDayArrival, "Destination", "DESTINATION"))) when (val result = check(iata, on, label)) {
                 AirportCheck.Unknown -> issues += CsvImportIssue("UNKNOWN_$prefix", "$label airport is not in the catalogue", sourceRowNumber = record.rowNumber)
                 is AirportCheck.NotValidOnDate -> issues += CsvImportIssue("${prefix}_AIRPORT_NOT_VALID_ON_DATE", "${result.message.trimEnd('.')}. Fix the date, or add this flight manually and type the airport's ICAO code.", sourceRowNumber = record.rowNumber)
@@ -553,12 +583,12 @@ class FlightCsvImportService(
             }
         }
         val state = if (issues.isEmpty()) "READY" else "INVALID"
-        return ParsedRow(state, issues, fields.flightNumber, origin, destination, departure, arrival, departure == null, date, date)
+        return ParsedRow(state, issues, fields.flightNumber, origin, destination, departure, arrival, departure == null, date, fields.arrivalDate ?: date)
     }
 
     private data class Quad(val iata: String, val date: LocalDate, val label: String, val prefix: String)
 
-    /** Local times -> instants using each airport's own zone; the arrival day is the one whose duration best matches the export's. */
+    /** Local times -> instants using each airport's own zone; explicit [CsvFlightFields.arrivalDate] or [CsvFlightFields.duration] picks the arrival day. */
     private fun exactTimes(fields: CsvFlightFields, origin: ResolvedAirport?, destination: ResolvedAirport?): Pair<FlightTime, FlightTime>? {
         val date = fields.departureDate ?: return null
         val depTime = fields.departureTime ?: return null
@@ -566,7 +596,11 @@ class FlightCsvImportService(
         val originZone = origin?.airport?.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: return null
         val destinationZone = destination?.airport?.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: return null
         val dep = runCatching { FlightTime.resolve(LocalDateTime.of(date, depTime), originZone) }.getOrNull() ?: return null
-        val candidates = (0L..2L).mapNotNull { runCatching { FlightTime.resolve(LocalDateTime.of(date.plusDays(it), arrTime), destinationZone) }.getOrNull() }
+        fields.arrivalDate?.let { explicitArrDate ->
+            val explicit = runCatching { FlightTime.resolve(LocalDateTime.of(explicitArrDate, arrTime), destinationZone) }.getOrNull()
+            if (explicit != null && explicit.instant.isAfter(dep.instant)) return dep to explicit
+        }
+        val candidates = (-1L..2L).mapNotNull { runCatching { FlightTime.resolve(LocalDateTime.of(date.plusDays(it), arrTime), destinationZone) }.getOrNull() }
             .filter { it.instant.isAfter(dep.instant) }
         val arr = fields.duration?.let { expected -> candidates.minByOrNull { kotlin.math.abs(Duration.between(dep.instant, it.instant).minus(expected).seconds) } }
             ?: candidates.minByOrNull { it.instant }
@@ -576,20 +610,40 @@ class FlightCsvImportService(
     private fun resolveOrThrow(cache: MutableMap<String, ResolvedAirport?>, iata: String, date: LocalDate, label: String): ResolvedAirport =
         cache.getOrPut("$iata|$date|$label") { airports.resolve(iata, date, label) } ?: error("unreachable")
 
-    private fun commitDateOnly(userId: UUID, batchId: UUID, row: ImportRow, cache: MutableMap<String, ResolvedAirport?>): DateOnlyFlight {
+    private fun commitDateOnly(
+        userId: UUID,
+        batchId: UUID,
+        row: ImportRow,
+        cache: MutableMap<String, ResolvedAirport?>,
+        provider: String,
+        refPrefix: String
+    ): DateOnlyFlight {
         val departureDate = requireNotNull(row.departureDate); val arrivalDate = requireNotNull(row.arrivalDate)
         val route = try {
             resolveOrThrow(cache, row.originIata, departureDate, "Origin") to resolveOrThrow(cache, row.destinationIata, arrivalDate, "Destination")
         } catch (error: IllegalArgumentException) {
-            throw ConflictException("CSV row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
+            throw ConflictException("Row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
         }
-        val flight = DateOnlyFlight(UUID.randomUUID(), userId, "csv:$batchId:${row.rowNumber}", row.flightNumber, null, route.first.iata, route.second.iata, departureDate, arrivalDate, java.time.Instant.now())
-        return flightRepository.saveDateOnly(flight, route.first.airport.geoEntityId, route.second.airport.geoEntityId, "CSV_IMPORT", "USER_IMPORTED_UNCONFIRMED")
+        val flight = DateOnlyFlight(UUID.randomUUID(), userId, "$refPrefix:$batchId:${row.rowNumber}", row.flightNumber, null, route.first.iata, route.second.iata, departureDate, arrivalDate, java.time.Instant.now())
+        return flightRepository.saveDateOnly(flight, route.first.airport.geoEntityId, route.second.airport.geoEntityId, provider, "USER_IMPORTED_UNCONFIRMED")
     }
 
-    private fun lockBatchStatus(userId: UUID, batchId: UUID): String =
-        jdbc.query("SELECT status FROM csv_import_batch WHERE id = ? AND user_id = ? FOR UPDATE", { rs, _ -> rs.getString(1) }, batchId, userId).firstOrNull()
-            ?: throw NotFoundException("CSV import batch was not found")
+    private fun lockBatchStatus(userId: UUID, batchId: UUID): String = lockBatchMeta(userId, batchId).status
+
+    private fun lockBatchMeta(userId: UUID, batchId: UUID): BatchMeta =
+        jdbc.query(
+            "SELECT status, source_schema, requires_passenger_confirmation, passenger_confirmed, passenger_confirmed_name FROM csv_import_batch WHERE id = ? AND user_id = ? FOR UPDATE",
+            { rs, _ -> BatchMeta(rs.getString(1), rs.getString(2), rs.getBoolean(3), rs.getBoolean(4), rs.getString(5)) },
+            batchId, userId
+        ).firstOrNull() ?: throw NotFoundException("CSV import batch was not found")
+
+    private data class BatchMeta(
+        val status: String,
+        val sourceSchema: String,
+        val requiresPassengerConfirmation: Boolean,
+        val passengerConfirmed: Boolean,
+        val passengerConfirmedName: String?
+    )
 
     private fun ImportRow.toCandidateParts(): Parts {
         requireNotNull(departureLocal); requireNotNull(departureZone); requireNotNull(departureOffset); requireNotNull(departureInstant)

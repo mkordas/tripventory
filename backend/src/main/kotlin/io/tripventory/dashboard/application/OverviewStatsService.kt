@@ -35,6 +35,8 @@ data class OverviewStatsCountry(
 data class OverviewStats(
     /** Calendar year of the figures, or null for all time. */
     val year: Int?,
+    /** Era scrubber: cumulative figures up to and including this year (undated trips and visits excluded), or null. */
+    val through: Int? = null,
     val availableYears: List<Int>,
     val visitedCountries: Int,
     val totalCountries: Int,
@@ -59,6 +61,8 @@ data class OverviewStats(
  * calendar year of its effective departure in the caller's time zone (same policy as the other statistics). Distance is the
  * airport-to-airport great-circle estimate; time in air is effective arrival minus effective departure. Countries follow the
  * user's counting rules (listed rarest first by estimated tourist arrivals): all time uses the visited countries, a single year only those reached that year by a counted landing, a dated trip stop or a dated visit (undated trips and visits count for all time only).
+ * With `through` (the Era scrubber) everything is cumulative: every flight, landing, trip stop and visit dated in that year or
+ * earlier counts, so the map and tiles show the world as it stood at the end of that year; undated items still count for all time only.
  */
 @Service
 class OverviewStatsService(
@@ -66,8 +70,17 @@ class OverviewStatsService(
     private val countries: CountryCatalogService,
     private val footprint: UserFootprintService
 ) {
-    fun stats(userId: UUID, requestedTimeZone: String?, year: Int?, acceptLanguage: String?): OverviewStats {
+    fun stats(userId: UUID, requestedTimeZone: String?, year: Int?, acceptLanguage: String?, through: Int? = null): OverviewStats {
         require(year == null || year in 1900..2200) { "Year must be between 1900 and 2200" }
+        require(through == null || through in 1900..2200) { "Through year must be between 1900 and 2200" }
+        require(year == null || through == null) { "Use either year or through, not both" }
+        // Which calendar years the figures cover: all (null period), exactly [year], or every year up to [through].
+        val inPeriod: (Int?) -> Boolean = when {
+            year != null -> { y -> y == year }
+            through != null -> { y -> y != null && y <= through }
+            else -> { _ -> true }
+        }
+        val allTime = year == null && through == null
         val zone = zone(requestedTimeZone)
         val flown = jdbc.query(
             """SELECT COALESCE(f.actual_departure_at, f.scheduled_departure_at) AS dep,
@@ -103,32 +116,43 @@ class OverviewStatsService(
         val sources = footprint.nonFlightSources(userId)
         val years = (flown.map { it.departure.atZone(zone).year } + sources.values.flatMap { list -> list.mapNotNull { it.occurredOn?.year } })
             .distinct().sortedDescending()
-        val selected = if (year == null) flown else flown.filter { it.departure.atZone(zone).year == year }
+        val selected = if (allTime) flown else flown.filter { inPeriod(it.departure.atZone(zone).year) }
 
         val progress = countries.progress(userId, acceptLanguage)
         val included = progress.categoryProgress.filter { it.included }.map { it.code }.toSet()
         val counting = progress.countries.filter { it.counts(included) }
         val landings = countries.flightLandings(userId)
-        val airportsByCountry = landings.filter { !it.destinationIata.isNullOrBlank() }
+        // Only airports reached in the period, so the rarity filter never keeps a route to an airport first used later.
+        val airportsByCountry = landings.filter { !it.destinationIata.isNullOrBlank() && (allTime || inPeriod(landingYear(it.arrivedOn))) }
             .flatMap { landing -> landing.countryEntityIds.map { it to landing.destinationIata!!.trim().uppercase() } }
             .groupBy({ it.first }, { it.second })
             .mapValues { (_, iatas) -> iatas.distinct().sorted() }
         // Trips and visits count alongside flights; an undated trip or visit only counts for "all time".
-        val sourceVisits = sources.mapValues { (_, list) -> list.count { year == null || it.occurredOn?.year == year } }
+        val sourceVisits = sources.mapValues { (_, list) -> list.count { allTime || inPeriod(it.occurredOn?.year) } }
             .mapKeys { UUID.fromString(it.key) }
-        val visited = if (year == null) {
+        val visited = if (allTime) {
             counting.filter { it.visited || (sourceVisits[it.geoEntityId] ?: 0) > 0 }
         } else {
-            val ids = landings.filter { it.counted && it.arrivedOn.startsWith("$year-") }.flatMap { it.countryEntityIds }.toSet() +
+            val ids = landings.filter { it.counted && inPeriod(landingYear(it.arrivedOn)) }.flatMap { it.countryEntityIds }.toSet() +
                 sourceVisits.filterValues { it > 0 }.keys
             counting.filter { it.geoEntityId in ids }
         }.distinctBy { it.geoEntityId }
-        val flightVisits = landings.filter { it.counted && (year == null || it.arrivedOn.startsWith("$year-")) }
+        val flightVisits = landings.filter { it.counted && (allTime || inPeriod(landingYear(it.arrivedOn))) }
             .flatMap { it.countryEntityIds }.groupingBy { it }.eachCount()
         val total = counting.distinctBy { it.geoEntityId }.size
+        // In the Era view the last visit is the latest one up to the chosen year, never a later one.
+        val lastInPeriod: Map<UUID, String> = if (through == null) emptyMap() else {
+            val fromFlights = landings.filter { it.counted && inPeriod(landingYear(it.arrivedOn)) }
+                .flatMap { landing -> landing.countryEntityIds.map { it to landing.arrivedOn.take(10) } }
+            val fromSources = sources.flatMap { (id, list) ->
+                list.mapNotNull { source -> source.occurredOn?.takeIf { inPeriod(it.year) }?.let { UUID.fromString(id) to it.toString() } }
+            }
+            (fromFlights + fromSources).groupBy({ it.first }, { it.second }).mapValues { (_, dates) -> dates.max() }
+        }
 
         return OverviewStats(
             year = year,
+            through = through,
             availableYears = years,
             visitedCountries = visited.size,
             totalCountries = total,
@@ -136,7 +160,8 @@ class OverviewStatsService(
             countries = CountryRarity.rarestFirst(visited, { it.annualVisitors }, { it.name }).map {
                 OverviewStatsCountry(
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
-                    flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors, lastVisitedOn = it.lastVisitedOn,
+                    flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors,
+                    lastVisitedOn = if (through == null) it.lastVisitedOn else lastInPeriod[it.geoEntityId],
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
                     airportIatas = airportsByCountry[it.geoEntityId].orEmpty(), population = it.population, safetyLevel = it.safetyLevel,
                     visits = ((flightVisits[it.geoEntityId] ?: 0) + (sourceVisits[it.geoEntityId] ?: 0)).coerceAtLeast(1)
@@ -155,6 +180,8 @@ class OverviewStatsService(
             topAirline = OverviewHighlights.topAirline(selected)
         )
     }
+
+    private fun landingYear(arrivedOn: String): Int? = arrivedOn.substringBefore('-').toIntOrNull()
 
     private fun num(value: Any?): Double? = (value as? Number)?.toDouble()
 

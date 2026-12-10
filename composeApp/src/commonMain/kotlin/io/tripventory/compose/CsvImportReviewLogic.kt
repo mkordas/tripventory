@@ -4,7 +4,6 @@ import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvImportRowDto
 import io.tripventory.shared.api.CsvImportTimePrecision
 import io.tripventory.shared.api.CsvRowDecisionDto
-import io.tripventory.shared.api.CsvSourceSchema
 
 /** Rows rendered at once: a 5,000-row batch is reviewed page by page so the screen never renders thousands of cards. */
 internal const val CSV_PAGE_SIZE = 50
@@ -112,14 +111,6 @@ internal fun csvKeyboardPageTurn(
 internal fun isDateOnlyCsvRow(row: CsvImportRowDto): Boolean = row.timePrecision == CsvImportTimePrecision.DATE_ONLY
 
 internal fun isInformationalCsvIssue(code: String): Boolean = code == CSV_ISSUE_TIMES_NOT_USED
-
-/** i18n key naming the recognised export layout, or null for a layout this client does not know yet. */
-internal fun csvSourceSchemaLabelKey(sourceSchema: String?): String? = when (sourceSchema) {
-    CsvSourceSchema.NATIVE -> UiTextCsvLayouts.LAYOUT_NATIVE
-    CsvSourceSchema.MYFLIGHTRADAR24 -> UiTextCsvLayouts.LAYOUT_MYFLIGHTRADAR24
-    CsvSourceSchema.OPENFLIGHTS -> UiTextCsvLayouts.LAYOUT_OPENFLIGHTS
-    else -> null
-}
 
 internal fun summarizeCsvPreview(preview: CsvImportPreviewDto): CsvPreviewSummary {
     var ready = 0

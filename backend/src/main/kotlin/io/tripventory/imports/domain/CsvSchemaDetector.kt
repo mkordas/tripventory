@@ -4,15 +4,15 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** The CSV layouts the flight importer understands (`TV-252`). */
-enum class CsvSchema { NATIVE, MYFLIGHTRADAR24, OPENFLIGHTS }
+/** The import layouts the flight importer understands (`TV-252`, `TV-253`). */
+enum class CsvSchema { NATIVE, MYFLIGHTRADAR24, OPENFLIGHTS, FLIGHTY, APP_IN_THE_AIR, ICS }
 
 /** One problem found while reading a source row, reported on the staged row as an issue. */
 data class CsvFieldProblem(val code: String, val message: String)
 
 /**
  * A source row in the importer's neutral shape. Times are optional: a row without clock times stays `DATE_ONLY`
- * (`RV-02`) and no time is ever invented. [duration] only disambiguates which calendar day the arrival falls on.
+ * (`RV-02`) and no time is ever invented. [duration] and [arrivalDate] disambiguate which calendar day the arrival falls on.
  */
 data class CsvFlightFields(
     val flightNumber: String?,
@@ -22,7 +22,8 @@ data class CsvFlightFields(
     val departureTime: LocalTime?,
     val arrivalTime: LocalTime?,
     val duration: Duration?,
-    val problems: List<CsvFieldProblem> = emptyList()
+    val problems: List<CsvFieldProblem> = emptyList(),
+    val arrivalDate: LocalDate? = null
 )
 
 /** Turns one record of a third-party export into [CsvFlightFields]; [columns] maps normalised header -> value. */
@@ -39,6 +40,10 @@ object CsvSchemaDetector {
     )
     private val fr24Headers = listOf("date", "flight number", "from", "to", "dep time", "arr time")
     private val openFlightsHeaders = listOf("date", "from", "to", "flight_number")
+    private val flightyHeaders = listOf("date", "airline", "flight", "from", "to", "gate departure (scheduled)", "gate arrival (scheduled)")
+    private val aitaCombinedHeaders = listOf("airline", "flight", "from", "to", "departure", "arrival")
+    private val aitaSplitFromToHeaders = listOf("from", "to", "departure date")
+    private val aitaSplitOriginDestHeaders = listOf("origin", "destination", "departure date")
 
     /** Header cells are matched case-insensitively and ignore a leading byte-order mark. */
     fun normalise(headers: List<String>): List<String> =
@@ -49,22 +54,29 @@ object CsvSchemaDetector {
         val set = normalise(headers).toSet()
         return when {
             set.containsAll(nativeHeaders) -> CsvSchema.NATIVE
+            set.containsAll(flightyHeaders) -> CsvSchema.FLIGHTY
             set.containsAll(fr24Headers) -> CsvSchema.MYFLIGHTRADAR24
             set.containsAll(openFlightsHeaders) -> CsvSchema.OPENFLIGHTS
+            set.containsAll(aitaCombinedHeaders) || set.containsAll(aitaSplitFromToHeaders) || set.containsAll(aitaSplitOriginDestHeaders) ->
+                CsvSchema.APP_IN_THE_AIR
             else -> null
         }
     }
 
     fun adapterFor(schema: CsvSchema): CsvSourceAdapter? = when (schema) {
-        CsvSchema.NATIVE -> null
+        CsvSchema.NATIVE, CsvSchema.ICS -> null
         CsvSchema.MYFLIGHTRADAR24 -> Fr24CsvAdapter
         CsvSchema.OPENFLIGHTS -> OpenFlightsCsvAdapter
+        CsvSchema.FLIGHTY -> FlightyCsvAdapter
+        CsvSchema.APP_IN_THE_AIR -> AppInTheAirCsvAdapter
     }
 }
 
 /** Shared value parsing for the adapters. Every parser returns `null` for a blank cell. */
 internal object CsvFieldParsers {
     private val flightNumberPattern = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
+    private val digitsOnlyPattern = Regex("\\d{1,4}[A-Z]?")
+    private val carrierPattern = Regex("[A-Z0-9]{2,3}")
     private val durationPattern = Regex("(\\d+):(\\d{2})(?::(\\d{2}))?")
 
     fun flightNumber(raw: String, problems: MutableList<CsvFieldProblem>): String? {
@@ -74,6 +86,22 @@ internal object CsvFieldParsers {
             return null
         }
         return value
+    }
+
+    /** Combines separate Airline + Flight columns (Flighty / App in the Air) when Flight is numeric only. */
+    fun combinedFlightNumber(airlineRaw: String, flightRaw: String, problems: MutableList<CsvFieldProblem>): String? {
+        val flight = flightRaw.filterNot(Char::isWhitespace).uppercase()
+        if (flight.isEmpty()) return null
+        if (digitsOnlyPattern.matches(flight)) {
+            val carrier = airlineRaw.filterNot(Char::isWhitespace).uppercase()
+            if (carrier.isEmpty()) return null
+            if (!carrierPattern.matches(carrier)) {
+                problems += CsvFieldProblem("INVALID_FLIGHT_NUMBER", "Airline code must be two or three letters/digits when paired with a numeric flight")
+                return null
+            }
+            return flightNumber("$carrier$flight", problems)
+        }
+        return flightNumber(flight, problems)
     }
 
     fun date(raw: String, problems: MutableList<CsvFieldProblem>): LocalDate? {
@@ -88,6 +116,27 @@ internal object CsvFieldParsers {
         return runCatching { LocalTime.parse(value) }.getOrNull()
             ?: run { problems += CsvFieldProblem(code, "Time must use the format HH:mm"); null }
     }
+
+    /**
+     * Parses `YYYY-MM-DDTHH:mm[:ss][offset]`, `YYYY-MM-DD HH:mm[:ss]`, `YYYY-MM-DD`, or `HH:mm[:ss]`.
+     * Never invents a clock time when only a date is present.
+     */
+    fun dateTimeOrDate(raw: String, timeCode: String, problems: MutableList<CsvFieldProblem>): Pair<LocalDate?, LocalTime?> {
+        val value = raw.trim()
+        if (value.isEmpty()) return null to null
+        if (value.length == 10 && value[4] == '-' && value[7] == '-') {
+            val d = runCatching { LocalDate.parse(value) }.getOrNull()
+            if (d != null) return d to null
+        }
+        val normalized = value.replace(' ', 'T')
+        runCatching { java.time.OffsetDateTime.parse(normalized) }.getOrNull()?.let { return it.toLocalDate() to it.toLocalTime() }
+        runCatching { java.time.LocalDateTime.parse(normalized) }.getOrNull()?.let { return it.toLocalDate() to it.toLocalTime() }
+        runCatching { LocalTime.parse(value) }.getOrNull()?.let { return null to it }
+        problems += CsvFieldProblem(timeCode, "Timestamp must use YYYY-MM-DD HH:mm or HH:mm")
+        return null to null
+    }
+
+    fun isCanceled(raw: String): Boolean = raw.trim().lowercase() in setOf("true", "yes", "1", "canceled", "cancelled")
 
     /** `HH:MM[:SS]`; a zero or unreadable duration is treated as unknown rather than as a problem. */
     fun duration(raw: String): Duration? {

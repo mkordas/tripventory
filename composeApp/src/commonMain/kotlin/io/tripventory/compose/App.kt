@@ -381,7 +381,8 @@ fun App(
                             onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             refreshKey = state.savedFlights.size + pendingMutations.size,
                             countryPrefsVersion = countryPrefsVersion,
-                            onCountryPreferencesChanged = { countryPrefsVersion++ }
+                            onCountryPreferencesChanged = { countryPrefsVersion++ },
+                            logbook = activeLogbookApi
                         )
                     }
                     item {
@@ -561,6 +562,7 @@ fun App(
                             onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null }
                         ) { controller.performOfflineSync() }
                     }
+                    item { RoadTripGpxImportPanel(activeRoadTripApi, strings) { navigate(AppRoute.RoadTripDetail(it)) } }
                     item {
                         androidx.compose.material3.TextButton(
                             onClick = { navigate(AppRoute.Logbook) },
@@ -660,6 +662,23 @@ fun App(
                                 refreshOfflineQueue = { controller.refreshPendingMutations() },
                                 onPreferencesUpdated = {
                                     countryPrefsVersion++
+                                }
+                            )
+                            HorizontalDivider()
+                            io.tripventory.compose.settings.AccountDataSection(
+                                api = activeTravelDataApi,
+                                onAccountErased = {
+                                    readCache.clearAll()
+                                    for (mutation in offlineOutbox.pending()) {
+                                        offlineOutbox.remove(mutation.clientMutationId)
+                                    }
+                                    showOptionsDialog = false
+                                    if (googleAuthProvider != null) {
+                                        googleAuthProvider.signOut()
+                                        googleAccount = null
+                                    } else {
+                                        controller.start()
+                                    }
                                 }
                             )
                         }

@@ -224,6 +224,7 @@ internal fun CsvFlightImportCard(
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(strings.text(UiTextAviation.IMPORT_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(strings.text(UiTextImportCleanup.IMPORT_CSV_FORMATS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(strings.text(UiTextAviation.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = csvText,
@@ -326,16 +327,10 @@ internal fun CsvFlightImportCard(
                 val visibleRows = pageWindow.rows
 
                 Text(
-                    strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)),
+                    strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)) +
+                        " · " + strings.text(UiTextImportCleanup.IMPORT_SCHEMA_LABEL, io.tripventory.compose.imports.displaySourceSchema(current.sourceSchema)),
                     fontWeight = FontWeight.SemiBold
                 )
-                csvSourceSchemaLabelKey(current.sourceSchema)?.let { layoutKey ->
-                    Text(
-                        strings.text(UiTextCsvLayouts.LAYOUT_DETECTED, strings.text(layoutKey)),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.testTag("flight-csv-layout")
-                    )
-                }
                 if (summary.dateOnly > 0) {
                     Text(
                         strings.text(UiTextCsvLayouts.DATE_ONLY_COUNT, summary.dateOnly),
@@ -477,7 +472,7 @@ internal fun CsvFlightImportCard(
                             localizedCsvStatus(strings, row.state)
                         )
                         val issueDescriptions = row.issues.map { UiStrings.csvIssue(strings, it) }
-                        val dateOnlyLabel = if (isDateOnlyCsvRow(row)) strings.text(UiTextCsvLayouts.DATE_ONLY_ROW) else null
+                        val dateOnlyLabel = if (isDateOnlyCsvRow(row)) strings.text(UiTextImportCleanup.IMPORT_DATE_ONLY_BADGE) else null
                         val a11yDescription = (listOfNotNull(rowHeader, dateOnlyLabel) + issueDescriptions).joinToString(". ")
                         val hasParsedRoute = !row.originIata.isNullOrBlank() && !row.destinationIata.isNullOrBlank()
                         val originAirport = row.originIata?.let { airports[it] }
@@ -542,17 +537,28 @@ internal fun CsvFlightImportCard(
                                                 airports = airports,
                                                 strings = strings,
                                                 statusBadge = {
-                                                    Surface(
-                                                        shape = RoundedCornerShape(50),
-                                                        color = MaterialTheme.colorScheme.surfaceContainerHighest
-                                                    ) {
-                                                        Text(
-                                                            "#${row.rowNumber} · ${localizedCsvStatus(strings, row.state)}",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            fontWeight = FontWeight.SemiBold,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                                                        )
+                                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                        if (row.timePrecision == "DATE_ONLY") {
+                                                            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                                                                Text(
+                                                                    strings.text(UiTextImportCleanup.IMPORT_DATE_ONLY_BADGE),
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                                                )
+                                                            }
+                                                        }
+                                                        Surface(
+                                                            shape = RoundedCornerShape(50),
+                                                            color = MaterialTheme.colorScheme.surfaceContainerHighest
+                                                        ) {
+                                                            Text(
+                                                                "#${row.rowNumber} · ${localizedCsvStatus(strings, row.state)}",
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                fontWeight = FontWeight.SemiBold,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             )
@@ -572,15 +578,6 @@ internal fun CsvFlightImportCard(
                                         }
                                         Text(rowHeader, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                                     }
-                                }
-
-                                dateOnlyLabel?.let {
-                                    Text(
-                                        it,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.testTag("flight-csv-date-only-${row.rowNumber}")
-                                    )
                                 }
 
                                 AnimatedVisibility(visible = rawExpanded) {

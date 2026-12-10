@@ -23,13 +23,14 @@ class DashboardController(
     private val overviewStats: OverviewStatsService,
     private val currentUser: CurrentUserProvider
 ) {
-    /** Strip under the Overview map: all time by default, or one calendar year. */
+    /** Strip under the Overview map: all time by default, one calendar year, or cumulative up to `through` (Era scrubber). */
     @GetMapping("/overview-stats")
     fun overviewStats(
         @RequestParam(name = "timeZone", required = false) timeZone: String?,
         @RequestParam(name = "year", required = false) year: Int?,
+        @RequestParam(name = "through", required = false) through: Int?,
         @org.springframework.web.bind.annotation.RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ): OverviewStats = overviewStats.stats(currentUser.requireUserId(), timeZone, year, acceptLanguage)
+    ): OverviewStats = overviewStats.stats(currentUser.requireUserId(), timeZone, year, acceptLanguage, through)
 
     @GetMapping("/summary")
     fun summary(

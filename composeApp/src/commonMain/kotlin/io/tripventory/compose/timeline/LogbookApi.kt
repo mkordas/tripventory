@@ -17,12 +17,16 @@ import io.tripventory.compose.platformApiBaseUrl
 import io.tripventory.compose.platformLanguageTag
 import io.tripventory.compose.withAccessTokenRetry
 import io.tripventory.shared.api.ApiProblemDto
+import io.tripventory.shared.api.LogbookEraDto
 import io.tripventory.shared.api.LogbookPageDto
 import kotlinx.serialization.json.Json
 
 interface LogbookApi {
     /** One newest-first page; [cursor] is the previous page's `nextCursor`, [year] narrows to one calendar year. */
     suspend fun page(cursor: String?, year: Int?, limit: Int = 30): LogbookPageDto
+
+    /** The dated years of the user's history, oldest first (the Overview Era scrubber); the first page always carries them. */
+    suspend fun eras(): List<LogbookEraDto> = page(cursor = null, year = null, limit = 1).eras
 }
 
 class KtorLogbookApi(
