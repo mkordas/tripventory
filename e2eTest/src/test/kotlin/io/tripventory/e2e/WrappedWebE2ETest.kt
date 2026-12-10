@@ -12,9 +12,9 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickCompose()
         page.getByText("Nothing leaves this device.", Page.GetByTextOptions().setExact(false)).waitFor()
-        page.getByText("Hide dates", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Hide flight numbers", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Figures & rarity only", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("No dates", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("No flight numbers", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Numbers only", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("2020", Page.GetByTextOptions().setExact(true)).first().clickCompose()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
 

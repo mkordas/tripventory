@@ -15,7 +15,16 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,6 +50,7 @@ import io.tripventory.shared.domain.wrapped.WrappedRedaction
  * Travel Wrapped studio (TV-270): pick the period and the 9:16 or 4:5 format, switch redactions on, page through the slides and render
  * the current one to an image at export size. Slides are rebuilt from [input] on every change and never stored.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
     val strings = LocalUiStrings.current
@@ -59,24 +69,23 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
             Text(strings.text(UiTextWrapped.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             TextButton(onClick = onBack, modifier = Modifier.testTag("wrapped-back")) { Text(strings.text(UiTextWrapped.BACK)) }
         }
-        Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodyMedium)
+        Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
 
-        Text(strings.text(UiTextWrapped.PERIOD), style = MaterialTheme.typography.labelLarge)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = year == null, onClick = { year = null; index = 0; rendered = null }, label = { Text(strings.text(UiTextWrapped.LIFETIME)) }, modifier = Modifier.testTag("wrapped-period-lifetime"))
-            years.forEach { y ->
-                FilterChip(selected = year == y, onClick = { year = y; index = 0; rendered = null }, label = { Text(strings.text(UiTextWrapped.YEAR, y)) }, modifier = Modifier.testTag("wrapped-period-$y"))
+        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth().testTag("wrapped-controls")) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ControlChip(strings.text(UiTextWrapped.LIFETIME), year == null, "wrapped-period-lifetime") { year = null; index = 0; rendered = null }
+                    years.forEach { y -> ControlChip(strings.text(UiTextWrapped.YEAR, y), year == y, "wrapped-period-$y") { year = y; index = 0; rendered = null } }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ControlChip(strings.text(UiTextWrapped.FORMAT_STORY), format == WrappedFormat.STORY_9_16, "wrapped-format-story") { format = WrappedFormat.STORY_9_16; rendered = null }
+                    ControlChip(strings.text(UiTextWrapped.FORMAT_PORTRAIT), format == WrappedFormat.PORTRAIT_4_5, "wrapped-format-portrait") { format = WrappedFormat.PORTRAIT_4_5; rendered = null }
+                    ControlChip(strings.text(UiTextWrapped.HIDE_DATES), redaction.hideDates, "wrapped-hide-dates") { redaction = redaction.copy(hideDates = !redaction.hideDates); rendered = null }
+                    ControlChip(strings.text(UiTextWrapped.HIDE_FLIGHT_NUMBERS), redaction.hideFlightNumbers, "wrapped-hide-flight-numbers") { redaction = redaction.copy(hideFlightNumbers = !redaction.hideFlightNumbers); rendered = null }
+                    ControlChip(strings.text(UiTextWrapped.FIGURES_ONLY), redaction.numbersOnly, "wrapped-figures-only") { redaction = redaction.copy(numbersOnly = !redaction.numbersOnly); rendered = null }
+                }
             }
         }
-        Text(strings.text(UiTextWrapped.FORMAT), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = format == WrappedFormat.STORY_9_16, onClick = { format = WrappedFormat.STORY_9_16; rendered = null }, label = { Text(strings.text(UiTextWrapped.FORMAT_STORY)) }, modifier = Modifier.testTag("wrapped-format-story"))
-            FilterChip(selected = format == WrappedFormat.PORTRAIT_4_5, onClick = { format = WrappedFormat.PORTRAIT_4_5; rendered = null }, label = { Text(strings.text(UiTextWrapped.FORMAT_PORTRAIT)) }, modifier = Modifier.testTag("wrapped-format-portrait"))
-        }
-        Text(strings.text(UiTextWrapped.PRIVACY), style = MaterialTheme.typography.labelLarge)
-        RedactionSwitch(UiTextWrapped.HIDE_DATES, redaction.hideDates, "wrapped-hide-dates") { redaction = redaction.copy(hideDates = it); rendered = null }
-        RedactionSwitch(UiTextWrapped.HIDE_FLIGHT_NUMBERS, redaction.hideFlightNumbers, "wrapped-hide-flight-numbers") { redaction = redaction.copy(hideFlightNumbers = it); rendered = null }
-        RedactionSwitch(UiTextWrapped.FIGURES_ONLY, redaction.figuresAndRarityOnly, "wrapped-figures-only") { redaction = redaction.copy(figuresAndRarityOnly = it); rendered = null }
 
         if (slides.isEmpty()) {
             Text(strings.text(UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
@@ -100,10 +109,9 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
 }
 
 @Composable
-private fun RedactionSwitch(labelKey: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
-    val strings = LocalUiStrings.current
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(strings.text(labelKey), modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag(tag))
-    }
+private fun ControlChip(label: String, selected: Boolean, tag: String, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected, onClick = onClick, label = { Text(label) }, modifier = Modifier.testTag(tag),
+        leadingIcon = if (selected) ({ Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }) else null
+    )
 }

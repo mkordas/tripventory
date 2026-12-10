@@ -21,11 +21,8 @@ object UiTextWrapped {
     const val EXPORTED = "wrapped.exported"
     const val BACK = "wrapped.back"
     const val BRAND = "wrapped.brand"
-    const val VAULTED = "wrapped.vaulted"
+    const val CLOSED = "wrapped.closed"
+    const val PERCENT = "wrapped.percent"
     const val KM = "wrapped.km"
     const val PROGRESS = "wrapped.progress"
-    const val PERIOD = "wrapped.period"
-    const val FORMAT = "wrapped.format"
-    const val PRIVACY = "wrapped.privacy"
-    const val DOMAIN_SET = "wrapped.domain.set"
 }

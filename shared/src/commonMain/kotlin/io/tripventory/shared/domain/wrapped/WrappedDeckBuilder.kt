@@ -10,18 +10,16 @@ enum class WrappedFormat(val widthPx: Int, val heightPx: Int) {
 
 enum class WrappedSlideKind { YEAR_PASSPORT, LIFETIME_PASSPORT, AIRPORT_COLLECTOR, FLEET_RECAP, WORLD_SET_MILESTONE, COLLECTOR_CARD }
 
-/** What a collectible or milestone is about; shown on a card even when every name is redacted. */
+/** What a collectible or milestone is about, in words a stranger understands (Airport, Country, ...). */
 enum class WrappedDomain { COUNTRY, AIRPORT, LANDMARK, CAPITAL, AIRCRAFT, SET }
 
 /** The privacy class of a line, which is what the redaction switches act on. */
 enum class WrappedLineKind {
-    /** A count, distance or progress figure. */
+    /** A count, distance, percentage or progress figure. */
     FIGURE,
-    /** A rarity tier. */
-    RARITY,
     /** The name of a place, airport, route, airline or aircraft type. */
     NAME,
-    /** A year or any other date. */
+    /** A year or month. */
     DATE,
     /** A flight number or an aircraft registration (tail): identifiers that point at one flight or aircraft. */
     FLIGHT_NUMBER
@@ -31,68 +29,95 @@ enum class WrappedLineKind {
 sealed interface WrappedValue {
     data class Count(val value: Long) : WrappedValue
     data class Kilometres(val value: Long) : WrappedValue
+    data class Decimal(val value: Double) : WrappedValue
+    data class Percent(val value: Int) : WrappedValue
     data class Year(val value: Int) : WrappedValue
+    /** A calendar month; [year] is set when the figure spans several years. */
+    data class Month(val month: Int, val year: Int? = null) : WrappedValue
     data class Text(val value: String) : WrappedValue
-    /** A UI text key resolved by the renderer (for example the title of an achievement family). */
+    /** A UI text key resolved by the renderer (for example the title of a world set). */
     data class TextKey(val key: String) : WrappedValue
-    data class Tier(val tier: RarityTier) : WrappedValue
     data class Progress(val collected: Int, val total: Int) : WrappedValue
 }
 
-/** One label/value row of a slide. [labelKey] is a UI text key. */
-data class WrappedLine(val labelKey: String, val value: WrappedValue, val kind: WrappedLineKind)
+/** One label/value row of a slide. [labelKey] is a UI text key; [detail] is a small line under a name (for example "Frankfurt, Germany"). */
+data class WrappedLine(val labelKey: String, val value: WrappedValue, val kind: WrappedLineKind, val detail: String? = null)
 
-/** [tier] colours the slide; [vaulted] marks a permanently closed commercial icon. The first line is the hero figure. */
+/**
+ * [tier] only picks the accent colour of the slide, it is never written on it. [subject] is the title or hero name of the slide (the
+ * world set, the collected item); it is dropped with the other names when names are redacted. [vaulted] marks an airport that no longer
+ * takes passengers. The first line is the hero figure.
+ */
 data class WrappedSlide(
     val kind: WrappedSlideKind,
     val domain: WrappedDomain? = null,
     val tier: RarityTier? = null,
     val vaulted: Boolean = false,
+    val subject: WrappedLine? = null,
     val lines: List<WrappedLine>
 )
 
-/** Redaction switches (all off by default): *Hide dates*, *Hide flight numbers* and *Figures & Rarity only*. */
+/** Redaction switches (all off by default): *Hide dates*, *Hide flight numbers* and *Numbers only* (no names, dates or flight numbers). */
 data class WrappedRedaction(
     val hideDates: Boolean = false,
     val hideFlightNumbers: Boolean = false,
-    val figuresAndRarityOnly: Boolean = false
+    val numbersOnly: Boolean = false
 ) {
     fun allows(kind: WrappedLineKind): Boolean = when (kind) {
-        WrappedLineKind.FIGURE, WrappedLineKind.RARITY -> true
-        WrappedLineKind.DATE -> !hideDates && !figuresAndRarityOnly
-        WrappedLineKind.FLIGHT_NUMBER -> !hideFlightNumbers && !figuresAndRarityOnly
-        WrappedLineKind.NAME -> !figuresAndRarityOnly
+        WrappedLineKind.FIGURE -> true
+        WrappedLineKind.DATE -> !hideDates && !numbersOnly
+        WrappedLineKind.FLIGHT_NUMBER -> !hideFlightNumbers && !numbersOnly
+        WrappedLineKind.NAME -> !numbersOnly
     }
 
-    fun apply(slide: WrappedSlide): WrappedSlide = slide.copy(lines = slide.lines.filter { allows(it.kind) })
+    fun apply(slide: WrappedSlide): WrappedSlide =
+        slide.copy(lines = slide.lines.filter { allows(it.kind) }, subject = slide.subject?.takeIf { allows(it.kind) })
 }
 
 /** A completed flight reduced to what the Wrapped slides use. Unknown facts stay null (Tier E). */
 data class WrappedFlight(
     val year: Int,
+    val month: Int,
     val originCode: String,
     val destinationCode: String,
     val flightNumber: String? = null,
     val registration: String? = null,
+    val airline: String? = null,
     val aircraftType: String? = null,
+    /** Internal rarity of the aircraft type; only used to pick the rarest one. */
     val aircraftTier: RarityTier? = null,
     val distanceKm: Double? = null
 )
 
-data class WrappedAirport(val code: String, val name: String, val tier: RarityTier? = null, val vaulted: Boolean = false)
+data class WrappedAirport(
+    val code: String,
+    val name: String,
+    val city: String? = null,
+    val country: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    /** Internal rarity; only used to pick the rarest airport and the accent colour. */
+    val tier: RarityTier? = null,
+    /** True for a former commercial airport that no longer takes passengers. */
+    val vaulted: Boolean = false
+) {
+    val place: String? get() = listOfNotNull(city, country).joinToString(", ").ifEmpty { null }
+}
 
-/** Progress in one world set (an achievement family); [tier] is the highest unlocked trophy tier, null when none. */
+/** Progress in one world set; [tier] is the highest unlocked trophy tier and only gates which sets get a slide. */
 data class WrappedSetProgress(val familyId: String, val titleKey: String, val collected: Int, val total: Int, val tier: RarityTier?)
 
-/** One collected item that can become a single Collector Card; [name] or [titleKey] says what it is. */
+/** One collected item that can become a single Collector Card. [facts] are extra figures (visits, progress); [detail] sits under the name. */
 data class WrappedCollectible(
     val id: String,
     val domain: WrappedDomain,
-    /** Null for a vaulted item without a current tier: it still earns a card, drawn with the Vaulted mark only. */
+    /** Internal rarity: items at or above [WrappedDeckBuilder.CARD_FROM] (and closed ones) get a card; never printed. */
     val tier: RarityTier?,
     val vaulted: Boolean = false,
     val name: String? = null,
-    val titleKey: String? = null
+    val titleKey: String? = null,
+    val detail: String? = null,
+    val facts: List<WrappedLine> = emptyList()
 )
 
 data class WrappedInput(
@@ -100,7 +125,6 @@ data class WrappedInput(
     val airports: List<WrappedAirport> = emptyList(),
     /** Lifetime figures; null when unknown (never shown as zero). */
     val countriesVisited: Int? = null,
-    val totalTp: Int? = null,
     val sets: List<WrappedSetProgress> = emptyList(),
     val collectibles: List<WrappedCollectible> = emptyList()
 )
@@ -108,19 +132,21 @@ data class WrappedInput(
 /**
  * Deterministic Travel Wrapped slides (TV-270): a pure, read-time (Tier B) projection of what the user already has. The same input
  * always gives the same slides in the same order, a slide without data is left out and a missing figure is skipped, never invented
- * (Tier E). Collector Cards exist for Mythic and Legendary items and for Vaulted ones only. Redaction removes whole lines.
+ * (Tier E). Slides are meant to be shared with people who do not use the app, so they say "rarest airport", never a tier name.
+ * Lines are listed most interesting first: a short format drops lines from the end. Redaction removes whole lines.
  */
 object WrappedDeckBuilder {
-    /** Items at or above this tier get their own Collector Card. */
+    /** Items at or above this internal tier get their own Collector Card. */
     val CARD_FROM = RarityTier.LEGENDARY
+    private const val EARTH_CIRCUMFERENCE_KM = 40_075.0
 
     /** [year] null builds the lifetime deck; a year builds that year's deck. */
     fun build(input: WrappedInput, year: Int? = null, redaction: WrappedRedaction = WrappedRedaction()): List<WrappedSlide> {
         val flights = if (year == null) input.flights else input.flights.filter { it.year == year }
-        val airportsByCode = input.airports.associateBy { it.code }
+        val airports = input.airports.associateBy { it.code }
         val slides = buildList {
-            passport(input, flights, airportsByCode, year)?.let(::add)
-            airportCollector(flights, airportsByCode)?.let(::add)
+            passport(input, flights, airports, year)?.let(::add)
+            airportCollector(flights, airports)?.let(::add)
             fleetRecap(flights)?.let(::add)
             // Sets and collectibles carry no acquisition date (Tier E), so they only appear in the lifetime deck.
             if (year == null) input.sets.filter { it.tier != null && it.total > 0 }
@@ -130,94 +156,134 @@ object WrappedDeckBuilder {
                 .sortedWith(compareByDescending<WrappedCollectible> { it.vaulted }.thenByDescending { it.tier?.ordinal ?: -1 }.thenBy { it.id })
                 .forEach { add(card(it)) }
         }
-        return slides.map(redaction::apply).filter { it.lines.isNotEmpty() || it.kind == WrappedSlideKind.COLLECTOR_CARD }
+        return slides.map(redaction::apply).filter { it.lines.isNotEmpty() || it.subject != null || it.kind == WrappedSlideKind.COLLECTOR_CARD }
     }
 
-    private fun passport(input: WrappedInput, flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>, year: Int?): WrappedSlide? {
-        val lifetime = year == null
-        if (flights.isEmpty() && (!lifetime || (input.countriesVisited ?: 0) == 0)) return null
-        val codes = flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet()
-        val rarest = rarestAirport(codes, airports)
-        val longest = flights.filter { it.distanceKm != null }.maxWithOrNull(compareBy<WrappedFlight> { it.distanceKm!! }.thenByDescending { it.originCode + it.destinationCode })
-        val lines = buildList {
-            if (year != null) add(WrappedLine("wrapped.line.year", WrappedValue.Year(year), WrappedLineKind.DATE))
-            if (flights.isNotEmpty()) add(WrappedLine("wrapped.line.flights", WrappedValue.Count(flights.size.toLong()), WrappedLineKind.FIGURE))
-            val km = flights.mapNotNull { it.distanceKm }.sum()
-            if (flights.any { it.distanceKm != null }) add(WrappedLine("wrapped.line.distance", WrappedValue.Kilometres(km.toLong()), WrappedLineKind.FIGURE))
-            if (codes.isNotEmpty()) add(WrappedLine("wrapped.line.airports", WrappedValue.Count(codes.size.toLong()), WrappedLineKind.FIGURE))
-            if (lifetime) {
-                input.countriesVisited?.let { add(WrappedLine("wrapped.line.countries", WrappedValue.Count(it.toLong()), WrappedLineKind.FIGURE)) }
-                input.totalTp?.let { add(WrappedLine("wrapped.line.tp", WrappedValue.Count(it.toLong()), WrappedLineKind.FIGURE)) }
-            }
-            if (rarest != null) {
-                add(WrappedLine("wrapped.line.rarest_airport", WrappedValue.Text(rarest.name), WrappedLineKind.NAME))
-                add(WrappedLine("wrapped.line.rarest_airport_tier", WrappedValue.Tier(rarest.tier!!), WrappedLineKind.RARITY))
-            }
-            if (longest != null) {
-                add(WrappedLine("wrapped.line.longest_flight", WrappedValue.Text("${longest.originCode} → ${longest.destinationCode}"), WrappedLineKind.NAME))
-                add(WrappedLine("wrapped.line.longest_flight_distance", WrappedValue.Kilometres(longest.distanceKm!!.toLong()), WrappedLineKind.FIGURE))
-                longest.flightNumber?.let { add(WrappedLine("wrapped.line.longest_flight_number", WrappedValue.Text(it), WrappedLineKind.FLIGHT_NUMBER)) }
-            }
-        }
-        return WrappedSlide(
-            kind = if (lifetime) WrappedSlideKind.LIFETIME_PASSPORT else WrappedSlideKind.YEAR_PASSPORT,
-            tier = rarest?.tier,
-            lines = lines
-        )
-    }
+    private fun fig(key: String, value: WrappedValue) = WrappedLine(key, value, WrappedLineKind.FIGURE)
+    private fun name(key: String, text: String, detail: String? = null) = WrappedLine(key, WrappedValue.Text(text), WrappedLineKind.NAME, detail)
+    private fun route(f: WrappedFlight) = "${f.originCode} → ${f.destinationCode}"
+    private fun codes(flights: List<WrappedFlight>) = flights.flatMap { listOf(it.originCode, it.destinationCode) }
+
+    private fun <T> topBy(items: List<T>, key: (T) -> String?): Pair<String, Int>? =
+        items.mapNotNull(key).groupingBy { it }.eachCount().entries
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).firstOrNull()?.toPair()
 
     private fun rarestAirport(codes: Set<String>, airports: Map<String, WrappedAirport>): WrappedAirport? =
         codes.mapNotNull { airports[it] }.filter { it.tier != null }
             .maxWithOrNull(compareBy<WrappedAirport> { it.tier!!.ordinal }.thenByDescending { it.code })
 
-    private fun airportCollector(flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>): WrappedSlide? {
-        val visited = flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet().mapNotNull { airports[it] }
-        if (visited.isEmpty()) return null
-        val rated = visited.filter { it.tier != null }
-        val rarest = rarestAirport(visited.map { it.code }.toSet(), airports)
+    private fun airportLine(key: String, a: WrappedAirport) = name(key, a.name, a.place)
+
+    private fun passport(input: WrappedInput, flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>, year: Int?): WrappedSlide? {
+        val lifetime = year == null
+        if (flights.isEmpty() && (!lifetime || (input.countriesVisited ?: 0) == 0)) return null
+        val visited = codes(flights).toSet()
+        val rarest = rarestAirport(visited, airports)
+        val measured = flights.filter { it.distanceKm != null }
+        val longest = measured.maxWithOrNull(compareBy<WrappedFlight> { it.distanceKm!! }.thenByDescending { route(it) })
+        val shortest = if (measured.size >= 2) measured.minWithOrNull(compareBy<WrappedFlight> { it.distanceKm!! }.thenBy { route(it) }) else null
+        val km = measured.sumOf { it.distanceKm!! }
+        val countries = visited.mapNotNull { airports[it]?.country }.toSet()
+        val busiest = flights.groupingBy { it.year to it.month }.eachCount().entries
+            .sortedWith(compareByDescending<Map.Entry<Pair<Int, Int>, Int>> { it.value }.thenBy { it.key.first }.thenBy { it.key.second }).firstOrNull()
         val lines = buildList {
-            add(WrappedLine("wrapped.line.airports", WrappedValue.Count(visited.size.toLong()), WrappedLineKind.FIGURE))
-            if (rated.isNotEmpty()) add(WrappedLine("wrapped.line.epic_airports", WrappedValue.Count(rated.count { it.tier!! >= RarityTier.EPIC }.toLong()), WrappedLineKind.FIGURE))
-            val vaulted = visited.count { it.vaulted }
-            if (vaulted > 0) add(WrappedLine("wrapped.line.vaulted_airports", WrappedValue.Count(vaulted.toLong()), WrappedLineKind.FIGURE))
-            if (rarest != null) {
-                add(WrappedLine("wrapped.line.rarest_airport", WrappedValue.Text(rarest.name), WrappedLineKind.NAME))
-                add(WrappedLine("wrapped.line.rarest_airport_tier", WrappedValue.Tier(rarest.tier!!), WrappedLineKind.RARITY))
+            if (year != null) add(WrappedLine("wrapped.line.year", WrappedValue.Year(year), WrappedLineKind.DATE))
+            if (flights.isNotEmpty()) add(fig("wrapped.line.flights", WrappedValue.Count(flights.size.toLong())))
+            if (measured.isNotEmpty()) add(fig("wrapped.line.distance", WrappedValue.Kilometres(km.toLong())))
+            if (km >= 1000) add(fig("wrapped.line.earth_laps", WrappedValue.Decimal(km / EARTH_CIRCUMFERENCE_KM)))
+            if (visited.isNotEmpty()) add(fig("wrapped.line.airports", WrappedValue.Count(visited.size.toLong())))
+            if (countries.isNotEmpty()) add(fig("wrapped.line.airport_countries", WrappedValue.Count(countries.size.toLong())))
+            if (lifetime) input.countriesVisited?.let { add(fig("wrapped.line.countries", WrappedValue.Count(it.toLong()))) }
+            val airlines = flights.mapNotNull { it.airline }.toSet()
+            if (airlines.isNotEmpty()) add(fig("wrapped.line.airlines", WrappedValue.Count(airlines.size.toLong())))
+            val types = flights.mapNotNull { it.aircraftType }.toSet()
+            if (types.isNotEmpty()) add(fig("wrapped.line.aircraft_types", WrappedValue.Count(types.size.toLong())))
+            if (longest != null) {
+                add(name("wrapped.line.longest_flight", route(longest)))
+                add(fig("wrapped.line.longest_flight_distance", WrappedValue.Kilometres(longest.distanceKm!!.toLong())))
+                longest.flightNumber?.let { add(WrappedLine("wrapped.line.longest_flight_number", WrappedValue.Text(it), WrappedLineKind.FLIGHT_NUMBER)) }
+            }
+            if (shortest != null) {
+                add(name("wrapped.line.shortest_flight", route(shortest)))
+                add(fig("wrapped.line.shortest_flight_distance", WrappedValue.Kilometres(shortest.distanceKm!!.toLong())))
+            }
+            if (busiest != null && flights.size >= 2) {
+                val (y, m) = busiest.key
+                add(WrappedLine("wrapped.line.busiest_month", WrappedValue.Month(m, if (lifetime) y else null), WrappedLineKind.DATE))
+                add(fig("wrapped.line.busiest_month_flights", WrappedValue.Count(busiest.value.toLong())))
+            }
+            topBy(flights) { route(it) }?.takeIf { it.second >= 2 }?.let {
+                add(name("wrapped.line.top_route", it.first))
+                add(fig("wrapped.line.top_route_flights", WrappedValue.Count(it.second.toLong())))
+            }
+            topBy(codes(flights)) { it }?.takeIf { it.second >= 2 }?.let { (code, n) ->
+                add(airports[code]?.let { airportLine("wrapped.line.most_visited_airport", it) } ?: name("wrapped.line.most_visited_airport", code))
+                add(fig("wrapped.line.most_visited_airport_visits", WrappedValue.Count(n.toLong())))
+            }
+            rarest?.let { add(airportLine("wrapped.line.rarest_airport", it)) }
+        }
+        return WrappedSlide(if (lifetime) WrappedSlideKind.LIFETIME_PASSPORT else WrappedSlideKind.YEAR_PASSPORT, tier = rarest?.tier, lines = lines)
+    }
+
+    private fun airportCollector(flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>): WrappedSlide? {
+        val visited = codes(flights).toSet().mapNotNull { airports[it] }
+        if (visited.isEmpty()) return null
+        val rarest = rarestAirport(visited.map { it.code }.toSet(), airports)
+        val located = visited.filter { it.latitude != null && it.longitude != null }
+        val countries = visited.mapNotNull { it.country }.toSet()
+        val closed = visited.count { it.vaulted }
+        val lines = buildList {
+            add(fig("wrapped.line.airports", WrappedValue.Count(visited.size.toLong())))
+            if (countries.isNotEmpty()) add(fig("wrapped.line.airport_countries", WrappedValue.Count(countries.size.toLong())))
+            topBy(codes(flights)) { it }?.takeIf { it.second >= 2 }?.let { (code, n) ->
+                airports[code]?.let { add(airportLine("wrapped.line.most_visited_airport", it)) }
+                add(fig("wrapped.line.most_visited_airport_visits", WrappedValue.Count(n.toLong())))
+            }
+            rarest?.let { add(airportLine("wrapped.line.rarest_airport", it)) }
+            if (closed > 0) add(fig("wrapped.line.closed_airports", WrappedValue.Count(closed.toLong())))
+            if (located.size >= 2) {
+                add(airportLine("wrapped.line.northernmost", located.maxWith(compareBy<WrappedAirport> { it.latitude!! }.thenByDescending { it.code })))
+                add(airportLine("wrapped.line.southernmost", located.minWith(compareBy<WrappedAirport> { it.latitude!! }.thenBy { it.code })))
+                add(airportLine("wrapped.line.easternmost", located.maxWith(compareBy<WrappedAirport> { it.longitude!! }.thenByDescending { it.code })))
+                add(airportLine("wrapped.line.westernmost", located.minWith(compareBy<WrappedAirport> { it.longitude!! }.thenBy { it.code })))
             }
         }
-        return WrappedSlide(WrappedSlideKind.AIRPORT_COLLECTOR, WrappedDomain.AIRPORT, rarest?.tier, visited.any { it.vaulted }, lines)
+        return WrappedSlide(WrappedSlideKind.AIRPORT_COLLECTOR, WrappedDomain.AIRPORT, rarest?.tier, closed > 0, lines = lines)
     }
 
     private fun fleetRecap(flights: List<WrappedFlight>): WrappedSlide? {
         val typed = flights.filter { it.aircraftType != null }
         if (typed.isEmpty()) return null
-        val byType = typed.groupingBy { it.aircraftType!! }.eachCount()
-        val top = byType.entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).first()
+        val types = typed.mapNotNull { it.aircraftType }.toSet()
         val rarest = typed.filter { it.aircraftTier != null }
             .maxWithOrNull(compareBy<WrappedFlight> { it.aircraftTier!!.ordinal }.thenByDescending { it.aircraftType!! })
-        val tail = flights.mapNotNull { it.registration }.groupingBy { it }.eachCount().entries
-            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).firstOrNull()
+        val airlines = flights.mapNotNull { it.airline }.toSet()
         val lines = buildList {
-            add(WrappedLine("wrapped.line.aircraft_types", WrappedValue.Count(byType.size.toLong()), WrappedLineKind.FIGURE))
-            add(WrappedLine("wrapped.line.top_aircraft", WrappedValue.Text(top.key), WrappedLineKind.NAME))
-            add(WrappedLine("wrapped.line.top_aircraft_flights", WrappedValue.Count(top.value.toLong()), WrappedLineKind.FIGURE))
-            if (rarest != null) {
-                add(WrappedLine("wrapped.line.rarest_aircraft", WrappedValue.Text(rarest.aircraftType!!), WrappedLineKind.NAME))
-                add(WrappedLine("wrapped.line.rarest_aircraft_tier", WrappedValue.Tier(rarest.aircraftTier!!), WrappedLineKind.RARITY))
+            add(fig("wrapped.line.aircraft_types", WrappedValue.Count(types.size.toLong())))
+            if (airlines.isNotEmpty()) add(fig("wrapped.line.airlines", WrappedValue.Count(airlines.size.toLong())))
+            topBy(typed) { it.aircraftType }?.let { (type, n) ->
+                add(name("wrapped.line.top_aircraft", type))
+                add(fig("wrapped.line.top_aircraft_flights", WrappedValue.Count(n.toLong())))
             }
-            if (tail != null) add(WrappedLine("wrapped.line.top_tail", WrappedValue.Text(tail.key), WrappedLineKind.FLIGHT_NUMBER))
+            rarest?.let { add(name("wrapped.line.rarest_aircraft", it.aircraftType!!)) }
+            topBy(flights) { it.airline }?.let { (airline, n) ->
+                add(name("wrapped.line.top_airline", airline))
+                add(fig("wrapped.line.top_airline_flights", WrappedValue.Count(n.toLong())))
+            }
+            topBy(flights) { it.registration }?.let { add(WrappedLine("wrapped.line.top_tail", WrappedValue.Text(it.first), WrappedLineKind.FLIGHT_NUMBER)) }
         }
-        return WrappedSlide(WrappedSlideKind.FLEET_RECAP, WrappedDomain.AIRCRAFT, rarest?.aircraftTier, false, lines)
+        return WrappedSlide(WrappedSlideKind.FLEET_RECAP, WrappedDomain.AIRCRAFT, rarest?.aircraftTier, lines = lines)
     }
 
     private fun milestone(set: WrappedSetProgress) = WrappedSlide(
         kind = WrappedSlideKind.WORLD_SET_MILESTONE,
         domain = WrappedDomain.SET,
         tier = set.tier,
+        subject = WrappedLine("wrapped.line.set_name", WrappedValue.TextKey(set.titleKey), WrappedLineKind.NAME),
         lines = listOf(
-            WrappedLine("wrapped.line.set_progress", WrappedValue.Progress(set.collected, set.total), WrappedLineKind.FIGURE),
-            WrappedLine("wrapped.line.set_name", WrappedValue.TextKey(set.titleKey), WrappedLineKind.NAME),
-            WrappedLine("wrapped.line.set_tier", WrappedValue.Tier(set.tier!!), WrappedLineKind.RARITY)
+            fig("wrapped.line.set_progress", WrappedValue.Progress(set.collected, set.total)),
+            fig("wrapped.line.set_percent", WrappedValue.Percent((set.collected * 100) / set.total)),
+            fig("wrapped.line.set_left", WrappedValue.Count((set.total - set.collected).coerceAtLeast(0).toLong()))
         )
     )
 
@@ -226,10 +292,8 @@ object WrappedDeckBuilder {
         domain = item.domain,
         tier = item.tier,
         vaulted = item.vaulted,
-        lines = buildList {
-            val subject = item.name?.let { WrappedValue.Text(it) } ?: item.titleKey?.let { WrappedValue.TextKey(it) }
-            if (subject != null) add(WrappedLine("wrapped.line.card_name", subject, WrappedLineKind.NAME))
-            item.tier?.let { add(WrappedLine("wrapped.line.card_tier", WrappedValue.Tier(it), WrappedLineKind.RARITY)) }
-        }
+        subject = (item.name?.let { WrappedValue.Text(it) } ?: item.titleKey?.let { WrappedValue.TextKey(it) })
+            ?.let { WrappedLine("wrapped.line.card_name", it, WrappedLineKind.NAME, item.detail) },
+        lines = item.facts
     )
 }

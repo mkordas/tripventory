@@ -624,7 +624,8 @@ fun App(
                             api = activeTravelDataApi,
                             readCache = readCache,
                             accountNamespace = accountNamespace,
-                            airportCatalogue = airportCatalogue
+                            airportCatalogue = airportCatalogue,
+                            aircraftTypeApi = activeAircraftTypeApi
                         )
                     }
                 }

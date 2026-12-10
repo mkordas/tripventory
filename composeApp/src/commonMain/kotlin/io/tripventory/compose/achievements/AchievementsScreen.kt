@@ -48,7 +48,7 @@ import kotlinx.serialization.builtins.serializer
 
 /** Achievements (`#/achievements`): `TP` banner, Multi-Domain Rarity Vault, filterable Trophy Cabinet and the `Epic..Mythic` unlock toast. */
 @Composable
-internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null) {
+internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     var data by remember(accountNamespace) { mutableStateOf<AchievementsDto?>(null) }
@@ -104,7 +104,7 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
                     onClick = {
                         scope.launch {
                             preparingWrapped = true
-                            try { wrapped = loadWrappedInput(dto, readCache, airportCatalogue) } finally { preparingWrapped = false }
+                            try { wrapped = loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi) } finally { preparingWrapped = false }
                         }
                     },
                     enabled = !preparingWrapped, modifier = Modifier.testTag("wrapped-open")

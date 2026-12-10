@@ -5,16 +5,16 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.shared.api.AchievementFamilyDto
 import io.tripventory.shared.api.AchievementTierDto
 import io.tripventory.shared.api.AchievementsDto
-import io.tripventory.shared.api.TpScoreDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.wrapped.WrappedDomain
+import io.tripventory.shared.domain.wrapped.WrappedLine
+import io.tripventory.shared.domain.wrapped.WrappedLineKind
 import io.tripventory.shared.domain.wrapped.WrappedSlide
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
 import io.tripventory.shared.domain.wrapped.WrappedValue
-import io.tripventory.shared.domain.wrapped.WrappedLine
-import io.tripventory.shared.domain.wrapped.WrappedLineKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -30,61 +30,87 @@ class WrappedRenderModelTest {
     fun `values are formatted for the reader`() {
         assertEquals("1,234 km", WrappedValue.Kilometres(1234).format(en))
         assertEquals("2025", WrappedValue.Year(2025).format(en))
-        assertEquals("Mythic", WrappedValue.Tier(RarityTier.MYTHIC).format(en))
         assertEquals("5 / 10", WrappedValue.Progress(5, 10).format(en))
+        assertEquals("50%", WrappedValue.Percent(50).format(en))
         assertEquals("UN member states", WrappedValue.TextKey("achievement.family.un193.title").format(en))
     }
 
     @Test
-    fun `a collector card puts its rarity first and its name below`() {
+    fun `every label key the builder can emit exists in every locale`() {
+        val keys = listOf(
+            "wrapped.line.year", "wrapped.line.flights", "wrapped.line.distance", "wrapped.line.earth_laps", "wrapped.line.airports",
+            "wrapped.line.airport_countries", "wrapped.line.countries", "wrapped.line.airlines", "wrapped.line.aircraft_types",
+            "wrapped.line.longest_flight", "wrapped.line.longest_flight_distance", "wrapped.line.longest_flight_number",
+            "wrapped.line.shortest_flight", "wrapped.line.shortest_flight_distance", "wrapped.line.busiest_month", "wrapped.line.busiest_month_flights",
+            "wrapped.line.top_route", "wrapped.line.top_route_flights", "wrapped.line.most_visited_airport", "wrapped.line.most_visited_airport_visits",
+            "wrapped.line.rarest_airport", "wrapped.line.closed_airports", "wrapped.line.northernmost", "wrapped.line.southernmost",
+            "wrapped.line.easternmost", "wrapped.line.westernmost", "wrapped.line.top_aircraft", "wrapped.line.top_aircraft_flights",
+            "wrapped.line.rarest_aircraft", "wrapped.line.top_airline", "wrapped.line.top_airline_flights", "wrapped.line.top_tail",
+            "wrapped.line.set_progress", "wrapped.line.set_percent", "wrapped.line.set_left", "wrapped.line.visits", "wrapped.line.code",
+            "wrapped.line.departures", "wrapped.line.arrivals"
+        ) + WrappedSlideKind.entries.map { it.titleKey() } + WrappedDomain.entries.map { it.labelKey() }
+        UiLanguages.supported.forEach { lang ->
+            val strings = UiStrings(lang)
+            keys.forEach { assertFalse(strings.text(it) == it, "${lang.code} is missing $it") }
+        }
+    }
+
+    @Test
+    fun `no shipped wrapped text names a rarity tier`() {
+        UiLanguages.supported.filter { it.code == "en" }.forEach { lang ->
+            val strings = UiStrings(lang)
+            val texts = WrappedSlideKind.entries.map { strings.text(it.titleKey()) } + WrappedDomain.entries.map { strings.text(it.labelKey()) }
+            assertTrue(texts.none { t -> listOf("mythic", "legendary", "epic", "uncommon").any { it in t.lowercase() } })
+        }
+    }
+
+    @Test
+    fun `a collector card shows the name, where it is and the facts as tiles`() {
         val card = WrappedSlide(
             WrappedSlideKind.COLLECTOR_CARD, WrappedDomain.AIRPORT, RarityTier.LEGENDARY, vaulted = true,
-            lines = listOf(WrappedLine("wrapped.line.card_name", WrappedValue.Text("Kai Tak"), WrappedLineKind.NAME), WrappedLine("wrapped.line.card_tier", WrappedValue.Tier(RarityTier.LEGENDARY), WrappedLineKind.RARITY))
+            subject = WrappedLine("wrapped.line.card_name", WrappedValue.Text("Kai Tak"), WrappedLineKind.NAME, "Hong Kong"),
+            lines = listOf(WrappedLine("wrapped.line.visits", WrappedValue.Count(3), WrappedLineKind.FIGURE))
         ).toRenderModel(en)
-        assertEquals("Airports", card.title)
-        assertEquals("Legendary", card.heroValue)
-        assertEquals(listOf("Kai Tak"), card.rows.map { it.value })
-        assertEquals("Vaulted", card.vaultedLabel)
+        assertEquals("Airport", card.kicker)
+        assertEquals("Kai Tak", card.title)
+        assertEquals("Hong Kong", card.titleDetail)
+        assertEquals("No longer open to passengers", card.badge)
+        assertEquals(listOf("Visits" to "3"), card.tiles.map { it.label to it.value })
     }
 
     @Test
-    fun `a redacted card still shows what it is and its rarity`() {
-        val card = WrappedSlide(
-            WrappedSlideKind.COLLECTOR_CARD, WrappedDomain.LANDMARK, RarityTier.MYTHIC,
-            lines = listOf(WrappedLine("wrapped.line.card_tier", WrappedValue.Tier(RarityTier.MYTHIC), WrappedLineKind.RARITY))
-        ).toRenderModel(en)
-        assertEquals("Mythic", card.heroValue)
-        assertTrue(card.rows.isEmpty())
-        assertNull(card.vaultedLabel)
+    fun `a card without names still says what it is`() {
+        val card = WrappedSlide(WrappedSlideKind.COLLECTOR_CARD, WrappedDomain.AIRPORT, RarityTier.MYTHIC, lines = emptyList()).toRenderModel(en)
+        assertEquals("Collector card", card.title)
+        assertEquals("Airport", card.kicker)
+        assertNull(card.badge)
     }
 
     @Test
-    fun `a passport shows its first line as the hero figure`() {
+    fun `a passport shows its first line as the hero and names as wide tiles`() {
         val model = WrappedSlide(
             WrappedSlideKind.LIFETIME_PASSPORT,
-            lines = listOf(WrappedLine("wrapped.line.flights", WrappedValue.Count(1200), WrappedLineKind.FIGURE), WrappedLine("wrapped.line.airports", WrappedValue.Count(40), WrappedLineKind.FIGURE))
+            lines = listOf(
+                WrappedLine("wrapped.line.flights", WrappedValue.Count(1200), WrappedLineKind.FIGURE),
+                WrappedLine("wrapped.line.airports", WrappedValue.Count(40), WrappedLineKind.FIGURE),
+                WrappedLine("wrapped.line.rarest_airport", WrappedValue.Text("Vágar"), WrappedLineKind.NAME, "Faroe Islands")
+            )
         ).toRenderModel(en)
-        assertEquals("Lifetime passport", model.title)
         assertEquals("1,200", model.heroValue)
         assertEquals("Flights", model.heroLabel)
-        assertEquals("40", model.rows.single().value)
+        assertFalse(model.tiles[0].wide)
+        assertTrue(model.tiles[1].wide)
+        assertEquals("Faroe Islands", model.tiles[1].detail)
     }
 
     @Test
-    fun `achievements become sets and cards without inventing unknowns`() {
-        val dto = AchievementsDto(
-            totalTp = TpScoreDto(total = 700),
-            families = listOf(
+    fun `achievements become sets without inventing unknowns`() {
+        val sets = achievementsToSets(
+            AchievementsDto(families = listOf(
                 family("un193", RarityTier.MYTHIC), family("unesco", RarityTier.RARE), family("capitals", null),
-                family("mega_hubs", RarityTier.MYTHIC, resolved = false), family("remote_islands", RarityTier.EPIC, total = null),
-                family("vaulted_time_traveller", RarityTier.COMMON)
-            )
+                family("mega_hubs", RarityTier.MYTHIC, resolved = false), family("remote_islands", RarityTier.EPIC, total = null)
+            ))
         )
-        val (sets, cards, tp) = achievementsToWrapped(dto)
-        assertEquals(700, tp)
-        assertEquals(setOf("un193", "unesco", "vaulted_time_traveller"), sets.map { it.familyId }.toSet())
-        assertEquals(setOf("un193", "vaulted_time_traveller", "remote_islands"), cards.map { it.id }.toSet())
-        assertTrue(cards.first { it.id == "vaulted_time_traveller" }.vaulted)
-        assertNull(cards.first { it.id == "vaulted_time_traveller" }.tier)
+        assertEquals(setOf("un193", "unesco"), sets.map { it.familyId }.toSet())
     }
 }
