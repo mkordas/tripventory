@@ -15,6 +15,7 @@ import json
 import math
 import os
 import re
+import unicodedata
 import sys
 import time
 import urllib.parse
@@ -2303,6 +2304,13 @@ REVIEWED_TITLE_OVERRIDES.setdefault("pt", {}).update({
 })
 
 
+REVIEWED_TITLE_OVERRIDES.setdefault("pl", {})["1293"] = "Stanowisko archeologiczne Hegra (Al-Hidżr / Madain Salih)"
+REVIEWED_TITLE_OVERRIDES.setdefault("de", {})["1293"] = "Archäologische Stätte Hegra (al-Hijr / Madain Salih)"
+REVIEWED_TITLE_OVERRIDES.setdefault("es", {})["1293"] = "Sitio arqueológico de Hegra (al-Hijr / Madain Salih)"
+REVIEWED_TITLE_OVERRIDES.setdefault("it", {})["1293"] = "Sito archeologico di Hegra (al-Hijr / Madain Salih)"
+REVIEWED_TITLE_OVERRIDES.setdefault("pt", {})["1293"] = "Sítio arqueológico de Hegra (al-Hijr / Madain Salih)"
+
+
 def normalize_locale_capitalization(locale, value, site_id):
     """Apply generic case corrections, then authoritative reviewed record titles."""
     for old, new in LOCALE_CASE_REPLACEMENTS.get(locale, ()):
@@ -2319,7 +2327,9 @@ def has_encoding_corruption(value):
 def one_line(value):
     if value is None:
         return ""
-    return " ".join(str(value).replace("\u00ad", "").split())
+    # UNESCO decision 44 COM 8B.3: repair malformed online transcription.
+    cleaned = str(value).replace("Madā ͐ in Ṣāliḥ", "Madâin Sâlih").replace("\u00ad", "")
+    return unicodedata.normalize("NFC", " ".join(cleaned.split()))
 
 
 def is_genuine_legacy_translation(value, english):
