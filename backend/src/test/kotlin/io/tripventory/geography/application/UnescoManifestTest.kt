@@ -181,6 +181,18 @@ class UnescoManifestTest {
         assertEquals("Mosteiro de Rila", portuguese["unesco.216.name"])
         assertEquals("Cidade Sagrada de Kandy", portuguese["unesco.450.name"])
         assertEquals("Centro da cidade modernista de Gdynia", portuguese["unesco.1715.name"])
+        assertEquals("Medyna Tunisu", polish["unesco.36.name"])
+        assertEquals("Pałac i park w Wersalu", polish["unesco.83.name"])
+        assertEquals("Monastyr Rilski", polish["unesco.216.name"])
+        assertEquals("Historyczne dzielnice Stambułu", polish["unesco.356.name"])
+        assertEquals("Katedra, Alkazar i Archiwum Indii w Sewilli", polish["unesco.383.name"])
+        assertEquals("Lubeka, miasto hanzeatyckie", polish["unesco.272.name"])
+        assertEquals("Stätte von Palmyra", german["unesco.23.name"])
+        assertEquals("Archäologischer Park und Ruinen von Quiriguá", german["unesco.149.name"])
+        assertEquals("Monumento Nacional das Ruínas de Khami", portuguese["unesco.365.name"])
+        assertEquals("Cidade Hanseática de Lübeck", portuguese["unesco.272.name"])
+        assertEquals("Cidade histórica de Guanajuato e minas adjacentes", portuguese["unesco.482.name"])
+
     }
 
     @Test
@@ -220,7 +232,7 @@ class UnescoManifestTest {
         assertTrue(sourceMetadata["translation_sources"]?.contains("Unesco.cc") == true)
         assertTrue(sourceMetadata["title_template_fallbacks"]?.contains("exact-title patterns") == true)
         assertTrue(sourceMetadata["locale_quality_policy"]?.contains("reject half-translated") == true)
-        assertEquals("pl:90,de:47,es:8,fr:2,it:1,pt:76", sourceMetadata["curated_locale_overrides"])
+        assertEquals("pl:174,de:72,es:8,fr:2,it:1,pt:151", sourceMetadata["curated_locale_overrides"])
         assertEquals("148:PSE", sourceMetadata["geographic_country_overrides"])
     }
 
