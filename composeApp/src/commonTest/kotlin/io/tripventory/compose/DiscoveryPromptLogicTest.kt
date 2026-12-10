@@ -30,7 +30,7 @@ class DiscoveryPromptLogicTest {
     @Test
     fun `messages fill their arguments and an unknown kind renders nothing`() {
         assertEquals(
-            "You spent about 8 h at FRA between two flights. Was it a stay, or just a connection?",
+            "You had about 8 h at FRA between two flights. Did you leave the airport, or just change planes?",
             DiscoveryPromptLogic.message(en, prompt("BORDERLINE_LAYOVER", "FRA", "480"))
         )
         assertTrue(DiscoveryPromptLogic.message(en, prompt("NEARBY_WONDER", "Sintra", "LIS", "28", "4320")).contains("3 d"))
