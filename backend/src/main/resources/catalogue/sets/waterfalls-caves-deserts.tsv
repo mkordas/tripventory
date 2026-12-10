@@ -9,7 +9,7 @@ detian-falls	7	WATERFALL	CHN|VNM	22.8586	106.7219
 kuang-si	8	WATERFALL	LAO	19.7518	101.9879		
 jog-falls	9	WATERFALL	IND	14.2294	74.8126		
 sutherland-falls	10	WATERFALL	NZL	-44.7727	167.7433		
-yosemite-falls	11	WATERFALL	USA	37.7563	-119.5966		
+yosemite-falls	11	WATERFALL	USA	37.7583	-119.5952		
 kaieteur-falls	12	WATERFALL	GUY	5.1747	-59.4811		
 rhine-falls	13	WATERFALL	CHE	47.6779	8.6153		
 krka-falls	14	WATERFALL	HRV	43.8089	15.9726		
@@ -36,7 +36,7 @@ arabian-rub-al-khali	34	DESERT	SAU|OMN|ARE|YEM	20.0	51.0
 thar	35	DESERT	IND|PAK	27.0	71.0		
 taklamakan	36	DESERT	CHN	38.5	83.5		
 mojave	37	DESERT	USA	35.0	-115.5		
-death-valley	38	DESERT	USA	36.4623	-116.8672	-86	
+death-valley	38	DESERT	USA	36.2298	-116.7674	-86	
 sonoran	39	DESERT	USA|MEX	32.5	-112.0		
 great-victoria-desert	40	DESERT	AUS	-29.5	127.0		
 wahiba-sands	41	DESERT	OMN	22.0	58.8		
