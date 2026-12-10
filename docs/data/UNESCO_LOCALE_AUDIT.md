@@ -27,16 +27,30 @@ The final targeted scan also found and corrected the Polish mixed-language title
 
 The generator was updated alongside the locale files, so these changes survive regeneration. Curated overrides are counted dynamically in the generated metadata rather than maintained as a separate manually updated total.
 
+
+## Deeper cross-locale corrections (2026-12-10)
+
+A second, targeted pass examined every exact match with the English source and every remaining English connector candidate. It separated established endonyms and official proper names from untranslated descriptions. It corrected **33 additional locale values** across Polish, German, Italian and Portuguese:
+
+- Polish: replaced English/Spanish forms with established Polish forms such as *Pafos*, *Babilon*, *Tyr* and *Efez*; localized the conjunction in the Twyfelfontein title; translated the Guanacaste description and the Talayotic Menorca descriptor.
+- German: changed *Ephesus* to the standard German *Ephesos* and localized the conjunction in the Twyfelfontein title.
+- Italian: corrected the conjunction in the Twyfelfontein title from *e* ("and") to *o* ("or").
+- Portuguese: localized *Paphos*, *Babylon*, *Tyre*, *Ephesus*, *Talayotic Menorca*, *Twyfelfontein or*, and *Eisinga Planetarium in Franeker*. It also corrected sentence-style capitalization in generic descriptors (for example *Parques nacionais e estaduais de Redwood*, *Monumentos medievais do Kosovo*, and *Túmulos imperiais das dinastias Ming e Qing*).
+
+Established proper names such as *New Lanark*, *Independence Hall*, *Tower of London*, *Robben Island*, *Canal du Midi* and *Writing-on-Stone / Áísínai’pi* remain unchanged where their form is a recognized endonym or official site name. They remain visible in the matrix for continued editorial review rather than being auto-translated.
+
+The audit script now contains an explicit expected-value regression list for the reviewed corrections. The matrix uses the status `reviewed-locale-correction` for these entries; a future reversion is reported as `reviewed-locale-correction-regression`.
+
 ## Current heuristic results
 
 | Locale | Keys | Same as English | Descriptive English candidates | English fragment candidates | Capitalization candidates | Encoding corruption candidates | Lowercase initial candidates |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| pl | 1,273 | 90 | 0 | 0 | 0 | 0 | 0 |
-| de | 1,273 | 88 | 0 | 0 | 0 | 0 | 0 |
+| pl | 1,273 | 83 | 0 | 0 | 0 | 0 | 0 |
+| de | 1,273 | 86 | 0 | 0 | 0 | 0 | 0 |
 | es | 1,273 | 58 | 0 | 0 | 0 | 0 | 0 |
 | fr | 1,273 | 61 | 0 | 0 | 0 | 0 | 0 |
 | it | 1,273 | 53 | 0 | 0 | 0 | 0 | 0 |
-| pt | 1,273 | 95 | 0 | 0 | 0 | 0 | 0 |
+| pt | 1,273 | 88 | 0 | 0 | 0 | 0 | 0 |
 
 The remaining “Same as English” entries are not automatically errors. They include official or established proper names such as *Independence Hall*, *Tower of London*, *Robben Island*, and *Canal du Midi*. In some languages, a proper name is conventionally retained rather than translated. The exact matches remain visible in the matrix for review; they are not certified by the heuristic as native-speaker-approved translations. The German *Great Barrier Reef* and Portuguese *Rideau Canal* are no longer left as English descriptive titles.
 
