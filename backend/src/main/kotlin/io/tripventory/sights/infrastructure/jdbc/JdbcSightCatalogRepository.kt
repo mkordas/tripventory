@@ -124,12 +124,34 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                  name_key = EXCLUDED.name_key, description_key = EXCLUDED.description_key""".trimIndent(),
             collectionId, collectionCode, catalog.nameKey, catalog.descriptionKey
         )
+        val storedSightCollectionId = jdbc.queryForObject(
+            "SELECT id FROM sight_collection WHERE collection_code = ?",
+            UUID::class.java,
+            collectionCode
+        )
+        require(storedSightCollectionId == collectionId) {
+            "World Set $collectionCode is already bound to unexpected sight_collection id $storedSightCollectionId"
+        }
+
+        val localizedTitle = catalog.localizedTitles["en"] ?: collectionCode
         jdbc.update(
             """INSERT INTO collection(id, owner_user_id, name, collection_kind, system_code, name_key, description_key)
                VALUES (?, NULL, ?, 'SYSTEM_SET', ?, ?, ?)
-               ON CONFLICT DO NOTHING""".trimIndent(),
-            collectionId, catalog.localizedTitles["en"] ?: collectionCode, collectionCode, catalog.nameKey, catalog.descriptionKey
+               ON CONFLICT (system_code) WHERE system_code IS NOT NULL DO UPDATE SET
+                 name = EXCLUDED.name,
+                 collection_kind = EXCLUDED.collection_kind,
+                 name_key = EXCLUDED.name_key,
+                 description_key = EXCLUDED.description_key""".trimIndent(),
+            collectionId, localizedTitle, collectionCode, catalog.nameKey, catalog.descriptionKey
         )
+        val storedCollectionId = jdbc.queryForObject(
+            "SELECT id FROM collection WHERE system_code = ?",
+            UUID::class.java,
+            collectionCode
+        )
+        require(storedCollectionId == collectionId) {
+            "World Set $collectionCode is already bound to unexpected collection id $storedCollectionId"
+        }
 
         entries.forEach { entry ->
             val entityId = entry.geoEntityId
@@ -151,8 +173,9 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 """INSERT INTO place_detail(geo_entity_id, entity_type, category_code, elevation_meters)
                    VALUES (?, 'ATTRACTION', ?, ?)
                    ON CONFLICT (geo_entity_id) DO UPDATE SET
+                     entity_type = EXCLUDED.entity_type,
                      category_code = EXCLUDED.category_code,
-                     elevation_meters = COALESCE(EXCLUDED.elevation_meters, place_detail.elevation_meters),
+                     elevation_meters = EXCLUDED.elevation_meters,
                      updated_at = now()""".trimIndent(),
                 entityId, entry.categoryCode, entry.elevationMeters
             )
@@ -171,12 +194,33 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
             jdbc.update(
                 """INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code)
                    VALUES (?, ?, 'PRIMARY', ST_SetSRID(ST_Point(?, ?), 4326), 'TRIPVENTORY_CURATED_SIGHT')
-                   ON CONFLICT (id) DO UPDATE SET geom = EXCLUDED.geom""".trimIndent(),
+                   ON CONFLICT (id) DO UPDATE SET
+                     geo_entity_id = EXCLUDED.geo_entity_id,
+                     geometry_role = EXCLUDED.geometry_role,
+                     geom = EXCLUDED.geom,
+                     source_code = EXCLUDED.source_code,
+                     updated_at = now()""".trimIndent(),
                 CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT_GEOMETRY:${entry.slug}"),
                 entityId,
                 entry.longitude,
                 entry.latitude
             )
+
+            // Remove stale locale aliases owned by this catalogue, without touching GeoNames or user aliases.
+            val localizedLanguages = entry.localizedNames.keys.toList()
+            if (localizedLanguages.isEmpty()) {
+                jdbc.update(
+                    "DELETE FROM geo_entity_name WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT'",
+                    entityId
+                )
+            } else {
+                val languagePlaceholders = localizedLanguages.joinToString(",") { "?" }
+                jdbc.update(
+                    "DELETE FROM geo_entity_name WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT' " +
+                        "AND language_tag NOT IN ($languagePlaceholders)",
+                    entityId, *localizedLanguages.toTypedArray()
+                )
+            }
 
             entry.localizedNames.forEach { (lang, localizedName) ->
                 jdbc.update(
@@ -185,9 +229,13 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                        )
                        VALUES (?, ?, ?, ?, 'LOCAL', 'TRIPVENTORY_CURATED_SIGHT', ?, TRUE)
                        ON CONFLICT (id) DO UPDATE SET
+                         geo_entity_id = EXCLUDED.geo_entity_id,
                          name = EXCLUDED.name,
                          language_tag = EXCLUDED.language_tag,
-                         is_preferred_name = TRUE""".trimIndent(),
+                         name_type = EXCLUDED.name_type,
+                         source_code = EXCLUDED.source_code,
+                         source_external_id = EXCLUDED.source_external_id,
+                         is_preferred_name = EXCLUDED.is_preferred_name""".trimIndent(),
                     CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT_NAME:${entry.slug}:$lang"),
                     entityId,
                     localizedName,
@@ -216,6 +264,8 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SET_MEMBER:$collectionCode:${entry.slug}"), collectionId, entityId
             )
 
+            // The catalogue owns the complete localized text set for each catalog entry.
+            jdbc.update("DELETE FROM sight_catalog_entry_text WHERE catalog_entry_id = ?", catalogEntryId)
             entry.localizedDescriptions.forEach { (lang, description) ->
                 val countryLabel = entry.localizedCountryLabels[lang] ?: entry.localizedCountryLabels["en"] ?: ""
                 jdbc.update(
@@ -230,24 +280,45 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
         }
 
         val activeEntityIds = entries.map { it.geoEntityId }
-        if (activeEntityIds.isNotEmpty()) {
-            val placeholders = activeEntityIds.joinToString(",") { "?" }
+        if (activeEntityIds.isEmpty()) {
+            jdbc.update("DELETE FROM sight_catalog_entry WHERE collection_id = ?", collectionId)
             jdbc.update(
-                "UPDATE sight_catalog_entry SET active = FALSE WHERE collection_id = ? AND geo_entity_id NOT IN ($placeholders)",
+                "UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND removed_at IS NULL",
+                collectionId
+            )
+        } else {
+            val placeholders = activeEntityIds.joinToString(",") { "?" }
+            // Delete obsolete rows before inserting, because the collection has an unconditional unique rank
+            // constraint. Keeping inactive rows would prevent a new sight from taking a retired rank.
+            jdbc.update(
+                "DELETE FROM sight_catalog_entry WHERE collection_id = ? AND geo_entity_id NOT IN ($placeholders)",
                 collectionId, *activeEntityIds.toTypedArray()
             )
             jdbc.update(
                 "UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND removed_at IS NULL AND geo_entity_id NOT IN ($placeholders)",
                 collectionId, *activeEntityIds.toTypedArray()
             )
+            // Move existing ranks out of the incoming range before applying the new order. This supports
+            // rank swaps/reordering without transient unique-key collisions.
+            jdbc.update(
+                """UPDATE sight_catalog_entry
+                      SET rank = rank + (
+                          SELECT COALESCE(MAX(rank), 0) + 1
+                            FROM sight_catalog_entry
+                           WHERE collection_id = ?
+                      )
+                    WHERE collection_id = ?""".trimIndent(),
+                collectionId, collectionId
+            )
         }
-
-        reconcileCountryRelationships(entries)
+        // Country links are reconciled once for the complete multi-set catalogue by CuratedSightCatalogSyncService.
     }
 
     override fun reconcileCountryRelationships(entries: List<CuratedSightDefinition>) {
-        entries.forEach { entry ->
-            entry.countryCodes.forEach { iso3 ->
+        // This source owns the complete relationship set. Rebuild only its rows, never GeoNames or manual links.
+        jdbc.update("DELETE FROM geo_entity_relationship WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT'")
+        entries.distinctBy { it.slug }.forEach { entry ->
+            entry.countryCodes.distinct().forEach { iso3 ->
                 jdbc.update(
                     """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
                        SELECT ?, country.geo_entity_id, ?, 'LOCATED_IN', 'TRIPVENTORY_CURATED_SIGHT'

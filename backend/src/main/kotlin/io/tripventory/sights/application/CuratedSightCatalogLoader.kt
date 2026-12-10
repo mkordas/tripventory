@@ -26,6 +26,7 @@ data class CuratedSightDefinition(
 data class CuratedSightCatalog(
     val collectionId: UUID,
     val collectionCode: String,
+    val expectedCount: Int,
     val nameKey: String,
     val descriptionKey: String,
     val localizedTitles: Map<String, String>,
@@ -99,6 +100,8 @@ class CuratedSightCatalogLoader {
             require(seenCodes.add(code)) { "Duplicate world set code '$code'" }
             val file = node.get("file").asText()
             val keyPrefix = node.get("keyPrefix").asText()
+            val expectedCount = node.get("expectedCount").asInt(-1)
+            require(expectedCount > 0) { "Missing or invalid expectedCount for world set '$code'" }
             val titles = SUPPORTED_LOCALES.associateWith { lang ->
                 requireNotNull(places.getValue(lang)["$keyPrefix.name"]?.takeIf(String::isNotBlank)) {
                     "Missing '$keyPrefix.name' in catalogue/sets-i18n/$lang.properties"
@@ -106,13 +109,18 @@ class CuratedSightCatalogLoader {
             }
             requireNotNull(places.getValue("en")["$keyPrefix.description"]) { "Missing '$keyPrefix.description'" }
 
+            val entries = parseSet(file, places, territories, seenPoints, seenFacts, code)
+            require(entries.size == expectedCount) {
+                "World set '$code' expected $expectedCount rows but loaded ${entries.size} from $file"
+            }
             CuratedSightCatalog(
                 collectionId = UUID.fromString(node.get("id").asText()),
                 collectionCode = code,
+                expectedCount = expectedCount,
                 nameKey = "$keyPrefix.name",
                 descriptionKey = "$keyPrefix.description",
                 localizedTitles = titles,
-                entries = parseSet(file, places, territories, seenPoints, seenFacts, code)
+                entries = entries
             )
         }
     }
@@ -138,11 +146,24 @@ class CuratedSightCatalogLoader {
             val rank = cols[1].toInt()
             require(rank > 0 && seenRanks.add(rank)) { "Invalid or duplicate rank $rank for '$slug' in $file" }
             val countryCodes = cols[3].split("|").map { it.uppercase() }
-            require(countryCodes.isNotEmpty() && countryCodes.all { it.length == 3 }) { "Bad countries for '$slug'" }
+            require(
+                countryCodes.isNotEmpty() &&
+                    countryCodes.all { it.matches(Regex("[A-Z]{3}")) } &&
+                    countryCodes.distinct().size == countryCodes.size
+            ) { "Bad or duplicate ISO-3166-1 alpha-3 countries for '$slug'" }
+            val allowedCategories = setOf(
+                "LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL",
+                "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE"
+            )
+            require(cols[2] in allowedCategories) { "Unsupported category '${cols[2]}' for '$slug'" }
             val latitude = cols[4].toDouble()
             val longitude = cols[5].toDouble()
-            require(latitude in -90.0..90.0 && longitude in -180.0..180.0) { "Coordinates out of range for '$slug'" }
+            require(latitude.isFinite() && longitude.isFinite() &&
+                latitude in -90.0..90.0 && longitude in -180.0..180.0) {
+                "Coordinates out of range or non-finite for '$slug'"
+            }
             val elevation = cols[6].takeIf { it.isNotBlank() }?.toInt()
+            require(elevation == null || elevation in -500..9000) { "Elevation out of range for '$slug': $elevation" }
             val facts = cols[2] to elevation
             val previousFacts = seenFacts.putIfAbsent(slug, facts)
             require(previousFacts == null || previousFacts == facts) {
