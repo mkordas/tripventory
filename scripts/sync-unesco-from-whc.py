@@ -1711,7 +1711,7 @@ LOCALE_OVERRIDES["pl"].update({
     "111": "Park Narodowy Gór Bale",
     "684": "Park Narodowy Gór Rwenzori",
     "721": "Park Narodowy Jaskiń Carlsbad",
-    "800": "Park Narodowy i Rezerwat Leśny Góry Kenia",
+    "800": "Park Narodowy Góry Kenia / Las Naturalny",
     "910": "Park Narodowy Twierdzy Brimstone Hill",
     "1699": "‘Uruq Bani Ma’arid",
 })
@@ -1723,12 +1723,15 @@ LOCALE_OVERRIDES["de"].update({
     "721": "Carlsbad-Höhlen-Nationalpark",
     "1329": "At-Turaif-Viertel in ad-Dir'iyah",
     "1699": "‘Uruq Bani Ma’arid",
-    "800": "Nationalpark und Naturwald am Mount Kenya",
+    "800": "Nationalpark/Naturwald am Mount Kenya",
 })
 LOCALE_OVERRIDES["es"].update({
     "1230": "Montaña sagrada de Sulaiman-Too",
     "1269": "Ciudad sagrada de Caral-Supe",
     "1699": "‘Uruq Bani Ma’arid",
+})
+LOCALE_OVERRIDES["it"].update({
+    "800": "Parco nazionale/Foresta naturale del Monte Kenya",
 })
 LOCALE_OVERRIDES["fr"].update({
     "72": "Kluane / Wrangell - Saint-Élie / baie des Glaciers / Tatshenshini-Alsek",
@@ -1739,6 +1742,7 @@ LOCALE_OVERRIDES["it"].update({
     "721": "Parco nazionale delle grotte di Carlsbad",
 })
 LOCALE_OVERRIDES["pt"].update({
+    "800": "Parque nacional/Floresta natural do Monte Quénia",
     "405": "Reserva florestal de Sinharaja",
     "72": "Kluane/Wrangell-St Elias/Baía dos Glaciares/Tatshenshini-Alsek",
     "684": "Parque nacional dos montes Rwenzori",
