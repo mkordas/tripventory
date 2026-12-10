@@ -15,7 +15,6 @@ rhine-falls	13	WATERFALL	CHE	47.6779	8.6153
 krka-falls	14	WATERFALL	HRV	43.8089	15.9726		
 gocta	15	WATERFALL	PER	-6.0214	-77.8919		
 blue-nile-falls	16	WATERFALL	ETH	11.4883	37.5889		
-ban-gioc	17	WATERFALL	VNM	22.8556	106.7192		
 fingal-cave	18	CAVE	GBR	56.4328	-6.3394		
 blue-grotto	19	CAVE	ITA	40.5604	14.2008		
 postojna	20	CAVE	SVN	45.7826	14.2038		
@@ -45,3 +44,4 @@ white-desert	43	DESERT	EGY	27.3	28.1
 danakil	44	DESERT	ETH	14.2417	40.3	-125	
 antarctic-polar-desert	45	DESERT	ATA	-82.0	0.0		
 sossusvlei	46	DESERT	NAM	-24.7333	15.4667		
+

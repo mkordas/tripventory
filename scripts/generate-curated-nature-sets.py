@@ -15,6 +15,7 @@ Unknown elevation stays empty (Tier E). Re-run:  python3 scripts/generate-curate
 """
 import json
 import pathlib
+import re
 import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -203,16 +204,16 @@ oahu|ISLAND|USA|21.4389|-158.0001||Oʻahu|Hawaiian island home to Honolulu and W
 galapagos-santa-cruz|ISLAND|ECU|-0.6254|-90.3481||Galápagos Islands|Volcanic archipelago of Darwin's finches and giant tortoises.|pl=Wyspy Galapagos;de=Galápagos-Inseln;es=Islas Galápagos;fr=Îles Galápagos;it=Isole Galápagos;pt=Ilhas Galápagos
 easter-island|ISLAND|CHL|-27.1127|-109.3497||Easter Island|Remote Pacific island of the Rapa Nui and their moai.|pl=Wyspa Wielkanocna;de=Osterinsel;es=Isla de Pascua;fr=Île de Pâques;it=Isola di Pasqua;pt=Ilha de Páscoa
 tierra-del-fuego|ISLAND|ARG,CHL|-54.0|-68.5||Tierra del Fuego|Southernmost inhabited archipelago at the edge of the Americas.|pl=Ziemia Ognista;de=Feuerland;es=Tierra del Fuego;fr=Terre de Feu;it=Terra del Fuoco;pt=Terra do Fogo
-cuba|ISLAND|CUB|21.5218|-77.7812||Cuba|Largest Caribbean island of colonial towns and tobacco valleys.
+cuba|ISLAND|CUB|21.5218|-77.7812||Cuba|Largest Caribbean island of colonial towns and tobacco valleys.|pl=Kuba
 jamaica|ISLAND|JAM|18.1096|-77.2975||Jamaica|Caribbean island of reggae, blue mountains and waterfalls.|pl=Jamajka;de=Jamaika;es=Jamaica;fr=Jamaïque;it=Giamaica;pt=Jamaica
 saint-lucia|ISLAND|LCA|13.9094|-60.9789||Saint Lucia|Volcanic island crowned by the twin Pitons.|pl=Saint Lucia;de=St. Lucia;es=Santa Lucía;fr=Sainte-Lucie;it=Santa Lucia;pt=Santa Lúcia
 newfoundland|ISLAND|CAN|48.9|-56.0||Newfoundland|Rugged North Atlantic island of icebergs and Viking sites.|pl=Nowa Fundlandia;de=Neufundland;es=Terranova;fr=Terre-Neuve;it=Terranova;pt=Terra Nova
 hokkaido|ISLAND|JPN|43.2203|142.8635||Hokkaido|Japan's northern island of powder snow and volcanic parks.|pl=Hokkaido;de=Hokkaidō;es=Hokkaido;fr=Hokkaido;it=Hokkaido;pt=Hokkaido
 okinawa|ISLAND|JPN|26.5013|127.9454||Okinawa|Subtropical Ryukyu island of coral reefs and castles.
-jeju|ISLAND|KOR|33.4996|126.5312||Jeju Island|Volcanic Korean island with Hallasan and lava tubes.
+jeju|ISLAND|KOR|33.4996|126.5312||Jeju|Volcanic Korean island with Hallasan and lava tubes.
 tasmania|ISLAND|AUS|-42.0409|146.8087||Tasmania|Island state of wilderness, Cradle Mountain and Bruny.|pl=Tasmania;de=Tasmanien;es=Tasmania;fr=Tasmanie;it=Tasmania;pt=Tasmânia
 south-island-nz|ISLAND|NZL|-43.7|170.9||South Island, New Zealand|Southern Alps, glaciers and fiords.|pl=Wyspa Południowa (Nowa Zelandia);de=Südinsel (Neuseeland);es=Isla Sur (Nueva Zelanda);fr=Île du Sud (Nouvelle-Zélande);it=Isola del Sud (Nuova Zelanda);pt=Ilha Sul (Nova Zelândia)
-fiji-viti-levu|ISLAND|FJI|-17.7134|178.065||Viti Levu, Fiji|Main island of Fiji with highlands and coral coast.
+fiji-viti-levu|ISLAND|FJI|-17.7134|178.065||Viti Levu|Main island of Fiji with highlands and coral coast.
 tonga-tongatapu|ISLAND|TON|-21.1789|-175.1982||Tongatapu|Low coral island that is the kingdom of Tonga's heart.
 """.strip().splitlines()
 
@@ -319,7 +320,6 @@ rhine-falls|WATERFALL|CHE|47.6779|8.6153||Rhine Falls|Europe's largest plain wat
 krka-falls|WATERFALL|HRV|43.8089|15.9726||Krka Waterfalls|Travertine cascades along the Krka river.|pl=Wodospady Krka;de=Krka-Wasserfälle;es=Cascadas de Krka;fr=Chutes de Krka;it=Cascate di Krka;pt=Cascatas de Krka
 gocta|WATERFALL|PER|-6.0214|-77.8919||Gocta Falls|Cloud-forest waterfall long hidden from outsiders.|pl=Wodospad Gocta;de=Gocta-Wasserfall;es=Catarata de Gocta;fr=Chute de Gocta;it=Cascata di Gocta;pt=Cachoeira de Gocta
 blue-nile-falls|WATERFALL|ETH|11.4883|37.5889||Blue Nile Falls|"Smoking Water" cataract in northern Ethiopia.|pl=Wodospad Nilu Błękitnego;de=Tis-Issat-Fälle;es=Cataratas del Nilo Azul;fr=Chutes du Nil Bleu;it=Cascate del Nilo Azzurro;pt=Cataratas do Nilo Azul
-ban-gioc|WATERFALL|VNM|22.8556|106.7192||Ban Gioc Waterfall|Broad curtain of falls in northern Vietnam.|pl=Wodospad Ban Gioc;de=Ban-Gioc-Wasserfall;es=Cascada de Ban Gioc;fr=Chute de Ban Gioc;it=Cascata di Ban Gioc;pt=Cachoeira de Ban Gioc
 fingal-cave|CAVE|GBR|56.4328|-6.3394||Fingal's Cave|Basalt-columned sea cave on the island of Staffa.|pl=Jaskinia Fingala;de=Fingalshöhle;es=Cueva de Fingal;fr=Grotte de Fingal;it=Grotta di Fingal;pt=Gruta de Fingal
 blue-grotto|CAVE|ITA|40.5604|14.2008||Blue Grotto, Capri|Sea cave lit by an eerie sapphire glow.|pl=Grota Błękitna;de=Blaue Grotte;es=Gruta Azul;fr=Grotte d'Azur;it=Grotta Azzurra;pt=Gruta Azul
 postojna|CAVE|SVN|45.7826|14.2038||Postojna Cave|Slovenian karst cave system with a train ride inside.|pl=Jaskinia Postojna;de=Höhle von Postojna;es=Cueva de Postojna;fr=Grotte de Postojna;it=Grotte di Postumia;pt=Gruta de Postojna
@@ -390,11 +390,20 @@ def parse(line: str):
     parts = line.split("|")
     slug, cat, countries, lat, lon, elev, name, desc = parts[:8]
     tr = dict(kv.split("=", 1) for kv in parts[8].split(";")) if len(parts) > 8 and parts[8] else {}
-    assert cat in CATEGORIES, (slug, cat)
-    float(lat), float(lon)
-    assert -90 <= float(lat) <= 90 and -180 <= float(lon) <= 180, slug
+    if cat not in CATEGORIES:
+        raise ValueError(f"{slug}: unsupported category {cat!r}")
+    country_codes = countries.split(",")
+    if not country_codes or any(not re.fullmatch(r"[A-Z]{3}", code) for code in country_codes):
+        raise ValueError(f"{slug}: invalid ISO-3166-1 alpha-3 country list {countries!r}")
+    if len(country_codes) != len(set(country_codes)):
+        raise ValueError(f"{slug}: duplicate country code in {countries!r}")
+    latitude, longitude = float(lat), float(lon)
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+        raise ValueError(f"{slug}: coordinate out of range")
     if elev:
-        int(elev)
+        elevation = int(elev)
+        if not -500 <= elevation <= 9000:
+            raise ValueError(f"{slug}: elevation out of range: {elev}")
     return dict(slug=slug, cat=cat, countries=countries, lat=lat, lon=lon, elev=elev, name=name, desc=desc, tr=tr)
 
 
@@ -415,15 +424,23 @@ def main():
             seen.add(r["slug"])
             prev = places.get(r["slug"])
             if prev:
-                assert (prev["lat"], prev["lon"], prev["countries"]) == (r["lat"], r["lon"], r["countries"]), \
-                    f"{r['slug']} differs between sets"
+                previous_facts = (prev["lat"], prev["lon"], prev["countries"], prev["cat"], prev["elev"])
+                current_facts = (r["lat"], r["lon"], r["countries"], r["cat"], r["elev"])
+                if previous_facts != current_facts:
+                    raise ValueError(f"{r['slug']} has conflicting shared facts between sets")
             else:
                 places[r["slug"]] = r
             lines.append("\t".join([r["slug"], str(rank), r["cat"], r["countries"].replace(",", "|"),
                                     r["lat"], r["lon"], r["elev"],
                                     f"sight-{r['slug']}" if r["slug"] in LEGACY_ILLUSTRATED else ""]))
         (sets_dir / f"{stem}.tsv").write_text("\n".join(lines) + "\n", encoding="utf8")
-        manifest.append({"code": code, "id": set_id(code), "file": f"sets/{stem}.tsv", "keyPrefix": f"set.{code}"})
+        manifest.append({
+            "code": code,
+            "id": set_id(code),
+            "file": f"sets/{stem}.tsv",
+            "keyPrefix": f"set.{code}",
+            "expectedCount": len(rows),
+        })
 
     (sets_dir / "manifest.json").write_text(
         json.dumps({"schemaVersion": 1, "reviewedAt": "2026-12-09", "source": "TRIPVENTORY_CURATED_SIGHT",
@@ -441,13 +458,22 @@ def main():
         out += ["", "# --- places ---"]
         for slug, r in places.items():
             ov = overrides.get(slug, {})
-            name = ov.get("name", {}).get(lang) or (r["name"] if lang == "en" else r["tr"].get(lang, r["name"]))
+            name = ov.get("name", {}).get(lang) or r["tr"].get(lang)
+            if not name:
+                raise ValueError(
+                    f"Missing reviewed {lang} name for '{slug}'. Add a translation or an explicit unchanged proper name to curated-nature-sets-i18n.json."
+                )
             out.append(f"{slug}.name={name}")
             desc = ov.get("description", {}).get(lang) or (r["desc"] if lang == "en" else None)
             if desc:
                 out.append(f"{slug}.description={desc}")
-        # Preserve keys owned by sibling catalogue generators (e.g. TV-231).
-        # This generator owns only its set codes and place slugs.
+        # Preserve only explicitly declared sibling-generator keys. Never carry removed place keys
+        # forward: doing so hides stale records and makes generated output non-reproducible.
+        preserved_prefixes = (
+            "set.world-capitals.",
+            "set.world-top-cities-250.",
+            "set.microstates.",
+        )
         target = CAT / "sets-i18n" / f"{lang}.properties"
         generated_keys = {line.split("=", 1)[0] for line in out if "=" in line and not line.startswith("#")}
         if target.exists():
@@ -455,7 +481,7 @@ def main():
                 if not line or line.startswith("#") or "=" not in line:
                     continue
                 key = line.split("=", 1)[0]
-                if key not in generated_keys:
+                if key not in generated_keys and key.startswith(preserved_prefixes):
                     out.append(line)
                     generated_keys.add(key)
         target.write_text("\n".join(out) + "\n", encoding="utf8")
@@ -464,3 +490,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

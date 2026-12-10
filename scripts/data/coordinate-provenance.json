@@ -364,25 +364,6 @@
       "elevationMeters": null,
       "elevationSemantics": null
     },
-    "ban-gioc": {
-      "coordinates": {
-        "latitude": "22.8556",
-        "longitude": "106.7192"
-      },
-      "sets": [
-        "waterfalls-caves-deserts.tsv"
-      ],
-      "verification": {
-        "status": "UNVERIFIED",
-        "pointRole": "UNREVIEWED",
-        "source": null,
-        "verifiedAt": null,
-        "reviewedBy": null,
-        "reviewNote": "No auditable per-feature upstream source or point-selection rationale was retained in the audited revision."
-      },
-      "elevationMeters": null,
-      "elevationSemantics": null
-    },
     "banff": {
       "coordinates": {
         "latitude": "51.4968",

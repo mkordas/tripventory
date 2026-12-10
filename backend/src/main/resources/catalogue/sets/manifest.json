@@ -7,31 +7,36 @@
       "code": "WORLD_ICONS_250",
       "id": "6b2eb524-d481-5217-8eac-863b0fd7f45e",
       "file": "sets/world-icons-250.tsv",
-      "keyPrefix": "set.WORLD_ICONS_250"
+      "keyPrefix": "set.WORLD_ICONS_250",
+      "expectedCount": 125
     },
     {
       "code": "WORLD_ISLANDS",
       "id": "43405771-a30b-54f7-bd8b-977c853a689a",
       "file": "sets/islands.tsv",
-      "keyPrefix": "set.WORLD_ISLANDS"
+      "keyPrefix": "set.WORLD_ISLANDS",
+      "expectedCount": 49
     },
     {
       "code": "WORLD_NATIONAL_PARKS",
       "id": "d706dc96-765b-55ce-9e37-f07e7747af39",
       "file": "sets/national-parks.tsv",
-      "keyPrefix": "set.WORLD_NATIONAL_PARKS"
+      "keyPrefix": "set.WORLD_NATIONAL_PARKS",
+      "expectedCount": 32
     },
     {
       "code": "WORLD_PEAKS_VOLCANOES",
       "id": "3ad4f6e1-08fd-5d57-9029-f40f009357a0",
       "file": "sets/peaks-volcanoes.tsv",
-      "keyPrefix": "set.WORLD_PEAKS_VOLCANOES"
+      "keyPrefix": "set.WORLD_PEAKS_VOLCANOES",
+      "expectedCount": 48
     },
     {
       "code": "WORLD_WATERFALLS_CAVES_DESERTS",
       "id": "a4c57e50-6df8-5d77-94a4-e5bbee65fac3",
       "file": "sets/waterfalls-caves-deserts.tsv",
-      "keyPrefix": "set.WORLD_WATERFALLS_CAVES_DESERTS"
+      "keyPrefix": "set.WORLD_WATERFALLS_CAVES_DESERTS",
+      "expectedCount": 45
     }
   ]
 }
