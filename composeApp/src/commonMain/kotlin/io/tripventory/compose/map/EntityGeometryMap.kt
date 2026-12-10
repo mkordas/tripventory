@@ -1,0 +1,134 @@
+package io.tripventory.compose.map
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.EntityGeometryDto
+import io.tripventory.shared.api.GeoPointDto
+import io.tripventory.shared.domain.GeoCoordinate
+
+/** The drawable vertices of an entity, in one list so a single antimeridian unwrap keeps every part on the same turn of the world. */
+internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<List<UnwrappedPoint>>, val components: List<UnwrappedPoint>) {
+    val all: List<UnwrappedPoint> get() = points + outlines.flatten() + components
+
+    companion object {
+        fun of(geometry: EntityGeometryDto): EntityShape {
+            fun coords(list: List<GeoPointDto>) = list.mapNotNull { runCatching { GeoCoordinate(it.latitude, it.longitude) }.getOrNull() }
+            val points = coords(geometry.points)
+            val outlines = geometry.outlines.map(::coords)
+            val components = coords(geometry.components)
+            val unwrapped = unwrapLongitudes(points + outlines.flatten() + components)
+            var cursor = 0
+            fun take(n: Int) = unwrapped.subList(cursor, cursor + n).also { cursor += n }
+            return EntityShape(take(points.size), outlines.map { take(it.size) }, take(components.size))
+        }
+    }
+}
+
+/**
+ * Small offline map of one entity (TV-284): a dot for a point place, the outline of a polygon place, or one dot per
+ * `COMPONENT_POINT` of a serial place. Zoomed to fit, never closer than a small area so a lone point stays readable.
+ */
+@Composable
+internal fun EntityGeometryMap(geometry: EntityGeometryDto, description: String, modifier: Modifier = Modifier) {
+    var allRings by remember { mutableStateOf(WorldMapData.rings) }
+    LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = WorldMapData.ensureLoaded() }
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val land = if (dark) Color(0xFF2B3A4F) else Color(0xFFD7DEE8)
+    val ocean = if (dark) Color(0xFF091524) else Color(0xFFEAF4FB)
+    val accent = MaterialTheme.colorScheme.primary
+    val shape = remember(geometry) { EntityShape.of(geometry) }
+    val all = shape.all
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val height = (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
+        val density = LocalDensity.current
+        val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
+        val heightPx = with(density) { height.toPx() }.coerceAtLeast(1f)
+        val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
+        val viewport = remember(shape, widthPx, heightPx) {
+            if (all.isEmpty()) FlightRouteViewport(1f, 0f, 0f) else {
+                val minLat = all.minOf { it.latitude }; val maxLat = all.maxOf { it.latitude }
+                val minLon = all.minOf { it.longitude }; val maxLon = all.maxOf { it.longitude }
+                val halfLat = maxOf((maxLat - minLat) / 2, MIN_HALF_SPAN_LAT); val halfLon = maxOf((maxLon - minLon) / 2, MIN_HALF_SPAN_LON)
+                val cLat = (minLat + maxLat) / 2; val cLon = (minLon + maxLon) / 2
+                val corners = listOf(
+                    WorldMapProjection.projectUnwrapped(cLon - halfLon, (cLat + halfLat).coerceAtMost(89.0)),
+                    WorldMapProjection.projectUnwrapped(cLon + halfLon, (cLat - halfLat).coerceAtLeast(-89.0))
+                )
+                FlightRouteViewport.fitProjected(corners, widthPx, heightPx, maxZoom = MAX_ZOOM)
+            }
+        }
+        val copies = remember(shape) {
+            if (all.isEmpty()) listOf(0) else worldCopiesFor(all.minOf { it.longitude }, all.maxOf { it.longitude }).ifEmpty { listOf(0) }
+        }
+        val atlases = remember(allRings, widthPx, copies) {
+            val visible = WorldMapData.visibleRings(sourceRings = allRings)
+            copies.map { buildProjectedAtlas(visible, widthPx, baseHeight, lonOffsetDegrees = 360.0 * it) }
+        }
+        Box(Modifier.fillMaxWidth().height(height).testTag("entity-geometry-map")) {
+            Canvas(Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).background(ocean).semantics { contentDescription = description }) {
+                clipRect {
+                    withTransform({
+                        translate(viewport.translateX, viewport.translateY)
+                        scale(viewport.zoom, viewport.zoom, pivot = Offset.Zero)
+                    }) {
+                        inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
+                            atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, land) } }
+                            drawEntity(shape, accent, scale = 1f / viewport.zoom)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawEntity(shape: EntityShape, color: Color, scale: Float) {
+    fun at(p: UnwrappedPoint): Offset {
+        val (nx, ny) = WorldMapProjection.projectUnwrapped(p.longitude, p.latitude)
+        return Offset(nx * size.width, ny * size.height)
+    }
+    shape.outlines.forEach { ring ->
+        val path = Path()
+        ring.forEachIndexed { i, p -> val o = at(p); if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
+        path.close()
+        drawPath(path, color.copy(alpha = 0.35f))
+        drawPath(path, color, style = Stroke(width = 1.6.dp.toPx() * scale))
+    }
+    (shape.points + shape.components).forEach { p ->
+        val c = at(p)
+        drawCircle(Color.White, 6.dp.toPx() * scale, c)
+        drawCircle(color, 4.dp.toPx() * scale, c)
+    }
+}
+
+private const val MIN_HALF_SPAN_LON = 0.4
+private const val MIN_HALF_SPAN_LAT = 0.25
+private const val MAX_ZOOM = 600f
