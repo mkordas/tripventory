@@ -338,6 +338,81 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         errors, _, _, _ = VALIDATOR.validate(self.root)
         self.assertTrue(any("no coordinateTransform is recorded" in error for error in errors))
 
+    def test_accepts_explicit_editorial_point_decision(self):
+        self.record["pointDecision"] = {
+            "status": "EDITORIAL_SELECTION",
+            "role": "ACCESS_POINT",
+            "label": "Visitor access",
+            "rationale": "The map pin identifies the public visitor access point.",
+            "decidedAt": "2026-12-10",
+        }
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertEqual([], errors)
+
+    def test_rejects_unreviewed_or_malformed_point_decision(self):
+        self.record["pointDecision"] = {
+            "status": "EDITORIAL_SELECTION",
+            "role": "UNREVIEWED",
+            "label": "Visitor access",
+            "rationale": "The map pin identifies the public visitor access point.",
+            "decidedAt": "2026-12-10",
+        }
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("pointDecision.role must be a reviewed point role" in error for error in errors))
+
+    def test_accepts_separate_elevation_source(self):
+        path = self.root / "backend/src/main/resources/catalogue/sets/sample.tsv"
+        path.write_text(
+            "slug\\trank\\tcategory\\tcountries\\tlatitude\\tlongitude\\televation_m\\tillustration_key\\n"
+            "sample-place\\t1\\tLANDMARK\\tPOL\\t50.054\\t19.9354\\t100\\t\\n",
+            encoding="utf-8",
+        )
+        self.record["elevationMeters"] = "100"
+        self.record["elevationSemantics"] = "FEATURE_MAXIMUM"
+        self.record["elevationSource"] = {
+            "status": "SOURCE_MATCHED",
+            "system": "UNIT_TEST",
+            "featureId": "fixture-100m",
+            "url": "https://example.test/feature",
+            "retrievedAt": "2026-12-10",
+            "valueMeters": 100,
+            "semantics": "FEATURE_MAXIMUM",
+            "attribution": "Test fixture source.",
+            "rightsStatus": "NOT_ASSESSED",
+            "note": "The fixture documents the feature maximum.",
+        }
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertEqual([], errors)
+
+    def test_elevation_source_must_match_value_and_semantics(self):
+        path = self.root / "backend/src/main/resources/catalogue/sets/sample.tsv"
+        path.write_text(
+            "slug\\trank\\tcategory\\tcountries\\tlatitude\\tlongitude\\televation_m\\tillustration_key\\n"
+            "sample-place\\t1\\tLANDMARK\\tPOL\\t50.054\\t19.9354\\t100\\t\\n",
+            encoding="utf-8",
+        )
+        self.record["elevationMeters"] = "100"
+        self.record["elevationSemantics"] = "FEATURE_MAXIMUM"
+        self.record["elevationSource"] = {
+            "status": "SOURCE_MATCHED",
+            "system": "UNIT_TEST",
+            "featureId": "fixture-100m",
+            "url": "https://example.test/feature",
+            "retrievedAt": "2026-12-10",
+            "valueMeters": 101,
+            "semantics": "POINT_ELEVATION",
+            "attribution": "Test fixture source.",
+            "rightsStatus": "NOT_ASSESSED",
+            "note": "Invalid fixture.",
+        }
+        self.write_sidecar()
+        errors, _, _, _ = VALIDATOR.validate(self.root)
+        self.assertTrue(any("valueMeters must match the catalogue elevation" in error for error in errors))
+        self.assertTrue(any("must match elevationSemantics" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
