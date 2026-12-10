@@ -24,4 +24,11 @@ class SightCatalogController(
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
     ): List<SightCatalogItemDto> =
         service.top1000(currentUser.requireUserId(), acceptLanguage)
+
+    /** The UNESCO World Heritage set with the caller's collected state, ranked by UNESCO id (TV-294). */
+    @GetMapping("/unesco")
+    fun unesco(
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ): List<SightCatalogItemDto> =
+        service.unescoSet(currentUser.requireUserId(), acceptLanguage)
 }

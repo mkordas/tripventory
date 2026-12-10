@@ -362,6 +362,18 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** Add offline `TRIP_HISTORICAL_UPSERT`, `VISIT_UPDATE`, `ACTIVITY_SOFT_DELETE`, and `COLLECTION_MEMBER_TOGGLE`; partition FIFO streams (`TIMELINE`, `TRIP_TRACK:<id>`, `ENTITY:<id>`, `PREFS`); project `FootprintPolicy` + `TpScoreCalculator` optimistically over `(local store + outbox)`; add Conflict Drawer (*Edit Times · Save Date-Only · Discard*).
 - **Verify:** `scripts/check.sh shared '*Offline*'`
 
+### TV-295 - Show offline-aware Footprint and TP on Overview, local store feed for the projection, Edit Times from the Conflict Drawer
+**PLANNED** · Advanced · M · Depends: TV-262
+- **Touch:** `composeApp/.../offline/LocalFootprintState.kt` (feed `LocalFootprintBase` from `OfflineReadCache` + `PlaceOfflineCatalogue`), `OverviewStatTiles.kt`, `UiText*.kt` + 7 locale files, `SyncConflictDrawer.kt`.
+- **Spec:** TV-262 ships the projection (`LocalFootprintProjection`), its state holder and the Conflict Drawer, but no screen reads the projected country/TP numbers yet and *Edit Times* only navigates to the owning screen. Load the user's touched facts into `LocalFootprintBase` while offline, show the projected countries/TP on Overview with the `offline.footprint_pending` hint ("Includes N edit(s) not synced yet"), and open the flight / road-trip editor pre-filled from the conflicted payload so *Edit Times* resolves via `OfflineOutbox.resolveConflict`.
+- **Verify:** `scripts/check.sh composeApp` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-296 - Add past road trips offline (queue `TRIP_HISTORICAL_UPSERT` from the Road Trips screen)
+**PLANNED** · Standard · S · Depends: TV-295
+- **Touch:** `composeApp/.../RoadTripPanel.kt` (past-trip form), `OfflineOutbox` enqueue helper, `UiText*.kt` + 7 locale files.
+- **Spec:** TV-262/TV-295 handle `TRIP_HISTORICAL_UPSERT` in the sync, the Footprint projection and *Edit Times*, but no screen queues one yet, so a past trip added offline is not possible and the trip branch of *Edit Times* cannot be tried by hand. Queue the past-trip form as `TRIP_HISTORICAL_UPSERT` while offline (optional times, IANA zone kept, no invented `12:00`), show it in the trip list as "waiting to sync", and let it feed the Overview pending Footprint hint.
+- **Verify:** `scripts/check.sh composeApp` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
 ### TV-263 - AI proposal staging table and deterministic gatekeeper
 **PLANNED** · Advanced · S · Depends: TV-214, TV-256
 - **Touch:** Flyway `V263__import_staging_proposals.sql`, `backend/.../intelligence/{StagedProposal.kt,ProposalVerificationService.kt}`.

@@ -3,6 +3,7 @@ package io.tripventory.shared.offline
 import com.russhwolf.settings.Settings
 import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
+import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
@@ -30,7 +31,7 @@ class SettingsCacheStorage(private val settings: Settings = Settings()) : Offlin
  * browsable offline across Android, iOS, JVM, and Web without leaking data across accounts.
  */
 class OfflineReadCache(
-    private val storage: OfflineCacheStorage = SettingsCacheStorage(),
+    private val storage: OfflineCacheStorage = OfflineStorageProvider.cacheStorage(),
     private val namespace: String = "local",
     private val onSave: ((String, LocalWriteResult) -> Unit)? = null
 ) {
@@ -39,6 +40,18 @@ class OfflineReadCache(
         namespace: String = "local",
         onSave: ((String, LocalWriteResult) -> Unit)? = null
     ) : this(SettingsCacheStorage(settings), namespace, onSave)
+
+    init {
+        // A save the platform store rejected after it returned (Wasm IndexedDB) is reported against its own cache key.
+        if (onSave != null) {
+            OfflineStorageProvider.addDeferredFailureListener { storageKey, result ->
+                val rest = storageKey.removePrefix("tripventory.store.cache.$namespace.")
+                if (rest != storageKey) {
+                    onSave.invoke(rest.removeSuffix(".manifest").replace(CHUNK_SUFFIX, ""), result)
+                }
+            }
+        }
+    }
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -100,6 +113,7 @@ class OfflineReadCache(
     }
 
     companion object {
+        private val CHUNK_SUFFIX = Regex("""\.g\d+\.c\d+$""")
         const val KEY_DASHBOARD_SUMMARY = "dashboard_summary"
         const val KEY_FLIGHT_STATISTICS = "flight_statistics"
         const val KEY_FLIGHTS = "flights"

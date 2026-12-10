@@ -1,5 +1,6 @@
 package io.tripventory.geography.unesco
 
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -25,5 +26,17 @@ class UnescoCatalogLoaderTest {
         assertEquals(6472, sites.sumOf { it.components.size })
         assertEquals(51, sites.count { it.countryCodes.size > 1 })
         assertEquals(listOf("PSE"), sites.first { it.unescoRef == "148" }.countryCodes)
+    }
+
+    @Test
+    fun reviewedCuratedMappingIsOneToOneAndPointsAtRealSightsAndProperties() {
+        val links = UnescoCatalogLoader().curatedLinks
+        assertTrue(links.size > 50, "the reviewed mapping should cover the well-known UNESCO sights")
+        assertEquals(links.size, links.map { it.slug }.toSet().size)
+        assertEquals(links.size, links.map { it.unescoRef }.toSet().size)
+        val curatedSlugs = CuratedSightCatalogLoader().catalogs.flatMap { it.entries }.map { it.slug }.toSet()
+        assertTrue(links.all { it.slug in curatedSlugs }, "unknown curated slugs: ${links.filter { it.slug !in curatedSlugs }}")
+        assertEquals("91", links.first { it.slug == "colosseum" }.unescoRef)
+        assertEquals("274", links.first { it.slug == "machu-picchu" }.unescoRef)
     }
 }

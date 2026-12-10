@@ -19,6 +19,9 @@ data class UnescoSite(
     val englishName: String get() = localizedNames.getValue("en")
 }
 
+/** A reviewed link from a curated World Set sight (by slug) to the UNESCO property it is (TV-294). */
+data class UnescoCuratedLink(val slug: String, val unescoRef: String)
+
 /**
  * Parses the committed UNESCO whc001 snapshot (TV-232): `catalogue/sets/unesco-sites.tsv`, `unesco-components.tsv`
  * and `unesco-i18n/<lang>.properties` (keys `unesco.<id>.name`). Pure parsing: no database, no network.
@@ -34,6 +37,19 @@ class UnescoCatalogLoader {
     }
 
     val sites: List<UnescoSite> by lazy { load() }
+
+    /** The reviewed slug-to-UNESCO-id mapping (`unesco-curated-map.tsv`); never derived from names or distances. */
+    val curatedLinks: List<UnescoCuratedLink> by lazy { loadCuratedLinks(sites.mapTo(hashSetOf()) { it.unescoRef }) }
+
+    fun loadCuratedLinks(knownRefs: Set<String>): List<UnescoCuratedLink> {
+        val rows = rows("catalogue/sets/unesco-curated-map.tsv")
+        require(rows.first().take(2) == listOf("slug", "unesco_ref")) { "Unexpected unesco-curated-map.tsv header" }
+        val links = rows.drop(1).map { UnescoCuratedLink(it[0].trim(), it[1].trim()) }
+        links.groupBy { it.slug }.filterValues { it.size > 1 }.keys.forEach { error("Duplicate curated slug $it in unesco-curated-map.tsv") }
+        links.groupBy { it.unescoRef }.filterValues { it.size > 1 }.keys.forEach { error("UNESCO id $it is mapped to more than one curated slug") }
+        links.forEach { require(it.unescoRef in knownRefs) { "Unknown UNESCO id ${it.unescoRef} for '${it.slug}'" } }
+        return links
+    }
 
     private fun resource(path: String): String =
         checkNotNull(javaClass.classLoader.getResourceAsStream(path)) { "missing resource $path" }

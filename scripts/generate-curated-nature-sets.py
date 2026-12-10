@@ -483,6 +483,7 @@ def main():
             "set.world-capitals.",
             "set.world-top-cities-250.",
             "set.microstates.",
+            "set.WORLD_UNESCO.",  # TV-294: hand-maintained UNESCO set labels
         )
         target = CAT / "sets-i18n" / f"{lang}.properties"
         generated_keys = {line.split("=", 1)[0] for line in out if "=" in line and not line.startswith("#")}
@@ -496,7 +497,7 @@ def main():
                     preserved_lines.append(line)
                     generated_keys.add(key)
         if preserved_lines:
-            out += ["", "# Preserved World Sets labels from TV-231", *preserved_lines]
+            out += ["", "# Preserved World Sets labels from TV-231 and TV-294", *preserved_lines]
         target.write_text("\n".join(out) + "\n", encoding="utf8")
     print(f"{len(places)} places across {len(SETS)} sets")
 

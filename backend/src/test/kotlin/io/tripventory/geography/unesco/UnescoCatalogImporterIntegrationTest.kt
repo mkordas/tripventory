@@ -21,6 +21,8 @@ class UnescoCatalogImporterIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var importer: UnescoCatalogImporter
     @Autowired private lateinit var loader: UnescoCatalogLoader
+    @Autowired private lateinit var setSync: UnescoWorldSetSync
+    @Autowired private lateinit var sightRepository: io.tripventory.sights.application.SightCatalogRepository
 
     private fun count(sql: String, vararg args: Any): Int = jdbc.queryForObject(sql, Int::class.java, *args) ?: 0
 
@@ -56,6 +58,53 @@ class UnescoCatalogImporterIntegrationTest {
         assertEquals(preexisting, jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = ?", UUID::class.java, site.unescoRef))
         assertEquals(1, count("SELECT COUNT(*)::int FROM place_detail WHERE unesco_ref = '2'"))
         assertEquals(7, count("SELECT COUNT(*)::int FROM geo_entity_name WHERE geo_entity_id = ? AND source_code = 'UNESCO_WHC'", preexisting))
+    }
+
+    @Test
+    fun `reviewed mapping makes the curated sight the UNESCO entity instead of a duplicate`() {
+        importer.importCatalog()
+        setSync.sync()
+        // Colosseum (91) is a curated World Icons sight; the startup run linked it by the reviewed map.
+        val colosseum = checkNotNull(jdbc.queryForObject("SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'colosseum' LIMIT 1", UUID::class.java))
+        assertEquals(colosseum, jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '91'", UUID::class.java))
+        assertEquals("91", jdbc.queryForObject("SELECT unesco_ref FROM place_detail WHERE geo_entity_id = ?", String::class.java, colosseum))
+        assertEquals(1, count("SELECT COUNT(*)::int FROM place_detail WHERE unesco_ref = '91'"))
+        assertEquals(1, count("SELECT COUNT(*)::int FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id WHERE c.collection_code = 'WORLD_UNESCO' AND e.geo_entity_id = ?", colosseum))
+        // A single-country sight (Taj Mahal, India only) reports one country even though two sources link it to India.
+        val taj = checkNotNull(jdbc.queryForObject("SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'taj-mahal' LIMIT 1", UUID::class.java))
+        val items = sightRepository.findCatalogItems(UUID.randomUUID(), "WORLD_UNESCO", io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
+        assertEquals(1, items.first { it.geoEntityId == taj.toString() }.countryCount)
+        // The Colosseum keeps its curated Italy-only link even though UNESCO property 91 also lists the Holy See.
+        assertEquals(1, items.first { it.geoEntityId == colosseum.toString() }.countryCount)
+        assertTrue(items.any { it.countryCount > 1 }, "a transboundary property reports several countries")
+        // The set has no row for the superseded standalone entity.
+        assertEquals(0, count("SELECT COUNT(*)::int FROM sight_catalog_entry WHERE geo_entity_id = ?", UnescoCatalogLoader.entityId("91")))
+    }
+
+    @Test
+    fun `the WORLD_UNESCO set lists every active property once and is idempotent`() {
+        importer.importCatalog()
+        val size = setSync.sync()
+        assertEquals(loader.sites.size, size)
+        assertEquals(size, setSync.sync())
+        assertEquals(size, count("SELECT COUNT(*)::int FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id WHERE c.collection_code = 'WORLD_UNESCO' AND e.active"))
+        assertEquals(size * UnescoCatalogLoader.LOCALES.size, count("SELECT COUNT(*)::int FROM sight_catalog_entry_text t JOIN sight_catalog_entry e ON e.id = t.catalog_entry_id JOIN sight_collection c ON c.id = e.collection_id WHERE c.collection_code = 'WORLD_UNESCO'"))
+        assertEquals(1, count("SELECT MIN(rank)::int FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id WHERE c.collection_code = 'WORLD_UNESCO'"))
+    }
+
+    @Test
+    fun `a property dropped from the snapshot is retired and leaves the set`() {
+        importer.importCatalog()
+        val ghost = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Dropped property')", ghost)
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, entity_type, category_code, unesco_ref) VALUES (?, 'ATTRACTION', 'LANDMARK', '999999')", ghost)
+        jdbc.update("INSERT INTO geo_entity_external_id(id, geo_entity_id, source_code, external_id) VALUES (?, ?, 'UNESCO_WHC', '999999')", UUID.randomUUID(), ghost)
+        val summary = importer.importCatalog()
+        assertEquals(1, summary.retired)
+        assertEquals(0, count("SELECT COUNT(*)::int FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '999999'"))
+        assertEquals(0, count("SELECT COUNT(*)::int FROM place_detail WHERE geo_entity_id = ? AND unesco_ref IS NOT NULL", ghost))
+        setSync.sync()
+        assertEquals(0, count("SELECT COUNT(*)::int FROM sight_catalog_entry WHERE geo_entity_id = ?", ghost))
     }
 
     companion object {
