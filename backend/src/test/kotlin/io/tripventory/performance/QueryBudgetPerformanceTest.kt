@@ -89,6 +89,8 @@ class QueryBudgetPerformanceTest {
             city, aliasRows
         )
         jdbc.execute("ANALYZE")
+        // Finish the bulk fixture writes before measuring steady-state reads against the seeded data.
+        jdbc.execute("CHECKPOINT")
     }
 
     @Test
@@ -111,7 +113,8 @@ class QueryBudgetPerformanceTest {
         val year = measure { overview.stats(userId, "UTC", 2003, "en") }
         val era = measure { overview.stats(userId, "UTC", null, "en", 2005) }
         val overviewP95 = mapOf("all time" to p95(allTime), "year" to p95(year), "era" to p95(era))
-        assertTrue(overviewP95.values.all { it < 50.0 }, "Overview p95 (ms) $overviewP95")
+        val overviewP50 = mapOf("all time" to percentile(allTime, 0.50), "year" to percentile(year, 0.50), "era" to percentile(era, 0.50))
+        assertTrue(overviewP95.values.all { it < 50.0 }, "Overview p95 (ms) $overviewP95; p50 (ms) $overviewP50")
     }
 
     @Test
@@ -190,5 +193,8 @@ class QueryBudgetPerformanceTest {
         val start = System.nanoTime(); block(); return (System.nanoTime() - start) / 1_000_000.0
     }
 
-    private fun p95(samples: List<Double>) = samples.sorted()[ceil(samples.size * 0.95).toInt() - 1]
+    private fun p95(samples: List<Double>) = percentile(samples, 0.95)
+
+    private fun percentile(samples: List<Double>, percentile: Double) =
+        samples.sorted()[ceil(samples.size * percentile).toInt() - 1]
 }

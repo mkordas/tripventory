@@ -5,7 +5,9 @@ import io.tripventory.countries.application.FlightAirportRead
 import io.tripventory.countries.application.FlightLanding
 import io.tripventory.countries.application.TimedFlightRead
 import org.springframework.jdbc.core.JdbcTemplate
+import java.sql.ResultSet
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
@@ -44,11 +46,11 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                       COALESCE(f.actual_destination_airport_id, f.destination_airport_id) AS flown_destination_id,
                       UPPER(COALESCE(NULLIF(f.operating_carrier_code, ''), NULLIF(f.marketing_carrier_code, ''),
                                      SUBSTRING(f.flight_number FROM 1 FOR 2))) AS carrier,
-                      COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date) AS scheduled_dep_date,
-                      COALESCE(f.actual_departure_at, f.scheduled_departure_at) AS dep_at,
-                      COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) AS dep_date,
-                      COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) AS arr_at,
-                      COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS arr_date,
+                      COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date) - DATE '1970-01-01' AS scheduled_dep_day,
+                      ((EXTRACT(EPOCH FROM COALESCE(f.actual_departure_at, f.scheduled_departure_at)) - $POSTGRES_EPOCH_SECONDS) * 1000000)::bigint AS dep_micros,
+                      COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) - DATE '1970-01-01' AS dep_day,
+                      ((EXTRACT(EPOCH FROM COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)) - $POSTGRES_EPOCH_SECONDS) * 1000000)::bigint AS arr_micros,
+                      COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) - DATE '1970-01-01' AS arr_day,
                       stay_override.mode,
                       CASE WHEN a.status = 'COMPLETED' THEN f.destination_airport_id END AS footprint_destination_id
                  FROM flight_activity f
@@ -61,14 +63,14 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 val id = rs.getObject("activity_id", UUID::class.java)
                 Flight(
                     CountryDeparture(id, rs.getObject("origin_airport_id", UUID::class.java),
-                        rs.getTimestamp("dep_at")?.toInstant(), rs.getObject("dep_date", LocalDate::class.java)),
-                    CountryArrival(id, rs.getTimestamp("arr_at")?.toInstant(), rs.getObject("arr_date", LocalDate::class.java)),
+                        rs.flightInstant("dep_micros"), rs.flightDate("dep_day")),
+                    CountryArrival(id, rs.flightInstant("arr_micros"), rs.flightDate("arr_day")),
                     rs.getString("flight_status"),
                     rs.getObject("footprint_destination_id", UUID::class.java),
                     rs.getObject("destination_id", UUID::class.java),
                     rs.getObject("flown_destination_id", UUID::class.java),
                     rs.getString("carrier")?.takeIf(String::isNotBlank),
-                    rs.getObject("scheduled_dep_date", LocalDate::class.java),
+                    rs.flightDate("scheduled_dep_day"),
                     rs.getString("flight_number").orEmpty(),
                     rs.getString("mode"),
                 )
@@ -139,6 +141,14 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         return CountryFlightOverview(landings, timed, footprintAirportIds)
     }
 
+    private fun ResultSet.flightDate(column: String): LocalDate = LocalDate.ofEpochDay(getLong(column))
+
+    private fun ResultSet.flightInstant(column: String): Instant? {
+        val micros = getLong(column)
+        if (wasNull()) return null
+        return Instant.ofEpochSecond(POSTGRES_EPOCH_SECONDS + micros / 1_000_000, micros % 1_000_000 * 1_000)
+    }
+
     private fun airports(ids: Array<UUID>): Map<UUID, Airport> = jdbc.query(
         """SELECT airport.geo_entity_id, country.id AS country_id, country.canonical_name,
                   btrim(airport.current_iata_code) AS current_iata, airport.latitude, airport.longitude,
@@ -181,3 +191,6 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         fun includes(date: LocalDate) = (from == null || from <= date) && (through == null || date <= through)
     }
 }
+
+// Measure offsets from PostgreSQL’s timestamp epoch to keep the full finite timestamp range.
+private const val POSTGRES_EPOCH_SECONDS = 946_684_800L
