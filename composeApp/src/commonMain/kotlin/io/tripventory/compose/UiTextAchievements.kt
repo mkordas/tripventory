@@ -10,6 +10,7 @@ object UiTextAchievements {
     const val TP_BREAKDOWN = "achievements.tp_breakdown"
     const val RANK = "achievements.rank"
     const val RANK_PENDING = "achievements.rank_pending"
+    fun rankName(code: String) = "achievements.rank_name.$code"
     const val VAULT_TITLE = "achievements.vault_title"
     const val VAULT_EMPTY = "achievements.vault_empty"
     const val VAULTED = "achievements.vaulted"

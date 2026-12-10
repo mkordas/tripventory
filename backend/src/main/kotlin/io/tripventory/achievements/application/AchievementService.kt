@@ -4,6 +4,7 @@ import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.achievements.AchievementEvaluator
 import io.tripventory.shared.domain.achievements.AchievementManifest
 import io.tripventory.shared.domain.achievements.CanonicalTpEntity
+import io.tripventory.shared.domain.achievements.ExplorerRank
 import io.tripventory.shared.domain.achievements.FamilyProgress
 import io.tripventory.shared.domain.achievements.TpScore
 import io.tripventory.shared.domain.achievements.TpScoreCalculator
@@ -39,7 +40,7 @@ data class FamilyView(
 
 data class AchievementsView(
     val totalTp: TpScore,
-    /** Explorer Rank is not yet defined in OWNER_DECISIONS; always null until the rule is locked. */
+    /** Explorer Rank name (OD-12, derived from total TP); null while the user has no TP. */
     val explorerRank: String?,
     val families: List<FamilyView>,
 )
@@ -82,9 +83,10 @@ class AchievementService(
                 },
             )
         }
+        val totalTp = TpScoreCalculator.score(membership.tpEntities(userId), progress)
         return AchievementsView(
-            totalTp = TpScoreCalculator.score(membership.tpEntities(userId), progress),
-            explorerRank = null,
+            totalTp = totalTp,
+            explorerRank = ExplorerRank.of(totalTp.total)?.name,
             families = families,
         )
     }
