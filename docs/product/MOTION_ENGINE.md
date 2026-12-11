@@ -69,7 +69,7 @@ Editorial workflow: choose public topic → fetch source-backed facts → choose
 
 ## Acceptance and success measures
 
-Release A (TV-301–306, TV-312; TV-300 feasibility independent): within existing Studio, 15/30s preview from actual local/demo Wrapped; scrub to any frame; same redaction and stable visible stats; empty/small/large histories, dateline/islands, seven locales; original cards unchanged.
+Release A (TV-301–306, TV-312, TV-321–323; TV-300 feasibility independent): within existing Studio, 15/30s preview from actual local/demo Wrapped; scrub to any frame; same redaction and stable visible stats; empty/small/large histories, dateline/islands, seven locales; original cards unchanged.
 Release B (TV-300 approval, TV-320, TV-307–311, TV-318 core gate): owner-scoped MP4 end-to-end from Studio, poster/download/share, reliable cancellation and erasure; editorial Benelux and airport comparison reels with source/credit proof, no private inputs.
 Release C (TV-313–317, TV-319 advanced gate): contextual highlights, optional AI drafts/revisions, caption/audio options, tool adapter and production hardening. Do not gate deterministic Wrapped on external AI or editorial access.
 

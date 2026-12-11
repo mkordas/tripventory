@@ -480,7 +480,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 
 ## E8 - Motion Engine, video Wrapped and AI-directed editorial stories
 
-Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGINE.md) and [Motion Studio](../product/MOTION_ENGINE.md). Ordered after existing single-player work, with dependencies rather than ticket numbers defining execution. TV-300 is an approval/feasibility gate for export only; common preview can proceed without an encoder. TV-312 plans the story before TV-306 preview; TV-320 reconstructs authoritative private facts before TV-307 jobs. TV-309 is first MP4; TV-311 editorial; TV-318 core release gate; TV-319 advanced release gate. TV-319/320 are new follow-ups kept in dependency order. Split M-sized work into claim-safe PRs if needed; preserve existing PNG/ZIP exports.
+Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGINE.md) and [Motion Studio](../product/MOTION_ENGINE.md). Ordered after existing single-player work, with dependencies rather than ticket numbers defining execution. TV-300 is an approval/feasibility gate for export only; common preview can proceed without an encoder. TV-312 plans the story before TV-306 preview; TV-320 reconstructs authoritative private facts before TV-307 jobs. TV-309 is first MP4; TV-311 editorial; TV-318 core release gate; TV-319 advanced release gate. TV-319–323 are follow-ups kept in dependency order. TV-321/322/323 are independent Standard scene-family slices after the Advanced registry, intended for cheaper implementation models; TV-306 assembles their contributions and the map. Split M-sized work into claim-safe PRs if needed; preserve existing PNG/ZIP exports.
 
 ### TV-299 - Design Motion Engine and video roadmap
 **IMPLEMENTED** · Advanced · S · Depends: none
@@ -524,12 +524,33 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Acceptance:** Render normalized viewport using only pinned map assets and permitted resolved geometry, deterministic label ranking, transitions and projection; tests for tiny countries, multipolygons, antimeridian, missing outline, split territories and label overflow. Personal aggregate maps may show only allowed country-level highlights; individual route traces reserved for public editorial/illustrative data. Redacted names imply no identifying geometry; no tile/network fetching.
 - **Verify:** scripts/check.sh composeApp '*MotionMap*'; scripts/check.sh shared '*FlightRouteGeometry*'; synthetic frame goldens; UI TV-306.
 
-### TV-305 - Add editorial and collector scene registry
-**PLANNED** · Advanced · M · Depends: TV-302, TV-303
-- **Touch:** new composeApp/.../motion/scenes/.
-- **Spec:** Implement hook, number counter, rank/chart, comparison, flag grid, collector/collection reveal, CTA and static card bridge in small leaf files; six rarity styles, graceful empty/long text, scene duration bounds, caption and credits slots.
-- **Acceptance:** Registry enumerates supported types, required facts, privacy tags, supported formats, min/max frames, fallback and test sample. Implement per-scene leaf components for hook/stat, static Wrapped card, ranking/chart, comparison/flags, collection/achievement and end/credits; pure reusable frame state, accessible copy, overflow and safe-zone checks. Split into small scene-family PRs if needed; no fake tier or milestone claim.
-- **Verify:** scripts/check.sh composeApp '*MotionScene*'; snapshot tests in 9:16/4:5, all 7 locales, empty/missing/oversized input; UI TV-306.
+### TV-305 - Implement frame scene registry and basic editorial scenes
+**PLANNED** · Advanced · S · Depends: TV-302, TV-303
+- **Touch:** new composeApp/.../motion/scenes/{MotionSceneRegistry,HookScene,StatScene,EndCardScene}.kt.
+- **Spec:** Implement render dispatch and common scene contract aligned with TV-301 registry; hook, stat/count-up/comparison of scalar values and end/CTA/credits, using shared TV-302 tokens. Register leaf implementations through explicit contributions, not a mutable global registry; do not edit map, Wrapped screen or platform bridges.
+- **Acceptance:** Registry validates required facts, formats, min/max frame duration, privacy/fallback and supports explicit deterministic frame input; implement basic scenes with no unsupported props, safe zones, locale-aware number/text layout, empty/long text and unknown-value fallback. Provide fixture API and separate leaf registration slots; final assembly (including map) TV-306, no stub scenes reported supported.
+- **Verify:** scripts/check.sh composeApp '*MotionScene*'; first/middle/last-frame and invalid/fallback fixtures, both formats, reduced motion; UI TV-306.
+
+### TV-321 - Render existing Wrapped cards, rankings and charts as motion scenes
+**PLANNED** · Standard · S · Depends: TV-305
+- **Touch:** new composeApp/.../motion/scenes/{WrappedCardScene,RankedListScene,ChartScene}.kt and matching commonTest leaf files.
+- **Spec:** Use TV-305 registry contract and TV-302 drawing adapters for existing redacted WrappedRenderModel; deterministic entry/fade of card, stagger rows and bars with fixed scale; no new analytics or duplicate formatter. No modifications to existing card export or shared registry file; supply leaf contribution for TV-306.
+- **Acceptance:** Static final frame matches Wrapped visual semantics; max 8 ranked rows, deterministic order/ties, zero/missing/empty data safe, no divide by zero, no fake count or hidden labels, long locale strings fit; reduced-motion static variant. Test frame 0/middle/end and 9:16/4:5.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; UI TV-306.
+
+### TV-322 - Render flags and public visual comparisons
+**PLANNED** · Standard · S · Depends: TV-305
+- **Touch:** new composeApp/.../motion/scenes/{FlagGridScene,ComparisonScene}.kt and matching commonTest leaf files.
+- **Spec:** Reuse canonical flag resources and localized values from allowed facts, two-card comparison and bounded staggered flag grid; scene contributions independent of other files. Do not fetch flags or compare unrelated units/definitions; no private data beyond approved facts.
+- **Acceptance:** Grid handles 1–12 entries, wrapping and small territories, falls back to localized name when flag absent; comparison labels units/method and does not infer a winner from missing/incomparable data. Preserve source/credit slot, safe-zone and reduced motion. Verify 7 locales with long names, both formats and redacted geometry/name fallback.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; UI TV-306.
+
+### TV-323 - Render collection and trophy reveal scenes
+**PLANNED** · Standard · S · Depends: TV-305, TV-204, TV-207
+- **Touch:** new composeApp/.../motion/scenes/{CollectionRevealScene,AchievementRevealScene}.kt and matching commonTest leaf files.
+- **Spec:** Reuse six-tier RarityStyle, CollectibleEmblems and existing allowed progress/trophy facts; controlled glow, seeded particles, progress ring and clear copy. No new rarity/achievement logic, no new state/event persistence. Supply independent scene contributions.
+- **Acceptance:** Distinguish current progress, confirmed completion and earned-in-period only with evidence; unresolved/unknown or revoked items degrade to truthful progress/record or skip. Vaulted historic status separate from tier; no unexplained internal tier names on Wrapped, no sound, no flash. Reduced-motion static and golden frames for all six tiers, both formats and 7 locales.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh shared '*Achievement*'; UI TV-306.
 
 ### TV-312 - Select personalized story highlights and milestone beats
 **PLANNED** · Advanced · S · Depends: TV-303, TV-241, TV-290, TV-292, TV-255
@@ -539,10 +560,10 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh shared '*MotionStory*'; synthetic empty/small/large histories, ties, unknown rarity/date, same input stable plan; UI TV-306 and TV-313.
 
 ### TV-306 - Preview animated Wrapped in the existing Studio
-**PLANNED** · Advanced · M · Depends: TV-303, TV-304, TV-305, TV-312, TV-285
+**PLANNED** · Advanced · M · Depends: TV-303, TV-304, TV-305, TV-312, TV-285, TV-321, TV-322, TV-323
 - **Touch:** composeApp/.../wrapped/WrappedStudioScreen.kt, new motion preview and controls, 7 locale packs.
 - **Spec:** Add Video tab to existing Achievements > Wrapped; deterministic 15/30s template, year/lifetime, 9:16/4:5, play/pause/scrub/replay, redaction preview and reduced motion. Existing Save slides remains intact. No AI or MP4 promise yet.
-- **Acceptance:** Add Video tab to existing Achievements → Wrapped, not a second destination. Use planner from TV-312 and local redacted snapshots; 15/30s presets, year/lifetime, 9:16/4:5, play/pause/scrub/replay, safe-zone toggle and accessible reduced motion, cancellation when leaving/identity switch. No data uploads or render job. Preserve Cards, PNG and ZIP, handle offline/empty/no eligible scene, explain incomplete history; no MP4 button until TV-309.
+- **Acceptance:** Add Video tab to existing Achievements → Wrapped, not a second destination. Assemble the registered map and TV-321/322/323 leaf scenes, use planner from TV-312 and local redacted snapshots; 15/30s presets, year/lifetime, 9:16/4:5, play/pause/scrub/replay, safe-zone toggle and accessible reduced motion, cancellation when leaving/identity switch. No data uploads or render job. Preserve Cards, PNG and ZIP, handle offline/empty/no eligible scene, explain incomplete history; no MP4 button until TV-309.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh.
 
 ### TV-320 - Rebuild authoritative private motion snapshots on the server
@@ -574,7 +595,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh backend '*Motion*'; smoke E2E; Android/iOS save/share smoke and expired/unauthorized artifact tests.
 
 ### TV-310 - Compose stories from verified catalogue facts
-**PLANNED** · Advanced · S · Depends: TV-301, TV-304, TV-305
+**PLANNED** · Advanced · S · Depends: TV-301, TV-304, TV-305, TV-322
 - **Touch:** backend/.../motion/application/catalogue/, shared/.../domain/motion/.
 - **Spec:** Typed public fact resolver for entities, curated world sets, geometry and sourced attributes; enforce license/attribution, dates, methods and honest unknowns. No personal data in editorial mode. Stable IDs, bounded lookups, deterministic editorial templates.
 - **Acceptance:** Public-only fact resolver implements same typed snapshot contract; allow canonical entities/sets and independently verified public attributes with unit, scope, source, as-of, license and credit, bounded query/asset resolution. No invented set, geography or current rules; exclude unknown claims and unlicensed assets. Benelux and two sourced airport elevation facts are deterministic fixtures, with editorial approval for time-sensitive claims. No personal data dependency.
@@ -616,7 +637,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; smoke E2E for opt-in/decline, invalid/stale plan, single-scene revision, retry/template and export confirmation.
 
 ### TV-316 - Add licensed audio captions and reusable visual packaging
-**PLANNED** · Advanced · M · Depends: TV-309, TV-305
+**PLANNED** · Advanced · M · Depends: TV-309, TV-305, TV-311
 - **Touch:** composeApp/.../motion/, backend/.../motion/infrastructure/.
 - **Spec:** Opt-in curated cleared music/SFX, deterministic beat markers, silent default, audio mix limits, caption timing/burn-in and optional SRT, cover image and post caption export; no scraping trending audio or voice cloning.
 - **Acceptance:** Extend contract only with versioned licensed local music/SFX, deterministic beat/caption timing, silent default, audio opt-in, loudness/peak limits, AAC approval, exact frame/audio sync, accessible burned-in captions and optional SRT; poster/caption packaging shared with TV-311 without duplicate generation. No uploaded arbitrary media, scraping or voice clone. Include asset source/license/credit and safe-zone text.
