@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.ui.graphics.asSkiaBitmap
+
 // Native hosts keep the route in memory only (no address bar).
 private var memoryHash: String = ""
 
@@ -20,3 +22,9 @@ actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit = { onPicked(null) }
+
+actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray? =
+    org.jetbrains.skia.Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes
+
+@androidx.compose.runtime.Composable
+actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boolean = { _, _, _, _ -> false }
