@@ -28,6 +28,8 @@ class TravelTextParsingService(
     private val staging: ProposalVerificationService,
     private val catalogue: JdbcStagedProposalRepository
 ) {
+    private val log = org.slf4j.LoggerFactory.getLogger(TravelTextParsingService::class.java)
+
     fun isAvailable(): Boolean = extractor.getIfAvailable() != null
 
     fun parse(userId: UUID, text: String, source: ProposalSource, audio: AudioClip? = null): TravelTextOutcome {
@@ -45,12 +47,14 @@ class TravelTextParsingService(
         // The pasted text stays in the form, so pressing the button again must not stage the same suggestion twice.
         val alreadyStaged = staging.listForReview(userId).map { it.proposal.details }.toMutableList()
         fun stage(details: ProposalDetails?, confidence: Double?) {
-            if (details == null) { skipped++; return }
+            if (details == null) { log.debug("Proposal skipped: its place or date could not be verified"); skipped++; return }
             if (details in alreadyStaged) return
             try {
                 staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 })
                 alreadyStaged += details
             } catch (error: IllegalArgumentException) {
+                // Only the verifier's reason is logged, never the pasted text.
+                log.debug("Proposal skipped: {}", error.message)
                 skipped++
             }
         }
@@ -84,7 +88,9 @@ class TravelTextParsingService(
             else -> LocalDate.parse(rawDeparture)
         }
         // A flight lasts at most a day, so an unstated arrival date means the same day as departure.
-        val arrivalDate = if (placeholder) departureDate else flight.arrivalDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: departureDate
+        // An arrival date more than a day from the departure is a misreading (a return leg, a typo), not a flight length.
+        val stated = if (placeholder) null else flight.arrivalDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val arrivalDate = stated?.takeIf { java.time.temporal.ChronoUnit.DAYS.between(departureDate, it) in 0..1 } ?: departureDate
         val origin = resolveAirport(flight.originIata, flight.originPlace, departureDate, "Origin") ?: return null
         val destination = resolveAirport(flight.destinationIata, flight.destinationPlace, arrivalDate, "Destination") ?: return null
         val number = flight.flightNumber?.uppercase()?.replace(" ", "")?.takeIf { FLIGHT_NUMBER.matches(it) }
