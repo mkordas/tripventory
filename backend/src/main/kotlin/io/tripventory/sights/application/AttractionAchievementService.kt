@@ -7,6 +7,8 @@ import io.tripventory.sights.domain.AttractionAchievement
 import io.tripventory.sights.domain.AttractionAchievementKey
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 
 interface AttractionAchievementRepository {
@@ -14,6 +16,9 @@ interface AttractionAchievementRepository {
     fun isTerritorialUnit(id: UUID): Boolean
     fun confirm(userId: UUID, key: AttractionAchievementKey, observation: AchievementObservation): Boolean
     fun revoke(userId: UUID, key: AttractionAchievementKey)
+
+    /** Upserts and publishes the catalogue; definitions that left it are unpublished, never deleted, so confirmations survive. */
+    fun syncCatalog(definitions: List<AttractionAchievementDefinition>)
 }
 
 @Service
@@ -26,6 +31,9 @@ class AttractionAchievementService(
 
     @Transactional
     fun confirm(userId: UUID, key: AttractionAchievementKey, observation: AchievementObservation) {
+        observation.observedElevationMeters?.let { require(it in -500..9000) { "Observed elevation must be between -500 and 9000 m" } }
+        // Local dates may already be "tomorrow" in UTC+14; anything later is a date nobody can have stood there yet.
+        observation.observedOn?.let { require(!it.isAfter(LocalDate.now(ZoneOffset.UTC).plusDays(1))) { "Observation date cannot be in the future" } }
         observation.observedTerritoryId?.let {
             require(repository.isTerritorialUnit(it)) { "Observation territory must be a territorial unit" }
         }

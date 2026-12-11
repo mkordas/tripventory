@@ -87,13 +87,19 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
     private fun visits(userId: UUID): List<DirectVisitFact> = jdbc.query(
         """SELECT v.id, v.geo_entity_id, v.starts_on,
-                  (SELECT s.country_geo_entity_id FROM visit_episode_country_scope s
-                    WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id LIMIT 1) AS selected_unit
+                  ARRAY(SELECT s.country_geo_entity_id::text FROM visit_episode_country_scope s
+                         WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id) AS selected_units
              FROM visit_episode v
              JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
             WHERE v.user_id = ? AND v.source <> 'DERIVED_PROPAGATION'
               AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
-        { rs, _ -> DirectVisitFact(rs.getString("id"), rs.getString("geo_entity_id"), rs.getString("selected_unit"), rs.getDate("starts_on")?.toLocalDate()?.toKx()) }, userId
+        { rs, _ ->
+            val selected = (rs.getArray("selected_units").array as Array<*>).map { it.toString() }
+            DirectVisitFact(
+                rs.getString("id"), rs.getString("geo_entity_id"), selected.firstOrNull(), rs.getDate("starts_on")?.toLocalDate()?.toKx(),
+                additionalTerritorialUnitIds = selected.drop(1)
+            )
+        }, userId
     )
 
     private fun achievements(userId: UUID): List<AchievementVisitFact> = jdbc.query(

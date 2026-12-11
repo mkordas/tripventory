@@ -53,7 +53,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import io.tripventory.compose.explore.parseIsoDate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.common.userFacingError
@@ -441,7 +443,8 @@ private fun VisitSheet(
     onSave: (String) -> Unit
 ) {
     var date by remember(prompt.key) { mutableStateOf(prompt.suggestedDate.orEmpty()) }
-    val valid = epochMillisFromIsoDate(date) != null
+    val valid = parseIsoDate(date) != null
+    val focus = LocalFocusManager.current
     AlertDialog(
         onDismissRequest = onDismissRequest,
         modifier = Modifier.testTag("discovery-visit-sheet"),
@@ -454,14 +457,14 @@ private fun VisitSheet(
                         Text(it, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                 }
-                DatePickerField(value = date, onValueChange = { date = it }, label = strings.text(UiTextDiscovery.VISIT_DATE), modifier = Modifier.testTag("discovery-visit-date"))
+                StepDateField(value = date, onValueChange = { date = it }, label = strings.text(UiTextDiscovery.VISIT_DATE), tag = "discovery-visit-date", optional = false)
                 if (!valid) {
                     Text(strings.text(UiTextDiscovery.VISIT_DATE_INVALID), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
             }
         },
         confirmButton = {
-            Button(enabled = valid, onClick = { onSave(date) }, modifier = Modifier.testTag("discovery-visit-save")) {
+            Button(enabled = valid, onClick = { focus.clearFocus(force = true); onSave(date) }, modifier = Modifier.testTag("discovery-visit-save")) {
                 Text(strings.text(UiTextDiscovery.VISIT_SAVE))
             }
         },

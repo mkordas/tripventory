@@ -48,7 +48,7 @@ class AddFlightScreenSmokeTest {
         composeRule.onAllNodesWithText("Trips").get(0).assertIsDisplayed()
         composeRule.onNodeWithTag("road-trip-record-button").fetchSemanticsNode()
         composeRule.onNodeWithTag("road-trip-city-search").fetchSemanticsNode()
-        composeRule.onNodeWithTag("road-trip-start-date").fetchSemanticsNode()
+        composeRule.onNodeWithTag("road-trip-dates").fetchSemanticsNode()
         // The mode is a compact drop-down: open it, see another option, pick one, and the field shows the choice.
         composeRule.onNodeWithTag("trip-mode").performClick()
         composeRule.onNodeWithTag("trip-mode-HIKING").assertIsDisplayed()

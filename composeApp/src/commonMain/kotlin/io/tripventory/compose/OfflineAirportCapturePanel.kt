@@ -121,9 +121,9 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
         }
         LocalAirportPicker(strings.text(UiTextAviation.MF_ORIGIN), origin, { origin = it }, catalogue, "manual-origin")
         LocalAirportPicker(strings.text(UiTextAviation.MF_DESTINATION), destination, { destination = it }, catalogue, "manual-destination")
-        DatePickerField(depDate, { depDate = it }, strings.text(UiTextAviation.MF_DEPARTURE_DATE))
+        StepDateField(depDate, { depDate = it }, strings.text(UiTextAviation.MF_DEPARTURE_DATE), "manual-departure-date", allowFuture = true, optional = false)
         if (!dateOnly) OutlinedTextField(depTime, { depTime = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-departure-time"), label = { Text(strings.text(UiTextAviation.MF_DEPARTURE_TIME)) })
-        DatePickerField(arrDate, { arrDate = it }, strings.text(UiTextAviation.MF_ARRIVAL_DATE))
+        StepDateField(arrDate, { arrDate = it }, strings.text(UiTextAviation.MF_ARRIVAL_DATE), "manual-arrival-date", allowFuture = true, optional = false)
         if (!dateOnly) OutlinedTextField(arrTime, { arrTime = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-arrival-time"), label = { Text(strings.text(UiTextAviation.MF_ARRIVAL_TIME)) })
         if (!dateOnly && (problems.any { it is ManualFlightProblem.TimeAmbiguous && it.end == FlightEnd.DEPARTURE } || depOffset.isNotBlank())) {
             OutlinedTextField(depOffset, { depOffset = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-departure-offset"), label = { Text("${strings.text(UiTextAviation.MF_END_DEPARTURE)}: ${strings.text(UiTextAviation.MF_OFFSET)}") })
@@ -170,7 +170,7 @@ private fun AirportVisitForm(catalogue: AirportOfflineCatalogue, onSave: (Airpor
         Text(strings.text(UiTextAviation.MF_VISIT_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(strings.text(UiTextAviation.MF_VISIT_INTRO), style = MaterialTheme.typography.bodySmall)
         LocalAirportPicker(strings.text(UiTextAviation.MF_VISIT_PICK), airport, { airport = it }, catalogue, "visit-airport")
-        DatePickerField(date, { date = it }, strings.text(UiTextAviation.MF_VISIT_DATE))
+        StepDateField(date, { date = it }, strings.text(UiTextAviation.MF_VISIT_DATE), "airport-visit-date", optional = false)
         Button(
             onClick = { airport?.let { onSave(it, date); airport = null; date = "" } },
             enabled = airport != null && date.isNotBlank(),

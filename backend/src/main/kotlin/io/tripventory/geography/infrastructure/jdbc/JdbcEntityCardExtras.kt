@@ -1,5 +1,6 @@
 package io.tripventory.geography.infrastructure.jdbc
 
+import io.tripventory.shared.domain.HumanCount
 import io.tripventory.countries.application.TouristArrivals
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import io.tripventory.shared.api.EntityGeometryDto
@@ -86,7 +87,7 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
             val (_, alpha2, mapKey) = rows[id] ?: return@firstNotNullOfOrNull null
             val visitors = TouristArrivals.of(alpha2, mapKey?.takeIf(String::isNotBlank)) ?: return@firstNotNullOfOrNull null
             val rarity = CountryRarity.of(visitors) ?: return@firstNotNullOfOrNull null
-            id to CardRarity(rarity.tier, "about $visitors international leisure visitors a year (catalogue estimate)")
+            id to CardRarity(rarity.tier, "about ${HumanCount.of(visitors.toLong())} international leisure visitors a year (catalogue estimate)")
         }
     }
 
