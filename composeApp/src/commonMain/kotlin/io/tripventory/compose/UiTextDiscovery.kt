@@ -58,6 +58,8 @@ object UiTextDiscovery {
     const val PROPOSAL_CONFIRMED = "discovery.proposal_confirmed"
     const val PROPOSAL_DISMISSED = "discovery.proposal_dismissed"
     const val PROPOSAL_FAILED = "discovery.proposal_failed"
+    const val PROPOSAL_DATE = "discovery.proposal_date"
+    const val PROPOSAL_DATE_MISMATCH = "discovery.proposal_date_mismatch"
     const val PASTE_STOP = "discovery.paste_stop"
     const val PASTE_STOPPED = "discovery.paste_stopped"
     const val PROPOSAL_MONTHS = "discovery.proposal_months"

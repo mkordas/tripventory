@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import io.tripventory.compose.CompactTimeField
+import io.tripventory.compose.StepDateField
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.type
@@ -286,16 +287,16 @@ private fun ProposalReviewCard(
     var departureTime by remember(proposal.id) { mutableStateOf(proposal.departureClock.orEmpty()) }
     var arrivalTime by remember(proposal.id) { mutableStateOf(proposal.arrivalClock.orEmpty()) }
     var flightNumber by remember(proposal.id) { mutableStateOf(proposal.flightNumber.orEmpty()) }
-    var yearText by remember(proposal.id) { mutableStateOf("") }
-    val placeholderYear = proposal.startsOn?.take(4)?.toIntOrNull()
-    var dayText by remember(proposal.id) { mutableStateOf("") }
-    var dateText by remember(proposal.id) { mutableStateOf(proposal.knownYear?.let { "$it-" }.orEmpty()) }
-    val yearOk = !proposal.yearUnknown || (yearText.length == 4 && yearText.toIntOrNull() != null)
+    // The missing day, month or year is picked with the standard tap-only step picker (never typed).
+    var picked by remember(proposal.id) { mutableStateOf("") }
+    val needsDate = proposal.yearUnknown || proposal.dayUnknown || proposal.dateUnknown
     val monthPrefix = proposal.startsOn?.take(7).orEmpty()
-    val dayDate = dayText.toIntOrNull()?.takeIf { it in 1..31 }?.let { "$monthPrefix-${it.toString().padStart(2, '0')}" }
     val dateOk = when {
-        proposal.dayUnknown -> dayDate != null
-        proposal.dateUnknown -> dateText.length == 10 && dateText[4] == '-' && dateText[7] == '-'
+        !needsDate -> true
+        picked.isBlank() -> false
+        // The picked day must agree with what the text did state (its month and day, or its month).
+        proposal.yearUnknown -> picked.drop(5) == proposal.startsOn?.drop(5)
+        proposal.dayUnknown -> picked.startsWith(monthPrefix)
         else -> true
     }
     val timesOk = !proposal.needsTimes || (departureTime.isNotBlank() && arrivalTime.isNotBlank())
@@ -329,29 +330,15 @@ private fun ProposalReviewCard(
             if (isFlight) {
                 RouteEnd(strings.text(UiTextDiscovery.PROPOSAL_FROM), proposal.originOptions, originId) { originId = it }
                 RouteEnd(strings.text(UiTextDiscovery.PROPOSAL_TO), proposal.destinationOptions, destinationId) { destinationId = it }
-                if (proposal.yearUnknown) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(strings.text(UiTextDiscovery.PROPOSAL_YEAR_ASK), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                            CompactTextPill(yearText, { yearText = it.filter(Char::isDigit).take(4) }, strings.text(UiTextDiscovery.PROPOSAL_YEAR), 84.dp, "travel-proposal-year", KeyboardType.Number)
-                            placeholderYear?.let { next ->
-                                listOf(next, next - 1).forEach { year ->
-                                    FilterChip(selected = yearText == year.toString(), onClick = { yearText = year.toString() }, label = { Text(year.toString()) }, modifier = Modifier.testTag("travel-proposal-year-$year"))
-                                }
-                            }
-                        }
-                    }
-                }
-                if (proposal.dayUnknown || proposal.dateUnknown) {
+                if (needsDate) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            strings.text(if (proposal.dayUnknown) UiTextDiscovery.PROPOSAL_DAY_ASK else UiTextDiscovery.PROPOSAL_DATE_ASK),
+                            strings.text(when { proposal.yearUnknown -> UiTextDiscovery.PROPOSAL_YEAR_ASK; proposal.dayUnknown -> UiTextDiscovery.PROPOSAL_DAY_ASK; else -> UiTextDiscovery.PROPOSAL_DATE_ASK }),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary
                         )
-                        if (proposal.dayUnknown) {
-                            CompactTextPill(dayText, { dayText = it.filter(Char::isDigit).take(2) }, strings.text(UiTextDiscovery.PROPOSAL_DAY), 72.dp, "travel-proposal-day", KeyboardType.Number)
-                        } else {
-                            CompactTextPill(dateText, { dateText = it.filter { c -> c.isDigit() || c == '-' }.take(10) }, "YYYY-MM-DD", 128.dp, "travel-proposal-date", KeyboardType.Number)
+                        StepDateField(picked, { picked = it }, strings.text(UiTextDiscovery.PROPOSAL_DATE), "travel-proposal-date", allowFuture = true, optional = false)
+                        if (picked.isNotBlank() && !dateOk) {
+                            Text(strings.text(UiTextDiscovery.PROPOSAL_DATE_MISMATCH), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -374,7 +361,7 @@ private fun ProposalReviewCard(
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    enabled = yearOk && timesOk && dateOk,
+                    enabled = timesOk && dateOk,
                     modifier = Modifier.testTag("travel-proposal-confirm"),
                     onClick = {
                         onConfirm(
@@ -385,8 +372,8 @@ private fun ProposalReviewCard(
                                 departureTime = departureTime.takeIf { isFlight && it.isNotBlank() },
                                 arrivalTime = arrivalTime.takeIf { isFlight && it.isNotBlank() },
                                 flightNumber = flightNumber.takeIf { isFlight && it != proposal.flightNumber.orEmpty() },
-                                year = yearText.toIntOrNull().takeIf { proposal.yearUnknown },
-                                date = when { proposal.dayUnknown -> dayDate; proposal.dateUnknown -> dateText; else -> null }
+                                year = picked.take(4).toIntOrNull().takeIf { proposal.yearUnknown },
+                                date = picked.takeIf { proposal.dayUnknown || proposal.dateUnknown }
                             )
                         )
                     }
