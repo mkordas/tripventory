@@ -1,17 +1,16 @@
 package io.tripventory.compose
 
-actual fun platformVoiceInputSupported(): Boolean = browserCanRecord()
+/** The web always offers the button; a browser without a recorder or a page that is not secure gets a clear message when tapped. */
+actual fun platformVoiceInputSupported(): Boolean = true
 
 actual fun platformStartVoiceInput(onStarted: (Boolean) -> Unit) = browserStartRecording(onStarted)
 
 actual fun platformStopVoiceInput(onClip: (VoiceClip?) -> Unit) =
     browserStopRecording { mimeType, base64 -> onClip(if (base64.isEmpty()) null else VoiceClip(mimeType, base64)) }
 
-private fun browserCanRecord(): Boolean =
-    js("typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices && !!navigator.mediaDevices.getUserMedia")
-
 /** Records with MediaRecorder; stops by itself after 45 s so the clip stays small. */
 private fun browserStartRecording(onStarted: (Boolean) -> Unit): Unit = js("""(() => {
+    if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { onStarted(false); return; }
     navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
         const chunks = [];
         const rec = new MediaRecorder(stream);

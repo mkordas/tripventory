@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -136,25 +137,25 @@ fun PasteTravelTextCard(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp).testTag("paste-travel-text-input")
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(
+                FilledTonalButton(
                     enabled = !busy && !recording && text.isNotBlank() && text.length <= MAX_TEXT,
                     shape = RoundedCornerShape(50),
-                    contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
-                    modifier = Modifier.weight(1f).height(52.dp).testTag("paste-travel-text-submit"),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                    modifier = Modifier.height(40.dp).testTag("paste-travel-text-submit"),
                     // Pressing the button is the opt-in; the (i) note explains what happens to the text.
                     onClick = { parse(ParseTravelTextRequestDto(text, optedIn = true)) }
                 ) {
-                    if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                    else Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text(strings.text(if (busy) UiTextDiscovery.PASTE_BUSY else UiTextDiscovery.PASTE_ACTION), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    else Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(strings.text(if (busy) UiTextDiscovery.PASTE_BUSY else UiTextDiscovery.PASTE_ACTION), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 }
                 if (voiceSupported) {
                     OutlinedButton(
                         enabled = !busy,
                         shape = RoundedCornerShape(50),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-                        modifier = Modifier.height(52.dp).testTag("paste-travel-text-voice"),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        modifier = Modifier.height(40.dp).testTag("paste-travel-text-voice"),
                         onClick = {
                             if (!recording) {
                                 platformStartVoiceInput { started ->
