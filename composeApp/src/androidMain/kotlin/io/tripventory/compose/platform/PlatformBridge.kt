@@ -74,6 +74,33 @@ actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boo
     }
 }
 
+/** Writes every file to the app cache and opens one system share sheet for all of them. */
+@Composable
+actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, String, String) -> Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        { files: List<io.tripventory.compose.BinaryFile>, mimeType: String, _: String ->
+            runCatching {
+                if (files.isEmpty()) return@runCatching false
+                val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+                val names = io.tripventory.compose.ZipArchive.uniqueNames(files.map { it.name.replace(Regex("[^A-Za-z0-9._-]"), "_") })
+                val uris = ArrayList<android.net.Uri>(files.size)
+                files.forEachIndexed { i, f ->
+                    val file = File(directory, names[i]).apply { writeBytes(f.bytes) }
+                    uris.add(FileProvider.getUriForFile(context, "${context.packageName}.files", file))
+                }
+                val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                    type = mimeType
+                    putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                true
+            }.getOrDefault(false)
+        }
+    }
+}
+
 private const val MAX_OPEN_TEXT_CHARS = 5_000_000
 
 /** Opens Android's Storage Access Framework document picker and reads the chosen file as UTF-8 text. */
