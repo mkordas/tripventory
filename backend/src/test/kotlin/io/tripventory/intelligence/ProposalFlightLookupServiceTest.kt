@@ -101,6 +101,13 @@ class ProposalFlightLookupServiceTest {
     }
 
     @Test
+    fun `an airport the suggestion does not offer is refused`() {
+        val p = proposal()
+        val provider = Provider(mapOf("LHR-KRK" to listOf(flight("a", "LHR", 9))))
+        assertFailsWith<IllegalArgumentException> { service(p, provider).lookup(user, p.id, krk, null, null, false) }
+    }
+
+    @Test
     fun `no schedule source, unknown proposal and an unpicked date are refused`() {
         val p = proposal()
         assertFailsWith<ServiceUnavailableException> { service(p, null).lookup(user, p.id, null, null, null, false) }

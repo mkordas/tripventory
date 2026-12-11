@@ -42,21 +42,23 @@ internal fun ProposalFlightPicker(
     strings: UiStrings,
     dateReady: Boolean,
     selectedNumber: String,
+    /** Changes whenever the route or date changes, so a list of another query is never offered. */
+    queryKey: String,
     lookup: suspend (wholeCity: Boolean) -> List<FlightCandidateDto>,
     onPick: (FlightCandidateDto) -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    var busy by remember(proposalId) { mutableStateOf(false) }
+    var busy by remember(proposalId, queryKey) { mutableStateOf(false) }
     var wholeCity by remember(proposalId) { mutableStateOf(false) }
-    var flights by remember(proposalId) { mutableStateOf<List<FlightCandidateDto>?>(null) }
-    var failed by remember(proposalId) { mutableStateOf(false) }
+    var flights by remember(proposalId, queryKey) { mutableStateOf<List<FlightCandidateDto>?>(null) }
+    var failed by remember(proposalId, queryKey) { mutableStateOf(false) }
 
     fun load(whole: Boolean) {
         busy = true
         scope.launch {
             runCatching { lookup(whole) }
                 .onSuccess { flights = it; failed = false }
-                .onFailure { failed = true }
+                .onFailure { failed = true; flights = null }
             busy = false
         }
     }
@@ -67,6 +69,7 @@ internal fun ProposalFlightPicker(
                 Text(strings.text(UiTextDiscovery.PROPOSAL_SHOW_FLIGHTS))
             }
             FilterChip(
+                enabled = !busy,
                 selected = wholeCity,
                 onClick = { wholeCity = !wholeCity; if (flights != null && dateReady) load(wholeCity) },
                 label = { Text(strings.text(UiTextDiscovery.PROPOSAL_FLIGHTS_WHOLE_CITY)) },

@@ -31,6 +31,9 @@ class ProposalFlightLookupService(
             ?: throw IllegalArgumentException("Pick the date of the flight first")
         val origin = originAirportId ?: flight.originAirportId
         val destination = destinationAirportId ?: flight.destinationAirportId
+        // Only the airports the suggestion itself offers (its own and its cities' siblings) may be searched.
+        require(proposals.airportOptionsOfSameCity(flight.originAirportId).any { it.id == origin } &&
+            proposals.airportOptionsOfSameCity(flight.destinationAirportId).any { it.id == destination }) { "Choose one of the offered airports" }
         val origins = if (wholeCity) proposals.airportOptionsOfSameCity(origin) else proposals.airportOptionsOfSameCity(origin).filter { it.id == origin }
         val destinations = if (wholeCity) proposals.airportOptionsOfSameCity(destination) else proposals.airportOptionsOfSameCity(destination).filter { it.id == destination }
         val pairs = origins.flatMap { o -> destinations.map { d -> o.code to d.code } }.filter { (o, d) -> o != d }.take(MAX_PAIRS)

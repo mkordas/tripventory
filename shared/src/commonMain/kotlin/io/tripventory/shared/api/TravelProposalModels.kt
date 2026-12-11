@@ -81,7 +81,9 @@ data class ConfirmProposalRequestDto(
     /** Required when the proposal has [StagedProposalDto.yearUnknown]. */
     val year: Int? = null,
     /** ISO date, required when the proposal has dayUnknown or dateUnknown. */
-    val date: String? = null
+    val date: String? = null,
+    /** ISO local arrival date of a flight picked from the schedule (TV-298); otherwise the arrival day is inferred from the clocks. */
+    val arrivalDate: String? = null
 )
 
 /** An airport the user can pick for one end of a proposed flight. */
