@@ -28,3 +28,6 @@ actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray
 
 @androidx.compose.runtime.Composable
 actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boolean = { _, _, _, _ -> false }
+
+@androidx.compose.runtime.Composable
+actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, String, String) -> Boolean = { _, _, _ -> false }

@@ -102,6 +102,35 @@ actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boo
     }.getOrDefault(false)
 }
 
+/** Writes temporary files and opens one iOS share sheet for all of them. */
+@OptIn(ExperimentalForeignApi::class)
+@Composable
+actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, String, String) -> Boolean = { files, _, _ ->
+    runCatching {
+        if (files.isEmpty()) return@runCatching false
+        val names = io.tripventory.compose.ZipArchive.uniqueNames(files.map { it.name.replace(Regex("[^A-Za-z0-9._-]"), "_") })
+        // Each batch gets its own folder; earlier batches are removed so repeated "save all" taps do not pile up.
+        val root = NSTemporaryDirectory() + "wrapped-batch/"
+        NSFileManager.defaultManager.removeItemAtPath(root, error = null)
+        NSFileManager.defaultManager.createDirectoryAtPath(root, withIntermediateDirectories = true, attributes = null, error = null)
+        val urls = files.mapIndexed { i, f ->
+            val path = root + names[i]
+            val data = f.bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = f.bytes.size.toULong()) }
+            if (!NSFileManager.defaultManager.createFileAtPath(path, contents = data, attributes = null)) return@runCatching false
+            NSURL.fileURLWithPath(path)
+        }
+        val presenter = topViewController() ?: return@runCatching false
+        val sheet = UIActivityViewController(activityItems = urls, applicationActivities = null)
+        sheet.popoverPresentationController?.apply {
+            sourceView = presenter.view
+            sourceRect = presenter.view.bounds
+            permittedArrowDirections = 0uL
+        }
+        presenter.presentViewController(sheet, animated = true, completion = null)
+        true
+    }.getOrDefault(false)
+}
+
 /** Opens the iOS document picker (Files / iCloud Drive) and reads the chosen file as UTF-8 text. */
 @OptIn(ExperimentalForeignApi::class)
 @Composable

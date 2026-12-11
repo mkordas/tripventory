@@ -52,7 +52,7 @@ class WrappedRenderModelTest {
             "wrapped.line.easternmost", "wrapped.line.westernmost", "wrapped.line.top_aircraft",
             "wrapped.line.rarest_aircraft", "wrapped.line.top_airline", "wrapped.line.top_tail",
             "wrapped.line.set_progress", "wrapped.line.set_percent", "wrapped.line.set_left", "wrapped.line.visits", "wrapped.line.code",
-            "wrapped.line.departures", "wrapped.line.arrivals", "wrapped.note.flights", "wrapped.note.visits", "wrapped.note.to_go", "wrapped.keys_hint", "wrapped.line.routes", "wrapped.line.moon_trips", "wrapped.line.avg_flight", "wrapped.line.active_months", "wrapped.line.busiest_year", "wrapped.line.years_flying", "wrapped.line.set_next", "wrapped.save", "wrapped.share", "wrapped.saved", "wrapped.save_failed",
+            "wrapped.line.departures", "wrapped.line.arrivals", "wrapped.note.flights", "wrapped.note.visits", "wrapped.note.to_go", "wrapped.keys_hint", "wrapped.line.routes", "wrapped.line.moon_trips", "wrapped.line.avg_flight", "wrapped.line.active_months", "wrapped.line.busiest_year", "wrapped.line.years_flying", "wrapped.line.set_next", "wrapped.save", "wrapped.share", "wrapped.saved", "wrapped.save_failed", "wrapped.save_all", "wrapped.saved_all",
             "wrapped.group.period", "wrapped.group.format", "wrapped.group.privacy", "wrapped.line.yoy_flights", "wrapped.line.fav_month", "wrapped.line.fav_month_share",
             "wrapped.line.quiet_month", "wrapped.line.long_haul_share", "wrapped.line.long_haul_flights", "wrapped.line.long_haul_km", "wrapped.line.ultra_flights",
             "wrapped.line.short_hops", "wrapped.line.countries_landed", "wrapped.line.equator_crossings", "wrapped.line.airports_mapped", "wrapped.line.hemi_north",
