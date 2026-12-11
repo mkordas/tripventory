@@ -31,12 +31,20 @@ class JdbcStagedProposalRepository(
     }
 
     /** Unique canonical city/attraction with exactly this name (case-insensitive); ambiguous or unknown names return null. */
-    fun uniquePlaceByName(name: String): UUID? = jdbc.query(
-        """SELECT DISTINCT e.id FROM geo_entity_name n JOIN geo_entity e ON e.id = n.geo_entity_id
-           WHERE lower(n.name) = lower(?) AND e.entity_type IN ('CITY', 'ATTRACTION', 'TERRITORIAL_UNIT') AND e.canonical_entity_id IS NULL
-             AND e.lifecycle_status = 'ACTIVE' LIMIT 2""".trimIndent(),
-        { rs, _ -> rs.getObject("id", UUID::class.java) }, name
-    ).singleOrNull()
+    fun uniquePlaceByName(name: String): UUID? {
+        // Names live in geo_entity_name and in the canonical name (cities of a thin catalogue only have the latter).
+        val matches = jdbc.query(
+            """SELECT DISTINCT e.id, e.entity_type FROM geo_entity e
+               LEFT JOIN geo_entity_name n ON n.geo_entity_id = e.id
+               WHERE (lower(e.canonical_name) = lower(?) OR lower(n.name) = lower(?))
+                 AND e.entity_type IN ('CITY', 'ATTRACTION', 'TERRITORIAL_UNIT') AND e.canonical_entity_id IS NULL
+                 AND e.lifecycle_status = 'ACTIVE' LIMIT 6""".trimIndent(),
+            { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("entity_type") }, name, name
+        )
+        // A country that shares its name with a sight (Iceland, Malta) is the country; any other tie stays ambiguous and is skipped.
+        val countries = matches.filter { it.second == "TERRITORIAL_UNIT" }
+        return (if (countries.size == 1) countries else matches).singleOrNull()?.first
+    }
 
     /** Code the existing flight creators accept for a canonical airport: the current IATA code, else its OurAirports ident. */
     fun airportCode(geoEntityId: UUID): String? = jdbc.query(
@@ -44,12 +52,18 @@ class JdbcStagedProposalRepository(
         { rs, _ -> rs.getString("code") }, geoEntityId
     ).firstOrNull()
 
+    /** The city an airport serves, if any. */
+    fun cityOfAirport(airportId: UUID): UUID? = jdbc.query(
+        "SELECT city_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?",
+        { rs, _ -> rs.getObject(1, UUID::class.java) }, airportId
+    ).firstOrNull()
+
     /** Short display label per place: airports show their code, other places their preferred (else any) name. */
     fun placeLabels(ids: Collection<UUID>): Map<UUID, String> = ids.toSet().associateWith { id ->
         airportCode(id) ?: jdbc.query(
             "SELECT name FROM geo_entity_name WHERE geo_entity_id = ? ORDER BY is_preferred_name DESC, (language_tag = 'en') DESC LIMIT 1",
             { rs, _ -> rs.getString("name") }, id
-        ).firstOrNull() ?: ""
+        ).firstOrNull() ?: jdbc.query("SELECT canonical_name FROM geo_entity WHERE id = ?", { rs, _ -> rs.getString(1) }, id).firstOrNull().orEmpty()
     }
 
     data class AirportOption(val id: UUID, val code: String, val name: String)

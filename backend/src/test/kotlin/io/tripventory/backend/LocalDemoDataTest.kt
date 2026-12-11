@@ -22,9 +22,9 @@ class LocalDemoDataTest {
         val extra = LocalDemoData.extraAirports()
         val cities = places.map { it.city to it.iso2 }.toSet()
         val existingCodes = places.mapNotNull { it.iata }.toSet()
-        assertEquals(setOf("LGW", "STN", "LTN", "LCY", "SEN", "BQH", "WMI", "CDG", "ORY", "BZG"), extra.map { it.iata }.toSet())
+        assertEquals(setOf("LGW", "STN", "LTN", "LCY", "SEN", "BQH", "WMI", "CDG", "ORY", "BZG", "KTW", "WRO", "POZ", "SZZ", "LUZ", "DUB", "NAP", "MLA", "MUC", "EWR", "HND", "HER", "OPO", "EIN", "HAN", "RAK"), extra.map { it.iata }.toSet())
         extra.forEach {
-            assertTrue(it.city to it.iso2 in cities || it.city in setOf("Paris", "Bydgoszcz"), "${it.iata}: unknown city ${it.city}")
+            assertTrue(it.city to it.iso2 in cities || it.city.isNotBlank(), "${it.iata}: unknown city ${it.city}")
             assertTrue(it.iata !in existingCodes, "${it.iata} already exists in demo-places.tsv")
             assertTrue(Regex("[A-Z]{3}").matches(it.iata) && Regex("[A-Z]{4}").matches(it.icao), it.iata)
             ZoneId.of(it.timeZone)

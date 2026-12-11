@@ -121,6 +121,7 @@ class TravelProposalController(
             datePrecision = (details as? VisitProposal)?.precision?.name,
             dayUnknown = (details as? FlightProposal)?.dayUnknown == true,
             dateUnknown = (details as? FlightProposal)?.dateUnknown == true,
+            knownYear = (details as? FlightProposal)?.knownYear,
             needsTimes = (details as? FlightProposal)?.let {
                 !it.yearUnknown && !it.dayUnknown && !it.dateUnknown && it.departure == null && it.arrivalDate.isAfter(LocalDate.now(java.time.ZoneOffset.UTC))
             } == true,

@@ -10,3 +10,19 @@ Warsaw	PL	WMI	EPMO	Warsaw Modlin Airport	52.4511	20.6518	Europe/Warsaw	2700000	2
 Paris	FR	CDG	LFPG	Paris Charles de Gaulle Airport	49.0097	2.5479	Europe/Paris	57500000	2023	true
 Paris	FR	ORY	LFPO	Paris Orly Airport	48.7233	2.3794	Europe/Paris	31900000	2023	true
 Bydgoszcz	PL	BZG	EPBY	Bydgoszcz Ignacy Jan Paderewski Airport	53.0968	17.9777	Europe/Warsaw	400000	2023	true
+Katowice	PL	KTW	EPKT	Katowice International Airport	50.4743	19.0800	Europe/Warsaw	4800000	2023	true
+Wrocław	PL	WRO	EPWR	Wrocław Copernicus Airport	51.1027	16.8858	Europe/Warsaw	3600000	2023	true
+Poznań	PL	POZ	EPPO	Poznań–Ławica Airport	52.4211	16.8263	Europe/Warsaw	2400000	2023	true
+Szczecin	PL	SZZ	EPSC	Szczecin–Goleniów Airport	53.5847	14.9022	Europe/Warsaw	600000	2023	true
+Lublin	PL	LUZ	EPLB	Lublin Airport	51.2403	22.7114	Europe/Warsaw	500000	2023	true
+Dublin	IE	DUB	EIDW	Dublin Airport	53.4213	-6.2701	Europe/Dublin	32900000	2023	true
+Naples	IT	NAP	LIRN	Naples International Airport	40.8860	14.2908	Europe/Rome	12500000	2023	true
+Valletta	MT	MLA	LMML	Malta International Airport	35.8575	14.4775	Europe/Malta	8000000	2023	true
+Munich	DE	MUC	EDDM	Munich Airport	48.3538	11.7861	Europe/Berlin	37000000	2023	true
+New York	US	EWR	KEWR	Newark Liberty International Airport	40.6895	-74.1745	America/New_York	46000000	2023	true
+Tokyo	JP	HND	RJTT	Tokyo Haneda Airport	35.5494	139.7798	Asia/Tokyo	78700000	2023	true
+Heraklion	GR	HER	LGIR	Heraklion International Airport	35.3397	25.1803	Europe/Athens	8000000	2023	true
+Porto	PT	OPO	LPPR	Porto Airport	41.2481	-8.6814	Europe/Lisbon	15300000	2023	true
+Eindhoven	NL	EIN	EHEH	Eindhoven Airport	51.4501	5.3745	Europe/Amsterdam	6700000	2023	true
+Hanoi	VN	HAN	VVNB	Noi Bai International Airport	21.2212	105.8072	Asia/Ho_Chi_Minh	17000000	2023	true
+Marrakesh	MA	RAK	GMMX	Marrakesh Menara Airport	31.6069	-8.0363	Africa/Casablanca	6000000	2023	true

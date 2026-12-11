@@ -45,6 +45,8 @@ data class StagedProposalDto(
     val datePrecision: String? = null,
     /** No date was stated: [ConfirmProposalRequestDto.date] must give it. */
     val dateUnknown: Boolean = false,
+    /** With dateUnknown: the year the text did state, to prefill the date. */
+    val knownYear: Int? = null,
     /** A flight still ahead needs local times before it can be planned. */
     val needsTimes: Boolean = false,
     val needsPassengerNameConfirmation: Boolean = false,

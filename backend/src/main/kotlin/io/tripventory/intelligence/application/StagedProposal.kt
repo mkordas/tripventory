@@ -32,7 +32,9 @@ data class FlightProposal(
     /** Only the month was stated: the dates carry its first day as a placeholder and the user must pick the day. */
     val dayUnknown: Boolean = false,
     /** No date was stated at all (the dates carry today as a placeholder): the user must enter the date. */
-    val dateUnknown: Boolean = false
+    val dateUnknown: Boolean = false,
+    /** With [dateUnknown]: the year the text did state (the dates carry its 1 January as a placeholder). */
+    val knownYear: Int? = null
 ) : ProposalDetails
 
 data class TripProposal(

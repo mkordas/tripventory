@@ -54,26 +54,36 @@ class TravelTextParsingService(
                 skipped++
             }
         }
-        extracted.flights.forEach { stage(flightDetails(it), it.confidence) }
-        extracted.visits.forEach { stage(visitDetails(it), it.confidence) }
+        val flights = extracted.flights.map { it to flightDetails(it) }
+        flights.forEach { (flight, details) -> stage(details, flight.confidence) }
+        // A flight's own origin and destination cities are not separate visits, whatever the model lists.
+        val flightCities = flights.mapNotNull { it.second }.flatMap { listOf(it.originAirportId, it.destinationAirportId) }.mapNotNull(catalogue::cityOfAirport).toSet()
+        extracted.visits.forEach { visit ->
+            val details = visitDetails(visit)
+            if (details == null || details.geoEntityId !in flightCities) stage(details, visit.confidence)
+        }
         return TravelTextOutcome(staged, skipped, extracted.transcript)
     }
 
     private fun flightDetails(flight: ExtractedFlight): FlightProposal? = try {
         val rawDeparture = flight.departureDate?.trim()?.takeIf { it.isNotEmpty() }
         val yearUnknown = rawDeparture != null && MONTH_DAY.matches(rawDeparture)
-        val dayUnknown = rawDeparture != null && MONTH_ONLY.matches(rawDeparture)
-        val dateUnknown = rawDeparture == null
+        val dayUnknown = rawDeparture != null && MONTH_ONLY.matches(rawDeparture) && runCatching { YearMonth.parse(rawDeparture) }.isSuccess
+        // Anything that is not a full date, a month or a day-and-month (a bare year, "05", free text) is an unknown date; a stated year is kept.
+        val knownYear = rawDeparture?.takeIf { YEAR_ONLY.matches(it) }?.toInt()
+        val dateUnknown = !yearUnknown && !dayUnknown && (rawDeparture == null || !FULL_DATE.matches(rawDeparture))
         val placeholder = yearUnknown || dayUnknown || dateUnknown
         // A missing year, day or date is never guessed: a placeholder keeps airports and the timeline checkable, and the user supplies the real value.
         val departureDate = when {
+            knownYear != null -> LocalDate.of(knownYear, 1, 1)
+            dateUnknown -> LocalDate.now(java.time.ZoneOffset.UTC)
             rawDeparture == null -> LocalDate.now(java.time.ZoneOffset.UTC)
             yearUnknown -> nextOccurrence(rawDeparture)
             dayUnknown -> YearMonth.parse(rawDeparture).atDay(1)
             else -> LocalDate.parse(rawDeparture)
         }
         // A flight lasts at most a day, so an unstated arrival date means the same day as departure.
-        val arrivalDate = if (placeholder) departureDate else flight.arrivalDate?.let(LocalDate::parse) ?: departureDate
+        val arrivalDate = if (placeholder) departureDate else flight.arrivalDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: departureDate
         val origin = resolveAirport(flight.originIata, flight.originPlace, departureDate, "Origin") ?: return null
         val destination = resolveAirport(flight.destinationIata, flight.destinationPlace, arrivalDate, "Destination") ?: return null
         val number = flight.flightNumber?.uppercase()?.replace(" ", "")?.takeIf { FLIGHT_NUMBER.matches(it) }
@@ -83,7 +93,7 @@ class TravelTextParsingService(
         val timed = departure != null && arrival != null && !placeholder
         FlightProposal(
             origin.airport.geoEntityId, destination.airport.geoEntityId, departureDate, arrivalDate,
-            departure.takeIf { timed }, arrival.takeIf { timed }, number, yearUnknown, dayUnknown, dateUnknown
+            departure.takeIf { timed }, arrival.takeIf { timed }, number, yearUnknown, dayUnknown, dateUnknown, knownYear
         )
     } catch (error: java.time.DateTimeException) {
         null
@@ -127,7 +137,7 @@ class TravelTextParsingService(
                 10 -> LocalDate.parse(date).let { VisitProposal(place, VisitDatePrecision.EXACT_DAY, it, it) }
                 7 -> YearMonth.parse(date).let { VisitProposal(place, VisitDatePrecision.MONTH, it.atDay(1), it.atEndOfMonth()) }
                 4 -> date.toInt().let { VisitProposal(place, VisitDatePrecision.YEAR, LocalDate.of(it, 1, 1), LocalDate.of(it, 12, 31)) }
-                else -> null
+                else -> VisitProposal(place, VisitDatePrecision.UNKNOWN)
             }
         } catch (error: RuntimeException) {
             null
@@ -151,6 +161,8 @@ class TravelTextParsingService(
         const val MAX_CALLS_PER_HOUR = 20
         const val MAX_TEXT = 20_000
         private val MONTH_DAY = Regex("\\d{2}-\\d{2}")
+        private val YEAR_ONLY = Regex("\\d{4}")
+        private val FULL_DATE = Regex("\\d{4}-\\d{2}-\\d{2}")
         private val MONTH_ONLY = Regex("\\d{4}-\\d{2}")
         private val FLIGHT_NUMBER = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
     }

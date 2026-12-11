@@ -271,7 +271,7 @@ private fun ProposalReviewCard(
     var yearText by remember(proposal.id) { mutableStateOf("") }
     val placeholderYear = proposal.startsOn?.take(4)?.toIntOrNull()
     var dayText by remember(proposal.id) { mutableStateOf("") }
-    var dateText by remember(proposal.id) { mutableStateOf("") }
+    var dateText by remember(proposal.id) { mutableStateOf(proposal.knownYear?.let { "$it-" }.orEmpty()) }
     val yearOk = !proposal.yearUnknown || (yearText.length == 4 && yearText.toIntOrNull() != null)
     val monthPrefix = proposal.startsOn?.take(7).orEmpty()
     val dayDate = dayText.toIntOrNull()?.takeIf { it in 1..31 }?.let { "$monthPrefix-${it.toString().padStart(2, '0')}" }
@@ -288,6 +288,7 @@ private fun ProposalReviewCard(
     val months = strings.text(UiTextDiscovery.PROPOSAL_MONTHS).split(',')
     fun monthName(month: String) = months.getOrNull((month.toIntOrNull() ?: 0) - 1)?.trim().orEmpty()
     val dates = when {
+        proposal.dateUnknown && proposal.knownYear != null -> proposal.knownYear.toString()
         proposal.dateUnknown || proposal.datePrecision == "UNKNOWN" || (!isFlight && proposal.startsOn == null) -> strings.text(UiTextDiscovery.PROPOSAL_DATE_UNKNOWN)
         // Placeholders are not facts: show only what the text actually stated, with the month spelled out.
         proposal.yearUnknown -> proposal.startsOn?.let { "${it.substring(8, 10).trimStart('0')} ${monthName(it.substring(5, 7))}" }.orEmpty()

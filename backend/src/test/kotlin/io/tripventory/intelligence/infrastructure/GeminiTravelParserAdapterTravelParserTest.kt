@@ -122,8 +122,8 @@ class GeminiTravelParserAdapterTravelParserTest {
         assertTrue("Jane" !in unreadable.message.orEmpty())
 
         server.reset()
-        // A brief overload is retried once, so the provider is asked twice before giving up.
-        repeat(2) {
+        // A brief overload is retried twice, so the provider is asked three times before giving up.
+        repeat(3) {
             server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
                 .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS))
         }
