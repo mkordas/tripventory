@@ -257,9 +257,9 @@ private fun ObservationForm(
     var territory by remember(slug) { mutableStateOf(initial.observedTerritoryId) }
     var invalid by remember(slug) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("sightach-form-$slug")) {
-        OutlinedTextField(
-            value = date, onValueChange = { date = it; invalid = false }, singleLine = true,
-            label = { Text(strings.text(UiTextSightAchievements.DATE_LABEL)) }, modifier = Modifier.fillMaxWidth().testTag("sightach-date-$slug")
+        io.tripventory.compose.StepDateField(
+            value = date, onValueChange = { date = it; invalid = false }, label = strings.text(UiTextSightAchievements.DATE_LABEL),
+            tag = "sightach-date-$slug"
         )
         OutlinedTextField(
             value = elevation, onValueChange = { elevation = it; invalid = false }, singleLine = true,

@@ -61,7 +61,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
-        page.selectDate("Departure date", "2027-06-15")
+        page.selectDate("departure-date-field", "2027-06-15")
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()

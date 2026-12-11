@@ -36,20 +36,25 @@ import kotlinx.datetime.LocalDate
 private enum class PickStep { YEAR, MONTH, DAY, END }
 
 /**
- * Tap-only "when" picker shared by the *Mark visited* sheet and the visit editor. A row of four step tabs (Year, Month, Day,
+ * Tap-only date picker, the one mandatory way to enter a date anywhere in the app (see `docs/architecture/PRODUCT_PRINCIPLES.md`).
+ * Shared by the *Mark visited* sheet, the visit editor and (through `StepDateFields.kt`) every other date input. A row of four step tabs (Year, Month, Day,
  * Until) shows what is chosen; only the active step's choices are listed below, and picking a value moves on to the next step,
- * so it stays short. Optional **Today** sits above. No dialogs or pop-ups, so nothing can detach from the page while it is open.
+ * so it stays short. Optional **Today** sits above; [showEnd] = false drops the *Until* step for single-day inputs. No dialogs or pop-ups, so nothing can detach from the page while it is open.
  * [tagPrefix] namespaces the test tags (`<prefix>-year-2024`, `<prefix>-month-6`, `<prefix>-step-day`, ...).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun WhenPicker(pick: WhenPick, onPickRaw: (WhenPick) -> Unit, today: LocalDate, tagPrefix: String, showToday: Boolean) {
+internal fun WhenPicker(
+    pick: WhenPick, onPickRaw: (WhenPick) -> Unit, today: LocalDate, tagPrefix: String, showToday: Boolean,
+    showEnd: Boolean = true
+) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     // Choosing a value replaces the chips that were just tapped; a node must not be removed while it still holds focus
     // (Compose Web throws 'layouts are not part of the same hierarchy'), so focus is released first.
     val onPick: (WhenPick) -> Unit = { next -> focus.clearFocus(force = true); onPickRaw(next) }
-    var step by remember { mutableStateOf(PickStep.YEAR) }
+    // A complete exact date opens on its day grid when there is no *Until* step: the day is what people change most.
+    var step by remember { mutableStateOf(if (!showEnd && pick.start != null) PickStep.DAY else PickStep.YEAR) }
     var showEarlier by remember { mutableStateOf(false) }
     var decade by remember { mutableStateOf<Int?>(null) }
     var endOffset by remember { mutableStateOf(pick.start?.let { endMonthOffsetOf(it, pick.endDay) } ?: 0) }
@@ -80,7 +85,7 @@ internal fun WhenPicker(pick: WhenPick, onPickRaw: (WhenPick) -> Unit, today: Lo
                 strings.text(UiTextEntity.CHECKIN_STEP_DAY), pick.day?.toString(), step == PickStep.DAY, month != null,
                 Modifier.weight(1f).testTag("$tagPrefix-step-day")
             ) { focus.clearFocus(force = true); step = PickStep.DAY }
-            StepTab(
+            if (showEnd) StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_END), pick.endDay?.dayOfMonth?.toString(), step == PickStep.END, start != null,
                 Modifier.weight(1f).testTag("$tagPrefix-step-end")
             ) { focus.clearFocus(force = true); step = PickStep.END }
@@ -135,7 +140,7 @@ internal fun WhenPicker(pick: WhenPick, onPickRaw: (WhenPick) -> Unit, today: Lo
                 (1..daysInMonth(year, month)).forEach { d ->
                     FilterChip(
                         selected = pick.day == d, enabled = d <= lastSelectableDay(year, month, today),
-                        onClick = { val next = pick.pickDay(d); onPick(next); endOffset = 0; if (next.day != null) step = PickStep.END },
+                        onClick = { val next = pick.pickDay(d); onPick(next); endOffset = 0; if (showEnd && next.day != null) step = PickStep.END },
                         label = { Text("$d") }, modifier = Modifier.testTag("$tagPrefix-day-$d")
                     )
                 }
