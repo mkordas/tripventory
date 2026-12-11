@@ -30,6 +30,28 @@ class JdbcStagedProposalRepository(
         ) { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("entity_type") }.toMap()
     }
 
+    /** Unique canonical city/attraction with exactly this name (case-insensitive); ambiguous or unknown names return null. */
+    fun uniqueCityOrAttractionByName(name: String): UUID? = jdbc.query(
+        """SELECT DISTINCT e.id FROM geo_entity_name n JOIN geo_entity e ON e.id = n.geo_entity_id
+           WHERE lower(n.name) = lower(?) AND e.entity_type IN ('CITY', 'ATTRACTION') AND e.canonical_entity_id IS NULL
+             AND e.lifecycle_status = 'ACTIVE' LIMIT 2""".trimIndent(),
+        { rs, _ -> rs.getObject("id", UUID::class.java) }, name
+    ).singleOrNull()
+
+    /** Code the existing flight creators accept for a canonical airport: the current IATA code, else its OurAirports ident. */
+    fun airportCode(geoEntityId: UUID): String? = jdbc.query(
+        "SELECT COALESCE(NULLIF(trim(current_iata_code), ''), source_ident) AS code FROM airport_detail WHERE geo_entity_id = ?",
+        { rs, _ -> rs.getString("code") }, geoEntityId
+    ).firstOrNull()
+
+    /** Short display label per place: airports show their code, other places their preferred (else any) name. */
+    fun placeLabels(ids: Collection<UUID>): Map<UUID, String> = ids.toSet().associateWith { id ->
+        airportCode(id) ?: jdbc.query(
+            "SELECT name FROM geo_entity_name WHERE geo_entity_id = ? ORDER BY is_preferred_name DESC, (language_tag = 'en') DESC LIMIT 1",
+            { rs, _ -> rs.getString("name") }, id
+        ).firstOrNull() ?: ""
+    }
+
     fun insert(userId: UUID, details: ProposalDetails, source: ProposalSource, confidence: Double?): StagedProposal {
         val type = when (details) {
             is FlightProposal -> ProposalType.FLIGHT_PROPOSAL

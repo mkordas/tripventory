@@ -1,0 +1,102 @@
+package io.tripventory.intelligence.application
+
+import io.tripventory.aviation.domain.FlightTime
+import io.tripventory.geography.application.HistoricalAirportResolver
+import io.tripventory.common.ServiceUnavailableException
+import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
+import io.tripventory.visits.domain.VisitDatePrecision
+import org.springframework.beans.factory.ObjectProvider
+import org.springframework.stereotype.Service
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.YearMonth
+import java.time.ZoneId
+import java.util.UUID
+
+data class TravelTextOutcome(val proposals: List<ProposalReview>, val skipped: Int)
+
+/**
+ * Opt-in, stateless travel-text parsing (TV-264). The pasted text lives only in this call: it is handed to the extractor,
+ * never persisted, and only verified structured details (canonical catalogue ids, real dates) are staged as Tier C proposals.
+ * Anything the gatekeeper cannot verify is skipped, never guessed.
+ */
+@Service
+class TravelTextParsingService(
+    private val extractor: ObjectProvider<TravelTextExtractor>,
+    private val airports: HistoricalAirportResolver,
+    private val staging: ProposalVerificationService,
+    private val catalogue: JdbcStagedProposalRepository
+) {
+    fun isAvailable(): Boolean = extractor.getIfAvailable() != null
+
+    fun parse(userId: UUID, text: String, source: ProposalSource): TravelTextOutcome {
+        require(text.isNotBlank()) { "Paste some text first" }
+        require(text.length <= MAX_TEXT) { "Pasted text is too long; paste up to $MAX_TEXT characters at a time" }
+        val parser = extractor.getIfAvailable() ?: throw ServiceUnavailableException("The travel text parser is not enabled")
+        val extracted = try {
+            parser.extract(text)
+        } catch (error: TravelTextExtractionException) {
+            throw ServiceUnavailableException(error.message ?: "The travel text parser is unavailable")
+        }
+        var skipped = 0
+        val staged = mutableListOf<ProposalReview>()
+        fun stage(details: ProposalDetails?, confidence: Double?) {
+            if (details == null) { skipped++; return }
+            try {
+                staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 })
+            } catch (error: IllegalArgumentException) {
+                skipped++
+            }
+        }
+        extracted.flights.forEach { stage(flightDetails(it), it.confidence) }
+        extracted.visits.forEach { stage(visitDetails(it), it.confidence) }
+        return TravelTextOutcome(staged, skipped)
+    }
+
+    private fun flightDetails(flight: ExtractedFlight): FlightProposal? = try {
+        val departureDate = LocalDate.parse(flight.departureDate ?: return null)
+        val arrivalDate = LocalDate.parse(flight.arrivalDate ?: return null)
+        val origin = airports.resolve(flight.originIata ?: return null, departureDate, "Origin")
+        val destination = airports.resolve(flight.destinationIata ?: return null, arrivalDate, "Destination")
+        val number = flight.flightNumber?.uppercase()?.replace(" ", "")?.takeIf { FLIGHT_NUMBER.matches(it) }
+        val departure = localTime(departureDate, flight.departureTime, origin.airport.timeZoneId)
+        val arrival = localTime(arrivalDate, flight.arrivalTime, destination.airport.timeZoneId)
+        // Times are kept only as a complete, verifiable pair; a single or unreadable time never becomes a made-up one.
+        val timed = departure != null && arrival != null
+        FlightProposal(
+            origin.airport.geoEntityId, destination.airport.geoEntityId, departureDate, arrivalDate,
+            departure.takeIf { timed }, arrival.takeIf { timed }, number
+        )
+    } catch (error: RuntimeException) {
+        null
+    }
+
+    private fun localTime(date: LocalDate, time: String?, zone: String?): FlightTime? = try {
+        if (time == null || zone == null) null
+        else FlightTime.resolve(LocalDateTime.of(date, LocalTime.parse(time)), ZoneId.of(zone))
+    } catch (error: RuntimeException) {
+        null
+    }
+
+    private fun visitDetails(visit: ExtractedVisit): VisitProposal? {
+        val name = visit.placeName?.takeIf { it.length <= 120 } ?: return null
+        val date = visit.date ?: return null
+        val place = catalogue.uniqueCityOrAttractionByName(name) ?: return null
+        return try {
+            when (date.length) {
+                10 -> LocalDate.parse(date).let { VisitProposal(place, VisitDatePrecision.EXACT_DAY, it, it) }
+                7 -> YearMonth.parse(date).let { VisitProposal(place, VisitDatePrecision.MONTH, it.atDay(1), it.atEndOfMonth()) }
+                4 -> date.toInt().let { VisitProposal(place, VisitDatePrecision.YEAR, LocalDate.of(it, 1, 1), LocalDate.of(it, 12, 31)) }
+                else -> null
+            }
+        } catch (error: RuntimeException) {
+            null
+        }
+    }
+
+    companion object {
+        const val MAX_TEXT = 20_000
+        private val FLIGHT_NUMBER = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
+    }
+}

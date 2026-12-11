@@ -1,0 +1,72 @@
+package io.tripventory.intelligence.infrastructure
+
+import io.tripventory.intelligence.application.TravelTextExtractionException
+import io.tripventory.intelligence.infrastructure.gemini.GeminiTravelParserAdapter
+import org.junit.jupiter.api.Test
+import org.springframework.http.HttpMethod
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.test.web.client.MockRestServiceServer
+import org.springframework.test.web.client.match.MockRestRequestMatchers.content
+import org.springframework.test.web.client.match.MockRestRequestMatchers.method
+import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
+import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
+import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
+import org.springframework.web.client.RestClient
+import tools.jackson.databind.json.JsonMapper
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class GeminiTravelParserAdapterTravelParserTest {
+    private val mapper = JsonMapper.builder().build()
+    private val builder = RestClient.builder().baseUrl("https://gemini.test")
+    private val server = MockRestServiceServer.bindTo(builder).build()
+    private val adapter = GeminiTravelParserAdapter(builder.build(), "test-model", mapper)
+
+    private fun answer(json: String): String = mapper.writeValueAsString(
+        mapOf("candidates" to listOf(mapOf("content" to mapOf("parts" to listOf(mapOf("text" to json))))))
+    )
+
+    @Test
+    fun `extracts flights and visits and sends the text once as data`() {
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andExpect(method(HttpMethod.POST))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("LH 400 WAW to FRA")))
+            .andRespond(withSuccess(answer("""{"flights":[{"flightNumber":"LH1337","originIata":"WAW","destinationIata":"FRA","departureDate":"2024-05-01","arrivalDate":"2024-05-01","confidence":0.9}],"visits":[{"placeName":"Kraków","date":"2023-07"}]}"""), MediaType.APPLICATION_JSON))
+
+        val result = adapter.extract("LH 400 WAW to FRA on 1 May 2024; Kraków in July 2023")
+
+        assertEquals("WAW", result.flights.single().originIata)
+        assertNull(result.flights.single().departureTime)
+        assertEquals(0.9, result.flights.single().confidence)
+        assertEquals("2023-07", result.visits.single().date)
+        server.verify()
+    }
+
+    @Test
+    fun `ignores wrongly typed fields instead of guessing`() {
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andRespond(withSuccess(answer("""{"flights":[{"originIata":42,"confidence":"high"}]}"""), MediaType.APPLICATION_JSON))
+
+        val flight = adapter.extract("x").flights.single()
+
+        assertNull(flight.originIata)
+        assertNull(flight.confidence)
+    }
+
+    @Test
+    fun `unreadable answer and provider failure never leak the pasted text`() {
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andRespond(withSuccess("not json", MediaType.APPLICATION_JSON))
+        val unreadable = assertFailsWith<TravelTextExtractionException> { adapter.extract("passenger Jane Doe") }
+        assertTrue("Jane" !in unreadable.message.orEmpty())
+
+        server.reset()
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS))
+        val failed = assertFailsWith<TravelTextExtractionException> { adapter.extract("passenger Jane Doe") }
+        assertTrue("Jane" !in failed.message.orEmpty())
+    }
+}

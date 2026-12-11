@@ -63,6 +63,12 @@ tripventory:
       all-countries-path: ${TRIPVENTORY_GEONAMES_ALL_COUNTRIES_PATH:}
       alternate-names-path: ${TRIPVENTORY_GEONAMES_ALTERNATE_NAMES_PATH:}
       country-info-path: ${TRIPVENTORY_GEONAMES_COUNTRY_INFO_PATH:}
+  intelligence:
+    gemini:
+      enabled: ${TRIPVENTORY_GEMINI_ENABLED:false}
+      base-url: ${TRIPVENTORY_GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
+      model: ${TRIPVENTORY_GEMINI_MODEL:gemini-2.5-flash}
+      api-key: ${TRIPVENTORY_GEMINI_API_KEY:}
   flight:
     aerodatabox:
       enabled: ${TRIPVENTORY_AERODATABOX_ENABLED:false}
