@@ -20,6 +20,7 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
+import kotlin.math.ceil
 
 /**
  * TV-273 query budget: Logbook pages and the per-user index plans stay under p95 < 50 ms on a
@@ -60,10 +61,10 @@ class QueryBudgetPerformanceTest {
             """INSERT INTO flight_activity(activity_id, user_id, provider_code, provider_candidate_id, flight_number,
                    origin_airport_id, destination_airport_id,
                    scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
-                   scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at)
+                   scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, flight_status)
                SELECT a.id, a.user_id, 'PERF', a.id::text, NULL, ?, ?,
                       a.occupied_start_at AT TIME ZONE 'UTC', 'UTC', '+00:00', a.occupied_start_at,
-                      a.occupied_end_at AT TIME ZONE 'UTC', 'UTC', '+00:00', a.occupied_end_at
+                      a.occupied_end_at AT TIME ZONE 'UTC', 'UTC', '+00:00', a.occupied_end_at, 'COMPLETED'
                  FROM activity a WHERE a.user_id = ? AND a.activity_type = 'FLIGHT'""",
             airports[0], airports[1], userId
         )
@@ -88,6 +89,8 @@ class QueryBudgetPerformanceTest {
             city, aliasRows
         )
         jdbc.execute("ANALYZE")
+        // Finish the bulk fixture writes before measuring steady-state reads against the seeded data.
+        jdbc.execute("CHECKPOINT")
     }
 
     @Test
@@ -105,13 +108,13 @@ class QueryBudgetPerformanceTest {
 
     @Test
     fun `overview stats all time and year views stay under 50 ms p95`() {
-        overview.stats(userId, "UTC", null, "en"); overview.stats(userId, "UTC", 2003, "en"); overview.stats(userId, "UTC", null, "en", 2005)
-        val allTime = (1..40).map { timeMillis { overview.stats(userId, "UTC", null, "en") } }
-        val year = (1..40).map { timeMillis { overview.stats(userId, "UTC", 2003, "en") } }
-        val era = (1..40).map { timeMillis { overview.stats(userId, "UTC", null, "en", 2005) } }
-        assertTrue(p95(allTime) < OVERVIEW_BUDGET_MS, "overview all-time p95=${p95(allTime)} ms")
-        assertTrue(p95(year) < OVERVIEW_BUDGET_MS, "overview year p95=${p95(year)} ms")
-        assertTrue(p95(era) < OVERVIEW_BUDGET_MS, "overview era p95=${p95(era)} ms")
+        assertEquals(3000, overview.stats(userId, "UTC", null, "en").flights)
+        val allTime = measure { overview.stats(userId, "UTC", null, "en") }
+        val year = measure { overview.stats(userId, "UTC", 2003, "en") }
+        val era = measure { overview.stats(userId, "UTC", null, "en", 2005) }
+        val overviewP95 = mapOf("all time" to p95(allTime), "year" to p95(year), "era" to p95(era))
+        val overviewP50 = mapOf("all time" to percentile(allTime, 0.50), "year" to percentile(year, 0.50), "era" to percentile(era, 0.50))
+        assertTrue(overviewP95.values.all { it < 50.0 }, "Overview p95 (ms) $overviewP95; p50 (ms) $overviewP50")
     }
 
     @Test
@@ -131,11 +134,10 @@ class QueryBudgetPerformanceTest {
         // The alias bulk sits on seededCity only to bloat the table; no real entity has 200k names, so keep it out of the set.
         val cities = jdbc.queryForList("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND id <> ? ORDER BY id LIMIT 500", UUID::class.java, seededCity).filterNotNull()
         cities.forEach { collections.addMember(userId, created.id, it) }
-        collections.list(userId); collections.members(userId, created.id, "en")
-        val list = (1..40).map { timeMillis { collections.list(userId) } }
-        val members = (1..40).map { timeMillis { collections.members(userId, created.id, "en") } }
-        assertTrue(p95(list) < SETS_BUDGET_MS, "sets list p95=${p95(list)} ms")
-        assertTrue(p95(members) < SETS_BUDGET_MS, "sets members p95=${p95(members)} ms")
+        val list = measure { collections.list(userId) }
+        val members = measure { collections.members(userId, created.id, "en") }
+        assertTrue(p95(list) < 50.0, "sets list p95=${p95(list)} ms")
+        assertTrue(p95(members) < 50.0, "sets members p95=${p95(members)} ms")
     }
 
     @Test
@@ -171,9 +173,6 @@ class QueryBudgetPerformanceTest {
     private fun plan(sql: String) = jdbc.queryForList("EXPLAIN (ANALYZE, FORMAT TEXT) $sql", String::class.java).joinToString("\n")
 
     companion object {
-        // Interim budgets (TV-291 tightens both to 50 ms): measured Overview ~225 ms (countries.progress ~157 ms) and Sets list ~62 ms.
-        private const val OVERVIEW_BUDGET_MS = 350.0
-        private const val SETS_BUDGET_MS = 120.0
 
         @JvmStatic
         @DynamicPropertySource
@@ -184,9 +183,18 @@ class QueryBudgetPerformanceTest {
         }
     }
 
+    private fun measure(block: () -> Unit): List<Double> {
+        // Warm the database plans and JVM for this read shape before recording steady-state latency.
+        repeat(20) { block() }
+        return List(100) { timeMillis(block) }
+    }
+
     private fun timeMillis(block: () -> Unit): Double {
         val start = System.nanoTime(); block(); return (System.nanoTime() - start) / 1_000_000.0
     }
 
-    private fun p95(samples: List<Double>) = samples.sorted()[(samples.size * 0.95).toInt().coerceAtMost(samples.size - 1)]
+    private fun p95(samples: List<Double>) = percentile(samples, 0.95)
+
+    private fun percentile(samples: List<Double>, percentile: Double) =
+        samples.sorted()[ceil(samples.size * percentile).toInt() - 1]
 }
