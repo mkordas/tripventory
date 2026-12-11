@@ -149,7 +149,7 @@ class TravelTextParsingService(
     private fun visitDetails(visit: ExtractedVisit): VisitProposal? {
         val name = visit.placeName?.takeIf { it.length <= 120 } ?: return null
         val date = visit.date?.trim()?.takeIf { it.isNotEmpty() }
-        val place = catalogue.uniquePlaceByName(name) ?: return null
+        val place = catalogue.uniquePlaceByName(name, visit.country?.takeIf { it.length <= 80 }) ?: return null
         return try {
             when (date?.length) {
                 null -> VisitProposal(place, VisitDatePrecision.UNKNOWN)

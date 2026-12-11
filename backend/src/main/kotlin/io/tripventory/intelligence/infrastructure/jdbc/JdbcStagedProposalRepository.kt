@@ -31,19 +31,35 @@ class JdbcStagedProposalRepository(
     }
 
     /** Unique canonical city/attraction with exactly this name (case-insensitive); ambiguous or unknown names return null. */
-    fun uniquePlaceByName(name: String): UUID? {
-        // Names live in geo_entity_name and in the canonical name (cities of a thin catalogue only have the latter).
-        val matches = jdbc.query(
-            """SELECT DISTINCT e.id, e.entity_type FROM geo_entity e
-               LEFT JOIN geo_entity_name n ON n.geo_entity_id = e.id
-               WHERE (lower(e.canonical_name) = lower(?) OR lower(n.name) = lower(?))
-                 AND e.entity_type IN ('CITY', 'ATTRACTION', 'TERRITORIAL_UNIT') AND e.canonical_entity_id IS NULL
-                 AND e.lifecycle_status = 'ACTIVE' LIMIT 6""".trimIndent(),
-            { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("entity_type") }, name, name
+    private data class PlaceCandidate(val id: UUID, val type: String, val population: Long, val countries: String)
+
+    /**
+     * The one place a name means. A full city catalogue holds many cities per name (London, Valencia, Rome), so the AI-stated country
+     * narrows them; a remaining tie goes to a country over a sight, or to a clearly larger city, and otherwise stays unmatched.
+     */
+    fun uniquePlaceByName(name: String, country: String? = null): UUID? {
+        val candidates = jdbc.query(
+            """SELECT e.id, e.entity_type, coalesce(c.population, 0) AS population,
+                      coalesce((SELECT string_agg(lower(p.canonical_name), '|') FROM geo_entity_relationship r
+                                JOIN geo_entity p ON p.id = r.parent_geo_entity_id
+                                WHERE r.child_geo_entity_id = e.id AND p.entity_type = 'TERRITORIAL_UNIT'), '') AS countries
+               FROM geo_entity e LEFT JOIN city_detail c ON c.geo_entity_id = e.id
+               WHERE e.entity_type IN ('CITY', 'ATTRACTION', 'TERRITORIAL_UNIT') AND e.canonical_entity_id IS NULL AND e.lifecycle_status = 'ACTIVE'
+                 AND e.id IN (SELECT id FROM geo_entity WHERE lower(canonical_name) = lower(?)
+                              UNION SELECT geo_entity_id FROM geo_entity_name WHERE lower(name) = lower(?))
+               LIMIT 40""".trimIndent(),
+            { rs, _ -> PlaceCandidate(rs.getObject("id", UUID::class.java), rs.getString("entity_type"), rs.getLong("population"), rs.getString("countries")) },
+            name, name
         )
-        // A country that shares its name with a sight (Iceland, Malta) is the country; any other tie stays ambiguous and is skipped.
-        val countries = matches.filter { it.second == "TERRITORIAL_UNIT" }
-        return (if (countries.size == 1) countries else matches).singleOrNull()?.first
+        val inCountry = country?.let { wanted -> candidates.filter { c -> c.countries.split('|').any { it == wanted.trim().lowercase() } } }.orEmpty()
+        val pool = inCountry.ifEmpty { candidates }
+        pool.singleOrNull()?.let { return it.id }
+        // A country that shares its name with a sight (Iceland, Malta) is the country.
+        pool.filter { it.type == "TERRITORIAL_UNIT" }.singleOrNull()?.let { return it.id }
+        val cities = pool.filter { it.type == "CITY" }.sortedByDescending { it.population }
+        val top = cities.firstOrNull() ?: return null
+        val runnerUp = cities.getOrNull(1)?.population ?: 0
+        return top.id.takeIf { pool.size == cities.size && top.population > 0 && top.population >= 3 * runnerUp }
     }
 
     /** Code the existing flight creators accept for a canonical airport: the current IATA code, else its OurAirports ident. */

@@ -17,6 +17,8 @@ data class ExtractedFlight(
 
 data class ExtractedVisit(
     val placeName: String? = null,
+    /** The country (standard English name) of a city or sight, to tell apart cities that share a name. */
+    val country: String? = null,
     val date: String? = null,
     val confidence: Double? = null
 )
