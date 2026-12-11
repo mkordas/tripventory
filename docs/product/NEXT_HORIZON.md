@@ -28,6 +28,8 @@ The core loop is **capture/import → confirm → reveal → understand → coll
 
 ### H1.1 Guest experience and first-session onboarding
 
+[The First 90 Seconds](NEXT_HORIZON_FIRST_90_SECONDS.md) supersedes the earlier equal-path timing sketch below: source-first CSV/ICS import, quick factual starter, gated text/voice/boarding-pass channels and later mailbox integration. No promise of guest server imports before identity review. Actual reveal follows confirmation; demo is isolated.
+
 **User story:** I can understand what Tripventory offers before committing to an account or reconstructing my entire life.
 
 Target journey (design hypothesis, not a performance promise): 0–15s landing; 15–45s sample or quick capture; 45–75s first reveal; 75–90s save/export invitation. Offer three equal paths: import existing history, add a few memories, explore clearly labelled sample data. Support first-time travelers with one meaningful place rather than shaming a small collection.
