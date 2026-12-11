@@ -186,16 +186,16 @@ Use [the canonical E9 tickets](../implementation/NEXT_BACKLOG.md#e9---next-horiz
 | NH-11 | TV-348 resolves all 40 candidate groups. TV-349 publication blocked on exact edition/alias approval. Other Atlas Series deferred for authoritative existing IDs and reviewed scope; start with three 5–12 member editions, reuse system-set sync. |
 | NH-13, NH-14 | Promoted factual facets TV-345. All 19 proposed named motifs gated by TV-360; unsupported classifiers stay unpublished. Era comparison and named-DNA export deferred until a signed, version-comparable rubric exists. |
 | NH-15, NH-16 | TV-220/222/223 shipped vaulted facts/code lineage. TV-347 adds qualified historical shelf. Non-airport PI-06 epochs deferred for curation. |
-| NH-17, NH-18 | TV-278 shipped cumulative atlas; TV-350 adds paired eras. Video deferred to separate Motion Engine design in PR #141, contingent on its renderer/preview/export gates. No dependency on an unmerged TV ID. |
+| NH-17, NH-18 | TV-278 shipped cumulative atlas; TV-350 adds paired eras. MotionScript v1 shipped in TV-502. Video is covered by the [Motion Engine roadmap](../architecture/MOTION_ENGINE.md) through TV-501/505/510/511/515. An era clip consumes verified comparable aggregates once those prerequisites ship. |
 | NH-19, NH-24 | Static Studio, redaction, PNG/share and batch ZIP shipped TV-270/285. TV-351 adds two aggregate templates and copy. Additional formats/templates deferred until a real layout/consumer needs them; public snapshots stay TV-271. |
 | NH-20 | TV-243/280 shipped records from catalogue pins, flights and trips. TV-346 distinguishes catalogue extrema from actual physical records with evidence. Biggest historical collection chapter deferred without edition history. |
 | NH-21, NH-22 | Promoted TV-343/344. On-demand private views, no scheduler or push. |
-| NH-23 | TV-256/279 implemented prompt/GPX review, TV-289 covers the pending open-jaw action. TV-352/353 add context and opt-in recall. TV-264 is claimed in PR #138; TV-354 handles chooser and passenger identity after merge. |
+| NH-23 | TV-256/279 implemented prompt/GPX review, TV-289 covers the pending open-jaw action. TV-352/353 add context and opt-in recall. TV-264 shipped opt-in text staging and web dictation; TV-354 covers the chooser and explicit booking identity affirmation. |
 
 | Linked slices | Disposition |
 |---|---|
 | FS-01, FS-02, FS-03 | Existing TV-250–253/257/272/279 cover manual flight, adapters, separate archive and GPX. TV-326/328/329/356/357 add compact review, entry, file selection and grouped actual confirmation. One country via explicit opt-in; multi-country starter deferred until a transactional multi-visit command is justified. No unsupported byAir/TripIt/FlightMemory format promises. |
-| FS-04, FS-05 | TV-362 deterministic airport paste. Free-form notes and booking paste belong to TV-264; its PR also proposes TV-297/298 for native dictation and provider options. TV-354 depends only on merged TV-264. Country-list paste deferred until canonical disambiguation and multi-visit support. |
+| FS-04, FS-05 | TV-362 deterministic airport paste. Free-form notes and booking paste shipped in TV-264. TV-297/298 own native dictation and provider options respectively. TV-354 reuses the shipped parser. Country-list paste deferred until canonical disambiguation and multi-visit support. |
 | FS-06, FS-07, FS-08, FS-10 | Deferred respectively for a licensed local BCBP decoder/ownership review, platform share/OCR permission and file limits, mailbox OAuth scope/retention approval, and an approved guest identity/erase/merge model. None gates existing imports. |
 | FS-09 | Promoted TV-331/332/370, bounded scoped discoveries and one next action. |
 | CS-A, CS-B, CS-C, CS-D | TV-348 source/identity validation; TV-327/335 membership; TV-349 edition/grid/detail; TV-331–333 shared actual reveal. Optional separate trophy blocked by TV-363. Applies to every slug in the linked edition. |
