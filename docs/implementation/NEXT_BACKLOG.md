@@ -478,6 +478,131 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** Post-launch horizon after single-player collection & Wrapped sharing are proven: optional handles and opt-in leaderboards strictly on canonical baselines (*Explorer TP, Mythic/Legendary Count, UN-193, UNESCO, Flown Airports*), keeping `ONLY_ME` users invisible.
 - **Verify:** `scripts/check.sh backend '*Community*'`
 
+
+## E8 - Motion Engine, video Wrapped and AI-directed editorial stories
+
+Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGINE.md) and [Motion Studio](../product/MOTION_ENGINE.md). Ordered after existing single-player work; TV-300 is an approval/feasibility gate, not permission to introduce a new toolchain. TV-306 is the first visible preview; TV-309 is the first MP4 user release. Split M-sized work into claim-safe PRs if necessary; each follow-up preserves existing PNG/ZIP exports.
+
+### TV-299 - Design Motion Engine and video roadmap
+**IMPLEMENTED** · Advanced · S · Depends: none
+- **Touch:** docs/product/MOTION_ENGINE.md, docs/architecture/MOTION_ENGINE.md.
+- **Spec:** Document product, existing seams, renderer ADR gate, privacy, scene catalogue, milestones and acceptance criteria; no runtime changes.
+- **Verify:** Review linked design, dependency graph and backlog dispatch.
+
+### TV-300 - Prove Kotlin frame renderer and MP4 encoding
+**PLANNED** · Advanced · S · Depends: TV-299, TV-270
+- **Touch:** new JVM-only spike under composeApp/src/jvmTest; docs/architecture/MOTION_RENDERER_DECISION.md.
+- **Spec:** Render 90 deterministic frames with bundled Inter and a map fixture using existing Kotlin drawing; encode H.264 MP4 with a pinned sandboxed FFmpeg candidate, validate duration, frames, colors, memory and timings; compare deployment/licensing options. No new dependencies or product toolchains without owner approval; report go/no-go.
+- **Verify:** scripts/check.sh composeApp '*MotionRenderer*'; ffprobe and reproducible benchmark evidence; UI: TV-306.
+
+### TV-301 - Define MotionScript v1 and deterministic timeline
+**PLANNED** · Advanced · S · Depends: TV-299
+- **Touch:** new shared/.../domain/motion/.
+- **Spec:** Strict Kotlin-serializable tagged scene types, integer frame ranges, validated format/locale/seed, bounded inputs, structured errors, fixed easing and seeded particles; reject unknown versions, props and unsafe references. No rendering, I/O or AI.
+- **Verify:** scripts/check.sh shared '*Motion*'; UI: TV-306.
+
+### TV-302 - Extract reusable collector drawing and motion tokens
+**PLANNED** · Advanced · S · Depends: TV-300, TV-301, TV-204, TV-207
+- **Touch:** composeApp/.../wrapped/CollectorCardCanvas.kt, new composeApp/.../motion/.
+- **Spec:** Lift reusable canvas primitives, typography, palette, emblems, flags and safe-area layout without altering existing PNG exports; frame clock independent of wall time; preview/static-frame parity and reduced-motion preset.
+- **Verify:** scripts/check.sh composeApp '*Wrapped*'; scripts/check.sh composeApp '*Motion*'; UI: TV-306.
+
+### TV-303 - Adapt Wrapped facts into a redacted motion snapshot
+**PLANNED** · Advanced · S · Depends: TV-301, TV-270, TV-271
+- **Touch:** shared/.../domain/wrapped/, shared/.../domain/motion/, composeApp/.../wrapped/WrappedInputLoader.kt.
+- **Spec:** Reuse WrappedDeckBuilder and WrappedRedaction, preserve period, precision, method, baseline, source provenance and unknowns; build bounded typed fact IDs and safe render input, strip all hidden data before rendering. No new analytics or core writes.
+- **Verify:** scripts/check.sh shared '*Wrapped*'; scripts/check.sh shared '*Motion*'; UI: TV-306.
+
+### TV-304 - Render geographic motion with existing atlas geometry
+**PLANNED** · Advanced · M · Depends: TV-302, TV-236
+- **Touch:** composeApp/.../map/, new composeApp/.../motion/map/.
+- **Spec:** World/region fit, deterministic pan/zoom, sequential country fills, airport pins and route traces; reuse WorldMapData, WorldMapProjection, AntimeridianUnwrap and FlightRouteGeometry; support split territories, islands, dateline and collision-safe labels. Missing geometry uses approved point or text fallback, no imaginary borders.
+- **Verify:** scripts/check.sh composeApp '*MotionMap*'; scripts/check.sh shared '*FlightRouteGeometry*'; UI: TV-306.
+
+### TV-305 - Add editorial and collector scene registry
+**PLANNED** · Standard · M · Depends: TV-302, TV-303
+- **Touch:** new composeApp/.../motion/scenes/.
+- **Spec:** Implement hook, number counter, rank/chart, comparison, flag grid, collector/collection reveal, CTA and static card bridge in small leaf files; six rarity styles, graceful empty/long text, scene duration bounds, caption and credits slots.
+- **Verify:** scripts/check.sh composeApp '*MotionScene*'; UI: TV-306.
+
+### TV-306 - Preview animated Wrapped in the existing Studio
+**PLANNED** · Advanced · M · Depends: TV-303, TV-304, TV-305, TV-285
+- **Touch:** composeApp/.../wrapped/WrappedStudioScreen.kt, new motion preview and controls, 7 locale packs.
+- **Spec:** Add Video tab to existing Achievements > Wrapped; deterministic 15/30s template, year/lifetime, 9:16/4:5, play/pause/scrub/replay, redaction preview and reduced motion. Existing Save slides remains intact. No AI or MP4 promise yet.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh.
+
+### TV-307 - Create private motion project and render job contracts
+**PLANNED** · Advanced · S · Depends: TV-301, TV-271, TV-272
+- **Touch:** shared/.../api/MotionApiModels.kt, backend/.../motion/{api,application,infrastructure/jdbc}, V307__motion_projects_and_jobs.sql.
+- **Spec:** Owner-scoped immutable revisions, idempotent jobs, bounded requests, state machine, cancellation, typed errors, expiry, archive/erasure and authorization tests. Persist redacted snapshots only; do not expose render URLs publicly.
+- **Verify:** scripts/check.sh backend '*Motion*' (PostGIS); UI: TV-309.
+
+### TV-308 - Execute bounded private video renders and store artifacts
+**PLANNED** · Advanced · M · Depends: TV-300, TV-302, TV-304, TV-305, TV-307
+- **Touch:** backend/.../motion/infrastructure/, approved JVM renderer entrypoint, scripts/.
+- **Spec:** Use renderer decision from TV-300; isolated worker with no arbitrary network/code/paths, pinned assets/encoder, lease and retry, stream frames, CPU/memory/time/disk caps, authenticated MP4 and poster, cleanup on cancel/delete. Local profile synthetic end-to-end fixture.
+- **Verify:** scripts/check.sh backend '*Motion*'; encoder artifact contract and abuse tests; UI: TV-309.
+
+### TV-309 - Export MP4 from Wrapped across web Android and iOS
+**PLANNED** · Advanced · M · Depends: TV-306, TV-308
+- **Touch:** composeApp/.../wrapped/, motion API client, PlatformBridge.kt and platform implementations, 7 locale packs.
+- **Spec:** User explicitly requests render, sees progress/cancel/retry, downloads or OS shares MP4 with correct MIME; preview safe zones, size and disclosure, no offline export claim; existing PNG and ZIP unaffected. Handle expired artifacts and session switching.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; smoke E2E; Android/iOS save/share smoke.
+
+### TV-310 - Compose stories from verified catalogue facts
+**PLANNED** · Advanced · S · Depends: TV-301, TV-304, TV-305
+- **Touch:** backend/.../motion/application/catalogue/, shared/.../domain/motion/.
+- **Spec:** Typed public fact resolver for entities, curated world sets, geometry and sourced attributes; enforce license/attribution, dates, methods and honest unknowns. No personal data in editorial mode. Stable IDs, bounded lookups, deterministic editorial templates.
+- **Verify:** scripts/check.sh backend '*MotionCatalogue*'; UI: TV-311.
+
+### TV-311 - Add editor-only editorial reel workflow
+**PLANNED** · Advanced · M · Depends: TV-308, TV-310
+- **Touch:** composeApp/.../motion/editorial/, backend/.../motion/api/, 7 locale packs.
+- **Spec:** Authorized editor can choose public subjects, preview/adjust scenes and export a reel plus cover/caption draft/credits. First fixtures: Benelux and an airport-map comparison using sourced static facts. No publishing or fabricated current aviation rules.
+- **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; smoke E2E.
+
+### TV-312 - Select personalized story highlights and milestone beats
+**PLANNED** · Advanced · S · Depends: TV-303, TV-241, TV-290, TV-292, TV-255
+- **Touch:** shared/.../domain/motion/story/, backend/.../motion/application/.
+- **Spec:** Deterministic salience, diversity, period correctness, provenance and novelty; no year claim without reliable acquisition time, no per-import replay storm, skip unresolved trophies; rank facts with explainable rules. Current progress never treated as historical award event.
+- **Verify:** scripts/check.sh shared '*MotionStory*'; UI: TV-313.
+
+### TV-313 - Offer Trip Recap and achievement share videos
+**PLANNED** · Standard · M · Depends: TV-309, TV-312
+- **Touch:** composeApp/.../wrapped/, achievements/, motion/, 7 locale packs.
+- **Spec:** Add selected period/activities recap (no mandatory parent Trip), milestone/collection quick share and bounded import highlight montage. Explicit user initiation; batch reveal single summary and optional browse, no autoplay sound or queued modals.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; smoke E2E.
+
+### TV-314 - Implement opt-in AI creative director and bounded tools
+**PLANNED** · Advanced · M · Depends: TV-307, TV-310, TV-312, TV-263
+- **Touch:** backend/.../motion/application/director/, shared/.../domain/motion/.
+- **Spec:** Provider-neutral plan-only tool interface; capability registry, validated fact references, scene selection, copy moderation, bounded revisions and explicit preview/export actions; no raw history, arbitrary code, network or record mutation. Fake provider first; external activation needs owner approval.
+- **Verify:** scripts/check.sh backend '*MotionDirector*'; UI: TV-315.
+
+### TV-315 - Add prompt-driven Motion Studio and storyboard revision UI
+**PLANNED** · Advanced · M · Depends: TV-309, TV-311, TV-314
+- **Touch:** composeApp/.../motion/studio/, 7 locale packs.
+- **Spec:** Extend existing Studio rather than new navigation root; prompt, scope/consent, formats, template fallback, editable ordered scenes, undo/revision, validation, safe-area preview, regenerate one scene. Provider failure leaves manual templates usable.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; smoke E2E.
+
+### TV-316 - Add licensed audio captions and reusable visual packaging
+**PLANNED** · Standard · M · Depends: TV-309, TV-305
+- **Touch:** composeApp/.../motion/, backend/.../motion/infrastructure/.
+- **Spec:** Opt-in curated cleared music/SFX, deterministic beat markers, silent default, audio mix limits, caption timing/burn-in and optional SRT, cover image and post caption export; no scraping trending audio or voice cloning.
+- **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; A/V sync and credits fixture.
+
+### TV-317 - Expose authenticated AI tool adapter for Motion Studio
+**PLANNED** · Advanced · S · Depends: TV-314, TV-315
+- **Touch:** backend/.../motion/api/, docs/api/MOTION_TOOLS.md.
+- **Spec:** Expose capability/query/draft/validate/preview/revise/status operations through versioned adapter; evaluate MCP transport/auth as separate gate, least privilege and explicit confirmation for expensive render, no Instagram posting. Reuse same service policies.
+- **Verify:** scripts/check.sh backend '*MotionTools*'; auth and quota contract.
+
+### TV-318 - Harden motion rendering for production and release
+**PLANNED** · Advanced · M · Depends: TV-309, TV-311, TV-272, TV-274
+- **Touch:** backend/.../motion/, scripts/, deploy/ if approved, e2eTest/....
+- **Spec:** Load tests, queue fairness, cost/latency measurements, deletion race and orphan cleanup, PII-free observability, 7-locale visual golden matrix, attribution and license review, feature flags, runbook, rollout/rollback; deployment gated by approved infrastructure.
+- **Verify:** scripts/check.sh backend '*Motion*'; full Playwright matrix, device smoke and load/security evidence.
+
 ## Legacy backlog disposition (TV-020..TV-109)
 
 | Legacy IDs | Disposition | v2.0 Target / Note |
