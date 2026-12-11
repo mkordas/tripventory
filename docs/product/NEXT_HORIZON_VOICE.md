@@ -2,6 +2,8 @@
 
 **Status:** proposed UI vocabulary for the follow-on vision, not production localization or a rename of existing shipped navigation. English and Polish are primary copywriting targets. Portuguese variants differ; the proposed PT column uses European Portuguese pending confirmation of the existing pack. German, Spanish, French, Italian and European Portuguese are editorial draft equivalents; verify against the existing locale packs and native-speaker review before shipping. Keep existing production terminology wherever already established. Stable NH/LW/PI references are unchanged; old names remain search aliases, not competing UI labels.
 
+The [Country Seals localization supplement](NEXT_HORIZON_COUNTRY_SEALS_VOICE.md) provides 40 additional compact tile labels in all seven locales and human-readable EN/PL membership lists. Proposed family name: **Country Seals / Pieczęcie świata**; short titles use existing geographic naming conventions.
+
 ## One brand, not fifty product names
 
 Use Tripventory's established brand line **Collect the world.** Proposed Polish equivalent **Kolekcjonuj świat.** A first-session headline can be emotional, but the next line must say what the product does. Proposed pair:
