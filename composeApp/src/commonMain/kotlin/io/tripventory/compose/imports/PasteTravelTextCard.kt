@@ -146,15 +146,48 @@ fun PasteTravelTextCard(
                 Text(strings.text(UiTextDiscovery.PASTE_INFO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("paste-travel-text-info-note"))
             }
             Text(strings.text(UiTextDiscovery.PASTE_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                isError = text.length > MAX_TEXT,
-                supportingText = { Text("${text.length} / $MAX_TEXT") },
-                label = { Text(strings.text(UiTextDiscovery.PASTE_TEXT_LABEL)) },
-                minLines = 4,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp).testTag("paste-travel-text-input")
-            )
+            Box(Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    isError = text.length > MAX_TEXT,
+                    supportingText = { Text("${text.length} / $MAX_TEXT") },
+                    label = { Text(strings.text(UiTextDiscovery.PASTE_TEXT_LABEL)) },
+                    minLines = 4,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp).testTag("paste-travel-text-input")
+                )
+            if (voiceSupported) {
+                OutlinedIconButton(
+                    enabled = !busy,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 30.dp).size(36.dp).testTag("paste-travel-text-voice"),
+                    border = BorderStroke(1.dp, if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
+                    onClick = {
+                        if (!recording) {
+                            platformStartVoiceInput { started ->
+                                recording = started
+                                if (!started) onError(strings.text(UiTextDiscovery.PASTE_VOICE_DENIED))
+                            }
+                        } else {
+                            recording = false
+                            busy = true
+                            platformStopVoiceInput { clip ->
+                                busy = false
+                                if (clip == null) onError(strings.text(UiTextDiscovery.PASTE_FAILED))
+                                else parse(ParseTravelTextRequestDto(optedIn = true, audioBase64 = clip.base64, audioMimeType = clip.mimeType))
+                            }
+                        }
+                    }
+                ) {
+                    // The label is for screen readers; sighted users see only the small glyph (a square while recording).
+                    val label = strings.text(if (recording) UiTextDiscovery.PASTE_VOICE_STOP else UiTextDiscovery.PASTE_VOICE)
+                    MicGlyph(
+                        recording = recording,
+                        color = if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(16.dp).semantics { contentDescription = label }
+                    )
+                }
+            }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilledTonalButton(
                     enabled = !busy && !recording && text.isNotBlank() && text.length <= MAX_TEXT,
@@ -168,37 +201,6 @@ fun PasteTravelTextCard(
                     else Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(strings.text(if (busy) UiTextDiscovery.PASTE_BUSY else UiTextDiscovery.PASTE_ACTION), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                }
-                if (voiceSupported) {
-                    OutlinedIconButton(
-                        enabled = !busy,
-                        modifier = Modifier.size(40.dp).testTag("paste-travel-text-voice"),
-                        border = BorderStroke(1.dp, if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
-                        onClick = {
-                            if (!recording) {
-                                platformStartVoiceInput { started ->
-                                    recording = started
-                                    if (!started) onError(strings.text(UiTextDiscovery.PASTE_VOICE_DENIED))
-                                }
-                            } else {
-                                recording = false
-                                busy = true
-                                platformStopVoiceInput { clip ->
-                                    busy = false
-                                    if (clip == null) onError(strings.text(UiTextDiscovery.PASTE_FAILED))
-                                    else parse(ParseTravelTextRequestDto(optedIn = true, audioBase64 = clip.base64, audioMimeType = clip.mimeType))
-                                }
-                            }
-                        }
-                    ) {
-                        // The label is for screen readers; sighted users see only the small glyph (a square while recording).
-                        val label = strings.text(if (recording) UiTextDiscovery.PASTE_VOICE_STOP else UiTextDiscovery.PASTE_VOICE)
-                        MicGlyph(
-                            recording = recording,
-                            color = if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(18.dp).semantics { contentDescription = label }
-                        )
-                    }
                 }
             }
             if (recording) {
