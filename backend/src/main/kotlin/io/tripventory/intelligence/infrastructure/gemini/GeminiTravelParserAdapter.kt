@@ -5,7 +5,7 @@ import io.tripventory.intelligence.application.ExtractedTravel
 import io.tripventory.intelligence.application.ExtractedVisit
 import io.tripventory.intelligence.application.TravelTextExtractionException
 import io.tripventory.intelligence.application.TravelTextExtractor
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
@@ -28,15 +28,14 @@ data class GeminiTravelParserProperties(
     var readTimeout: Duration = Duration.ofSeconds(30)
 )
 
-/** The adapter bean exists only when explicitly enabled with a key; otherwise the feature reports itself unavailable. */
+/** The adapter bean exists only when enabled and a key is set; otherwise the feature reports itself unavailable (the + option stays hidden). */
 @Configuration
 @EnableConfigurationProperties(GeminiTravelParserProperties::class)
-@Profile("!local & !geonames-import")
+@Profile("!geonames-import")
 class GeminiTravelParserConfiguration {
     @Bean
-    @ConditionalOnProperty(prefix = "tripventory.intelligence.gemini", name = ["enabled"], havingValue = "true")
+    @ConditionalOnExpression("\${tripventory.intelligence.gemini.enabled:false} and !'\${tripventory.intelligence.gemini.api-key:}'.isBlank()")
     fun geminiTravelParser(properties: GeminiTravelParserProperties, objectMapper: ObjectMapper): TravelTextExtractor {
-        require(properties.apiKey.isNotBlank()) { "TRIPVENTORY_GEMINI_API_KEY is required when the travel parser is enabled" }
         val factory = SimpleClientHttpRequestFactory().apply {
             setConnectTimeout(properties.connectTimeout)
             setReadTimeout(properties.readTimeout)
