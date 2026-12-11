@@ -4,10 +4,10 @@ Single-player travel intelligence: reconstruct history → reveal collections �
 
 ## Shared contract
 
-- Existing Kotlin/KMP, Compose Material 3, five destinations, Quick Capture, footprint, catalogue, import staging, evaluator and share renderer. One bounded user-touched projection per request; indexed membership, no global graph, duplicate policy, new engine or storage unless justified. Follow AGENTS.md, PRODUCT_VISION.md, OWNER_DECISIONS.md, current NEXT_BACKLOG.md; verify actual implementation before promoting proposal IDs.
-- Confirmed facts only for actual collections/TP; canonical policy controls airport transit, territorial lenses, transboundary sides and date precision. Planned, inferred and unknown facts never count. No fabricated dates, airport-to-city inference, catalogue pin/summit treated as physical presence, or duplicate entity TP. OD-11 curated city scope. Use existing rarity/TP; new trophy rules and baseline/identity changes require approval.
-- Private by default; OD-07 aggregate share snapshots, zero raw flight rows, booking codes, exact timestamps or GPS. OD-09 opt-in AI stages proposals only. OP-02 no client analytics. No friend matching/social discovery, feed, bookings, routing, passive GPS, expenses, photo gallery, generic chatbot, streaks or risk incentives.
-- EN/PL first; seven existing locale packs on implementation, localized plurals, no new locale store. Reuse Atlas Card, SealTile, Collection Strip, Evidence Drawer, Story Tile, Timeline Row, State Pill. Responsive, keyboard/screen reader, reduced motion, 200% font, light/dark. Validate idempotency, corrections/deletion, unknowns, privacy, real performance and smoke tests. Mockups and fixture data are illustrative; native language/source/asset QA before shipping.
+- Use Kotlin/KMP, shared Compose Material 3, five existing destinations, Quick Capture, footprint, catalogue, import staging and evaluator; share renderer only when TV-270 is available. One bounded user-touched projection per request; indexed membership, no global graph, duplicate policy, new engine or storage unless justified. Follow AGENTS.md, PRODUCT_VISION.md, OWNER_DECISIONS.md, current NEXT_BACKLOG.md; verify actual implementation before promoting proposal IDs.
+- Confirmed facts only for actual collections/TP; canonical policy controls airport transit, territorial lenses, transboundary sides and date precision. Planned/unconfirmed proposals never count as completed travel; canonical read-time derivation from confirmed facts is allowed (Tier B, provenance required). Unknown optional fields are not disqualifying unless the rule needs them. Manual country marking is opt-in (default off). No fabricated dates, airport-to-city inference, catalogue pin/summit treated as physical presence, or duplicate entity TP. OD-11 curated city scope. Use existing rarity/TP; new trophy rules and baseline/identity changes require approval.
+- Private by default; OD-07 aggregate share snapshots, zero raw flight rows, booking codes, exact timestamps or GPS. OD-09 opt-in AI stages proposals only. OP-02 no client analytics. OD-10 core imports/atlas/sets/rarity/offline/standard Wrapped remain free. No friend matching/social discovery, feed, bookings, routing, passive GPS, expenses, photo gallery, generic chatbot, streaks or risk incentives.
+- EN/PL first; seven existing locale packs on implementation, localized plurals, no new locale store. Reuse existing UI or a small shared card/tile/progress/evidence component; names in mockups are conceptual, not existing classes. Responsive, keyboard/screen reader, reduced motion, 200% font, light/dark. Validate idempotency, corrections/deletion, unknowns, privacy, real performance and smoke tests. Mockups and fixture data are illustrative; native language/source/asset QA before shipping.
 
 ## Feature catalogue and order
 
@@ -35,7 +35,7 @@ Single-player travel intelligence: reconstruct history → reveal collections �
 | AW-01–12 | The Almost World | P1 airport shelf + set intersection, later spatial context | [Almost World](NEXT_HORIZON_ALMOST_WORLD.md) |
 | LW-01–36 | Little Wonders | XS/S cards and filters, selected by value | [36 ideas](NEXT_HORIZON_LITTLE_WONDERS.md) |
 
-Use NH/LW/PI/AW/CS/FS as proposal-local references only; allocate TV IDs on promotion. P0 first meaningful discovery, P1 collector/recall/identity, P2 optional polish. Each slice must ship UI or identify a real UI follow-up.
+Use NH/LW/PI/AW/CS/FS as proposal-local references only; allocate TV IDs on promotion. P0 first meaningful discovery, P1 collector/recall/identity, P2 optional polish. Existing implementation/status is authoritative; extend equivalent TV work rather than create duplicate tickets. Each promoted slice ships UI or identifies a real UI follow-up.
 
 ## Secret Trophies: candidate rules (NH-05/06)
 
@@ -53,17 +53,17 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 | Back Again | two independently confirmed visits to the same eligible place in different known calendar years | S |
 | A Hundred Discoveries | 100 distinct confirmed collectible items within a named domain | XS |
 | Island Chapter | complete an approved island set | XS |
-| The Final Stamp | first transition from N−1 to N on an eligible set | S |
+| The Final Stamp | actual incomplete→complete transition on an eligible set, including batch completion; dedup existing trophy or visual seal | S |
 | A World in One Year | confirmed visits in multiple canonical continents in a single known year, threshold curated | S |
 | Takeoff & Touchdown | same canonical airport used as qualifying departure and arrival, when supported | S |
 | Opposite Ends of Earth | two qualified physical points within approved antipodal tolerance | M, spatial index |
-| The Day That Came Twice | confirmed timed segment and local calendar reversal across date line | M, skip if data absent |
+| The Day That Came Twice | confirmed timed segment and evidence of relevant date-line/calendar reversal; local arrival date alone insufficient | M, skip if data absent |
 | Around the World | ordered continuous eligible itinerary with documented winding and closure | L, later |
-| From Low to High | verified physical elevation extremes; no summit inference | M/L, later |
+| From Low to High | verified physical elevation below sea level and ≥4,000 m (candidate thresholds); no summit inference | M/L, later |
 
 ## Collector intelligence (NH-07/10/11/12)
 
-**Within Reach:** optional Watchlist for selected sets if supported by existing preferences; compute missing = approved members minus actual collected members. Rank exact N−1 sets first, then remaining count, editorial order and stable ID; link to missing members and evidence. No booking/risk advice. Empty/complete states clear. LW-14 groups one missing member across multiple sets.
+**Within Reach:** optional Watchlist for selected sets if supported by existing preferences; compute missing = approved members minus actual collected members. Exclude completed/empty/unavailable sets; rank exact N−1 sets first, then remaining count, editorial order and stable ID; suppress unstarted sets by default; link to missing members and evidence. No booking/risk advice. Empty/complete states clear. LW-14 groups one missing member across multiple sets.
 
 **Signature Experiences:** explicitly confirmed curated optional subplaces/feats; main attraction can be collected without completing a feat. Reuse TV-238 where supported. No summit from a seen peak, no inferred activities. Candidate list for source/owner review:
 
@@ -104,13 +104,13 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 ## Personal identity and memory
 
 - **Lost to Time:** existing VAULTED commercial airports first (Kai Tak, Tempelhof). Later reviewed era annotations for Azure Window/Concorde etc. with PI-06 cutoff rules. No VAULTED enum expansion or impossible active completion denominator; museum visit is not a flown aircraft.
-- **Time Machine:** known-year cumulative atlas scrubber/list, milestones, first continental visit, first Mythic, busiest recorded year; undated layer separate. Compare same lens/rule version; no import-date chronology. Later 15/30s 9:16 video feasibility spike, static fallback, no mandatory audio; reuse existing KMP renderer/export.
+- **Time Machine:** known-year cumulative atlas scrubber/list, milestones, earliest known continental visit, earliest known currently Mythic find, busiest recorded year; undated layer separate. Compare same lens/rule version; no import-date chronology. Later 15/30s 9:16 video feasibility spike, static fallback, no mandatory audio; reuse existing KMP renderer/export.
 - **Worldmark:** deterministic decorative vector from actual aggregate counts, stable order, palette and version; Atlas Rings, Compass Bloom, Passport Mosaic, Orbit Lines. No unique-ID claim, raw coordinates or fake score. Render one variant first, legend, share preview.
-- **Record Book:** reuse personal records and evidence; ties/unknowns explicit. No physical extremes from catalogue points or airport transit.
+- **Record Book:** reuse personal records and evidence; ties/unknowns explicit. No physical extremes from catalogue points or airport transit; separate aviation records if supported.
 
 | Record | Evidence guard |
 |---|---|
-| Farthest North / South | actual qualifying physical-presence coordinate with sufficient precision, not catalogue pin, overflight or airport transit unless record explicitly aviation |
+| Farthest North / South | actual qualifying physical-presence coordinate with sufficient precision; not catalogue pin, overflight or airport transit |
 | Longest Flight | estimated great-circle segment length, not measured route |
 | Most Active Year | known-year confirmed activity count, named metric |
 | First Recorded Country | ordered known dates; ambiguity/ties shown |
@@ -123,7 +123,7 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 
 ## Return and share
 
-- **Field Notes:** on-demand month recap: recorded additions, actual trips/highlights/rare finds/records; undated separate, quiet month neutral; no scheduler. Post-journey reveal uses NH-03.
+- **Field Notes:** on-demand month recap: actual travel dated to the selected month, separately labelled newly added historical memories, trips/highlights/rare finds/records; undated separate, quiet month neutral; no scheduler. Post-journey reveal uses NH-03.
 - **On This Day:** exact known local day/month across years, leap-day/timezone semantics; no invented anniversary for month/year-only or undated facts; hide if none. No push by default.
 - **Discovery Inbox:** prioritize existing Tier C proposals by clear evidence and actionable review; Confirm/Edit/Dismiss, dedup and suppression, no bulk blind confirmation. Memory Hunt and Almost World add context, not facts.
 - **Collector Studio:** reuse static aggregate 4:5 / 9:16 / square exports, existing privacy preview, optional display name and localization. Two templates first; no public per-flight card. No new gallery/editor.
@@ -131,7 +131,7 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 | Template | Big focal point | Small secondary line | Motif |
 |---|---|---|---|
 | Atlas Cover | 42 countries | selected lens | orbit rings |
-| First Stamp | First collected place | confirmed date precision | stamp outline |
+| First Stamp | First collected place | aggregate-safe date precision only | stamp outline |
 | Rare Find | Mythic | item name, approved tier | faceted seal |
 | Secret Trophy | Four Corners | exact rule summary | compass |
 | Final Piece | 6 / 7 | one missing | segmented strip |
