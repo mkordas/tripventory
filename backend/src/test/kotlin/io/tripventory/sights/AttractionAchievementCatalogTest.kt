@@ -13,7 +13,7 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `all approved entries load with copy in all seven locales`() {
-        assertEquals(170, definitions.size)
+        assertEquals(320, definitions.size)
         definitions.forEach { d ->
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.titles.keys, d.slug)
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.criteria.keys, d.slug)
