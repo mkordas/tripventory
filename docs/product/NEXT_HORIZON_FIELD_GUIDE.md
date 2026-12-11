@@ -181,6 +181,8 @@ These are optional memories, not challenges or travel recommendations. No new Ge
 
 ### 2.5 Atlas Series / Combination Collections
 
+**Country-group specialization:** [Country Seals](NEXT_HORIZON_COUNTRY_SEALS.md) provides 40 country-group sets and individual small vector emblems, with a [localized compact label catalogue](NEXT_HORIZON_COUNTRY_SEALS_VOICE.md). Reuse the same World Sets and collection-completion projection; no separate point economy.
+
 Make Explore feel curated, not generated. Reuse existing World Set infrastructure. Every set needs a clear membership rule, canonical references, editorial explanation, sources, version and manageable size. These are candidate names, not researched final membership.
 
 | Name | Theme | Candidate examples |
