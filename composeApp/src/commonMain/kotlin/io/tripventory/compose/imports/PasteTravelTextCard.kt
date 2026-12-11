@@ -1,0 +1,467 @@
+package io.tripventory.compose.imports
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import io.tripventory.compose.CompactTimeField
+import io.tripventory.compose.StepDateField
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.FlightApi
+import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextDiscovery
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.platformStartVoiceInput
+import io.tripventory.compose.platformStopVoiceInput
+import io.tripventory.compose.platformVoiceInputSupported
+import io.tripventory.compose.common.userFacingError
+import io.tripventory.shared.api.AirportOptionDto
+import io.tripventory.shared.api.ConfirmProposalRequestDto
+import io.tripventory.shared.api.ParseTravelTextRequestDto
+import io.tripventory.shared.api.StagedProposalDto
+import kotlinx.coroutines.launch
+
+private const val MAX_TEXT = 20_000
+
+/**
+ * TV-264: opt-in paste card for booking emails and free-text travel notes. The text is sent once to the server's AI
+ * parser and never kept; only the verified suggestions come back as Tier C cards (Confirm / Dismiss).
+ * Nothing is added to the travel log until the user confirms. Hidden when the server has no parser configured.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PasteTravelTextCard(
+    api: FlightApi,
+    strings: UiStrings,
+    onAdded: () -> Unit = {},
+    onMessage: (String) -> Unit = {},
+    onError: (String) -> Unit = {}
+) {
+    val scope = rememberCoroutineScope()
+    var available by remember(api) { mutableStateOf(false) }
+    var text by remember(api) { mutableStateOf("") }
+    var showInfo by remember(api) { mutableStateOf(false) }
+    var busy by remember(api) { mutableStateOf(false) }
+    var proposals by remember(api) { mutableStateOf<List<StagedProposalDto>>(emptyList()) }
+    var info by remember(api) { mutableStateOf<String?>(null) }
+    var recording by remember(api) { mutableStateOf(false) }
+    val voiceSupported = remember { platformVoiceInputSupported() }
+
+    /** Sends the text, or the spoken clip, to the parser. The text stays in the box so it can be corrected and re-run. */
+    var job by remember(api) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
+    fun parse(request: ParseTravelTextRequestDto) {
+        busy = true
+        job = scope.launch {
+            runCatching { api.parseTravelText(request) }
+                .onSuccess { result ->
+                    result.transcript?.takeIf { it.isNotBlank() }?.let { heard -> text = if (text.isBlank()) heard else text.trimEnd() + "\n" + heard }
+                    proposals = runCatching { api.stagedProposals() }.getOrDefault(result.proposals)
+                    info = buildString {
+                        append(
+                            when {
+                                result.proposals.isNotEmpty() -> strings.text(UiTextDiscovery.PASTE_FOUND, result.proposals.size)
+                                proposals.isNotEmpty() -> strings.text(UiTextDiscovery.PASTE_ALREADY)
+                                else -> strings.text(UiTextDiscovery.PASTE_NONE)
+                            }
+                        )
+                        if (result.skipped > 0) append(' ').append(strings.text(UiTextDiscovery.PASTE_SKIPPED, result.skipped))
+                        if (result.skippedItems.isNotEmpty()) append(' ').append(strings.text(UiTextDiscovery.PASTE_SKIPPED_LIST, result.skippedItems.joinToString(", ")))
+                    }
+                }
+                .onFailure {
+                    // Stopping the wait is not an error; anything the server already staged is still listed.
+                    if (it is kotlinx.coroutines.CancellationException) {
+                        proposals = runCatching { api.stagedProposals() }.getOrDefault(proposals)
+                        info = strings.text(UiTextDiscovery.PASTE_STOPPED)
+                    } else onError(userFacingError(it, strings.text(UiTextDiscovery.PASTE_FAILED)).message)
+                }
+            busy = false
+        }
+    }
+
+    val canSubmit = !busy && !recording && text.isNotBlank() && text.length <= MAX_TEXT
+    fun submit() = parse(ParseTravelTextRequestDto(text, optedIn = true))
+    LaunchedEffect(api) {
+        available = runCatching { api.travelParserAvailable() }.getOrDefault(false)
+        if (available) proposals = runCatching { api.stagedProposals() }.getOrDefault(emptyList())
+    }
+    if (!available) return
+
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().testTag("paste-travel-text")
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextDiscovery.PASTE_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                IconButton(onClick = { showInfo = !showInfo }, modifier = Modifier.size(24.dp).testTag("paste-travel-text-info-button")) {
+                    Icon(Icons.Filled.Info, contentDescription = strings.text(UiTextDiscovery.PASTE_INFO), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (showInfo) {
+                Text(strings.text(UiTextDiscovery.PASTE_INFO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("paste-travel-text-info-note"))
+            }
+            Text(strings.text(UiTextDiscovery.PASTE_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Box(Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    isError = text.length > MAX_TEXT,
+                    supportingText = { Text("${text.length} / $MAX_TEXT") },
+                    label = { Text(strings.text(UiTextDiscovery.PASTE_TEXT_LABEL)) },
+                    minLines = 4,
+                    // A long text scrolls inside the box instead of growing past the sheet and hiding the buttons.
+                    maxLines = 8,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp)
+                        .onPreviewKeyEvent { event ->
+                            // Ctrl+Enter (Cmd+Enter on Mac) sends the text, like the button.
+                            val send = event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)
+                            if (send && canSubmit) { submit(); true } else send
+                        }
+                        .testTag("paste-travel-text-input")
+                )
+            if (voiceSupported) {
+                OutlinedIconButton(
+                    enabled = !busy,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 30.dp).size(36.dp).testTag("paste-travel-text-voice"),
+                    border = BorderStroke(1.dp, if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
+                    onClick = {
+                        if (!recording) {
+                            platformStartVoiceInput { started ->
+                                recording = started
+                                if (!started) onError(strings.text(UiTextDiscovery.PASTE_VOICE_DENIED))
+                            }
+                        } else {
+                            recording = false
+                            busy = true
+                            platformStopVoiceInput { clip ->
+                                busy = false
+                                if (clip == null) onError(strings.text(UiTextDiscovery.PASTE_FAILED))
+                                else parse(ParseTravelTextRequestDto(optedIn = true, audioBase64 = clip.base64, audioMimeType = clip.mimeType))
+                            }
+                        }
+                    }
+                ) {
+                    // The label is for screen readers; sighted users see only the small glyph (a square while recording).
+                    val label = strings.text(if (recording) UiTextDiscovery.PASTE_VOICE_STOP else UiTextDiscovery.PASTE_VOICE)
+                    MicGlyph(
+                        recording = recording,
+                        color = if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(16.dp).semantics { contentDescription = label }
+                    )
+                }
+            }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (busy) {
+                    OutlinedButton(
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                        modifier = Modifier.height(40.dp).testTag("paste-travel-text-stop"),
+                        onClick = { job?.cancel() }
+                    ) { Text(strings.text(UiTextDiscovery.PASTE_STOP), style = MaterialTheme.typography.labelLarge) }
+                }
+                FilledTonalButton(
+                    enabled = canSubmit,
+                    shape = RoundedCornerShape(50),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                    modifier = Modifier.height(40.dp).testTag("paste-travel-text-submit"),
+                    // Pressing the button is the opt-in; the (i) note explains what happens to the text.
+                    onClick = { submit() }
+                ) {
+                    if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    else Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(strings.text(if (busy) UiTextDiscovery.PASTE_BUSY else UiTextDiscovery.PASTE_ACTION), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            if (recording) {
+                Text(strings.text(UiTextDiscovery.PASTE_VOICE_RECORDING), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("paste-travel-text-recording"))
+            }
+
+            info?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("paste-travel-text-info")) }
+
+            proposals.forEach { proposal ->
+                ProposalReviewCard(
+                    proposal = proposal,
+                    strings = strings,
+                    onDismiss = {
+                        scope.launch {
+                            runCatching { api.dismissProposal(proposal.id) }
+                                .onSuccess { proposals = proposals.filterNot { it.id == proposal.id }; onMessage(strings.text(UiTextDiscovery.PROPOSAL_DISMISSED)) }
+                                .onFailure { onError(userFacingError(it, strings.text(UiTextDiscovery.PROPOSAL_FAILED)).message) }
+                        }
+                    },
+                    onConfirm = { request ->
+                        scope.launch {
+                            runCatching { api.confirmProposal(proposal.id, request) }
+                                .onSuccess {
+                                    proposals = proposals.filterNot { it.id == proposal.id }
+                                    onMessage(strings.text(UiTextDiscovery.PROPOSAL_CONFIRMED))
+                                    onAdded()
+                                }
+                                .onFailure { onError(userFacingError(it, strings.text(UiTextDiscovery.PROPOSAL_FAILED)).message) }
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ProposalReviewCard(
+    proposal: StagedProposalDto,
+    strings: UiStrings,
+    onDismiss: () -> Unit,
+    onConfirm: (ConfirmProposalRequestDto) -> Unit
+) {
+    val isFlight = proposal.type == "FLIGHT_PROPOSAL"
+    var originId by remember(proposal.id) { mutableStateOf(proposal.originOptions.firstOrNull()?.id) }
+    var destinationId by remember(proposal.id) { mutableStateOf(proposal.destinationOptions.firstOrNull()?.id) }
+    var departureTime by remember(proposal.id) { mutableStateOf(proposal.departureClock.orEmpty()) }
+    var arrivalTime by remember(proposal.id) { mutableStateOf(proposal.arrivalClock.orEmpty()) }
+    var flightNumber by remember(proposal.id) { mutableStateOf(proposal.flightNumber.orEmpty()) }
+    // The missing day, month or year is picked with the standard tap-only step picker (never typed).
+    var picked by remember(proposal.id) { mutableStateOf("") }
+    val needsDate = proposal.yearUnknown || proposal.dayUnknown || proposal.dateUnknown
+    val monthPrefix = proposal.startsOn?.take(7).orEmpty()
+    val dateOk = when {
+        !needsDate -> true
+        picked.isBlank() -> false
+        // The picked day must agree with what the text did state (its month and day, or its month).
+        proposal.yearUnknown -> picked.drop(5) == proposal.startsOn?.drop(5)
+        proposal.dayUnknown -> picked.startsWith(monthPrefix)
+        else -> true
+    }
+    val timesOk = !proposal.needsTimes || (departureTime.isNotBlank() && arrivalTime.isNotBlank())
+    val originCode = proposal.originOptions.firstOrNull { it.id == originId }?.code ?: proposal.placeLabels.getOrElse(0) { "" }
+    val destinationCode = proposal.destinationOptions.firstOrNull { it.id == destinationId }?.code ?: proposal.placeLabels.getOrElse(1) { "" }
+    val title = if (isFlight) strings.text(UiTextDiscovery.PROPOSAL_FLIGHT, originCode, destinationCode)
+    else strings.text(UiTextDiscovery.PROPOSAL_VISIT, proposal.placeLabels.getOrElse(0) { "" })
+    val months = strings.text(UiTextDiscovery.PROPOSAL_MONTHS).split(',')
+    fun monthName(month: String) = months.getOrNull((month.toIntOrNull() ?: 0) - 1)?.trim().orEmpty()
+    val dates = when {
+        proposal.dateUnknown && proposal.knownYear != null -> proposal.knownYear.toString()
+        proposal.dateUnknown || proposal.datePrecision == "UNKNOWN" || (!isFlight && proposal.startsOn == null) -> strings.text(UiTextDiscovery.PROPOSAL_DATE_UNKNOWN)
+        // Placeholders are not facts: show only what the text actually stated, with the month spelled out.
+        proposal.yearUnknown -> proposal.startsOn?.let { "${it.substring(8, 10).trimStart('0')} ${monthName(it.substring(5, 7))}" }.orEmpty()
+        proposal.dayUnknown || proposal.datePrecision == "MONTH" -> "${monthName(monthPrefix.drop(5))} ${monthPrefix.take(4)}"
+        proposal.datePrecision == "YEAR" -> proposal.startsOn?.take(4).orEmpty()
+        else -> listOfNotNull(proposal.startsOn, proposal.endsOn?.takeIf { it != proposal.startsOn }).joinToString(" – ")
+    }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().testTag("travel-proposal-${proposal.id}")
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(dates, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (proposal.overlappingActivityIds.isNotEmpty()) {
+                Text(strings.text(UiTextDiscovery.PROPOSAL_OVERLAP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+            if (isFlight) {
+                RouteEnd(strings.text(UiTextDiscovery.PROPOSAL_FROM), proposal.originOptions, originId) { originId = it }
+                RouteEnd(strings.text(UiTextDiscovery.PROPOSAL_TO), proposal.destinationOptions, destinationId) { destinationId = it }
+                if (needsDate) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            strings.text(when { proposal.yearUnknown -> UiTextDiscovery.PROPOSAL_YEAR_ASK; proposal.dayUnknown -> UiTextDiscovery.PROPOSAL_DAY_ASK; else -> UiTextDiscovery.PROPOSAL_DATE_ASK }),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary
+                        )
+                        StepDateField(picked, { picked = it }, strings.text(UiTextDiscovery.PROPOSAL_DATE), "travel-proposal-date", allowFuture = true, optional = false)
+                        if (picked.isNotBlank() && !dateOk) {
+                            Text(strings.text(UiTextDiscovery.PROPOSAL_DATE_MISMATCH), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME)) {
+                        CompactTimeField(departureTime, strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME), "travel-proposal-departure-time", false) { departureTime = it }
+                    }
+                    LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_ARRIVAL_TIME)) {
+                        CompactTimeField(arrivalTime, strings.text(UiTextDiscovery.PROPOSAL_ARRIVAL_TIME), "travel-proposal-arrival-time", false) { arrivalTime = it }
+                    }
+                    LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_FLIGHT_NUMBER)) {
+                        CompactTextPill(flightNumber, { flightNumber = it.filter(Char::isLetterOrDigit).take(8).uppercase() }, "LO282", 96.dp, "travel-proposal-flight-number")
+                    }
+                }
+                Text(
+                    strings.text(if (proposal.needsTimes) UiTextDiscovery.PROPOSAL_NEEDS_TIMES else UiTextDiscovery.PROPOSAL_OPTIONAL_HINT),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (proposal.needsTimes && !timesOk) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    enabled = timesOk && dateOk,
+                    modifier = Modifier.testTag("travel-proposal-confirm"),
+                    onClick = {
+                        onConfirm(
+                            ConfirmProposalRequestDto(
+                                passengerNameMatches = true,
+                                originAirportId = originId.takeIf { isFlight && it != proposal.originOptions.firstOrNull()?.id },
+                                destinationAirportId = destinationId.takeIf { isFlight && it != proposal.destinationOptions.firstOrNull()?.id },
+                                departureTime = departureTime.takeIf { isFlight && it.isNotBlank() },
+                                arrivalTime = arrivalTime.takeIf { isFlight && it.isNotBlank() },
+                                flightNumber = flightNumber.takeIf { isFlight && it != proposal.flightNumber.orEmpty() },
+                                year = picked.take(4).toIntOrNull().takeIf { proposal.yearUnknown },
+                                date = picked.takeIf { proposal.dayUnknown || proposal.dateUnknown }
+                            )
+                        )
+                    }
+                ) { Text(strings.text(UiTextDiscovery.PROPOSAL_CONFIRM)) }
+                TextButton(onClick = onDismiss, modifier = Modifier.testTag("travel-proposal-dismiss")) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
+            }
+        }
+    }
+}
+
+/** A small caption above a compact control, so all three cells of the times row line up. */
+@Composable
+private fun LabelledCell(label: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        content()
+    }
+}
+
+/** A one-line text pill with the same height and look as the time pills. */
+@Composable
+private fun CompactTextPill(
+    value: String,
+    onChange: (String) -> Unit,
+    placeholder: String,
+    width: androidx.compose.ui.unit.Dp,
+    tag: String,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.height(32.dp).width(width)) {
+        Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
+            BasicTextField(
+                value = value,
+                onValueChange = onChange,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                textStyle = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                modifier = Modifier.fillMaxWidth().testTag(tag),
+                decorationBox = { inner ->
+                    if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    inner()
+                }
+            )
+        }
+    }
+}
+
+/** One end of the route: the proposed airport and its siblings in the same city as small code chips, with the chosen name below. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RouteEnd(label: String, options: List<AirportOptionDto>, selectedId: String?, onSelect: (String) -> Unit) {
+    if (options.isEmpty()) return
+    val selected = options.firstOrNull { it.id == selectedId } ?: options.first()
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(44.dp))
+            if (options.size == 1) {
+                Text(selected.code, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            } else {
+                options.forEach { option ->
+                    FilterChip(
+                        selected = option.id == selected.id,
+                        onClick = { onSelect(option.id) },
+                        label = { Text(option.code) },
+                        modifier = Modifier.testTag("travel-proposal-airport-${option.code}")
+                    )
+                }
+            }
+        }
+        Text(selected.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 44.dp))
+    }
+}
+
+/** A small microphone drawn from basic shapes (the core icon set has none); a filled square while recording. */
+@Composable
+private fun MicGlyph(recording: Boolean, color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        if (recording) {
+            drawRoundRect(color, topLeft = Offset(w * 0.22f, h * 0.22f), size = Size(w * 0.56f, h * 0.56f), cornerRadius = CornerRadius(w * 0.08f))
+            return@Canvas
+        }
+        val stroke = Stroke(width = w * 0.09f, cap = StrokeCap.Round)
+        drawRoundRect(color, topLeft = Offset(w * 0.36f, h * 0.04f), size = Size(w * 0.28f, h * 0.52f), cornerRadius = CornerRadius(w * 0.14f))
+        drawArc(color, startAngle = 0f, sweepAngle = 180f, useCenter = false, topLeft = Offset(w * 0.2f, h * 0.2f), size = Size(w * 0.6f, h * 0.52f), style = stroke)
+        drawLine(color, Offset(w * 0.5f, h * 0.72f), Offset(w * 0.5f, h * 0.92f), strokeWidth = w * 0.09f, cap = StrokeCap.Round)
+        drawLine(color, Offset(w * 0.32f, h * 0.93f), Offset(w * 0.68f, h * 0.93f), strokeWidth = w * 0.09f, cap = StrokeCap.Round)
+    }
+}

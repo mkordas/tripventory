@@ -747,7 +747,8 @@ fun App(
                     },
                     onAddTrip = { showQuickCapture = false; navigateTo(AppDestination.ROAD_TRIPS) },
                     onCheckIn = { showQuickCapture = false; navigateTo(AppDestination.EXPLORE) },
-                    onImport = { showQuickCapture = false; navigateTo(AppDestination.FLIGHTS) }
+                    onImport = { showQuickCapture = false; navigateTo(AppDestination.FLIGHTS) },
+                    api = activeFlightApi
                 )
             }
             if (showOptionsDialog) {
