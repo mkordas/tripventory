@@ -37,6 +37,8 @@ Single-player travel intelligence: reconstruct history → reveal collections �
 
 Use NH/LW/PI/AW/CS/FS as proposal-local references only; allocate TV IDs on promotion. P0 first meaningful discovery, P1 collector/recall/identity, P2 optional polish. Existing implementation/status is authoritative; extend equivalent TV work rather than create duplicate tickets. Each promoted slice ships UI or identifies a real UI follow-up.
 
+**Reuse before expansion:** TV-255 import reveal; TV-213/234 sets and Explore; TV-238 planned attraction checklist; TV-240–242/290/292 achievements; TV-243/280 records; TV-278 era scrubber; TV-256 inbox; TV-264 planned text parser; TV-270/285 planned exports. Check current status before promotion, especially the planned dependencies. One collection projection powers Radar, Missing Link, Country Seals, inverse browsing and set comparison; one evidence drawer, one reveal and one static export renderer. Prioritize existing gaps over new generic infrastructure.
+
 ## Secret Trophies: candidate rules (NH-05/06)
 
 Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Stamp is onboarding, not a second award. Suppress unsupported rules; exact geographic/elevation predicates need reviewed thresholds and actual physical evidence. Existing equivalent trophies are aliases.
