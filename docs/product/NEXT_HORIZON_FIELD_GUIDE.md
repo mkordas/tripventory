@@ -218,6 +218,8 @@ Show separate bars for eligible countries by selected lens, curated city catalog
 
 ### 3.1 Travel DNA / Explorer Profile
 
+The [detailed Travel DNA design](NEXT_HORIZON_TRAVEL_DNA.md) supersedes the earlier candidate archetype names below. It defines exact proposed thresholds, evidence availability, a deterministic multi-axis headline, EN/PL copy and static mockups. Earlier labels are brainstorming aliases, not separate rule IDs.
+
 Begin with descriptive, evidence-based archetypes, not invented scores. Choose a few clear facets from existing counts and curated tags. Examples:
 
 | Archetype | Candidate evidence | Example microcopy |
