@@ -209,7 +209,7 @@ internal fun AttractionAchievementChecklist(
 
 /** A compact rounded action: a soft tinted fill for the main step, an outline for the rest (never a full-width solid block). */
 @Composable
-private fun ActionPill(text: String, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+internal fun ActionPill(text: String, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     val accent = MaterialTheme.colorScheme.primary
     val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
         if (icon != null) {

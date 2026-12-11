@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Surface
@@ -160,9 +159,35 @@ internal fun EntityDetailPage(
                             }
                         }
                         notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
-                        Button(onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true }, modifier = Modifier.fillMaxWidth().testTag("entity-mark-visited")) {
-                            Text(strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED))
-                        }
+                        // The form opens right here under the button; at the page bottom it sat below the whole achievements list and looked like a dead tap.
+                        if (!sheetOpen) ActionPill(
+                            text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
+                            modifier = Modifier.testTag("entity-mark-visited"),
+                            onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true },
+                        )
+                        if (sheetOpen) HumanCheckInSheet(
+                            entity = card, today = today, busy = saving, failedMessage = saveFailed,
+                            onDismiss = { sheetOpen = false },
+                            onConfirm = { dates, countryId ->
+                                scope.launch {
+                                    saving = true; saveFailed = null
+                                    try {
+                                        val created = pendingVisit
+                                            ?: api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisit = it }
+                                        if (countryId != null) api.updateVisit(
+                                            created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = listOf(countryId))
+                                        )
+                                        pendingVisit = null
+                                        sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
+                                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                        throw cancelled
+                                    } catch (error: Exception) {
+                                        saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
+                                    }
+                                    saving = false
+                                }
+                            }
+                        )
                     }
                 }
                 card.geometry?.let { geometry ->
@@ -219,30 +244,6 @@ internal fun EntityDetailPage(
                         editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++; onChanged()
                     })
                 }
-
-                if (sheetOpen) HumanCheckInSheet(
-                    entity = card, today = today, busy = saving, failedMessage = saveFailed,
-                    onDismiss = { sheetOpen = false },
-                    onConfirm = { dates, countryId ->
-                        scope.launch {
-                            saving = true; saveFailed = null
-                            try {
-                                val created = pendingVisit
-                                    ?: api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisit = it }
-                                if (countryId != null) api.updateVisit(
-                                    created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = listOf(countryId))
-                                )
-                                pendingVisit = null
-                                sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
-                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                throw cancelled
-                            } catch (error: Exception) {
-                                saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
-                            }
-                            saving = false
-                        }
-                    }
-                )
             }
         }
     }
