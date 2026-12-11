@@ -93,6 +93,8 @@ Acceptance: set changes recalculate; overlapping membership does not duplicate e
 
 ### H2.3 Future Unlocks
 
+See [the detailed Future Unlocks specification](NEXT_HORIZON_FUTURE_UNLOCKS.md) for conditional airport/country forecasts, actual versus possible set progress, one-flight and selected-plan scenarios, signed timeline-aware differences, and reconciliation with World Reveal.
+
 Extend existing flight country-impact preview into a read-only counterfactual footprint for planned flights and, where supported, planned travel facts. Compare confirmed baseline with hypothetical eligible completion. Show conditional country entry, airport, set progress and trophies; no landmark/city inference from airport arrivals. Distinguish certain under stated assumptions, conditional on stay, and unknown. Multiple planned legs are evaluated as a union, with transit threshold and actual destination assumptions visible. No writes, TP grants, or completed badges. Cancelled/diverted flights invalidate the forecast. Avoid implying an unconfirmed aircraft assignment is guaranteed.
 
 ```text
