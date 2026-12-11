@@ -2,6 +2,10 @@
 
 **Status:** Proposed follow-on product vision, 2026-12-11. Not shipped, not a replacement for [Product Vision v2.0](PRODUCT_VISION.md), and not an active execution backlog. Owner approval is required for changes to locked domain decisions.
 
+## Companion UX and MVP catalogue
+
+See [The Collector's Field Guide](NEXT_HORIZON_FIELD_GUIDE.md) for detailed naming, editorial concepts, 24 screen mockups, six share-card designs, example trophies and collections, low-cost implementation recipes and release sequencing. This guide deliberately narrows expensive concepts to a static, deterministic MVP before proposing richer versions. Its examples are proposals, not new authoritative domain rules.
+
 ## North star
 
 Collect the world. History is the input; discovery is the reward. Make a person surprised by their own past, proud of their collection, curious about what remains, and excited about their next journey. Deliver single-player value even with exactly one account in the system. No friend matching, compatibility scoring, shared collections, social graph or community-dependent mechanics in this horizon. Existing social plans are not changed by this proposal.
