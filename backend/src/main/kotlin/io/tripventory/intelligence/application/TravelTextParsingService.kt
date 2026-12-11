@@ -14,7 +14,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.util.UUID
 
-data class TravelTextOutcome(val proposals: List<ProposalReview>, val skipped: Int)
+data class TravelTextOutcome(val proposals: List<ProposalReview>, val skipped: Int, val transcript: String? = null)
 
 /**
  * Opt-in, stateless travel-text parsing (TV-264). The pasted text lives only in this call: it is handed to the extractor,
@@ -30,13 +30,13 @@ class TravelTextParsingService(
 ) {
     fun isAvailable(): Boolean = extractor.getIfAvailable() != null
 
-    fun parse(userId: UUID, text: String, source: ProposalSource): TravelTextOutcome {
+    fun parse(userId: UUID, text: String, source: ProposalSource, audio: AudioClip? = null): TravelTextOutcome {
         require(text.length <= MAX_TEXT) { "Pasted text is too long; paste up to $MAX_TEXT characters at a time" }
         throttle(userId)
-        require(text.isNotBlank()) { "Paste some text first" }
+        require(text.isNotBlank() || audio != null) { "Paste some text or record a short description first" }
         val parser = extractor.getIfAvailable() ?: throw ServiceUnavailableException("The travel text parser is not enabled")
         val extracted = try {
-            parser.extract(text)
+            parser.extract(text, audio)
         } catch (error: TravelTextExtractionException) {
             throw ServiceUnavailableException(error.message ?: "The travel text parser is unavailable")
         }
@@ -56,7 +56,7 @@ class TravelTextParsingService(
         }
         extracted.flights.forEach { stage(flightDetails(it), it.confidence) }
         extracted.visits.forEach { stage(visitDetails(it), it.confidence) }
-        return TravelTextOutcome(staged, skipped)
+        return TravelTextOutcome(staged, skipped, extracted.transcript)
     }
 
     private fun flightDetails(flight: ExtractedFlight): FlightProposal? = try {

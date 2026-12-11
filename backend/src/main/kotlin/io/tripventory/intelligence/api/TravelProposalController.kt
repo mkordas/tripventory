@@ -47,8 +47,11 @@ class TravelProposalController(
     fun parse(@Valid @RequestBody request: ParseTravelTextRequestDto): ParseTravelTextResponseDto {
         require(request.optedIn) { "Parsing pasted text needs your explicit opt-in" }
         val source = if (request.booking) ProposalSource.BOOKING else ProposalSource.TRAVEL_NOTE
-        val outcome = parsing.parse(currentUser.requireUserId(), request.text, source)
-        return ParseTravelTextResponseDto(toDtos(outcome.proposals), outcome.skipped)
+        val audio = request.audioBase64?.takeIf { it.isNotBlank() }?.let {
+            io.tripventory.intelligence.application.AudioClip(request.audioMimeType.orEmpty().substringBefore(';').trim().lowercase(), it)
+        }
+        val outcome = parsing.parse(currentUser.requireUserId(), request.text, source, audio)
+        return ParseTravelTextResponseDto(toDtos(outcome.proposals), outcome.skipped, outcome.transcript)
     }
 
     @GetMapping

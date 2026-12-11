@@ -8,7 +8,14 @@ data class TravelParserStatusDto(val available: Boolean)
 
 /** [optedIn] must be true for every paste; the text is used once and never stored. */
 @Serializable
-data class ParseTravelTextRequestDto(val text: String, val optedIn: Boolean, val booking: Boolean = false)
+data class ParseTravelTextRequestDto(
+    val text: String = "",
+    val optedIn: Boolean,
+    val booking: Boolean = false,
+    /** A short spoken description (`audio/wav`, base64) instead of or besides [text]; used once, never stored. */
+    val audioBase64: String? = null,
+    val audioMimeType: String? = null
+)
 
 /**
  * A Tier C proposal awaiting review. It changes nothing until confirmed. Place ids are canonical catalogue ids;
@@ -32,7 +39,12 @@ data class StagedProposalDto(
 )
 
 @Serializable
-data class ParseTravelTextResponseDto(val proposals: List<StagedProposalDto> = emptyList(), val skipped: Int = 0)
+data class ParseTravelTextResponseDto(
+    val proposals: List<StagedProposalDto> = emptyList(),
+    val skipped: Int = 0,
+    /** What the parser heard, for spoken input, so the user can read and correct it. */
+    val transcript: String? = null
+)
 
 /** Only the explicit passenger-name answer; AI-read details are accepted as proposed or dismissed, never edited. */
 @Serializable

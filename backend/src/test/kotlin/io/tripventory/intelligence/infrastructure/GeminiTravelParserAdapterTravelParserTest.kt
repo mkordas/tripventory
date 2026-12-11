@@ -1,5 +1,6 @@
 package io.tripventory.intelligence.infrastructure
 
+import io.tripventory.intelligence.application.AudioClip
 import io.tripventory.intelligence.application.TravelTextExtractionException
 import io.tripventory.intelligence.infrastructure.gemini.GeminiTravelParserAdapter
 import org.junit.jupiter.api.Test
@@ -68,6 +69,25 @@ class GeminiTravelParserAdapterTravelParserTest {
 
         assertNull(flight.originIata)
         assertNull(flight.confidence)
+    }
+
+    @Test
+    fun `sends spoken audio inline and returns the transcript`() {
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("inlineData")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("QUJD")))
+            .andRespond(withSuccess(answer("""{"visits":[{"placeName":"Paris","date":"2024-07"}],"transcript":"Paris in July"}"""), MediaType.APPLICATION_JSON))
+
+        val result = adapter.extract("", AudioClip("audio/wav", "QUJD"))
+
+        assertEquals("Paris in July", result.transcript)
+        server.verify()
+    }
+
+    @Test
+    fun `rejects unsupported or oversized audio`() {
+        assertFailsWith<IllegalArgumentException> { AudioClip("video/mp4", "QUJD") }
+        assertFailsWith<IllegalArgumentException> { AudioClip("audio/wav", "A".repeat(3_000_001)) }
     }
 
     @Test

@@ -1,7 +1,9 @@
 package io.tripventory.compose.imports
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,12 +19,14 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,6 +47,9 @@ import io.tripventory.compose.FlightApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextDiscovery
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.platformStartVoiceInput
+import io.tripventory.compose.platformStopVoiceInput
+import io.tripventory.compose.platformVoiceInputSupported
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.shared.api.ConfirmProposalRequestDto
 import io.tripventory.shared.api.ParseTravelTextRequestDto
@@ -72,6 +79,29 @@ fun PasteTravelTextCard(
     var busy by remember(api) { mutableStateOf(false) }
     var proposals by remember(api) { mutableStateOf<List<StagedProposalDto>>(emptyList()) }
     var info by remember(api) { mutableStateOf<String?>(null) }
+    var recording by remember(api) { mutableStateOf(false) }
+    val voiceSupported = remember { platformVoiceInputSupported() }
+
+    /** Sends the text, or the spoken clip, to the parser. The text stays in the box so it can be corrected and re-run. */
+    fun parse(request: ParseTravelTextRequestDto) {
+        busy = true
+        scope.launch {
+            runCatching { api.parseTravelText(request) }
+                .onSuccess { result ->
+                    result.transcript?.takeIf { it.isNotBlank() }?.let { heard -> text = if (text.isBlank()) heard else text.trimEnd() + "\n" + heard }
+                    proposals = runCatching { api.stagedProposals() }.getOrDefault(result.proposals)
+                    info = buildString {
+                        append(
+                            if (result.proposals.isEmpty()) strings.text(UiTextDiscovery.PASTE_NONE)
+                            else strings.text(UiTextDiscovery.PASTE_FOUND, result.proposals.size)
+                        )
+                        if (result.skipped > 0) append(' ').append(strings.text(UiTextDiscovery.PASTE_SKIPPED, result.skipped))
+                    }
+                }
+                .onFailure { onError(userFacingError(it, strings.text(UiTextDiscovery.PASTE_FAILED)).message) }
+            busy = false
+        }
+    }
 
     LaunchedEffect(api) {
         available = runCatching { api.travelParserAvailable() }.getOrDefault(false)
@@ -105,35 +135,51 @@ fun PasteTravelTextCard(
                 minLines = 4,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp).testTag("paste-travel-text-input")
             )
-            Button(
-                enabled = !busy && text.isNotBlank() && text.length <= MAX_TEXT,
-                shape = RoundedCornerShape(50),
-                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
-                modifier = Modifier.fillMaxWidth().height(52.dp).testTag("paste-travel-text-submit"),
-                onClick = {
-                    busy = true
-                    scope.launch {
-                        // Pressing the button is the opt-in (the (i) note explains what happens); the text stays so it can be corrected and re-run.
-                        runCatching { api.parseTravelText(ParseTravelTextRequestDto(text, optedIn = true)) }
-                            .onSuccess { result ->
-                                proposals = runCatching { api.stagedProposals() }.getOrDefault(result.proposals)
-                                info = buildString {
-                                    append(
-                                        if (result.proposals.isEmpty()) strings.text(UiTextDiscovery.PASTE_NONE)
-                                        else strings.text(UiTextDiscovery.PASTE_FOUND, result.proposals.size)
-                                    )
-                                    if (result.skipped > 0) append(' ').append(strings.text(UiTextDiscovery.PASTE_SKIPPED, result.skipped))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(
+                    enabled = !busy && !recording && text.isNotBlank() && text.length <= MAX_TEXT,
+                    shape = RoundedCornerShape(50),
+                    contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
+                    modifier = Modifier.weight(1f).height(52.dp).testTag("paste-travel-text-submit"),
+                    // Pressing the button is the opt-in; the (i) note explains what happens to the text.
+                    onClick = { parse(ParseTravelTextRequestDto(text, optedIn = true)) }
+                ) {
+                    if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                    else Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(strings.text(if (busy) UiTextDiscovery.PASTE_BUSY else UiTextDiscovery.PASTE_ACTION), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                }
+                if (voiceSupported) {
+                    OutlinedButton(
+                        enabled = !busy,
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+                        modifier = Modifier.height(52.dp).testTag("paste-travel-text-voice"),
+                        onClick = {
+                            if (!recording) {
+                                platformStartVoiceInput { started ->
+                                    recording = started
+                                    if (!started) onError(strings.text(UiTextDiscovery.PASTE_VOICE_DENIED))
+                                }
+                            } else {
+                                recording = false
+                                busy = true
+                                platformStopVoiceInput { clip ->
+                                    busy = false
+                                    if (clip == null) onError(strings.text(UiTextDiscovery.PASTE_FAILED))
+                                    else parse(ParseTravelTextRequestDto(optedIn = true, audioBase64 = clip.base64, audioMimeType = clip.mimeType))
                                 }
                             }
-                            .onFailure { onError(userFacingError(it, strings.text(UiTextDiscovery.PASTE_FAILED)).message) }
-                        busy = false
+                        }
+                    ) {
+                        if (recording) Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.error, CircleShape))
+                        if (recording) Spacer(Modifier.width(8.dp))
+                        Text(strings.text(if (recording) UiTextDiscovery.PASTE_VOICE_STOP else UiTextDiscovery.PASTE_VOICE))
                     }
                 }
-            ) {
-                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                else Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(strings.text(if (busy) UiTextDiscovery.PASTE_BUSY else UiTextDiscovery.PASTE_ACTION), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            }
+            if (recording) {
+                Text(strings.text(UiTextDiscovery.PASTE_VOICE_RECORDING), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("paste-travel-text-recording"))
             }
 
             info?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("paste-travel-text-info")) }

@@ -380,11 +380,11 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** TV-262 ships the projection (`LocalFootprintProjection`), its state holder and the Conflict Drawer, but no screen reads the projected country/TP numbers yet and *Edit Times* only navigates to the owning screen. Load the user's touched facts into `LocalFootprintBase` while offline, show the projected countries/TP on Overview with the `offline.footprint_pending` hint ("Includes N edit(s) not synced yet"), and open the flight / road-trip editor pre-filled from the conflicted payload so *Edit Times* resolves via `OfflineOutbox.resolveConflict`.
 - **Verify:** `scripts/check.sh composeApp` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
-### TV-297 - Dictate past travel by voice into the paste card
-**PLANNED** · Advanced · M · Depends: TV-264
-- **Touch:** `composeApp/.../imports/PasteTravelTextCard.kt` (mic button), per-platform recorder (`expect/actual`), `backend/.../intelligence/GeminiTravelParserAdapter.kt` (audio input).
-- **Spec:** A mic button next to *Find trips* records a short clip, sends it once to the same stateless parser (Gemini accepts inline audio, so transcript and extraction can be one call), shows the transcript in the text box for review, and discards the audio after the call. Same Tier C rules: nothing is added until the user confirms; no audio or transcript is stored.
-- **Verify:** `scripts/check.sh backend '*TravelParser*'` + `scripts/check.sh composeApp`
+### TV-297 - Dictate past travel by voice on Android and iOS
+**PLANNED** · Advanced · S · Depends: TV-264
+- **Touch:** `composeApp/.../platform/VoiceInput.android.kt`, `VoiceInput.ios.kt` (record 16 kHz mono WAV, microphone permission).
+- **Spec:** The web app already records a short clip, sends it once to the stateless parser and shows the transcript in the paste box (TV-264). Provide the same `platformStartVoiceInput` / `platformStopVoiceInput` actuals on Android (`AudioRecord`) and iOS (`AVAudioEngine`) so the **Speak** button appears there too. Audio and transcript are never stored; nothing is added until the user confirms.
+- **Verify:** `scripts/check.sh composeApp` + a manual device check
 
 ### TV-296 - Add past road trips offline (queue `TRIP_HISTORICAL_UPSERT` from the Road Trips screen)
 **PLANNED** · Standard · S · Depends: TV-295
