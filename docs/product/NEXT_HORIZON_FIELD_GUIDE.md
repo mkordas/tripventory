@@ -4,6 +4,8 @@
 
 See also [The Atlas of Little Wonders](NEXT_HORIZON_LITTLE_WONDERS.md): 36 additional low-complexity concepts and nine vector screen mockups, grouped by existing product surface. They extend the NH slices rather than creating a parallel backlog.
 
+See also [The Discovery Lab: Personal Travel Intelligence](NEXT_HORIZON_DISCOVERY_LAB.md) for ten proposed differentiators, with read-only counterfactuals, coincidence rules, a personal quiz, historical annotations, explainable receipts, greedy trip coverage and retrospective recall. These proposals reuse the existing NH/LW integration points and do not change the active backlog.
+
 ## Creative direction: a museum of your own adventures
 
 Tripventory should feel like a personal atlas, a cabinet of curiosities and a collection of extraordinary stamps, not a spreadsheet wearing a map costume. The product's signature interaction is finding something remarkable inside history already entered. Make every confirmed fact travel through several existing lenses without asking the user to enter it twice.
