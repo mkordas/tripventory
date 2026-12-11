@@ -82,6 +82,8 @@ Start with two or three cheap, deterministic rules; each produces a template key
 
 ## PI-04. The Almost World — encountered, not collected
 
+[Expanded specification](NEXT_HORIZON_ALMOST_WORLD.md): twelve implementation ideas, six static UI concepts, canonical airport-only projection, optional map layer, collection intersections, existing GPX/Discovery Inbox proximity and actual reveal transition. Flight-track geography is a separate deferred experiment.
+
 **Promise:** make airport-only contact and unresolved travel geography visible without inflating the visited-country count.
 
 ```text
