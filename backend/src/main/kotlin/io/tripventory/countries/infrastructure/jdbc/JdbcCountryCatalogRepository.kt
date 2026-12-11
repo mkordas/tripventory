@@ -129,6 +129,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                        SELECT stop.city_geo_entity_id AS geo_entity_id,
                               'CITY'::varchar AS origin_entity_type
                          FROM road_trip_city_stop stop
+                         JOIN geo_entity city ON city.id = stop.city_geo_entity_id AND city.entity_type = 'CITY'
                          JOIN road_trip_entry trip
                            ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
                          JOIN activity trip_activity
@@ -251,6 +252,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                               COALESCE(stop.departure_on, stop.arrival_on, trip.ends_on, trip.starts_on) AS visited_on,
                               'CITY'::varchar AS origin_entity_type
                          FROM road_trip_city_stop stop
+                         JOIN geo_entity city ON city.id = stop.city_geo_entity_id AND city.entity_type = 'CITY'
                          JOIN road_trip_entry trip
                            ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
                          JOIN activity trip_activity
@@ -363,6 +365,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                               'CITY'::varchar AS origin_entity_type,
                               2 AS source_rank, trip.id AS source_id, trip.created_at AS source_created_at
                          FROM road_trip_city_stop stop
+                         JOIN geo_entity city ON city.id = stop.city_geo_entity_id AND city.entity_type = 'CITY'
                          JOIN road_trip_entry trip
                            ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
                          JOIN activity trip_activity

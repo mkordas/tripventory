@@ -105,6 +105,9 @@ internal fun flagToken(code: String?): String? = flagEmoji(code) ?: code?.trim()
 
 data class TrackAppendResult(val accepted: Int, val alreadyStored: Int, val lastSequenceNo: Long?)
 
+/** Entity types a road trip stop may reference: cities, and airports for a trip between airports (TV-289). */
+private val ROAD_TRIP_STOP_TYPES = setOf("CITY", "AIRPORT")
+
 @Service
 class RoadTripService(
     private val repository: RoadTripRepository,
@@ -209,7 +212,8 @@ class RoadTripService(
 
     private fun loadAndRequireCities(cityStops: List<HistoricalCityStopInput>): Map<UUID, String> {
         val rows = repository.findEntityTypesAndNames(cityStops.map { it.geoEntityId })
-        require(cityStops.all { rows[it.geoEntityId]?.first == "CITY" }) { "Every road trip stop must reference a canonical city" }
+        // Airports are allowed as stops (TV-289, a trip between airports starts or ends there); they never count as a city (see the derivation queries).
+        require(cityStops.all { rows[it.geoEntityId]?.first in ROAD_TRIP_STOP_TYPES }) { "Every road trip stop must reference a canonical city or airport" }
         return rows.mapValues { it.value.second }
     }
 

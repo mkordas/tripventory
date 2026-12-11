@@ -78,6 +78,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     private fun stops(userId: UUID): List<TripStopFact> = jdbc.query(
         """SELECT s.id, s.city_geo_entity_id, COALESCE(s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS on_date
              FROM road_trip_city_stop s
+             JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type = 'CITY'
              JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
              JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
             WHERE s.user_id = ? AND NOT s.is_transit AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
@@ -115,6 +116,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         val ids = factIds.map(UUID::fromString).toTypedArray()
         jdbc.query(
             """SELECT s.id, t.id AS trip_id, t.title FROM road_trip_city_stop s
+                 JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type = 'CITY'
                  JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
                 WHERE s.user_id = ? AND s.id = ANY(?)""".trimIndent(),
             { rs, _ -> labels[rs.getString("id")] = SourceLabel(rs.getString("trip_id"), rs.getString("title"), isTrip = true) },

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblems
+import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.domain.RarityTier
@@ -54,7 +55,9 @@ import io.tripventory.shared.offline.airports.displayRarity
 class DiscoveryNavigation(
     val addFlight: () -> Unit,
     val addPastTrip: () -> Unit,
-    val openEntity: (String) -> Unit
+    val openEntity: (String) -> Unit,
+    /** Opens the road trips screen with the airports of the trip between them as its first stops (TV-289). */
+    val addAirportTrip: (List<PlaceDto>) -> Unit = {}
 )
 
 /**

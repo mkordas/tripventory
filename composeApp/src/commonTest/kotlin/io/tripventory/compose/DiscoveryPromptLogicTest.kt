@@ -103,6 +103,21 @@ class DiscoveryPromptLogicTest {
     }
 
     @Test
+    fun `an open jaw gap hands its two airports over as airport trip stops`() {
+        val gap = DiscoveryPromptDto(
+            "OPEN_JAW_GAP|a|b", "OPEN_JAW_GAP", "a", "b", null, null, false, listOf("LIS", "OPO", "277"),
+            airportIds = listOf("lis-id", "opo-id")
+        )
+        assertTrue(DiscoveryPromptLogic.canAddAirportTrip(gap))
+        val stops = DiscoveryPromptLogic.airportTripStops(gap)
+        assertEquals(listOf("lis-id", "opo-id"), stops.map { it.geoEntityId })
+        assertEquals(listOf("LIS", "OPO"), stops.map { it.name })
+        assertEquals(listOf("AIRPORT", "AIRPORT"), stops.map { it.entityType })
+        assertFalse(DiscoveryPromptLogic.canAddAirportTrip(gap.copy(airportIds = emptyList())))
+        assertFalse(DiscoveryPromptLogic.canAddAirportTrip(prompt("BORDERLINE_LAYOVER", "WAW", "2")))
+    }
+
+    @Test
     fun `only open jaw prompts offer to fill the gap`() {
         assertTrue(DiscoveryPromptLogic.canFillGap(prompt("OPEN_JAW_GAP")))
         assertFalse(DiscoveryPromptLogic.canFillGap(prompt("BORDERLINE_LAYOVER")))

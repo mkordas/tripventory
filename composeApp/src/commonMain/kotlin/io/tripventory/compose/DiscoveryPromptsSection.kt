@@ -405,6 +405,12 @@ private fun PromptCard(
                                 CompactOutlinedButton(onClick = navigation.addPastTrip, modifier = Modifier.testTag("discovery-add-trip")) {
                                     Text(strings.text(UiTextDiscovery.ACTION_ADD_TRIP))
                                 }
+                                if (DiscoveryPromptLogic.canAddAirportTrip(prompt)) {
+                                    CompactOutlinedButton(
+                                        onClick = { navigation.addAirportTrip(DiscoveryPromptLogic.airportTripStops(prompt)) },
+                                        modifier = Modifier.testTag("discovery-add-airport-trip")
+                                    ) { Text(strings.text(UiTextDiscovery.ACTION_ADD_AIRPORT_TRIP)) }
+                                }
                             }
                             if (DiscoveryPromptLogic.canRegisterVisit(prompt)) {
                                 CompactButton(

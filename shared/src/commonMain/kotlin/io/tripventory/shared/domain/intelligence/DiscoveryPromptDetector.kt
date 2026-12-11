@@ -73,7 +73,9 @@ data class DiscoveryPrompt(
     val arrivalDate: String? = null,
     val arrivalTime: String? = null,
     /** Wonder prompts: one-way car minutes from the airport. */
-    val driveMinutes: Int? = null
+    val driveMinutes: Int? = null,
+    /** Open-jaw prompts: the geo entity ids of the arrival and the departure airport, used to prefill a trip between the airports (TV-289). */
+    val airportIds: List<String> = emptyList()
 )
 
 /**
@@ -204,7 +206,8 @@ object DiscoveryPromptDetector {
             kind = DiscoveryPromptKind.OPEN_JAW_GAP,
             flightId = arriving.flightId,
             nextFlightId = departing.flightId,
-            args = listOf(arrivalIata, departureIata, distanceKm.roundToInt().toString())
+            args = listOf(arrivalIata, departureIata, distanceKm.roundToInt().toString()),
+            airportIds = listOf(arriving.destination.id, departing.origin.id)
         )
     }
 

@@ -240,6 +240,7 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
                                          LIMIT 1
                                       ) country_label ON TRUE
                                      WHERE rel.child_geo_entity_id = e.id
+                                       AND e.entity_type = 'CITY'  -- airport stops carry no country (TV-289)
                                        AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
                                        AND country.entity_type = 'TERRITORIAL_UNIT'
                                        AND unit_detail.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
@@ -249,6 +250,7 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
                                   JOIN geo_entity country ON country.id = rel.parent_geo_entity_id
                                   JOIN territorial_unit_detail unit_detail ON unit_detail.geo_entity_id = country.id
                                  WHERE rel.child_geo_entity_id = e.id
+                                   AND e.entity_type = 'CITY'  -- airport stops carry no country (TV-289)
                                    AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
                                    AND country.entity_type = 'TERRITORIAL_UNIT'
                                    AND unit_detail.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
