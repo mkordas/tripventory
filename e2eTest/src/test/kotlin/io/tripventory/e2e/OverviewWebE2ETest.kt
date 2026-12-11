@@ -203,7 +203,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Editing opens inline (a dialog broke Compose Web's focus restore after the reload) and saving leaves no page error.
         page.locator("[id^='entity-visit-edit-']").first().clickCompose()
         page.locator("#visit-edit-sheet").waitFor()
-        page.getByText("Loading visit…").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        // The visit and its countries load asynchronously; the pre-ticked country list means everything is ready to save.
+        page.getByText("Tick every country this visit counts for.").waitFor()
         page.locator("#visit-edit-save").clickCompose()
         page.getByText("Visit updated").waitFor()
     }

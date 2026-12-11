@@ -94,13 +94,13 @@ internal fun VisitEditSheet(
                 }
             }
             .onFailure { error = strings.text(UiTextVisitEdit.FAILED) }
-        // A border sight lists its country sides, with the ones this visit already counts for ticked (best effort: no list, no section).
+        // Saving is possible as soon as the visit is loaded; the country list below arrives on its own (best effort: no list, no section).
+        busy = false
         runCatching { api.entityDetail(entry.geoEntityId) }.getOrNull()?.let { detail ->
             sideRefs = detail.countrySides.takeIf { it.size > 1 }.orEmpty()
             initialSides = detail.visits.firstOrNull { it.id == episodeId }?.countrySideIds.orEmpty().toSet()
             sides = initialSides
         }
-        busy = false
     }
     LaunchedEffect(episodeId) { load() }
 
