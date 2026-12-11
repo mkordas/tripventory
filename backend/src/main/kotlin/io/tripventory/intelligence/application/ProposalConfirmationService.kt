@@ -25,7 +25,9 @@ data class ProposalEdit(
     val arrivalTime: String? = null,
     val flightNumber: String? = null,
     val year: Int? = null,
-    val date: LocalDate? = null
+    val date: LocalDate? = null,
+    /** Exact local arrival date of a flight the user picked from the schedule; wins over the clock heuristic. */
+    val arrivalDate: LocalDate? = null
 )
 
 /** Turns one staged proposal into a real activity, only on the user's explicit confirmation (TV-264). */
@@ -77,7 +79,11 @@ class ProposalConfirmationService(
             arrivalDate = date
         }
         // Times typed by the user replace any proposed ones; an arrival clock earlier than the departure clock means the next day.
-        if (departureTime != null && arrivalTime != null && arrivalDate == departureDate && arrivalTime < departureTime) arrivalDate = arrivalDate.plusDays(1)
+        val pickedArrival = edit?.arrivalDate
+        if (pickedArrival != null && departureTime != null && arrivalTime != null) {
+            require(!pickedArrival.isBefore(departureDate) && pickedArrival <= departureDate.plusDays(2)) { "The arrival date does not fit the departure date" }
+            arrivalDate = pickedArrival
+        } else if (departureTime != null && arrivalTime != null && arrivalDate == departureDate && arrivalTime < departureTime) arrivalDate = arrivalDate.plusDays(1)
         val today = LocalDate.ofInstant(clock.instant(), java.time.ZoneOffset.UTC)
         val proposedTimes = flight.departure != null && flight.arrival != null
         val timed = departureTime != null || proposedTimes

@@ -101,6 +101,7 @@ fun PasteTravelTextCard(
 ) {
     val scope = rememberCoroutineScope()
     var available by remember(api) { mutableStateOf(false) }
+    var lookupAvailable by remember(api) { mutableStateOf(false) }
     var text by remember(api) { mutableStateOf("") }
     var showInfo by remember(api) { mutableStateOf(false) }
     var busy by remember(api) { mutableStateOf(false) }
@@ -148,6 +149,7 @@ fun PasteTravelTextCard(
     fun submit() = parse(ParseTravelTextRequestDto(text, optedIn = true))
     LaunchedEffect(api) {
         available = runCatching { api.travelParserAvailable() }.getOrDefault(false)
+        lookupAvailable = available && runCatching { api.proposalFlightLookupAvailable() }.getOrDefault(false)
         if (available) proposals = runCatching { api.stagedProposals() }.getOrDefault(emptyList())
     }
     if (!available) return
@@ -252,6 +254,7 @@ fun PasteTravelTextCard(
                 ProposalReviewCard(
                     proposal = proposal,
                     strings = strings,
+                    flightLookup = if (lookupAvailable) { origin, destination, date, whole -> api.proposalFlights(proposal.id, origin, destination, date, whole) } else null,
                     onDismiss = {
                         scope.launch {
                             runCatching { api.dismissProposal(proposal.id) }
@@ -281,6 +284,7 @@ fun PasteTravelTextCard(
 private fun ProposalReviewCard(
     proposal: StagedProposalDto,
     strings: UiStrings,
+    flightLookup: (suspend (String?, String?, String?, Boolean) -> List<io.tripventory.shared.api.FlightCandidateDto>)?,
     onDismiss: () -> Unit,
     onConfirm: (ConfirmProposalRequestDto) -> Unit
 ) {
@@ -290,6 +294,8 @@ private fun ProposalReviewCard(
     var departureTime by remember(proposal.id) { mutableStateOf(proposal.departureClock.orEmpty()) }
     var arrivalTime by remember(proposal.id) { mutableStateOf(proposal.arrivalClock.orEmpty()) }
     var flightNumber by remember(proposal.id) { mutableStateOf(proposal.flightNumber.orEmpty()) }
+    // The exact arrival day of a flight picked from the schedule; cleared when the user edits the times.
+    var arrivalDate by remember(proposal.id) { mutableStateOf<String?>(null) }
     // The missing day, month or year is picked with the standard tap-only step picker (never typed).
     var picked by remember(proposal.id) { mutableStateOf("") }
     val needsDate = proposal.yearUnknown || proposal.dayUnknown || proposal.dateUnknown
@@ -345,12 +351,30 @@ private fun ProposalReviewCard(
                         }
                     }
                 }
+                if (flightLookup != null) {
+                    ProposalFlightPicker(
+                        proposalId = proposal.id,
+                        strings = strings,
+                        dateReady = !needsDate || (picked.isNotBlank() && dateOk),
+                        selectedNumber = flightNumber,
+                        queryKey = "$originId|$destinationId|${picked.takeIf { needsDate }}",
+                        lookup = { whole -> flightLookup(originId, destinationId, picked.takeIf { needsDate }, whole) },
+                        onPick = { flight ->
+                            flightNumber = flight.flightNumber
+                            departureTime = flight.departureClock()
+                            arrivalTime = flight.arrivalClock()
+                            arrivalDate = flight.scheduledArrival.localDateTime.take(10)
+                            proposal.originOptions.firstOrNull { it.code == flight.originIata }?.let { originId = it.id }
+                            proposal.destinationOptions.firstOrNull { it.code == flight.destinationIata }?.let { destinationId = it.id }
+                        }
+                    )
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME)) {
-                        CompactTimeField(departureTime, strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME), "travel-proposal-departure-time", false) { departureTime = it }
+                        CompactTimeField(departureTime, strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME), "travel-proposal-departure-time", false) { departureTime = it; arrivalDate = null }
                     }
                     LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_ARRIVAL_TIME)) {
-                        CompactTimeField(arrivalTime, strings.text(UiTextDiscovery.PROPOSAL_ARRIVAL_TIME), "travel-proposal-arrival-time", false) { arrivalTime = it }
+                        CompactTimeField(arrivalTime, strings.text(UiTextDiscovery.PROPOSAL_ARRIVAL_TIME), "travel-proposal-arrival-time", false) { arrivalTime = it; arrivalDate = null }
                     }
                     LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_FLIGHT_NUMBER)) {
                         CompactTextPill(flightNumber, { flightNumber = it.filter(Char::isLetterOrDigit).take(8).uppercase() }, "LO282", 96.dp, "travel-proposal-flight-number")
@@ -376,7 +400,8 @@ private fun ProposalReviewCard(
                                 arrivalTime = arrivalTime.takeIf { isFlight && it.isNotBlank() },
                                 flightNumber = flightNumber.takeIf { isFlight && it != proposal.flightNumber.orEmpty() },
                                 year = picked.take(4).toIntOrNull().takeIf { proposal.yearUnknown },
-                                date = picked.takeIf { proposal.dayUnknown || proposal.dateUnknown }
+                                date = picked.takeIf { proposal.dayUnknown || proposal.dateUnknown },
+                                arrivalDate = arrivalDate.takeIf { isFlight && arrivalTime.isNotBlank() }
                             )
                         )
                     }

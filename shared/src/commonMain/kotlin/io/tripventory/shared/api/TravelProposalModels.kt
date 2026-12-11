@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /** TV-264: whether the opt-in AI parser is configured on this server. */
 @Serializable
-data class TravelParserStatusDto(val available: Boolean)
+data class TravelParserStatusDto(val available: Boolean, val flightLookupAvailable: Boolean = false)
 
 /** [optedIn] must be true for every paste; the text is used once and never stored. */
 @Serializable
@@ -81,7 +81,9 @@ data class ConfirmProposalRequestDto(
     /** Required when the proposal has [StagedProposalDto.yearUnknown]. */
     val year: Int? = null,
     /** ISO date, required when the proposal has dayUnknown or dateUnknown. */
-    val date: String? = null
+    val date: String? = null,
+    /** ISO local arrival date of a flight picked from the schedule (TV-298); otherwise the arrival day is inferred from the clocks. */
+    val arrivalDate: String? = null
 )
 
 /** An airport the user can pick for one end of a proposed flight. */

@@ -1,10 +1,13 @@
 package io.tripventory.intelligence.api
 
+import io.tripventory.aviation.api.FlightCandidateResponse
+import io.tripventory.aviation.api.toResponse
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.intelligence.application.FlightProposal
 import io.tripventory.intelligence.application.PassengerNameConfirmation
 import io.tripventory.intelligence.application.ProposalConfirmationService
 import io.tripventory.intelligence.application.ProposalEdit
+import io.tripventory.intelligence.application.ProposalFlightLookupService
 import io.tripventory.intelligence.application.ProposalReview
 import io.tripventory.intelligence.application.ProposalSource
 import io.tripventory.intelligence.application.ProposalVerificationService
@@ -26,6 +29,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.time.LocalDate
@@ -38,11 +42,12 @@ class TravelProposalController(
     private val parsing: TravelTextParsingService,
     private val proposals: ProposalVerificationService,
     private val confirmation: ProposalConfirmationService,
+    private val flightLookup: ProposalFlightLookupService,
     private val catalogue: JdbcStagedProposalRepository,
     private val currentUser: CurrentUserProvider
 ) {
     @GetMapping("/travel-text/status")
-    fun status() = TravelParserStatusDto(parsing.isAvailable())
+    fun status() = TravelParserStatusDto(parsing.isAvailable(), flightLookup.isAvailable())
 
     @PostMapping("/travel-text")
     @ResponseStatus(HttpStatus.CREATED)
@@ -63,6 +68,20 @@ class TravelProposalController(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun dismiss(@PathVariable id: UUID) = proposals.dismiss(currentUser.requireUserId(), id)
 
+    /** Real flights for the proposal's route and day (TV-298), to pick one. Reads only; the proposal is not changed. */
+    @GetMapping("/{id}/flights")
+    fun flights(
+        @PathVariable id: UUID,
+        @RequestParam(required = false) originAirportId: String?,
+        @RequestParam(required = false) destinationAirportId: String?,
+        @RequestParam(required = false) date: String?,
+        @RequestParam(defaultValue = "false") wholeCity: Boolean
+    ): List<FlightCandidateResponse> {
+        val day = date?.let { try { LocalDate.parse(it) } catch (error: java.time.DateTimeException) { throw IllegalArgumentException("Use the date format YYYY-MM-DD") } }
+        return flightLookup.lookup(currentUser.requireUserId(), id, originAirportId?.let(::uuid), destinationAirportId?.let(::uuid), day, wholeCity)
+            .map { it.toResponse() }
+    }
+
     @PostMapping("/{id}/confirm")
     fun confirm(@PathVariable id: UUID, @Valid @RequestBody request: ConfirmProposalRequestDto): ProposalConfirmedDto {
         val passenger = when (request.passengerNameMatches) {
@@ -74,6 +93,7 @@ class TravelProposalController(
             originAirportId = request.originAirportId?.let(::uuid),
             destinationAirportId = request.destinationAirportId?.let(::uuid),
             departureTime = request.departureTime, arrivalTime = request.arrivalTime, flightNumber = request.flightNumber, year = request.year,
+            arrivalDate = request.arrivalDate?.let { try { LocalDate.parse(it) } catch (error: java.time.DateTimeException) { throw IllegalArgumentException("Use the date format YYYY-MM-DD") } },
             date = request.date?.let { try { LocalDate.parse(it) } catch (error: java.time.DateTimeException) { throw IllegalArgumentException("Use the date format YYYY-MM-DD") } }
         )
         return ProposalConfirmedDto(confirmation.confirm(currentUser.requireUserId(), id, passenger, edit).toString())
