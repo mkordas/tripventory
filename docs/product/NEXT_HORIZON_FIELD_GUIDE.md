@@ -1,16 +1,18 @@
 # The Collector's Field Guide
 
-**Companion to [The Next Horizon](NEXT_HORIZON.md).** Proposed UX concepts and implementation menu; not an approved change to canonical domain policy. All cards below use invented example histories, not actual user data or real visitor percentiles. All names are working English UI copy, to be localized; internal ticket names are not navigation labels.
+**Companion to [The Next Horizon](NEXT_HORIZON.md).** Proposed UX concepts and implementation menu; not an approved change to canonical domain policy. All cards below use invented example histories, not actual user data or real visitor percentiles. All names are working UI copy; the voice catalogue is the preferred label source, and earlier names are aliases. Internal ticket names are not navigation labels.
 
 See also [The Atlas of Little Wonders](NEXT_HORIZON_LITTLE_WONDERS.md): 36 additional low-complexity concepts and nine vector screen mockups, grouped by existing product surface. They extend the NH slices rather than creating a parallel backlog.
 
 See also [The Discovery Lab: Personal Travel Intelligence](NEXT_HORIZON_DISCOVERY_LAB.md) for ten proposed differentiators, with read-only counterfactuals, coincidence rules, a personal quiz, historical annotations, explainable receipts, greedy trip coverage and retrospective recall. These proposals reuse the existing NH/LW integration points and do not change the active backlog.
 
+**Naming and product review:** [The Tripventory voice](NEXT_HORIZON_VOICE.md) defines proposed seven-locale labels, English/Polish hooks and state vocabulary. [Product review and delivery gates](NEXT_HORIZON_REVIEW.md) consolidates overlapping concepts and resolves MVP, evidence, privacy and scope ambiguities. The canonical owner decision register takes precedence; stable proposal IDs are unchanged.
+
 ## Creative direction: a museum of your own adventures
 
 Tripventory should feel like a personal atlas, a cabinet of curiosities and a collection of extraordinary stamps, not a spreadsheet wearing a map costume. The product's signature interaction is finding something remarkable inside history already entered. Make every confirmed fact travel through several existing lenses without asking the user to enter it twice.
 
-**Design mantra: expensive-looking, inexpensive to build.** One projection, a handful of reusable components, many editorial stories. Default to existing database fields, set intersections, stable sorting, basic date grouping, vector shapes and localized templates. If a concept requires a new catalogue, a network service, an AI call or a schema change, it is not a quick win. Ship an honest smaller version first. Never infer a country, city, place, elevation, aircraft, or experience without the applicable confirmed evidence.
+**Design mantra: expensive-looking, inexpensive to build.** One projection, a handful of reusable components, many editorial stories. Default to existing database fields, set intersections, stable sorting, basic date grouping, vector shapes and localized templates. If a concept requires a new catalogue, a network service, an AI call or a schema change, it is not a quick win. Ship an honest smaller version first. Never infer a country, city, place, elevation, aircraft, or experience without the applicable confirmed evidence. OD-11 limits visible city progress; OD-12 PRIMARY pins and summit elevations are catalogue facts, not personal coordinates or elevations. OD-07 prohibits raw flight rows, exact timestamps, booking codes and GPS coordinates in public snapshots even if opted in.
 
 ### A coherent vocabulary
 
@@ -25,13 +27,13 @@ Tripventory should feel like a personal atlas, a cabinet of curiosities and a co
 | Hidden achievement | Secret Trophy | Hidden Chapter, Unexpected Discovery | mystery |
 | Manual place experience | Signature Experiences | Beyond the Visit, Deeper Discovery | precise |
 | Curated themed set | World Collection | Atlas Series, Themed Collection | editorial |
-| Retired historical experience | The Vault | Unrepeatable, Lost to Time | historical |
+| Retired historical experience | Lost to Time | Unrepeatable, Lost to Time | historical |
 | Geographic overview | My Atlas | My World, World Cabinet | ownership |
 | Uncollected eligible items | Unexplored World | Beyond Your Footprint | possibility |
 | Personal style | Travel DNA | Explorer Profile, Travel Signature | descriptive |
 | Personal record | Personal Best | Record Book, Atlas Record | personal |
 | History replay | Time Machine | Atlas Through Time, My Chapters | nostalgic |
-| Decorative personal graphic | Travel Fingerprint | Atlas Signature, Worldmark | expressive |
+| Decorative personal graphic | Worldmark | Atlas Signature, Worldmark | expressive |
 | Recap | Field Notes | The Monthly Edition, This Month in Travel | magazine |
 | Memory | On This Day | From the Archive, A Year Ago | warm |
 | Pending correction | Discovery Inbox | Missing Pieces, Unfinished History | truthful |
@@ -109,13 +111,13 @@ A reveal should explain the discovery after it is confirmed. Hidden trophies are
 
 | Proposed trophy | Evidence / simple rule | MVP complexity |
 |---|---|---|
-| First Stamp | first eligible place | XS |
+| First Stamp | first eligible place (onboarding stamp only; not a new TP award unless approved in the existing evaluator) | XS |
 | Airfield Archive | first qualifying historically retired airport | S, if availability manifest exists |
 | Airport Alphabet | distinct recorded airport-code initials cover all A–Z; catalogue/code validity must be checked, no expectation all letters are feasible | S, feasibility gate |
 | Three Different Worlds | confirmed qualified visits in three distinct canonical continents | XS |
-| The Four Corners | confirmed visit points cover four non-boundary lat/lon quadrants | S |
-| Longitude Collector | at least one confirmed visit in each of six fixed 60° longitude bands; no implied continuous path | S |
-| Across the Equator | confirmed visits north and south of equator | XS |
+| The Four Corners | confirmed physical presence evidence resolves four non-boundary lat/lon quadrants; no catalogue-pin inference | S |
+| Longitude Collector | at least one confirmed physical presence resolving each of six fixed 60° longitude bands; no implied continuous path | S |
+| Across the Equator | confirmed physical presence north and south of equator | XS |
 | The Return Chapter | two independently confirmed visits to the same eligible place in different known calendar years | S |
 | Century of Memories | 100 distinct confirmed collectible items within a named domain | XS |
 | Island Chapter | complete an approved island set | XS |
@@ -183,7 +185,7 @@ Make Explore feel curated, not generated. Reuse existing World Set infrastructur
 
 | Name | Theme | Candidate examples |
 |---|---|---|
-| Edges of Civilization | geographically separated remote settlements | Longyearbyen, Ushuaia, Hanga Roa; review definition |
+| Far Corners | geographically separated remote settlements | Longyearbyen, Ushuaia, Hanga Roa; review definition |
 | Cities at the Crossroads | cities shaped by continental/cultural crossroads | Istanbul, Tangier, Panama City |
 | Atlantic Outposts | selected Atlantic islands | Madeira, Azores, Cape Verde; exact entity lens reviewed |
 | The Great Straits | iconic strait viewpoints or existing canonical places | Gibraltar, Bosphorus; no implicit crossing |
@@ -194,7 +196,7 @@ Make Explore feel curated, not generated. Reuse existing World Set infrastructur
 | The Silk Road Chapter | curated heritage sites along historic routes | Samarkand, Bukhara; sourced membership |
 | The Aviation Icons | approved commercial aviation gateways | use existing airport rarity data |
 | The Lost Gateways | retired airports with valid historical rules | Kai Tak, Tempelhof |
-| The Seven Seas | curated existing eligible coastal places; editorial subset | no new ocean GeoEntity type |
+| Ocean Shores | curated existing eligible coastal places; editorial subset | no new ocean GeoEntity type |
 | The Great Rifts | curated existing Rift landscapes | source and canonical IDs required |
 | The Midnight Sun | selected places with documented seasonal phenomenon | not a claim user observed it |
 
@@ -227,7 +229,7 @@ Begin with descriptive, evidence-based archetypes, not invented scores. Choose a
 
 **MVP:** show up to three factual facets with counts, e.g. 8 island-set members, 14 heritage sites, 23 airports. Do not rank unlike units against each other. Only add primary archetype after a reviewed normalized rubric and adequate sample; allow “Your DNA is still taking shape.” No population percentile, personality judgment, self-esteem ranking or implicit claim about motivations. Hide if user prefers. A later radar chart uses versioned rubric scores, not raw counts pretending comparable.
 
-### 3.2 The Vault / Lost to Time
+### 3.2 Lost to Time
 
 A historical shelf with availability seals: collected, not collected, date needs review, historical status unknown. Start with existing VAULTED airports if supported, then extend only after source curation and owner approval.
 
@@ -252,7 +254,7 @@ Use existing timeline and known dates. Start with a static year list, then a lig
 
 **MVP:** year list and previous/next buttons with existing map view optionally filtered by year. No video, encoding, full globe, animation engine or reconstructing nonexistent historical routes. Later portrait slideshow export can reuse still cards; video remains a feasibility spike.
 
-### 3.4 Travel Fingerprint / Worldmark
+### 3.4 Worldmark / Worldmark
 
 A deterministic decorative graphic from a privacy-safe aggregate vector, not a unique identifier or biometric. Four simple variants, choose one shipped first:
 
@@ -273,7 +275,7 @@ Each personal record is an evidence-backed title, value, unit, date precision an
 | Longest Flight | estimated great-circle segment length, not measured route |
 | Most Active Year | known-year confirmed activity count, named metric |
 | First Recorded Country | ordered known dates; ambiguity/ties shown |
-| Most Collected Domain | only comparable counts within named domain, no cross-domain score |
+| Largest Collection (within a domain) | comparable eligible set counts within a named domain; no cross-domain rank |
 | Most Revisited Place | supported confirmed distinct visit records, no duplicate imports |
 | Rarest Find | approved rarity, ties disclosed |
 | Biggest Collection Chapter | eligible set progress in a known time bucket, if historical state derivable |
@@ -323,7 +325,7 @@ A reusable vector card family, not a social network. User chooses a card, sees r
 | Rare Find | Mythic | item name, approved tier | faceted seal |
 | Secret Trophy | Four Corners | exact rule summary | compass |
 | Final Piece | 6 / 7 | one missing | segmented strip |
-| Vault | Collected before closure | historical status | archive ticket |
+| Lost to Time | Collected before closure | historical status | archive ticket |
 | DNA | Island Hunter | evidence facets | stacked bars |
 | Worldmark | personal ring | legend | vector rings |
 | Record Book | longest recorded flight | estimated distance | arc |
