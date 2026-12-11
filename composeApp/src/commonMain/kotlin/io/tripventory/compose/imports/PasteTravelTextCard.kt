@@ -34,6 +34,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -100,9 +101,11 @@ fun PasteTravelTextCard(
     val voiceSupported = remember { platformVoiceInputSupported() }
 
     /** Sends the text, or the spoken clip, to the parser. The text stays in the box so it can be corrected and re-run. */
+    var job by remember(api) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
     fun parse(request: ParseTravelTextRequestDto) {
         busy = true
-        scope.launch {
+        job = scope.launch {
             runCatching { api.parseTravelText(request) }
                 .onSuccess { result ->
                     result.transcript?.takeIf { it.isNotBlank() }?.let { heard -> text = if (text.isBlank()) heard else text.trimEnd() + "\n" + heard }
@@ -118,7 +121,13 @@ fun PasteTravelTextCard(
                         if (result.skipped > 0) append(' ').append(strings.text(UiTextDiscovery.PASTE_SKIPPED, result.skipped))
                     }
                 }
-                .onFailure { onError(userFacingError(it, strings.text(UiTextDiscovery.PASTE_FAILED)).message) }
+                .onFailure {
+                    // Stopping the wait is not an error; anything the server already staged is still listed.
+                    if (it is kotlinx.coroutines.CancellationException) {
+                        proposals = runCatching { api.stagedProposals() }.getOrDefault(proposals)
+                        info = strings.text(UiTextDiscovery.PASTE_STOPPED)
+                    } else onError(userFacingError(it, strings.text(UiTextDiscovery.PASTE_FAILED)).message)
+                }
             busy = false
         }
     }
@@ -189,6 +198,14 @@ fun PasteTravelTextCard(
             }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (busy) {
+                    OutlinedButton(
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                        modifier = Modifier.height(40.dp).testTag("paste-travel-text-stop"),
+                        onClick = { job?.cancel() }
+                    ) { Text(strings.text(UiTextDiscovery.PASTE_STOP), style = MaterialTheme.typography.labelLarge) }
+                }
                 FilledTonalButton(
                     enabled = !busy && !recording && text.isNotBlank() && text.length <= MAX_TEXT,
                     shape = RoundedCornerShape(50),
@@ -268,11 +285,14 @@ private fun ProposalReviewCard(
     val destinationCode = proposal.destinationOptions.firstOrNull { it.id == destinationId }?.code ?: proposal.placeLabels.getOrElse(1) { "" }
     val title = if (isFlight) strings.text(UiTextDiscovery.PROPOSAL_FLIGHT, originCode, destinationCode)
     else strings.text(UiTextDiscovery.PROPOSAL_VISIT, proposal.placeLabels.getOrElse(0) { "" })
+    val months = strings.text(UiTextDiscovery.PROPOSAL_MONTHS).split(',')
+    fun monthName(month: String) = months.getOrNull((month.toIntOrNull() ?: 0) - 1)?.trim().orEmpty()
     val dates = when {
-        proposal.dateUnknown || (!isFlight && proposal.startsOn == null) -> strings.text(UiTextDiscovery.PROPOSAL_DATE_UNKNOWN)
-        // Placeholders are not facts: show only what the text actually stated.
-        proposal.yearUnknown -> proposal.startsOn?.drop(5).orEmpty()
-        proposal.dayUnknown -> monthPrefix
+        proposal.dateUnknown || proposal.datePrecision == "UNKNOWN" || (!isFlight && proposal.startsOn == null) -> strings.text(UiTextDiscovery.PROPOSAL_DATE_UNKNOWN)
+        // Placeholders are not facts: show only what the text actually stated, with the month spelled out.
+        proposal.yearUnknown -> proposal.startsOn?.let { "${it.substring(8, 10).trimStart('0')} ${monthName(it.substring(5, 7))}" }.orEmpty()
+        proposal.dayUnknown || proposal.datePrecision == "MONTH" -> "${monthName(monthPrefix.drop(5))} ${monthPrefix.take(4)}"
+        proposal.datePrecision == "YEAR" -> proposal.startsOn?.take(4).orEmpty()
         else -> listOfNotNull(proposal.startsOn, proposal.endsOn?.takeIf { it != proposal.startsOn }).joinToString(" – ")
     }
     Surface(

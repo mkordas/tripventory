@@ -41,6 +41,8 @@ data class StagedProposalDto(
     val yearUnknown: Boolean = false,
     /** Only the month was stated: [ConfirmProposalRequestDto.date] must give the day. */
     val dayUnknown: Boolean = false,
+    /** For visits: EXACT_DAY, DATE_RANGE, MONTH, YEAR or UNKNOWN, so the screen shows only what the text stated. */
+    val datePrecision: String? = null,
     /** No date was stated: [ConfirmProposalRequestDto.date] must give it. */
     val dateUnknown: Boolean = false,
     /** A flight still ahead needs local times before it can be planned. */

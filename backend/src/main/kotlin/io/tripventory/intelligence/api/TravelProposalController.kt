@@ -118,6 +118,7 @@ class TravelProposalController(
             destinationOptions = (details as? FlightProposal)?.let { options(it.destinationAirportId) }.orEmpty(),
             hasClockTimes = (details as? FlightProposal)?.departure != null,
             yearUnknown = (details as? FlightProposal)?.yearUnknown == true,
+            datePrecision = (details as? VisitProposal)?.precision?.name,
             dayUnknown = (details as? FlightProposal)?.dayUnknown == true,
             dateUnknown = (details as? FlightProposal)?.dateUnknown == true,
             needsTimes = (details as? FlightProposal)?.let {

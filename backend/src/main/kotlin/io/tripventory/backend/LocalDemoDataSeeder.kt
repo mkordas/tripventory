@@ -121,15 +121,14 @@ class LocalDemoDataSeeder(
     private fun seedExtraAirports() {
         LocalDemoData.extraAirports().forEach { airport ->
             val country = countryId(airport.iso2) ?: return@forEach
+            val place = DemoPlace(airport.city, airport.iso2, airport.latitude, airport.longitude, airport.iata, airport.icao, airport.name, airport.timeZone, airport.annualPassengers, airport.passengersYear)
             val cityId = jdbc.query(
                 """SELECT e.id FROM geo_entity e JOIN geo_entity_relationship r ON r.child_geo_entity_id = e.id AND r.parent_geo_entity_id = ?
                     WHERE e.entity_type = 'CITY' AND e.canonical_name = ? LIMIT 1""",
                 { rs, _ -> rs.getObject(1, UUID::class.java) }, country, airport.city
-            ).firstOrNull() ?: run { log.warn("Demo airport {} skipped: unknown city {}", airport.iata, airport.city); return@forEach }
-            seedAirport(
-                DemoPlace(airport.city, airport.iso2, airport.latitude, airport.longitude, airport.iata, airport.icao, airport.name, airport.timeZone, airport.annualPassengers, airport.passengersYear),
-                cityId, country
-            )
+            ).firstOrNull()
+            // A city the demo does not have yet (Bydgoszcz) is created together with its airport.
+            if (cityId == null) seedPlaces(listOf(place)) else seedAirport(place, cityId, country)
             if (!airport.scheduledService) jdbc.update("UPDATE airport_detail SET scheduled_service = FALSE WHERE current_iata_code = ?", airport.iata)
         }
     }

@@ -7,3 +7,6 @@ London	GB	LCY	EGLC	London City Airport	51.5053	0.0553	Europe/London	3000000	2022
 London	GB	SEN	EGMC	London Southend Airport	51.5714	0.6956	Europe/London	700000	2025	true
 London	GB	BQH	EGKB	London Biggin Hill Airport	51.3308	0.0325	Europe/London	4000	2022	false
 Warsaw	PL	WMI	EPMO	Warsaw Modlin Airport	52.4511	20.6518	Europe/Warsaw	2700000	2023	true
+Paris	FR	CDG	LFPG	Paris Charles de Gaulle Airport	49.0097	2.5479	Europe/Paris	57500000	2023	true
+Paris	FR	ORY	LFPO	Paris Orly Airport	48.7233	2.3794	Europe/Paris	31900000	2023	true
+Bydgoszcz	PL	BZG	EPBY	Bydgoszcz Ignacy Jan Paderewski Airport	53.0968	17.9777	Europe/Warsaw	400000	2023	true
