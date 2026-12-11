@@ -60,6 +60,8 @@ data class StagedProposalDto(
 data class ParseTravelTextResponseDto(
     val proposals: List<StagedProposalDto> = emptyList(),
     val skipped: Int = 0,
+    /** What could not be matched (places or routes as the text named them), so the user knows what to add by hand. */
+    val skippedItems: List<String> = emptyList(),
     /** What the parser heard, for spoken input, so the user can read and correct it. */
     val transcript: String? = null
 )

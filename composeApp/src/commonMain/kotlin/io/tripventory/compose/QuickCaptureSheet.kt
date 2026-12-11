@@ -9,6 +9,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,7 +51,7 @@ internal fun QuickCaptureSheet(
     LaunchedEffect(api) { pasteAvailable = api != null && runCatching { api.travelParserAvailable() }.getOrDefault(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("quick-capture-sheet")) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(strings.text(UiTextQuickCapture.TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)

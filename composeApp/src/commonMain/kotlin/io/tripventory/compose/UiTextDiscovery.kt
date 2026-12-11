@@ -45,6 +45,7 @@ object UiTextDiscovery {
     const val PASTE_FOUND = "discovery.paste_found"
     const val PASTE_NONE = "discovery.paste_none"
     const val PASTE_SKIPPED = "discovery.paste_skipped"
+    const val PASTE_SKIPPED_LIST = "discovery.paste_skipped_list"
     const val PASTE_FAILED = "discovery.paste_failed"
     const val PASTE_VOICE = "discovery.paste_voice"
     const val PASTE_VOICE_STOP = "discovery.paste_voice_stop"

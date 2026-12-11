@@ -14,7 +14,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.util.UUID
 
-data class TravelTextOutcome(val proposals: List<ProposalReview>, val skipped: Int, val transcript: String? = null)
+data class TravelTextOutcome(val proposals: List<ProposalReview>, val skipped: Int, val skippedItems: List<String> = emptyList(), val transcript: String? = null)
 
 /**
  * Opt-in, stateless travel-text parsing (TV-264). The pasted text lives only in this call: it is handed to the extractor,
@@ -43,11 +43,14 @@ class TravelTextParsingService(
             throw ServiceUnavailableException(error.message ?: "The travel text parser is unavailable")
         }
         var skipped = 0
+        val skippedLabels = mutableListOf<String>()
         val staged = mutableListOf<ProposalReview>()
         // The pasted text stays in the form, so pressing the button again must not stage the same suggestion twice.
         val alreadyStaged = staging.listForReview(userId).map { it.proposal.details }.toMutableList()
-        fun stage(details: ProposalDetails?, confidence: Double?) {
-            if (details == null) { log.debug("Proposal skipped: its place or date could not be verified"); skipped++; return }
+        fun stage(details: ProposalDetails?, confidence: Double?, label: String) {
+            if (details == null) {
+                skippedLabels += label
+                log.debug("Proposal skipped: its place or date could not be verified"); skipped++; return }
             if (details in alreadyStaged) return
             try {
                 staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 })
@@ -55,19 +58,20 @@ class TravelTextParsingService(
             } catch (error: IllegalArgumentException) {
                 // Only the verifier's reason is logged, never the pasted text.
                 log.debug("Proposal skipped: {}", error.message)
+                skippedLabels += label
                 skipped++
             }
         }
         val flights = extracted.flights.map { it to flightDetails(it) }
-        flights.forEach { (flight, details) -> stage(details, flight.confidence) }
+        flights.forEach { (flight, details) -> stage(details, flight.confidence, routeLabel(flight)) }
         // A flight's own origin and destination cities are not separate visits, whatever the model lists.
         val flightAirports = flights.mapNotNull { it.second }.flatMap { listOf(it.originAirportId, it.destinationAirportId) }
         val flightCities = (flightAirports.mapNotNull(catalogue::cityOfAirport) + flightAirports.mapNotNull(catalogue::countryOfAirport)).toSet()
         extracted.visits.forEach { visit ->
             val details = visitDetails(visit)
-            if (details == null || details.geoEntityId !in flightCities) stage(details, visit.confidence)
+            if (details == null || details.geoEntityId !in flightCities) stage(details, visit.confidence, visit.placeName.orEmpty().take(60))
         }
-        return TravelTextOutcome(staged, skipped, extracted.transcript)
+        return TravelTextOutcome(staged, skipped, skippedLabels.distinct().take(10), extracted.transcript)
     }
 
     private fun flightDetails(flight: ExtractedFlight): FlightProposal? = try {
@@ -111,6 +115,11 @@ class TravelTextParsingService(
         null
     } catch (error: io.tripventory.common.NotFoundException) {
         null
+    }
+
+    private fun routeLabel(flight: ExtractedFlight): String {
+        fun end(code: String?, place: String?) = (place ?: code).orEmpty().take(40).ifBlank { "?" }
+        return end(flight.originIata, flight.originPlace) + " → " + end(flight.destinationIata, flight.destinationPlace)
     }
 
     private fun nextOccurrence(monthDay: String): LocalDate {

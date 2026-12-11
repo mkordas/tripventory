@@ -53,7 +53,7 @@ class TravelProposalController(
             io.tripventory.intelligence.application.AudioClip(request.audioMimeType.orEmpty().substringBefore(';').trim().lowercase(), it)
         }
         val outcome = parsing.parse(currentUser.requireUserId(), request.text, source, audio)
-        return ParseTravelTextResponseDto(toDtos(outcome.proposals), outcome.skipped, outcome.transcript)
+        return ParseTravelTextResponseDto(toDtos(outcome.proposals), outcome.skipped, outcome.skippedItems, outcome.transcript)
     }
 
     @GetMapping

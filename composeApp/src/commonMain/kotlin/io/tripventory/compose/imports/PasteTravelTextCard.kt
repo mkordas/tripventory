@@ -7,6 +7,13 @@ import androidx.compose.foundation.layout.Arrangement
 import io.tripventory.compose.CompactTimeField
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Box
@@ -119,6 +126,7 @@ fun PasteTravelTextCard(
                             }
                         )
                         if (result.skipped > 0) append(' ').append(strings.text(UiTextDiscovery.PASTE_SKIPPED, result.skipped))
+                        if (result.skippedItems.isNotEmpty()) append(' ').append(strings.text(UiTextDiscovery.PASTE_SKIPPED_LIST, result.skippedItems.joinToString(", ")))
                     }
                 }
                 .onFailure {
@@ -132,6 +140,8 @@ fun PasteTravelTextCard(
         }
     }
 
+    val canSubmit = !busy && !recording && text.isNotBlank() && text.length <= MAX_TEXT
+    fun submit() = parse(ParseTravelTextRequestDto(text, optedIn = true))
     LaunchedEffect(api) {
         available = runCatching { api.travelParserAvailable() }.getOrDefault(false)
         if (available) proposals = runCatching { api.stagedProposals() }.getOrDefault(emptyList())
@@ -163,7 +173,15 @@ fun PasteTravelTextCard(
                     supportingText = { Text("${text.length} / $MAX_TEXT") },
                     label = { Text(strings.text(UiTextDiscovery.PASTE_TEXT_LABEL)) },
                     minLines = 4,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp).testTag("paste-travel-text-input")
+                    // A long text scrolls inside the box instead of growing past the sheet and hiding the buttons.
+                    maxLines = 8,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp)
+                        .onPreviewKeyEvent { event ->
+                            // Ctrl+Enter (Cmd+Enter on Mac) sends the text, like the button.
+                            val send = event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)
+                            if (send && canSubmit) { submit(); true } else send
+                        }
+                        .testTag("paste-travel-text-input")
                 )
             if (voiceSupported) {
                 OutlinedIconButton(
@@ -207,12 +225,12 @@ fun PasteTravelTextCard(
                     ) { Text(strings.text(UiTextDiscovery.PASTE_STOP), style = MaterialTheme.typography.labelLarge) }
                 }
                 FilledTonalButton(
-                    enabled = !busy && !recording && text.isNotBlank() && text.length <= MAX_TEXT,
+                    enabled = canSubmit,
                     shape = RoundedCornerShape(50),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
                     modifier = Modifier.height(40.dp).testTag("paste-travel-text-submit"),
                     // Pressing the button is the opt-in; the (i) note explains what happens to the text.
-                    onClick = { parse(ParseTravelTextRequestDto(text, optedIn = true)) }
+                    onClick = { submit() }
                 ) {
                     if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     else Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))

@@ -26,3 +26,5 @@ Porto	PT	OPO	LPPR	Porto Airport	41.2481	-8.6814	Europe/Lisbon	15300000	2023	true
 Eindhoven	NL	EIN	EHEH	Eindhoven Airport	51.4501	5.3745	Europe/Amsterdam	6700000	2023	true
 Hanoi	VN	HAN	VVNB	Noi Bai International Airport	21.2212	105.8072	Asia/Ho_Chi_Minh	17000000	2023	true
 Marrakesh	MA	RAK	GMMX	Marrakesh Menara Airport	31.6069	-8.0363	Africa/Casablanca	6000000	2023	true
+Saint Peter Port	GG	GCI	EGJB	Guernsey Airport	49.4349	-2.6019	Europe/Guernsey	900000	2023	true
+Saint Helier	JE	JER	EGJJ	Jersey Airport	49.2079	-2.1955	Europe/Jersey	1700000	2023	true
