@@ -17,6 +17,13 @@ data class DemoPlace(
     val annualPassengers: Long?, val passengersYear: Int?
 )
 
+/** One more airport serving an existing demo city. */
+data class DemoAirport(
+    val city: String, val iso2: String, val iata: String, val icao: String, val name: String,
+    val latitude: Double, val longitude: Double, val timeZone: String,
+    val annualPassengers: Long?, val passengersYear: Int?, val scheduledService: Boolean
+)
+
 data class DemoFlight(val date: String, val time: LocalTime, val origin: String, val destination: String, val flightNumber: String) {
     /** `+Nd` means N days after [today]; otherwise an ISO date. */
     fun departureDate(today: LocalDate): LocalDate =
@@ -45,6 +52,11 @@ object LocalDemoData {
             c[0], c[1], c[2].toDouble(), c[3].toDouble(), c[4].ifBlank { null }, c[5].ifBlank { null },
             c[6].ifBlank { null }, c[7].ifBlank { null }, c[8].toLongOrNull(), c[9].toIntOrNull()
         )
+    }
+
+    /** Extra airports of cities that already exist in [places]; `scheduledService=false` marks airports without airline service. */
+    fun extraAirports(text: String = resource("demo-extra-airports.tsv")): List<DemoAirport> = rows(text, 10).map { c ->
+        DemoAirport(c[0], c[1], c[2], c[3], c[4], c[5].toDouble(), c[6].toDouble(), c[7], c[8].toLongOrNull(), c[9].toIntOrNull(), c[10] != "false")
     }
 
     fun flights(text: String = resource("demo-flights.tsv")): List<DemoFlight> = rows(text, 5).map { c ->

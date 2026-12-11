@@ -1,6 +1,6 @@
 # Tripventory Motion Studio — product specification
 
-Status: proposed roadmap (TV-299); no new runtime functionality is shipped by this document. See [architecture](../architecture/MOTION_ENGINE.md) and [execution backlog E8](../implementation/NEXT_BACKLOG.md#e8---motion-engine-video-wrapped-and-ai-directed-editorial-stories).
+Status: proposed roadmap (TV-500); no new runtime functionality is shipped by this document. See [architecture](../architecture/MOTION_ENGINE.md) and [execution backlog E8](../implementation/NEXT_BACKLOG.md#e8---motion-engine-video-wrapped-and-ai-directed-editorial-stories).
 
 ## Product promise
 
@@ -22,7 +22,7 @@ Contextual entry points after export is stable: collection completion, entity ca
 
 ### Native entry points and story presets
 
-All entry points open the same Wrapped/Collector Studio in context with a typed preset and the existing back navigation. Do not scatter export buttons across every tile; add a secondary Share/Create video action only on useful, populated surfaces, never on a planned/unconfirmed result. Preserve origin selection, scroll and filters when returning. Core MVP uses the first row; TV-313 adds only the supported contextual rows with canonical read adapters. Future NH proposals are adapters, not dependencies or implied shipped features.
+All entry points open the same Wrapped/Collector Studio in context with a typed preset and the existing back navigation. Do not scatter export buttons across every tile; add a secondary Share/Create video action only on useful, populated surfaces, never on a planned/unconfirmed result. Preserve origin selection, scroll and filters when returning. Core MVP uses the first row; TV-519 adds only the supported contextual rows with canonical read adapters. Future NH proposals are adapters, not dependencies or implied shipped features.
 
 | Current surface / existing source | Natural story | Behaviour |
 | --- | --- | --- |
@@ -86,11 +86,11 @@ Editorial workflow: choose public topic → fetch source-backed facts → choose
 
 ## Acceptance and success measures
 
-Release A (TV-301–306, TV-312, TV-321–323; TV-300 feasibility independent): within existing Studio, 15/30s preview from actual local/demo Wrapped; scrub to any frame; same redaction and stable visible stats; empty/small/large histories, dateline/islands, seven locales; original cards unchanged.
-Release B (TV-300 approval, TV-320, TV-307–311, TV-318 core gate): owner-scoped MP4 end-to-end from Studio, poster/download/share, reliable cancellation and erasure; editorial Benelux and airport comparison reels with source/credit proof, no private inputs.
-Release C (TV-313–317, TV-319 advanced gate): contextual highlights, optional AI drafts/revisions, caption/audio options, tool adapter and production hardening. Do not gate deterministic Wrapped on external AI or editorial access.
+Release A (TV-502–511; TV-501 feasibility independent): within existing Studio, 15/30s preview from actual local/demo Wrapped; scrub to any frame; same redaction and stable visible stats; empty/small/large histories, dateline/islands, seven locales; original cards unchanged.
+Release B (TV-501 approval, TV-512–518): owner-scoped MP4 end-to-end from Studio, poster/download/share, reliable cancellation and erasure; editorial Benelux and airport comparison reels with source/credit proof, no private inputs.
+Release C (TV-519–524): contextual highlights, optional AI drafts/revisions, caption/audio options, tool adapter and production hardening. Do not gate deterministic Wrapped on external AI or editorial access.
 
-Measure preview latency in local benchmark/usability tests, server render success/cancel/failure, queue/encode latency and resource cost through existing backend-only PII-free Micrometer metrics (OP-02). No client analytics, share tracking, repeat-user tracking, telemetry SDK or user/destination labels without a separate owner decision. No logging raw prompts, routes, precise dates, GPS or film contents. Set launch targets using TV-300 measurements; see architecture for provisional budgets. User satisfaction matters more than number of animations. Never claim growth, virality or render performance until measured.
+Measure preview latency in local benchmark/usability tests, server render success/cancel/failure, queue/encode latency and resource cost through existing backend-only PII-free Micrometer metrics (OP-02). No client analytics, share tracking, repeat-user tracking, telemetry SDK or user/destination labels without a separate owner decision. No logging raw prompts, routes, precise dates, GPS or film contents. Set launch targets using TV-501 measurements; see architecture for provisional budgets. User satisfaction matters more than number of animations. Never claim growth, virality or render performance until measured.
 
 ## Non-goals / owner decisions required
 

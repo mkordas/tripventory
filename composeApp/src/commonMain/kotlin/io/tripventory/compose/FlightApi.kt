@@ -95,6 +95,14 @@ interface FlightApi {
     /** TV-256: derived Tier C Discovery Inbox prompts; a pure read. */
     suspend fun discoveryPrompts(radiusKm: Int = 100): DiscoveryPromptsResponseDto = DiscoveryPromptsResponseDto(radiusKm = radiusKm)
     suspend fun dismissDiscoveryPrompt(key: String) {}
+    /** TV-264: opt-in AI travel-text parser; proposals stay Tier C until confirmed. */
+    suspend fun travelParserAvailable(): Boolean = false
+    suspend fun parseTravelText(request: io.tripventory.shared.api.ParseTravelTextRequestDto): io.tripventory.shared.api.ParseTravelTextResponseDto =
+        throw UnsupportedOperationException("Travel text parsing is not supported by this FlightApi")
+    suspend fun stagedProposals(): List<io.tripventory.shared.api.StagedProposalDto> = emptyList()
+    suspend fun dismissProposal(id: String) {}
+    suspend fun confirmProposal(id: String, request: io.tripventory.shared.api.ConfirmProposalRequestDto): io.tripventory.shared.api.ProposalConfirmedDto =
+        throw UnsupportedOperationException("Proposals are not supported by this FlightApi")
     /** TV-256: registers a visit from a Discovery prompt (`POST /api/v1/visits`, user-initiated). */
     suspend fun registerDiscoveryVisit(request: io.tripventory.shared.api.CreateVisitRequestDto) {
         throw UnsupportedOperationException("Registering visits is not supported by this FlightApi")
@@ -321,6 +329,32 @@ class KtorFlightApi(
 
     override suspend fun discoveryPrompts(radiusKm: Int): DiscoveryPromptsResponseDto = call { token ->
         http.get("$baseUrl/api/v1/flights/discovery-prompts") { authed(token); parameter("radiusKm", radiusKm) }.body()
+    }
+
+    override suspend fun travelParserAvailable(): Boolean = call { token ->
+        http.get("$baseUrl/api/v1/proposals/travel-text/status") { authed(token) }
+            .body<io.tripventory.shared.api.TravelParserStatusDto>().available
+    }
+
+    override suspend fun parseTravelText(request: io.tripventory.shared.api.ParseTravelTextRequestDto) = call { token ->
+        http.post("$baseUrl/api/v1/proposals/travel-text") {
+            authed(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body<io.tripventory.shared.api.ParseTravelTextResponseDto>()
+    }
+
+    override suspend fun stagedProposals() = call { token ->
+        http.get("$baseUrl/api/v1/proposals") { authed(token) }.body<List<io.tripventory.shared.api.StagedProposalDto>>()
+    }
+
+    override suspend fun dismissProposal(id: String) = call { token ->
+        http.delete("$baseUrl/api/v1/proposals/$id") { authed(token) }
+        Unit
+    }
+
+    override suspend fun confirmProposal(id: String, request: io.tripventory.shared.api.ConfirmProposalRequestDto) = call { token ->
+        http.post("$baseUrl/api/v1/proposals/$id/confirm") {
+            authed(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body<io.tripventory.shared.api.ProposalConfirmedDto>()
     }
 
     override suspend fun dismissDiscoveryPrompt(key: String) = call { token ->
