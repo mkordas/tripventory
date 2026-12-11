@@ -37,6 +37,14 @@ data class StagedProposalDto(
     val originOptions: List<AirportOptionDto> = emptyList(),
     val destinationOptions: List<AirportOptionDto> = emptyList(),
     val hasClockTimes: Boolean = false,
+    /** The text gave no year: [startsOn] holds a placeholder year and the user must say which year it was. */
+    val yearUnknown: Boolean = false,
+    /** Only the month was stated: [ConfirmProposalRequestDto.date] must give the day. */
+    val dayUnknown: Boolean = false,
+    /** No date was stated: [ConfirmProposalRequestDto.date] must give it. */
+    val dateUnknown: Boolean = false,
+    /** A flight still ahead needs local times before it can be planned. */
+    val needsTimes: Boolean = false,
     val needsPassengerNameConfirmation: Boolean = false,
     val overlappingActivityIds: List<String> = emptyList()
 )
@@ -60,7 +68,11 @@ data class ConfirmProposalRequestDto(
     val destinationAirportId: String? = null,
     val departureTime: String? = null,
     val arrivalTime: String? = null,
-    val flightNumber: String? = null
+    val flightNumber: String? = null,
+    /** Required when the proposal has [StagedProposalDto.yearUnknown]. */
+    val year: Int? = null,
+    /** ISO date, required when the proposal has dayUnknown or dateUnknown. */
+    val date: String? = null
 )
 
 /** An airport the user can pick for one end of a proposed flight. */

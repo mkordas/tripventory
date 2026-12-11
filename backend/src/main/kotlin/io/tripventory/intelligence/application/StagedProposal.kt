@@ -26,7 +26,13 @@ data class FlightProposal(
     val arrivalDate: LocalDate,
     val departure: FlightTime? = null,
     val arrival: FlightTime? = null,
-    val flightNumber: String? = null
+    val flightNumber: String? = null,
+    /** The text gave a day and month but no year: the dates carry the next such day as a placeholder and the user must pick the year. */
+    val yearUnknown: Boolean = false,
+    /** Only the month was stated: the dates carry its first day as a placeholder and the user must pick the day. */
+    val dayUnknown: Boolean = false,
+    /** No date was stated at all (the dates carry today as a placeholder): the user must enter the date. */
+    val dateUnknown: Boolean = false
 ) : ProposalDetails
 
 data class TripProposal(

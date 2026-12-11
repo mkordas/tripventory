@@ -23,7 +23,9 @@ data class ProposalEdit(
     val destinationAirportId: UUID? = null,
     val departureTime: String? = null,
     val arrivalTime: String? = null,
-    val flightNumber: String? = null
+    val flightNumber: String? = null,
+    val year: Int? = null,
+    val date: LocalDate? = null
 )
 
 /** Turns one staged proposal into a real activity, only on the user's explicit confirmation (TV-264). */
@@ -58,8 +60,22 @@ class ProposalConfirmationService(
         val departureTime = parseClock(edit?.departureTime)
         val arrivalTime = parseClock(edit?.arrivalTime)
         require((departureTime == null) == (arrivalTime == null)) { "Add both the departure and the arrival time, or neither" }
-        val departureDate = flight.departureDate
+        var departureDate = flight.departureDate
         var arrivalDate = flight.arrivalDate
+        if (flight.yearUnknown) {
+            val year = requireNotNull(edit?.year) { "Tell us which year this flight was in" }
+            require(year in 1950..LocalDate.now(java.time.ZoneOffset.UTC).year + 5) { "Choose a realistic year" }
+            val span = java.time.temporal.ChronoUnit.DAYS.between(departureDate, arrivalDate)
+            departureDate = try { departureDate.withYear(year) } catch (error: java.time.DateTimeException) { throw IllegalArgumentException("That date does not exist in $year") }
+            arrivalDate = departureDate.plusDays(span)
+        }
+        if (flight.dayUnknown || flight.dateUnknown) {
+            val date = requireNotNull(edit?.date) { "Tell us the date of this flight" }
+            require(date.year in 1950..LocalDate.now(java.time.ZoneOffset.UTC).year + 5) { "Choose a realistic date" }
+            require(!flight.dayUnknown || java.time.YearMonth.from(date) == java.time.YearMonth.from(departureDate)) { "Choose a day in the month you described" }
+            departureDate = date
+            arrivalDate = date
+        }
         // Times typed by the user replace any proposed ones; an arrival clock earlier than the departure clock means the next day.
         if (departureTime != null && arrivalTime != null && arrivalDate == departureDate && arrivalTime < departureTime) arrivalDate = arrivalDate.plusDays(1)
         val today = LocalDate.ofInstant(clock.instant(), java.time.ZoneOffset.UTC)

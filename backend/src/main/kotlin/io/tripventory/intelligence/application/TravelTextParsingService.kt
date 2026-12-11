@@ -60,21 +60,30 @@ class TravelTextParsingService(
     }
 
     private fun flightDetails(flight: ExtractedFlight): FlightProposal? = try {
-        val departureDate = LocalDate.parse(flight.departureDate ?: return null)
+        val rawDeparture = flight.departureDate?.trim()?.takeIf { it.isNotEmpty() }
+        val yearUnknown = rawDeparture != null && MONTH_DAY.matches(rawDeparture)
+        val dayUnknown = rawDeparture != null && MONTH_ONLY.matches(rawDeparture)
+        val dateUnknown = rawDeparture == null
+        val placeholder = yearUnknown || dayUnknown || dateUnknown
+        // A missing year, day or date is never guessed: a placeholder keeps airports and the timeline checkable, and the user supplies the real value.
+        val departureDate = when {
+            rawDeparture == null -> LocalDate.now(java.time.ZoneOffset.UTC)
+            yearUnknown -> nextOccurrence(rawDeparture)
+            dayUnknown -> YearMonth.parse(rawDeparture).atDay(1)
+            else -> LocalDate.parse(rawDeparture)
+        }
         // A flight lasts at most a day, so an unstated arrival date means the same day as departure.
-        val arrivalDate = flight.arrivalDate?.let(LocalDate::parse) ?: departureDate
+        val arrivalDate = if (placeholder) departureDate else flight.arrivalDate?.let(LocalDate::parse) ?: departureDate
         val origin = resolveAirport(flight.originIata, flight.originPlace, departureDate, "Origin") ?: return null
         val destination = resolveAirport(flight.destinationIata, flight.destinationPlace, arrivalDate, "Destination") ?: return null
         val number = flight.flightNumber?.uppercase()?.replace(" ", "")?.takeIf { FLIGHT_NUMBER.matches(it) }
         val departure = localTime(departureDate, flight.departureTime, origin.airport.timeZoneId)
         val arrival = localTime(arrivalDate, flight.arrivalTime, destination.airport.timeZoneId)
-        // Times are kept only as a complete, verifiable pair; a single or unreadable time never becomes a made-up one.
-        val timed = departure != null && arrival != null
-        // A future flight without times cannot be added later as a history entry, so it is not proposed.
-        if (!timed && arrivalDate.isAfter(LocalDate.now(java.time.ZoneOffset.UTC))) return null
+        // Times are kept only as a complete, verifiable pair (never with a placeholder year); an unreadable time never becomes a made-up one.
+        val timed = departure != null && arrival != null && !placeholder
         FlightProposal(
             origin.airport.geoEntityId, destination.airport.geoEntityId, departureDate, arrivalDate,
-            departure.takeIf { timed }, arrival.takeIf { timed }, number
+            departure.takeIf { timed }, arrival.takeIf { timed }, number, yearUnknown, dayUnknown, dateUnknown
         )
     } catch (error: java.time.DateTimeException) {
         null
@@ -82,6 +91,15 @@ class TravelTextParsingService(
         null
     } catch (error: io.tripventory.common.NotFoundException) {
         null
+    }
+
+    private fun nextOccurrence(monthDay: String): LocalDate {
+        val today = LocalDate.now(java.time.ZoneOffset.UTC)
+        val month = monthDay.substring(0, 2).toInt()
+        val day = monthDay.substring(3, 5).toInt()
+        // A leap day is only valid in a leap year, so search forward for the next year in which it exists.
+        return generateSequence(today.year) { it + 1 }.take(9).map { runCatching { LocalDate.of(it, month, day) }.getOrNull() }
+            .filterNotNull().first { !it.isBefore(today) }
     }
 
     /** A stated code wins; a city name falls back to its busiest airport, which the user can switch before confirming. */
@@ -100,10 +118,11 @@ class TravelTextParsingService(
 
     private fun visitDetails(visit: ExtractedVisit): VisitProposal? {
         val name = visit.placeName?.takeIf { it.length <= 120 } ?: return null
-        val date = visit.date ?: return null
-        val place = catalogue.uniqueCityOrAttractionByName(name) ?: return null
+        val date = visit.date?.trim()?.takeIf { it.isNotEmpty() }
+        val place = catalogue.uniquePlaceByName(name) ?: return null
         return try {
-            when (date.length) {
+            when (date?.length) {
+                null -> VisitProposal(place, VisitDatePrecision.UNKNOWN)
                 10 -> LocalDate.parse(date).let { VisitProposal(place, VisitDatePrecision.EXACT_DAY, it, it) }
                 7 -> YearMonth.parse(date).let { VisitProposal(place, VisitDatePrecision.MONTH, it.atDay(1), it.atEndOfMonth()) }
                 4 -> date.toInt().let { VisitProposal(place, VisitDatePrecision.YEAR, LocalDate.of(it, 1, 1), LocalDate.of(it, 12, 31)) }
@@ -130,6 +149,8 @@ class TravelTextParsingService(
     companion object {
         const val MAX_CALLS_PER_HOUR = 20
         const val MAX_TEXT = 20_000
+        private val MONTH_DAY = Regex("\\d{2}-\\d{2}")
+        private val MONTH_ONLY = Regex("\\d{4}-\\d{2}")
         private val FLIGHT_NUMBER = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
     }
 }

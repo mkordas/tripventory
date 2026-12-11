@@ -4,6 +4,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import io.tripventory.compose.CompactTimeField
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -104,8 +109,11 @@ fun PasteTravelTextCard(
                     proposals = runCatching { api.stagedProposals() }.getOrDefault(result.proposals)
                     info = buildString {
                         append(
-                            if (result.proposals.isEmpty()) strings.text(UiTextDiscovery.PASTE_NONE)
-                            else strings.text(UiTextDiscovery.PASTE_FOUND, result.proposals.size)
+                            when {
+                                result.proposals.isNotEmpty() -> strings.text(UiTextDiscovery.PASTE_FOUND, result.proposals.size)
+                                proposals.isNotEmpty() -> strings.text(UiTextDiscovery.PASTE_ALREADY)
+                                else -> strings.text(UiTextDiscovery.PASTE_NONE)
+                            }
                         )
                         if (result.skipped > 0) append(' ').append(strings.text(UiTextDiscovery.PASTE_SKIPPED, result.skipped))
                     }
@@ -241,10 +249,29 @@ private fun ProposalReviewCard(
     var departureTime by remember(proposal.id) { mutableStateOf("") }
     var arrivalTime by remember(proposal.id) { mutableStateOf("") }
     var flightNumber by remember(proposal.id) { mutableStateOf(proposal.flightNumber.orEmpty()) }
-    val title = if (isFlight) {
-        strings.text(UiTextDiscovery.PROPOSAL_FLIGHT, proposal.placeLabels.getOrElse(0) { "" }, proposal.placeLabels.getOrElse(1) { "" })
-    } else {
-        strings.text(UiTextDiscovery.PROPOSAL_VISIT, proposal.placeLabels.getOrElse(0) { "" })
+    var yearText by remember(proposal.id) { mutableStateOf("") }
+    val placeholderYear = proposal.startsOn?.take(4)?.toIntOrNull()
+    var dayText by remember(proposal.id) { mutableStateOf("") }
+    var dateText by remember(proposal.id) { mutableStateOf("") }
+    val yearOk = !proposal.yearUnknown || (yearText.length == 4 && yearText.toIntOrNull() != null)
+    val monthPrefix = proposal.startsOn?.take(7).orEmpty()
+    val dayDate = dayText.toIntOrNull()?.takeIf { it in 1..31 }?.let { "$monthPrefix-${it.toString().padStart(2, '0')}" }
+    val dateOk = when {
+        proposal.dayUnknown -> dayDate != null
+        proposal.dateUnknown -> dateText.length == 10 && dateText[4] == '-' && dateText[7] == '-'
+        else -> true
+    }
+    val timesOk = !proposal.needsTimes || (departureTime.isNotBlank() && arrivalTime.isNotBlank())
+    val originCode = proposal.originOptions.firstOrNull { it.id == originId }?.code ?: proposal.placeLabels.getOrElse(0) { "" }
+    val destinationCode = proposal.destinationOptions.firstOrNull { it.id == destinationId }?.code ?: proposal.placeLabels.getOrElse(1) { "" }
+    val title = if (isFlight) strings.text(UiTextDiscovery.PROPOSAL_FLIGHT, originCode, destinationCode)
+    else strings.text(UiTextDiscovery.PROPOSAL_VISIT, proposal.placeLabels.getOrElse(0) { "" })
+    val dates = when {
+        proposal.dateUnknown || (!isFlight && proposal.startsOn == null) -> strings.text(UiTextDiscovery.PROPOSAL_DATE_UNKNOWN)
+        // Placeholders are not facts: show only what the text actually stated.
+        proposal.yearUnknown -> proposal.startsOn?.drop(5).orEmpty()
+        proposal.dayUnknown -> monthPrefix
+        else -> listOfNotNull(proposal.startsOn, proposal.endsOn?.takeIf { it != proposal.startsOn }).joinToString(" – ")
     }
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -252,27 +279,61 @@ private fun ProposalReviewCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().testTag("travel-proposal-${proposal.id}")
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(
-                listOfNotNull(proposal.startsOn, proposal.endsOn?.takeIf { it != proposal.startsOn }, proposal.flightNumber).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Text(dates, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (proposal.overlappingActivityIds.isNotEmpty()) {
                 Text(strings.text(UiTextDiscovery.PROPOSAL_OVERLAP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
             if (isFlight) {
-                AirportChoice(proposal.originOptions, originId) { originId = it }
-                AirportChoice(proposal.destinationOptions, destinationId) { destinationId = it }
-                Text(strings.text(UiTextDiscovery.PROPOSAL_OPTIONAL_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(departureTime, { departureTime = it.take(5) }, label = { Text(strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME)) }, singleLine = true, modifier = Modifier.width(170.dp).testTag("travel-proposal-departure-time"))
-                    OutlinedTextField(arrivalTime, { arrivalTime = it.take(5) }, label = { Text(strings.text(UiTextDiscovery.PROPOSAL_ARRIVAL_TIME)) }, singleLine = true, modifier = Modifier.width(170.dp).testTag("travel-proposal-arrival-time"))
-                    OutlinedTextField(flightNumber, { flightNumber = it.take(8).uppercase() }, label = { Text(strings.text(UiTextDiscovery.PROPOSAL_FLIGHT_NUMBER)) }, singleLine = true, modifier = Modifier.width(150.dp).testTag("travel-proposal-flight-number"))
+                RouteEnd(strings.text(UiTextDiscovery.PROPOSAL_FROM), proposal.originOptions, originId) { originId = it }
+                RouteEnd(strings.text(UiTextDiscovery.PROPOSAL_TO), proposal.destinationOptions, destinationId) { destinationId = it }
+                if (proposal.yearUnknown) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(strings.text(UiTextDiscovery.PROPOSAL_YEAR_ASK), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                            CompactTextPill(yearText, { yearText = it.filter(Char::isDigit).take(4) }, strings.text(UiTextDiscovery.PROPOSAL_YEAR), 84.dp, "travel-proposal-year", KeyboardType.Number)
+                            placeholderYear?.let { next ->
+                                listOf(next, next - 1).forEach { year ->
+                                    FilterChip(selected = yearText == year.toString(), onClick = { yearText = year.toString() }, label = { Text(year.toString()) }, modifier = Modifier.testTag("travel-proposal-year-$year"))
+                                }
+                            }
+                        }
+                    }
                 }
+                if (proposal.dayUnknown || proposal.dateUnknown) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            strings.text(if (proposal.dayUnknown) UiTextDiscovery.PROPOSAL_DAY_ASK else UiTextDiscovery.PROPOSAL_DATE_ASK),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary
+                        )
+                        if (proposal.dayUnknown) {
+                            CompactTextPill(dayText, { dayText = it.filter(Char::isDigit).take(2) }, strings.text(UiTextDiscovery.PROPOSAL_DAY), 72.dp, "travel-proposal-day", KeyboardType.Number)
+                        } else {
+                            CompactTextPill(dateText, { dateText = it.filter { c -> c.isDigit() || c == '-' }.take(10) }, "YYYY-MM-DD", 128.dp, "travel-proposal-date", KeyboardType.Number)
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME)) {
+                        CompactTimeField(departureTime, strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME), "travel-proposal-departure-time", false) { departureTime = it }
+                    }
+                    LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_ARRIVAL_TIME)) {
+                        CompactTimeField(arrivalTime, strings.text(UiTextDiscovery.PROPOSAL_ARRIVAL_TIME), "travel-proposal-arrival-time", false) { arrivalTime = it }
+                    }
+                    LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_FLIGHT_NUMBER)) {
+                        CompactTextPill(flightNumber, { flightNumber = it.filter(Char::isLetterOrDigit).take(8).uppercase() }, "LO282", 96.dp, "travel-proposal-flight-number")
+                    }
+                }
+                Text(
+                    strings.text(if (proposal.needsTimes) UiTextDiscovery.PROPOSAL_NEEDS_TIMES else UiTextDiscovery.PROPOSAL_OPTIONAL_HINT),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (proposal.needsTimes && !timesOk) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
+                    enabled = yearOk && timesOk && dateOk,
                     modifier = Modifier.testTag("travel-proposal-confirm"),
                     onClick = {
                         onConfirm(
@@ -282,7 +343,9 @@ private fun ProposalReviewCard(
                                 destinationAirportId = destinationId.takeIf { isFlight && it != proposal.destinationOptions.firstOrNull()?.id },
                                 departureTime = departureTime.takeIf { isFlight && it.isNotBlank() },
                                 arrivalTime = arrivalTime.takeIf { isFlight && it.isNotBlank() },
-                                flightNumber = flightNumber.takeIf { isFlight && it != proposal.flightNumber.orEmpty() }
+                                flightNumber = flightNumber.takeIf { isFlight && it != proposal.flightNumber.orEmpty() },
+                                year = yearText.toIntOrNull().takeIf { proposal.yearUnknown },
+                                date = when { proposal.dayUnknown -> dayDate; proposal.dateUnknown -> dateText; else -> null }
                             )
                         )
                     }
@@ -293,20 +356,67 @@ private fun ProposalReviewCard(
     }
 }
 
-/** The proposed airport and its siblings in the same city as chips; with a single airport it is just a label. */
-@OptIn(ExperimentalLayoutApi::class)
+/** A small caption above a compact control, so all three cells of the times row line up. */
 @Composable
-private fun AirportChoice(options: List<AirportOptionDto>, selectedId: String?, onSelect: (String) -> Unit) {
-    if (options.isEmpty()) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        options.forEach { option ->
-            FilterChip(
-                selected = option.id == selectedId,
-                onClick = { onSelect(option.id) },
-                label = { Text(option.code + " · " + option.name, maxLines = 1) },
-                modifier = Modifier.testTag("travel-proposal-airport-${option.code}")
+private fun LabelledCell(label: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        content()
+    }
+}
+
+/** A one-line text pill with the same height and look as the time pills. */
+@Composable
+private fun CompactTextPill(
+    value: String,
+    onChange: (String) -> Unit,
+    placeholder: String,
+    width: androidx.compose.ui.unit.Dp,
+    tag: String,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.height(32.dp).width(width)) {
+        Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
+            BasicTextField(
+                value = value,
+                onValueChange = onChange,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                textStyle = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                modifier = Modifier.fillMaxWidth().testTag(tag),
+                decorationBox = { inner ->
+                    if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    inner()
+                }
             )
         }
+    }
+}
+
+/** One end of the route: the proposed airport and its siblings in the same city as small code chips, with the chosen name below. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RouteEnd(label: String, options: List<AirportOptionDto>, selectedId: String?, onSelect: (String) -> Unit) {
+    if (options.isEmpty()) return
+    val selected = options.firstOrNull { it.id == selectedId } ?: options.first()
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(44.dp))
+            if (options.size == 1) {
+                Text(selected.code, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            } else {
+                options.forEach { option ->
+                    FilterChip(
+                        selected = option.id == selected.id,
+                        onClick = { onSelect(option.id) },
+                        label = { Text(option.code) },
+                        modifier = Modifier.testTag("travel-proposal-airport-${option.code}")
+                    )
+                }
+            }
+        }
+        Text(selected.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 44.dp))
     }
 }
 

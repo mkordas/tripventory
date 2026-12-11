@@ -31,9 +31,9 @@ class JdbcStagedProposalRepository(
     }
 
     /** Unique canonical city/attraction with exactly this name (case-insensitive); ambiguous or unknown names return null. */
-    fun uniqueCityOrAttractionByName(name: String): UUID? = jdbc.query(
+    fun uniquePlaceByName(name: String): UUID? = jdbc.query(
         """SELECT DISTINCT e.id FROM geo_entity_name n JOIN geo_entity e ON e.id = n.geo_entity_id
-           WHERE lower(n.name) = lower(?) AND e.entity_type IN ('CITY', 'ATTRACTION') AND e.canonical_entity_id IS NULL
+           WHERE lower(n.name) = lower(?) AND e.entity_type IN ('CITY', 'ATTRACTION', 'TERRITORIAL_UNIT') AND e.canonical_entity_id IS NULL
              AND e.lifecycle_status = 'ACTIVE' LIMIT 2""".trimIndent(),
         { rs, _ -> rs.getObject("id", UUID::class.java) }, name
     ).singleOrNull()

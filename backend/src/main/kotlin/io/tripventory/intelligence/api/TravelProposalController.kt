@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.time.LocalDate
 import java.util.UUID
 
 /** Discovery Inbox proposals staged from pasted text (TV-264). Nothing becomes an activity until `confirm`. */
@@ -72,7 +73,8 @@ class TravelProposalController(
         val edit = ProposalEdit(
             originAirportId = request.originAirportId?.let(::uuid),
             destinationAirportId = request.destinationAirportId?.let(::uuid),
-            departureTime = request.departureTime, arrivalTime = request.arrivalTime, flightNumber = request.flightNumber
+            departureTime = request.departureTime, arrivalTime = request.arrivalTime, flightNumber = request.flightNumber, year = request.year,
+            date = request.date?.let { try { LocalDate.parse(it) } catch (error: java.time.DateTimeException) { throw IllegalArgumentException("Use the date format YYYY-MM-DD") } }
         )
         return ProposalConfirmedDto(confirmation.confirm(currentUser.requireUserId(), id, passenger, edit).toString())
     }
@@ -115,6 +117,12 @@ class TravelProposalController(
             originOptions = (details as? FlightProposal)?.let { options(it.originAirportId) }.orEmpty(),
             destinationOptions = (details as? FlightProposal)?.let { options(it.destinationAirportId) }.orEmpty(),
             hasClockTimes = (details as? FlightProposal)?.departure != null,
+            yearUnknown = (details as? FlightProposal)?.yearUnknown == true,
+            dayUnknown = (details as? FlightProposal)?.dayUnknown == true,
+            dateUnknown = (details as? FlightProposal)?.dateUnknown == true,
+            needsTimes = (details as? FlightProposal)?.let {
+                !it.yearUnknown && !it.dayUnknown && !it.dateUnknown && it.departure == null && it.arrivalDate.isAfter(LocalDate.now(java.time.ZoneOffset.UTC))
+            } == true,
             needsPassengerNameConfirmation = proposal.needsPassengerNameConfirmation,
             overlappingActivityIds = review.overlappingActivityIds.map(UUID::toString)
         )
