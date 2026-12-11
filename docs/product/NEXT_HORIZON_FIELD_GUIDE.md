@@ -99,6 +99,8 @@ An editorial stack of up to five evidence-backed highlights, with a compact all-
 
 **MVP:** static reveal with existing counts; no animation required. A saved replay is optional later; first version may build from the current confirmation transaction only. If old snapshot unavailable, show an honest current-state recap instead of a fabricated diff. Dedup against authoritative evidence and baseline. Respect event vs import date.
 
+**Motion and bulk rewards:** [The Collector's Moment](NEXT_HORIZON_COLLECTORS_MOMENT.md) specifies a static-first summary, bounded star/emblem animation and scoped all-new discoveries view. One foreground confirmation batch, one optional celebration; no per-trophy popups.
+
 ### 1.3 Cabinet preview
 
 Place a single rotating editorial card on Overview, selected deterministically from useful confirmed facts (not random daily rewards). User can skip, hide, or view evidence. Examples: “Your first island collection,” “Your longest recorded flight,” “A place with a story,” “One away from a complete set.” A small library of template keys and existing facts is sufficient. No cron, no AI, no push.
