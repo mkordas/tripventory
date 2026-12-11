@@ -1,0 +1,172 @@
+# Next Horizon — Collect the world.
+
+Single-player travel intelligence: reconstruct history → reveal collections → discover personal insights → preview future unlocks. Proposal backlog, not active TV tickets. Read this index first; open only the linked specification relevant to the task. Do not load raw SVG, all locale packs or fixtures for unrelated work.
+
+## Shared contract
+
+- Use Kotlin/KMP, shared Compose Material 3, five existing destinations, Quick Capture, footprint, catalogue, import staging and evaluator; share renderer only when TV-270 is available. One bounded user-touched projection per request; indexed membership, no global graph, duplicate policy, new engine or storage unless justified. Follow AGENTS.md, PRODUCT_VISION.md, OWNER_DECISIONS.md, current NEXT_BACKLOG.md; verify actual implementation before promoting proposal IDs.
+- Confirmed facts only for actual collections/TP; canonical policy controls airport transit, territorial lenses, transboundary sides and date precision. Planned/unconfirmed proposals never count as completed travel; canonical read-time derivation from confirmed facts is allowed (Tier B, provenance required). Unknown optional fields are not disqualifying unless the rule needs them. Manual country marking is opt-in (default off). No fabricated dates, airport-to-city inference, catalogue pin/summit treated as physical presence, or duplicate entity TP. OD-11 curated city scope. Use existing rarity/TP; new trophy rules and baseline/identity changes require approval.
+- Private by default; OD-07 aggregate share snapshots, zero raw flight rows, booking codes, exact timestamps or GPS. OD-09 opt-in AI stages proposals only. OP-02 no client analytics. OD-10 core imports/atlas/sets/rarity/offline/standard Wrapped remain free. No friend matching/social discovery, feed, bookings, routing, passive GPS, expenses, photo gallery, generic chatbot, streaks or risk incentives.
+- EN/PL first; seven existing locale packs on implementation, localized plurals, no new locale store. Reuse existing UI or a small shared card/tile/progress/evidence component; names in mockups are conceptual, not existing classes. Responsive, keyboard/screen reader, reduced motion, 200% font, light/dark. Validate idempotency, corrections/deletion, unknowns, privacy, real performance and smoke tests. Mockups and fixture data are illustrative; native language/source/asset QA before shipping.
+
+## Feature catalogue and order
+
+| ID | Feature | Delivery | Details |
+|---|---|---|---|
+| NH-01/02 | First 90 Seconds / First Stamp | P0 source chooser, CSV/ICS, manual capture; guest migration later | [Onboarding](NEXT_HORIZON_FIRST_90_SECONDS.md) |
+| NH-03/04 | World Reveal / Collector’s Moment | P0 actual delta, batch shelf; bounded motion | [Reward](NEXT_HORIZON_COLLECTORS_MOMENT.md) |
+| NH-05/06 | Secret Trophies | P1 approved rules/evidence and reveal | Below |
+| NH-07 | Within Reach | P1 exact missing members, near-complete shelf | Below, LW-14 |
+| NH-08/09 | Future Unlocks | P1 conditional read-only forecast, actual reconciliation | [Forecast](NEXT_HORIZON_FUTURE_UNLOCKS.md) |
+| NH-10 | Signature Experiences | P1 curated manual subplaces | Below |
+| NH-11 | Atlas Series / Country Seals | P1 country groups; P2 editorial sets | [Seals](NEXT_HORIZON_COUNTRY_SEALS.md), below |
+| NH-12 | Unexplored World | P1 inverse collection browsing by domain | Below |
+| NH-13/14 | Travel DNA | P1 factual facets then approved archetypes | [DNA](NEXT_HORIZON_TRAVEL_DNA.md) |
+| NH-15/16 | Lost to Time | P2 existing historical airports first | PI-06, below |
+| NH-17/18 | Time Machine | P2 year scrubber, optional portrait video | Below |
+| NH-19 | Worldmark | P2 decorative aggregate graphic | Below |
+| NH-20 | Record Book | P1 actual personal records | Below |
+| NH-21 | Field Notes | P2 monthly recap on demand | Below |
+| NH-22 | On This Day | P2 anniversary from exact dates | Below |
+| NH-23 | Discovery Inbox | P1 existing proposals, context and review | PI-10, Almost World |
+| NH-24 | Collector Studio | P2 share templates | Below |
+| NH-25 | First-session usability / accessibility | P0 actual flow tests; no new tracking | Onboarding |
+| PI-01–10 | Discovery Lab | P1/P2 personal insights | [10 ideas](NEXT_HORIZON_DISCOVERY_LAB.md) |
+| AW-01–12 | The Almost World | P1 airport shelf + set intersection, later spatial context | [Almost World](NEXT_HORIZON_ALMOST_WORLD.md) |
+| LW-01–36 | Little Wonders | XS/S cards and filters, selected by value | [36 ideas](NEXT_HORIZON_LITTLE_WONDERS.md) |
+
+Use NH/LW/PI/AW/CS/FS as proposal-local references only; allocate TV IDs on promotion. P0 first meaningful discovery, P1 collector/recall/identity, P2 optional polish. Existing implementation/status is authoritative; extend equivalent TV work rather than create duplicate tickets. Each promoted slice ships UI or identifies a real UI follow-up.
+
+**Reuse before expansion:** TV-255 import reveal; TV-213/234 sets and Explore; TV-238 planned attraction checklist; TV-240–242/290/292 achievements; TV-243/280 records; TV-278 era scrubber; TV-256 inbox; TV-264 planned text parser; TV-270/285 planned exports. Check current status before promotion, especially the planned dependencies. One collection projection powers Radar, Missing Link, Country Seals, inverse browsing and set comparison; one evidence drawer, one reveal and one static export renderer. Prioritize existing gaps over new generic infrastructure.
+
+## Secret Trophies: candidate rules (NH-05/06)
+
+Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Stamp is onboarding, not a second award. Suppress unsupported rules; exact geographic/elevation predicates need reviewed thresholds and actual physical evidence. Existing equivalent trophies are aliases.
+
+| Proposed trophy | Evidence / simple rule | MVP complexity |
+|---|---|---|
+| First Stamp | first eligible place (onboarding moment, not a separate MVP trophy or TP award) | XS |
+| Lost Gateway | first qualifying historically retired airport | S, if availability manifest exists |
+| Airport Alphabet | distinct recorded airport-code initials cover all A–Z; catalogue/code validity must be checked, no expectation all letters are feasible | S, feasibility gate |
+| Three Continents | confirmed qualified visits in three distinct canonical continents | XS |
+| Four Corners | confirmed physical presence evidence resolves four non-boundary lat/lon quadrants; no catalogue-pin inference | S |
+| Across All Longitudes | at least one confirmed physical presence resolving each of six fixed 60° longitude bands; no implied continuous path | S |
+| Both Sides of the Equator | confirmed physical presence north and south of equator | XS |
+| Back Again | two independently confirmed visits to the same eligible place in different known calendar years | S |
+| A Hundred Discoveries | 100 distinct confirmed collectible items within a named domain | XS |
+| Island Chapter | complete an approved island set | XS |
+| The Final Stamp | actual incomplete→complete transition on an eligible set, including batch completion; dedup existing trophy or visual seal | S |
+| A World in One Year | confirmed visits in multiple canonical continents in a single known year, threshold curated | S |
+| Takeoff & Touchdown | same canonical airport used as qualifying departure and arrival, when supported | S |
+| Opposite Ends of Earth | two qualified physical points within approved antipodal tolerance | M, spatial index |
+| The Day That Came Twice | confirmed timed segment and evidence of relevant date-line/calendar reversal; local arrival date alone insufficient | M, skip if data absent |
+| Around the World | ordered continuous eligible itinerary with documented winding and closure | L, later |
+| From Low to High | verified physical elevation below sea level and ≥4,000 m (candidate thresholds); no summit inference | M/L, later |
+
+## Collector intelligence (NH-07/10/11/12)
+
+**Within Reach:** optional Watchlist for selected sets if supported by existing preferences; compute missing = approved members minus actual collected members. Exclude completed/empty/unavailable sets; rank exact N−1 sets first, then remaining count, editorial order and stable ID; suppress unstarted sets by default; link to missing members and evidence. No booking/risk advice. Empty/complete states clear. LW-14 groups one missing member across multiple sets.
+
+**Signature Experiences:** explicitly confirmed curated optional subplaces/feats; main attraction can be collected without completing a feat. Reuse TV-238 where supported. No summit from a seen peak, no inferred activities. Candidate list for source/owner review:
+
+| Place | Candidate experiences (curation/source review required) |
+|---|---|
+| Matterhorn | seen (main collection under owner policy); reached Hörnli Hut; reached summit |
+| Death Valley | visited; reached Badwater Basin |
+| Dead Sea | visited; floated in the water |
+| Panama Canal | visited; transited the canal by vessel |
+| Grand Canyon | visited; reached the Colorado River within the canyon |
+| Eiffel Tower | visited; reached the summit observation level |
+| Great Barrier Reef | visited under canonical rule; snorkelled; scuba-dived |
+| Niagara Falls | visited; viewed from both national sides where qualified evidence exists |
+| Table Mountain | visited; reached the summit plateau |
+| Mount Fuji | visited/seen under approved policy; reached summit |
+
+**Atlas Series:** start with three reviewed sets of 5–12 existing IDs; source, stable membership version, localized names; no new entity type. Country Seals has 40 separate proposed definitions in its manifest.
+
+| Name | Theme | Candidate examples |
+|---|---|---|
+| Far Corners | geographically separated remote settlements | Longyearbyen, Ushuaia, Hanga Roa; review definition |
+| Cities at the Crossroads | cities shaped by continental/cultural crossroads | Istanbul, Tangier, Panama City |
+| Atlantic Outposts | selected Atlantic islands | Madeira, Azores, Cape Verde; exact entity lens reviewed |
+| The Great Straits | iconic strait viewpoints or existing canonical places | Gibraltar, Bosphorus; no implicit crossing |
+| Island Capitals | selected capitals on islands | Reykjavík, Valletta, Victoria |
+| Crown of the Alps | iconic existing Alpine places | Matterhorn, Mont Blanc, Dolomites sites |
+| The Volcanic Atlas | selected iconic volcanic landscapes | Etna, Teide, Kīlauea; safe ordinary visits |
+| Ocean Gateways | curated historic port cities | Singapore, Cape Town, Lisbon |
+| Silk Road Chapter | curated heritage sites along historic routes | Samarkand, Bukhara; sourced membership |
+| Aviation Icons | approved commercial aviation gateways | use existing airport rarity data |
+| Lost Gateways | retired airports with valid historical rules | Kai Tak, Tempelhof |
+| Ocean Shores | curated existing eligible coastal places; editorial subset | no new ocean GeoEntity type |
+| The Great Rifts | curated existing Rift landscapes | source and canonical IDs required |
+| Land of the Midnight Sun | selected places with documented seasonal phenomenon | not a claim user observed it |
+
+**Unexplored World:** separate collected/total/missing for each eligible named domain, actual catalogue denominator and lens, inverse filters (not collected / near completion / rarity). Unknown/unavailable and historical items excluded according to existing rules. No global percentage or denominator mixing.
+
+## Personal identity and memory
+
+- **Lost to Time:** existing VAULTED commercial airports first (Kai Tak, Tempelhof). Later reviewed era annotations for Azure Window/Concorde etc. with PI-06 cutoff rules. No VAULTED enum expansion or impossible active completion denominator; museum visit is not a flown aircraft.
+- **Time Machine:** known-year cumulative atlas scrubber/list, milestones, earliest known continental visit, earliest known currently Mythic find, busiest recorded year; undated layer separate. Compare same lens/rule version; no import-date chronology. Later 15/30s 9:16 video feasibility spike, static fallback, no mandatory audio; reuse existing KMP renderer/export.
+- **Worldmark:** deterministic decorative vector from actual aggregate counts, stable order, palette and version; Atlas Rings, Compass Bloom, Passport Mosaic, Orbit Lines. No unique-ID claim, raw coordinates or fake score. Render one variant first, legend, share preview.
+- **Record Book:** reuse personal records and evidence; ties/unknowns explicit. No physical extremes from catalogue points or airport transit; separate aviation records if supported.
+
+| Record | Evidence guard |
+|---|---|
+| Farthest North / South | actual qualifying physical-presence coordinate with sufficient precision; not catalogue pin, overflight or airport transit |
+| Longest Flight | estimated great-circle segment length, not measured route |
+| Most Active Year | known-year confirmed activity count, named metric |
+| First Recorded Country | ordered known dates; ambiguity/ties shown |
+| Largest Collection (within a domain) | comparable eligible set counts within a named domain; no cross-domain rank |
+| Most Revisited Place | supported confirmed distinct visit records, no duplicate imports |
+| Rarest Find | approved rarity, ties disclosed |
+| Biggest Collection Chapter | eligible set progress in a known time bucket, if historical state derivable |
+| Highest / Lowest Physical Visit | reliable actual physical elevation; otherwise omit |
+| Most Used Airport | qualifying flight endpoints, label departures/arrivals and count |
+
+## Return and share
+
+- **Field Notes:** on-demand month recap: actual travel dated to the selected month, separately labelled newly added historical memories, trips/highlights/rare finds/records; undated separate, quiet month neutral; no scheduler. Post-journey reveal uses NH-03.
+- **On This Day:** exact known local day/month across years, leap-day/timezone semantics; no invented anniversary for month/year-only or undated facts; hide if none. No push by default.
+- **Discovery Inbox:** prioritize existing Tier C proposals by clear evidence and actionable review; Confirm/Edit/Dismiss, dedup and suppression, no bulk blind confirmation. Memory Hunt and Almost World add context, not facts.
+- **Collector Studio:** reuse static aggregate 4:5 / 9:16 / square exports, existing privacy preview, optional display name and localization. Two templates first; no public per-flight card. No new gallery/editor.
+
+| Template | Big focal point | Small secondary line | Motif |
+|---|---|---|---|
+| Atlas Cover | 42 countries | selected lens | orbit rings |
+| First Stamp | First collected place | aggregate-safe date precision only | stamp outline |
+| Rare Find | Mythic | item name, approved tier | faceted seal |
+| Secret Trophy | Four Corners | exact rule summary | compass |
+| Final Piece | 6 / 7 | one missing | segmented strip |
+| Lost to Time | Collected before closure | historical status | archive ticket |
+| DNA | Island Hopper | evidence facets | stacked bars |
+| Worldmark | personal ring | legend | vector rings |
+| Record Book | longest recorded flight | estimated distance | arc |
+| Time Machine | 2018 → 2026 | chapter count | timeline |
+| Monthly Edition | month/year | confirmed highlights | magazine typography |
+| World Reveal | +8 places | confirmed change | delta grid |
+
+## Small moments (optional XS/S)
+
+| Moment | Copy / visual treatment | Data and limitation |
+|---|---|---|
+| Milestone seal | “Your 25th collected country.” | selected lens, known ordering or confirmation transition; not a fabricated historical date |
+| A rarity shelf | “Your cabinet of rare finds.” | filter current approved tier, no new rarity system |
+| The missing tile | an outlined final collection tile | approved set difference; neutral wording |
+| A familiar face | “You've recorded this airport before.” | existing qualified endpoint; not a second unlock |
+| My first chapter | first known year header | known year; no implied first-ever travel |
+| The longest arc | simple decorative curved line | estimated flight distance, not tracked path |
+| A new branch | “Your first collected member of this series.” | exact set membership transition |
+| A double discovery | “One memory, two collections.” | one canonical fact qualifies for two existing sets, no duplicate TP |
+| A quiet victory | “All proposals reviewed.” | resolved queue, not a reward or badge |
+| The Atlas Index | alphabetical filter of collected items | existing sorted list |
+| A rarity mosaic | colored tiles grouped by tier | aggregate counts; label each tier, cap displayed tiles |
+| A timeline bookmark | “Return to this chapter.” | existing screen state/preferences if supported, otherwise skip |
+| The next chapter | “See what this planned flight could unlock.” | existing read-only preview; never a confirmed trophy |
+| Your last addition | “Latest confirmed memory added.” | confirmation timestamp, not travel chronology |
+| A collection certificate | simple optional completion postcard | reviewed set version and exact denominator; no blockchain or credential claims |
+
+## Assets and data
+
+- [EN/PL + seven-locale labels](NEXT_HORIZON_VOICE.md): authoritative proposed vocabulary; use specific feature spec for later additions.
+- [Country group definitions](country-seals-proposal.json), [tile labels](NEXT_HORIZON_COUNTRY_SEALS_VOICE.md); [DNA rules](travel-dna-proposal.json), [DNA fixtures](travel-dna-fixtures.json), [Almost World fixtures](almost-world-fixtures.json). Proposal data only.
+- SVG concept gallery (open only needed image): [01 Onboarding](next-horizon-art/01-first-magic.svg), [02 Collector](next-horizon-art/02-collector.svg), [03 Identity](next-horizon-art/03-identity.svg), [04 Return](next-horizon-art/04-return.svg), [05 Postcards](next-horizon-art/05-postcards.svg), [06 Little Wonders](next-horizon-art/06-little-wonders.svg), [07 Discovery Lab](next-horizon-art/07-discovery-lab.svg), [08 EN/PL](next-horizon-art/08-voice-en-pl.svg). Later feature specs link to their own sheets; written spec takes precedence over older illustrative copy.
