@@ -47,6 +47,8 @@ These scalable SVG sheets are original, editable vector wireframes. Their maps, 
 
 ![Return and sharing: six concept screens](next-horizon-art/04-return.svg)
 
+![Collector Studio: six portrait postcard templates](next-horizon-art/05-postcards.svg)
+
 ### Design kit: reuse, do not build twenty-four different screens
 
 - **Atlas Card:** overline, title, focal number or emblem, short explanation, one action. Existing theme tokens and surface components, no new navigation.
@@ -326,6 +328,32 @@ A reusable vector card family, not a social network. User chooses a card, sees r
 | World Reveal | +8 places | confirmed change | delta grid |
 
 **MVP:** render a single 4:5 static card using existing export stack and two templates. Reuse same model for 9:16 when supported. If image export absent, first ship in-app preview and accessible copy/share text; no promise of native video. No external fonts or stock photos, no server image generation. Export is optional, never a retention requirement.
+
+### 4.5 Little moments of magic (optional XS/S polish)
+
+These micro-experiences deliberately reuse the same components. Ship selectively rather than treating them as fifteen new features.
+
+| Moment | Copy / visual treatment | Data and limitation |
+|---|---|---|
+| Milestone seal | “Your 25th collected country.” | selected lens, known ordering or confirmation transition; not a fabricated historical date |
+| A rarity shelf | “Your cabinet of rare finds.” | filter current approved tier, no new rarity system |
+| The missing tile | an outlined final collection tile | approved set difference; neutral wording |
+| A familiar face | “You've recorded this airport before.” | existing qualified endpoint; not a second unlock |
+| My first chapter | first known year header | known year; no implied first-ever travel |
+| The longest arc | simple decorative curved line | estimated flight distance, not tracked path |
+| A new branch | “Your first collected member of this series.” | exact set membership transition |
+| A double discovery | “One memory, two collections.” | one canonical fact qualifies for two existing sets, no duplicate TP |
+| A quiet victory | “All proposals reviewed.” | resolved queue, not a reward or badge |
+| The Atlas Index | alphabetical filter of collected items | existing sorted list |
+| A rarity mosaic | colored tiles grouped by tier | aggregate counts; label each tier, cap displayed tiles |
+| A timeline bookmark | “Return to this chapter.” | existing screen state/preferences if supported, otherwise skip |
+| The next chapter | “See what this planned flight could unlock.” | existing read-only preview; never a confirmed trophy |
+| Your last addition | “Latest confirmed memory added.” | confirmation timestamp, not travel chronology |
+| A collection certificate | simple optional completion postcard | reviewed set version and exact denominator; no blockchain or credential claims |
+
+### 4.6 Small-screen copy and empty states
+
+Use clear language before poetic language. “Collected”, “Not collected”, “Needs review”, “Hypothetical”, “Unknown”, and “Historical” always beat metaphor when communicating state. Let headers carry the poetry and supporting text carry the evidence. Examples: “A world waiting to be collected” (empty set); “Your memories are safe here” only if persistence is actually guaranteed; “Saved on this device” for local-only guest state; “No new unlocks, but your flight is recorded” for a return to a familiar airport. Avoid “You missed out”, “Only today”, “Almost legendary”, or “Beat other travelers”.
 
 ## 5. Implementation recipe: build a small toolkit, not a giant roadmap
 
