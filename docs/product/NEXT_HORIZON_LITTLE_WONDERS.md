@@ -2,6 +2,8 @@
 
 Companion to [The Next Horizon](NEXT_HORIZON.md) and [The Collector's Field Guide](NEXT_HORIZON_FIELD_GUIDE.md). A second wave of **36 small, distinct product concepts**. These are optional presentation slices, not new canonical scoring rules or approved TV tickets. Each is useful with one account, no community, no live external data and no AI. All examples are synthetic. Implement only if the prerequisite is actually available; an absent field is a reason to omit a card, not invent data.
 
+See also [The Discovery Lab: Personal Travel Intelligence](NEXT_HORIZON_DISCOVERY_LAB.md) for ten proposed differentiators, with read-only counterfactuals, coincidence rules, a personal quiz, historical annotations, explainable receipts, greedy trip coverage and retrospective recall. These proposals reuse the existing NH/LW integration points and do not change the active backlog.
+
 ## The second wave in one picture
 
 ![Nine additional concept screens](next-horizon-art/06-little-wonders.svg)
