@@ -9,7 +9,7 @@
 - Pre-push gate: `scripts/check-changed.sh` (+ `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` if UI changed)
 - CI failure reader: `scripts/ci-failures.sh <pr|run-id>`
 
-- Next Horizon (TV-324–377): dispatch one ticket; its contract link and [pinned interfaces](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces) are binding. [Proposal dispositions](../product/NEXT_HORIZON.md#execution-coverage) are for portfolio planning.
+- Next Horizon (TV-324–382): dispatch one ticket; its contract link and [pinned interfaces](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces) are binding. [Proposal dispositions](../product/NEXT_HORIZON.md#execution-coverage) are for portfolio planning.
 
 ## 2. Module & file jump map (jump directly—avoid repo scans)
 - **`:shared` (`shared/src/commonMain/kotlin/io/tripventory/shared/`):**

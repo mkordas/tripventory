@@ -15,7 +15,7 @@ Single-player travel intelligence: reconstruct history → reveal collections �
 |---|---|---|---|
 | NH-01/02 | First 90 Seconds / First Stamp | P0 source chooser, CSV/ICS, manual capture; guest migration later | [Onboarding](NEXT_HORIZON_FIRST_90_SECONDS.md) |
 | NH-03/04 | World Reveal / Collector’s Moment | P0 actual delta, batch shelf; bounded motion | [Reward](NEXT_HORIZON_COLLECTORS_MOMENT.md) |
-| NH-05/06 | Secret Trophies | P1 approved rules/evidence and reveal | Below |
+| NH-05/06 | Secret Trophies | P1 approved catalogue and reveal | [Catalogue](#secret-trophies-approved-catalogue) |
 | NH-07 | Within Reach | P1 exact missing members, near-complete shelf | Below, LW-14 |
 | NH-08/09 | Future Unlocks | P1 conditional read-only forecast, actual reconciliation | [Forecast](NEXT_HORIZON_FUTURE_UNLOCKS.md) |
 | NH-10 | Signature Experiences | P1 curated manual subplaces | Below |
@@ -39,29 +39,42 @@ Use NH/LW/PI/AW/CS/FS as proposal-local references only; allocate TV IDs on prom
 
 **Reuse before expansion:** TV-255 import reveal; TV-213/234 sets and Explore; TV-238 attraction checklist; TV-240–242/290/292 achievements; TV-243/280 records; TV-278 era scrubber; TV-256 inbox; TV-264 opt-in text parser; TV-270/285 static exports. Check current status before promotion, especially the planned dependencies. One collection projection powers Radar, Missing Link, Country Seals, inverse browsing and set comparison; one evidence drawer, one reveal and one static export renderer. Prioritize existing gaps over new generic infrastructure.
 
-## Secret Trophies: candidate rules (NH-05/06)
+## Secret trophies: approved catalogue
 
-Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Stamp is onboarding, not a second award. Suppress unsupported rules; exact geographic/elevation predicates need reviewed thresholds and actual physical evidence. Existing equivalent trophies are aliases.
+Owner-approved 2026-12-11 ([register](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)). Hidden until unlocked: a locked trophy shows "?" and its hint. Each is a one-shot award paying the OD-05 trophy bonus of its tier, revoked when its evidence goes. Evidence comes from `JourneyFacts` (TV-363). Flights are completed or diverted under TV-371. Counted countries are TV-325 qualifying countries (never transit). A presence point is a flown takeoff or landing airport, a confirmed visit or a road-trip stop. Timed rules need actual times (Tier A, or Tier D affirmed by TV-356). Same-date rules need a known local date. Catalogue pins and peaks are not presence.
 
-| Proposed trophy | Evidence / simple rule | MVP complexity |
-|---|---|---|
-| First Stamp | first eligible place (onboarding moment, not a separate MVP trophy or TP award) | XS |
-| Lost Gateway | first qualifying historically retired airport | S, if availability manifest exists |
-| Airport Alphabet | distinct recorded airport-code initials cover all A–Z; catalogue/code validity must be checked, no expectation all letters are feasible | S, feasibility gate |
-| Three Continents | confirmed qualified visits in three distinct canonical continents | XS |
-| Four Corners | confirmed physical presence evidence resolves four non-boundary lat/lon quadrants; no catalogue-pin inference | S |
-| Across All Longitudes | at least one confirmed physical presence resolving each of six fixed 60° longitude bands; no implied continuous path | S |
-| Both Sides of the Equator | confirmed physical presence north and south of equator | XS |
-| Back Again | two independently confirmed visits to the same eligible place in different known calendar years | S |
-| A Hundred Discoveries | 100 distinct confirmed collectible items within a named domain | XS |
-| Island Chapter | complete an approved island set | XS |
-| The Final Stamp | actual incomplete→complete transition on an eligible set, including batch completion; dedup existing trophy or visual seal | S |
-| A World in One Year | confirmed visits in multiple canonical continents in a single known year, threshold curated | S |
-| Takeoff & Touchdown | same canonical airport used as qualifying departure and arrival, when supported | S |
-| Opposite Ends of Earth | two qualified physical points within approved antipodal tolerance | M, spatial index |
-| The Day That Came Twice | confirmed timed segment and evidence of relevant date-line/calendar reversal; local arrival date alone insufficient | M, skip if data absent |
-| Around the World | ordered continuous eligible itinerary with documented winding and closure | L, later |
-| From Low to High | verified physical elevation below sea level and ≥4,000 m (candidate thresholds); no summit inference | M/L, later |
+| ID | Name | Rule | Tier | Ticket | Locked hint |
+|---|---|---|---|---|---|
+| FIRST_STAMP | First Stamp | First eligible confirmed place ever (the TV-332 transition) | COMMON | TV-363 | Every atlas starts somewhere. |
+| FINAL_STAMP | Final Stamp | First incomplete→complete transition of any set or seal | UNCOMMON | TV-363 | Finish what you started. |
+| RED_EYE | Red-Eye | Completed flight with actual local departure 23:00–04:59 that lands on a later local date | COMMON | TV-363 | Some journeys begin at night. |
+| TIME_CAPSULE | Time Capsule | Confirmed activity in a known year at least 25 years before today | COMMON | TV-363 | Old memories count too. |
+| UPPER_DECK | Upper Deck | Completed flight on a resolved A380 or 747 type | UNCOMMON | TV-363 | Some planes have stairs inside. |
+| LINE_CROSSER | Line Crosser | Completed flight between airports on opposite sides of the equator | UNCOMMON | TV-363 | Cross an invisible line. |
+| PUDDLE_JUMPER | Puddle Jumper | Completed flight under 50 km great-circle | RARE | TV-363 | Blink and you'll miss it. |
+| ULTRA_LONG_HAUL | Ultra Long Haul | Completed flight of at least 12,000 km great-circle | RARE | TV-363 | Bring a very long book. |
+| NEW_YEAR_AIRBORNE | Airborne at New Year | Timed completed flight in the air at 1 January 00:00 in the departure airport's zone | RARE | TV-363 | Celebrate somewhere unusual. |
+| DAY_CAME_TWICE | The Day That Came Twice | Timed completed flight whose local arrival date is before its local departure date | RARE | TV-363 | Live one date twice. |
+| LOST_DAY | The Lost Day | Timed completed flight under 24 h whose local arrival date is at least two days after departure | RARE | TV-363 | A date that never happened for you. |
+| AIRPORT_ALPHABET | Airport Alphabet | Flown airports whose IATA codes start with all 26 letters | LEGENDARY | TV-363 | From A to Z. |
+| THREE_CONTINENTS | Three Continents | Counted countries on 3 continents | COMMON | TV-380 | Further than one landmass. |
+| SIX_CONTINENTS | All Inhabited Continents | Counted countries on AF, AS, EU, NA, SA and OC | EPIC | TV-380 | Six of seven. |
+| SEVEN_CONTINENTS | Seven Continents | All six plus Antarctica (ATA) | MYTHIC | TV-380 | The whole set. |
+| WORLD_IN_ONE_YEAR | A World in One Year | 4 continents within one known calendar year | EPIC | TV-380 | One busy year. |
+| CONTINENTAL_BREAKFAST | Continental Breakfast | 2 continents on one known local date | UNCOMMON | TV-380 | Breakfast here, dinner there. |
+| BACK_AGAIN | Back Again | Same country, city or attraction in two different known years | COMMON | TV-380 | Some places call you back. |
+| TEN_YEARS_LATER | Ten Years Later | Same country in known years at least 10 apart | RARE | TV-380 | A long time between visits. |
+| THREE_COUNTRIES_ONE_DAY | Three Countries in One Day | 3 counted countries on one known local date | RARE | TV-380 | A very full day. |
+| CAPITAL_DOUBLE | Capital Double | 2 national capitals on one known local date | UNCOMMON | TV-380 | Two capitals, one day. |
+| INSIDE_OUT | Inside Out | Lesotho, San Marino and Vatican City (countries inside one other country) | RARE | TV-380 | Countries inside countries. |
+| DOUBLY_LOCKED | Doubly Locked | Liechtenstein and Uzbekistan (doubly landlocked) | EPIC | TV-380 | Far, far from the sea. |
+| DEEP_DOWN | Deep Down | Confirmed visit to a place at or below −100 m | UNCOMMON | TV-380 | Go below the sea. |
+| LOW_TO_HIGH | From Low to High | Deep Down plus presence at 4,000 m or more (airport elevation or observed elevation) | EPIC | TV-380 | The lowest and the highest. |
+| ACROSS_LONGITUDES | Across All Longitudes | Presence points in all six 60° longitude bands | RARE | TV-381 | Every slice of the globe. |
+| ANTIPODES | Opposite Ends of Earth | Two presence points within 500 km of each other's antipode | LEGENDARY | TV-381 | Dig straight through. |
+| AROUND_THE_WORLD | Around the World | Completed flights within 365 days, starting and ending in one country, whose signed longitude deltas sum to ±360° | LEGENDARY | TV-381 | Keep going the same way. |
+
+Removed candidates: A Hundred Discoveries is a vanity count; Four Corners and Both Sides of the Equator duplicate `polar_hemispheres`; Island Chapter duplicates `remote_islands`; Takeoff & Touchdown is true for every return trip; Lost Gateway is a name on the existing vaulted first tier.
 
 ## Collector intelligence (NH-07/10/11/12)
 
@@ -179,12 +192,12 @@ Use [the canonical E9 tickets](../implementation/NEXT_BACKLOG.md#e9---next-horiz
 |---|---|
 | NH-01, NH-02, NH-25 | Promoted to TV-326/328/329/331/332/355–357/370. Start with one real memory or a reviewed file. First Stamp is a verified first transition. |
 | NH-03, NH-04 | TV-255 shipped CSV/ICS reveal. TV-371/325/330/331/372 repair landing classification, eligibility, score parity and attribution; TV-332/333 add scoped review/motion; TV-339 handles actual flight completion. No persistent award ledger. |
-| NH-05, NH-06 | Cabinet/evaluator already shipped TV-240–242/290. TV-364 connects a remaining reviewed family. New/secret rules blocked on TV-363 approval. First Stamp/Final Stamp merged into existing visual results. Lost Gateway is a candidate alias. Alphabet, continents, Back Again, A Hundred Discoveries, Island Chapter, A World in One Year and Takeoff & Touchdown need signed feasibility/threshold/alias checks. Quadrants, longitude, equator, antipodes, calendar reversal, circumnavigation and altitude candidates deferred for physical/chronological proof and approved predicates. |
+| NH-05, NH-06 | Cabinet/evaluator already shipped TV-240–242/290. TV-364 connects a remaining reviewed family. The approved 28-trophy [catalogue](#secret-trophies-approved-catalogue) ships in TV-363 (flights and milestones), TV-380 (continents, returns, big days, elevation) and TV-381 (longitudes, antipodes, around the world). |
 | NH-07, NH-12 | Promoted TV-327/334–336/365. Use selected domain/edition, exact missing IDs. Optional watchlist deferred pending a demonstrated need for stored set preferences. |
 | NH-08, NH-09 | Promoted TV-325/337–339/369. Single plan first, then selected union. Projected equipment, records, TP/rank deferred for insufficient stable inputs or scoring mandate. |
 | NH-10 | TV-238 implemented manual feat confirmation, 34 published entries, parent-only credit and undo. Reuse matching criteria including Matterhorn, Badwater Basin, Grand Canyon and Fuji. Other candidate subplaces require approved canonical parent, criterion, rights and seven locales before adding rows through that loader. |
-| NH-11 | TV-348 resolves all 40 candidate groups. TV-349 publication blocked on exact edition/alias approval. Other Atlas Series deferred for authoritative existing IDs and reviewed scope; start with three 5–12 member editions, reuse system-set sync. |
-| NH-13, NH-14 | Existing airport/fleet statistics are the factual layer (a separate facet screen dropped as duplicate stats). All 19 proposed named motifs gated by TV-360; unsupported classifiers stay unpublished. Era comparison and named-DNA export deferred until a signed, version-comparable rubric exists. |
+| NH-11 | TV-348 resolves all 40 candidate groups. TV-349 publishes every group resolved without exception and awards seal points by member-count tier (owner decision 2026-12-11). Other Atlas Series deferred for authoritative existing IDs and reviewed scope; start with three 5–12 member editions, reuse system-set sync. |
+| NH-13, NH-14 | Existing airport/fleet statistics are the factual layer (a separate facet screen dropped as duplicate stats). Approved `dna-v1.0` (19 proposed + 22 new labels) ships in TV-360 (flight labels), TV-382 (places, stays, years) and TV-379 (classified places); labels without data stay hidden. Era comparison and named-DNA export deferred until a signed, version-comparable rubric exists. |
 | NH-15, NH-16 | TV-220/222/223 shipped vaulted facts/code lineage. TV-347 adds qualified historical shelf. Non-airport PI-06 epochs deferred for curation. |
 | NH-17, NH-18 | TV-278 shipped cumulative atlas; TV-350 adds paired eras. MotionScript v1 shipped in TV-502. Video is covered by the [Motion Engine roadmap](../architecture/MOTION_ENGINE.md) through TV-501/505/510/511/515. An era clip consumes verified comparable aggregates once those prerequisites ship. |
 | NH-19, NH-24 | Static Studio, redaction, PNG/share and batch ZIP shipped TV-270/285. TV-351 adds the Worldmark (also on the Overview header) and Atlas Cover; TV-375 wraps any date range as a journey; TV-376 renders share links as a read-only card. Additional formats/templates deferred until a real layout/consumer needs them; public snapshots stay TV-271. |
@@ -195,11 +208,11 @@ Use [the canonical E9 tickets](../implementation/NEXT_BACKLOG.md#e9---next-horiz
 | Linked slices | Disposition |
 |---|---|
 | FS-01, FS-02, FS-03 | Existing TV-250–253/257/272/279 cover manual flight, adapters, separate archive and GPX. TV-326/328/329/356/357 add compact review, entry, file selection and grouped actual confirmation. One country via explicit opt-in; multi-country starter deferred until a transactional multi-visit command is justified. No unsupported byAir/TripIt/FlightMemory format promises. |
-| FS-04, FS-05 | TV-362 deterministic airport paste. Free-form notes and booking paste shipped in TV-264. TV-297/298 own native dictation and provider options respectively. TV-354 reuses the shipped parser. Country-list paste deferred until canonical disambiguation and multi-visit support. |
+| FS-04, FS-05 | TV-362 deterministic airport paste. Free-form notes and booking paste shipped in TV-264. TV-297/298 own native dictation and provider options respectively. TV-378 stores the first name and TV-354 matches pasted bookings to it with the shipped parser. Country-list paste deferred until canonical disambiguation and multi-visit support. |
 | FS-06, FS-07, FS-08, FS-10 | Deferred respectively for a licensed local BCBP decoder/ownership review, platform share/OCR permission and file limits, mailbox OAuth scope/retention approval, and an approved guest identity/erase/merge model. None gates existing imports. |
 | FS-09 | Promoted TV-331/332/370, bounded scoped discoveries and one next action. |
 | Cohesion (no proposal ID) | TV-373 opens every Logbook memory and the places in it; TV-374 one daily "From your atlas" note on Overview drawing on On This Day, Future Unlocks, Within Reach, Almost World, Lost to Time and memories; TV-376 renders share links as a card; TV-377 consistent empty/loading/error/offline states. |
-| CS-A, CS-B, CS-C, CS-D | TV-348 source/identity validation; TV-327/335 membership; TV-349 edition/grid/detail; TV-331–333 shared actual reveal. Optional separate trophy blocked by TV-363. Applies to every slug in the linked edition. |
+| CS-A, CS-B, CS-C, CS-D | TV-348 source/identity validation; TV-327/335 membership; TV-349 edition/grid/detail; TV-331–333 shared actual reveal. Seal points per TV-349; Final Stamp per TV-363. Applies to every slug in the linked edition. |
 | PI-01, PI-02, PI-03 | TV-367 shows what one road trip uniquely added; TV-361 lens comparison; TV-344 calendar/airport echoes. Verified airframe identity, latitude twins and mirror-earth predicates deferred for missing identity/physical evidence and thresholds. |
 | PI-04, PI-05, PI-06 | Almost World below; quiz dropped (low value, no reliable loaded scope); TV-347 archived airports. Further quiz templates need comparable intervals. Non-airport historical events need reviewed cutoffs/rights. |
 | PI-07, PI-08, PI-09, PI-10 | Private letters deferred pending note/snapshot lifecycle approval. TV-334 implements qualifying evidence receipts, trip-coverage optimisation dropped (only road-trip stops attribute to trips), TV-353 adds explicit memory browsing. |
