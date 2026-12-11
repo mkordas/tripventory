@@ -12,6 +12,8 @@ object UiTextEntity {
     const val TYPE_ATTRACTION = "entity.type_attraction"
     const val TYPE_AIRPORT = "entity.type_airport"
     const val TYPE_TRANSPORT_HUB = "entity.type_transport_hub"
+    /** Prefix of the attraction subcategory labels (`entity.category_<code lower case>`), e.g. a mountain is not just an "attraction". */
+    const val CATEGORY_PREFIX = "entity.category_"
     const val TP = "entity.tp"
     const val BECAUSE = "entity.because"
     const val NO_RARITY = "entity.no_rarity"

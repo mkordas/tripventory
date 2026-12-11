@@ -1,5 +1,6 @@
 package io.tripventory.sights.infrastructure.jdbc
 
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.sights.application.AttractionAchievementDefinition
 import io.tripventory.sights.application.AttractionAchievementRepository
 import io.tripventory.sights.domain.AchievementConfirmation
@@ -15,9 +16,10 @@ import java.util.UUID
 @Repository
 class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : AttractionAchievementRepository {
     override fun list(userId: UUID, parentId: UUID, language: String): List<AttractionAchievement> = jdbc.query(
-        """SELECT a.slug, COALESCE(t.title, en.title) AS title, COALESCE(t.criterion, en.criterion) AS criterion,
+        """SELECT a.slug, d.tier, COALESCE(t.title, en.title) AS title, COALESCE(t.criterion, en.criterion) AS criterion,
                   c.id, c.confirmed_at, c.observed_on, c.observed_territory_id, c.observed_elevation_meters
              FROM published_attraction_achievement a
+             JOIN attraction_achievement d ON d.parent_geo_entity_id = a.parent_geo_entity_id AND d.slug = a.slug
              JOIN attraction_achievement_text en USING (parent_geo_entity_id, slug)
              LEFT JOIN attraction_achievement_text t
                ON t.parent_geo_entity_id = a.parent_geo_entity_id AND t.slug = a.slug AND t.language_tag = ?
@@ -26,7 +28,7 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
                   AND c.user_id = ? AND c.revoked_at IS NULL
             WHERE a.parent_geo_entity_id = ? AND en.language_tag = 'en'
             ORDER BY a.slug""".trimIndent(),
-        { rs, _ -> AttractionAchievement(rs.getString("slug"), rs.getString("title"), rs.getString("criterion"), rs.confirmation()) },
+        { rs, _ -> AttractionAchievement(rs.getString("slug"), rs.getString("title"), rs.getString("criterion"), rs.getString("tier"), RarityTier.valueOf(rs.getString("tier")).entityTp, rs.confirmation()) },
         language, userId, parentId
     )
 
@@ -69,8 +71,8 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
         )
         definitions.forEach { d ->
             jdbc.update(
-                """INSERT INTO attraction_achievement (parent_geo_entity_id, slug, published) VALUES (?, ?, false)
-                   ON CONFLICT (parent_geo_entity_id, slug) DO NOTHING""".trimIndent(), d.parentGeoEntityId, d.slug
+                """INSERT INTO attraction_achievement (parent_geo_entity_id, slug, published, tier) VALUES (?, ?, false, ?)
+                   ON CONFLICT (parent_geo_entity_id, slug) DO UPDATE SET tier = EXCLUDED.tier""".trimIndent(), d.parentGeoEntityId, d.slug, d.tier.name
             )
             d.titles.forEach { (lang, title) ->
                 jdbc.update(

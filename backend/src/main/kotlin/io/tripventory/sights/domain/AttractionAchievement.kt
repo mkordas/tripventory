@@ -22,5 +22,8 @@ data class AttractionAchievement(
     val slug: String,
     val title: String,
     val criterion: String,
+    /** `COMMON`..`MYTHIC`: how hard and how important the milestone is; the fixed weight of one tier is [tp]. */
+    val tier: String,
+    val tp: Int,
     val confirmation: AchievementConfirmation?,
 )

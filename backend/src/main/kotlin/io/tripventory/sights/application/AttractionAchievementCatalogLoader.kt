@@ -1,5 +1,6 @@
 package io.tripventory.sights.application
 
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.resources.Utf8Properties
 import org.springframework.stereotype.Component
 import java.nio.charset.StandardCharsets
@@ -10,6 +11,7 @@ data class AttractionAchievementDefinition(
     val parentSlug: String,
     val parentGeoEntityId: UUID,
     val slug: String,
+    val tier: RarityTier,
     val titles: Map<String, String>,
     val criteria: Map<String, String>,
 )
@@ -35,12 +37,13 @@ class AttractionAchievementCatalogLoader(private val sights: CuratedSightCatalog
             Utf8Properties.parseStrict(readResource("catalogue/attraction-achievements-i18n/$lang.properties"))
         }
         val lines = readResource(TSV_RESOURCE).lines().filter { it.isNotBlank() }
-        require(lines.firstOrNull() == "parent_slug\tachievement_slug") { "Unexpected header in $TSV_RESOURCE" }
+        require(lines.firstOrNull() == "parent_slug\tachievement_slug\ttier") { "Unexpected header in $TSV_RESOURCE" }
         val seen = hashSetOf<Pair<String, String>>()
         val result = lines.drop(1).map { line ->
             val cols = line.split('\t')
-            require(cols.size == 2) { "Expected 2 columns in $TSV_RESOURCE: '$line'" }
-            val (parentSlug, slug) = cols
+            require(cols.size == 3) { "Expected 3 columns in $TSV_RESOURCE: '$line'" }
+            val (parentSlug, slug, tierName) = cols
+            val tier = requireNotNull(RarityTier.entries.firstOrNull { it.name == tierName }) { "Unknown tier '$tierName' for '$parentSlug/$slug'" }
             val parent = requireNotNull(parents[parentSlug]) { "Unknown curated attraction '$parentSlug' in $TSV_RESOURCE" }
             require(slug.matches(SLUG)) { "Invalid achievement slug '$slug' for '$parentSlug'" }
             require(seen.add(parentSlug to slug)) { "Duplicate achievement '$parentSlug/$slug'" }
@@ -49,7 +52,7 @@ class AttractionAchievementCatalogLoader(private val sights: CuratedSightCatalog
                     "Missing '$parentSlug.$slug.$field' in catalogue/attraction-achievements-i18n/$lang.properties"
                 }
             }
-            AttractionAchievementDefinition(parentSlug, parent.geoEntityId, slug, text("title"), text("criterion"))
+            AttractionAchievementDefinition(parentSlug, parent.geoEntityId, slug, tier, text("title"), text("criterion"))
         }
         require(result.isNotEmpty()) { "$TSV_RESOURCE is empty" }
         val expectedKeys = result.flatMap { listOf("${it.parentSlug}.${it.slug}.title", "${it.parentSlug}.${it.slug}.criterion") }.toSet()

@@ -35,7 +35,7 @@ class AttractionAchievementLogicTest {
 
     @Test fun progressCountsOnlyConfirmedAndIgnoresVisits() {
         val items = listOf(
-            AttractionAchievementDto("a", "A", "c", AchievementConfirmationDto("1")),
+            AttractionAchievementDto("a", "A", "c", confirmation = AchievementConfirmationDto("1")),
             AttractionAchievementDto("b", "B", "c"),
         )
         assertEquals(AchievementProgress(1, 2), achievementProgress(items))

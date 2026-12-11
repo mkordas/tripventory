@@ -13,7 +13,7 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `all approved entries load with copy in all seven locales`() {
-        assertEquals(34, definitions.size)
+        assertEquals(85, definitions.size)
         definitions.forEach { d ->
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.titles.keys, d.slug)
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.criteria.keys, d.slug)
@@ -31,5 +31,12 @@ class AttractionAchievementCatalogTest {
     fun `parents resolve to canonical attraction ids`() {
         val ids = sights.catalogs.flatMap { it.entries }.associate { it.slug to it.geoEntityId }
         definitions.forEach { assertEquals(ids.getValue(it.parentSlug), it.parentGeoEntityId) }
+    }
+
+    @Test
+    fun `difficulty tiers span the full range so TP reflects hardness`() {
+        assertEquals(io.tripventory.shared.domain.RarityTier.entries.toSet(), definitions.map { it.tier }.toSet())
+        assertEquals(io.tripventory.shared.domain.RarityTier.MYTHIC, definitions.single { it.parentSlug == "everest" && it.slug == "summit" }.tier)
+        assertEquals(io.tripventory.shared.domain.RarityTier.COMMON, definitions.single { it.parentSlug == "yellowstone" && it.slug == "old-faithful" }.tier)
     }
 }

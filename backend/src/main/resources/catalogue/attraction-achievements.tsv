@@ -1,35 +1,86 @@
-parent_slug	achievement_slug
-matterhorn	summit
-death-valley	badwater-basin
-everest	south-base-camp
-everest	north-base-camp
-everest	summit
-rysy	polish-summit
-rysy	main-summit
-grand-canyon	canyon-floor
-sossusvlei	deadvlei
-sossusvlei	big-daddy-summit
-petra	monastery
-yellowstone	old-faithful
-yellowstone	grand-prismatic
-antarctic-polar-desert	south-pole
-teide	summit
-vatnajokull	glacier-walk
-vatnajokull	hvannadalshnukur
-great-wall	mutianyu
-great-wall	jinshanling
-great-wall	badaling
-kilimanjaro	uhuru-peak
-fuji	kengamine
-denali	summit
-aconcagua	summit
-elbrus	west-summit
-mount-olympus	mytikas
-table-mountain	maclear-beacon
-burj-khalifa	level-148
-burj-khalifa	the-lounge
-uluru	base-walk
-tongariro	alpine-crossing
-yosemite	half-dome-summit
-mauna-kea	summit
-antarctic-polar-desert	antarctic-circle
+parent_slug	achievement_slug	tier
+matterhorn	summit	EPIC
+death-valley	badwater-basin	COMMON
+everest	south-base-camp	EPIC
+everest	north-base-camp	RARE
+everest	summit	MYTHIC
+rysy	polish-summit	UNCOMMON
+rysy	main-summit	RARE
+grand-canyon	canyon-floor	RARE
+sossusvlei	deadvlei	COMMON
+sossusvlei	big-daddy-summit	UNCOMMON
+petra	monastery	UNCOMMON
+yellowstone	old-faithful	COMMON
+yellowstone	grand-prismatic	COMMON
+antarctic-polar-desert	south-pole	MYTHIC
+teide	summit	UNCOMMON
+vatnajokull	glacier-walk	UNCOMMON
+vatnajokull	hvannadalshnukur	EPIC
+great-wall	mutianyu	COMMON
+great-wall	jinshanling	UNCOMMON
+great-wall	badaling	COMMON
+kilimanjaro	uhuru-peak	EPIC
+fuji	kengamine	UNCOMMON
+denali	summit	LEGENDARY
+aconcagua	summit	LEGENDARY
+elbrus	west-summit	EPIC
+mount-olympus	mytikas	RARE
+table-mountain	maclear-beacon	UNCOMMON
+burj-khalifa	level-148	COMMON
+burj-khalifa	the-lounge	UNCOMMON
+uluru	base-walk	COMMON
+tongariro	alpine-crossing	RARE
+yosemite	half-dome-summit	RARE
+mauna-kea	summit	UNCOMMON
+antarctic-polar-desert	antarctic-circle	LEGENDARY
+mont-blanc	summit	LEGENDARY
+k2	base-camp	EPIC
+k2	summit	MYTHIC
+annapurna	base-camp	EPIC
+mount-kenya	point-lenana	RARE
+mount-cook	hooker-valley	COMMON
+jungfrau	jungfraujoch	COMMON
+jungfrau	summit	EPIC
+mount-sinai	summit	UNCOMMON
+mount-roraima	summit	EPIC
+huayna-picchu	summit	UNCOMMON
+mount-kosciuszko	summit	COMMON
+ben-nevis	summit	UNCOMMON
+grossglockner	summit	EPIC
+vinson-massif	summit	MYTHIC
+puncak-jaya	summit	LEGENDARY
+mount-etna	summit-craters	UNCOMMON
+vesuvius	crater-rim	COMMON
+stromboli	crater-viewpoint	UNCOMMON
+mount-bromo	sunrise	COMMON
+mount-damavand	summit	EPIC
+mount-ararat	summit	EPIC
+cotopaxi	summit	EPIC
+victoria-falls	devils-pool	UNCOMMON
+angel-falls	base-viewpoint	RARE
+eiffel-tower	summit	COMMON
+great-barrier-reef	snorkel	UNCOMMON
+machu-picchu	inca-trail	RARE
+petra	treasury	COMMON
+angkor-wat	sunrise	COMMON
+pyramids-giza	inside-pyramid	UNCOMMON
+sigiriya	rock-summit	UNCOMMON
+tiger-nest-monastery	hike	UNCOMMON
+salar-de-uyuni	salt-flat	COMMON
+statue-of-liberty	crown	UNCOMMON
+sydney-harbour-bridge	climb	UNCOMMON
+christ-the-redeemer	corcovado	COMMON
+sagrada-familia	towers	UNCOMMON
+milford-sound	cruise	COMMON
+ha-long-bay	overnight-cruise	UNCOMMON
+wadi-rum	overnight	UNCOMMON
+fushimi-inari	summit	UNCOMMON
+serengeti	great-migration	RARE
+bwindi	gorilla-trek	EPIC
+torres-del-paine	base-of-towers	UNCOMMON
+torres-del-paine	w-trek	RARE
+kruger	big-five	RARE
+svalbard	polar-bear	EPIC
+sahara	dune-night	UNCOMMON
+antarctic-polar-desert	continental-landing	LEGENDARY
+son-doong	expedition	LEGENDARY

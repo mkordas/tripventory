@@ -65,7 +65,7 @@ class AttractionAchievementIntegrationTest {
         val listed = mapper.readTree(request("GET", path).body())
         assertEquals(2, listed.size())
         assertEquals("Szczyt Matterhornu", listed.get(1).path("title").asString())
-        assertEquals(34, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
+        assertEquals(85, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
         assertEquals(404, request("PUT", draft, "{}").statusCode())
         assertEquals(400, request("PUT", summit, """{"observedTerritoryId":"$parent"}""").statusCode())
 
@@ -105,7 +105,7 @@ class AttractionAchievementIntegrationTest {
 
         // Re-syncing the catalogue is idempotent, republishes nothing extra and unpublishes (never deletes) fixtures that are not in it.
         catalogSync.sync()
-        assertEquals(34, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
+        assertEquals(85, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement WHERE slug = 'approach'", Int::class.java))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement_confirmation WHERE slug = 'approach'", Int::class.java))
         jdbc.update("UPDATE attraction_achievement SET published = true WHERE slug = 'approach'")

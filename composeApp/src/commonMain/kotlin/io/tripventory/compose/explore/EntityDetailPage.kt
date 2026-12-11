@@ -120,7 +120,7 @@ internal fun EntityDetailPage(
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                             Text(
-                                strings.text(entityTypeKey(card.entityType)), style = MaterialTheme.typography.labelMedium,
+                                entityKindLabel(card, strings), style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                             )
                         }
@@ -231,6 +231,14 @@ private fun VisitEpisodeDto.asTimelineEntry(placeName: String) = VisitTimelineEn
     id = "visit:$id", eventType = "VISIT", activityId = activityId, geoEntityId = geoEntityId, placeName = placeName,
     startsOn = startsOn, endsOn = endsOn, precision = precision, source = source, confidence = "CONFIRMED", notes = notes
 )
+
+private val KNOWN_CATEGORIES = setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
+
+/** Attractions show their subcategory (Mountain, Waterfall, ...); everything else keeps its canonical type name. */
+private fun entityKindLabel(card: EntityDetailDto, strings: io.tripventory.compose.UiStrings): String {
+    val category = card.categoryCode?.takeIf { card.entityType == "ATTRACTION" && it in KNOWN_CATEGORIES }
+    return strings.text(category?.let { UiTextEntity.CATEGORY_PREFIX + it.lowercase() } ?: entityTypeKey(card.entityType))
+}
 
 private fun insideKey(type: String) = when (type) {
     "TERRITORIAL_UNIT" -> UiTextEntity.INSIDE_COUNTRY

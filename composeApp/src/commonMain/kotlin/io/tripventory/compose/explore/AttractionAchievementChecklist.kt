@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
+import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.UiTextEntity
+import io.tripventory.shared.domain.RarityTier
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -78,7 +81,18 @@ internal fun AttractionAchievementChecklist(
     val list = items
     if (list == null && !loadFailed) return
     if (list != null && list.isEmpty()) return
-    EntitySection(strings.text(UiTextSightAchievements.TITLE), Modifier.testTag("sightach-checklist")) {
+    EntitySection(
+        strings.text(UiTextSightAchievements.TITLE), Modifier.testTag("sightach-checklist"),
+        trailing = list?.takeIf { it.isNotEmpty() }?.let { all ->
+            {
+                Text(
+                    strings.text(UiTextSightAchievements.TP_TOTAL, all.filter { it.confirmation != null }.sumOf { it.tp }, all.sumOf { it.tp }),
+                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.testTag("sightach-tp-total")
+                )
+            }
+        },
+    ) {
         if (list == null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(strings.text(UiTextSightAchievements.LOAD_FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("sightach-load-failed"))
@@ -119,6 +133,12 @@ internal fun AttractionAchievementChecklist(
                         StatusBadge(if (confirmation != null) StatIcons.CheckCircle else StatIcons.EmojiEvents, active = confirmation != null)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            RarityTier.entries.firstOrNull { it.name == item.tier }?.let { tier ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+                                    RarityBadge(tier)
+                                    Text(strings.text(UiTextEntity.TP, item.tp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("sightach-tp-${item.slug}"))
+                                }
+                            }
                             Text(item.criterion, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (confirmation != null) {
                                 Text(strings.text(UiTextSightAchievements.CONFIRMED), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent, modifier = Modifier.padding(top = 4.dp).testTag("sightach-confirmed-${item.slug}"))

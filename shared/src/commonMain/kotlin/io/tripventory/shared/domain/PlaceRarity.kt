@@ -45,7 +45,7 @@ object PlaceRarity {
     private fun accessibility(inputs: PlaceRarityInputs): PlaceRarityResult {
         val reasons = mutableListOf<String>()
         val countryPoints = inputs.countryRarity?.let { (it.ordinal + 1) / 2 } ?: 0
-        if (inputs.countryRarity != null) reasons += "country is ${inputs.countryRarity.name.lowercase()}"
+        if (inputs.countryRarity != null) reasons += "it is in a country rated ${inputs.countryRarity.name.lowercase()}"
         val hubPoints = when (val km = inputs.nearestHubKm?.takeIf { it.isFinite() && it >= 0 }) {
             null -> 0
             else -> when {
@@ -53,24 +53,33 @@ object PlaceRarity {
                 km < 150 -> 1
                 km < 400 -> 2
                 else -> 3
-            }.also { reasons += "${km.toLong()} km from a major airport" }
+            }.also { reasons += "it is about ${km.toLong().grouped()} km from the nearest major airport" }
         }
         var extra = 0
         if ((inputs.elevationMeters ?: Int.MIN_VALUE) > HIGH_ELEVATION_METERS) {
-            extra += 1; reasons += "above $HIGH_ELEVATION_METERS m"
+            extra += 1; reasons += "it lies at high altitude (above ${HIGH_ELEVATION_METERS.toLong().grouped()} m)"
         }
         if (inputs.isRoadlessIsland) {
-            extra += 1; reasons += "roadless island"
+            extra += 1; reasons += "it is an island with no road access"
         }
         val index = (countryPoints + hubPoints + extra).coerceAtMost(RarityTier.LEGENDARY.ordinal)
         val hasAccessibilityData = inputs.countryRarity != null ||
             inputs.nearestHubKm?.let { it.isFinite() && it >= 0 } == true ||
             inputs.elevationMeters != null || inputs.isRoadlessIsland
         val because = when {
-            reasons.isNotEmpty() -> reasons.joinToString(", ")
+            reasons.isNotEmpty() -> reasons.joinNatural()
             hasAccessibilityData -> "known accessibility data does not increase rarity"
             else -> "no visitor figure or accessibility data"
         }
         return PlaceRarityResult(RarityTier.entries[index], PlaceRarityBasis.ACCESSIBILITY, because)
     }
 }
+
+/** "a", "a and b", "a, b and c". */
+private fun List<String>.joinNatural(): String = when (size) {
+    0, 1 -> joinToString("")
+    else -> dropLast(1).joinToString(", ") + " and " + last()
+}
+
+/** 3000 -> "3,000". */
+private fun Long.grouped(): String = toString().reversed().chunked(3).joinToString(",").reversed()

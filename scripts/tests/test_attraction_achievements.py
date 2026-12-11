@@ -16,19 +16,19 @@ def copy_for(*keys):
 
 class AchievementValidationTest(unittest.TestCase):
     def test_valid(self):
-        self.assertEqual(1, validator.validate([("matterhorn", "summit")], {"matterhorn"}, copy_for("matterhorn.summit")))
+        self.assertEqual(1, validator.validate([("matterhorn", "summit", "EPIC")], {"matterhorn"}, copy_for("matterhorn.summit")))
 
     def test_invalid_records(self):
-        for row in [("missing", "summit"), ("matterhorn", "Invalid slug")]:
+        for row in [("missing", "summit", "EPIC"), ("matterhorn", "Invalid slug", "EPIC"), ("matterhorn", "summit", "HUGE")]:
             with self.subTest(row=row), self.assertRaises(ValueError):
                 validator.validate([row], {"matterhorn"}, copy_for("matterhorn.summit"))
 
     def test_duplicate(self):
         with self.assertRaises(ValueError):
-            validator.validate([("matterhorn", "summit")] * 2, {"matterhorn"}, copy_for("matterhorn.summit"))
+            validator.validate([("matterhorn", "summit", "EPIC")] * 2, {"matterhorn"}, copy_for("matterhorn.summit"))
 
     def test_same_slug_different_parent(self):
-        rows = [("matterhorn", "summit"), ("everest", "summit")]
+        rows = [("matterhorn", "summit", "EPIC"), ("everest", "summit", "MYTHIC")]
         copy = copy_for("matterhorn.summit", "everest.summit")
         self.assertEqual(2, validator.validate(rows, {"matterhorn", "everest"}, copy))
 
@@ -38,12 +38,12 @@ class AchievementValidationTest(unittest.TestCase):
                 copy = copy_for("matterhorn.summit")
                 copy[locale][f"matterhorn.summit.{field}"] = " "
                 with self.assertRaises(ValueError):
-                    validator.validate([("matterhorn", "summit")], {"matterhorn"}, copy)
+                    validator.validate([("matterhorn", "summit", "EPIC")], {"matterhorn"}, copy)
 
     def test_orphan_copy_rejected(self):
         copy = copy_for("matterhorn.summit", "matterhorn.other")
         with self.assertRaises(ValueError):
-            validator.validate([("matterhorn", "summit")], {"matterhorn"}, copy)
+            validator.validate([("matterhorn", "summit", "EPIC")], {"matterhorn"}, copy)
 
 
 if __name__ == "__main__":

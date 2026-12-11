@@ -19,5 +19,8 @@ data class AttractionAchievementDto(
     val slug: String,
     val title: String,
     val criterion: String,
+    /** `COMMON`..`MYTHIC` difficulty/importance tier and the fixed TP it is worth. */
+    val tier: String = "COMMON",
+    val tp: Int = 0,
     val confirmation: AchievementConfirmationDto? = null,
 )

@@ -4,6 +4,7 @@ package io.tripventory.compose
 object UiTextSightAchievements {
     const val TITLE = "sightach.title"
     const val PROGRESS = "sightach.progress"
+    const val TP_TOTAL = "sightach.tp_total"
     const val SEPARATE_NOTE = "sightach.separate_note"
     const val CONFIRM = "sightach.confirm"
     const val UNDO = "sightach.undo"
