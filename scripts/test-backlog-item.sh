@@ -74,4 +74,58 @@ printf '%s\n' "$wave" | grep -q '^TV-103 ' || { echo "FAIL wave missing TV-103: 
 r_branch="$(run_bl "branch tv-102-airport-work" --ready)"
 if printf '%s\n' "$r_branch" | grep -q '^TV-102 '; then echo "FAIL remote branch claim ignored: $r_branch"; exit 1; fi
 
+
+# Two independently claimable surfaces and one cross-surface ticket.
+cat >>"$tmp/backlog.md" <<'EOF'
+
+### TV-105 - Import view
+**PLANNED** · Standard · S · Depends: TV-100 · Lanes: compose-ui/imports, backend-imports
+
+### TV-106 - Logbook view
+**PLANNED** · Standard · S · Depends: TV-100 · Lanes: compose-ui/logbook
+
+### TV-107 - Batch read
+**PLANNED** · Standard · S · Depends: TV-100 · Lanes: backend-imports
+
+### TV-108 - Shell wiring
+**PLANNED** · Standard · S · Depends: TV-100 · Lanes: compose-ui
+
+### TV-109 - Owner approval
+**BLOCKED** · Standard · S · Depends: TV-100 · Lanes: backend-imports
+EOF
+unavailable() {
+  local expected="$1"
+  shift
+  if run_bl "$@" >/dev/null 2>&1; then
+    echo "FAIL unexpectedly available: $*"; exit 1
+  else
+    local actual=$?
+    [ "$actual" = "$expected" ] || { echo "FAIL expected $expected, got $actual: $*"; exit 1; }
+  fi
+}
+wave="$(run_bl "" --wave)"
+for id in TV-105 TV-106; do
+  [[ "$wave" == *"$id ["* ]] || { echo "FAIL missing disjoint lane $id"; exit 1; }
+done
+for id in TV-107 TV-108 TV-109; do
+  [[ "$wave" != *"$id ["* ]] || { echo "FAIL overlapping lane or gate $id"; exit 1; }
+done
+unavailable 4 '#10 shell (TV-108)' --claimable TV-105
+unavailable 4 '#10 import view (TV-105)' --claimable TV-107
+unavailable 4 '#10 import view (TV-105)' --claimable TV-108
+run_bl '#10 import view (TV-105)' --claimable TV-106
+unavailable 4 '' --claimable TV-109
+unavailable 4 '' --claimable TV-104
+unavailable 1 '#10 (TV-101) (TV-102)' --next advanced
+
+# A retained completed branch does not reserve its lane; a current open PR does.
+printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-107.md"
+run_bl 'branch tv-107-old-batch' --claimable TV-105
+unavailable 4 '#20 follow-up (TV-107)' --claimable TV-105
+
+# Simultaneous preflights: only the earliest overlapping open draft can start.
+racing="$(printf '%s\n' '#22 logbook (TV-106)' '#21 shell (TV-108)' '#20 import (TV-105)' 'branch tv-105-import')"
+run_bl "$racing" --claimable TV-105 20
+unavailable 4 "$racing" --claimable TV-108 21
+unavailable 3 "$racing" --claimable TV-105 42
 echo "OK backlog-item self-test passed"

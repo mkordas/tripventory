@@ -489,3 +489,380 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 | `TV-044..048, 060, 082, 089, 095` (Places & Offline) | Redesigned | `TV-206, 207, TV-210..213, TV-230..236` (`#/explore` & World Sets), `TV-260..262` (zero-npm chunked offline store). |
 | `TV-049..053, 083, 096` (Transport & naming) | Redesigned / Pruned | `TV-202` (soft-delete fix), `TV-254` (GPX & dwell stops); internal `road_trip_*` table rename (`TV-096`) dropped as zero-value churn. |
 | `TV-057..059, 061..065, 067..081, 085..088, 090..094` | Redesigned (`E4..E7`) | `TV-240..245` (Trophies/Vault/Logbook), `TV-255..256` (Reveal/Inbox), `TV-263..264` (AI staging), `TV-270..276` (Wrapped/Privacy/Ops/Postponed Social). |
+
+## E9 - Next Horizon
+
+Use the ticket and its linked contract section. The [proposal index](../product/NEXT_HORIZON.md#execution-coverage) records exclusions and owner gates. P0 delivers the first confirmed discovery, P1 deepens the collection, P2 adds recall and export. Enumerated lanes reserve all named surfaces together. A destination lane owns its existing host, feature API/DTOs, tests and corresponding locale section. `compose-ui` reserves all destination lanes for shared shell/route/client wiring. Feature lanes add local files and strings at their own anchors. The travel-data lane covers `TravelDataApi.kt` and its shared fakes. Use existing host callbacks in destination lanes. The parent lane owns changes to `App.kt`, `AppRoute.kt`, shared navigation and account wiring. Put independent E2E cases in feature-named files. The shared execution contract above and [API, presentation and cost](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost) apply to every slice. Run the pre-push gate and UI smoke in addition to the focused commands below. A blocked ticket becomes PLANNED only after its cited approval is recorded.
+
+### TV-324 - Define the Next Horizon execution contracts and backlog
+**IMPLEMENTED** · Advanced · M · P0 · Depends: TV-238 · Lanes: docs
+- **Touch:** Product index, roadmap architecture, execution backlog and dispatcher.
+- **Spec:** Documentation and dispatch only. The product slices below have their own status.
+
+### TV-325 - Align actual endpoint and stop eligibility across the atlas and Sets
+**PLANNED** · Advanced · M · P0 · Depends: TV-211, TV-238, TV-291 · Lanes: backend-footprint, shared-domain
+- **Source:** NH-03/08, AW-01 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `footprint/infrastructure/jdbc/JdbcUserFootprintRepository`, `countries/infrastructure/jdbc/{JdbcCountryFlightLandings,CountryOnwardFlights}`, shared `FootprintPolicy`; offline `LocalFootprintBaseBuilder`.
+- **Spec:** Make the existing Sets read and country reasons agree on actual endpoint ID, landing and completed non-transit stops. Separate onward-only departures from eligible facts in the shared policy. Use the country reader’s tested order for timed onward selection; implement RV-02’s explicit same-airport/same-local-day predicate for DATE_ONLY before the next-day/no-onward fallback. COUNT/TRANSIT overrides win. Share the result with the country reader. Keep null occupied times and OD-01/03/15. Do not infer city or a visit from a plan. Reuse classification in the existing offline projection when inputs are sufficient; incomplete inputs stay pending.
+- **Accept:** Parity tests exercise a diverted landing, same-day planned onward, intervening departure at another airport (including a later same-day same-airport DATE_ONLY connection), open trip stop, threshold ±1 minute, independent visit and last-source delete/restore. Parent feat credit survives without country credit. Preserve existing footprint/Overview budgets.
+- **Verify:** `scripts/check.sh shared '*Footprint*'`, `scripts/check.sh backend '*Country*'`, `scripts/check.sh backend '*Footprint*'`, `scripts/check.sh backend '*QueryBudget*'`
+
+### TV-326 - Page staged flight imports and preserve row selection
+**PLANNED** · Standard · M · P0 · Depends: TV-253, TV-257 · Lanes: backend-imports
+- **Source:** FS-01/02, NH-25 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** `imports/application/FlightCsvImportService.readPreview/review`, `FlightIcsImportService`, `imports/api/FlightCsvImportController`, `shared/api/FlightApiModels.kt`, `docs/api/CSV_FLIGHT_IMPORT.md`. UI in TV-329.
+- **Spec:** Add opt-in compact responses for preview/review/reset/commit and a user-owned row page by (batch ID,row number), total counts by state and source schema. Avoid calling the full `readPreview` on the compact path. Permit explicit skip/reselect of an otherwise valid READY row while retaining immutable invalid/duplicate constraints and the ICS passenger gate. Legacy callers keep current payload/behavior.
+- **Accept:** 5,000 rows reviewable at default 30/max 100 per response. Across refresh and retry decisions stay with stable row numbers; a stale state cannot resurrect a removed/committed row. Mixed partial commit retains review rows. Isolate other accounts; no raw originals in compact result. Compare response sizes and query counts with full preview.
+- **Verify:** `scripts/check.sh backend '*FlightCsvImport*'`, `scripts/check.sh backend '*Ics*'`, `scripts/check.sh shared`
+
+### TV-327 - Read bounded set intersections and member pages
+**PLANNED** · Standard · M · P0 · Depends: TV-213, TV-291, TV-294 · Lanes: backend-places
+- **Source:** NH-07/11/12, PI-08, LW-13/14/17 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
+- **Touch:** `collections/application/CollectionService`, `CollectionController`, active `collection_member`, `JdbcSightCatalogRepository` sync. Consumers TV-330/334/335.
+- **Spec:** Expose a request-local bulk query accepting already-qualified distinct IDs, requested set IDs or touched active SYSTEM_SET candidates. Return exact totals/collected and version (use an opaque edition token from the catalogue sync, updated atomically when active canonical membership changes; private collections already enforce owner writes). Add opt-in collected/missing/all member pages to the collection API. No new membership store or mandatory change to list/legacy members DTO.
+- **Accept:** Compare IDs and counts to existing Sets on overlap, empty/removed members, renamed or duplicate aliases, independent feats, inactive UNESCO and private collections. Stable pages with tied names and locale fallback; cursors rejected across filter/edition changes. Show EXPLAIN for both index directions, constant SQL count and TV-291 budget.
+- **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh backend '*QueryBudget*'`
+
+### TV-328 - Start an empty atlas from an import or one real memory
+**PLANNED** · Standard · S · P0 · Depends: TV-236, TV-253, TV-257 · Lanes: compose-ui
+- **Source:** NH-01/02, FS-01/03 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
+- **Touch:** `App.kt`, `DashboardOverviewPanel`, `QuickCaptureSheet`, `AppRoute.FlightImport`, `CountryCountingSettings`, `VisitEpisodeService`; onboarding copy in `NEXT_HORIZON_FIRST_90_SECONDS.md`.
+- **Spec:** On verified empty history offer flight import with supported export help or existing single flight/place capture. Allow one manually marked country only through the existing explicit opt-in and confirmation. Reuse normal unknown date/check-in flow. Preserve sign-in and bypass on return, dismiss or any saved history including planned-only. No batch marking, new guest account, questionnaire or sample writes.
+- **Accept:** Loading/error/offline-unknown never shows a false empty atlas. Label any example; no personal reward until server confirmation. Auth cancellation clears sensitive draft; skip opens ordinary atlas. EN/PL and all locales, keyboard/200% font, mobile/wide. No parser button before TV-354's capability check.
+- **Verify:** `scripts/check.sh composeApp`, Overview web smoke
+
+### TV-329 - Review a selected CSV or calendar file through to its actual outcome
+**PLANNED** · Standard · M · P0 · Depends: TV-326, TV-328 · Lanes: compose-ui
+- **Source:** NH-01/02/25, FS-01/02 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** `CsvFlightImportCard`, `CsvImportReviewLogic`, `imports/FlightImportHubScreen`, `rememberOpenTextFile` as used by `RoadTripGpxImportPanel`; compact contract TV-326.
+- **Spec:** Pick one supported text file using the existing platform picker, size-check before decoding, retain paste fallback. Detect supported headers/VCALENDAR by contents. Render paged rows with selected/excluded/needs-review counts and identity step. Reuse review/commit, no alternate parser. A timed UNCONFIRMED row opens its existing status review; show date-only committed facts, unresolved and duplicates separately. Do not invoke the legacy noncancelled-row reveal as proof of collection.
+- **Accept:** 100 and 5,000 mixed rows, cancelled picker/permission, invalid layout, foreign passenger, offline, timeout then refresh, partial and duplicate-only batches. Only confirmed subset advances to personal atlas. No import content in route, logs or across session changes.
+- **Verify:** `scripts/check.sh composeApp '*Import*'`, Flights web smoke
+
+### TV-330 - Use the cabinet’s resolved membership for actual score comparisons
+**PLANNED** · Advanced · M · P0 · Depends: TV-325, TV-327, TV-292 · Lanes: backend-footprint, backend-airports, backend-places
+- **Source:** NH-03/05/08/11 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `achievements/application/{AchievementService,FlightAchievementMembership}`, `achievements/infrastructure/AchievementConfiguration`, `ImportRevealService.buildAchievementSets/buildTpEntities`, shared `AchievementEvaluator`/`TpScoreCalculator`.
+- **Spec:** Factor canonical input resolution from evaluator invocation. For actual or supplied pre/post eligible IDs use the same fixed-baseline country mapping, bounded airport lookup/rarity, known aircraft and resolved Icons/Nature memberships. Accept preloaded facts and both touched sets in bulk. Keep unresolved sets explicitly unavailable, vaulted TP treatment and OD-14 flag as shipped. Do not activate new families or change reward weights. TV-331 consumes this in reveal.
+- **Accept:** Cabinet totals equal equivalent actual inputs, including personal category toggles, sovereign/constituent replacements, confirmed parent feat, two nature memberships, GA and vaulted exceptions. No `snapshot().airports` scan or per-set reload. Corrections can revoke a tier. Document test fixture membership and before/after scores.
+- **Verify:** `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh shared '*TpScore*'`, `scripts/check.sh backend '*QueryBudget*'`
+
+### TV-331 - Return attributable discoveries from an import confirmation
+**PLANNED** · Advanced · M · P0 · Depends: TV-325, TV-326, TV-327, TV-330, TV-255 · Lanes: backend-imports, backend-footprint, backend-places
+- **Source:** NH-02/03/04, FS-02/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** `FlightCsvImportService.commit`, ICS commit delegation, `ImportRevealService`, `JdbcImportRevealRepository.loadBatchFlights/loadSystemSets`, `ImportRevealDto`, `ImportRevealController`. UI TV-332.
+- **Spec:** Attach an optional compact confirmed-change result to the successful operation. CSV commit takes the timeline lock before the batch; acquire it before the passenger/batch row lock in the outer ICS commit as well. Identify only newly transitioned rows under the commit boundary; timed UNCONFIRMED rows are pending. Eliminate noncancelled-as-flown, all-system-member loading and reveal-local scoring. Compare qualified members/tiers at one edition, preserve alternate and adjacent evidence. Later GET serves quiet current read, including legacy batches. No new grants table. First actual item and incomplete→complete are distinct display kinds.
+- **Accept:** Test simultaneous imports, partial then retry, duplicate file, rollback, stale/lost response, other user's batch, repeated GET, diversion and correction. Only this operation's actual IDs and definitive outcomes may appear. Dedup aliased seal/trophy; for bounded review use at most 100 stable award keys plus exact total; above cap label full cabinet as current. Compare measured 100/5,000 rows, 0/1/100+ unlocks; keep commit usable if attribution is unavailable.
+- **Verify:** `scripts/check.sh backend '*Import*'`, `scripts/check.sh backend '*Reveal*'`, `scripts/check.sh backend '*QueryBudget*'`
+
+### TV-332 - Show First Stamp and review a batch in the existing cabinet
+**PLANNED** · Standard · M · P0 · Depends: TV-329, TV-331, TV-242 · Lanes: compose-ui
+- **Source:** NH-02/03/04, FS-09, LW-29 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** `imports/WorldRevealModal`, `CsvFlightImportCard`, `imports/FlightImportHubScreen`, `achievements/AchievementsScreen`, existing `App.kt` navigation.
+- **Spec:** Render final counts/close immediately. For a first verified transition show First Stamp; staged-only/unattributable gets factual summary. Offer one next action: review pending evidence if present, else inspect discoveries or atlas. Pass exact session keys to existing cabinet; revalidate current state, show duplicates once, preserve back scroll. With >100 keys or after session loss open ordinary cabinet as labelled. Provide a 'Why' link to existing source detail for each discovery, with unavailable provenance explicitly labelled. No unread counter or forced tour.
+- **Accept:** 100 accepted yielding 12 trophies + 8 distinct seals → 20 discoveries, aliases count once. Zero/retry/resume/restore do not replay, no fabricated completion date. Cross-account reset, withdrawn award, stale detail, error/back, keyboard, reduced motion and wrapped text. Data-only static UI works on all platforms.
+- **Verify:** `scripts/check.sh composeApp '*Reveal*'`, `scripts/check.sh composeApp '*Achievement*'`, import→cabinet smoke
+
+### TV-356 - Confirm a selected group of eligible imported flights as actually flown
+**PLANNED** · Advanced · M · P0 · Depends: TV-326, TV-331 · Lanes: backend-imports, backend-aviation
+- **Source:** FS-02, NH-02/03 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** `FlightCsvImportService`, `FlightCorrectionService.correct`, `UserTimelineLock`, `csv_import_row.committed_activity_id`. UI TV-357.
+- **Spec:** Add an opt-in batch operation for up to 100 explicitly selected own batch rows, ID and expected flight version per row. Allow only previously imported UNCONFIRMED timed flights with both validated actual instants already present or explicitly supplied in the selection using the same correction DTO. Never upgrade scheduled times to actual. Bind passenger affirmation where required, lock user then batch in the same order as CSV commit, revalidate, reuse existing validators/history and one attributable result. No change to old commit/status mapping.
+- **Accept:** Reject foreign/mixed batch IDs, duplicate selections, unknown/cancelled/diverted or incomplete rows. Version/overlap conflict rolls back entire selected group, leaves other pending rows reviewable. Idempotent retry of same transitions cannot double-award or overwrite a later correction. Test two simultaneous selections, subset vs original batch, no per-row re-projection.
+- **Verify:** `scripts/check.sh backend '*FlightCsvImport*'`, `scripts/check.sh backend '*Correction*'`, `scripts/check.sh backend '*Reveal*'`
+
+### TV-357 - Review and confirm eligible flown rows together
+**PLANNED** · Standard · S · P0 · Depends: TV-329, TV-356 · Lanes: compose-ui/imports, compose-ui/travel-data
+- **Source:** FS-02, NH-25 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** `CsvFlightImportCard`, `imports/FlightImportHubScreen`, `CsvImportReviewLogic`, TV-356 batch operation, `WorldRevealModal`.
+- **Spec:** Let the user enter missing actual departure/arrival using the existing correction fields. After import offer bounded explicit selection of eligible already-validated own flights, showing actual inputs/status before confirmation. Ineligible rows link to normal individual correction. On success use TV-332’s single scoped reveal; stale selection → refresh without silent retry. Never offer 'confirm all' across unresolved pages.
+- **Accept:** 92 eligible/5 possible duplicates/3 unresolved are clearly different. Passenger unconfirmed disables action; duplicate operation, offline, cancellation, stale versions/resume leave truthful counts. Selection stays account/batch scoped, 5k rows remain paged.
+- **Verify:** `scripts/check.sh composeApp '*Import*'`, Flights smoke
+
+### TV-370 - Show the first confirmed stamp after a single manual memory
+**PLANNED** · Standard · M · P0 · Depends: TV-328, TV-331, TV-332 · Lanes: backend-footprint, backend-aviation, compose-ui
+- **Source:** NH-01/02/03, FS-03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** `VisitEpisodeService`, `ManualFlightService`, `QuickCaptureSheet`, `AppSessionController`, TV-331 attribution/TV-332 summary.
+- **Spec:** For the onboarding-initiated existing visit or completed historical flight command, return a first-item result from the actual confirmation boundary. Extend the existing response opt-in; scope retries to its existing command identity or use the quiet current summary. Manual country requires the normal opt-in. Pending offline/outbox and PLANNED flight show saved/pending only. Returning user can always skip straight to atlas.
+- **Accept:** Unknown-date first place or reviewed date-only flight updates every justified set and atlas once; one feat does not create city/country credit outside policy. Double tap, rejected side, auth cancel, invalid flight, retry, logout, silent sync and an independent pre-existing fact never duplicate a stamp. After offline sync ordinary atlas reflects actual facts.
+- **Verify:** `scripts/check.sh backend '*Visit*'`, `scripts/check.sh backend '*ManualFlight*'`, `scripts/check.sh composeApp`
+
+### TV-355 - Exercise first-session discovery and accessible recovery
+**PLANNED** · Standard · S · P0 · Depends: TV-329, TV-332, TV-370 · Lanes: compose-ui/imports, compose-ui/overview
+- **Source:** NH-25, FS-01/02/03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
+- **Touch:** `e2eTest/.../{OverviewWebE2ETest,FlightsWebE2ETest,WebE2ESupport}`, first-session flow under actual auth/local demo test harness.
+- **Spec:** Exercise empty authenticated user → file review or single manual memory → verified first discovery → normal atlas; returning, planned-only and unavailable AI bypass personal reward. Include EN/PL moderated task instructions in the ticket status, record local task timings to first confirmed fact and first personal discovery separately including auth/review; use a human trial when available, identify observations vs untested hypothesis. Keep tests deterministic and free of timing assertions about the user.
+- **Accept:** Keyboard/200% fonts, narrow/wide, reduce motion, focus after error, offline/cancel/duplicate-only and retry after reload. Sample/demo never counted, all navigation controls actionable. No telemetry SDK, stopwatch UI or 90-second SLA. No guessed usability results.
+- **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`, `scripts/check.sh composeApp`
+
+### TV-333 - Animate one foreground collector moment
+**PLANNED** · Standard · S · P1 · Depends: TV-332 · Lanes: compose-ui/imports
+- **Source:** NH-04, CS-D · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** `imports/WorldRevealModal`, `CollectibleEmblems`, `NEXT_HORIZON_COLLECTORS_MOMENT.md` timing table.
+- **Spec:** Decorate the already-visible summary with Compose transforms and up to five emblems and six stars. One session trigger per foreground operation. Static when reduced-motion preference is on or unknown, stale, background or no delta. Cancel on exit. No sound, loops, renderer dependency or independent award logic.
+- **Accept:** Close and screen-reader summary available on frame one; acknowledge once; ≤700 ms at any batch size. Test 1, 5, 100+, rapid back/rotation/recomposition and disabled animations; record Wasm frame observations against the static view, disable decoration if budget missed.
+- **Verify:** `scripts/check.sh composeApp '*Reveal*'`, import smoke
+
+### TV-334 - Explain a collected member from its source in Explore
+**PLANNED** · Standard · M · P1 · Depends: TV-325, TV-327, TV-284 · Lanes: backend-footprint, compose-ui/explore, compose-ui/travel-data
+- **Source:** PI-08, NH-07, LW-17 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `FootprintResult`, `CountryReasonsService`, `UserFootprintRepository.describeSources`, `CountryReasonLines`, `explore/{WorldSetCard,EntityDetailPage}`.
+- **Spec:** Open an owner-scoped evidence sheet from a collected set member. Batch-resolve one sufficient reason per visible member with path/precision and a link to the existing flight, trip, visit or confirmed checklist. Completed sets show a paged receipt grouped by shared source; incomplete chains explicitly unavailable. Reuse this sheet downstream. No public receipt or exhaustive history fetch.
+- **Accept:** Same visit in two sets opens same source, two independent visits retain alternate credit after delete, TV-238 confirmation opens parent checklist. Cross-account IDs fail closed. Verify duplicate/tied evidence and return to same item after editing. No per-member SQL/network calls.
+- **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`, Explore smoke
+
+### TV-335 - Find the last member of an almost-complete set
+**PLANNED** · Standard · S · P1 · Depends: TV-327, TV-334 · Lanes: backend-places, compose-ui/explore, compose-ui/travel-data
+- **Source:** NH-07, LW-14, CS-B · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
+- **Touch:** `CollectionService`, `CollectionController`, `explore/WorldSetCard`, `ExploreScreen`; TV-327 member pages.
+- **Spec:** In Explore/Sets show started, incomplete, eligible reviewed sets ordered by remaining count, editorial order, stable ID. N−1 first. Group the last missing member across eligible sets by canonical ID, descending number it would finish then stable ID. Return exact distinct set count, bounded contributing names and member link. No watchlist storage, airport guesses or predicted reward.
+- **Accept:** Two differently named sets missing the same member show one link, unchanged k/N. Empty, unstarted, complete, unavailable, withdrawn and private foreign sets omitted. Newly confirmed and removed evidence moves the shelf, tied counts stable. One grouped query after projection; render only visible rows.
+- **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
+
+### TV-336 - Browse uncollected members and overlapping sets on the entity card
+**PLANNED** · Standard · S · P1 · Depends: TV-327, TV-334 · Lanes: backend-places, compose-ui/explore, compose-ui/travel-data
+- **Source:** NH-12, LW-13/16/17 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
+- **Touch:** `JdbcEntityDetailRepository`, `shared/api/EntityDetailModels.kt`, `explore/EntityDetailPage`, `WorldSetCard`.
+- **Spec:** Reuse current entity set chips, add k/N and link into the same active edition/member filter. Render first 12 tiles with remaining count and paged full list. Offer collected/missing and supported rarity filters, sourced membership rationale when present. Suppress unsupported denominator; keep personal and system scopes distinct. No all-world percentage.
+- **Accept:** One canonical UNESCO member in two sets moves both and earns entity TP once; verify excluded historical ID, zero/unclassified, stable paging, localized names and large-text tiles. Stale cache labelled; reload affected lists on return from confirmation.
+- **Verify:** `scripts/check.sh backend '*EntityDetail*'`, `scripts/check.sh composeApp '*Explore*'`
+
+### TV-337 - Evaluate a saved flight as a read-only conditional scenario
+**PLANNED** · Advanced · M · P1 · Depends: TV-325, TV-327, TV-330 · Lanes: backend-aviation, backend-footprint, backend-places
+- **Source:** NH-08/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#forecast-boundary)
+- **Touch:** `aviation/application/FlightCountryImpactService`, `UserFootprintRepository`, `FootprintPolicy`, collections intersection and resolved achievement inputs. Flight detail UI TV-338.
+- **Spec:** Add authenticated GET under `/api/v1/flights/{id}/potential` for one own saved PLANNED segment. Response identifies plan/version, context/lens/edition, scenario assumptions and signed ID/state transitions. Include airport/country and affected approved set k/N; include supported tier changes only. Use one read snapshot and at most baseline + two variants, narrow pages for details. Keep manual-create impact contract intact; never call create/rollback or allocate a staging row.
+- **Accept:** TPE→ROR with transit vs stay, already-ground-only airport, independent country visit, actual diversion, mixed DATE_ONLY and timed onward, forced override, equal net changed members and prior landing lost. Unresolved target unavailable, non-PLANNED ineligible, unauthorized ID hidden. Assert zero writes and bounded query count.
+- **Verify:** `scripts/check.sh backend '*FlightCountryImpact*'`, `scripts/check.sh shared '*Footprint*'`, `scripts/check.sh backend '*QueryBudget*'`
+
+### TV-338 - Preview conditional unlocks in saved flight detail
+**PLANNED** · Standard · S · P1 · Depends: TV-337 · Lanes: compose-ui
+- **Source:** NH-08/09, LW-29 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#forecast-boundary)
+- **Touch:** `FlightDetailPage`, `FlightCountryImpactCard`, `FlightApi`, `FlightCorrectionController` / expectedVersion; confirmed reward UI TV-332.
+- **Spec:** On planned detail show a nonblocking 'if flown' preview with ≤3 rows and a detail list; distinguish airport upgrade, possible stay, losses and projected set outlines. Hide on cancel, discard in-flight reply after edit/nav, no optimistic reward. On actual completion refresh actual counts. A later correction GET only has current facts; use static current state unless the mutation supplies an attributable result (TV-339). No automatic clock-based completion.
+- **Accept:** Saving succeeds when preview fails, offline gives labelled stale or unavailable. Planned transit earns nothing; actual diversion/cancel/duplicate gives no predicted award. Keyboard and screen reader distinguish actual vs potential without color. No private itinerary export.
+- **Verify:** `scripts/check.sh composeApp '*Flight*'`, Flights smoke
+
+### TV-339 - Reveal the actual result of explicitly completing a saved flight
+**PLANNED** · Standard · M · P1 · Depends: TV-331, TV-332 · Lanes: backend-aviation, backend-footprint, compose-ui
+- **Source:** NH-03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** `FlightCorrectionService.correct`, `FlightCorrectionController`, `FlightDetailPage`, TV-331 capture and TV-332 summary.
+- **Spec:** Wrap the existing first explicit PLANNED/UNCONFIRMED→COMPLETED or qualifying DIVERTED transition in the same attribution boundary, retaining expectedVersion and normal timeline validations. Return the before/after country IDs and qualified endpoint references for TV-342. Discard any prior preview except when its methodology and revision match. Reuse existing mutation response compatibly or opt into a result envelope. Corrections of completed records stay quiet.
+- **Accept:** A real ROR transit shows airport only; actual different landing, intervening visit, stale version/retry, cancellation and remove/restore all reconcile. No new country from departure-only. Selection never overwrites actual record; one announcement or current summary.
+- **Verify:** `scripts/check.sh backend '*Correction*'`, `scripts/check.sh composeApp '*Reveal*'`, Flights smoke
+
+### TV-340 - Group airport contacts outside the personal country collection
+**PLANNED** · Standard · M · P1 · Depends: TV-325, TV-212 · Lanes: backend-footprint
+- **Source:** PI-04, AW-01/02/04/10 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `JdbcCountryFlightLandings`, `CountryCatalogService.progressWithLandings`, `FootprintResult.landings`, `CountryReasonsService`. Explore and Sets UI TV-341/342.
+- **Spec:** Add a bounded Countries read for own actual endpoint contacts mapped through the selected lens minus collected country IDs. Distinct (segment,role) per airport and unit. Return counts by role/known landing reason, evidence and earliest/latest known contact at original precision. Contradictory duplicate invalidates affected group. Keep unresolved contact separate. Never infer actual stop/visit, home or layover duration.
+- **Accept:** Run proposal fixture cases in `almost-world-fixtures.json` through real adapters (not only classified fixtures). Four DOH transits count four, departure-only has zero landings, diversion uses actual endpoint; a counted borderline stay or independent visit suppresses gap. Check lens switch, last-source delete, hostile foreign IDs and 3k-history query budget.
+- **Verify:** `scripts/check.sh backend '*Country*'`, `scripts/check.sh backend '*Footprint*'`
+
+### TV-341 - Explain airport-only contact in the Countries shelf
+**PLANNED** · Standard · S · P1 · Depends: TV-334, TV-340 · Lanes: compose-ui/explore, compose-ui/travel-data
+- **Source:** AW-01/02/03/04/10, PI-04 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `ExploreScreen`, `CountryReasonLines`, `map/CountryMapPicker`, existing airport/flight detail navigation; TV-340 pages.
+- **Spec:** Show factual airport-only tiles in Explore/Countries, counts and explanation on tap. Offer an off-by-default hatched map layer for exactly the loaded resolved IDs, legend and accessible paged list (label coverage if partial). Actual fill untouched. Open normal stay review on user action; no new override path or second country counter.
+- **Accept:** Departure-only, unknown, mixed reasons and territory too small to draw remain understandable by list. Empty hides shelf, stale header and errors never show zero. Toggling map layer changes no counts/preferences. Screen reader exposes airport vs country and back restores position.
+- **Verify:** `scripts/check.sh composeApp '*Country*'`, Countries smoke
+
+### TV-342 - Show airport contact on a missing country-set member
+**PLANNED** · Standard · S · P1 · Depends: TV-335, TV-339, TV-340, TV-341 · Lanes: backend-places, backend-footprint, compose-ui
+- **Source:** AW-05/06/11, LW-14 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
+- **Touch:** TV-327 collection intersection, TV-340 contact projection, `WorldSetCard`, existing Explore member detail.
+- **Spec:** Intersect only the current page’s canonical missing country members with actual airport contact. Use endpoint evidence mapped into the set baseline, independent of personal display IDs. Annotate the last missing tile or other missing members; route to the private contact explanation. Also annotate TV-339’s actual transition when its comparable before-side had contact and the country is now collected. No replay on reopen. Works on existing editions before Country Seals.
+- **Accept:** Approved fixture 4/5 + eligible endpoint remains 4/5 with factual context, never completed. Alias overlap produces one member. Different lens/unknown mapping suppresses false matches; independently collected member disappears from missing. No query per tile.
+- **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
+
+### TV-345 - Show the factual facets of Travel DNA
+**PLANNED** · Standard · M · P1 · Depends: TV-325, TV-327, TV-334 · Lanes: backend-footprint, compose-ui/overview, compose-ui/cabinet, compose-ui/travel-data
+- **Source:** NH-13/14 factual slice · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `AchievementService`, `FlightAchievementMembership`, `PersonalFleet`, `DashboardOverviewPanel`, `achievements/AchievementsScreen`, TV-334 evidence sheet.
+- **Spec:** Show three independent private rows: distinct eligible flown airports / eligible flown segments (label counts separately), known distinct canonical aircraft types with known-type segments/total coverage, and distinct collected reviewed nature entities. Reuse resolved union membership and actual diverted endpoints. Up to three existing evidence links per row. Overview teaser opens Achievements detail; no named archetypes, baseline choice, person-level score or nested classification.
+- **Accept:** Unknown type and GA stay separate, repeated endpoints and overlapping nature memberships dedup, 0 denominator has no bar. Test partial offline coverage vs real zero, corrections and evidence links. One batched response, unchanged TP/awards, no raw source rows in sharing.
+- **Verify:** `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh composeApp '*Achievement*'`
+
+### TV-346 - Make the Record Book distinguish site metadata from personal records
+**PLANNED** · Standard · M · P1 · Depends: TV-243, TV-280, TV-238 · Lanes: compose-ui/cabinet, shared-domain, backend-core, compose-ui/travel-data
+- **Source:** NH-20, LW-02/27 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
+- **Touch:** `PersonalRecordsCalculator`, `achievements/PersonalRecordsGrid.buildPersonalRecords`, `VisitTimelineService`, `AttractionAchievementChecklist`.
+- **Spec:** Label airport/site pin or summit-elevation comparisons as catalogue facts on a collected entity, or omit them. Show personal highest/lowest only for explicit active observation-elevation evidence; suppress geographic physical extrema without qualifying physical coordinates. Keep estimated great-circle flight vs GPS vs stop-distance methodology. Show tied winners/count, known coverage and a private link to the supporting record. Never infer physical altitude from a check-in or overflight.
+- **Accept:** Equal distances have deterministic tie display, missing height/coordinate and partial cache do not become zero. Test a mountain viewpoint versus explicitly recorded elevation, diverted flight actual endpoint, undo feat and another independent source. Extend existing cards; no new rank.
+- **Verify:** `scripts/check.sh shared '*PersonalRecords*'`, `scripts/check.sh composeApp '*PersonalRecords*'`
+
+### TV-347 - Recognize recorded flights through a historic commercial airport
+**PLANNED** · Standard · S · P1 · Depends: TV-325, TV-222, TV-223 · Lanes: backend-airports, compose-ui/airports
+- **Source:** NH-15/16, PI-06 airport slice · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
+- **Touch:** `catalogue/airport-historic-vault.tsv`, dated IATA resolver, `AirportExplorerPanel`, `AirportSnapshotService.assess`.
+- **Spec:** In Flights show a private Lost to Time shelf of actually flown vaulted airports. Batch match active endpoint IDs to a verified historical airport and cited service cutoff. Use departure or actual landing day per role, link source + evidence. Missing/ambiguous cutoff can show existing vaulted catalogue status only. No new rarity tier, TP, museum/aircraft inference or active denominator change.
+- **Accept:** Historical HKG resolves to the airport holding the code on the recorded day. Same code at a replacement airport and modern ground-only visit yield no pre-closure flight. Check boundary day, last supporting flight deleted/restored and undated data. One bounded read for shelf.
+- **Verify:** `scripts/check.sh backend '*Airport*'`, `scripts/check.sh composeApp`
+
+### TV-348 - Validate the proposed country-seal edition without publishing it
+**PLANNED** · Standard · S · P1 · Depends: TV-231, TV-213 · Lanes: backend-places
+- **Source:** NH-11, CS-A · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
+- **Touch:** `docs/product/country-seals-proposal.json`, `NEXT_HORIZON_COUNTRY_SEALS_VOICE.md`, `sets/application/WorldSetCatalog`, `catalogue/sets`, existing system codes.
+- **Spec:** Produce a reproducible offline resolution/validation of all 40 slugs, ISO3→canonical IDs, source, edition, alias/set equivalence, seven labels and scoring side effects against shipped memberships and achievement families. Keep proposal data out of runtime. Flag unresolved, equality under different names, and mismatched members even with same count. Output reviewable member IDs/concise exceptions for the owner of TV-349.
+- **Accept:** Fail on missing/ambiguous ISO mapping, duplicate set or slug, no source, missing label. Explicitly exercise Vatican, Nordic Five vs Scandinavia, European Six vs TV-231’s 16 and dated ASEAN/Mercosur membership. No system set, art bundle, points or user row changes on boot.
+- **Verify:** `scripts/check.sh backend '*WorldSet*'` plus deterministic edition validation against the catalogue test database
+
+### TV-352 - Review existing discovery prompts in their travel context
+**PLANNED** · Standard · S · P1 · Depends: TV-256, TV-279, TV-289 · Lanes: compose-ui/imports, compose-ui/trips, compose-ui/flights
+- **Source:** NH-23, AW-07/08/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `DiscoveryPromptsSection`, `DiscoveryPromptLogic`, `RoadTripGpxImportPanel`, `FlightQualityInboxCard`.
+- **Spec:** Link existing unresolved prompts from owning flight/trip and GPX candidate detail where an exact source ID exists. Reuse the producer’s reason and action. Keep date-only/borderline layover, GPX dwell and near-destination sight distinct. Prioritize actionable unresolved first, stable ID ties; honour dismiss/reopen and independent collected evidence. No new proximity scan, mandatory stop or inferred path.
+- **Accept:** Counted 6–12h stay remains counted until explicit override. GPX suggestion cannot create a visit on render; show distance only when producer supplies it. Open-jaw uses TV-289, explicit side/date confirmation for sights, no bulk action; dismissed stale results do not reappear after reload.
+- **Verify:** `scripts/check.sh composeApp '*DiscoveryPrompt*'`, `scripts/check.sh backend '*Discovery*'`
+
+### TV-353 - Browse possible memories from one confirmed destination
+**PLANNED** · Standard · S · P1 · Depends: TV-336, TV-235 · Lanes: backend-places, compose-ui/explore, compose-ui/travel-data
+- **Source:** PI-10, NH-23 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `ExploreScreen`, `EntityDetailPage`, existing Quick Capture, `CollectionService` missing pages and existing indexed parent relationships.
+- **Spec:** Add a user-invoked Memory Hunt for one actually collected country or OD-11 curated city. Page its approved uncollected active attractions by editorial rank and canonical ID. On tap open the existing check-in flow with date/side explicitly selected; allow skip. Session dismissal only, no staging, likelihood score, automatic date/association or airport-only context.
+- **Accept:** Nearby, unvisited, same-label foreign and out-of-lens places do not become visits. Skip/reload is inert. Confirm one item updates relevant sets once. Non-curated city/search remains available outside this progress feature. Enforce 30 default/max 100 and per-user access.
+- **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
+
+### TV-354 - Offer the text source only with verified booking identity review
+**PLANNED** · Standard · S · P1 · Depends: TV-264, TV-328 · Lanes: backend-imports, compose-ui
+- **Source:** NH-01/23, FS-05 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** After TV-264 merges, use its capability flag, `PasteTravelTextCard`, `ProposalVerificationService.takeForConfirmation`, existing Quick Capture and TV-328 chooser.
+- **Spec:** Reuse the shipped opt-in parser path, rechecking the merged TV-264 form. Require an explicit own-passenger choice for each booking requiring identity before sending MATCHES. Reject absent/mismatch server-side. Pass a positive passenger match only after the user explicitly affirms it; never hardcode a positive choice. Let user select supported corrections or return to ordinary manual capture. Hide parser when disabled; keyboard dictation uses OS input.
+- **Accept:** Non-own/unknown passenger, partial date, ambiguous airport, disabled parser, timeout/cancel and auth change leave core facts untouched. Approved subset uses normal validation; no automatic first stamp from parsing. No raw text, name or recording in analytics or persistent draft. No second voice/parser implementation.
+- **Verify:** `scripts/check.sh backend '*Proposal*'`, `scripts/check.sh composeApp '*Travel*'`, Quick Capture smoke
+
+### TV-358 - Show a selected airport’s frequent direct connections
+**PLANNED** · Standard · S · P1 · Depends: TV-325, TV-222 · Lanes: backend-airports, compose-ui/airports
+- **Source:** LW-07/08 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `AirportExplorerPanel`, `JdbcFlightTimelineRepository`, `FlightDetailPage`, existing endpoint/role contract TV-325.
+- **Spec:** For one selected canonical airport, group eligible own actual segments by other endpoint and direction, rank by frequency then ID. Show five neighbors plus remaining distinct count, drill into paged matching flights. Resolve historical codes at travel date. Schematic list works offline from a complete scoped cached read. No tracker, routing or inferred home.
+- **Accept:** Inbound and outbound counts separate, duplicate import/actual diversion/cancel/delete handled, rare unknown endpoint labelled or excluded. Assert one grouped query per selection, no airport catalogue scan, screen reader list matches visual ranks.
+- **Verify:** `scripts/check.sh backend '*Airport*'`, `scripts/check.sh composeApp '*Airport*'`
+
+### TV-361 - Compare two country definitions without changing the atlas
+**PLANNED** · Standard · S · P1 · Depends: TV-212, TV-325 · Lanes: backend-footprint, compose-ui/explore, compose-ui/travel-data
+- **Source:** PI-02 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
+- **Touch:** `CountryCategoryRules`, `CountryItem.counts`, `CountryCatalogService`, `CountryDefinitionSection`, `countries/CountryCategorySelection`.
+- **Spec:** Compare two supported existing category selections locally from the same complete bounded country read or one server response. Surface denominators, both member counts, IDs included on only one side and grouped/excluded reasons. Read only; preserve saved category preferences, achievement inputs and TP. No new sovereignty mapping.
+- **Accept:** UK vs constituents and ISO-expanded replacements, overseas and Western Sahara cases use existing policy. Same count with different IDs still shows differences. Incomplete offline data yields unavailable. Zero preference writes, two lenses do not trigger two footprint reads.
+- **Verify:** `scripts/check.sh backend '*Country*'`, `scripts/check.sh composeApp '*Country*'`
+
+### TV-362 - Stage a pasted airport route without AI
+**PLANNED** · Standard · S · P1 · Depends: TV-253, TV-328 · Lanes: backend-imports, compose-ui/imports, compose-ui/travel-data
+- **Source:** FS-04, NH-01 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
+- **Touch:** `CsvSchemaDetector`, `OpenFlightsCsvAdapter`, `FlightCsvImportService`, `imports/FlightImportHubScreen`, `StepDateField`.
+- **Spec:** Offer explicit structured paste for airport pairs/chains: recognize only exact IATA tokens split by a dash/arrow, one known local date per leg. Show editable source rows, one tap picker for missing day, no inferred return/time/airline. Convert reviewed complete rows into the existing dated CSV preview path and use its duplicate/overlap/commit rules. Do not retain free text, add AI or bypass identity. Country-name paste deferred.
+- **Accept:** KRK→WAW→TPE yields two pending rows needing their own dates. Unknown, reused or ambiguous code remains unresolved, never assigns nearest city. Unsupported prose offers manual capture; empty/duplicate/retry do not add flights. Respect existing file/row limits.
+- **Verify:** `scripts/check.sh backend '*FlightCsvImport*'`, `scripts/check.sh composeApp '*Import*'`
+
+### TV-364 - Connect existing UNESCO trophies to actual World Heritage membership
+**PLANNED** · Standard · S · P1 · Depends: TV-294, TV-327, TV-330 · Lanes: backend-footprint, backend-places
+- **Source:** NH-05/07/11, remaining TV-292 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
+- **Touch:** `UnescoWorldSetSync.COLLECTION_CODE` (`WORLD_UNESCO`), `SightAchievementMembership`, `AchievementManifest` (`UNESCO_SITES`), current Trophy Cabinet.
+- **Spec:** Map this existing reviewed family to the active UNESCO edition via TV-327’s intersection with actual visited IDs. Mark resolved only when source edition available. Feed cabinet and same comparison adapter. Keep published thresholds/rarity; no new family, entity tier or joining by display name.
+- **Accept:** Inactive, serial and cross-listed property IDs count once; feature confirmation credit follows TV-238. Empty valid edition vs unavailable explicit. Existing cabinet/evidence and batch result agree after undo. Guard bounded plan for the ~1,200 member edition.
+- **Verify:** `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh backend '*Unesco*'`
+
+### TV-343 - Build period-correct monthly Field Notes in Trips
+**PLANNED** · Standard · M · P2 · Depends: TV-244, TV-325 · Lanes: backend-core, compose-ui/logbook
+- **Source:** NH-21, LW-22 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
+- **Touch:** `timeline/application/LogbookService` and `LogbookController`, `shared/api/LogbookApiModels`, `timeline/LifeLogbookPanel`, `StepWhenField`.
+- **Spec:** Add an on-demand month summary beside Logbook using owner-scoped indexed source intervals and exact event keys. Group by event kind, actual supported month, separate indeterminate/undated; up to three evidence links. Twelve labelled buckets for selected year. Keep newly added historical memories separate only when a reliable creation date is available. Extend the existing logbook read; no polling or scheduler.
+- **Accept:** Exact, year-only, undated, range crossing month/year, year-only Jan 1 normalized value, overnight local departure, duplicate and removed events. Quiet month is 'no dated records'. Corrections move counts, totals match eligible underlying events, no 12× calls/full history upload.
+- **Verify:** `scripts/check.sh backend '*Logbook*'`, `scripts/check.sh composeApp '*Logbook*'`, `scripts/check.sh backend '*QueryBudget*'`
+
+### TV-344 - Show exact-date anniversaries and calendar echoes
+**PLANNED** · Standard · S · P2 · Depends: TV-343 · Lanes: backend-core, compose-ui/logbook
+- **Source:** NH-22, PI-03, LW-21 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
+- **Touch:** `LogbookService`, `LifeLogbookPanel`, TV-343 event precision and scoped reads.
+- **Spec:** Show up to three known prior-year events on today’s local month/day (device day passed explicitly to a private read); on demand list further matches by year/stable ID. Pair independent repeat visits to the same canonical place or actual airport use with known years. Label year separation, not elapsed days for partial precision. No airframe matching, spatial twin or push.
+- **Accept:** Feb 29 appears only on Feb 29, timezone near midnight uses event-local dates. MONTH/YEAR and cross-day ranges never generate anniversaries. Deleted/duplicate and unrelated same-label places do not echo. Hide empty, one query, no pairwise scan.
+- **Verify:** `scripts/check.sh backend '*Logbook*'`, `scripts/check.sh composeApp '*Logbook*'`
+
+### TV-350 - Compare two known-year atlases on Overview
+**PLANNED** · Standard · S · P2 · Depends: TV-278, TV-325, TV-343 · Lanes: backend-footprint, compose-ui/overview, compose-ui/travel-data
+- **Source:** NH-17, LW-01/19 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
+- **Touch:** `OverviewEraScrubber`, `OverviewStatsService`, `UserFootprintRepository`, TV-343 precision handling.
+- **Spec:** Keep the existing cumulative scrubber and offer a second year on demand. Evaluate both cutoffs under the same lens/edition from a single read. Show signed gained/lost country IDs and earliest recorded chapter with ambiguous/undated separately. No historical rarity/TP projection from present-day tiers. Existing single-era callers and cache keys remain compatible.
+- **Accept:** Year-only fact contributes at year end, range crossing cutoff indeterminate, equal counts with different IDs remain visible, all-time includes undated separately. Correction/restoration updates both. Change selection rapidly; stale replies cannot replace current, existing era p95 holds.
+- **Verify:** `scripts/check.sh backend '*Overview*'`, `scripts/check.sh composeApp '*Era*'`, `scripts/check.sh backend '*QueryBudget*'`
+
+### TV-351 - Render an aggregate Worldmark and Atlas Cover in Wrapped
+**PLANNED** · Standard · M · P2 · Depends: TV-270, TV-285 · Lanes: compose-ui/wrapped, shared-domain
+- **Source:** NH-19/24, LW-31/35 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
+- **Touch:** `shared/domain/wrapped/WrappedDeckBuilder`, `wrapped/{WrappedLayout,CollectorCardCanvas,WrappedStudioScreen}`, `PrivacySnapshotCodec`.
+- **Spec:** Add two static templates, Atlas Cover (three labelled known totals and selected lens) and Atlas Rings (deterministic capped concentric rings in fixed domain order, legend/version). Offer copy of the same localized aggregate sentence. Use existing 4:5 and 9:16 PNG/export preview; optional display name in session only. Render on device and apply redaction before canvas or clipboard. Do not send these inputs to the public snapshot endpoint.
+- **Accept:** Same version, counts and palette give stable geometry after rerender. Zero/unknown distinct, no unique-identity claim, precise dates/coordinates, user/flight IDs or registration anywhere in template or filename. Long locale/large text and numbers-only preview match export. Motion remains optional.
+- **Verify:** `scripts/check.sh shared '*Wrapped*'`, `scripts/check.sh composeApp '*Wrapped*'`, Wrapped smoke
+
+### TV-359 - Pick a confirmed memory on demand in Logbook
+**PLANNED** · Standard · S · P2 · Depends: TV-343 · Lanes: compose-ui/logbook
+- **Source:** LW-25/26 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
+- **Touch:** `timeline/{LifeLogbookPanel,LogbookState,LogbookApi}`, existing paged confirmed items from TV-343.
+- **Spec:** On tap pick from the current eligible loaded page using a stable session shuffle. Show one fact-based localized line and its private evidence link. Skip invalidated IDs; rotate without repeats until page exhausted, then offer next page. Label the scope, do not claim random sampling of the whole life history.
+- **Accept:** Empty, only planned, repeated taps, deletion and account switch handled without duplicate loop or stale evidence. No background job, score, notification, telemetry or persistent preference. Bound work to one page and one memory.
+- **Verify:** `scripts/check.sh composeApp '*Logbook*'`, Trips smoke
+
+### TV-365 - Compare the members of two reviewed sets in Explore
+**PLANNED** · Standard · S · P2 · Depends: TV-327, TV-336 · Lanes: backend-places, compose-ui/explore, compose-ui/travel-data
+- **Source:** LW-18/15 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
+- **Touch:** `CollectionService`, `WorldSetCard`, TV-327 member paging, `RarityFilterBar`.
+- **Spec:** Select two visible SYSTEM_SET editions and show shared/only-left/only-right counts and one stable member page for the chosen group. Include actual collected state per member and a six-tier plus unclassified distribution within that one named domain when both use comparable rarity. No ordinal mean, cross-domain score or whole-edition download.
+- **Accept:** Same name/different IDs, identical aliases, overlap with zero collected, empty and edition drift. Incomparable domains omit tier distribution. Bounded SQL intersect/anti-join and keyset pages, counts agree with exact membership on both sides.
+- **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
+
+### TV-366 - Ask three verifiable questions about recorded travels
+**PLANNED** · Standard · S · P2 · Depends: TV-334, TV-358 · Lanes: compose-ui/explore, compose-ui/airports
+- **Source:** PI-05 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `AirportExplorerPanel`, `EntityDetailPage`, TV-334 evidence and TV-358 actual endpoint aggregates.
+- **Spec:** Add an opt-in quiz inside Explore using already loaded complete scopes. Choose up to three questions from a unique most frequent direct neighbor of the selected airport (TV-358), exactly one collected member among three named members of a known complete set page (TV-334), and longer of two unequal supported estimated flight distances if already loaded. Show evidence after answer, allow skip, gracefully offer fewer if insufficient. No score, stored answers or extra fact collection.
+- **Accept:** Property-test exactly one correct answer per generated question; skip ties, indistinguishable labels, insufficient distractors, partial/unavailable counts and unknown distances. No all-world search, N+1 or user-history upload; navigation and answer reset on account change.
+- **Verify:** `scripts/check.sh composeApp`, Explore smoke
+
+### TV-367 - Preview the effect of removing one completed trip’s evidence
+**PLANNED** · Standard · M · P2 · Depends: TV-325, TV-337 · Lanes: backend-footprint, compose-ui/trips
+- **Source:** PI-01, LW-23 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#forecast-boundary)
+- **Touch:** `JdbcUserFootprintRepository`, `RoadTripDetailPage`, TV-337 request-local baseline/scenario comparison. Use `road_trip_city_stop.road_trip_id` and explicit linked source IDs only.
+- **Spec:** On an owned completed trip, compare actual country/airport IDs against the same facts excluding only its uniquely attributed eligible evidence. Keep independent and ambiguous/shared links, overrides and unassigned flights. No temporal joins. Reclassify affected onward context if an explicitly associated flight qualifies for exclusion. Show signed gained/lost, reason and the trip's recorded highlights. Do not execute delete or model Trash.
+- **Accept:** Two trips in one country, equal net changed members, independent visit and trip with no eligible stop. Where there is no explicit flight linkage leave all flights in place. One selected trip, no simulation per trip in a list; response private, bounded and never persisted.
+- **Verify:** `scripts/check.sh backend '*Footprint*'`, `scripts/check.sh composeApp '*RoadTrip*'`
+
+### TV-368 - Show which recorded trips explain a country collection
+**PLANNED** · Standard · M · P2 · Depends: TV-334, TV-367 · Lanes: backend-footprint, compose-ui/trips
+- **Source:** PI-09, LW-20 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `FootprintResult.territorialUnits`, `UserFootprintRepository.describeSources`, `RoadTripPanel`, TV-367 explicit attribution.
+- **Spec:** On demand only, group qualifying country IDs by uniquely attributed completed trips from a single actual projection. Universe includes countries with no assigned trip. Select largest marginal uncovered gain, tie by stable trip ID, stop at 80% coverage, zero gain or 10 trips. Show marginal members and uncovered count, allow two own trips' shared/unique country comparison. No inference by date or deletion simulation.
+- **Accept:** Alternate evidence shared across trips counted once; no trip can claim an unassigned flight. Empty universe no percentage, impossible target honest fraction, stable ties. At most ten passes over touched membership pairs, no recomputing footprint per trip or exposing foreign sources.
+- **Verify:** `scripts/check.sh backend '*Footprint*'`, `scripts/check.sh composeApp '*RoadTrip*'`
+
+### TV-369 - Preview a small selection of compatible planned flights together
+**PLANNED** · Standard · M · P2 · Depends: TV-337, TV-338 · Lanes: backend-aviation, compose-ui
+- **Source:** NH-08c/09c · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#forecast-boundary)
+- **Touch:** TV-337 saved-plan read and `FlightDetailPage`, existing Flights list in `App.kt`, `TimelineValidator`.
+- **Spec:** Offer user-selected 1–8 own saved planned legs in Flights. Evaluate their union once; replace each selected context occurrence once, reject conflicting/alternative legs or missing required chronology, preserve unrelated actual evidence. Show the same conditional signed changes as single-plan preview and one optional link from Overview. No automatic grouping by date, itinerary builder or predicted score.
+- **Accept:** Shared airport counts once, adding onward can lose an earlier country, alternative bookings explicitly rejected. Same single selection as TV-338, dedup ID/revision, stale or deleted leg invalidates whole answer. No extra query per selected leg and no writes.
+- **Verify:** `scripts/check.sh backend '*FlightCountryImpact*'`, `scripts/check.sh composeApp '*Flight*'`
+
+### TV-349 - Publish the approved country-seal edition in Explore
+**BLOCKED** · Standard · M · P1 · Depends: TV-327, TV-335, TV-348 · Lanes: backend-places, compose-ui/explore, compose-ui/travel-data
+- **Source:** NH-11, CS-A/B/C/D · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
+- **Touch:** `WorldSetCatalogLoader`, system set sync, `WorldSetCard`, `CollectibleEmblems`, TV-331 completion keys. [Approval](../architecture/OWNER_DECISIONS.md#next-horizon-approvals).
+- **Spec:** After recorded approval of exact IDs, aliases, baseline and scoring neutrality, publish the reviewed edition as immutable SYSTEM_SET memberships with resource keys in seven locales. Stage data separately from UI if the 40-emblem asset review is large; activate only whole approved groups with complete copy/art. Use same set detail, compact adaptive grid and existing zero-extra-TP completion transition. Withdrawal unpublishes, never edits recorded facts.
+- **Accept:** 4/5 stays partial on transit. Independent visits across years complete the exact approved edition, personal lens toggles do not affect it; Nordic/Scandinavian overlap and replacement mapping correct. Validate every approved slug, locale and emblem at 32dp/200% font, review revoked results, no new trophy family.
+- **Verify:** `scripts/check.sh backend '*WorldSet*'`, `scripts/check.sh composeApp '*Explore*'`, Explore smoke
+
+### TV-363 - Reveal an approved secret trophy through the existing cabinet
+**BLOCKED** · Standard · S · P1 · Depends: TV-330, TV-332, TV-334 · Lanes: backend-footprint, compose-ui/cabinet, compose-ui/travel-data
+- **Source:** NH-05/06 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
+- **Touch:** `catalogue/achievements.json`, `AchievementManifest`, `AchievementsScreen`, TV-331 award keys; [approval](../architecture/OWNER_DECISIONS.md#next-horizon-approvals).
+- **Spec:** Only after signed family/criterion, repeat rules, tier and TP treatment, add one approved alias or rule. Recommend aliasing Lost Gateway to the qualifying `vaulted_time_traveller` tier if criteria match exactly. Hide locked detail with an accessible hint, reveal qualifying evidence through existing cabinet and single operation result. Alias only when owner-approved and exact. No second grant or spatial/physical candidate evaluation.
+- **Accept:** Real historical airport plus required tier unlocks once. Catalogue badge without flown evidence, duplicate source, plan and unavailable rule never unlock. Delete last evidence revokes actual award, restore stays quiet. Compare TP and family IDs with unstyled cabinet.
+- **Verify:** `scripts/check.sh shared '*Achievement*'`, `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh composeApp '*Achievement*'`
+
+### TV-360 - Display only approved, evidence-supported DNA motifs
+**BLOCKED** · Standard · M · P2 · Depends: TV-345 · Lanes: shared-domain, compose-ui/cabinet
+- **Source:** NH-13/14 named motifs · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `docs/product/travel-dna-{proposal,fixtures}.json`, TV-345 factual rows, `achievements/AchievementsScreen`; [approval](../architecture/OWNER_DECISIONS.md#next-horizon-approvals).
+- **Spec:** Activate only owner-signed rubric version, axis order, classifier mappings and coverage. Start with flown-airport/fleet motifs on existing facets. Pure Kotlin counts and integer share thresholds, separate UNKNOWN from below threshold; stronger band then approved nested specialist then manifest order. At most two different axes, private evidence/unknown counts, no TP/share/ML. Unavailable classifiers stay hidden.
+- **Accept:** Validate all 30 proposal fixtures (unapproved families cannot publish), invalid counts/overflow, sparse 1/1 vs substantial support, 10 known of 100 flights and ties. No inference from motivation or demographics, no additional airport reads per motif. Correction recomputes factual and named layers together.
+- **Verify:** `scripts/check.sh shared`, `scripts/check.sh composeApp '*Achievement*'`
