@@ -28,7 +28,7 @@ One dominant visual idea per scene; readable headline, meaningful hierarchy, sho
 
 ### In-app reward versus video reward
 
-Share visual tokens and deterministic motion math, not a heavyweight video renderer in the app's celebration flow. In-app routine micro-reward 200–450 ms; milestone 0.8–1.5 s, interruptible, no modal for ordinary changes; high rarity may use a subtle shimmer or starburst. On historical import with 20 achievements, show ONE dismissible summary ("20 discoveries"), a short grouped animation, top 1–3 highlights, and a user-driven browse-all grid. No twenty sequential pop-ups, no sound, no replay after recomposition/restart, no automatic video render. Confirmed facts only; unconfirmed imports do not silently become achievements. If changes invalidate progress, reflect current data without presenting a new reward. TV-255 remains the authority for import semantics. Motion work must not alter achievement rules (owner approval required for any rule change).
+Share visual tokens and deterministic motion math, not a heavyweight video renderer in the app's celebration flow. Align with the merged [Collector’s Moment proposal](NEXT_HORIZON_COLLECTORS_MOMENT.md): inline 120–180 ms for single entity, 280–350 ms for one trophy, 450–550 ms for 2–5 unlocks, 600–700 ms for larger batches; controls usable immediately, static for background sync/correction/restore/reduced motion. On historical import with 20 attributable discoveries, show ONE dismissible summary, up to five preview emblems, and a user-driven browse-all grid. No delta claim without comparable before/after state and attributable operation ID. No twenty sequential pop-ups, no sound, no replay after recomposition/restart, no automatic video render. Confirmed facts only; unconfirmed imports do not silently become achievements. If changes invalidate progress, reflect current data without presenting a new reward. TV-255 remains the authority for import semantics. Motion work must not alter achievement rules (owner approval required for any rule change).
 
 ## Scene grammar and roadmap catalogue
 
@@ -69,9 +69,9 @@ Editorial workflow: choose public topic → fetch source-backed facts → choose
 
 ## Acceptance and success measures
 
-Release A (TV-300–306): within existing Studio, 15/30s preview from actual local/demo Wrapped; scrub to any frame; same redaction and stable visible stats; empty/small/large histories, dateline/islands, seven locales; original cards unchanged.
-Release B (TV-307–311): owner-scoped MP4 end-to-end from Studio, poster/download/share, reliable cancellation and erasure; editorial Benelux and airport comparison reels with source/credit proof, no private inputs.
-Release C (TV-312–318): contextual highlights, optional AI drafts/revisions, caption/audio options, tool adapter and production hardening. Do not gate deterministic Wrapped on external AI or editorial access.
+Release A (TV-301–306, TV-312; TV-300 feasibility independent): within existing Studio, 15/30s preview from actual local/demo Wrapped; scrub to any frame; same redaction and stable visible stats; empty/small/large histories, dateline/islands, seven locales; original cards unchanged.
+Release B (TV-300 approval, TV-320, TV-307–311, TV-318 core gate): owner-scoped MP4 end-to-end from Studio, poster/download/share, reliable cancellation and erasure; editorial Benelux and airport comparison reels with source/credit proof, no private inputs.
+Release C (TV-313–317, TV-319 advanced gate): contextual highlights, optional AI drafts/revisions, caption/audio options, tool adapter and production hardening. Do not gate deterministic Wrapped on external AI or editorial access.
 
 Measure time to first preview, render success/cancel/failure, export completion, latency/cost, voluntary share action (not actual posting), repeat creation and opt-in aggregate usage. No tracking raw prompts, destinations, precise dates, GPS or private film contents in analytics. Set launch targets using TV-300 measurements; see architecture for provisional budgets. User satisfaction matters more than number of animations. Never claim growth, virality or render performance until measured.
 
