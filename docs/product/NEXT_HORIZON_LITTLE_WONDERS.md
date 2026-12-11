@@ -25,7 +25,7 @@ A vertical strip with pins at northernmost, southernmost and optionally equator-
 ### LW-03. World in Quadrants — a geography portrait without a world map
 Four tiles NW/NE/SW/SE, showing counts of distinct qualifying physical locations, with equator/prime meridian boundary items in a separate count. Example: “NE 18 · NW 12 · SE 4 · SW 2.” **MVP S:** group confirmed physical-presence points with sufficient positional precision, normalize longitude convention, reuse 2×2 grid. Unlike Four Corners trophy, this is continuous distribution, not unlock or TP. No claim about area covered.
 
-### LW-04. The Longitude Rings — a circular longitude portrait
+### LW-04. Longitude Rings — a circular longitude portrait
 Plot six fixed 60° bands around a ring, labels at band boundaries and one largest empty band if any. Example: “Your recorded places span five of six longitude bands.” **MVP S:** group confirmed physical-presence points with sufficient positional precision; draw six sectors. Boundary assignment and wrap at ±180° deterministic; never imply that the user crossed an ocean or travelled continuously. No new scoring.
 
 ### LW-05. Atlas Kaleidoscope — switch how the same world is colored
@@ -48,7 +48,7 @@ Tiles by existing aircraft family, type and variant when actually known. Example
 ### LW-10. Airline Time Capsule — the carriers in your own logbook
 Show first and latest known recorded flights per canonical airline, counts, and optionally historically retired carriers only if an approved dated manifest exists. Example: “First recorded flight with Airline A: 2016.” **MVP S:** airline grouping and dates, ordinary list. Distinguish operating vs marketing carrier where stored, do not merge brands on name similarity. No historical status inferred from inactivity.
 
-### LW-11. The Flight Spectrum — short hops to long arcs
+### LW-11. Flight Spectrum — short hops to long arcs
 A histogram of existing estimated segment distances with fixed bands (0–499, 500–1499, 1500–3999, 4000–7999, 8000+ km). Example: “18 short hops · 6 long-haul-distance segments.” **MVP S:** aggregate existing great-circle estimates; explicit distance bands are display buckets, not commercial definitions or actual miles flown. Unknown distances separate; boundaries tested. Link filtered flights.
 
 ### LW-12. Around Earth, in Distance — a comprehensible distance story
@@ -82,10 +82,10 @@ Timeline filter for known first recorded qualifying visits or flown airports, gr
 ### LW-20. Trip Compare — compare two of your own recorded trips
 Two trip summaries showing actual associated confirmed places, airports or activities, with one shared/unique count per domain. Example: “Trip A: 3 countries / Trip B: 2; 1 in common.” **MVP S:** only explicit trip/activity associations, select two existing trips. No inference from date overlap, no winner, no trip planner. If associations unsupported, defer.
 
-### LW-21. The Return Ticket — how long between confirmed returns?
-Detail on a revisited place or airport: first and latest recorded dates and interval only at valid precision. Example: “Returned after 7 years” for exact year difference labelled as such; exact duration requires exact dates. **MVP S:** existing eligible repeated events, group by entity. Airport use not confused with place visit. No motivational guilt if time since last visit is long.
+### LW-21. Return Ticket — how long between confirmed returns?
+Detail on a revisited place or airport: first and latest recorded dates and interval only at valid precision. Example: “Recorded in 2018 and 2025” when only years are known; seven calendar years apart is not an exact elapsed duration. Exact duration requires sufficient date precision. **MVP S:** existing eligible repeated events, group by entity. Airport use not confused with place visit. No motivational guilt if time since last visit is long.
 
-### LW-22. The Month Mosaic — your recorded travel calendar
+### LW-22. Month Mosaic — your recorded travel calendar
 Twelve columns with counts of confirmed dated activities for a selected year; each opens filtered history. Example: 0 in February means “No dated records,” not “Stayed home.” **MVP S:** month grouping of eligible date precision, year-only and undated records separate; no inferred travel days. Use simple bars/tiles and count legend; no external calendar integration.
 
 ### LW-23. Trip in Three Cards — replay a recorded trip in three cards
@@ -117,7 +117,7 @@ Allow user to show/hide existing cards (collection, aviation, memories) using TV
 ## F. Delight worth sharing (Collector Studio)
 
 ### LW-31. Atlas Cover — cover page for a personal collection
-Static portrait title card with user-approved display name or generic “My Atlas”, three safe aggregate counts and decorative motif. **MVP XS/S:** reuse Studio template; label lens/unknown exclusions, no raw route map or exact dates by default. Display name optional, no fabricated title/rank.
+Static portrait title card with user-approved display name or generic “My Atlas”, three safe aggregate counts and decorative motif. **MVP XS/S:** reuse Studio template; label lens/unknown exclusions, public snapshot has no raw route map, exact timestamps, flight rows or GPS coordinates (OD-07). Display name optional, no fabricated title/rank.
 
 ### LW-32. Rarity Portrait — rarity as collectible art
 Six color-and-text labeled strips sized by eligible collected rarity counts for one named domain. Example: “Airport collection · 2 Mythic, 6 Legendary…” **MVP XS:** reuse Rarity Spectrum projection and export renderer. Include unknown bucket; no percentile or claim to be more elite than others. Do not aggregate unrelated domains unless existing methodology supports it.
