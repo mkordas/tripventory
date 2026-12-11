@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -47,7 +48,9 @@ internal fun HumanCheckInSheet(
     val needsSide = entity.countrySides.size > 1
     val newParents = entity.cascade.filter { !it.alreadyCollected }
 
+    val focus = LocalFocusManager.current
     fun submit() {
+        focus.clearFocus(force = true)
         val resolved = CheckInDates.resolve(pick.toCheckInWhen(), today)
         if (resolved == null || (needsSide && sides.isEmpty())) { invalid = resolved == null; return }
         invalid = false
@@ -84,7 +87,7 @@ internal fun HumanCheckInSheet(
                     text = strings.text(UiTextEntity.CHECKIN_CONFIRM), icon = StatIcons.Check, filled = true,
                     enabled = !busy && (!needsSide || sides.isNotEmpty()), onClick = ::submit, modifier = Modifier.testTag("checkin-confirm")
                 )
-                TextButton(onClick = onDismiss, modifier = Modifier.testTag("checkin-cancel")) { Text(strings.text(UiTextEntity.CHECKIN_CANCEL)) }
+                TextButton(onClick = { focus.clearFocus(force = true); onDismiss() }, modifier = Modifier.testTag("checkin-cancel")) { Text(strings.text(UiTextEntity.CHECKIN_CANCEL)) }
             }
         }
     }

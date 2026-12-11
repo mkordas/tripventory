@@ -82,6 +82,8 @@ internal fun EntityDetailPage(
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val openMap = rememberOpenMapPoint()
+    // Buttons that remove themselves (or the form they sit in) release focus first: Compose Web throws 'layouts are not part of the same hierarchy' otherwise.
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var entity by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
     var missing by remember(entityId) { mutableStateOf(false) }
     var loadFailed by remember(entityId) { mutableStateOf(false) }
@@ -163,7 +165,7 @@ internal fun EntityDetailPage(
                         if (!sheetOpen) ActionPill(
                             text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
                             modifier = Modifier.testTag("entity-mark-visited"),
-                            onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true },
+                            onClick = { focus.clearFocus(force = true); saveFailed = null; pendingVisit = null; sheetOpen = true },
                         )
                         if (sheetOpen) HumanCheckInSheet(
                             entity = card, today = today, busy = saving, failedMessage = saveFailed,
@@ -238,6 +240,10 @@ internal fun EntityDetailPage(
                                 modifier = Modifier.testTag("entity-visit-delete-${visit.id}")
                             ) { Text(strings.text(UiTextVisitEdit.DELETE), color = MaterialTheme.colorScheme.error) }
                         }
+                        // Opens in place under the row that was tapped: as a pop-up it crashed and took seconds to appear on Compose Web.
+                        if (editing?.id == visit.id) VisitEditSheet(api, visit.asTimelineEntry(card.name), inline = true, onDismiss = { editing = null }, onSaved = {
+                            editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++; onChanged()
+                        })
                     }
                 }
                 deleted?.let { gone ->
@@ -248,11 +254,6 @@ internal fun EntityDetailPage(
                                 .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
                         }
                     }
-                }
-                editing?.let { visit ->
-                    VisitEditSheet(api, visit.asTimelineEntry(card.name), onDismiss = { editing = null }, onSaved = {
-                        editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++; onChanged()
-                    })
                 }
             }
         }

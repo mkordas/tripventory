@@ -205,6 +205,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#visit-edit-sheet").waitFor()
         // The visit and its countries load asynchronously; the pre-ticked country list means everything is ready to save.
         page.getByText("Tick every country this visit counts for.").waitFor()
+        // Picking a date and then "Not sure when" removes the chip and the button that hold focus; that must not crash Compose Web.
+        page.locator("[id^='visit-edit-year-']").first().clickCompose()
+        page.locator("#visit-edit-month-1").clickCompose()
+        page.locator("#visit-edit-clear-date").clickCompose()
+        page.getByText("No date will be recorded for this visit.").waitFor()
         page.locator("#visit-edit-save").clickCompose()
         page.getByText("Visit updated").waitFor()
     }

@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -42,8 +43,12 @@ private enum class PickStep { YEAR, MONTH, DAY, END }
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun WhenPicker(pick: WhenPick, onPick: (WhenPick) -> Unit, today: LocalDate, tagPrefix: String, showToday: Boolean) {
+internal fun WhenPicker(pick: WhenPick, onPickRaw: (WhenPick) -> Unit, today: LocalDate, tagPrefix: String, showToday: Boolean) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    // Choosing a value replaces the chips that were just tapped; a node must not be removed while it still holds focus
+    // (Compose Web throws 'layouts are not part of the same hierarchy'), so focus is released first.
+    val onPick: (WhenPick) -> Unit = { next -> focus.clearFocus(force = true); onPickRaw(next) }
     var step by remember { mutableStateOf(PickStep.YEAR) }
     var showEarlier by remember { mutableStateOf(false) }
     var decade by remember { mutableStateOf<Int?>(null) }
@@ -66,19 +71,19 @@ internal fun WhenPicker(pick: WhenPick, onPick: (WhenPick) -> Unit, today: Local
             StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_YEAR), year?.toString(), step == PickStep.YEAR, true,
                 Modifier.weight(1f).testTag("$tagPrefix-step-year")
-            ) { step = PickStep.YEAR }
+            ) { focus.clearFocus(force = true); step = PickStep.YEAR }
             StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_MONTH), month?.let { strings.shortMonthName(it) }, step == PickStep.MONTH, year != null,
                 Modifier.weight(1f).testTag("$tagPrefix-step-month")
-            ) { step = PickStep.MONTH }
+            ) { focus.clearFocus(force = true); step = PickStep.MONTH }
             StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_DAY), pick.day?.toString(), step == PickStep.DAY, month != null,
                 Modifier.weight(1f).testTag("$tagPrefix-step-day")
-            ) { step = PickStep.DAY }
+            ) { focus.clearFocus(force = true); step = PickStep.DAY }
             StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_END), pick.endDay?.dayOfMonth?.toString(), step == PickStep.END, start != null,
                 Modifier.weight(1f).testTag("$tagPrefix-step-end")
-            ) { step = PickStep.END }
+            ) { focus.clearFocus(force = true); step = PickStep.END }
         }
 
         when {

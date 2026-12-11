@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -61,7 +62,9 @@ internal fun VisitEditSheet(
     api: TravelDataApi,
     entry: VisitTimelineEntryDto,
     onDismiss: () -> Unit,
-    onSaved: () -> Unit
+    onSaved: () -> Unit,
+    /** Render in the page, right where it was opened, instead of as a pop-up (the Entity Card: a pop-up there crashed and opened slowly on Compose Web). */
+    inline: Boolean = false
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -71,7 +74,7 @@ internal fun VisitEditSheet(
     var stored by remember { mutableStateOf(CheckInDates("UNKNOWN", null, null)) }
     var initialPick by remember { mutableStateOf(WhenPick.fromVisit(entry.precision, entry.startsOn, entry.endsOn)) }
     var pick by remember { mutableStateOf(initialPick) }
-    var pickerKey by remember { mutableStateOf(0) }
+    val focus = LocalFocusManager.current
     var notes by remember { mutableStateOf(entry.notes.orEmpty()) }
     var sideRefs by remember { mutableStateOf(emptyList<EntityRefDto>()) }
     var initialSides by remember { mutableStateOf(emptySet<String>()) }
@@ -88,7 +91,7 @@ internal fun VisitEditSheet(
                     rowVersion = fresh.rowVersion
                     stored = CheckInDates(fresh.precision, fresh.startsOn, fresh.endsOn)
                     initialPick = WhenPick.fromVisit(fresh.precision, fresh.startsOn, fresh.endsOn)
-                    pick = initialPick; pickerKey++
+                    pick = initialPick
                     notes = fresh.notes.orEmpty()
                     stale = false; error = null
                 }
@@ -112,6 +115,8 @@ internal fun VisitEditSheet(
     fun save() {
         val version = rowVersion ?: return
         val chosen = dates ?: return
+        // A focused node must not be removed from the page while it still holds focus (Compose Web throws 'layouts are not part of the same hierarchy').
+        focus.clearFocus(force = true)
         busy = true; error = null
         scope.launch {
             val request = VisitEditLogic.buildRequest(version, chosen, notes, if (sideRefs.isNotEmpty() && sides != initialSides) sides.toList() else null)
@@ -122,10 +127,10 @@ internal fun VisitEditSheet(
         }
     }
 
-    Dialog(onDismissRequest = { if (!busy) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    val sheet: @Composable (Modifier) -> Unit = { frame ->
         Surface(
-            shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = 6.dp,
-            modifier = Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 700.dp).testTag("visit-edit-sheet")
+            shape = RoundedCornerShape(if (inline) 24.dp else 28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = if (inline) 2.dp else 6.dp, modifier = frame.testTag("visit-edit-sheet")
         ) {
             Column {
                 Row(Modifier.padding(start = 24.dp, end = 8.dp, top = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -141,7 +146,7 @@ internal fun VisitEditSheet(
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
                 Column(
-                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+                    (if (inline) Modifier else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())).padding(horizontal = 24.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(22.dp)
                 ) {
                     if (!loaded && error == null) Text(strings.text(UiTextVisitEdit.LOADING), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -163,13 +168,15 @@ internal fun VisitEditSheet(
                                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                                     )
                                 }
-                                if (pick.year != null) TextButton(onClick = { pick = WhenPick(); pickerKey++ }, modifier = Modifier.testTag("visit-edit-clear-date")) {
+                                TextButton(
+                                    onClick = { focus.clearFocus(force = true); pick = WhenPick() }, enabled = pick.year != null,
+                                    modifier = Modifier.testTag("visit-edit-clear-date")
+                                ) {
                                     Text(strings.text(UiTextVisitEdit.NOT_SURE))
                                 }
                             }
                         }
-                        // Re-created after a reload or a clear so its own expanded state (earlier years, end month) follows the new value.
-                        androidx.compose.runtime.key(pickerKey) { WhenPicker(pick, { pick = it }, today, tagPrefix = "visit-edit", showToday = false) }
+                        WhenPicker(pick, { pick = it }, today, tagPrefix = "visit-edit", showToday = false)
                     }
 
                     SheetSection(strings.text(UiTextVisitEdit.NOTES), null) {
@@ -206,6 +213,10 @@ internal fun VisitEditSheet(
                 }
             }
         }
+    }
+    if (inline) sheet(Modifier.fillMaxWidth())
+    else Dialog(onDismissRequest = { if (!busy) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        sheet(Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 700.dp))
     }
 }
 
