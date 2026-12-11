@@ -63,6 +63,11 @@ tripventory:
       all-countries-path: ${TRIPVENTORY_GEONAMES_ALL_COUNTRIES_PATH:}
       alternate-names-path: ${TRIPVENTORY_GEONAMES_ALTERNATE_NAMES_PATH:}
       country-info-path: ${TRIPVENTORY_GEONAMES_COUNTRY_INFO_PATH:}
+  ourairports:
+    import:
+      enabled: ${TRIPVENTORY_OURAIRPORTS_IMPORT_ENABLED:false}
+      airports-path: ${TRIPVENTORY_OURAIRPORTS_AIRPORTS_PATH:}
+      runways-path: ${TRIPVENTORY_OURAIRPORTS_RUNWAYS_PATH:}
   intelligence:
     gemini:
       enabled: ${TRIPVENTORY_GEMINI_ENABLED:false}
