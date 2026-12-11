@@ -1,8 +1,9 @@
 spring:
   flyway:
-    # Local dev reuses one Postgres DB across branch switches; ignore migrations applied by newer branches.
+    # Applied versions can be absent on another branch, including versions after its latest migration.
     ignore-migration-patterns:
       - "*:missing"
+      - "*:future"
 
 tripventory:
   local:
