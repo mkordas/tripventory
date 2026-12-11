@@ -31,6 +31,8 @@ The strongest differentiator is a travel-history engine that reveals *why* one's
 | P2 | 63 labels do not imply 63 engineering projects; multiple cards could become separate caches and screens. | Merge implementation families below; one evidence and one rendering path, no new tabs, bounded cards per surface. |
 | P2 | Translation proposals were missing across locales; literal metaphors could confuse readers. | 63 preferred label rows in all seven locales, EN/PL hooks, trophy/series/facet names, explicit state lexicon and language review gate. Other five locales are drafts, not native QA. |
 
+The [Country Seals proposal](NEXT_HORIZON_COUNTRY_SEALS.md) extends the collection-intelligence family with 40 explicit, versioned group definitions and a shared compact vector tile. It does not create 40 engines or alter canonical TP; the visual completion state can ship before owner-approved trophy scoring.
+
 ## Seven reusable implementation families
 
 All proposed features remain in the documents. This mapping consolidates implementation, not user value. Do not claim a new TV ticket until owner approves sequencing and current active work is checked.
