@@ -23,6 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import io.tripventory.compose.rememberOpenMapPoint
+import io.tripventory.compose.MapLinks
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -74,6 +82,7 @@ internal fun EntityDetailPage(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val openMap = rememberOpenMapPoint()
     var entity by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
     var missing by remember(entityId) { mutableStateOf(false) }
     var loadFailed by remember(entityId) { mutableStateOf(false) }
@@ -134,8 +143,21 @@ internal fun EntityDetailPage(
                         } else {
                             Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
                         }
-                        if (card.latitude != null && card.longitude != null) {
-                            Text(strings.text(UiTextEntity.COORDINATES, ((card.latitude!! * 1000).toLong() / 1000.0), ((card.longitude!! * 1000).toLong() / 1000.0)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val latitude = card.latitude
+                        val longitude = card.longitude
+                        if (latitude != null && longitude != null) {
+                            // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                    .padding(vertical = 4.dp).testTag("entity-location")
+                            ) {
+                                Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                Text(
+                                    strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
+                                )
+                            }
                         }
                         notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
                         Button(onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true }, modifier = Modifier.fillMaxWidth().testTag("entity-mark-visited")) {

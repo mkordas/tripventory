@@ -15,6 +15,8 @@ class MapLinksTest {
         assertEquals("0.00001", MapLinks.coordinate(0.00001))
         assertEquals("-0.1553", MapLinks.coordinate(-0.1553))
         assertEquals("27.9881", MapLinks.coordinate(27.98810000001))
+        assertEquals("45.976", MapLinks.coordinate(45.97639, 3))
+        assertEquals("-7.6586", MapLinks.coordinate(-7.65864, 4))
     }
 
     @Test fun labelsArePercentEncodedAsUtf8() {

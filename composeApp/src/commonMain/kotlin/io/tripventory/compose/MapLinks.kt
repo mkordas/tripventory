@@ -17,11 +17,13 @@ object MapLinks {
     fun geoUri(latitude: Double, longitude: Double, label: String): String =
         "geo:${coordinate(latitude)},${coordinate(longitude)}?q=${coordinate(latitude)},${coordinate(longitude)}(${percentEncode(label)})"
 
-    /** Decimal degrees with at most 6 places (about 10 cm), always a dot, never scientific notation. */
-    internal fun coordinate(value: Double): String {
-        val scaled = kotlin.math.round(kotlin.math.abs(value) * 1_000_000).toLong()
-        val whole = scaled / 1_000_000
-        val fraction = (scaled % 1_000_000).toString().padStart(6, '0').trimEnd('0')
+    /** Decimal degrees with at most [decimals] places (6 is about 10 cm), always a dot, never scientific notation. */
+    internal fun coordinate(value: Double, decimals: Int = 6): String {
+        var scale = 1L
+        repeat(decimals) { scale *= 10 }
+        val scaled = kotlin.math.round(kotlin.math.abs(value) * scale).toLong()
+        val whole = scaled / scale
+        val fraction = (scaled % scale).toString().padStart(decimals, '0').trimEnd('0')
         val sign = if (value < 0 && scaled != 0L) "-" else ""
         return sign + whole + if (fraction.isEmpty()) "" else ".$fraction"
     }

@@ -7,7 +7,7 @@ everest	summit	MYTHIC	27.9881	86.9250
 rysy	polish-summit	UNCOMMON	49.1794	20.0881
 rysy	main-summit	RARE	49.1793	20.0889
 grand-canyon	canyon-floor	RARE	36.1069	-112.0919
-sossusvlei	deadvlei	COMMON	-24.7625	15.2929
+sossusvlei	deadvlei	COMMON	-24.7633	15.2947
 sossusvlei	big-daddy-summit	UNCOMMON	-24.7596	15.2900
 petra	monastery	UNCOMMON	30.3376	35.4198
 yellowstone	old-faithful	COMMON	44.4605	-110.8281
@@ -15,9 +15,9 @@ yellowstone	grand-prismatic	COMMON	44.5251	-110.8383
 antarctic-polar-desert	south-pole	MYTHIC	-90.0000	0.0000
 teide	summit	UNCOMMON	28.2724	-16.6425
 vatnajokull	glacier-walk	UNCOMMON		
-vatnajokull	hvannadalshnukur	EPIC	64.0150	-16.6785
-great-wall	mutianyu	COMMON	40.4319	116.5704
-great-wall	jinshanling	UNCOMMON	40.6760	117.2486
+vatnajokull	hvannadalshnukur	EPIC	64.0138	-16.6783
+great-wall	mutianyu	COMMON	40.4380	116.5619
+great-wall	jinshanling	UNCOMMON	40.6788	117.2508
 great-wall	badaling	COMMON	40.3569	116.0155
 kilimanjaro	uhuru-peak	EPIC	-3.0758	37.3533
 fuji	kengamine	UNCOMMON	35.3606	138.7273
@@ -25,7 +25,7 @@ denali	summit	LEGENDARY	63.0692	-151.0070
 aconcagua	summit	LEGENDARY	-32.6532	-70.0109
 elbrus	west-summit	EPIC	43.3550	42.4461
 mount-olympus	mytikas	RARE	40.0856	22.3586
-table-mountain	maclear-beacon	UNCOMMON	-33.9628	18.4098
+table-mountain	maclear-beacon	UNCOMMON	-33.9669	18.4256
 burj-khalifa	level-148	COMMON	25.1972	55.2744
 burj-khalifa	the-lounge	UNCOMMON	25.1972	55.2744
 uluru	base-walk	COMMON	-25.3444	131.0369
@@ -84,15 +84,15 @@ svalbard	polar-bear	EPIC
 sahara	dune-night	UNCOMMON		
 antarctic-polar-desert	continental-landing	LEGENDARY		
 son-doong	expedition	LEGENDARY	17.4586	106.2864
-matterhorn	riffelsee-reflection	UNCOMMON	45.9970	7.7490
+matterhorn	riffelsee-reflection	UNCOMMON	45.9833	7.7622
 matterhorn	gornergrat	COMMON	45.9830	7.7845
 matterhorn	italian-side	UNCOMMON	45.9338	7.6310
 matterhorn	glacier-paradise	UNCOMMON	45.9378	7.7261
-matterhorn	hornli-hut	RARE	45.9838	7.6724
-matterhorn	schwarzsee	COMMON	45.9985	7.7150
+matterhorn	hornli-hut	RARE	45.9821	7.6771
+matterhorn	schwarzsee	COMMON	45.9908	7.7069
 matterhorn	five-lakes-walk	UNCOMMON	46.0023	7.7774
 everest	kala-patthar	EPIC	27.9961	86.8286
-everest	namche-bazaar	UNCOMMON	27.8069	86.7140
+everest	namche-bazaar	UNCOMMON	27.8044	86.7100
 everest	lukla-flight	UNCOMMON	27.6870	86.7314
 mont-blanc	aiguille-du-midi	UNCOMMON	45.8788	6.8872
 mont-blanc	tour	EPIC		
@@ -103,7 +103,7 @@ fuji	kawaguchiko	COMMON	35.5163	138.7630
 machu-picchu	sun-gate	UNCOMMON		
 petra	high-place-of-sacrifice	UNCOMMON		
 petra	by-night	UNCOMMON	30.3285	35.4444
-taj-mahal	mehtab-bagh	COMMON	27.1794	78.0447
+taj-mahal	mehtab-bagh	COMMON	27.1797	78.0419
 angkor-wat	ta-prohm	COMMON	13.4350	103.8890
 angkor-wat	bayon	COMMON	13.4412	103.8591
 colosseum	arena-floor	UNCOMMON	41.8902	12.4922
@@ -111,12 +111,12 @@ eiffel-tower	stairs	UNCOMMON	48.8584	2.2945
 santorini	caldera-path	UNCOMMON		
 iguazu-falls	both-sides	UNCOMMON		
 niagara-falls	behind-the-falls	COMMON	43.0799	-79.0782
-victoria-falls	bridge	UNCOMMON	-17.9291	25.8590
+victoria-falls	bridge	UNCOMMON	-17.9283	25.8572
 grand-canyon	rim-to-rim	LEGENDARY		
 yosemite	glacier-point	COMMON	37.7305	-119.5740
 yosemite	tunnel-view	COMMON	37.7156	-119.6772
 denali-national-park	see-the-mountain	UNCOMMON	63.4308	-150.3115
-banff	lake-louise	COMMON	51.4254	-116.1773
+banff	lake-louise	COMMON	51.4253	-116.1806
 banff	moraine-lake	COMMON	51.3217	-116.1860
 masai-mara	river-crossing	RARE		
 galapagos-santa-cruz	giant-tortoise	UNCOMMON		
@@ -129,23 +129,23 @@ pyramids-giza	sphinx	COMMON	29.9753	31.1376
 abu-simbel	sun-festival	RARE	22.3372	31.6258
 stonehenge	solstice	RARE	51.1789	-1.8262
 mont-saint-michel	high-tide	UNCOMMON	48.6360	-1.5115
-neuschwanstein	marienbruecke	COMMON	47.5575	10.7469
+neuschwanstein	marienbruecke	COMMON	47.5549	10.7494
 alhambra	generalife	COMMON	37.1773	-3.5858
 cappadocia-fairy-chimneys	balloon	UNCOMMON		
 meteora	monastery	UNCOMMON	39.7217	21.6306
-easter-island-moai	rano-raraku	UNCOMMON	-27.1235	-109.2886
+easter-island-moai	rano-raraku	UNCOMMON	-27.1219	-109.2889
 easter-island-moai	tongariki	COMMON	-27.1259	-109.2776
 salar-de-uyuni	mirror	UNCOMMON		
 nazca-lines	overflight	UNCOMMON		
-lake-titicaca	uros	COMMON	-15.8219	-69.9697
+lake-titicaca	uros	COMMON	-15.8190	-69.9696
 sugarloaf-mountain	cable-car	COMMON	-22.9486	-43.1566
 hawaii-big-island	lava-glow	RARE		
 bora-bora	overwater	UNCOMMON		
 greenland	icefjord	UNCOMMON	69.1700	-51.0900
-faroe-islands	mulafossur	COMMON	62.1058	-7.4424
-lofoten	reinebringen	UNCOMMON	67.9343	13.0961
-skye	old-man-of-storr	UNCOMMON	57.5069	-6.1824
-skye	fairy-pools	COMMON	57.2492	-6.2689
+faroe-islands	mulafossur	COMMON	62.1075	-7.4358
+lofoten	reinebringen	UNCOMMON	67.9261	13.0753
+skye	old-man-of-storr	UNCOMMON	57.5068	-6.1747
+skye	fairy-pools	COMMON	57.2500	-6.2565
 crete	samaria-gorge	UNCOMMON		
 madeira	pico-ruivo	UNCOMMON	32.7589	-16.9427
 bali	tegallalang	COMMON	-8.4312	115.2793
