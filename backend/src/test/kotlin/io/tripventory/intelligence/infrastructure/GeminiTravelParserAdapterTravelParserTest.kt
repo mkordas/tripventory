@@ -46,6 +46,20 @@ class GeminiTravelParserAdapterTravelParserTest {
     }
 
     @Test
+    fun `skips thought parts and reads the answer text`() {
+        val body = mapper.writeValueAsString(
+            mapOf("candidates" to listOf(mapOf("content" to mapOf("parts" to listOf(
+                mapOf("thought" to true, "text" to "thinking"),
+                mapOf("text" to """{"visits":[{"placeName":"Kraków","date":"2023"}]}""")
+            )))))
+        )
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andRespond(withSuccess(body, MediaType.APPLICATION_JSON))
+
+        assertEquals("2023", adapter.extract("x").visits.single().date)
+    }
+
+    @Test
     fun `ignores wrongly typed fields instead of guessing`() {
         server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
             .andRespond(withSuccess(answer("""{"flights":[{"originIata":42,"confidence":"high"}]}"""), MediaType.APPLICATION_JSON))

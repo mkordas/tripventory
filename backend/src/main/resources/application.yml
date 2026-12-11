@@ -67,7 +67,7 @@ tripventory:
     gemini:
       enabled: ${TRIPVENTORY_GEMINI_ENABLED:false}
       base-url: ${TRIPVENTORY_GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
-      model: ${TRIPVENTORY_GEMINI_MODEL:gemini-2.5-flash}
+      model: ${TRIPVENTORY_GEMINI_MODEL:gemini-3.5-flash-lite}
       api-key: ${TRIPVENTORY_GEMINI_API_KEY:}
   flight:
     aerodatabox:

@@ -22,7 +22,7 @@ import java.time.Duration
 data class GeminiTravelParserProperties(
     var enabled: Boolean = false,
     var baseUrl: String = "https://generativelanguage.googleapis.com",
-    var model: String = "gemini-2.5-flash",
+    var model: String = "gemini-3.5-flash-lite",
     var apiKey: String = "",
     var connectTimeout: Duration = Duration.ofSeconds(3),
     var readTimeout: Duration = Duration.ofSeconds(30)
@@ -83,7 +83,8 @@ class GeminiTravelParserAdapter(
         internal fun parse(responseBody: String, mapper: ObjectMapper): ExtractedTravel {
             val payload = try {
                 val outer = mapper.readTree(responseBody)
-                val text = outer.path("candidates").path(0).path("content").path("parts").path(0).path("text").asString("")
+                val text = outer.path("candidates").path(0).path("content").path("parts")
+                    .filter { !it.path("thought").asBoolean(false) }.joinToString("") { it.path("text").asString("") }
                 require(text.isNotBlank())
                 mapper.readTree(text)
             } catch (error: Exception) {
