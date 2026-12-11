@@ -124,6 +124,12 @@ actual fun rememberOpenTextFile(
     }
 }
 
+@OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+@androidx.compose.runtime.Composable
+actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, String, String) -> Boolean = { files, _, archiveName ->
+    files.isNotEmpty() && browserSaveBytes(archiveName, "application/zip", kotlin.io.encoding.Base64.encode(io.tripventory.compose.ZipArchive.build(files)), false)
+}
+
 actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray? =
     org.jetbrains.skia.Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes
 

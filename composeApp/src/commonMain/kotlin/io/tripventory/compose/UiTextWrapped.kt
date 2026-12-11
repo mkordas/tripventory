@@ -25,6 +25,8 @@ object UiTextWrapped {
     const val SHARE = "wrapped.share"
     const val SAVED = "wrapped.saved"
     const val SAVE_FAILED = "wrapped.save_failed"
+    const val SAVE_ALL = "wrapped.save_all"
+    const val SAVED_ALL = "wrapped.saved_all"
     const val BACK = "wrapped.back"
     const val BRAND = "wrapped.brand"
     const val CLOSED = "wrapped.closed"
