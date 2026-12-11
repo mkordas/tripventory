@@ -120,7 +120,7 @@ object MotionParticles {
     fun generate(projectSeed: Long, sceneId: String, count: Int, sceneFrames: Int): List<MotionParticle> =
         (0 until count.coerceIn(0, MotionLimits.MAX_PARTICLES)).map { i ->
             val rnd = MotionRandom.forScene(projectSeed, sceneId, salt = i + 1)
-            val life = 15 + rnd.nextInt(46)
-            MotionParticle(i, rnd.nextInt(1001), rnd.nextInt(1001), rnd.nextInt(maxOf(1, sceneFrames - life)), life)
+            val life = minOf(15 + rnd.nextInt(46), maxOf(1, sceneFrames))
+            MotionParticle(i, rnd.nextInt(1001), rnd.nextInt(1001), rnd.nextInt(maxOf(1, sceneFrames - life + 1)), life)
         }
 }

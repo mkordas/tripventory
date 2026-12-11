@@ -78,9 +78,10 @@ class MotionTimelineTest {
         val p2 = MotionParticles.generate(42, "set", 20, 150)
         assertEquals(p1, p2)
         assertEquals(p1[7], MotionParticles.generate(42, "set", 20, 150)[7])
-        assertTrue(p1.all { it.xPermille in 0..1000 && it.yPermille in 0..1000 && it.startFrame + it.lifeFrames <= 150 + 60 })
+        assertTrue(p1.all { it.xPermille in 0..1000 && it.yPermille in 0..1000 && it.startFrame + it.lifeFrames <= 150 })
         assertTrue(p1 != MotionParticles.generate(43, "set", 20, 150))
         assertTrue(p1 != MotionParticles.generate(42, "other", 20, 150))
+        assertTrue(MotionParticles.generate(5, "x", 30, 20).all { it.startFrame + it.lifeFrames <= 20 })
         assertEquals(MotionLimits.MAX_PARTICLES, MotionParticles.generate(1, "x", 10_000, 100).size)
     }
 }

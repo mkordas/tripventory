@@ -104,14 +104,15 @@ object MotionValidator {
 
         val refs = scene.factRefList
         if (spec != null && refs.size !in spec.minFacts..spec.maxFacts) {
-            err("$base.factRefs", MotionErrorCode.TOO_MANY, "${spec.minFacts}..${spec.maxFacts} refs")
+            val code = if (refs.size < spec.minFacts) MotionErrorCode.TOO_FEW else MotionErrorCode.TOO_MANY
+            err("$base.factRefs", code, "${spec.minFacts}..${spec.maxFacts} refs")
         }
         val seen = HashSet<String>()
         refs.take(MotionLimits.MAX_FACT_REFS_PER_SCENE).forEachIndexed { r, ref ->
             val p = "$base.factRefs[$r]"
             when {
                 !MotionLimits.refPattern.matches(ref) -> err(p, MotionErrorCode.UNSAFE_REFERENCE, "opaque id expected")
-                !seen.add(ref) -> err(p, MotionErrorCode.DUPLICATE_ID, ref)
+                !seen.add(ref) -> err(p, MotionErrorCode.DUPLICATE_REF, ref)
                 known != null && ref !in known -> err(p, MotionErrorCode.UNKNOWN_FACT_REF, ref)
             }
         }

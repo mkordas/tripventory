@@ -156,6 +156,7 @@ internal class StrictJsonParser(private val text: String, private val maxDepth: 
         // v1 has no fractional fields: any non-integer (or Long-overflowing) number becomes a Double primitive
         // whose content is not an integer literal, so the typed walker reports WRONG_TYPE with a path.
         raw.toLongOrNull()?.let { return JsonPrimitive(it) }
+        if (integral) return JsonPrimitive(Long.MAX_VALUE) // overflow: out of range for every v1 field, reported by the walker
         val d = raw.toDouble()
         if (!d.isFinite()) fail(path, MotionErrorCode.MALFORMED_JSON, "non-finite number")
         return JsonPrimitive(d)

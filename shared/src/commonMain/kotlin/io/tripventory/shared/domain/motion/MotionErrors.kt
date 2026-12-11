@@ -16,6 +16,8 @@ enum class MotionErrorCode {
     UNSUPPORTED_LOCALE,
     OUT_OF_RANGE,
     TOO_MANY,
+    TOO_FEW,
+    DUPLICATE_REF,
     DUPLICATE_ID,
     INVALID_ID,
     UNSAFE_REFERENCE,

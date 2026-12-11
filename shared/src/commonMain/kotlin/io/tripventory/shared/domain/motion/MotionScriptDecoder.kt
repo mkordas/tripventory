@@ -10,7 +10,8 @@ import kotlinx.serialization.json.JsonPrimitive
  */
 object MotionScriptDecoder {
     fun decode(text: String, knownFactIds: Set<String>? = null): MotionDecodeResult {
-        if (text.encodeToByteArray().size > MotionLimits.MAX_SCRIPT_BYTES) {
+        // UTF-8 needs at most 3 bytes per UTF-16 unit, so the cheap length test avoids copying hostile input.
+        if (text.length > MotionLimits.MAX_SCRIPT_BYTES || text.encodeToByteArray().size > MotionLimits.MAX_SCRIPT_BYTES) {
             return fail(MotionError("$", MotionErrorCode.TOO_LARGE, "> ${MotionLimits.MAX_SCRIPT_BYTES} bytes"))
         }
         val tree = try {

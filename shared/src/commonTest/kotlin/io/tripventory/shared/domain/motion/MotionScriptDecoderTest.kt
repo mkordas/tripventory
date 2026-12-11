@@ -115,7 +115,9 @@ class MotionScriptDecoderTest {
         listOf("../etc/passwd", "https://evil.example/x", "a b", "<svg>", "file:///x", "").forEach { bad ->
             assertEquals(MotionErrorCode.UNSAFE_REFERENCE, first(mutate("\"be\"", "\"$bad\"")).code, bad)
         }
-        assertEquals(MotionErrorCode.DUPLICATE_ID, first(mutate("[\"be\",\"nl\",\"lu\"]", "[\"be\",\"be\"]")).code)
+        assertEquals(MotionErrorCode.DUPLICATE_REF, first(mutate("[\"be\",\"nl\",\"lu\"]", "[\"be\",\"be\"]")).code)
+        assertEquals(MotionErrorCode.TOO_FEW, first(mutate("[\"be\",\"nl\",\"lu\"]", "[]")).code)
+        assertEquals(MotionErrorCode.OUT_OF_RANGE, first(mutate("\"seed\": 42", "\"seed\": 18446744073709551616")).code)
         assertEquals(MotionErrorCode.UNKNOWN_FACT_REF, first(editorialJson, known = setOf("be", "nl", "benelux_membership")).code)
         decodeOk(known = setOf("be", "nl", "lu", "benelux_membership"))
     }
