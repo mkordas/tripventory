@@ -59,7 +59,7 @@ Acceptance: same confirmed input yields same result; transit-only flight unlocks
 
 ## H2 — Collector intelligence
 
-### H2.1 Hidden Achievements
+### H2.1 Secret Trophies (Hidden Achievements)
 
 Extend TV-240–242 with curated surprise trophies. Hidden means criteria are not advertised before discovery, not secret scoring. After unlocking show exact rule, evidence and date precision. Examples: Four Corners (qualified physical-presence evidence resolving the applicable quadrant; catalogue pins alone are insufficient); Antipodal Explorer (two confirmed physical visit points with sufficient positional precision within a documented tolerance of antipodes); Time Traveller (confirmed timed segment crossing the date line with local calendar reversal, not a timezone guess); Around the World (confirmed ordered continuous itinerary with documented longitude winding and closure, not disconnected lifetime flights); From Below to Above (confirmed physical presence at locations with verified elevation below sea level and above 4,000 m, not merely seeing a mountain). Thresholds and eligibility require owner review; no population rarity claims without evidence. Hidden trophies do not introduce separate TP double-counting.
 
@@ -73,7 +73,7 @@ Two of your visits were nearly opposite on Earth.
 
 Acceptance: antimeridian, poles, equator, unknown dates, partial itineraries, corrections and boundary tolerances covered by property tests; no fabricated evidence; trophies can be revoked with explanation; no unsafe challenge prompts.
 
-### H2.2 Collection Radar / The World Within Reach
+### H2.2 Within Reach (Collection Radar)
 
 Across eligible curated sets, surface near-completions without asking the user to browse every set. Rank by missing count, completion fraction, curated significance and explicit interests, with diversity and deterministic tie-breaks. Suppress trivial, already-completed, unavailable and dismissed sets; avoid tiny sets dominating by percentage alone. Show missing members, denominator, catalogue version and why suggested. Filters: nature, heritage, aviation, geography; no routing, booking or safety-based incentives. Optional watchlist and dismissal; never imply that missing places are safe or accessible.
 
@@ -102,7 +102,7 @@ POTENTIAL UNLOCKS
 
 Acceptance: preview never mutates history; planned/cancelled excluded from actual totals; overlapping forecasts do not double count; compare actual outcome after completion; offline stale preview labelled. Reuse existing country-impact API and footprint rules.
 
-### H2.4 Achievement Layers
+### H2.4 Signature Experiences (Achievement Layers)
 
 Extend TV-238 and PR #123, not a second implementation. Distinguish collecting a place from exceptional experiences within it. Curated examples: Matterhorn seen / Hörnli Hut reached / summit reached; Dead Sea visited / floated; Panama Canal visited / transited by ship; Death Valley visited / Badwater Basin reached. These are independent semantic achievements, not mandatory levels or synthetic GeoEntity children. A summit does not require checking off a particular hut. Use explicit manual confirmation, optional date and evidence provenance; no inference from GPS proximity, airport arrival or photographs alone. Use precise names and physical criteria; no invented elevations. Preserve the canonical place visit and avoid duplicate TP. Review each curated entry for significance and safety; do not advertise hazardous feats as required completion.
 
@@ -116,7 +116,7 @@ Optional experiences · not required to collect
 
 Acceptance: manual confirmation reversible; independent feats; ordinary visit remains collected; no forced hierarchy or fake sub-attractions; existing TV-238 behavior preserved. Owner review of curated manifest and scoring.
 
-### H2.5 Combination Collections
+### H2.5 Atlas Series (Combination Collections)
 
 Small editorial sets with meaningful geographic, cultural or historical relationships, e.g. Far Corners (Longyearbyen, Ushuaia, Easter Island; exact canonical entities and semantics reviewed), Atlantic island groups, iconic historic aviation gateways. Use existing World Set membership, not synthetic places. Require a clear editorial rationale, finite membership, sources, version and eligibility. No random AI-generated sets, no claim of statistical rarity from multiplying visitor counts. A set's rarity uses the approved methodology or unknown; a combination is not a second TP source for its members.
 
@@ -160,7 +160,7 @@ Independent counts · not comparative scores
 [ Explore my history ] [ Share card ]
 ```
 
-Acceptance: sparse history displays insufficient evidence; equivalent facts yield same scores; no ungrounded visitor estimates; transparent axis contributions; versioned golden fixtures; accessible radar/bar chart; shared snapshot contains no raw GPS coordinates, exact timestamps or flight rows, even with opt-in (OD-07). Evolution view compares like-for-like rubric versions.
+Acceptance: sparse history displays insufficient evidence; equivalent facts yield identical facet counts; no ungrounded visitor estimates; transparent evidence links; accessible count list. If the optional rubric is approved, add versioned golden fixtures and accessible scores; shared snapshot contains no raw GPS coordinates, exact timestamps or flight rows, even with opt-in (OD-07). Evolution view compares like-for-like rubric versions.
 
 ### H3.2 Lost to Time
 
@@ -176,7 +176,7 @@ Concorde          VAULTED · 2003   ○
 
 Acceptance: date precision boundary tests; closure/reopening correction; historic airport code lineage respected; no new GeoEntity type; aircraft references use fleet domain; no vaulted items in active completion denominator unless explicitly historical set. Depends on TV-220–225.
 
-### H3.3 Travel Time Machine
+### H3.3 Time Machine
 
 Extend TV-244/278 and Wrapped: cumulative atlas scrubber, play/pause, year/era navigation, milestone chapters, first intercontinental journey, first qualifying visit to continent, milestone country count, first Mythic, busiest year. Use historical event date rather than import date. Undated memories appear in a separate undated layer; no invented order. Distinguish historical facts from present-day catalogue classification. Later, only after feasibility and demand are established, render a 15/30-second portrait story with title, year transitions, map, milestone cards and final summary; local export where feasible, static fallback, no mandatory audio, privacy redaction before rendering. Keep platform-specific encoding behind a KMP interface; feasibility spike for Wasm/iOS/Android, no npm workflow.
 
@@ -211,11 +211,11 @@ Extend TV-243/280: longest estimated flown segment, most active year, first and 
 
 ## H4 — Sustainable return and share loop
 
-### H4.1 Monthly Travel Recap and post-journey reveal
+### H4.1 Field Notes and post-journey reveal
 
 Generate a calendar-month summary from confirmed events in the user's selected timezone: new places, flights, modes, set progress, personal records and highlights. Separate historical backfills from actual travel that month. Quiet months show an optional memory rather than guilt or streak loss. In-app first; opt-in reminders only after value is demonstrated. Reuse Wrapped cards and World Reveal; export preview, no automatic posting. Post-journey reveal is triggered by explicit completed activities, not passive tracking.
 
-### H4.2 Travel Anniversaries
+### H4.2 On This Day
 
 Surface meaningful confirmed memories on their anniversary: first flight, first visit, notable achievement, optionally chosen personal milestone. Exact-day dates support anniversary; month/year precision supports only month/year memory, never a fake day. Handle leap days with explicit policy; dismiss, mute and disable. No sensitive location notifications on lock screen by default. No daily pressure. Test timezone, partial dates, deletions and opt-out.
 
@@ -225,7 +225,7 @@ Extend TV-256/264: prioritize high-confidence actionable proposals, show source 
 
 ### H4.4 Collector Studio
 
-Extend TV-270/285 with coherent visual system: Travel DNA, Fingerprint, Vaulted, hidden trophy, near-completion, monthly recap, World Reveal and Time Machine story. Portrait 9:16, feed 4:5, safe text areas, typography, rarity emblems with non-color labels, optional branding, seven locales, no external photo dependency. Use original vectors or licensed assets with attribution. Preview exactly what is exported; private by default; public share links contain no raw flight rows, booking codes, exact timestamps, GPS coordinates or account identifiers (OD-07). Existing snapshot sharing rules apply. Static export works without community features.
+Extend TV-270/285 with coherent visual system: Travel DNA, Worldmark, Lost to Time, hidden trophy, near-completion, monthly recap, World Reveal and Time Machine story. Portrait 9:16, feed 4:5, safe text areas, typography, rarity emblems with non-color labels, optional branding, seven locales, no external photo dependency. Use original vectors or licensed assets with attribution. Preview exactly what is exported; private by default; public share links contain no raw flight rows, booking codes, exact timestamps, GPS coordinates or account identifiers (OD-07). Existing snapshot sharing rules apply. Static export works without community features.
 
 ## Proposed follow-on execution backlog
 
