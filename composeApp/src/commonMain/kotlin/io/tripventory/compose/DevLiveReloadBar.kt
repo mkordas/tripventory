@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.serialization.kotlinx.json.json
@@ -80,6 +80,7 @@ internal fun DevBuildBadge(
     val baseUrl = remember { platformApiBaseUrl().trimEnd('/') }
     val httpClient = remember {
         HttpClient {
+            install(HttpTimeout) { requestTimeoutMillis = 3000 }
             install(ContentNegotiation) {
                 json(devStatusJson)
             }
@@ -91,7 +92,6 @@ internal fun DevBuildBadge(
     var initialBuildId by remember { mutableStateOf<String?>(null) }
     var reconnecting by remember { mutableStateOf(false) }
     var reloading by remember { mutableStateOf(false) }
-    var reconnectAttempt by remember { mutableIntStateOf(0) }
     var showErrorDialog by remember { mutableStateOf(false) }
 
     fun applyIncoming(next: DevStatusDto) {
@@ -99,18 +99,14 @@ internal fun DevBuildBadge(
             initialBuildId = next.buildId
         }
         status = next
-        if (shouldTriggerDevReload(initialBuildId, next)) {
+        if (next.liveReloadEnabled && !reloading && shouldTriggerDevReload(initialBuildId, next)) {
             reloading = true
             platformReloadPage()
         }
     }
 
-    LaunchedEffect(baseUrl) {
-        fetchDevStatus(httpClient, baseUrl)?.let { applyIncoming(it) }
-    }
-
     val liveReloadEnabled = status?.liveReloadEnabled == true
-    DisposableEffect(baseUrl, liveReloadEnabled, reconnectAttempt) {
+    DisposableEffect(baseUrl, liveReloadEnabled, reloading) {
         if (!liveReloadEnabled || reloading) {
             onDispose { }
         } else {
@@ -130,18 +126,21 @@ internal fun DevBuildBadge(
         }
     }
 
-    LaunchedEffect(reconnecting, baseUrl) {
-        if (!reconnecting) return@LaunchedEffect
-        while (reconnecting && !reloading) {
-            delay(1500)
+    // Keep checking status even if a stream misses the restart or the next build event.
+    LaunchedEffect(baseUrl) {
+        while (!reloading && status?.liveReloadEnabled != false) {
+            val previous = status
             val polled = fetchDevStatus(httpClient, baseUrl)
-            if (polled != null) {
-                reconnecting = false
-                applyIncoming(polled)
-                if (!reloading) {
-                    reconnectAttempt++
+            // Prefer a stream update that arrived while this request was in flight.
+            if (previous === status && !reloading) {
+                if (polled != null) {
+                    reconnecting = false
+                    applyIncoming(polled)
+                } else if (previous != null) {
+                    reconnecting = true
                 }
             }
+            delay(1500)
         }
     }
 
