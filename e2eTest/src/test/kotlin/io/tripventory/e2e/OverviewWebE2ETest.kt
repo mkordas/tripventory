@@ -165,6 +165,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-sheet").waitFor()
+        // Date pickers refine step by step (year, then month, then day); with nothing picked it saves "some time in the past".
+        page.getByText("Some time in the past").waitFor()
+        page.locator("[id^='checkin-year-']").first().clickCompose()
+        page.locator("#checkin-month-1").clickCompose()
+        page.locator("#checkin-day-1").clickCompose()
+        page.getByText(Pattern.compile("^1 Jan \\d{4}$")).waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         page.getByText("Mark another visit").waitFor()

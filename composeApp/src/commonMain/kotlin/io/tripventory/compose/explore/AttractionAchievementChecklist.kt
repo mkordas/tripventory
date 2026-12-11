@@ -209,7 +209,10 @@ internal fun AttractionAchievementChecklist(
 
 /** A compact rounded action: a soft tinted fill for the main step, an outline for the rest (never a full-width solid block). */
 @Composable
-internal fun ActionPill(text: String, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+internal fun ActionPill(
+    text: String, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null, enabled: Boolean = true
+) {
     val accent = MaterialTheme.colorScheme.primary
     val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
         if (icon != null) {
@@ -221,13 +224,13 @@ internal fun ActionPill(text: String, filled: Boolean, onClick: () -> Unit, modi
     val padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 0.dp)
     if (filled) {
         androidx.compose.material3.FilledTonalButton(
-            onClick = onClick, shape = RoundedCornerShape(50), contentPadding = padding,
+            onClick = onClick, enabled = enabled, shape = RoundedCornerShape(50), contentPadding = padding,
             colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = accent.copy(alpha = 0.14f), contentColor = accent),
             modifier = modifier.height(36.dp), content = content,
         )
     } else {
         OutlinedButton(
-            onClick = onClick, shape = RoundedCornerShape(50), contentPadding = padding,
+            onClick = onClick, enabled = enabled, shape = RoundedCornerShape(50), contentPadding = padding,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = modifier.height(36.dp), content = content,
         )

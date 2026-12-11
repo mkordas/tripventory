@@ -89,8 +89,9 @@ internal fun EntityDetailPage(
     var sheetOpen by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf<String?>(null) }
-    // A visit created before its country-side PATCH failed: a retry only repeats the PATCH, never a second visit.
-    var pendingVisit by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
+    // Visits created before a later step failed: a retry only repeats what is missing, never a second visit.
+    val pendingVisits = remember(entityId) { mutableMapOf<String, VisitEpisodeDto>() }
+    val sidesDone = remember(entityId) { mutableSetOf<String>() }
     var notice by remember { mutableStateOf<String?>(null) }
     var editing by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     var deleted by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
@@ -163,21 +164,28 @@ internal fun EntityDetailPage(
                         if (!sheetOpen) ActionPill(
                             text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
                             modifier = Modifier.testTag("entity-mark-visited"),
-                            onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true },
+                            onClick = { saveFailed = null; pendingVisits.clear(); sidesDone.clear(); sheetOpen = true },
                         )
                         if (sheetOpen) HumanCheckInSheet(
                             entity = card, today = today, busy = saving, failedMessage = saveFailed,
                             onDismiss = { sheetOpen = false },
-                            onConfirm = { dates, countryId ->
+                            onConfirm = { dates, countryIds ->
                                 scope.launch {
                                     saving = true; saveFailed = null
                                     try {
-                                        val created = pendingVisit
-                                            ?: api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisit = it }
-                                        if (countryId != null) api.updateVisit(
-                                            created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = listOf(countryId))
-                                        )
-                                        pendingVisit = null
+                                        // One visit per ticked country side (each carries its explicit side); an empty list is a single plain visit.
+                                        // Visits created before a later step failed are kept in [pendingVisits], so a retry never creates a second one.
+                                        for (countryId in countryIds.ifEmpty { listOf(null) }) {
+                                            val key = countryId ?: ""
+                                            if (key in sidesDone) continue
+                                            val created = pendingVisits[key]
+                                                ?: api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisits[key] = it }
+                                            if (countryId != null) api.updateVisit(
+                                                created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = listOf(countryId))
+                                            )
+                                            sidesDone.add(key)
+                                        }
+                                        pendingVisits.clear(); sidesDone.clear()
                                         sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
                                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                         throw cancelled
