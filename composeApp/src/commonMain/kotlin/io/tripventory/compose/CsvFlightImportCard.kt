@@ -244,6 +244,7 @@ internal fun CsvFlightImportCard(
                 DiscoveryNavigation(
                     addFlight = { showQualityInbox = false; nav.addFlight() },
                     addPastTrip = { showQualityInbox = false; nav.addPastTrip() },
+                    addOverlandLeg = { stops -> showQualityInbox = false; nav.addOverlandLeg(stops) },
                     openEntity = { showQualityInbox = false; nav.openEntity(it) }
                 )
             }

@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.offline.OfflineOutbox
@@ -252,6 +253,8 @@ fun App(
     var flightFilter by remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
     var roadTripToEdit by remember { mutableStateOf<String?>(null) }
+    // Airports handed over by a Discovery prompt for an overland leg (TV-289), prefilled once in the road trip editor.
+    var roadTripPrefill by remember { mutableStateOf<List<PlaceDto>?>(null) }
     val selectedDestination = route.destination()
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val mainListState = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
@@ -460,6 +463,7 @@ fun App(
                                     scope.launch { mainListState.scrollToItem(0) }
                                 },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
+                                addOverlandLeg = { stops -> roadTripPrefill = stops; navigateTo(AppDestination.ROAD_TRIPS) },
                                 openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
                             )
                         )
@@ -611,6 +615,7 @@ fun App(
                         RoadTripPanel(
                             activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
                             onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null },
+                            prefillStops = roadTripPrefill, onPrefillHandled = { roadTripPrefill = null },
                             placeCatalogue = placeCatalogue
                         ) { controller.performOfflineSync() }
                     }

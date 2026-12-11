@@ -92,6 +92,7 @@ class DiscoveryPromptDetectorTest {
         assertEquals("LIS", prompts.single().args[0])
         assertEquals("OPO", prompts.single().args[1])
         assertEquals("277", prompts.single().args[2])
+        assertEquals(listOf("lis", "opo"), prompts.single().airportIds)
     }
 
     @Test

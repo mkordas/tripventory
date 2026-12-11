@@ -88,7 +88,7 @@ class VisitTimelineService(private val jdbc: JdbcTemplate) {
                  JOIN road_trip_entry trip ON trip.id = s.road_trip_id AND trip.user_id = s.user_id
                  JOIN activity a ON a.id = trip.activity_id AND a.user_id = trip.user_id
                                       AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
-                 JOIN geo_entity place ON place.id = s.city_geo_entity_id
+                 JOIN geo_entity place ON place.id = s.city_geo_entity_id AND place.entity_type = 'CITY'
                  LEFT JOIN LATERAL (
                     SELECT geom FROM geo_entity_geometry
                      WHERE geo_entity_id = place.id AND geometry_role = 'PRIMARY'

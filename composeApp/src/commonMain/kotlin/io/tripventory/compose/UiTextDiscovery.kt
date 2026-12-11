@@ -25,6 +25,7 @@ object UiTextDiscovery {
     const val VISIT_HINT_LATER = "discovery.visit_hint_later"
     const val ACTION_ADD_FLIGHT = "discovery.action_add_flight"
     const val ACTION_ADD_TRIP = "discovery.action_add_trip"
+    const val ACTION_ADD_LEG = "discovery.action_add_leg"
     const val ACTION_ACCEPT = "discovery.action_accept"
     const val NEARBY_WONDER_UNESCO = "discovery.nearby_wonder_unesco"
     const val TYPE_UNESCO = "discovery.type_unesco"

@@ -125,6 +125,8 @@ fun RoadTripPanel(
     onOpenTrip: (String) -> Unit = {},
     editTripId: String? = null,
     onEditHandled: () -> Unit = {},
+    prefillStops: List<PlaceDto>? = null,
+    onPrefillHandled: () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     flushOfflineQueue: suspend () -> Unit
 ) {
@@ -520,6 +522,17 @@ fun RoadTripPanel(
             queuedTrips = QueuedPastTrips.list(offlineOutbox.pending())
             if (queuedTrips.size < before) refresh()
         }
+    }
+    // A Discovery prompt hands over stops for a new trip (TV-289): the form starts empty, with them as its stops. Nothing is saved until the user does.
+    LaunchedEffect(prefillStops) {
+        val stops = prefillStops ?: return@LaunchedEffect
+        resetEditor()
+        statusMessage = null
+        errorMessage = null
+        serverError = null
+        selectedCities.addAll(stops)
+        editRequests++
+        onPrefillHandled()
     }
     // "Edit" on a trip's page opens that trip in the editor here.
     LaunchedEffect(editTripId, trips) {
