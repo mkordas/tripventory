@@ -16,6 +16,8 @@ See also [Country Seals / Pieczęcie świata](NEXT_HORIZON_COUNTRY_SEALS.md): 40
 
 [The Collector's Moment](NEXT_HORIZON_COLLECTORS_MOMENT.md) specifies one optional, bounded celebration per confirmed import batch, a 700 ms maximum motion target, and direct access to every new discovery. It extends World Reveal rather than introducing a new surface.
 
+[The Almost World](NEXT_HORIZON_ALMOST_WORLD.md) expands PI-04 into an evidence-based airport-only country shelf, collector-aware missing-member hints and optional route-context review; never a second visited-country count.
+
 ## North star
 
 Collect the world. History is the input; discovery is the reward. Make a person surprised by their own past, proud of their collection, curious about what remains, and excited about their next journey. Deliver single-player value even with exactly one account in the system. No friend matching, compatibility scoring, shared collections, social graph or community-dependent mechanics in this horizon. Existing social plans are not changed by this proposal.
