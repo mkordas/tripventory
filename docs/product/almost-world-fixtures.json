@@ -1,7 +1,7 @@
 {
   "status": "PROPOSAL_ONLY_SYNTHETIC",
   "version": 1,
-  "notes": "Events are already classified and lens-resolved by canonical policy. Reference check verifies grouping/dedup/subtraction only, not production transit classification. Event IDs distinguish endpoint roles. Never use these fixtures as real travel history.",
+  "notes": "Synthetic already-classified events; IDs distinguish endpoint roles. Conflicting duplicate IDs suppress affected unit summaries. Reference grouping/dedup/subtraction only, not production transit classification.",
   "cases": [
     {"case":"transit_only","actualCollected":[],"events":[{"id":"a","unit":"QAT","reason":"TRANSIT","status":"COMPLETED","eligible":true}],"expected":[{"unit":"QAT","transits":1,"departures":0}]},
     {"case":"duplicate_transit","actualCollected":[],"events":[{"id":"a","unit":"QAT","reason":"TRANSIT","status":"COMPLETED","eligible":true},{"id":"a","unit":"QAT","reason":"TRANSIT","status":"COMPLETED","eligible":true}],"expected":[{"unit":"QAT","transits":1,"departures":0}]},
@@ -13,7 +13,11 @@
     {"case":"lens_excluded","actualCollected":[],"events":[{"id":"a","unit":"QAT","reason":"TRANSIT","status":"COMPLETED","eligible":false}],"expected":[]},
     {"case":"unknown_mapping","actualCollected":[],"events":[{"id":"a","unit":null,"reason":"TRANSIT","status":"COMPLETED","eligible":true}],"expected":[]},
     {"case":"unclassified_reason","actualCollected":[],"events":[{"id":"a","unit":"SGP","reason":"UNKNOWN","status":"COMPLETED","eligible":true}],"expected":[{"unit":"SGP","transits":0,"departures":0}]},
-    {"case":"multiple_countries","actualCollected":["QAT"],"events":[{"id":"a","unit":"QAT","reason":"TRANSIT","status":"COMPLETED","eligible":true},{"id":"b","unit":"SGP","reason":"TRANSIT","status":"COMPLETED","eligible":true}],"expected":[{"unit":"SGP","transits":1,"departures":0}]}
+    {"case":"multiple_countries","actualCollected":["QAT"],"events":[{"id":"a","unit":"QAT","reason":"TRANSIT","status":"COMPLETED","eligible":true},{"id":"b","unit":"SGP","reason":"TRANSIT","status":"COMPLETED","eligible":true}],"expected":[{"unit":"SGP","transits":1,"departures":0}]},
+    {"case":"same_segment_distinct_roles","actualCollected":[],"events":[{"id":"a:arrival","unit":"QAT","reason":"TRANSIT","status":"COMPLETED","eligible":true},{"id":"a:departure","unit":"QAT","reason":"DEPARTURE_ONLY","status":"COMPLETED","eligible":true}],"expected":[{"unit":"QAT","transits":1,"departures":1}]},
+    {"case":"soft_deleted_contact","actualCollected":[],"events":[{"id":"a","unit":"QAT","reason":"TRANSIT","status":"SOFT_DELETED","eligible":true}],"expected":[]},
+    {"case":"conflicting_duplicate_contact","actualCollected":[],"events":[{"id":"a","unit":"QAT","reason":"TRANSIT","status":"COMPLETED","eligible":true},{"id":"a","unit":"QAT","reason":"DEPARTURE_ONLY","status":"COMPLETED","eligible":true}],"expected":[]},
+    {"case":"conflicting_duplicate_units","actualCollected":[],"events":[{"id":"a","unit":"QAT","reason":"TRANSIT","status":"COMPLETED","eligible":true},{"id":"a","unit":"SGP","reason":"TRANSIT","status":"COMPLETED","eligible":true}],"expected":[]}
   ],
   "policyAcceptance": [
     {"id":"date_only_same_day","expect":"Existing RV-02 classifies as transit when applicable; show uncollected country only if policy says so."},
