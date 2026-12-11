@@ -74,7 +74,7 @@ data class DiscoveryPrompt(
     val arrivalTime: String? = null,
     /** Wonder prompts: one-way car minutes from the airport. */
     val driveMinutes: Int? = null,
-    /** Open-jaw prompts: the geo entity ids of the arrival and the departure airport, used to prefill the overland leg (TV-289). */
+    /** Open-jaw prompts: the geo entity ids of the arrival and the departure airport, used to prefill a trip between the airports (TV-289). */
     val airportIds: List<String> = emptyList()
 )
 

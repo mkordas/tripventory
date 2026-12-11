@@ -22,7 +22,7 @@ import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.LocalDate
 import java.util.UUID
 
-/** TV-289: an airport can be a road trip stop (an overland leg), but it never counts as a city or a country. */
+/** TV-289: an airport can be a road trip stop (a trip between airports), but it never counts as a city or a country. */
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("local")
@@ -50,7 +50,7 @@ class RoadTripAirportStopIntegrationTest {
         val paris = geoId("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = 'Paris'")
 
         val trip = roadTrips.createHistorical(
-            userId, "Overland", LocalDate.of(2021, 3, 1), LocalDate.of(2021, 3, 2),
+            userId, "Airport trip", LocalDate.of(2021, 3, 1), LocalDate.of(2021, 3, 2),
             listOf(HistoricalCityStopInput(krakow), HistoricalCityStopInput(paris)), null, TravelMode.CAR
         )
 

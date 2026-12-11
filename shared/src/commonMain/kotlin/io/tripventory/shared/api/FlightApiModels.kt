@@ -928,7 +928,7 @@ data class DiscoveryPromptDto(
     val arrivalTime: String? = null,
     /** Sight prompts: one-way car minutes from the airport. */
     val driveMinutes: Int? = null,
-    /** Open-jaw prompts: the arrival and departure airports' geo entity ids, for the overland-leg stop (TV-289). */
+    /** Open-jaw prompts: the arrival and departure airports' geo entity ids, for the airport-trip stop (TV-289). */
     val airportIds: List<String> = emptyList()
 )
 

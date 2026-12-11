@@ -56,8 +56,8 @@ class DiscoveryNavigation(
     val addFlight: () -> Unit,
     val addPastTrip: () -> Unit,
     val openEntity: (String) -> Unit,
-    /** Opens the road trips screen with the overland leg's airports as its first stops (TV-289). */
-    val addOverlandLeg: (List<PlaceDto>) -> Unit = {}
+    /** Opens the road trips screen with the airports of the trip between them as its first stops (TV-289). */
+    val addAirportTrip: (List<PlaceDto>) -> Unit = {}
 )
 
 /**

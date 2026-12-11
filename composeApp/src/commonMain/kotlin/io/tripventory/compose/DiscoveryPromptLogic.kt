@@ -80,11 +80,11 @@ object DiscoveryPromptLogic {
     /** An open-jaw gap (landed at one airport, left from another) is settled by adding what happened in between. */
     fun canFillGap(prompt: DiscoveryPromptDto): Boolean = kindOf(prompt) == DiscoveryPromptKind.OPEN_JAW_GAP
 
-    /** The overland leg of an open-jaw gap can be prefilled only when both airports are known (TV-289). */
-    fun canOverlandLeg(prompt: DiscoveryPromptDto): Boolean = canFillGap(prompt) && prompt.airportIds.size == 2
+    /** A trip between the two airports of an open-jaw gap can be prefilled only when both are known (TV-289). */
+    fun canAddAirportTrip(prompt: DiscoveryPromptDto): Boolean = canFillGap(prompt) && prompt.airportIds.size == 2
 
-    /** The arrival airport, then the departure airport, as road trip stops for the overland leg (TV-289). Nothing is saved here. */
-    fun overlandStops(prompt: DiscoveryPromptDto): List<PlaceDto> = prompt.airportIds.mapIndexed { i, id ->
+    /** The arrival airport, then the departure airport, as road trip stops for a trip between airports (TV-289). Nothing is saved here. */
+    fun airportTripStops(prompt: DiscoveryPromptDto): List<PlaceDto> = prompt.airportIds.mapIndexed { i, id ->
         PlaceDto(geoEntityId = id, entityType = "AIRPORT", name = prompt.args.getOrElse(i) { id }, lifecycleStatus = "ACTIVE")
     }
 

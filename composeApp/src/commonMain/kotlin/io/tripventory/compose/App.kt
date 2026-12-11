@@ -253,7 +253,7 @@ fun App(
     var flightFilter by remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var route by remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
     var roadTripToEdit by remember { mutableStateOf<String?>(null) }
-    // Airports handed over by a Discovery prompt for an overland leg (TV-289), prefilled once in the road trip editor.
+    // Airports handed over by a Discovery prompt for a trip between them (TV-289), prefilled once in the road trip editor.
     var roadTripPrefill by remember { mutableStateOf<List<PlaceDto>?>(null) }
     val selectedDestination = route.destination()
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
@@ -463,7 +463,7 @@ fun App(
                                     scope.launch { mainListState.scrollToItem(0) }
                                 },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
-                                addOverlandLeg = { stops -> roadTripPrefill = stops; navigateTo(AppDestination.ROAD_TRIPS) },
+                                addAirportTrip = { stops -> roadTripPrefill = stops; navigateTo(AppDestination.ROAD_TRIPS) },
                                 openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
                             )
                         )
