@@ -3,6 +3,7 @@ package io.tripventory.imports.application
 import io.tripventory.aviation.application.AircraftTypeService
 import io.tripventory.footprint.application.SourceLabel
 import io.tripventory.footprint.application.UserFootprintFacts
+import io.tripventory.footprint.application.NonFlightFootprintFacts
 import io.tripventory.footprint.application.UserFootprintRepository
 import io.tripventory.geography.domain.Airport
 import io.tripventory.shared.domain.RarityTier
@@ -256,6 +257,9 @@ class ImportRevealServiceTest {
         private val nodes: Map<String, GeoNode>
     ) : UserFootprintRepository {
         override fun loadFacts(userId: UUID) = facts
+        override fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?) = NonFlightFootprintFacts(
+            facts.stops, facts.visits, airportIds ?: facts.flights.flatMap { listOf(it.departureAirportId, it.arrivalAirportId) }.toSet()
+        )
         override fun loadNodes(userId: UUID, entityIds: Set<String>) = nodes
         override fun describeSources(userId: UUID, factIds: Set<String>): Map<String, SourceLabel> = emptyMap()
     }

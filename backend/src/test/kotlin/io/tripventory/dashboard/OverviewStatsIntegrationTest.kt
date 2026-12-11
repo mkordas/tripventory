@@ -6,6 +6,7 @@ import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.dashboard.application.OverviewStatsService
+import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.countries.application.CountryReasonsService
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.application.CreateVisitCommand
@@ -35,6 +36,7 @@ class OverviewStatsIntegrationTest {
     @Autowired private lateinit var flights: ManualFlightService
     @Autowired private lateinit var stats: OverviewStatsService
     @Autowired private lateinit var visits: VisitEpisodeService
+    @Autowired private lateinit var countryCatalog: CountryCatalogService
     @Autowired private lateinit var reasons: CountryReasonsService
 
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
@@ -48,6 +50,7 @@ class OverviewStatsIntegrationTest {
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_country_category_preference WHERE user_id = ?", userId)
     }
 
     private fun fly(origin: String, destination: String, dep: String, arr: String, number: String) {
@@ -136,6 +139,27 @@ class OverviewStatsIntegrationTest {
         assertTrue(stats.stats(userId, "UTC", null, "en").countries.any { it.geoEntityId == germany })
 
         assertFailsWith<IllegalArgumentException> { stats.stats(userId, "UTC", 2020, "en", through = 2020) }
+    }
+
+    @Test
+    fun `Overview agrees with the catalogue when categories replace a country or are all disabled`() {
+        fly("KRK", "CDG", "2019-05-01T08:00", "2019-05-01T10:30", "LO331")
+        val definitions = countryCatalog.progress(userId, "en").categoryProgress.filter { it.included }.map { it.code }
+        val alsoConstituents = definitions.toSet() + "UK_CONSTITUENT_COUNTRY"
+        val catalogue = countryCatalog.updateIncludedCategories(userId, alsoConstituents, null, "en")
+        val eligible = catalogue.countries.filter { it.counts(alsoConstituents) }
+        val overview = stats.stats(userId, "UTC", null, "en")
+
+        assertTrue(eligible.any { it.mapKey == "ENGLAND" })
+        assertTrue(eligible.any { it.isoAlpha2 == "FR" && it.visited })
+        assertTrue(eligible.none { it.mapKey == "GBR" })
+        assertEquals(eligible.size, overview.totalCountries)
+        assertEquals(eligible.filter { it.visited }.map { it.geoEntityId }.toSet(), overview.countries.map { it.geoEntityId }.toSet())
+
+        countryCatalog.updateIncludedCategories(userId, emptySet(), null, "en")
+        val disabled = stats.stats(userId, "UTC", null, "en")
+        assertEquals(0, disabled.totalCountries)
+        assertTrue(disabled.countries.isEmpty())
     }
 
     companion object {
