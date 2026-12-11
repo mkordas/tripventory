@@ -1,6 +1,6 @@
 # The Tripventory voice: naming and localization review
 
-**Status:** proposed UI vocabulary for the follow-on vision, not production localization or a rename of existing shipped navigation. English and Polish are primary copywriting targets. German, Spanish, French, Italian and European Portuguese are editorial draft equivalents; verify against the existing locale packs and native-speaker review before shipping. Keep existing production terminology wherever already established. Stable NH/LW/PI references are unchanged; old names remain search aliases, not competing UI labels.
+**Status:** proposed UI vocabulary for the follow-on vision, not production localization or a rename of existing shipped navigation. English and Polish are primary copywriting targets. Portuguese variants differ; the proposed PT column uses European Portuguese pending confirmation of the existing pack. German, Spanish, French, Italian and European Portuguese are editorial draft equivalents; verify against the existing locale packs and native-speaker review before shipping. Keep existing production terminology wherever already established. Stable NH/LW/PI references are unchanged; old names remain search aliases, not competing UI labels.
 
 ## One brand, not fifty product names
 
@@ -9,7 +9,7 @@ Use Tripventory's established brand line **Collect the world.** Proposed Polish 
 | Surface | English | Polski |
 |---|---|---|
 | Landing hero | You’ve seen more than you think. | Widziałeś więcej, niż myślisz. |
-| Inclusive alternative | Your travels have more stories to tell. | Twoje podróże kryją więcej historii. |
+| Inclusive alternative | Your travels have more stories to tell. | Twoje podróże kryją więcej, niż myślisz. |
 | Supporting line | Import your travels. Discover the world you’ve collected. | Dodaj historię podróży. Odkryj swój świat. |
 | Primary CTA | Import my travels | Importuj podróże |
 | Alternative CTA | Add a memory | Dodaj wspomnienie |
@@ -21,7 +21,7 @@ Prefer the inclusive alternative as default Polish hero: no gendered past tense 
 
 ## Preferred labels in all seven locales
 
-Use exactly one preferred label per feature context. The same label for LW-19/LW-34 is intentional: the latter is an export of the same view. Distinguish the distribution view Four Corners from a trophy via the title context and evidence, not a second rarity system. The first release exposes only a small subset; most labels are card headings or filters, not tabs.
+Use exactly one preferred label per feature context. The same label for LW-19/LW-34 is intentional: the latter is an export of the same view. World in Quadrants is the distribution view; Four Corners is the candidate trophy. They share geography predicates, not a second rarity system. The first release exposes only a small subset; most labels are card headings or filters, not tabs.
 
 | Ref | EN | PL | DE | ES | FR | IT | PT (draft pt-PT) | Context |
 |---|---|---|---|---|---|---|---|---|
@@ -40,14 +40,14 @@ Use exactly one preferred label per feature context. The same label for LW-19/LW
 | NH-20 | Record Book | Księga rekordów | Rekordbuch | Libro de récords | Livre des records | Libro dei record | Livro de recordes | Existing Personal Records surface |
 | NH-21 | Field Notes | Kronika podróży | Reisechronik | Crónica de viajes | Chronique de voyage | Cronaca di viaggio | Crónica de viagem | Monthly edition |
 | NH-22 | On This Day | Tego dnia | An diesem Tag | Tal día como hoy | Ce jour-là | In questo giorno | Neste dia | Exact date memory |
-| NH-23 | Discovery Inbox | Do odkrycia | Noch zu entdecken | Por descubrir | À découvrir | Da scoprire | Por descobrir | Use existing localized inbox title if established; this is proposed section copy |
+| NH-23 | Discovery Inbox | Do sprawdzenia | Zu prüfen | Por revisar | À vérifier | Da verificare | Por rever | Proposed section heading only; retain existing localized inbox title |
 | NH-24 | Collector Studio | Studio kolekcjonera | Sammlerstudio | Estudio de coleccionista | Studio du collectionneur | Studio del collezionista | Estúdio de colecionador | Existing Wrapped export |
 | LW-01 | Then & Now | Kiedyś i dziś | Damals und heute | Antes y ahora | Hier et aujourd’hui | Ieri e oggi | Antes e agora | Atlas Eclipse alias |
 | LW-02 | North to South | Z północy na południe | Von Nord nach Süd | De norte a sur | Du nord au sud | Da nord a sud | De norte a sul | Latitude Loom alias |
-| LW-03 | Four Corners | Cztery strony świata | Vier Ecken der Welt | Cuatro rincones del mundo | Quatre coins du monde | Quattro angoli del mondo | Quatro cantos do mundo | Distribution view; trophy has distinct context |
+| LW-03 | World in Quadrants | Cztery ćwiartki Ziemi | Welt in vier Quadranten | El mundo en cuadrantes | Le monde en quadrants | Il mondo in quadranti | O mundo em quadrantes | Distribution view; Four Corners is the trophy |
 | LW-04 | Longitude Rings | Kręgi długości geograficznej | Längengrad-Ringe | Anillos de longitud | Anneaux de longitude | Anelli di longitudine | Anéis de longitude | Antimeridian Mirror alias |
 | LW-05 | Atlas Kaleidoscope | Kalejdoskop świata | Atlas-Kaleidoskop | Caleidoscopio del atlas | Kaléidoscope de l’atlas | Caleidoscopio dell’atlante | Caleidoscópio do atlas | Map color lenses |
-| LW-06 | New Places, Old Friends | Nowe miejsca, znane strony | Neues und Vertrautes | Lugares nuevos, viejos conocidos | Nouveaux lieux, lieux familiers | Luoghi nuovi e familiari | Lugares novos e familiares | Breadth vs repeat visits; no people matching |
+| LW-06 | New & Familiar | Nowe i znajome miejsca | Neues und Vertrautes | Lugares nuevos y conocidos | Lieux nouveaux et familiers | Luoghi nuovi e familiari | Lugares novos e familiares | Breadth vs repeat visits; no people matching |
 | LW-07 | Flight Constellation | Konstelacja lotów | Flugkonstellation | Constelación de vuelos | Constellation de vols | Costellazione di voli | Constelação de voos | Runway Constellation alias |
 | LW-08 | Route Collection | Kolekcja tras | Streckensammlung | Colección de rutas | Collection de liaisons | Collezione di rotte | Coleção de rotas | Recorded airport pairs |
 | LW-09 | Aircraft Family Album | Album samolotów | Flugzeugalbum | Álbum de aviones | Album des avions | Album degli aerei | Álbum de aviões | Existing fleet projection |
@@ -60,7 +60,7 @@ Use exactly one preferred label per feature context. The same label for LW-19/LW
 | LW-16 | Curator’s Note | Notatka kuratora | Kuratorennotiz | Nota del conservador | Note du conservateur | Nota del curatore | Nota do curador | Existing sourced editorial rationale |
 | LW-17 | Stamp Album | Album pieczątek | Stempelalbum | Álbum de sellos | Album de tampons | Album dei timbri | Álbum de carimbos | Visual collection checklist |
 | LW-18 | Collection Compare | Porównaj kolekcje | Sammlungen vergleichen | Comparar colecciones | Comparer les collections | Confronta le collezioni | Comparar coleções | Set overlap, not people |
-| LW-19 | The Book of Firsts | Księga pierwszych razów | Buch der ersten Male | Libro de las primeras veces | Livre des premières fois | Libro delle prime volte | Livro das primeiras vezes | Timeline; LW-34 export is same view |
+| LW-19 | The Book of Firsts | Księga pierwszych odkryć | Buch der ersten Male | Libro de las primeras veces | Livre des premières fois | Libro delle prime volte | Livro das primeiras vezes | Timeline; LW-34 export is same view |
 | LW-20 | Trip Compare | Porównaj podróże | Reisen vergleichen | Comparar viajes | Comparer les voyages | Confronta i viaggi | Comparar viagens | Two own trips |
 | LW-21 | Return Ticket | Powrót po latach | Wiedersehen | Billete de vuelta | Billet retour | Biglietto di ritorno | Bilhete de regresso | Recorded return interval |
 | LW-22 | Month Mosaic | Mozaika miesięcy | Monatsmosaik | Mosaico de meses | Mosaïque des mois | Mosaico dei mesi | Mosaico de meses | Dated activity calendar |
@@ -75,7 +75,7 @@ Use exactly one preferred label per feature context. The same label for LW-19/LW
 | LW-31 | Atlas Cover | Okładka atlasu | Atlas-Cover | Portada del atlas | Couverture de l’atlas | Copertina dell’atlante | Capa do atlas | Studio template |
 | LW-32 | Rarity Portrait | Portret rzadkości | Seltenheitsporträt | Retrato de rareza | Portrait de rareté | Ritratto di rarità | Retrato de raridade | Studio template, LW-15 |
 | LW-33 | Memory Ticket | Bilet ze wspomnień | Erinnerungsticket | Billete de recuerdo | Billet souvenir | Biglietto ricordo | Bilhete de recordação | Not a boarding pass |
-| LW-34 | The Book of Firsts | Księga pierwszych razów | Buch der ersten Male | Libro de las primeras veces | Livre des premières fois | Libro delle prime volte | Livro das primeiras vezes | Same feature as LW-19, export |
+| LW-34 | The Book of Firsts | Księga pierwszych odkryć | Buch der ersten Male | Libro de las primeras veces | Livre des premières fois | Libro delle prime volte | Livro das primeiras vezes | Same feature as LW-19, export |
 | LW-35 | My World in One Line | Mój świat w jednym zdaniu | Meine Welt in einem Satz | Mi mundo en una frase | Mon monde en une phrase | Il mio mondo in una frase | O meu mundo numa frase | Copyable bio |
 | LW-36 | Collector’s Edition | Edycja kolekcjonerska | Sammleredition | Edición de coleccionista | Édition collector | Edizione da collezione | Edição de colecionador | Set poster |
 | PI-01 | The Butterfly Effect | Efekt motyla | Schmetterlingseffekt | Efecto mariposa | Effet papillon | Effetto farfalla | Efeito borboleta | Read-only journey impact |
@@ -126,15 +126,15 @@ PI-09 hook must use real computed coverage; do not use “a handful” when many
 | Antipodal Explorer | Opposite Ends of Earth | Na antypodach | Approximate tolerance explicit |
 | Time Traveller | The Day That Came Twice | Dzień, który się powtórzył | Verified calendar reversal only; otherwise omit |
 | Around the World | Around the World | Dookoła świata | Actual documented continuous itinerary |
-| From Below to Above | From Depths to Heights | Od głębin po szczyty | Actual physical elevations; no implied underwater dive or summit; subtitle gives exact thresholds |
+| From Below to Above | From Low to High | Od nizin po wysokości | Actual physical elevations; no implied underwater dive or summit; subtitle gives exact thresholds |
 
-Last trophy is safer as **From Low to High / Od nizin po wysokości** if wording could imply a summit or diving. Prefer that neutral title in MVP. Trophy names are editorial proposals only; evaluator manifest, rarity and TP remain the canonical approved mechanism. No new trophy category without owner approval.
+The final trophy uses neutral wording rather than implying a summit or dive. Trophy names are editorial proposals only; evaluator manifest, rarity and TP remain the canonical approved mechanism. No new trophy category without owner approval.
 
 ## Curated series and travel facets: EN / PL editorial shortlist
 
 | EN | PL |
 |---|---|
-| Edges of Civilization | Na krańcach świata |
+| Far Corners | Krańce świata |
 | Cities at the Crossroads | Miasta na styku światów |
 | Atlantic Outposts | Atlantyckie wyspy |
 | The Great Straits | Wielkie cieśniny |
@@ -149,7 +149,7 @@ Last trophy is safer as **From Low to High / Od nizin po wysokości** if wording
 | The Great Rifts | Wielkie ryfty |
 | Land of the Midnight Sun | Kraina polarnego dnia |
 
-Use “Ocean Shores” rather than “Seven Seas” until the proposed set actually represents seven named seas. “Crown of the Alps” is an editorial series, never imply an official summit challenge. Use place evidence, not political labels or claims about how “civilized” a region is; consider **Far Corners / Krańce świata** for Edges of Civilization to avoid loaded wording. The preferred shipped label is Far Corners.
+Use “Ocean Shores” rather than “Seven Seas” until the proposed set actually represents seven named seas. “Crown of the Alps” is an editorial series, never imply an official summit challenge. Use place evidence, not political labels or claims about how “civilized” a region is. Far Corners is the preferred replacement for Edges of Civilization.
 
 | Facet / optional future archetype | EN descriptive subtitle | PL descriptive subtitle |
 |---|---|---|
@@ -164,7 +164,7 @@ Use “Ocean Shores” rather than “Seven Seas” until the proposed set actua
 | Ocean Wanderer | Coasts and islands | Wybrzeża i wyspy |
 | Atlas Generalist | Many kinds of discovery | Różne oblicza podróży |
 
-No archetype assigned from incomplete history. The primary MVP is a list of factual facets, not a personality badge.
+No archetype assigned when the applicable minimum evidence is not met; recorded history may always be incomplete. The primary MVP is a list of factual facets, not a personality badge.
 
 ## State and evidence vocabulary (never sacrifice clarity for branding)
 
