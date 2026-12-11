@@ -1,6 +1,6 @@
 # Travel DNA / Podróżnicze DNA (NH-13/14)
 
-[Shared contract](NEXT_HORIZON.md) · [Mockups](next-horizon-art/13-travel-dna.svg) · [Rule manifest](travel-dna-proposal.json) · [20 fixtures](travel-dna-fixtures.json). Factual facets first; named profiles only after owner-approved rubric/data coverage. No personality score, percentile, rank, trophy, TP or ML. Labels describe recorded history, not motivations or sensitive traits.
+[Shared contract](NEXT_HORIZON.md) · [Mockups](next-horizon-art/13-travel-dna.svg) · [Rule manifest](travel-dna-proposal.json) · [30 fixtures](travel-dna-fixtures.json). Factual facets first; named profiles only after owner-approved rubric/data coverage. No personality score, percentile, rank, trophy, TP or ML. Labels describe recorded history, not motivations or sensitive traits.
 
 ## Evidence and algorithm
 
@@ -30,32 +30,13 @@ else if minCount and minShare (when applicable) and extraSupportedGate: SUPPORTE
 else: NOT_MATCHED
 ```
 
-Use integer cross multiplication (100*n ≥ percentage*d); require 0≤n≤d and d>0 for ratios. Unknown/insufficient is not a negative preference. Internal bands are product hypotheses, not user status. Per motif evidence drawer: actual numerator, denominator if applicable, threshold, 1–3 evidence links. No raw facts exported.
+Validate nonnegative integral counts; for coverage-gated rules require known=base≤total and total>0; ratio d=base>0, 0≤n≤d. Missing required extra-gate evidence or inconsistent counts → UNKNOWN (e.g. distinct aircraft types > known flights, airports > 2×flight count, polar locations/macroregions > support base, mode families ×3 > known legs). Use overflow-safe integer cross multiplication (100*n ≥ percentage*d). Unknown/insufficient is not a negative preference. Internal bands are product hypotheses, not user status. Per motif evidence drawer: actual numerator, denominator if applicable, threshold, 1–3 evidence links. No raw facts exported.
 
 ## Archetypes and composition
 
-Names (rules/thresholds only in manifest):
-- Island Hopper / Wyspiarska dusza (geography)
-- World Weaver / Odkrywca kontynentów (geography)
-- Region Collector / Kolekcjoner krain (geography)
-- Far Corners Explorer / Odkrywca krańców świata (geography)
-- Wild Atlas / Zew natury (places)
-- Time Wanderer / Wędrowiec przez wieki (places)
-- Mountain Soul / Górska dusza (places)
-- Volcano Hunter / Łowca wulkanów (places)
-- Waterfall Wanderer / Łowca wodospadów (places)
-- Park Explorer / Odkrywca dzikiej przyrody (places)
-- City Collector / Kolekcjoner miast (places)
-- Runway Nomad / Nomada lotniczy (movement)
-- Sky Collector / Kolekcjoner skrzydeł (movement)
-- Road & Rail Explorer / Odkrywca lądowych szlaków (movement)
-- Rail Nomad / Nomada kolejowy (movement)
-- Ocean Voyager / Wędrowiec mórz (movement)
-- The Returner / Dusza powrotów (rhythm)
-- The Wayfinder / Odkrywca wielu szlaków (movement)
-- Polar Wanderer / Wędrowiec polarny (geography)
+All 19 EN/PL archetypes and axes are in the rule manifest; no duplicate table.
 
-Per axis choose STRONG before SUPPORTED, manifest order for display only. For nested specialist with equal/stronger match, prefer specialist over broad motif only when approved containment known; retain other matches. Headline up to two different axes, prioritize strong, deterministic axis order places→geography→movement→rhythm; remaining chips and up to two supporting motifs per axis. No overall numerical ranking or fabricated generalist. Optional Atlas Mosaic / Mozaika podróży only if ≥3 axes match. User may hide/select matched presentation motif, not change algorithm; no preference storage MVP.
+Per axis choose STRONG before SUPPORTED. Among equal-band matches remove broad motifs from headline candidates if a matched approved nested specialist exists; retain them in detail. Tie-break remaining candidates by manifest order. No unapproved containment inference; show all matched motifs in detail. Headline up to two different axes, prioritize strong, deterministic axis order places→geography→movement→rhythm; remaining chips and up to two supporting motifs per axis. No overall numerical ranking or fabricated generalist. Optional Atlas Mosaic / Mozaika podróży only if ≥3 axes match. User may hide/select matched presentation motif, not change algorithm; no preference storage MVP.
 
 Example: 9/18 island states + 14/20 natural attractions + 24 airports/60 flights → Wild Atlas × Island Hopper, also Runway Nomad. 1/1 island insufficient; 9/80 below threshold; 8 aircraft types with only 10/100 known flights: factual count, no Sky Collector. Nature 10/12 known of 30 relevant: coverage 40%, no named motif.
 
@@ -67,4 +48,4 @@ Optional year/era profile: compare same lens/rubric/classifier, actual event dat
 
 ## Implementation and tests
 
-NH-13a factual facets XS/S → NH-13b typed pure Kotlin evaluator S/M (static versioned reviewed manifest, no DSL/db) → NH-14a UI/evidence S → NH-14b era/export S/M → NH-14c conditional specialist expansion. Initial ISLAND/NATURE/HERITAGE/AIRPORT/FLEET only where approved evidence exists. All seven locale keys on release; EN/PL proposed names in manifest. Validate 20 synthetic threshold fixtures, boundary/invalid ratios, unknown/coverage, aliases, overlapping categories, region/city extra gates, mode granularity, corrected/diverted/deleted facts, lens stability and no TP/footprint writes. Verify catalogue IDs and actual interfaces before promotion; owner approves baseline, thresholds, mapping, editorial order and privacy.
+NH-13a factual facets XS/S → NH-13b typed pure Kotlin evaluator S/M (static versioned reviewed manifest, no DSL/db) → NH-14a UI/evidence S → NH-14b era/export S/M → NH-14c conditional specialist expansion. Initial ISLAND/NATURE/HERITAGE/AIRPORT/FLEET only where approved evidence exists. All seven locale keys on release; EN/PL proposed names in manifest. Validate 30 synthetic threshold fixtures, boundary/invalid ratios, unknown/coverage, aliases, overlapping categories, region/city extra gates, mode granularity, corrected/diverted/deleted facts, lens stability and no TP/footprint writes. Verify catalogue IDs and actual interfaces before promotion; owner approves baseline, thresholds, mapping, editorial order and privacy.
