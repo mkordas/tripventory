@@ -5,13 +5,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -58,8 +68,7 @@ fun PasteTravelTextCard(
     val scope = rememberCoroutineScope()
     var available by remember(api) { mutableStateOf(false) }
     var text by remember(api) { mutableStateOf("") }
-    var optedIn by remember(api) { mutableStateOf(false) }
-    var booking by remember(api) { mutableStateOf(false) }
+    var showInfo by remember(api) { mutableStateOf(false) }
     var busy by remember(api) { mutableStateOf(false) }
     var proposals by remember(api) { mutableStateOf<List<StagedProposalDto>>(emptyList()) }
     var info by remember(api) { mutableStateOf<String?>(null) }
@@ -77,7 +86,15 @@ fun PasteTravelTextCard(
         modifier = Modifier.fillMaxWidth().testTag("paste-travel-text")
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(strings.text(UiTextDiscovery.PASTE_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextDiscovery.PASTE_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                IconButton(onClick = { showInfo = !showInfo }, modifier = Modifier.size(24.dp).testTag("paste-travel-text-info-button")) {
+                    Icon(Icons.Filled.Info, contentDescription = strings.text(UiTextDiscovery.PASTE_INFO), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (showInfo) {
+                Text(strings.text(UiTextDiscovery.PASTE_INFO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("paste-travel-text-info-note"))
+            }
             Text(strings.text(UiTextDiscovery.PASTE_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(
                 value = text,
@@ -88,25 +105,17 @@ fun PasteTravelTextCard(
                 minLines = 4,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp).testTag("paste-travel-text-input")
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = booking, onCheckedChange = { booking = it }, modifier = Modifier.testTag("paste-travel-text-booking"))
-                Text(strings.text(UiTextDiscovery.PASTE_BOOKING), style = MaterialTheme.typography.bodyMedium)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = optedIn, onCheckedChange = { optedIn = it }, modifier = Modifier.testTag("paste-travel-text-opt-in"))
-                Text(strings.text(UiTextDiscovery.PASTE_OPT_IN), style = MaterialTheme.typography.bodyMedium)
-            }
             Button(
-                enabled = !busy && optedIn && text.isNotBlank() && text.length <= MAX_TEXT,
-                modifier = Modifier.testTag("paste-travel-text-submit"),
+                enabled = !busy && text.isNotBlank() && text.length <= MAX_TEXT,
+                shape = RoundedCornerShape(50),
+                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp).testTag("paste-travel-text-submit"),
                 onClick = {
                     busy = true
                     scope.launch {
-                        runCatching { api.parseTravelText(ParseTravelTextRequestDto(text, optedIn = true, booking = booking)) }
+                        // Pressing the button is the opt-in (the (i) note explains what happens); the text stays so it can be corrected and re-run.
+                        runCatching { api.parseTravelText(ParseTravelTextRequestDto(text, optedIn = true)) }
                             .onSuccess { result ->
-                                // The pasted text is dropped as soon as it has been staged.
-                                text = ""
-                                optedIn = false
                                 proposals = runCatching { api.stagedProposals() }.getOrDefault(result.proposals)
                                 info = buildString {
                                     append(
@@ -120,7 +129,12 @@ fun PasteTravelTextCard(
                         busy = false
                     }
                 }
-            ) { Text(strings.text(if (busy) UiTextDiscovery.PASTE_BUSY else UiTextDiscovery.PASTE_ACTION)) }
+            ) {
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                else Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(strings.text(if (busy) UiTextDiscovery.PASTE_BUSY else UiTextDiscovery.PASTE_ACTION), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            }
 
             info?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("paste-travel-text-info")) }
 
@@ -161,7 +175,6 @@ private fun ProposalReviewCard(
     onConfirm: (ConfirmProposalRequestDto) -> Unit
 ) {
     val isFlight = proposal.type == "FLIGHT_PROPOSAL"
-    var passengerIsMe by remember(proposal.id) { mutableStateOf(false) }
     val title = if (isFlight) {
         strings.text(UiTextDiscovery.PROPOSAL_FLIGHT, proposal.placeLabels.getOrElse(0) { "" }, proposal.placeLabels.getOrElse(1) { "" })
     } else {
@@ -182,17 +195,10 @@ private fun ProposalReviewCard(
             if (proposal.overlappingActivityIds.isNotEmpty()) {
                 Text(strings.text(UiTextDiscovery.PROPOSAL_OVERLAP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
-            if (proposal.needsPassengerNameConfirmation) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = passengerIsMe, onCheckedChange = { passengerIsMe = it }, modifier = Modifier.testTag("travel-proposal-passenger"))
-                    Text(strings.text(UiTextDiscovery.PROPOSAL_PASSENGER), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    enabled = !proposal.needsPassengerNameConfirmation || passengerIsMe,
                     modifier = Modifier.testTag("travel-proposal-confirm"),
-                    onClick = { onConfirm(ConfirmProposalRequestDto(passengerNameMatches = if (proposal.needsPassengerNameConfirmation) true else null)) }
+                    onClick = { onConfirm(ConfirmProposalRequestDto(passengerNameMatches = true)) }
                 ) { Text(strings.text(UiTextDiscovery.PROPOSAL_CONFIRM)) }
                 TextButton(onClick = onDismiss, modifier = Modifier.testTag("travel-proposal-dismiss")) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
             }

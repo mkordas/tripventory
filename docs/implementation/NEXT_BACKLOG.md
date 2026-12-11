@@ -380,6 +380,12 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** TV-262 ships the projection (`LocalFootprintProjection`), its state holder and the Conflict Drawer, but no screen reads the projected country/TP numbers yet and *Edit Times* only navigates to the owning screen. Load the user's touched facts into `LocalFootprintBase` while offline, show the projected countries/TP on Overview with the `offline.footprint_pending` hint ("Includes N edit(s) not synced yet"), and open the flight / road-trip editor pre-filled from the conflicted payload so *Edit Times* resolves via `OfflineOutbox.resolveConflict`.
 - **Verify:** `scripts/check.sh composeApp` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
+### TV-297 - Dictate past travel by voice into the paste card
+**PLANNED** · Advanced · M · Depends: TV-264
+- **Touch:** `composeApp/.../imports/PasteTravelTextCard.kt` (mic button), per-platform recorder (`expect/actual`), `backend/.../intelligence/GeminiTravelParserAdapter.kt` (audio input).
+- **Spec:** A mic button next to *Find trips* records a short clip, sends it once to the same stateless parser (Gemini accepts inline audio, so transcript and extraction can be one call), shows the transcript in the text box for review, and discards the audio after the call. Same Tier C rules: nothing is added until the user confirms; no audio or transcript is stored.
+- **Verify:** `scripts/check.sh backend '*TravelParser*'` + `scripts/check.sh composeApp`
+
 ### TV-296 - Add past road trips offline (queue `TRIP_HISTORICAL_UPSERT` from the Road Trips screen)
 **PLANNED** · Standard · S · Depends: TV-295
 - **Touch:** `composeApp/.../RoadTripPanel.kt` (past-trip form), `OfflineOutbox` enqueue helper, `UiText*.kt` + 7 locale files.

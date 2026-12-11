@@ -42,10 +42,14 @@ class TravelTextParsingService(
         }
         var skipped = 0
         val staged = mutableListOf<ProposalReview>()
+        // The pasted text stays in the form, so pressing the button again must not stage the same suggestion twice.
+        val alreadyStaged = staging.listForReview(userId).map { it.proposal.details }.toMutableList()
         fun stage(details: ProposalDetails?, confidence: Double?) {
             if (details == null) { skipped++; return }
+            if (details in alreadyStaged) return
             try {
                 staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 })
+                alreadyStaged += details
             } catch (error: IllegalArgumentException) {
                 skipped++
             }
@@ -57,7 +61,8 @@ class TravelTextParsingService(
 
     private fun flightDetails(flight: ExtractedFlight): FlightProposal? = try {
         val departureDate = LocalDate.parse(flight.departureDate ?: return null)
-        val arrivalDate = LocalDate.parse(flight.arrivalDate ?: return null)
+        // A flight lasts at most a day, so an unstated arrival date means the same day as departure.
+        val arrivalDate = flight.arrivalDate?.let(LocalDate::parse) ?: departureDate
         val origin = airports.resolve(flight.originIata ?: return null, departureDate, "Origin")
         val destination = airports.resolve(flight.destinationIata ?: return null, arrivalDate, "Destination")
         val number = flight.flightNumber?.uppercase()?.replace(" ", "")?.takeIf { FLIGHT_NUMBER.matches(it) }
