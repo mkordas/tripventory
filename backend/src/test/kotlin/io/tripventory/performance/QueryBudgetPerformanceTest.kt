@@ -2,6 +2,7 @@ package io.tripventory.performance
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.collections.application.CollectionService
+import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.dashboard.application.OverviewStatsService
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.timeline.application.LogbookService
@@ -14,6 +15,8 @@ import org.junit.jupiter.api.TestInstance
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 import org.springframework.test.context.ActiveProfiles
 import io.tripventory.testing.SharedPostgisContainer
 import org.springframework.test.context.DynamicPropertyRegistry
@@ -35,6 +38,8 @@ class QueryBudgetPerformanceTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var logbook: LogbookService
     @Autowired private lateinit var overview: OverviewStatsService
+    @Autowired private lateinit var countryCatalog: CountryCatalogService
+    @Autowired private lateinit var transactionManager: PlatformTransactionManager
     @Autowired private lateinit var footprint: UserFootprintService
     @Autowired private lateinit var collections: CollectionService
 
@@ -114,7 +119,34 @@ class QueryBudgetPerformanceTest {
         val era = measure { overview.stats(userId, "UTC", null, "en", 2005) }
         val overviewP95 = mapOf("all time" to p95(allTime), "year" to p95(year), "era" to p95(era))
         val overviewP50 = mapOf("all time" to percentile(allTime, 0.50), "year" to percentile(year, 0.50), "era" to percentile(era, 0.50))
-        assertTrue(overviewP95.values.all { it < 50.0 }, "Overview p95 (ms) $overviewP95; p50 (ms) $overviewP50")
+        assertTrue(overviewP95.values.all { it < 50.0 }) {
+            "Overview p95 (ms) $overviewP95; p50 (ms) $overviewP50; " + overviewReadTimings()
+        }
+    }
+
+    private fun overviewReadTimings(): String {
+        val flights = mutableListOf<Double>()
+        val sources = mutableListOf<Double>()
+        val catalogue = mutableListOf<Double>()
+        val transaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
+        repeat(30) {
+            transaction.executeWithoutResult {
+                val started = System.nanoTime()
+                val (options, overviewFlights) = countryCatalog.overviewFlights(userId)
+                val flightRead = System.nanoTime()
+                val dates = footprint.nonFlightCountryDates(userId, overviewFlights.footprintAirportIds)
+                val sourceRead = System.nanoTime()
+                val candidateIds = dates.keys.mapTo(mutableSetOf(), UUID::fromString)
+                countryCatalog.overviewCountries(userId, "en", options, overviewFlights.landings, candidateIds, true)
+                val catalogueRead = System.nanoTime()
+                flights += (flightRead - started) / 1_000_000.0
+                sources += (sourceRead - flightRead) / 1_000_000.0
+                catalogue += (catalogueRead - sourceRead) / 1_000_000.0
+            }
+        }
+        return mapOf("flights" to flights, "footprint" to sources, "catalogue" to catalogue)
+            .mapValues { (_, samples) -> listOf(percentile(samples, 0.50), p95(samples)) }
+            .let { "read phases [p50, p95] (ms) $it" }
     }
 
     @Test
