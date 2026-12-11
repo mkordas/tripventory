@@ -61,7 +61,7 @@
 | LW-25 | Surprise Me | Zaskocz mnie | Überrasch mich | Sorpréndeme | Surprends-moi | Sorprendimi | Surpreende-me |
 | LW-26 | Did You Know? | Czy wiesz, że…? | Wusstest du schon? | ¿Sabías que…? | Le savais-tu ? | Lo sapevi? | Sabias que…? |
 | LW-27 | What We Know | Co już wiemy | Was wir wissen | Lo que sabemos | Ce que nous savons | Quello che sappiamo | O que sabemos |
-| LW-28 | New Eyes on Your Atlas | Twój świat na nowo | Dein Atlas, neu entdeckt | Tu atlas con otros ojos | Ton atlas sous un nouveau jour | Il tuo atlante con occhi nuovi | O teu atlas com outros olhos |
+| LW-28 | New Eyes on Your Atlas | Atlas w nowym świetle | Dein Atlas, neu entdeckt | Tu atlas con otros ojos | Ton atlas sous un nouveau jour | Il tuo atlante con occhi nuovi | O teu atlas com outros olhos |
 | LW-29 | Next Step | Kolejny krok | Nächster Schritt | Siguiente paso | Étape suivante | Prossimo passo | Próximo passo |
 | LW-30 | My Atlas Desk | Mój atlas | Mein Atlas | Mi atlas | Mon atlas | Il mio atlante | O meu atlas |
 | LW-31 | Atlas Cover | Okładka atlasu | Atlas-Cover | Portada del atlas | Couverture de l’atlas | Copertina dell’atlante | Capa do atlas |
@@ -114,7 +114,7 @@
 | Opposite Ends of Earth | Na antypodach | Approximate tolerance explicit |
 | The Day That Came Twice | Dzień, który się powtórzył | Verified calendar reversal only; otherwise omit |
 | Around the World | Dookoła świata | Actual documented continuous itinerary |
-| From Low to High | Od nizin po wysokości | Actual physical elevations; no implied underwater dive or summit; subtitle gives exact thresholds |
+| From Low to High | Poniżej morza, wysoko w górach | Actual physical elevations, no summit inference; subtitle gives exact thresholds |
 
 ## Editorial series
 | EN | PL |
