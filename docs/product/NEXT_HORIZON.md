@@ -154,6 +154,8 @@ Acceptance: no hardcoded mutable denominators; zero/unknown denominators handled
 
 ### H3.1 Travel DNA
 
+[Detailed Travel DNA proposal](NEXT_HORIZON_TRAVEL_DNA.md): 19 candidate archetypes, independent evidence domains, versioned count/share gates, deterministic composition, bilingual profile designs and 20 synthetic threshold fixtures. Count-only MVP remains first; named identities require reviewed evidence and owner-approved rubric.
+
 MVP: show independent factual facet counts only; no scores or primary archetype until a reviewed rubric and evidence minimum exist. The later optional extension derives an interpretable travel identity from confirmed history, not a personality test. Candidate axes: remote destinations, aviation diversity, island exploration, natural wonders, urban exploration, heritage, polar/geographic breadth. Define each axis as a versioned deterministic rubric over canonical eligible evidence with saturation and minimum sample size. Do not equate missing history with lack of interest. Scores are rubric scores, not population percentiles. Use a primary and optional secondary archetype: Frontier Explorer, Island Hunter, Polar Explorer, Aviation Nomad, Urban Explorer, Heritage Hunter, Mountain Seeker, Ocean Wanderer. Avoid prestige hierarchy; tie-break deterministically, expose why and allow hiding. No inference of sensitive traits. Recompute after corrections and catalogue changes; distinguish real travel evolution from methodology changes.
 
 ```text
