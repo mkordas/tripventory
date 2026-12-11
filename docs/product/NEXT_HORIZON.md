@@ -12,6 +12,8 @@ See also [The Discovery Lab: Personal Travel Intelligence](NEXT_HORIZON_DISCOVER
 
 **Naming and product review:** [The Tripventory voice](NEXT_HORIZON_VOICE.md) defines proposed seven-locale labels, English/Polish hooks and state vocabulary. [Product review and delivery gates](NEXT_HORIZON_REVIEW.md) consolidates overlapping concepts and resolves MVP, evidence, privacy and scope ambiguities. The canonical owner decision register takes precedence; stable proposal IDs are unchanged.
 
+See also [Country Seals / Pieczęcie świata](NEXT_HORIZON_COUNTRY_SEALS.md): 40 compact regional country-group completion seals, original Material-inspired vector emblems, explicit dated membership proposals, [all seven locale tile-label drafts](NEXT_HORIZON_COUNTRY_SEALS_VOICE.md), and a mobile album. Reuse Atlas Series, existing country footprint and Trophy Cabinet; no new points policy is implied.
+
 ## North star
 
 Collect the world. History is the input; discovery is the reward. Make a person surprised by their own past, proud of their collection, curious about what remains, and excited about their next journey. Deliver single-player value even with exactly one account in the system. No friend matching, compatibility scoring, shared collections, social graph or community-dependent mechanics in this horizon. Existing social plans are not changed by this proposal.
