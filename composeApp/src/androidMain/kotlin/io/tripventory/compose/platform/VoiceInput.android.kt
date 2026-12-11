@@ -11,6 +11,8 @@ import android.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import java.io.ByteArrayOutputStream
 
 /**
@@ -25,6 +27,13 @@ object AndroidVoiceInput {
 
     fun install(host: ComponentActivity) {
         activity = host
+        host.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) = discard()
+            override fun onDestroy(owner: LifecycleOwner) {
+                discard()
+                if (activity === host) { activity = null; permissionLauncher = null }
+            }
+        })
         permissionLauncher = host.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             pendingPermission?.invoke(granted)
             pendingPermission = null
@@ -37,13 +46,22 @@ object AndroidVoiceInput {
     internal fun start(onStarted: (Boolean) -> Unit) {
         val host = activity
         val launcher = permissionLauncher
-        if (host == null || launcher == null || session != null) { onStarted(false); return }
+        if (host == null || launcher == null || pendingPermission != null) { onStarted(false); return }
+        discard() // a recording left over from a screen that was closed without Stop
         if (host.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             onStarted(beginRecording())
         } else {
             pendingPermission = { granted -> onStarted(granted && beginRecording()) }
             launcher.launch(Manifest.permission.RECORD_AUDIO)
         }
+    }
+
+    /** Drops a running recording without returning it (screen closed, app backgrounded). */
+    private fun discard() {
+        pendingPermission = null
+        val current = session ?: return
+        session = null
+        current.finish { }
     }
 
     internal fun stop(onClip: (VoiceClip?) -> Unit) {
@@ -84,6 +102,7 @@ object AndroidVoiceInput {
                 val read = record.read(buffer, 0, buffer.size)
                 if (read > 0) pcm.write(buffer, 0, read) else if (read < 0) break
             }
+            runCatching { record.stop() } // cap reached: stop capturing; the clip is collected when the user taps Stop
         }
 
         fun start() = worker.start()
@@ -91,8 +110,8 @@ object AndroidVoiceInput {
         fun finish(done: (ByteArray?) -> Unit) {
             running = false
             Thread {
-                runCatching { worker.join(2_000) }
                 runCatching { record.stop() }
+                runCatching { worker.join(2_000) }
                 record.release()
                 val bytes = pcm.toByteArray()
                 done(if (bytes.isEmpty()) null else WavEncoding.pcm16MonoWav(bytes.copyOf(minOf(bytes.size, WavEncoding.MAX_PCM_BYTES))))

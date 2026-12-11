@@ -49,6 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -106,6 +107,8 @@ fun PasteTravelTextCard(
     var proposals by remember(api) { mutableStateOf<List<StagedProposalDto>>(emptyList()) }
     var info by remember(api) { mutableStateOf<String?>(null) }
     var recording by remember(api) { mutableStateOf(false) }
+    // Leaving the card mid-recording discards the clip so the microphone is released and nothing is kept.
+    DisposableEffect(Unit) { onDispose { platformStopVoiceInput { } } }
     val voiceSupported = remember { platformVoiceInputSupported() }
 
     /** Sends the text, or the spoken clip, to the parser. The text stays in the box so it can be corrected and re-run. */

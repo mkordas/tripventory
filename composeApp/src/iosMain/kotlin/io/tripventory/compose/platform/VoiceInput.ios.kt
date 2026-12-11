@@ -35,14 +35,20 @@ import platform.darwin.dispatch_get_main_queue
 private object IosVoiceRecorder {
     private var recorder: AVAudioRecorder? = null
     private var file: NSURL? = null
+    private var asking = false
 
     @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
     fun start(onStarted: (Boolean) -> Unit) {
-        if (recorder != null) { onStarted(false); return }
+        if (asking) { onStarted(false); return }
+        stop { } // a recording left over from a screen that was closed without Stop
+        asking = true
         val session = AVAudioSession.sharedInstance()
         session.requestRecordPermission { granted ->
             dispatch_async(dispatch_get_main_queue()) {
-                onStarted(granted && beginRecording(session))
+                asking = false
+                val ok = granted && beginRecording(session)
+                if (granted && !ok) deactivate()
+                onStarted(ok)
             }
         }
     }
@@ -72,6 +78,13 @@ private object IosVoiceRecorder {
     }
 
     @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+    private fun deactivate() = memScoped {
+        AVAudioSession.sharedInstance().setActive(
+            false, withOptions = AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation, error = alloc<ObjCObjectVar<NSError?>>().ptr
+        )
+    }
+
+    @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
     fun stop(onClip: (VoiceClip?) -> Unit) {
         val active = recorder
         val url = file
@@ -81,11 +94,7 @@ private object IosVoiceRecorder {
         active.stop()
         val data = NSData.dataWithContentsOfURL(url)
         url.path?.let { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
-        memScoped {
-            AVAudioSession.sharedInstance().setActive(
-                false, withOptions = AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation, error = alloc<ObjCObjectVar<NSError?>>().ptr
-            )
-        }
+        deactivate()
         // A header-only file (44 bytes) holds no audio.
         onClip(if (data == null || data.length.toLong() <= 44L) null else VoiceClip("audio/wav", data.base64EncodedStringWithOptions(0u)))
     }
