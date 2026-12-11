@@ -181,3 +181,14 @@ actual fun rememberOpenTextFile(
         }
     }
 }
+
+/** Opens the point in Apple Maps (the system maps app on iOS). */
+@Composable
+actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    return remember(uriHandler) {
+        { latitude: Double, longitude: Double, label: String ->
+            runCatching { uriHandler.openUri(MapLinks.appleMapsUrl(latitude, longitude, label)) }.isSuccess
+        }
+    }
+}

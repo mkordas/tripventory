@@ -7,6 +7,8 @@ object UiTextVisitEdit {
     const val NOT_SURE = "visit.edit_not_sure"
     const val UNKNOWN_HINT = "visit.edit_unknown_hint"
     const val NOTES = "visit.edit_notes"
+    const val WHEN = "visit.edit_when"
+    const val CLOSE = "visit.edit_close"
     const val COUNTRY_SIDE = "visit.edit_country_side"
     const val COUNTRY_HINT = "visit.edit_country_hint"
     const val LOADING = "visit.edit_loading"

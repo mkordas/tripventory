@@ -50,16 +50,18 @@ object FootprintPolicy {
             walk(unitId, path)
         }
 
-        fun containingUnit(node: GeoNode, selected: String?, factId: String): String? = when {
-            node.territorialUnitIds.size <= 1 -> node.territorialUnitIds.firstOrNull()
-            selected != null && selected in node.territorialUnitIds -> selected
-            else -> {
-                unresolved += UnresolvedFact(factId, node.id, "transboundary entity needs an explicit country-side selection")
-                null
-            }
+        // Every explicitly selected country side of a transboundary entity (one visit can span several); none selected stays unresolved.
+        fun containingUnits(node: GeoNode, selected: List<String>, factId: String): List<String> {
+            if (node.territorialUnitIds.size <= 1) return listOfNotNull(node.territorialUnitIds.firstOrNull())
+            val chosen = selected.distinct().filter { it in node.territorialUnitIds }
+            if (chosen.isEmpty()) unresolved += UnresolvedFact(factId, node.id, "transboundary entity needs an explicit country-side selection")
+            return chosen
         }
 
-        fun touch(factId: String, entityId: String, selected: String?, kind: BecauseKind, on: LocalDate?) {
+        fun containingUnit(node: GeoNode, selected: String?, factId: String): String? =
+            containingUnits(node, listOfNotNull(selected), factId).firstOrNull()
+
+        fun touch(factId: String, entityId: String, selectedUnits: List<String>, kind: BecauseKind, on: LocalDate?) {
             val node = nodes[entityId] ?: run {
                 unresolved += UnresolvedFact(factId, entityId, "entity not loaded"); return
             }
@@ -71,7 +73,7 @@ object FootprintPolicy {
                 } else propagateUnit(entityId, kind, factId, listOf(entityId), on)
                 GeoType.CITY -> {
                     cities.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on)
-                    containingUnit(node, selected, factId)?.let { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on) }
+                    containingUnits(node, selectedUnits, factId).forEach { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on) }
                 }
                 GeoType.ATTRACTION -> {
                     places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on)
@@ -79,15 +81,15 @@ object FootprintPolicy {
                     if (city != null) cities.getOrPut(city) { mutableListOf() } += Because(BecauseKind.PROPAGATED, factId, listOf(entityId, city), on)
                     // Direct territorial link wins; otherwise inherit through the city (still one explicit hop).
                     val viaCity = city?.let { nodes[it] }
-                    val unit = if (node.territorialUnitIds.isNotEmpty()) containingUnit(node, selected, factId)
-                    else viaCity?.let { containingUnit(it, selected, factId) }
-                    unit?.let { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on) }
+                    val unitIds = if (node.territorialUnitIds.isNotEmpty()) containingUnits(node, selectedUnits, factId)
+                    else viaCity?.let { containingUnits(it, selectedUnits, factId) }.orEmpty()
+                    unitIds.forEach { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on) }
                 }
             }
         }
 
-        stops.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.TRIP_STOP, it.occurredOn) }
-        visits.forEach { touch(it.id, it.entityId, it.selectedTerritorialUnitId, BecauseKind.DIRECT_VISIT, it.occurredOn) }
+        stops.forEach { touch(it.id, it.entityId, listOfNotNull(it.selectedTerritorialUnitId), BecauseKind.TRIP_STOP, it.occurredOn) }
+        visits.forEach { touch(it.id, it.entityId, it.allSelectedTerritorialUnitIds, BecauseKind.DIRECT_VISIT, it.occurredOn) }
 
         // A confirmation supplies parent credit. Observation geography is independent of the parent's geography.
         achievements.forEach { fact ->

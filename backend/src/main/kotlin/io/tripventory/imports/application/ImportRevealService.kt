@@ -101,7 +101,7 @@ class ImportRevealService(
         val touchedEntityIds = buildSet {
             postFlights.forEach { add(it.departureAirportId); add(it.arrivalAirportId) }
             userFacts.stops.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
-            userFacts.visits.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
+            userFacts.visits.forEach { add(it.entityId); addAll(it.allSelectedTerritorialUnitIds) }
         }
         val nodes = if (touchedEntityIds.isEmpty()) emptyMap() else footprintRepository.loadNodes(userId, touchedEntityIds)
 

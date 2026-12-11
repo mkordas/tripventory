@@ -46,3 +46,10 @@ expect fun rememberSaveBinaryFile(): (fileName: String, mimeType: String, bytes:
  */
 @androidx.compose.runtime.Composable
 expect fun rememberSaveBinaryFiles(): (files: List<BinaryFile>, mimeType: String, archiveName: String) -> Boolean
+
+/**
+ * Returns the action that shows an exact point in a map app: the system app chooser on Android, Apple Maps on iOS, Google Maps in
+ * a new tab on the web. Arguments are latitude, longitude and a label for the pin; the result is false when nothing could open it.
+ */
+@androidx.compose.runtime.Composable
+expect fun rememberOpenMapPoint(): (latitude: Double, longitude: Double, label: String) -> Boolean

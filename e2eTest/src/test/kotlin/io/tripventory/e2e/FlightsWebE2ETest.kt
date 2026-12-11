@@ -70,7 +70,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.fillCompose("Destination airport", "Frankfurt")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
 
-        page.selectDate("Departure date", "2027-06-15")
+        page.selectDate("departure-date-field", "2027-06-15")
 
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("DEMO DATA · Not a real flight schedule").first().waitFor()
@@ -89,7 +89,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.fillCompose("Origin airport", "TV1001")
         page.getByText("No destination needed", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, page.getByLabel("Destination airport").count(), "A flight number needs no destination field")
-        page.selectDate("Departure date", "2027-06-15")
+        page.selectDate("departure-date-field", "2027-06-15")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).waitFor()
     }
@@ -101,7 +101,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
-        page.selectDate("Departure date", "2027-06-15")
+        page.selectDate("departure-date-field", "2027-06-15")
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
@@ -120,7 +120,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Destination airport", "CDG")
         page.selectAirportSuggestion("CDG · Paris Charles de Gaulle Airport")
-        page.selectDate("Departure date", "2027-06-15")
+        page.selectDate("departure-date-field", "2027-06-15")
         page.getByText("No matching flights found. Try another date or route.").waitFor()
     }
 
@@ -144,7 +144,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
-        page.selectDate("Departure date", "2027-06-15")
+        page.selectDate("departure-date-field", "2027-06-15")
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
@@ -158,7 +158,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
-        page.selectDate("Departure date", "2027-06-15")
+        page.selectDate("departure-date-field", "2027-06-15")
         page.getByText("Check your search details").waitFor()
     }
 
@@ -184,12 +184,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
-        page.selectDate("Departure date", "2027-06-15")
+        page.selectDate("departure-date-field", "2027-06-15")
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     @Test
-    fun `invalid calendar date is rejected in shared UI before HTTP request`() = withFailureArtifact {
+    fun `a calendar date that does not exist cannot be picked so no request is sent`() = withFailureArtifact {
         var searchRequestCount = 0
         page.route("**/api/v1/flights/search") { route ->
             searchRequestCount++
@@ -200,17 +200,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
-        page.enterDateInPicker("Departure date", "2027-02-29")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
-            page.getByRole(com.microsoft.playwright.options.AriaRole.DIALOG)
-                .getByRole(com.microsoft.playwright.options.AriaRole.TEXTBOX)
-        ).hasText(Pattern.compile("(29.02|02.29).2027"))
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#departure-date-field"))
-            .hasText("")
-
-        assertEquals(0, searchRequestCount, "Invalid date must be rejected before the API is called")
+        page.locator("#departure-date-field").clickCompose()
+        page.locator("#departure-date-field-year-2027").clickCompose()
+        page.locator("#departure-date-field-month-2").clickCompose()
+        page.locator("#departure-date-field-day-28").waitFor()
+        assertEquals(0, page.locator("#departure-date-field-day-29").count(), "February 2027 has no 29th")
+        assertEquals(0, searchRequestCount, "No date was completed, so the API must not be called")
     }
 
     @Test
@@ -220,49 +215,25 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
-        page.selectDate("Departure date", "2027-06-15")
+        page.selectDate("departure-date-field", "2027-06-15")
 
         val oldCandidate = page.getByText("TV1001", Page.GetByTextOptions().setExact(true))
         oldCandidate.waitFor()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Departure date").setExact(true)).clickCompose()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
-        oldCandidate.waitFor()
-        page.selectDate("Departure date", "2027-06-16")
+        page.selectDay("departure-date-field", 16)
 
         oldCandidate.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         assertEquals(0, oldCandidate.count(), "A candidate must not remain visible after its search criteria change")
     }
 
     @Test
-    fun `cancelled date selection does not replace the committed date`() = withFailureArtifact {
+    fun `tapping the chosen day again clears the departure date`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.selectDate("Departure date", "2027-06-15")
-        page.enterDateInPicker("Departure date", "2027-06-16")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Cancel").setExact(true)).clickCompose()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Departure date").setExact(true)).clickCompose()
-        page.getByText("June 2027", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
+        page.selectDate("departure-date-field", "2027-06-15")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#departure-date-field"))
-            .hasText("2027-06-15")
-    }
-
-    @Test
-    fun `cancelled date is not restored when the committed date is blank`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/flights")
-        page.enterDateInPicker("Departure date", "2027-06-16")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Cancel").setExact(true)).clickCompose()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Departure date").setExact(true)).clickCompose()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
+            .hasText(Pattern.compile(".*2027.*"))
+        page.selectDay("departure-date-field", 15)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#departure-date-field"))
-            .hasText("")
+            .not().hasText(Pattern.compile(".*2027.*"))
     }
 
     @Test

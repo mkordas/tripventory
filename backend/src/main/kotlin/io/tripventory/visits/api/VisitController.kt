@@ -77,7 +77,7 @@ data class UpdateVisitRequest(
     val startsOn: LocalDate? = null,
     val endsOn: LocalDate? = null,
     @field:Size(max = 2000) val notes: String? = null,
-    @field:Size(max = 1) val countryGeoEntityIds: List<UUID>? = null,
+    @field:Size(max = 8) val countryGeoEntityIds: List<UUID>? = null,
 )
 
 data class VisitEpisodeResponse(

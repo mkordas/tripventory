@@ -142,3 +142,24 @@ actual fun rememberOpenTextFile(
         { launcher.launch(mimeTypes) }
     }
 }
+
+/** Opens a `geo:` link in the system chooser so the user picks any installed map app; falls back to Google Maps in a browser. */
+@Composable
+actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        { latitude: Double, longitude: Double, label: String ->
+            runCatching {
+                val geo = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(MapLinks.geoUri(latitude, longitude, label)))
+                context.startActivity(Intent.createChooser(geo, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                true
+            }.getOrElse {
+                runCatching {
+                    val web = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(MapLinks.googleMapsUrl(latitude, longitude)))
+                    context.startActivity(web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    true
+                }.getOrDefault(false)
+            }
+        }
+    }
+}

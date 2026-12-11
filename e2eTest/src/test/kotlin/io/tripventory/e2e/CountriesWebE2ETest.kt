@@ -48,8 +48,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-place-search")).hasText("Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
-        page.selectDate("Start date (YYYY-MM-DD)", "2025-11-10")
-        page.selectDate("End date (same as start for exact day)", "2025-11-10")
+        page.selectDate("visit-when", "2025-11-10")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save visit")).clickCompose()
         page.getByText("Visit saved").waitFor()
@@ -71,8 +70,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
             com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Colosseum · Attraction")
         ).clickComposeAndDismiss()
-        page.selectDate("Start date (YYYY-MM-DD)", "2026-06-15")
-        page.selectDate("End date (same as start for exact day)", "2026-06-15")
+        page.selectDate("visit-when", "2026-06-15")
         page.getByRole(
             com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save visit")
@@ -111,21 +109,27 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
                 }
             )
             assertTrue(response.ok())
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#country-visit-year"))
-                .hasText("")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#country-visit-when"))
+                .hasText(Pattern.compile(".*Some time in the past.*"))
             return response.request().postData().orEmpty()
         }
 
-        page.fillCompose("Year · optional", "2024")
+        fun ensureOpen() { if (!page.locator("#country-visit-when-step-year").isVisible) page.locator("#country-visit-when").clickCompose() }
+        // Year only, then year and month, then nothing picked (the lazy default is "some time in the past"): precision follows the picks.
+        ensureOpen()
+        page.locator("#country-visit-when-year-2024").clickCompose()
         assertTrue(saveVisit("Add visit to history").contains("\"precision\":\"YEAR\""))
-        page.fillCompose("Year · optional", "2025")
-        page.fillCompose("Month · optional", "2")
+        ensureOpen()
+        page.locator("#country-visit-when-year-2025").clickCompose()
+        page.locator("#country-visit-when-month-2").clickCompose()
         assertTrue(saveVisit("Add another visit").contains("\"precision\":\"MONTH\""))
-        page.fillCompose("Year · optional", "2026")
-        page.fillCompose("Month · optional", "6")
-        page.fillCompose("Day · optional", "15")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Date unknown").setExact(true)).clickCompose()
+        ensureOpen()
+        page.locator("#country-visit-when-year-2026").clickCompose()
+        page.locator("#country-visit-when-month-6").clickCompose()
+        page.locator("#country-visit-when-day-15").clickCompose()
+        // Tapping the chosen year again clears the whole pick.
+        page.locator("#country-visit-when-step-year").clickCompose()
+        page.locator("#country-visit-when-year-2026").clickCompose()
         assertTrue(saveVisit("Add another visit").contains("\"precision\":\"UNKNOWN\""))
     }
 }

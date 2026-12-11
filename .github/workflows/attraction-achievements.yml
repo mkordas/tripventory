@@ -3,7 +3,8 @@ name: Attraction achievement catalogue
 on:
   pull_request:
     paths:
-      - 'scripts/data/attraction-achievements-draft.json'
+      - 'backend/src/main/resources/catalogue/attraction-achievements*/**'
+      - 'backend/src/main/resources/catalogue/attraction-achievements.tsv'
       - 'scripts/validate-attraction-achievements.py'
       - 'scripts/tests/test_attraction_achievements.py'
       - 'backend/src/main/resources/catalogue/sets/**'

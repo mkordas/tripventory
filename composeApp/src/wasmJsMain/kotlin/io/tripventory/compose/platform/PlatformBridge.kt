@@ -138,3 +138,14 @@ actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray
 actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boolean = { fileName, mimeType, bytes, share ->
     browserSaveBytes(fileName, mimeType, kotlin.io.encoding.Base64.encode(bytes), share)
 }
+
+/** Opens the point in Google Maps in a new tab. */
+@androidx.compose.runtime.Composable
+actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    return androidx.compose.runtime.remember(uriHandler) {
+        { latitude: Double, longitude: Double, _: String ->
+            runCatching { uriHandler.openUri(io.tripventory.compose.MapLinks.googleMapsUrl(latitude, longitude)) }.isSuccess
+        }
+    }
+}

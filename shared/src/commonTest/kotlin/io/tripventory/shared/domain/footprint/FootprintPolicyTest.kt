@@ -111,6 +111,18 @@ class FootprintPolicyTest {
     }
 
     @Test
+    fun oneVisitCanSpanSeveralCountrySides() {
+        val both = eval(visits = listOf(DirectVisitFact("v", "MP", selectedTerritorialUnitId = "FR", additionalTerritorialUnitIds = listOf("IT"))))
+        assertTrue("FR" in both.countedCountries && "IT" in both.countedCountries)
+        assertEquals(1, both.places.getValue("MP").size)
+        assertTrue(both.unresolved.isEmpty())
+        // A side the place does not lie in is ignored; an empty selection stays unresolved.
+        val stray = eval(visits = listOf(DirectVisitFact("v", "MP", selectedTerritorialUnitId = "FR", additionalTerritorialUnitIds = listOf("ES"))))
+        assertEquals(setOf("FR"), stray.countedCountries)
+        assertEquals("v", eval(visits = listOf(DirectVisitFact("v", "MP"))).unresolved.single().factId)
+    }
+
+    @Test
     fun groundVisitToAirportCountsOnlyTheAirport() {
         val r = eval(visits = listOf(DirectVisitFact("v", "LIS")))
         assertEquals(setOf(AirportState.GROUND_VISITED), r.airports.getValue("LIS").states)

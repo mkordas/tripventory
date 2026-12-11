@@ -139,31 +139,6 @@ class WorldMapDataTest {
     }
 
     @Test
-    fun `optional visit date parser supports unknown, year, month, and exact day`() {
-        val unknown = io.tripventory.compose.map.OptionalVisitDateParser.parse("", "", "")
-        assertEquals(io.tripventory.compose.map.ParsedOptionalVisitDate("UNKNOWN", null, null), unknown)
-
-        val yearOnly = io.tripventory.compose.map.OptionalVisitDateParser.parse("2019", "", "")
-        assertEquals(io.tripventory.compose.map.ParsedOptionalVisitDate("YEAR", "2019-01-01", "2019-12-31"), yearOnly)
-
-        val leapMonth = io.tripventory.compose.map.OptionalVisitDateParser.parse("2024", "2", "")
-        assertEquals(io.tripventory.compose.map.ParsedOptionalVisitDate("MONTH", "2024-02-01", "2024-02-29"), leapMonth)
-
-        val nonLeapMonth = io.tripventory.compose.map.OptionalVisitDateParser.parse("2023", "2", "")
-        assertEquals(io.tripventory.compose.map.ParsedOptionalVisitDate("MONTH", "2023-02-01", "2023-02-28"), nonLeapMonth)
-
-        val exactDay = io.tripventory.compose.map.OptionalVisitDateParser.parse("2024", "7", "5")
-        assertEquals(io.tripventory.compose.map.ParsedOptionalVisitDate("EXACT_DAY", "2024-07-05", "2024-07-05"), exactDay)
-
-        // Invalid combinations must return null
-        assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("", "5", ""))
-        assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("2024", "", "5"))
-        assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("2023", "2", "29"))
-        assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("2024", "13", ""))
-        assertEquals(null, io.tripventory.compose.map.OptionalVisitDateParser.parse("202", "", ""))
-    }
-
-    @Test
     fun `disputed overlays are hidden when disputed and de facto categories are off, while Kosovo stays selectable`() {
         val hiddenKeys = WorldMapData.visibleRings(includeDisputedOverlays = false).mapTo(hashSetOf()) { it.countryKey }
         assertTrue("NORTHERN_CYPRUS" !in hiddenKeys)

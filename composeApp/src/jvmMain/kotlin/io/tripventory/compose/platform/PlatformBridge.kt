@@ -31,3 +31,13 @@ actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boo
 
 @androidx.compose.runtime.Composable
 actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, String, String) -> Boolean = { _, _, _ -> false }
+
+@androidx.compose.runtime.Composable
+actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    return androidx.compose.runtime.remember(uriHandler) {
+        { latitude: Double, longitude: Double, _: String ->
+            runCatching { uriHandler.openUri(io.tripventory.compose.MapLinks.googleMapsUrl(latitude, longitude)) }.isSuccess
+        }
+    }
+}
