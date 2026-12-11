@@ -202,6 +202,9 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         if (includedIds.isEmpty()) return OverviewCountryCatalog(0, emptyList())
         val visibleCandidates = includedIds.filter { it in candidateIds }
         if (!includeStoredVisits && visibleCandidates.isEmpty()) return OverviewCountryCatalog(includedIds.size, emptyList())
+        // PostgreSQL estimates this recursive read high enough to compile it on every request.
+        // On stock PostgreSQL the compilation dominates its small per-user lookup.
+        jdbc.execute("SET LOCAL jit = off")
         val countries = readCountries(
             userId, options, language, landings, OverviewSelection(includedIds, visibleCandidates, includeStoredVisits)
         )
