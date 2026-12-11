@@ -6,6 +6,8 @@
 
 ![Four frames of the reward interaction and the review experience](next-horizon-art/11-collectors-moment.svg)
 
+[The First 90 Seconds](NEXT_HORIZON_FIRST_90_SECONDS.md) specifies how acquisition and confirmation lead into this moment, without treating uploads or unconfirmed proposals as achievements.
+
 ## 1. The reward hierarchy
 
 | Situation | Default response | Motion budget |
