@@ -68,12 +68,18 @@ class TravelProposalController(
             null -> null
         }
         val edit = ProposalEdit(
-            departureDate = request.departureDate?.let(LocalDate::parse),
-            arrivalDate = request.arrivalDate?.let(LocalDate::parse),
+            departureDate = request.departureDate?.let(::isoDate),
+            arrivalDate = request.arrivalDate?.let(::isoDate),
             flightNumber = request.flightNumber,
-            startsOn = request.visitDate?.let(LocalDate::parse)
+            startsOn = request.visitDate?.let(::isoDate)
         )
         return ProposalConfirmedDto(confirmation.confirm(currentUser.requireUserId(), id, passenger, edit).toString())
+    }
+
+    private fun isoDate(value: String): LocalDate = try {
+        LocalDate.parse(value.trim())
+    } catch (error: java.time.format.DateTimeParseException) {
+        throw IllegalArgumentException("Use the date format YYYY-MM-DD")
     }
 
     private fun toDtos(reviews: List<ProposalReview>): List<StagedProposalDto> {

@@ -51,7 +51,8 @@ class ProposalConfirmationService(
         val arrivalDate = edit?.arrivalDate ?: flight.arrivalDate
         // Edited dates drop the proposed clock times: a time is never carried over to a date it was not read for.
         val dateOnly = flight.departure == null || flight.arrival == null || edit?.departureDate != null || edit?.arrivalDate != null
-        val completed = !arrivalDate.isAfter(LocalDate.ofInstant(clock.instant(), java.time.ZoneOffset.UTC))
+        val completed = if (dateOnly) !arrivalDate.isAfter(LocalDate.ofInstant(clock.instant(), java.time.ZoneOffset.UTC))
+        else !flight.arrival!!.instant.isAfter(clock.instant())
         val command = ManualFlightCommand(
             clientMutationId = id,
             flightNumber = (edit?.flightNumber ?: flight.flightNumber)?.takeIf { it.isNotBlank() },

@@ -40,6 +40,8 @@ import io.tripventory.shared.api.ParseTravelTextRequestDto
 import io.tripventory.shared.api.StagedProposalDto
 import kotlinx.coroutines.launch
 
+private const val MAX_TEXT = 20_000
+
 /**
  * TV-264: opt-in paste card for booking emails and free-text travel notes. The text is sent once to the server's AI
  * parser and never kept; only the verified suggestions come back as Tier C cards (Confirm / Edit / Dismiss).
@@ -80,7 +82,9 @@ fun PasteTravelTextCard(
             Text(strings.text(UiTextDiscovery.PASTE_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(
                 value = text,
-                onValueChange = { text = it.take(20_000) },
+                onValueChange = { text = it },
+                isError = text.length > MAX_TEXT,
+                supportingText = { Text("${text.length} / $MAX_TEXT") },
                 label = { Text(strings.text(UiTextDiscovery.PASTE_TEXT_LABEL)) },
                 minLines = 4,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp).testTag("paste-travel-text-input")
@@ -94,7 +98,7 @@ fun PasteTravelTextCard(
                 Text(strings.text(UiTextDiscovery.PASTE_OPT_IN), style = MaterialTheme.typography.bodyMedium)
             }
             Button(
-                enabled = !busy && optedIn && text.isNotBlank(),
+                enabled = !busy && optedIn && text.isNotBlank() && text.length <= MAX_TEXT,
                 modifier = Modifier.testTag("paste-travel-text-submit"),
                 onClick = {
                     busy = true

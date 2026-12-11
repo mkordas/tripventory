@@ -31,8 +31,9 @@ class TravelTextParsingService(
     fun isAvailable(): Boolean = extractor.getIfAvailable() != null
 
     fun parse(userId: UUID, text: String, source: ProposalSource): TravelTextOutcome {
-        require(text.isNotBlank()) { "Paste some text first" }
         require(text.length <= MAX_TEXT) { "Pasted text is too long; paste up to $MAX_TEXT characters at a time" }
+        throttle(userId)
+        require(text.isNotBlank()) { "Paste some text first" }
         val parser = extractor.getIfAvailable() ?: throw ServiceUnavailableException("The travel text parser is not enabled")
         val extracted = try {
             parser.extract(text)
@@ -64,11 +65,17 @@ class TravelTextParsingService(
         val arrival = localTime(arrivalDate, flight.arrivalTime, destination.airport.timeZoneId)
         // Times are kept only as a complete, verifiable pair; a single or unreadable time never becomes a made-up one.
         val timed = departure != null && arrival != null
+        // A future flight without times cannot be added later as a history entry, so it is not proposed.
+        if (!timed && arrivalDate.isAfter(LocalDate.now(java.time.ZoneOffset.UTC))) return null
         FlightProposal(
             origin.airport.geoEntityId, destination.airport.geoEntityId, departureDate, arrivalDate,
             departure.takeIf { timed }, arrival.takeIf { timed }, number
         )
-    } catch (error: RuntimeException) {
+    } catch (error: java.time.DateTimeException) {
+        null
+    } catch (error: IllegalArgumentException) {
+        null
+    } catch (error: io.tripventory.common.NotFoundException) {
         null
     }
 
@@ -95,7 +102,21 @@ class TravelTextParsingService(
         }
     }
 
+    private val recentCalls = java.util.concurrent.ConcurrentHashMap<UUID, java.util.ArrayDeque<Long>>()
+
+    /** Per-user cap on paid provider calls (in-memory, per instance): at most [MAX_CALLS_PER_HOUR] parses an hour. */
+    private fun throttle(userId: UUID) {
+        val now = System.currentTimeMillis()
+        val calls = recentCalls.computeIfAbsent(userId) { java.util.ArrayDeque() }
+        synchronized(calls) {
+            while (calls.isNotEmpty() && now - calls.first() > 3_600_000) calls.removeFirst()
+            if (calls.size >= MAX_CALLS_PER_HOUR) throw org.springframework.web.ErrorResponseException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS)
+            calls.addLast(now)
+        }
+    }
+
     companion object {
+        const val MAX_CALLS_PER_HOUR = 20
         const val MAX_TEXT = 20_000
         private val FLIGHT_NUMBER = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
     }
