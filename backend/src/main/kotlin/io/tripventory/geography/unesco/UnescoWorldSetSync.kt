@@ -72,7 +72,7 @@ class UnescoWorldSetSync(
         val entityIds = members.map { it.second }.toTypedArray()
 
         jdbc.update("DELETE FROM sight_catalog_entry WHERE collection_id = ? AND NOT (geo_entity_id = ANY (?::uuid[]))", COLLECTION_ID, entityIds)
-        jdbc.update(
+        var membershipChanges = jdbc.update(
             "UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND removed_at IS NULL AND NOT (geo_entity_id = ANY (?::uuid[]))",
             COLLECTION_ID, entityIds
         )
@@ -87,11 +87,16 @@ class UnescoWorldSetSync(
                 arrayOf<Any?>(uuid("TRIPVENTORY_SET_ENTRY:$COLLECTION_CODE:$entityId"), COLLECTION_ID, entityId, "unesco-$ref", index + 1, category)
             }
         )
-        jdbc.batchUpdate(
+        membershipChanges += jdbc.batchUpdate(
             """INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)
-               ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL""".trimIndent(),
+               ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL
+               WHERE collection_member.removed_at IS NOT NULL""".trimIndent(),
             members.map { (_, entityId, _) -> arrayOf<Any?>(uuid("TRIPVENTORY_SET_MEMBER:$COLLECTION_CODE:$entityId"), COLLECTION_ID, entityId) }
-        )
+        ).sumOf { maxOf(it, 0) }
+        // One edition bump per sync that changes membership; an unchanged re-sync keeps the token (TV-327).
+        if (membershipChanges > 0) {
+            jdbc.update("UPDATE collection SET row_version = row_version + 1 WHERE id = ?", COLLECTION_ID)
+        }
 
         // Localized country label per entry (all countries of a transboundary property, joined); description is intentionally empty.
         val countryNames = LOCALES.associateWith { lang ->

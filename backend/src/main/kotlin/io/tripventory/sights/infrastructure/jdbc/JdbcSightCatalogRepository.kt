@@ -192,9 +192,11 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
         }
 
         val activeEntityIds = entries.map { it.geoEntityId }
+        // Counts real membership changes only; a set edition token moves once per sync that changes membership (TV-327).
+        var membershipChanges = 0
         if (activeEntityIds.isEmpty()) {
             jdbc.update("DELETE FROM sight_catalog_entry WHERE collection_id = ?", collectionId)
-            jdbc.update(
+            membershipChanges += jdbc.update(
                 "UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND removed_at IS NULL",
                 collectionId
             )
@@ -205,7 +207,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 "DELETE FROM sight_catalog_entry WHERE collection_id = ? AND geo_entity_id NOT IN ($placeholders)",
                 collectionId, *activeEntityIds.toTypedArray()
             )
-            jdbc.update(
+            membershipChanges += jdbc.update(
                 "UPDATE collection_member SET removed_at = now() WHERE collection_id = ? AND removed_at IS NULL AND geo_entity_id NOT IN ($placeholders)",
                 collectionId, *activeEntityIds.toTypedArray()
             )
@@ -330,9 +332,10 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                 catalogEntryId, collectionId, entityId, entry.slug, entry.rank, entry.categoryCode, entry.illustrationAssetKey
             ) ?: error("Missing sight_catalog_entry after upsert for $collectionCode/${entry.slug}")
 
-            jdbc.update(
+            membershipChanges += jdbc.update(
                 """INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)
-                   ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL""".trimIndent(),
+                   ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL
+                   WHERE collection_member.removed_at IS NOT NULL""".trimIndent(),
                 CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SET_MEMBER:$collectionCode:${entry.slug}"), collectionId, entityId
             )
 
@@ -349,6 +352,9 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
                     persistedCatalogEntryId, lang, countryLabel, description
                 )
             }
+        }
+        if (membershipChanges > 0) {
+            jdbc.update("UPDATE collection SET row_version = row_version + 1 WHERE id = ?", collectionId)
         }
 
         // Country links are reconciled once for the complete multi-set catalogue by CuratedSightCatalogSyncService.
