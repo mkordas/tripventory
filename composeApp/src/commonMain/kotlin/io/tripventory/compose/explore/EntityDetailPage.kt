@@ -89,9 +89,8 @@ internal fun EntityDetailPage(
     var sheetOpen by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf<String?>(null) }
-    // Visits created before a later step failed: a retry only repeats what is missing, never a second visit.
-    val pendingVisits = remember(entityId) { mutableMapOf<String, VisitEpisodeDto>() }
-    val sidesDone = remember(entityId) { mutableSetOf<String>() }
+    // A visit created before its country-side update failed: a retry only repeats the update, never a second visit.
+    var pendingVisit by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var editing by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     var deleted by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
@@ -164,7 +163,7 @@ internal fun EntityDetailPage(
                         if (!sheetOpen) ActionPill(
                             text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
                             modifier = Modifier.testTag("entity-mark-visited"),
-                            onClick = { saveFailed = null; pendingVisits.clear(); sidesDone.clear(); sheetOpen = true },
+                            onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true },
                         )
                         if (sheetOpen) HumanCheckInSheet(
                             entity = card, today = today, busy = saving, failedMessage = saveFailed,
@@ -173,19 +172,14 @@ internal fun EntityDetailPage(
                                 scope.launch {
                                     saving = true; saveFailed = null
                                     try {
-                                        // One visit per ticked country side (each carries its explicit side); an empty list is a single plain visit.
-                                        // Visits created before a later step failed are kept in [pendingVisits], so a retry never creates a second one.
-                                        for (countryId in countryIds.ifEmpty { listOf(null) }) {
-                                            val key = countryId ?: ""
-                                            if (key in sidesDone) continue
-                                            val created = pendingVisits[key]
-                                                ?: api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisits[key] = it }
-                                            if (countryId != null) api.updateVisit(
-                                                created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = listOf(countryId))
-                                            )
-                                            sidesDone.add(key)
-                                        }
-                                        pendingVisits.clear(); sidesDone.clear()
+                                        // One visit, however many country sides were ticked (a multi-country visit). A visit created before the
+                                        // side update failed is kept in [pendingVisit], so a retry only repeats the update, never a second visit.
+                                        val created = pendingVisit
+                                            ?: api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisit = it }
+                                        if (countryIds.isNotEmpty()) api.updateVisit(
+                                            created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = countryIds)
+                                        )
+                                        pendingVisit = null
                                         sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
                                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                         throw cancelled
@@ -222,7 +216,15 @@ internal fun EntityDetailPage(
                     card.visits.forEach { visit ->
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                             StatusBadge(StatIcons.CalendarMonth, active = true)
-                            Text(visitLabel(visit, strings.text(UiTextEntity.UNDATED)), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).testTag("entity-visit"))
+                            Column(Modifier.weight(1f)) {
+                                Text(visitLabel(visit, strings.text(UiTextEntity.UNDATED)), fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-visit"))
+                                // A multi-country visit lists every country side it was saved with.
+                                val sideNames = card.countrySides.filter { it.id in visit.countrySideIds }.map { it.name }
+                                if (sideNames.isNotEmpty()) Text(
+                                    sideNames.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-visit-sides")
+                                )
+                            }
                             // Derived rows are never listed here (RV-01); every row is a primary visit, so edit and delete always apply.
                             TextButton(onClick = { editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}")) { Text(strings.text(UiText.EDIT)) }
                             TextButton(
@@ -248,7 +250,8 @@ internal fun EntityDetailPage(
                     }
                 }
                 editing?.let { visit ->
-                    VisitEditSheet(api, visit.asTimelineEntry(card.name), onDismiss = { editing = null }, onSaved = {
+                    // Inline, not a dialog: a dialog root made Compose Web throw 'layouts are not part of the same hierarchy' when focus returned to the reloaded page.
+                    VisitEditSheet(api, visit.asTimelineEntry(card.name), inline = true, onDismiss = { editing = null }, onSaved = {
                         editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++; onChanged()
                     })
                 }

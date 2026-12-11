@@ -10,6 +10,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -42,7 +44,9 @@ internal fun VisitEditSheet(
     api: TravelDataApi,
     entry: VisitTimelineEntryDto,
     onDismiss: () -> Unit,
-    onSaved: () -> Unit
+    onSaved: () -> Unit,
+    /** Render in the page instead of a dialog (the Entity Card reloads after saving, which breaks Compose Web's dialog focus restore). */
+    inline: Boolean = false
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -74,85 +78,102 @@ internal fun VisitEditSheet(
     }
     LaunchedEffect(episodeId) { load() }
 
-    AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        modifier = Modifier.testTag("visit-edit-sheet"),
-        title = { Text("${strings.text(UiTextVisitEdit.TITLE)} · ${entry.placeName}") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (episode == null && error == null) Text(strings.text(UiTextVisitEdit.LOADING))
-                Text(strings.text(UiTextWorld.DATE_PRECISION), fontWeight = FontWeight.SemiBold)
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    VisitEditLogic.precisions.forEach { option ->
-                        val label = if (option == "UNKNOWN") strings.text(UiTextVisitEdit.NOT_SURE) else localizedDatePrecision(strings, option)
-                        val tag = Modifier.testTag("visit-edit-precision-$option")
-                        if (precision == option) Button(onClick = { precision = option }, modifier = tag) { Text(label) }
-                        else OutlinedButton(onClick = { precision = option }, modifier = tag) { Text(label) }
-                    }
+    val scrollState = rememberScrollState()
+    val titleContent: @Composable () -> Unit = { Text("${strings.text(UiTextVisitEdit.TITLE)} · ${entry.placeName}") }
+    val bodyContent: @Composable () -> Unit = {
+        // Inline in an already scrolling page there is nothing to scroll here (a nested vertical scroll would be measured unbounded).
+        Column(if (inline) Modifier else Modifier.verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (episode == null && error == null) Text(strings.text(UiTextVisitEdit.LOADING))
+            Text(strings.text(UiTextWorld.DATE_PRECISION), fontWeight = FontWeight.SemiBold)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                VisitEditLogic.precisions.forEach { option ->
+                    val label = if (option == "UNKNOWN") strings.text(UiTextVisitEdit.NOT_SURE) else localizedDatePrecision(strings, option)
+                    val tag = Modifier.testTag("visit-edit-precision-$option")
+                    if (precision == option) Button(onClick = { precision = option }, modifier = tag) { Text(label) }
+                    else OutlinedButton(onClick = { precision = option }, modifier = tag) { Text(label) }
                 }
-                if (precision == "UNKNOWN") {
-                    Text(strings.text(UiTextVisitEdit.UNKNOWN_HINT), style = MaterialTheme.typography.bodySmall)
-                } else {
-                    DatePickerField(startsOn, { startsOn = it }, strings.text(UiText.START_DATE), Modifier.testTag("visit-edit-start-date"))
-                    if (precision == "DATE_RANGE") {
-                        DatePickerField(endsOn, { endsOn = it }, strings.text(UiText.END_DATE), Modifier.testTag("visit-edit-end-date"))
-                    }
-                }
-                OutlinedTextField(
-                    notes, { notes = it.take(2000) }, label = { Text(strings.text(UiTextVisitEdit.NOTES)) },
-                    modifier = Modifier.fillMaxWidth().testTag("visit-edit-notes")
-                )
-                Text(strings.text(UiTextVisitEdit.COUNTRY_SIDE), fontWeight = FontWeight.SemiBold)
-                Text(strings.text(UiTextVisitEdit.COUNTRY_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(
-                    countryQuery,
-                    { value ->
-                        countryQuery = value; country = null
-                        if (value.trim().length >= 2) scope.launch {
-                            runCatching { api.searchPlaces(value.trim(), "TERRITORIAL_UNIT") }.onSuccess { countryResults = it }
-                        } else countryResults = emptyList()
-                    },
-                    singleLine = true, label = { Text(strings.text(UiText.SEARCH_PLACE)) },
-                    modifier = Modifier.fillMaxWidth().testTag("visit-edit-country-search")
-                )
-                countryResults.take(5).forEach { place ->
-                    TextButton(onClick = { country = place; countryQuery = place.name; countryResults = emptyList() }) { Text(place.name) }
-                }
-                country?.let { Text(strings.text(UiText.SELECTED, it.name), color = MaterialTheme.colorScheme.primary) }
-                if (episode == null && error != null) {
-                    OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.testTag("visit-edit-retry")) { Text(strings.text(UiTextVisitEdit.RELOAD)) }
-                }
-                if (stale) {
-                    Text(strings.text(UiTextVisitEdit.STALE), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("visit-edit-stale"))
-                    OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.testTag("visit-edit-reload")) { Text(strings.text(UiTextVisitEdit.RELOAD)) }
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("visit-edit-error")) }
             }
-        },
-        confirmButton = {
-            val current = episode
-            val request = current?.let { VisitEditLogic.buildRequest(it.rowVersion, precision, startsOn, endsOn, notes, country?.geoEntityId) }
-            Button(
-                onClick = {
-                    val body = request ?: return@Button
-                    busy = true; error = null
-                    scope.launch {
-                        runCatching { api.updateVisit(episodeId, body) }
-                            .onSuccess { onSaved() }
-                            .onFailure { failure ->
-                                if (VisitEditLogic.isStale(failure)) stale = true else error = strings.text(UiTextVisitEdit.FAILED)
-                            }
-                        busy = false
-                    }
+            if (precision == "UNKNOWN") {
+                Text(strings.text(UiTextVisitEdit.UNKNOWN_HINT), style = MaterialTheme.typography.bodySmall)
+            } else {
+                DatePickerField(startsOn, { startsOn = it }, strings.text(UiText.START_DATE), Modifier.testTag("visit-edit-start-date"))
+                if (precision == "DATE_RANGE") {
+                    DatePickerField(endsOn, { endsOn = it }, strings.text(UiText.END_DATE), Modifier.testTag("visit-edit-end-date"))
+                }
+            }
+            OutlinedTextField(
+                notes, { notes = it.take(2000) }, label = { Text(strings.text(UiTextVisitEdit.NOTES)) },
+                modifier = Modifier.fillMaxWidth().testTag("visit-edit-notes")
+            )
+            Text(strings.text(UiTextVisitEdit.COUNTRY_SIDE), fontWeight = FontWeight.SemiBold)
+            Text(strings.text(UiTextVisitEdit.COUNTRY_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(
+                countryQuery,
+                { value ->
+                    countryQuery = value; country = null
+                    if (value.trim().length >= 2) scope.launch {
+                        runCatching { api.searchPlaces(value.trim(), "TERRITORIAL_UNIT") }.onSuccess { countryResults = it }
+                    } else countryResults = emptyList()
                 },
-                enabled = !busy && !stale && request != null,
-                modifier = Modifier.testTag("visit-edit-save")
-            ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiTextVisitEdit.SAVE)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.testTag("visit-edit-cancel")) { Text(strings.text(UiText.COMMON_CANCEL)) }
+                singleLine = true, label = { Text(strings.text(UiText.SEARCH_PLACE)) },
+                modifier = Modifier.fillMaxWidth().testTag("visit-edit-country-search")
+            )
+            countryResults.take(5).forEach { place ->
+                TextButton(onClick = { country = place; countryQuery = place.name; countryResults = emptyList() }) { Text(place.name) }
+            }
+            country?.let { Text(strings.text(UiText.SELECTED, it.name), color = MaterialTheme.colorScheme.primary) }
+            if (episode == null && error != null) {
+                OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.testTag("visit-edit-retry")) { Text(strings.text(UiTextVisitEdit.RELOAD)) }
+            }
+            if (stale) {
+                Text(strings.text(UiTextVisitEdit.STALE), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("visit-edit-stale"))
+                OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.testTag("visit-edit-reload")) { Text(strings.text(UiTextVisitEdit.RELOAD)) }
+            }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("visit-edit-error")) }
         }
-    )
+    }
+    val confirmContent: @Composable () -> Unit = {
+        val current = episode
+        val request = current?.let { VisitEditLogic.buildRequest(it.rowVersion, precision, startsOn, endsOn, notes, country?.geoEntityId) }
+        Button(
+            onClick = {
+                val body = request ?: return@Button
+                busy = true; error = null
+                scope.launch {
+                    runCatching { api.updateVisit(episodeId, body) }
+                        .onSuccess { onSaved() }
+                        .onFailure { failure ->
+                            if (VisitEditLogic.isStale(failure)) stale = true else error = strings.text(UiTextVisitEdit.FAILED)
+                        }
+                    busy = false
+                }
+            },
+            enabled = !busy && !stale && request != null,
+            modifier = Modifier.testTag("visit-edit-save")
+        ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiTextVisitEdit.SAVE)) }
+    }
+    val dismissContent: @Composable () -> Unit = {
+        TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.testTag("visit-edit-cancel")) { Text(strings.text(UiText.COMMON_CANCEL)) }
+    }
+
+    if (inline) {
+        Card(Modifier.fillMaxWidth().testTag("visit-edit-sheet")) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ProvideTextStyle(MaterialTheme.typography.titleMedium) { titleContent() }
+                bodyContent()
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    confirmContent()
+                    dismissContent()
+                }
+            }
+        }
+    } else {
+        AlertDialog(
+            onDismissRequest = { if (!busy) onDismiss() },
+            modifier = Modifier.testTag("visit-edit-sheet"),
+            title = titleContent, text = bodyContent, confirmButton = confirmContent, dismissButton = dismissContent
+        )
+    }
 }
 
 /** Shown right after a delete; *Undo* restores the visit's activity from Trash. */

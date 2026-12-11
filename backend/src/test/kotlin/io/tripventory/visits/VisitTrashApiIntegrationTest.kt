@@ -91,7 +91,7 @@ class VisitTrashApiIntegrationTest {
     }
 
     @Test
-    fun `country side must be a real ancestor of the visited place and at most one`() {
+    fun `country sides must be real ancestors of the visited place and capped`() {
         val visit = createVisit()
         val id = visit["id"].asString()
         val unrelated = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'TERRITORIAL_UNIT' ORDER BY canonical_name LIMIT 1", UUID::class.java)
@@ -100,7 +100,10 @@ class VisitTrashApiIntegrationTest {
             val rejected = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${visit["rowVersion"].asLong()},"precision":"UNKNOWN","countryGeoEntityIds":["$unrelated"]}""")
             assertEquals(400, rejected.statusCode(), rejected.body())
         }
-        val tooMany = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${visit["rowVersion"].asLong()},"precision":"UNKNOWN","countryGeoEntityIds":["$unrelated","${UUID.randomUUID()}"]}""")
+        // A second side that is not a real ancestor is rejected too (a visit may carry several real sides, not arbitrary ones).
+        val notAncestor = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${visit["rowVersion"].asLong()},"precision":"UNKNOWN","countryGeoEntityIds":["$unrelated","${UUID.randomUUID()}"]}""")
+        assertEquals(400, notAncestor.statusCode(), notAncestor.body())
+        val tooMany = call("PATCH", "/api/v1/visits/$id", """{"rowVersion":${visit["rowVersion"].asLong()},"precision":"UNKNOWN","countryGeoEntityIds":[${(1..9).joinToString(",") { "\"${UUID.randomUUID()}\"" }}]}""")
         assertEquals(400, tooMany.statusCode(), tooMany.body())
     }
 

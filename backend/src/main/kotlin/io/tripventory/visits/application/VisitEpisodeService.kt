@@ -140,9 +140,9 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
         )
     }
 
-    /** At most one explicit country side per visit, and it must be a real canonical ancestor country of the visited place. */
+    /** Explicit country sides of one visit (a transboundary sight can be a multi-country visit); each must be a real canonical ancestor country of the visited place. */
     private fun replaceCountryScope(visitId: UUID, visitedEntityId: UUID, countryIds: List<UUID>) {
-        require(countryIds.size <= 1) { "Select at most one country side for a visit" }
+        require(countryIds.size <= MAX_COUNTRY_SIDES) { "Select at most $MAX_COUNTRY_SIDES country sides for a visit" }
         for (countryId in countryIds) {
             val isCountrySide = jdbc.queryForObject(
                 """WITH RECURSIVE ancestors(id, depth) AS (
@@ -237,4 +237,8 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
         rs.getObject("stay_group_id", UUID::class.java), rs.getObject("parent_episode_id", UUID::class.java),
         VisitSource.valueOf(rs.getString("source")), rs.getString("notes"), rs.getLong("row_version")
     )
+
+    private companion object {
+        const val MAX_COUNTRY_SIDES = 8
+    }
 }

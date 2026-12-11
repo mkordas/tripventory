@@ -50,7 +50,9 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val ext
         )
         val visits = jdbc.query(
             """SELECT v.id, v.activity_id, v.geo_entity_id, v.date_precision, v.starts_on, v.ends_on, v.stay_group_id,
-                      v.parent_episode_id, v.source, v.notes, v.row_version
+                      v.parent_episode_id, v.source, v.notes, v.row_version,
+                      ARRAY(SELECT s.country_geo_entity_id::text FROM visit_episode_country_scope s
+                             WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id) AS country_sides
                  FROM visit_episode v JOIN activity a ON a.id = v.activity_id
                 WHERE v.user_id = ? AND v.geo_entity_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
                 ORDER BY v.starts_on DESC NULLS LAST, v.created_at DESC LIMIT 50""".trimIndent(),
@@ -60,7 +62,8 @@ class JdbcEntityDetailRepository(private val jdbc: JdbcTemplate, private val ext
                     placeName = base.name, precision = rs.getString("date_precision"),
                     startsOn = rs.getString("starts_on"), endsOn = rs.getString("ends_on"),
                     stayGroupId = rs.getString("stay_group_id"), parentEpisodeId = rs.getString("parent_episode_id"),
-                    source = rs.getString("source"), notes = rs.getString("notes"), rowVersion = rs.getLong("row_version")
+                    source = rs.getString("source"), notes = rs.getString("notes"), rowVersion = rs.getLong("row_version"),
+                    countrySideIds = (rs.getArray("country_sides").array as Array<*>).map { it.toString() }
                 )
             }, userId, id
         )

@@ -178,6 +178,38 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#entity-no-visits").waitFor()
+
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        // Both country sides can be ticked; confirming stays disabled until at least one is.
+        val sides = page.locator("[id^='checkin-side-']")
+        sides.nth(0).clickCompose()
+        sides.nth(1).clickCompose()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+        // One visit that lists both countries, not one visit per country.
+        page.locator("#entity-visit-sides").waitFor()
+        assertEquals(1, page.locator("#entity-visit").count())
+        org.junit.jupiter.api.Assertions.assertTrue(page.locator("#entity-visit-sides").innerText().contains(" · "))
+
+        // Editing opens inline (a dialog broke Compose Web's focus restore after the reload) and saving leaves no page error.
+        page.locator("[id^='entity-visit-edit-']").first().clickCompose()
+        page.locator("#visit-edit-sheet").waitFor()
+        page.getByText("Loading visit…").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#visit-edit-save").clickCompose()
+        page.getByText("Visit updated").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `attraction card shows a separate achievement checklist that survives reload and can be undone`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)
