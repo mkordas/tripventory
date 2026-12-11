@@ -20,7 +20,7 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
                   c.id, c.confirmed_at, c.observed_on, c.observed_territory_id, c.observed_elevation_meters
              FROM published_attraction_achievement a
              JOIN attraction_achievement d ON d.parent_geo_entity_id = a.parent_geo_entity_id AND d.slug = a.slug
-             JOIN attraction_achievement_text en USING (parent_geo_entity_id, slug)
+             JOIN attraction_achievement_text en ON en.parent_geo_entity_id = a.parent_geo_entity_id AND en.slug = a.slug
              LEFT JOIN attraction_achievement_text t
                ON t.parent_geo_entity_id = a.parent_geo_entity_id AND t.slug = a.slug AND t.language_tag = ?
              LEFT JOIN attraction_achievement_confirmation c
