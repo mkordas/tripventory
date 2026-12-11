@@ -116,6 +116,8 @@ scripts/run-local-demo.sh
 
 Starts the backend and the Compose web UI against a private PostgreSQL/PostGIS and prints the link to open (`http://127.0.0.1:8080/`). The app opens already signed in (the `local` profile's fixed development user) with a large synthetic history: about 100 flights, countries derived from them, undated by-hand marks, city visits and 18 road trips across all continents, plus corner cases: Aruba, Saba, Sint Maarten, Transnistria, Vatican City, San Marino, Andorra, Monaco, Liechtenstein, short and exact-limit layovers. It works on macOS and Linux with no Docker, Homebrew or admin rights: a ~10 MB `micromamba` binary installs PostgreSQL + PostGIS (and a JDK 21 only if none is found) into `.local/demo/`, which is git-ignored and safe to delete. Android and iOS are not built. Options: `--fresh` resets the database, `--smoke` starts, checks the demo data and exits (usable in CI), `--clean` deletes stale build output and stops Gradle daemons first (try it when a build hangs or fails oddly), `--verbose` streams every Gradle line (by default you get two build steps with a live progress ticker and logs in `.local/demo/logs/`). The demo data is opt-in (`tripventory.local.demo-data.enabled`), local profile only, and invented; it describes nobody.
 
+Leave the script running while you edit code or switch branches with `git switch`. It rebuilds the affected components and refreshes the open browser when they are ready. Backend changes apply pending Flyway migrations on startup. The demo database keeps its data and applied migrations across branch switches. The badge at the top shows the checked-out branch and revision. Pass `--no-watch` to disable automatic rebuilds and refreshes.
+
 ## Run locally
 
 Start the database:
