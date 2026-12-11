@@ -1,8 +1,6 @@
-# Country Seals: localized tile-label proposals
+# Country Seals: compact locale labels
 
-Companion to [Country Seals](NEXT_HORIZON_COUNTRY_SEALS.md). This is a compact-label review for the existing seven UI locales, not production localization. Prefer full localized names and precise membership in the detail, accessible label and evidence; the visual tile may use the shorter familiar label below. The visible count (e.g. 3/3) accompanies every label, especially named sovereign subsets. Do not silently truncate to two lines: at larger font scales wrap or reduce columns. EN/PL are editorial proposals; DE/ES/FR/IT/PT require existing-pack alignment and native review before launch. Portuguese is pt-PT draft. Names in the membership table use standard locale region names from the ISO alpha-2 mapping in the existing repository catalogue; production uses existing localized country records instead.
-
-## Compact labels
+[Spec](NEXT_HORIZON_COUNTRY_SEALS.md) · [Member manifest](country-seals-proposal.json). CS IDs follow manifest order. Full country names from canonical localized records; detail explicitly lists members, version, full organization name and sovereign subset. EN/PL drafts; remaining locales native review; pt-PT draft. Wrap/reduce columns, no truncation.
 
 | Ref | EN | PL | DE | ES | FR | IT | PT |
 |---|---|---|---|---|---|---|---|
@@ -47,49 +45,3 @@ Companion to [Country Seals](NEXT_HORIZON_COUNTRY_SEALS.md). This is a compact-l
 | CS-39 | Micronesia | Mikronezja | Mikronesien | Micronesia | Micronésie | Micronesia | Micronésia |
 | CS-40 | Polynesia | Polinezja | Polynesien | Polinesia | Polynésie | Polinesia | Polinésia |
 
-## Human-readable country membership (EN / PL)
-
-| Ref | Collection | Members (English) | Państwa (polski) |
-|---|---|---|---|
-| CS-01 | Baltics | Estonia, Latvia, Lithuania | Estonia, Łotwa, Litwa |
-| CS-02 | Benelux | Belgium, Netherlands, Luxembourg | Belgia, Holandia, Luksemburg |
-| CS-03 | Scandinavia | Denmark, Norway, Sweden | Dania, Norwegia, Szwecja |
-| CS-04 | Nordic Five | Denmark, Finland, Iceland, Norway, Sweden | Dania, Finlandia, Islandia, Norwegia, Szwecja |
-| CS-05 | Nordic–Baltic Eight | Denmark, Estonia, Finland, Iceland, Latvia, Lithuania, Norway, Sweden | Dania, Estonia, Finlandia, Islandia, Łotwa, Litwa, Norwegia, Szwecja |
-| CS-06 | Visegrád Four | Czechia, Hungary, Poland, Slovakia | Czechy, Węgry, Polska, Słowacja |
-| CS-07 | DACH | Germany, Austria, Switzerland | Niemcy, Austria, Szwajcaria |
-| CS-08 | Iberian Trio | Andorra, Spain, Portugal | Andora, Hiszpania, Portugalia |
-| CS-09 | Europe’s Microstates | Andorra, Liechtenstein, Malta, Monaco, San Marino, Vatican City | Andora, Liechtenstein, Malta, Monako, San Marino, Watykan |
-| CS-10 | Alpine Eight | Austria, Switzerland, Germany, France, Italy, Liechtenstein, Monaco, Slovenia | Austria, Szwajcaria, Niemcy, Francja, Włochy, Liechtenstein, Monako, Słowenia |
-| CS-11 | South Caucasus | Armenia, Azerbaijan, Georgia | Armenia, Azerbejdżan, Gruzja |
-| CS-12 | Central Asia | Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan, Uzbekistan | Kazachstan, Kirgistan, Tadżykistan, Turkmenistan, Uzbekistan |
-| CS-13 | ASEAN | Brunei, Cambodia, Indonesia, Laos, Malaysia, Myanmar (Burma), Philippines, Singapore, Thailand, Timor-Leste, Vietnam | Brunei, Kambodża, Indonezja, Laos, Malezja, Mjanma (Birma), Filipiny, Singapur, Tajlandia, Timor Wschodni, Wietnam |
-| CS-14 | Mainland Southeast Asia Five | Cambodia, Laos, Myanmar (Burma), Thailand, Vietnam | Kambodża, Laos, Mjanma (Birma), Tajlandia, Wietnam |
-| CS-15 | Maritime Southeast Asia Six | Brunei, Indonesia, Malaysia, Philippines, Singapore, Timor-Leste | Brunei, Indonezja, Malezja, Filipiny, Singapur, Timor Wschodni |
-| CS-16 | Gulf Six | Bahrain, Kuwait, Oman, Qatar, Saudi Arabia, United Arab Emirates | Bahrajn, Kuwejt, Oman, Katar, Arabia Saudyjska, Zjednoczone Emiraty Arabskie |
-| CS-17 | SAARC | Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan, Sri Lanka | Afganistan, Bangladesz, Bhutan, Indie, Malediwy, Nepal, Pakistan, Sri Lanka |
-| CS-18 | Bay of Bengal Seven | Bangladesh, Bhutan, India, Myanmar (Burma), Nepal, Sri Lanka, Thailand | Bangladesz, Bhutan, Indie, Mjanma (Birma), Nepal, Sri Lanka, Tajlandia |
-| CS-19 | East Asia Five | China, Japan, Mongolia, North Korea, South Korea | Chiny, Japonia, Mongolia, Korea Północna, Korea Południowa |
-| CS-20 | Maghreb Five | Algeria, Libya, Mauritania, Morocco, Tunisia | Algieria, Libia, Mauretania, Maroko, Tunezja |
-| CS-21 | Horn of Africa Four | Djibouti, Eritrea, Ethiopia, Somalia | Dżibuti, Erytrea, Etiopia, Somalia |
-| CS-22 | Southern African Five (SACU) | Botswana, Eswatini, Lesotho, Namibia, South Africa | Botswana, Eswatini, Lesotho, Namibia, Republika Południowej Afryki |
-| CS-23 | Mano River Union | Côte d’Ivoire, Guinea, Liberia, Sierra Leone | Côte d’Ivoire, Gwinea, Liberia, Sierra Leone |
-| CS-24 | Senegambia | Senegal, Gambia | Senegal, Gambia |
-| CS-25 | Lake Victoria Trio | Kenya, Tanzania, Uganda | Kenia, Tanzania, Uganda |
-| CS-26 | African Indian Ocean Islands | Comoros, Madagascar, Mauritius, Seychelles | Komory, Madagaskar, Mauritius, Seszele |
-| CS-27 | Northern Africa Six | Algeria, Egypt, Libya, Morocco, Sudan, Tunisia | Algieria, Egipt, Libia, Maroko, Sudan, Tunezja |
-| CS-28 | Central American Seven | Belize, Costa Rica, El Salvador, Guatemala, Honduras, Nicaragua, Panama | Belize, Kostaryka, Salwador, Gwatemala, Honduras, Nikaragua, Panama |
-| CS-29 | Andean Community | Bolivia, Colombia, Ecuador, Peru | Boliwia, Kolumbia, Ekwador, Peru |
-| CS-30 | Mercosur Active Five | Argentina, Bolivia, Brazil, Paraguay, Uruguay | Argentyna, Boliwia, Brazylia, Paragwaj, Urugwaj |
-| CS-31 | Southern Cone Trio | Argentina, Chile, Uruguay | Argentyna, Chile, Urugwaj |
-| CS-32 | Eastern Caribbean Six (OECS) | Antigua & Barbuda, Dominica, Grenada, St. Kitts & Nevis, St. Lucia, St. Vincent & Grenadines | Antigua i Barbuda, Dominika, Grenada, Saint Kitts i Nevis, Saint Lucia, Saint Vincent i Grenadyny |
-| CS-33 | Mainland CARICOM Trio | Belize, Guyana, Suriname | Belize, Gujana, Surinam |
-| CS-34 | Guianas Duo | Guyana, Suriname | Gujana, Surinam |
-| CS-35 | Greater Antilles Four | Cuba, Haiti, Dominican Republic, Jamaica | Kuba, Haiti, Dominikana, Jamajka |
-| CS-36 | Windward Islands Four | Dominica, Grenada, St. Lucia, St. Vincent & Grenadines | Dominika, Grenada, Saint Lucia, Saint Vincent i Grenadyny |
-| CS-37 | Australia & New Zealand | Australia, New Zealand | Australia, Nowa Zelandia |
-| CS-38 | Melanesia Four | Fiji, Papua New Guinea, Solomon Islands, Vanuatu | Fidżi, Papua-Nowa Gwinea, Wyspy Salomona, Vanuatu |
-| CS-39 | Micronesia Five | Micronesia, Kiribati, Marshall Islands, Nauru, Palau | Mikronezja, Kiribati, Wyspy Marshalla, Nauru, Palau |
-| CS-40 | Polynesia Three | Samoa, Tonga, Tuvalu | Samoa, Tonga, Tuvalu |
-
-For abbreviations (DACH, ASEAN, SAARC, SACU, OECS) use the expanded organizational definition in the detail and accessible description. Short labels must never imply that territorial subsets exhaust a broader region; the detail always states the edition and exact membership. Examples: Nordic Five excludes Greenland/Faroe Islands/Åland, Caribbean Six is the six sovereign OECS protocol members, and Polynesia is the three UN member states in the M49 subregion. No new country naming policy is introduced.
