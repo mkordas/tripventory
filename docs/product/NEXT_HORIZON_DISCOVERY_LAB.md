@@ -35,10 +35,10 @@ Your history has not changed.
 
 ```text
 ATLAS MULTIVERSE
-[ UN-193 lens ]  [ ISO lens ]  [ ISO Expanded ]
+[ UN-193 ]  [ ISO-249 ]  [ Other supported lens ]
 
              108       119       124
-             UN        ISO       Expanded
+             UN-193    ISO-249   Other lens
 Same recorded history · different eligible units
 
 WHY THE NUMBERS DIFFER
@@ -62,7 +62,7 @@ TRAVEL SERENDIPITY
 You've met this aircraft before.
 2018  ───────────────  2026
 Recorded flight A       Recorded flight B
-Same confirmed airframe · eight known calendar years apart
+Same confirmed airframe · eight calendar years apart
 [ See both records ]      [ Another discovery ]
 ```
 
@@ -106,7 +106,7 @@ Later: for already imported GPX, display existing approved landmark proximity pr
 
 ```text
 ATLAS MEMORY GAME                          1 / 3
-Which was your earliest recorded airport?
+Which of these airports has your earliest recorded flight?
   ( ) ZRH
   ( ) FRA
   ( ) LHR
