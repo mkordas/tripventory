@@ -104,7 +104,8 @@ class TravelTextParsingService(
 
     /** A stated code wins; a city name falls back to its busiest airport, which the user can switch before confirming. */
     private fun resolveAirport(code: String?, place: String?, date: LocalDate, label: String): io.tripventory.geography.application.ResolvedAirport? {
-        if (code != null) return airports.resolve(code, date, label)
+        // The AI names a specific airport by its code (Stansted -> STN); the catalogue verifies it, and an unknown code falls back to the place name.
+        if (code != null) runCatching { airports.resolve(code, date, label) }.getOrNull()?.let { return it }
         val best = place?.takeIf { it.length <= 120 }?.let { catalogue.airportsForPlace(it).firstOrNull() } ?: return null
         return airports.resolve(best.code, date, label)
     }

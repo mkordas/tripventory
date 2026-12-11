@@ -55,27 +55,20 @@ class JdbcStagedProposalRepository(
     data class AirportOption(val id: UUID, val code: String, val name: String)
 
     /** Airports with scheduled-service codes for a named city or airport, busiest first (unknown passenger counts last). */
-    fun airportsForPlace(place: String): List<AirportOption> =
-        airportsMatching(place, exact = true).ifEmpty {
-            // A partial airport name ("Stansted") still finds "London Stansted Airport"; very short fragments are too ambiguous.
-            if (place.trim().length >= 4) airportsMatching(place.trim().replace("\\", "").replace("%", "").replace("_", " "), exact = false) else emptyList()
-        }
-
-    private fun airportsMatching(place: String, exact: Boolean): List<AirportOption> = jdbc.query(
+    fun airportsForPlace(place: String): List<AirportOption> = jdbc.query(
         """SELECT a.geo_entity_id AS id, btrim(a.current_iata_code) AS code, e.canonical_name AS name
            FROM airport_detail a
            JOIN geo_entity e ON e.id = a.geo_entity_id
            LEFT JOIN geo_entity city ON city.id = a.city_geo_entity_id
            WHERE btrim(coalesce(a.current_iata_code, '')) <> '' AND e.lifecycle_status = 'ACTIVE'
              AND e.canonical_entity_id IS NULL AND coalesce(a.scheduled_service, TRUE)
-             AND (${if (exact) """lower(city.canonical_name) = lower(?)
+             AND (lower(city.canonical_name) = lower(?)
                   OR lower(e.canonical_name) = lower(?)
                   OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = city.id AND lower(n.name) = lower(?))
-                  OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND lower(n.name) = lower(?))""" else """e.canonical_name ILIKE '%' || ? || '%'
-                  OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND n.name ILIKE '%' || ? || '%')"""})
+                  OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND lower(n.name) = lower(?)))
            ORDER BY a.annual_passengers DESC NULLS LAST, a.current_iata_code LIMIT 8""".trimIndent(),
         { rs, _ -> AirportOption(rs.getObject("id", UUID::class.java), rs.getString("code"), rs.getString("name")) },
-        *(if (exact) arrayOf(place, place, place, place) else arrayOf(place, place))
+        place, place, place, place
     )
 
     /** The airport itself first, then the other airports of its city, so the user can switch to a sibling. */
