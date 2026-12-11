@@ -6,11 +6,11 @@ Companion to [Country Seals](NEXT_HORIZON_COUNTRY_SEALS.md). This is a compact-l
 
 | Ref | EN | PL | DE | ES | FR | IT | PT |
 |---|---|---|---|---|---|---|---|
-| CS-01 | Baltics | Bałtyki | Baltikum | Países bálticos | Pays baltes | Paesi baltici | Países bálticos |
+| CS-01 | Baltics | Kraje bałtyckie | Baltikum | Países bálticos | Pays baltes | Paesi baltici | Países bálticos |
 | CS-02 | Benelux | Beneluks | Benelux | Benelux | Benelux | Benelux | Benelux |
 | CS-03 | Scandinavia | Skandynawia | Skandinavien | Escandinavia | Scandinavie | Scandinavia | Escandinávia |
 | CS-04 | Nordic Five | Kraje nordyckie | Nordische Fünf | Cinco nórdicos | Cinq pays nordiques | Cinque nordici | Cinco nórdicos |
-| CS-05 | Nordic–Baltic 8 | Nordycka ósemka | Nordisch-baltische 8 | Nórdico-bálticos 8 | Nordiques et baltes 8 | Nordico-baltici 8 | Nórdico-bálticos 8 |
+| CS-05 | Nordic–Baltic 8 | Nordycko-bałtycka 8 | Nordisch-baltische 8 | Nórdico-bálticos 8 | Nordiques et baltes 8 | Nordico-baltici 8 | Nórdico-bálticos 8 |
 | CS-06 | Visegrád Four | Wyszehrad | Visegrád-Vier | Grupo de Visegrado | Groupe de Visegrád | Gruppo di Visegrád | Grupo de Visegrado |
 | CS-07 | DACH | DACH | DACH | DACH | DACH | DACH | DACH |
 | CS-08 | Iberian Trio | Iberia (3) | Iberisches Trio | Trío ibérico | Trio ibérique | Trio iberico | Trio ibérico |
