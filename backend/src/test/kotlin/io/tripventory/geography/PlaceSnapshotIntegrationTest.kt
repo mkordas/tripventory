@@ -94,36 +94,36 @@ class PlaceSnapshotIntegrationTest {
             assertTrue(first.headers().firstValue("Cache-Control").orElse("").contains("no-cache"))
 
             val json = mapper.readTree(first.body())
-            assertEquals("\"${json["version"].asText()}\"", etag)
+            assertEquals("\"${json["version"].asString()}\"", etag)
             val entries = (0 until json["places"].size()).map { json["places"][it] }
-            val byId = entries.associateBy { it["geoEntityId"].asText() }
+            val byId = entries.associateBy { it["geoEntityId"].asString() }
 
             // Seeded curated sights (World Icons / Nature sets) are present
-            assertTrue(entries.any { it["entityType"].asText() == "ATTRACTION" && it["worldSetCodes"].toString().contains("WORLD_ICONS_250") })
+            assertTrue(entries.any { it["entityType"].asString() == "ATTRACTION" && it["worldSetCodes"].toString().contains("WORLD_ICONS_250") })
 
             // Paris is both a national capital and a World Top City 250
             val paris = byId.getValue(parisId.toString())
-            val parisSets = (0 until paris["worldSetCodes"].size()).map { paris["worldSetCodes"][it].asText() }
+            val parisSets = (0 until paris["worldSetCodes"].size()).map { paris["worldSetCodes"][it].asString() }
             assertEquals(listOf("NATIONAL_CAPITALS", "WORLD_TOP_CITIES_250"), parisSets)
             assertFalse(paris.path("rarityTier").isMissingNode || paris.path("rarityTier").isNull)
 
             // Kraków matches World Top Cities 250 despite Polish diacritics
             val krakow = byId.getValue("20000000-0000-4000-8000-000000000001")
-            val krakowSets = (0 until krakow["worldSetCodes"].size()).map { krakow["worldSetCodes"][it].asText() }
+            val krakowSets = (0 until krakow["worldSetCodes"].size()).map { krakow["worldSetCodes"][it].asString() }
             assertEquals(listOf("WORLD_TOP_CITIES_250"), krakowSets)
 
             // Non-curated city Łódź is present for search/pick only: no rarityTier, no worldSetCodes (OD-11)
             val lodz = byId.getValue(lodzId.toString())
-            assertEquals("CITY", lodz["entityType"].asText())
-            assertEquals("Łódź", lodz["name"].asText())
+            assertEquals("CITY", lodz["entityType"].asString())
+            assertEquals("Łódź", lodz["name"].asString())
             assertTrue(lodz.path("rarityTier").isMissingNode || lodz.path("rarityTier").isNull, "non-curated city must not expose rarityTier")
             assertEquals(0, lodz["worldSetCodes"].size(), "non-curated city must not belong to any World Set")
 
             // UNESCO attraction carries WITHIN_CITY_BOUNDARY parent ID, parentCountryIds, UNESCO_SITES set, and MYTHIC tier
             val unesco = byId.getValue(unescoId.toString())
-            assertEquals("ATTRACTION", unesco["entityType"].asText())
-            assertEquals(parisId.toString(), unesco["withinCityBoundaryParentId"].asText())
-            assertEquals("MYTHIC", unesco["rarityTier"].asText())
+            assertEquals("ATTRACTION", unesco["entityType"].asString())
+            assertEquals(parisId.toString(), unesco["withinCityBoundaryParentId"].asString())
+            assertEquals("MYTHIC", unesco["rarityTier"].asString())
             assertTrue(unesco["worldSetCodes"].toString().contains("UNESCO_SITES"))
             assertTrue(unesco["parentCountryIds"].toString().contains(franceId.toString()))
 
@@ -141,8 +141,8 @@ class PlaceSnapshotIntegrationTest {
             assertEquals(200, updated.statusCode())
             assertNotEquals(etag, updated.headers().firstValue("ETag").orElseThrow())
             val updatedUnesco = mapper.readTree(updated.body())["places"]
-                .first { it["geoEntityId"].asText() == unescoId.toString() }
-            assertEquals("COMMON", updatedUnesco["rarityTier"].asText())
+                .first { it["geoEntityId"].asString() == unescoId.toString() }
+            assertEquals("COMMON", updatedUnesco["rarityTier"].asString())
         } finally {
             jdbc.update("DELETE FROM geo_entity_relationship WHERE id IN (?, ?, ?)", relLodzId, relUnescoCityId, relUnescoCountryId)
             jdbc.update("DELETE FROM place_detail WHERE geo_entity_id = ?", unescoId)

@@ -1,0 +1,196 @@
+package io.tripventory.countries.infrastructure.jdbc
+
+import io.tripventory.countries.application.CountryFlightOverview
+import io.tripventory.countries.application.FlightAirportRead
+import io.tripventory.countries.application.FlightLanding
+import io.tripventory.countries.application.TimedFlightRead
+import org.springframework.jdbc.core.JdbcTemplate
+import java.sql.ResultSet
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+
+internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
+    private data class Flight(
+        val departure: CountryDeparture,
+        val arrival: CountryArrival,
+        val status: String,
+        val footprintDestinationId: UUID?,
+        val destinationId: UUID,
+        val flownDestinationId: UUID,
+        val carrier: String?,
+        val scheduledDepartureDate: LocalDate,
+        val flightNumber: String,
+        val overrideMode: String?,
+    )
+
+    private data class Airport(
+        val read: FlightAirportRead,
+        val countryId: UUID?,
+        val countryName: String?,
+        val iso: String?,
+        val constituentId: UUID?,
+        val constituentName: String?,
+    )
+
+    fun find(userId: UUID, thresholdMinutes: Int, includeIata: Boolean, includeOverview: Boolean = false): CountryFlightOverview {
+        val arrivalOrder = if (includeOverview) "" else
+            """ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at,
+                                  f.scheduled_arrival_date::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
+        val flights = jdbc.query(
+            """SELECT f.activity_id, f.flight_status, f.flight_number, f.origin_airport_id,
+                      CASE WHEN f.flight_status = 'DIVERTED'
+                           THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
+                           ELSE f.destination_airport_id END AS destination_id,
+                      COALESCE(f.actual_destination_airport_id, f.destination_airport_id) AS flown_destination_id,
+                      UPPER(COALESCE(NULLIF(f.operating_carrier_code, ''), NULLIF(f.marketing_carrier_code, ''),
+                                     SUBSTRING(f.flight_number FROM 1 FOR 2))) AS carrier,
+                      COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date) - DATE '1970-01-01' AS scheduled_dep_day,
+                      ((EXTRACT(EPOCH FROM COALESCE(f.actual_departure_at, f.scheduled_departure_at)) - $POSTGRES_EPOCH_SECONDS) * 1000000)::bigint AS dep_micros,
+                      COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) - DATE '1970-01-01' AS dep_day,
+                      ((EXTRACT(EPOCH FROM COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)) - $POSTGRES_EPOCH_SECONDS) * 1000000)::bigint AS arr_micros,
+                      COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) - DATE '1970-01-01' AS arr_day,
+                      stay_override.mode,
+                      CASE WHEN a.status = 'COMPLETED' THEN f.destination_airport_id END AS footprint_destination_id
+                 FROM flight_activity f
+                 JOIN activity a ON a.id = f.activity_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+                 LEFT JOIN flight_country_stay_override stay_override ON stay_override.activity_id = f.activity_id
+                WHERE f.user_id = ?
+                  AND (f.flight_status IN ('COMPLETED', 'DIVERTED', 'PLANNED') OR (? AND a.status = 'COMPLETED'))
+                $arrivalOrder""".trimIndent(),
+            { rs, _ ->
+                val id = rs.getObject("activity_id", UUID::class.java)
+                Flight(
+                    CountryDeparture(id, rs.getObject("origin_airport_id", UUID::class.java),
+                        rs.flightInstant("dep_micros"), rs.flightDate("dep_day")),
+                    CountryArrival(id, rs.flightInstant("arr_micros"), rs.flightDate("arr_day")),
+                    rs.getString("flight_status"),
+                    rs.getObject("footprint_destination_id", UUID::class.java),
+                    rs.getObject("destination_id", UUID::class.java),
+                    rs.getObject("flown_destination_id", UUID::class.java),
+                    rs.getString("carrier")?.takeIf(String::isNotBlank),
+                    rs.flightDate("scheduled_dep_day"),
+                    rs.getString("flight_number").orEmpty(),
+                    rs.getString("mode"),
+                )
+            }, userId, includeOverview
+        )
+        // The footprint still uses the scheduled destination and activity lifecycle for its graph roots.
+        val footprintAirportIds = if (includeOverview) buildSet {
+            flights.forEach { flight ->
+                flight.footprintDestinationId?.let {
+                    add(flight.departure.airportId)
+                    add(it)
+                }
+            }
+        }.mapTo(mutableSetOf(), UUID::toString) else emptySet()
+        val landed = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
+        if (landed.isEmpty()) return CountryFlightOverview(emptyList(), emptyList(), footprintAirportIds)
+        val airportIds = buildSet {
+            landed.forEach {
+                add(it.destinationId)
+                if (includeIata || includeOverview) add(it.departure.airportId)
+                if (includeOverview) add(it.flownDestinationId)
+            }
+        }.toTypedArray()
+        val airports = airports(airportIds)
+        val lineage = if (includeIata) iataLineage(airportIds) else emptyMap()
+        val onward = CountryOnwardFlights(
+            flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" || it.status == "PLANNED" }.map { it.departure },
+            landed.map { it.arrival }
+        )
+        val threshold = Duration.ofMinutes(thresholdMinutes.toLong())
+        val landings = landed.mapNotNull { flight ->
+            val destination = airports[flight.destinationId] ?: return@mapNotNull null
+            val countryId = destination.countryId ?: return@mapNotNull null
+            val countryName = destination.countryName ?: return@mapNotNull null
+            val arrival = flight.arrival
+            val next = onward.next(arrival)?.takeIf { it.airportId == destination.read.id }
+            val stay = if (arrival.at != null && next?.at != null) Duration.between(arrival.at, next.at) else null
+            val override = flight.overrideMode
+            val counted = when (override) {
+                "COUNT" -> true
+                "TRANSIT" -> false
+                else -> next == null || (stay?.let { it >= threshold } ?: (next.date != arrival.date))
+            }
+            FlightLanding(
+                flightId = arrival.id,
+                flightNumber = flight.flightNumber,
+                originIata = if (includeIata && !includeOverview) iataOn(airports[flight.departure.airportId], lineage, flight.scheduledDepartureDate) else "",
+                destinationIata = if (includeIata) iataOn(destination, lineage, arrival.date) else "",
+                countryId = countryId,
+                countryName = countryName,
+                countryIsoAlpha2 = destination.iso,
+                arrivedOn = arrival.date.toString(),
+                stayMinutes = stay?.let { (it.seconds + 30) / 60 },
+                counted = counted,
+                overrideMode = override,
+                transitThresholdMinutes = thresholdMinutes,
+                constituentId = destination.constituentId,
+                constituentName = destination.constituentName,
+            )
+        }
+        val timed = if (includeOverview) landed.mapNotNull { flight ->
+            val departure = flight.departure.at ?: return@mapNotNull null
+            val arrival = flight.arrival.at ?: return@mapNotNull null
+            val origin = airports[flight.departure.airportId]?.read ?: return@mapNotNull null
+            val destination = airports[flight.flownDestinationId]?.read ?: return@mapNotNull null
+            TimedFlightRead(departure, arrival, origin, destination, flight.carrier)
+        } else emptyList()
+        return CountryFlightOverview(landings, timed, footprintAirportIds)
+    }
+
+    private fun ResultSet.flightDate(column: String): LocalDate = LocalDate.ofEpochDay(getLong(column))
+
+    private fun ResultSet.flightInstant(column: String): Instant? {
+        val micros = getLong(column)
+        if (wasNull()) return null
+        return Instant.ofEpochSecond(POSTGRES_EPOCH_SECONDS + micros / 1_000_000, micros % 1_000_000 * 1_000)
+    }
+
+    private fun airports(ids: Array<UUID>): Map<UUID, Airport> = jdbc.query(
+        """SELECT airport.geo_entity_id, country.id AS country_id, country.canonical_name,
+                  btrim(airport.current_iata_code) AS current_iata, airport.latitude, airport.longitude,
+                  unit.iso_3166_1_alpha2, constituent.constituent_id, constituent_entity.canonical_name AS constituent_name
+             FROM airport_detail airport
+             LEFT JOIN geo_entity country ON country.id = airport.country_geo_entity_id
+             $AIRPORT_CONSTITUENT_LATERAL
+             LEFT JOIN geo_entity constituent_entity ON constituent_entity.id = constituent.constituent_id
+             LEFT JOIN territorial_unit_detail unit ON unit.geo_entity_id = country.id
+            WHERE airport.geo_entity_id = ANY(?)""".trimIndent(),
+        { rs, _ ->
+            Airport(
+                FlightAirportRead(
+                    rs.getObject("geo_entity_id", UUID::class.java), rs.getString("current_iata").orEmpty(),
+                    (rs.getObject("latitude") as? Number)?.toDouble(), (rs.getObject("longitude") as? Number)?.toDouble()
+                ),
+                rs.getObject("country_id", UUID::class.java), rs.getString("canonical_name"),
+                rs.getString("iso_3166_1_alpha2"), rs.getObject("constituent_id", UUID::class.java), rs.getString("constituent_name")
+            )
+        }, ids
+    ).associateBy { it.read.id }
+
+    // Fetch lineage once per touched airport. Most airports use their current code for every date.
+    private fun iataLineage(airportIds: Array<UUID>): Map<UUID, List<IataValidity>> = jdbc.query(
+        """SELECT geo_entity_id, upper(identifier_value), valid_from, valid_to
+             FROM geo_entity_identifier
+            WHERE geo_entity_id = ANY(?) AND identifier_type = 'IATA_LINEAGE'
+            ORDER BY valid_from DESC NULLS LAST""".trimIndent(),
+        { rs, _ -> rs.getObject(1, UUID::class.java) to
+            IataValidity(rs.getString(2), rs.getObject(3, LocalDate::class.java), rs.getObject(4, LocalDate::class.java)) },
+        airportIds
+    ).groupBy({ it.first }, { it.second })
+
+    private fun iataOn(airport: Airport?, lineage: Map<UUID, List<IataValidity>>, date: LocalDate): String {
+        if (airport == null) return ""
+        return lineage[airport.read.id]?.firstOrNull { it.includes(date) }?.code ?: airport.read.iata
+    }
+
+    private data class IataValidity(val code: String, val from: LocalDate?, val through: LocalDate?) {
+        fun includes(date: LocalDate) = (from == null || from <= date) && (through == null || date <= through)
+    }
+}
+
+// Measure offsets from PostgreSQL’s timestamp epoch to keep the full finite timestamp range.
+private const val POSTGRES_EPOCH_SECONDS = 946_684_800L

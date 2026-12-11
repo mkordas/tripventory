@@ -11,12 +11,14 @@ import com.russhwolf.settings.Settings
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.ManualFlightDto
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.AirportOption
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.SettingsCacheStorage
 import io.tripventory.shared.offline.airports.AirportCatalogSync
 import io.tripventory.shared.offline.airports.AirportLocalStore
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.encodeToString
@@ -31,7 +33,7 @@ private const val AIRPORT_REFRESH_TIMEOUT_MS = 90_000L
 /** Public reference data, shared by all accounts. Lazy: nothing is read or parsed until the first offline search. */
 @Composable
 internal fun rememberAirportCatalogue(api: FlightApi, preferences: Settings): AirportOfflineCatalogue = remember(api) {
-    val store = AirportLocalStore(SettingsCacheStorage(preferences))
+    val store = AirportLocalStore(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(preferences)))
     AirportOfflineCatalogue(store, AirportCatalogSync({ known -> api.airportSnapshot(known) }, store))
 }
 
@@ -41,7 +43,7 @@ internal fun rememberAirportCatalogue(api: FlightApi, preferences: Settings): Ai
  */
 internal suspend fun AirportOfflineCatalogue.refreshInBackground() {
     delay(AIRPORT_REFRESH_DELAY_MS)
-    runCatching { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { refresh() } }
+    bestEffort { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { refresh() } }
 }
 
 internal suspend fun AirportOfflineCatalogue.searchOptions(query: String): List<AirportOption> =

@@ -25,9 +25,10 @@ class CountryReasonsService(
     fun reasons(userId: UUID, acceptLanguage: String?): List<CountryReasons> {
         val sources = footprint.nonFlightSources(userId)
         val labels = footprint.labels(userId, sources.values.flatten())
-        val flights = countries.flightLandings(userId).filter { it.counted }
+        val (progress, landings) = countries.progressWithLandings(userId, acceptLanguage)
+        val flights = landings.filter { it.counted }
             .flatMap { landing -> landing.countryEntityIds.map { it to landing } }.groupBy({ it.first }, { it.second })
-        return countries.progress(userId, acceptLanguage).countries
+        return progress.countries
             .filter { it.visited }
             .map { country ->
                 val facts = sources[country.geoEntityId.toString()].orEmpty().mapNotNull { src -> labels[src.factId]?.let { src to it } }

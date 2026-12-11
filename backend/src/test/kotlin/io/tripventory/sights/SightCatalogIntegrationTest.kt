@@ -106,7 +106,7 @@ class SightCatalogIntegrationTest {
         assertEquals(200, polishPlaceLookup.statusCode())
         val polishPlaces = objectMapper.readTree(polishPlaceLookup.body())
         assertTrue(
-            (0 until polishPlaces.size()).any { polishPlaces.get(it).path("geoEntityId").asText() == colosseum.geoEntityId.toString() },
+            (0 until polishPlaces.size()).any { polishPlaces.get(it).path("geoEntityId").asString() == colosseum.geoEntityId.toString() },
             "Expected Polish place lookup to resolve Colosseum via geo_entity_name alias"
         )
 
@@ -114,7 +114,7 @@ class SightCatalogIntegrationTest {
         for (query in listOf("Kolo", "oseum")) {
             val found = objectMapper.readTree(get("/api/v1/places?query=$query", acceptLanguage = "pl-PL").body())
             assertTrue(
-                (0 until found.size()).any { found.get(it).path("geoEntityId").asText() == colosseum.geoEntityId.toString() },
+                (0 until found.size()).any { found.get(it).path("geoEntityId").asString() == colosseum.geoEntityId.toString() },
                 "Expected '$query' to resolve Colosseum"
             )
         }
@@ -123,7 +123,7 @@ class SightCatalogIntegrationTest {
         val initialProgress = get("/api/v1/sights/top-1000/progress")
         assertEquals(200, initialProgress.statusCode())
         val initialJson = objectMapper.readTree(initialProgress.body())
-        assertEquals("WORLD_ICONS_250", initialJson.path("collectionCode").asText())
+        assertEquals("WORLD_ICONS_250", initialJson.path("collectionCode").asString())
         assertEquals(sightCatalogLoader.catalog("WORLD_ICONS_250").entries.size, initialJson.path("totalCount").asInt())
         assertEquals(0, initialJson.path("visitedGeoEntityIds").size())
 
@@ -134,14 +134,14 @@ class SightCatalogIntegrationTest {
         )
         assertEquals(201, visitResponse.statusCode(), visitResponse.body())
         val createdVisit = objectMapper.readTree(visitResponse.body())
-        val visitActivityId = UUID.fromString(createdVisit.path("activityId").asText())
+        val visitActivityId = UUID.fromString(createdVisit.path("activityId").asString())
 
         // Progress reflects Colosseum immediately.
         val updatedProgress = get("/api/v1/sights/top-1000/progress")
         assertEquals(200, updatedProgress.statusCode())
         val updatedJson = objectMapper.readTree(updatedProgress.body())
         val visitedArray = updatedJson.path("visitedGeoEntityIds")
-        assertEquals(listOf(colosseum.geoEntityId.toString()), (0 until visitedArray.size()).map { visitedArray.get(it).asText() })
+        assertEquals(listOf(colosseum.geoEntityId.toString()), (0 until visitedArray.size()).map { visitedArray.get(it).asString() })
 
         // Full REST endpoint merges declarative JSON + UTF-8 .properties localizations cleanly.
         val fullPolish = get("/api/v1/sights/top-1000", acceptLanguage = "pl-PL")
@@ -149,16 +149,16 @@ class SightCatalogIntegrationTest {
         val polishItems = objectMapper.readTree(fullPolish.body())
         val polishColosseum = (0 until polishItems.size())
             .map { polishItems.get(it) }
-            .first { it.path("geoEntityId").asText() == colosseum.geoEntityId.toString() }
-        assertEquals("Koloseum", polishColosseum.path("name").asText())
-        assertEquals("Włochy", polishColosseum.path("countryName").asText())
+            .first { it.path("geoEntityId").asString() == colosseum.geoEntityId.toString() }
+        assertEquals("Koloseum", polishColosseum.path("name").asString())
+        assertEquals("Włochy", polishColosseum.path("countryName").asString())
         assertTrue(polishColosseum.path("visited").asBoolean())
 
         val polishIguazu = (0 until polishItems.size())
             .map { polishItems.get(it) }
-            .first { it.path("geoEntityId").asText() == iguazu.geoEntityId.toString() }
-        assertEquals("Wodospady Iguazu", polishIguazu.path("name").asText())
-        assertEquals("Argentyna, Brazylia", polishIguazu.path("countryName").asText())
+            .first { it.path("geoEntityId").asString() == iguazu.geoEntityId.toString() }
+        assertEquals("Wodospady Iguazu", polishIguazu.path("name").asString())
+        assertEquals("Argentyna, Brazylia", polishIguazu.path("countryName").asString())
 
         // Soft-deleting the underlying activity must remove the sight from visited progress.
         jdbc.update(
@@ -203,7 +203,7 @@ class SightCatalogIntegrationTest {
         val countriesJson = objectMapper.readTree(countriesResponse.body()).path("countries")
         val italy = (0 until countriesJson.size())
             .map { countriesJson.get(it) }
-            .first { it.path("isoAlpha3").asText() == "ITA" }
+            .first { it.path("isoAlpha3").asString() == "ITA" }
         assertTrue(italy.path("visited").asBoolean(), "Visiting Colosseum should mark Italy visited via LOCATED_IN")
 
         // Catalogue-owned nullable facts must be able to clear a stale value.

@@ -67,12 +67,12 @@ class EntityDetailApiIntegrationTest {
         relate(city, sight, "WITHIN_CITY_BOUNDARY")
 
         val before = mapper.readTree(call("GET", "/api/v1/entities/$sight").also { assertEquals(200, it.statusCode(), it.body()) }.body())
-        assertEquals("Test Tower", before["name"].asText())
-        assertEquals("ATTRACTION", before["entityType"].asText())
-        assertEquals("MYTHIC", before.path("rarityTier").asText())
-        assertTrue(before.path("rarityBecause").asText().contains("Test authority 2024"))
+        assertEquals("Test Tower", before["name"].asString())
+        assertEquals("ATTRACTION", before["entityType"].asString())
+        assertEquals("MYTHIC", before.path("rarityTier").asString())
+        assertTrue(before.path("rarityBecause").asString().contains("Test authority 2024"))
         assertFalse(before.path("visited").asBoolean())
-        assertEquals(listOf("Testville", "Testland"), before.path("ancestors").values().map { it.path("name").asText() })
+        assertEquals(listOf("Testville", "Testland"), before.path("ancestors").values().map { it.path("name").asString() })
         assertTrue(before.path("cascade").values().all { !it.path("alreadyCollected").asBoolean() })
         assertEquals(0, before.path("countrySides").size())
 
@@ -88,7 +88,7 @@ class EntityDetailApiIntegrationTest {
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*)::int FROM visit_episode WHERE user_id = ?", Int::class.java, demoUser))
 
         val cityCard = mapper.readTree(call("GET", "/api/v1/entities/$city").body())
-        assertEquals(listOf("Test Tower"), cityCard.path("children").values().map { it.path("name").asText() })
+        assertEquals(listOf("Test Tower"), cityCard.path("children").values().map { it.path("name").asString() })
         assertTrue(cityCard.path("rarityTier").isMissingNode || cityCard.path("rarityTier").isNull)
     }
 
@@ -101,8 +101,8 @@ class EntityDetailApiIntegrationTest {
             UUID.randomUUID(), france
         )
         val country = mapper.readTree(call("GET", "/api/v1/entities/$france").body())
-        assertEquals("COMMON", country.path("rarityTier").asText())
-        assertTrue(country.path("rarityBecause").asText().contains("leisure visitors"))
+        assertEquals("COMMON", country.path("rarityTier").asString())
+        assertTrue(country.path("rarityBecause").asString().contains("leisure visitors"))
         assertTrue(country.path("geometry").path("outlines").size() >= 1)
 
         val serial = entity("ATTRACTION", "Serial Site")
@@ -120,7 +120,7 @@ class EntityDetailApiIntegrationTest {
             "INSERT INTO airport_detail(geo_entity_id, annual_passengers, passengers_year, scheduled_service) VALUES (?, 40000, 2023, TRUE)", airport
         )
         val card = mapper.readTree(call("GET", "/api/v1/entities/$airport").body())
-        assertTrue(card.path("rarityTier").asText().isNotBlank(), card.toString())
+        assertTrue(card.path("rarityTier").asString().isNotBlank(), card.toString())
         assertTrue(card.path("tp").asInt() > 0)
 
         val general = entity("AIRPORT", "Grass Strip")

@@ -1,17 +1,23 @@
 package io.tripventory.countries.application
 
 import io.tripventory.geography.api.LanguagePreferences
+import java.time.Instant
 import java.util.UUID
 
 /** Persistence port of the country catalogue; the parameterized SQL lives in `infrastructure/jdbc` (TV-205). */
 interface CountryCatalogRepository {
     /** The user's saved counting options, or null when none were ever stored (defaults apply). */
     fun findCountingOptions(userId: UUID): CountryCountingOptions?
-    fun findFlightLandings(userId: UUID, thresholdMinutes: Int): List<FlightLanding>
+    fun findFlightLandings(userId: UUID, thresholdMinutes: Int, includeIata: Boolean = true): List<FlightLanding>
+    fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview
     fun findCategoryDefinitions(): List<CountryCategoryDefinition>
     fun findCategoryPreferences(userId: UUID): Map<String, Boolean>
     fun countVisitedCountries(userId: UUID, includedCodes: List<String>, options: CountryCountingOptions): Int
-    fun findCountries(userId: UUID, options: CountryCountingOptions, language: LanguagePreferences): List<CountryItem>
+    fun findCountries(userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>): List<CountryItem>
+    fun findOverviewCountries(
+        userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
+        candidateIds: Set<UUID>, includeStoredVisits: Boolean
+    ): OverviewCountryCatalog
     fun findFirstTimeWinners(
         userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences
     ): List<FirstTimeCountryWinner>
@@ -39,3 +45,26 @@ data class CountryCategoryDefinition(
  * flight stay landing (take-offs never count a country).
  */
 data class FirstTimeCountryWinner(val country: FirstTimeCountry, val tripId: UUID?, val flightId: UUID? = null)
+
+data class CountryFlightOverview(
+    val landings: List<FlightLanding>,
+    val timedFlights: List<TimedFlightRead>,
+    val footprintAirportIds: Set<String>,
+)
+
+data class FlightAirportRead(
+    val id: UUID,
+    val iata: String,
+    val latitude: Double?,
+    val longitude: Double?,
+)
+
+data class TimedFlightRead(
+    val departure: Instant,
+    val arrival: Instant,
+    val origin: FlightAirportRead,
+    val destination: FlightAirportRead,
+    val carrier: String?,
+)
+
+data class OverviewCountryCatalog(val totalCount: Int, val countries: List<CountryItem>)

@@ -39,6 +39,7 @@ import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.compose.map.rememberCollectedLandmarkPins
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.timeline.LogbookApi
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -83,7 +84,9 @@ internal fun OverviewTravelCard(
     /** Source of the Era scrubber's years (the Life Logbook's dated eras); null falls back to the years the figures report. */
     logbook: LogbookApi? = null,
     /** Store for per-account secondary Overview section visibility switches (TV-245). */
-    sectionPrefsStore: OverviewSectionPrefsStore? = null
+    sectionPrefsStore: OverviewSectionPrefsStore? = null,
+    /** Offline place catalogue behind the pending-edit Footprint/TP hint (TV-295); null hides the hint. */
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -189,7 +192,7 @@ internal fun OverviewTravelCard(
         scope.launch {
             val request = if (year == null) CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "UNKNOWN")
             else CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "YEAR", startsOn = "$year-01-01", endsOn = "$year-12-31")
-            runCatching { api.createVisit(request) }
+            bestEffort { api.createVisit(request) }
             marking = false
             reload++
         }
@@ -282,7 +285,7 @@ internal fun OverviewTravelCard(
                 val allTime = allTimeById[selectedCountry.geoEntityId]
                 val period = year ?: through
                 val inOtherYear = period != null && !selectedCountry.visited && allTime?.visited == true
-                val country = if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime?.lastVisitedOn) else selectedCountry
+                val country = if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime.lastVisitedOn) else selectedCountry
                 CountryInfoCard(
                     country = country,
                     notVisitedInYear = if (inOtherYear) period else null,
@@ -335,6 +338,9 @@ internal fun OverviewTravelCard(
             }
             if (current != null) {
                 WorldHero(current, onOpenUnvisited = { showUnvisited = true })
+                if (year == null && through == null) {
+                    io.tripventory.compose.offline.OfflineFootprintHost(current, placeCatalogue, readCache, outbox, refreshKey)
+                }
                 OverviewStatTiles(current, rarestAirport = rarestAirport)
             }
             OverviewSectionSwitches(prefs = sectionPrefs, onToggle = ::toggleSection)

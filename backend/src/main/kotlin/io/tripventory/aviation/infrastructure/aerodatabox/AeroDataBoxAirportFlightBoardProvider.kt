@@ -119,7 +119,7 @@ class AeroDataBoxAirportFlightBoardProvider(
     }
 
     private fun JsonNode.textOrNull(field: String): String? =
-        path(field).takeIf { !it.isMissingNode && !it.isNull && it.isValueNode }?.asText()?.takeIf(String::isNotBlank)
+        path(field).takeIf { !it.isMissingNode && !it.isNull && it.isValueNode }?.asString()?.takeIf(String::isNotBlank)
 }
 
 @Configuration

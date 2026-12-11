@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # One command to try the Tripventory web app with a large synthetic travel history, already signed in.
 #
-#   scripts/run-local-demo.sh            build (when inputs changed) and start everything, print the link
+#   scripts/run-local-demo.sh            build (when inputs changed), start everything, and auto-reload on branch/code changes
+#   scripts/run-local-demo.sh --no-watch disable automatic rebuild & browser live-reload when files or branches change
 #   scripts/run-local-demo.sh --fresh    throw the demo database away and start from scratch
 #   scripts/run-local-demo.sh --rebuild  force Gradle to run even when build inputs appear unchanged
 #   scripts/run-local-demo.sh --clean    stop a leftover demo database, delete .local/demo and the demo build outputs, then exit
@@ -14,6 +15,8 @@
 #   - micromamba (one ~10 MB static binary) installs a private PostgreSQL + PostGIS, and a JDK 21 only when the
 #     machine has none. Anything already present is used as is.
 #   - Gradle builds only what changed (-Ptripventory.webOnly=true for web/full demo, -Ptripventory.backendOnly=true for backend-only); Android, iOS, and tests are skipped.
+#   - Auto-reload watches git branch switches and file edits, rebuilds only the changed side(s), restarts as needed,
+#     and pushes SSE updates so the browser refreshes automatically and displays the active branch/revision.
 # "Signed in": the backend's `local` profile uses one fixed development user, so the web app opens straight into it.
 # This is for local testing only; never expose these ports.
 set -euo pipefail
@@ -25,6 +28,7 @@ FRESH=false
 CLEAN=false
 REBUILD=false
 SMOKE=false
+WATCH=true
 CITIES=""
 NO_CITIES=false
 CITY_NAMES=false
@@ -34,6 +38,7 @@ for arg in "$@"; do
     --clean) CLEAN=true ;;
     --rebuild) REBUILD=true ;;
     --smoke) SMOKE=true ;;
+    --no-watch) WATCH=false ;;
     --cities) CITIES="cities500" ;;
     --no-cities) NO_CITIES=true ;;
     --cities=*) CITIES="${arg#--cities=}"
@@ -43,6 +48,7 @@ for arg in "$@"; do
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
+if $SMOKE; then WATCH=false; fi
 # Almost every city of the world is searchable by default (one-time import); the CI smoke check and --no-cities skip it.
 if [[ -z "$CITIES" ]] && ! $SMOKE && ! $NO_CITIES; then CITIES="cities500"; fi
 
@@ -60,6 +66,7 @@ fi
 
 BACKEND_PORT=8081 # fixed: the web build calls http://127.0.0.1:8081
 WEB_PORT=8080     # fixed: the local profile's CORS allows http://127.0.0.1:8080
+WATCH_INTERVAL="${TRIPVENTORY_WATCH_INTERVAL:-2}"
 
 # shellcheck source=lib/local-postgis.sh
 source "$ROOT_DIR/scripts/lib/local-postgis.sh"
@@ -103,7 +110,7 @@ else
   if $FRESH; then rm -f "$HOME_DIR"/geonames-*.done; local_postgis_start --fresh; else local_postgis_start; fi
 fi
 
-# ---------------------------------------------------------------- build (skipped per side when inputs & outputs are unchanged)
+# ---------------------------------------------------------------- build & git helpers
 BACKEND_CLASSPATH_ARGFILE="$ROOT_DIR/backend/build/local-demo/classpath.argfile"
 WEB_DIST_DIR="$ROOT_DIR/composeApp/build/dist/wasmJs/developmentExecutable"
 BACKEND_STAMP_FILE="$HOME_DIR/build-backend.stamp"
@@ -116,6 +123,91 @@ WEB_BUILD_PATHS=(composeApp/build.gradle.kts composeApp/src/commonMain composeAp
 hash_stdin() {
   if have sha256sum; then sha256sum | awk '{print $1}'
   else shasum -a 256 | awk '{print $1}'; fi
+}
+
+git_dir_path() {
+  git rev-parse --git-dir 2>/dev/null || printf '.git'
+}
+
+git_busy() {
+  local gd
+  gd="$(git_dir_path)"
+  [[ -e "$gd/index.lock" ]]
+}
+
+git_branch() {
+  git rev-parse --abbrev-ref HEAD 2>/dev/null || printf 'local'
+}
+
+git_revision() {
+  git rev-parse --short HEAD 2>/dev/null || printf 'dev'
+}
+
+git_dirty() {
+  if [[ -n "$(git status --porcelain=v1 2>/dev/null || true)" ]]; then
+    printf 'true'
+  else
+    printf 'false'
+  fi
+}
+
+git_identity() {
+  printf '%s|%s|%s' "$(git_branch)" "$(git_revision)" "$(git_dirty)"
+}
+
+git_label() {
+  local b r d
+  b="$(git_branch)"
+  r="$(git_revision)"
+  d="$(git_dirty)"
+  if [[ "$d" == "true" ]]; then
+    printf '%s @ %s*' "$b" "$r"
+  else
+    printf '%s @ %s' "$b" "$r"
+  fi
+}
+
+json_escape() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/}"
+  s="${s//$'\t'/\\t}"
+  s="$(printf '%s' "$s" | LC_ALL=C tr -d '\000-\037')" # drop remaining control chars (ANSI escapes etc.) that are invalid in JSON
+  printf '%s' "$s"
+}
+
+push_dev_status() { # state build_id [message]
+  local state="$1"
+  local build_id="$2"
+  local message="${3:-}"
+  local branch revision dirty live_reload msg_json
+  branch="$(json_escape "$(git_branch)")"
+  revision="$(json_escape "$(git_revision)")"
+  dirty="$(git_dirty)"
+  live_reload="$WATCH"
+  if [[ -n "$message" ]]; then
+    msg_json="\"$(json_escape "$message")\""
+  else
+    msg_json="null"
+  fi
+  curl -fsS --connect-timeout 2 -m 5 -X POST \
+    -H "Content-Type: application/json" \
+    -d "{\"branch\":\"$branch\",\"revision\":\"$revision\",\"dirty\":$dirty,\"status\":\"$state\",\"buildId\":\"$(json_escape "$build_id")\",\"liveReloadEnabled\":$live_reload,\"message\":$msg_json}" \
+    "http://127.0.0.1:$BACKEND_PORT/api/v1/dev/status" >/dev/null 2>&1 || true
+}
+
+notify_backend_restarting() { # [message]
+  local message="${1:-Restarting backend...}"
+  local branch revision dirty
+  branch="$(json_escape "$(git_branch)")"
+  revision="$(json_escape "$(git_revision)")"
+  dirty="$(git_dirty)"
+  curl -fsS --connect-timeout 2 -m 3 -X POST \
+    -H "Content-Type: application/json" \
+    -d "{\"branch\":\"$branch\",\"revision\":\"$revision\",\"dirty\":$dirty,\"message\":\"$(json_escape "$message")\"}" \
+    "http://127.0.0.1:$BACKEND_PORT/api/v1/dev/restarting" >/dev/null 2>&1 || true
 }
 
 build_fingerprint() {
@@ -145,6 +237,27 @@ build_fingerprint() {
   } | hash_stdin
 }
 
+run_gradle_build() { # need_backend need_web [log_file]
+  local need_backend="$1"
+  local need_web="$2"
+  local log_file="${3:-}"
+  local cmd=()
+  if [[ "$need_backend" == "true" && "$need_web" == "true" ]]; then
+    cmd=(./gradlew --console=plain -q -Ptripventory.webOnly=true :backend:writeLocalDemoClasspath :composeApp:wasmJsBrowserDevelopmentExecutableDistribution)
+  elif [[ "$need_backend" == "true" ]]; then
+    cmd=(./gradlew --console=plain -q -Ptripventory.backendOnly=true :backend:writeLocalDemoClasspath)
+  elif [[ "$need_web" == "true" ]]; then
+    cmd=(./gradlew --console=plain -q -Ptripventory.webOnly=true :composeApp:wasmJsBrowserDevelopmentExecutableDistribution)
+  else
+    return 0
+  fi
+  if [[ -n "$log_file" ]]; then
+    "${cmd[@]}" >"$log_file" 2>&1
+  else
+    "${cmd[@]}"
+  fi
+}
+
 NEED_BACKEND_BUILD=true
 if ! $REBUILD && [[ -f "$BACKEND_CLASSPATH_ARGFILE" && -f "$BACKEND_STAMP_FILE" ]]; then
   if BACKEND_FINGERPRINT="$(build_fingerprint "${BACKEND_BUILD_PATHS[@]}")" && [[ "$BACKEND_FINGERPRINT" == "$(cat "$BACKEND_STAMP_FILE" 2>/dev/null || true)" ]]; then
@@ -166,27 +279,29 @@ if ! $REBUILD && [[ -f "$WEB_DIST_DIR/index.html" && -f "$WEB_DIST_DIR/composeAp
   fi
 fi
 
+# Snapshot BEFORE building so edits made during the build are noticed by the watcher instead of being stamped as built.
+LAST_BACKEND_FP="$(build_fingerprint "${BACKEND_BUILD_PATHS[@]}" || true)"
+LAST_WEB_FP="$(build_fingerprint "${WEB_BUILD_PATHS[@]}" || true)"
+LAST_GIT_ID="$(git_identity)"
+
 if $NEED_BACKEND_BUILD && $NEED_WEB_BUILD; then
   say "Building the backend and the web UI (first build takes a few minutes; subsequent runs are incremental)"
-  ./gradlew --console=plain -q -Ptripventory.webOnly=true \
-    :backend:writeLocalDemoClasspath :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+  run_gradle_build true true
 elif $NEED_BACKEND_BUILD; then
   say "Building the backend (web UI is up to date; pass --rebuild to force both)"
-  ./gradlew --console=plain -q -Ptripventory.backendOnly=true \
-    :backend:writeLocalDemoClasspath
+  run_gradle_build true false
 elif $NEED_WEB_BUILD; then
   say "Building the web UI (backend is up to date; pass --rebuild to force both)"
-  ./gradlew --console=plain -q -Ptripventory.webOnly=true \
-    :composeApp:wasmJsBrowserDevelopmentExecutableDistribution
+  run_gradle_build false true
 else
   say "Build is up to date (skipping Gradle; pass --rebuild to force)"
 fi
 
-if $NEED_BACKEND_BUILD && BACKEND_FINGERPRINT="$(build_fingerprint "${BACKEND_BUILD_PATHS[@]}")"; then
-  printf '%s\n' "$BACKEND_FINGERPRINT" >"$BACKEND_STAMP_FILE"
+if $NEED_BACKEND_BUILD && [[ -n "$LAST_BACKEND_FP" ]]; then
+  printf '%s\n' "$LAST_BACKEND_FP" >"$BACKEND_STAMP_FILE"
 fi
-if $NEED_WEB_BUILD && WEB_FINGERPRINT="$(build_fingerprint "${WEB_BUILD_PATHS[@]}")"; then
-  printf '%s\n' "$WEB_FINGERPRINT" >"$WEB_STAMP_FILE"
+if $NEED_WEB_BUILD && [[ -n "$LAST_WEB_FP" ]]; then
+  printf '%s\n' "$LAST_WEB_FP" >"$WEB_STAMP_FILE"
 fi
 
 [[ -f "$BACKEND_CLASSPATH_ARGFILE" ]] || die "Backend classpath argfile not found at $BACKEND_CLASSPATH_ARGFILE."
@@ -253,30 +368,87 @@ if [[ -n "$CITIES" ]]; then
 fi
 
 # ---------------------------------------------------------------- run
-wait_for() { # url name pid log  (also fails fast if the other process died)
+wait_for() { # url name pid log [other_pid other_log other_name]
   local i
   for i in $(seq 1 900); do # 900 x 0.2 s = 3 minutes
     curl -fsS "$1" >/dev/null 2>&1 && return 0
-    kill -0 "$3" 2>/dev/null || { tail -n 40 "$4" >&2; die "$2 stopped before it was ready (log above)."; }
-    if [[ -n "${5:-}" ]] && ! kill -0 "$5" 2>/dev/null; then tail -n 40 "$6" >&2; die "${7:-A process} stopped while waiting for $2 (log above)."; fi
+    kill -0 "$3" 2>/dev/null || { tail -n 40 "$4" >&2; return 1; }
+    if [[ -n "${5:-}" ]] && ! kill -0 "$5" 2>/dev/null; then tail -n 40 "$6" >&2; return 1; fi
     sleep 0.2
   done
   tail -n 40 "$4" >&2
-  die "$2 was not ready after 3 minutes (log above)."
+  return 1
 }
 
-say "Starting the backend and web server"
-SERVER_PORT="$BACKEND_PORT" java -XX:TieredStopAtLevel=1 "@$BACKEND_CLASSPATH_ARGFILE" \
-  io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=local \
-  --tripventory.local.demo-data.enabled=true >"$LOG_DIR/backend.log" 2>&1 &
-BACKEND_PID=$!
+BUILD_SEQ=1
+next_build_id() {
+  BUILD_SEQ=$((BUILD_SEQ + 1))
+  printf 'dev-%s-%s' "$(date +%s)" "$BUILD_SEQ"
+}
+CURRENT_BUILD_ID="dev-$(date +%s)-1"
+LAST_ERROR_MSG=""      # non-empty while the last rebuild/restart failed; keeps the ERROR badge until a rebuild succeeds
+BACKEND_FAILED=false   # true when the rebuilt backend did not come up; forces a backend rebuild on the next change
 
-jwebserver -b 127.0.0.1 -p "$WEB_PORT" -d "$WEB_DIST_DIR" -o none >"$LOG_DIR/web.log" 2>&1 &
-WEB_PID=$!
+start_backend() { # build_id
+  local build_id="$1"
+  SERVER_PORT="$BACKEND_PORT" java -XX:TieredStopAtLevel=1 "@$BACKEND_CLASSPATH_ARGFILE" \
+    io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=local \
+    --tripventory.local.demo-data.enabled=true \
+    --tripventory.local.dev.branch="$(git_branch)" \
+    --tripventory.local.dev.revision="$(git_revision)" \
+    --tripventory.local.dev.dirty="$(git_dirty)" \
+    --tripventory.local.dev.build-id="$build_id" \
+    --tripventory.local.dev.live-reload-enabled="$WATCH" >"$LOG_DIR/backend.log" 2>&1 &
+  BACKEND_PID=$!
+}
+
+stop_backend() {
+  if [[ -n "$BACKEND_PID" ]] && kill -0 "$BACKEND_PID" 2>/dev/null; then
+    notify_backend_restarting "Restarting backend..."
+    kill "$BACKEND_PID" 2>/dev/null || true
+    local i
+    for i in $(seq 1 50); do
+      kill -0 "$BACKEND_PID" 2>/dev/null || break
+      sleep 0.2
+    done
+    kill -9 "$BACKEND_PID" 2>/dev/null || true
+    wait "$BACKEND_PID" 2>/dev/null || true
+  fi
+  BACKEND_PID=""
+  local j
+  for j in $(seq 1 30); do
+    port_free "$BACKEND_PORT" && break
+    sleep 0.1
+  done
+}
+
+start_web() {
+  jwebserver -b 127.0.0.1 -p "$WEB_PORT" -d "$WEB_DIST_DIR" -o none >"$LOG_DIR/web.log" 2>&1 &
+  WEB_PID=$!
+}
+
+stop_web() {
+  if [[ -n "$WEB_PID" ]] && kill -0 "$WEB_PID" 2>/dev/null; then
+    kill "$WEB_PID" 2>/dev/null || true
+    wait "$WEB_PID" 2>/dev/null || true
+  fi
+  WEB_PID=""
+  local j
+  for j in $(seq 1 30); do
+    port_free "$WEB_PORT" && break
+    sleep 0.1
+  done
+}
+
+say "Starting the backend and web server ($(git_label))"
+start_backend "$CURRENT_BUILD_ID"
+start_web
 
 # Each wait also watches the other process so a crash on either side is reported immediately.
-wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log" "$BACKEND_PID" "$LOG_DIR/backend.log" "Backend"
-wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log" "$WEB_PID" "$LOG_DIR/web.log" "Web server"
+wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log" "$BACKEND_PID" "$LOG_DIR/backend.log" "Backend" \
+  || die "Web server was not ready (see $LOG_DIR/web.log)."
+wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log" "$WEB_PID" "$LOG_DIR/web.log" "Web server" \
+  || die "Backend was not ready (see $LOG_DIR/backend.log)."
 
 FLIGHTS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/flights" | grep -o '"flightNumber"' | wc -l | tr -d ' ')"
 VISITS="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/visits" | grep -o '"geoEntityId"' | wc -l | tr -d ' ')"
@@ -284,8 +456,15 @@ grep -i "Local demo data ready" "$LOG_DIR/backend.log" | sed 's/^.*Local demo da
 
 if $SMOKE; then
   (( FLIGHTS >= 50 && VISITS >= 30 )) || die "Smoke check failed: only $FLIGHTS flights and $VISITS visits were loaded (see $LOG_DIR/backend.log)."
-  say "Smoke check passed: $FLIGHTS flights, $VISITS visits"
+  DEV_STATUS_JSON="$(curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/v1/dev/status")"
+  grep -q '"branch"' <<<"$DEV_STATUS_JSON" || die "Smoke check failed: /api/v1/dev/status did not return branch metadata ($DEV_STATUS_JSON)."
+  say "Smoke check passed: $FLIGHTS flights, $VISITS visits ($(git_label))"
   exit 0
+fi
+
+WATCH_BANNER="Auto-reload: OFF (--no-watch)"
+if $WATCH; then
+  WATCH_BANNER="Auto-reload: ON (watching branch switches & code edits every ${WATCH_INTERVAL}s)"
 fi
 
 cat <<MSG
@@ -293,10 +472,139 @@ cat <<MSG
   ============================================================
     Tripventory is running with $FLIGHTS flights and $VISITS visits, signed in.
 
-      Open:  http://127.0.0.1:$WEB_PORT/
+      Open:   http://127.0.0.1:$WEB_PORT/
+      Build:  $(git_label)
+      $WATCH_BANNER
 
     Press Ctrl+C to stop everything. Logs: .local/demo/logs/
   ============================================================
 
 MSG
-wait "$BACKEND_PID"
+
+if ! $WATCH || [[ -z "$LAST_BACKEND_FP" || -z "$LAST_WEB_FP" ]]; then
+  wait "$BACKEND_PID"
+  exit $?
+fi
+
+# ---------------------------------------------------------------- smart auto-reload loop
+while true; do
+  sleep "$WATCH_INTERVAL"
+
+  if ! $BACKEND_FAILED && [[ -n "$BACKEND_PID" ]] && ! kill -0 "$BACKEND_PID" 2>/dev/null; then
+    tail -n 30 "$LOG_DIR/backend.log" >&2 || true
+    die "Backend process stopped unexpectedly (see $LOG_DIR/backend.log)."
+  fi
+  if [[ -n "$WEB_PID" ]] && ! kill -0 "$WEB_PID" 2>/dev/null; then
+    tail -n 30 "$LOG_DIR/web.log" >&2 || true
+    die "Web server stopped unexpectedly (see $LOG_DIR/web.log)."
+  fi
+
+  git_busy && continue
+
+  NEW_BACKEND_FP="$(build_fingerprint "${BACKEND_BUILD_PATHS[@]}" || true)"
+  NEW_WEB_FP="$(build_fingerprint "${WEB_BUILD_PATHS[@]}" || true)"
+  NEW_GIT_ID="$(git_identity)"
+
+  if [[ "$NEW_BACKEND_FP" == "$LAST_BACKEND_FP" && "$NEW_WEB_FP" == "$LAST_WEB_FP" && "$NEW_GIT_ID" == "$LAST_GIT_ID" ]]; then
+    continue
+  fi
+
+  # Debounce multi-file edits or git checkout/merge bursts until two consecutive snapshots agree.
+  for _ in 1 2 3 4 5; do
+    sleep 1
+    while git_busy; do sleep 0.5; done
+    SETTLE_BACKEND_FP="$(build_fingerprint "${BACKEND_BUILD_PATHS[@]}" || true)"
+    SETTLE_WEB_FP="$(build_fingerprint "${WEB_BUILD_PATHS[@]}" || true)"
+    SETTLE_GIT_ID="$(git_identity)"
+    if [[ "$SETTLE_BACKEND_FP" == "$NEW_BACKEND_FP" && "$SETTLE_WEB_FP" == "$NEW_WEB_FP" && "$SETTLE_GIT_ID" == "$NEW_GIT_ID" ]]; then
+      break
+    fi
+    NEW_BACKEND_FP="$SETTLE_BACKEND_FP"
+    NEW_WEB_FP="$SETTLE_WEB_FP"
+    NEW_GIT_ID="$SETTLE_GIT_ID"
+  done
+
+  REBUILD_BACKEND=false
+  REBUILD_WEB=false
+  [[ "$NEW_BACKEND_FP" != "$LAST_BACKEND_FP" ]] && REBUILD_BACKEND=true
+  [[ "$NEW_WEB_FP" != "$LAST_WEB_FP" ]] && REBUILD_WEB=true
+  if $BACKEND_FAILED; then REBUILD_BACKEND=true; fi
+
+  if ! $REBUILD_BACKEND && ! $REBUILD_WEB; then
+    LAST_GIT_ID="$NEW_GIT_ID"
+    say "Branch/revision changed: $(git_label) (no rebuild needed)"
+    if [[ -n "$LAST_ERROR_MSG" ]]; then
+      push_dev_status "ERROR" "$CURRENT_BUILD_ID" "$LAST_ERROR_MSG"
+    else
+      push_dev_status "READY" "$CURRENT_BUILD_ID" ""
+    fi
+    continue
+  fi
+
+  if $REBUILD_BACKEND && $REBUILD_WEB; then
+    REBUILD_DESC="backend & web UI"
+  elif $REBUILD_BACKEND; then
+    REBUILD_DESC="backend"
+  else
+    REBUILD_DESC="web UI"
+  fi
+
+  say "Detected changes in $REBUILD_DESC ($(git_label)) — rebuilding..."
+  push_dev_status "REBUILDING" "$CURRENT_BUILD_ID" "Rebuilding $REBUILD_DESC..."
+  REBUILD_LOG="$LOG_DIR/rebuild.log"
+  STARTED_AT=$SECONDS
+
+  if run_gradle_build "$REBUILD_BACKEND" "$REBUILD_WEB" "$REBUILD_LOG"; then
+    LAST_BACKEND_FP="$NEW_BACKEND_FP"
+    LAST_WEB_FP="$NEW_WEB_FP"
+    LAST_GIT_ID="$NEW_GIT_ID"
+    $REBUILD_BACKEND && [[ -n "$LAST_BACKEND_FP" ]] && printf '%s\n' "$LAST_BACKEND_FP" >"$BACKEND_STAMP_FILE"
+    $REBUILD_WEB && [[ -n "$LAST_WEB_FP" ]] && printf '%s\n' "$LAST_WEB_FP" >"$WEB_STAMP_FILE"
+
+    NEW_BUILD_ID="$(next_build_id)"
+
+    if $REBUILD_WEB; then
+      stop_web
+      start_web
+      if ! wait_for "http://127.0.0.1:$WEB_PORT/" "Web server" "$WEB_PID" "$LOG_DIR/web.log"; then
+        echo "Web server failed to restart after rebuild (see $LOG_DIR/web.log)." >&2
+        LAST_ERROR_MSG="Web server failed to restart"
+        push_dev_status "ERROR" "$CURRENT_BUILD_ID" "$LAST_ERROR_MSG"
+        continue
+      fi
+    fi
+
+    if $REBUILD_BACKEND; then
+      stop_backend
+      start_backend "$NEW_BUILD_ID"
+      if wait_for "http://127.0.0.1:$BACKEND_PORT/actuator/health" "Backend" "$BACKEND_PID" "$LOG_DIR/backend.log" "$WEB_PID" "$LOG_DIR/web.log" "Web server"; then
+        CURRENT_BUILD_ID="$NEW_BUILD_ID"
+        BACKEND_FAILED=false
+        LAST_ERROR_MSG=""
+        say "Reloaded $REBUILD_DESC in $(elapsed "$STARTED_AT") — $(git_label) (browser will refresh automatically)"
+      else
+        echo "Backend failed to start after rebuild (see $LOG_DIR/backend.log). Fix the issue and save to retry." >&2
+        BACKEND_FAILED=true
+        LAST_ERROR_MSG="Backend failed to start (see .local/demo/logs/backend.log)"
+        # No backend is running to publish an ERROR, so the badge shows 'Reconnecting…' until the next edit retries
+        # (BACKEND_FAILED forces a backend rebuild and keeps the liveness check from ending the script).
+      fi
+    else
+      CURRENT_BUILD_ID="$NEW_BUILD_ID"
+      LAST_ERROR_MSG=""
+      push_dev_status "READY" "$CURRENT_BUILD_ID" ""
+      say "Reloaded $REBUILD_DESC in $(elapsed "$STARTED_AT") — $(git_label) (browser will refresh automatically)"
+    fi
+  else
+    # Record fingerprints so we wait for the next edit/branch change instead of spinning in a failing loop.
+    LAST_BACKEND_FP="$NEW_BACKEND_FP"
+    LAST_WEB_FP="$NEW_WEB_FP"
+    LAST_GIT_ID="$NEW_GIT_ID"
+    ERR_SUMMARY="$(grep -E '(^e: |FAILURE:|What went wrong:|Execution failed)' "$REBUILD_LOG" 2>/dev/null | head -n 4 | tr '\n' ' ' | cut -c1-240 || true)"
+    [[ -n "$ERR_SUMMARY" ]] || ERR_SUMMARY="Gradle build failed (see .local/demo/logs/rebuild.log)"
+    echo "Rebuild failed after $(elapsed "$STARTED_AT"):" >&2
+    tail -n 20 "$REBUILD_LOG" >&2 || true
+    LAST_ERROR_MSG="$ERR_SUMMARY"
+    push_dev_status "ERROR" "$CURRENT_BUILD_ID" "$ERR_SUMMARY"
+  fi
+done

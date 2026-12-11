@@ -269,7 +269,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("cross-browser")
     fun `shared UI remains usable at a mobile viewport`() = withFailureArtifact {
         val artifacts = artifactsDirectory().resolve(currentTestName)
-        runCatching {
+        bestEffortCapture {
             context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("desktop-context-trace.zip")))
         }
         context.close()
@@ -321,7 +321,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         repeat(12) {
             if (weatherCardTitle.count() == 0) {
                 page.mouse().wheel(0.0, 500.0)
-                runCatching {
+                bestEffortCapture {
                     page.waitForCondition(
                         { weatherCardTitle.count() > 0 },
                         Page.WaitForConditionOptions().setTimeout(400.0)

@@ -40,6 +40,28 @@ class KtorTravelDataApiTest {
     }
 
     @Test
+    fun `listUnescoSights reads the UNESCO set with transboundary and serial counts`() = runBlocking {
+        var path: String? = null
+        val engine = MockEngine { request ->
+            path = request.url.encodedPath
+            respond(
+                content = """[{"catalogEntryId":"e1","geoEntityId":"g1","rank":1,"categoryCode":"LANDMARK","name":"Alps","countryName":"Austria, Italy","visited":false,"countryCount":2,"componentCount":12}]""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val item = KtorTravelDataApi(client, "https://api.tripventory.test").listUnescoSights().single()
+            assertEquals("/api/v1/sights/unesco", path)
+            assertEquals(2, item.countryCount)
+            assertEquals(12, item.componentCount)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun `listTopSights propagates Accept-Language and maps errors to ApiCallException`() = runBlocking {
         var acceptLanguage: String? = null
         val engine = MockEngine { request ->

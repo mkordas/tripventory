@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -109,6 +110,44 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Start your travel logbook").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { loadedCollections.size == 1 }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `full browser storage shows a dismissible warning that clears when the copy saves`() = withFailureArtifact {
+        page.addInitScript(
+            """
+            window.rejectOfflineOverviewSave = true;
+            // The offline cache lives in IndexedDB, so a full browser is simulated on IDBObjectStore.put.
+            const originalPut = IDBObjectStore.prototype.put;
+            IDBObjectStore.prototype.put = function (value, key) {
+                if (window.rejectOfflineOverviewSave && String(key).startsWith("tripventory.store.cache.local.overview_stats_")) {
+                    throw new DOMException("Test storage quota exceeded", "QuotaExceededError");
+                }
+                return originalPut.apply(this, arguments);
+            };
+            """.trimIndent()
+        )
+        page.navigate(webBaseUrl)
+        val warning = page.getByText("Offline copy not updated: device storage is full.")
+        val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
+        val exact = Page.GetByTextOptions().setExact(true)
+
+        warning.waitFor()
+        page.getByText("Dismiss", exact).clickCompose()
+        warning.waitFor(hidden)
+
+        fun reopenOverview() {
+            page.getByText("Trips", exact).clickCompose()
+            page.getByLabel("Search a place you visited").waitFor()
+            page.getByText("Overview", exact).clickCompose()
+        }
+
+        reopenOverview()
+        warning.waitFor()
+        page.evaluate("window.rejectOfflineOverviewSave = false")
+        reopenOverview()
+        warning.waitFor(hidden)
     }
 
     @Test

@@ -701,7 +701,11 @@ data class SightCatalogItemDto(
     val longitude: Double? = null,
     val elevationMeters: Int? = null,
     /** `RarityTier` name from PlaceRarity when known (Tier E: null when no visitor/accessibility data). */
-    val rarityTier: String? = null
+    val rarityTier: String? = null,
+    /** Number of countries a property spans (transboundary when above 1); 0 when no country link is known. */
+    val countryCount: Int = 0,
+    /** Number of `COMPONENT_POINT` places of a serial property; 0 or 1 for a single-site entity. */
+    val componentCount: Int = 0
 )
 
 @Serializable
@@ -900,3 +904,39 @@ data class AircraftTypeDto(val icao: String, val label: String, val produced: In
 /** One deleted activity still inside its 30-day Trash window (TV-217); both instants are ISO-8601 UTC. */
 @Serializable
 data class TrashedActivityDto(val activityId: String, val activityType: String, val deletedAt: String, val purgeAfter: String)
+
+/** One Discovery Inbox prompt (TV-256, Tier C): a dismissible question the app never answers on its own. */
+@Serializable
+data class DiscoveryPromptDto(
+    val key: String,
+    val kind: String,
+    val flightId: String,
+    val nextFlightId: String? = null,
+    val sightId: String? = null,
+    /** Sight prompts: the sight's category (`LANDMARK`, `PARK`, `VOLCANO`, ...), used to pick its pin. */
+    val sightCategory: String? = null,
+    /** Sight prompts: the sight is a UNESCO World Heritage Site. */
+    val unesco: Boolean = false,
+    val args: List<String> = emptyList(),
+    /** Sight prompts: the earliest realistic local date (`yyyy-MM-dd`) and time (`HH:mm`, absent without a landing clock time) of reaching it. */
+    val suggestedDate: String? = null,
+    val suggestedTime: String? = null,
+    /** Sight prompts: the local date and time (`HH:mm`, absent without a landing clock time) the flight landed. */
+    val arrivalDate: String? = null,
+    val arrivalTime: String? = null,
+    /** Sight prompts: one-way car minutes from the airport. */
+    val driveMinutes: Int? = null
+)
+
+@Serializable
+data class DiscoveryPromptsResponseDto(
+    val prompts: List<DiscoveryPromptDto> = emptyList(),
+    val dismissedCount: Int = 0,
+    /** How far (km) the sight search reached for this answer. */
+    val radiusKm: Int = 100,
+    /** The next wider search the user may ask for; `null` at the maximum. */
+    val nextRadiusKm: Int? = null
+)
+
+@Serializable
+data class DismissDiscoveryPromptRequestDto(val key: String)

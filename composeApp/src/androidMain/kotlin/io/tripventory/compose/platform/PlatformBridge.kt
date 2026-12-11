@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import java.io.File
@@ -41,6 +42,61 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean {
                 }
                 val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(chooser)
+                true
+            }.getOrDefault(false)
+        }
+    }
+}
+
+actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray? = runCatching {
+    java.io.ByteArrayOutputStream().also { image.asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+}.getOrNull()
+
+/** Writes the bytes to the app cache and opens the system share sheet (it also offers saving to Files or Drive). */
+@Composable
+actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        { fileName: String, mimeType: String, bytes: ByteArray, _: Boolean ->
+            runCatching {
+                val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+                val file = File(directory, fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")).apply { writeBytes(bytes) }
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = mimeType
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                true
+            }.getOrDefault(false)
+        }
+    }
+}
+
+/** Writes every file to the app cache and opens one system share sheet for all of them. */
+@Composable
+actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, String, String) -> Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        { files: List<io.tripventory.compose.BinaryFile>, mimeType: String, _: String ->
+            runCatching {
+                if (files.isEmpty()) return@runCatching false
+                val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+                // Drop the files of earlier batches so repeated "save all" taps do not pile up in the cache.
+                directory.listFiles()?.forEach { it.delete() }
+                val names = io.tripventory.compose.ZipArchive.uniqueNames(files.map { it.name.replace(Regex("[^A-Za-z0-9._-]"), "_") })
+                val uris = ArrayList<android.net.Uri>(files.size)
+                files.forEachIndexed { i, f ->
+                    val file = File(directory, names[i]).apply { writeBytes(f.bytes) }
+                    uris.add(FileProvider.getUriForFile(context, "${context.packageName}.files", file))
+                }
+                val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                    type = mimeType
+                    putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 true
             }.getOrDefault(false)
         }

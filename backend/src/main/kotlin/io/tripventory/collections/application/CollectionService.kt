@@ -33,11 +33,6 @@ data class CollectionMemberSummary(
 
 @Service
 class CollectionService(private val jdbc: JdbcTemplate, private val footprint: UserFootprintService) {
-    /** Entities visited per the read-time footprint (`RV-01`): flights, trip stops and visits, never synthetic rows. */
-    private fun visitedIds(userId: UUID): Set<String> = footprint.footprint(userId).let { f ->
-        f.cities.keys + f.territorialUnits.keys + f.places.keys + f.airports.filterValues { it.states.isNotEmpty() }.keys
-    }
-
     @Transactional
     fun create(userId: UUID, name: String, description: String?): CollectionSummary {
         val cleanName = name.trim()
@@ -50,10 +45,10 @@ class CollectionService(private val jdbc: JdbcTemplate, private val footprint: U
 
     @Transactional(readOnly = true)
     fun list(userId: UUID): List<CollectionSummary> {
-        val visited = visitedIds(userId)
+        val visited = footprint.visitedEntityIds(userId)
         return jdbc.query(
-            collectionQuery() + " WHERE c.owner_user_id = ? OR c.collection_kind = 'SYSTEM_SET' GROUP BY c.id ORDER BY CASE c.collection_kind WHEN 'USER_COLLECTION' THEN 0 ELSE 1 END, c.created_at DESC",
-            { rs, _ -> map(rs, visited) }, userId
+            COLLECTION_QUERY + " WHERE c.owner_user_id = ? OR c.collection_kind = 'SYSTEM_SET' GROUP BY c.id ORDER BY CASE c.collection_kind WHEN 'USER_COLLECTION' THEN 0 ELSE 1 END, c.created_at DESC",
+            { rs, _ -> map(rs) }, visited.toTypedArray(), userId
         )
     }
 
@@ -82,12 +77,12 @@ class CollectionService(private val jdbc: JdbcTemplate, private val footprint: U
     }
 
     @Transactional(readOnly = true)
-    fun getOne(userId: UUID, collectionId: UUID): CollectionSummary = getOne(userId, collectionId, visitedIds(userId))
+    fun getOne(userId: UUID, collectionId: UUID): CollectionSummary = getOne(userId, collectionId, footprint.visitedEntityIds(userId))
 
-    private fun getOne(userId: UUID, collectionId: UUID, visited: Set<String>): CollectionSummary {
+    private fun getOne(userId: UUID, collectionId: UUID, visited: Set<UUID>): CollectionSummary {
         return jdbc.query(
-            collectionQuery() + " WHERE (c.owner_user_id = ? OR c.collection_kind = 'SYSTEM_SET') AND c.id = ? GROUP BY c.id",
-            { rs, _ -> map(rs, visited) }, userId, collectionId
+            COLLECTION_QUERY + " WHERE (c.owner_user_id = ? OR c.collection_kind = 'SYSTEM_SET') AND c.id = ? GROUP BY c.id",
+            { rs, _ -> map(rs) }, visited.toTypedArray(), userId, collectionId
         ).firstOrNull() ?: throw NotFoundException("Collection was not found")
     }
 
@@ -100,7 +95,7 @@ class CollectionService(private val jdbc: JdbcTemplate, private val footprint: U
             Boolean::class.java, collectionId, userId
         ) ?: false
         if (!owns) throw NotFoundException("Collection was not found")
-        val visited = visitedIds(userId)
+        val visited = footprint.visitedEntityIds(userId)
         return jdbc.query(
             """SELECT e.id, e.entity_type,
                       COALESCE((SELECT n.name FROM geo_entity_name n
@@ -114,25 +109,25 @@ class CollectionService(private val jdbc: JdbcTemplate, private val footprint: U
                 ORDER BY e.canonical_name""".trimIndent(),
             { rs, _ -> CollectionMemberSummary(
                 rs.getObject("id", UUID::class.java), rs.getString("entity_type"), rs.getString("display_name"),
-                rs.getObject("id", UUID::class.java).toString() in visited, rs.getTimestamp("added_at").toInstant().toString()
+                rs.getObject("id", UUID::class.java) in visited, rs.getTimestamp("added_at").toInstant().toString()
             ) }, language.exactTag, language.baseTag, language.exactTag, language.baseTag, collectionId
         )
     }
 
-    private fun collectionQuery() = """
-        SELECT c.id, c.name, c.description, c.created_at, c.collection_kind, c.system_code, c.name_key, c.description_key,
-               COUNT(cm.geo_entity_id) FILTER (WHERE cm.removed_at IS NULL) AS member_count,
-               COALESCE(array_agg(cm.geo_entity_id) FILTER (WHERE cm.removed_at IS NULL), '{}') AS member_ids
-          FROM collection c
-          LEFT JOIN collection_member cm ON cm.collection_id = c.id
-    """.trimIndent()
-
-    private fun map(rs: java.sql.ResultSet, visited: Set<String>): CollectionSummary {
-        val members = (rs.getArray("member_ids").array as Array<*>).map { it.toString() }
+    private fun map(rs: java.sql.ResultSet): CollectionSummary {
         return CollectionSummary(
             rs.getObject("id", UUID::class.java), rs.getString("name"), rs.getString("description"),
-            rs.getInt("member_count"), members.count { it in visited }, rs.getTimestamp("created_at").toInstant().toString(),
+            rs.getInt("member_count"), rs.getInt("visited_count"), rs.getTimestamp("created_at").toInstant().toString(),
             rs.getString("collection_kind"), rs.getString("system_code"), rs.getString("name_key"), rs.getString("description_key")
         )
     }
 }
+
+private const val COLLECTION_QUERY = """
+    SELECT c.id, c.name, c.description, c.created_at, c.collection_kind, c.system_code, c.name_key, c.description_key,
+           COUNT(cm.geo_entity_id) AS member_count,
+           COUNT(visited.geo_entity_id) AS visited_count
+      FROM collection c
+      LEFT JOIN collection_member cm ON cm.collection_id = c.id AND cm.removed_at IS NULL
+      LEFT JOIN unnest(?::uuid[]) AS visited(geo_entity_id) ON visited.geo_entity_id = cm.geo_entity_id
+"""

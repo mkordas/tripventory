@@ -1,0 +1,60 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.nio.file.Files
+
+class WrappedWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `travel wrapped saves a png in both formats and offers the privacy chips`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/achievements")
+        page.getByText("Create Travel Wrapped").clickCompose()
+        page.getByText("Nothing leaves this device.", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("No dates", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("No flight numbers", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Numbers only", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("2020", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
+
+        // Arrow keys browse the cards (only when the deck has more than one).
+        val counter = page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().textContent().orEmpty()
+        if (!counter.trim().endsWith(" 1")) {
+            // Playwright's forced click lands on the accessibility overlay, not the canvas, so give the canvas the DOM focus first.
+            page.evaluate("() => document.querySelector('canvas')?.focus()")
+            page.keyboard().press("ArrowRight")
+            val moved = runCatching {
+                page.getByText("2 of ", Page.GetByTextOptions().setExact(false)).first().waitFor(Locator.WaitForOptions().setTimeout(4_000.0))
+            }.isSuccess
+            // If the browser did not route the key to the canvas, the Next / Previous buttons must still browse the cards.
+            if (!moved) page.getByText("Next", Page.GetByTextOptions().setExact(true)).clickCompose()
+            page.getByText("2 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
+            page.getByText("Previous", Page.GetByTextOptions().setExact(true)).clickCompose()
+            page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
+        }
+
+        val story = page.waitForDownload { page.getByText("Save image", Page.GetByTextOptions().setExact(true)).clickCompose() }
+        assertTrue(story.suggestedFilename().endsWith("1080x1920.png"), story.suggestedFilename())
+        assertTrue(Files.size(story.path()) > 5_000, "the png has content")
+
+        page.getByText("Saved tripventory-wrapped", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Portrait 4:5", Page.GetByTextOptions().setExact(true)).clickCompose()
+        // Changing the format clears the "Saved ..." line: proof the chip registered and the layout settled before the next click.
+        page.getByText("Saved tripventory-wrapped", Page.GetByTextOptions().setExact(false))
+            .waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        val portrait = page.waitForDownload { page.getByText("Save image", Page.GetByTextOptions().setExact(true)).clickCompose() }
+        assertTrue(portrait.suggestedFilename().endsWith("1080x1350.png"), portrait.suggestedFilename())
+
+        val all = page.waitForDownload { page.getByText("Save all slides", Page.GetByTextOptions().setExact(true)).clickCompose() }
+        assertTrue(all.suggestedFilename().endsWith("1080x1350.zip"), all.suggestedFilename())
+        assertTrue(Files.size(all.path()) > 5_000, "the zip has content")
+        page.getByText("slides", Page.GetByTextOptions().setExact(false)).filter(Locator.FilterOptions().setHasText("Saved")).first().waitFor()
+
+        page.getByText("Back to achievements", Page.GetByTextOptions().setExact(true)).clickCompose()
+        page.getByText("Trophy Cabinet").waitFor()
+    }
+}

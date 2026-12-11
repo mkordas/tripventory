@@ -86,38 +86,38 @@ class AirportIntelligenceIntegrationTest {
         assertEquals(200, iataBeforeLimit.statusCode())
         val krkLimited = objectMapper.readTree(iataBeforeLimit.body())
         assertEquals(1, krkLimited.size())
-        assertEquals("KRK", krkLimited[0].path("iataCode").asText())
+        assertEquals("KRK", krkLimited[0].path("iataCode").asString())
 
         // Global directory includes aerodromes without IATA code.
         val directoryResponse = get("/api/v1/airports/directory?query=Pobiednik")
         assertEquals(200, directoryResponse.statusCode())
         val directoryJson = objectMapper.readTree(directoryResponse.body())
         assertEquals(1, directoryJson.size())
-        assertEquals("PL-0001", directoryJson[0].path("sourceIdent").asText())
-        assertEquals("EPKP", directoryJson[0].path("icaoCode").asText())
+        assertEquals("PL-0001", directoryJson[0].path("sourceIdent").asString())
+        assertEquals("EPKP", directoryJson[0].path("icaoCode").asString())
         assertFalse(directoryJson[0].hasNonNull("iataCode"))
 
         // Profile lookup works by OurAirports source_ident, ICAO, and IATA, and sanitizes links.
         val byIdent = get("/api/v1/airports/PL-0001")
         assertEquals(200, byIdent.statusCode(), byIdent.body())
         val byIdentJson = objectMapper.readTree(byIdent.body())
-        assertEquals("Krakow Pobiednik Airfield", byIdentJson.path("airport").path("name").asText())
-        assertEquals("https://aeroklubkrakowski.pl", byIdentJson.path("airport").path("websiteUrl").asText())
-        assertEquals("https://en.wikipedia.org/wiki/Pobiednik", byIdentJson.path("airport").path("wikipediaUrl").asText())
-        assertTrue(byIdentJson.path("mapUrl").asText().contains("openstreetmap.org"))
+        assertEquals("Krakow Pobiednik Airfield", byIdentJson.path("airport").path("name").asString())
+        assertEquals("https://aeroklubkrakowski.pl", byIdentJson.path("airport").path("websiteUrl").asString())
+        assertEquals("https://en.wikipedia.org/wiki/Pobiednik", byIdentJson.path("airport").path("wikipediaUrl").asString())
+        assertTrue(byIdentJson.path("mapUrl").asString().contains("openstreetmap.org"))
         assertFalse(byIdentJson.hasNonNull("weather"), "Empty NOAA response must map to null weather")
         assertFalse(byIdentJson.hasNonNull("flightBoard"), "Disabled AeroDataBox provider must map to null board")
 
         val byBadScheme = get("/api/v1/airports/PL-BADURL")
         assertEquals(200, byBadScheme.statusCode())
         val byBadSchemeJson = objectMapper.readTree(byBadScheme.body())
-        assertEquals("CLOSED", byBadSchemeJson.path("airport").path("lifecycleStatus").asText())
+        assertEquals("CLOSED", byBadSchemeJson.path("airport").path("lifecycleStatus").asString())
         assertFalse(byBadSchemeJson.path("airport").hasNonNull("websiteUrl"))
         assertFalse(byBadSchemeJson.path("airport").hasNonNull("wikipediaUrl"))
 
         val krkByIcao = get("/api/v1/airports/EPKK")
         assertEquals(200, krkByIcao.statusCode())
-        assertEquals("KRK", objectMapper.readTree(krkByIcao.body()).path("airport").path("iataCode").asText())
+        assertEquals("KRK", objectMapper.readTree(krkByIcao.body()).path("airport").path("iataCode").asString())
         assertFalse(krkByIcao.body().contains("javascript:"))
     }
 

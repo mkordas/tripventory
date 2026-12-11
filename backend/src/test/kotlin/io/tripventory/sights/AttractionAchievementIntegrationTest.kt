@@ -64,7 +64,7 @@ class AttractionAchievementIntegrationTest {
 
         val listed = mapper.readTree(request("GET", path).body())
         assertEquals(2, listed.size())
-        assertEquals("Szczyt Matterhornu", listed.get(1).path("title").asText())
+        assertEquals("Szczyt Matterhornu", listed.get(1).path("title").asString())
         assertEquals(34, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
         assertEquals(404, request("PUT", draft, "{}").statusCode())
         assertEquals(400, request("PUT", summit, """{"observedTerritoryId":"$parent"}""").statusCode())
@@ -96,7 +96,7 @@ class AttractionAchievementIntegrationTest {
         assertTrue(projection.territorialUnits.isEmpty())
         val legacyProgress = mapper.readTree(request("GET", "/api/v1/sights/top-1000/progress").body())
         assertEquals(1, legacyProgress.path("visitedGeoEntityIds").size())
-        assertEquals(parent.toString(), legacyProgress.path("visitedGeoEntityIds").get(0).asText())
+        assertEquals(parent.toString(), legacyProgress.path("visitedGeoEntityIds").get(0).asString())
 
         assertEquals(204, request("DELETE", summit).statusCode())
         assertEquals(1, footprint.footprint(userId).places.getValue(parent.toString()).size)

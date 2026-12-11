@@ -107,9 +107,9 @@ class WorldSetCatalogLoader {
             for (node in nodes) {
                 val enclave = node.get("enclaveOf")
                 entries += MicrostateEntry(
-                    iso3 = node.get("iso3").asText(),
-                    kind = MicrostateKind.valueOf(node.get("kind").asText()),
-                    enclaveOf = if (enclave == null || enclave.isNull) null else enclave.asText()
+                    iso3 = node.get("iso3").asString(),
+                    kind = MicrostateKind.valueOf(node.get("kind").asString()),
+                    enclaveOf = if (enclave == null || enclave.isNull) null else enclave.asString()
                 )
             }
             return entries
@@ -141,7 +141,7 @@ class WorldSetCatalogLoader {
         val root = jacksonObjectMapper().readTree(readResource(TerritoriesResource))
         val codes = mutableSetOf<String>()
         for (node in root.get("territories")) {
-            codes += node.get("isoAlpha3").asText()
+            codes += node.get("isoAlpha3").asString()
         }
         return codes
     }

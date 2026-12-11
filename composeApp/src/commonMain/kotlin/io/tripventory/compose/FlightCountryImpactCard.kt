@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.FlightCountryImpactDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.api.ManualFlightRequestDto
+import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.formatDuration
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -75,7 +76,7 @@ internal fun FlightCountryImpactCard(flight: ManualFlightDto, api: FlightApi, st
                         }
                         OutlinedButton(onClick = {
                             scope.launch {
-                                country.causes.forEach { runCatching { api.setFlightStayOverride(it.flightId, "COUNT") } }
+                                country.causes.forEach { bestEffort { api.setFlightStayOverride(it.flightId, "COUNT") } }
                                 refresh++
                             }
                         }, modifier = Modifier.testTag("flight-impact-keep")) { Text(strings.text(UiTextAviation.IMPACT_KEEP, country.name)) }

@@ -78,7 +78,7 @@ fun TravelDataPanel(
         if (selectedSection != routedSection) { openedSections = openedSections + routedSection; selectedSection = routedSection }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        androidx.compose.material3.ScrollableTabRow(
+        androidx.compose.material3.PrimaryScrollableTabRow(
             selectedTabIndex = selectedSection.ordinal,
             containerColor = MaterialTheme.colorScheme.surface,
             edgePadding = 8.dp,
@@ -146,7 +146,7 @@ internal fun VisitHistoryCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
     var query by remember { mutableStateOf("") }
     var places by remember { mutableStateOf(emptyList<PlaceDto>()) }
     var selected by remember { mutableStateOf<PlaceDto?>(null) }
@@ -378,7 +378,7 @@ internal fun CollectionsCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
     var name by remember { mutableStateOf("") }
     var collections by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer())).orEmpty())

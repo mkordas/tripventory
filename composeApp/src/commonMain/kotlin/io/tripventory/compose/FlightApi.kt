@@ -39,6 +39,8 @@ import io.tripventory.shared.api.FlightNumberSearchRequest
 import io.tripventory.shared.api.FlightSearchRequest
 import io.tripventory.shared.api.FlightStatisticsDto
 import io.tripventory.shared.api.DismissFlightQualityIssueRequestDto
+import io.tripventory.shared.api.DiscoveryPromptsResponseDto
+import io.tripventory.shared.api.DismissDiscoveryPromptRequestDto
 import io.tripventory.shared.api.FlightQualityInboxResponseDto
 import io.tripventory.shared.api.FlightQualityIssueDto
 import io.tripventory.shared.api.FlightTimelinePageDto
@@ -90,6 +92,13 @@ interface FlightApi {
         throw UnsupportedOperationException("Flight quality inbox is not supported by this FlightApi")
     suspend fun reopenFlightQualityIssue(issueId: String): FlightQualityIssueDto =
         throw UnsupportedOperationException("Flight quality inbox is not supported by this FlightApi")
+    /** TV-256: derived Tier C Discovery Inbox prompts; a pure read. */
+    suspend fun discoveryPrompts(radiusKm: Int = 100): DiscoveryPromptsResponseDto = DiscoveryPromptsResponseDto(radiusKm = radiusKm)
+    suspend fun dismissDiscoveryPrompt(key: String) {}
+    /** TV-256: registers a visit from a Discovery prompt (`POST /api/v1/visits`, user-initiated). */
+    suspend fun registerDiscoveryVisit(request: io.tripventory.shared.api.CreateVisitRequestDto) {
+        throw UnsupportedOperationException("Registering visits is not supported by this FlightApi")
+    }
 }
 
 fun interface AccessTokenProvider {
@@ -308,6 +317,24 @@ class KtorFlightApi(
         http.post("$baseUrl/api/v1/flights/quality-inbox/$issueId/reopen") {
             authed(token)
         }.body()
+    }
+
+    override suspend fun discoveryPrompts(radiusKm: Int): DiscoveryPromptsResponseDto = call { token ->
+        http.get("$baseUrl/api/v1/flights/discovery-prompts") { authed(token); parameter("radiusKm", radiusKm) }.body()
+    }
+
+    override suspend fun dismissDiscoveryPrompt(key: String) = call { token ->
+        http.post("$baseUrl/api/v1/flights/discovery-prompts/dismiss") {
+            authed(token); contentType(ContentType.Application.Json); setBody(DismissDiscoveryPromptRequestDto(key))
+        }
+        Unit
+    }
+
+    override suspend fun registerDiscoveryVisit(request: io.tripventory.shared.api.CreateVisitRequestDto) = call { token ->
+        http.post("$baseUrl/api/v1/visits") {
+            authed(token); contentType(ContentType.Application.Json); setBody(request)
+        }
+        Unit
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.authed(token: String?) {

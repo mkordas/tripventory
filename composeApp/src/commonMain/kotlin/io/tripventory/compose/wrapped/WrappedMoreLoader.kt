@@ -1,0 +1,68 @@
+package io.tripventory.compose.wrapped
+
+import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.RoadTripDto
+import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.wrapped.WrappedCountry
+import io.tripventory.shared.domain.wrapped.WrappedInput
+import io.tripventory.shared.domain.wrapped.WrappedPlace
+import io.tripventory.shared.domain.wrapped.WrappedScore
+import io.tripventory.shared.domain.wrapped.WrappedSetProgress
+import io.tripventory.shared.domain.wrapped.WrappedSight
+import io.tripventory.shared.domain.wrapped.WrappedTrip
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.datetime.LocalDate
+import kotlinx.serialization.builtins.ListSerializer
+
+/** Every world set with its progress, whether or not a trophy is unlocked yet. Unresolved sets are unknown, so they are left out. */
+internal fun achievementsToProgress(dto: AchievementsDto): List<WrappedSetProgress> = dto.families.filter { it.resolved }.mapNotNull { f ->
+    val total = f.total ?: return@mapNotNull null
+    WrappedSetProgress(f.familyId, f.titleKey, f.collected ?: 0, total, f.tiers.filter { it.unlocked }.maxByOrNull { it.tier.ordinal }?.tier)
+}
+
+private fun yearOf(date: String?): Int? = date?.take(4)?.toIntOrNull()?.takeIf { it in 1900..2200 }
+private fun monthOf(date: String?): Int? = date?.takeIf { it.length >= 7 }?.substring(5, 7)?.toIntOrNull()?.takeIf { it in 1..12 }
+
+/**
+ * The parts of the Wrapped input that are not flights, read from what the app already cached on the device (visits, trips, top sights,
+ * country progress) and from the achievements response. Anything not cached yet is simply empty, so those cards stay out of the deck.
+ */
+internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache): WrappedInput {
+    val progress = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
+    val included = progress?.categoryProgress?.filter { it.included }?.map { it.code }?.toSet().orEmpty()
+    val listed = progress?.countries?.filter { it.counts(included) }.orEmpty()
+    val countries = listed.filter { it.visited }.map {
+        WrappedCountry(it.name, it.lastVisitedOn, it.mapLatitude, it.mapLongitude, it.annualVisitors, it.population, it.dependentOfIso != null)
+    }
+    val places = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
+        .filter { it.eventType == "VISIT" && it.entityType == "ATTRACTION" && it.source != "DERIVED_PROPAGATION" }
+        .map {
+            val dated = it.precision != "UNKNOWN"
+            val monthKnown = it.precision == "EXACT_DAY" || it.precision == "DATE_RANGE" || it.precision == "MONTH"
+            WrappedPlace(
+                it.geoEntityId, it.placeName, if (dated) yearOf(it.startsOn) else null, if (monthKnown) monthOf(it.startsOn) else null,
+                it.latitude, it.longitude, it.elevationMeters, it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } }
+            )
+        }
+    val sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty().map {
+        WrappedSight(it.name, it.countryName, it.rank, it.visited, it.elevationMeters, it.latitude, it.longitude)
+    }
+    val trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
+        .filter { it.status == "COMPLETED" }
+        .map {
+            val days = runCatching { LocalDate.parse(it.endsOn!!).toEpochDays() - LocalDate.parse(it.startsOn!!).toEpochDays() + 1 }.getOrNull()?.takeIf { d -> d in 1..3650 }?.toInt()
+            WrappedTrip(
+                it.title.takeIf { _ -> it.customTitle }, it.travelMode, yearOf(it.startsOn), monthOf(it.startsOn), days, it.distanceKm,
+                it.countriesVisited, it.firstTimeCountries.size
+            )
+        }
+    return WrappedInput(
+        countries = countries, countriesTotal = listed.size.takeIf { it > 0 }, places = places, sights = sights, trips = trips,
+        setProgress = achievementsToProgress(dto),
+        trophies = dto.families.filter { it.resolved }.sumOf { f -> f.tiers.count { it.unlocked } }.takeIf { dto.families.any { it.resolved } },
+        score = dto.totalTp.takeIf { it.total > 0 }?.let { WrappedScore(it.entityTp, it.trophyTp, it.total) }
+    )
+}

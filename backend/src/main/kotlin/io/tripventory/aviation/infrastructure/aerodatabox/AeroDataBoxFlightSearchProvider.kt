@@ -216,7 +216,7 @@ class AeroDataBoxFlightSearchProvider(
     }
 
     private fun text(node: JsonNode, field: String): String? =
-        node.path(field).takeIf { !it.isMissingNode && !it.isNull }?.asText()?.takeIf(String::isNotBlank)
+        node.path(field).takeIf { !it.isMissingNode && !it.isNull }?.asString()?.takeIf(String::isNotBlank)
 
     private fun <T> withResilience(block: () -> T): T {
         val now = System.currentTimeMillis()

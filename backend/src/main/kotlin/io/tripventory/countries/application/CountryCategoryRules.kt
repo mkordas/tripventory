@@ -138,7 +138,7 @@ internal object CountryCategoryRules {
         val territoryKey = node.requiredText("territoryKey")
         val countryAlpha2 = node.requiredText("countryAlpha2")
         val admin1Codes = node.get("admin1Codes")?.let { arr ->
-            (0 until arr.size()).mapTo(linkedSetOf()) { arr.get(it).asText().uppercase() }
+            (0 until arr.size()).mapTo(linkedSetOf()) { arr.get(it).asString().uppercase() }
         } ?: emptySet()
         val excludedGeonameIds = node.get("excludedGeonameIds")?.let { arr ->
             (0 until arr.size()).mapTo(linkedSetOf()) { arr.get(it).asLong() }
@@ -165,7 +165,7 @@ internal object CountryCategoryRules {
                 maxLon = b.get("maxLon").asDouble()
             )
         }
-        val matchAnyPredicate = node.get("matchMode")?.asText()?.equals("ANY", ignoreCase = true) == true
+        val matchAnyPredicate = node.get("matchMode")?.asString()?.equals("ANY", ignoreCase = true) == true
         return SpecialTerritoryRule(
             territoryKey = territoryKey,
             countryAlpha2 = countryAlpha2,
@@ -179,7 +179,7 @@ internal object CountryCategoryRules {
     }
 
     private fun JsonNode.requiredText(field: String): String =
-        get(field)?.asText()?.takeIf { it.isNotBlank() }
+        get(field)?.asString()?.takeIf { it.isNotBlank() }
             ?: error("Missing required field '$field' in $SPECIAL_TERRITORIES_RESOURCE")
 
     private fun Map<String, String>.requireValue(key: String): String =

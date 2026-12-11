@@ -47,6 +47,7 @@ import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.filterCsvRows
 import io.tripventory.compose.isReviewableRow
 import io.tripventory.compose.localizedCsvStatus
+import io.tripventory.compose.rememberOfflineReadCache
 import io.tripventory.compose.summarizeCsvPreview
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CsvImportPreviewDto
@@ -73,7 +74,8 @@ fun FlightImportHubScreen(
     flightApi: FlightApi? = null,
     airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     onOpenFlight: ((String) -> Unit)? = null,
-    onFlightChanged: (() -> Unit)? = null
+    onFlightChanged: (() -> Unit)? = null,
+    discoveryNavigation: io.tripventory.compose.DiscoveryNavigation? = null
 ) {
     val strings = LocalUiStrings.current
     var activeTab by remember(accountNamespace) { mutableStateOf(FlightImportSourceTab.CSV) }
@@ -101,7 +103,8 @@ fun FlightImportHubScreen(
                 flightApi = flightApi,
                 airports = airports,
                 onOpenFlight = onOpenFlight,
-                onFlightChanged = onFlightChanged
+                onFlightChanged = onFlightChanged,
+                discoveryNavigation = discoveryNavigation
             )
             FlightImportSourceTab.ICS -> IcsFlightImportCard(
                 api = api,
@@ -123,7 +126,7 @@ private fun IcsFlightImportCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val readCache = remember(accountNamespace) { OfflineReadCache(namespace = accountNamespace) }
+    val readCache = rememberOfflineReadCache(accountNamespace)
 
     var icsText by remember(accountNamespace) { mutableStateOf("") }
     var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
