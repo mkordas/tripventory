@@ -941,8 +941,8 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 **PLANNED** · Standard · M · P1 · Depends: TV-231, TV-213 · Lanes: backend-places
 - **Source:** NH-11, CS-A · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
 - **Touch:** `docs/product/country-seals-proposal.json` (en/pl labels), `NEXT_HORIZON_COUNTRY_SEALS_VOICE.md` (other five locales, joined by slug), `catalogue/iso-territories.json`, `catalogue/sets/microstates.json`, `catalogue/achievements.json`; new test-only validator; output `docs/product/country-seals-resolution.tsv`.
-- **Spec:** A deterministic backend test resolves all 40 slugs: ISO3 → canonical territorial unit, source, edition, seven labels, equality with shipped sets and overlap with achievement families. It writes the reviewed TSV (slug, member ISO3, canonical ID, status, exception) for the TV-349 owner decision. Proposal data never enters runtime.
-- **Accept:** Fail on missing/ambiguous ISO mapping, duplicate slug, missing source or label. Report explicitly: VAT, `nordics` vs `scandinavia`, `europe_microstates` vs TV-231's 16 microstates, ASEAN `TLS` and Mercosur membership lacking dates. No system set, art, points or user rows change.
+- **Spec:** A deterministic backend test resolves all 45 slugs: ISO3 → canonical territorial unit, source, edition, seven labels, equality with shipped sets and overlap with achievement families. It writes the reviewed TSV (slug, member ISO3, canonical ID, status, exception) for the TV-349 owner decision. Proposal data never enters runtime.
+- **Accept:** Fail on missing/ambiguous ISO mapping, duplicate slug, missing source or label. Report explicitly: the five world seals (shared-island states in Island Nations, VAT in Landlocked World, Factbook disagreements), VAT, `nordics` vs `scandinavia`, `europe_microstates` vs TV-231's 16 microstates, ASEAN `TLS` and Mercosur membership lacking dates. No system set, art, points or user rows change.
 - **Verify:** `scripts/check.sh backend '*CountrySeal*'`
 
 ### TV-352 - Review existing discovery prompts in their travel context
@@ -1009,14 +1009,6 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Accept:** Same counts give identical geometry; one new country visibly changes the countries ring; zero vs unknown distinct; no identity claim, dates, coordinates, IDs or registrations in template or filename; long locale/large text; preview matches export; light/dark.
 - **Verify:** `scripts/check.sh shared '*Wrapped*'`, `scripts/check.sh composeApp '*Wrapped*'`, Wrapped smoke
 
-### TV-374 - Show one personal discovery on Overview each day
-**PLANNED** · Standard · M · P1 · Depends: TV-335, TV-337, TV-340, TV-344, TV-347 · Lanes: compose-ui
-- **Source:** NH-07/09/15/22, AW-01, LW-25/26, FS-09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
-- **Touch:** new `overview/AtlasNoteCard.kt` + `AtlasNoteSelector.kt` (pure), `DashboardOverviewPanel`, `OverviewSectionPrefs`, existing feature APIs.
-- **Spec:** One card "From your atlas" / "Z Twojego atlasu" below the atlas: one factual note, its evidence line and one action into the owning screen. Candidates in order: On This Day if it has a match today (TV-344); Next adventure for the soonest own PLANNED flight within 60 days with a nonempty potential (TV-337); then a pool rotated by local day-of-year: Within Reach top set (TV-335), one airport-only country (TV-340), one pre-closure historic airport (TV-347), and a memory (a seeded item from one seeded Logbook year, opened via TV-373). Try at most three candidates per load, each one bounded read (limit ≤ 5); the first nonempty wins and stays fixed for that account and local date. "Not today" hides it until tomorrow (stored with `OverviewSectionPrefs`); a section switch turns it off. No feed, counter, streak, notification or score.
-- **Accept:** Pure selector tests for order, rotation, all-empty (card hidden), date change and account switch. Each note shows only facts its producer returned; offline shows nothing rather than stale notes; overview budget unchanged when the card is off; all locales.
-- **Verify:** `scripts/check.sh composeApp '*AtlasNote*'`, Overview smoke
-
 ### TV-377 - Make every destination's empty, loading, error and offline states consistent
 **PLANNED** · Standard · M · P1 · Depends: TV-328, TV-332 · Lanes: compose-ui
 - **Source:** Product readiness · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
@@ -1041,29 +1033,45 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Accept:** Fixture 4/5 + airport contact remains 4/5 with factual context, never complete. Unmapped units suppress the hint; an independently collected member leaves the missing list. No query per tile.
 - **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
 
-### TV-363 - Unlock secret flight trophies as surprises
+### TV-363 - Open the Cabinet of Curiosities with flight and time feats
 **PLANNED** · Advanced · M · P1 · Depends: TV-330, TV-332, TV-334, TV-371 · Lanes: backend-footprint, shared-domain, compose-ui/cabinet
-- **Source:** NH-05/06 · [Catalogue](../product/NEXT_HORIZON.md#secret-trophies-approved-catalogue) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
-- **Touch:** `catalogue/achievements.json` (new `secretTrophies`: id, tier, hint key, batch), new shared `achievements/SecretTrophyRules.kt`, new `achievements/application/JourneyFactsLoader.kt`, `AchievementEvaluator`, `AchievementsScreen`, TV-331 award keys, seven locales.
-- **Spec:** Build the pinned `JourneyFacts` loader and the secret family. Implement the twelve TV-363 rows of the catalogue as pure predicates over `JourneyFacts`. Each unlock is a one-shot award (family `secret`, key = trophy ID) paying its tier's OD-05 trophy bonus. Locked trophies show "?" and the localized hint; unlocked ones show name, rule summary and 1–3 evidence links (TV-334). Timed rules need actual times (Tier A, or Tier D affirmed by TV-356); DATE_ONLY never satisfies them. Unknown data never unlocks. Lost Gateway is shown as a name on the existing `vaulted_time_traveller` first tier, with no own award.
-- **Accept:** One fixture per rule at and either side of each boundary (23:00/04:59, 50 km, 12,000 km, both date-line directions, New Year midnight in the departure zone, a missing letter). Planned, cancelled and deleted flights never unlock. Deleting the evidence revokes the award; restore is quiet; one reveal per operation. `JourneyFacts` load stays within the query budget for 10,000 flights.
-- **Verify:** `scripts/check.sh shared '*Trophy*'`, `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh backend '*QueryBudget*'`, `scripts/check.sh composeApp '*Achievement*'`
+- **Source:** NH-05/06 · [Manifest](../product/curiosities.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
+- **Touch:** move `docs/product/curiosities.json` to `catalogue/curiosities.json` and repoint every docs link to it, new shared `curiosities/{CuriosityKinds,CuriosityEvaluator}.kt`, new `achievements/application/JourneyFactsLoader.kt`, `AchievementEvaluator`, `AchievementsScreen`, TV-331 award keys, seven locales (`curiosity.<id>.{name,hint}`).
+- **Spec:** Build the pinned `JourneyFacts` loader and one evaluator that runs manifest entries by `kind`. Implement the kinds TRANSITION, FLIGHT, FLIGHT_SUM, FLIGHT_COUNT, ALPHABET and YEARS_AGO exactly as the manifest defines them, which activates the 40 entries whose `ticket` is TV-363; entries of other kinds stay hidden. A new "Cabinet of Curiosities" shelf groups entries by chapter in manifest order. Locked entries show a dark specimen tile with "?" and the hint. Unlocked entries show a lit tile with the name, tier colour (existing `RarityStyle`), rule summary, the date of the first qualifying evidence at its known precision, and 1–3 evidence links (TV-334). Awards are one-shot (family `curiosity`, key = id) and pay the OD-05 trophy bonus of the tier. Absent idents/types make an entry UNAVAILABLE (hidden).
+- **Accept:** One fixture per entry on and either side of each boundary (23:00/04:59, 50/12,000/15,000 km, both date-line directions, New Year midnight in the departure zone, Friday 13th in local time, offset shift 10 h, the 100-hour sum, a missing letter, a code reused after closure, 365 days before closure/after opening). DATE_ONLY never satisfies a timed filter; planned, cancelled and deleted flights never unlock; deleting evidence revokes, restore is quiet; one reveal per operation. `JourneyFacts` stays within the query budget for 10,000 flights.
+- **Verify:** `scripts/check.sh shared '*Curiosit*'`, `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh backend '*QueryBudget*'`, `scripts/check.sh composeApp '*Achievement*'`
 
-### TV-380 - Unlock secret trophies for continents, return visits and big days
+### TV-380 - Add Curiosities for continents, calendars, returns and elevation
 **PLANNED** · Standard · M · P1 · Depends: TV-363, TV-325 · Lanes: backend-places, shared-domain
-- **Source:** NH-05/06 · [Catalogue](../product/NEXT_HORIZON.md#secret-trophies-approved-catalogue)
-- **Touch:** new `catalogue/continents.tsv` (ISO-249 alpha-3 → continent, UN M49 subregion), `SecretTrophyRules`, `JourneyFactsLoader` (dated country presence), `catalogue/achievements.json`, seven locales.
-- **Spec:** Add the continents table from UN M49: Americas split at the Panama–Colombia border into NA and SA, ATA = Antarctica, and each overseas territory by its own code. Cite the source in the file header. Implement the thirteen TV-380 rows of the catalogue. Country presence = TV-325 counted countries. Same-date and same-year rules use only presence with a known local date (DATE_ONLY counts; month or year precision does not). Elevation rules use airport elevation or a visit's observed elevation, never a catalogue peak.
-- **Accept:** Every ISO-249 code maps exactly once. Transit-only countries never count. Fixtures for 2/3 and 6/7 continents, a year boundary, a same-day crossing via a qualifying stay, a 9- vs 10-year gap, the Vatican within Rome and San Marino, and a −100 m boundary. Revocation as in TV-363.
-- **Verify:** `scripts/check.sh shared '*Trophy*'`, `scripts/check.sh backend '*Achievement*'`
+- **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
+- **Touch:** new `catalogue/continents.tsv` (ISO-249 alpha-3 → continent, UN M49 subregion), `CuriosityKinds`, `JourneyFactsLoader` (dated country presence), seven locales.
+- **Spec:** Add the continents table from UN M49: Americas split at the Panama–Colombia border into NA and SA, ATA = AN, each overseas territory by its own code; cite the source in the file header. Implement the kinds PRESENCE_ON_CALENDAR, PRESENCE_ON_DATE, CONTINENTS, ALL_OF, REVISIT and ELEVATION, activating the 20 TV-380 entries. Country presence = TV-325 counted countries; same-date and same-year rules use only presence with a known local date (DATE_ONLY counts; month or year precision does not).
+- **Accept:** Every ISO-249 code maps once. Transit-only countries never count. Fixtures: 2/3/6/7 continents, a year boundary, 29 February, 25 December at 23.4°S vs 23.5°S, a same-day crossing through a qualifying stay, 9- vs 10-year gap, Vatican and Rome on one date, −99/−100 m, a catalogue peak never counting, an attraction slug missing from the catalogue (entry hidden).
+- **Verify:** `scripts/check.sh shared '*Curiosit*'`, `scripts/check.sh backend '*Achievement*'`
 
-### TV-360 - Show your Travel DNA labels from your flights
-**PLANNED** · Advanced · M · P1 · Depends: TV-325, TV-334, TV-363 · Lanes: shared-domain, compose-ui/cabinet
-- **Source:** NH-13/14 · [Rules](../product/NEXT_HORIZON_TRAVEL_DNA.md) · [Decision](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)
-- **Touch:** move `docs/product/travel-dna-proposal.json` to `catalogue/travel-dna.json` (dna-v1.0), new shared `dna/TravelDnaEvaluator.kt`, `JourneyFacts`, `achievements/AchievementsScreen` (new DNA section), seven locales.
-- **Spec:** Implement the evaluator described in the rules document (bands, coverage, nested specialists, at most two headline axes) over `JourneyFacts` and existing airport/fleet statistics. Ship the labels whose `ticket` is TV-360 in the manifest; the others stay hidden until TV-382/379. Pure Kotlin integer counts; UNKNOWN is separate from not matched. Every label shows its count, base and 1–3 evidence links (TV-334). Private to the user, with no TP; nothing is shared or exported here.
-- **Accept:** The 30 existing fixtures plus one supported/strong/unknown fixture per new label; 1/1 sparse vs substantial; 10 known of 100 flights; ties; overflow. A correction recomputes labels. No extra airport reads per label.
-- **Verify:** `scripts/check.sh shared '*Dna*'`, `scripts/check.sh composeApp '*Achievement*'`
+### TV-383 - Compute Marginalia: surprising facts from your flights
+**PLANNED** · Standard · M · P1 · Depends: TV-363 · Lanes: shared-domain
+- **Source:** NH-20/21, LW-01..36 · [Manifest](../product/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
+- **Touch:** move `docs/product/marginalia.json` to `catalogue/marginalia.json` (repoint docs links), new shared `marginalia/{MarginaliaEngine,MarginaliaFacts}.kt`, catalogue value readers for aircraft production and airport passengers, seven locales (`marginalia.<id>`).
+- **Spec:** Implement the pinned `MarginaliaEngine` for the 23 facts whose `ticket` is TV-383, exactly as their `metric` and `showWhen` say. Each result carries the fact id, typed values for the template, a stable "surprise" rank (manifest order within the group, then larger ratio to its threshold first) and 1–3 evidence links. Formatting uses the user's locale and existing distance unit setting. No UI here beyond tests; consumers are TV-374, TV-385, TV-388 and TV-389.
+- **Accept:** One fixture per fact at, below and above its threshold; timed-only facts ignore DATE_ONLY flights and say so in evidence; zero flights returns nothing; 10,000 flights in under 150 ms on the JVM test runner; every template renders in seven locales without missing placeholders.
+- **Verify:** `scripts/check.sh shared '*Marginalia*'`
+
+### TV-386 - Open your Stampbook: one inked stamp for every country
+**PLANNED** · Standard · M · P1 · Depends: TV-363, TV-380 · Lanes: compose-ui, shared-domain
+- **Source:** NH-01/02/19 · [Voice](../product/NEXT_HORIZON_VOICE.md#tripventory-lexicon)
+- **Touch:** new route `#/stampbook` (`AppRoute`, move any touched `App.kt` block out first), new shared `stampbook/StampGeometry.kt` (pure), new `stampbook/{StampbookScreen,StampCanvas}.kt`, Overview atlas tile action "Open your Stampbook", seven locales.
+- **Spec:** A paged book, newest first, one stamp per counted country at its first known presence. The stamp grammar is fixed: shape by continent (EU circle, AS rounded rectangle, AF hexagon, NA oval, SA octagon, OC scalloped circle, AN diamond); border by tier (COMMON one rule, UNCOMMON two rules, RARE two rules plus a dotted ring, EPIC three rules plus perforation teeth, LEGENDARY guilloche rosette ring, MYTHIC guilloche with gilt foil gradient); ink colour per continent from a palette meeting 3:1 contrast in light and dark themes; localized country name in capitals along the top edge; the first date at its known precision (year, month or day) along the bottom; a centre glyph for how you arrived (plane for a qualifying landing, wheel for a road-trip stop, pin for a visit). Deterministic jitter seeded by entity ID: rotation −12° to +12°, ink density 85–100%, offset up to 4% of the stamp size. Six stamps per page on phones, twelve on wide screens. Countries without a known date go to an "Undated" section at the end. Tapping a stamp opens its EntityCard.
+- **Accept:** Same data gives identical pixels (golden test); 0, 1, 150 and 249 countries; undated only; RTL-safe layout; TalkBack/VoiceOver label "Italy, first stamp March 2009, Rare"; 60 fps scroll on the web smoke; no network beyond the existing footprint read.
+- **Verify:** `scripts/check.sh shared '*Stamp*'`, `scripts/check.sh composeApp '*Stampbook*'`, Overview smoke
+
+### TV-360 - Reveal your traveller Traits and engrave the top two in your Worldmark
+**PLANNED** · Advanced · M · P1 · Depends: TV-325, TV-334, TV-351, TV-363 · Lanes: shared-domain, compose-ui/cabinet, compose-ui/wrapped
+- **Source:** NH-13/14/19 · [Rules](../product/NEXT_HORIZON_TRAVEL_DNA.md) · [Decision](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)
+- **Touch:** move `docs/product/travel-dna-proposal.json` to `catalogue/travel-dna.json` (dna-v1.0), new shared `dna/TravelDnaEvaluator.kt`, `JourneyFacts`, `achievements/AchievementsScreen` (new "Traits" / "Cechy" section), `wrapped/AtlasRings.kt` (centre glyphs), seven locales.
+- **Spec:** Implement the evaluator described in the rules document (bands, coverage, nested specialists, at most two headline axes) over `JourneyFacts` and existing airport/fleet statistics. Ship the labels whose `ticket` is TV-360; the others stay hidden until TV-382/379. Pure Kotlin integer counts; UNKNOWN is separate from not matched. Each Trait shows its icon, band (Supported or Strong), count, base and 1–3 evidence links (TV-334). The two headline Traits are engraved in the Worldmark centre as their icons with names beneath (TV-351 emblem); with none, the centre stays the plain globe. Private to the user, no TP; the Worldmark export shows Traits only when the user keeps the existing "Numbers only" toggle off.
+- **Accept:** The 30 existing fixtures plus one supported/strong/unknown fixture per new label; 1/1 sparse vs substantial; 10 known of 100 flights; ties; overflow. A correction recomputes Traits and the Worldmark centre. No extra airport reads per label.
+- **Verify:** `scripts/check.sh shared '*Dna*'`, `scripts/check.sh composeApp '*Achievement*'`, `scripts/check.sh composeApp '*Wrapped*'`
 
 ### TV-382 - Add Travel DNA labels for places, stays and years
 **PLANNED** · Standard · M · P1 · Depends: TV-360, TV-380 · Lanes: shared-domain, compose-ui/cabinet
@@ -1072,6 +1080,54 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Spec:** Ship the labels whose `ticket` is TV-382 using existing sets (capitals, World Icons, microstates, high altitude, border crossings), country rarity, presence latitude, stay lengths and known years. Same evaluator, privacy and evidence as TV-360.
 - **Accept:** One supported/strong/unknown fixture per label; sets with unknown membership stay UNKNOWN; stays without a known end are excluded from the base.
 - **Verify:** `scripts/check.sh shared '*Dna*'`
+
+### TV-384 - Add Marginalia about places, people and the centre of your world
+**PLANNED** · Standard · M · P1 · Depends: TV-383, TV-380 · Lanes: shared-domain, backend-places
+- **Source:** NH-20/21 · [Manifest](../product/marginalia.json)
+- **Touch:** `MarginaliaEngine`, readers for `country-population.properties` and `tourist-arrivals.properties`, new `geography/infrastructure/jdbc/NearestNamedPlaceQuery.kt` (one indexed KNN over capitals, Top Cities 250 and airports), seven locales.
+- **Spec:** Implement the 13 TV-384 facts. Centre of your world: unit-vector mean of distinct presence points (each canonical entity once), shown only when the mean vector length is at least 0.05; name the nearest named place with distance and an 8-point compass direction. Population and visitor facts use only counted UN-193 countries with a known value.
+- **Accept:** Antipodal pair (degenerate mean hidden), all points in one city, missing population values excluded from both numerator and world sum, a Christmas presence at 23.4°S vs 23.5°S; the KNN query uses its index (EXPLAIN in test) and runs once per evaluation.
+- **Verify:** `scripts/check.sh shared '*Marginalia*'`, `scripts/check.sh backend '*NearestNamedPlace*'`
+
+### TV-385 - Show Marginalia beside your records and share any of them
+**PLANNED** · Standard · S · P1 · Depends: TV-383, TV-270 · Lanes: compose-ui/cabinet, compose-ui/wrapped
+- **Source:** NH-20/21/24 · [Manifest](../product/marginalia.json)
+- **Touch:** records screen (`records.*`), new `records/MarginaliaShelf.kt`, `wrapped/WrappedLayout` (one new single-fact card), seven locales.
+- **Spec:** Rename the screen "Records & Marginalia" / "Rekordy i Na marginesie". Below the existing records, list every shown fact as a margin note: large number or phrase first, sentence below, an evidence link. Each note has "Share" that renders one 4:5 or 9:16 card through the existing Wrapped renderer: the fact in large type, a small Worldmark-style corner mark, no dates or IDs unless the user keeps them (existing privacy toggles).
+- **Accept:** Empty state when no fact qualifies; long German strings at 200% font; share preview equals export; no network call to share.
+- **Verify:** `scripts/check.sh composeApp '*Marginalia*'`, `scripts/check.sh composeApp '*Wrapped*'`, Achievements smoke
+
+### TV-374 - Leave one margin note on Overview each day
+**PLANNED** · Standard · M · P1 · Depends: TV-335, TV-337, TV-340, TV-344, TV-347, TV-383 · Lanes: compose-ui
+- **Source:** NH-07/09/15/20/22, AW-01, LW-25/26, FS-09 · [Marginalia](../product/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
+- **Touch:** new `overview/MarginNoteCard.kt` + `MarginNoteSelector.kt` (pure), `DashboardOverviewPanel`, `OverviewSectionPrefs`, existing feature APIs, `MarginaliaEngine`.
+- **Spec:** One card "Margin note" / "Na marginesie" below the atlas: one sentence in large type, its evidence line and one action into the owning screen. Candidates in order: On This Day if it matches today (TV-344); the Briefing headline for the soonest own PLANNED flight within 60 days (TV-337/388); then a pool rotated by local day-of-year over every shown Marginalia fact (TV-383/384) interleaved with Within Reach top set (TV-335), one airport-only country (TV-340), one pre-closure historic airport (TV-347) and a seeded Logbook memory (TV-373). Try at most three candidates per load, each one bounded read; the first nonempty wins and stays fixed for that account and local date. "Not today" hides it until tomorrow; a section switch turns it off. No feed, counter, streak, notification or score.
+- **Accept:** Pure selector tests for order, rotation, all-empty (card hidden), date change and account switch. Each note shows only what its producer returned; offline shows nothing rather than stale notes; overview budget unchanged when the card is off; all locales.
+- **Verify:** `scripts/check.sh composeApp '*MarginNote*'`, Overview smoke
+
+### TV-387 - Stamp airports and lost airports, press new stamps and share a page
+**PLANNED** · Standard · M · P1 · Depends: TV-386, TV-332, TV-333, TV-270 · Lanes: compose-ui/stampbook, compose-ui/travel-data
+- **Source:** NH-01/02/15/19 · [Voice](../product/NEXT_HORIZON_VOICE.md#tripventory-lexicon)
+- **Touch:** `StampGeometry`, `StampbookScreen` (second volume "Departures"), `WorldRevealModal`, `wrapped/WrappedLayout` (Stampbook page card), seven locales.
+- **Spec:** Add the "Departures" volume: one round stamp per flown airport with its IATA code large in the centre, the city below and the same tier borders. Vaulted airports print in grey ink with a diagonal "CLOSED · ZAMKNIĘTE" cancellation bar and the closure year. When a confirmed change adds a country or airport (TV-332 result), the reveal shows the new stamp being pressed: a 600 ms ink-press (scale 1.15 → 1, ink density 0 → 100%, one paper-shadow pulse); with reduced motion, a 150 ms fade. "Share this page" exports the current page through the existing renderer, without dates when the date toggle is off.
+- **Accept:** Vault stamp for a pre-closure contact only (TV-347 rule); several new stamps in one result press one after another, capped at 12 then "+N"; golden tests for each tier and vault; reduced-motion path; export equals preview.
+- **Verify:** `scripts/check.sh shared '*Stamp*'`, `scripts/check.sh composeApp '*Stampbook*'`, `scripts/check.sh composeApp '*Reveal*'`, Stampbook smoke
+
+### TV-388 - Brief every planned flight before you board
+**PLANNED** · Standard · M · P1 · Depends: TV-338, TV-363, TV-383 · Lanes: backend-aviation, compose-ui/flights
+- **Source:** NH-08/09 · [Curiosities](../product/curiosities.json) · [Marginalia](../product/marginalia.json)
+- **Touch:** `FlightPotentialService` (add briefing fields), `FlightPotentialCard` (rename "Briefing" / "Odprawa"), `CuriosityEvaluator`, `MarginaliaEngine`, seven locales.
+- **Spec:** Extend the planned-flight card into a Briefing with, in order: great-circle distance and its share of Earth's circumference; scheduled duration; clock change ("You land 7 hours ahead"); equator or date-line crossing; destination airport rarity, annual passengers when under 1,000,000, and its special approach if any; first time on this aircraft type or in this country/airport; then "Curiosities within reach": entries this flight would unlock if flown, evaluated by running `CuriosityEvaluator` on F plus this one planned flight through the TV-337 scenario function. Locked curiosities show only their hint until flown, never their name. Nothing is awarded before completion.
+- **Accept:** A planned A380, Lukla, equator-crossing and Friday-13th fixture; DATE_ONLY plan shows no clock change; scenario never writes; cancelled plans show no briefing; offline shows the last loaded briefing with a timestamp.
+- **Verify:** `scripts/check.sh backend '*FlightPotential*'`, `scripts/check.sh composeApp '*FlightPotential*'`, Flights smoke
+
+### TV-389 - Turn Wrapped into Almanac, Chapter and Chronicle with their own titles
+**PLANNED** · Standard · M · P1 · Depends: TV-375, TV-383, TV-363 · Lanes: compose-ui/wrapped, shared-domain
+- **Source:** NH-19/24, LW-25..30 · [Titles](../product/marginalia.json) · [Voice](../product/NEXT_HORIZON_VOICE.md#tripventory-lexicon)
+- **Touch:** `wrapped.*` strings in seven locales, `WrappedDeckBuilder` (keep < 48 KB; put titles in new `wrapped/AlmanacTitles.kt`), `WrappedStudioScreen`.
+- **Spec:** Rename the user-facing feature: a year deck is the "Almanac" ("Almanach"), a TV-375 journey deck is a "Chapter" ("Rozdział") and the lifetime deck is the "Chronicle" ("Kronika"). The cover shows a generated title chosen by `marginalia.json` `almanacTitles` (first match) over that period's facts. Add two cards after the existing ones: "Margin notes" (the top three Marginalia facts of the period) and "Curiosities" (curiosities first unlocked in the period, as lit specimen tiles; hidden when none). Route names and stored data keep their technical IDs.
+- **Accept:** Title selector fixtures for every title and the default; a period with no facts omits the margin card; old share links and stored settings keep working; all locales fit at 200% font.
+- **Verify:** `scripts/check.sh shared '*Wrapped*'`, `scripts/check.sh composeApp '*Wrapped*'`, Wrapped smoke
 
 ### TV-350 - Compare two known-year atlases on Overview
 **PLANNED** · Standard · S · P2 · Depends: TV-278, TV-325 · Lanes: backend-footprint, compose-ui/overview, compose-ui/travel-data
@@ -1097,13 +1153,13 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Accept:** Shared airport counts once; adding an onward leg can lose an earlier country; overlapping alternatives rejected. One leg equals TV-338's answer; duplicate IDs deduped; a stale or deleted leg invalidates the whole answer. No extra query per leg; zero writes.
 - **Verify:** `scripts/check.sh backend '*FlightPotential*'`, `scripts/check.sh composeApp '*Flight*'`
 
-### TV-381 - Unlock secret trophies for longitudes, antipodes and going around the world
-**PLANNED** · Advanced · M · P2 · Depends: TV-363 · Lanes: shared-domain
-- **Source:** NH-05/06 · [Catalogue](../product/NEXT_HORIZON.md#secret-trophies-approved-catalogue)
-- **Touch:** `SecretTrophyRules` (spatial), `catalogue/achievements.json`, seven locales.
-- **Spec:** Implement the three TV-381 rows over the presence points in `JourneyFacts`. For the antipodes, bucket the points into 10° cells and compare only neighbouring antipodal cells with the haversine distance. For around the world, walk completed flights in UTC order within any 365-day window that starts and ends in the same country, summing signed shortest longitude deltas.
-- **Accept:** Exactly 360° vs 359°, eastward and westward, a dateline-crossing leg, a window broken by a soft-deleted flight. Antipode at 499/501 km. 20,000 points finish under 200 ms on the JVM test runner; no geo graph is loaded.
-- **Verify:** `scripts/check.sh shared '*Trophy*'`
+### TV-381 - Add Curiosities for longitudes, antipodes and great journeys
+**PLANNED** · Advanced · M · P2 · Depends: TV-380 · Lanes: shared-domain
+- **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
+- **Touch:** `CuriosityKinds` (SPATIAL, SEQUENCE), `catalogue/curiosities.json`, seven locales.
+- **Spec:** Implement SPATIAL and SEQUENCE over `JourneyFacts`, activating the five TV-381 entries. Antipodes: bucket presence points into 10° cells and compare only neighbouring antipodal cells with the haversine distance. Around the World: walk completed flights in UTC order inside any 365-day window that starts and ends in one country, summing signed shortest longitude deltas. Grand Tour: sliding 30-day window over dated counted-country presence. Overland Odyssey: distinct countries of one completed road trip's stops.
+- **Accept:** 360° vs 359°, eastward and westward, a window broken by a soft-deleted flight; antipode at 499/501 km; 10 vs 9 countries in 30 days; 20,000 points under 200 ms on the JVM test runner; no geo graph loaded.
+- **Verify:** `scripts/check.sh shared '*Curiosit*'`
 
 ### TV-379 - Add Travel DNA labels that need place classification
 **PLANNED** · Standard · M · P2 · Depends: TV-382 · Lanes: shared-domain, backend-places

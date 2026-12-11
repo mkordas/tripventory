@@ -1,4 +1,6 @@
-# Travel DNA / Podróżnicze DNA (NH-13/14)
+# Traits / Cechy (Travel DNA, NH-13/14)
+
+Users see these labels as **Traits**; the two headline Traits are engraved in the Worldmark centre (TV-360).
 
 [Shared contract](NEXT_HORIZON.md) · [Mockups](next-horizon-art/13-travel-dna.svg) · [Rule manifest](travel-dna-proposal.json) · [30 fixtures](travel-dna-fixtures.json). Manifest `dna-v1.0` (19 proposed + 22 new labels) is owner-approved (2026-12-11); each rule's `ticket` names the slice that ships it, and labels without data stay UNKNOWN. Private to the user. No personality score, percentile, rank, trophy, TP or ML. Labels describe recorded history, not motivations or sensitive traits.
 

@@ -1,0 +1,119 @@
+{
+  "status": "OWNER_APPROVED_2026-12-11_NOT_YET_RUNTIME",
+  "version": "curiosities-v1",
+  "name": {
+    "en": "Curiosities",
+    "pl": "Osobliwości"
+  },
+  "policy": "Hidden until unlocked (show '?' and the hint). One-shot award per id paying the OD-05 trophy bonus of its tier; revoked when its evidence goes; quiet on restore. Evaluated only from JourneyFacts. Unknown data never unlocks. Idents, ICAO types and slugs absent from the catalogue make that curiosity UNAVAILABLE (hidden), never approximate.",
+  "chapters": {
+    "MILESTONES": {
+      "en": "Milestones",
+      "pl": "Kamienie milowe"
+    },
+    "CHRONOS": {
+      "en": "Chronos",
+      "pl": "Chronos"
+    },
+    "SKYWARD": {
+      "en": "Skyward",
+      "pl": "Ku niebu"
+    },
+    "VAULT": {
+      "en": "The Vault",
+      "pl": "Skarbiec"
+    },
+    "ATLAS": {
+      "en": "Atlas",
+      "pl": "Atlas"
+    },
+    "ODYSSEYS": {
+      "en": "Odysseys",
+      "pl": "Odyseje"
+    }
+  },
+  "kinds": {
+    "TRANSITION": "FIRST_ELIGIBLE_ITEM = the TV-332 first transition; FIRST_SET_OR_SEAL_COMPLETED = first TV-331 completion transition.",
+    "FLIGHT": "Exists one completed/diverted flight matching every given filter. timed: needs actual UTC times (Tier A, or Tier D affirmed by TV-356). Distances: great-circle between actual endpoints. arrivalDateDelta = local arrival date minus local departure date. utcOffsetShift = |arrival offset - departure offset|. airborneAtLocal: actual takeoff < that local instant (zone) < actual landing. role ARRIVAL|DEPARTURE|either. codeHeldByOtherAirportToday: the code valid on the flight date (airport-historical-codes.tsv) belongs today to another airport. daysBeforeClosureMax: local date within N days before closed_on. daysAfterCodeValidFromMax: within N days after valid_from of the airport's row.",
+    "FLIGHT_SUM": "Sum of a per-flight metric over timed flights >= min.",
+    "FLIGHT_COUNT": "At least min flights matching filter, all on one local date when sameLocalDate.",
+    "ALPHABET": "Distinct first letters of IATA codes of flown endpoints (takeoff or landing).",
+    "YEARS_AGO": "Any confirmed activity with known year <= current year - minYears.",
+    "PRESENCE_ON_CALENDAR": "Presence with a known local date on monthDay, optionally within a latitude bound.",
+    "PRESENCE_ON_DATE": "On one known local date, distinct counted countries / continents / national capitals >= min.",
+    "CONTINENTS": "Distinct continents of counted countries (TV-380 table); withinKnownCalendarYear restricts to presence dated in one year.",
+    "ALL_OF": "Every member collected: COUNTRY = counted ISO3, ATTRACTION = confirmed visit of the catalogue slug.",
+    "REVISIT": "Same entity with presence in known years at least minYearGap apart.",
+    "ELEVATION": "Presence at or below maxM (and, with alsoMinM, at or above it). Airport elevation for landings; observed elevation for visits; never a catalogue peak.",
+    "SPATIAL": "LONGITUDE_BANDS: presence in every band; ANTIPODE: two presence points within maxKm of each other's antipode.",
+    "SEQUENCE": "Ordered completed flights or dated presence: CIRCUMNAVIGATION, DISTINCT_COUNTRIES_IN_WINDOW, ROAD_TRIP_COUNTRIES (one completed road trip)."
+  },
+  "removed": "Four Corners and Both Sides of the Equator duplicate polar_hemispheres; Island Chapter duplicates remote_islands; Takeoff & Touchdown is true for any return trip; A Hundred Discoveries is a vanity count; Lost Gateway is a name on the vaulted first tier.",
+  "curiosities": [
+    {"id":"FIRST_STAMP","chapter":"MILESTONES","tier":"COMMON","en":"First Stamp","pl":"Pierwsza pieczątka","hint":"Every atlas starts somewhere.","kind":"TRANSITION","params":{"event":"FIRST_ELIGIBLE_ITEM"},"ticket":"TV-363"},
+    {"id":"FINAL_STAMP","chapter":"MILESTONES","tier":"UNCOMMON","en":"Final Stamp","pl":"Ostatnia pieczątka","hint":"Finish what you started.","kind":"TRANSITION","params":{"event":"FIRST_SET_OR_SEAL_COMPLETED"},"ticket":"TV-363"},
+    {"id":"RED_EYE","chapter":"CHRONOS","tier":"COMMON","en":"Red-Eye","pl":"Nocny lot","hint":"Some journeys begin at night.","kind":"FLIGHT","params":{"timed":true,"localDepartureFrom":"23:00","localDepartureTo":"04:59","arrivalDateDeltaMin":1},"ticket":"TV-363"},
+    {"id":"DAY_CAME_TWICE","chapter":"CHRONOS","tier":"RARE","en":"The Day That Came Twice","pl":"Dzień, który zdarzył się dwa razy","hint":"Live one date twice.","kind":"FLIGHT","params":{"timed":true,"arrivalDateDeltaMax":-1},"ticket":"TV-363"},
+    {"id":"VANISHED_DAY","chapter":"CHRONOS","tier":"RARE","en":"The Vanished Day","pl":"Dzień, który zniknął","hint":"A date that never happened for you.","kind":"FLIGHT","params":{"timed":true,"arrivalDateDeltaMin":2,"maxDurationHours":24},"ticket":"TV-363"},
+    {"id":"MIDNIGHT_AT_ALTITUDE","chapter":"CHRONOS","tier":"RARE","en":"Midnight at Altitude","pl":"Północ na wysokości","hint":"Welcome the year somewhere unusual.","kind":"FLIGHT","params":{"timed":true,"airborneAtLocal":"01-01T00:00","zone":"DEPARTURE"},"ticket":"TV-363"},
+    {"id":"CHRISTMAS_ALOFT","chapter":"CHRONOS","tier":"UNCOMMON","en":"Christmas Aloft","pl":"Wigilia w chmurach","hint":"Some holidays are spent between places.","kind":"FLIGHT","params":{"localDepartureMonthDay":"12-25"},"ticket":"TV-363"},
+    {"id":"FEARLESS","chapter":"CHRONOS","tier":"UNCOMMON","en":"Fearless","pl":"Bez strachu","hint":"Not everyone flies on this day.","kind":"FLIGHT","params":{"localDepartureWeekday":"FRIDAY","localDepartureDayOfMonth":13},"ticket":"TV-363"},
+    {"id":"TIME_BANDIT","chapter":"CHRONOS","tier":"RARE","en":"Time Bandit","pl":"Złodziej czasu","hint":"Steal hours from the clock in one go.","kind":"FLIGHT","params":{"timed":true,"utcOffsetShiftMinHours":10},"ticket":"TV-363"},
+    {"id":"HUNDRED_HOUR_SHIFT","chapter":"CHRONOS","tier":"EPIC","en":"The Hundred-Hour Shift","pl":"Sto godzin przesunięcia","hint":"Your watch has travelled further than you think.","kind":"FLIGHT_SUM","params":{"metric":"ABS_UTC_OFFSET_SHIFT_HOURS","min":100},"ticket":"TV-363"},
+    {"id":"TIME_CAPSULE","chapter":"CHRONOS","tier":"COMMON","en":"Time Capsule","pl":"Kapsuła czasu","hint":"Old memories count too.","kind":"YEARS_AGO","params":{"minYears":25},"ticket":"TV-363"},
+    {"id":"VINTAGE_VOYAGER","chapter":"CHRONOS","tier":"EPIC","en":"Vintage Voyager","pl":"Podróżnik z epoki","hint":"Half a century of memories.","kind":"YEARS_AGO","params":{"minYears":50},"ticket":"TV-363"},
+    {"id":"LEAP_DAY","chapter":"CHRONOS","tier":"RARE","en":"Leap Day Wanderer","pl":"Wędrowiec dnia przestępnego","hint":"A date that comes once every four years.","kind":"PRESENCE_ON_CALENDAR","params":{"monthDay":"02-29"},"ticket":"TV-380"},
+    {"id":"CHRISTMAS_IN_SUMMER","chapter":"CHRONOS","tier":"RARE","en":"Christmas in Summer","pl":"Gwiazdka w lecie","hint":"Swap snow for sunshine.","kind":"PRESENCE_ON_CALENDAR","params":{"monthDay":"12-25","maxLatitude":-23.44},"ticket":"TV-380"},
+    {"id":"PUDDLE_JUMPER","chapter":"SKYWARD","tier":"RARE","en":"Puddle Jumper","pl":"Skok przez kałużę","hint":"Blink and you will miss it.","kind":"FLIGHT","params":{"maxKm":50},"ticket":"TV-363"},
+    {"id":"ULTRA_LONG_HAUL","chapter":"SKYWARD","tier":"RARE","en":"Ultra Long Haul","pl":"Ultra długi lot","hint":"Bring a very long book.","kind":"FLIGHT","params":{"minKm":12000},"ticket":"TV-363"},
+    {"id":"EDGE_OF_RANGE","chapter":"SKYWARD","tier":"EPIC","en":"Edge of Range","pl":"Na granicy zasięgu","hint":"As far as a plane will go.","kind":"FLIGHT","params":{"minKm":15000},"ticket":"TV-363"},
+    {"id":"LINE_CROSSER","chapter":"SKYWARD","tier":"UNCOMMON","en":"Line Crosser","pl":"Przez równik","hint":"Cross an invisible line.","kind":"FLIGHT","params":{"crossesEquator":true},"ticket":"TV-363"},
+    {"id":"QUEEN_OF_THE_SKIES","chapter":"SKYWARD","tier":"UNCOMMON","en":"Queen of the Skies","pl":"Królowa przestworzy","hint":"Some planes have stairs inside.","kind":"FLIGHT","params":{"aircraftIcao":["B741","B742","B743","B744","B748","B74S"]},"ticket":"TV-363"},
+    {"id":"SUPERJUMBO","chapter":"SKYWARD","tier":"UNCOMMON","en":"Superjumbo","pl":"Superjumbo","hint":"Two full decks, end to end.","kind":"FLIGHT","params":{"aircraftIcao":["A388"]},"ticket":"TV-363"},
+    {"id":"MACH_TWO","chapter":"SKYWARD","tier":"MYTHIC","en":"Mach Two","pl":"Dwa machy","hint":"Faster than the sound of your own voice.","kind":"FLIGHT","params":{"aircraftIcao":["CONC","T144"]},"ticket":"TV-363"},
+    {"id":"RARE_BIRD","chapter":"SKYWARD","tier":"EPIC","en":"Rare Bird","pl":"Rzadki ptak","hint":"Fewer of these were built than seats on one.","kind":"FLIGHT","params":{"aircraftProducedMax":50},"ticket":"TV-363"},
+    {"id":"TRIJET","chapter":"SKYWARD","tier":"RARE","en":"Third Engine","pl":"Trzeci silnik","hint":"Count the engines. Then count again.","kind":"FLIGHT","params":{"aircraftIcao":["B721","B722","TRID","L101","DC10","MD11","T154","YK42"]},"ticket":"TV-363"},
+    {"id":"PROP_WASH","chapter":"SKYWARD","tier":"COMMON","en":"Prop Wash","pl":"Śmigłem","hint":"Watch the blades spin up.","kind":"FLIGHT","params":{"aircraftPropulsion":"TURBOPROP"},"ticket":"TV-363"},
+    {"id":"PISTON_HERITAGE","chapter":"SKYWARD","tier":"RARE","en":"Piston Heritage","pl":"Tłokowe dziedzictwo","hint":"Fly like it is the golden age.","kind":"FLIGHT","params":{"aircraftPropulsion":"PISTON"},"ticket":"TV-363"},
+    {"id":"CLASSIC_JET","chapter":"SKYWARD","tier":"UNCOMMON","en":"Classic Jet","pl":"Klasyk odrzutowy","hint":"A cabin from another era.","kind":"FLIGHT","params":{"aircraftClassic":true},"ticket":"TV-363"},
+    {"id":"BEACH_LANDING","chapter":"SKYWARD","tier":"EPIC","en":"Beach Landing","pl":"Lądowanie nad plażą","hint":"Wave to the swimmers.","kind":"FLIGHT","params":{"airportIdent":["TNCM"],"role":"ARRIVAL"},"ticket":"TV-363"},
+    {"id":"CROSSING_THE_RUNWAY","chapter":"SKYWARD","tier":"RARE","en":"Crossing the Runway","pl":"Przez pas startowy","hint":"Traffic stops for you.","kind":"FLIGHT","params":{"airportIdent":["LXGB"]},"ticket":"TV-363"},
+    {"id":"SHORTEST_RUNWAY","chapter":"SKYWARD","tier":"EPIC","en":"Four Hundred Metres","pl":"Czterysta metrów","hint":"Not much room to spare.","kind":"FLIGHT","params":{"airportIdent":["TNCS"]},"ticket":"TV-363"},
+    {"id":"GATEWAY_TO_EVEREST","chapter":"SKYWARD","tier":"LEGENDARY","en":"Gateway to Everest","pl":"Brama Everestu","hint":"An uphill runway at the roof of the world.","kind":"FLIGHT","params":{"airportIdent":["VNLK"]},"ticket":"TV-363"},
+    {"id":"DRAGON_VALLEY","chapter":"SKYWARD","tier":"EPIC","en":"Valley of the Dragon","pl":"Dolina smoka","hint":"Between the peaks, not over them.","kind":"FLIGHT","params":{"airportIdent":["VQPR"]},"ticket":"TV-363"},
+    {"id":"TIDE_TABLE","chapter":"SKYWARD","tier":"EPIC","en":"Tide Table","pl":"Rozkład przypływów","hint":"The runway disappears twice a day.","kind":"FLIGHT","params":{"airportIdent":["EGPR"]},"ticket":"TV-363"},
+    {"id":"RUNWAY_ON_STILTS","chapter":"SKYWARD","tier":"UNCOMMON","en":"Runway on Stilts","pl":"Pas na palach","hint":"Part of this runway stands on columns.","kind":"FLIGHT","params":{"airportIdent":["LPMA"]},"ticket":"TV-363"},
+    {"id":"ALTIPORT","chapter":"SKYWARD","tier":"LEGENDARY","en":"Altiport","pl":"Altiport","hint":"A runway that slopes up a mountain.","kind":"FLIGHT","params":{"airportIdent":["LFLJ"]},"ticket":"TV-363"},
+    {"id":"THIN_AIR","chapter":"SKYWARD","tier":"EPIC","en":"Thin Air","pl":"Rozrzedzone powietrze","hint":"Land closer to the clouds.","kind":"FLIGHT","params":{"airportMinElevationM":3500,"role":"ARRIVAL"},"ticket":"TV-363"},
+    {"id":"HUB_HAT_TRICK","chapter":"SKYWARD","tier":"RARE","en":"Hub Hat-Trick","pl":"Hat-trick hubów","hint":"Three giants before bedtime.","kind":"FLIGHT_COUNT","params":{"filter":{"airportTrait":"MEGA_HUB","role":"ARRIVAL"},"min":3,"sameLocalDate":true},"ticket":"TV-363"},
+    {"id":"AIRPORT_ALPHABET","chapter":"SKYWARD","tier":"LEGENDARY","en":"Airport Alphabet","pl":"Lotniskowy alfabet","hint":"From A to Z.","kind":"ALPHABET","params":{"source":"IATA_INITIAL","letters":26},"ticket":"TV-363"},
+    {"id":"CHECKERBOARD","chapter":"VAULT","tier":"MYTHIC","en":"Checkerboard Approach","pl":"Szachownica","hint":"A turn so low you could see the washing lines.","kind":"FLIGHT","params":{"airportIdent":["VHHX"]},"ticket":"TV-363"},
+    {"id":"AIRLIFT_GATE","chapter":"VAULT","tier":"LEGENDARY","en":"The Airlift Gate","pl":"Brama mostu powietrznego","hint":"A terminal that once kept a city alive.","kind":"FLIGHT","params":{"airportIdent":["EDDI"]},"ticket":"TV-363"},
+    {"id":"GHOST_CODE","chapter":"VAULT","tier":"RARE","en":"Ghost Code","pl":"Kod widmo","hint":"The same three letters, a different airport.","kind":"FLIGHT","params":{"codeHeldByOtherAirportToday":true},"ticket":"TV-363"},
+    {"id":"LAST_CALL","chapter":"VAULT","tier":"EPIC","en":"Last Call","pl":"Ostatnie wezwanie","hint":"Catch it before the lights go out.","kind":"FLIGHT","params":{"daysBeforeClosureMax":365},"ticket":"TV-363"},
+    {"id":"OPENING_SEASON","chapter":"VAULT","tier":"RARE","en":"Opening Season","pl":"Sezon otwarcia","hint":"Be there when the doors first open.","kind":"FLIGHT","params":{"daysAfterCodeValidFromMax":365},"ticket":"TV-363"},
+    {"id":"THREE_CONTINENTS","chapter":"ATLAS","tier":"COMMON","en":"Three Continents","pl":"Trzy kontynenty","hint":"Further than one landmass.","kind":"CONTINENTS","params":{"min":3},"ticket":"TV-380"},
+    {"id":"ALL_SIX","chapter":"ATLAS","tier":"EPIC","en":"All Six","pl":"Wszystkie sześć","hint":"Every continent people call home.","kind":"CONTINENTS","params":{"all":["AF","AS","EU","NA","SA","OC"]},"ticket":"TV-380"},
+    {"id":"SEVEN_CONTINENTS","chapter":"ATLAS","tier":"MYTHIC","en":"Seven Continents","pl":"Siedem kontynentów","hint":"The whole set, ice included.","kind":"CONTINENTS","params":{"min":7},"ticket":"TV-380"},
+    {"id":"WORLD_IN_ONE_YEAR","chapter":"ATLAS","tier":"EPIC","en":"A World in One Year","pl":"Świat w jeden rok","hint":"One very busy calendar.","kind":"CONTINENTS","params":{"min":4,"withinKnownCalendarYear":true},"ticket":"TV-380"},
+    {"id":"CONTINENTAL_BREAKFAST","chapter":"ATLAS","tier":"UNCOMMON","en":"Continental Breakfast","pl":"Śniadanie kontynentalne","hint":"Breakfast here, dinner there.","kind":"PRESENCE_ON_DATE","params":{"distinct":"CONTINENT","min":2},"ticket":"TV-380"},
+    {"id":"HAT_TRICK_OF_FLAGS","chapter":"ATLAS","tier":"RARE","en":"Hat-Trick of Flags","pl":"Hat-trick flag","hint":"Three flags before sunset.","kind":"PRESENCE_ON_DATE","params":{"distinct":"COUNTRY","min":3},"ticket":"TV-380"},
+    {"id":"FIVE_FLAG_DAY","chapter":"ATLAS","tier":"LEGENDARY","en":"Five-Flag Day","pl":"Pięć flag jednego dnia","hint":"A day that needs five passport pages.","kind":"PRESENCE_ON_DATE","params":{"distinct":"COUNTRY","min":5},"ticket":"TV-380"},
+    {"id":"CAPITAL_DOUBLE","chapter":"ATLAS","tier":"UNCOMMON","en":"Capital Double","pl":"Dwie stolice","hint":"Two seats of power, one day.","kind":"PRESENCE_ON_DATE","params":{"distinct":"NATIONAL_CAPITAL","min":2},"ticket":"TV-380"},
+    {"id":"CAPITAL_HAT_TRICK","chapter":"ATLAS","tier":"EPIC","en":"Capital Hat-Trick","pl":"Hat-trick stolic","hint":"Three capitals, one date.","kind":"PRESENCE_ON_DATE","params":{"distinct":"NATIONAL_CAPITAL","min":3},"ticket":"TV-380"},
+    {"id":"INSIDE_OUT","chapter":"ATLAS","tier":"RARE","en":"Inside Out","pl":"Państwo w państwie","hint":"Countries entirely inside another.","kind":"ALL_OF","params":{"type":"COUNTRY","members":["LSO","SMR","VAT"]},"ticket":"TV-380"},
+    {"id":"DOUBLY_LOCKED","chapter":"ATLAS","tier":"EPIC","en":"Doubly Locked","pl":"Podwójnie śródlądowe","hint":"Two borders from the sea, every way.","kind":"ALL_OF","params":{"type":"COUNTRY","members":["LIE","UZB"]},"ticket":"TV-380"},
+    {"id":"NO_RUNWAY_REQUIRED","chapter":"ATLAS","tier":"EPIC","en":"No Runway Required","pl":"Bez lotniska","hint":"Five countries you cannot fly into.","kind":"ALL_OF","params":{"type":"COUNTRY","members":["AND","LIE","MCO","SMR","VAT"]},"ticket":"TV-380"},
+    {"id":"NEW_SEVEN","chapter":"ATLAS","tier":"LEGENDARY","en":"The New Seven","pl":"Nowe siedem cudów","hint":"Seven wonders chosen in our time.","kind":"ALL_OF","params":{"type":"ATTRACTION","members":["great-wall","petra","christ-the-redeemer","machu-picchu","chichen-itza","colosseum","taj-mahal"]},"ticket":"TV-380"},
+    {"id":"LAST_ANCIENT_WONDER","chapter":"ATLAS","tier":"UNCOMMON","en":"The Last Ancient Wonder","pl":"Ostatni starożytny cud","hint":"One of seven still stands.","kind":"ALL_OF","params":{"type":"ATTRACTION","members":["pyramids-giza"]},"ticket":"TV-380"},
+    {"id":"BACK_AGAIN","chapter":"ATLAS","tier":"COMMON","en":"Back Again","pl":"Znowu tutaj","hint":"Some places call you back.","kind":"REVISIT","params":{"minYearGap":1,"types":["COUNTRY","CITY","ATTRACTION"]},"ticket":"TV-380"},
+    {"id":"TEN_YEARS_LATER","chapter":"ATLAS","tier":"RARE","en":"Ten Years Later","pl":"Dziesięć lat później","hint":"A long time between hellos.","kind":"REVISIT","params":{"minYearGap":10,"types":["COUNTRY"]},"ticket":"TV-380"},
+    {"id":"DEEP_DOWN","chapter":"ATLAS","tier":"UNCOMMON","en":"Deep Down","pl":"Pod poziomem morza","hint":"Go below the sea without getting wet.","kind":"ELEVATION","params":{"maxM":-100},"ticket":"TV-380"},
+    {"id":"LOW_TO_HIGH","chapter":"ATLAS","tier":"EPIC","en":"From Low to High","pl":"Z dołu na szczyt","hint":"The lowest and the highest.","kind":"ELEVATION","params":{"maxM":-100,"alsoMinM":4000},"ticket":"TV-380"},
+    {"id":"ACROSS_LONGITUDES","chapter":"ODYSSEYS","tier":"RARE","en":"Every Slice","pl":"Każdy wycinek globu","hint":"Every slice of the globe.","kind":"SPATIAL","params":{"test":"LONGITUDE_BANDS","bandDegrees":60},"ticket":"TV-381"},
+    {"id":"ANTIPODES","chapter":"ODYSSEYS","tier":"LEGENDARY","en":"Opposite Ends","pl":"Przeciwne krańce","hint":"Dig straight through.","kind":"SPATIAL","params":{"test":"ANTIPODE","maxKm":500},"ticket":"TV-381"},
+    {"id":"AROUND_THE_WORLD","chapter":"ODYSSEYS","tier":"LEGENDARY","en":"Around the World","pl":"Dookoła świata","hint":"Keep going the same way.","kind":"SEQUENCE","params":{"test":"CIRCUMNAVIGATION","maxDays":365,"sameCountryStartEnd":true,"minSignedLongitude":360},"ticket":"TV-381"},
+    {"id":"GRAND_TOUR","chapter":"ODYSSEYS","tier":"EPIC","en":"Grand Tour","pl":"Wielka podróż","hint":"Many flags, one month.","kind":"SEQUENCE","params":{"test":"DISTINCT_COUNTRIES_IN_WINDOW","min":10,"maxDays":30},"ticket":"TV-381"},
+    {"id":"OVERLAND_ODYSSEY","chapter":"ODYSSEYS","tier":"RARE","en":"Overland Odyssey","pl":"Lądowa odyseja","hint":"One road, many borders.","kind":"SEQUENCE","params":{"test":"ROAD_TRIP_COUNTRIES","min":5},"ticket":"TV-381"}
+  ]
+}
