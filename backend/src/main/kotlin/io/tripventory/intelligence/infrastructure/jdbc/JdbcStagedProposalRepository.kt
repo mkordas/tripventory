@@ -52,6 +52,12 @@ class JdbcStagedProposalRepository(
         { rs, _ -> rs.getString("code") }, geoEntityId
     ).firstOrNull()
 
+    /** The country an airport lies in, if known. */
+    fun countryOfAirport(airportId: UUID): UUID? = jdbc.query(
+        "SELECT country_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?",
+        { rs, _ -> rs.getObject(1, UUID::class.java) }, airportId
+    ).firstOrNull()
+
     /** The city an airport serves, if any. */
     fun cityOfAirport(airportId: UUID): UUID? = jdbc.query(
         "SELECT city_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?",

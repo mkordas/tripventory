@@ -265,8 +265,8 @@ private fun ProposalReviewCard(
     val isFlight = proposal.type == "FLIGHT_PROPOSAL"
     var originId by remember(proposal.id) { mutableStateOf(proposal.originOptions.firstOrNull()?.id) }
     var destinationId by remember(proposal.id) { mutableStateOf(proposal.destinationOptions.firstOrNull()?.id) }
-    var departureTime by remember(proposal.id) { mutableStateOf("") }
-    var arrivalTime by remember(proposal.id) { mutableStateOf("") }
+    var departureTime by remember(proposal.id) { mutableStateOf(proposal.departureClock.orEmpty()) }
+    var arrivalTime by remember(proposal.id) { mutableStateOf(proposal.arrivalClock.orEmpty()) }
     var flightNumber by remember(proposal.id) { mutableStateOf(proposal.flightNumber.orEmpty()) }
     var yearText by remember(proposal.id) { mutableStateOf("") }
     val placeholderYear = proposal.startsOn?.take(4)?.toIntOrNull()

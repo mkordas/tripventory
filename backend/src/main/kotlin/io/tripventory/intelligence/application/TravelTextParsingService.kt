@@ -57,7 +57,8 @@ class TravelTextParsingService(
         val flights = extracted.flights.map { it to flightDetails(it) }
         flights.forEach { (flight, details) -> stage(details, flight.confidence) }
         // A flight's own origin and destination cities are not separate visits, whatever the model lists.
-        val flightCities = flights.mapNotNull { it.second }.flatMap { listOf(it.originAirportId, it.destinationAirportId) }.mapNotNull(catalogue::cityOfAirport).toSet()
+        val flightAirports = flights.mapNotNull { it.second }.flatMap { listOf(it.originAirportId, it.destinationAirportId) }
+        val flightCities = (flightAirports.mapNotNull(catalogue::cityOfAirport) + flightAirports.mapNotNull(catalogue::countryOfAirport)).toSet()
         extracted.visits.forEach { visit ->
             val details = visitDetails(visit)
             if (details == null || details.geoEntityId !in flightCities) stage(details, visit.confidence)
@@ -93,7 +94,10 @@ class TravelTextParsingService(
         val timed = departure != null && arrival != null && !placeholder
         FlightProposal(
             origin.airport.geoEntityId, destination.airport.geoEntityId, departureDate, arrivalDate,
-            departure.takeIf { timed }, arrival.takeIf { timed }, number, yearUnknown, dayUnknown, dateUnknown, knownYear
+            departure.takeIf { timed }, arrival.takeIf { timed }, number, yearUnknown, dayUnknown, dateUnknown, knownYear,
+            // Stated clock times survive a missing date, so the user only has to add the date.
+            departureClock = flight.departureTime?.takeIf { placeholder && CLOCK.matches(it) },
+            arrivalClock = flight.arrivalTime?.takeIf { placeholder && CLOCK.matches(it) }
         )
     } catch (error: java.time.DateTimeException) {
         null
@@ -161,6 +165,7 @@ class TravelTextParsingService(
         const val MAX_CALLS_PER_HOUR = 20
         const val MAX_TEXT = 20_000
         private val MONTH_DAY = Regex("\\d{2}-\\d{2}")
+        private val CLOCK = Regex("([01]\\d|2[0-3]):[0-5]\\d")
         private val YEAR_ONLY = Regex("\\d{4}")
         private val FULL_DATE = Regex("\\d{4}-\\d{2}-\\d{2}")
         private val MONTH_ONLY = Regex("\\d{4}-\\d{2}")

@@ -34,7 +34,10 @@ data class FlightProposal(
     /** No date was stated at all (the dates carry today as a placeholder): the user must enter the date. */
     val dateUnknown: Boolean = false,
     /** With [dateUnknown]: the year the text did state (the dates carry its 1 January as a placeholder). */
-    val knownYear: Int? = null
+    val knownYear: Int? = null,
+    /** Local clock times (HH:mm) the text stated for a flight whose date is still missing; they prefill the form. */
+    val departureClock: String? = null,
+    val arrivalClock: String? = null
 ) : ProposalDetails
 
 data class TripProposal(
