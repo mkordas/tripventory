@@ -49,6 +49,11 @@ class WrappedWebE2ETest : WebE2ESupport() {
         val portrait = page.waitForDownload { page.getByText("Save image", Page.GetByTextOptions().setExact(true)).clickCompose() }
         assertTrue(portrait.suggestedFilename().endsWith("1080x1350.png"), portrait.suggestedFilename())
 
+        val all = page.waitForDownload { page.getByText("Save all slides", Page.GetByTextOptions().setExact(true)).clickCompose() }
+        assertTrue(all.suggestedFilename().endsWith("1080x1350.zip"), all.suggestedFilename())
+        assertTrue(Files.size(all.path()) > 5_000, "the zip has content")
+        page.getByText("slides", Page.GetByTextOptions().setExact(false)).filter(Locator.FilterOptions().setHasText("Saved")).first().waitFor()
+
         page.getByText("Back to achievements", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("Trophy Cabinet").waitFor()
     }

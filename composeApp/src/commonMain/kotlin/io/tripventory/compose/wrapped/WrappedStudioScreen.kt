@@ -44,12 +44,14 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.BinaryFile
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.encodePng
 import io.tripventory.compose.rememberSaveBinaryFile
+import io.tripventory.compose.rememberSaveBinaryFiles
 import io.tripventory.compose.resources.Res
 import io.tripventory.compose.resources.inter_bold
 import io.tripventory.compose.resources.inter_extrabold
@@ -84,6 +86,7 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
     var index by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
     val saveFile = rememberSaveBinaryFile()
+    val saveFiles = rememberSaveBinaryFiles()
     val years = remember(input) { input.flights.map { it.year }.distinct().sortedDescending() }
     val slides = remember(input, year, redaction) { WrappedDeckBuilder.build(input, year, redaction) }
     val current = index.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
@@ -153,9 +156,21 @@ internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
                 val ok = bytes != null && saveFile(name, "image/png", bytes, share)
                 message = if (ok) strings.text(UiTextWrapped.SAVED, name) else strings.text(UiTextWrapped.SAVE_FAILED)
             }
+            // Every slide of the current deck, rendered from the same redacted slides, in one ZIP (web) or one share sheet (Android, iOS).
+            fun saveAll() {
+                val files = slides.mapIndexedNotNull { i, s ->
+                    val png = encodePng(renderWrappedBitmap(s.toRenderModel(strings), format, measurer, fonts)) ?: return@mapIndexedNotNull null
+                    val n = (i + 1).toString().padStart(2, '0')
+                    BinaryFile("tripventory-wrapped-$n-${s.kind.name.lowercase().replace('_', '-')}-${year ?: "all-time"}-${format.widthPx}x${format.heightPx}.png", png)
+                }
+                val archive = "tripventory-wrapped-${year ?: "all-time"}-${format.widthPx}x${format.heightPx}.zip"
+                val ok = files.size == slides.size && saveFiles(files, "image/png", archive)
+                message = if (ok) strings.text(UiTextWrapped.SAVED_ALL, files.size) else strings.text(UiTextWrapped.SAVE_FAILED)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { save(false) }, modifier = Modifier.testTag("wrapped-save")) { Text(strings.text(UiTextWrapped.SAVE)) }
                 OutlinedButton(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
+                OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("wrapped-message")) }
         }

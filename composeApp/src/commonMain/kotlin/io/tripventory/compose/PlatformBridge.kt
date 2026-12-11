@@ -39,3 +39,10 @@ expect fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray
  */
 @androidx.compose.runtime.Composable
 expect fun rememberSaveBinaryFile(): (fileName: String, mimeType: String, bytes: ByteArray, share: Boolean) -> Boolean
+
+/**
+ * Returns the action that hands several [files] to the user in one go: one ZIP named [archiveName] as a browser download on the web,
+ * one multi-file share sheet on Android and iOS. False when nothing could take them.
+ */
+@androidx.compose.runtime.Composable
+expect fun rememberSaveBinaryFiles(): (files: List<BinaryFile>, mimeType: String, archiveName: String) -> Boolean
