@@ -496,6 +496,185 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** Post-launch horizon after single-player collection & Wrapped sharing are proven: optional handles and opt-in leaderboards strictly on canonical baselines (*Explorer TP, Mythic/Legendary Count, UN-193, UNESCO, Flown Airports*), keeping `ONLY_ME` users invisible.
 - **Verify:** `scripts/check.sh backend '*Community*'`
 
+## E8 - Motion Engine, video Wrapped and AI-directed editorial stories
+
+Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGINE.md) and [Motion Studio](../product/MOTION_ENGINE.md). Independent Motion Engine epic reserved in the TV-500–599 range; this initial tranche TV-500–524 is ordered by dependencies. Preserve the existing TV-2xx roadmap and dispatch priorities. Cross-epic dependencies refer to the unchanged core IDs. TV-501 is an approval/feasibility gate for export only; common preview can proceed without an encoder. TV-510 plans the story before TV-511 preview; TV-512 reconstructs authoritative private facts before TV-513 jobs. TV-515 is first MP4; TV-517 editorial; TV-518 core release gate; TV-524 advanced release gate. TV-507/TV-508/TV-509 are independent Standard scene-family slices after the Advanced registry, intended for cheaper implementation models; TV-511 assembles their contributions and the map. Split M-sized work into claim-safe PRs if needed; preserve existing PNG/ZIP exports.
+
+### TV-500 - Design Motion Engine and video roadmap
+**IMPLEMENTED** · Advanced · S · Depends: none
+- **Touch:** docs/product/MOTION_ENGINE.md, docs/architecture/MOTION_ENGINE.md.
+- **Spec:** Document product, existing seams, renderer ADR gate, privacy, scene catalogue, milestones and acceptance criteria; no runtime changes.
+- **Acceptance:** Design documents and digest agree with dispatchable backlog; every dependency exists, precedes its consumer, has a path to visible UI, and no new production dependency is approved here.
+- **Verify:** scripts/check-digest.sh; scripts/test-backlog-item.sh; inspect E8 dependency DAG and source seams.
+
+### TV-501 - Prove Kotlin frame renderer and MP4 encoding
+**PLANNED** · Advanced · S · Depends: TV-500, TV-270
+- **Touch:** new JVM-only spike under composeApp/src/jvmTest; docs/architecture/MOTION_RENDERER_DECISION.md.
+- **Spec:** Render 90 deterministic frames with bundled Inter and a map fixture using existing Kotlin drawing; encode H.264 MP4 with a pinned sandboxed FFmpeg candidate, validate duration, frames, colors, memory and timings; compare deployment/licensing options. No new dependencies or product toolchains without owner approval; report go/no-go.
+- **Acceptance:** Use current JVM target/Inter and map fixture; compare preview vs random-access offscreen frames; encode 90 frames at 30 fps (3 s) and benchmark representative 900-frame 1080p case with peak RSS, wall time, file size and reference hardware. ADR names Gradle worker entry point, asset loading, codec/build/license and reproducible commands. Mark IMPLEMENTED only after owner approves a viable export path; otherwise EXTERNAL CONFIG REQUIRED with evidence. Preview work remains independent.
+- **Verify:** scripts/check.sh composeApp '*MotionRenderer*'; ffprobe frame count/duration/pixel format; repeated render checks; TV-515 exposes export.
+
+### TV-502 - Define MotionScript v1 and deterministic timeline
+**PLANNED** · Advanced · S · Depends: TV-500
+- **Touch:** new shared/.../domain/motion/.
+- **Spec:** Strict Kotlin-serializable tagged scene types, integer frame ranges, validated format/locale/seed, bounded inputs, structured errors, fixed easing and seeded particles; reject unknown versions, props and unsafe references. No rendering, I/O or AI.
+- **Acceptance:** Define concrete serializable script, scene props, fact/asset references, frame schedule, manifest, format, purpose, typed StoryContext selector and privacy policy; schema registry, strict decoder (unknown/duplicate keys, limits, typed field errors), canonical hash, deterministic timeline including overlap, seeded RNG and invalid examples. No UI/IO or library change without approval.
+- **Verify:** scripts/check.sh shared '*Motion*'; round-trip, malformed-input and fixed-seed property tests; UI TV-511.
+
+### TV-503 - Extract reusable collector drawing and motion tokens
+**PLANNED** · Advanced · S · Depends: TV-502, TV-204, TV-207, TV-270
+- **Touch:** composeApp/.../wrapped/CollectorCardCanvas.kt, new composeApp/.../motion/.
+- **Spec:** Lift reusable canvas primitives, typography, palette, emblems, flags and safe-area layout without altering existing PNG exports; frame clock independent of wall time; preview/static-frame parity and reduced-motion preset.
+- **Acceptance:** Extract frame-index drawing helpers and tokens without adding backend→Compose dependency or altering Wrapped PNG pixels/layout. Reuse TripventoryTheme, WrappedFilterCard/Chip, Inter, per-kind WrappedPalette, existing icon/flag/emblem assets and RarityTier.accent() only for collector-specific art; retain neutral Wrapped palette and no public tier labels. Share safe-zone and text overflow rules; pure reduced-motion variant; frame 0, middle, end and static parity tests. If headless drawing gate is unresolved, implement common preview only.
+- **Verify:** scripts/check.sh composeApp '*Wrapped*'; scripts/check.sh composeApp '*Motion*'; UI TV-511.
+
+### TV-504 - Adapt Wrapped facts into a redacted motion snapshot
+**PLANNED** · Advanced · S · Depends: TV-502, TV-270, TV-271
+- **Touch:** shared/.../domain/wrapped/, shared/.../domain/motion/, composeApp/.../wrapped/WrappedInputLoader.kt.
+- **Spec:** Reuse WrappedDeckBuilder and WrappedRedaction, preserve period, precision, method, baseline, source provenance and unknowns; build bounded typed fact IDs and safe render input, strip all hidden data before rendering. No new analytics or core writes.
+- **Acceptance:** Pure reusable adapter from already loaded WrappedInput/deck into typed scoped fact snapshot; distinguish current/lifetime/year, exact/approx/unknown and method; deterministic opaque IDs; apply redaction before generating any manifest, including map coordinates/labels, headline, poster/filename metadata. Aggregate preset cannot leak named geometry; no individual itinerary/GPS or exact dates/flight IDs. Treat WrappedInputLoader/WrappedMoreLoader cache absence as unknown, lastVisitedOn as not acquisition or annual history, omit lifetime-only facts from annual claims; use stable canonical IDs or text-only fallback, never guess from localized labels/IATA. Test zero data vs unknown cache, year/timezone, country definitions, offline staleness and 7 locales. Local preview only; TV-512 owns authoritative server reconstruction.
+- **Verify:** scripts/check.sh shared '*Wrapped*'; scripts/check.sh shared '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; UI TV-511.
+
+### TV-505 - Render geographic motion with existing atlas geometry
+**PLANNED** · Advanced · M · Depends: TV-503, TV-504, TV-236
+- **Touch:** composeApp/.../map/, new composeApp/.../motion/map/.
+- **Spec:** World/region fit, deterministic pan/zoom, sequential country fills, airport pins and route traces; reuse WorldMapData, WorldMapProjection, AntimeridianUnwrap and FlightRouteGeometry; support split territories, explicit multi-country visit sides (OD-15), islands, dateline and collision-safe labels; retain existing point-role/feature geometry semantics (OD-12). Missing geometry uses approved point or text fallback, no imaginary borders.
+- **Acceptance:** Render normalized viewport using only pinned map assets and permitted resolved geometry, deterministic label ranking, transitions and projection; tests for tiny countries, multipolygons, antimeridian, missing outline, split territories and label overflow. Personal aggregate maps may show only allowed country-level highlights; individual route traces reserved for public editorial/illustrative data. Redacted names imply no identifying geometry; no tile/network fetching.
+- **Verify:** scripts/check.sh composeApp '*MotionMap*'; scripts/check.sh shared '*FlightRouteGeometry*'; synthetic frame goldens; UI TV-511.
+
+### TV-506 - Implement frame scene registry and basic editorial scenes
+**PLANNED** · Advanced · S · Depends: TV-503, TV-504
+- **Touch:** new composeApp/.../motion/scenes/{MotionSceneRegistry,HookScene,StatScene,EndCardScene}.kt.
+- **Spec:** Implement render dispatch and common scene contract aligned with TV-502 registry; hook, stat/count-up/comparison of scalar values and end/CTA/credits, using shared TV-503 tokens. Register leaf implementations through explicit contributions, not a mutable global registry; do not edit map, Wrapped screen or platform bridges.
+- **Acceptance:** Registry validates required facts, formats, min/max frame duration, privacy/fallback and supports explicit deterministic frame input; implement basic scenes with no unsupported props, safe zones, locale-aware number/text layout, empty/long text and unknown-value fallback. Provide fixture API and separate leaf registration slots; final assembly (including map) TV-511, no stub scenes reported supported.
+- **Verify:** scripts/check.sh composeApp '*MotionScene*'; first/middle/last-frame and invalid/fallback fixtures, both formats, reduced motion; UI TV-511.
+
+### TV-507 - Render existing Wrapped cards, rankings and charts as motion scenes
+**PLANNED** · Standard · S · Depends: TV-506
+- **Touch:** new composeApp/.../motion/scenes/{WrappedCardScene,RankedListScene,ChartScene}.kt and matching commonTest leaf files.
+- **Spec:** Use TV-506 registry contract and TV-503 drawing adapters for existing redacted WrappedRenderModel; deterministic entry/fade of card, stagger rows and bars with fixed scale; no new analytics or duplicate formatter. No modifications to existing card export or shared registry file; supply leaf contribution for TV-511.
+- **Acceptance:** Static final frame matches Wrapped visual semantics; max 8 ranked rows, deterministic order/ties, zero/missing/empty data safe, no divide by zero, no fake count or hidden labels, long locale strings fit; reduced-motion static variant. Test frame 0/middle/end and 9:16/4:5.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; UI TV-511.
+
+### TV-508 - Render flags and public visual comparisons
+**PLANNED** · Standard · S · Depends: TV-506
+- **Touch:** new composeApp/.../motion/scenes/{FlagGridScene,ComparisonScene}.kt and matching commonTest leaf files.
+- **Spec:** Reuse canonical flag resources and localized values from allowed facts, two-card comparison and bounded staggered flag grid; scene contributions independent of other files. Do not fetch flags or compare unrelated units/definitions; no private data beyond approved facts.
+- **Acceptance:** Grid handles 1–12 entries, wrapping and small territories, falls back to localized name when flag absent; comparison labels units/method and does not infer a winner from missing/incomparable data. Preserve source/credit slot, safe-zone and reduced motion. Verify 7 locales with long names, both formats and redacted geometry/name fallback.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; UI TV-511.
+
+### TV-509 - Render collection and trophy reveal scenes
+**PLANNED** · Standard · S · Depends: TV-506, TV-204, TV-207
+- **Touch:** new composeApp/.../motion/scenes/{CollectionRevealScene,AchievementRevealScene}.kt and matching commonTest leaf files.
+- **Spec:** Reuse six-tier RarityStyle, CollectibleEmblems and existing allowed progress/trophy facts; controlled glow, seeded particles, progress ring and clear copy. No new rarity/achievement logic, no new state/event persistence. Supply independent scene contributions.
+- **Acceptance:** Distinguish current progress, confirmed completion and earned-in-period only with evidence; unresolved/unknown or revoked items degrade to truthful progress/record or skip. Vaulted historic status separate from tier; no unexplained internal tier names on Wrapped, no sound, no flash. Reduced-motion static and golden frames for all six tiers, both formats and 7 locales.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh shared '*Achievement*'; UI TV-511.
+
+### TV-510 - Select personalized story highlights and milestone beats
+**PLANNED** · Advanced · S · Depends: TV-504, TV-241, TV-290, TV-292, TV-255
+- **Touch:** shared/.../domain/motion/story/, backend/.../motion/application/.
+- **Spec:** Deterministic salience, diversity, period correctness, provenance and novelty; no year claim without reliable acquisition time, no per-import replay storm, skip unresolved trophies; rank facts with explainable rules. Current progress never treated as historical award event.
+- **Acceptance:** Deliver pure deterministic planner before first preview: eligible facts → scored story beats → bounded 15/30s MotionScript (stable tie-break, topic diversity, pacing, skip invalid scenes, truthful fallback). Annual versus lifetime/current distinct, no unproved first-time or award date. Contextual selection uses explicit activity scope, not mandatory Trip. Import batch event attribution remains TV-255 authority; if no coherent before/after, show current state only. Use existing deck ordering and truthful eligible domains (passport, flights, country/airport collection, fleet, sets, personal records); prioritize coherent story over rarity alone. No Explorer Rank if disabled, no acquired trophy date from current progress. Use same planner for later server and AI fallback.
+- **Verify:** scripts/check.sh shared '*MotionStory*'; synthetic empty/small/large histories, ties, unknown rarity/date, same input stable plan; UI TV-511 and TV-519.
+
+### TV-511 - Preview animated Wrapped in the existing Studio
+**PLANNED** · Advanced · M · Depends: TV-504, TV-505, TV-506, TV-510, TV-285, TV-507, TV-508, TV-509
+- **Touch:** composeApp/.../wrapped/WrappedStudioScreen.kt, new motion preview and controls, 7 locale packs.
+- **Spec:** Add Video tab to existing Achievements > Wrapped; deterministic 15/30s template, year/lifetime, 9:16/4:5, play/pause/scrub/replay, redaction preview and reduced motion. Existing Save slides remains intact. No AI or MP4 promise yet.
+- **Acceptance:** Extend AchievementsScreen → WrappedOpenBanner → WrappedStudioScreen; Cards default, Video adjacent; preserve five destinations, original year/lifetime/format controls, existing WrappedFilterCard/Chip and tags, back navigation, selected card and privacy state (stricter video defaults visible, no silent changes to card settings). No prompt/theme wizard. Assemble the registered map and TV-507/TV-508/TV-509 leaf scenes, use planner from TV-510 and local redacted snapshots; 15/30s presets, year/lifetime, 9:16/4:5, play/pause/scrub/replay, safe-zone toggle and accessible reduced motion, cancellation when leaving/identity switch. No data uploads or render job. Preserve Cards, PNG and ZIP, handle offline/empty/no eligible scene, explain incomplete history; no MP4 button until TV-515.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh.
+
+### TV-512 - Rebuild authoritative private motion snapshots on the server
+**PLANNED** · Advanced · M · Depends: TV-504, TV-510, TV-212, TV-241, TV-271
+- **Touch:** backend/.../motion/application/facts/, backend/.../dashboard/application/OverviewStatsService.kt, shared/.../domain/motion/, shared/.../api/MotionApiModels.kt (snapshot DTO only).
+- **Spec:** Adapt existing owner-scoped Overview, flight statistics, footprint, collections and achievement reads to the shared TV-504 fact contract; do not trust client-supplied statistics, IDs, source versions or resolved render assets. Resolve selected authorized fact references on server; freeze coherent scope, period, timezone, privacy and rules/catalogue versions in a bounded read transaction or verify revision consistency. No new history analytics.
+- **Acceptance:** Backend supplies redacted immutable snapshot + hash and permitted facts for both deterministic planner and export; use aggregate-only default, no individual itinerary/GPS/identifiers, no raw source rows returned. Incomplete/unsupported facts omitted; local unsynced or stale preview may differ, so return authoritative preview manifest and require confirmation of changed revision before render. Use existing read projections and date/precision semantics; compare local cache coverage against server. Never infer first visit/period from lastVisitedOn, rank if disabled, summit from catalogue elevation or all countries from transboundary geometry (OD-12/15). Bound O(U) reads, no full catalogue graph; reject cross-owner facts and unapproved source/asset references.
+- **Verify:** scripts/check.sh backend '*MotionSnapshot*'; PostGIS owner isolation, actual-vs-planned, precision/period/definition, local/server fixture parity, redaction and stale-preview tests; UI TV-515.
+
+### TV-513 - Create private motion project and render job contracts
+**PLANNED** · Advanced · M · Depends: TV-502, TV-512, TV-271, TV-272
+- **Touch:** shared/.../api/MotionApiModels.kt, backend/.../motion/{api,application,infrastructure/jdbc}, V513__motion_projects_and_jobs.sql.
+- **Spec:** Owner-scoped immutable revisions, idempotent jobs, bounded requests, state machine, cancellation, typed errors, expiry, archive/erasure and authorization tests. Persist redacted snapshots only; do not expose render URLs publicly.
+- **Acceptance:** Define project/revision/job DTOs, owner-scoped endpoints and durable state/migration V513; validate only server-resolved snapshots, explicit purpose/permission, canonical revision hash, expectedRevision, idempotency key + payload mismatch 409, 202 queued, localized errors, cancel/retry/expiry, archive and account erasure. No client-trusted counts or arbitrary paths; no public links. Define storage and worker ports, fake worker/artifact store, lease and fencing semantics; split API and persistence PRs if needed.
+- **Verify:** scripts/check.sh backend '*Motion*'; PostGIS IDOR, idempotency, concurrent requests, lease/expiry, deletion/cancellation and CORS; UI TV-515.
+
+### TV-514 - Execute bounded private video renders and store artifacts
+**PLANNED** · Advanced · M · Depends: TV-501, TV-503, TV-505, TV-506, TV-511, TV-513
+- **Touch:** backend/.../motion/infrastructure/, approved JVM renderer entrypoint, scripts/.
+- **Spec:** Use renderer decision from TV-501; isolated worker with no arbitrary network/code/paths, pinned assets/encoder, lease and retry, stream frames, CPU/memory/time/disk caps, authenticated MP4 and poster, cleanup on cancel/delete. Local profile synthetic end-to-end fixture.
+- **Acceptance:** Use only approved TV-501 renderer/encoder path, same scene registry as preview; isolate JVM entry point from Spring and navigation; deterministic frame stream, backpressure, pinned assets, fixed encoder args, per-owner cap, lease heartbeat/fencing, retry transient only, cancellation kills process tree. Atomic validated artifact publish, checksum, poster, TTL cleanup and no-store owner streaming; enforce size/time/memory/CPU/disk limits. Fake storage/worker in tests; real fixture optional only with approved pinned encoder. No public object URL.
+- **Verify:** scripts/check.sh backend '*Motion*'; approved renderer integration task with ffprobe, parity, corrupt job, cancellation/deletion race, orphan/expiry and resource limits; UI TV-515.
+
+### TV-515 - Export MP4 from Wrapped across web Android and iOS
+**PLANNED** · Advanced · M · Depends: TV-511, TV-514, TV-512
+- **Touch:** composeApp/.../wrapped/, motion API client, PlatformBridge.kt and platform implementations, 7 locale packs.
+- **Spec:** User explicitly requests render, sees progress/cancel/retry, downloads or OS shares MP4 with correct MIME; preview safe zones, size and disclosure, no offline export claim; existing PNG and ZIP unaffected. Handle expired artifacts and session switching.
+- **Acceptance:** Explicit export triggers server validation and authoritative preview hash; if changed (offline edits, catalogue/version or redaction), show regenerated preview and request confirmation, never silently export different content. Progress from actual frames, cancel/retry, resume after navigation, expiry and typed errors. Stream authenticated MP4 to bounded temp file/download, OS share MIME video/mp4, session-switch cleanup. Save video / Share video alongside existing Save/Share/Save all cards only in Video mode; keep localized errors/support code, no standalone gallery, resume in same Studio with account-scoped state. Preserve card export; connection required and no claims of revocation after local save.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh backend '*Motion*'; smoke E2E; Android/iOS save/share smoke and expired/unauthorized artifact tests.
+
+### TV-516 - Compose stories from verified catalogue facts
+**PLANNED** · Advanced · S · Depends: TV-502, TV-505, TV-506, TV-508
+- **Touch:** backend/.../motion/application/catalogue/, shared/.../domain/motion/.
+- **Spec:** Typed public fact resolver for entities, curated world sets, geometry and sourced attributes; enforce license/attribution, dates, methods and honest unknowns. No personal data in editorial mode. Stable IDs, bounded lookups, deterministic editorial templates.
+- **Acceptance:** Public-only fact resolver implements same typed snapshot contract; allow canonical entities/sets and independently verified public attributes with unit, scope, source, as-of, license and credit, bounded query/asset resolution. Reuse existing Explore GeoEntity names, catalogue taxonomy, airport traits/sets and shape assets; OD-12 point/elevation role and OD-13 source hierarchy/rights required, no unverified scientific data copied. No invented set, geography or current rules; exclude unknown claims and unlicensed assets. Benelux and two sourced airport elevation facts are deterministic fixtures, with editorial approval for time-sensitive claims. No personal data dependency.
+- **Verify:** scripts/check.sh backend '*MotionCatalogue*'; source/rights/staleness, public-vs-private scope, unsupported claims and canonical entity tests; UI TV-517.
+
+### TV-517 - Add editor-only editorial reel workflow
+**PLANNED** · Advanced · M · Depends: TV-515, TV-516
+- **Touch:** composeApp/.../motion/editorial/, backend/.../motion/api/, 7 locale packs.
+- **Spec:** Authorized editor can choose public subjects, preview/adjust scenes and export a reel plus cover/caption draft/credits. First fixtures: Benelux and an airport-map comparison using sourced static facts. No publishing or fabricated current aviation rules.
+- **Acceptance:** Reuse TV-515 private rendering/preview/download flow and shared scene registry; editor-only server authorization with deny-by-default separate purpose, public fact picker, deterministic presets and simple scene edits, preview source list, explicit editorial fact/rights approval, export MP4/poster/caption/credits. Use an explicitly approved editor authorization mechanism (deny by default; no new public signup role or sixth destination), reuse Studio controls and Explore catalogue search, no access to private history even for editor. Ordinary users cannot access editorial draft/API; no personal history in snapshot. Reproduce both TV-516 reference fixtures.
+- **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; smoke E2E with editor/normal roles, source attribution and export.
+
+### TV-518 - Harden motion rendering for production and release
+**PLANNED** · Advanced · M · Depends: TV-515, TV-517, TV-272, TV-274
+- **Touch:** backend/.../motion/, scripts/, deploy/ if approved, e2eTest/....
+- **Spec:** Load tests, queue fairness, cost/latency measurements, deletion race and orphan cleanup, PII-free observability, 7-locale visual golden matrix, attribution and license review, feature flags, runbook, rollout/rollback; deployment gated by approved infrastructure.
+- **Acceptance:** Core private/export + editorial release gate only, independent of AI/audio/MCP. Verify benchmark on declared worker, queue fairness, quota, cancellation/expiry/erasure race, cost/latency, storage and codec/license approvals, backend-only PII-free Micrometer (OP-02; no client analytics/share tracking), 7-locale goldens, current theme light/dark and 200% UI font/accessibility, local demo/runbook, flags and rollback; if external deployment not approved, mark EXTERNAL CONFIG REQUIRED, not production ready. No new infrastructure without owner approval.
+- **Verify:** scripts/check.sh backend '*Motion*'; full Playwright matrix, device smoke, reproducible load/security results; TV-515/TV-517 visible.
+
+### TV-519 - Offer Trip Recap and achievement share videos
+**PLANNED** · Advanced · M · Depends: TV-515, TV-510, TV-238, TV-278, TV-244, TV-280, TV-255
+- **Touch:** composeApp/.../wrapped/, achievements/, explore/, timeline/, imports/, Overview context adapters, motion/, backend/.../motion/application/facts/, 7 locale packs.
+- **Spec:** Add selected period/activities recap (no mandatory parent Trip), milestone/collection quick share and bounded import highlight montage. Explicit user initiation; batch reveal single summary and optional browse, no autoplay sound or queued modals.
+- **Acceptance:** Context entry points in existing Overview (same selected lens/scope, not cumulative era as annual), EntityDetailPage and sets, TrophyCard/records, completed Flights/Road Trips/LifeLogbook selection, WorldRevealModal; TV-238 confirmed AttractionAchievementChecklist experience (separate from visit, no summit inference; undo removes eligibility). Add server-resolved StoryContext adapters to TV-512 fact contract as needed (authorization, provenance, redaction, exact revision), use one Studio and preserve origin selection/back; date ranges via existing StepDateRangeField (OD-15). Split surface adapters into claim-safe PRs; no future NH features promoted automatically. Reuse shared templates; explicit share never automatically queues render. Align merged NEXT_HORIZON_COLLECTORS_MOMENT proposal: one nonblocking foreground batch only, static on background/correction/restore/reduced motion; only attributable delta, no grant table, no duplicate replay, max 700 ms and five preview emblems, all results accessible immediately. No future/planned achievement. Separate any unapproved next-horizon feature.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; smoke E2E with 100→20 import, no delta, duplicate, background and accessibility.
+
+### TV-520 - Implement opt-in AI creative director and bounded tools
+**PLANNED** · Advanced · M · Depends: TV-513, TV-516, TV-510, TV-512, TV-263
+- **Touch:** backend/.../motion/application/director/, shared/.../domain/motion/.
+- **Spec:** Provider-neutral plan-only tool interface; capability registry, validated fact references, scene selection, copy moderation, bounded revisions and explicit preview/export actions; no raw history, arbitrary code, network or record mutation. Fake provider first; external activation needs owner approval.
+- **Acceptance:** Internal provider-neutral read-only tools use authoritative scoped facts, registry and strict schema; opt-in per generation, bounded prompt/output/tool count and at most one correction, no raw PII or provider prompt persistence; use fact tokens for private copy, template fallback, no code/URLs/core writes/render/publish. Explicit consent, editor scope and server-side authorization; fake provider first, external provider activation requires approval. Test injected source text, hallucinated refs, malicious patches, stale revisions and timeout.
+- **Verify:** scripts/check.sh backend '*MotionDirector*'; no live provider in CI; UI TV-521.
+
+### TV-521 - Add prompt-driven Motion Studio and storyboard revision UI
+**PLANNED** · Advanced · M · Depends: TV-515, TV-517, TV-520
+- **Touch:** composeApp/.../motion/studio/, 7 locale packs.
+- **Spec:** Extend existing Studio rather than new navigation root; prompt, scope/consent, formats, template fallback, editable ordered scenes, undo/revision, validation, safe-area preview, regenerate one scene. Provider failure leaves manual templates usable.
+- **Acceptance:** Optional Create a story inside existing Wrapped/Collector Studio, no sixth destination or generic chatbot; current context/preselected travel-specific templates, existing controls, explicit personal/editorial scope, consent, format/duration, preview, compact storyboard reorder/remove/edit/replace and one-scene revision, optimistic revision conflict handling, undo/new revision, validation field feedback and template fallback. Use server facts/revision, no automatic export, confirmation required, no provider dependency for deterministic preview. Seven locales, keyboard/screen-reader controls, mobile layouts.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; smoke E2E for opt-in/decline, invalid/stale plan, single-scene revision, retry/template and export confirmation.
+
+### TV-522 - Add licensed audio captions and reusable visual packaging
+**PLANNED** · Advanced · M · Depends: TV-515, TV-506, TV-517
+- **Touch:** composeApp/.../motion/, backend/.../motion/infrastructure/.
+- **Spec:** Opt-in curated cleared music/SFX, deterministic beat markers, silent default, audio mix limits, caption timing/burn-in and optional SRT, cover image and post caption export; no scraping trending audio or voice cloning.
+- **Acceptance:** Extend contract only with versioned licensed local music/SFX, deterministic beat/caption timing, silent default, audio opt-in, loudness/peak limits, AAC approval, exact frame/audio sync, accessible burned-in captions and optional SRT; poster/caption packaging shared with TV-517 without duplicate generation. No uploaded arbitrary media, scraping or voice clone. Include asset source/license/credit and safe-zone text.
+- **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; approved encoder A/V sync, no audio default and missing/unlicensed asset rejection; TV-515 Studio controls.
+
+### TV-523 - Expose authenticated AI tool adapter for Motion Studio
+**PLANNED** · Advanced · S · Depends: TV-520, TV-521
+- **Touch:** backend/.../motion/api/, docs/api/MOTION_TOOLS.md.
+- **Spec:** Expose capability/query/draft/validate/preview/revise/status operations through versioned adapter; evaluate MCP transport/auth as separate gate, least privilege and explicit confirmation for expensive render, no Instagram posting. Reuse same service policies.
+- **Acceptance:** Versioned external adapter exposing capability/search/draft/validate/preview/revise/status; same auth/purpose/redaction/quota rules, bounded results, least-privilege delegated identity and explicit per-render user confirmation. MCP transport and auth approval separate; no arbitrary public endpoint, provider token or Instagram post. Document tool schemas and fake-client conformance; feature flag default off.
+- **Verify:** scripts/check.sh backend '*MotionTools*'; auth scope, confused-deputy, replay/idempotency and unauthorized render tests; integration via TV-521.
+
+### TV-524 - Release advanced Motion Studio capabilities safely
+**PLANNED** · Advanced · M · Depends: TV-518, TV-519, TV-521, TV-522, TV-523
+- **Touch:** backend/.../motion/, composeApp/.../motion/, docs/ops/, e2eTest/... (feature flags and verification; no unrelated refactor).
+- **Spec:** Final release gate for contextual videos, AI director, optional audio and external tool adapter; deterministic Wrapped remains usable with all advanced flags off.
+- **Acceptance:** Verify end-to-end source/redaction and consent, provider budget and bounded retries, audio rights and captions, external delegated identity and explicit export confirmation, privacy/account deletion, audit without PII, rollback independent of base export. Record real cost/latency/quota and rollout cohort; provider/codec/MCP/storage approval required before activation, otherwise external config required.
+- **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; full Playwright matrix and mobile export smoke; fake-provider and external-tool abuse tests. UI TV-519/TV-521/TV-522.
+
 ## Legacy backlog disposition (TV-020..TV-109)
 
 | Legacy IDs | Disposition | v2.0 Target / Note |
