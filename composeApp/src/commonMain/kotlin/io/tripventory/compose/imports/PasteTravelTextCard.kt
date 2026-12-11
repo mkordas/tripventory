@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,7 +43,7 @@ private const val MAX_TEXT = 20_000
 
 /**
  * TV-264: opt-in paste card for booking emails and free-text travel notes. The text is sent once to the server's AI
- * parser and never kept; only the verified suggestions come back as Tier C cards (Confirm / Edit / Dismiss).
+ * parser and never kept; only the verified suggestions come back as Tier C cards (Confirm / Dismiss).
  * Nothing is added to the travel log until the user confirms. Hidden when the server has no parser configured.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -162,10 +161,6 @@ private fun ProposalReviewCard(
     onConfirm: (ConfirmProposalRequestDto) -> Unit
 ) {
     val isFlight = proposal.type == "FLIGHT_PROPOSAL"
-    var editing by remember(proposal.id) { mutableStateOf(false) }
-    var departure by remember(proposal.id) { mutableStateOf(proposal.startsOn.orEmpty()) }
-    var arrival by remember(proposal.id) { mutableStateOf(proposal.endsOn ?: proposal.startsOn.orEmpty()) }
-    var flightNumber by remember(proposal.id) { mutableStateOf(proposal.flightNumber.orEmpty()) }
     var passengerIsMe by remember(proposal.id) { mutableStateOf(false) }
     val title = if (isFlight) {
         strings.text(UiTextDiscovery.PROPOSAL_FLIGHT, proposal.placeLabels.getOrElse(0) { "" }, proposal.placeLabels.getOrElse(1) { "" })
@@ -187,13 +182,6 @@ private fun ProposalReviewCard(
             if (proposal.overlappingActivityIds.isNotEmpty()) {
                 Text(strings.text(UiTextDiscovery.PROPOSAL_OVERLAP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
-            if (editing) {
-                OutlinedTextField(departure, { departure = it.take(10) }, label = { Text(strings.text(UiTextDiscovery.PROPOSAL_DATE)) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("travel-proposal-date"))
-                if (isFlight) {
-                    OutlinedTextField(arrival, { arrival = it.take(10) }, label = { Text(strings.text(UiTextDiscovery.PROPOSAL_DATE)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(flightNumber, { flightNumber = it.take(8) }, label = { Text(strings.text(UiTextDiscovery.PROPOSAL_FLIGHT_NUMBER)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                }
-            }
             if (proposal.needsPassengerNameConfirmation) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = passengerIsMe, onCheckedChange = { passengerIsMe = it }, modifier = Modifier.testTag("travel-proposal-passenger"))
@@ -204,22 +192,8 @@ private fun ProposalReviewCard(
                 Button(
                     enabled = !proposal.needsPassengerNameConfirmation || passengerIsMe,
                     modifier = Modifier.testTag("travel-proposal-confirm"),
-                    onClick = {
-                        val edit = editing
-                        onConfirm(
-                            ConfirmProposalRequestDto(
-                                passengerNameMatches = if (proposal.needsPassengerNameConfirmation) true else null,
-                                departureDate = departure.takeIf { edit && isFlight && it != proposal.startsOn },
-                                arrivalDate = arrival.takeIf { edit && isFlight && it != (proposal.endsOn ?: proposal.startsOn) },
-                                flightNumber = flightNumber.takeIf { edit && isFlight && it != proposal.flightNumber.orEmpty() },
-                                visitDate = departure.takeIf { edit && !isFlight && it != proposal.startsOn }
-                            )
-                        )
-                    }
-                ) { Text(strings.text(if (editing) UiTextDiscovery.PROPOSAL_SAVE_EDIT else UiTextDiscovery.PROPOSAL_CONFIRM)) }
-                if (!editing) {
-                    OutlinedButton(onClick = { editing = true }, modifier = Modifier.testTag("travel-proposal-edit")) { Text(strings.text(UiTextDiscovery.PROPOSAL_EDIT)) }
-                }
+                    onClick = { onConfirm(ConfirmProposalRequestDto(passengerNameMatches = if (proposal.needsPassengerNameConfirmation) true else null)) }
+                ) { Text(strings.text(UiTextDiscovery.PROPOSAL_CONFIRM)) }
                 TextButton(onClick = onDismiss, modifier = Modifier.testTag("travel-proposal-dismiss")) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
             }
         }

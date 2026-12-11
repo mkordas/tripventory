@@ -4,7 +4,6 @@ import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.intelligence.application.FlightProposal
 import io.tripventory.intelligence.application.PassengerNameConfirmation
 import io.tripventory.intelligence.application.ProposalConfirmationService
-import io.tripventory.intelligence.application.ProposalEdit
 import io.tripventory.intelligence.application.ProposalReview
 import io.tripventory.intelligence.application.ProposalSource
 import io.tripventory.intelligence.application.ProposalVerificationService
@@ -28,7 +27,6 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
-import java.time.LocalDate
 import java.util.UUID
 
 /** Discovery Inbox proposals staged from pasted text (TV-264). Nothing becomes an activity until `confirm`. */
@@ -67,19 +65,7 @@ class TravelProposalController(
             false -> PassengerNameConfirmation.DOES_NOT_MATCH
             null -> null
         }
-        val edit = ProposalEdit(
-            departureDate = request.departureDate?.let(::isoDate),
-            arrivalDate = request.arrivalDate?.let(::isoDate),
-            flightNumber = request.flightNumber,
-            startsOn = request.visitDate?.let(::isoDate)
-        )
-        return ProposalConfirmedDto(confirmation.confirm(currentUser.requireUserId(), id, passenger, edit).toString())
-    }
-
-    private fun isoDate(value: String): LocalDate = try {
-        LocalDate.parse(value.trim())
-    } catch (error: java.time.format.DateTimeParseException) {
-        throw IllegalArgumentException("Use the date format YYYY-MM-DD")
+        return ProposalConfirmedDto(confirmation.confirm(currentUser.requireUserId(), id, passenger).toString())
     }
 
     private fun toDtos(reviews: List<ProposalReview>): List<StagedProposalDto> {

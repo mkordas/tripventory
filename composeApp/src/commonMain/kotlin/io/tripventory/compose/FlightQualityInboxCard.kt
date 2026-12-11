@@ -501,16 +501,6 @@ fun FlightQualityInboxDialog(
                         )
                     }
 
-                    if (statusFilter == FlightQualityIssueStatus.OPEN.name && ruleFilter == null) {
-                        io.tripventory.compose.imports.PasteTravelTextCard(
-                            api = api,
-                            strings = strings,
-                            onAdded = { onFlightChanged?.invoke() },
-                            onMessage = { notice = it },
-                            onError = { errorMessage = it }
-                        )
-                    }
-
                     AnimatedContent(
                         targetState = data.issues.isEmpty(),
                         transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },

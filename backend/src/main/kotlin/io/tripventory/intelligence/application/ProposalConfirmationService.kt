@@ -15,15 +15,6 @@ import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID
 
-/** Optional user edits applied on confirmation; the underlying creators validate them again. */
-data class ProposalEdit(
-    val departureDate: LocalDate? = null,
-    val arrivalDate: LocalDate? = null,
-    val flightNumber: String? = null,
-    val startsOn: LocalDate? = null,
-    val endsOn: LocalDate? = null
-)
-
 /** Turns one staged proposal into a real activity, only on the user's explicit confirmation (TV-264). */
 @Service
 class ProposalConfirmationService(
@@ -35,27 +26,26 @@ class ProposalConfirmationService(
     private val clock: Clock = Clock.systemUTC()
 
     @Transactional
-    fun confirm(userId: UUID, id: UUID, passenger: PassengerNameConfirmation?, edit: ProposalEdit?): UUID {
+    fun confirm(userId: UUID, id: UUID, passenger: PassengerNameConfirmation?): UUID {
         val proposal = proposals.takeForConfirmation(userId, id, passenger)
         return when (val details = proposal.details) {
-            is FlightProposal -> confirmFlight(userId, id, details, edit)
-            is VisitProposal -> confirmVisit(userId, details, edit)
+            is FlightProposal -> confirmFlight(userId, id, details)
+            is VisitProposal -> confirmVisit(userId, details)
             is TripProposal -> throw IllegalArgumentException("Trip proposals are not supported yet")
         }
     }
 
-    private fun confirmFlight(userId: UUID, id: UUID, flight: FlightProposal, edit: ProposalEdit?): UUID {
+    private fun confirmFlight(userId: UUID, id: UUID, flight: FlightProposal): UUID {
         val originCode = catalogue.airportCode(flight.originAirportId) ?: throw IllegalArgumentException("Origin airport has no code")
         val destinationCode = catalogue.airportCode(flight.destinationAirportId) ?: throw IllegalArgumentException("Destination airport has no code")
-        val departureDate = edit?.departureDate ?: flight.departureDate
-        val arrivalDate = edit?.arrivalDate ?: flight.arrivalDate
-        // Edited dates drop the proposed clock times: a time is never carried over to a date it was not read for.
-        val dateOnly = flight.departure == null || flight.arrival == null || edit?.departureDate != null || edit?.arrivalDate != null
+        val departureDate = flight.departureDate
+        val arrivalDate = flight.arrivalDate
+        val dateOnly = flight.departure == null || flight.arrival == null
         val completed = if (dateOnly) !arrivalDate.isAfter(LocalDate.ofInstant(clock.instant(), java.time.ZoneOffset.UTC))
         else !flight.arrival!!.instant.isAfter(clock.instant())
         val command = ManualFlightCommand(
             clientMutationId = id,
-            flightNumber = (edit?.flightNumber ?: flight.flightNumber)?.takeIf { it.isNotBlank() },
+            flightNumber = flight.flightNumber?.takeIf { it.isNotBlank() },
             originIata = originCode,
             destinationIata = destinationCode,
             departure = ManualFlightMoment(if (dateOnly) departureDate.toString() else flight.departure!!.localDateTime.toString(), flight.departure?.offset?.id.takeIf { !dateOnly }),
@@ -67,11 +57,7 @@ class ProposalConfirmationService(
         return flights.create(userId, command).id
     }
 
-    private fun confirmVisit(userId: UUID, visit: VisitProposal, edit: ProposalEdit?): UUID {
-        val edited = edit?.startsOn != null
-        val precision = if (edited) VisitDatePrecision.EXACT_DAY else visit.precision
-        val start = edit?.startsOn ?: visit.startsOn
-        val end = if (edited) start else visit.endsOn
-        return visits.create(userId, CreateVisitCommand(visit.geoEntityId, precision, start, end)).id
+    private fun confirmVisit(userId: UUID, visit: VisitProposal): UUID {
+        return visits.create(userId, CreateVisitCommand(visit.geoEntityId, visit.precision, visit.startsOn, visit.endsOn)).id
     }
 }

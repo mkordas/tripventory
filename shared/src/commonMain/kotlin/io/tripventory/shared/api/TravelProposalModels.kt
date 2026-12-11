@@ -34,15 +34,9 @@ data class StagedProposalDto(
 @Serializable
 data class ParseTravelTextResponseDto(val proposals: List<StagedProposalDto> = emptyList(), val skipped: Int = 0)
 
-/** Optional edits replace the proposed values; [passengerNameMatches] is a separate, explicit answer. */
+/** Only the explicit passenger-name answer; AI-read details are accepted as proposed or dismissed, never edited. */
 @Serializable
-data class ConfirmProposalRequestDto(
-    val passengerNameMatches: Boolean? = null,
-    val departureDate: String? = null,
-    val arrivalDate: String? = null,
-    val flightNumber: String? = null,
-    val visitDate: String? = null
-)
+data class ConfirmProposalRequestDto(val passengerNameMatches: Boolean? = null)
 
 @Serializable
 data class ProposalConfirmedDto(val activityId: String)
