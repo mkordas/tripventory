@@ -115,7 +115,6 @@
 | The Day That Came Twice | Dzień, który się powtórzył | Verified calendar reversal only; otherwise omit |
 | Around the World | Dookoła świata | Actual documented continuous itinerary |
 | From Low to High | Od nizin po wysokości | Actual physical elevations; no implied underwater dive or summit; subtitle gives exact thresholds |
-||
 
 ## Editorial series
 | EN | PL |
