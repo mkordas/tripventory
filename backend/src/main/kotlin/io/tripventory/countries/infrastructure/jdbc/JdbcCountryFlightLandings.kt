@@ -4,12 +4,22 @@ import io.tripventory.countries.application.CountryFlightOverview
 import io.tripventory.countries.application.FlightAirportRead
 import io.tripventory.countries.application.FlightLanding
 import io.tripventory.countries.application.TimedFlightRead
+import io.tripventory.shared.domain.footprint.FlightPrecision
+import io.tripventory.shared.domain.footprint.FlightSegmentFact
+import io.tripventory.shared.domain.footprint.LandingClass
+import io.tripventory.shared.domain.footprint.LandingClassifier
+import io.tripventory.shared.domain.footprint.LandingOverride
+import kotlinx.datetime.toKotlinLocalDate
 import org.springframework.jdbc.core.JdbcTemplate
 import java.sql.ResultSet
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
+
+internal data class CountryDeparture(val id: UUID, val airportId: UUID, val at: Instant?, val date: LocalDate)
+
+internal data class CountryArrival(val id: UUID, val at: Instant?, val date: LocalDate)
 
 internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
     private data class Flight(
@@ -96,24 +106,17 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         }.toTypedArray()
         val airports = airports(airportIds)
         val lineage = if (includeIata) iataLineage(airportIds) else emptyMap()
-        val onward = CountryOnwardFlights(
-            flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" || it.status == "PLANNED" }.map { it.departure },
-            landed.map { it.arrival }
-        )
-        val threshold = Duration.ofMinutes(thresholdMinutes.toLong())
+        // One shared classifier over every onward candidate (COMPLETED, DIVERTED, PLANNED); landings stay the landed subset.
+        val classifier = LandingClassifier(flights.map { it.toFact(destinationAirportId = it.destinationId) }, thresholdMinutes)
         val landings = landed.mapNotNull { flight ->
             val destination = airports[flight.destinationId] ?: return@mapNotNull null
             val countryId = destination.countryId ?: return@mapNotNull null
             val countryName = destination.countryName ?: return@mapNotNull null
             val arrival = flight.arrival
-            val next = onward.next(arrival)?.takeIf { it.airportId == destination.read.id }
-            val stay = if (arrival.at != null && next?.at != null) Duration.between(arrival.at, next.at) else null
             val override = flight.overrideMode
-            val counted = when (override) {
-                "COUNT" -> true
-                "TRANSIT" -> false
-                else -> next == null || (stay?.let { it >= threshold } ?: (next.date != arrival.date))
-            }
+            val decision = classifier.decide(flight.toFact(destinationAirportId = flight.destinationId, override = override))
+            val counted = decision.landingClass == LandingClass.STAY
+            val stay = decision.stayMillis?.let { Duration.ofMillis(it) }
             FlightLanding(
                 flightId = arrival.id,
                 flightNumber = flight.flightNumber,
@@ -139,6 +142,21 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             TimedFlightRead(departure, arrival, origin, destination, flight.carrier)
         } else emptyList()
         return CountryFlightOverview(landings, timed, footprintAirportIds)
+    }
+
+    private fun Flight.toFact(destinationAirportId: UUID, override: String? = null): FlightSegmentFact {
+        val timed = departure.at != null && arrival.at != null
+        return FlightSegmentFact(
+            id = departure.id.toString(),
+            departureAirportId = departure.airportId.toString(),
+            arrivalAirportId = destinationAirportId.toString(),
+            precision = if (timed) FlightPrecision.TIMED else FlightPrecision.DATE_ONLY,
+            departLocalDate = departure.date.toKotlinLocalDate(),
+            arriveLocalDate = arrival.date.toKotlinLocalDate(),
+            departUtcMs = departure.at?.toEpochMilli(),
+            arriveUtcMs = arrival.at?.toEpochMilli(),
+            landingOverride = override?.let { runCatching { LandingOverride.valueOf(it) }.getOrNull() },
+        )
     }
 
     private fun ResultSet.flightDate(column: String): LocalDate = LocalDate.ofEpochDay(getLong(column))

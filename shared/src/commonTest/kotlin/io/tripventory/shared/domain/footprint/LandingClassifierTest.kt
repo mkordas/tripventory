@@ -1,0 +1,79 @@
+package io.tripventory.shared.domain.footprint
+
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class LandingClassifierTest {
+    private val min = 60_000L
+    private val d1 = LocalDate(2025, 3, 1)
+    private val d2 = LocalDate(2025, 3, 2)
+
+    private fun timed(id: String, from: String, to: String, dep: Long, arr: Long, date: LocalDate = d1, arrDate: LocalDate = date, o: LandingOverride? = null) =
+        FlightSegmentFact(id, from, to, FlightPrecision.TIMED, date, arrDate, dep, arr, landingOverride = o)
+
+    private fun dateOnly(id: String, from: String, to: String, dep: LocalDate = d1, arr: LocalDate = dep) =
+        FlightSegmentFact(id, from, to, FlightPrecision.DATE_ONLY, dep, arr)
+
+    private fun classify(target: FlightSegmentFact, vararg others: FlightSegmentFact, threshold: Int = 360) =
+        LandingClassifier(listOf(target) + others, threshold).classify(target)
+
+    @Test
+    fun intervening_departure_elsewhere_then_same_airport_departure_is_stay() {
+        val a = timed("a", "X", "Y", 0, 0)
+        val elsewhere = timed("b", "Z", "W", 10 * min, 20 * min)
+        val back = timed("c", "Y", "X", 30 * min, 40 * min)
+        assertEquals(LandingClass.STAY, classify(a, elsewhere, back))
+    }
+
+    @Test
+    fun date_only_same_day_same_airport_after_intervening_is_transit() {
+        val a = dateOnly("a", "X", "Y")
+        val elsewhere = dateOnly("b", "Z", "W")
+        val back = dateOnly("c", "Y", "X")
+        assertEquals(LandingClass.TRANSIT, classify(a, elsewhere, back))
+    }
+
+    @Test
+    fun timed_landing_with_date_only_same_date_onward_is_transit() {
+        val a = timed("a", "X", "Y", 0, 100 * min)
+        assertEquals(LandingClass.TRANSIT, classify(a, dateOnly("b", "Y", "X")))
+    }
+
+    @Test
+    fun next_day_or_no_onward_is_stay() {
+        val a = dateOnly("a", "X", "Y", d1)
+        assertEquals(LandingClass.STAY, classify(a, dateOnly("b", "Y", "X", d2)))
+        assertEquals(LandingClass.STAY, classify(a))
+    }
+
+    @Test
+    fun threshold_boundary_is_inclusive_to_the_minute() {
+        val a = timed("a", "X", "Y", 0, 0)
+        fun withStay(m: Long) = classify(a, timed("b", "Y", "X", m * min, m * min + 60 * min), threshold = 360)
+        assertEquals(LandingClass.TRANSIT, withStay(359))
+        assertEquals(LandingClass.STAY, withStay(360))
+        assertEquals(LandingClass.STAY, withStay(361))
+    }
+
+    @Test
+    fun overrides_win_over_the_default_rule() {
+        val other = timed("b", "Y", "X", 10 * min, 20 * min)
+        assertEquals(LandingClass.STAY, classify(timed("a", "X", "Y", 0, 0, o = LandingOverride.COUNT), other))
+        assertEquals(LandingClass.TRANSIT, classify(timed("a", "X", "Y", 0, 0, o = LandingOverride.TRANSIT)))
+    }
+
+    @Test
+    fun equal_instant_ties_break_by_id() {
+        val a = timed("a", "X", "Y", 0, 0)
+        // Both leave at the same instant; "b" (airport Y) sorts before "c" (elsewhere), so the stay is measured.
+        assertEquals(LandingClass.TRANSIT, classify(a, timed("c", "Z", "W", 10 * min, 20 * min), timed("b", "Y", "X", 10 * min, 20 * min)))
+        assertEquals(LandingClass.STAY, classify(a, timed("b", "Z", "W", 10 * min, 20 * min), timed("c", "Y", "X", 10 * min, 20 * min)))
+    }
+
+    @Test
+    fun unconfirmed_and_cancelled_onward_are_excluded_by_the_caller() {
+        // Callers pass only eligible candidates, so an excluded onward leaves a plain stay.
+        assertEquals(LandingClass.STAY, classify(timed("a", "X", "Y", 0, 0)))
+    }
+}
