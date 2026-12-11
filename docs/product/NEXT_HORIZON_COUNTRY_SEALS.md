@@ -120,6 +120,8 @@ COUNTRY SEALS / PIECZĘCIE ŚWIATA                    8 / 40
 
 **Upcoming collection completion:** [Future Unlocks](NEXT_HORIZON_FUTURE_UNLOCKS.md) can show a seal's current count and conditional future count (e.g. Micronesia Five 4/5 → 5/5 if Palau qualifies). The uncollected stamp stays outlined until an actual qualifying visit is confirmed.
 
+**Airport-only collection hints:** [The Almost World](NEXT_HORIZON_ALMOST_WORLD.md) can identify a missing approved member that already appears in actual airport history. It remains uncollected until canonical qualifying evidence exists. No extra partial credit or pressure.
+
 ## Detail and discovery
 
 Tap Benelux tile → compact bottom sheet (existing detail pattern), large 64 dp emblem, title, 2/3 or 3/3, country list with flags and actual collected/check state, definition and version, existing country detail/evidence link. “One country remains: Luxembourg” is factual, not a prompt to take unsafe journeys. The Missing Link/Within Reach reuse this same membership data; if multiple collections complete from one qualifying fact, reveal all independently without double-counting entity points.
