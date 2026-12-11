@@ -108,6 +108,8 @@ The preview is not Tier A or D and never writes synthetic visits, achievement ro
 
 ## 7. The reward loop: from possible to collected
 
+[The Almost World](NEXT_HORIZON_ALMOST_WORLD.md) provides optional historical airport-only context for a potential new country. It must not be mixed with forecast counts; actual completion can show the contextual transition only when authoritative before/after evidence exists.
+
 Actual completion follows the existing completed/diverted confirmation workflow. Passing the scheduled arrival time alone does not complete a flight. No silent auto-confirmation, new background task or notification. Once actual eligible facts are committed, compare the authoritative actual baseline to actual result (not forecast), and feed genuine transitions to the existing World Reveal / Collector's Moment (one non-blocking celebration per confirmation batch, capped motion target 700 ms).
 
 If ROR and Palau qualify, the same outlined forecast emblems now appear in their actual full-color collected state, with existing evidence. The seal is complete only if the actual member set is complete. If ROR is collected but the stay is transit, celebrate only actual eligible airport or trophy changes. If diverted, use the actual landing airport and canonical stay policy, not the scheduled destination. If an independent visit already unlocked Palau in the meantime, no duplicate reward. If the flight was cancelled, show existing cancelled state, remove forecast, and do not display a sad or missed-achievement animation.
