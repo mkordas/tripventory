@@ -73,14 +73,14 @@ Names are positive, evocative descriptions of *recorded* patterns. The machine-r
 | Stable rule ID | English | Polski | Axis | Supported (count/share) | Strong (count/share) |
 |---|---|---|---|---|---|
 | ISLAND_HOPPER | Island Hopper | Wyspiarska dusza | geography | 4 & ≥30% | 8 & ≥50% |
-| WORLD_WEAVER | World Weaver | Tkacz świata | geography | 3 | 5 |
+| WORLD_WEAVER | World Weaver | Odkrywca kontynentów | geography | 3 | 5 |
 | REGION_COLLECTOR | Region Collector | Kolekcjoner krain | geography | 3 | 6 |
 | FAR_CORNERS | Far Corners Explorer | Odkrywca krańców świata | geography | 4 & ≥25% | 8 & ≥45% |
 | NATURE | Wild Atlas | Zew natury | places | 5 & ≥40% | 10 & ≥65% |
 | HERITAGE | Time Wanderer | Wędrowiec przez wieki | places | 5 & ≥35% | 10 & ≥60% |
 | MOUNTAIN | Mountain Soul | Górska dusza | places | 4 & ≥30% | 8 & ≥50% |
 | VOLCANO | Volcano Hunter | Łowca wulkanów | places | 3 & ≥20% | 6 & ≥35% |
-| WATER | Waterfall Wanderer | Wodospadowy wędrowiec | places | 3 & ≥20% | 6 & ≥35% |
+| WATER | Waterfall Wanderer | Łowca wodospadów | places | 3 & ≥20% | 6 & ≥35% |
 | WILD_PARKS | Park Explorer | Odkrywca dzikiej przyrody | places | 4 & ≥30% | 8 & ≥50% |
 | URBAN | City Collector | Kolekcjoner miast | places | 5 | 12 |
 | AVIATION | Runway Nomad | Nomada lotniczy | movement | 8 | 20 |
@@ -92,19 +92,19 @@ Names are positive, evocative descriptions of *recorded* patterns. The machine-r
 | MULTIMODE | The Wayfinder | Odkrywca wielu szlaków | movement | 2 | 3 |
 | POLAR | Polar Wanderer | Wędrowiec polarny | geography | 2 | 4 |
 
-Rule-specific minimum bases are in the manifest; extra gates above are required. For ISLAND, C >=10; for NATURE/HERITAGE, A >=12; for small specialist categories, A >=8–10; for aircraft, at least 10 known-type flights plus coverage. Counts may overlap among archetypes. Named profile is not a badge or achievement, no rarity tiers, no claim of uniqueness or “top X%”.
+Rule-specific minimum bases are in the manifest; extra gates above are required. For REGION_COLLECTOR, the minimum base is eight canonical countries (not eight completed groups); for WORLD_WEAVER and URBAN it is also eight canonical countries. For ISLAND, C >=10; for NATURE/HERITAGE, A >=12; for small specialist categories, A >=8–10; for aircraft, at least 10 known-type flights plus coverage. Counts may overlap among archetypes. Named profile is not a badge or achievement, no rarity tiers, no claim of uniqueness or “top X%”.
 
 ### Stable composition without arbitrary cross-domain ranking
 
-Compute one candidate per rule with its independent evidence. For each axis, choose at most one headline motif and up to two supporting motifs. Use STRONG before SUPPORTED *within the same axis*, then documented stable editorial order (not a numerical comparison of unlike counts). Avoid claiming a single winning type when multiple strong distinct themes are equally supported. Use editorial priority to pick a display order only, and label other strong themes as also fitting. Within places, if a supported specialist is nested in an equal-or-weaker broad motif (e.g. volcanoes within nature), use the specialist as the axis headline and broad motif as supporting evidence; do not hide the rest of the atlas. Explicit containment is from approved mapping, not inferred from names. Never compare the numeric strength of two different domain scales.
+Compute one candidate per rule with its independent evidence. For each axis, choose at most one headline motif and up to two supporting motifs. Use STRONG before SUPPORTED *within the same axis*, then the manifest array order as the initial stable editorial order (not a numerical comparison of unlike counts). Avoid claiming a single winning type when multiple strong distinct themes are equally supported. Use editorial priority to pick a display order only, and label other strong themes as also fitting. Within places, if a supported specialist is nested in an equal-or-weaker broad motif (e.g. volcanoes within nature), use the specialist as the axis headline and broad motif as supporting evidence; do not hide the rest of the atlas. Explicit containment is from approved mapping, not inferred from names. Never compare the numeric strength of two different domain scales.
 
 Primary profile headline: combine at most two available **different-axis** motifs, with deterministic axis order places → geography → movement → rhythm, only from matched rules. Prefer STRONG motifs for inclusion when available; this is a display policy, not a ranking of the user's interests. If three or four qualify, show remaining motifs as separate chips. If only one qualifies, use it; if none, show factual “Your DNA is taking shape” / “Twój profil podróżniczy nabiera kształtu”. Do not manufacture a generalist from sparse data. Optional later label **Atlas Mosaic / Mozaika podróży** when at least three axes have independently matched motifs; it describes breadth across recorded domains, not a superior class. User can hide a facet or choose one of matched motifs as a presentation preference only, never alter evidence or algorithm. No preference persistence needed for MVP.
 
 Example combinations:
 - **Wild Atlas · Island Hopper / Zew natury · Wyspiarska dusza**
-- **Mountain Soul · Road & Rail Explorer / Górska dusza · Lądowe szlaki**
+- **Mountain Soul · Road & Rail Explorer / Górska dusza · Odkrywca lądowych szlaków**
 - **Time Wanderer · City Collector** is not a two-axis identity because both are places; show the second as supporting motif.
-- **Runway Nomad · World Weaver / Nomada lotniczy · Tkacz świata** (display axis order may put geography first; copy card can use whichever eligible motif user selects later).
+- **Runway Nomad · World Weaver / Nomada lotniczy · Odkrywca kontynentów** (display axis order may put geography first; copy card can use whichever eligible motif user selects later).
 - **Volcano Hunter · Ocean Voyager / Łowca wulkanów · Wędrowiec mórz**
 - **Atlas Mosaic / Mozaika podróży**, with geography, places and movement chips, only when independent evidence exists.
 
@@ -112,7 +112,7 @@ Avoid a single global numeric Travel DNA meter, forced ranking, roulette-style a
 
 ## 4. Worked examples and algorithm checks
 
-The reference fixture file uses synthetic aggregates and deliberately tests missing evidence, minimum support, thresholds, overlap and incomplete imports. Fixtures are not production data. Expected outcomes are from the gates above, not a model's opinions.
+The [reference fixture file](travel-dna-fixtures.json) uses synthetic aggregates and deliberately tests missing evidence, minimum support, thresholds, overlap and incomplete imports. Fixtures are not production data. Expected outcomes are from the gates above, not a model's opinions.
 
 | Example | Input | Result |
 |---|---|---|
@@ -123,7 +123,7 @@ The reference fixture file uses synthetic aggregates and deliberately tests miss
 | Flight-only import | 24 flown airports, 60 flights; no attraction records | Runway Nomad where supported; no conclusions about nature/heritage or cities |
 | Partial aircraft history | 8 types, 10 known flights of 100 | factual 8 types, fleet archetype withheld |
 | Unknown attraction tags | 10/12 known nature, 12 classified of 30 relevant attractions | 40% coverage; withhold nature archetype |
-| Road & rail mix | 12 overland / 20 known legs; 18/30 known overall is only 60% | insufficient ratio coverage; show known counts without label |
+| Road & rail mix | 12 overland / 18 known legs; 18/30 known overall is only 60% | insufficient ratio coverage; show known counts without label |
 | Repeat log duplicates | multiple imported copies of same flight/visit | identical aggregate and profile |
 | New confirmed visit | actual new ID in approved set | recompute from actual current facts; no score/reward |
 | User edits old date/visit | supported membership removed | derived identity updates quietly, explain changed facts |
