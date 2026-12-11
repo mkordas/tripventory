@@ -4,12 +4,13 @@
 #   scripts/backlog-item.sh --list            all ids and titles
 #   scripts/backlog-item.sh --open            unimplemented items: "TV-xxx - title [STATUS]"
 #   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: standard|advanced)
-#   scripts/backlog-item.sh --next [tier]    full spec of top ready item (prefers lane free of open PRs)
+#   scripts/backlog-item.sh --next [tier]    full spec of top ready item (requires all write lanes free)
 #   scripts/backlog-item.sh --wave            parallelizable batch across disjoint conflict lanes
 #   scripts/backlog-item.sh --claim TV-xxx [branch]
 #                                              CLAIM BEFORE CODING: branch off origin/main, commit status/TV-xxx.md
 #                                              (**Status:** IN_PROGRESS), push, open a DRAFT PR. Other sessions then see the
 #                                              ticket as taken (open PR + remote branch). Exits 4 if already claimed.
+# Optional "· Lanes: lane-a, lane-b" on the status line reserves overlapping write surfaces.
 # Per-ticket docs/implementation/status/TV-xxx.md (**Status:** ...) overrides NEXT_BACKLOG.md so feature PRs
 # never need to edit NEXT_BACKLOG.md. Set SKIP_GH=1 (or OPEN_PRS_TEXT) to skip live `gh pr list`.
 set -eu
@@ -21,17 +22,27 @@ if [ "${1:-}" = "--claim" ]; then
   tid="${2:-}"
   case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh --claim TV-xxx [branch]" >&2; exit 2 ;; esac
   cd "$root"
+  git fetch -q origin main
+  # The checkout may still contain the last feature's status. Check the actual claim base.
+  base_docs="$(mktemp -d)"
+  trap 'rm -rf "$base_docs"' EXIT
+  git archive -o "$base_docs/base.tar" origin/main docs/implementation/NEXT_BACKLOG.md docs/implementation/status
+  tar -xf "$base_docs/base.tar" -C "$base_docs"
+  read_base() {
+    env -u OPEN_PRS_TEXT SKIP_GH=0 BACKLOG_FILE="$base_docs/docs/implementation/NEXT_BACKLOG.md" \
+      STATUS_DIR="$base_docs/docs/implementation/status" bash "$0" "$@"
+  }
+  read_base --claimable "$tid"
   lc="$(printf '%s' "$tid" | tr 'A-Z' 'a-z')"
-  title="$(bash "$0" "$tid" | sed -n 's/^### TV-[0-9]* *- *//p' | head -1)"
-  [ -n "$title" ] || { echo "backlog-item.sh: unknown ticket $tid" >&2; exit 2; }
+  title="$(read_base "$tid" | sed -n 's/^### TV-[0-9]* *- *//p' | head -1)"
   slug="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//')"
   branch="${3:-$lc-$slug}"
-  git fetch -q origin main
-  # Race check: any other remote branch tv-xxx-* or open PR titled (TV-xxx) means somebody already claimed it.
-  other="$(git ls-remote --heads origin "refs/heads/$lc-*" | sed 's#.*refs/heads/##' | grep -vx "$branch" || true)"
-  pr="$(gh api -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 --jq '.[] | select(.head.ref != "'"$branch"'") | .title' | grep -i "($tid)" || true)"
-  if [ -n "$other$pr" ]; then
-    echo "backlog-item.sh: $tid is already claimed ($other $pr). Pick another: --next" >&2; exit 4
+  if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+    echo "backlog-item.sh: branch $branch already exists on origin" >&2
+    exit 4
+  else
+    rc=$?
+    [ "$rc" = 2 ] || exit "$rc"
   fi
   if [ "$(git branch --show-current)" != "$branch" ]; then git checkout -q -B "$branch" origin/main; fi
   mkdir -p "$STATUS_DIR"
@@ -42,25 +53,43 @@ if [ "${1:-}" = "--claim" ]; then
   url="$(gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
     -F draft=true -f body="## What you can try
 Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented." --jq .html_url)"
-  echo "$url"
+  # Two agents can pass the preflight before either draft exists. The first open PR wins.
+  number="${url##*/}"
+  if read_base --claimable "$tid" "$number"; then
+    echo "$url"
+  else
+    rc=$?
+    if [ "$rc" = 4 ]; then
+      gh api -X PATCH "repos/{owner}/{repo}/pulls/$number" -f state=closed --silent
+      # Withdraw our one-file marker only if the remote still points at our commit.
+      git push -q --force-with-lease="refs/heads/$branch:$(git rev-parse HEAD)" origin ":refs/heads/$branch"
+    else
+      echo "Claim verification unavailable; inspect $url before starting work." >&2
+    fi
+    exit "$rc"
+  fi
   echo "Claimed $tid on branch $branch (draft PR open). Continue with the shared next workflow."
   exit 0
 fi
 
 if [ -z "${OPEN_PRS_TEXT+x}" ]; then
   case "${1:-}" in
-    --ready|--next|--wave)
+    --ready|--next|--wave|--claimable)
       if [ "${SKIP_GH:-0}" != "1" ] && command -v gh >/dev/null 2>&1; then
         # REST (not `gh pr list`): GraphQL is blocked in cloud sessions, and a silent failure here hands out claimed tickets.
-        if ! OPEN_PRS_TEXT="$(cd "$root" && gh api -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
+        if ! OPEN_PRS_TEXT="$(cd "$root" && gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
           --jq '.[] | "#\(.number) \(.title) \(.head.ref)"' 2>&1)"; then
           echo "backlog-item.sh: cannot list open PRs, so claimed tickets cannot be excluded: $OPEN_PRS_TEXT" >&2
           echo "Set SKIP_GH=1 only if you have checked open PRs by hand." >&2
           exit 3
         fi
         # Pushed-but-PR-less claims: remote branches named tv-xxx-* also count.
+        heads="$(cd "$root" && git ls-remote --heads origin)" || exit 3
         OPEN_PRS_TEXT="$OPEN_PRS_TEXT
-$(cd "$root" && git ls-remote --heads origin 2>/dev/null | sed 's#.*refs/heads/#branch #' | grep -i '^branch tv-' || true)"
+$(printf '%s\n' "$heads" | sed -n 's#.*refs/heads/\(tv-[0-9][0-9]*-.*\)#branch \1#p')"
+      elif [ "${SKIP_GH:-0}" != "1" ] || [ "${1:-}" = "--claimable" ]; then
+        echo "backlog-item.sh: live dispatch requires gh and open PR visibility" >&2
+        exit 3
       else
         OPEN_PRS_TEXT=""
       fi ;;
@@ -94,6 +123,7 @@ for line in lines:
             "size": "",
             "depends": [],
             "touch": "",
+            "lanes": [],
             "lines": [line],
         }
         continue
@@ -114,6 +144,8 @@ for line in lines:
                     cur["tier"] = low
                 elif p in ("XS", "S", "M", "L"):
                     cur["size"] = p
+                elif low.startswith("lanes:"):
+                    cur["lanes"] = [name.strip() for name in low[6:].split(",") if name.strip()]
                 elif low.startswith("depends:"):
                     cur["depends"] = re.findall(r"TV-\d+", p)
         elif line.lstrip().startswith("- **Touch:**"):
@@ -173,11 +205,39 @@ def infer_lane(it):
     return "backend-core"
 
 for it in items:
-    it["lane"] = infer_lane(it)
+    it["lanes"] = it["lanes"] or [infer_lane(it)]
+    it["lane"] = ",".join(it["lanes"])
 
-claimed_ids = set(re.findall(r"\b(TV-\d+)\b", open_prs_text, flags=re.IGNORECASE))
-claimed_ids = {c.upper() for c in claimed_ids}
-busy_lanes = {by_id[c]["lane"] for c in claimed_ids if c in by_id}
+def ticket_ids(line):
+    return {match.upper() for match in re.findall(r"\bTV-\d+\b", line, flags=re.IGNORECASE)}
+
+args = sys.argv[1:]
+cmd = args[0] if args else "--list"
+if cmd == "--claimable" and len(args) == 3:
+    own_number = int(args[2])
+    numbered = [(int(m[1]), line) for line in open_prs_text.splitlines()
+                if (m := re.match(r"^#(\d+) ", line))]
+    if not any(n == own_number and args[1] in ticket_ids(line) for n, line in numbered):
+        sys.stderr.write("Cannot verify the newly opened claim.\n")
+        sys.exit(3)
+    # Pushed-only contenders must make the same check once their draft exists.
+    open_prs_text = "\n".join(line for n, line in numbered if n < own_number)
+
+claimed_ids = set()
+busy_lanes = set()
+for line in open_prs_text.splitlines():
+    ids = ticket_ids(line)
+    claimed_ids.update(ids)
+    for tid in ids & by_id.keys():
+        # A retained branch for a shipped ticket is history. An open PR still owns its surfaces.
+        if line.startswith("branch ") and is_implemented(tid):
+            continue
+        busy_lanes.update(by_id[tid]["lanes"])
+
+def lanes_available(requested, occupied):
+    # A parent lane (e.g. compose-ui) conflicts with each named destination below it.
+    return not any(a == b or a.startswith(b + "/") or b.startswith(a + "/")
+                   for a in requested for b in occupied)
 
 def ready_items(tier=""):
     tier = tier.lower()
@@ -205,9 +265,6 @@ def print_item(it):
     if it.get("status_override"):
         print(f"*(Effective status from status/{it['id']}.md: {it['status_override']})*")
 
-args = sys.argv[1:]
-cmd = args[0] if args else "--list"
-
 if cmd in ("", "--list"):
     for it in items:
         print(f"{it['id']} - {it['title']}")
@@ -218,23 +275,26 @@ elif cmd == "--open":
 elif cmd == "--ready":
     tier = args[1] if len(args) > 1 else ""
     for it in ready_items(tier):
-        busy = " (lane-busy)" if it["lane"] in busy_lanes else ""
+        busy = " (lane-busy)" if not lanes_available(it["lanes"], busy_lanes) else ""
         print(f"{it['id']} - {it['title']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}{busy}]")
+elif cmd == "--claimable":
+    tid = args[1] if len(args) > 1 else ""
+    if not any(it["id"] == tid and lanes_available(it["lanes"], busy_lanes) for it in ready_items()):
+        sys.stderr.write(f"{tid} is unavailable (status, dependency, claim or busy write lane).\n")
+        sys.exit(4)
 elif cmd == "--next":
     tier = args[1] if len(args) > 1 else ""
-    rdy = ready_items(tier)
+    rdy = [it for it in ready_items(tier) if lanes_available(it["lanes"], busy_lanes)]
     if not rdy:
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
         sys.exit(1)
-    # Prefer a ticket whose conflict lane is not currently busy in an open PR.
-    pick = next((it for it in rdy if it["lane"] not in busy_lanes), rdy[0])
-    print_item(pick)
+    print_item(rdy[0])
 elif cmd == "--wave":
     used = set(busy_lanes)
     for it in ready_items():
-        if it["lane"] in used:
+        if not lanes_available(it["lanes"], used):
             continue
-        used.add(it["lane"])
+        used.update(it["lanes"])
         print(f"{it['id']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}] - {it['title']}")
 elif cmd.startswith("TV-"):
     it = by_id.get(cmd)

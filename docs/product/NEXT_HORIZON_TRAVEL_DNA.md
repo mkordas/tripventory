@@ -1,6 +1,8 @@
-# Travel DNA / Podróżnicze DNA (NH-13/14)
+# Traits / Cechy (Travel DNA, NH-13/14)
 
-[Shared contract](NEXT_HORIZON.md) · [Mockups](next-horizon-art/13-travel-dna.svg) · [Rule manifest](travel-dna-proposal.json) · [30 fixtures](travel-dna-fixtures.json). Factual facets first; named profiles only after owner-approved rubric/data coverage. No personality score, percentile, rank, trophy, TP or ML. Labels describe recorded history, not motivations or sensitive traits.
+Users see these labels as **Traits**; the two headline Traits are engraved in the Worldmark centre (TV-360).
+
+[Shared contract](NEXT_HORIZON.md) · [Mockups](next-horizon-art/13-travel-dna.svg) · [Rule manifest](travel-dna-proposal.json) · [30 fixtures](travel-dna-fixtures.json). Manifest `dna-v1.0` (19 proposed + 22 new labels) is owner-approved (2026-12-11); each rule's `ticket` names the slice that ships it, and labels without data stay UNKNOWN. Private to the user. No personality score, percentile, rank, trophy, TP or ML. Labels describe recorded history, not motivations or sensitive traits.
 
 ## Evidence and algorithm
 
@@ -20,8 +22,14 @@ Read one bounded confirmed projection, dedup stable canonical IDs per facet. Ove
 | modes | Known mode families each ≥3 distinct legs, base M≥9, coverage ≥70%. |
 | R | Distinct eligible place IDs with comparable confirmed visit episodes; return numerator independently repeated entities, not duplicate imports. |
 | polar | Actual qualifying physical locations resolving approved polar predicate; base ≥4 adequately precise distinct locations; no catalogue pin/overflight. |
+| F, Ft | Completed or diverted flights (TV-371); Ft only those with actual times. Distances are great-circle between actual endpoints. |
+| Fk | Flights whose aircraft type has a known body class; hidden until that data exists. |
+| Lc | Landings classified by TV-371 (stay, transit or ground). |
+| airports, airportsTiered | Distinct flown airports; airportsTiered only those with a Rarity v2 tier. Trait counts use shipped airport traits. |
+| S, Sd | S: dated presence points (TV-363 `JourneyFacts`) with coordinates. Sd: qualifying stays with a known end; nights = local date difference. |
+| microstates, altitude, trips, crossings, years | Collected members of the shipped sets; completed road trips; distinct border crossings; known calendar years. |
 
-Manifest is source for all 19 EN/PL names, numeric minima, shares, strong thresholds, minimum bases and icon IDs. Ratios require ≥70% known classification of relevant recorded domain; show n/d and unknown count. Non-ratio rules show count/support separately, not percentage. Defer missing tag/mode/episode/spatial semantics, no inference from route, summit or GPX point.
+Manifest is source for all 41 EN/PL names, numeric minima, shares, strong thresholds, minimum bases and icon IDs. Ratios require ≥70% known classification of relevant recorded domain; show n/d and unknown count. Non-ratio rules show count/support separately, not percentage. Defer missing tag/mode/episode/spatial semantics, no inference from route, summit or GPX point.
 
 ```text
 if unavailable or insufficientCoverage or base < minBase: UNKNOWN
@@ -34,7 +42,7 @@ Validate nonnegative integral counts; for coverage-gated rules require known=bas
 
 ## Archetypes and composition
 
-All 19 EN/PL archetypes and axes are in the rule manifest; no duplicate table.
+All 41 EN/PL archetypes and axes are in the rule manifest; no duplicate table.
 
 Per axis choose STRONG before SUPPORTED. Among equal-band matches remove broad motifs from headline candidates if a matched approved nested specialist exists; retain them in detail. Tie-break remaining candidates by manifest order. No unapproved containment inference; show all matched motifs in detail. Headline up to two different axes, prioritize strong, deterministic axis order places→geography→movement→rhythm; remaining chips and up to two supporting motifs per axis. No overall numerical ranking or fabricated generalist. Optional Atlas Mosaic / Mozaika podróży only if ≥3 axes match. User may hide/select matched presentation motif, not change algorithm; no preference storage MVP.
 

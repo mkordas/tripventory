@@ -14,23 +14,44 @@
 | Empty history | Every atlas starts somewhere. | Każdy atlas od czegoś się zaczyna. |
 | First confirmed item | Your first stamp. Your world begins here. | Pierwsza pieczątka. Tu zaczyna się Twój atlas. |
 
+## Tripventory lexicon
+
+One collecting culture across the app. Use these words in UI copy, never their generic synonyms.
+
+| Concept | EN | PL | DE | ES | FR | IT | PT (draft pt-PT) |
+|---|---|---|---|---|---|---|---|
+| Any collected item | Stamp | Pieczątka | Stempel | Sello | Tampon | Timbro | Carimbo |
+| World redrawn by your travels (TV-386/387) | Mappa Mundi | Mappa mundi | Mappa mundi | Mappa mundi | Mappa mundi | Mappa mundi | Mappa mundi |
+| Completed country group (TV-349) | Seal | Pieczęć | Siegel | Sello de oro | Sceau | Sigillo | Selo |
+| Hidden feats (TV-363/380/381) | Curiosities | Osobliwości | Kuriositäten | Curiosidades | Curiosités | Curiosità | Curiosidades |
+| Their shelf | Cabinet of Curiosities | Gabinet osobliwości | Wunderkammer | Gabinete de curiosidades | Cabinet de curiosités | Gabinetto delle curiosità | Gabinete de curiosidades |
+| Computed personal facts (TV-383/384) | Marginalia | Na marginesie | Randnotizen | Notas al margen | Notes en marge | Note a margine | Notas à margem |
+| Daily Overview note (TV-374) | Margin note | Notka na marginesie | Randnotiz | Nota al margen | Note en marge | Nota a margine | Nota à margem |
+| Year deck (TV-389) | Almanac | Almanach | Almanach | Almanaque | Almanach | Almanacco | Almanaque |
+| Journey deck (TV-375/389) | Chapter | Rozdział | Kapitel | Capítulo | Chapitre | Capitolo | Capítulo |
+| Lifetime deck (TV-389) | Chronicle | Kronika | Chronik | Crónica | Chronique | Cronaca | Crónica |
+| Planned-flight preview (TV-388) | Briefing | Odprawa | Briefing | Briefing | Briefing | Briefing | Briefing |
+| Identity labels (TV-360) | Traits | Cechy | Wesenszüge | Rasgos | Traits | Tratti | Traços |
+| Personal emblem (TV-351) | Worldmark | Podróżniczy podpis | Reisesignatur | Firma viajera | Signature de voyage | Firma di viaggio | Assinatura de viagem |
+| Closed historic items | The Vault | Skarbiec | Tresor | La Cámara | La Chambre forte | Il Caveau | O Cofre |
+
 ## Feature labels
 | Ref | EN | PL | DE | ES | FR | IT | PT (draft pt-PT) |
 |---|---|---|---|---|---|---|---|
 | NH-01/02 | First Stamp | Pierwsza pieczątka | Erster Stempel | Primer sello | Premier tampon | Primo timbro | Primeiro carimbo |
 | NH-03/04 | World Reveal | Odkryj swój świat | Deine Welt enthüllt | Descubre tu mundo | Découvre ton monde | Scopri il tuo mondo | Descobre o teu mundo |
-| NH-05/06 | Secret Trophies | Ukryte trofea | Verborgene Trophäen | Trofeos ocultos | Trophées cachés | Trofei nascosti | Troféus ocultos |
+| NH-05/06 | Curiosities | Osobliwości | Kuriositäten | Curiosidades | Curiosités | Curiosità | Curiosidades |
 | NH-07 | Within Reach | W zasięgu ręki | Zum Greifen nah | Al alcance | À portée de main | A portata di mano | Ao alcance |
 | NH-08/09 | Future Unlocks | Przyszłe odkrycia | Mögliche Entdeckungen | Posibles descubrimientos | Découvertes possibles | Possibili scoperte | Possíveis descobertas |
 | NH-10 | Signature Experiences | Wyjątkowe doświadczenia | Besondere Erlebnisse | Experiencias singulares | Expériences marquantes | Esperienze speciali | Experiências marcantes |
 | NH-11 | Atlas Series | Kolekcje tematyczne | Themensammlungen | Colecciones temáticas | Collections thématiques | Collezioni tematiche | Coleções temáticas |
 | NH-12 | Unexplored World | Świat do odkrycia | Unentdeckte Welt | Mundo por descubrir | Monde à découvrir | Mondo da scoprire | Mundo por descobrir |
-| NH-13/14 | Travel DNA | Podróżnicze DNA | Reise-DNA | ADN viajero | ADN voyageur | DNA di viaggio | ADN de viagem |
+| NH-13/14 | Traits | Cechy | Wesenszüge | Rasgos | Traits | Tratti | Traços |
 | NH-15/16 | Lost to Time | Zapisane w historii | Vergangene Zeiten | Huellas del pasado | Traces du passé | Tracce del passato | Marcas do passado |
 | NH-17/18 | Time Machine | Wehikuł czasu | Zeitmaschine | Máquina del tiempo | Machine à remonter le temps | Macchina del tempo | Máquina do tempo |
 | NH-19 | Worldmark | Podróżniczy podpis | Reisesignatur | Firma viajera | Signature de voyage | Firma di viaggio | Assinatura de viagem |
 | NH-20 | Record Book | Księga rekordów | Rekordbuch | Libro de récords | Livre des records | Libro dei record | Livro de recordes |
-| NH-21 | Field Notes | Kronika podróży | Reisechronik | Crónica de viajes | Chronique de voyage | Cronaca di viaggio | Crónica de viagem |
+| NH-21 | Marginalia | Na marginesie | Randnotizen | Notas al margen | Notes en marge | Note a margine | Notas à margem |
 | NH-22 | On This Day | Tego dnia | An diesem Tag | Tal día como hoy | Ce jour-là | In questo giorno | Neste dia |
 | NH-23 | Discovery Inbox | Do sprawdzenia | Zu prüfen | Por revisar | À vérifier | Da verificare | Por rever |
 | NH-24 | Collector Studio | Studio kolekcjonera | Sammlerstudio | Estudio de coleccionista | Studio du collectionneur | Studio del collezionista | Estúdio de colecionador |
@@ -95,26 +116,9 @@
 | PI-09 | A handful of trips built much of your atlas. | Kilka podróży zbudowało dużą część Twojego atlasu. | Explore the selected trips | Zobacz wybrane podróże |
 | PI-10 | There may be more to this story. | Może pamiętasz coś jeszcze? | Rediscover my trip | Odkryj podróż na nowo |
 
-## Trophy labels
-| Preferred EN | Preferred PL | Note |
-|---|---|---|
-| First Stamp | Pierwsza pieczątka | First qualifying item |
-| Lost Gateway | Lotnisko z przeszłości | Historical airport evidence |
-| Airport Alphabet | Lotniczy alfabet | Feasibility gate; omit if impossible |
-| Three Continents | Trzy kontynenty | Literal predicate |
-| Four Corners | Cztery strony świata | Four geographic quadrants; not four disjoint hemispheres |
-| Across All Longitudes | Wokół świata w sześciu strefach | Subtitle: six fixed longitude bands, not circumnavigation |
-| Both Sides of the Equator | Po obu stronach równika | No inferred crossing path |
-| Back Again | Znów w tym samym miejscu | Known separate visit years |
-| A Hundred Discoveries | Setka odkryć | Name domain; no mixed counting |
-| Island Chapter | Wyspiarski rozdział | Reviewed set |
-| The Final Stamp | Ostatnia pieczątka | Actual completed set transition |
-| A World in One Year | Świat w jednym roku | Defined continents threshold |
-| Takeoff & Touchdown | Start i lądowanie | Same airport, actual recorded endpoints |
-| Opposite Ends of Earth | Na antypodach | Approximate tolerance explicit |
-| The Day That Came Twice | Dzień, który się powtórzył | Verified calendar reversal only; otherwise omit |
-| Around the World | Dookoła świata | Actual documented continuous itinerary |
-| From Low to High | Poniżej morza, wysoko w górach | Actual physical elevations, no summit inference; subtitle gives exact thresholds |
+## Curiosity labels
+
+EN/PL names and locked hints for all 65 Curiosities live in [curiosities.json](curiosities.json); Marginalia sentences and Almanac titles in [marginalia.json](marginalia.json). The implementing ticket adds DE/ES/FR/IT/PT under the same keys. Names are proper titles, never jokes at the user's expense, and Polish copy avoids gendered verb forms.
 
 ## Editorial series
 | EN | PL |

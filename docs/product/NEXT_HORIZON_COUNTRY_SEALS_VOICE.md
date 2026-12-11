@@ -45,3 +45,8 @@
 | micronesia | Micronesia | Mikronezja | Mikronesien | Micronesia | Micronésie | Micronesia | Micronésia |
 | polynesia | Polynesia | Polinezja | Polynesien | Polinesia | Polynésie | Polinesia | Polinésia |
 
+| equator_line | The Equator Line | Linia równika | Die Äquatorlinie | La línea del ecuador | La ligne de l’équateur | La linea dell’equatore | A linha do equador |
+| greenwich_line | The Greenwich Line | Linia Greenwich | Die Greenwich-Linie | La línea de Greenwich | La ligne de Greenwich | La linea di Greenwich | A linha de Greenwich |
+| giants | The Ten Giants | Dziesięć olbrzymów | Die zehn Riesen | Los diez gigantes | Les dix géants | I dieci giganti | Os dez gigantes |
+| landlocked_world | Landlocked World | Świat bez morza | Welt ohne Meer | Mundo sin mar | Le monde sans mer | Il mondo senza mare | O mundo sem mar |
+| island_nations | Island Nations | Państwa wyspiarskie | Inselstaaten | Naciones insulares | Nations insulaires | Nazioni insulari | Nações insulares |
