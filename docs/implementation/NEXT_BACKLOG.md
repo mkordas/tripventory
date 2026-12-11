@@ -762,9 +762,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*'; full Playwright matrix, device smoke, reproducible load/security results; TV-515/TV-517 visible.
 
 ### TV-519 - Offer Trip Recap and achievement share videos
-**PLANNED** · Advanced · M · Depends: TV-515, TV-510, TV-238, TV-278, TV-244, TV-280, TV-255
+**PLANNED** · Advanced · M · Depends: TV-515, TV-375, TV-510, TV-238, TV-278, TV-244, TV-280, TV-255
 - **Touch:** composeApp/.../wrapped/, achievements/, explore/, timeline/, imports/, Overview context adapters, motion/, backend/.../motion/application/facts/, 7 locale packs.
-- **Spec:** Add selected period/activities recap (no mandatory parent Trip), milestone/collection quick share and bounded import highlight montage. Explicit user initiation; batch reveal single summary and optional browse, no autoplay sound or queued modals.
+- **Spec:** Add selected period/activities recap (reuse TV-375's period scope) (no mandatory parent Trip), milestone/collection quick share and bounded import highlight montage. Explicit user initiation; batch reveal single summary and optional browse, no autoplay sound or queued modals.
 - **Acceptance:** Context entry points in existing Overview (same selected lens/scope, not cumulative era as annual), EntityDetailPage and sets, TrophyCard/records, completed Flights/Road Trips/LifeLogbook selection, WorldRevealModal; TV-238 confirmed AttractionAchievementChecklist experience (separate from visit, no summit inference; undo removes eligibility). Add server-resolved StoryContext adapters to TV-512 fact contract as needed (authorization, provenance, redaction, exact revision), use one Studio and preserve origin selection/back; date ranges via existing StepDateRangeField (OD-15). Split surface adapters into claim-safe PRs; no future NH features promoted automatically. Reuse shared templates; explicit share never automatically queues render. Align merged NEXT_HORIZON_COLLECTORS_MOMENT proposal: one nonblocking foreground batch only, static on background/correction/restore/reduced motion; only attributable delta, no grant table, no duplicate replay, max 700 ms and five preview emblems, all results accessible immediately. No future/planned achievement. Separate any unapproved next-horizon feature.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; smoke E2E with 100→20 import, no delta, duplicate, background and accessibility.
 
@@ -817,6 +817,22 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ## Next Horizon collection, recall and export
 
+### TV-373 - Open every Logbook memory and the places inside it
+**PLANNED** · Standard · S · P1 · Depends: TV-244, TV-235 · Lanes: compose-ui
+- **Source:** Lifecycle gap: revisiting memories · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
+- **Touch:** `timeline/LifeLogbookPanel` (`LogbookRow` is inert today), `FlightDetailSummary`, `RoadTripDetailPage`, existing App navigation callbacks (extract before editing `App.kt`), `LogbookEntryDto` only if a target ID is missing.
+- **Spec:** Logbook rows open their record: FLIGHT → `AppRoute.FlightDetail(activityId)`, TRIP → `AppRoute.RoadTripDetail` (add `targetId` to `LogbookEntryDto` if the route needs the trip's own ID), VISIT → `AppRoute.EntityCard(geoEntityId)`. In flight detail the two airports, and in trip detail each stop city, open `AppRoute.EntityCard`. Back returns to the same Logbook item and year filter (stable lazy keys, saved scroll). Rows become buttons with a descriptive accessible label.
+- **Accept:** Each kind opens the right record; deleted or foreign targets show the existing not-found state; back restores position after load-more; keyboard and screen reader operate rows; no extra request per row.
+- **Verify:** `scripts/check.sh composeApp '*Logbook*'`, Trips smoke
+
+### TV-376 - Open a shared link as a beautiful read-only card
+**PLANNED** · Standard · M · P1 · Depends: TV-271, TV-270 · Lanes: compose-ui, compose-ui/wrapped
+- **Source:** NH-19/24, OD-07 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
+- **Touch:** `AppRoute` (new `SharedSnapshot(token)` parsed from `#/s/<token>`), new `wrapped/SharedSnapshotPage.kt`, `wrapped/CollectorCardCanvas`, `settings/PrivacySettingsSection` and Wrapped share action (copy link), public `GET /api/v1/public/snapshots/{token}` (unchanged).
+- **Spec:** Today a share link only yields JSON. Render `PublicRedactedSnapshotDto` (Wrapped or trophy summary) on web, without sign-in, as the same collector card the owner exported, plus "Collect your world" opening the normal start. Build the link as `<web origin>/#/s/<token>`: web uses the current origin; Android/iOS use a new `platformWebBaseUrl()` from existing build config and offer PNG share only when it is absent. Revoked, expired or invalid → one friendly unavailable state. The page never loads account data and sends no analytics; `sharePath` stays for API compatibility.
+- **Accept:** Signed-out and signed-in (other account) viewers see only snapshot fields; revoke in Settings makes the page unavailable on reload; long locale strings, 200% text, narrow/wide, light/dark; the snapshot page needs no auth token.
+- **Verify:** `scripts/check.sh composeApp '*Wrapped*'`, `scripts/check.sh backend '*Privacy*'`, share-link web smoke
+
 ### TV-333 - Animate one foreground collector moment
 **PLANNED** · Standard · S · P1 · Depends: TV-332 · Lanes: compose-ui/imports
 - **Source:** NH-04, CS-D · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
@@ -866,10 +882,10 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Flight*'`, Flights smoke
 
 ### TV-339 - Reveal the actual result of explicitly completing a saved flight
-**PLANNED** · Standard · M · P1 · Depends: TV-331, TV-332 · Lanes: backend-aviation, backend-footprint, compose-ui/flights
+**PLANNED** · Standard · M · P1 · Depends: TV-331, TV-332, TV-375 · Lanes: backend-aviation, backend-footprint, compose-ui/flights
 - **Source:** NH-03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `FlightCorrectionService.correct`, `FlightCorrectionController` PATCH, `FlightDetailPage`, `WorldRevealModal`.
-- **Spec:** With `?view=result`, the PATCH returns its current body plus the TV-331 result when it moves a PLANNED/UNCONFIRMED flight to COMPLETED, or to DIVERTED with an actual destination; expectedVersion and timeline validation unchanged. Corrections of already completed flights return attribution with zero discoveries. Detail shows TV-332's reveal and drops any preview.
+- **Spec:** With `?view=result`, the PATCH returns its current body plus the TV-331 result when it moves a PLANNED/UNCONFIRMED flight to COMPLETED, or to DIVERTED with an actual destination; expectedVersion and timeline validation unchanged. Corrections of already completed flights return attribution with zero discoveries. Detail shows TV-332's reveal and drops any preview; its next action "Wrap up this journey" opens TV-375 prefilled with the span of this flight's local dates.
 - **Accept:** Real ROR transit shows the airport only; different actual landing, intervening visit, stale version/retry, cancellation and remove/restore reconcile. Departure alone never adds a country. One announcement per transition.
 - **Verify:** `scripts/check.sh backend '*Correction*'`, `scripts/check.sh composeApp '*Reveal*'`, Flights smoke
 
@@ -896,14 +912,6 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Spec:** Country members exist in system sets only from TV-349. Intersect the current page of missing TERRITORIAL_UNIT members with TV-340 contacts mapped through the set's fixed unit mapping, not personal display options. Annotate missing tiles (including the last one) and route to the TV-341 explanation.
 - **Accept:** Fixture 4/5 + airport contact remains 4/5 with factual context, never complete. Unmapped units suppress the hint; an independently collected member leaves the missing list. No query per tile.
 - **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
-
-### TV-345 - Show the factual facets of Travel DNA
-**PLANNED** · Standard · M · P1 · Depends: TV-325, TV-327, TV-334 · Lanes: backend-footprint, compose-ui/overview, compose-ui/cabinet, compose-ui/travel-data
-- **Source:** NH-13/14 factual slice · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
-- **Touch:** `AchievementService`, `FlightAchievementMembership`, `PersonalFleet`, `DashboardOverviewPanel`, `achievements/AchievementsScreen`, TV-334 evidence sheet.
-- **Spec:** Show three independent private rows: distinct eligible flown airports / eligible flown segments (label counts separately), known distinct canonical aircraft types with known-type segments/total coverage, and distinct collected reviewed nature entities. Reuse resolved union membership and actual diverted endpoints. Up to three existing evidence links per row. Overview teaser opens Achievements detail; no named archetypes, baseline choice, person-level score or nested classification.
-- **Accept:** Unknown type and GA stay separate, repeated endpoints and overlapping nature memberships dedup, 0 denominator has no bar. Test partial offline coverage vs real zero, corrections and evidence links. One batched response, unchanged TP/awards, no raw source rows in sharing.
-- **Verify:** `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh composeApp '*Achievement*'`
 
 ### TV-346 - Make the Record Book distinguish site metadata from personal records
 **PLANNED** · Standard · M · P1 · Depends: TV-243, TV-280, TV-238 · Lanes: compose-ui/cabinet, shared-domain, backend-core, compose-ui/travel-data
@@ -953,7 +961,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Accept:** Inbound and outbound counts separate, duplicate import/actual diversion/cancel/delete handled, rare unknown endpoint labelled or excluded. Assert one grouped query per selection, no airport catalogue scan, screen reader list matches visual ranks.
 - **Verify:** `scripts/check.sh backend '*Airport*'`, `scripts/check.sh composeApp '*Airport*'`
 
-### TV-361 - Compare two country definitions without changing the atlas
+### TV-361 - Count your countries by another list
 **PLANNED** · Standard · S · P1 · Depends: TV-212 · Lanes: compose-ui/explore
 - **Source:** PI-02 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
 - **Touch:** `CountryDefinitionSection`, `CountryInfoCard`, `countries/CountryCategorySelection`, shared `CountryItemDto.counts`.
@@ -977,76 +985,60 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Accept:** Inactive, serial and cross-listed property IDs count once; TV-238 confirmation credit follows the parent. EMPTY vs UNAVAILABLE explicit. Cabinet, evidence and import result agree after undo. Bounded plan for ~1,300 members.
 - **Verify:** `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh backend '*Unesco*'`
 
-### TV-343 - Build period-correct monthly Field Notes in Trips
-**PLANNED** · Advanced · M · P2 · Depends: TV-244, TV-325 · Lanes: backend-core, compose-ui/logbook
-- **Source:** NH-21, LW-22 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
-- **Touch:** `timeline/application/LogbookService`, `LogbookController`, `shared/api/LogbookApiModels`, `timeline/{LogbookApi,LifeLogbookPanel}`.
-- **Spec:** Add an on-demand month summary for a selected year beside Logbook. Event intervals: flights = exact local departure day (actual else scheduled); trips = `starts_on`/`ends_on`, else the existing UTC date; visits = `date_precision` with `starts_on`/`ends_on` (MONTH/YEAR/UNKNOWN are intervals, not days). An event counts in a month only if its whole interval fits; otherwise it is indeterminate; no date → undated. Twelve labelled buckets by kind, separate indeterminate/undated totals, up to three evidence links per month. Key events by activity ID (flights by segment). One grouped SQL; no polling or scheduler.
-- **Accept:** Exact, year-only, undated, range crossing month/year, year-only stored as Jan 1, overnight local departure, duplicate and removed events. Quiet month reads 'no dated records'. Corrections move counts; totals equal the eligible underlying events; no 12× calls.
-- **Verify:** `scripts/check.sh backend '*Logbook*'`, `scripts/check.sh composeApp '*Logbook*'`, `scripts/check.sh backend '*QueryBudget*'`
-
-### TV-344 - Show exact-date anniversaries and calendar echoes
-**PLANNED** · Standard · S · P2 · Depends: TV-343 · Lanes: backend-core, compose-ui/logbook
-- **Source:** NH-22, PI-03, LW-21 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
-- **Touch:** `LogbookService`, `LifeLogbookPanel`, TV-343 event precision and scoped reads.
-- **Spec:** Show up to three known prior-year events on today’s local month/day (device day passed explicitly to a private read); on demand list further matches by year/stable ID. Pair independent repeat visits to the same canonical place or actual airport use with known years. Label year separation, not elapsed days for partial precision. No airframe matching, spatial twin or push.
-- **Accept:** Feb 29 appears only on Feb 29, timezone near midnight uses event-local dates. MONTH/YEAR and cross-day ranges never generate anniversaries. Deleted/duplicate and unrelated same-label places do not echo. Hide empty, one query, no pairwise scan.
-- **Verify:** `scripts/check.sh backend '*Logbook*'`, `scripts/check.sh composeApp '*Logbook*'`
-
-### TV-350 - Compare two known-year atlases on Overview
-**PLANNED** · Standard · S · P2 · Depends: TV-278, TV-325, TV-343 · Lanes: backend-footprint, compose-ui/overview, compose-ui/travel-data
-- **Source:** NH-17, LW-01/19 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
-- **Touch:** `OverviewEraScrubber`, `OverviewStatsService`, `UserFootprintRepository`, TV-343 precision handling.
-- **Spec:** Keep the existing cumulative scrubber and offer a second year on demand. Evaluate both cutoffs under the same lens/edition from a single read. Show signed gained/lost country IDs and earliest recorded chapter with ambiguous/undated separately. No historical rarity/TP projection from present-day tiers. Existing single-era callers and cache keys remain compatible.
-- **Accept:** Year-only fact contributes at year end, range crossing cutoff indeterminate, equal counts with different IDs remain visible, all-time includes undated separately. Correction/restoration updates both. Change selection rapidly; stale replies cannot replace current, existing era p95 holds.
-- **Verify:** `scripts/check.sh backend '*Overview*'`, `scripts/check.sh composeApp '*Era*'`, `scripts/check.sh backend '*QueryBudget*'`
-
-### TV-351 - Render an aggregate Worldmark and Atlas Cover in Wrapped
-**PLANNED** · Standard · M · P2 · Depends: TV-270, TV-285 · Lanes: compose-ui/wrapped, shared-domain
-- **Source:** NH-19/24, LW-31/35 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
-- **Touch:** `shared/domain/wrapped/WrappedDeckBuilder` (keep < 48 KB), new `wrapped/AtlasRings.kt`, `wrapped/{WrappedLayout,CollectorCardCanvas,WrappedStudioScreen}`, `PrivacySnapshotCodec`.
-- **Spec:** Add two static templates, Atlas Cover (three labelled known totals and selected lens) and Atlas Rings (deterministic capped concentric rings in fixed domain order, legend/version). Offer copy of the same localized aggregate sentence. Use existing 4:5 and 9:16 PNG/export preview; optional display name in session only. Render on device and apply redaction before canvas or clipboard. Do not send these inputs to the public snapshot endpoint.
-- **Accept:** Same version, counts and palette give stable geometry after rerender. Zero/unknown distinct, no unique-identity claim, precise dates/coordinates, user/flight IDs or registration anywhere in template or filename. Long locale/large text and numbers-only preview match export. Motion remains optional.
+### TV-375 - Wrap up any journey as its own Wrapped
+**PLANNED** · Standard · M · P1 · Depends: TV-270, TV-285 · Lanes: shared-domain, compose-ui/wrapped, compose-ui/logbook
+- **Source:** NH-17/24, LW-31 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
+- **Touch:** shared `wrapped/WrappedDeckBuilder` (period scope; keep < 48 KB), `wrapped/{WrappedInputLoader,WrappedStudioScreen}`, `timeline/LifeLogbookPanel`, `StepDateRangeField`.
+- **Spec:** Generalize the deck's `year` scope to an inclusive local date range; year and lifetime decks stay byte-identical. Include a flight, trip or visit only when its whole recorded interval lies inside the range (dates contract); collectibles and sets without acquisition dates stay lifetime-only, as in year decks. Title "Your journey · <range>" / "Twoja podróż · <zakres>". Entry point: Logbook "Wrap up a journey" with `StepDateRangeField`; the Studio accepts a prefilled range (TV-339 links to it). Same Studio, redaction, PNG/ZIP export and share; no new deck kinds.
+- **Accept:** A 3-flight weekend deck; a range splitting a MONTH-precision visit excludes it; empty range shows a factual empty state; ranges across New Year; one-day range; year deck unchanged for the same data; all locales.
 - **Verify:** `scripts/check.sh shared '*Wrapped*'`, `scripts/check.sh composeApp '*Wrapped*'`, Wrapped smoke
 
-### TV-359 - Pick a confirmed memory on demand in Logbook
-**PLANNED** · Standard · S · P2 · Depends: TV-244 · Lanes: compose-ui/logbook
-- **Source:** LW-25/26 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
-- **Touch:** `timeline/{LifeLogbookPanel,LogbookState,LogbookApi}`; existing `GET /api/v1/logbook` pages (already history only).
-- **Spec:** On tap pick from the currently loaded Logbook page using a per-session seeded shuffle; show one localized line (kind, title, date at its precision) and open the item. Skip removed IDs; rotate without repeats until the page is exhausted, then offer the next page. Label the scope; do not claim to sample the whole history.
-- **Accept:** Empty, repeated taps, deletion and account switch handled without loops or stale items. No background job, score, notification, telemetry or persisted preference.
-- **Verify:** `scripts/check.sh composeApp '*Logbook*'`, Trips smoke
+### TV-344 - Show exact-date anniversaries and calendar echoes
+**PLANNED** · Standard · S · P1 · Depends: TV-244, TV-325 · Lanes: backend-core, compose-ui/logbook
+- **Source:** NH-22, PI-03, LW-21 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
+- **Touch:** `timeline/application/LogbookService`, `LogbookController`, `shared/api/LogbookApiModels`, `timeline/{LogbookApi,LifeLogbookPanel}`.
+- **Spec:** "On This Day" / "Tego dnia": a private read taking the device's local date returns up to three prior-year events on that month/day, newest year first, plus a paged list by (year, ID). Exact-day sources only: flight local departure day (actual else scheduled), visits with `EXACT_DAY` precision, trips with `starts_on`. Also return "echoes": an earlier independent visit to the same canonical place or flight through the same airport on the same month/day. Label "N years ago"; never elapsed days. Shown at the top of Logbook and consumed by TV-374. No airframe matching, spatial twin or push.
+- **Accept:** Feb 29 only on Feb 29; near-midnight events use their local date; MONTH/YEAR visits and undated trips never match; deleted/duplicate events and same-label different places do not echo; empty hides the section. One indexed query, no pairwise scan.
+- **Verify:** `scripts/check.sh backend '*Logbook*'`, `scripts/check.sh composeApp '*Logbook*'`
 
-### TV-365 - Compare the members of two reviewed sets in Explore
-**PLANNED** · Standard · S · P2 · Depends: TV-327, TV-336 · Lanes: backend-places, compose-ui/explore, compose-ui/travel-data
-- **Source:** LW-18 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
-- **Touch:** `CollectionService`, `CollectionController`, `WorldSetCard`, TV-327/336 member paging.
-- **Spec:** Select two AVAILABLE system sets and show shared/only-left/only-right counts and one stable member page for the chosen group, with collected state per member. No rarity distribution (sight sets have no catalogued tiers), ordinal mean, cross-domain score or whole-edition download.
-- **Accept:** Same name/different IDs, identical members, overlap with zero collected, EMPTY, and an edition change mid-paging (cursor rejected). SQL intersect/anti-join with keyset pages; counts agree with exact membership on both sides.
-- **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
+### TV-351 - Give every traveler a Worldmark that grows with each journey
+**PLANNED** · Standard · M · P1 · Depends: TV-270, TV-285 · Lanes: compose-ui/wrapped, compose-ui/overview, shared-domain
+- **Source:** NH-19/24, LW-31/35 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
+- **Touch:** shared `wrapped/WrappedDeckBuilder` (keep < 48 KB), new `wrapped/AtlasRings.kt` (geometry), `wrapped/{WrappedLayout,CollectorCardCanvas,WrappedStudioScreen}`, `DashboardOverviewPanel` header, `PrivacySnapshotCodec`.
+- **Spec:** The Worldmark ("Podróżniczy podpis") is a deterministic emblem of concentric rings in fixed order (countries, airports, places, sets completed, aircraft types). Each ring's filled arc is the collected share of that domain's existing denominator, capped at 100%, colored from `RarityStyle` by the user's rarest item in that domain; unknown denominators draw an outlined ring. Show it small on the Overview header (tap opens Studio) and add two static templates: Worldmark and Atlas Cover (three labelled totals and the lens). Same 4:5/9:16 PNG export, redaction before canvas or clipboard, optional display name in session only. Inputs never go to the public snapshot endpoint.
+- **Accept:** Same counts give identical geometry; one new country visibly changes the countries ring; zero vs unknown distinct; no identity claim, dates, coordinates, IDs or registrations in template or filename; long locale/large text; preview matches export; light/dark.
+- **Verify:** `scripts/check.sh shared '*Wrapped*'`, `scripts/check.sh composeApp '*Wrapped*'`, Wrapped smoke
 
-### TV-366 - Ask verifiable questions about recorded travels
-**PLANNED** · Standard · S · P2 · Depends: TV-334, TV-358 · Lanes: compose-ui/explore, compose-ui/airports
-- **Source:** PI-05 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
-- **Touch:** new `explore/TravelQuiz.kt`, `AirportExplorerPanel`, `EntityDetailPage`.
-- **Spec:** Opt-in quiz using already loaded complete data only: the unique most frequent direct neighbor of the selected airport (TV-358), and which one of three named members of a loaded set page is collected (TV-327). Show TV-334 evidence after answering; allow skip; offer fewer questions when data is insufficient. No score, stored answers, distance questions or extra reads.
-- **Accept:** Property test: exactly one correct answer per generated question; skip ties, indistinguishable labels, insufficient distractors and partial counts. Account change resets; all locales.
-- **Verify:** `scripts/check.sh composeApp`, Explore smoke
+### TV-374 - Show one personal discovery on Overview each day
+**PLANNED** · Standard · M · P1 · Depends: TV-335, TV-337, TV-340, TV-344, TV-347 · Lanes: compose-ui
+- **Source:** NH-07/09/15/22, AW-01, LW-25/26, FS-09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
+- **Touch:** new `overview/AtlasNoteCard.kt` + `AtlasNoteSelector.kt` (pure), `DashboardOverviewPanel`, `OverviewSectionPrefs`, existing feature APIs.
+- **Spec:** One card "From your atlas" / "Z Twojego atlasu" below the atlas: one factual note, its evidence line and one action into the owning screen. Candidates in order: On This Day if it has a match today (TV-344); Next adventure for the soonest own PLANNED flight within 60 days with a nonempty potential (TV-337); then a pool rotated by local day-of-year: Within Reach top set (TV-335), one airport-only country (TV-340), one pre-closure historic airport (TV-347), and a memory (a seeded item from one seeded Logbook year, opened via TV-373). Try at most three candidates per load, each one bounded read (limit ≤ 5); the first nonempty wins and stays fixed for that account and local date. "Not today" hides it until tomorrow (stored with `OverviewSectionPrefs`); a section switch turns it off. No feed, counter, streak, notification or score.
+- **Accept:** Pure selector tests for order, rotation, all-empty (card hidden), date change and account switch. Each note shows only facts its producer returned; offline shows nothing rather than stale notes; overview budget unchanged when the card is off; all locales.
+- **Verify:** `scripts/check.sh composeApp '*AtlasNote*'`, Overview smoke
 
-### TV-367 - Preview the effect of removing one completed trip’s stops
+### TV-377 - Make every destination's empty, loading, error and offline states consistent
+**PLANNED** · Standard · M · P1 · Depends: TV-328, TV-332 · Lanes: compose-ui
+- **Source:** Product readiness · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
+- **Touch:** new `common/ScreenStates.kt`, `ApiProblems` (support code), `OfflineCopyNotice`, the main screens of Overview, Explore (sets, countries, entity card), Flights (list, detail, import hub), Trips (list, detail, Logbook) and Achievements (cabinet, records, Wrapped); new `e2eTest/.../ScreenStatesWebE2ETest.kt`.
+- **Spec:** One shared set of states: loading placeholder keeping layout, empty state with one action into capture or import (copy "Every atlas starts somewhere." family), error with retry and the existing support code, offline/stale label with the cached date. Replace ad-hoc versions screen by screen; no behavior or data change. A zero is shown only after a successful load.
+- **Accept:** For an empty account and a failing API, each listed screen shows the right state with a working action; no screen shows zero while loading or after an error; keyboard focus lands on retry/action; all locales and 200% text.
+- **Verify:** `scripts/check.sh composeApp`, `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
+
+### TV-350 - Compare two known-year atlases on Overview
+**PLANNED** · Standard · S · P2 · Depends: TV-278, TV-325 · Lanes: backend-footprint, compose-ui/overview, compose-ui/travel-data
+- **Source:** NH-17, LW-01/19 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
+- **Touch:** `OverviewEraScrubber`, `OverviewStatsService` (`through`), `UserFootprintRepository`.
+- **Spec:** "Then & Now" / "Kiedyś i dziś": keep the cumulative scrubber and offer a second year on demand (`compareThrough`). Evaluate both cutoffs under the same lens/edition from one fact load; a fact counts by a cutoff only when its whole interval ends by Dec 31 of that year, a range crossing it is indeterminate, undated is separate. Show signed gained/lost country IDs and each country's earliest recorded year. No historical rarity/TP from present-day tiers. Existing single-era callers and cache keys unchanged.
+- **Accept:** Year-only fact counts at year end; crossing range indeterminate; equal counts with different IDs stay visible; correction/restore updates both; rapid selection changes never show a stale reply; existing era p95 holds.
+- **Verify:** `scripts/check.sh backend '*Overview*'`, `scripts/check.sh composeApp '*Era*'`, `scripts/check.sh backend '*QueryBudget*'`
+
+### TV-367 - Show what one road trip uniquely added to the atlas
 **PLANNED** · Standard · M · P2 · Depends: TV-325 · Lanes: backend-footprint, compose-ui/trips
 - **Source:** PI-01, LW-23 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
-- **Touch:** `JdbcUserFootprintRepository.stops` (carry `road_trip_id`), road-trips controller, new `roadtrip/TripRemovalPreviewCard.kt` (keep `RoadTripPanel` < 48 KB), `RoadTripDetailPage`.
-- **Spec:** No flight or visit is linked to a trip, so only the trip's own non-transit stops are removable. On a COMPLETED own trip, evaluate the footprint with and without those stops (pinned scenario) and show signed country/city changes with the reason and the trip's stops. Read only: do not delete or model Trash.
+- **Touch:** `JdbcUserFootprintRepository.stops` (carry `road_trip_id`), road-trips controller, new `roadtrip/TripUniqueContributionCard.kt` (keep `RoadTripPanel` < 48 KB), `RoadTripDetailPage`.
+- **Spec:** On a COMPLETED own trip's detail show "Only this trip" / "Tylko ta podróż": the countries and cities whose sole credit is this trip's own non-transit stops. Compute by evaluating the footprint with and without those stops (pinned scenario); no flight or visit is linked to a trip, so they always stay. Show each item with its stop; hide the card when nothing is unique. Read only: never deletes or models Trash.
 - **Accept:** Two trips in one country, equal net count with different IDs, independent visit and flight keep credit, trip with no eligible stop. One trip per request; private, bounded, never persisted.
-- **Verify:** `scripts/check.sh backend '*Footprint*'`, `scripts/check.sh composeApp '*RoadTrip*'`
-
-### TV-368 - Show which recorded trips explain a country collection
-**PLANNED** · Standard · M · P2 · Depends: TV-367 · Lanes: backend-footprint, compose-ui/trips
-- **Source:** PI-09, LW-20 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
-- **Touch:** TV-367 stop attribution, `FootprintResult.territorialUnits`, road-trips controller, new `roadtrip/TripCoverageCard.kt`.
-- **Spec:** On demand, from one actual projection, map each collected country to the completed trips whose stops alone supply it. Greedy: pick the trip with the largest uncovered gain, tie by trip ID; stop at 80% of collected countries, zero gain or 10 trips. Show each trip's marginal countries, the uncovered count (countries credited only by flights/visits), and shared/unique countries for two chosen trips. No date inference or deletion simulation.
-- **Accept:** A country credited by stops of two trips counts once; flights never attributed. Empty universe shows no percentage; unreachable target shows the honest fraction; stable ties. At most ten passes over touched pairs; no footprint per trip; no foreign sources.
 - **Verify:** `scripts/check.sh backend '*Footprint*'`, `scripts/check.sh composeApp '*RoadTrip*'`
 
 ### TV-369 - Preview a small selection of compatible planned flights together
@@ -1074,9 +1066,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Achievement*'`, `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh composeApp '*Achievement*'`
 
 ### TV-360 - Display only approved, evidence-supported DNA motifs
-**BLOCKED** · Standard · M · P2 · Depends: TV-345 · Lanes: shared-domain, compose-ui/cabinet
-- **Source:** NH-13/14 named motifs · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
-- **Touch:** `docs/product/travel-dna-{proposal,fixtures}.json`, TV-345 factual rows, `achievements/AchievementsScreen`; [approval](../architecture/OWNER_DECISIONS.md#next-horizon-approvals).
-- **Spec:** Activate only owner-signed rubric version, axis order, classifier mappings and coverage. Start with flown-airport/fleet motifs on existing facets. Pure Kotlin counts and integer share thresholds, separate UNKNOWN from below threshold; stronger band then approved nested specialist then manifest order. At most two different axes, private evidence/unknown counts, no TP/share/ML. Unavailable classifiers stay hidden.
-- **Accept:** Validate all 30 proposal fixtures (unapproved families cannot publish), invalid counts/overflow, sparse 1/1 vs substantial support, 10 known of 100 flights and ties. No inference from motivation or demographics, no additional airport reads per motif. Correction recomputes factual and named layers together.
+**BLOCKED** · Standard · M · P2 · Depends: TV-325, TV-334 · Lanes: shared-domain, compose-ui/cabinet
+- **Source:** NH-13/14 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
+- **Touch:** `docs/product/travel-dna-{proposal,fixtures}.json`, existing airport and fleet statistics (`FlightAchievementMembership`, `PersonalFleet`), `achievements/AchievementsScreen`; [approval](../architecture/OWNER_DECISIONS.md#next-horizon-approvals).
+- **Spec:** Activate only the owner-signed rubric version, axis order, classifier mappings and coverage minima. Start with flown-airport/fleet motifs computed from the existing statistics, each showing classified/total coverage. Pure Kotlin counts and integer share thresholds; UNKNOWN separate from below threshold; stronger band, then approved nested specialist, then manifest order. At most two axes, private TV-334 evidence, no TP/share/ML. Unavailable classifiers stay hidden.
+- **Accept:** All 30 proposal fixtures (unapproved families cannot publish), invalid counts/overflow, sparse 1/1 vs substantial support, 10 known of 100 flights, ties. No inference from motivation or demographics; no extra airport reads per motif; a correction recomputes motifs.
 - **Verify:** `scripts/check.sh shared`, `scripts/check.sh composeApp '*Achievement*'`
