@@ -83,6 +83,8 @@ actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, 
             runCatching {
                 if (files.isEmpty()) return@runCatching false
                 val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+                // Drop the files of earlier batches so repeated "save all" taps do not pile up in the cache.
+                directory.listFiles()?.forEach { it.delete() }
                 val names = io.tripventory.compose.ZipArchive.uniqueNames(files.map { it.name.replace(Regex("[^A-Za-z0-9._-]"), "_") })
                 val uris = ArrayList<android.net.Uri>(files.size)
                 files.forEachIndexed { i, f ->

@@ -109,8 +109,12 @@ actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, 
     runCatching {
         if (files.isEmpty()) return@runCatching false
         val names = io.tripventory.compose.ZipArchive.uniqueNames(files.map { it.name.replace(Regex("[^A-Za-z0-9._-]"), "_") })
+        // Each batch gets its own folder; earlier batches are removed so repeated "save all" taps do not pile up.
+        val root = NSTemporaryDirectory() + "wrapped-batch/"
+        NSFileManager.defaultManager.removeItemAtPath(root, error = null)
+        NSFileManager.defaultManager.createDirectoryAtPath(root, withIntermediateDirectories = true, attributes = null, error = null)
         val urls = files.mapIndexed { i, f ->
-            val path = NSTemporaryDirectory() + names[i]
+            val path = root + names[i]
             val data = f.bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = f.bytes.size.toULong()) }
             if (!NSFileManager.defaultManager.createFileAtPath(path, contents = data, attributes = null)) return@runCatching false
             NSURL.fileURLWithPath(path)

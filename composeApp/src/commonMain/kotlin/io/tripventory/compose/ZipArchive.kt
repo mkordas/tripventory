@@ -5,7 +5,7 @@ class BinaryFile(val name: String, val bytes: ByteArray)
 
 /**
  * Minimal ZIP writer (method 0 / stored, UTF-8 names, no zip64): PNG slides are already compressed, so storing them keeps the code
- * tiny and dependency-free in pure common Kotlin. Duplicate names get a numeric suffix so no entry shadows another.
+ * tiny and dependency-free in pure common Kotlin. Duplicate names (case-insensitively, as on macOS/Windows/iOS) get a numeric suffix so no entry shadows another.
  */
 object ZipArchive {
     private val crcTable = IntArray(256) { n ->
@@ -25,7 +25,7 @@ object ZipArchive {
         return names.map { raw ->
             var candidate = raw
             var n = 2
-            while (!seen.add(candidate)) {
+            while (!seen.add(candidate.lowercase())) {
                 val dot = raw.lastIndexOf('.')
                 candidate = if (dot > 0) raw.substring(0, dot) + "-" + n + raw.substring(dot) else "$raw-$n"
                 n++
