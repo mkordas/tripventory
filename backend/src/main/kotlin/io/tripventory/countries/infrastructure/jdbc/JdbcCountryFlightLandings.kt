@@ -107,7 +107,11 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val airports = airports(airportIds)
         val lineage = if (includeIata) iataLineage(airportIds) else emptyMap()
         // One shared classifier over every onward candidate (COMPLETED, DIVERTED, PLANNED); landings stay the landed subset.
-        val classifier = LandingClassifier(flights.map { it.toFact(destinationAirportId = it.destinationId) }, thresholdMinutes)
+        val classifier = LandingClassifier(
+            flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" || it.status == "PLANNED" }
+                .map { it.toFact(destinationAirportId = it.destinationId) },
+            thresholdMinutes
+        )
         val landings = landed.mapNotNull { flight ->
             val destination = airports[flight.destinationId] ?: return@mapNotNull null
             val countryId = destination.countryId ?: return@mapNotNull null

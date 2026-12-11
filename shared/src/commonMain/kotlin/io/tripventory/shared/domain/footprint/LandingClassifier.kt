@@ -19,12 +19,17 @@ class LandingClassifier(candidates: List<FlightSegmentFact>, private val transit
 
     fun classify(f: FlightSegmentFact): LandingClass = decide(f).landingClass
 
+    /** The class (override first) plus the measured same-airport stay, which is kept even when an override decides the class. */
     fun decide(f: FlightSegmentFact): LandingDecision {
-        when (f.landingOverride) {
-            LandingOverride.COUNT -> return LandingDecision(LandingClass.STAY)
-            LandingOverride.TRANSIT -> return LandingDecision(LandingClass.TRANSIT)
-            null -> Unit
+        val natural = naturalDecision(f)
+        return when (f.landingOverride) {
+            LandingOverride.COUNT -> natural.copy(landingClass = LandingClass.STAY)
+            LandingOverride.TRANSIT -> natural.copy(landingClass = LandingClass.TRANSIT)
+            null -> natural
         }
+    }
+
+    private fun naturalDecision(f: FlightSegmentFact): LandingDecision {
         val start = firstOnOrAfter(f.arriveLocalDate)
         val onward = (start until sorted.size).asSequence().map { sorted[it] }
             .firstOrNull { it.id != f.id && !leavesBefore(it, f) } ?: return LandingDecision(LandingClass.STAY)

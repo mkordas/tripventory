@@ -76,4 +76,46 @@ class LandingClassifierTest {
         // Callers pass only eligible candidates, so an excluded onward leaves a plain stay.
         assertEquals(LandingClass.STAY, classify(timed("a", "X", "Y", 0, 0)))
     }
+
+    @Test
+    fun override_keeps_the_measured_stay() {
+        val a = timed("a", "X", "Y", 0, 0, o = LandingOverride.COUNT)
+        val d = LandingClassifier(listOf(a, timed("b", "Y", "X", 120 * min, 130 * min)), 360).decide(a)
+        assertEquals(LandingDecision(LandingClass.STAY, 120 * min), d)
+    }
+
+    @Test
+    fun indexed_lookup_matches_a_naive_scan_on_seeded_data() {
+        val random = kotlin.random.Random(371)
+        val airports = listOf("X", "Y", "Z")
+        val flights = List(200) { i ->
+            val date = LocalDate(2025, 3, 1 + random.nextInt(4))
+            val from = airports.random(random)
+            val to = airports.filter { it != from }.random(random)
+            if (random.nextBoolean()) dateOnly("f%03d".format(i), from, to, date)
+            else {
+                val dep = random.nextLong(0, 86_400_000)
+                timed("f%03d".format(i), from, to, dep, dep + 90 * min, date)
+            }
+        }
+        val classifier = LandingClassifier(flights, 360)
+        val order = compareBy<FlightSegmentFact>({ it.departLocalDate }, { it.departUtcMs ?: Long.MAX_VALUE }, { it.id })
+        flights.forEach { f ->
+            val onward = flights.filter {
+                it.id != f.id && it.departLocalDate >= f.arriveLocalDate &&
+                    !(it.departUtcMs != null && f.arriveUtcMs != null && it.departUtcMs < f.arriveUtcMs)
+            }.minWithOrNull(order)
+            val expected = when {
+                onward == null -> LandingClass.STAY
+                onward.departUtcMs != null && f.arriveUtcMs != null ->
+                    if (onward.departureAirportId != f.arrivalAirportId) LandingClass.STAY
+                    else if (onward.departUtcMs!! - f.arriveUtcMs!! >= 360 * min) LandingClass.STAY else LandingClass.TRANSIT
+                else -> if (flights.any {
+                        it.id != f.id && it.departureAirportId == f.arrivalAirportId && it.departLocalDate == f.arriveLocalDate &&
+                            !(it.departUtcMs != null && f.arriveUtcMs != null && it.departUtcMs < f.arriveUtcMs)
+                    }) LandingClass.TRANSIT else LandingClass.STAY
+            }
+            assertEquals(expected, classifier.classify(f), f.id)
+        }
+    }
 }

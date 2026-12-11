@@ -118,4 +118,3 @@ object FootprintPolicy {
         return FootprintResult(airports, landings, cities, units, counted, unresolved, places)
     }
 }
-
