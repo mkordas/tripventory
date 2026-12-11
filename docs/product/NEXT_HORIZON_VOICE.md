@@ -134,6 +134,8 @@ The final trophy uses neutral wording rather than implying a summit or dive. Tro
 
 ## Curated series and travel facets: EN / PL editorial shortlist
 
+For Travel DNA, prefer the 19 EN/PL archetypes and detailed evidence rules in [Travel DNA](NEXT_HORIZON_TRAVEL_DNA.md); the earlier optional archetype labels below are brainstorming aliases. No new production translation keys or rank labels are introduced by this document.
+
 | EN | PL |
 |---|---|
 | Far Corners | Krańce świata |
