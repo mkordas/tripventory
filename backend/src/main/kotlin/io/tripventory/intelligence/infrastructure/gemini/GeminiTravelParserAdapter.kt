@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Profile
 import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
+import org.springframework.web.client.RestClientResponseException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import java.time.Duration
@@ -56,7 +57,8 @@ class GeminiTravelParserConfiguration {
 class GeminiTravelParserAdapter(
     private val client: RestClient,
     private val model: String,
-    private val objectMapper: ObjectMapper
+    private val objectMapper: ObjectMapper,
+    private val retryDelayMs: Long = 800
 ) : TravelTextExtractor {
     override fun extract(text: String): ExtractedTravel {
         val request = mapOf(
@@ -64,17 +66,28 @@ class GeminiTravelParserAdapter(
             "contents" to listOf(mapOf("role" to "user", "parts" to listOf(mapOf("text" to text)))),
             "generationConfig" to mapOf("temperature" to 0, "responseMimeType" to "application/json")
         )
-        val body = try {
-            client.post().uri("/v1beta/models/{model}:generateContent", model)
-                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                .body(request)
-                .retrieve()
-                .body(String::class.java)
-        } catch (error: RestClientException) {
-            // Never include the response body or request text: both may hold personal data.
-            throw TravelTextExtractionException("The travel parser is unavailable right now", null)
-        } ?: throw TravelTextExtractionException("The travel parser returned nothing")
+        val body = post(request) ?: throw TravelTextExtractionException("The travel parser returned nothing")
         return parse(body, objectMapper)
+    }
+
+    /** One quick retry for the provider's brief overload (429/503). Never includes the request text or the response in errors. */
+    private fun post(request: Map<String, Any>): String? {
+        repeat(2) { attempt ->
+            try {
+                return client.post().uri("/v1beta/models/{model}:generateContent", model)
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .body(String::class.java)
+            } catch (error: RestClientResponseException) {
+                val temporary = error.statusCode.value() == 429 || error.statusCode.value() == 503
+                if (!temporary || attempt == 1) throw TravelTextExtractionException("The travel parser is unavailable right now")
+                Thread.sleep(retryDelayMs)
+            } catch (error: RestClientException) {
+                throw TravelTextExtractionException("The travel parser is unavailable right now")
+            }
+        }
+        return null
     }
 
     companion object {

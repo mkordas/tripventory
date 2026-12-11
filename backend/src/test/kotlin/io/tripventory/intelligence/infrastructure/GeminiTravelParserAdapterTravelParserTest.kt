@@ -23,7 +23,7 @@ class GeminiTravelParserAdapterTravelParserTest {
     private val mapper = JsonMapper.builder().build()
     private val builder = RestClient.builder().baseUrl("https://gemini.test")
     private val server = MockRestServiceServer.bindTo(builder).build()
-    private val adapter = GeminiTravelParserAdapter(builder.build(), "test-model", mapper)
+    private val adapter = GeminiTravelParserAdapter(builder.build(), "test-model", mapper, retryDelayMs = 0)
 
     private fun answer(json: String): String = mapper.writeValueAsString(
         mapOf("candidates" to listOf(mapOf("content" to mapOf("parts" to listOf(mapOf("text" to json))))))
@@ -71,6 +71,17 @@ class GeminiTravelParserAdapterTravelParserTest {
     }
 
     @Test
+    fun `retries once when the provider is briefly overloaded`() {
+        val url = "https://gemini.test/v1beta/models/test-model:generateContent"
+        server.expect(requestTo(url)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE))
+        server.expect(requestTo(url))
+            .andRespond(withSuccess(answer("""{"visits":[{"placeName":"Kraków","date":"2023"}]}"""), MediaType.APPLICATION_JSON))
+
+        assertEquals("2023", adapter.extract("x").visits.single().date)
+        server.verify()
+    }
+
+    @Test
     fun `unreadable answer and provider failure never leak the pasted text`() {
         server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
             .andRespond(withSuccess("not json", MediaType.APPLICATION_JSON))
@@ -78,8 +89,11 @@ class GeminiTravelParserAdapterTravelParserTest {
         assertTrue("Jane" !in unreadable.message.orEmpty())
 
         server.reset()
-        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
-            .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS))
+        // A brief overload is retried once, so the provider is asked twice before giving up.
+        repeat(2) {
+            server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS))
+        }
         val failed = assertFailsWith<TravelTextExtractionException> { adapter.extract("passenger Jane Doe") }
         assertTrue("Jane" !in failed.message.orEmpty())
     }
