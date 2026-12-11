@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /** TV-264: whether the opt-in AI parser is configured on this server. */
 @Serializable
-data class TravelParserStatusDto(val available: Boolean)
+data class TravelParserStatusDto(val available: Boolean, val flightLookupAvailable: Boolean = false)
 
 /** [optedIn] must be true for every paste; the text is used once and never stored. */
 @Serializable

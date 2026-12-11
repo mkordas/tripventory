@@ -99,6 +99,11 @@ interface FlightApi {
     suspend fun travelParserAvailable(): Boolean = false
     suspend fun parseTravelText(request: io.tripventory.shared.api.ParseTravelTextRequestDto): io.tripventory.shared.api.ParseTravelTextResponseDto =
         throw UnsupportedOperationException("Travel text parsing is not supported by this FlightApi")
+    /** TV-298: true when a flight schedule source is configured, so a proposal can list real flights. */
+    suspend fun proposalFlightLookupAvailable(): Boolean = false
+    /** TV-298: real flights for a proposal's route and day (a read; the proposal is unchanged). */
+    suspend fun proposalFlights(id: String, originAirportId: String?, destinationAirportId: String?, date: String?, wholeCity: Boolean): List<FlightCandidateDto> =
+        throw UnsupportedOperationException("Flight lookup is not supported by this FlightApi")
     suspend fun stagedProposals(): List<io.tripventory.shared.api.StagedProposalDto> = emptyList()
     suspend fun dismissProposal(id: String) {}
     suspend fun confirmProposal(id: String, request: io.tripventory.shared.api.ConfirmProposalRequestDto): io.tripventory.shared.api.ProposalConfirmedDto =
@@ -334,6 +339,21 @@ class KtorFlightApi(
     override suspend fun travelParserAvailable(): Boolean = call { token ->
         http.get("$baseUrl/api/v1/proposals/travel-text/status") { authed(token) }
             .body<io.tripventory.shared.api.TravelParserStatusDto>().available
+    }
+
+    override suspend fun proposalFlightLookupAvailable(): Boolean = call { token ->
+        http.get("$baseUrl/api/v1/proposals/travel-text/status") { authed(token) }
+            .body<io.tripventory.shared.api.TravelParserStatusDto>().flightLookupAvailable
+    }
+
+    override suspend fun proposalFlights(id: String, originAirportId: String?, destinationAirportId: String?, date: String?, wholeCity: Boolean) = call { token ->
+        http.get("$baseUrl/api/v1/proposals/$id/flights") {
+            authed(token)
+            originAirportId?.let { parameter("originAirportId", it) }
+            destinationAirportId?.let { parameter("destinationAirportId", it) }
+            date?.let { parameter("date", it) }
+            parameter("wholeCity", wholeCity)
+        }.body<List<FlightCandidateDto>>()
     }
 
     override suspend fun parseTravelText(request: io.tripventory.shared.api.ParseTravelTextRequestDto) = call { token ->

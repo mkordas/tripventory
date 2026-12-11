@@ -100,6 +100,7 @@ fun PasteTravelTextCard(
 ) {
     val scope = rememberCoroutineScope()
     var available by remember(api) { mutableStateOf(false) }
+    var lookupAvailable by remember(api) { mutableStateOf(false) }
     var text by remember(api) { mutableStateOf("") }
     var showInfo by remember(api) { mutableStateOf(false) }
     var busy by remember(api) { mutableStateOf(false) }
@@ -145,6 +146,7 @@ fun PasteTravelTextCard(
     fun submit() = parse(ParseTravelTextRequestDto(text, optedIn = true))
     LaunchedEffect(api) {
         available = runCatching { api.travelParserAvailable() }.getOrDefault(false)
+        lookupAvailable = available && runCatching { api.proposalFlightLookupAvailable() }.getOrDefault(false)
         if (available) proposals = runCatching { api.stagedProposals() }.getOrDefault(emptyList())
     }
     if (!available) return
@@ -249,6 +251,7 @@ fun PasteTravelTextCard(
                 ProposalReviewCard(
                     proposal = proposal,
                     strings = strings,
+                    flightLookup = if (lookupAvailable) { origin, destination, date, whole -> api.proposalFlights(proposal.id, origin, destination, date, whole) } else null,
                     onDismiss = {
                         scope.launch {
                             runCatching { api.dismissProposal(proposal.id) }
@@ -278,6 +281,7 @@ fun PasteTravelTextCard(
 private fun ProposalReviewCard(
     proposal: StagedProposalDto,
     strings: UiStrings,
+    flightLookup: (suspend (String?, String?, String?, Boolean) -> List<io.tripventory.shared.api.FlightCandidateDto>)?,
     onDismiss: () -> Unit,
     onConfirm: (ConfirmProposalRequestDto) -> Unit
 ) {
@@ -341,6 +345,22 @@ private fun ProposalReviewCard(
                             Text(strings.text(UiTextDiscovery.PROPOSAL_DATE_MISMATCH), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }
                     }
+                }
+                if (flightLookup != null) {
+                    ProposalFlightPicker(
+                        proposalId = proposal.id,
+                        strings = strings,
+                        dateReady = !needsDate || (picked.isNotBlank() && dateOk),
+                        selectedNumber = flightNumber,
+                        lookup = { whole -> flightLookup(originId, destinationId, picked.takeIf { needsDate }, whole) },
+                        onPick = { flight ->
+                            flightNumber = flight.flightNumber
+                            departureTime = flight.departureClock()
+                            arrivalTime = flight.arrivalClock()
+                            proposal.originOptions.firstOrNull { it.code == flight.originIata }?.let { originId = it.id }
+                            proposal.destinationOptions.firstOrNull { it.code == flight.destinationIata }?.let { destinationId = it.id }
+                        }
+                    )
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME)) {

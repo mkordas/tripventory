@@ -12,6 +12,9 @@ class FlightSearchService(
     private val airports: AirportCatalogService,
     private val providers: List<FlightSearchProvider>
 ) {
+    /** True when a flight schedule source is configured (TV-298 hides route lookups otherwise). */
+    fun isAvailable(): Boolean = providers.isNotEmpty()
+
     fun search(criteria: FlightSearchCriteria): List<FlightCandidate> {
         airports.requireByIataCode(criteria.originIata)
         airports.requireByIataCode(criteria.destinationIata)

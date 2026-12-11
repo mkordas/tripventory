@@ -77,4 +77,10 @@ object UiTextDiscovery {
     const val PROPOSAL_ARRIVAL_TIME = "discovery.proposal_arrival_time"
     const val PROPOSAL_FLIGHT_NUMBER = "discovery.proposal_flight_number"
     const val PROPOSAL_OPTIONAL_HINT = "discovery.proposal_optional_hint"
+    const val PROPOSAL_SHOW_FLIGHTS = "discovery.proposal_show_flights"
+    const val PROPOSAL_FLIGHTS_WHOLE_CITY = "discovery.proposal_flights_whole_city"
+    const val PROPOSAL_FLIGHTS_NONE = "discovery.proposal_flights_none"
+    const val PROPOSAL_FLIGHTS_FAILED = "discovery.proposal_flights_failed"
+    const val PROPOSAL_FLIGHTS_NEED_DATE = "discovery.proposal_flights_need_date"
+    const val PROPOSAL_FLIGHTS_USE = "discovery.proposal_flights_use"
 }

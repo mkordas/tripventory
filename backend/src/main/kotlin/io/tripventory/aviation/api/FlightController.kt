@@ -271,7 +271,7 @@ private fun FlightTime.toResponse() = FlightTimeResponse(
     localDateTime.toString(), zoneId.id, offset.id, instant.toString()
 )
 
-private fun FlightCandidate.toResponse() = FlightCandidateResponse(
+internal fun FlightCandidate.toResponse() = FlightCandidateResponse(
     providerCode, candidateId, flightNumber, marketingCarrierCode, operatingCarrierCode,
     originIata, destinationIata, scheduledDeparture.toResponse(), scheduledArrival.toResponse(),
     aircraftTypeCode, dataQualityLabel
