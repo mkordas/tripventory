@@ -57,4 +57,8 @@ object UiTextDiscovery {
     const val PROPOSAL_CONFIRMED = "discovery.proposal_confirmed"
     const val PROPOSAL_DISMISSED = "discovery.proposal_dismissed"
     const val PROPOSAL_FAILED = "discovery.proposal_failed"
+    const val PROPOSAL_DEPARTURE_TIME = "discovery.proposal_departure_time"
+    const val PROPOSAL_ARRIVAL_TIME = "discovery.proposal_arrival_time"
+    const val PROPOSAL_FLIGHT_NUMBER = "discovery.proposal_flight_number"
+    const val PROPOSAL_OPTIONAL_HINT = "discovery.proposal_optional_hint"
 }

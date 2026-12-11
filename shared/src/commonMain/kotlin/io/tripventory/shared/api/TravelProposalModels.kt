@@ -33,6 +33,9 @@ data class StagedProposalDto(
     val startsOn: String? = null,
     val endsOn: String? = null,
     val flightNumber: String? = null,
+    /** Airports of the proposed origin and destination city; the first of each is the proposed one. */
+    val originOptions: List<AirportOptionDto> = emptyList(),
+    val destinationOptions: List<AirportOptionDto> = emptyList(),
     val hasClockTimes: Boolean = false,
     val needsPassengerNameConfirmation: Boolean = false,
     val overlappingActivityIds: List<String> = emptyList()
@@ -46,9 +49,23 @@ data class ParseTravelTextResponseDto(
     val transcript: String? = null
 )
 
-/** Only the explicit passenger-name answer; AI-read details are accepted as proposed or dismissed, never edited. */
+/**
+ * Fills what the AI could not know. Everything is optional: a different airport (one of the offered options), local times
+ * (`HH:mm`, both or neither) and a flight number. Dates and places the AI read are otherwise accepted as proposed or dismissed.
+ */
 @Serializable
-data class ConfirmProposalRequestDto(val passengerNameMatches: Boolean? = null)
+data class ConfirmProposalRequestDto(
+    val passengerNameMatches: Boolean? = null,
+    val originAirportId: String? = null,
+    val destinationAirportId: String? = null,
+    val departureTime: String? = null,
+    val arrivalTime: String? = null,
+    val flightNumber: String? = null
+)
+
+/** An airport the user can pick for one end of a proposed flight. */
+@Serializable
+data class AirportOptionDto(val id: String, val code: String, val name: String)
 
 @Serializable
 data class ProposalConfirmedDto(val activityId: String)

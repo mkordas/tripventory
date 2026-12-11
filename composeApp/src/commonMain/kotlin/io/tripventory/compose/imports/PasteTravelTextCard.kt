@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +53,7 @@ import io.tripventory.compose.platformStartVoiceInput
 import io.tripventory.compose.platformStopVoiceInput
 import io.tripventory.compose.platformVoiceInputSupported
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.shared.api.AirportOptionDto
 import io.tripventory.shared.api.ConfirmProposalRequestDto
 import io.tripventory.shared.api.ParseTravelTextRequestDto
 import io.tripventory.shared.api.StagedProposalDto
@@ -222,6 +224,11 @@ private fun ProposalReviewCard(
     onConfirm: (ConfirmProposalRequestDto) -> Unit
 ) {
     val isFlight = proposal.type == "FLIGHT_PROPOSAL"
+    var originId by remember(proposal.id) { mutableStateOf(proposal.originOptions.firstOrNull()?.id) }
+    var destinationId by remember(proposal.id) { mutableStateOf(proposal.destinationOptions.firstOrNull()?.id) }
+    var departureTime by remember(proposal.id) { mutableStateOf("") }
+    var arrivalTime by remember(proposal.id) { mutableStateOf("") }
+    var flightNumber by remember(proposal.id) { mutableStateOf(proposal.flightNumber.orEmpty()) }
     val title = if (isFlight) {
         strings.text(UiTextDiscovery.PROPOSAL_FLIGHT, proposal.placeLabels.getOrElse(0) { "" }, proposal.placeLabels.getOrElse(1) { "" })
     } else {
@@ -242,13 +249,51 @@ private fun ProposalReviewCard(
             if (proposal.overlappingActivityIds.isNotEmpty()) {
                 Text(strings.text(UiTextDiscovery.PROPOSAL_OVERLAP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
+            if (isFlight) {
+                AirportChoice(proposal.originOptions, originId) { originId = it }
+                AirportChoice(proposal.destinationOptions, destinationId) { destinationId = it }
+                Text(strings.text(UiTextDiscovery.PROPOSAL_OPTIONAL_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(departureTime, { departureTime = it.take(5) }, label = { Text(strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME)) }, singleLine = true, modifier = Modifier.width(170.dp).testTag("travel-proposal-departure-time"))
+                    OutlinedTextField(arrivalTime, { arrivalTime = it.take(5) }, label = { Text(strings.text(UiTextDiscovery.PROPOSAL_ARRIVAL_TIME)) }, singleLine = true, modifier = Modifier.width(170.dp).testTag("travel-proposal-arrival-time"))
+                    OutlinedTextField(flightNumber, { flightNumber = it.take(8).uppercase() }, label = { Text(strings.text(UiTextDiscovery.PROPOSAL_FLIGHT_NUMBER)) }, singleLine = true, modifier = Modifier.width(150.dp).testTag("travel-proposal-flight-number"))
+                }
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     modifier = Modifier.testTag("travel-proposal-confirm"),
-                    onClick = { onConfirm(ConfirmProposalRequestDto(passengerNameMatches = true)) }
+                    onClick = {
+                        onConfirm(
+                            ConfirmProposalRequestDto(
+                                passengerNameMatches = true,
+                                originAirportId = originId.takeIf { isFlight && it != proposal.originOptions.firstOrNull()?.id },
+                                destinationAirportId = destinationId.takeIf { isFlight && it != proposal.destinationOptions.firstOrNull()?.id },
+                                departureTime = departureTime.takeIf { isFlight && it.isNotBlank() },
+                                arrivalTime = arrivalTime.takeIf { isFlight && it.isNotBlank() },
+                                flightNumber = flightNumber.takeIf { isFlight && it != proposal.flightNumber.orEmpty() }
+                            )
+                        )
+                    }
                 ) { Text(strings.text(UiTextDiscovery.PROPOSAL_CONFIRM)) }
                 TextButton(onClick = onDismiss, modifier = Modifier.testTag("travel-proposal-dismiss")) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
             }
+        }
+    }
+}
+
+/** The proposed airport and its siblings in the same city as chips; with a single airport it is just a label. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AirportChoice(options: List<AirportOptionDto>, selectedId: String?, onSelect: (String) -> Unit) {
+    if (options.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        options.forEach { option ->
+            FilterChip(
+                selected = option.id == selectedId,
+                onClick = { onSelect(option.id) },
+                label = { Text(option.code + " · " + option.name, maxLines = 1) },
+                modifier = Modifier.testTag("travel-proposal-airport-${option.code}")
+            )
         }
     }
 }

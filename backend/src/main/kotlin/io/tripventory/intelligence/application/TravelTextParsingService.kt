@@ -63,8 +63,8 @@ class TravelTextParsingService(
         val departureDate = LocalDate.parse(flight.departureDate ?: return null)
         // A flight lasts at most a day, so an unstated arrival date means the same day as departure.
         val arrivalDate = flight.arrivalDate?.let(LocalDate::parse) ?: departureDate
-        val origin = airports.resolve(flight.originIata ?: return null, departureDate, "Origin")
-        val destination = airports.resolve(flight.destinationIata ?: return null, arrivalDate, "Destination")
+        val origin = resolveAirport(flight.originIata, flight.originPlace, departureDate, "Origin") ?: return null
+        val destination = resolveAirport(flight.destinationIata, flight.destinationPlace, arrivalDate, "Destination") ?: return null
         val number = flight.flightNumber?.uppercase()?.replace(" ", "")?.takeIf { FLIGHT_NUMBER.matches(it) }
         val departure = localTime(departureDate, flight.departureTime, origin.airport.timeZoneId)
         val arrival = localTime(arrivalDate, flight.arrivalTime, destination.airport.timeZoneId)
@@ -82,6 +82,13 @@ class TravelTextParsingService(
         null
     } catch (error: io.tripventory.common.NotFoundException) {
         null
+    }
+
+    /** A stated code wins; a city name falls back to its busiest airport, which the user can switch before confirming. */
+    private fun resolveAirport(code: String?, place: String?, date: LocalDate, label: String): io.tripventory.geography.application.ResolvedAirport? {
+        if (code != null) return airports.resolve(code, date, label)
+        val best = place?.takeIf { it.length <= 120 }?.let { catalogue.airportsForPlace(it).firstOrNull() } ?: return null
+        return airports.resolve(best.code, date, label)
     }
 
     private fun localTime(date: LocalDate, time: String?, zone: String?): FlightTime? = try {

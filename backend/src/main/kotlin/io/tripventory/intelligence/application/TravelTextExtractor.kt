@@ -5,6 +5,9 @@ data class ExtractedFlight(
     val flightNumber: String? = null,
     val originIata: String? = null,
     val destinationIata: String? = null,
+    /** City or airport as written ("London"), in English; used when no IATA code was stated. */
+    val originPlace: String? = null,
+    val destinationPlace: String? = null,
     val departureDate: String? = null,
     val arrivalDate: String? = null,
     val departureTime: String? = null,

@@ -72,6 +72,19 @@ class GeminiTravelParserAdapterTravelParserTest {
     }
 
     @Test
+    fun `reads city names when no airport code is stated`() {
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andRespond(withSuccess(answer("""{"flights":[{"originPlace":"London","destinationPlace":"Kraków","departureDate":"2025-05-25"}]}"""), MediaType.APPLICATION_JSON))
+
+        val flight = adapter.extract("z Londynu do Krakowa 25 maja 2025").flights.single()
+
+        assertEquals("London", flight.originPlace)
+        assertEquals("Kraków", flight.destinationPlace)
+        assertNull(flight.originIata)
+        assertNull(flight.arrivalDate)
+    }
+
+    @Test
     fun `sends spoken audio inline and returns the transcript`() {
         server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("inlineData")))

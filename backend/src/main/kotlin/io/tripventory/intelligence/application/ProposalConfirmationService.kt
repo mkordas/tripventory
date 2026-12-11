@@ -13,7 +13,18 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import java.util.UUID
+
+/** What the user filled in on top of the proposal; the creators validate every value again. */
+data class ProposalEdit(
+    val originAirportId: UUID? = null,
+    val destinationAirportId: UUID? = null,
+    val departureTime: String? = null,
+    val arrivalTime: String? = null,
+    val flightNumber: String? = null
+)
 
 /** Turns one staged proposal into a real activity, only on the user's explicit confirmation (TV-264). */
 @Service
@@ -26,35 +37,67 @@ class ProposalConfirmationService(
     private val clock: Clock = Clock.systemUTC()
 
     @Transactional
-    fun confirm(userId: UUID, id: UUID, passenger: PassengerNameConfirmation?): UUID {
+    fun confirm(userId: UUID, id: UUID, passenger: PassengerNameConfirmation?, edit: ProposalEdit? = null): UUID {
         val proposal = proposals.takeForConfirmation(userId, id, passenger)
         return when (val details = proposal.details) {
-            is FlightProposal -> confirmFlight(userId, id, details)
+            is FlightProposal -> confirmFlight(userId, id, details, edit)
             is VisitProposal -> confirmVisit(userId, details)
             is TripProposal -> throw IllegalArgumentException("Trip proposals are not supported yet")
         }
     }
 
-    private fun confirmFlight(userId: UUID, id: UUID, flight: FlightProposal): UUID {
-        val originCode = catalogue.airportCode(flight.originAirportId) ?: throw IllegalArgumentException("Origin airport has no code")
-        val destinationCode = catalogue.airportCode(flight.destinationAirportId) ?: throw IllegalArgumentException("Destination airport has no code")
+    private fun confirmFlight(userId: UUID, id: UUID, flight: FlightProposal, edit: ProposalEdit?): UUID {
+        val originId = edit?.originAirportId ?: flight.originAirportId
+        val destinationId = edit?.destinationAirportId ?: flight.destinationAirportId
+        require(originId != destinationId) { "Origin and destination must be different airports" }
+        val types = catalogue.canonicalEntityTypes(setOf(originId, destinationId))
+        require(types.size == 2 && types.values.all { it == "AIRPORT" }) { "Choose one of the offered airports" }
+        val originCode = catalogue.airportCode(originId) ?: throw IllegalArgumentException("Origin airport has no code")
+        val destinationCode = catalogue.airportCode(destinationId) ?: throw IllegalArgumentException("Destination airport has no code")
+
+        val departureTime = parseClock(edit?.departureTime)
+        val arrivalTime = parseClock(edit?.arrivalTime)
+        require((departureTime == null) == (arrivalTime == null)) { "Add both the departure and the arrival time, or neither" }
         val departureDate = flight.departureDate
-        val arrivalDate = flight.arrivalDate
-        val dateOnly = flight.departure == null || flight.arrival == null
-        val completed = if (dateOnly) !arrivalDate.isAfter(LocalDate.ofInstant(clock.instant(), java.time.ZoneOffset.UTC))
-        else !flight.arrival!!.instant.isAfter(clock.instant())
+        var arrivalDate = flight.arrivalDate
+        // Times typed by the user replace any proposed ones; an arrival clock earlier than the departure clock means the next day.
+        if (departureTime != null && arrivalTime != null && arrivalDate == departureDate && arrivalTime < departureTime) arrivalDate = arrivalDate.plusDays(1)
+        val today = LocalDate.ofInstant(clock.instant(), java.time.ZoneOffset.UTC)
+        val proposedTimes = flight.departure != null && flight.arrival != null
+        val timed = departureTime != null || proposedTimes
+        val completed = when {
+            departureTime != null -> arrivalDate.isBefore(today)
+            proposedTimes -> !flight.arrival!!.instant.isAfter(clock.instant())
+            else -> !arrivalDate.isAfter(today)
+        }
+        val departure = if (departureTime != null) ManualFlightMoment(LocalDateTime.of(departureDate, departureTime).toString())
+        else if (proposedTimes) ManualFlightMoment(flight.departure!!.localDateTime.toString(), flight.departure.offset.id)
+        else ManualFlightMoment(departureDate.toString())
+        val arrival = if (arrivalTime != null) ManualFlightMoment(LocalDateTime.of(arrivalDate, arrivalTime).toString())
+        else if (proposedTimes) ManualFlightMoment(flight.arrival!!.localDateTime.toString(), flight.arrival.offset.id)
+        else ManualFlightMoment(arrivalDate.toString())
+        require(timed || completed) { "A flight with only dates must already have happened. Add the times to plan it." }
         val command = ManualFlightCommand(
             clientMutationId = id,
-            flightNumber = flight.flightNumber?.takeIf { it.isNotBlank() },
+            flightNumber = (edit?.flightNumber ?: flight.flightNumber)?.takeIf { it.isNotBlank() },
             originIata = originCode,
             destinationIata = destinationCode,
-            departure = ManualFlightMoment(if (dateOnly) departureDate.toString() else flight.departure!!.localDateTime.toString(), flight.departure?.offset?.id.takeIf { !dateOnly }),
-            arrival = ManualFlightMoment(if (dateOnly) arrivalDate.toString() else flight.arrival!!.localDateTime.toString(), flight.arrival?.offset?.id.takeIf { !dateOnly }),
+            departure = departure,
+            arrival = arrival,
             status = if (completed) FlightStatus.COMPLETED else FlightStatus.PLANNED,
-            timePrecision = if (dateOnly) FlightTimePrecision.DATE_ONLY else FlightTimePrecision.EXACT_INSTANT
+            timePrecision = if (timed) FlightTimePrecision.EXACT_INSTANT else FlightTimePrecision.DATE_ONLY
         )
-        require(!dateOnly || completed) { "A flight with only dates must already have happened" }
         return flights.create(userId, command).id
+    }
+
+    private fun parseClock(value: String?): LocalTime? {
+        val text = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        require(Regex("\\d{1,2}:\\d{2}").matches(text)) { "Use the time format HH:mm" }
+        return try {
+            LocalTime.parse(text.padStart(5, '0'))
+        } catch (error: java.time.DateTimeException) {
+            throw IllegalArgumentException("Use the time format HH:mm")
+        }
     }
 
     private fun confirmVisit(userId: UUID, visit: VisitProposal): UUID {

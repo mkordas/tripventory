@@ -4,6 +4,7 @@ import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.intelligence.application.FlightProposal
 import io.tripventory.intelligence.application.PassengerNameConfirmation
 import io.tripventory.intelligence.application.ProposalConfirmationService
+import io.tripventory.intelligence.application.ProposalEdit
 import io.tripventory.intelligence.application.ProposalReview
 import io.tripventory.intelligence.application.ProposalSource
 import io.tripventory.intelligence.application.ProposalVerificationService
@@ -68,13 +69,27 @@ class TravelProposalController(
             false -> PassengerNameConfirmation.DOES_NOT_MATCH
             null -> null
         }
-        return ProposalConfirmedDto(confirmation.confirm(currentUser.requireUserId(), id, passenger).toString())
+        val edit = ProposalEdit(
+            originAirportId = request.originAirportId?.let(::uuid),
+            destinationAirportId = request.destinationAirportId?.let(::uuid),
+            departureTime = request.departureTime, arrivalTime = request.arrivalTime, flightNumber = request.flightNumber
+        )
+        return ProposalConfirmedDto(confirmation.confirm(currentUser.requireUserId(), id, passenger, edit).toString())
+    }
+
+    private fun uuid(value: String): UUID = try {
+        UUID.fromString(value)
+    } catch (error: IllegalArgumentException) {
+        throw IllegalArgumentException("Choose one of the offered airports")
     }
 
     private fun toDtos(reviews: List<ProposalReview>): List<StagedProposalDto> {
         val labels = catalogue.placeLabels(reviews.flatMap { placeIds(it.proposal.details) })
         return reviews.map { toDto(it, labels) }
     }
+
+    private fun options(airportId: UUID) =
+        catalogue.airportOptionsOfSameCity(airportId).map { io.tripventory.shared.api.AirportOptionDto(it.id.toString(), it.code, it.name) }
 
     private fun placeIds(d: io.tripventory.intelligence.application.ProposalDetails) = when (d) {
         is FlightProposal -> listOf(d.originAirportId, d.destinationAirportId)
@@ -97,6 +112,8 @@ class TravelProposalController(
             startsOn = when (details) { is FlightProposal -> details.departureDate; is VisitProposal -> details.startsOn; is TripProposal -> details.startsOn }?.toString(),
             endsOn = when (details) { is FlightProposal -> details.arrivalDate; is VisitProposal -> details.endsOn; is TripProposal -> details.endsOn }?.toString(),
             flightNumber = (details as? FlightProposal)?.flightNumber,
+            originOptions = (details as? FlightProposal)?.let { options(it.originAirportId) }.orEmpty(),
+            destinationOptions = (details as? FlightProposal)?.let { options(it.destinationAirportId) }.orEmpty(),
             hasClockTimes = (details as? FlightProposal)?.departure != null,
             needsPassengerNameConfirmation = proposal.needsPassengerNameConfirmation,
             overlappingActivityIds = review.overlappingActivityIds.map(UUID::toString)

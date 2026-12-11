@@ -380,6 +380,12 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** TV-262 ships the projection (`LocalFootprintProjection`), its state holder and the Conflict Drawer, but no screen reads the projected country/TP numbers yet and *Edit Times* only navigates to the owning screen. Load the user's touched facts into `LocalFootprintBase` while offline, show the projected countries/TP on Overview with the `offline.footprint_pending` hint ("Includes N edit(s) not synced yet"), and open the flight / road-trip editor pre-filled from the conflicted payload so *Edit Times* resolves via `OfflineOutbox.resolveConflict`.
 - **Verify:** `scripts/check.sh composeApp` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
+### TV-298 - Choose the real flight for a proposed route and date (AeroDataBox)
+**PLANNED** · Advanced · M · Depends: TV-264
+- **Touch:** `backend/.../intelligence/api/TravelProposalController.kt` (route options endpoint), `FlightSearchProvider` (route + date search), `composeApp/.../imports/PasteTravelTextCard.kt`.
+- **Spec:** A pasted trip such as "London to Kraków on 25 May 2025" already becomes a proposal with an origin airport, a destination airport (alternatives in the same city are offered) and a date. Add a **Show flights that day** action that asks the flight provider for every flight between the chosen airports (or the two cities) on that date and lets the user pick one, which fills the flight number and local times. Disabled without a provider key; offline or provider errors leave the proposal as it is; nothing is added until the user confirms.
+- **Verify:** `scripts/check.sh backend '*Proposal*'` + `scripts/check.sh composeApp`
+
 ### TV-297 - Dictate past travel by voice on Android and iOS
 **PLANNED** · Advanced · S · Depends: TV-264
 - **Touch:** `composeApp/.../platform/VoiceInput.android.kt`, `VoiceInput.ios.kt` (record 16 kHz mono WAV, microphone permission).
