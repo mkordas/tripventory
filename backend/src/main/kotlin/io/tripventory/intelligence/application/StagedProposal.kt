@@ -1,0 +1,63 @@
+package io.tripventory.intelligence.application
+
+import io.tripventory.aviation.domain.FlightTime
+import io.tripventory.shared.domain.TravelMode
+import io.tripventory.visits.domain.VisitDatePrecision
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.util.UUID
+
+/** Selected by the application at opt-in, independently of any extracted content. */
+enum class ProposalSource { BOOKING, TRAVEL_NOTE }
+
+enum class ProposalType { FLIGHT_PROPOSAL, TRIP_PROPOSAL, VISIT_PROPOSAL }
+
+/** Only a separate, explicit user answer can supply this value. */
+enum class PassengerNameConfirmation { MATCHES, DOES_NOT_MATCH }
+
+sealed interface ProposalDetails
+
+data class FlightProposal(
+    val originAirportId: UUID,
+    val destinationAirportId: UUID,
+    val departureDate: LocalDate,
+    val arrivalDate: LocalDate,
+    val departure: FlightTime? = null,
+    val arrival: FlightTime? = null,
+    val flightNumber: String? = null
+) : ProposalDetails
+
+data class TripProposal(
+    val cityIds: List<UUID>,
+    val travelMode: TravelMode,
+    val startsOn: LocalDate? = null,
+    val endsOn: LocalDate? = null,
+    val startTime: LocalTime? = null,
+    val endTime: LocalTime? = null,
+    val timeZone: ZoneId? = null
+) : ProposalDetails
+
+data class VisitProposal(
+    val geoEntityId: UUID,
+    val precision: VisitDatePrecision,
+    val startsOn: LocalDate? = null,
+    val endsOn: LocalDate? = null
+) : ProposalDetails
+
+data class StagedProposal(
+    val id: UUID,
+    val source: ProposalSource,
+    val confidence: Double?,
+    val details: ProposalDetails,
+    val createdAt: Instant
+) {
+    val needsPassengerNameConfirmation: Boolean
+        get() = source == ProposalSource.BOOKING || details is FlightProposal
+}
+
+data class ProposalReview(
+    val proposal: StagedProposal,
+    val overlappingActivityIds: List<UUID>
+)
