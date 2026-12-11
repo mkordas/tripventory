@@ -27,7 +27,7 @@ Tripventory should feel like a personal atlas, a cabinet of curiosities and a co
 | Hidden achievement | Secret Trophy | Hidden Chapter, Unexpected Discovery | mystery |
 | Manual place experience | Signature Experiences | Beyond the Visit, Deeper Discovery | precise |
 | Curated themed set | World Collection | Atlas Series, Themed Collection | editorial |
-| Retired historical experience | Lost to Time | Unrepeatable, Lost to Time | historical |
+| Retired historical experience | Lost to Time | Unrepeatable, historical shelf | historical |
 | Geographic overview | My Atlas | My World, World Cabinet | ownership |
 | Uncollected eligible items | Unexplored World | Beyond Your Footprint | possibility |
 | Personal style | Travel DNA | Explorer Profile, Travel Signature | descriptive |
@@ -111,23 +111,23 @@ A reveal should explain the discovery after it is confirmed. Hidden trophies are
 
 | Proposed trophy | Evidence / simple rule | MVP complexity |
 |---|---|---|
-| First Stamp | first eligible place (onboarding stamp only; not a new TP award unless approved in the existing evaluator) | XS |
-| Airfield Archive | first qualifying historically retired airport | S, if availability manifest exists |
+| First Stamp | first eligible place (onboarding moment, not a separate MVP trophy or TP award) | XS |
+| Lost Gateway | first qualifying historically retired airport | S, if availability manifest exists |
 | Airport Alphabet | distinct recorded airport-code initials cover all A–Z; catalogue/code validity must be checked, no expectation all letters are feasible | S, feasibility gate |
-| Three Different Worlds | confirmed qualified visits in three distinct canonical continents | XS |
-| The Four Corners | confirmed physical presence evidence resolves four non-boundary lat/lon quadrants; no catalogue-pin inference | S |
-| Longitude Collector | at least one confirmed physical presence resolving each of six fixed 60° longitude bands; no implied continuous path | S |
-| Across the Equator | confirmed physical presence north and south of equator | XS |
-| The Return Chapter | two independently confirmed visits to the same eligible place in different known calendar years | S |
-| Century of Memories | 100 distinct confirmed collectible items within a named domain | XS |
+| Three Continents | confirmed qualified visits in three distinct canonical continents | XS |
+| Four Corners | confirmed physical presence evidence resolves four non-boundary lat/lon quadrants; no catalogue-pin inference | S |
+| Across All Longitudes | at least one confirmed physical presence resolving each of six fixed 60° longitude bands; no implied continuous path | S |
+| Both Sides of the Equator | confirmed physical presence north and south of equator | XS |
+| Back Again | two independently confirmed visits to the same eligible place in different known calendar years | S |
+| A Hundred Discoveries | 100 distinct confirmed collectible items within a named domain | XS |
 | Island Chapter | complete an approved island set | XS |
-| The Last Piece | first transition from N−1 to N on an eligible set | S |
+| The Final Stamp | first transition from N−1 to N on an eligible set | S |
 | A World in One Year | confirmed visits in multiple canonical continents in a single known year, threshold curated | S |
-| Double Take | same canonical airport used as qualifying departure and arrival, when supported | S |
-| Antipodal Explorer | two qualified physical points within approved antipodal tolerance | M, spatial index |
-| Time Traveller | confirmed timed segment and local calendar reversal across date line | M, skip if data absent |
+| Takeoff & Touchdown | same canonical airport used as qualifying departure and arrival, when supported | S |
+| Opposite Ends of Earth | two qualified physical points within approved antipodal tolerance | M, spatial index |
+| The Day That Came Twice | confirmed timed segment and local calendar reversal across date line | M, skip if data absent |
 | Around the World | ordered continuous eligible itinerary with documented winding and closure | L, later |
-| From Below to Above | verified physical elevation extremes; no summit inference | M/L, later |
+| From Low to High | verified physical elevation extremes; no summit inference | M/L, later |
 
 Do not ship trophies with unattainable or ambiguous criteria just because names sound good. Airport Alphabet is a design experiment: if all initials are not realistically present, omit it or choose a reviewed attainable subset with transparent label. No trophy for unsafe destinations, risky airport landings, political status, number of expensive trips, or unverified social ranking.
 
@@ -193,12 +193,12 @@ Make Explore feel curated, not generated. Reuse existing World Set infrastructur
 | Crown of the Alps | iconic existing Alpine places | Matterhorn, Mont Blanc, Dolomites sites |
 | The Volcanic Atlas | selected iconic volcanic landscapes | Etna, Teide, Kīlauea; safe ordinary visits |
 | Ocean Gateways | curated historic port cities | Singapore, Cape Town, Lisbon |
-| The Silk Road Chapter | curated heritage sites along historic routes | Samarkand, Bukhara; sourced membership |
-| The Aviation Icons | approved commercial aviation gateways | use existing airport rarity data |
-| The Lost Gateways | retired airports with valid historical rules | Kai Tak, Tempelhof |
+| Silk Road Chapter | curated heritage sites along historic routes | Samarkand, Bukhara; sourced membership |
+| Aviation Icons | approved commercial aviation gateways | use existing airport rarity data |
+| Lost Gateways | retired airports with valid historical rules | Kai Tak, Tempelhof |
 | Ocean Shores | curated existing eligible coastal places; editorial subset | no new ocean GeoEntity type |
 | The Great Rifts | curated existing Rift landscapes | source and canonical IDs required |
-| The Midnight Sun | selected places with documented seasonal phenomenon | not a claim user observed it |
+| Land of the Midnight Sun | selected places with documented seasonal phenomenon | not a claim user observed it |
 
 **MVP:** three reviewed sets of 5–12 existing entities, localized title and rationale, no UI beyond existing set cards. No feature-specific tables or per-set bespoke rendering. Do not claim arbitrary set definitions are exhaustive, objective rankings or actual rarity. If an example is absent from canonical catalogue, omit or resolve through existing catalogue workflow rather than create fake entity.
 
@@ -254,7 +254,7 @@ Use existing timeline and known dates. Start with a static year list, then a lig
 
 **MVP:** year list and previous/next buttons with existing map view optionally filtered by year. No video, encoding, full globe, animation engine or reconstructing nonexistent historical routes. Later portrait slideshow export can reuse still cards; video remains a feasibility spike.
 
-### 3.4 Worldmark / Worldmark
+### 3.4 Worldmark
 
 A deterministic decorative graphic from a privacy-safe aggregate vector, not a unique identifier or biometric. Four simple variants, choose one shipped first:
 
