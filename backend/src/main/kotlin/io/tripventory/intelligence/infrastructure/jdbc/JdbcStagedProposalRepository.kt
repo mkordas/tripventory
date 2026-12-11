@@ -30,6 +30,95 @@ class JdbcStagedProposalRepository(
         ) { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("entity_type") }.toMap()
     }
 
+    /** Unique canonical city/attraction with exactly this name (case-insensitive); ambiguous or unknown names return null. */
+    private data class PlaceCandidate(val id: UUID, val type: String, val population: Long, val countries: String)
+
+    /**
+     * The one place a name means. A full city catalogue holds many cities per name (London, Valencia, Rome), so the AI-stated country
+     * narrows them; a remaining tie goes to a country over a sight, or to a clearly larger city, and otherwise stays unmatched.
+     */
+    fun uniquePlaceByName(name: String, country: String? = null): UUID? {
+        val candidates = jdbc.query(
+            """SELECT e.id, e.entity_type, coalesce(c.population, 0) AS population,
+                      coalesce((SELECT string_agg(lower(p.canonical_name), '|') FROM geo_entity_relationship r
+                                JOIN geo_entity p ON p.id = r.parent_geo_entity_id
+                                WHERE r.child_geo_entity_id = e.id AND p.entity_type = 'TERRITORIAL_UNIT'), '') AS countries
+               FROM geo_entity e LEFT JOIN city_detail c ON c.geo_entity_id = e.id
+               WHERE e.entity_type IN ('CITY', 'ATTRACTION', 'TERRITORIAL_UNIT') AND e.canonical_entity_id IS NULL AND e.lifecycle_status = 'ACTIVE'
+                 AND e.id IN (SELECT id FROM geo_entity WHERE lower(canonical_name) = lower(?)
+                              UNION SELECT geo_entity_id FROM geo_entity_name WHERE lower(name) = lower(?))
+               LIMIT 40""".trimIndent(),
+            { rs, _ -> PlaceCandidate(rs.getObject("id", UUID::class.java), rs.getString("entity_type"), rs.getLong("population"), rs.getString("countries")) },
+            name, name
+        )
+        val inCountry = country?.let { wanted -> candidates.filter { c -> c.countries.split('|').any { it == wanted.trim().lowercase() } } }.orEmpty()
+        val pool = inCountry.ifEmpty { candidates }
+        pool.singleOrNull()?.let { return it.id }
+        // A country that shares its name with a sight (Iceland, Malta) is the country.
+        pool.filter { it.type == "TERRITORIAL_UNIT" }.singleOrNull()?.let { return it.id }
+        val cities = pool.filter { it.type == "CITY" }.sortedByDescending { it.population }
+        val top = cities.firstOrNull() ?: return null
+        val runnerUp = cities.getOrNull(1)?.population ?: 0
+        return top.id.takeIf { pool.size == cities.size && top.population > 0 && top.population >= 3 * runnerUp }
+    }
+
+    /** Code the existing flight creators accept for a canonical airport: the current IATA code, else its OurAirports ident. */
+    fun airportCode(geoEntityId: UUID): String? = jdbc.query(
+        "SELECT COALESCE(NULLIF(trim(current_iata_code), ''), source_ident) AS code FROM airport_detail WHERE geo_entity_id = ?",
+        { rs, _ -> rs.getString("code") }, geoEntityId
+    ).firstOrNull()
+
+    /** The country an airport lies in, if known. */
+    fun countryOfAirport(airportId: UUID): UUID? = jdbc.query(
+        "SELECT country_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?",
+        { rs, _ -> rs.getObject(1, UUID::class.java) }, airportId
+    ).firstOrNull()
+
+    /** The city an airport serves, if any. */
+    fun cityOfAirport(airportId: UUID): UUID? = jdbc.query(
+        "SELECT city_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?",
+        { rs, _ -> rs.getObject(1, UUID::class.java) }, airportId
+    ).firstOrNull()
+
+    /** Short display label per place: airports show their code, other places their preferred (else any) name. */
+    fun placeLabels(ids: Collection<UUID>): Map<UUID, String> = ids.toSet().associateWith { id ->
+        airportCode(id) ?: jdbc.query(
+            "SELECT name FROM geo_entity_name WHERE geo_entity_id = ? ORDER BY is_preferred_name DESC, (language_tag = 'en') DESC LIMIT 1",
+            { rs, _ -> rs.getString("name") }, id
+        ).firstOrNull() ?: jdbc.query("SELECT canonical_name FROM geo_entity WHERE id = ?", { rs, _ -> rs.getString(1) }, id).firstOrNull().orEmpty()
+    }
+
+    data class AirportOption(val id: UUID, val code: String, val name: String)
+
+    /** Airports with scheduled-service codes for a named city or airport, busiest first (unknown passenger counts last). */
+    fun airportsForPlace(place: String): List<AirportOption> = jdbc.query(
+        """SELECT a.geo_entity_id AS id, btrim(a.current_iata_code) AS code, e.canonical_name AS name
+           FROM airport_detail a
+           JOIN geo_entity e ON e.id = a.geo_entity_id
+           LEFT JOIN geo_entity city ON city.id = a.city_geo_entity_id
+           WHERE btrim(coalesce(a.current_iata_code, '')) <> '' AND e.lifecycle_status = 'ACTIVE'
+             AND e.canonical_entity_id IS NULL AND coalesce(a.scheduled_service, TRUE)
+             AND (lower(city.canonical_name) = lower(?)
+                  OR lower(e.canonical_name) = lower(?)
+                  OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = city.id AND lower(n.name) = lower(?))
+                  OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND lower(n.name) = lower(?)))
+           ORDER BY a.annual_passengers DESC NULLS LAST, a.current_iata_code LIMIT 8""".trimIndent(),
+        { rs, _ -> AirportOption(rs.getObject("id", UUID::class.java), rs.getString("code"), rs.getString("name")) },
+        place, place, place, place
+    )
+
+    /** The airport itself first, then the other airports of its city, so the user can switch to a sibling. */
+    fun airportOptionsOfSameCity(airportId: UUID): List<AirportOption> = jdbc.query(
+        """SELECT a.geo_entity_id AS id, btrim(a.current_iata_code) AS code, e.canonical_name AS name
+           FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
+           WHERE btrim(coalesce(a.current_iata_code, '')) <> '' AND e.lifecycle_status = 'ACTIVE' AND coalesce(a.scheduled_service, TRUE)
+             AND (a.geo_entity_id = ?
+                  OR a.city_geo_entity_id = (SELECT city_geo_entity_id FROM airport_detail WHERE geo_entity_id = ? AND city_geo_entity_id IS NOT NULL))
+           ORDER BY (a.geo_entity_id = ?) DESC, a.annual_passengers DESC NULLS LAST, a.current_iata_code LIMIT 8""".trimIndent(),
+        { rs, _ -> AirportOption(rs.getObject("id", UUID::class.java), rs.getString("code"), rs.getString("name")) },
+        airportId, airportId, airportId
+    )
+
     fun insert(userId: UUID, details: ProposalDetails, source: ProposalSource, confidence: Double?): StagedProposal {
         val type = when (details) {
             is FlightProposal -> ProposalType.FLIGHT_PROPOSAL

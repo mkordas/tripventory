@@ -380,6 +380,24 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Spec:** TV-262 ships the projection (`LocalFootprintProjection`), its state holder and the Conflict Drawer, but no screen reads the projected country/TP numbers yet and *Edit Times* only navigates to the owning screen. Load the user's touched facts into `LocalFootprintBase` while offline, show the projected countries/TP on Overview with the `offline.footprint_pending` hint ("Includes N edit(s) not synced yet"), and open the flight / road-trip editor pre-filled from the conflicted payload so *Edit Times* resolves via `OfflineOutbox.resolveConflict`.
 - **Verify:** `scripts/check.sh composeApp` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
+### TV-299 - Load every airport of the world offline into the local demo
+**PLANNED** · Standard · S · Depends: none
+- **Touch:** `scripts/run-local-demo.sh`, `scripts/lib/` (new `ourairports-offline.sh` next to `geonames-offline.sh`), `OurAirportsImportService.kt` (called through the existing startup or admin import, no new endpoint).
+- **Spec:** The demo already imports about 235,000 cities offline, but only ~120 hand-picked airports exist, so flights and the AI text parser (TV-264) cannot match most real airports. Fetch OurAirports `airports.csv` (and `runways.csv`) once from a pinned, checksummed source with an offline fallback like the GeoNames copy, import all commercial and scheduled-service airports through `OurAirportsImportService`, and link each to its city. One-time and idempotent (marker file), skippable with `--no-airports`; the CI smoke check skips it. The hand-picked demo airports keep their stable ids.
+- **Verify:** `scripts/check.sh backend '*OurAirports*'` + `scripts/run-local-demo.sh --smoke`
+
+### TV-298 - Choose the real flight for a proposed route and date (AeroDataBox)
+**PLANNED** · Advanced · M · Depends: TV-264
+- **Touch:** `backend/.../intelligence/api/TravelProposalController.kt` (route options endpoint), `FlightSearchProvider` (route + date search), `composeApp/.../imports/PasteTravelTextCard.kt`.
+- **Spec:** A pasted trip such as "London to Kraków on 25 May 2025" already becomes a proposal with an origin airport, a destination airport (alternatives in the same city are offered) and a date. Add a **Show flights that day** action that asks the flight provider for every flight between the chosen airports (or the two cities) on that date and lets the user pick one, which fills the flight number and local times. Disabled without a provider key; offline or provider errors leave the proposal as it is; nothing is added until the user confirms.
+- **Verify:** `scripts/check.sh backend '*Proposal*'` + `scripts/check.sh composeApp`
+
+### TV-297 - Dictate past travel by voice on Android and iOS
+**PLANNED** · Advanced · S · Depends: TV-264
+- **Touch:** `composeApp/.../platform/VoiceInput.android.kt`, `VoiceInput.ios.kt` (record 16 kHz mono WAV, microphone permission).
+- **Spec:** The web app already records a short clip, sends it once to the stateless parser and shows the transcript in the paste box (TV-264). Provide the same `platformStartVoiceInput` / `platformStopVoiceInput` actuals on Android (`AudioRecord`) and iOS (`AVAudioEngine`) so the **Speak** button appears there too. Audio and transcript are never stored; nothing is added until the user confirms.
+- **Verify:** `scripts/check.sh composeApp` + a manual device check
+
 ### TV-296 - Add past road trips offline (queue `TRIP_HISTORICAL_UPSERT` from the Road Trips screen)
 **PLANNED** · Standard · S · Depends: TV-295
 - **Touch:** `composeApp/.../RoadTripPanel.kt` (past-trip form), `OfflineOutbox` enqueue helper, `UiText*.kt` + 7 locale files.

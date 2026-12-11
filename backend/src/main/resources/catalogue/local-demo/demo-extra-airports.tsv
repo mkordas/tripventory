@@ -1,0 +1,37 @@
+# Further airports of cities already in demo-places.tsv, so a city name can offer every airport that serves it.
+# city	iso2	iata	icao	airportName	lat	lon	timeZone	annualPassengers	passengersYear	scheduledService
+London	GB	LGW	EGKK	London Gatwick Airport	51.1481	-0.1903	Europe/London	40900000	2023	true
+London	GB	STN	EGSS	London Stansted Airport	51.8850	0.2350	Europe/London	23300000	2022	true
+London	GB	LTN	EGGW	London Luton Airport	51.8747	-0.3683	Europe/London	13300000	2022	true
+London	GB	LCY	EGLC	London City Airport	51.5053	0.0553	Europe/London	3000000	2022	true
+London	GB	SEN	EGMC	London Southend Airport	51.5714	0.6956	Europe/London	700000	2025	true
+London	GB	BQH	EGKB	London Biggin Hill Airport	51.3308	0.0325	Europe/London	4000	2022	false
+Warsaw	PL	WMI	EPMO	Warsaw Modlin Airport	52.4511	20.6518	Europe/Warsaw	2700000	2023	true
+Paris	FR	CDG	LFPG	Paris Charles de Gaulle Airport	49.0097	2.5479	Europe/Paris	57500000	2023	true
+Paris	FR	ORY	LFPO	Paris Orly Airport	48.7233	2.3794	Europe/Paris	31900000	2023	true
+Bydgoszcz	PL	BZG	EPBY	Bydgoszcz Ignacy Jan Paderewski Airport	53.0968	17.9777	Europe/Warsaw	400000	2023	true
+Katowice	PL	KTW	EPKT	Katowice International Airport	50.4743	19.0800	Europe/Warsaw	4800000	2023	true
+Wrocław	PL	WRO	EPWR	Wrocław Copernicus Airport	51.1027	16.8858	Europe/Warsaw	3600000	2023	true
+Poznań	PL	POZ	EPPO	Poznań–Ławica Airport	52.4211	16.8263	Europe/Warsaw	2400000	2023	true
+Szczecin	PL	SZZ	EPSC	Szczecin–Goleniów Airport	53.5847	14.9022	Europe/Warsaw	600000	2023	true
+Lublin	PL	LUZ	EPLB	Lublin Airport	51.2403	22.7114	Europe/Warsaw	500000	2023	true
+Dublin	IE	DUB	EIDW	Dublin Airport	53.4213	-6.2701	Europe/Dublin	32900000	2023	true
+Naples	IT	NAP	LIRN	Naples International Airport	40.8860	14.2908	Europe/Rome	12500000	2023	true
+Valletta	MT	MLA	LMML	Malta International Airport	35.8575	14.4775	Europe/Malta	8000000	2023	true
+Munich	DE	MUC	EDDM	Munich Airport	48.3538	11.7861	Europe/Berlin	37000000	2023	true
+New York	US	EWR	KEWR	Newark Liberty International Airport	40.6895	-74.1745	America/New_York	46000000	2023	true
+Tokyo	JP	HND	RJTT	Tokyo Haneda Airport	35.5494	139.7798	Asia/Tokyo	78700000	2023	true
+Heraklion	GR	HER	LGIR	Heraklion International Airport	35.3397	25.1803	Europe/Athens	8000000	2023	true
+Porto	PT	OPO	LPPR	Porto Airport	41.2481	-8.6814	Europe/Lisbon	15300000	2023	true
+Eindhoven	NL	EIN	EHEH	Eindhoven Airport	51.4501	5.3745	Europe/Amsterdam	6700000	2023	true
+Hanoi	VN	HAN	VVNB	Noi Bai International Airport	21.2212	105.8072	Asia/Ho_Chi_Minh	17000000	2023	true
+Marrakesh	MA	RAK	GMMX	Marrakesh Menara Airport	31.6069	-8.0363	Africa/Casablanca	6000000	2023	true
+Saint Peter Port	GG	GCI	EGJB	Guernsey Airport	49.4349	-2.6019	Europe/Guernsey	900000	2023	true
+Saint Helier	JE	JER	EGJJ	Jersey Airport	49.2079	-2.1955	Europe/Jersey	1700000	2023	true
+Fukuoka	JP	FUK	RJFF	Fukuoka Airport	33.5859	130.4510	Asia/Tokyo	25000000	2023	true
+Busan	KR	PUS	RKPK	Gimhae International Airport	35.1795	128.9382	Asia/Seoul	12000000	2023	true
+Abu Dhabi	AE	AUH	OMAA	Zayed International Airport	24.4330	54.6511	Asia/Dubai	22000000	2023	true
+Muscat	OM	MCT	OOMS	Muscat International Airport	23.5933	58.2844	Asia/Muscat	13000000	2023	true
+Kutaisi	GE	KUT	UGKO	Kutaisi International Airport	42.1767	42.4826	Asia/Tbilisi	1000000	2023	true
+Riga	LV	RIX	EVRA	Riga International Airport	56.9236	23.9711	Europe/Riga	7000000	2023	true
+Montréal	CA	YUL	CYUL	Montréal–Trudeau International Airport	45.4706	-73.7408	America/Toronto	20000000	2023	true

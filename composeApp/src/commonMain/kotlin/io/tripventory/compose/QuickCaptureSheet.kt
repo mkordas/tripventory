@@ -9,7 +9,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -23,7 +30,7 @@ internal object UiTextQuickCapture {
 }
 
 /**
- * The universal `+` action: one sheet with the four ways to record travel. Each action only navigates; the sheet keeps no state,
+ * The universal `+` action: one sheet with the ways to record travel. Each action only navigates; the sheet keeps no state,
  * so nothing is written until the destination's own form is confirmed.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,19 +40,34 @@ internal fun QuickCaptureSheet(
     onAddFlight: () -> Unit,
     onAddTrip: () -> Unit,
     onCheckIn: () -> Unit,
-    onImport: () -> Unit
+    onImport: () -> Unit,
+    api: FlightApi? = null,
+    onPasted: () -> Unit = {}
 ) {
     val strings = LocalUiStrings.current
+    var pasteAvailable by remember(api) { mutableStateOf(false) }
+    var pasting by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(api) { pasteAvailable = api != null && runCatching { api.travelParserAvailable() }.getOrDefault(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("quick-capture-sheet")) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(strings.text(UiTextQuickCapture.TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            if (pasting && api != null) {
+                io.tripventory.compose.imports.PasteTravelTextCard(
+                    api = api, strings = strings, onAdded = onPasted,
+                    onMessage = { message = it }, onError = { message = it }
+                )
+                message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+                return@Column
+            }
             QuickCaptureAction(strings.text(UiTextAviation.FLIGHT_ADD), "quick-capture-add-flight", onAddFlight)
             QuickCaptureAction(strings.text(UiTextQuickCapture.ADD_TRIP), "quick-capture-add-trip", onAddTrip)
             QuickCaptureAction(strings.text(UiTextQuickCapture.CHECK_IN), "quick-capture-check-in", onCheckIn)
             QuickCaptureAction(strings.text(UiTextAviation.IMPORT_FLIGHTS), "quick-capture-import", onImport)
+            if (pasteAvailable) QuickCaptureAction(strings.text(UiTextDiscovery.PASTE_TITLE), "quick-capture-paste-text") { pasting = true }
         }
     }
 }

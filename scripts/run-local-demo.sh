@@ -7,7 +7,7 @@
 #   scripts/run-local-demo.sh --rebuild  force Gradle to run even when build inputs appear unchanged
 #   scripts/run-local-demo.sh --clean    stop a leftover demo database, delete .local/demo and the demo build outputs, then exit
 #   scripts/run-local-demo.sh --cities=SET  import another GeoNames list (cities15000|cities5000|cities1000|cities500) instead of the default cities500
-#   scripts/run-local-demo.sh --no-cities  skip the one-time import of ~235,000 world cities (the default); --city-names adds localized names
+#   scripts/run-local-demo.sh --no-cities  skip the one-time import of ~235,000 world cities (imported by default); --city-names adds localized names
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
