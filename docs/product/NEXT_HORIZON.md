@@ -14,6 +14,8 @@ See also [The Discovery Lab: Personal Travel Intelligence](NEXT_HORIZON_DISCOVER
 
 See also [Country Seals / Pieczęcie świata](NEXT_HORIZON_COUNTRY_SEALS.md): 40 compact regional country-group completion seals, original Material-inspired vector emblems, explicit dated membership proposals, [all seven locale tile-label drafts](NEXT_HORIZON_COUNTRY_SEALS_VOICE.md), and a mobile album. Reuse Atlas Series, existing country footprint and Trophy Cabinet; no new points policy is implied.
 
+[The Collector's Moment](NEXT_HORIZON_COLLECTORS_MOMENT.md) specifies one optional, bounded celebration per confirmed import batch, a 700 ms maximum motion target, and direct access to every new discovery. It extends World Reveal rather than introducing a new surface.
+
 ## North star
 
 Collect the world. History is the input; discovery is the reward. Make a person surprised by their own past, proud of their collection, curious about what remains, and excited about their next journey. Deliver single-player value even with exactly one account in the system. No friend matching, compatibility scoring, shared collections, social graph or community-dependent mechanics in this horizon. Existing social plans are not changed by this proposal.
