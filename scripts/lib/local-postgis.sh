@@ -3,7 +3,7 @@
 # Sourced by scripts/run-local-demo.sh and scripts/run-web-e2e.sh; not executable on its own.
 #
 #   local_postgis_init <root-dir>      set paths (HOME_DIR, ENV_DIR, PGDATA, LOG_DIR, DB_PORT)
-#   local_postgis_toolchain            install micromamba packages when missing, export JAVA_HOME/PATH
+#   local_postgis_toolchain [--java-only]  install missing packages, export JAVA_HOME/PATH
 #   local_postgis_start [--fresh]      initdb (once), start on 127.0.0.1:$DB_PORT, create the database, export DB_*
 #   local_postgis_stop                 stop it if this shell started it
 # Expects say/die/have helpers; defines minimal ones when the caller has none.
@@ -77,7 +77,7 @@ local_postgis_toolchain() {
   have curl || die "curl is required (it ships with macOS and every common Linux)."
   have tar || die "tar is required."
   local need_packages=()
-  [[ -x "$ENV_DIR/bin/postgres" && -f "$(ls "$ENV_DIR"/share/extension/postgis.control "$ENV_DIR"/share/postgresql/extension/postgis.control 2>/dev/null | head -n1)" ]] \
+  [[ "${1:-}" == "--java-only" || ( -x "$ENV_DIR/bin/postgres" && -f "$(ls "$ENV_DIR"/share/extension/postgis.control "$ENV_DIR"/share/postgresql/extension/postgis.control 2>/dev/null | head -n1)" ) ]] \
     || need_packages+=("postgresql=18" "postgis")
   if ! system_java_ok && [[ ! -x "$ENV_DIR/bin/jwebserver" ]]; then
     need_packages+=("openjdk=21")

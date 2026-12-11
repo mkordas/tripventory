@@ -20,8 +20,6 @@ private external fun browserReloadPage()
   });
   es.onerror = () => {
     if (!closed) {
-      closed = true;
-      try { es.close(); } catch (e) { }
       onDisconnected();
     }
   };
