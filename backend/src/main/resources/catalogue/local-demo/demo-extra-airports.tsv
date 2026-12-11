@@ -1,0 +1,8 @@
+# Further airports of cities already in demo-places.tsv, so a city name can offer every airport that serves it.
+# city	iso2	iata	icao	airportName	lat	lon	timeZone	annualPassengers	passengersYear	scheduledService
+London	GB	LGW	EGKK	London Gatwick Airport	51.1481	-0.1903	Europe/London	40900000	2023	true
+London	GB	STN	EGSS	London Stansted Airport	51.8850	0.2350	Europe/London	23300000	2022	true
+London	GB	LTN	EGGW	London Luton Airport	51.8747	-0.3683	Europe/London	13300000	2022	true
+London	GB	LCY	EGLC	London City Airport	51.5053	0.0553	Europe/London	3000000	2022	true
+London	GB	SEN	EGMC	London Southend Airport	51.5714	0.6956	Europe/London	700000	2025	true
+London	GB	BQH	EGKB	London Biggin Hill Airport	51.3308	0.0325	Europe/London	4000	2022	false

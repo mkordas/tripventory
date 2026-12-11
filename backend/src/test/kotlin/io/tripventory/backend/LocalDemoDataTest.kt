@@ -18,6 +18,22 @@ class LocalDemoDataTest {
     )
 
     @Test
+    fun extraAirportsServeExistingCitiesWithUniqueCodes() {
+        val extra = LocalDemoData.extraAirports()
+        val cities = places.map { it.city to it.iso2 }.toSet()
+        val existingCodes = places.mapNotNull { it.iata }.toSet()
+        assertEquals(setOf("LGW", "STN", "LTN", "LCY", "SEN", "BQH"), extra.map { it.iata }.toSet())
+        extra.forEach {
+            assertTrue(it.city to it.iso2 in cities, "${it.iata}: unknown city ${it.city}")
+            assertTrue(it.iata !in existingCodes, "${it.iata} already exists in demo-places.tsv")
+            assertTrue(Regex("[A-Z]{3}").matches(it.iata) && Regex("[A-Z]{4}").matches(it.icao), it.iata)
+            ZoneId.of(it.timeZone)
+        }
+        assertEquals(extra.size, extra.map { it.iata }.toSet().size)
+        assertEquals(false, extra.single { it.iata == "BQH" }.scheduledService)
+    }
+
+    @Test
     fun placesAreWellFormed() {
         assertTrue(places.size >= 60)
         assertEquals(places.size, places.map { it.city to it.iso2 }.toSet().size)
