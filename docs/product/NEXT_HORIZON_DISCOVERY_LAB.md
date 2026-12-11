@@ -4,6 +4,8 @@ A companion to [The Next Horizon](NEXT_HORIZON.md), [The Collector's Field Guide
 
 ![Discovery Lab: ten concept screens](next-horizon-art/07-discovery-lab.svg)
 
+**Naming and product review:** [The Tripventory voice](NEXT_HORIZON_VOICE.md) defines proposed seven-locale labels, English/Polish hooks and state vocabulary. [Product review and delivery gates](NEXT_HORIZON_REVIEW.md) consolidates overlapping concepts and resolves MVP, evidence, privacy and scope ambiguities. The canonical owner decision register takes precedence; stable proposal IDs are unchanged.
+
 ## PI-01. The Butterfly Effect — what if this journey never happened?
 
 **Promise:** discover the unique contribution of a journey to the current recorded world. This is a counterfactual about recorded collection evidence, not a claim about how the user's life would have unfolded.
@@ -23,9 +25,9 @@ Completed collections      5            4   −1
 Your history has not changed.
 ```
 
-**MVP:** select one completed trip with explicit activity associations. Reuse the authoritative footprint policy with an exclusion scope or filter an existing per-fact provenance projection when equivalence is demonstrable. Evaluate eligible facts after exclusion, not subtracting cached totals. Independent visits, alternate evidence and facts not belonging to that trip remain. Do not remove a record solely because its date falls within the trip. If a trip association is ambiguous or shared, retain evidence and state scope; defer where accurate exclusion is impossible. Compare identical catalogue/rule versions and country lens. Return only nonzero deltas with evidence and expandable affected item list. Start with one domain (countries or flown airports); extend collections/trophies only where the existing evaluator can run read-only. Expose a trip's unique contribution as a sortable metric only after query-budget validation; no repeated expensive evaluation for every trip.
+**MVP:** select one completed trip with explicit activity associations. Reuse the authoritative footprint policy with an exclusion scope or filter an existing per-fact provenance projection when equivalence is demonstrable. Evaluate eligible facts after exclusion, not subtracting cached totals. Exclusion is not monotonic: removing an onward flight may change another landing from transit to qualifying stay under RV-02/OD-03. Re-run the affected timeline classification with overrides preserved. Show both newly absent and newly eligible simulated items, signed deltas and the reason for any gain; do not label them actual discoveries. Independent visits, alternate evidence and facts not belonging to that trip remain. Do not remove a record solely because its date falls within the trip. If a trip association is ambiguous or shared, retain evidence and state scope; defer where accurate exclusion is impossible. Compare identical catalogue/rule versions and country lens. Return signed nonzero deltas and changed member identities even when a net count is zero, with evidence and an expandable affected-item list. Start with one domain (countries or flown airports); extend collections/trophies only where the existing evaluator can run read-only. Expose a trip's unique contribution as a sortable metric only after query-budget validation; no repeated expensive evaluation for every trip.
 
-**Acceptance:** no database mutations, deletion or points grants; independent evidence preserves collected status; duplicate imports do not inflate loss; unknown association yields unavailable, not zero; planned/cancelled events excluded; same result after correction/reload; simulation clearly labelled and never replaces actual Overview. Use bounded user-touched queries. No causal claim about what the person would have done instead. **Reuse:** TV-210–213, TV-243/280, NH-03/08; S/M.
+**Acceptance:** no database mutations, deletion or points grants; independent evidence preserves collected status; removing same-day onward flight can create a simulated gain; removing landing can change another interval; equal net counts with changed IDs still show changes; duplicate imports do not inflate loss; unknown association yields unavailable, not zero; planned/cancelled events excluded; same result after correction/reload; simulation clearly labelled and never replaces actual Overview. Use bounded user-touched queries. No causal claim about what the person would have done instead. **Reuse:** TV-210–213, TV-243/280, NH-03/08; S/M.
 
 ## PI-02. Atlas Multiverse — one history, multiple world definitions
 
@@ -33,7 +35,7 @@ Your history has not changed.
 
 ```text
 ATLAS MULTIVERSE
-[ UN lens ]  [ ISO lens ]  [ ISO Expanded ]
+[ UN-193 lens ]  [ ISO lens ]  [ ISO Expanded ]
 
              108       119       124
              UN        ISO       Expanded
@@ -47,11 +49,11 @@ Bonaire / Saba / Sint Eustatius
 
 Numbers and territorial examples are illustrative, not assertions about current ISO codes or the implemented membership of any lens.
 
-**MVP:** render two or three supported existing country-lens projections side by side. Group explanation rows by actual canonical mapping: counted separately, grouped, not eligible for selected lens, unresolved. Use same confirmed underlying facts and versioned catalogue. Do not invent a lens, denominator, territorial sovereignty position or alternate canonical TP calculation. Switching comparison lens must not change user preference unless explicitly requested through existing settings. Existing locale names and source links explain each difference; no political judgement.
+**MVP:** render two or three supported existing personal country-lens projections side by side, with more supported lenses available through existing selector. UN-193, ISO-249 and Extended Atlas are canonical achievement baselines under OD-04, not invented or renamed lens definitions; resolve actual display labels and denominators from catalogue. Group explanation rows by actual canonical mapping: counted separately, grouped, not eligible for selected lens, unresolved. Use same confirmed underlying facts and versioned catalogue. Do not invent a lens, denominator, territorial sovereignty position or alternate canonical TP calculation. Switching comparison lens must not change user preference unless explicitly requested through existing settings. Existing locale names and source links explain each difference; no political judgement.
 
 **Acceptance:** known split/group fixtures from approved lens mapping, zero-history, missing mapping, ambiguous territory, historical changes and equal totals but different member sets. Show unknown rather than guessing. Canonical baseline rank and actual collection unaffected. **Reuse:** current country lenses, TV-203/210–213, NH-12; XS/S.
 
-## PI-03. Travel Serendipity — the coincidences hidden in your history
+## PI-03. Travel Echoes — the coincidences hidden in your history
 
 **Promise:** discover surprising connections between independently confirmed memories. No achievements to chase, no probability claims, no daily reward.
 
@@ -72,7 +74,7 @@ Start with two or three cheap, deterministic rules; each produces a template key
 | Calendar Echo | same local month/day on two confirmed exact-day travel events in different years | use existing date semantics; no fabricated timezone/day |
 | Full Circle | repeat qualified airport use exactly N known calendar years apart, on same month/day | no exact-duration claim unless dates support it; distinguish airport from country |
 | Latitude Twins | two distinct qualified physical places within reviewed latitude tolerance, on different canonical continents | indexed/bucketed candidates; no centroids/overflight |
-| Mirror Earth | near-antipodal confirmed physical points | reuse NH-05 reviewed tolerance and spatial search; never imply direct travel |
+| Mirror Earth | near-antipodal confirmed physical points with sufficient positional precision | reuse NH-05 reviewed tolerance and spatial search; never imply direct travel |
 
 **MVP:** group by verified identity or calendar key, emit a bounded number of representative pairs with stable sorting. Avoid all-pairs scans; later spatial rules use indexed or bucketed search over user-touched coordinates. Use “a surprising connection” rather than “one in a million” or “what are the odds?” as a numeric claim. A coincidence is not extra TP or a trophy. A dismissible card on Overview or user-triggered “Another discovery” reuses Surprise Me; no new tab or scheduler. If none qualify, hide.
 
@@ -98,7 +100,7 @@ Later: for already imported GPX, display existing approved landmark proximity pr
 
 **Acceptance:** confirmed transit counts airport only; selected lens grouping; missing timestamps and qualifying-stay uncertainty; corrected or independently confirmed visits update shelf; no auto-grants. **Reuse:** TV-210–213/222/256/279, NH-23; XS/S.
 
-## PI-05. Atlas Memory Game — a quiz about your own life
+## PI-05. Know Your World — a quiz about your own life
 
 **Promise:** rediscover memories through a private, lightweight game generated from one's own history. It should work offline when the relevant projection is available.
 
@@ -115,8 +117,8 @@ Answer: ZRH · earliest known record: 2016
 ```
 
 **MVP:** three local questions per on-demand session, generated from safe template families:
-- earliest recorded airport among three eligible candidates, only with unambiguous supported ordering;
-- known year of a recorded first visit to a named canonical place, only if unique at that precision;
+- earliest recorded airport among three eligible candidates, only when the question explicitly says “of these airports” and date intervals do not overlap;
+- known year of an earliest recorded eligible visit to a named canonical place, only if unique at that precision and undated records do not undermine the claim;
 - most frequently used airport, only with a unique highest confirmed endpoint count;
 - which of three already collected items belongs to a named approved set, only if exactly one does;
 - which of two known completed flights has greater estimated distance, only if both estimates valid and unequal.
@@ -127,7 +129,7 @@ Generate distractors from the same semantic domain; no false factual statement o
 
 ## PI-06. Before It Became History — collect moments in a place's lifetime
 
-**Promise:** remember visiting a place during a historically significant era, even if it still exists today. Complements The Vault (availability) with a temporal annotation, not a new rarity tier.
+**Promise:** remember visiting a place during a historically significant era, even if it still exists today. Complements Lost to Time (availability) with a temporal annotation, not a new rarity tier.
 
 ```text
 BEFORE IT BECAME HISTORY
@@ -145,7 +147,7 @@ No claim a visit witnessed an event, a building state or a particular flight unl
 
 ## PI-07. Letter to Future Me — a personal atlas time capsule
 
-**Promise:** preserve a snapshot of today's atlas and a voluntary note or hopes for the future; reopen later and compare the recorded world with the old snapshot. Avoid “Atlas Vault” as a shipped label because The Vault already names historical collectibles.
+**Promise:** preserve a snapshot of today's atlas and a voluntary note or hopes for the future; reopen later and compare the recorded world with the old snapshot. Avoid “Atlas Vault” as a shipped label because the existing Rarity Vault names a different surface.
 
 ```text
 LETTER TO FUTURE ME
@@ -163,7 +165,7 @@ Reopen: [ December 2027 ]
 
 **Acceptance:** privacy default ONLY_ME, timezone/reopen-date boundaries, offline availability, account deletion/export and restore handling, catalogue drift, no new visits from snapshot; private note omitted from sharing. **Reuse:** TV-270/271/272, NH-21/24; S/M depending on storage.
 
-## PI-08. Proof of Adventure — an explainable collection receipt
+## PI-08. Why It Counts — an explainable collection receipt
 
 **Promise:** turn provenance into a user-facing, beautiful “why this counts” receipt. It documents the app's reasoning, not legal proof of travel, independent certification, identity or a verified external credential.
 
@@ -179,11 +181,11 @@ Lithuania   qualifying recorded visit
 Collection rule version · country lens
 ```
 
-**MVP:** for a completed existing collection, select one valid qualifying evidence chain per member using deterministic stable order. Prefer already provided provenance; never discard alternative supporting evidence from authoritative facts. Include the collection version, lens, rule explanation and source category. Multiple members may share an evidence record; group it for clarity. This is a compact sufficient explanation, not a guarantee of mathematically minimum proof. If evidence incomplete, show incomplete explanation and do not issue a complete-looking receipt. Provide existing evidence detail links and optional Studio static export with explicit redaction preview. No blockchain, signatures, third-party verification, account identifier or raw itinerary export.
+**MVP:** for a completed existing collection, select one valid qualifying evidence chain per member using deterministic stable order. Prefer already provided provenance; never discard alternative supporting evidence from authoritative facts. Include the collection version, lens, rule explanation and source category. Multiple members may share an evidence record; group it for clarity. This is a compact sufficient explanation of current app data, not a guarantee of mathematically minimum proof. If evidence incomplete, show incomplete explanation and do not issue a complete-looking receipt. Provide existing evidence detail links and optional Studio static export with explicit redaction preview. No blockchain, signatures, third-party verification, account identifier or raw itinerary export.
 
-**Acceptance:** all required members represented, overlapping evidence not double-counted, revoked facts recompute, unknown provenance visible, export avoids source record IDs and precise dates/coordinates by default. No exposure of other users' data. **Reuse:** TV-210–213/240–242/270–271, NH-24; XS/S.
+**Acceptance:** all required members represented, overlapping evidence not double-counted, revoked facts recompute, unknown provenance visible, public export contains no source record IDs, flight rows, exact timestamps, booking codes or GPS coordinates (OD-07). No exposure of other users' data. **Reuse:** TV-210–213/240–242/270–271, NH-24; XS/S.
 
-## PI-09. The Backbone of Your World — the journeys that define your collection
+## PI-09. Defining Journeys — the journeys that define your collection
 
 **Promise:** find a compact subset of recorded journeys whose union covers a large proportion of a chosen collection domain, not a ranking of life value.
 
@@ -200,7 +202,7 @@ THE BACKBONE OF YOUR WORLD
 Greedy approximation · recorded trip associations only
 ```
 
-**MVP:** choose a single domain and an explicit coverage target (e.g. 80%). For each eligible completed trip, use existing explicit trip-to-fact attribution to derive a set of canonically collected members supported by that trip; no date overlap inference. Universe is all currently collected members in chosen lens/domain, including independent unassigned facts. Repeatedly select trip adding most currently uncovered members, stable tie-break by trip ID, stop at target, no positive gain or bounded iteration cap. Display achieved coverage, number of selected trips, ordered marginal additions, and uncovered/unassigned count. If target impossible, show achieved coverage and explain why. Empty universe: no percentage. Do not call selection globally optimal/minimal or claim these are user's favorite trips. Avoid ranking by mixed rarity/TP or monetary value.
+**MVP:** choose a single domain and an explicit coverage target (e.g. 80%). For each eligible completed trip, use existing explicit trip-to-fact attribution to derive a set of canonically collected members supported by that trip in the full confirmed baseline; no date overlap inference. This is a coverage of baseline evidence, not proof that the same members would remain eligible if the trips alone were replayed: transit/timeline dependencies can change under exclusion. Do not equate Backbone coverage with Butterfly Effect. Universe is all currently collected members in chosen lens/domain, including independent unassigned facts. Repeatedly select trip adding most currently uncovered members, stable tie-break by trip ID, stop at target, no positive gain or bounded iteration cap. Display achieved coverage, number of selected trips, ordered marginal additions, and uncovered/unassigned count. If target impossible, show achieved coverage and explain why. Empty universe: no percentage. Do not call selection globally optimal/minimal or claim these are user's favorite trips. Avoid ranking by mixed rarity/TP or monetary value.
 
 ```text
 covered = empty set
@@ -213,7 +215,7 @@ while coverage(covered) < target and within budget:
 
 Use bounded sets/bitsets over user-touched members; cap candidate size or paginate with explicit incomplete result if necessary. No full GeoEntity graph; no N×N recomputation of footprint. If per-trip contribution cannot be computed reliably from available associations, defer rather than create fake attribution. **Acceptance:** overlaps, ties, unassigned facts, unreachable target, single-trip case, zero history, corrections, deterministic union size and no changes to actual history. **Reuse:** TV-210–213/244, LW-20; S/M.
 
-## PI-10. Atlas Archaeologist — recover memories, not invent them
+## PI-10. Memory Hunt — recover memories, not invent them
 
 **Promise:** a guided retrospective exploration of a journey already recorded. Ask “Do you remember any of these?” rather than suggest a place was probably visited.
 
@@ -235,7 +237,7 @@ Not collected until individually confirmed.
 
 Later, existing approved GPX/Discovery Inbox proposals may be shown in a separate evidence-based section, never mixed with generic catalogue prompts. No image recognition, scraping photos or calendar, live itinerary reconstruction or unsupported inference. Do not silently add trip association or new GeoEntity.
 
-**Acceptance:** no suggestions treated as facts; already-collected excluded according to selected context; airport-only and unknown eligibility handled; each confirmation uses existing rules, date precision and reversible provenance; no raw user history sent to external service; dismissal respected. **Reuse:** TV-213/234/235/236/256/279, NH-23; XS/S.
+**Acceptance:** no suggestions treated as facts; already-collected excluded from default collection-recall shelf; optional repeat-visit recording remains existing manual flow; airport-only and unknown eligibility handled; each confirmation uses existing rules, date precision and reversible provenance; no raw user history sent to external service; dismissal respected. **Reuse:** TV-213/234/235/236/256/279, NH-23; XS/S.
 
 ## Proposed integration sequence
 
