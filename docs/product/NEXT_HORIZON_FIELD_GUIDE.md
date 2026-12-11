@@ -2,6 +2,8 @@
 
 **Companion to [The Next Horizon](NEXT_HORIZON.md).** Proposed UX concepts and implementation menu; not an approved change to canonical domain policy. All cards below use invented example histories, not actual user data or real visitor percentiles. All names are working English UI copy, to be localized; internal ticket names are not navigation labels.
 
+See also [The Atlas of Little Wonders](NEXT_HORIZON_LITTLE_WONDERS.md): 36 additional low-complexity concepts and nine vector screen mockups, grouped by existing product surface. They extend the NH slices rather than creating a parallel backlog.
+
 ## Creative direction: a museum of your own adventures
 
 Tripventory should feel like a personal atlas, a cabinet of curiosities and a collection of extraordinary stamps, not a spreadsheet wearing a map costume. The product's signature interaction is finding something remarkable inside history already entered. Make every confirmed fact travel through several existing lenses without asking the user to enter it twice.
