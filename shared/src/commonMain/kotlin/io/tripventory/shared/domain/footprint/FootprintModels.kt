@@ -43,8 +43,19 @@ data class FlightSegmentFact(
 /** A confirmed trip stop at [entityId]; [selectedTerritorialUnitId] resolves transboundary sights. */
 data class TripStopFact(val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null, val occurredOn: LocalDate? = null)
 
-/** A direct (check-in/manual) visit. */
-data class DirectVisitFact(val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null, val occurredOn: LocalDate? = null)
+/**
+ * A direct (check-in/manual) visit. A transboundary sight can be one visit in several countries: [selectedTerritorialUnitId] plus
+ * [additionalTerritorialUnitIds] are the explicit country sides, and the visit propagates to every one of them (never to an unselected side).
+ */
+data class DirectVisitFact(
+    val id: String,
+    val entityId: String,
+    val selectedTerritorialUnitId: String? = null,
+    val occurredOn: LocalDate? = null,
+    val additionalTerritorialUnitIds: List<String> = emptyList(),
+) {
+    val allSelectedTerritorialUnitIds: List<String> get() = (listOfNotNull(selectedTerritorialUnitId) + additionalTerritorialUnitIds).distinct()
+}
 
 /** An explicit achievement confirmation that contributes a visit to its parent attraction. */
 data class AchievementVisitFact(val id: String, val parentAttractionId: String, val occurredOn: LocalDate? = null)

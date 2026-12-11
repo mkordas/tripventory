@@ -45,6 +45,8 @@ import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
+import io.tripventory.compose.explore.WhenPick
+import io.tripventory.shared.domain.CheckInDates
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -150,9 +152,9 @@ internal fun VisitHistoryCard(
     var query by remember { mutableStateOf("") }
     var places by remember { mutableStateOf(emptyList<PlaceDto>()) }
     var selected by remember { mutableStateOf<PlaceDto?>(null) }
-    var precision by remember { mutableStateOf("EXACT_DAY") }
-    var startsOn by remember { mutableStateOf("") }
-    var endsOn by remember { mutableStateOf("") }
+    var whenPick by remember { mutableStateOf(WhenPick()) }
+    val today = rememberToday()
+    val visitDates = CheckInDates.resolve(whenPick.toCheckInWhen(), today)
     var stayGroupId by remember { mutableStateOf(newUuid()) }
     var showAdvanced by remember { mutableStateOf(false) }
     var timeline by remember(accountNamespace) {
@@ -230,25 +232,7 @@ internal fun VisitHistoryCard(
                 }
             }
             selected?.let { Text(strings.text(UiText.SELECTED, it.name), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold) }
-            Text(strings.text(UiTextWorld.DATE_PRECISION), fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                listOf("EXACT_DAY", "DATE_RANGE", "MONTH", "YEAR").forEach { option ->
-                    if (precision == option) Button(onClick = { precision = option }) { Text(localizedDatePrecision(strings, option)) }
-                    else OutlinedButton(onClick = { precision = option }) { Text(localizedDatePrecision(strings, option)) }
-                }
-            }
-            DatePickerField(
-                value = startsOn,
-                onValueChange = { startsOn = it },
-                label = strings.text(UiText.START_DATE),
-                modifier = Modifier.fillMaxWidth().testTag("visit-start-date")
-            )
-            DatePickerField(
-                value = endsOn,
-                onValueChange = { endsOn = it },
-                label = strings.text(UiText.END_DATE),
-                modifier = Modifier.fillMaxWidth().testTag("visit-end-date")
-            )
+            StepWhenField(whenPick, { whenPick = it }, strings.text(UiTextEntity.CHECKIN_WHEN), tag = "visit-when", modifier = Modifier.fillMaxWidth())
             TextButton(onClick = { showAdvanced = !showAdvanced }) {
                 Text(strings.text(UiText.ADVANCED_OPTIONS))
             }
@@ -272,10 +256,10 @@ internal fun VisitHistoryCard(
             Button(
                 onClick = {
                     val place = selected ?: return@Button
-                    val end = if (precision == "EXACT_DAY") startsOn else endsOn
+                    val dates = visitDates ?: return@Button
                     busy = true
                     scope.launch {
-                        val request = CreateVisitRequestDto(place.geoEntityId, precision, startsOn, end, stayGroupId.takeIf(String::isNotBlank))
+                        val request = CreateVisitRequestDto(place.geoEntityId, dates.precision, dates.startsOn, dates.endsOn, stayGroupId.takeIf(String::isNotBlank))
                         runCatching { api.createVisit(request) }
                             .onSuccess {
                                 message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiTextWorld.VISIT_SAVED_PARENT) else strings.text(UiTextWorld.VISIT_SAVED)
@@ -299,7 +283,7 @@ internal fun VisitHistoryCard(
                         busy = false
                     }
                 },
-                enabled = !busy && selected != null && startsOn.isNotBlank() && (precision == "EXACT_DAY" || endsOn.isNotBlank()),
+                enabled = !busy && selected != null && visitDates != null,
                 modifier = Modifier.fillMaxWidth().testTag("visit-save")
             ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }

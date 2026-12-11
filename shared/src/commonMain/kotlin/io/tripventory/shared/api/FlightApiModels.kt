@@ -464,7 +464,9 @@ data class VisitEpisodeDto(
     val parentEpisodeId: String? = null,
     val source: String,
     val notes: String? = null,
-    val rowVersion: Long
+    val rowVersion: Long,
+    /** Explicit country sides of a transboundary sight; more than one is a multi-country visit. Empty when none was chosen. */
+    val countrySideIds: List<String> = emptyList()
 )
 
 @Serializable

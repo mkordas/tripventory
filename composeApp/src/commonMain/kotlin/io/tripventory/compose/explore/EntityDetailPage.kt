@@ -1,12 +1,16 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,6 +22,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import io.tripventory.compose.rememberOpenMapPoint
+import io.tripventory.compose.MapLinks
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
@@ -57,6 +70,7 @@ private fun entityTypeKey(type: String) = when (type) {
  * Collectible Entity Card (`#/explore/<id>`): rarity badge with glow and `+TP`, the plain-language `because`, parents and contents,
  * curated sets, the caller's own visits, and a 1-tap *Mark visited* that opens [HumanCheckInSheet].
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EntityDetailPage(
     api: TravelDataApi,
@@ -67,6 +81,9 @@ internal fun EntityDetailPage(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val openMap = rememberOpenMapPoint()
+    // Buttons that remove themselves (or the form they sit in) release focus first: Compose Web throws 'layouts are not part of the same hierarchy' otherwise.
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var entity by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
     var missing by remember(entityId) { mutableStateOf(false) }
     var loadFailed by remember(entityId) { mutableStateOf(false) }
@@ -74,7 +91,7 @@ internal fun EntityDetailPage(
     var sheetOpen by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf<String?>(null) }
-    // A visit created before its country-side PATCH failed: a retry only repeats the PATCH, never a second visit.
+    // A visit created before its country-side update failed: a retry only repeats the update, never a second visit.
     var pendingVisit by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var editing by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
@@ -93,7 +110,7 @@ internal fun EntityDetailPage(
         }
     }
 
-    Column(Modifier.fillMaxWidth().testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back")) { Text(strings.text(UiTextEntity.BACK)) }
         val card = entity
         when {
@@ -105,57 +122,128 @@ internal fun EntityDetailPage(
             card == null -> Text(strings.text(UiTextEntity.LOADING))
             else -> {
                 val tier = card.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
-                Card(Modifier.fillMaxWidth().padding(16.dp).rarityGlow(tier).testTag("entity-card")) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(card.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
-                        Text(strings.text(entityTypeKey(card.entityType)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Card(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp).rarityGlow(tier).testTag("entity-card"),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                ) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Text(
+                                entityKindLabel(card, strings), style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                            )
+                        }
+                        Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
                         if (tier != null) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 RarityBadge(tier)
-                                card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-tp")) }
+                                card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("entity-tp")) }
                             }
-                            card.rarityBecause?.let { Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("entity-because")) }
+                            card.rarityBecause?.let { Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-because")) }
                         } else {
-                            Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("entity-no-rarity"))
+                            Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
                         }
-                        if (card.latitude != null && card.longitude != null) {
-                            Text(strings.text(UiTextEntity.COORDINATES, ((card.latitude!! * 1000).toLong() / 1000.0), ((card.longitude!! * 1000).toLong() / 1000.0)), style = MaterialTheme.typography.bodySmall)
+                        val latitude = card.latitude
+                        val longitude = card.longitude
+                        if (latitude != null && longitude != null) {
+                            // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                    .padding(vertical = 4.dp).testTag("entity-location")
+                            ) {
+                                Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                Text(
+                                    strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
+                                )
+                            }
                         }
+                        notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
+                        // The form opens right here under the button; at the page bottom it sat below the whole achievements list and looked like a dead tap.
+                        if (!sheetOpen) ActionPill(
+                            text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
+                            modifier = Modifier.testTag("entity-mark-visited"),
+                            onClick = { focus.clearFocus(force = true); saveFailed = null; pendingVisit = null; sheetOpen = true },
+                        )
+                        if (sheetOpen) HumanCheckInSheet(
+                            entity = card, today = today, busy = saving, failedMessage = saveFailed,
+                            onDismiss = { sheetOpen = false },
+                            onConfirm = { dates, countryIds ->
+                                scope.launch {
+                                    saving = true; saveFailed = null
+                                    try {
+                                        // One visit, however many country sides were ticked (a multi-country visit). A visit created before the
+                                        // side update failed is kept in [pendingVisit], so a retry only repeats the update, never a second visit.
+                                        val created = pendingVisit
+                                            ?: api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisit = it }
+                                        if (countryIds.isNotEmpty()) api.updateVisit(
+                                            created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = countryIds)
+                                        )
+                                        pendingVisit = null
+                                        sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
+                                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                        throw cancelled
+                                    } catch (error: Exception) {
+                                        saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
+                                    }
+                                    saving = false
+                                }
+                            }
+                        )
                     }
                 }
                 card.geometry?.let { geometry ->
-                    EntityGeometryMap(geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name), Modifier.padding(horizontal = 16.dp))
+                    EntityGeometryMap(geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name))
                 }
-                notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("entity-notice")) }
-                Button(onClick = { saveFailed = null; pendingVisit = null; sheetOpen = true }, modifier = Modifier.testTag("entity-mark-visited")) {
-                    Text(strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED))
+                if (card.ancestors.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {
+                    PlaceChips(card.ancestors, "entity-parents", onOpenEntity)
                 }
-                if (card.ancestors.isNotEmpty()) RefSection(UiTextEntity.PART_OF, "entity-parents", card.ancestors.map { it.id to it.name }, onOpenEntity)
-                if (card.children.isNotEmpty()) RefSection(UiTextEntity.INSIDE, "entity-children", card.children.map { it.id to it.name }, onOpenEntity)
-                if (card.sets.isNotEmpty()) {
-                    Text(strings.text(UiTextEntity.SETS), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    card.sets.forEach { set ->
-                        val name = if (set.collectionCode == "TOP_1000_SIGHTS") strings.text(UiTextEntity.SET_TOP_1000) else set.collectionCode
-                        Text(set.rank?.let { strings.text(UiTextEntity.SET_RANK, name, it) } ?: name, modifier = Modifier.testTag("entity-set"))
+                if (card.children.isNotEmpty()) EntitySection(strings.text(insideKey(card.entityType))) {
+                    PlaceChips(card.children, "entity-children", onOpenEntity)
+                }
+                if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        card.sets.forEach { set -> SetPill(setDisplayName(set.collectionCode), set.rank) }
                     }
                 }
-                Text(strings.text(UiTextEntity.YOUR_VISITS), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), modifier = Modifier.testTag("entity-no-visits"))
-                card.visits.forEach { visit ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text(visitLabel(visit, strings.text(UiTextEntity.UNDATED)), modifier = Modifier.weight(1f).testTag("entity-visit"))
-                        // Derived rows are never listed here (RV-01); every row is a primary visit, so edit and delete always apply.
-                        TextButton(onClick = { editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}")) { Text(strings.text(UiText.EDIT)) }
-                        TextButton(
-                            onClick = {
-                                scope.launch {
-                                    runCatching { api.deleteVisit(visit.id) }
-                                        .onSuccess { deleted = visit; notice = null; reload++; onChanged() }
-                                        .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
-                                }
-                            },
-                            modifier = Modifier.testTag("entity-visit-delete-${visit.id}")
-                        ) { Text(strings.text(UiTextVisitEdit.DELETE)) }
+                if (card.entityType == "ATTRACTION") {
+                    // Achievements are tracked apart from visits (TV-238); observation territories are the card's own country sides and parents.
+                    val territories = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).distinctBy { it.id }
+                    AttractionAchievementChecklist(api, card.id, territories, today, onChanged = onChanged)
+                }
+                EntitySection(strings.text(UiTextEntity.YOUR_VISITS)) {
+                    if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-visits"))
+                    card.visits.forEach { visit ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            StatusBadge(StatIcons.CalendarMonth, active = true)
+                            Column(Modifier.weight(1f)) {
+                                Text(visitLabel(visit, strings.text(UiTextEntity.UNDATED)), fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-visit"))
+                                // A multi-country visit lists every country side it was saved with.
+                                val sideNames = card.countrySides.filter { it.id in visit.countrySideIds }.map { it.name }
+                                if (sideNames.isNotEmpty()) Text(
+                                    sideNames.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-visit-sides")
+                                )
+                            }
+                            // Derived rows are never listed here (RV-01); every row is a primary visit, so edit and delete always apply.
+                            TextButton(onClick = { editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}")) { Text(strings.text(UiText.EDIT)) }
+                            TextButton(
+                                onClick = {
+                                    scope.launch {
+                                        runCatching { api.deleteVisit(visit.id) }
+                                            .onSuccess { deleted = visit; notice = null; reload++; onChanged() }
+                                            .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
+                                    }
+                                },
+                                modifier = Modifier.testTag("entity-visit-delete-${visit.id}")
+                            ) { Text(strings.text(UiTextVisitEdit.DELETE), color = MaterialTheme.colorScheme.error) }
+                        }
+                        // Opens in place under the row that was tapped: as a pop-up it crashed and took seconds to appear on Compose Web.
+                        if (editing?.id == visit.id) VisitEditSheet(api, visit.asTimelineEntry(card.name), inline = true, onDismiss = { editing = null }, onSaved = {
+                            editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++; onChanged()
+                        })
                     }
                 }
                 deleted?.let { gone ->
@@ -167,35 +255,6 @@ internal fun EntityDetailPage(
                         }
                     }
                 }
-                editing?.let { visit ->
-                    VisitEditSheet(api, visit.asTimelineEntry(card.name), onDismiss = { editing = null }, onSaved = {
-                        editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++; onChanged()
-                    })
-                }
-
-                if (sheetOpen) HumanCheckInSheet(
-                    entity = card, today = today, busy = saving, failedMessage = saveFailed,
-                    onDismiss = { sheetOpen = false },
-                    onConfirm = { dates, countryId ->
-                        scope.launch {
-                            saving = true; saveFailed = null
-                            try {
-                                val created = pendingVisit
-                                    ?: api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn)).also { pendingVisit = it }
-                                if (countryId != null) api.updateVisit(
-                                    created.id, UpdateVisitRequestDto(created.rowVersion, created.precision, created.startsOn, created.endsOn, countryGeoEntityIds = listOf(countryId))
-                                )
-                                pendingVisit = null
-                                sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
-                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                throw cancelled
-                            } catch (error: Exception) {
-                                saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
-                            }
-                            saving = false
-                        }
-                    }
-                )
             }
         }
     }
@@ -207,17 +266,22 @@ private fun VisitEpisodeDto.asTimelineEntry(placeName: String) = VisitTimelineEn
     startsOn = startsOn, endsOn = endsOn, precision = precision, source = source, confidence = "CONFIRMED", notes = notes
 )
 
+private val KNOWN_CATEGORIES = setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
+
+/** Attractions show their subcategory (Mountain, Waterfall, ...); everything else keeps its canonical type name. */
+internal fun entityKindLabel(card: EntityDetailDto, strings: io.tripventory.compose.UiStrings): String {
+    val category = card.categoryCode?.takeIf { card.entityType == "ATTRACTION" && it in KNOWN_CATEGORIES }
+    return strings.text(category?.let { UiTextEntity.CATEGORY_PREFIX + it.lowercase() } ?: entityTypeKey(card.entityType))
+}
+
+private fun insideKey(type: String) = when (type) {
+    "TERRITORIAL_UNIT" -> UiTextEntity.INSIDE_COUNTRY
+    "CITY" -> UiTextEntity.INSIDE_CITY
+    else -> UiTextEntity.INSIDE
+}
+
 private fun visitLabel(visit: VisitEpisodeDto, undated: String): String = when {
     visit.startsOn == null -> undated
     visit.endsOn == null || visit.endsOn == visit.startsOn -> visit.startsOn!!
     else -> "${visit.startsOn} – ${visit.endsOn}"
-}
-
-@Composable
-private fun RefSection(titleKey: String, tag: String, items: List<Pair<String, String>>, onOpen: (String) -> Unit) {
-    val strings = LocalUiStrings.current
-    Text(strings.text(titleKey), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-    Column(Modifier.testTag(tag)) {
-        items.forEach { (id, name) -> TextButton(onClick = { onOpen(id) }) { Text(name) } }
-    }
 }

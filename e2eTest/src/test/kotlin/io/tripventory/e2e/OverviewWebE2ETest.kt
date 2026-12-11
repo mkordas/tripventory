@@ -61,7 +61,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
-        page.selectDate("Departure date", "2027-06-15")
+        page.selectDate("departure-date-field", "2027-06-15")
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
@@ -165,8 +165,82 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-sheet").waitFor()
+        // Date pickers refine step by step (year, then month, then day); with nothing picked it saves "some time in the past".
+        page.getByText("Some time in the past").waitFor()
+        page.locator("[id^='checkin-year-']").first().clickCompose()
+        page.locator("#checkin-month-1").clickCompose()
+        page.locator("#checkin-day-1").clickCompose()
+        page.getByText(Pattern.compile("^1 Jan \\d{4}$")).waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         page.getByText("Mark another visit").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#entity-no-visits").waitFor()
+
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        // Both country sides can be ticked; confirming stays disabled until at least one is.
+        val sides = page.locator("[id^='checkin-side-']")
+        sides.nth(0).clickCompose()
+        sides.nth(1).clickCompose()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+        // One visit that lists both countries, not one visit per country.
+        page.locator("#entity-visit-sides").waitFor()
+        assertEquals(1, page.locator("#entity-visit").count())
+        org.junit.jupiter.api.Assertions.assertTrue(page.locator("#entity-visit-sides").innerText().contains(" · "))
+
+        // Editing opens inline (a dialog broke Compose Web's focus restore after the reload) and saving leaves no page error.
+        page.locator("[id^='entity-visit-edit-']").first().clickCompose()
+        page.locator("#visit-edit-sheet").waitFor()
+        // The visit and its countries load asynchronously; the pre-ticked country list means everything is ready to save.
+        page.getByText("Tick every country this visit counts for.").waitFor()
+        // Picking a date and then "Not sure when" removes the chip and the button that hold focus; that must not crash Compose Web.
+        page.locator("[id^='visit-edit-year-']").first().clickCompose()
+        page.locator("#visit-edit-month-1").clickCompose()
+        page.locator("#visit-edit-clear-date").clickCompose()
+        page.getByText("No date will be recorded for this visit.").waitFor()
+        page.locator("#visit-edit-save").clickCompose()
+        page.getByText("Visit updated").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `attraction card shows a separate achievement checklist that survives reload and can be undone`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.navigate(webBaseUrl)
+        page.getByText("Explore", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#sightach-checklist").waitFor()
+        page.getByText("0 of 8 confirmed").waitFor()
+        // Every Matterhorn milestone has an exact point, so each offers a Navigate button.
+        page.locator("#sightach-navigate-summit").waitFor()
+        page.locator("#sightach-navigate-riffelsee-reflection").waitFor()
+
+        page.locator("#sightach-confirm-summit").clickCompose()
+        page.locator("#sightach-confirmed-summit").waitFor()
+        page.getByText("1 of 8 confirmed").waitFor()
+        // A confirmation is not a visit.
+        page.locator("#entity-no-visits").waitFor()
+
+        page.reload()
+        page.locator("#sightach-confirmed-summit").waitFor()
+        page.getByText("1 of 8 confirmed").waitFor()
+
+        page.locator("#sightach-undo-summit").clickCompose()
+        page.locator("#sightach-confirm-summit").waitFor()
+        page.getByText("0 of 8 confirmed").waitFor()
     }
 }

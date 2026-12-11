@@ -631,22 +631,16 @@ fun RoadTripPanel(
                     travelMode, strings, enabled = true, tagPrefix = "trip-mode",
                     onSelect = { travelMode = it; if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = it) }
                 )
-                // Dates and hours are optional extras: two small chips, and the hours only once there is a dated trip.
+                // Dates and hours are optional extras: one step date field (first day, optional last day), and the hours only once there is a dated trip.
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Filled.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                    Text(strings.text(UiTextWorld.ROAD_DATES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    CompactDateChip(startsOn, strings.text(UiTextWorld.ROAD_DATE_FROM), strings.text(UiText.FROM_DATE), "road-trip-start-date") { picked ->
-                        startsOn = picked
-                        // A one-day trip is the common case: the end follows the start until the user moves it.
-                        if (endsOn.isNotBlank() && endsOn < picked) endsOn = picked
-                        if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = picked, toSnapshot = endsOn)
-                    }
-                    Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    CompactDateChip(endsOn, strings.text(UiTextWorld.ROAD_DATE_TO), strings.text(UiText.TO_DATE), "road-trip-end-date") { picked ->
-                        endsOn = picked
-                        if (startsOn.isNotBlank() && startsOn > picked) startsOn = picked
-                        if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = startsOn, toSnapshot = picked)
-                    }
+                    StepDateRangeField(
+                        from = startsOn, to = endsOn, label = strings.text(UiTextWorld.ROAD_DATES_OPTIONAL), tag = "road-trip-dates",
+                        modifier = Modifier.weight(1f),
+                        onChange = { from, to ->
+                            startsOn = from; endsOn = to
+                            if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = from, toSnapshot = to)
+                        }
+                    )
                     if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
                         IconButton(onClick = {
                             startsOn = ""; endsOn = ""; startTime = ""; endTime = ""; tripZoneId = null

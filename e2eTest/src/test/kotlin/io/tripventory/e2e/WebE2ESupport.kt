@@ -153,40 +153,33 @@ abstract class WebE2ESupport {
             .clickCompose()
     }
 
-    protected fun Page.enterDateInPicker(label: String, isoDate: String) {
-        getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName(label).setExact(true))
-            .clickCompose()
-        getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName(Pattern.compile(".*input.*", Pattern.CASE_INSENSITIVE))).clickCompose()
-        val input = getByRole(com.microsoft.playwright.options.AriaRole.DIALOG)
-            .getByRole(com.microsoft.playwright.options.AriaRole.TEXTBOX)
-        input.clickCompose()
-        keyboard().press("Control+A")
-        val parts = isoDate.split("-")
-        val accessibleLabel = input.evaluate("""element => [
-            element.getAttribute('aria-label'),
-            element.getAttribute('placeholder'),
-            ...(element.getAttribute('aria-labelledby') || '').split(' ').map(id => document.getElementById(id)?.textContent)
-        ].filter(Boolean).join(' ')""").toString().uppercase()
-        val digits = if (accessibleLabel.contains("MM/DD")) {
-            parts[1] + parts[2] + parts[0]
-        } else {
-            parts[2] + parts[1] + parts[0]
+    /**
+     * Picks a date with the app's tap-only step picker (Year, Month, Day, optional Until). [tag] is the field's header tag; the chips are
+     * `<tag>-year-N`, `<tag>-month-N`, `<tag>-day-N` and `<tag>-end-<iso>`. Years outside the recent chips go through *Earlier* and their decade.
+     * Assumes the field does not already hold a date in the same year (tapping a chosen value clears it).
+     */
+    protected fun Page.selectDate(tag: String, isoDate: String, until: String? = null) {
+        val (year, month, day) = isoDate.split("-").map { it.toInt() }
+        locator("#$tag").clickCompose()
+        locator("#$tag-step-year").clickCompose()
+        val yearChip = locator("#$tag-year-$year")
+        locator("#$tag-earlier").waitFor()
+        if (yearChip.count() == 0) {
+            locator("#$tag-earlier").clickCompose()
+            locator("#$tag-decade-${year / 10 * 10}").clickCompose()
         }
-        keyboard().insertText(digits)
+        yearChip.clickCompose()
+        locator("#$tag-month-$month").clickCompose()
+        locator("#$tag-day-$day").clickCompose()
+        if (until != null) locator("#$tag-end-$until").clickCompose()
+        val done = locator("#$tag-done")
+        if (done.count() > 0) done.clickCompose()
     }
 
-    protected fun Page.selectDate(label: String, isoDate: String) {
-        enterDateInPicker(label, isoDate)
-        getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
-        val tag = when (label) {
-            "Departure date" -> "departure-date-field"
-            "Start date (YYYY-MM-DD)" -> "visit-start-date"
-            "End date (same as start for exact day)" -> "visit-end-date"
-            else -> error("No date field mapped for '$label'")
-        }
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#$tag")).hasText(isoDate)
+    /** Changes only the day of a field that already holds a date (it opens on its day grid). */
+    protected fun Page.selectDay(tag: String, day: Int) {
+        locator("#$tag").clickCompose()
+        locator("#$tag-day-$day").clickCompose()
     }
 
     protected fun Locator.containsActiveElement(): Boolean =
@@ -205,13 +198,8 @@ abstract class WebE2ESupport {
             "Origin airport" -> "origin-airport-field"
             "Destination airport" -> "destination-airport-field"
             "Trip name (optional)" -> "road-trip-title"
-            "From (YYYY-MM-DD)" -> "road-trip-start-date"
-            "To (YYYY-MM-DD)" -> "road-trip-end-date"
             "Search a place you visited" -> "road-trip-city-search"
             "Search country or territory" -> "country-search"
-            "Year · optional" -> "country-visit-year"
-            "Month · optional" -> "country-visit-month"
-            "Day · optional" -> "country-visit-day"
             "CSV content" -> "flight-csv-input"
             "Search a city, attraction or place" -> "visit-place-search"
             "New collection" -> "collection-name"

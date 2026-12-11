@@ -9,11 +9,6 @@ import org.junit.jupiter.api.Test
 import java.util.regex.Pattern
 
 class RoadTripsWebE2ETest : WebE2ESupport() {
-    private fun pickTripDate(label: String, isoDate: String) {
-        page.enterDateInPicker(label, isoDate)
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("OK").setExact(true)).clickCompose()
-    }
-
     @Test
     fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
@@ -21,8 +16,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByLabel("Search a place you visited").waitFor()
         page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-FERRY").clickCompose()
-        pickTripDate("From (YYYY-MM-DD)", "2026-07-01")
-        pickTripDate("To (YYYY-MM-DD)", "2026-07-04")
+        page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04")
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
@@ -49,7 +43,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByLabel("Search a place you visited").waitFor()
-        pickTripDate("From (YYYY-MM-DD)", "2026-08-01")
+        page.selectDate("road-trip-dates", "2026-08-01")
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
@@ -72,7 +66,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-HIKING").clickCompose()
         // The end date follows the start date, so a one-day trip needs one pick.
-        pickTripDate("From (YYYY-MM-DD)", "2026-10-10")
+        page.selectDate("road-trip-dates", "2026-10-10")
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
@@ -87,7 +81,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("Trips", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByLabel("Search a place you visited").waitFor()
         // Dated far before every other E2E trip: the first-time chip is server-side and counts the whole history.
-        pickTripDate("From (YYYY-MM-DD)", "2000-07-01")
+        page.selectDate("road-trip-dates", "2000-07-01")
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
             page.fillCompose("Search a place you visited", query)
             page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName(label)).clickComposeAndDismiss()

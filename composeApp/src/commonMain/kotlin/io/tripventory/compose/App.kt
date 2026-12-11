@@ -509,12 +509,6 @@ fun App(
                                             singleLine = true
                                         )
                                     }
-                                    DatePickerField(
-                                        value = state.departureDate,
-                                        onValueChange = onDateChange,
-                                        label = strings.text(UiText.DEPARTURE_DATE),
-                                        modifier = Modifier.weight(0.85f).testTag("departure-date-field")
-                                    )
                                 }
                             } else {
                                 OutlinedTextField(
@@ -535,13 +529,11 @@ fun App(
                                         singleLine = true
                                     )
                                 }
-                                DatePickerField(
-                                    value = state.departureDate,
-                                    onValueChange = onDateChange,
-                                    label = strings.text(UiText.DEPARTURE_DATE),
-                                    modifier = Modifier.fillMaxWidth().testTag("departure-date-field")
-                                )
                             }
+                            StepDateField(
+                                value = state.departureDate, onValueChange = onDateChange, label = strings.text(UiText.DEPARTURE_DATE),
+                                tag = "departure-date-field", allowFuture = true, optional = false
+                            )
                             if (numberMode) Text(strings.text(UiTextAviation.FLIGHT_NUMBER_MODE_HINT), style = MaterialTheme.typography.bodySmall)
                             if (state.originOptions.isNotEmpty()) {
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

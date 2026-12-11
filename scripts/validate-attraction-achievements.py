@@ -1,47 +1,86 @@
 #!/usr/bin/env python3
-"""Validate the editorial achievement catalogue without publishing draft records."""
-import json
+"""Validate the approved attraction-achievement catalogue (TSV + seven locale property files)."""
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+CATALOGUE = ROOT / "backend/src/main/resources/catalogue"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+LOCALES = ("en", "pl", "de", "es", "fr", "it", "pt")
+TIERS = ("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC")
 
 
-def validate(data, parents):
-    if data.get("schemaVersion") != 1 or data.get("status") != "EDITORIAL_DRAFT":
-        raise ValueError("Unsupported achievement catalogue version or status")
-    rows = data.get("achievements")
-    if not isinstance(rows, list) or not rows:
+def parse_properties(text):
+    result = {}
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip()[0] in "#!":
+            continue
+        key, sep, value = line.partition("=")
+        if not sep or not key.strip():
+            raise ValueError(f"Invalid properties line: {line!r}")
+        if key.strip() in result:
+            raise ValueError(f"Duplicate properties key: {key.strip()}")
+        result[key.strip()] = value.strip()
+    return result
+
+
+def validate_point(parent, slug, point):
+    """Exact map point: both latitude and longitude, or neither (a route, wildlife or the sky has no single point)."""
+    if not point or all(not v.strip() for v in point):
+        return
+    if len(point) != 2 or any(not v.strip() for v in point):
+        raise ValueError(f"Latitude and longitude must both be set: {(parent, slug)}")
+    try:
+        latitude, longitude = float(point[0]), float(point[1])
+    except ValueError:
+        raise ValueError(f"Non-numeric coordinates: {(parent, slug)}") from None
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+        raise ValueError(f"Coordinates out of range: {(parent, slug)}")
+
+
+def validate(rows, parents, copy):
+    """rows: [(parent, slug, tier[, latitude, longitude])], parents: known attraction slugs, copy: {locale: {key: text}}."""
+    if not rows:
         raise ValueError("Expected a nonempty achievements list")
     seen = set()
-    for row in rows:
-        parent = row.get("parentSlug")
-        slug = row.get("achievementSlug")
-        if not isinstance(parent, str) or parent not in parents:
+    for parent, slug, tier, *point in rows:
+        validate_point(parent, slug, point)
+        if tier not in TIERS:
+            raise ValueError(f"Invalid tier {tier!r} for {(parent, slug)}")
+        if parent not in parents:
             raise ValueError(f"Unknown parent: {parent}")
-        if not isinstance(slug, str) or not SLUG.fullmatch(slug):
+        if not SLUG.fullmatch(slug):
             raise ValueError(f"Invalid achievement slug: {slug}")
-        key = (parent, slug)
-        if key in seen:
-            raise ValueError(f"Duplicate achievement: {key}")
-        seen.add(key)
-        if row.get("confirmation") != "MANUAL":
-            raise ValueError(f"Achievement must be manually confirmed: {key}")
-        criterion = row.get("criterion")
-        if not isinstance(criterion, dict) or not isinstance(criterion.get("en"), str) or not criterion["en"].strip():
-            raise ValueError(f"Missing English criterion: {key}")
+        if (parent, slug) in seen:
+            raise ValueError(f"Duplicate achievement: {(parent, slug)}")
+        seen.add((parent, slug))
+        for locale in LOCALES:
+            for field in ("title", "criterion"):
+                if not copy.get(locale, {}).get(f"{parent}.{slug}.{field}", "").strip():
+                    raise ValueError(f"Missing {locale} {field}: {(parent, slug)}")
+    expected = {f"{p}.{s}.{f}" for p, s in seen for f in ("title", "criterion")}
+    for locale in LOCALES:
+        extra = set(copy.get(locale, {})) - expected
+        if extra:
+            raise ValueError(f"Unknown {locale} keys: {sorted(extra)}")
     return len(seen)
 
 
 def main():
     parents = set()
-    for path in (ROOT / "backend/src/main/resources/catalogue/sets").glob("*.tsv"):
+    for path in (CATALOGUE / "sets").glob("*.tsv"):
         lines = path.read_text(encoding="utf-8").splitlines()
         if lines and lines[0].split("\t")[0] == "slug":
             parents.update(line.split("\t")[0] for line in lines[1:] if line.strip())
-    data = json.loads((ROOT / "scripts/data/attraction-achievements-draft.json").read_text(encoding="utf-8"))
-    print(f"Validated {validate(data, parents)} draft achievements")
+    lines = (CATALOGUE / "attraction-achievements.tsv").read_text(encoding="utf-8").splitlines()
+    if lines[0] != "parent_slug\tachievement_slug\ttier\tlatitude\tlongitude":
+        raise ValueError("Unexpected achievements.tsv header")
+    rows = [tuple(line.split("\t")) for line in lines[1:] if line.strip()]
+    if any(len(r) != 5 for r in rows):
+        raise ValueError("Every achievements.tsv row needs 5 tab-separated columns")
+    copy = {lang: parse_properties((CATALOGUE / "attraction-achievements-i18n" / f"{lang}.properties").read_text(encoding="utf-8"))
+            for lang in LOCALES}
+    print(f"Validated {validate(rows, parents, copy)} approved achievements in {len(LOCALES)} locales")
 
 
 if __name__ == "__main__":

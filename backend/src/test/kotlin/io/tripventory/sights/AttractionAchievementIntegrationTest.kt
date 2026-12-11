@@ -44,6 +44,7 @@ class AttractionAchievementIntegrationTest {
     @Autowired private lateinit var catalogue: CuratedSightCatalogLoader
     @Autowired private lateinit var archive: PersonalArchiveService
     @Autowired private lateinit var achievements: AttractionAchievementService
+    @Autowired private lateinit var catalogSync: io.tripventory.sights.application.AttractionAchievementCatalogSyncService
     @Autowired private lateinit var footprint: UserFootprintService
     @Autowired private lateinit var visits: VisitEpisodeService
     @Value("\${tripventory.local.user-id}") private lateinit var userId: UUID
@@ -57,13 +58,19 @@ class AttractionAchievementIntegrationTest {
         val summit = "$path/summit/confirmation"
         val approach = "$path/approach/confirmation"
         val draft = "$path/draft/confirmation"
-        insertDefinition(parent, "summit")
+        // "summit" is the approved catalogue entry seeded at startup; the others are test-only fixtures.
         insertDefinition(parent, "approach")
         insertDefinition(parent, "draft", missingLocale = "pt")
 
         val listed = mapper.readTree(request("GET", path).body())
-        assertEquals(2, listed.size())
-        assertEquals("pl summit", listed.get(1).path("title").asString())
+        // 8 approved Matterhorn milestones from the catalogue plus the "approach" fixture.
+        assertEquals(9, listed.size())
+        assertEquals("Szczyt Matterhornu", listed.single { it.path("slug").asString() == "summit" }.path("title").asString())
+        assertEquals(320, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
+        val reflection = listed.single { it.path("slug").asString() == "riffelsee-reflection" }
+        assertEquals(45.9833, reflection.path("latitude").asDouble(), 0.001)
+        assertEquals(7.7622, reflection.path("longitude").asDouble(), 0.001)
+        assertTrue(listed.single { it.path("slug").asString() == "approach" }.path("latitude").let { it.isNull || it.isMissingNode })
         assertEquals(404, request("PUT", draft, "{}").statusCode())
         assertEquals(400, request("PUT", summit, """{"observedTerritoryId":"$parent"}""").statusCode())
 
@@ -100,6 +107,13 @@ class AttractionAchievementIntegrationTest {
         assertEquals(1, footprint.footprint(userId).places.getValue(parent.toString()).size)
         assertEquals(204, request("DELETE", approach).statusCode())
         assertFalse(parent.toString() in footprint.footprint(userId).places)
+
+        // Re-syncing the catalogue is idempotent, republishes nothing extra and unpublishes (never deletes) fixtures that are not in it.
+        catalogSync.sync()
+        assertEquals(320, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement WHERE slug = 'approach'", Int::class.java))
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement_confirmation WHERE slug = 'approach'", Int::class.java))
+        jdbc.update("UPDATE attraction_achievement SET published = true WHERE slug = 'approach'")
 
         visits.create(userId, CreateVisitCommand(parent, VisitDatePrecision.UNKNOWN))
         assertEquals(204, request("PUT", summit, "{}").statusCode())

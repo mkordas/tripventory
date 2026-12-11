@@ -59,7 +59,6 @@ import androidx.compose.ui.unit.sp
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.compose.map.rememberCollectedLandmarkPins
-import io.tripventory.compose.map.OptionalVisitDateParser
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.CountryItemDto
@@ -74,6 +73,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
+import io.tripventory.compose.explore.WhenPick
+import io.tripventory.shared.domain.CheckInDates
 
 private enum class CountryPickerMode { MAP, LIST }
 
@@ -107,10 +108,8 @@ internal fun WorldCountriesCard(
     androidx.compose.runtime.LaunchedEffect(accountNamespace, countryPrefsVersion, progress?.visitedCount, active) {
         if (active) reasons = runCatching { api.countryReasons() }.getOrDefault(emptyList()).associateBy { it.countryId }
     }
-    var visitYear by remember { mutableStateOf("") }
-    var visitMonth by remember { mutableStateOf("") }
-    var visitDay by remember { mutableStateOf("") }
-    var showVisitDatePicker by remember { mutableStateOf(false) }
+    var visitPick by remember { mutableStateOf(WhenPick()) }
+    val today = rememberToday()
     var showVisitDates by remember { mutableStateOf(false) }
     val manualMarking = progress?.allowManualCountryMarking == true
 
@@ -179,9 +178,7 @@ internal fun WorldCountriesCard(
         }
     }
     val selectedCountry = countries.firstOrNull { it.geoEntityId == selectedCountryId }
-    val parsedVisitDate = remember(visitYear, visitMonth, visitDay) {
-        OptionalVisitDateParser.parse(visitYear, visitMonth, visitDay)
-    }
+    val parsedVisitDate = CheckInDates.resolve(visitPick.toCheckInWhen(), today)
     val localMatches = remember(countries, query) {
         val clean = query.trim()
         if (clean.length < 2) emptyList() else countries.filter { country ->
@@ -379,90 +376,10 @@ internal fun WorldCountriesCard(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        OutlinedTextField(
-                                            value = visitYear,
-                                            onValueChange = { input ->
-                                                val digits = input.filter(Char::isDigit).take(4)
-                                                visitYear = digits
-                                                if (digits.isEmpty()) {
-                                                    visitMonth = ""
-                                                    visitDay = ""
-                                                }
-                                            },
-                                            label = { Text(strings.text(UiTextWorld.COUNTRY_VISIT_YEAR)) },
-                                            modifier = Modifier.weight(1.2f).testTag("country-visit-year"),
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                            singleLine = true
-                                        )
-                                        OutlinedTextField(
-                                            value = visitMonth,
-                                            onValueChange = { input ->
-                                                val digits = input.filter(Char::isDigit).take(2)
-                                                visitMonth = digits
-                                                if (digits.isEmpty()) visitDay = ""
-                                            },
-                                            enabled = visitYear.length == 4,
-                                            label = { Text(strings.text(UiTextWorld.COUNTRY_VISIT_MONTH)) },
-                                            modifier = Modifier.weight(1f).testTag("country-visit-month"),
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                            singleLine = true
-                                        )
-                                        OutlinedTextField(
-                                            value = visitDay,
-                                            onValueChange = { input -> visitDay = input.filter(Char::isDigit).take(2) },
-                                            enabled = visitYear.length == 4 && visitMonth.isNotBlank(),
-                                            label = { Text(strings.text(UiTextWorld.COUNTRY_VISIT_DAY)) },
-                                            modifier = Modifier.weight(1f).testTag("country-visit-day"),
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                            singleLine = true
-                                        )
-                                    }
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        TextButton(onClick = {
-                                            visitYear = ""
-                                            visitMonth = ""
-                                            visitDay = ""
-                                        }) { Text(strings.text(UiText.UNKNOWN_DATE)) }
-                                        IconButton(onClick = { showVisitDatePicker = true }) {
-                                            Icon(Icons.Filled.DateRange, contentDescription = strings.text(UiTextWorld.COUNTRY_VISIT_DATE_HINT))
-                                        }
-                                    }
-                                    if (showVisitDatePicker) {
-                                        val visitDateValue = parsedVisitDate?.takeIf { it.precision == "EXACT_DAY" }?.startsOn.orEmpty()
-                                        val selectedMillis = epochMillisFromIsoDate(visitDateValue)
-                                        @OptIn(ExperimentalMaterial3Api::class)
-                                        val pickerState = rememberDatePickerState(
-                                            initialSelectedDateMillis = selectedMillis,
-                                            initialDisplayedMonthMillis = selectedMillis
-                                        )
-                                        @OptIn(ExperimentalMaterial3Api::class)
-                                        androidx.compose.foundation.text.selection.DisableSelection { DatePickerDialog(
-                                            onDismissRequest = { showVisitDatePicker = false },
-                                            confirmButton = {
-                                                TextButton(onClick = {
-                                                    pickerState.selectedDateMillis?.let { millis ->
-                                                        val parts = isoDateFromEpochMillis(millis).split("-")
-                                                        visitYear = parts.getOrNull(0).orEmpty()
-                                                        visitMonth = parts.getOrNull(1).orEmpty()
-                                                        visitDay = parts.getOrNull(2).orEmpty()
-                                                    }
-                                                    showVisitDatePicker = false
-                                                }) { Text(strings.text(UiText.COMMON_OK)) }
-                                            },
-                                            dismissButton = {
-                                                TextButton(onClick = { showVisitDatePicker = false }) {
-                                                    Text(strings.text(UiText.COMMON_CANCEL))
-                                                }
-                                            }
-                                        ) { DatePicker(state = pickerState) } }
-                                    }
+                                    StepWhenField(
+                                        visitPick, { visitPick = it }, strings.text(UiTextEntity.CHECKIN_WHEN), tag = "country-visit-when",
+                                        modifier = Modifier.fillMaxWidth(), showEnd = false
+                                    )
                                     if (parsedVisitDate == null) {
                                         Text(
                                             strings.text(UiTextWorld.COUNTRY_VISIT_DATE_INVALID),
@@ -494,9 +411,7 @@ internal fun WorldCountriesCard(
                                                 .onSuccess {
                                                     reload()
                                                     selectedCountryId = country.geoEntityId
-                                                    visitYear = ""
-                                                    visitMonth = ""
-                                                    visitDay = ""
+                                                    visitPick = WhenPick()
                                                     message = strings.text(UiTextWorld.COUNTRY_SAVED)
                                                 }
                                                 .onFailure { error ->
@@ -510,9 +425,7 @@ internal fun WorldCountriesCard(
                                                             )
                                                         }.onSuccess {
                                                             applyOptimisticVisit(country.geoEntityId, dateSpec.endsOn)
-                                                            visitYear = ""
-                                                            visitMonth = ""
-                                                            visitDay = ""
+                                                            visitPick = WhenPick()
                                                             message = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
                                                             refreshOfflineQueue()
                                                         }.onFailure { message = strings.text(UiTextWorld.VISIT_OFFLINE_FAILED) }

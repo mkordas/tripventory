@@ -72,4 +72,21 @@ class PlaceRarityTest {
         assertEquals("no visitor figure or accessibility data", r.because)
         assertEquals("no visitor figure or accessibility data", PlaceRarity.of(PlaceRarityInputs(nearestHubKm = Double.NaN)).because)
     }
+
+    @Test
+    fun accessibilityReasonsReadAsPlainSentences() {
+        val high = PlaceRarity.of(PlaceRarityInputs(elevationMeters = 4478))
+        assertEquals("it lies at high altitude (above 3,000 m)", high.because)
+        val remote = PlaceRarity.of(PlaceRarityInputs(nearestHubKm = 520.0, elevationMeters = 4478, isRoadlessIsland = true))
+        assertEquals(
+            "it is about 520 km from the nearest major airport, it lies at high altitude (above 3,000 m) and it is an island with no road access",
+            remote.because
+        )
+    }
+
+    @Test
+    fun citedVisitorsAreRoundedForReading() {
+        val r = PlaceRarity.of(PlaceRarityInputs(annualVisitors = 1_250_000, visitorsSource = "park service"))
+        assertEquals("1.3 million visitors a year (park service)", r.because)
+    }
 }

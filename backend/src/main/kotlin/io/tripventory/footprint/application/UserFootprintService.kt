@@ -62,7 +62,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
     private fun project(userId: UUID, presenceOnly: Boolean): FootprintResult {
         val facts = repository.loadFacts(userId)
         val stops = if (presenceOnly) facts.stops.distinctBy { it.entityId to it.selectedTerritorialUnitId } else facts.stops
-        val visits = if (presenceOnly) facts.visits.distinctBy { it.entityId to it.selectedTerritorialUnitId } else facts.visits
+        val visits = if (presenceOnly) facts.visits.distinctBy { it.entityId to it.allSelectedTerritorialUnitIds } else facts.visits
         val achievements = if (presenceOnly) facts.achievements.distinctBy { it.parentAttractionId } else facts.achievements
         val airports = buildSet {
             facts.flights.forEach { add(it.departureAirportId); add(it.arrivalAirportId) }
@@ -77,7 +77,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         val touched = buildSet {
             addAll(airports)
             stops.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
-            visits.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
+            visits.forEach { add(it.entityId); addAll(it.allSelectedTerritorialUnitIds) }
         }
         return if (touched.isEmpty()) emptyMap() else repository.loadNodes(userId, touched)
     }
@@ -106,7 +106,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
             datesBySource[representative.id] = group.map { it.id to it.occurredOn }
             representative
         }
-        val visits = facts.visits.groupBy { it.entityId to it.selectedTerritorialUnitId }.values.mapIndexed { index, group ->
+        val visits = facts.visits.groupBy { it.entityId to it.allSelectedTerritorialUnitIds }.values.mapIndexed { index, group ->
             val representative = group.first().copy(id = "visit:$index")
             datesBySource[representative.id] = group.map { it.id to it.occurredOn }
             representative

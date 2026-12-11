@@ -1,0 +1,139 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.StatIcons
+import io.tripventory.compose.UiTextEntity
+import io.tripventory.shared.api.EntityRefDto
+
+/** A rounded, softly outlined container with a small accent bar before its title; every block of the Entity Card uses it. */
+@Composable
+internal fun EntitySection(
+    title: String,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(width = 4.dp, height = 18.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp)))
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                trailing?.invoke()
+            }
+            content()
+        }
+    }
+}
+
+/** Round icon badge: filled with [tint] when [active], a quiet outline otherwise. */
+@Composable
+internal fun StatusBadge(icon: ImageVector, active: Boolean, modifier: Modifier = Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
+    Surface(
+        shape = CircleShape,
+        color = if (active) accent else MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = modifier.size(40.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                icon, contentDescription = null, modifier = Modifier.size(22.dp),
+                tint = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Clickable place chips that wrap onto several lines (parents and contents). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun PlaceChips(items: List<EntityRefDto>, tag: String, onOpen: (String) -> Unit) {
+    FlowRow(Modifier.fillMaxWidth().testTag(tag), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        items.forEach { place ->
+            AssistChip(
+                onClick = { onOpen(place.id) },
+                label = { Text(place.name) },
+                leadingIcon = { Icon(entityTypeIcon(place.entityType), contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+                shape = RoundedCornerShape(50),
+            )
+        }
+    }
+}
+
+/** One Material vector per canonical entity type, so a list of mixed places reads at a glance. */
+internal fun entityTypeIcon(entityType: String): ImageVector = when (entityType) {
+    "CITY" -> StatIcons.LocationCity
+    "ATTRACTION" -> StatIcons.Landscape
+    "AIRPORT" -> StatIcons.FlightTakeoff
+    "TRANSPORT_HUB" -> StatIcons.Train
+    "TERRITORIAL_UNIT" -> StatIcons.Flag
+    else -> StatIcons.Public
+}
+
+/** A set membership pill: localized set name plus its rank as a small accent badge. */
+@Composable
+internal fun SetPill(name: String, rank: Int?) {
+    val accent = MaterialTheme.colorScheme.tertiary
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = accent.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
+        modifier = Modifier.testTag("entity-set"),
+    ) {
+        Row(Modifier.padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(name, style = MaterialTheme.typography.labelLarge)
+            rank?.let {
+                Surface(shape = RoundedCornerShape(50), color = accent) {
+                    Text("#$it", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onTertiary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+                }
+            }
+        }
+    }
+}
+
+/** Readable set name: the localized title for known curated sets, otherwise the code with spaces instead of underscores. */
+@Composable
+internal fun setDisplayName(code: String): String {
+    val strings = LocalUiStrings.current
+    val key = when (code) {
+        "TOP_1000_SIGHTS" -> UiTextEntity.SET_TOP_1000
+        "WORLD_ICONS_250" -> UiTextEntity.SET_WORLD_ICONS
+        "WORLD_ISLANDS" -> UiTextEntity.SET_WORLD_ISLANDS
+        "WORLD_NATIONAL_PARKS" -> UiTextEntity.SET_WORLD_NATIONAL_PARKS
+        "WORLD_PEAKS_VOLCANOES" -> UiTextEntity.SET_WORLD_PEAKS_VOLCANOES
+        "WORLD_WATERFALLS_CAVES_DESERTS" -> UiTextEntity.SET_WORLD_WATERFALLS_CAVES_DESERTS
+        else -> null
+    }
+    return key?.let(strings::text) ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
