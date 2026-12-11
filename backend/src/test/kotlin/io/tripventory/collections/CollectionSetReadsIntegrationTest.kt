@@ -27,6 +27,7 @@ class CollectionSetReadsIntegrationTest {
     private val userId: UUID = UUID.fromString("44444444-4444-4444-8444-444444444427")
     private val setId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666327")
     private val code = "TEST_TV327_SET"
+    private val OTHER_OWNER_ID: UUID = UUID.fromString("44444444-4444-4444-8444-444444444428")
 
     @BeforeEach
     fun reset() {
@@ -35,6 +36,7 @@ class CollectionSetReadsIntegrationTest {
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE system_code = ?)", code)
         jdbc.update("DELETE FROM collection WHERE system_code = ?", code)
+        jdbc.update("DELETE FROM collection WHERE owner_user_id = ?", OTHER_OWNER_ID)
         jdbc.update(
             "INSERT INTO collection(id, owner_user_id, name, collection_kind, system_code, name_key) VALUES (?, NULL, 'TV-327 test', 'SYSTEM_SET', ?, 'test.tv327')",
             setId, code
@@ -52,10 +54,9 @@ class CollectionSetReadsIntegrationTest {
     fun `progress reports collected and total and marks foreign ids unavailable`() {
         member("Alpha")
         member("Beta")
-        val otherOwner = UUID.fromString("44444444-4444-4444-8444-444444444428")
-        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherOwner)
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", OTHER_OWNER_ID)
         val privateList = UUID.randomUUID()
-        jdbc.update("INSERT INTO collection(id, owner_user_id, name) VALUES (?, ?, 'Private')", privateList, otherOwner)
+        jdbc.update("INSERT INTO collection(id, owner_user_id, name) VALUES (?, ?, 'Private')", privateList, OTHER_OWNER_ID)
         val unknown = UUID.randomUUID()
 
         val rows = collections.progress(userId, listOf(setId, privateList, unknown))

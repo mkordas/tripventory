@@ -5,6 +5,7 @@ import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.api.LanguagePreferences
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
@@ -134,8 +135,9 @@ class CollectionService(
     /**
      * Keyset-paged members of a collection, used only when `filter` is supplied (TV-327). Order is
      * (canonical name, geo_entity_id). The cursor is bound to the filter and the set's edition token.
+     * REPEATABLE READ keeps the edition token and the member rows in one snapshot.
      */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun pagedMembers(userId: UUID, collectionId: UUID, filter: String?, cursor: String?, limit: Int?, languageTag: String = "en"): CollectionMemberPage {
         val memberFilter = MemberFilter.parse(filter)
         val pageSize = limit ?: DEFAULT_PAGE_SIZE
