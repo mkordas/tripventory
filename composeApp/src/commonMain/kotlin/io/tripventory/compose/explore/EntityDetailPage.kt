@@ -250,8 +250,7 @@ internal fun EntityDetailPage(
                     }
                 }
                 editing?.let { visit ->
-                    // Inline, not a dialog: a dialog root made Compose Web throw 'layouts are not part of the same hierarchy' when focus returned to the reloaded page.
-                    VisitEditSheet(api, visit.asTimelineEntry(card.name), inline = true, onDismiss = { editing = null }, onSaved = {
+                    VisitEditSheet(api, visit.asTimelineEntry(card.name), onDismiss = { editing = null }, onSaved = {
                         editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++; onChanged()
                     })
                 }

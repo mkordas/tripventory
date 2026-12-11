@@ -207,11 +207,11 @@ internal fun AttractionAchievementChecklist(
     }
 }
 
-/** A compact rounded action: a soft tinted fill for the main step, an outline for the rest (never a full-width solid block). */
+/** A compact rounded action: a soft tinted fill for the main step, an outline for the rest, or [solid] for the single primary action of a dialog (never a full-width block). */
 @Composable
 internal fun ActionPill(
     text: String, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier,
-    icon: androidx.compose.ui.graphics.vector.ImageVector? = null, enabled: Boolean = true
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null, enabled: Boolean = true, solid: Boolean = false
 ) {
     val accent = MaterialTheme.colorScheme.primary
     val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
@@ -222,7 +222,12 @@ internal fun ActionPill(
         Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
     }
     val padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 0.dp)
-    if (filled) {
+    if (solid) {
+        androidx.compose.material3.Button(
+            onClick = onClick, enabled = enabled, shape = RoundedCornerShape(50), contentPadding = padding,
+            modifier = modifier.height(40.dp), content = content,
+        )
+    } else if (filled) {
         androidx.compose.material3.FilledTonalButton(
             onClick = onClick, enabled = enabled, shape = RoundedCornerShape(50), contentPadding = padding,
             colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = accent.copy(alpha = 0.14f), contentColor = accent),

@@ -16,6 +16,7 @@ internal data class WhenPick(
     val day: Int? = null,
     val endDay: LocalDate? = null
 ) {
+    companion object
     val start: LocalDate? get() = if (year != null && month != null && day != null) LocalDate(year, month, day) else null
 
     fun toCheckInWhen(): CheckInWhen = when {
@@ -94,3 +95,21 @@ internal fun pickSummary(pick: WhenPick, todayLabel: String, undatedLabel: Strin
 
 /** Parses a user-typed ISO date; null when it is not a real calendar date. */
 internal fun parseIsoDate(text: String): LocalDate? = runCatching { LocalDate.parse(text.trim()) }.getOrNull()
+
+/** Rebuilds the picker state of a stored visit (precision and ISO dates), so editing starts from what was saved. */
+internal fun WhenPick.Companion.fromVisit(precision: String, startsOn: String?, endsOn: String?): WhenPick {
+    val start = startsOn?.let(::parseIsoDate)
+    return when {
+        start == null || precision == "UNKNOWN" -> WhenPick()
+        precision == "YEAR" -> WhenPick(year = start.year)
+        precision == "MONTH" -> WhenPick(year = start.year, month = start.monthNumber)
+        else -> {
+            val end = endsOn?.let(::parseIsoDate)
+            WhenPick(year = start.year, month = start.monthNumber, day = start.dayOfMonth, endDay = end?.takeIf { precision == "DATE_RANGE" && it > start })
+        }
+    }
+}
+
+/** How many months after the start's month the end day lies (the end-day grid starts there). */
+internal fun endMonthOffsetOf(start: LocalDate, end: LocalDate?): Int =
+    if (end == null) 0 else ((end.year - start.year) * 12 + end.monthNumber - start.monthNumber).coerceAtLeast(0)

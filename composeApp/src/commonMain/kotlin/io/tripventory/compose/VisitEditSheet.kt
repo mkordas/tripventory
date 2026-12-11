@@ -1,17 +1,21 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -30,35 +34,48 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.tripventory.shared.api.PlaceDto
-import io.tripventory.shared.api.VisitEpisodeDto
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import io.tripventory.compose.explore.ActionPill
+import io.tripventory.compose.explore.CountrySideTicks
+import io.tripventory.compose.explore.WhenPick
+import io.tripventory.compose.explore.WhenPicker
+import io.tripventory.compose.explore.fromVisit
+import io.tripventory.compose.explore.pickSummary
+import io.tripventory.shared.api.EntityRefDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.domain.CheckInDates
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
 
 /**
- * Edit sheet for one visit (TV-216). Precision (incl. "Not sure when"), dates, notes and an optional country side for
- * border sights. A stale `row_version` (HTTP 409) shows a reload prompt; `UNKNOWN` never sends dates.
+ * Edit sheet for one visit (TV-216, redesigned): a modal card with a header, a scrolling body and a pinned action bar.
+ * The date uses the same tap-only [WhenPicker] as *Mark visited* (a year, then a month, a day and a last day; "Not sure when"
+ * clears it), so there are no nested dialogs, pop-ups or typed dates. Notes, and, for border sights, tick boxes for every
+ * country the visit counts for (a multi-country visit). A stale `row_version` (HTTP 409) shows a reload prompt.
  */
 @Composable
 internal fun VisitEditSheet(
     api: TravelDataApi,
     entry: VisitTimelineEntryDto,
     onDismiss: () -> Unit,
-    onSaved: () -> Unit,
-    /** Render in the page instead of a dialog (the Entity Card reloads after saving, which breaks Compose Web's dialog focus restore). */
-    inline: Boolean = false
+    onSaved: () -> Unit
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val episodeId = VisitEditLogic.episodeId(entry) ?: return
-    var episode by remember { mutableStateOf<VisitEpisodeDto?>(null) }
-    var precision by remember { mutableStateOf(entry.precision) }
-    var startsOn by remember { mutableStateOf(entry.startsOn.orEmpty()) }
-    var endsOn by remember { mutableStateOf(entry.endsOn.orEmpty()) }
+    val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+    var rowVersion by remember { mutableStateOf<Long?>(null) }
+    var stored by remember { mutableStateOf(CheckInDates("UNKNOWN", null, null)) }
+    var initialPick by remember { mutableStateOf(WhenPick.fromVisit(entry.precision, entry.startsOn, entry.endsOn)) }
+    var pick by remember { mutableStateOf(initialPick) }
+    var pickerKey by remember { mutableStateOf(0) }
     var notes by remember { mutableStateOf(entry.notes.orEmpty()) }
-    var countryQuery by remember { mutableStateOf("") }
-    var countryResults by remember { mutableStateOf(emptyList<PlaceDto>()) }
-    var country by remember { mutableStateOf<PlaceDto?>(null) }
+    var sideRefs by remember { mutableStateOf(emptyList<EntityRefDto>()) }
+    var initialSides by remember { mutableStateOf(emptySet<String>()) }
+    var sides by remember { mutableStateOf(emptySet<String>()) }
     var stale by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -68,111 +85,138 @@ internal fun VisitEditSheet(
         runCatching { api.listVisits().firstOrNull { it.id == episodeId } }
             .onSuccess { fresh ->
                 if (fresh == null) error = strings.text(UiTextVisitEdit.FAILED) else {
-                    episode = fresh
-                    precision = fresh.precision; startsOn = fresh.startsOn.orEmpty(); endsOn = fresh.endsOn.orEmpty(); notes = fresh.notes.orEmpty()
+                    rowVersion = fresh.rowVersion
+                    stored = CheckInDates(fresh.precision, fresh.startsOn, fresh.endsOn)
+                    initialPick = WhenPick.fromVisit(fresh.precision, fresh.startsOn, fresh.endsOn)
+                    pick = initialPick; pickerKey++
+                    notes = fresh.notes.orEmpty()
                     stale = false; error = null
                 }
             }
             .onFailure { error = strings.text(UiTextVisitEdit.FAILED) }
+        // A border sight lists its country sides, with the ones this visit already counts for ticked (best effort: no list, no section).
+        runCatching { api.entityDetail(entry.geoEntityId) }.getOrNull()?.let { detail ->
+            sideRefs = detail.countrySides.takeIf { it.size > 1 }.orEmpty()
+            initialSides = detail.visits.firstOrNull { it.id == episodeId }?.countrySideIds.orEmpty().toSet()
+            sides = initialSides
+        }
         busy = false
     }
     LaunchedEffect(episodeId) { load() }
 
-    val scrollState = rememberScrollState()
-    val titleContent: @Composable () -> Unit = { Text("${strings.text(UiTextVisitEdit.TITLE)} · ${entry.placeName}") }
-    val bodyContent: @Composable () -> Unit = {
-        // Inline in an already scrolling page there is nothing to scroll here (a nested vertical scroll would be measured unbounded).
-        Column(if (inline) Modifier else Modifier.verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (episode == null && error == null) Text(strings.text(UiTextVisitEdit.LOADING))
-            Text(strings.text(UiTextWorld.DATE_PRECISION), fontWeight = FontWeight.SemiBold)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                VisitEditLogic.precisions.forEach { option ->
-                    val label = if (option == "UNKNOWN") strings.text(UiTextVisitEdit.NOT_SURE) else localizedDatePrecision(strings, option)
-                    val tag = Modifier.testTag("visit-edit-precision-$option")
-                    if (precision == option) Button(onClick = { precision = option }, modifier = tag) { Text(label) }
-                    else OutlinedButton(onClick = { precision = option }, modifier = tag) { Text(label) }
-                }
-            }
-            if (precision == "UNKNOWN") {
-                Text(strings.text(UiTextVisitEdit.UNKNOWN_HINT), style = MaterialTheme.typography.bodySmall)
-            } else {
-                DatePickerField(startsOn, { startsOn = it }, strings.text(UiText.START_DATE), Modifier.testTag("visit-edit-start-date"))
-                if (precision == "DATE_RANGE") {
-                    DatePickerField(endsOn, { endsOn = it }, strings.text(UiText.END_DATE), Modifier.testTag("visit-edit-end-date"))
-                }
-            }
-            OutlinedTextField(
-                notes, { notes = it.take(2000) }, label = { Text(strings.text(UiTextVisitEdit.NOTES)) },
-                modifier = Modifier.fillMaxWidth().testTag("visit-edit-notes")
-            )
-            Text(strings.text(UiTextVisitEdit.COUNTRY_SIDE), fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiTextVisitEdit.COUNTRY_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(
-                countryQuery,
-                { value ->
-                    countryQuery = value; country = null
-                    if (value.trim().length >= 2) scope.launch {
-                        runCatching { api.searchPlaces(value.trim(), "TERRITORIAL_UNIT") }.onSuccess { countryResults = it }
-                    } else countryResults = emptyList()
-                },
-                singleLine = true, label = { Text(strings.text(UiText.SEARCH_PLACE)) },
-                modifier = Modifier.fillMaxWidth().testTag("visit-edit-country-search")
-            )
-            countryResults.take(5).forEach { place ->
-                TextButton(onClick = { country = place; countryQuery = place.name; countryResults = emptyList() }) { Text(place.name) }
-            }
-            country?.let { Text(strings.text(UiText.SELECTED, it.name), color = MaterialTheme.colorScheme.primary) }
-            if (episode == null && error != null) {
-                OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.testTag("visit-edit-retry")) { Text(strings.text(UiTextVisitEdit.RELOAD)) }
-            }
-            if (stale) {
-                Text(strings.text(UiTextVisitEdit.STALE), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("visit-edit-stale"))
-                OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.testTag("visit-edit-reload")) { Text(strings.text(UiTextVisitEdit.RELOAD)) }
-            }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("visit-edit-error")) }
+    val loaded = rowVersion != null
+    val dates = VisitEditLogic.resolveDates(pick, initialPick, stored, today)
+    val sidesInvalid = sideRefs.isNotEmpty() && initialSides.isNotEmpty() && sides.isEmpty()
+    val canSave = loaded && !busy && !stale && dates != null && !sidesInvalid
+
+    fun save() {
+        val version = rowVersion ?: return
+        val chosen = dates ?: return
+        busy = true; error = null
+        scope.launch {
+            val request = VisitEditLogic.buildRequest(version, chosen, notes, if (sideRefs.isNotEmpty() && sides != initialSides) sides.toList() else null)
+            runCatching { api.updateVisit(episodeId, request) }
+                .onSuccess { onSaved() }
+                .onFailure { failure -> if (VisitEditLogic.isStale(failure)) stale = true else error = strings.text(UiTextVisitEdit.FAILED) }
+            busy = false
         }
-    }
-    val confirmContent: @Composable () -> Unit = {
-        val current = episode
-        val request = current?.let { VisitEditLogic.buildRequest(it.rowVersion, precision, startsOn, endsOn, notes, country?.geoEntityId) }
-        Button(
-            onClick = {
-                val body = request ?: return@Button
-                busy = true; error = null
-                scope.launch {
-                    runCatching { api.updateVisit(episodeId, body) }
-                        .onSuccess { onSaved() }
-                        .onFailure { failure ->
-                            if (VisitEditLogic.isStale(failure)) stale = true else error = strings.text(UiTextVisitEdit.FAILED)
-                        }
-                    busy = false
-                }
-            },
-            enabled = !busy && !stale && request != null,
-            modifier = Modifier.testTag("visit-edit-save")
-        ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiTextVisitEdit.SAVE)) }
-    }
-    val dismissContent: @Composable () -> Unit = {
-        TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.testTag("visit-edit-cancel")) { Text(strings.text(UiText.COMMON_CANCEL)) }
     }
 
-    if (inline) {
-        Card(Modifier.fillMaxWidth().testTag("visit-edit-sheet")) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ProvideTextStyle(MaterialTheme.typography.titleMedium) { titleContent() }
-                bodyContent()
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    confirmContent()
-                    dismissContent()
+    Dialog(onDismissRequest = { if (!busy) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = 6.dp,
+            modifier = Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 700.dp).testTag("visit-edit-sheet")
+        ) {
+            Column {
+                Row(Modifier.padding(start = 24.dp, end = 8.dp, top = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(strings.text(UiTextVisitEdit.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                        Text(entry.placeName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.testTag("visit-edit-close")) {
+                        Icon(StatIcons.Close, contentDescription = strings.text(UiTextVisitEdit.CLOSE), modifier = Modifier.size(22.dp))
+                    }
+                }
+                Box(Modifier.fillMaxWidth()) {
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(22.dp)
+                ) {
+                    if (!loaded && error == null) Text(strings.text(UiTextVisitEdit.LOADING), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!loaded && error != null) OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.testTag("visit-edit-retry")) {
+                        Text(strings.text(UiTextVisitEdit.RELOAD))
+                    }
+
+                    SheetSection(strings.text(UiTextVisitEdit.WHEN), StatIcons.CalendarMonth) {
+                        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                            Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                                    Text(
+                                        pickSummary(pick, "", strings.text(UiTextVisitEdit.NOT_SURE), strings::shortMonthName),
+                                        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.testTag("visit-edit-summary")
+                                    )
+                                    if (pick.year == null) Text(
+                                        strings.text(UiTextVisitEdit.UNKNOWN_HINT), style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                    )
+                                }
+                                if (pick.year != null) TextButton(onClick = { pick = WhenPick(); pickerKey++ }, modifier = Modifier.testTag("visit-edit-clear-date")) {
+                                    Text(strings.text(UiTextVisitEdit.NOT_SURE))
+                                }
+                            }
+                        }
+                        // Re-created after a reload or a clear so its own expanded state (earlier years, end month) follows the new value.
+                        androidx.compose.runtime.key(pickerKey) { WhenPicker(pick, { pick = it }, today, tagPrefix = "visit-edit", showToday = false) }
+                    }
+
+                    SheetSection(strings.text(UiTextVisitEdit.NOTES), null) {
+                        OutlinedTextField(
+                            notes, { notes = it.take(2000) }, minLines = 3, maxLines = 6, shape = RoundedCornerShape(16.dp),
+                            supportingText = { Text("${notes.length}/2000", modifier = Modifier.fillMaxWidth()) },
+                            modifier = Modifier.fillMaxWidth().testTag("visit-edit-notes")
+                        )
+                    }
+
+                    if (sideRefs.isNotEmpty()) SheetSection(strings.text(UiTextVisitEdit.COUNTRY_SIDE), StatIcons.Place) {
+                        Text(strings.text(UiTextVisitEdit.COUNTRY_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        CountrySideTicks(sideRefs, sides) { id -> sides = if (id in sides) sides - id else sides + id }
+                    }
+
+                    if (stale) Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(strings.text(UiTextVisitEdit.STALE), color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.testTag("visit-edit-stale"))
+                            OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.testTag("visit-edit-reload")) { Text(strings.text(UiTextVisitEdit.RELOAD)) }
+                        }
+                    }
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("visit-edit-error")) }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 24.dp, top = 12.dp, bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.testTag("visit-edit-cancel")) { Text(strings.text(UiText.COMMON_CANCEL)) }
+                    ActionPill(
+                        text = if (busy) strings.text(UiText.SAVING) else strings.text(UiTextVisitEdit.SAVE), icon = StatIcons.Check, filled = true,
+                        enabled = canSave, solid = true, onClick = ::save, modifier = Modifier.testTag("visit-edit-save")
+                    )
                 }
             }
         }
-    } else {
-        AlertDialog(
-            onDismissRequest = { if (!busy) onDismiss() },
-            modifier = Modifier.testTag("visit-edit-sheet"),
-            title = titleContent, text = bodyContent, confirmButton = confirmContent, dismissButton = dismissContent
-        )
+    }
+}
+
+@Composable
+private fun SheetSection(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
+        content()
     }
 }
 
