@@ -10,11 +10,13 @@ See also [The Atlas of Little Wonders](NEXT_HORIZON_LITTLE_WONDERS.md): 36 addit
 
 See also [The Discovery Lab: Personal Travel Intelligence](NEXT_HORIZON_DISCOVERY_LAB.md) for ten proposed differentiators, with read-only counterfactuals, coincidence rules, a personal quiz, historical annotations, explainable receipts, greedy trip coverage and retrospective recall. These proposals reuse the existing NH/LW integration points and do not change the active backlog.
 
+**Naming and product review:** [The Tripventory voice](NEXT_HORIZON_VOICE.md) defines proposed seven-locale labels, English/Polish hooks and state vocabulary. [Product review and delivery gates](NEXT_HORIZON_REVIEW.md) consolidates overlapping concepts and resolves MVP, evidence, privacy and scope ambiguities. The canonical owner decision register takes precedence; stable proposal IDs are unchanged.
+
 ## North star
 
 Collect the world. History is the input; discovery is the reward. Make a person surprised by their own past, proud of their collection, curious about what remains, and excited about their next journey. Deliver single-player value even with exactly one account in the system. No friend matching, compatibility scoring, shared collections, social graph or community-dependent mechanics in this horizon. Existing social plans are not changed by this proposal.
 
-The core loop is **capture/import → confirm → reveal → understand → collect → anticipate → repeat**. No duplicate data entry, no fabricated visits, no engagement streaks, no incentive to travel unsafely. Preserve the existing five GeoEntity types, Tier A–E epistemic rules, canonical TP baseline, privacy defaults, date precision and transit rules. All numerical examples below are synthetic wireframes, not measured population statistics.
+The core loop is **capture/import → confirm → reveal → understand → collect → anticipate → repeat**. No duplicate data entry, no fabricated visits, no engagement streaks, no incentive to travel unsafely. Preserve the existing five GeoEntity types, Tier A–E epistemic rules, canonical TP baseline, privacy defaults, date precision and transit rules. All numerical examples below are synthetic wireframes, not measured population statistics. The canonical UN-193, ISO-249 and Extended Atlas achievement baselines are not interchangeable with personal country lenses (OD-04). Never render progress for cities outside OD-11. A catalogue PRIMARY coordinate is not proof of actual physical presence at that coordinate (OD-12).
 
 ## H1 — The First Magic
 
@@ -59,7 +61,7 @@ Acceptance: same confirmed input yields same result; transit-only flight unlocks
 
 ### H2.1 Hidden Achievements
 
-Extend TV-240–242 with curated surprise trophies. Hidden means criteria are not advertised before discovery, not secret scoring. After unlocking show exact rule, evidence and date precision. Examples: Four Hemispheres (confirmed non-boundary points in all four quadrants); Antipodal Explorer (two qualified points within a documented tolerance of antipodes); Time Traveller (confirmed timed segment crossing the date line with local calendar reversal, not a timezone guess); Around the World (confirmed ordered continuous itinerary with documented longitude winding and closure, not disconnected lifetime flights); From Below to Above (confirmed physical presence at locations with verified elevation below sea level and above 4,000 m, not merely seeing a mountain). Thresholds and eligibility require owner review; no population rarity claims without evidence. Hidden trophies do not introduce separate TP double-counting.
+Extend TV-240–242 with curated surprise trophies. Hidden means criteria are not advertised before discovery, not secret scoring. After unlocking show exact rule, evidence and date precision. Examples: Four Corners (qualified physical-presence evidence resolving the applicable quadrant; catalogue pins alone are insufficient); Antipodal Explorer (two confirmed physical visit points with sufficient positional precision within a documented tolerance of antipodes); Time Traveller (confirmed timed segment crossing the date line with local calendar reversal, not a timezone guess); Around the World (confirmed ordered continuous itinerary with documented longitude winding and closure, not disconnected lifetime flights); From Below to Above (confirmed physical presence at locations with verified elevation below sea level and above 4,000 m, not merely seeing a mountain). Thresholds and eligibility require owner review; no population rarity claims without evidence. Hidden trophies do not introduce separate TP double-counting.
 
 ```text
 A SECRET TROPHY HAS BEEN DISCOVERED
@@ -116,7 +118,7 @@ Acceptance: manual confirmation reversible; independent feats; ordinary visit re
 
 ### H2.5 Combination Collections
 
-Small editorial sets with meaningful geographic, cultural or historical relationships, e.g. Edges of Civilization (Longyearbyen, Ushuaia, Easter Island; exact canonical entities and semantics reviewed), Atlantic island groups, iconic historic aviation gateways. Use existing World Set membership, not synthetic places. Require a clear editorial rationale, finite membership, sources, version and eligibility. No random AI-generated sets, no claim of statistical rarity from multiplying visitor counts. A set's rarity uses the approved methodology or unknown; a combination is not a second TP source for its members.
+Small editorial sets with meaningful geographic, cultural or historical relationships, e.g. Far Corners (Longyearbyen, Ushuaia, Easter Island; exact canonical entities and semantics reviewed), Atlantic island groups, iconic historic aviation gateways. Use existing World Set membership, not synthetic places. Require a clear editorial rationale, finite membership, sources, version and eligibility. No random AI-generated sets, no claim of statistical rarity from multiplying visitor counts. A set's rarity uses the approved methodology or unknown; a combination is not a second TP source for its members.
 
 ```text
 EDGES OF CIVILIZATION
@@ -133,7 +135,7 @@ Show per-domain collected/eligible totals, remaining counts and optional rarity 
 
 ```text
 YOUR UNEXPLORED WORLD
-Countries (UN lens)    116/195  59%
+Countries (UN-193 lens)    116/193  60%
 World Icons             89/250  36%
 UNESCO                  184/N   —
 Airports                215/N   —
@@ -146,24 +148,23 @@ Acceptance: no hardcoded mutable denominators; zero/unknown denominators handled
 
 ### H3.1 Travel DNA
 
-Derive an interpretable travel identity from confirmed history, not a personality test. Candidate axes: remote destinations, aviation diversity, island exploration, natural wonders, urban exploration, heritage, polar/geographic breadth. Define each axis as a versioned deterministic rubric over canonical eligible evidence with saturation and minimum sample size. Do not equate missing history with lack of interest. Scores are rubric scores, not population percentiles. Use a primary and optional secondary archetype: Frontier Explorer, Island Hunter, Polar Explorer, Aviation Nomad, Urban Explorer, Heritage Hunter, Mountain Seeker, Ocean Wanderer. Avoid prestige hierarchy; tie-break deterministically, expose why and allow hiding. No inference of sensitive traits. Recompute after corrections and catalogue changes; distinguish real travel evolution from methodology changes.
+MVP: show independent factual facet counts only; no scores or primary archetype until a reviewed rubric and evidence minimum exist. The later optional extension derives an interpretable travel identity from confirmed history, not a personality test. Candidate axes: remote destinations, aviation diversity, island exploration, natural wonders, urban exploration, heritage, polar/geographic breadth. Define each axis as a versioned deterministic rubric over canonical eligible evidence with saturation and minimum sample size. Do not equate missing history with lack of interest. Scores are rubric scores, not population percentiles. Use a primary and optional secondary archetype: Frontier Explorer, Island Hunter, Polar Explorer, Aviation Nomad, Urban Explorer, Heritage Hunter, Mountain Seeker, Ocean Wanderer. Avoid prestige hierarchy; tie-break deterministically, expose why and allow hiding. No inference of sensitive traits. Recompute after corrections and catalogue changes; distinguish real travel evolution from methodology changes.
 
 ```text
 TRAVEL DNA
-THE FRONTIER EXPLORER
-Remote destinations  █████████░  96/100
-Aviation             █████████░  91/100
-Island exploration   ████████░░  88/100
-Nature               ████████░░  82/100
-Secondary: Island Hunter
-[ Why this is my DNA ] [ Share card ]
+Your travels have many stories.
+8 island-set members
+14 heritage sites
+23 recorded airports
+Independent counts · not comparative scores
+[ Explore my history ] [ Share card ]
 ```
 
-Acceptance: sparse history displays insufficient evidence; equivalent facts yield same scores; no ungrounded visitor estimates; transparent axis contributions; versioned golden fixtures; accessible radar/bar chart; no raw locations in shared card unless opted in. Evolution view compares like-for-like rubric versions.
+Acceptance: sparse history displays insufficient evidence; equivalent facts yield same scores; no ungrounded visitor estimates; transparent axis contributions; versioned golden fixtures; accessible radar/bar chart; shared snapshot contains no raw GPS coordinates, exact timestamps or flight rows, even with opt-in (OD-07). Evolution view compares like-for-like rubric versions.
 
-### H3.2 The Unrepeatable Collection
+### H3.2 Lost to Time
 
-Generalize existing VAULTED airport status to eligible historical experiences: closed commercial airports (Kai Tak, Tempelhof), vanished natural landmarks (Azure Window), retired passenger aircraft experiences (Concorde). Vaulted is orthogonal to rarity; distinguish permanently unavailable from temporary closure, relocated site or uncertain status. Curated dated source manifest; exact cutoff semantics per experience. A post-collapse visit to the location is not a pre-collapse visit. A museum visit is not a flown aircraft. Partial dates overlapping cutoff require explicit historical confirmation or remain unresolved. No automatic retroactive grants from ambiguous dates. Do not encourage visiting unsafe closed sites. Historical artifacts remain meaningful without requiring impossible completion.
+MVP: display the existing VAULTED commercial airport status. A later owner-approved extension may annotate eligible historical experiences: closed commercial airports (Kai Tak, Tempelhof), vanished natural landmarks (Azure Window), retired passenger aircraft experiences (Concorde). Existing airport VAULTED status is orthogonal to rarity; do not extend the enum to other domains without an owner decision. distinguish permanently unavailable from temporary closure, relocated site or uncertain status. Curated dated source manifest; exact cutoff semantics per experience. A post-collapse visit to the location is not a pre-collapse visit. A museum visit is not a flown aircraft. Partial dates overlapping cutoff require explicit historical confirmation or remain unresolved. No automatic retroactive grants from ambiguous dates. Do not encourage visiting unsafe closed sites. Historical artifacts remain meaningful without requiring impossible completion.
 
 ```text
 THE UNREPEATABLE COLLECTION
@@ -177,7 +178,7 @@ Acceptance: date precision boundary tests; closure/reopening correction; histori
 
 ### H3.3 Travel Time Machine
 
-Extend TV-244/278 and Wrapped: cumulative atlas scrubber, play/pause, year/era navigation, milestone chapters, first intercontinental journey, first qualifying visit to continent, milestone country count, first Mythic, busiest year. Use historical event date rather than import date. Undated memories appear in a separate undated layer; no invented order. Distinguish historical facts from present-day catalogue classification. Render a 15/30-second portrait story with title, year transitions, map, milestone cards and final summary; local export where feasible, static fallback, no mandatory audio, privacy redaction before rendering. Keep platform-specific encoding behind a KMP interface; feasibility spike for Wasm/iOS/Android, no npm workflow.
+Extend TV-244/278 and Wrapped: cumulative atlas scrubber, play/pause, year/era navigation, milestone chapters, first intercontinental journey, first qualifying visit to continent, milestone country count, first Mythic, busiest year. Use historical event date rather than import date. Undated memories appear in a separate undated layer; no invented order. Distinguish historical facts from present-day catalogue classification. Later, only after feasibility and demand are established, render a 15/30-second portrait story with title, year transitions, map, milestone cards and final summary; local export where feasible, static fallback, no mandatory audio, privacy redaction before rendering. Keep platform-specific encoding behind a KMP interface; feasibility spike for Wasm/iOS/Android, no npm workflow.
 
 ```text
 2010 ───────●────────── 2026  [▶]
@@ -189,9 +190,9 @@ Extend TV-244/278 and Wrapped: cumulative atlas scrubber, play/pause, year/era n
 
 Acceptance: monotonic cumulative counts for unchanged confirmed facts; date uncertainty preserved; no fake coordinates; reduced motion; export preview and redaction; cancellation and resource limits; deterministic frames and locale-aware text.
 
-### H3.4 Travel Fingerprint
+### H3.4 Worldmark
 
-Generate a distinctive visual signature from a versioned canonical aggregate vector: geographic distribution, travel modes, rarity distribution and collection domains. Use deterministic radial geometry with stable palette and normalization; avoid hashing private raw itinerary into a public identifier. No claim of mathematical uniqueness or identity verification. Show legend and accessible text alternative; update on confirmed history change. Export 9:16 and 4:5 cards with optional display name and counts; privacy preview, no exact dates/coordinates by default.
+Generate a distinctive visual signature from a versioned canonical aggregate vector: geographic distribution, travel modes, rarity distribution and collection domains. Use deterministic radial geometry with stable palette and normalization; avoid hashing private raw itinerary into a public identifier. No claim of mathematical uniqueness or identity verification. Show legend and accessible text alternative; update on confirmed history change. Export 9:16 and 4:5 cards with optional display name and counts; privacy preview, public snapshot contains no exact timestamps, GPS coordinates or flight rows (OD-07); local private preview is separate.
 
 ```text
 TRAVEL FINGERPRINT
@@ -206,7 +207,7 @@ Acceptance: same aggregate/version yields same graphic; different meaningful agg
 
 ### H3.5 Personal Records and narrative
 
-Extend TV-243/280: longest estimated flown segment, most active year, first and latest discoveries, northernmost/southernmost confirmed physical visits, elevation extremes with reliable evidence, rarest collected items and milestones. Label great-circle estimates, date precision and ties. Do not infer physical altitude from aircraft cruise or landmark summit elevation. Provide a why chain and compare to prior personal record, never to an invented global percentile. Narrative templates localized in seven languages; optional AI paraphrase only with explicit consent and no authority over facts.
+Extend TV-243/280: longest estimated flown segment, most active year, first and latest discoveries, northernmost/southernmost confirmed physical visits, elevation extremes with reliable evidence, rarest collected items and milestones. Label great-circle estimates, date precision and ties. Do not infer physical altitude from aircraft cruise or landmark summit elevation. Provide a why chain and compare to prior personal record, never to an invented global percentile. Narrative templates localized in seven languages; no AI paraphrase in this horizon; deterministic templates suffice under OD-09.
 
 ## H4 — Sustainable return and share loop
 
@@ -224,7 +225,7 @@ Extend TV-256/264: prioritize high-confidence actionable proposals, show source 
 
 ### H4.4 Collector Studio
 
-Extend TV-270/285 with coherent visual system: Travel DNA, Fingerprint, Vaulted, hidden trophy, near-completion, monthly recap, World Reveal and Time Machine story. Portrait 9:16, feed 4:5, safe text areas, typography, rarity emblems with non-color labels, optional branding, seven locales, no external photo dependency. Use original vectors or licensed assets with attribution. Preview exactly what is exported; private by default; no raw GPS, booking codes, precise dates or account identifiers. Existing snapshot sharing rules apply. Static export works without community features.
+Extend TV-270/285 with coherent visual system: Travel DNA, Fingerprint, Vaulted, hidden trophy, near-completion, monthly recap, World Reveal and Time Machine story. Portrait 9:16, feed 4:5, safe text areas, typography, rarity emblems with non-color labels, optional branding, seven locales, no external photo dependency. Use original vectors or licensed assets with attribution. Preview exactly what is exported; private by default; public share links contain no raw flight rows, booking codes, exact timestamps, GPS coordinates or account identifiers (OD-07). Existing snapshot sharing rules apply. Static export works without community features.
 
 ## Proposed follow-on execution backlog
 
@@ -247,7 +248,7 @@ IDs below are proposal-local, not TV ticket claims. Allocate unused TV IDs and e
 | NH-13 | DNA rubric, archetypes and explanation | TV-210–213 | P1 |
 | NH-14 | DNA UI, evolution and card | NH-13, TV-270 | P1 |
 | NH-15 | Historical availability manifest and rules | TV-220–225 | P2 |
-| NH-16 | Unrepeatable Collection UI | NH-15 | P2 |
+| NH-16 | Lost to Time UI | NH-15 | P2 |
 | NH-17 | Time Machine chapters and playback | TV-244, TV-278 | P2 |
 | NH-18 | Portrait video feasibility spike and export | NH-17, TV-270 | P2 |
 | NH-19 | Fingerprint renderer and export | TV-270 | P2 |
@@ -260,7 +261,7 @@ IDs below are proposal-local, not TV ticket claims. Allocate unused TV IDs and e
 
 ## Design and engineering contract
 
-Use Kotlin/KMP, existing Compose navigation and shared components. No new primary tab unless usability evidence supports it. Overview is the personal world; Explore is collection discovery; Flights/Trips retain capture; Achievements is identity, trophies and records. Reuse existing domain projections, query only user-touched entities and indexed membership; cache versioned aggregates with invalidation on correction/deletion. No full GeoEntity graph. No synthetic visit rows. Follow existing API budgets and offline policy. Version catalogue/rules separately; use stable IDs and localized resource packs. Test deterministic rules, real PostGIS queries, Ktor contracts, Compose states and browser smoke flows. No raw history in telemetry; aggregate opt-in event counts only, retention limits and deletion policy. Do not introduce paid gates for core collector/import/offline features.
+Use Kotlin/KMP, existing Compose navigation and shared components. No new primary tab unless usability evidence supports it. Overview is the personal world; Explore is collection discovery; Flights/Trips retain capture; Achievements is identity, trophies and records. Reuse existing domain projections, query only user-touched entities and indexed membership; cache versioned aggregates with invalidation on correction/deletion. No full GeoEntity graph. No synthetic visit rows. Follow existing API budgets and offline policy. Version catalogue/rules separately; use stable IDs and localized resource packs. Test deterministic rules, real PostGIS queries, Ktor contracts, Compose states and browser smoke flows. Follow OP-02: backend-only PII-free operational metrics by default. Product funnel measurements are moderated usability tests or local opt-in research until the owner explicitly approves a production telemetry scope; no client analytics SDKs, identifiers, travel routes or history. Do not introduce paid gates for core collector/import/offline features.
 
 ## Validation and launch gates
 
