@@ -181,6 +181,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#sightach-checklist").waitFor()
         page.getByText("0 of 8 confirmed").waitFor()
+        // Every Matterhorn milestone has an exact point, so each offers a Navigate button.
+        page.locator("#sightach-navigate-summit").waitFor()
+        page.locator("#sightach-navigate-riffelsee-reflection").waitFor()
 
         page.locator("#sightach-confirm-summit").clickCompose()
         page.locator("#sightach-confirmed-summit").waitFor()

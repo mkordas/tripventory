@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.rememberOpenMapPoint
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.shared.domain.RarityTier
@@ -62,6 +63,7 @@ internal fun AttractionAchievementChecklist(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val openMap = rememberOpenMapPoint()
     var items by remember(attractionId) { mutableStateOf<List<AttractionAchievementDto>?>(null) }
     var loadFailed by remember(attractionId) { mutableStateOf(false) }
     var failed by remember(attractionId) { mutableStateOf(false) }
@@ -149,7 +151,9 @@ internal fun AttractionAchievementChecklist(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (confirmation == null) {
-                            Button(
+                            ActionPill(
+                                text = strings.text(UiTextSightAchievements.CONFIRM), icon = StatIcons.Check, filled = true,
+                                modifier = Modifier.testTag("sightach-confirm-${item.slug}"),
                                 onClick = {
                                     scope.launch {
                                         runCatching { api.confirmAttractionAchievement(attractionId, item.slug, AchievementObservationDto()) }
@@ -157,10 +161,11 @@ internal fun AttractionAchievementChecklist(
                                             .onFailure { if (it is CancellationException) throw it; failed = true }
                                     }
                                 },
-                                modifier = Modifier.fillMaxWidth().testTag("sightach-confirm-${item.slug}")
-                            ) { Text(strings.text(UiTextSightAchievements.CONFIRM)) }
+                            )
                         } else {
-                            OutlinedButton(
+                            ActionPill(
+                                text = strings.text(UiTextSightAchievements.UNDO), filled = false,
+                                modifier = Modifier.testTag("sightach-undo-${item.slug}"),
                                 onClick = {
                                     scope.launch {
                                         runCatching { api.revokeAttractionAchievement(attractionId, item.slug) }
@@ -168,11 +173,19 @@ internal fun AttractionAchievementChecklist(
                                             .onFailure { if (it is CancellationException) throw it; failed = true }
                                     }
                                 },
-                                modifier = Modifier.testTag("sightach-undo-${item.slug}")
-                            ) { Text(strings.text(UiTextSightAchievements.UNDO)) }
+                            )
                             TextButton(onClick = { editing = if (editing == item.slug) null else item.slug }, modifier = Modifier.testTag("sightach-details-${item.slug}")) {
                                 Text(strings.text(UiTextSightAchievements.DETAILS))
                             }
+                        }
+                        val latitude = item.latitude
+                        val longitude = item.longitude
+                        if (latitude != null && longitude != null) {
+                            ActionPill(
+                                text = strings.text(UiTextSightAchievements.NAVIGATE), icon = StatIcons.Navigation, filled = false,
+                                modifier = Modifier.testTag("sightach-navigate-${item.slug}"),
+                                onClick = { openMap(latitude, longitude, item.title) },
+                            )
                         }
                     }
                     if (confirmation != null && editing == item.slug) {
@@ -191,6 +204,33 @@ internal fun AttractionAchievementChecklist(
                 }
             }
         }
+    }
+}
+
+/** A compact rounded action: a soft tinted fill for the main step, an outline for the rest (never a full-width solid block). */
+@Composable
+private fun ActionPill(text: String, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+    val accent = MaterialTheme.colorScheme.primary
+    val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
+            androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+    }
+    val padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 0.dp)
+    if (filled) {
+        androidx.compose.material3.FilledTonalButton(
+            onClick = onClick, shape = RoundedCornerShape(50), contentPadding = padding,
+            colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = accent.copy(alpha = 0.14f), contentColor = accent),
+            modifier = modifier.height(36.dp), content = content,
+        )
+    } else {
+        OutlinedButton(
+            onClick = onClick, shape = RoundedCornerShape(50), contentPadding = padding,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = modifier.height(36.dp), content = content,
+        )
     }
 }
 

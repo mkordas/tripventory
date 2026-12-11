@@ -23,6 +23,14 @@ class AchievementValidationTest(unittest.TestCase):
             with self.subTest(row=row), self.assertRaises(ValueError):
                 validator.validate([row], {"matterhorn"}, copy_for("matterhorn.summit"))
 
+    def test_exact_point_is_validated(self):
+        copy = copy_for("matterhorn.summit")
+        self.assertEqual(1, validator.validate([("matterhorn", "summit", "EPIC", "45.9764", "7.6586")], {"matterhorn"}, copy))
+        self.assertEqual(1, validator.validate([("matterhorn", "summit", "EPIC", "", "")], {"matterhorn"}, copy))
+        for point in (("45.9", ""), ("", "7.6"), ("91", "7"), ("45", "181"), ("north", "7")):
+            with self.assertRaises(ValueError, msg=str(point)):
+                validator.validate([("matterhorn", "summit", "EPIC", *point)], {"matterhorn"}, copy)
+
     def test_duplicate(self):
         with self.assertRaises(ValueError):
             validator.validate([("matterhorn", "summit", "EPIC")] * 2, {"matterhorn"}, copy_for("matterhorn.summit"))

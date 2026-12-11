@@ -39,4 +39,16 @@ class AttractionAchievementCatalogTest {
         assertEquals(io.tripventory.shared.domain.RarityTier.MYTHIC, definitions.single { it.parentSlug == "everest" && it.slug == "summit" }.tier)
         assertEquals(io.tripventory.shared.domain.RarityTier.COMMON, definitions.single { it.parentSlug == "yellowstone" && it.slug == "old-faithful" }.tier)
     }
+
+    @Test
+    fun `exact map points are sane and the named Matterhorn spots are far apart`() {
+        definitions.forEach { assertEquals(it.latitude == null, it.longitude == null, "${it.parentSlug}.${it.slug}") }
+        assertTrue(definitions.count { it.latitude != null } >= 120)
+        val matterhorn = definitions.filter { it.parentSlug == "matterhorn" }.associateBy { it.slug }
+        val riffelsee = matterhorn.getValue("riffelsee-reflection")
+        val italian = matterhorn.getValue("italian-side")
+        assertTrue(riffelsee.latitude!! in 45.9..46.1 && riffelsee.longitude!! in 7.6..7.9)
+        assertTrue(italian.latitude!! < riffelsee.latitude!!, "the Italian side lies south of the Swiss lakes")
+        assertEquals(matterhorn.size, matterhorn.values.map { it.latitude to it.longitude }.toSet().size, "every Matterhorn spot has its own point")
+    }
 }

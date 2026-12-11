@@ -7,6 +7,7 @@ object UiTextSightAchievements {
     const val TP_TOTAL = "sightach.tp_total"
     const val SEPARATE_NOTE = "sightach.separate_note"
     const val CONFIRM = "sightach.confirm"
+    const val NAVIGATE = "sightach.navigate"
     const val UNDO = "sightach.undo"
     const val CONFIRMED = "sightach.confirmed"
     const val DETAILS = "sightach.details"

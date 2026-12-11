@@ -16,7 +16,7 @@ import java.util.UUID
 @Repository
 class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : AttractionAchievementRepository {
     override fun list(userId: UUID, parentId: UUID, language: String): List<AttractionAchievement> = jdbc.query(
-        """SELECT a.slug, d.tier, COALESCE(t.title, en.title) AS title, COALESCE(t.criterion, en.criterion) AS criterion,
+        """SELECT a.slug, d.tier, d.latitude, d.longitude, COALESCE(t.title, en.title) AS title, COALESCE(t.criterion, en.criterion) AS criterion,
                   c.id, c.confirmed_at, c.observed_on, c.observed_territory_id, c.observed_elevation_meters
              FROM published_attraction_achievement a
              JOIN attraction_achievement d ON d.parent_geo_entity_id = a.parent_geo_entity_id AND d.slug = a.slug
@@ -28,7 +28,7 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
                   AND c.user_id = ? AND c.revoked_at IS NULL
             WHERE a.parent_geo_entity_id = ? AND en.language_tag = 'en'
             ORDER BY a.slug""".trimIndent(),
-        { rs, _ -> AttractionAchievement(rs.getString("slug"), rs.getString("title"), rs.getString("criterion"), rs.getString("tier"), RarityTier.valueOf(rs.getString("tier")).entityTp, rs.confirmation()) },
+        { rs, _ -> AttractionAchievement(rs.getString("slug"), rs.getString("title"), rs.getString("criterion"), rs.getString("tier"), RarityTier.valueOf(rs.getString("tier")).entityTp, rs.nullableDouble("latitude"), rs.nullableDouble("longitude"), rs.confirmation()) },
         language, userId, parentId
     )
 
@@ -71,8 +71,10 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
         )
         definitions.forEach { d ->
             jdbc.update(
-                """INSERT INTO attraction_achievement (parent_geo_entity_id, slug, published, tier) VALUES (?, ?, false, ?)
-                   ON CONFLICT (parent_geo_entity_id, slug) DO UPDATE SET tier = EXCLUDED.tier""".trimIndent(), d.parentGeoEntityId, d.slug, d.tier.name
+                """INSERT INTO attraction_achievement (parent_geo_entity_id, slug, published, tier, latitude, longitude) VALUES (?, ?, false, ?, ?, ?)
+                   ON CONFLICT (parent_geo_entity_id, slug) DO UPDATE SET
+                     tier = EXCLUDED.tier, latitude = EXCLUDED.latitude, longitude = EXCLUDED.longitude""".trimIndent(),
+                d.parentGeoEntityId, d.slug, d.tier.name, d.latitude, d.longitude
             )
             d.titles.forEach { (lang, title) ->
                 jdbc.update(
@@ -87,6 +89,8 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
             jdbc.update("UPDATE attraction_achievement SET published = true WHERE parent_geo_entity_id = ? AND slug = ?", d.parentGeoEntityId, d.slug)
         }
     }
+
+    private fun ResultSet.nullableDouble(column: String): Double? = getDouble(column).takeUnless { wasNull() }
 
     private fun ResultSet.confirmation(): AchievementConfirmation? =
         getObject("id", UUID::class.java)?.let { id ->

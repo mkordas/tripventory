@@ -22,5 +22,8 @@ data class AttractionAchievementDto(
     /** `COMMON`..`MYTHIC` difficulty/importance tier and the fixed TP it is worth. */
     val tier: String = "COMMON",
     val tp: Int = 0,
+    /** Exact map point of the milestone; null when it has no single point. */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val confirmation: AchievementConfirmationDto? = null,
 )

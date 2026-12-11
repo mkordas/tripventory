@@ -67,6 +67,10 @@ class AttractionAchievementIntegrationTest {
         assertEquals(9, listed.size())
         assertEquals("Szczyt Matterhornu", listed.single { it.path("slug").asString() == "summit" }.path("title").asString())
         assertEquals(170, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
+        val reflection = listed.single { it.path("slug").asString() == "riffelsee-reflection" }
+        assertEquals(45.997, reflection.path("latitude").asDouble(), 0.001)
+        assertEquals(7.749, reflection.path("longitude").asDouble(), 0.001)
+        assertTrue(listed.single { it.path("slug").asString() == "approach" }.path("latitude").let { it.isNull || it.isMissingNode })
         assertEquals(404, request("PUT", draft, "{}").statusCode())
         assertEquals(400, request("PUT", summit, """{"observedTerritoryId":"$parent"}""").statusCode())
 
