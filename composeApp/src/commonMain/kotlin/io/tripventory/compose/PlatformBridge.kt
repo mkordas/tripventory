@@ -28,3 +28,14 @@ expect fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit
+
+/** Encodes [image] as a PNG file, or null where the platform cannot. */
+expect fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray?
+
+/**
+ * Returns the action that hands binary [bytes] (for example a PNG) to the user: a browser download on the web, the system share sheet on
+ * Android and iOS. With `share = true` a browser that supports the Web Share API for files opens its share sheet instead of downloading.
+ * False when nothing could take it.
+ */
+@androidx.compose.runtime.Composable
+expect fun rememberSaveBinaryFile(): (fileName: String, mimeType: String, bytes: ByteArray, share: Boolean) -> Boolean

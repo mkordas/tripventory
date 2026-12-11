@@ -1,0 +1,197 @@
+package io.tripventory.intelligence
+
+import io.tripventory.aviation.domain.FlightTime
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.common.ConflictException
+import io.tripventory.common.NotFoundException
+import io.tripventory.intelligence.application.FlightProposal
+import io.tripventory.intelligence.application.PassengerNameConfirmation
+import io.tripventory.intelligence.application.ProposalSource
+import io.tripventory.intelligence.application.ProposalVerificationService
+import io.tripventory.intelligence.application.TripProposal
+import io.tripventory.intelligence.application.VisitProposal
+import io.tripventory.shared.domain.TravelMode
+import io.tripventory.testing.SharedPostgisContainer
+import io.tripventory.visits.domain.VisitDatePrecision
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.springframework.transaction.IllegalTransactionStateException
+import org.springframework.transaction.support.TransactionTemplate
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.sql.Timestamp
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class])
+@ActiveProfiles("local")
+class ProposalVerificationIntegrationTest {
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var service: ProposalVerificationService
+    @Autowired private lateinit var transaction: TransactionTemplate
+
+    private val user = UUID.randomUUID()
+    private val otherUser = UUID.randomUUID()
+    private val origin = UUID.randomUUID()
+    private val destination = UUID.randomUUID()
+    private val city = UUID.randomUUID()
+    private val date = LocalDate.parse("2025-03-10")
+
+    @BeforeEach
+    fun setUp() {
+        for (id in listOf(user, otherUser)) jdbc.update("INSERT INTO app_user(id) VALUES (?)", id)
+        entity(origin, "AIRPORT")
+        entity(destination, "AIRPORT")
+        entity(city, "CITY")
+    }
+
+    @AfterEach
+    fun cleanUp() {
+        for (id in listOf(user, otherUser)) {
+            jdbc.update("DELETE FROM activity WHERE user_id = ?", id)
+            jdbc.update("DELETE FROM app_user WHERE id = ?", id)
+        }
+        for (id in listOf(destination, origin, city)) jdbc.update("DELETE FROM geo_entity WHERE id = ?", id)
+    }
+
+    @Test
+    fun `all types round trip as owner-only staging and account deletion removes them`() {
+        val flight = FlightProposal(origin, destination, date, date)
+        val trip = TripProposal(listOf(city), TravelMode.TRAIN, date, date)
+        val visit = VisitProposal(city, VisitDatePrecision.UNKNOWN)
+        val staged = listOf(flight, trip, visit).map {
+            service.stage(user, it, ProposalSource.TRAVEL_NOTE, 0.7).proposal
+        }
+        assertEquals(staged.toSet(), service.listForReview(user).map { it.proposal }.toSet())
+        assertEquals(setOf(flight, trip, visit), staged.map { it.details }.toSet())
+        assertEquals(listOf(0.7, 0.7, 0.7), staged.map { it.confidence })
+        assertTrue(service.listForReview(otherUser).isEmpty())
+        service.dismiss(otherUser, staged.first().id)
+        assertEquals(3, service.listForReview(user).size)
+        assertEquals(0, activityCount(user))
+        jdbc.update("DELETE FROM app_user WHERE id = ?", user)
+        assertTrue(service.listForReview(user).isEmpty())
+    }
+
+    @Test
+    fun `unknown ids, wrong entity types and noncanonical matches cannot be staged`() {
+        val visit = VisitProposal(UUID.randomUUID(), VisitDatePrecision.UNKNOWN)
+        assertFailsWith<IllegalArgumentException> { service.stage(user, visit, ProposalSource.TRAVEL_NOTE) }
+        assertFailsWith<IllegalArgumentException> {
+            service.stage(user, FlightProposal(origin, city, date, date), ProposalSource.BOOKING)
+        }
+        jdbc.update("UPDATE geo_entity SET lifecycle_status = 'MERGED', canonical_entity_id = ? WHERE id = ?", origin, destination)
+        assertFailsWith<IllegalArgumentException> {
+            service.stage(user, FlightProposal(origin, destination, date, date), ProposalSource.BOOKING)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            service.stage(user, visit.copy(geoEntityId = city), ProposalSource.TRAVEL_NOTE, Double.NaN)
+        }
+        assertTrue(service.listForReview(user).isEmpty())
+    }
+
+    @Test
+    fun `booking confirmation requires the owner and an explicit matching passenger name`() {
+        val visit = VisitProposal(city, VisitDatePrecision.EXACT_DAY, date, date)
+        val id = service.stage(user, visit, ProposalSource.BOOKING, 1.0).proposal.id
+        assertFailsWith<IllegalTransactionStateException> {
+            service.takeForConfirmation(user, id, PassengerNameConfirmation.MATCHES)
+        }
+        assertFailsWith<NotFoundException> {
+            transaction.execute { service.takeForConfirmation(otherUser, id, PassengerNameConfirmation.MATCHES) }
+        }
+        assertFailsWith<ConflictException> {
+            transaction.execute { service.takeForConfirmation(user, id) }
+        }
+        assertFailsWith<ConflictException> {
+            transaction.execute { service.takeForConfirmation(user, id, PassengerNameConfirmation.DOES_NOT_MATCH) }
+        }
+        transaction.execute { tx ->
+            assertEquals(visit, service.takeForConfirmation(user, id, PassengerNameConfirmation.MATCHES).details)
+            tx.setRollbackOnly()
+        }
+        assertEquals(id, service.listForReview(user).single().proposal.id)
+        transaction.execute { service.takeForConfirmation(user, id, PassengerNameConfirmation.MATCHES) }
+        assertTrue(service.listForReview(user).isEmpty())
+        assertEquals(0, activityCount(user))
+    }
+
+    @Test
+    fun `date precision stays honest and trip and flight intervals use UTC overlap checks`() {
+        val otherActivity = activity(otherUser)
+        val activity = activity(user)
+        val departure = FlightTime.resolve(LocalDateTime.parse("2025-03-10T10:00"), ZoneId.of("Europe/Paris"))
+        val arrival = FlightTime.resolve(LocalDateTime.parse("2025-03-10T10:30"), ZoneId.of("Europe/London"))
+        val exact = FlightProposal(origin, destination, date, date, departure, arrival, "LO123")
+        val timed = service.stage(user, exact, ProposalSource.BOOKING)
+        assertEquals(exact, timed.proposal.details)
+        assertEquals(listOf(activity), timed.overlappingActivityIds)
+        val datesOnly = service.stage(user, exact.copy(departure = null, arrival = null), ProposalSource.BOOKING)
+        assertTrue(datesOnly.overlappingActivityIds.isEmpty())
+        val trip = TripProposal(listOf(city), TravelMode.TRAIN, date, date, LocalTime.of(9, 0), LocalTime.of(9, 45), ZoneId.of("UTC"))
+        assertEquals(listOf(activity), service.stage(user, trip, ProposalSource.TRAVEL_NOTE).overlappingActivityIds)
+        assertTrue(service.listForReview(user).none { otherActivity in it.overlappingActivityIds })
+        assertEquals(1, activityCount(user))
+    }
+
+    @Test
+    fun `confirmation rechecks timeline and canonical ids after staging`() {
+        val trip = TripProposal(listOf(city), TravelMode.TRAIN, date, date, LocalTime.of(9, 0), LocalTime.of(9, 45), ZoneId.of("UTC"))
+        val pending = service.stage(user, trip, ProposalSource.TRAVEL_NOTE)
+        assertTrue(pending.overlappingActivityIds.isEmpty())
+        val activity = activity(user)
+        assertEquals(listOf(activity), service.listForReview(user).single().overlappingActivityIds)
+        assertFailsWith<ConflictException> {
+            transaction.execute { service.takeForConfirmation(user, pending.proposal.id) }
+        }
+        jdbc.update("UPDATE activity SET status = 'CANCELLED' WHERE id = ?", activity)
+        jdbc.update("UPDATE geo_entity SET lifecycle_status = 'DEPRECATED' WHERE id = ?", city)
+        assertFailsWith<IllegalArgumentException> {
+            transaction.execute { service.takeForConfirmation(user, pending.proposal.id) }
+        }
+        service.dismiss(user, pending.proposal.id)
+        assertTrue(service.listForReview(user).isEmpty())
+    }
+
+    private fun entity(id: UUID, type: String) {
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, ?, ?)", id, type, "Test entity $id")
+    }
+
+    private fun activity(owner: UUID): UUID {
+        val id = UUID.randomUUID()
+        jdbc.update(
+            """INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+               VALUES (?, ?, 'FLIGHT', 'PLANNED', ?, ?)""".trimIndent(),
+            id, owner, Timestamp.from(Instant.parse("2025-03-10T09:30:00Z")), Timestamp.from(Instant.parse("2025-03-10T10:00:00Z"))
+        )
+        return id
+    }
+
+    private fun activityCount(owner: UUID): Int =
+        assertNotNull(jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, owner))
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun database(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_proposal_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}
