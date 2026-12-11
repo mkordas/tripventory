@@ -21,7 +21,7 @@ One collecting culture across the app. Use these words in UI copy, never their g
 | Concept | EN | PL | DE | ES | FR | IT | PT (draft pt-PT) |
 |---|---|---|---|---|---|---|---|
 | Any collected item | Stamp | Pieczątka | Stempel | Sello | Tampon | Timbro | Carimbo |
-| Country/airport book (TV-386/387) | Stampbook | Paszport pieczątek | Stempelbuch | Libro de sellos | Carnet de tampons | Libro dei timbri | Livro de carimbos |
+| World redrawn by your travels (TV-386/387) | Mappa Mundi | Mappa mundi | Mappa mundi | Mappa mundi | Mappa mundi | Mappa mundi | Mappa mundi |
 | Completed country group (TV-349) | Seal | Pieczęć | Siegel | Sello de oro | Sceau | Sigillo | Selo |
 | Hidden feats (TV-363/380/381) | Curiosities | Osobliwości | Kuriositäten | Curiosidades | Curiosités | Curiosità | Curiosidades |
 | Their shelf | Cabinet of Curiosities | Gabinet osobliwości | Wunderkammer | Gabinete de curiosidades | Cabinet de curiosités | Gabinetto delle curiosità | Gabinete de curiosidades |

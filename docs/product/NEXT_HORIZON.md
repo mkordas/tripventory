@@ -24,7 +24,7 @@ Single-player travel intelligence: reconstruct history → reveal collections �
 | NH-13/14 | Travel DNA | P1 factual facets then approved archetypes | [DNA](NEXT_HORIZON_TRAVEL_DNA.md) |
 | NH-15/16 | Lost to Time | P2 existing historical airports first | PI-06, below |
 | NH-17/18 | Time Machine | P2 year scrubber, optional portrait video | Below |
-| NH-19 | Worldmark and Stampbook | P1 emblem with Traits; inked Stampbook | Above |
+| NH-19 | Worldmark and Mappa Mundi | P1 emblem with Traits; world redrawn by your travels | Above |
 | NH-20 | Record Book | P1 actual personal records | Below |
 | NH-21 | Marginalia | P1 computed personal facts | [Manifest](marginalia.json) |
 | NH-22 | On This Day | P2 anniversary from exact dates | Below |
@@ -39,13 +39,13 @@ Use NH/LW/PI/AW/CS/FS as proposal-local references only; allocate TV IDs on prom
 
 **Reuse before expansion:** TV-255 import reveal; TV-213/234 sets and Explore; TV-238 attraction checklist; TV-240–242/290/292 achievements; TV-243/280 records; TV-278 era scrubber; TV-256 inbox; TV-264 opt-in text parser; TV-270/285 static exports. Check current status before promotion, especially the planned dependencies. One collection projection powers Radar, Missing Link, Country Seals, inverse browsing and set comparison; one evidence drawer, one reveal and one static export renderer. Prioritize existing gaps over new generic infrastructure.
 
-## Curiosities, Marginalia and the Stampbook
+## Curiosities, Marginalia and the Mappa Mundi
 
 These three systems are Tripventory's signature. Each is content in a manifest over one evaluator, so new entries are data, not code. Owner-approved 2026-12-11 ([register](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)); vocabulary in the [lexicon](NEXT_HORIZON_VOICE.md#tripventory-lexicon).
 
 - **[Curiosities](curiosities.json)** (secret trophies): 65 hidden feats in six chapters: Milestones, Chronos (time and calendar), Skyward (aircraft, record flights, legendary runways), The Vault (lost airports, ghost codes, last calls), Atlas (continents, flags in a day, enclaves, wonders, returns, elevation) and Odysseys (longitudes, antipodes, around the world, grand tours). Fourteen predicate kinds over `JourneyFacts`; one-shot OD-05 trophy bonus by tier. Shipped by TV-363/380/381; previewed before boarding by TV-388.
 - **[Marginalia](marginalia.json)**: 36 facts users would never calculate themselves (distance to the Moon, hours aloft, clock shift, ghost codes, the share of humanity in your countries, the centre of your travel world). Each appears only when its threshold holds and every input is known. Shipped by TV-383/384; shown by TV-374 (daily margin note), TV-385 (shelf and share card), TV-388 (Briefing) and TV-389 (Almanac titles and cards).
-- **Stampbook** (TV-386/387): every counted country and flown airport as a deterministic inked stamp. Shape by continent, border by tier, a grey CLOSED bar for the Vault, and an ink-press when a new stamp arrives. This is the screen people screenshot.
+- **Mappa Mundi** (TV-386/387): the world redrawn by your travels. Every visited country becomes a circle sized by your visits, days or discoveries there, and placed as near its true position as the others allow. Redraw any year, compare two years, watch a new country bloom onto it, and share it. This is the screen people screenshot: "look how big Italy is in my world".
 - **World seals**: five additions to the country-seal edition: Equator Line, Greenwich Line, Ten Giants, Landlocked World and Island Nations ([seals](country-seals-proposal.json)).
 
 ## Collector intelligence (NH-07/10/11/12)
@@ -172,7 +172,7 @@ Use [the canonical E9 tickets](../implementation/NEXT_BACKLOG.md#e9---next-horiz
 | NH-13, NH-14 | Existing airport/fleet statistics are the factual layer (a separate facet screen dropped as duplicate stats). Approved `dna-v1.0` (19 proposed + 22 new labels) ships in TV-360 (flight labels), TV-382 (places, stays, years) and TV-379 (classified places); labels without data stay hidden. Era comparison and named-DNA export deferred until a signed, version-comparable rubric exists. |
 | NH-15, NH-16 | TV-220/222/223 shipped vaulted facts/code lineage. TV-347 adds qualified historical shelf. Non-airport PI-06 epochs deferred for curation. |
 | NH-17, NH-18 | TV-278 shipped cumulative atlas; TV-350 adds paired eras. MotionScript v1 shipped in TV-502. Video is covered by the [Motion Engine roadmap](../architecture/MOTION_ENGINE.md) through TV-501/505/510/511/515. An era clip consumes verified comparable aggregates once those prerequisites ship. |
-| NH-19, NH-24 | Static Studio, redaction, PNG/share and batch ZIP shipped TV-270/285. TV-351 adds the Worldmark (also on the Overview header) and Atlas Cover; TV-375 wraps any date range as a journey and TV-389 renames the decks Almanac, Chapter and Chronicle with generated titles; TV-386/387 add the Stampbook; TV-376 renders share links as a read-only card. Additional formats/templates deferred until a real layout/consumer needs them; public snapshots stay TV-271. |
+| NH-19, NH-24 | Static Studio, redaction, PNG/share and batch ZIP shipped TV-270/285. TV-351 adds the Worldmark (also on the Overview header) and Atlas Cover; TV-375 wraps any date range as a journey and TV-389 renames the decks Almanac, Chapter and Chronicle with generated titles; TV-386/387 add the Mappa Mundi; TV-376 renders share links as a read-only card. Additional formats/templates deferred until a real layout/consumer needs them; public snapshots stay TV-271. |
 | NH-20 | TV-243/280 shipped records from catalogue pins, flights and trips; TV-385 adds Marginalia beside them. TV-346 distinguishes catalogue extrema from actual physical records with evidence. Biggest historical collection chapter deferred without edition history. |
 | NH-21, NH-22 | TV-344 On This Day (also fed to TV-374's daily Overview note). Field Notes replaced by Marginalia (TV-383/384) and the daily margin note (TV-374); the shipped monthly chart covers month buckets. No scheduler or push. |
 | NH-23 | TV-256/279 implemented prompt/GPX review, TV-289 covers the pending open-jaw action. TV-352/353 add context and opt-in recall. TV-264 shipped opt-in text staging and web dictation; TV-328 offers it in the chooser; TV-354 (owner-gated) adds booking identity affirmation. |
