@@ -87,21 +87,29 @@ class LocalReferenceDataSeeder(
             AirportSeed("30000000-0000-4000-8000-000000000003", "CDG", "LFPG", "Paris Charles de Gaulle Airport", "20000000-0000-4000-8000-000000000003", "10000000-0000-4000-8000-000000000003", 49.0097, 2.5479, "Europe/Paris")
         )
         airports.forEach { airport ->
-            val id = UUID.fromString(airport.id)
+            // The local demo's one-time OurAirports import may already own this IATA code under its own id (airport_detail
+            // has a unique current_iata_code): reuse that row instead of inserting a second airport with the same code.
+            val existing = jdbc.query(
+                "SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = ? ORDER BY (geo_entity_id = ?) DESC LIMIT 1",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, airport.iata, UUID.fromString(airport.id)
+            ).firstOrNull()
+            val id = existing ?: UUID.fromString(airport.id)
             jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'AIRPORT', ?) ON CONFLICT (id) DO NOTHING", id, airport.name)
             jdbc.update(
                 """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, city_geo_entity_id, country_geo_entity_id, latitude, longitude, timezone_id)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (geo_entity_id) DO UPDATE SET timezone_id = COALESCE(airport_detail.timezone_id, EXCLUDED.timezone_id)""".trimIndent(),
                 id, airport.iata, airport.icao, UUID.fromString(airport.cityId), countryIds.getValue(airport.countryId), airport.lat, airport.lon, airport.timeZoneId
             )
-            jdbc.update(
-                "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'IATA', ?, 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
-                UUID.nameUUIDFromBytes("${airport.id}:IATA".toByteArray()), id, airport.iata
-            )
-            jdbc.update(
-                "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'ICAO', ?, 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
-                UUID.nameUUIDFromBytes("${airport.id}:ICAO".toByteArray()), id, airport.icao
-            )
+            if (existing == null) { // a reused row already carries its imported identifiers
+                jdbc.update(
+                    "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'IATA', ?, 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
+                    UUID.nameUUIDFromBytes("${airport.id}:IATA".toByteArray()), id, airport.iata
+                )
+                jdbc.update(
+                    "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'ICAO', ?, 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
+                    UUID.nameUUIDFromBytes("${airport.id}:ICAO".toByteArray()), id, airport.icao
+                )
+            }
         }
     }
 

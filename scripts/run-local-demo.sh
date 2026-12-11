@@ -8,6 +8,7 @@
 #   scripts/run-local-demo.sh --clean    stop a leftover demo database, delete .local/demo and the demo build outputs, then exit
 #   scripts/run-local-demo.sh --cities=SET  import another GeoNames list (cities15000|cities5000|cities1000|cities500) instead of the default cities500
 #   scripts/run-local-demo.sh --no-cities  skip the one-time import of ~235,000 world cities (imported by default); --city-names adds localized names
+#   scripts/run-local-demo.sh --no-airports skip the one-time import of commercial and scheduled-service airports (imported by default, after the cities)
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #
 # Runs on macOS (Apple silicon and Intel) and Linux. It needs no Docker, Homebrew, sudo or global installs:
@@ -32,6 +33,7 @@ WATCH=true
 CITIES=""
 NO_CITIES=false
 CITY_NAMES=false
+NO_AIRPORTS=false
 for arg in "$@"; do
   case "$arg" in
     --fresh) FRESH=true ;;
@@ -44,11 +46,12 @@ for arg in "$@"; do
     --cities=*) CITIES="${arg#--cities=}"
       case "$CITIES" in cities15000|cities5000|cities1000|cities500) ;; *) echo "Unknown city list: $CITIES (use cities15000, cities5000, cities1000 or cities500)" >&2; exit 2 ;; esac ;;
     --city-names) CITY_NAMES=true ;;
+    --no-airports) NO_AIRPORTS=true ;;
     -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
-if $SMOKE; then WATCH=false; fi
+if $SMOKE; then WATCH=false; NO_AIRPORTS=true; fi
 # Almost every city of the world is searchable by default (one-time import); the CI smoke check and --no-cities skip it.
 if [[ -z "$CITIES" ]] && ! $SMOKE && ! $NO_CITIES; then CITIES="cities500"; fi
 
@@ -71,6 +74,7 @@ WATCH_INTERVAL="${TRIPVENTORY_WATCH_INTERVAL:-2}"
 # shellcheck source=lib/local-postgis.sh
 source "$ROOT_DIR/scripts/lib/local-postgis.sh"
 source "$ROOT_DIR/scripts/lib/geonames-offline.sh"
+source "$ROOT_DIR/scripts/lib/ourairports-offline.sh"
 local_postgis_init "$ROOT_DIR"
 
 # Never fail silently: name the line and command that stopped the script.
@@ -107,11 +111,12 @@ else
 fi
 
 # ---------------------------------------------------------------- database
+if $FRESH; then rm -f "$HOME_DIR"/geonames-*.done "$HOME_DIR"/ourairports-*.done; fi
 if [[ -n "${DB_URL:-}" ]]; then
   say "Using the database from DB_URL"
   : "${DB_USERNAME:?DB_USERNAME is required with DB_URL}" "${DB_PASSWORD:?DB_PASSWORD is required with DB_URL}"
 else
-  if $FRESH; then rm -f "$HOME_DIR"/geonames-*.done; local_postgis_start --fresh; else local_postgis_start; fi
+  if $FRESH; then local_postgis_start --fresh; else local_postgis_start; fi
 fi
 
 # ---------------------------------------------------------------- build & git helpers
@@ -362,6 +367,29 @@ if [[ -n "$CITIES" ]]; then
       tail -n 40 "$LOG_DIR/geonames-import.log" >&2
       die "The city import failed (log above). The demo still works without it: rerun without --cities."
     fi
+  fi
+fi
+
+# ---------------------------------------------------------------- optional: commercial airports (after the cities, so they link to them)
+if ! $NO_AIRPORTS; then
+  OA_DIR="$HOME_DIR/ourairports"
+  OA_MARK="$HOME_DIR/ourairports-$OURAIRPORTS_COMMIT.done"
+  if [[ -f "$OA_MARK" ]]; then
+    say "Airports already imported (delete $OA_MARK or use --fresh to redo)"
+  elif ourairports_fetch "$OA_DIR"; then
+    say "Importing the commercial and scheduled-service airports (one-time; logs in .local/demo/logs/ourairports-import.log)"
+    if java "@$BACKEND_CLASSPATH_ARGFILE" io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=geonames-import --spring.main.web-application-type=none \
+      --tripventory.ourairports.import.enabled=true \
+      --tripventory.ourairports.import.airports-path="$OA_DIR/airports.csv" \
+      --tripventory.ourairports.import.runways-path="$OA_DIR/runways.csv" >"$LOG_DIR/ourairports-import.log" 2>&1; then
+      grep -i "OurAirports import completed" "$LOG_DIR/ourairports-import.log" | tail -n 1 || true
+      : >"$OA_MARK"
+    else
+      tail -n 40 "$LOG_DIR/ourairports-import.log" >&2
+      echo "WARNING: the airport import failed (log above); the demo continues without it and retries on the next start." >&2
+    fi
+  else
+    echo "WARNING: OurAirports could not be fetched; the demo continues without the full airport list (rerun later, or use --no-airports)." >&2
   fi
 fi
 
