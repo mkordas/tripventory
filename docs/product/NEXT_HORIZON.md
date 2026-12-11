@@ -61,10 +61,9 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 | Around the World | ordered continuous eligible itinerary with documented winding and closure | L, later |
 | From Low to High | verified physical elevation extremes; no summit inference | M/L, later |
 
-
 ## Collector intelligence (NH-07/10/11/12)
 
-**Within Reach:** compute missing = approved members minus actual collected members. Rank exact N−1 sets first, then remaining count, editorial order and stable ID; link to missing members and evidence. No booking/risk advice. Empty/complete states clear. LW-14 groups one missing member across multiple sets.
+**Within Reach:** optional Watchlist for selected sets if supported by existing preferences; compute missing = approved members minus actual collected members. Rank exact N−1 sets first, then remaining count, editorial order and stable ID; link to missing members and evidence. No booking/risk advice. Empty/complete states clear. LW-14 groups one missing member across multiple sets.
 
 **Signature Experiences:** explicitly confirmed curated optional subplaces/feats; main attraction can be collected without completing a feat. Reuse TV-238 where supported. No summit from a seen peak, no inferred activities. Candidate list for source/owner review:
 
@@ -80,7 +79,6 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 | Niagara Falls | visited; viewed from both national sides where qualified evidence exists |
 | Table Mountain | visited; reached the summit plateau |
 | Mount Fuji | visited/seen under approved policy; reached summit |
-
 
 **Atlas Series:** start with three reviewed sets of 5–12 existing IDs; source, stable membership version, localized names; no new entity type. Country Seals has 40 separate proposed definitions in its manifest.
 
@@ -101,7 +99,6 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 | The Great Rifts | curated existing Rift landscapes | source and canonical IDs required |
 | Land of the Midnight Sun | selected places with documented seasonal phenomenon | not a claim user observed it |
 
-
 **Unexplored World:** separate collected/total/missing for each eligible named domain, actual catalogue denominator and lens, inverse filters (not collected / near completion / rarity). Unknown/unavailable and historical items excluded according to existing rules. No global percentage or denominator mixing.
 
 ## Personal identity and memory
@@ -113,7 +110,7 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 
 | Record | Evidence guard |
 |---|---|
-| Farthest North / South | qualified physical place coordinate, not overflight or airport transit unless record explicitly aviation |
+| Farthest North / South | actual qualifying physical-presence coordinate with sufficient precision, not catalogue pin, overflight or airport transit unless record explicitly aviation |
 | Longest Flight | estimated great-circle segment length, not measured route |
 | Most Active Year | known-year confirmed activity count, named metric |
 | First Recorded Country | ordered known dates; ambiguity/ties shown |
@@ -123,7 +120,6 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 | Biggest Collection Chapter | eligible set progress in a known time bucket, if historical state derivable |
 | Highest / Lowest Physical Visit | reliable actual physical elevation; otherwise omit |
 | Most Used Airport | qualifying flight endpoints, label departures/arrivals and count |
-
 
 ## Return and share
 
@@ -147,7 +143,6 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 | Monthly Edition | month/year | confirmed highlights | magazine typography |
 | World Reveal | +8 places | confirmed change | delta grid |
 
-
 ## Small moments (optional XS/S)
 
 | Moment | Copy / visual treatment | Data and limitation |
@@ -167,7 +162,6 @@ Reuse evaluator, stable IDs, actual evidence, approved rarity/TP only. First Sta
 | The next chapter | “See what this planned flight could unlock.” | existing read-only preview; never a confirmed trophy |
 | Your last addition | “Latest confirmed memory added.” | confirmation timestamp, not travel chronology |
 | A collection certificate | simple optional completion postcard | reviewed set version and exact denominator; no blockchain or credential claims |
-
 
 ## Assets and data
 
