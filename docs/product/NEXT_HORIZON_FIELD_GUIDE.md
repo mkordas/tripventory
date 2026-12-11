@@ -150,6 +150,8 @@ Offer a small shelf of collections with informative and attainable missing count
 
 ### 2.3 Future Unlocks / What Awaits
 
+[Detailed specification and four-panel mockup](NEXT_HORIZON_FUTURE_UNLOCKS.md): preview only on saved planned travel, clearly labelled transit/stay scenarios, conditional collection completion and actual reward only after confirmed eligible travel. No projected TP in MVP.
+
 Reuse planned flight impact projection. Show one hypothetical card per planned trip or flight with airport, conditional country eligibility and set delta, only if supported by authoritative inputs. A small upcoming list may aggregate a union. Distinguish forecast vs actual using dashed outlines plus explicit label.
 
 - “If this flight completes as planned, ROR could join your airport collection.”
