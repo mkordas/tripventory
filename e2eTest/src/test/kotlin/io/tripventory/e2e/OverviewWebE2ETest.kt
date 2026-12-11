@@ -180,20 +180,20 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#sightach-checklist").waitFor()
-        page.getByText("0 of 1 confirmed").waitFor()
+        page.getByText("0 of 8 confirmed").waitFor()
 
         page.locator("#sightach-confirm-summit").clickCompose()
         page.locator("#sightach-confirmed-summit").waitFor()
-        page.getByText("1 of 1 confirmed").waitFor()
+        page.getByText("1 of 8 confirmed").waitFor()
         // A confirmation is not a visit.
         page.locator("#entity-no-visits").waitFor()
 
         page.reload()
         page.locator("#sightach-confirmed-summit").waitFor()
-        page.getByText("1 of 1 confirmed").waitFor()
+        page.getByText("1 of 8 confirmed").waitFor()
 
         page.locator("#sightach-undo-summit").clickCompose()
         page.locator("#sightach-confirm-summit").waitFor()
-        page.getByText("0 of 1 confirmed").waitFor()
+        page.getByText("0 of 8 confirmed").waitFor()
     }
 }
