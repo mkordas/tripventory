@@ -8,6 +8,8 @@ See also [The Discovery Lab: Personal Travel Intelligence](NEXT_HORIZON_DISCOVER
 
 **Naming and product review:** [The Tripventory voice](NEXT_HORIZON_VOICE.md) defines proposed seven-locale labels, English/Polish hooks and state vocabulary. [Product review and delivery gates](NEXT_HORIZON_REVIEW.md) consolidates overlapping concepts and resolves MVP, evidence, privacy and scope ambiguities. The canonical owner decision register takes precedence; stable proposal IDs are unchanged.
 
+[The First 90 Seconds](NEXT_HORIZON_FIRST_90_SECONDS.md) defines the detailed onboarding flow and launch capability gates, including CSV/ICS, manual starter, proposed AI/voice and barcode input, later mailbox reconstruction, and post-reveal journey.
+
 ## Creative direction: a museum of your own adventures
 
 Tripventory should feel like a personal atlas, a cabinet of curiosities and a collection of extraordinary stamps, not a spreadsheet wearing a map costume. The product's signature interaction is finding something remarkable inside history already entered. Make every confirmed fact travel through several existing lenses without asking the user to enter it twice.
