@@ -24,9 +24,9 @@ Times are usability hypotheses. If export/auth/AI/network/review takes longer, h
 | Calendar Drop | Existing .ics TV-253; select file, identity/status review. |
 | Own archive | Existing TV-272 JSON/ZIP restore, separate flow. |
 | byAir, TripIt, FlightMemory, other exports | Verify samples and add adapters before claiming native support; unsupported → template/export help. No credential scraping. |
-| Passport Starter / Pierwsze pieczątki | Search/multi-select 3–10 actually visited canonical countries, remove accidental picks, explicit confirmation, supported unknown date. One capture fallback if no batch API. No fabricated flights. |
+| Passport Starter / Pierwsze pieczątki | Search/multi-select 3–10 actually visited canonical countries, remove accidental picks, explicit opt-in to manual country marking (off by default), confirmation and supported unknown date; if disabled/unavailable use flight/place capture. One capture fallback if no batch API. No fabricated flights. |
 | One Real Journey | Existing manual/offline flight capture, known date/endpoints; no mandatory flight number/time when supported. |
-| Bring Your Atlas | Paste visited-country list, canonical mapping and confirmation. |
+| Bring Your Atlas | Paste visited-country list, same explicit opt-in, canonical mapping and confirmation. |
 | Route Scribble | Deterministic IATA/date rows (KRK–FCO, 2024-05-12); stage missing/invalid fields. |
 | Airport Chain | KRK → WAW → TPE; review each leg/date/status; no inferred return. |
 | Travel Notes / Booking Paste | Paste selected notes or booking text; deterministic table where possible, opt-in TV-264 extraction otherwise. |
@@ -37,7 +37,7 @@ Times are usability hypotheses. If export/auth/AI/network/review takes longer, h
 | GPX | Existing TV-254/279 road-trip flow, candidates not visits. |
 | Mailbox Reconstruction | Later major OAuth/security feature, not launch dependency. |
 
-One chooser, drag/drop where supported, source-specific official export links, manual source only if ambiguous. Preserve draft when safely supported. Account boundary: sample/local draft only without auth unless approved guest architecture; request auth before server commit as required. Guest migration later: separate store, explicit merge preview, dedup, clear local data, no silent overwrite, safe auth cancellation.
+One chooser, drag/drop where supported, source-specific official export links, manual source only if ambiguous. Preserve draft when safely supported. Account boundary: sample/local draft only without auth unless approved guest architecture; request auth before server commit as required. Do not retain raw import/mail/barcode data across auth unless existing secure lifecycle supports it. Guest migration later: separate store, explicit merge preview, dedup, clear local data, no silent overwrite, safe auth cancellation.
 
 ## Staging and confirmation
 
@@ -45,7 +45,7 @@ Example 100 rows: 92 eligible selected, 5 possible duplicates, 3 review. Show re
 
 ## Text and voice
 
-Prompt: “Think of your last three trips. Where did you go and roughly when?” / “Wymień ostatnie trzy podróże. Dokąd? Mniej więcej kiedy?”. Example: Kraków–Rome May 2024, Japan/Korea July, Seoul–Tokyo date unknown. Extract country visit proposals separately from flight proposals. No airport guessed for multi-airport city, return, exact day, airline/passenger/completion invented. OD-02 DATE_ONLY is exact calendar day without time; month/year-only flight stays unresolved if unsupported. Allow supported visit date precision. Ask one high-impact question, skip ambiguity, reveal confirmed subset. TV-264 opt-in per invocation → staging → verify → confirm/edit/dismiss; discard raw prompt PII, no direct writes. OS keyboard dictation simplest; dedicated mic only explicit permission/start/stop/edit, no continuous recording/retention. AI unavailable → editable draft/manual path.
+Prompt: “Think of your last three trips. Where did you go and roughly when?” / “Wymień ostatnie trzy podróże. Dokąd? Mniej więcej kiedy?”. Example: Kraków–Rome May 2024, Japan/Korea July, Seoul–Tokyo date unknown. Extract country visit proposals separately from flight proposals. No airport guessed for multi-airport city, return, exact day, airline/passenger/completion invented. OD-02 DATE_ONLY is exact calendar day without time; month/year-only flight stays unresolved if unsupported. Allow supported visit date precision. Ask one high-impact question, skip ambiguity, reveal confirmed subset. TV-264 opt-in per invocation → staging → deterministic GeoEntity/TimelineValidator checks → mandatory passenger-name confirmation for bookings → confirm/edit/dismiss; discard raw prompt PII, no AI dedup/merge/core writes. OS keyboard dictation simplest; dedicated mic only explicit permission/start/stop/edit, no continuous recording/retention. AI unavailable → editable draft/manual path.
 
 ## Boarding passes and mail
 
