@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.CollectionsCard
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
@@ -38,6 +39,13 @@ import io.tripventory.compose.UiTextAviation
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.VisitHistoryCard
 import io.tripventory.compose.WorldCountriesCard
+import io.tripventory.compose.common.EmptyState
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.OfflineOrStaleNotice
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.ScreenStateKind
+import io.tripventory.compose.common.resolveScreenState
+import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.searchPlaceDtos
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.icons.CollectibleCategory
@@ -225,9 +233,15 @@ private fun ExploreHubContent(
     var unescoSights by remember(accountNamespace) { mutableStateOf(emptyList<SightCatalogItemDto>()) }
     var airports by remember(accountNamespace) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
     var visitedAirportIds by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
+    // World-set load state (TV-401): settled once both requests finished; the last failure is kept for the shared state UI.
+    var setsSettled by remember(accountNamespace) { mutableStateOf(false) }
+    var setsError by remember(accountNamespace) { mutableStateOf<Throwable?>(null) }
+    var setsReload by remember(accountNamespace) { mutableStateOf(0) }
 
-    LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active) {
+    LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active, setsReload) {
         if (!active) return@LaunchedEffect
+        setsSettled = false
+        setsError = null
         val loadedAirports = runCatching { airportCatalogue.all() }.getOrDefault(emptyList())
         airports = loadedAirports
         visitedAirportIds = runCatching { loadVisitedAirportIds(loadedAirports, readCache, offlineOutbox) }.getOrDefault(emptySet())
@@ -235,12 +249,13 @@ private fun ExploreHubContent(
         cancellableRunCatching { api.countriesProgress() }.onSuccess { progress ->
             countryProgress = progress
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
-        }
+        }.onFailure { setsError = it }
         cancellableRunCatching { api.listTopSights() }.onSuccess { list ->
             val sorted = list.sortedBy(SightCatalogItemDto::rank)
             sights = sorted
             readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sorted)
-        }
+        }.onFailure { setsError = it }
+        setsSettled = true
     }
 
     // Separate effect: the large UNESCO list must never delay the other sets.
@@ -464,6 +479,36 @@ private fun ExploreHubContent(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
+
+            val setsFailure = setsError
+            // Offline means a transport failure (no API answer). A server 5xx/429 is a real error, not "you are offline".
+            val setsOffline = setsFailure != null && setsFailure !is ApiCallException
+            val setsUserError = remember(setsFailure, strings) {
+                setsFailure?.let { userFacingError(it, strings.text(UiText.GENERIC_ERROR)) }
+            }
+            // A known zero is shown as empty only when loaded and not failed; offline or failed sets never read as zero (TV-391).
+            val setsState = resolveScreenState(
+                count = worldSetEntries.size.takeIf { setsSettled || it > 0 },
+                loading = !setsSettled,
+                error = setsUserError.takeUnless { setsOffline },
+                offline = setsOffline,
+            )
+            when (setsState) {
+                ScreenStateKind.CONTENT -> {
+                    // Saved or partial sets stay visible; a failure or offline state is announced above them with a way to recover.
+                    if (setsOffline) OfflineOrStaleNotice(offline = true, lastUpdated = null)
+                    else setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
+                }
+                ScreenStateKind.LOADING -> LoadingState(tag = "explore-sets-loading")
+                ScreenStateKind.ERROR -> setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
+                ScreenStateKind.OFFLINE -> {
+                    OfflineOrStaleNotice(offline = true, lastUpdated = null)
+                    EmptyState(unknown = true)
+                    setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
+                }
+                ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN ->
+                    EmptyState(unknown = setsState == ScreenStateKind.UNKNOWN)
+            }
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val twoColumns = maxWidth >= 640.dp

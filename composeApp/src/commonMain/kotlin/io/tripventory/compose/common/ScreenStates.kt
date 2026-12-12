@@ -50,12 +50,12 @@ fun resolveScreenState(
     else -> ScreenStateKind.UNKNOWN
 }
 
-/** Loading indicator with an announced label. */
+/** Loading indicator with an announced label. [tag] lets two regions on one screen be told apart. */
 @Composable
-fun LoadingState(modifier: Modifier = Modifier) {
+fun LoadingState(modifier: Modifier = Modifier, tag: String = "screen-state-loading") {
     val strings = LocalUiStrings.current
     Column(
-        modifier = modifier.fillMaxWidth().padding(16.dp).testTag("screen-state-loading")
+        modifier = modifier.fillMaxWidth().padding(16.dp).testTag(tag)
             .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
