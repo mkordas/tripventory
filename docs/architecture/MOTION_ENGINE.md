@@ -2,7 +2,7 @@
 
 Status: TV-500 design, not implemented. Product requirements: [Motion Studio](../product/MOTION_ENGINE.md). Execution: [E8 backlog](../implementation/NEXT_BACKLOG.md#e8---motion-engine-video-wrapped-and-ai-directed-editorial-stories). Locked decisions: [OWNER_DECISIONS](OWNER_DECISIONS.md), [AGENTS.md](../../AGENTS.md). Names below are proposed unless identified as existing.
 
-The additive external-creator roadmap TV-525–531 is specified in [Motion Creator contract](MOTION_CREATOR_CONTRACT.md): typed compositional v2, one live vector renderer and external script import independent of AI providers. V1 and core gates below remain unchanged.
+The additive external-creator roadmap TV-525–533 is specified in [Motion Creator contract](MOTION_CREATOR_CONTRACT.md): typed compositional v2, one live vector renderer and external script import independent of AI providers. Motion Doctor TV-532–533 performs deterministic preflight and gates v2 export; TV-531 verifies the complete repair workflow. V1 and core gates below remain unchanged.
 
 ## 1. Architecture decision and repository fit
 
