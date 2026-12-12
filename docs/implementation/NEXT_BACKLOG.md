@@ -12,7 +12,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 
 ## Parallel execution contract
 
-`Depends:` is a hard implementation prerequisite. `IntegratesWith:` is informational; `ReleaseRequires:` is a mandatory publication/release gate, not permission to ship unfinished functionality. A consumer may use fixtures only where its spec explicitly permits this. Keep integration tickets and their verification intact. Use explicit narrow `Lanes:` for every new ticket, including cross-cutting hot-file reservations (`file/<name>`); parent lanes reserve all children. Read-only use of a module does not reserve it. Run `scripts/backlog-item.sh --doctor` for graph integrity, readiness, lane pressure, stale branch reservations and critical paths; `--wave [standard|advanced]` selects a deterministic high-cardinality batch, not a proof of maximum concurrency. Do not delete external approval gates to increase counts.
+`Depends:` is a hard implementation prerequisite. `IntegratesWith:` is informational; `ReleaseRequires:` is a mandatory publication/release gate, not permission to ship unfinished functionality. Use `--release-ready TV-xxx` before publication; staged-only tickets must have a separate hard-dependent publication ticket. A consumer may use fixtures only where its spec explicitly permits this. Keep integration tickets and their verification intact. Use explicit narrow `Lanes:` for every new ticket, including cross-cutting hot-file reservations (`file/<name>`); parent lanes reserve all children. Read-only use of a module does not reserve it. Run `scripts/backlog-item.sh --doctor` for graph integrity, readiness, lane pressure, stale branch reservations and critical paths; `--wave [standard|advanced]` selects a deterministic high-cardinality batch, not a proof of maximum concurrency. Do not delete external approval gates to increase counts.
 
 ## Recommended first five implementation slices
 1. **Slice 1 (`TV-201, TV-202, TV-206`):** `UiText` headroom, non-destructive soft-delete across all services, and `pg_trgm` million-row search scaling.
@@ -549,7 +549,8 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh composeApp`, Overview web smoke
 
 ### TV-329 - Review a selected CSV or calendar file through to its actual outcome
-**PLANNED** · Standard · M · P0 · Depends: TV-326, TV-328 · Lanes: compose-ui/imports, file/flight-import-panel, file/flight-api-models
+**PLANNED** · Standard · M · P0 · Depends: TV-326 · Lanes: compose-ui/imports, file/flight-import-panel, file/flight-api-models
+- **Parallelization:** The existing import hub can be implemented independently of the empty-atlas entry TV-328. TV-355 verifies their joint first-session path.
 - **Source:** NH-01/02/25, FS-01/02 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
 - **Touch:** new `imports/ImportRowPager.kt` (keep `CsvFlightImportCard` < 48 KB), `CsvImportReviewLogic`, `imports/FlightImportHubScreen`, `FlightApi`, `rememberOpenTextFile` as used by `RoadTripGpxImportPanel`.
 - **Spec:** Pick one text file with the existing picker; reject above the server's 5,000,000-character limit before decoding; keep paste. Route by contents (`BEGIN:VCALENDAR` → ICS with its passenger step, else CSV). Render TV-326 pages with selected/excluded/needs-review counts. Committed DATE_ONLY rows show as completed facts; timed rows show as awaiting confirmation with a link to TV-357/flight correction; unresolved and duplicates separate. Keep the existing post-commit reveal call until TV-332 replaces it.
@@ -672,7 +673,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Wrapped*'; scripts/check.sh composeApp '*Motion*'; UI TV-511.
 
 ### TV-504 - Adapt Wrapped facts into a redacted motion snapshot
-**PLANNED** · Advanced · S · Depends: TV-502, TV-270, TV-271, TV-534 · Lanes: shared-domain/motion/facts, shared-domain/wrapped, file/wrapped-input-loader
+**PLANNED** · Advanced · S · Depends: TV-270, TV-271, TV-534 · Lanes: shared-domain/motion/facts, shared-domain/wrapped, file/wrapped-input-loader
 - **Parallelization:** TV-534 owns the typed snapshot/fixture contract. Adapt real Wrapped data and verify redaction here.
 - **Touch:** shared/.../domain/wrapped/, shared/.../domain/motion/, composeApp/.../wrapped/WrappedInputLoader.kt.
 - **Spec:** Reuse WrappedDeckBuilder and WrappedRedaction, preserve period, precision, method, baseline, source provenance and unknowns; build bounded typed fact IDs and safe render input, strip all hidden data before rendering. No new analytics or core writes.
@@ -688,7 +689,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*MotionMap*'; scripts/check.sh shared '*FlightRouteGeometry*'; synthetic frame goldens; UI TV-511.
 
 ### TV-506 - Implement frame scene registry and basic editorial scenes
-**PLANNED** · Advanced · S · Depends: TV-503, TV-535 · Lanes: compose-ui/motion/scene-registry
+**PLANNED** · Advanced · S · Depends: TV-535 · Lanes: compose-ui/motion/scene-registry
 - **Parallelization:** TV-535 owns the frame/contribution interface; build basic scenes against synthetic facts.
 - **Touch:** new composeApp/.../motion/scenes/{MotionSceneRegistry,HookScene,StatScene,EndCardScene}.kt.
 - **Spec:** Implement render dispatch and common scene contract aligned with TV-502 registry; hook, stat/count-up/comparison of scalar values and end/CTA/credits, using shared TV-503 tokens. Register leaf implementations through explicit contributions, not a mutable global registry; do not edit map, Wrapped screen or platform bridges.
@@ -712,7 +713,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; UI TV-511.
 
 ### TV-509 - Render collection and trophy reveal scenes
-**PLANNED** · Standard · S · Depends: TV-207, TV-535 · Lanes: compose-ui/motion/scenes/collectibles
+**PLANNED** · Standard · S · Depends: TV-535 · Lanes: compose-ui/motion/scenes/collectibles
 - **Parallelization:** Implement a leaf contribution using the pinned fixture interface; TV-511 assembles it with the core registry.
 - **Touch:** new composeApp/.../motion/scenes/{CollectionRevealScene,AchievementRevealScene}.kt and matching commonTest leaf files.
 - **Spec:** Reuse six-tier RarityStyle, CollectibleEmblems and existing allowed progress/trophy facts; controlled glow, seeded particles, progress ring and clear copy. No new rarity/achievement logic, no new state/event persistence. Supply independent scene contributions.
@@ -741,7 +742,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*MotionSnapshot*'; PostGIS owner isolation, actual-vs-planned, precision/period/definition, local/server fixture parity, redaction and stale-preview tests; UI TV-515.
 
 ### TV-513 - Create private motion project and render job contracts
-**PLANNED** · Advanced · M · Depends: TV-512, TV-272, TV-538 · Lanes: backend-motion/jobs, shared-domain/motion/job-api
+**PLANNED** · Advanced · M · Depends: TV-512, TV-538 · Lanes: backend-motion/jobs, shared-domain/motion/job-api
 - **Parallelization:** TV-538 owns pure job-state transitions; this ticket persists and authorizes them.
 - **Touch:** shared/.../api/MotionApiModels.kt, backend/.../motion/{api,application,infrastructure/jdbc}, V513__motion_projects_and_jobs.sql.
 - **Spec:** Owner-scoped immutable revisions, idempotent jobs, bounded requests, state machine, cancellation, typed errors, expiry, archive/erasure and authorization tests. Persist redacted snapshots only; do not expose render URLs publicly.
@@ -764,7 +765,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh backend '*Motion*'; smoke E2E; Android/iOS save/share smoke and expired/unauthorized artifact tests.
 
 ### TV-516 - Compose stories from verified catalogue facts
-**PLANNED** · Advanced · S · Depends: TV-502, TV-534 · Lanes: backend-motion/public-facts, shared-domain/motion/facts
+**PLANNED** · Advanced · S · Depends: TV-534 · Lanes: backend-motion/public-facts, shared-domain/motion/facts
 - **Parallelization:** Public fact resolution is independent of renderer and scene UI; TV-517 verifies end-to-end rendering.
 - **Touch:** backend/.../motion/application/catalogue/, shared/.../domain/motion/.
 - **Spec:** Typed public fact resolver for entities, curated world sets, geometry and sourced attributes; enforce license/attribution, dates, methods and honest unknowns. No personal data in editorial mode. Stable IDs, bounded lookups, deterministic editorial templates.
@@ -843,7 +844,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh shared '*Motion*'; schema/examples conformance, malformed/oversized input, random seek; UI TV-529.
 
 ### TV-527 - Draw compositional vector scenes with the shared frame renderer
-**PLANNED** · Advanced · M · Depends: TV-526, TV-503, TV-535 · Lanes: compose-ui/motion/vector, shared-domain/motion/frame
+**PLANNED** · Advanced · M · Depends: TV-526, TV-535 · Lanes: compose-ui/motion/vector, shared-domain/motion/frame
 - **Parallelization:** Implement the compositional frame path against TV-535 fixtures; TV-529 integrates it into editor and worker.
 - **Touch:** composeApp/.../motion/ composition/layout/drawing, shared frame compiler as needed.
 - **Spec:** One frame evaluator and vector canvas path for live UI and headless worker. Implement layout, text spans, clip/mask, shapes, transforms, layering, tracks, supported transitions and accessible reduced motion; reuse map, card and design tokens, no per-frame images or video fetch.
@@ -980,10 +981,10 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Wrapped*'`, `scripts/check.sh composeApp '*Wrapped*'`, Wrapped smoke
 
 ### TV-339 - Reveal the actual result of explicitly completing a saved flight
-**PLANNED** · Standard · M · P1 · Depends: TV-332, TV-375 · Lanes: backend-aviation/correction, compose-ui/flights, file/flight-detail, file/world-reveal
+**PLANNED** · Standard · M · P1 · Depends: TV-332 · Lanes: backend-aviation/correction, compose-ui/flights, file/flight-detail, file/world-reveal
 - **Source:** NH-03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `FlightCorrectionService.correct`, `FlightCorrectionController` PATCH, `FlightDetailPage`, `WorldRevealModal`.
-- **Spec:** With `?view=result`, the PATCH returns its current body plus the TV-331 result when it moves a PLANNED/UNCONFIRMED flight to COMPLETED, or to DIVERTED with an actual destination; expectedVersion and timeline validation unchanged. Corrections of already completed flights return attribution with zero discoveries. Detail shows TV-332's reveal and drops any preview; its next action "Wrap up this journey" opens TV-375 prefilled with the span of this flight's local dates.
+- **Spec:** With `?view=result`, the PATCH returns its current body plus the TV-331 result when it moves a PLANNED/UNCONFIRMED flight to COMPLETED, or to DIVERTED with an actual destination; expectedVersion and timeline validation unchanged. Corrections of already completed flights return attribution with zero discoveries. Detail shows TV-332's reveal and drops any preview. TV-397 adds the optional journey Wrapped action independently.
 - **Accept:** Real ROR transit shows the airport only; different actual landing, intervening visit, stale version/retry, cancellation and remove/restore reconcile. Departure alone never adds a country. One announcement per transition.
 - **Verify:** `scripts/check.sh backend '*Correction*'`, `scripts/check.sh composeApp '*Reveal*'`, Flights smoke
 
@@ -1092,11 +1093,11 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Wrapped*'`, `scripts/check.sh composeApp '*Wrapped*'`, Wrapped smoke
 
 ### TV-377 - Make every destination's empty, loading, error and offline states consistent
-**PLANNED** · Standard · M · P1 · Depends: TV-332, TV-391 · Lanes: compose-ui
-- **Parallelization:** TV-391 owns shared primitives. This ticket migrates screens only and retains onboarding/reveal integration checks.
+**PLANNED** · Standard · M · P1 · Depends: TV-328, TV-332, TV-400, TV-401, TV-402, TV-403, TV-404 · Lanes: tests/screen-states
+- **Parallelization:** TV-391 owns primitives; TV-400–404 own the independent destination migrations. This ticket is the final cross-destination verification gate.
 - **Source:** Product readiness · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
-- **Touch:** new `common/ScreenStates.kt`, `ApiProblems` (support code), `OfflineCopyNotice`, the main screens of Overview, Explore (sets, countries, entity card), Flights (list, detail, import hub), Trips (list, detail, Logbook) and Achievements (cabinet, records, Wrapped); new `e2eTest/.../ScreenStatesWebE2ETest.kt`.
-- **Spec:** One shared set of states: loading placeholder keeping layout, empty state with one action into capture or import (copy "Every atlas starts somewhere." family), error with retry and the existing support code, offline/stale label with the cached date. Replace ad-hoc versions screen by screen; no behavior or data change. A zero is shown only after a successful load.
+- **Touch:** new `e2eTest/.../ScreenStatesWebE2ETest.kt`; shared regression fixtures. Screen migration belongs to TV-400–404.
+- **Spec:** Cross-destination integration and accessibility gate for TV-391 primitives and TV-400–404 migrations. Check every destination after onboarding/reveal integration, correct only genuine integration defects in owning lanes through focused follow-up tickets. No new UI or data behavior.
 - **Accept:** For an empty account and a failing API, each listed screen shows the right state with a working action; no screen shows zero while loading or after an error; keyboard focus lands on retry/action; all locales and 200% text.
 - **Verify:** `scripts/check.sh composeApp`, `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
@@ -1186,27 +1187,28 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Marginalia*'`, `scripts/check.sh composeApp '*Wrapped*'`, Achievements smoke
 
 ### TV-374 - Leave one margin note on Overview each day
-**PLANNED** · Standard · M · P1 · Depends: TV-335, TV-337, TV-340, TV-344, TV-347, TV-383 · Lanes: compose-ui/margin-note, file/dashboard-overview
+**PLANNED** · Standard · M · P1 · Depends: TV-335, TV-337, TV-340, TV-344, TV-347, TV-383, TV-396 · Lanes: compose-ui/margin-note
+- **Parallelization:** TV-396 owns the card, provider contract and bounded selector. Wire real providers here; missing optional TV-384/388/373 sources remain absent until implemented, not fabricated.
 - **Source:** NH-07/09/15/20/22, AW-01, LW-25/26, FS-09 · [Marginalia](../product/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
-- **Touch:** new `overview/MarginNoteCard.kt` + `MarginNoteSelector.kt` (pure), `DashboardOverviewPanel`, `OverviewSectionPrefs`, existing feature APIs, `MarginaliaEngine`.
+- **Touch:** real provider adapters under `overview/marginnote/`, existing feature APIs and MarginaliaEngine. Reuse TV-396 card and selector.
 - **Spec:** One card "Margin note" / "Na marginesie" below the atlas: one sentence in large type, its evidence line and one action into the owning screen. Candidates in order: On This Day if it matches today (TV-344); the Briefing headline for the soonest own PLANNED flight within 60 days (TV-337/388); then a pool rotated by local day-of-year over every shown Marginalia fact (TV-383/384) interleaved with Within Reach top set (TV-335), one airport-only country (TV-340), one pre-closure historic airport (TV-347) and a seeded Logbook memory (TV-373). Try at most three candidates per load, each one bounded read; the first nonempty wins and stays fixed for that account and local date. "Not today" hides it until tomorrow; a section switch turns it off. No feed, counter, streak, notification or score.
 - **Accept:** Pure selector tests for order, rotation, all-empty (card hidden), date change and account switch. Each note shows only what its producer returned; offline shows nothing rather than stale notes; overview budget unchanged when the card is off; all locales.
 - **Verify:** `scripts/check.sh composeApp '*MarginNote*'`, Overview smoke
 
 ### TV-387 - Redraw your Mappa Mundi for any year and share it
-**PLANNED** · Standard · M · P1 · Depends: TV-386, TV-333, TV-270 · Lanes: compose-ui/mappa-mundi, compose-ui/wrapped, file/world-reveal, file/wrapped-deck
+**PLANNED** · Standard · M · P1 · Depends: TV-386, TV-270 · Lanes: compose-ui/mappa-mundi, compose-ui/wrapped, file/wrapped-deck
 - **Source:** NH-17/19/24 · [Voice](../product/NEXT_HORIZON_VOICE.md#tripventory-lexicon)
-- **Touch:** `MappaMundiLayout`, `MappaMundiScreen` (period chips), `WorldRevealModal`, `wrapped/WrappedLayout` (Mappa Mundi card), seven locales.
-- **Spec:** Add period chips (All time, each known year, and a TV-375 journey when opened from it); switching animates circles between layouts in 600 ms. "Then & Now" pairs two chosen years side by side. When a confirmed change adds a country (TV-332 result), the reveal shows its circle blooming onto your Mappa Mundi (scale 0 → 1 with one ring pulse; a 150 ms fade under reduced motion). "Share" exports the current view as a 4:5 or 9:16 card through the existing renderer with the period title ("2026, redrawn") and, unless "Numbers only" is on, the measure legend. The Almanac (TV-389) gains a "The year, redrawn" card using the same export.
-- **Accept:** A year with one country; a year whose countries were all known before (circles still sized by that year's measure); several new countries in one result bloom one after another, capped at 12 then "+N"; export equals preview; no coordinates, dates or IDs in the filename.
+- **Touch:** `MappaMundiLayout`, `MappaMundiScreen` (period chips), `wrapped/WrappedLayout` (Mappa Mundi card), seven locales.
+- **Spec:** Add All time and each known year period chips; switching animates circles between layouts in 600 ms. Then & Now pairs two chosen years side by side. Share exports the current view as a 4:5 or 9:16 card through the existing renderer with the period title (2026, redrawn) and, unless Numbers only is on, the measure legend. TV-399 adds cross-feature reveal, journey and Almanac integration.
+- **Accept:** A year with one country; a year whose countries were all known before; circles still sized by that year's measure; export equals preview; no coordinates, dates or IDs in the filename.
 - **Verify:** `scripts/check.sh shared '*MappaMundi*'`, `scripts/check.sh composeApp '*MappaMundi*'`, `scripts/check.sh composeApp '*Reveal*'`, Mappa Mundi smoke
 
 ### TV-388 - Brief every planned flight before you board
-**PLANNED** · Standard · M · P1 · Depends: TV-338, TV-363, TV-383 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
+**PLANNED** · Standard · M · P1 · Depends: TV-338 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
 - **Source:** NH-08/09 · [Curiosities](../product/curiosities.json) · [Marginalia](../product/marginalia.json)
-- **Touch:** `FlightPotentialService` (add briefing fields), `FlightPotentialCard` (rename "Briefing" / "Odprawa"), `CuriosityEvaluator`, `MarginaliaEngine`, seven locales.
-- **Spec:** Extend the planned-flight card into a Briefing with, in order: great-circle distance and its share of Earth's circumference; scheduled duration; clock change ("You land 7 hours ahead"); equator or date-line crossing; destination airport rarity, annual passengers when under 1,000,000, and its special approach if any; first time on this aircraft type or in this country/airport; then "Curiosities within reach": entries this flight would unlock if flown, evaluated by running `CuriosityEvaluator` on F plus this one planned flight through the TV-337 scenario function. Locked curiosities show only their hint until flown, never their name. Nothing is awarded before completion.
-- **Accept:** A planned A380, Lukla, equator-crossing and Friday-13th fixture; DATE_ONLY plan shows no clock change; scenario never writes; cancelled plans show no briefing; offline shows the last loaded briefing with a timestamp.
+- **Touch:** `FlightPotentialService` (add briefing fields), `FlightPotentialCard` (rename Briefing / Odprawa), seven locales.
+- **Spec:** Extend the planned-flight card into a Briefing with, in order: great-circle distance and its share of Earth's circumference; scheduled duration; clock change ("You land 7 hours ahead"); equator or date-line crossing; destination airport rarity, annual passengers when under 1,000,000, and its special approach if any; first time on this aircraft type or in this country/airport; TV-398 adds conditional Curiosities independently. Nothing is awarded before completion.
+- **Accept:** A planned A380, Lukla, and equator-crossing fixtures; DATE_ONLY plan shows no clock change; scenario never writes; cancelled plans show no briefing; offline shows the last loaded briefing with a timestamp.
 - **Verify:** `scripts/check.sh backend '*FlightPotential*'`, `scripts/check.sh composeApp '*FlightPotential*'`, Flights smoke
 
 ### TV-389 - Turn Wrapped into Almanac, Chapter and Chronicle with their own titles
@@ -1259,7 +1261,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ## Regional Voices and collection-local presence (TV-600–699)
 
-Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGIONAL_VOICES.md). Independent epic; no administrative-region entities or new scoring. The pure shared evaluator and policy tests are provided by TV-348; the following tickets deliver actual catalogue, integration and UI. TV-600 catalogue review and TV-601 projection implementation can proceed in parallel using the approved contract and fixtures. TV-602 integrates both; TV-603 can curate independently, but expanded publication requires the verified pilot.
+Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGIONAL_VOICES.md). Independent epic; no administrative-region entities or new scoring. The pure shared evaluator and policy tests are provided by TV-348; the following tickets deliver actual catalogue, integration and UI. TV-600 catalogue review and TV-601 projection implementation can proceed in parallel using the approved contract and fixtures. TV-602 integrates both; TV-603 can curate independently; TV-604 publishes only after the verified pilot.
 
 ### TV-600 - Review and resolve the Catalan Quartet pilot catalogue
 **PLANNED** · Standard · M · P1 · Depends: TV-348, TV-234 · Lanes: backend-places/regional-catalogue
@@ -1290,8 +1292,8 @@ Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGI
 **PLANNED** · Advanced · M · P2 · Depends: TV-600 · ReleaseRequires: TV-602 · Lanes: backend-places/regional-catalogue
 - **Parallelization:** Curate further editions independently of pilot UI. Do not publish expanded editions until pilot passes TV-602 and its regressions.
 - **Touch:** reviewed regional catalogue, evidence mapping, seven locale labels, emblems.
-- **Spec:** Review Celtic Six, Cantonese Arc, French Footsteps, Tamil Triangle and Caribbean language regions first, then remaining 26 candidate concepts in the Regional Voices spec. Resolve existing IDs and boundaries/rights, use STAY only when physical presence suffices, not landmark/summit criteria. Split into bounded PRs and withhold ambiguous or unsafe criteria. No duplicate awards, automatic new points, or regional entities.
-- **Accept:** Toronto vs Québec, Rome vs South Tyrol, Hong Kong vs Guangdong, Saba vs Bonaire, New Delhi vs Tamil Nadu; explicit status distinctions and source dates; no silent denominator changes; all pilot regressions pass.
+- **Spec:** Review Celtic Six, Cantonese Arc, French Footsteps, Tamil Triangle and Caribbean language regions first, then remaining 26 candidate concepts in the Regional Voices spec. Resolve existing IDs and boundaries/rights, use STAY only when physical presence suffices, not landmark/summit criteria. Stage reviewed editions only, with no production publication. Split into bounded PRs and withhold ambiguous or unsafe criteria; TV-604 owns publication after the pilot. No duplicate awards, automatic new points, or regional entities.
+- **Accept:** Toronto vs Québec, Rome vs South Tyrol, Hong Kong vs Guangdong, Saba vs Bonaire, New Delhi vs Tamil Nadu; explicit status distinctions and source dates; no silent denominator changes; all staged fixtures pass; TV-604 runs the pilot integration regressions.
 - **Verify:** `scripts/check.sh backend '*Regional*'`, `scripts/check.sh composeApp '*Regional*'`.
 
 ## Parallel foundation slices (TV-390–395, TV-534–538)
@@ -1299,7 +1301,7 @@ Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGI
 These are extracted implementation slices, not new product scope. Their consumer tickets retain production integration and user-facing verification.
 
 ### TV-390 - Share bounded JourneyFacts before its consumers
-**PLANNED** · Advanced · M · P0 · Depends: TV-325, TV-371 · Lanes: shared-domain/journey-facts, backend-footprint/journey-facts
+**PLANNED** · Advanced · M · P0 · Depends: TV-325 · Lanes: shared-domain/journey-facts, backend-footprint/journey-facts
 - **Touch:** new shared JourneyFacts models and backend achievements/application/JourneyFactsLoader; independent bounded repository queries.
 - **Spec:** Implement the pinned JourneyFacts contract from ROADMAP_ARCHITECTURE, extracted from TV-363. Load only eligible actual flights, counted presence and completed road trips with stable IDs, precision, provenance and optional fields. No trophy evaluation, UI or scoring changes. Fixture builder for every consumer; TV-363, TV-383, TV-386 and TV-360 consume it.
 - **Accept:** Parity with existing footprint, DATE_ONLY/unknown times, actual diversion, deletion, UTC/local date and cross-user isolation; O(U) query budget.
@@ -1348,7 +1350,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh shared '*MotionFact*'
 
 ### TV-535 - Pin common motion frame and scene contribution contract
-**PLANNED** · Advanced · S · P0 · Depends: TV-502, TV-503, TV-534 · Lanes: compose-ui/motion/frame-contract
+**PLANNED** · Advanced · S · P0 · Depends: TV-503, TV-534 · Lanes: compose-ui/motion/frame-contract
 - **Touch:** new frame interface, scene contribution contract and synthetic frame test harness.
 - **Spec:** Extract the shared render/scene interface from TV-506; immutable random-access frame input, registry contribution and capability checks. No global mutable registry; no claim that unimplemented scenes are supported. TV-506 integrates core scenes; TV-507/508/509/527 implement leaf contributions.
 - **Accept:** Deterministic seek, unsupported capability, bounded frame input, isolated fake registry and no network.
@@ -1374,3 +1376,73 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Spec:** Extract pure immutable revision/job transition, idempotency, cancellation and expiry rules from TV-513. No public API, real snapshots or artifacts; TV-513 owns authenticated persistence and authority.
 - **Accept:** Legal/illegal transitions, duplicate requests, cancel/complete race, expiry and immutable revision references.
 - **Verify:** scripts/check.sh shared '*MotionJob*'
+
+### TV-396 - Build the daily Margin Note card and bounded selector
+**PLANNED** · Standard · S · P1 · Depends: none · Lanes: compose-ui/margin-note, file/dashboard-overview
+- **Touch:** new overview/MarginNoteCard.kt, MarginNoteSelector.kt, DashboardOverviewPanel, OverviewSectionPrefs, seven locales.
+- **Spec:** Extract TV-374's shared provider interface, deterministic priority/rotation, per-account/day stability, at most three bounded reads, dismissal and switch. Use fake providers and an empty production provider list; hide when none, never ship synthetic personal notes. TV-374 adds the real provider adapters.
+- **Accept:** All-empty hidden, account/date change, rotation, offline, cancellation, disabled zero reads and 200% text.
+- **Verify:** scripts/check.sh composeApp '*MarginNote*'
+
+### TV-397 - Offer a journey Wrapped after an actual flight reveal
+**PLANNED** · Standard · XS · P1 · Depends: TV-339, TV-375 · Lanes: compose-ui/reveal, file/world-reveal, file/flight-detail
+- **Touch:** WorldRevealModal and flight-detail journey action.
+- **Spec:** Extract TV-339's optional Wrap up this journey action. Only after an explicitly confirmed actual flight, open TV-375 with the actual local-date span; keep ordinary reveal navigation and never treat PLANNED as actual.
+- **Accept:** Actual diversion, retry no duplicate award, date span and back navigation.
+- **Verify:** scripts/check.sh composeApp '*Reveal*'
+
+### TV-398 - Add conditional Curiosities to the flight Briefing
+**PLANNED** · Standard · S · P1 · Depends: TV-388, TV-363 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
+- **Touch:** FlightPotentialService, FlightPotentialCard, CuriosityEvaluator.
+- **Spec:** Extract TV-388's final Curiosities within reach group using the TV-337 scenario and actual eligible facts plus the one plan; show only hint for locked entries. No predicted award or write.
+- **Accept:** Friday 13th, time-zone and transit variants, zero writes, no unsupported name, cancelled and stale cases.
+- **Verify:** scripts/check.sh backend '*FlightPotential*' && scripts/check.sh composeApp '*FlightPotential*'
+
+### TV-399 - Connect Mappa Mundi to reveal, journeys and Almanac
+**PLANNED** · Standard · S · P1 · Depends: TV-387, TV-333, TV-389 · Lanes: compose-ui/mappa-mundi, file/world-reveal, file/wrapped-deck
+- **Touch:** WorldRevealModal, MappaMundiScreen, WrappedLayout.
+- **Spec:** Extract the cross-feature integrations from TV-387: after actual confirmed change bloom new country circles one by one (scale 0→1 with ring, 150 ms fade under reduced motion, cap 12 then +N); journey period from TV-375 and Almanac card The year, redrawn from same export.
+- **Accept:** First discovery, multi-country cap, reduced motion, journey period, export equals preview, no private filename metadata.
+- **Verify:** scripts/check.sh composeApp '*MappaMundi*' && scripts/check.sh composeApp '*Reveal*'
+
+### TV-400 - Apply shared screen states to Overview
+**PLANNED** · Standard · S · P1 · Depends: TV-391 · Lanes: compose-ui/overview, file/dashboard-overview
+- **Touch:** DashboardOverviewPanel and Overview states.
+- **Spec:** Migrate only Overview to TV-391 primitives. Preserve first-atlas entry, loaded-zero versus unknown, retry, offline and support codes. TV-377 verifies overall consistency after onboarding.
+- **Accept:** Empty/loading/error/offline fixtures, keyboard retry and 200% text; no fabricated zero.
+- **Verify:** scripts/check.sh composeApp '*Overview*'
+
+### TV-401 - Apply shared screen states to Explore
+**PLANNED** · Standard · S · P1 · Depends: TV-391 · Lanes: compose-ui/explore, file/entity-card, file/world-set-card, file/countries-shelf
+- **Touch:** Explore sets, countries and entity-card screens.
+- **Spec:** Migrate only Explore to TV-391 primitives; keep existing capture/navigation and data logic.
+- **Accept:** Empty/loading/error/offline and retry with collection/entity details.
+- **Verify:** scripts/check.sh composeApp '*Explore*'
+
+### TV-402 - Apply shared screen states to Flights and import
+**PLANNED** · Standard · S · P1 · Depends: TV-391 · Lanes: compose-ui/flights, compose-ui/imports, file/flight-detail, file/flight-import-panel
+- **Touch:** Flight list, detail and import hub.
+- **Spec:** Migrate only Flights and import hub to TV-391 primitives; preserve staged selection, pending, recovery and existing upload behavior.
+- **Accept:** Empty/loading/error/offline, retry, stale and passenger-gate regression.
+- **Verify:** scripts/check.sh composeApp '*Flight*'
+
+### TV-403 - Apply shared screen states to Trips and Logbook
+**PLANNED** · Standard · S · P1 · Depends: TV-391 · Lanes: compose-ui/trips, compose-ui/logbook
+- **Touch:** Trip list, detail and Logbook.
+- **Spec:** Migrate only Trips/Logbook to TV-391 primitives, preserving date precision and existing actions.
+- **Accept:** Empty/loading/error/offline, no zero while loading, retry and accessibility.
+- **Verify:** scripts/check.sh composeApp '*RoadTrip*'
+
+### TV-404 - Apply shared screen states to Achievements and Wrapped
+**PLANNED** · Standard · S · P1 · Depends: TV-391 · Lanes: compose-ui/cabinet, compose-ui/wrapped, file/record-book, file/achievements-screen, file/wrapped-studio
+- **Touch:** Cabinet, Records and Wrapped screens.
+- **Spec:** Migrate only Achievements and Wrapped to TV-391 primitives; preserve privacy, reduced motion and award/reveal state.
+- **Accept:** Empty/loading/error/offline, retry, no false rewards and privacy regressions.
+- **Verify:** scripts/check.sh composeApp '*Achievement*' && scripts/check.sh composeApp '*Wrapped*'
+
+### TV-604 - Publish reviewed regional editions after pilot verification
+**PLANNED** · Advanced · S · P1 · Depends: TV-602, TV-603 · Lanes: backend-places/regional-catalogue, compose-ui/explore, file/world-set-card
+- **Touch:** regional catalogue publication gate, Explore fixtures, reviewed locale/emblem resources.
+- **Spec:** Publish only reviewed TV-603 editions after TV-602 pilot passes. Verify canonical IDs, source versions, all seven labels, typed evidence, fixed denominators and no region entities/TP. Withhold unresolved criteria and keep pilot regression suite.
+- **Accept:** All TV-603 acceptance fixtures, pilot regressions, authorization, no duplicate awards, explicit unavailable/withheld status.
+- **Verify:** scripts/check.sh backend '*Regional*' && scripts/check.sh composeApp '*Regional*'

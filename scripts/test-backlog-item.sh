@@ -141,6 +141,9 @@ cat >>"$tmp/backlog.md" <<'EOF'
 **PLANNED** · Advanced · S · P0 · Depends: TV-100 · IntegratesWith: TV-104 · ReleaseRequires: TV-109 · Lanes: shared-domain/contract
 EOF
 run_bl '' --claimable TV-110
+unavailable 4 '' --release-ready TV-110
+printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-109.md"
+run_bl '' --release-ready TV-110
 [[ "$(run_bl '' --next advanced | head -n1)" == '### TV-110 - Independent contract' ]]
 run_bl '' --wave advanced | grep -q '^TV-110 '
 run_bl 'branch tv-108-renderer-spike' --doctor | grep -q 'stale branch reservations ignored=TV-108'

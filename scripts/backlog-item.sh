@@ -38,6 +38,11 @@ if [ "${1:-}" = "--claim" ]; then
   title="$(read_base "$tid" | sed -n 's/^### TV-[0-9]* *- *//p' | head -1)"
   slug="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//')"
   branch="${3:-$lc-$slug}"
+  case "$branch" in
+    "$lc"-*) ;;
+    *) branch="$lc-$branch" ;;
+  esac
+  git check-ref-format --branch "$branch" >/dev/null
   if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
     echo "backlog-item.sh: branch $branch already exists on origin" >&2
     exit 4
@@ -236,6 +241,8 @@ if cmd == "--claimable" and len(args) == 3:
 claimed_ids = set()
 busy_lanes = set()
 stale_branches = set()
+branch_only = set()
+pr_claims = set()
 for line in open_prs_text.splitlines():
     ids = ticket_ids(line)
     for tid in ids & by_id.keys():
@@ -244,6 +251,10 @@ for line in open_prs_text.splitlines():
             stale_branches.add(tid)
             continue
         claimed_ids.add(tid)
+        if line.startswith("branch "):
+            branch_only.add(tid)
+        else:
+            pr_claims.add(tid)
         busy_lanes.update(by_id[tid]["lanes"])
 
 def lanes_available(requested, occupied):
@@ -350,6 +361,8 @@ def doctor():
         available = [it for it in rdy if lanes_available(it["lanes"], busy_lanes)]
         print(f"{tier}: planned={sum(it['tier'] == tier for it in planned)} ready={len(rdy)} claimable={len(available)} wave={len(wave_items(tier))}")
     print(f"mixed wave={len(wave_items())}; stale branch reservations ignored={','.join(sorted(stale_branches)) or 'none'}")
+    if branch_only - pr_claims:
+        print("warning branch-only claims (inspect; never expire automatically): " + ",".join(sorted(branch_only - pr_claims)))
     for it in sorted(planned, key=lambda it: -len(descendants(it["id"])))[:10]:
         print(f"blocker {it['id']}: {len(descendants(it['id']))} downstream")
     for it in planned:
@@ -398,6 +411,16 @@ elif cmd == "--next":
 elif cmd == "--wave":
     for it in wave_items(args[1] if len(args) > 1 else ""):
         print(f"{it['id']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}] - {it['title']}")
+elif cmd == "--release-ready":
+    tid = args[1] if len(args) > 1 else ""
+    if tid not in by_id:
+        sys.stderr.write(f"Unknown ticket {tid}\n")
+        sys.exit(2)
+    gates = [d for d in by_id[tid]["release"] if not is_implemented(d)]
+    if gates:
+        sys.stderr.write(f"{tid} release blocked by: {', '.join(gates)}\n")
+        sys.exit(4)
+    print(f"{tid} declared release prerequisites satisfied (not a substitute for verification)")
 elif cmd == "--doctor":
     sys.exit(doctor())
 elif cmd.startswith("TV-"):
@@ -405,6 +428,6 @@ elif cmd.startswith("TV-"):
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [standard|advanced] | --next [standard|advanced] | --wave [standard|advanced] | --doctor]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [standard|advanced] | --next [standard|advanced] | --wave [standard|advanced] | --doctor | --release-ready TV-xxx]\n")
     sys.exit(2)
 PY
