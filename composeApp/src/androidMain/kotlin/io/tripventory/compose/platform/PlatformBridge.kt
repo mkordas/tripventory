@@ -109,6 +109,7 @@ private const val MAX_OPEN_TEXT_CHARS = 5_000_000
 @Composable
 actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
+    maxBytes: Long,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit {
     val context = LocalContext.current
@@ -119,9 +120,16 @@ actual fun rememberOpenTextFile(
             return@rememberLauncherForActivityResult
         }
         val picked = runCatching {
-            val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0) else null
-            } ?: uri.lastPathSegment ?: "track.gpx"
+            var displayName: String? = null
+            var sizeBytes = -1L
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    displayName = cursor.getString(0)
+                    sizeBytes = if (cursor.isNull(1)) -1L else cursor.getLong(1)
+                }
+            }
+            val name = displayName ?: uri.lastPathSegment ?: "track.gpx"
+            if (sizeBytes > maxBytes) return@runCatching PickedTextFile(name, "", tooLarge = true)
             val content = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
                 val buffer = CharArray(MAX_OPEN_TEXT_CHARS + 1)
                 var total = 0

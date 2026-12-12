@@ -20,6 +20,7 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { _, _,
 @androidx.compose.runtime.Composable
 actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
+    maxBytes: Long,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit = { onPicked(null) }
 

@@ -9,6 +9,13 @@ const val MAX_IMPORT_TEXT_CHARS = 5_000_000
 /** Which preview endpoint a picked file belongs to. */
 enum class ImportSourceKind { ICS, CSV }
 
+/**
+ * Byte count above which a file is certainly over [MAX_IMPORT_TEXT_CHARS] once decoded, so it can be refused
+ * without reading it. UTF-8 uses at most 3 bytes per UTF-16 code unit (what `String.length` counts), so
+ * `bytes > 3 * MAX` implies `chars > MAX`.
+ */
+const val MAX_IMPORT_BYTES_BEFORE_DECODE = 3L * MAX_IMPORT_TEXT_CHARS
+
 /** True when [text] is longer than the server accepts and must be rejected before it is sent. */
 fun isOversizedImport(text: String): Boolean = text.length > MAX_IMPORT_TEXT_CHARS
 

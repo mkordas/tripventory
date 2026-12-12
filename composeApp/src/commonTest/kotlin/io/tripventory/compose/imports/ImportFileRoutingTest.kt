@@ -126,4 +126,22 @@ class ImportFileRoutingTest {
         assertEquals(0, o.total)
         assertEquals(0, o.completedDateOnly + o.readyToCommit + o.awaitingConfirmation + o.needsReview + o.unresolved + o.duplicates + o.excluded)
     }
+
+    @Test
+    fun byteThresholdNeverRefusesAFileThatFitsTheCharacterLimit() {
+        // Any string whose UTF-8 size exceeds the pre-decode threshold must also exceed the character limit.
+        val samples = listOf(
+            "a".repeat(MAX_IMPORT_TEXT_CHARS),
+            "\u4e2d".repeat(MAX_IMPORT_TEXT_CHARS),
+            "\uD83D\uDE00".repeat(MAX_IMPORT_TEXT_CHARS / 2),
+            "\uFEFF" + "x".repeat(MAX_IMPORT_TEXT_CHARS - 1)
+        )
+        for (text in samples) {
+            val bytes = text.encodeToByteArray().size.toLong()
+            if (bytes > MAX_IMPORT_BYTES_BEFORE_DECODE) {
+                assertTrue(text.length > MAX_IMPORT_TEXT_CHARS, "bytes=$bytes chars=${text.length}")
+            }
+        }
+        assertFalse(MAX_IMPORT_BYTES_BEFORE_DECODE <= MAX_IMPORT_TEXT_CHARS.toLong())
+    }
 }
