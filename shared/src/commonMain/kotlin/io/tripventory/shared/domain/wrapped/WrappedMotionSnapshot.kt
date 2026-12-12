@@ -1,0 +1,149 @@
+package io.tripventory.shared.domain.wrapped
+
+import io.tripventory.shared.domain.motion.MotionFact
+import io.tripventory.shared.domain.motion.MotionFactIds
+import io.tripventory.shared.domain.motion.MotionFactKind
+import io.tripventory.shared.domain.motion.MotionFactLimits
+import io.tripventory.shared.domain.motion.MotionFactPrecision
+import io.tripventory.shared.domain.motion.MotionFactProvenance
+import io.tripventory.shared.domain.motion.MotionFactScope
+import io.tripventory.shared.domain.motion.MotionFactScopeKind
+import io.tripventory.shared.domain.motion.MotionFactSnapshot
+import io.tripventory.shared.domain.motion.MotionFactSource
+import io.tripventory.shared.domain.motion.MotionFactValue
+import io.tripventory.shared.domain.motion.MotionFactValidator
+import io.tripventory.shared.domain.motion.MotionPrivacyPolicy
+import io.tripventory.shared.domain.motion.MotionPurpose
+
+enum class WrappedReadCoverage { UNAVAILABLE, CACHED, SUPPLIED }
+
+data class WrappedCountryDefinition(
+    val categories: Set<String>,
+    val countWesternSaharaCityVisits: Boolean,
+    val countIntegralOverseasInSovereign: Boolean,
+    val transitThresholdMinutes: Int,
+    val allowManualCountryMarking: Boolean
+) {
+    internal fun identity(): String = listOf(
+        categories.sorted().joinToString(","),
+        countWesternSaharaCityVisits, countIntegralOverseasInSovereign,
+        transitThresholdMinutes, allowManualCountryMarking
+    ).joinToString("/")
+}
+
+/** Availability of the source reads, separate from the contents of their lists. */
+data class WrappedMotionCoverage(
+    val timedFlights: WrappedReadCoverage = WrappedReadCoverage.UNAVAILABLE,
+    val countries: WrappedReadCoverage = WrappedReadCoverage.UNAVAILABLE,
+    val countryDefinition: WrappedCountryDefinition? = null
+)
+
+/** The cache notice is for the preview UI. Only [snapshot] is render input. */
+data class WrappedMotionPreview(val snapshot: MotionFactSnapshot, val usesCachedReads: Boolean)
+
+object WrappedMotionSnapshot {
+    /**
+     * Builds anonymous local-preview facts using the existing departure-local Wrapped period.
+     * The selected reporting year is scope metadata. No activity dates or place identity enter the snapshot.
+     */
+    fun build(input: WrappedInput, year: Int?, locale: String, catalogueVersion: String): WrappedMotionPreview {
+        require(catalogueVersion.startsWith("catalogue-") && MotionFactLimits.versionPattern.matches(catalogueVersion))
+        val scope = if (year == null) lifetime else MotionFactScope(MotionFactScopeKind.YEAR, year)
+        val provenance = MotionFactProvenance(MotionFactSource.DERIVED_READ_TIME, catalogueVersion)
+        val coverage = input.motionCoverage
+        val flights = input.flights.filter { year == null || it.year == year }
+        val passport = WrappedDeckBuilder.passport(input, flights, emptyMap(), year)?.let(numbersOnly::apply)
+
+        fun fact(
+            metric: String,
+            kind: MotionFactKind,
+            scope: MotionFactScope,
+            value: MotionFactValue,
+            subject: String = "",
+            approximate: Boolean = false
+        ): MotionFact {
+            val precision = when {
+                value == MotionFactValue.Unknown -> MotionFactPrecision.UNKNOWN
+                approximate -> MotionFactPrecision.APPROXIMATE
+                else -> MotionFactPrecision.EXACT
+            }
+            return MotionFact(
+                id = MotionFactIds.derive("wrapped-v1", "${scope.kind}/${scope.year}/$metric/$subject"),
+                kind = kind, scope = scope, precision = precision, value = value,
+                methodKey = "motion.method.$metric", provenance = provenance, labelKey = "motion.fact.$metric"
+            )
+        }
+
+        val values = buildList {
+            val flightCount = passport?.figure("wrapped.line.flights") as? WrappedValue.Count
+            val distance = passport?.figure("wrapped.line.distance") as? WrappedValue.Kilometres
+            val flightsKnown = coverage.timedFlights != WrappedReadCoverage.UNAVAILABLE
+            val knownCount = when {
+                !flightsKnown -> null
+                flights.isEmpty() -> 0L
+                else -> flightCount?.value
+            }
+            add(fact("timedFlightsLocal", MotionFactKind.COUNT, scope, count(knownCount)))
+            val kilometres = when {
+                !flightsKnown -> null
+                flights.isEmpty() -> 0L
+                flights.all(::hasUsableDistance) -> distance?.value
+                else -> null
+            }
+            val measure = kilometres?.takeIf { it in 0..MotionFactLimits.MAX_COUNT }
+                ?.let { MotionFactValue.Measure(it, "km") } ?: MotionFactValue.Unknown
+            add(fact("timedFlightGreatCircle", MotionFactKind.DISTANCE, scope, measure, approximate = flights.isNotEmpty()))
+            if (year != null) return@buildList
+
+            val definition = coverage.countryDefinition
+            val countryProgress = if (coverage.countries != WrappedReadCoverage.UNAVAILABLE && definition != null) {
+                progress(input.countries.size, input.countriesTotal)
+            } else {
+                MotionFactValue.Unknown
+            }
+            add(fact("selectedCountryList", MotionFactKind.SET_PROGRESS, lifetime, countryProgress, definition?.identity().orEmpty()))
+            add(fact("currentResolvedTrophies", MotionFactKind.COUNT, current, count(input.trophies?.toLong())))
+            input.setProgress
+                .filter { it.familyId.isNotBlank() }
+                .groupBy { it.familyId }.entries.sortedBy { it.key }
+                .asSequence().mapNotNull { it.value.singleOrNull() }
+                .take(MotionFactLimits.MAX_FACTS - size)
+                .forEach { set ->
+                    val value = if (set.collectedKnown) progress(set.collected, set.total) else MotionFactValue.Unknown
+                    add(fact("currentWorldSet", MotionFactKind.SET_PROGRESS, current, value, set.familyId))
+                }
+        }
+
+        val snapshot = MotionFactSnapshot(
+            purpose = MotionPurpose.PERSONAL_PRIVATE, locale = locale, privacy = MotionPrivacyPolicy(), facts = values
+        )
+        require(MotionFactValidator.validate(snapshot).isEmpty()) { "Invalid Wrapped motion context" }
+        return WrappedMotionPreview(
+            snapshot,
+            coverage.timedFlights == WrappedReadCoverage.CACHED ||
+                (year == null && coverage.countries == WrappedReadCoverage.CACHED)
+        )
+    }
+
+    private val current = MotionFactScope(MotionFactScopeKind.CURRENT)
+    private val lifetime = MotionFactScope(MotionFactScopeKind.LIFETIME)
+    private val numbersOnly = WrappedRedaction(numbersOnly = true)
+
+    private fun WrappedSlide.figure(key: String) = lines.firstOrNull {
+        it.labelKey == key && it.kind == WrappedLineKind.FIGURE
+    }?.value
+
+    private fun hasUsableDistance(flight: WrappedFlight): Boolean {
+        val km = flight.distanceKm ?: return false
+        return km.isFinite() && km >= 0 && !flight.distanceHasAmbiguousEndpoints
+    }
+
+    private fun count(n: Long?) = n?.takeIf { it in 0..MotionFactLimits.MAX_COUNT }
+        ?.let { MotionFactValue.Count(it) } ?: MotionFactValue.Unknown
+
+    private fun progress(n: Int, of: Int?) = if (of != null && n in 0..of && of.toLong() <= MotionFactLimits.MAX_COUNT) {
+        MotionFactValue.Count(n.toLong(), of.toLong())
+    } else {
+        MotionFactValue.Unknown
+    }
+}

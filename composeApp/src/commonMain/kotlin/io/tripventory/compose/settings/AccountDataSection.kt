@@ -76,6 +76,9 @@ fun AccountDataSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
+        FirstNameSetting(api = api)
+        HorizontalDivider()
+
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 onClick = {

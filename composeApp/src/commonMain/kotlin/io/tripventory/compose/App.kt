@@ -248,6 +248,7 @@ fun App(
     LaunchedEffect(controller) { controller.start() }
     val state by controller.state.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
+    var firstAtlasDismissed by remember(accountNamespace) { mutableStateOf(false) }
     val pendingMutations by controller.pendingMutations.collectAsState()
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
     var flightFilter by remember(controller) { mutableStateOf(SavedFlightFilter()) }
@@ -421,7 +422,10 @@ fun App(
                             strings = strings,
                             onRetryDashboard = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             onOpenPlaces = { navigateTo(AppDestination.EXPLORE) },
-                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) }
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                            onOpenFlightImport = { navigate(AppRoute.FlightImport) },
+                            firstAtlasDismissed = firstAtlasDismissed,
+                            onDismissFirstAtlas = { firstAtlasDismissed = true }
                         )
                     }
                     item { HomeWorldCollections(api = activeTravelDataApi, languageTag = activeLanguageTag, accountNamespace = accountNamespace) }

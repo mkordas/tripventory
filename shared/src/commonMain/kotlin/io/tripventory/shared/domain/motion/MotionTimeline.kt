@@ -24,21 +24,14 @@ data class MotionTimeline(val scenes: List<TimelineScene>, val totalFrames: Int)
     /** Scenes visible at [frame], back to front; empty outside `[0, totalFrames)`. Pure function of the frame. */
     fun activeAt(frame: Int): List<ActiveScene> {
         if (frame < 0 || frame >= totalFrames) return emptyList()
-        return scenes.filter { frame >= it.startFrame && frame < it.endFrame }.map { ts ->
-            val local = frame - ts.startFrame
-            val len = ts.endFrame - ts.startFrame
-            var opacity = 1000
-            if (ts.overlapFrames > 0 && local < ts.overlapFrames) opacity = minOf(opacity, rampPermille(local, ts.overlapFrames))
+        return scenes.mapNotNull { ts ->
             val next = scenes.getOrNull(ts.index + 1)
-            if (next != null && next.overlapFrames > 0 && frame >= next.startFrame) {
-                opacity = minOf(opacity, 1000 - rampPermille(frame - next.startFrame, next.overlapFrames))
-            }
-            ActiveScene(ts, local, MotionEasingMath.ease(ts.scene.easing, local, maxOf(1, len - 1)), opacity)
+            val timing = motionFrameTiming(
+                frame, ts.startFrame, ts.endFrame, ts.overlapFrames, next?.startFrame, next?.overlapFrames ?: 0, ts.scene.easing,
+            ) ?: return@mapNotNull null
+            ActiveScene(ts, timing.localFrame, timing.progressPermille, timing.opacityPermille)
         }
     }
-
-    // Frame-centred ramp so the first overlapped frame is already partially visible and the last is not yet full.
-    private fun rampPermille(frameInOverlap: Int, overlap: Int): Int = ((2 * frameInOverlap + 1) * 1000) / (2 * overlap)
 }
 
 object MotionTimelineCompiler {

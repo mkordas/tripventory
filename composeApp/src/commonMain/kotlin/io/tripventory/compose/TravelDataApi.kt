@@ -19,6 +19,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AccountErasureResponseDto
+import io.tripventory.shared.api.ProfileDto
+import io.tripventory.shared.api.UpdateProfileRequestDto
 import io.tripventory.shared.api.AchievementObservationDto
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.AttractionAchievementDto
@@ -112,6 +114,8 @@ interface TravelDataApi {
     suspend fun exportPersonalArchiveJson(): String = throw UnsupportedOperationException("Archive export not configured")
     suspend fun validatePersonalArchiveJson(rawJson: String): ArchiveValidationResultDto = throw UnsupportedOperationException("Archive validation not configured")
     suspend fun deleteAccount(): AccountErasureResponseDto = throw UnsupportedOperationException("Account erasure not configured")
+    suspend fun getProfile(): ProfileDto = throw UnsupportedOperationException("Profile not configured")
+    suspend fun updateProfile(request: UpdateProfileRequestDto): ProfileDto = throw UnsupportedOperationException("Profile not configured")
     suspend fun getPrivacySettings(): PrivacySettingsResponseDto = throw UnsupportedOperationException("Privacy settings not configured")
     suspend fun updatePrivacyScope(scope: PrivacyScopeDto, request: UpdatePrivacyScopeRequestDto): PrivacySettingsResponseDto =
         throw UnsupportedOperationException("Privacy settings not configured")
@@ -337,6 +341,14 @@ class KtorTravelDataApi(
 
     override suspend fun deleteAccount(): AccountErasureResponseDto = call { token ->
         http.delete("$baseUrl/api/v1/account") { auth(token) }.body()
+    }
+
+    override suspend fun getProfile(): ProfileDto = call { token ->
+        http.get("$baseUrl/api/v1/account/profile") { auth(token) }.body()
+    }
+
+    override suspend fun updateProfile(request: UpdateProfileRequestDto): ProfileDto = call { token ->
+        http.put("$baseUrl/api/v1/account/profile") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
     }
 
     override suspend fun getPrivacySettings(): PrivacySettingsResponseDto = call { token ->

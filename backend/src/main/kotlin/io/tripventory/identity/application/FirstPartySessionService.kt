@@ -50,7 +50,8 @@ class FirstPartySessionService(
     private val identities: OidcIdentityRepository,
     private val properties: FirstPartySessionProperties,
     private val metrics: MeterRegistry,
-    private val timelineLock: io.tripventory.common.UserTimelineLock
+    private val timelineLock: io.tripventory.common.UserTimelineLock,
+    private val profiles: UserProfileService
 ) {
     private val secureRandom = SecureRandom()
     private val clock: Clock = Clock.systemUTC()
@@ -66,6 +67,7 @@ class FirstPartySessionService(
     ): IssuedSession {
         val verified = googleVerifier.verify(rawIdToken)
         val userId = identities.resolveOrCreate(verified.canonicalIssuer, verified.subject)
+        profiles.syncFromGoogle(userId, verified.firstName)
         val now = clock.instant()
         val sessionId = UUID.randomUUID()
         val sessionExpiresAt = now.plus(properties.maxSessionLifetime)

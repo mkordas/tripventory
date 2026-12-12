@@ -145,6 +145,10 @@ class JdbcStagedProposalRepository(
         { rs, _ -> mapProposal(rs) }, userId, id
     ).singleOrNull()
 
+    fun replaceDetails(userId: UUID, id: UUID, details: ProposalDetails) {
+        jdbc.update("UPDATE import_staging_proposal SET details = ?::jsonb WHERE user_id = ? AND id = ?", objectMapper.writeValueAsString(details), userId, id)
+    }
+
     fun delete(userId: UUID, id: UUID) {
         jdbc.update("DELETE FROM import_staging_proposal WHERE user_id = ? AND id = ?", userId, id)
     }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -19,8 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.overview.FirstAtlasEntry
+import io.tripventory.compose.overview.firstAtlasEntryVisible
 import io.tripventory.shared.domain.DashboardDisplayState
 import io.tripventory.shared.domain.DashboardUiState
 
@@ -36,6 +36,9 @@ internal fun DashboardOverviewPanel(
     onRetryDashboard: () -> Unit,
     onOpenPlaces: () -> Unit,
     onOpenFlights: () -> Unit,
+    onOpenFlightImport: () -> Unit,
+    firstAtlasDismissed: Boolean,
+    onDismissFirstAtlas: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -56,11 +59,20 @@ internal fun DashboardOverviewPanel(
             }
 
             DashboardDisplayState.EMPTY -> {
-                DashboardEmptyCard(
-                    strings = strings,
-                    onOpenFlights = onOpenFlights,
-                    onOpenPlaces = onOpenPlaces
-                )
+                if (firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)) {
+                    FirstAtlasEntry(
+                        onImportFlights = onOpenFlightImport,
+                        onAddFlight = onOpenFlights,
+                        onMarkPlace = onOpenPlaces,
+                        onSkip = onDismissFirstAtlas
+                    )
+                } else if (firstAtlasDismissed) {
+                    DashboardEmptyActions(
+                        strings = strings,
+                        onOpenFlights = onOpenFlights,
+                        onOpenPlaces = onOpenPlaces
+                    )
+                }
             }
 
             DashboardDisplayState.READY,
@@ -83,6 +95,32 @@ internal fun DashboardOverviewPanel(
                     }
                 }
             }
+        }
+    }
+}
+
+/** After the first-atlas entry is skipped, keep the two existing ways to start recording travel. */
+@Composable
+private fun DashboardEmptyActions(
+    strings: UiStrings,
+    onOpenFlights: () -> Unit,
+    onOpenPlaces: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().testTag("dashboard-empty-actions"),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        OutlinedButton(
+            onClick = onOpenFlights,
+            modifier = Modifier.testTag("dashboard-empty-add-flight")
+        ) {
+            Text(strings.text(UiTextWorld.DASHBOARD_OPEN_FLIGHTS))
+        }
+        OutlinedButton(
+            onClick = onOpenPlaces,
+            modifier = Modifier.testTag("dashboard-empty-open-places")
+        ) {
+            Text(strings.text(UiTextWorld.DASHBOARD_OPEN_PLACES))
         }
     }
 }
@@ -185,46 +223,3 @@ private fun DashboardPartialBanner(
     }
 }
 
-@Composable
-private fun DashboardEmptyCard(
-    strings: UiStrings,
-    onOpenFlights: () -> Unit,
-    onOpenPlaces: () -> Unit
-) {
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        modifier = Modifier.fillMaxWidth().testTag("dashboard-empty")
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text(
-                text = strings.text(UiTextWorld.DASHBOARD_EMPTY_TITLE),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Text(
-                text = strings.text(UiTextWorld.DASHBOARD_EMPTY_BODY),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(
-                    onClick = onOpenFlights,
-                    modifier = Modifier.testTag("dashboard-empty-add-flight")
-                ) {
-                    Text(strings.text(UiTextWorld.DASHBOARD_OPEN_FLIGHTS))
-                }
-                OutlinedButton(
-                    onClick = onOpenPlaces,
-                    modifier = Modifier.testTag("dashboard-empty-open-places")
-                ) {
-                    Text(strings.text(UiTextWorld.DASHBOARD_OPEN_PLACES))
-                }
-            }
-        }
-    }
-}

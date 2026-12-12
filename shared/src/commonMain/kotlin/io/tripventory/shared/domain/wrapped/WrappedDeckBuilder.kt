@@ -133,7 +133,9 @@ data class WrappedFlight(
     val aircraftType: String? = null,
     /** Internal rarity of the aircraft type; only used to pick the rarest one. */
     val aircraftTier: RarityTier? = null,
-    val distanceKm: Double? = null
+    val distanceKm: Double? = null,
+    /** A cached lookup can match multiple historical airports that used the same IATA code. */
+    val distanceHasAmbiguousEndpoints: Boolean = false
 )
 
 data class WrappedAirport(
@@ -152,7 +154,10 @@ data class WrappedAirport(
 }
 
 /** Progress in one world set; [tier] is the highest unlocked trophy tier and only gates which sets get a slide. */
-data class WrappedSetProgress(val familyId: String, val titleKey: String, val collected: Int, val total: Int, val tier: RarityTier?)
+data class WrappedSetProgress(
+    val familyId: String, val titleKey: String, val collected: Int, val total: Int, val tier: RarityTier?,
+    val collectedKnown: Boolean = true
+)
 
 /** One collected item that can become a single Collector Card. [facts] are extra figures (visits, progress); [detail] sits under the name. */
 data class WrappedCollectible(
@@ -185,7 +190,8 @@ data class WrappedInput(
     /** Every world set with its progress, trophy or not (the milestone slides use [sets]). */
     val setProgress: List<WrappedSetProgress> = emptyList(),
     val trophies: Int? = null,
-    val score: WrappedScore? = null
+    val score: WrappedScore? = null,
+    val motionCoverage: WrappedMotionCoverage = WrappedMotionCoverage()
 )
 
 /**
@@ -253,7 +259,7 @@ object WrappedDeckBuilder {
     private fun mostVisited(a: WrappedAirport?, code: String, visits: Int) =
         name("wrapped.line.most_visited_airport", a?.name ?: code, a?.place, listOf(counted(visits, "wrapped.note.visits")))
 
-    private fun passport(input: WrappedInput, flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>, year: Int?): WrappedSlide? {
+    internal fun passport(input: WrappedInput, flights: List<WrappedFlight>, airports: Map<String, WrappedAirport>, year: Int?): WrappedSlide? {
         val lifetime = year == null
         if (flights.isEmpty() && (!lifetime || (input.countriesVisited ?: 0) == 0)) return null
         val visited = codes(flights).toSet()
