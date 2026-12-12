@@ -1,0 +1,100 @@
+package io.tripventory.shared.domain.wrapped
+
+import io.tripventory.shared.domain.motion.MotionFactPrecision
+import io.tripventory.shared.domain.motion.MotionFactScopeKind
+import io.tripventory.shared.domain.motion.MotionFactValidator
+import io.tripventory.shared.domain.motion.MotionFactValue
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+class WrappedMotionSnapshotTest {
+    private val timedCache = WrappedMotionCoverage(timedFlights = WrappedReadCoverage.CACHED)
+    private val definition = WrappedCountryDefinition(setOf("UN", "UK_SPLIT"), true, false, 360, false)
+
+    @Test
+    fun missingCacheAndKnownEmptyCacheAreDifferent() {
+        val missing = build(WrappedInput(), 2025)
+        val empty = build(WrappedInput(motionCoverage = timedCache), 2025)
+
+        assertFalse(missing.usesCachedReads)
+        assertTrue(empty.usesCachedReads)
+        assertEquals(MotionFactValue.Unknown, missing.snapshot.facts.first().value)
+        assertEquals(MotionFactValue.Count(0), empty.snapshot.facts.first().value)
+        assertEquals(MotionFactValue.Measure(0, "km"), empty.snapshot.facts.last().value)
+        val ambiguous = WrappedInput(
+            flights = listOf(flight(2025).copy(distanceHasAmbiguousEndpoints = true)),
+            motionCoverage = timedCache
+        )
+        assertEquals(MotionFactValue.Unknown, build(ambiguous, 2025).snapshot.facts.last().value)
+    }
+
+    @Test
+    fun yearUsesDepartureLocalPeriodAndDoesNotInventAnnualAwards() {
+        val input = WrappedInput(
+            flights = listOf(flight(2024), flight(2025), flight(2025, km = null)),
+            countries = listOf(WrappedCountry("Private country", "2025-01-01")),
+            countriesTotal = 195,
+            setProgress = listOf(WrappedSetProgress("canonical-set", "private-title", 7, 10, null)),
+            trophies = 1,
+            motionCoverage = timedCache.copy(countries = WrappedReadCoverage.CACHED, countryDefinition = definition)
+        )
+        val annual = build(input, 2025).snapshot.facts
+        assertEquals(2, annual.size)
+        assertTrue(annual.all { it.scope.kind == MotionFactScopeKind.YEAR && it.scope.year == 2025 })
+        assertEquals(MotionFactValue.Count(2), annual.first().value)
+        assertEquals(MotionFactValue.Unknown, annual.last().value)
+
+        val lifetime = build(input).snapshot.facts
+        assertEquals(MotionFactValue.Count(3), lifetime.first().value)
+        assertEquals(MotionFactValue.Count(1, 195), lifetime[2].value)
+        assertEquals(MotionFactScopeKind.LIFETIME, lifetime[2].scope.kind)
+        assertTrue(lifetime.drop(3).all { it.scope.kind == MotionFactScopeKind.CURRENT })
+        val changedDefinition = input.copy(motionCoverage = input.motionCoverage.copy(
+            countryDefinition = definition.copy(countIntegralOverseasInSovereign = true)
+        ))
+        assertNotEquals(lifetime[2].id, build(changedDefinition).snapshot.facts[2].id)
+        assertEquals(lifetime[2].id, build(input, locale = "pl").snapshot.facts[2].id)
+    }
+
+    @Test
+    fun privateFieldsDoNotAffectTheRendererInputAcrossLocales() {
+        val first = WrappedInput(
+            flights = listOf(flight(2025)),
+            airports = listOf(WrappedAirport("SECRET", "Private airport", latitude = 12.345, longitude = 67.890)),
+            setProgress = listOf(WrappedSetProgress("canonical-set", "private-title", 4, 10, null)),
+            motionCoverage = timedCache
+        )
+        val second = first.copy(
+            flights = listOf(flight(2025).copy(originCode = "ABC", flightNumber = "other", registration = "other")),
+            airports = emptyList(),
+            setProgress = first.setProgress.map { it.copy(titleKey = "other") }
+        )
+        for (locale in listOf("en", "pl", "de", "es", "fr", "it", "pt")) {
+            val snapshot = build(first, locale = locale).snapshot
+            assertEquals(snapshot, build(second, locale = locale).snapshot)
+            assertTrue(MotionFactValidator.validate(snapshot).isEmpty())
+            assertEquals(MotionFactPrecision.APPROXIMATE, snapshot.facts[1].precision)
+            val json = MotionFactValidator.canonicalJson(snapshot)
+            listOf("SECRET", "Private airport", "12.345", "67.89", "PRIVATE123", "canonical-set", "private-title")
+                .forEach { assertFalse(it in json) }
+        }
+    }
+
+    @Test
+    fun snapshotsAreBoundedAndSortSetFactsByStableIdentity() {
+        val sets = (0..510).map { WrappedSetProgress("set-$it", "unused", 0, 10, null, collectedKnown = false) }
+        val snapshot = build(WrappedInput(setProgress = sets)).snapshot
+        assertEquals(500, snapshot.facts.size)
+        assertEquals(snapshot, build(WrappedInput(setProgress = sets.reversed())).snapshot)
+        assertTrue(snapshot.facts.all { it.value == MotionFactValue.Unknown })
+    }
+
+    private fun flight(year: Int, km: Double? = 1234.5) =
+        WrappedFlight(year, 1, "SECRET", "XXX", "PRIVATE123", "PRIVATE123", distanceKm = km)
+
+    private fun build(input: WrappedInput, year: Int? = null, locale: String = "en") =
+        WrappedMotionSnapshot.build(input, year, locale, "catalogue-2026.12")
+}
