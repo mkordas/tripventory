@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -19,6 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.overview.FirstAtlasEntry
 import io.tripventory.compose.overview.firstAtlasEntryVisible
 import io.tripventory.shared.domain.DashboardDisplayState
@@ -47,14 +47,14 @@ internal fun DashboardOverviewPanel(
     ) {
         when (dashboardState.displayState) {
             DashboardDisplayState.LOADING -> {
-                DashboardLoadingCard(strings)
+                LoadingState(modifier = Modifier.testTag("dashboard-loading"))
             }
 
             DashboardDisplayState.ERROR_NO_CACHE -> {
-                DashboardErrorCard(
-                    message = dashboardState.errorMessage ?: strings.text(UiTextWorld.DASHBOARD_ERROR),
-                    strings = strings,
-                    onRetry = onRetryDashboard
+                RetryState(
+                    error = UserFacingError(dashboardState.errorMessage ?: strings.text(UiTextWorld.DASHBOARD_ERROR)),
+                    onRetry = onRetryDashboard,
+                    modifier = Modifier.testTag("dashboard-error")
                 )
             }
 
@@ -121,54 +121,6 @@ private fun DashboardEmptyActions(
             modifier = Modifier.testTag("dashboard-empty-open-places")
         ) {
             Text(strings.text(UiTextWorld.DASHBOARD_OPEN_PLACES))
-        }
-    }
-}
-
-@Composable
-private fun DashboardLoadingCard(strings: UiStrings) {
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = Modifier.fillMaxWidth().testTag("dashboard-loading")
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CircularProgressIndicator()
-            Text(strings.text(UiTextWorld.DASHBOARD_LOADING), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-@Composable
-private fun DashboardErrorCard(
-    message: String,
-    strings: UiStrings,
-    onRetry: () -> Unit
-) {
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        modifier = Modifier.fillMaxWidth().testTag("dashboard-error")
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text(
-                text = message,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                style = MaterialTheme.typography.bodyMedium
-            )
-            OutlinedButton(
-                onClick = onRetry,
-                modifier = Modifier.testTag("dashboard-retry")
-            ) {
-                Text(strings.text(UiTextWorld.DASHBOARD_RETRY))
-            }
         }
     }
 }
