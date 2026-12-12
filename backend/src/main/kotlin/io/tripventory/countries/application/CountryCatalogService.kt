@@ -52,6 +52,7 @@ data class CountryProgress(
 
 const val DEFAULT_TRANSIT_THRESHOLD_MINUTES = 360
 const val MAX_AIRPORT_CONTACT_PAGE_SIZE = 100
+private const val WESTERN_SAHARA_ISO = "EH"
 
 /** A country the user reached for the first time on a road trip; [isoAlpha2] is null for a catalogue entry without one. */
 data class FirstTimeCountry(val isoAlpha2: String?, val name: String)
@@ -135,10 +136,14 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
         require(size in 1..MAX_AIRPORT_CONTACT_PAGE_SIZE) { "The page size must be between 1 and $MAX_AIRPORT_CONTACT_PAGE_SIZE" }
         val (progress, _) = progressWithLandings(userId, acceptLanguage)
         val collected = progress.countries.filter(CountryItem::visited).mapTo(mutableSetOf()) { it.geoEntityId }
+        // Western Sahara is excluded from every count and list (AGENTS.md invariant 4), as in the catalogue read.
         val contacts = repository.findAirportContacts(userId, loadCountingOptions(userId).transitThresholdMinutes)
+            .filter { it.unitIso != WESTERN_SAHARA_ISO }
         val grouped = AirportContactRules.group(contacts, collected)
+        // Offsets are computed in Long and clamped, so a huge page yields an empty list instead of overflowing.
+        val offset = minOf(page.toLong() * size, grouped.units.size.toLong()).toInt()
         return AirportContactPage(
-            items = grouped.units.drop(page * size).take(size),
+            items = grouped.units.drop(offset).take(size),
             page = page,
             size = size,
             totalCount = grouped.units.size,
