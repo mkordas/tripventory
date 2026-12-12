@@ -233,7 +233,7 @@ internal fun WorldCountriesCard(
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(strings.text(UiTextWorld.COUNTRY_LOG), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             if (loading && progress == null) {
-                LoadingState()
+                LoadingState(tag = "explore-countries-loading")
             } else {
                 Row(
                     verticalAlignment = Alignment.Bottom,

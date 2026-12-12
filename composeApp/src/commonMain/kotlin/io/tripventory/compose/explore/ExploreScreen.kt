@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.CollectionsCard
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
@@ -45,7 +46,6 @@ import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.ScreenStateKind
 import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.compose.common.userFacingError
-import io.tripventory.compose.isRetryableForOffline
 import io.tripventory.compose.searchPlaceDtos
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.icons.CollectibleCategory
@@ -481,8 +481,9 @@ private fun ExploreHubContent(
             )
 
             val setsFailure = setsError
-            val setsOffline = setsFailure != null && isRetryableForOffline(setsFailure)
-            val setsUserError = remember(setsFailure) {
+            // Offline means a transport failure (no API answer). A server 5xx/429 is a real error, not "you are offline".
+            val setsOffline = setsFailure != null && setsFailure !is ApiCallException
+            val setsUserError = remember(setsFailure, strings) {
                 setsFailure?.let { userFacingError(it, strings.text(UiText.GENERIC_ERROR)) }
             }
             // A known zero is shown as empty only when loaded and not failed; offline or failed sets never read as zero (TV-391).
@@ -492,20 +493,21 @@ private fun ExploreHubContent(
                 error = setsUserError.takeUnless { setsOffline },
                 offline = setsOffline,
             )
-            if (setsState == ScreenStateKind.CONTENT && setsOffline) {
-                OfflineOrStaleNotice(offline = true, lastUpdated = null)
-            }
             when (setsState) {
-                ScreenStateKind.CONTENT -> Unit
-                ScreenStateKind.LOADING -> LoadingState()
+                ScreenStateKind.CONTENT -> {
+                    // Saved or partial sets stay visible; a failure or offline state is announced above them with a way to recover.
+                    if (setsOffline) OfflineOrStaleNotice(offline = true, lastUpdated = null)
+                    else setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
+                }
+                ScreenStateKind.LOADING -> LoadingState(tag = "explore-sets-loading")
                 ScreenStateKind.ERROR -> setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
                 ScreenStateKind.OFFLINE -> {
                     OfflineOrStaleNotice(offline = true, lastUpdated = null)
                     EmptyState(unknown = true)
                     setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
                 }
-                ScreenStateKind.EMPTY -> EmptyState()
-                ScreenStateKind.UNKNOWN -> EmptyState(unknown = true)
+                ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN ->
+                    EmptyState(unknown = setsState == ScreenStateKind.UNKNOWN)
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
