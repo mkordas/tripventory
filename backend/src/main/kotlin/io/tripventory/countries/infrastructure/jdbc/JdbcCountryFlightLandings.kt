@@ -1,5 +1,7 @@
 package io.tripventory.countries.infrastructure.jdbc
 
+import io.tripventory.countries.application.AirportContactRead
+import io.tripventory.countries.application.AirportContactRole
 import io.tripventory.countries.application.CountryFlightOverview
 import io.tripventory.countries.application.FlightAirportRead
 import io.tripventory.countries.application.FlightLanding
@@ -42,7 +44,13 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val constituentName: String?,
     )
 
-    fun find(userId: UUID, thresholdMinutes: Int, includeIata: Boolean, includeOverview: Boolean = false): CountryFlightOverview {
+    fun find(
+        userId: UUID,
+        thresholdMinutes: Int,
+        includeIata: Boolean,
+        includeOverview: Boolean = false,
+        includeContacts: Boolean = false,
+    ): CountryFlightOverview {
         val arrivalOrder = if (includeOverview) "" else
             """ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at,
                                   f.scheduled_arrival_date::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
@@ -88,7 +96,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val airportIds = buildSet {
             landed.forEach {
                 add(it.destinationId)
-                if (includeIata || includeOverview) add(it.departure.airportId)
+                if (includeIata || includeOverview || includeContacts) add(it.departure.airportId)
             }
         }.toTypedArray()
         val airports = airports(airportIds)
@@ -132,8 +140,41 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             val destination = airports[flight.destinationId]?.read ?: return@mapNotNull null
             TimedFlightRead(departure, arrival, origin, destination, flight.carrier)
         } else emptyList()
-        return CountryFlightOverview(landings, timed, footprintAirportIds)
+        val contacts = if (includeContacts) endpointContacts(landed, airports, classifier) else emptyList()
+        return CountryFlightOverview(landings, timed, footprintAirportIds, contacts)
     }
+
+    /**
+     * Eligible endpoint contacts of landed flights only (`TV-340`): the take-off airport as DEPARTURE and the actual landing airport as
+     * TRANSIT_LANDING or STAY_LANDING by the shared classifier. Planned, cancelled and deleted flights never reach here.
+     */
+    private fun endpointContacts(
+        landed: List<Flight>,
+        airports: Map<UUID, Airport>,
+        classifier: LandingClassifier,
+    ): List<AirportContactRead> = landed.flatMap { flight ->
+        val segmentId = flight.arrival.id
+        val landingClass = classifier.decide(
+            flight.toFact(destinationAirportId = flight.destinationId, override = flight.overrideMode)
+        ).landingClass
+        val landingRole = if (landingClass == LandingClass.STAY) AirportContactRole.STAY_LANDING else AirportContactRole.TRANSIT_LANDING
+        listOf(
+            contactOf(segmentId, flight.flightNumber, AirportContactRole.DEPARTURE, airports[flight.departure.airportId], flight.departure.date),
+            contactOf(segmentId, flight.flightNumber, landingRole, airports[flight.destinationId], flight.arrival.date),
+        )
+    }
+
+    private fun contactOf(segmentId: UUID, flightNumber: String, role: AirportContactRole, airport: Airport?, date: LocalDate) =
+        AirportContactRead(
+            segmentId = segmentId,
+            flightNumber = flightNumber,
+            role = role,
+            airportIata = airport?.read?.iata.orEmpty(),
+            unitId = airport?.let { it.constituentId ?: it.countryId },
+            unitName = airport?.let { if (it.constituentId != null) it.constituentName else it.countryName },
+            unitIso = airport?.iso,
+            localDate = date,
+        )
 
     private fun Flight.toFact(destinationAirportId: UUID, override: String? = null): FlightSegmentFact {
         val timed = departure.at != null && arrival.at != null

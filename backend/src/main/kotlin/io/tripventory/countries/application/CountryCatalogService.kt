@@ -51,6 +51,7 @@ data class CountryProgress(
 )
 
 const val DEFAULT_TRANSIT_THRESHOLD_MINUTES = 360
+const val MAX_AIRPORT_CONTACT_PAGE_SIZE = 100
 
 /** A country the user reached for the first time on a road trip; [isoAlpha2] is null for a catalogue entry without one. */
 data class FirstTimeCountry(val isoAlpha2: String?, val name: String)
@@ -121,6 +122,28 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
         val options = loadCountingOptions(userId)
         val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes)
         return progress(userId, acceptLanguage, options, landings) to landings
+    }
+
+    /**
+     * Airport-only contacts (`TV-340`): units the user reached through eligible airport endpoints but has not collected under the
+     * saved counting options. Collected = a visited country (counted stay, road trip or direct visit). Paged over units by name;
+     * unresolved airports form their own group. Nothing is stored and no stop, visit or layover duration is inferred.
+     */
+    @Transactional(readOnly = true)
+    fun airportContacts(userId: UUID, acceptLanguage: String?, page: Int, size: Int): AirportContactPage {
+        require(page >= 0) { "The page must not be negative" }
+        require(size in 1..MAX_AIRPORT_CONTACT_PAGE_SIZE) { "The page size must be between 1 and $MAX_AIRPORT_CONTACT_PAGE_SIZE" }
+        val (progress, _) = progressWithLandings(userId, acceptLanguage)
+        val collected = progress.countries.filter(CountryItem::visited).mapTo(mutableSetOf()) { it.geoEntityId }
+        val contacts = repository.findAirportContacts(userId, loadCountingOptions(userId).transitThresholdMinutes)
+        val grouped = AirportContactRules.group(contacts, collected)
+        return AirportContactPage(
+            items = grouped.units.drop(page * size).take(size),
+            page = page,
+            size = size,
+            totalCount = grouped.units.size,
+            unresolved = grouped.unresolved,
+        )
     }
 
     fun overviewFlights(userId: UUID): Pair<CountryCountingOptions, CountryFlightOverview> {
