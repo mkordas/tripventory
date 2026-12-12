@@ -3,6 +3,7 @@ package io.tripventory.compose.motion
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import io.tripventory.shared.domain.motion.ActiveScene
 import io.tripventory.shared.domain.motion.MotionFact
+import io.tripventory.shared.domain.motion.MotionCamera
 import io.tripventory.shared.domain.motion.MotionFactSnapshot
 import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionLimits
@@ -48,9 +49,17 @@ internal class MotionFrameInput private constructor(
     val kind: MotionSceneKind get() = MotionSceneKind.of(scene)
 
     /** Seed for per-scene randomness; fixed per project/scene so particles never depend on other frames. */
-    val sceneSeed: Long get() = (seed * 31L + sceneIndex) and MotionLimits.MAX_SEED
+    val sceneSeed: Long get() = mixSeed(seed, sceneIndex)
 
     companion object {
+        /** splitmix64 finalizer over (seed, index), reduced to the 32-bit seed range. */
+        internal fun mixSeed(seed: Long, index: Int): Long {
+            var z = seed * -0x61c8864680b583ebL + (index + 1L) * -0x4b47_2d9f_a0ee_a3a5L
+            z = (z xor (z ushr 30)) * -0x40a7b892e31b1a47L
+            z = (z xor (z ushr 27)) * -0x6b2fb644ecceee15L
+            return (z xor (z ushr 31)) and MotionLimits.MAX_SEED
+        }
+
         const val MAX_FACTS = MotionLimits.MAX_FACT_REFS_PER_SCENE
 
         fun of(
@@ -67,9 +76,11 @@ internal class MotionFrameInput private constructor(
             require(active.opacityPermille in 0..1000) { "opacity out of range" }
             require(locale in MotionLimits.locales) { "unsupported locale" }
             require(seed in 0..MotionLimits.MAX_SEED) { "seed out of range" }
-            val refs = scene.factRefList
+            require(locale == snapshot.locale) { "locale does not match the fact snapshot" }
+            val refs = scene.factRefList.distinct()
             require(refs.size <= MAX_FACTS) { "scene references more than $MAX_FACTS facts" }
-            val byId = snapshot.facts.associateBy { it.id }
+            val byId = HashMap<String, MotionFact>(snapshot.facts.size)
+            for (f in snapshot.facts) require(byId.put(f.id, f) == null) { "duplicate fact id in snapshot" }
             val found = refs.mapNotNull { byId[it] }
             return MotionFrameInput(
                 active.timelineScene.index, scene, active.localFrame,
@@ -101,10 +112,15 @@ internal interface MotionSceneContribution {
 }
 
 internal fun MotionScene.requiredCapabilities(format: MotionFormat, motion: CollectorMotion): Set<MotionCapability> = buildSet {
-    add(if (format == MotionFormat.STORY_9_16) MotionCapability.FORMAT_STORY_9_16 else MotionCapability.FORMAT_PORTRAIT_4_5)
+    add(
+        when (format) {
+            MotionFormat.STORY_9_16 -> MotionCapability.FORMAT_STORY_9_16
+            MotionFormat.PORTRAIT_4_5 -> MotionCapability.FORMAT_PORTRAIT_4_5
+        }
+    )
     if (motion == CollectorMotion.REDUCED) add(MotionCapability.REDUCED_MOTION)
     if (this@requiredCapabilities is MotionScene.CollectionReveal && particles > 0) add(MotionCapability.PARTICLES)
-    if (this@requiredCapabilities is MotionScene.MapSequence && camera == io.tripventory.shared.domain.motion.MotionCamera.WORLD) {
+    if (this@requiredCapabilities is MotionScene.MapSequence && camera == MotionCamera.WORLD) {
         add(MotionCapability.WORLD_CAMERA)
     }
 }
@@ -131,15 +147,32 @@ internal class MotionFrameRegistry private constructor(private val byKind: Map<M
     }
 
     /** Whole-script check: first unsupported scene id with its reason, or null when every scene is renderable. */
-    fun firstUnsupported(scenes: List<MotionScene>, format: MotionFormat, motion: CollectorMotion): Pair<String, MotionSupport.Unsupported>? =
-        scenes.firstNotNullOfOrNull { s -> (support(s, format, motion) as? MotionSupport.Unsupported)?.let { s.id to it } }
+    fun firstUnsupported(
+        scenes: List<MotionScene>,
+        format: MotionFormat,
+        motion: CollectorMotion,
+        snapshot: MotionFactSnapshot,
+    ): Pair<String, MotionSupport.Unsupported>? {
+        val ids = snapshot.factIds
+        return scenes.firstNotNullOfOrNull { s ->
+            val missing = s.factRefList.filter { it !in ids }
+            when {
+                missing.isNotEmpty() -> s.id to MotionSupport.Unsupported(MotionUnsupportedReason.MISSING_FACTS, missing.joinToString())
+                else -> (support(s, format, motion) as? MotionSupport.Unsupported)?.let { s.id to it }
+            }
+        }
+    }
 
-    /** Draws [input]; unsupported or fact-incomplete scenes throw instead of painting a fake. */
+    /**
+     * Draws [input]; throws instead of painting a fake for a missing contribution, capability or fact.
+     * Per-frame hot path: scene-specific [MotionSceneContribution.reject] runs in [support] / [firstUnsupported], not here.
+     */
     fun draw(scope: DrawScope, input: MotionFrameInput) {
-        val support = support(input.scene, input.format, input.motion)
-        check(support is MotionSupport.Supported) { "Scene ${input.scene.id} unsupported: $support" }
+        val c = checkNotNull(byKind[input.kind]) { "Scene ${input.scene.id} unsupported: ${MotionUnsupportedReason.NO_CONTRIBUTION}" }
+        val missing = input.scene.requiredCapabilities(input.format, input.motion) - c.capabilities
+        check(missing.isEmpty()) { "Scene ${input.scene.id} unsupported: missing $missing" }
         check(input.missingFactRefs.isEmpty()) { "Scene ${input.scene.id} has unresolved facts ${input.missingFactRefs}" }
-        byKind.getValue(input.kind).draw(scope, input)
+        c.draw(scope, input)
     }
 
     companion object {

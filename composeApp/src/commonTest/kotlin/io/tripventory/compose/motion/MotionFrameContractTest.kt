@@ -74,8 +74,11 @@ class MotionFrameContractTest {
         assertEquals(hookFake.calls[0], hookFake.calls[5])
         assertEquals(hookFake.calls[1], hookFake.calls[4])
         assertEquals(hookFake.calls[2], hookFake.calls[3])
-        assertEquals(input(30).progressPermille, input(30).progressPermille)
-        assertEquals(input(30).sceneSeed, input(30).sceneSeed)
+        // Fixed expectations: hook is scene 0, 60 frames, ease-in-out cubic over frames 0..59.
+        assertEquals(0, input(0).progressPermille)
+        assertEquals(1000, input(59).progressPermille)
+        assertEquals(1000, input(59).opacityPermille)
+        assertEquals(input(30).progressPermille, hookFake.calls[2].third)
     }
 
     @Test
@@ -111,9 +114,45 @@ class MotionFrameContractTest {
         assertEquals(MotionSupport.Supported, registry.support(hook, script.format))
         val stats = registry.support(stat, script.format)
         assertEquals(MotionUnsupportedReason.NO_CONTRIBUTION, assertIs<MotionSupport.Unsupported>(stats).reason)
-        assertEquals("stat", registry.firstUnsupported(script.scenes, script.format, CollectorMotion.STANDARD)?.first)
+        assertEquals("stat", registry.firstUnsupported(script.scenes, script.format, CollectorMotion.STANDARD, snapshot)?.first)
         assertEquals(MotionUnsupportedReason.NO_CONTRIBUTION, assertIs<MotionSupport.Unsupported>(MotionFrameRegistry.Empty.support(hook, script.format)).reason)
         assertFailsWith<IllegalStateException> { registry.draw(NoScope, input(70)) }
+    }
+
+    @Test
+    fun `preflight reports missing facts before any draw`() {
+        val registry = MotionFrameRegistry.of(
+            FakeContribution(MotionSceneKind.HOOK, all), FakeContribution(MotionSceneKind.STAT, all),
+        )
+        assertEquals(null, registry.firstUnsupported(listOf(hook, stat), script.format, CollectorMotion.STANDARD, snapshot))
+        val (id, why) = registry.firstUnsupported(listOf(hook, stat), script.format, CollectorMotion.STANDARD, snapshot.copy(facts = emptyList()))!!
+        assertEquals("stat", id)
+        assertEquals(MotionUnsupportedReason.MISSING_FACTS, why.reason)
+    }
+
+    @Test
+    fun `locale must match snapshot and duplicate facts are rejected`() {
+        val active = timeline.activeAt(70).last()
+        assertFailsWith<IllegalArgumentException> { MotionFrameInput.of(active, script.format, "pl", 9, snapshot) }
+        val dup = snapshot.copy(facts = snapshot.facts + snapshot.facts)
+        assertFailsWith<IllegalArgumentException> { MotionFrameInput.of(active, script.format, "en", 9, dup) }
+    }
+
+    @Test
+    fun `duplicate refs collapse and scene seeds differ per scene`() {
+        val twice = MotionScene.Stat("s", 60, headlineKey = "motion.a.b", factRefs = listOf(factId, factId))
+        val a = timeline.activeAt(70).last().let { it.copy(timelineScene = it.timelineScene.copy(scene = twice)) }
+        assertEquals(1, MotionFrameInput.of(a, script.format, "en", 9, snapshot).facts.size)
+        val seeds = (0 until 20).map { MotionFrameInput.mixSeed(9, it) }
+        assertEquals(20, seeds.toSet().size)
+        assertTrue(seeds.all { it in 0..io.tripventory.shared.domain.motion.MotionLimits.MAX_SEED })
+    }
+
+    @Test
+    fun `portrait format needs its own capability`() {
+        val only45 = MotionFrameRegistry.of(FakeContribution(MotionSceneKind.HOOK, setOf(MotionCapability.FORMAT_PORTRAIT_4_5)))
+        assertEquals(MotionSupport.Supported, only45.support(hook, MotionFormat.PORTRAIT_4_5))
+        assertIs<MotionSupport.Unsupported>(only45.support(hook, MotionFormat.STORY_9_16))
     }
 
     @Test
