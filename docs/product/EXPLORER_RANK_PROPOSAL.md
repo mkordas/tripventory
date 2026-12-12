@@ -1,119 +1,132 @@
-# Explorer Rank proposal: collector-style names and calibrated TP bands (TV-407)
+# Explorer Rank — The Living Atlas (TV-407)
 
-**Status:** PROPOSAL for owner decision in TV-408. Nothing here changes production scoring, the `ExplorerRank` enum, or
-`tripventory.achievements.explorer-rank-enabled` (stays `false` until TV-409). The provisional OD-14 names and thresholds
-(`TRAVELLER 1 · VOYAGER 500 · PATHFINDER 2,500 · TRAILBLAZER 10,000 · GLOBETROTTER 30,000 · LEGEND 75,000`) are **not** approved (OD-25).
+**Status:** proposal for TV-408 owner decision; no runtime, scoring, enum or flag change. OD-25 accepts the mechanism, not the provisional OD-14 bands. Keep `tripventory.achievements.explorer-rank-enabled=false` until TV-409 and the calibration/release gates below.
 
-## Fixed rules (unchanged, from OD-05 / OD-14 / OD-25)
-- Rank is derived at read time from total `TP` (entity + trophy) only; never stored, never a leaderboard position or comparison with other users.
-- Lower bounds are inclusive; each band ends one TP before the next begins, so bands never overlap and leave no gap.
-- `TP = 0` has **no rank** (shown as "pending"), never a zero rank.
-- Weights used below are the production constants: entity TP `Common 10 · Uncommon 25 · Rare 60 · Epic 150 · Legendary 400 · Mythic 1000`;
-  trophy bonus per unlocked tier `25 · 50 · 125 · 300 · 750 · 2000` (a family at tier *k* earns the cumulative sum: 25, 75, 200, 500, 1,250, 3,250).
+## Product promise
 
-## Why recalibrate
-The OD-14 bands start at 500 for the first promotion and jump 5x then 4x then 3x then 2.5x. A typical first season (a few countries, a couple of
-airports, one trophy) sits around 50-300 TP, so a new user stays on the first rank for a long time and the first promotion feels distant.
-The proposals below make the first promotion reachable in a handful of trips, use roughly 3x spacing through the middle, and tighten toward the top
-so the last ranks need a broad, rare-heavy collection rather than volume of Common entities.
+**Collect the world. Become a living atlas.** A rank is the title on the cover of someone's personal atlas, not a competitive ladder or a measure of worth. A first weekend should feel like the opening of a story; a lifetime of discoveries should earn a title worth putting on a Chronicle or sharing. The rank should feel equally at home next to Curiosities, Mappa Mundi, Worldmark and Almanac. A reader must understand the rank, the next milestone and why their TP changed in seconds.
 
-## Synthetic travel profiles
-Illustrative only. They are hand-built tier counts, **not** an observed or assumed user distribution, and no real user data was used.
-"Families" are trophy families with the stated highest unlocked tier (1 = Common ... 6 = Mythic).
+Three independent concepts: **Rank** = current total TP; **Traits** = how the recorded world was explored (existing approved Travel DNA); **Worldmark** = personal visual signature. Do not create a second DNA system, score, rarity scale, badge economy or leaderboard. Ranks themselves grant zero TP.
 
-| Profile | Entities by tier (C/U/R/E/L/M) | Trophy families (highest tier each) |
+## Non-negotiable contract
+
+- OD-04/05/14/25: rank is the highest inclusive minimum not exceeding canonical entity + trophy TP, evaluated at read time; no persisted rank or irreversible unlock. Zero (and defensive negative input) unranked, flag off hides rank, not TP. Personal country-lens settings do not affect it.
+- Canonical deduplication, completed/confirmed evidence, existing transit and vaulted rules, corrections and revocations apply. No claim to places from airport transit or proximity. No invented user percentile, risk incentive, streak, purchase or status competition.
+- Entity weights C/U/R/E/L/M = 10/25/60/150/400/1000; trophy bonuses 25/50/125/300/750/2000 per unlocked tier. A six-tier family accumulates 25/75/200/500/1250/3250. One-shot awards, when approved and actually included by the TP evaluator, use their own single tier bonus, not a family cumulative bonus.
+- No changes to existing award eligibility, source resolution or privacy. Unresolved data stays unknown; never manufacture score to fill a rank. The rank is a projection of today's supported recorded collection, not an assessment of someone's entire life.
+- Reuse `ExplorerRank.of`, `AchievementService`, `TpScoreCalculator`, `AchievementsDto` and existing UI. No new endpoint, DB table, graph traversal or engine for the core.
+
+## Recommended edition A — The Living Atlas (10 ranks)
+
+Visual arc: a single mark becomes a route, compass, chart, atlas and ultimately a miniature world. Four editorial chapters (not additional levels): First Pages (I–III), Beyond the Familiar (IV–VI), The Far Horizons (VII–IX), The Living Atlas (X). Codes are proposed stable API identifiers; ordinals are presentation only. All thresholds below are **candidate** thresholds pending catalogue calibration and owner approval.
+
+| Level | Code / English | Polish | Inclusive TP | Emblem motif | EN title line |
+|---|---|---|---:|---|---|
+| I | WAYFARER / Wayfarer | Wędrowiec | 1–99 | first compass needle, single star | Every atlas starts somewhere. |
+| II | PATHFINDER / Pathfinder | Przecieracz szlaków | 100–399 | two connected waypoints | The first paths are yours. |
+| III | VOYAGER / Voyager | Podróżnik | 400–1,199 | compass rose with route | Familiar horizons give way. |
+| IV | TRAILBLAZER / Trailblazer | Pionier | 1,200–2,999 | branching paths, rising sun | More of the map is yours to remember. |
+| V | CARTOGRAPHER / Cartographer | Kartograf | 3,000–6,999 | meridians and map grid | Your atlas takes shape. |
+| VI | GLOBETROTTER / Globetrotter | Obieżyświat | 7,000–14,999 | globe with orbit | The world has many chapters now. |
+| VII | HORIZON_HUNTER / Horizon Hunter | Łowca Horyzontów | 15,000–29,999 | distant horizon and three stars | There is always another horizon. |
+| VIII | ATLAS_KEEPER / Atlas Keeper | Strażnik Atlasu | 30,000–59,999 | open atlas framed by meridians | A world of memories, carefully kept. |
+| IX | WORLDWALKER / Worldwalker | Wędrowiec Świata | 60,000–99,999 | globe, compass and constellation | A lifetime of journeys, one atlas. |
+| X | LIVING_ATLAS / Living Atlas | Żywy Atlas | 100,000+ | full celestial globe in an open atlas | Your atlas has become a story of the world. |
+
+The title is metaphorical: it never certifies global coverage, distance, a specific activity or a lifetime of travel. Avoid crowns of conquest, flags as superiority, military ranks, and terms such as "World Conqueror". Render names in sentence/title case as appropriate to locale.
+
+### Alternative editions (same TP contract, distinct editorial directions)
+
+| Edition | Sequence (inclusive minima) | Trade-off |
 |---|---|---|
-| Weekend tripper | 3/1/0/0/0/0 | 1 |
-| Annual holidaymaker | 6/4/1/0/0/0 | 1, 1, 1 |
-| Regular flyer | 10/8/4/1/0/0 | 2, 1, 1, 1 |
-| Seasoned traveller | 25/20/12/5/1/0 | 3, 2, 2, 1, 1 |
-| Serious collector | 60/45/30/14/4/0 | 4, 3, 3, 2, 2, 1 |
-| World-roamer | 90/70/55/30/10/1 | 5, 4, 4, 3, 3, 2, 1 |
-| Near-complete atlas | 150/120/100/70/30/6 | 6, 6, 5, 5, 4, 4, 3, 3 |
-| Theoretical maximum | 400/300/250/180/80/20 | 6 in 12 families |
+| B — Compass & Chronicle (8) | Wayfarer 1 · Pathfinder 150 · Voyager 600 · Cartographer 2,000 · Horizon Seeker 6,000 · Atlas Keeper 15,000 · Worldwalker 40,000 · Living Atlas 90,000 | Compact, fewer transitions, clean mobile presentation. |
+| C — Celestial Atlas (12) | First Light 1 · Wayfarer 75 · Pathfinder 250 · Voyager 700 · Trailblazer 1,500 · Cartographer 3,000 · Globetrotter 6,000 · Horizon Seeker 12,000 · Atlas Keeper 24,000 · Meridian Keeper 45,000 · Worldwalker 75,000 · Living Atlas 120,000 | More granular early/mid progression, more art/localization, late thresholds particularly uncertain. |
 
-## Alternatives compared (rank each profile lands on)
+A is the preferred compromise, not a claim that ten is objectively optimal. B is fallback for simplicity; C if testing shows users value additional steps. Retire the earlier Ledger/nautical/Compact candidates: Passport Stamper, Logkeeper, World Archivist, Deckhand, Admiral and generic Master/Paragon do not carry the same aspirational, travel-neutral identity.
 
-| Profile | Entity TP | Trophy TP | Total | Alt A | Alt B | Alt C |
-|---|---:|---:|---:|---|---|---|
-| Weekend tripper | 55 | 25 | 80 | Wayfinder | Deckhand | Newcomer |
-| Annual holidaymaker | 220 | 75 | 295 | Passport Stamper | Scout | Newcomer |
-| Regular flyer | 690 | 150 | 840 | Logkeeper | Navigator | Rover |
-| Seasoned traveller | 2,620 | 400 | 3,020 | Cartographer | Pioneer | Explorer |
-| Serious collector | 7,225 | 1,075 | 8,300 | Curator | Trailmaster | Explorer |
-| World-roamer | 15,450 | 2,750 | 18,200 | Atlas Keeper | Expeditioner | Veteran |
-| Near-complete atlas | 39,000 | 10,400 | 49,400 | Grand Collector | Admiral | Master |
-| Theoretical maximum | 105,500 | 39,000 | 144,500 | World Archivist | Meridian | Paragon |
+Editorial longlist for owner selection (not new ranks): First Light, First Footstep, Wayfarer, Wanderer, Roamer, Trailfinder, Pathfinder, Voyager, Waymaker, Trailblazer, Cartographer, Compass Keeper, Map Weaver, Atlas Weaver, Globetrotter, Horizon Seeker, Horizon Hunter, Far Horizons, Meridian Keeper, Meridian Walker, Atlas Keeper, Atlas Laureate, Atlas Master, Worldwalker, World Weaver, World Collector, World of Stories, Earthbound Legend, Atlas Eternal, Living Atlas. Reject confusing synonyms in neighboring levels, titles already used by Traits or Curiosities, militaristic/conquest language, overly long labels, and names implying unsupported achievements. Choose one coherent arc, not a bag of individually catchy titles.
 
-Alt A gives every profile a distinct rank (8 ranks, 8 profiles, no clustering). Alt B has finer steps (10 ranks) but its top two ranks are
-reached only by profiles beyond any realistic collection, and its nautical theme fits poorly with road trips and rail. Alt C is the simplest but
-merges profiles (Newcomer and Explorer each cover two), which weakens progression feedback.
+## Calibration: what is known, what remains to prove
 
-### Alt A: Collector's Ledger (recommended), 8 ranks
-Theme: a collector's passport/atlas. Names describe what the user keeps, not a status contest.
+Source: the branch's `backend/src/main/resources/catalogue/achievements.json` contains 18 families, each with six thresholds. Their **formal trophy ceiling** is 18 × 3,250 = 58,500 TP (assuming every family fully resolves and reaches its final tier); it is not an achievable bound, not total TP, and excludes separate future/one-shot awards. For example, UN-193 and ISO-249 families overlap by design; canonical entity TP still deduplicates. Declared closed set totals: UN 193, ISO 249, UNESCO 1,273, capitals 193, World Icons 250, Top Cities 250, polar/hemisphere marks 6, mega hubs 30. Other sets have no fixed total in this manifest. This is a pinned manifest inspection, not a runtime census; sources, eligibility and historical access can make even declared totals unattainable.
 
-| # | Code | English name | Min TP (inclusive) | Max TP |
-|---|---|---|---:|---:|
-| 1 | `WAYFINDER` | Wayfinder | 1 | 149 |
-| 2 | `STAMPER` | Passport Stamper | 150 | 599 |
-| 3 | `LOGKEEPER` | Logkeeper | 600 | 1,999 |
-| 4 | `CARTOGRAPHER` | Cartographer | 2,000 | 5,999 |
-| 5 | `CURATOR` | Curator | 6,000 | 14,999 |
-| 6 | `ATLAS_KEEPER` | Atlas Keeper | 15,000 | 39,999 |
-| 7 | `GRAND_COLLECTOR` | Grand Collector | 40,000 | 89,999 |
-| 8 | `ARCHIVIST` | World Archivist | 90,000 | no cap |
+Known family examples (conditional, not entire user score): 5/25/60/100/150/193 UN members yield 25/75/200/500/1,250/3,250 trophy TP respectively. UNESCO's 1/10/50/150/500/1,200 thresholds use the same cumulative amounts. Five qualifying rare airports imply at least 300 entity TP if distinct, independently TP-eligible and not already scored; the airport-rarity family at five members contributes 75 TP. Do not add overlapping families' member counts as entities. For a newly unlocked Common-through-Rare family, two new Rare entities plus all three unlocked tiers contribute 120 + 200 = 320; if only the Rare tier is newly unlocked, the incremental bonus is 125 (245 total delta under those assumptions).
 
-### Alt B: Expedition Ranks, 10 ranks
-`DECKHAND 1` · `SCOUT 100` · `NAVIGATOR 400` · `PIONEER 1,200` · `TRAILMASTER 3,500` · `EXPEDITIONER 9,000` · `COMMODORE 20,000` · `ADMIRAL 40,000` · `FLEET_LEGEND 75,000` · `MERIDIAN 125,000` (each band ends one TP below the next).
+### Reproducible stress fixtures (not user distributions)
 
-### Alt C: Compact, 6 ranks
-`NEWCOMER 1` · `ROVER 300` · `EXPLORER 2,000` · `VETERAN 10,000` · `MASTER 35,000` · `PARAGON 90,000` (each band ends one TP below the next).
+Counts C/U/R/E/L/M; family values are highest unlocked tiers; all rows are arithmetic fixtures, not proof that such evidence combinations exist. The last row is a high-volume stress profile, **not** a theoretical maximum. Same inputs for all three editions.
 
-## Attainable milestones (Alt A)
-- Rank 1 on the very first collected entity (10 TP minimum; zero TP stays unranked).
-- Rank 2 (150 TP): for example 15 Common entities, or one Epic entity, or 1 Rare country + 1 Rare airport + a first Rare trophy (60 + 60 + 125 = 245 also clears it).
-- Rank 4 (2,000 TP): roughly the Seasoned traveller above: 60+ entities with a Legendary or a few Epics.
-- Rank 6 (15,000 TP): needs a broad collection with several Epic/Legendary entities and trophy families at Epic or above; Common volume alone cannot get there
-  (1,500 Common entities would be needed, more than exist).
-- Rank 8 (90,000 TP): needs Mythic entities and multiple families at Mythic; deliberately rare.
-- Step ratios between lower bounds: 150x, 4x, 3.3x, 3x, 2.5x, 2.7x, 2.25x; the ratio shrinks toward the top so late ranks stay reachable without Common grinding.
+| Profile | Entity counts | Family tiers | Entity TP | Trophy TP | Total | A | B | C |
+|---|---|---|---:|---:|---:|---|---|---|
+| Weekend | 3/1/0/0/0/0 | 1 | 55 | 25 | 80 | I | I | II |
+| Annual holiday | 6/4/1/0/0/0 | 1,1,1 | 220 | 75 | 295 | II | II | III |
+| Regular flyer | 10/8/4/1/0/0 | 2,1,1,1 | 690 | 150 | 840 | III | III | IV |
+| Seasoned | 25/20/12/5/1/0 | 3,2,2,1,1 | 2,620 | 400 | 3,020 | V | IV | VI |
+| Serious collector | 60/45/30/14/4/0 | 4,3,3,2,2,1 | 7,225 | 1,075 | 8,300 | VI | V | VII |
+| World-roamer | 90/70/55/30/10/1 | 5,4,4,3,3,2,1 | 15,450 | 2,750 | 18,200 | VII | VI | VIII |
+| Extensive atlas | 150/120/100/70/30/6 | 6,6,5,5,4,4,3,3 | 39,000 | 10,400 | 49,400 | VIII | VII | X |
+| High-volume stress | 400/300/250/180/80/20 | 12 families at 6 | 105,500 | 39,000 | 144,500 | X | VIII | XII |
 
-## Deterministic boundary examples (Alt A)
-Computed with the production formula `rank = highest band with minTp <= totalTp`; `0 TP` has no rank.
+Early promotion target: a few ordinary new collectibles, not a special trip. A starts at 1, then 100; e.g. ten Common entities or four Uncommon entities reach II without trophy bonuses. Later bands should be aspirational without implying a particular collection strategy. A 100,000 ceiling candidate is not yet demonstrated attainable; no assertion that Mythic entities are required or that a specific volume of Common entities is impossible.
 
-| Total TP | Rank |
-|---:|---|
-| 0 | none (pending) |
-| 1 | Wayfinder |
-| 149 | Wayfinder |
-| 150 | Passport Stamper |
-| 599 | Passport Stamper |
-| 600 | Logkeeper |
-| 1,999 | Logkeeper |
-| 2,000 | Cartographer |
-| 5,999 | Cartographer |
-| 6,000 | Curator |
-| 14,999 | Curator |
-| 15,000 | Atlas Keeper |
-| 39,999 | Atlas Keeper |
-| 40,000 | Grand Collector |
-| 89,999 | Grand Collector |
-| 90,000 | World Archivist |
-| 144,500 | World Archivist |
+### Required pre-approval calibration deliverable (TV-408 gate; TV-409 must not silently choose bands)
 
-Profile totals above were recomputed from the entity and trophy weights; TV-409 should turn this table and the profile table into a
-common test so the thresholds and the examples cannot drift apart.
+Run a reproducible offline/integration audit using the real seeded catalogue and production membership and score logic at a recorded commit/catalogue version. It must not be a new user-facing runtime scan. Report:
+1. Distinct TP-eligible entity count and TP sum by canonical domain and rarity (unknown/unavailable separately; dedup across sets, country lenses, aliases and UNESCO serial components). Count actual resolver-supported families and independently eligible one-shots; report upper bounds separately for active and historical-only items. A loose sum of independently maximal awards is an upper bound, not an achievable collection.
+2. Named feasible fixtures based on actual canonical IDs/evidence via existing resolver: one local/road weekend; ordinary European holiday; non-flying rail/road explorer; UNESCO/city specialist; frequent hub flyer with transit; island/territory collector; rare airport/aircraft collector; multi-continent generalist; experienced near-UN-completion traveller; historical/vaulted specialist; long-term broad collector. Record TP breakdown, supported/unknown awards, band and next gap. No private user data or invented travel percentile. Use only logically compatible confirmed inputs; fixtures need not claim real users made those trips.
+3. For each edition measure early first promotion, rank occupancy of *fixtures* (not population distribution), skipped bands on bulk import, progress gaps relative to ordinary new collections, non-flight route to meaningful mid/high ranks and at least one plausible evidence-backed route to top rank. If no such top-rank witness exists, lower the threshold or explicitly withhold that edition for owner review. No claims of universal attainable vaulted history.
+4. Sensitivity: recompute with separately approved future one-shots/Atlas/Regional/History editions only in labelled what-if scenarios (OD-26–28); assess +10/+25/+50% TP growth, newly resolved sets, catalogue corrections and deletions. Do not grant speculative awards or silently retune after launch. Stable bands until new owner decision; display a rules-version in audit/export if available, not invented precision.
+5. Produce machine-readable fixtures and a compact summary with selected thresholds, actual evidence, unknowns, reproduction command and commit. If an environment or data source is missing, mark that part BLOCKED and keep flag false. TV-408 can approve names/art independently; final thresholds require the evidence. No survey/analytics collection or background job.
 
-## Seven-locale naming plan (`en, pl, de, es, fr, it, pt`)
-- Stable codes (`WAYFINDER` ...) are the API/enum identity; names are display only and may be revised per locale without a rank change.
-- Keys `achievements.rank.<code>.name` plus one `achievements.rank.pending` string, added to all seven `i18n/*.properties` files inside the existing
-  achievements section anchor (not appended at EOF) in the same PR; `Utf8Properties.parseStrict` must pass for every locale.
-- Names should be short (<= 18 characters, to fit the rank banner) and noun-like. Collector words (stamp, log, chart/map, curator, atlas, archive) translate
-  directly in all seven languages; the translator picks the natural term, for example Cartographer (en) / Kartograf (de) / Cartógrafo (es, pt) / Cartographe (fr) / Cartografo (it) / Kartograf (pl).
-  Final non-English names are confirmed in TV-408 together with the approved English set.
-- Never mix a locale's name into the stored data; the read-time rank only needs the code and `totalTp`.
+## The experience — one atlas, not ten new screens
 
-## Decision requested in TV-408
-1. Pick Alt A, B, C or request a variant (names and/or bands).
-2. Confirm the seven-locale policy above (stable codes, short noun names).
-3. Confirm that TV-409 may replace the provisional enum, keep `TP = 0` unranked, and flip the flag.
+**Core TV-409 (proposed acceptance extension, no extra navigation):** existing Achievements TP header becomes a compact rank title with distinct emblem, total and entity/trophy breakdown, current-band progress, next rank name and exact TP remaining. Expand into a simple Rank Atlas list inside the same screen: earned/current/future with semantic state (not irreversible unlock). At top rank show actual total and “Your atlas keeps growing”; no made-up progress bar, prestige reset or infinite ranks. Zero has “Every atlas starts somewhere” + existing capture/import action; feature off hides rank UI entirely; load/error never pretend to be zero. Unknown server code falls back to TP without crashing, never invents a rank client-side.
+
+Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe numeric conversion, not TP/nextMin; text “X TP to [rank]”; exact boundary starts the new band at 0%. Example 2,840 TP = Trailblazer, 91.1% of its band, 160 TP to Cartographer. Never round a non-complete band to 100%. Rank list can render future titles without disclosing any hidden Curiosities. No new milestone TP.
+
+**Emblem system:** one vector family in Compose resources, ten distinct silhouettes, not ten recolored identical icons. Single needle → paired dots → compass → sunrise route → grid → orbit globe → horizon stars → open atlas → celestial globe → globe nested in atlas. Consistent linework, stroke at small sizes, one accent per chapter, light/dark and monochrome variants, no reliance on hue or animation, named accessible descriptions, 200% font wrapping. A Worldmark remains personal and independent; rank is a frame/cover motif, never a competing identity. No external images/fonts or AI runtime required.
+
+**Collector's Moment (reuse World Reveal / TV-255 and actual score delta):** first confirmed score or genuine rank promotion after a user action can produce one quiet foreground reveal. If bulk import crosses four bands, show final title and optional compact crossed-band ribbon, not four animations. No reveal on ordinary reload, sync, catalogue reclassification, correction, removal or restoring deleted evidence; do not persist a "highest ever" rank without a separate decision. If no reliable before/after state exists, present current rank quietly. Reduced-motion static equivalent. Undo/correct may lower current rank; show neutral “Your atlas was updated” and existing evidence, never punish or shame.
+
+**The Atlas cover (reuse approved Worldmark, Traits, Collector Studio TV-270/285):** rank + up to two already supported Traits + existing personal Worldmark + optional TP. Example “Atlas Keeper · Island Hopper · Runway Nomad” only if those exact localized Traits actually match; do not synthesize arbitrary labels. One static share template, optional display name and TP, private preview, explicit publish/share, existing revocable aggregate snapshot rules; no routes, exact dates, GPS, booking details or raw activity. Rank names are decorative, not a public profile or leaderboard.
+
+**Within Reach / Briefing (reuse NH-07/08, TV-388, canonical what-if evaluator TV-330):** optionally show a verified candidate gap from existing set recommendations, e.g. “A completed collection could add 125 TP; 160 TP to next rank” only if actual delta after dedup is known. Show conditional future unlocks separately, do not rank destinations by risk, price or TP, do not recommend unsafe travel, do not claim plans count. No need for exact next-trip planning or search engine.
+
+**Chronicle / Almanac / Time Machine (reuse TV-389 / NH-17):** rank can appear as an ending card or compare two known-history projections under the same current rule/catalogue version. Label “Reconstructed with today's rules”; undated evidence separate, no fake historical achievement date, no import date as travel date. If the existing projection cannot reconstruct accurately, show current rank only. No rank timeline store in TV-409.
+
+**Beyond the Atlas:** after highest rank, use existing personal records, missing collections and rare finds as optional exploration; no endless prestige loops, artificial daily goals, extra currencies or completion pressure. Never claim the world is fully collected.
+
+These integrations are proposed extensions, not promised shipped features. TV-409 owns the rank header/atlas and reusable vector art only if owner approves that scope. Map each later integration to the existing feature owner/ticket and its status before implementation; do not add overlapping backlog tasks or new TV IDs in this docs PR. If an existing feature cannot cover a needed slice, owner can promote a focused follow-up after TV-409.
+
+## Localization draft (seven locales)
+
+Stable codes above; actual user-facing words can differ by locale. Gender-neutral framing where possible (“Ranga: …”); avoid mechanically translating English idioms. All entries are proposed editorial translations, not native-speaker certified. PT is pt-PT draft consistent with voice guide. Wrap rather than truncate at 200%; don't force an 18-character limit that harms natural language.
+
+| Code | EN | PL | DE | ES | FR | IT | PT |
+|---|---|---|---|---|---|---|---|
+| WAYFARER | Wayfarer | Wędrowiec | Wanderer | Caminante | Voyageur | Viandante | Caminhante |
+| PATHFINDER | Pathfinder | Przecieracz szlaków | Pfadfinder | Explorador | Éclaireur | Esploratore | Explorador |
+| VOYAGER | Voyager | Podróżnik | Reisender | Viajero | Grand voyageur | Viaggiatore | Viajante |
+| TRAILBLAZER | Trailblazer | Pionier | Wegbereiter | Pionero | Pionnier | Pioniere | Pioneiro |
+| CARTOGRAPHER | Cartographer | Kartograf | Kartograf | Cartógrafo | Cartographe | Cartografo | Cartógrafo |
+| GLOBETROTTER | Globetrotter | Obieżyświat | Weltenbummler | Trotamundos | Globe-trotteur | Giramondo | Trotamundos |
+| HORIZON_HUNTER | Horizon Hunter | Łowca Horyzontów | Horizontjäger | Tras el horizonte | Chasseur d’horizons | Cacciatore d’orizzonti | Caçador de horizontes |
+| ATLAS_KEEPER | Atlas Keeper | Strażnik Atlasu | Atlashüter | Guardián del atlas | Gardien de l’atlas | Custode dell’atlante | Guardião do atlas |
+| WORLDWALKER | Worldwalker | Wędrowiec Świata | Weltenwanderer | Andariego del mundo | Arpenteur du monde | Viandante del mondo | Andarilho do mundo |
+| LIVING_ATLAS | Living Atlas | Żywy Atlas | Lebender Atlas | Atlas viviente | Atlas vivant | Atlante vivente | Atlas vivo |
+
+Review collisions with existing Traits/Curiosities in all locales and ordering/idiomaticity, especially Pathfinder vs Voyager and Horizon Hunter; owner can choose alternatives. All seven locale packs under existing achievements anchors, strict UTF-8 parse, plural/number formatting, no string concatenation for translated sentences. EN/PL UI copy first, native review all seven before enabling. Stable code not translated or renamed silently.
+
+## Verification and release
+
+- Boundaries for every minimum m: m−1 previous (or null), m and m+1 current; negative, zero, max supported Int, unknown server code, flag off/on. Strict ascending unique minima/codes, last band unbounded; monotone rank for monotone TP. For A: 0 none; 1/99 I; 100/399 II; 400/1199 III; 1200/2999 IV; 3000/6999 V; 7000/14999 VI; 15000/29999 VII; 30000/59999 VIII; 60000/99999 IX; 100000+ X.
+- Convert fixture calculations to deterministic shared tests; score unchanged on rank toggles, canonical dedup, overlap, confirmed import, transit, planned, correction/deletion/restoration and unknown-source cases. Same total always same rank even with different Traits. API code not locale-dependent.
+- Compose tests: zero, error, disabled, every rank, exact boundary, near-complete rounding, top rank, multi-band import, dark/light, reduced motion, accessibility/keyboard, seven locales and unknown-code fallback. Web smoke and supported mobile rendering checks.
+- No production flag enable until TV-408 explicitly approves exact edition/codes/names/thresholds after calibration, localization review and TV-409 regression. Flag rollback must leave scoring and cabinet intact; no rank DB migration. Check changed scripts and shared rank tests plus existing backend/compose regression when runtime changes land.
+
+## Decisions for TV-408
+
+1. Choose A/B/C (recommend A) or refine the name arc, and confirm the Living Atlas visual direction.
+2. Review evidence-backed calibration, choose exact thresholds, approve all stable codes and localized names.
+3. Approve core Rank Atlas/header scope and flag gate; optionally promote existing-feature integrations in dependency order (Reveal, Studio, Briefing, Chronicle).
+4. Confirm no rank persistence, additional awards, leaderboard, scoring change, telemetry or public profile. Future threshold changes require owner decision.
