@@ -1,0 +1,85 @@
+package io.tripventory.aviation.infrastructure.aerodatabox
+
+import io.micrometer.core.instrument.MeterRegistry
+import io.tripventory.aviation.application.FlightSearchProvider
+import io.tripventory.common.ServiceUnavailableException
+import io.tripventory.geography.application.AirportCatalogService
+import io.tripventory.geography.application.AirportFlightBoardProvider
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
+import org.springframework.boot.context.properties.ConfigurationProperties
+import org.springframework.boot.context.properties.EnableConfigurationProperties
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.Profile
+import org.springframework.http.client.SimpleClientHttpRequestFactory
+import org.springframework.web.client.RestClient
+import java.net.HttpURLConnection
+import java.net.URI
+import java.time.Duration
+
+@ConfigurationProperties("tripventory.flight.aerodatabox")
+class AeroDataBoxProperties {
+    var enabled = false
+    var baseUrl = "https://api.aerodatabox.com"
+    var apiKey = ""
+    var connectTimeout: Duration = Duration.ofSeconds(3)
+    var readTimeout: Duration = Duration.ofSeconds(8)
+    var quotaRequests = 0
+    var quotaWindow: Duration = Duration.ZERO
+    var minRequestInterval: Duration = Duration.ZERO
+    var errorBackoff: Duration = Duration.ofSeconds(1)
+    var circuitFailureThreshold = 5
+    var circuitOpenDuration: Duration = Duration.ofSeconds(30)
+}
+
+@Configuration(proxyBeanMethods = false)
+@EnableConfigurationProperties(AeroDataBoxProperties::class)
+@Profile("!local & !geonames-import")
+@ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["enabled"], havingValue = "true")
+class AeroDataBoxConfiguration {
+    @Bean
+    fun aeroDataBoxClient(properties: AeroDataBoxProperties, metrics: MeterRegistry): AeroDataBoxClient {
+        require(properties.apiKey.isNotBlank()) {
+            "TRIPVENTORY_AERODATABOX_API_KEY is required when the AeroDataBox provider is enabled"
+        }
+        val base = runCatching { URI(properties.baseUrl) }.getOrNull()
+        require(base?.scheme == "https" && base.host != null && base.rawUserInfo == null &&
+            base.rawQuery == null && base.rawFragment == null) {
+            "AeroDataBox base URL must be HTTPS without user information, query, or fragment"
+        }
+        require(properties.connectTimeout in Duration.ofMillis(1)..Duration.ofMinutes(1) &&
+            properties.readTimeout in Duration.ofMillis(1)..Duration.ofMinutes(1)) {
+            "AeroDataBox connect and read timeouts must each be between 1 ms and 1 minute"
+        }
+        val requestFactory = object : SimpleClientHttpRequestFactory() {
+            override fun prepareConnection(connection: HttpURLConnection, httpMethod: String) {
+                super.prepareConnection(connection, httpMethod)
+                connection.instanceFollowRedirects = false
+            }
+        }.apply {
+            setConnectTimeout(properties.connectTimeout)
+            setReadTimeout(properties.readTimeout)
+        }
+        val client = RestClient.builder()
+            .baseUrl(base.toString().trimEnd('/'))
+            .requestFactory(requestFactory)
+            .defaultHeader("X-Api-Key", properties.apiKey)
+            .defaultHeader("Accept", "application/json")
+            .defaultStatusHandler({ it.is3xxRedirection }) { _, _ ->
+                throw ServiceUnavailableException("AeroDataBox returned an unexpected redirect")
+            }
+            .build()
+        return AeroDataBoxClient(client, properties, metrics)
+    }
+
+    @Bean
+    fun aeroDataBoxFlightSearchProvider(
+        client: AeroDataBoxClient,
+        airports: AirportCatalogService,
+        metrics: MeterRegistry
+    ): FlightSearchProvider = AeroDataBoxFlightSearchProvider(client, airports, metrics)
+
+    @Bean
+    fun aeroDataBoxAirportFlightBoardProvider(client: AeroDataBoxClient): AirportFlightBoardProvider =
+        AeroDataBoxAirportFlightBoardProvider(client)
+}

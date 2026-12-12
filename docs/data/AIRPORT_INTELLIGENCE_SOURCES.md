@@ -29,16 +29,9 @@ The service documentation lists METAR and TAF as worldwide products and asks cli
 
 ## AeroDataBox FIDS and delay index
 
-The FIDS adapter is opt-in:
+The FIDS adapter is disabled by default. TV-720 must approve the commercial plan and the rights to display airport boards before activation. See the [AeroDataBox setup notes](../implementation/status/TV-719.md) for request budgets and credential configuration.
 
-```bash
-TRIPVENTORY_AERODATABOX_ENABLED=true
-TRIPVENTORY_AERODATABOX_API_KEY=your-key
-# Optional:
-TRIPVENTORY_AERODATABOX_BASE_URL=https://api.aerodatabox.com
-```
-
-The current implementation requests a 12-hour local-airport window (two hours in the past and ten hours ahead), which fits the smallest FIDS range shown on the vendor's pricing page. A single Tier 2 request with `direction=Both` returns departures and arrivals together; the result is cached in memory for 45 seconds. The API key remains on the backend and is never shipped to Android, iOS or web clients. The vendor also has a separate Tier 3 statistical airport-delay endpoint; this slice deliberately does not call it. Its delay signal is derived from the same FIDS response to avoid another paid request.
+The adapter requests one 12-hour window in airport-local time, from two hours before to ten hours after the request. One request with `direction=Both` retrieves departures and arrivals. The adapter does not retain flight boards. Tripventory calculates the delay signal from that response without calling a separate statistics endpoint.
 
 The optional delay index is a Tripventory-derived, short-window indicator, not AeroDataBox's separate airport delay statistics endpoint and not a historical airport KPI:
 
@@ -56,7 +49,7 @@ There are two distinct ways to avoid a fixed monthly fee: the vendor offers a **
 
 For a small integration trial, the API.Market Basic tier is a **7-day trial with 400 units**. The currently listed API.Market plans are **US$7.50/month** for Pro (5,000 API units) and **US$15/month** for Pro 2 (15,000 units). The direct Starter plan is listed at **US$19/month** with 40,000 units, although the pricing page labels direct subscriptions as coming soon, so verify availability before choosing that channel.
 
-FIDS is Tier 2, or **2 API units per call** on the listed marketplace/direct tier table. Since Tripventory requests arrivals and departures together in one `direction=Both` call, these quotas correspond to theoretical ceilings of about 2,500 FIDS refreshes/month on Pro, 7,500 on Pro 2, and 20,000 on direct Starter, before any other API calls. The actual number of unique airport profiles served depends heavily on caching and refresh frequency. API units are not the same as request count; endpoint tiers determine the charge.
+FIDS is Tier 2, or **2 API units per call** on the listed marketplace/direct tier table. Since Tripventory requests arrivals and departures together in one `direction=Both` call, these quotas correspond to theoretical ceilings of about 2,500 FIDS refreshes/month on Pro, 7,500 on Pro 2, and 20,000 on direct Starter, before any other API calls. Repeat visits and refreshes each use another request. API units are not the same as request count; endpoint tiers determine the charge.
 
 The vendor separates ordinary commercial use from commercial B2B derived-work sublicensing. Displaying the resulting airport board to app users is distinct from reselling or sublicensing raw/derived feed data to another business. Confirm the plan's exact rights for Tripventory's intended distribution model.
 

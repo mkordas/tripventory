@@ -28,7 +28,7 @@ class AeroDataBoxFlightNumberSearchTest {
     })
 
     private fun provider(builder: RestClient.Builder) =
-        AeroDataBoxFlightSearchProvider(builder.build(), AeroDataBoxProperties(enabled = true, apiKey = "test"), catalog, SimpleMeterRegistry())
+        AeroDataBoxFlightSearchProvider(fakeAeroDataBoxClient(builder.build()), catalog, SimpleMeterRegistry())
 
     @Test
     fun `maps every leg of a flight number on a date and strips spaces from the number`() {
@@ -61,12 +61,11 @@ class AeroDataBoxFlightNumberSearchTest {
         val server = MockRestServiceServer.bindTo(builder).build()
         server.expect(requestTo("https://api.aerodatabox.com/flights/number/DS1283/2026-11-30?dateLocalRole=Departure&withAircraftImage=false&withLocation=false"))
             .andRespond(withStatus(HttpStatus.BAD_GATEWAY))
-        server.expect(requestTo("https://api.aerodatabox.com/flights/number/DS1283/2026-11-30?dateLocalRole=Departure&withAircraftImage=false&withLocation=false"))
-            .andRespond(withStatus(HttpStatus.BAD_GATEWAY))
 
         assertFailsWith<io.tripventory.common.ServiceUnavailableException> {
             provider(builder).searchByNumber("DS1283", LocalDate.parse("2026-11-30"))
         }
+        server.verify()
     }
 
     private fun airport(code: String, zone: String) = Airport(

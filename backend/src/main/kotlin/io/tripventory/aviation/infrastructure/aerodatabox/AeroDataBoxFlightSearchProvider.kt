@@ -1,6 +1,5 @@
 package io.tripventory.aviation.infrastructure.aerodatabox
 
-import tools.jackson.databind.JsonNode
 import io.micrometer.core.instrument.MeterRegistry
 import io.tripventory.aviation.application.FlightSearchProvider
 import io.tripventory.aviation.domain.FlightCandidate
@@ -8,79 +7,24 @@ import io.tripventory.aviation.domain.FlightSearchCriteria
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.common.ServiceUnavailableException
 import io.tripventory.geography.application.AirportCatalogService
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.boot.context.properties.ConfigurationProperties
-import org.springframework.boot.context.properties.EnableConfigurationProperties
-import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Configuration
-import org.springframework.context.annotation.Profile
-import org.springframework.http.client.SimpleClientHttpRequestFactory
-import org.springframework.web.client.HttpClientErrorException
-import org.springframework.web.client.HttpServerErrorException
-import org.springframework.web.client.ResourceAccessException
-import org.springframework.web.client.RestClient
-import java.net.URI
+import tools.jackson.databind.JsonNode
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Base64
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicLong
-
-@ConfigurationProperties("tripventory.flight.aerodatabox")
-data class AeroDataBoxProperties(
-    var enabled: Boolean = false,
-    var baseUrl: String = "https://api.aerodatabox.com",
-    var apiKey: String = "",
-    var connectTimeout: Duration = Duration.ofSeconds(3),
-    var readTimeout: Duration = Duration.ofSeconds(8),
-    var circuitFailureThreshold: Int = 5,
-    var circuitOpenDuration: Duration = Duration.ofSeconds(30)
-)
-
-@Configuration
-@EnableConfigurationProperties(AeroDataBoxProperties::class)
-@Profile("!local & !geonames-import")
-class AeroDataBoxConfiguration {
-    @Bean
-    @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["enabled"], havingValue = "true")
-    fun aeroDataBoxFlightSearchProvider(
-        properties: AeroDataBoxProperties,
-        airports: AirportCatalogService,
-        metrics: MeterRegistry
-    ): FlightSearchProvider {
-        require(properties.apiKey.isNotBlank()) { "TRIPVENTORY_AERODATABOX_API_KEY is required when the AeroDataBox provider is enabled" }
-        val requestFactory = SimpleClientHttpRequestFactory().apply {
-            setConnectTimeout(properties.connectTimeout)
-            setReadTimeout(properties.readTimeout)
-        }
-        val client = RestClient.builder()
-            .baseUrl(properties.baseUrl.trimEnd('/'))
-            .requestFactory(requestFactory)
-            .defaultHeader("X-Api-Key", properties.apiKey)
-            .defaultHeader("Accept", "application/json")
-            .build()
-        return AeroDataBoxFlightSearchProvider(client, properties, airports, metrics)
-    }
-}
 
 /**
  * AeroDataBox FIDS integration. Search times are local to the origin airport as required by the
  * provider contract. Every local/UTC pair is checked against the airport's IANA zone before it
  * enters the domain model. API tokens are opaque and carry no passenger data.
  */
-@Profile("!local & !geonames-import")
-@ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["enabled"], havingValue = "true")
 class AeroDataBoxFlightSearchProvider(
-    private val client: RestClient,
-    private val properties: AeroDataBoxProperties,
+    private val client: AeroDataBoxClient,
     private val airports: AirportCatalogService,
     private val metrics: MeterRegistry
 ) : FlightSearchProvider {
     override val providerCode: String = "AERODATABOX"
-    private val failures = AtomicInteger(0)
-    private val circuitOpenUntilMillis = AtomicLong(0)
 
     override fun search(criteria: FlightSearchCriteria): List<FlightCandidate> {
         val origin = airports.requireByIataCode(criteria.originIata)
@@ -93,20 +37,15 @@ class AeroDataBoxFlightSearchProvider(
         val toLocal = criteria.departureDate.plusDays(1).atStartOfDay()
         val started = System.nanoTime()
         return try {
-            val response = withResilience {
-                client.get()
-                    .uri { builder ->
-                        builder.path("/flights/airports/iata/{code}/{fromLocal}/{toLocal}")
-                            .queryParam("direction", "Departure")
-                            .queryParam("withLeg", true)
-                            .queryParam("withCancelled", false)
-                            .queryParam("withCodeshared", true)
-                            .queryParam("withCargo", false)
-                            .queryParam("withPrivate", false)
-                            .build(criteria.originIata, fromLocal.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")), toLocal.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")))
-                    }
-                    .retrieve()
-                    .body(JsonNode::class.java)
+            val response = client.get { builder ->
+                builder.path("/flights/airports/iata/{code}/{fromLocal}/{toLocal}")
+                    .queryParam("direction", "Departure")
+                    .queryParam("withLeg", true)
+                    .queryParam("withCancelled", false)
+                    .queryParam("withCodeshared", true)
+                    .queryParam("withCargo", false)
+                    .queryParam("withPrivate", false)
+                    .build(criteria.originIata, fromLocal.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")), toLocal.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")))
             }
             val items = response?.path("departures")?.takeIf(JsonNode::isArray)
                 ?: response?.path("items")?.takeIf(JsonNode::isArray)
@@ -117,7 +56,7 @@ class AeroDataBoxFlightSearchProvider(
             mapped
         } catch (error: ServiceUnavailableException) {
             throw error
-        } catch (error: Exception) {
+        } catch (_: Exception) {
             throw ServiceUnavailableException("Flight schedule provider is temporarily unavailable")
         } finally {
             metrics.timer("tripventory.flight.provider.search", "provider", providerCode)
@@ -129,17 +68,12 @@ class AeroDataBoxFlightSearchProvider(
     override fun searchByNumber(flightNumber: String, date: java.time.LocalDate): List<FlightCandidate> {
         val started = System.nanoTime()
         return try {
-            val response = withResilience {
-                client.get()
-                    .uri { builder ->
-                        builder.path("/flights/number/{number}/{date}")
-                            .queryParam("dateLocalRole", "Departure")
-                            .queryParam("withAircraftImage", false)
-                            .queryParam("withLocation", false)
-                            .build(flightNumber, date.toString())
-                    }
-                    .retrieve()
-                    .body(JsonNode::class.java)
+            val response = client.get { builder ->
+                builder.path("/flights/number/{number}/{date}")
+                    .queryParam("dateLocalRole", "Departure")
+                    .queryParam("withAircraftImage", false)
+                    .queryParam("withLocation", false)
+                    .build(flightNumber, date.toString())
             }
             val items = response?.takeIf(JsonNode::isArray) ?: response?.path("items")?.takeIf(JsonNode::isArray)
             val mapped = items?.mapNotNull { item ->
@@ -153,7 +87,7 @@ class AeroDataBoxFlightSearchProvider(
             mapped
         } catch (error: ServiceUnavailableException) {
             throw error
-        } catch (error: Exception) {
+        } catch (_: Exception) {
             throw ServiceUnavailableException("Flight schedule provider is temporarily unavailable")
         } finally {
             metrics.timer("tripventory.flight.provider.search", "provider", providerCode)
@@ -217,49 +151,4 @@ class AeroDataBoxFlightSearchProvider(
 
     private fun text(node: JsonNode, field: String): String? =
         node.path(field).takeIf { !it.isMissingNode && !it.isNull }?.asString()?.takeIf(String::isNotBlank)
-
-    private fun <T> withResilience(block: () -> T): T {
-        val now = System.currentTimeMillis()
-        if (circuitOpenUntilMillis.get() > now) {
-            metrics.counter("tripventory.flight.provider.circuit", "provider", providerCode, "state", "open").increment()
-            throw ServiceUnavailableException("Flight schedule provider circuit is open; retry shortly")
-        }
-        var last: Exception? = null
-        var retryDelayMillis = 150L
-        repeat(2) { attempt ->
-            try {
-                val result = block()
-                failures.set(0)
-                return result
-            } catch (error: HttpClientErrorException.TooManyRequests) {
-                last = error
-                val retryAfter = error.responseHeaders?.getFirst("Retry-After")?.toLongOrNull()
-                retryDelayMillis = retryAfter?.times(1000L)?.coerceIn(100L, 1_000L) ?: retryDelayMillis
-                metrics.counter("tripventory.flight.provider.errors", "provider", providerCode, "kind", "rate_limit").increment()
-            } catch (error: HttpServerErrorException) {
-                last = error
-                metrics.counter("tripventory.flight.provider.errors", "provider", providerCode, "kind", "server").increment()
-            } catch (error: ResourceAccessException) {
-                last = error
-                metrics.counter("tripventory.flight.provider.errors", "provider", providerCode, "kind", "timeout_or_network").increment()
-            } catch (error: HttpClientErrorException) {
-                metrics.counter("tripventory.flight.provider.errors", "provider", providerCode, "kind", "client").increment()
-                throw ServiceUnavailableException("Flight schedule provider rejected the request")
-            }
-            if (attempt == 0) {
-                try {
-                    Thread.sleep(retryDelayMillis)
-                } catch (interrupted: InterruptedException) {
-                    Thread.currentThread().interrupt()
-                    throw ServiceUnavailableException("Flight schedule provider request was interrupted")
-                }
-            }
-        }
-        val count = failures.incrementAndGet()
-        if (count >= properties.circuitFailureThreshold) {
-            circuitOpenUntilMillis.set(System.currentTimeMillis() + properties.circuitOpenDuration.toMillis())
-            metrics.counter("tripventory.flight.provider.circuit", "provider", providerCode, "state", "opened").increment()
-        }
-        throw ServiceUnavailableException("Flight schedule provider is temporarily unavailable: ${last?.javaClass?.simpleName ?: "unknown error"}")
-    }
 }
