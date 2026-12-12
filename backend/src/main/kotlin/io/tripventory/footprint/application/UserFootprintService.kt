@@ -38,6 +38,8 @@ interface UserFootprintRepository {
     fun describeSources(userId: UUID, factIds: Set<String>): Map<String, SourceLabel>
 }
 
+data class FootprintProjection(val facts: UserFootprintFacts, val result: FootprintResult)
+
 data class SourceLabel(val refId: String, val label: String, val isTrip: Boolean)
 
 /** One non-flight fact that makes a country count (flights keep their own landing explanation). */
@@ -59,8 +61,16 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         }
     }
 
-    private fun project(userId: UUID, presenceOnly: Boolean): FootprintResult {
+    /** The loaded facts with their full (not presence-only) projection, for readers that need both (`TV-390`). */
+    fun projection(userId: UUID): FootprintProjection {
         val facts = repository.loadFacts(userId)
+        return FootprintProjection(facts, evaluate(userId, facts, presenceOnly = false))
+    }
+
+    private fun project(userId: UUID, presenceOnly: Boolean): FootprintResult =
+        evaluate(userId, repository.loadFacts(userId), presenceOnly)
+
+    private fun evaluate(userId: UUID, facts: UserFootprintFacts, presenceOnly: Boolean): FootprintResult {
         val stops = if (presenceOnly) facts.stops.distinctBy { it.entityId to it.selectedTerritorialUnitId } else facts.stops
         val visits = if (presenceOnly) facts.visits.distinctBy { it.entityId to it.allSelectedTerritorialUnitIds } else facts.visits
         val achievements = if (presenceOnly) facts.achievements.distinctBy { it.parentAttractionId } else facts.achievements
