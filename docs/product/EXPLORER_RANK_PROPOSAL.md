@@ -18,62 +18,76 @@ Three independent concepts: **Rank** = current total TP; **Traits** = how the re
 
 ## Preferred creative candidate D — The Atlas Odyssey (20 stages)
 
-A richer progression for frequent collectors and newcomers alike, without a second score. Each stage is a distinct cover title, not a Roman-numeral upgrade of the previous title. Keep A as the simpler fallback if calibration or UI testing does not support D. Chapters are editorial grouping only; one current rank, one next rank, one canonical TP total. The user-facing terminology remains Rank; "stage" describes a step of this journey, not a new game system.
-
-Five chapters, four stages each: **First Pages** (I–IV), **Lines on the Map** (V–VIII), **The Growing Atlas** (IX–XII), **Beyond Horizons** (XIII–XVI), **The Living World** (XVII–XX). Narrative: trace → route → map → atlas → world → living story. All titles are metaphors for the collection, never evidence of a particular route, skill, distance, country count or superior traveller status.
+Natural everyday travel titles first, increasingly aspirational titles later. The owner endorsed the exact seven-stage finale (XIV–XX) and rejected Cartographer and World Chronicler; do not reintroduce them as rank titles. Earlier names remain editorial candidates; thresholds are unchanged provisional D minima, not approved scores. Five chapters, not separate levels or reward systems: **Discovery** (I–IV), **Exploration** (V–VIII), **The Wider World** (IX–XIII), **Legends** (XIV–XVII), **Beyond Legend** (XVIII–XX). Titles are metaphors, not proof of travel style, expertise, global coverage or superiority.
 
 | Stage | Candidate code / EN | PL | Inclusive TP | Distinct vector silhouette | EN title line |
 |---|---|---|---:|---|---|
-| I | FIRST_FOOTPRINT / First Footprint | Pierwszy Ślad | 1–49 | single footprint in a map circle | A story begins with one mark. |
-| II | WAYFARER / Wayfarer | Wędrowiec | 50–99 | footprint and winding path | The first lines of your story. |
-| III | PATHFINDER / Pathfinder | Odkrywca Szlaków | 100–199 | two waypoints through an opening | The map opens up. |
-| IV | VOYAGER / Voyager | Podróżnik | 200–399 | folded map with a route | The next page awaits. |
-| V | TRAILBLAZER / Trailblazer | Pionier | 400–699 | rising sun over branching paths | Make the journey your own. |
-| VI | COMPASS_KEEPER / Compass Keeper | Strażnik Kompasu | 700–1,199 | compass in a circular case | A compass for your growing story. |
-| VII | CARTOGRAPHER / Cartographer | Kartograf | 1,200–1,799 | map grid with plotted points | Your world takes shape. |
-| VIII | MAP_WEAVER / Map Weaver | Tkacz Map | 1,800–2,999 | interlaced route ribbons | Separate journeys become one map. |
-| IX | ATLAS_MAKER / Atlas Maker | Twórca Atlasu | 3,000–4,499 | bound atlas with a bookmark | A collection worth opening. |
-| X | GLOBETROTTER / Globetrotter | Obieżyświat | 4,500–6,999 | globe with a sweeping orbit | The story keeps expanding. |
-| XI | HORIZON_HUNTER / Horizon Hunter | Łowca Horyzontów | 7,000–9,999 | layered horizon with a sun | Another horizon, another chapter. |
-| XII | MERIDIAN_WALKER / Meridian Walker | Wędrowiec Południków | 10,000–14,999 | globe with a highlighted meridian | The lines of the world connect. |
-| XIII | ATLAS_KEEPER / Atlas Keeper | Strażnik Atlasu | 15,000–21,999 | open atlas inside a protective frame | A world of memories to keep. |
-| XIV | WORLDWALKER / Worldwalker | Wędrowiec Świata | 22,000–29,999 | globe cradled by a continuous route | The atlas grows beyond its margins. |
-| XV | WORLD_WEAVER / World Weaver | Tkacz Świata | 30,000–44,999 | woven hemispheres | A tapestry of places and stories. |
-| XVI | WORLD_CHRONICLER / World Chronicler | Kronikarz Świata | 45,000–59,999 | globe engraved on a turning page | Your journeys become a chronicle. |
-| XVII | CELESTIAL_NAVIGATOR / Celestial Navigator | Nawigator Gwiazd | 60,000–74,999 | armillary sphere with a constellation | A wider sky above your atlas. |
-| XVIII | ATLAS_LAUREATE / Atlas Laureate | Laureat Atlasu | 75,000–89,999 | open atlas with a laurel border | A collection to celebrate. |
-| XIX | EARTHBOUND_LEGEND / Earthbound Legend | Ziemska Legenda | 90,000–99,999 | earth silhouette under a star arc | An extraordinary atlas, still unfinished. |
-| XX | LIVING_ATLAS / Living Atlas | Żywy Atlas | 100,000+ | celestial globe nested in an open atlas | Your atlas is a living story. |
+| I | FIRST_STEPS / First Steps | Pierwsze kroki | 1–49 | single footprint and contour ring | Every journey starts somewhere. |
+| II | WANDERER / Wanderer | Wędrowiec | 50–99 | winding path | The road is calling. |
+| III | TRAVELLER / Traveller | Podróżnik | 100–199 | folded map and pin | A new page in your story. |
+| IV | ADVENTURER / Adventurer | Poszukiwacz przygód | 200–399 | mountain and rising sun | Adventure awaits. |
+| V | EXPLORER / Explorer | Odkrywca | 400–699 | four-point compass | The world opens up. |
+| VI | PATHFINDER / Pathfinder | Odkrywca szlaków | 700–1,199 | route through an arch | Find your own way. |
+| VII | VOYAGER / Voyager | Podróżnik dalekich stron | 1,200–1,799 | sail-shaped route over horizon | New horizons await. |
+| VIII | TRAILBLAZER / Trailblazer | Pionier | 1,800–2,999 | branching route and north star | Make the journey your own. |
+| IX | NAVIGATOR / Navigator | Nawigator | 3,000–4,499 | sextant silhouette | Find your bearings. |
+| X | SEASONED_TRAVELLER / Seasoned Traveller | Doświadczony podróżnik | 4,500–6,999 | well-worn passport-shaped travel journal with route | Every journey adds experience. |
+| XI | GLOBETROTTER / Globetrotter | Obieżyświat | 7,000–9,999 | globe with sweeping route | The world has many chapters. |
+| XII | HORIZON_CHASER / Horizon Chaser | Łowca horyzontów | 10,000–14,999 | layered horizon and sun | There is always another horizon. |
+| XIII | WORLD_COLLECTOR / World Collector | Kolekcjoner świata | 15,000–21,999 | open atlas with three map markers | A world of memories. |
+| XIV | GRAND_EXPLORER / Grand Explorer | Wielki odkrywca | 22,000–29,999 | eight-point compass in an octagonal seal | Your atlas has come a long way. |
+| XV | LEGENDARY_EXPLORER / Legendary Explorer | Legendarny odkrywca | 30,000–44,999 | compass star with an open laurel wreath | A legendary chapter begins. |
+| XVI | TRAVEL_LEGEND / Travel Legend | Legenda podróży | 45,000–59,999 | globe in a radiant medallion | Every journey adds to the legend. |
+| XVII | LIVING_LEGEND / Living Legend | Żywa legenda | 60,000–74,999 | globe with rising wings of map contours | The legend is still being written. |
+| XVIII | MYTHIC_EXPLORER / Mythic Explorer | Mityczny odkrywca | 75,000–89,999 | armillary sphere and constellation | Beyond the familiar horizons. |
+| XIX | ETERNAL_VOYAGER / Eternal Voyager | Wieczny podróżnik | 90,000–99,999 | globe encircled by an infinity route | The journey never ends. |
+| XX | LIVING_ATLAS / Living Atlas | Żywy Atlas | 100,000+ | open atlas with celestial globe and north star | Your atlas is a living story. |
 
-Design intent: early stages establish momentum without requiring a flight; middle stages alternate map craft, collecting and horizon metaphors; late stages shift from individual journeys to the accumulated story. Preserve the 100,000 provisional cap from A for comparison, not as evidence it is reachable. Calibrate all 19 promotion gaps against real resolver-supported fixtures, including ordinary non-flying collections, rare finds, bulk imports and experienced collectors. If adjacent stages are regularly skipped or gaps feel indistinguishable, merge/reposition them before approval; never invent TP to justify a name. The 1-TP lower bound preserves the defensive contract, not a claim that 1 TP can occur naturally.
+D example: 2,840 TP = Trailblazer, 86.7% through [1,800, 3,000), 160 TP to Navigator. At 3,000 TP the new band begins at 0%. All 19 promotion gaps need real catalogue calibration, including non-flight collections and a plausible top-rank witness. In bulk import show final rank, not 20 sequential animations.
 
-D example: 2,840 TP = Map Weaver, 86.7% through [1,800, 3,000), 160 TP to Atlas Maker. At 3,000 TP the new band begins at 0%. Chapters do not grant bonuses, unlock content or have independent progress. Show only current and next in the compact header; expandable Rank Atlas groups 20 stages in five four-stage chapters. In bulk import, show the final rank and optionally the number of crossed stages, never 20 sequential animations.
+### Celestial Cartography — visual identity
 
-D emblem art direction: each table motif is a unique silhouette, not a recolor. Use the existing vector resources and a shared stroke/optical scale, five optional chapter accents and accessible monochrome rendering. No external assets or runtime AI. Validate side-by-side recognition at 24dp and 48dp, and retain legible names at 200% font scaling. Chapter names may be localized independently; their final translations are part of TV-408, not hardcoded labels.
+One family of contemporary engraved travel emblems: clean atlas linework, compass geometry and increasing ceremonial detail. Five accents: Discovery (slate/forest), Exploration (teal), The Wider World (copper/blue), Legends (brass/rose gold), Beyond Legend (amethyst/platinum). Rank colors are independent of rarity colors; the words Legendary and Mythic do not award rare items or unlock a new economy.
 
-D editorial localization draft (not native-reviewed; review against existing Traits/Curiosities, especially Pathfinder, Globetrotter and Voyager; replace collisions before approving codes):
+| Rank | Emblem geometry | Accent direction | Optional foreground reveal |
+|---|---|---|---|
+| Grand Explorer | Octagonal instrument bezel and eight-point compass | antique brass | compass settles north |
+| Legendary Explorer | Open laurel, compass star, engraved rim | warm gold | laurel traces around compass |
+| Travel Legend | Radiant globe medallion | amber and gold | globe emerges from map grid |
+| Living Legend | Globe with rising map-contour wings | rose gold | contours unfold outward |
+| Mythic Explorer | Armillary sphere, three constellation points | amethyst and silver | orbits align; stars appear |
+| Eternal Voyager | Infinity route crossing a meridian globe | indigo and icy platinum | continuous route draws itself |
+| Living Atlas | Open atlas, celestial globe, single north star | midnight navy, champagne gold, ivory | pages open into globe |
+
+**Production art contract:** normalized 96×96 viewBox, optical centering, 8-unit safe margin, rounded line joins, consistent 2–3 unit core strokes. Distinct silhouettes, not recolors. 24dp simplified, 48dp standard, 96–160dp ceremonial; same core geometry across sizes. Existing Compose vector resources and theme tokens, light/dark and monochrome variants, no external assets, no SVG filters, raster textures or mandatory motion. Avoid crowns, military insignia and gem-heavy fantasy. Labels and TP remain actual localized text, never baked into the icon. See [editable finale emblem study](EXPLORER_RANK_FINALE.svg), an illustrative dark presentation, not production vector resources.
+
+**Identity in existing surfaces:** compact Achievements header uses emblem, rank and next gap; Rank Atlas groups five chapters, future/current/previous distinguished by text and outline, never color alone. Collector Studio can reuse a rank frame around the personal Worldmark; keep Worldmark itself unchanged. Existing share templates may add rank to a 9:16 story and 4:5 feed card, preview privately, optional TP/name, no raw travel details. World Reveal can use one short optional promotion animation with reduced-motion still; no replay on sync or correction. Wrapped/Chronicle may reuse the same vector geometry through existing MotionScript/renderer only where supported, with evidence-backed historical ranks under the same rules. No new renderer, rank persistence, trophies, extra currency, or backlog IDs. TV-409 owns core static assets; other integrations require existing feature owner approval.
+
+### D localization draft (seven locales)
+
+Provisional translations; native review and cross-check against Traits/Curiosities before approving stable codes. Polish uses ordinary sentence capitalization. Avoid job-title metaphors.
 
 | Code | EN | PL | DE | ES | FR | IT | PT |
 |---|---|---|---|---|---|---|---|
-| FIRST_FOOTPRINT | First Footprint | Pierwszy Ślad | Erste Spur | Primera Huella | Première Empreinte | Prima Impronta | Primeira Pegada |
-| WAYFARER | Wayfarer | Wędrowiec | Wanderer | Caminante | Chemineur | Viandante | Caminhante |
-| PATHFINDER | Pathfinder | Odkrywca Szlaków | Pfadfinder | Abrecaminos | Éclaireur | Esploratore | Desbravador |
-| VOYAGER | Voyager | Podróżnik | Reisender | Viajero | Voyageur | Viaggiatore | Viajante |
+| FIRST_STEPS | First Steps | Pierwsze kroki | Erste Schritte | Primeros pasos | Premiers pas | Primi passi | Primeiros passos |
+| WANDERER | Wanderer | Wędrowiec | Wanderer | Caminante | Chemineur | Viandante | Caminhante |
+| TRAVELLER | Traveller | Podróżnik | Reisender | Viajero | Voyageur | Viaggiatore | Viajante |
+| ADVENTURER | Adventurer | Poszukiwacz przygód | Abenteurer | Aventurero | Aventurier | Avventuriero | Aventureiro |
+| EXPLORER | Explorer | Odkrywca | Entdecker | Explorador | Explorateur | Esploratore | Explorador |
+| PATHFINDER | Pathfinder | Odkrywca szlaków | Pfadfinder | Abrecaminos | Éclaireur | Apripista | Desbravador |
+| VOYAGER | Voyager | Podróżnik dalekich stron | Fernreisender | Viajero de largo recorrido | Grand voyageur | Viaggiatore di lungo corso | Viajante de longo curso |
 | TRAILBLAZER | Trailblazer | Pionier | Wegbereiter | Pionero | Pionnier | Pioniere | Pioneiro |
-| COMPASS_KEEPER | Compass Keeper | Strażnik Kompasu | Kompasshüter | Guardián de la brújula | Gardien de la boussole | Custode della bussola | Guardião da bússola |
-| CARTOGRAPHER | Cartographer | Kartograf | Kartograf | Cartógrafo | Cartographe | Cartografo | Cartógrafo |
-| MAP_WEAVER | Map Weaver | Tkacz Map | Kartenweber | Tejedor de mapas | Tisseur de cartes | Tessitore di mappe | Tecelão de mapas |
-| ATLAS_MAKER | Atlas Maker | Twórca Atlasu | Atlasmacher | Creador de atlas | Créateur d’atlas | Creatore di atlanti | Criador de atlas |
+| NAVIGATOR | Navigator | Nawigator | Navigator | Navegante | Navigateur | Navigatore | Navegador |
+| SEASONED_TRAVELLER | Seasoned Traveller | Doświadczony podróżnik | Erfahrener Reisender | Viajero experimentado | Voyageur chevronné | Viaggiatore esperto | Viajante experiente |
 | GLOBETROTTER | Globetrotter | Obieżyświat | Weltenbummler | Trotamundos | Globe-trotteur | Giramondo | Trotamundos |
-| HORIZON_HUNTER | Horizon Hunter | Łowca Horyzontów | Horizontjäger | Cazador de horizontes | Chasseur d’horizons | Cacciatore d’orizzonti | Caçador de horizontes |
-| MERIDIAN_WALKER | Meridian Walker | Wędrowiec Południków | Meridianwanderer | Caminante de meridianos | Arpenteur des méridiens | Viandante dei meridiani | Caminhante dos meridianos |
-| ATLAS_KEEPER | Atlas Keeper | Strażnik Atlasu | Atlashüter | Guardián del atlas | Gardien de l’atlas | Custode dell’atlante | Guardião do atlas |
-| WORLDWALKER | Worldwalker | Wędrowiec Świata | Weltenwanderer | Andariego del mundo | Arpenteur du monde | Viandante del mondo | Andarilho do mundo |
-| WORLD_WEAVER | World Weaver | Tkacz Świata | Weltenweber | Tejedor del mundo | Tisseur du monde | Tessitore del mondo | Tecelão do mundo |
-| WORLD_CHRONICLER | World Chronicler | Kronikarz Świata | Weltenchronist | Cronista del mundo | Chroniqueur du monde | Cronista del mondo | Cronista do mundo |
-| CELESTIAL_NAVIGATOR | Celestial Navigator | Nawigator Gwiazd | Sternennavigator | Navegante celeste | Navigateur céleste | Navigatore celeste | Navegador celeste |
-| ATLAS_LAUREATE | Atlas Laureate | Laureat Atlasu | Atlaslaureat | Laureado del atlas | Lauréat de l’atlas | Laureato dell’atlante | Laureado do atlas |
-| EARTHBOUND_LEGEND | Earthbound Legend | Ziemska Legenda | Legende der Erde | Leyenda de la Tierra | Légende terrestre | Leggenda della Terra | Lenda da Terra |
+| HORIZON_CHASER | Horizon Chaser | Łowca horyzontów | Horizontjäger | Cazador de horizontes | Chasseur d’horizons | Cacciatore di orizzonti | Caçador de horizontes |
+| WORLD_COLLECTOR | World Collector | Kolekcjoner świata | Weltsammler | Coleccionista del mundo | Collectionneur du monde | Collezionista del mondo | Colecionador do mundo |
+| GRAND_EXPLORER | Grand Explorer | Wielki odkrywca | Großer Entdecker | Gran explorador | Grand explorateur | Grande esploratore | Grande explorador |
+| LEGENDARY_EXPLORER | Legendary Explorer | Legendarny odkrywca | Legendärer Entdecker | Explorador legendario | Explorateur légendaire | Esploratore leggendario | Explorador lendário |
+| TRAVEL_LEGEND | Travel Legend | Legenda podróży | Reiselegende | Leyenda viajera | Légende du voyage | Leggenda dei viaggi | Lenda das viagens |
+| LIVING_LEGEND | Living Legend | Żywa legenda | Lebende Legende | Leyenda viva | Légende vivante | Leggenda vivente | Lenda viva |
+| MYTHIC_EXPLORER | Mythic Explorer | Mityczny odkrywca | Mythischer Entdecker | Explorador mítico | Explorateur mythique | Esploratore mitico | Explorador mítico |
+| ETERNAL_VOYAGER | Eternal Voyager | Wieczny podróżnik | Ewiger Reisender | Viajero eterno | Voyageur éternel | Viaggiatore eterno | Viajante eterno |
 | LIVING_ATLAS | Living Atlas | Żywy Atlas | Lebender Atlas | Atlas viviente | Atlas vivant | Atlante vivente | Atlas vivo |
 
 ## Compact fallback A — The Living Atlas (10 ranks)
@@ -86,7 +100,7 @@ Visual arc: a single mark becomes a route, compass, chart, atlas and ultimately 
 | II | PATHFINDER / Pathfinder | Przecieracz szlaków | 100–399 | two connected waypoints | The first paths are yours. |
 | III | VOYAGER / Voyager | Podróżnik | 400–1,199 | compass rose with route | Familiar horizons give way. |
 | IV | TRAILBLAZER / Trailblazer | Pionier | 1,200–2,999 | branching paths, rising sun | More of the map is yours to remember. |
-| V | CARTOGRAPHER / Cartographer | Kartograf | 3,000–6,999 | meridians and map grid | Your atlas takes shape. |
+| V | SEASONED_TRAVELLER / Seasoned Traveller | Doświadczony podróżnik | 3,000–6,999 | travel journal and route | Your atlas takes shape. |
 | VI | GLOBETROTTER / Globetrotter | Obieżyświat | 7,000–14,999 | globe with orbit | The world has many chapters now. |
 | VII | HORIZON_HUNTER / Horizon Hunter | Łowca Horyzontów | 15,000–29,999 | distant horizon and three stars | There is always another horizon. |
 | VIII | ATLAS_KEEPER / Atlas Keeper | Strażnik Atlasu | 30,000–59,999 | open atlas framed by meridians | A world of memories, carefully kept. |
@@ -99,12 +113,12 @@ The title is metaphorical: it never certifies global coverage, distance, a speci
 
 | Edition | Sequence (inclusive minima) | Trade-off |
 |---|---|---|
-| B — Compass & Chronicle (8) | Wayfarer 1 · Pathfinder 150 · Voyager 600 · Cartographer 2,000 · Horizon Seeker 6,000 · Atlas Keeper 15,000 · Worldwalker 40,000 · Living Atlas 90,000 | Compact, fewer transitions, clean mobile presentation. |
-| C — Celestial Atlas (12) | First Light 1 · Wayfarer 75 · Pathfinder 250 · Voyager 700 · Trailblazer 1,500 · Cartographer 3,000 · Globetrotter 6,000 · Horizon Seeker 12,000 · Atlas Keeper 24,000 · Meridian Keeper 45,000 · Worldwalker 75,000 · Living Atlas 120,000 | More granular early/mid progression, more art/localization, late thresholds particularly uncertain. |
+| B — Compass & Chronicle (8) | Wayfarer 1 · Pathfinder 150 · Voyager 600 · Seasoned Traveller 2,000 · Horizon Seeker 6,000 · Atlas Keeper 15,000 · Worldwalker 40,000 · Living Atlas 90,000 | Compact, fewer transitions, clean mobile presentation. |
+| C — Celestial Atlas (12) | First Light 1 · Wayfarer 75 · Pathfinder 250 · Voyager 700 · Trailblazer 1,500 · Seasoned Traveller 3,000 · Globetrotter 6,000 · Horizon Seeker 12,000 · Atlas Keeper 24,000 · Meridian Keeper 45,000 · Worldwalker 75,000 · Living Atlas 120,000 | More granular early/mid progression, more art/localization, late thresholds particularly uncertain. |
 
-D is the preferred creative candidate for owner review; A is the compact fallback, not a claim that ten or twenty is objectively optimal. B is fallback for simplicity; C if testing shows users value additional steps. Retire the earlier Ledger/nautical/Compact candidates: Passport Stamper, Logkeeper, World Archivist, Deckhand, Admiral and generic Master/Paragon do not carry the same aspirational, travel-neutral identity.
+D is the preferred creative candidate with owner-endorsed finale and visual direction; A is the compact fallback, not a claim that ten or twenty is objectively optimal. B is fallback for simplicity; C if testing shows users value additional steps. Retire the earlier Ledger/nautical/Compact candidates: Passport Stamper, Logkeeper, World Archivist, Deckhand, Admiral and generic Master/Paragon do not carry the same aspirational, travel-neutral identity.
 
-Editorial longlist for owner selection (not new ranks): First Light, First Footstep, Wayfarer, Wanderer, Roamer, Trailfinder, Pathfinder, Voyager, Waymaker, Trailblazer, Cartographer, Compass Keeper, Map Weaver, Atlas Weaver, Globetrotter, Horizon Seeker, Horizon Hunter, Far Horizons, Meridian Keeper, Meridian Walker, Atlas Keeper, Atlas Laureate, Atlas Master, Worldwalker, World Weaver, World Collector, World of Stories, Earthbound Legend, Atlas Eternal, Living Atlas. Reject confusing synonyms in neighboring levels, titles already used by Traits or Curiosities, militaristic/conquest language, overly long labels, and names implying unsupported achievements. Choose one coherent arc, not a bag of individually catchy titles.
+Editorial longlist for owner selection (not new ranks): First Light, First Footstep, Wayfarer, Wanderer, Roamer, Trailfinder, Pathfinder, Voyager, Waymaker, Trailblazer, Seasoned Traveller, Compass Keeper, Map Weaver, Atlas Weaver, Globetrotter, Horizon Seeker, Horizon Hunter, Far Horizons, Meridian Keeper, Meridian Walker, Atlas Keeper, Atlas Laureate, Atlas Master, Worldwalker, World Weaver, World Collector, World of Stories, Earthbound Legend, Atlas Eternal, Living Atlas. Reject confusing synonyms in neighboring levels, titles already used by Traits or Curiosities, militaristic/conquest language, overly long labels, and names implying unsupported achievements. Choose one coherent arc, not a bag of individually catchy titles.
 
 ## Calibration: what is known, what remains to prove
 
@@ -142,7 +156,7 @@ Run a reproducible offline/integration audit using the real seeded catalogue and
 
 **Core TV-409 (proposed acceptance extension, no extra navigation):** existing Achievements TP header becomes a compact rank title with distinct emblem, total and entity/trophy breakdown, current-band progress, next rank name and exact TP remaining. Expand into a simple Rank Atlas list inside the same screen: earned/current/future with semantic state (not irreversible unlock). At top rank show actual total and “Your atlas keeps growing”; no made-up progress bar, prestige reset or infinite ranks. Zero has “Every atlas starts somewhere” + existing capture/import action; feature off hides rank UI entirely; load/error never pretend to be zero. Unknown server code falls back to TP without crashing, never invents a rank client-side.
 
-Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe numeric conversion, not TP/nextMin; text “X TP to [rank]”; exact boundary starts the new band at 0%. Example for A: 2,840 TP = Trailblazer, 91.1% of its band, 160 TP to Cartographer. Never round a non-complete band to 100%. Rank list can render future titles without disclosing any hidden Curiosities. No new milestone TP.
+Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe numeric conversion, not TP/nextMin; text “X TP to [rank]”; exact boundary starts the new band at 0%. Example for A: 2,840 TP = Trailblazer, 91.1% of its band, 160 TP to Seasoned Traveller. Never round a non-complete band to 100%. Rank list can render future titles without disclosing any hidden Curiosities. No new milestone TP.
 
 **Emblem system:** one vector family in Compose resources, one distinct silhouette per approved rank (20 for D, 10 for A), not recolored identical icons. Use the selected edition’s motif sequence above. Consistent linework, stroke at small sizes, one accent per chapter, light/dark and monochrome variants, no reliance on hue or animation, named accessible descriptions, 200% font wrapping. A Worldmark remains personal and independent; rank is a frame/cover motif, never a competing identity. No external images/fonts or AI runtime required.
 
@@ -168,7 +182,7 @@ Stable codes above; actual user-facing words can differ by locale. Gender-neutra
 | PATHFINDER | Pathfinder | Przecieracz szlaków | Pfadfinder | Explorador | Éclaireur | Esploratore | Explorador |
 | VOYAGER | Voyager | Podróżnik | Reisender | Viajero | Grand voyageur | Viaggiatore | Viajante |
 | TRAILBLAZER | Trailblazer | Pionier | Wegbereiter | Pionero | Pionnier | Pioniere | Pioneiro |
-| CARTOGRAPHER | Cartographer | Kartograf | Kartograf | Cartógrafo | Cartographe | Cartografo | Cartógrafo |
+| SEASONED_TRAVELLER | Seasoned Traveller | Doświadczony podróżnik | Erfahrener Reisender | Viajero experimentado | Voyageur chevronné | Viaggiatore esperto | Viajante experiente |
 | GLOBETROTTER | Globetrotter | Obieżyświat | Weltenbummler | Trotamundos | Globe-trotteur | Giramondo | Trotamundos |
 | HORIZON_HUNTER | Horizon Hunter | Łowca Horyzontów | Horizontjäger | Tras el horizonte | Chasseur d’horizons | Cacciatore d’orizzonti | Caçador de horizontes |
 | ATLAS_KEEPER | Atlas Keeper | Strażnik Atlasu | Atlashüter | Guardián del atlas | Gardien de l’atlas | Custode dell’atlante | Guardião do atlas |
@@ -179,14 +193,14 @@ Review collisions with existing Traits/Curiosities in all locales and ordering/i
 
 ## Verification and release
 
-- Boundaries for every minimum m: m−1 previous (or null), m and m+1 current; negative, zero, max supported Int, unknown server code, flag off/on. Strict ascending unique minima/codes, last band unbounded; monotone rank for monotone TP. For D: generate boundary cases from all 20 table minima, including 0/1, 49/50 and 99,999/100,000; validate exactly four stages per chapter. For A: 0 none; 1/99 I; 100/399 II; 400/1199 III; 1200/2999 IV; 3000/6999 V; 7000/14999 VI; 15000/29999 VII; 30000/59999 VIII; 60000/99999 IX; 100000+ X.
+- Boundaries for every minimum m: m−1 previous (or null), m and m+1 current; negative, zero, max supported Int, unknown server code, flag off/on. Strict ascending unique minima/codes, last band unbounded; monotone rank for monotone TP. For D: generate boundary cases from all 20 table minima, including 0/1, 49/50 and 99,999/100,000; validate chapter sizes 4/4/5/4/3. For A: 0 none; 1/99 I; 100/399 II; 400/1199 III; 1200/2999 IV; 3000/6999 V; 7000/14999 VI; 15000/29999 VII; 30000/59999 VIII; 60000/99999 IX; 100000+ X.
 - Convert fixture calculations to deterministic shared tests; score unchanged on rank toggles, canonical dedup, overlap, confirmed import, transit, planned, correction/deletion/restoration and unknown-source cases. Same total always same rank even with different Traits. API code not locale-dependent.
 - Compose tests: zero, error, disabled, every rank, exact boundary, near-complete rounding, top rank, multi-band import, dark/light, reduced motion, accessibility/keyboard, seven locales and unknown-code fallback. Web smoke and supported mobile rendering checks.
 - No production flag enable until TV-408 explicitly approves exact edition/codes/names/thresholds after calibration, localization review and TV-409 regression. Flag rollback must leave scoring and cabinet intact; no rank DB migration. Check changed scripts and shared rank tests plus existing backend/compose regression when runtime changes land.
 
 ## Decisions for TV-408
 
-1. Choose A/B/C/D (recommend D for creative depth, A for compact fallback) or refine the name arc, and confirm the Living Atlas visual direction.
+1. Confirm D's remaining early/mid titles and calibrated bands; preserve the owner-endorsed finale and Celestial Cartography direction. A/B/C remain compact alternatives only if explicitly reconsidered.
 2. Review evidence-backed calibration, choose exact thresholds, approve all stable codes and localized names.
 3. Approve core Rank Atlas/header scope and flag gate; optionally promote existing-feature integrations in dependency order (Reveal, Studio, Briefing, Chronicle).
 4. Confirm no rank persistence, additional awards, leaderboard, scoring change, telemetry or public profile. Future threshold changes require owner decision.
