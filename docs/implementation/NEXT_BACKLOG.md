@@ -1719,41 +1719,41 @@ These are extracted implementation slices, not new product scope. Their consumer
 **PLANNED** · High · S · P0 · Depends: none · Lanes: docs/boarding-pass
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** rights and permission dossier.
-- **Spec:** Determine allowed BCBP decoder/spec use, OCR platform options, local processing, data minimization, source/rights and dependencies. No purchase or raw boarding pass storage. TV-711 production gate.
-- **Accept:** Exact source/version/rights, malformed fixtures, no real PII, platform permission review.
+- **Spec:** Record source/version evidence, unresolved rights, platform candidates, bounded processing and privacy contracts in [Boarding-pass dossier](status/TV-707.md). No purchase or raw boarding pass storage. Gate A tickets TV-724–728 precede real integration; separate gate B tickets TV-711, TV-734–736 govern publication.
+- **Accept:** Explicit unresolved rights, independent per-path gates, synthetic failure cases, no real PII, platform permissions.
 - **Verify:** Reviewed dossier.
 
-### TV-708 - Build strict local boarding-pass decoder
-**PLANNED** · High · M · P1 · Depends: TV-707 · Lanes: shared-domain/bcbp
-- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
-- **Touch:** local decoder and synthetic fixtures.
-- **Spec:** Parse licensed/approved standard subset with strict bounds, no raw retention, typed proposals, no invented dates/airports, no passenger-name persistence. No external dependency until approved; TV-710 review UI.
-- **Accept:** Malformed/fuzz, multileg, date ambiguity, missing passenger, no auto-completion, no logging.
+### TV-708 - Define shared boarding-pass proposal and parser contracts
+**PLANNED** · High · S · P1 · Depends: TV-707 · Lanes: shared-domain/bcbp
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** shared typed results, limits and synthetic test contracts.
+- **Spec:** Implement typed proposals, bounded errors and date/passenger uncertainty contracts. Invented grammar is test-only; real mapping belongs exclusively to TV-729. TV-710 exercises contracts.
+- **Accept:** Bounded/fuzz tests, atomic multileg rejection contract, unknown dates, no fabricated values or raw logging; no production fake parser.
 - **Verify:** scripts/check.sh shared '*BoardingPass*'
 
-### TV-709 - Prepare local boarding-pass OCR adapter
-**PLANNED** · High · M · P1 · Depends: TV-707 · Lanes: compose-ui/imports/ocr
-- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
-- **Touch:** platform adapter interface and synthetic image fixtures.
-- **Spec:** Local OCR where feasible, explicit photo permission, bounded input, no remote transfer or stored image, editable extracted fields; fake adapters if dependency/rights pending. TV-710 staging UI.
-- **Accept:** Permission denied, ambiguous text, cancellation, memory cap, no photo/PII logging.
+### TV-709 - Prepare bounded local boarding-pass capture contracts
+**PLANNED** · High · M · P1 · Depends: TV-707, TV-708 · Lanes: compose-ui/imports/ocr
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** platform-neutral adapter contracts and synthetic fixtures.
+- **Spec:** Implement session isolation, resource budgets, cancellation, provenance and disabled production adapters; test-only fakes. Real platform adapters belong to TV-730–733. TV-710 exercises contracts.
+- **Accept:** Timeout/account-switch races, native-resource lifetime, cumulative buffers, fail-closed paths, no production fake scanner or raw logging.
 - **Verify:** scripts/check.sh composeApp '*BoardingPass*'
 
 ### TV-710 - Review and confirm scanned boarding-pass proposals
-**PLANNED** · Med · M · P1 · Depends: TV-708, TV-709, TV-263 · Lanes: compose-ui/imports/boarding-pass
-- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+**PLANNED** · High · M · P1 · Depends: TV-708, TV-709, TV-263 · Lanes: compose-ui/imports/boarding-pass
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** existing proposal review and permission UI.
-- **Spec:** Scan barcode/photo, show unresolved fields, editable canonical staging, existing passenger policy, explicit confirmation; ticket TV-711 gates release.
-- **Accept:** No completed flight inferred solely from pass, unknown date, duplicate, deny permission, discard raw content, accessibility.
+- **Spec:** Build accessible, localized, editable Tier C review with pass-region provenance, explicit passenger confirmation and year resolution. Exercise fake adapters only in tests; production stays unavailable until a real path and its gate B are cleared. Keep sanitized in-memory review separate from raw capture.
+- **Accept:** No implicit completed flight, no cross-pass enrichment, dates/duplicates/conflicts, retained safe edits across backgrounding, account/logout invalidation, no production fake, seven locales.
 - **Verify:** scripts/check.sh composeApp '*Import*'
 
-### TV-711 - Clear boarding-pass rights and production scanning
-**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707, TV-710 · Lanes: ops/boarding-pass
-- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
-- **Touch:** reviewed standards/licence, platform permissions and release flags.
-- **Spec:** Verify actual rights, dependencies, privacy and platform disclosures; enable only approved local paths. No remote OCR without separate approval.
-- **Accept:** Actual rights review, permissions and privacy check, default off until cleared.
-- **Verify:** External approval evidence.
+### TV-711 - Clear Android boarding-pass barcode production release
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-710, TV-729, TV-730 · Lanes: ops/boarding-pass/android-barcode
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** Android barcode release evidence and flag.
+- **Spec:** Gate B for Android barcode only; verify real parser, ZXing adapter, release artifacts, device/privacy/egress evidence and owner approval. Do not enable Android OCR or iOS paths.
+- **Accept:** Positive Gate A and B evidence, benchmark and actual-device regression pass, rollback/default off; no other path enabled.
+- **Verify:** External approval evidence and device results.
 
 ### TV-712 - Implement private notes and future-self capsules lifecycle
 **PLANNED** · High · M · P1 · Depends: TV-272 · Lanes: backend-private-memories, shared-domain/private-memories
@@ -1852,6 +1852,110 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Accept:** Evidence for each capability, quota/erasure drill, rollback and old-grant consent migration; blocked capabilities remain disabled without blocking the approved MVP.
 - **Verify:** External approval evidence.
 
+
+### TV-724 - Approve BCBP mapping rights
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-bcbp
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** IATA edition, permitted subset and fixtures.
+- **Spec:** Gate A: Obtain written rights basis for exact normative mapping and standard-derived fixtures. Record exact approved source/version, permitted use/distribution, applicable notices and owner approval before adoption. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
+- **Accept:** Positive path-specific written evidence; no purchase, no implied permission for another path.
+- **Verify:** External approval evidence.
+
+### TV-725 - Approve Android boarding-pass barcode SDK
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-android-barcode
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** ZXing and picker dependencies.
+- **Spec:** Gate A: Review exact resolved ZXing artifact and picker terms, notices and privacy. Record exact approved source/version, permitted use/distribution, applicable notices and owner approval before adoption. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
+- **Accept:** Positive path-specific written evidence; no purchase, no implied permission for another path.
+- **Verify:** External approval evidence.
+
+### TV-726 - Approve Android boarding-pass OCR SDK
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-android-ocr
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** bundled ML Kit and picker dependencies.
+- **Spec:** Gate A: Review bundled ML Kit resolved terms, diagnostics categories/destinations, notices, owner acceptance and picker access. Record exact approved source/version, permitted use/distribution, applicable notices and owner approval before adoption. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
+- **Accept:** Positive path-specific written evidence; no purchase, no implied permission for another path.
+- **Verify:** External approval evidence.
+
+### TV-727 - Approve iOS boarding-pass barcode SDK
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-ios-barcode
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** Vision barcode and Photos picker.
+- **Spec:** Gate A: Review Apple SDK terms, barcode request, minimum OS support and picker/privacy requirements. Record exact approved source/version, permitted use/distribution, applicable notices and owner approval before adoption. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
+- **Accept:** Positive path-specific written evidence; no purchase, no implied permission for another path.
+- **Verify:** External approval evidence.
+
+### TV-728 - Approve iOS boarding-pass OCR SDK
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707 · Lanes: ops/boarding-pass/rights-ios-ocr
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** Vision text and Photos picker.
+- **Spec:** Gate A: Review Apple SDK terms, supported revisions/languages, minimum OS and picker/privacy requirements. Record exact approved source/version, permitted use/distribution, applicable notices and owner approval before adoption. If unavailable or rejected keep this gate unresolved; do not mark implemented or adopt the path.
+- **Accept:** Positive path-specific written evidence; no purchase, no implied permission for another path.
+- **Verify:** External approval evidence.
+
+### TV-729 - Implement approved production BCBP decoder
+**PLANNED** · High · M · P1 · Depends: TV-708, TV-724 · Lanes: shared-domain/bcbp
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** real Kotlin mapping and approved synthetic fixtures.
+- **Spec:** Implement only approved subset, strict atomic parsing, typed uncertainty and no raw retention. Wire behind disabled production capability; TV-730/732 consume it and TV-711/735 gate publication.
+- **Accept:** Real approved fixtures, truncation/fuzz/limits, leap and year ambiguity, no fabricated dates/passenger persistence; fake grammar cannot satisfy completion.
+- **Verify:** scripts/check.sh shared '*BoardingPass*'
+
+### TV-730 - Implement Android boarding-pass barcode recognition
+**PLANNED** · High · M · P1 · Depends: TV-709, TV-710, TV-725, TV-729 · Lanes: compose-ui/imports/android-barcode
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** Android barcode adapter and existing review wiring.
+- **Spec:** Implement approved real barcode recognition with bounded single-image picker, per-pass region/provenance, process memory and lifecycle controls from dossier; register only behind disabled capability. TV-711 gates publication. No fake production implementation or cloud fallback.
+- **Accept:** Real supported format/language fixtures, fresh-install offline test, denied/provider failure, bounded buffers, cancellation and logout races, benchmark evidence; no raw data persistence/logging.
+- **Verify:** scripts/check.sh composeApp '*BoardingPass*' and platform device qualification.
+
+### TV-731 - Implement Android boarding-pass OCR
+**PLANNED** · High · M · P1 · Depends: TV-709, TV-710, TV-726 · Lanes: compose-ui/imports/android-ocr
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** Android OCR adapter and existing review wiring.
+- **Spec:** Implement approved real OCR recognition with bounded single-image picker, per-pass region/provenance, process memory and lifecycle controls from dossier; register only behind disabled capability. TV-734 gates publication. No fake production implementation or cloud fallback.
+- **Accept:** Real supported format/language fixtures, fresh-install offline test, denied/provider failure, bounded buffers, cancellation and logout races, benchmark evidence; no raw data persistence/logging.
+- **Verify:** scripts/check.sh composeApp '*BoardingPass*' and platform device qualification.
+
+### TV-732 - Implement iOS boarding-pass barcode recognition
+**PLANNED** · High · M · P1 · Depends: TV-709, TV-710, TV-727, TV-729 · Lanes: compose-ui/imports/ios-barcode
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** iOS barcode adapter and existing review wiring.
+- **Spec:** Implement approved real barcode recognition with bounded single-image picker, per-pass region/provenance, process memory and lifecycle controls from dossier; register only behind disabled capability. TV-735 gates publication. No fake production implementation or cloud fallback.
+- **Accept:** Real supported format/language fixtures, fresh-install offline test, denied/provider failure, bounded buffers, cancellation and logout races, benchmark evidence; no raw data persistence/logging.
+- **Verify:** scripts/check.sh composeApp '*BoardingPass*' and platform device qualification.
+
+### TV-733 - Implement iOS boarding-pass OCR
+**PLANNED** · High · M · P1 · Depends: TV-709, TV-710, TV-728 · Lanes: compose-ui/imports/ios-ocr
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** iOS OCR adapter and existing review wiring.
+- **Spec:** Implement approved real OCR recognition with bounded single-image picker, per-pass region/provenance, process memory and lifecycle controls from dossier; register only behind disabled capability. TV-736 gates publication. No fake production implementation or cloud fallback.
+- **Accept:** Real supported format/language fixtures, fresh-install offline test, denied/provider failure, bounded buffers, cancellation and logout races, benchmark evidence; no raw data persistence/logging.
+- **Verify:** scripts/check.sh composeApp '*BoardingPass*' and platform device qualification.
+
+### TV-734 - Clear Android boarding-pass OCR production release
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-710, TV-731 · Lanes: ops/boarding-pass/android-ocr
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** Android OCR release evidence and independent capability flag.
+- **Spec:** Gate B for Android OCR only. Verify approved real implementation, release artifacts, device benchmark, permission/privacy/egress, owner approval and rollback. Other paths remain independently gated.
+- **Accept:** Positive applicable Gate A/B evidence, actual-device regression pass, default off and fail-closed capability; no other path enabled.
+- **Verify:** External approval evidence and device results.
+
+### TV-735 - Clear iOS boarding-pass barcode production release
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-710, TV-729, TV-732 · Lanes: ops/boarding-pass/ios-barcode
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** iOS barcode release evidence and independent capability flag.
+- **Spec:** Gate B for iOS barcode only. Verify approved real implementation, release artifacts, device benchmark, permission/privacy/egress, owner approval and rollback. Other paths remain independently gated.
+- **Accept:** Positive applicable Gate A/B evidence, actual-device regression pass, default off and fail-closed capability; no other path enabled.
+- **Verify:** External approval evidence and device results.
+
+### TV-736 - Clear iOS boarding-pass OCR production release
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-710, TV-733 · Lanes: ops/boarding-pass/ios-ocr
+- **Contract:** [Boarding-pass dossier](status/TV-707.md).
+- **Touch:** iOS OCR release evidence and independent capability flag.
+- **Spec:** Gate B for iOS OCR only. Verify approved real implementation, release artifacts, device benchmark, permission/privacy/egress, owner approval and rollback. Other paths remain independently gated.
+- **Accept:** Positive applicable Gate A/B evidence, actual-device regression pass, default off and fail-closed capability; no other path enabled.
+- **Verify:** External approval evidence and device results.
 
 ### TV-542 - Provide a runnable local desktop Motion Studio host
 **PLANNED** · High · M · P0 · Depends: TV-539 · Lanes: compose-ui/motion/desktop-host, build/desktop
