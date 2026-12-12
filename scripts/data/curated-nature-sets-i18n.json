@@ -1,11 +1,13 @@
 {
   "abu-simbel": {
     "description": {
+      "de": "Felsentempel Ramses' II. am Nassersee.",
       "pl": "Skalne świątynie Ramzesa II nad Jeziorem Nasera."
     }
   },
   "aconcagua": {
     "description": {
+      "de": "Höchster Gipfel Amerikas und der Südhalbkugel.",
       "pl": "Najwyższy szczyt obu Ameryk i półkuli południowej."
     }
   },
@@ -31,31 +33,37 @@
   },
   "ajanta-caves": {
     "description": {
+      "de": "Buddhistische Felsentempel mit alten Wandmalereien.",
       "pl": "Buddyjskie świątynie wykute w skałach, ozdobione dawnymi malowidłami."
     }
   },
   "alcatraz": {
     "description": {
+      "de": "Ehemaliges Inselgefängnis in der Bucht von San Francisco.",
       "pl": "Dawne więzienie na wyspie w zatoce San Francisco."
     }
   },
   "alhambra": {
     "description": {
+      "de": "Maurische Palastfestung oberhalb von Granada.",
       "pl": "Mauretański pałac i twierdza górujące nad Grenadą."
     }
   },
   "amber-fort": {
     "description": {
+      "de": "Rajputen-Palastfestung auf einem Hügel bei Jaipur.",
       "pl": "Radźpucki pałac i twierdza na wzgórzu niedaleko Dźajpuru."
     }
   },
   "amboseli": {
     "description": {
+      "de": "Elefanten vor der Kulisse des Kilimandscharo.",
       "pl": "Stada słoni u stóp ośnieżonego Kilimandżaro."
     }
   },
   "angel-falls": {
     "description": {
+      "de": "Höchster ununterbrochener Wasserfall der Welt.",
       "pl": "Najwyższy nieprzerwany wodospad świata."
     }
   },
@@ -81,91 +89,109 @@
   },
   "annapurna": {
     "description": {
+      "de": "Erster bestiegener Achttausender.",
       "pl": "Pierwszy zdobyty ośmiotysięcznik, w środkowym Nepalu."
     }
   },
   "antarctic-polar-desert": {
     "description": {
+      "de": "Größte Wüste der Welt, ein gefrorener Kontinent.",
       "pl": "Największa pustynia świata, zamarznięty kontynent."
     }
   },
   "arabian-rub-al-khali": {
     "description": {
+      "de": "Leeres Viertel, eine riesige zusammenhängende Sandwüste.",
       "pl": "Pusta Ćwiartka, ogromna zwarta pustynia piaszczysta."
     }
   },
   "arches": {
     "description": {
+      "de": "Über 2.000 natürliche Sandsteinbögen in Utah.",
       "pl": "Ponad dwa tysiące naturalnych łuków skalnych w Utah."
     }
   },
   "atacama": {
     "description": {
+      "de": "Trockenste nichtpolare Wüste mit Salzflächen und Sternenhimmel.",
       "pl": "Najsuchsza pustynia niepolarna, z solniskami i rozgwieżdżonym niebem."
     }
   },
   "auschwitz-birkenau": {
     "description": {
+      "de": "Gedenkstätte und Museum am Ort des deutschen NS-Konzentrations- und Vernichtungslagers.",
       "pl": "Miejsce pamięci i muzeum na terenie niemieckiego nazistowskiego obozu."
     }
   },
   "azores-sao-miguel": {
     "description": {
+      "de": "Grüne Vulkaninsel mit Kraterseen und heißen Quellen.",
       "pl": "Zielona wulkaniczna wyspa z jeziorami kraterowymi i gorącymi źródłami."
     }
   },
   "bagan-temples": {
     "description": {
+      "de": "Ebene mit Tausenden antiken Pagoden.",
       "pl": "Równina usiana tysiącami zabytkowych pagód."
     }
   },
   "bali": {
     "description": {
+      "de": "Reisterrassen, Tempel und Surfstrände in Indonesien.",
       "pl": "Indonezyjska wyspa tarasów ryżowych, świątyń i fal dla surferów."
     }
   },
   "banff": {
     "description": {
+      "de": "Kanadas ältester Nationalpark in den Rocky Mountains.",
       "pl": "Najstarszy park narodowy Kanady w Górach Skalistych."
     }
   },
   "belem-tower": {
     "description": {
+      "de": "Befestigter Turm im manuelinischen Stil an der Tejomündung.",
       "pl": "Manuelińska wieża obronna u ujścia Tagu."
     }
   },
   "ben-nevis": {
     "description": {
+      "de": "Höchster Berg der Britischen Inseln.",
       "pl": "Najwyższa góra Wysp Brytyjskich."
     }
   },
   "bialowieza": {
     "description": {
+      "de": "Urwald mit dem Europäischen Wisent.",
       "pl": "Puszcza pierwotna i ostoja żubra europejskiego."
     }
   },
   "big-ben": {
     "description": {
+      "de": "Westminster-Palast und Elizabeth Tower mit der berühmten Glocke Big Ben.",
       "pl": "Pałac Westminsterski i jego wieża Elżbiety, w której znajduje się słynny dzwon Big Ben."
     }
   },
   "blue-grotto": {
     "description": {
+      "de": "Meereshöhle mit saphirblauem Licht.",
       "pl": "Morska jaskinia wypełniona niezwykłym szafirowym światłem."
     }
   },
   "blue-mosque": {
     "description": {
+      "de": "Osmanische Moschee mit sechs Minaretten und blauen İznik-Fliesen.",
       "pl": "Osmański meczet z sześcioma minaretami i błękitnymi płytkami z İzniku."
     }
   },
   "blue-nile-falls": {
     "description": {
+      "de": "Rauchendes Wasser am Blauen Nil in Äthiopien.",
       "pl": "Dymiąca Woda, słynny wodospad na Nilu Błękitnym w Etiopii."
     }
   },
   "bora-bora": {
     "description": {
+      "de": "Vulkaninsel mit Lagune und Korallenriff.",
       "pl": "Wulkaniczna wyspa otoczona laguną i rafą koralową."
     },
     "name": {
@@ -180,11 +206,13 @@
   },
   "borneo": {
     "description": {
+      "de": "Regenwaldinsel in drei Staaten, Heimat der Orang-Utans.",
       "pl": "Wyspa lasów deszczowych dzielona przez trzy państwa, ojczyzna orangutanów."
     }
   },
   "borobudur": {
     "description": {
+      "de": "Buddhistisches Tempelmandala aus dem 9. Jahrhundert auf Java.",
       "pl": "Buddyjska świątynia w formie mandali z IX wieku na środkowej Jawie."
     },
     "name": {
@@ -199,21 +227,25 @@
   },
   "brandenburg-gate": {
     "description": {
+      "de": "Klassizistisches Triumphtor und Wahrzeichen Berlins.",
       "pl": "Neoklasycystyczny łuk triumfalny i symbol Berlina."
     }
   },
   "buda-castle": {
     "description": {
+      "de": "Historische königliche Palastanlage über der Donau.",
       "pl": "Historyczny kompleks pałacowy górujący nad Dunajem."
     }
   },
   "bund-shanghai": {
     "description": {
+      "de": "Historische Uferpromenade gegenüber der Skyline von Pudong.",
       "pl": "Historyczne nabrzeże z epoki kolonialnej naprzeciw wieżowców Pudongu."
     }
   },
   "burj-khalifa": {
     "description": {
+      "de": "Das höchste Gebäude der Welt in Dubai.",
       "pl": "Wieżowiec górujący nad Dubajem, najwyższy budynek świata."
     },
     "name": {
@@ -228,71 +260,85 @@
   },
   "bwindi": {
     "description": {
+      "de": "Uralter Regenwald mit Berggorillas.",
       "pl": "Prastary las deszczowy będący ostoją goryli górskich."
     }
   },
   "cappadocia-fairy-chimneys": {
     "description": {
+      "de": "Tuffsteinsäulen und Höhlenwohnungen bei Göreme.",
       "pl": "Tufowe iglice skalne i wykute w skale domy w dolinie Göreme."
     }
   },
   "carlsbad-caverns": {
     "description": {
+      "de": "Riesige Tropfsteinkammern in New Mexico.",
       "pl": "Ogromne komory zdobione stalaktytami w Nowym Meksyku."
     }
   },
   "cartagena-old-town": {
     "description": {
+      "de": "Farbenfrohe koloniale Hafenstadt hinter mächtigen Steinmauern.",
       "pl": "Kolorowy kolonialny port za masywnymi kamiennymi murami."
     }
   },
   "carthage": {
     "description": {
+      "de": "Punische und römische Ruinen am Golf von Tunis.",
       "pl": "Punickie i rzymskie ruiny nad Zatoką Tuniską."
     }
   },
   "cave-of-crystals": {
     "description": {
+      "de": "Bergwerkshöhle mit riesigen Selenitkristallen.",
       "pl": "Jaskinia górnicza wypełniona gigantycznymi kryształami selenitu."
     }
   },
   "charles-bridge": {
     "description": {
+      "de": "Mittelalterliche Steinbrücke mit Statuen über der Moldau.",
       "pl": "Średniowieczny kamienny most nad Wełtawą ozdobiony rzeźbami."
     }
   },
   "chichen-itza": {
     "description": {
+      "de": "Maya-Stadt mit der Stufenpyramide des Kukulcán.",
       "pl": "Miasto Majów ze schodkową piramidą Kukulkana."
     }
   },
   "chitwan": {
     "description": {
+      "de": "Nashörner, Elefanten und Bengalische Tiger in Nepal.",
       "pl": "Nepalska dżungla, dom nosorożców, słoni i tygrysów bengalskich."
     }
   },
   "cho-oyu": {
     "description": {
+      "de": "Sechsthöchster Berg, auch Türkisgöttin genannt.",
       "pl": "Szósty najwyższy szczyt świata, zwany Turkusową Boginią."
     }
   },
   "chobe": {
     "description": {
+      "de": "Elefantenherden am Chobe-Fluss in Botswana.",
       "pl": "Park w Botswanie ze stadami słoni nad rzeką Chobe."
     }
   },
   "christ-the-redeemer": {
     "description": {
+      "de": "Christusstatue im Art-déco-Stil über Rio de Janeiro.",
       "pl": "Statua Chrystusa w stylu art déco górująca nad Rio de Janeiro."
     }
   },
   "cn-tower": {
     "description": {
+      "de": "Markanter Fernsehturm in Toronto.",
       "pl": "Smukła wieża telekomunikacyjna dominująca nad Toronto."
     }
   },
   "cologne-cathedral": {
     "description": {
+      "de": "Gotischer Dom mit zwei Türmen am Rhein.",
       "pl": "Gotycka katedra o dwóch wieżach dominująca nad panoramą Renu."
     }
   },
@@ -318,21 +364,25 @@
   },
   "corsica": {
     "description": {
+      "de": "Gebirgige Mittelmeerinsel mit wilder Küste.",
       "pl": "Górzysta śródziemnomorska wyspa o dzikim wybrzeżu."
     }
   },
   "cotopaxi": {
     "description": {
+      "de": "Aktiver Kegelvulkan in den ecuadorianischen Anden.",
       "pl": "Aktywny wulkan o niemal idealnym stożku w Andach Ekwadoru."
     }
   },
   "crete": {
     "description": {
+      "de": "Größte griechische Insel und Wiege der minoischen Kultur.",
       "pl": "Największa wyspa Grecji i kolebka cywilizacji minojskiej."
     }
   },
   "cuba": {
     "description": {
+      "de": "Größte Karibikinsel mit Kolonialstädten und Tabaktälern.",
       "pl": "Największa wyspa Karaibów z kolonialnymi miastami i dolinami tytoniowymi."
     },
     "name": {
@@ -347,126 +397,151 @@
   },
   "cyprus": {
     "description": {
+      "de": "Östliche Mittelmeerinsel mit antiken Ruinen und Stränden.",
       "pl": "Wyspa wschodniej części Morza Śródziemnego z ruinami i plażami."
     }
   },
   "dachstein-ice-cave": {
     "description": {
+      "de": "Eiskammern im Dachsteinmassiv.",
       "pl": "Lodowe jaskinie pod masywem Dachstein."
     }
   },
   "danakil": {
     "description": {
+      "de": "Bunte heiße Quellen und Salzflächen in der Afar-Region.",
       "pl": "Barwne gorące źródła i solniska w regionie Afar."
     }
   },
   "dead-sea": {
     "description": {
+      "de": "Extrem salzhaltiger See, dessen Ufer weit unter dem Meeresspiegel liegen.",
       "pl": "Silnie zasolone jezioro, którego brzegi leżą głęboko poniżej poziomu morza."
     }
   },
   "death-valley": {
     "description": {
+      "de": "Heißester, trockenster und tiefster Nationalpark Nordamerikas.",
       "pl": "Najgorętszy, najsuchszy i najniżej położony park narodowy Ameryki Północnej."
     }
   },
   "denali": {
     "description": {
+      "de": "Höchster Berg Nordamerikas, auch Mount McKinley genannt.",
       "pl": "Najwyższy szczyt Ameryki Północnej, znany także jako Mount McKinley."
     }
   },
   "denali-national-park": {
     "description": {
+      "de": "Alaskische Wildnis um Nordamerikas höchsten Berg.",
       "pl": "Ogromne obszary dzikiej Alaski wokół najwyższego szczytu Ameryki Północnej."
     }
   },
   "detian-falls": {
     "description": {
+      "de": "Grenzüberschreitende Kaskaden zwischen China und Vietnam.",
       "pl": "Tarasowe wodospady na granicy Chin i Wietnamu."
     }
   },
   "doges-palace": {
     "description": {
+      "de": "Gotischer Dogenpalast am Markusplatz in Venedig.",
       "pl": "Wenecki gotycki pałac przy placu św. Marka."
     }
   },
   "dubrovnik-old-town": {
     "description": {
+      "de": "Ummauerte Hafenstadt an der Adria mit roten Ziegeldächern.",
       "pl": "Otoczone murami adriatyckie miasto z dachami z terakoty."
     }
   },
   "duomo-florence": {
     "description": {
+      "de": "Kathedrale von Florenz mit der roten Kuppel Brunelleschis.",
       "pl": "Florentyńska katedra z czerwoną kopułą Brunelleschiego."
     }
   },
   "easter-island": {
     "description": {
+      "de": "Abgelegene Pazifikinsel der Rapa Nui und ihrer Moai.",
       "pl": "Odległa wyspa Pacyfiku, ojczyzna Rapa Nui i posągów moai."
     }
   },
   "easter-island-moai": {
     "description": {
+      "de": "Monumentale Steinfiguren der Rapa Nui.",
       "pl": "Monumentalne kamienne posągi ludu Rapa Nui."
     }
   },
   "eiffel-tower": {
     "description": {
+      "de": "Schmiedeeiserner Fachwerkturm auf dem Marsfeld in Paris.",
       "pl": "Żelazna wieża o ażurowej konstrukcji na paryskim Polu Marsowym."
     }
   },
   "eiger": {
     "description": {
+      "de": "Berner Alpengipfel mit berühmter Nordwand.",
       "pl": "Olbrzym Alp Berneńskich słynący z północnej ściany."
     }
   },
   "eisriesenwelt": {
     "description": {
+      "de": "Größte Eishöhle der Welt in den österreichischen Alpen.",
       "pl": "Największa jaskinia lodowa świata, w austriackich Alpach."
     }
   },
   "elbrus": {
     "description": {
+      "de": "Höchster Berg Europas, ein ruhender Vulkan im Kaukasus.",
       "pl": "Najwyższy szczyt Europy, uśpiony wulkan na Kaukazie."
     }
   },
   "ephesus": {
     "description": {
+      "de": "Ruinen einer griechischen und römischen Hafenstadt.",
       "pl": "Ruiny wielkiego greckiego i rzymskiego miasta portowego."
     }
   },
   "etosha": {
     "description": {
+      "de": "Salzpfanne in Namibia mit Wildtieren an Wasserstellen.",
       "pl": "Namibijski park wokół olbrzymiego solniska, ze zwierzętami przy wodopojach."
     }
   },
   "everest": {
     "description": {
+      "de": "Höchster Berg der Erde über dem Meeresspiegel.",
       "pl": "Najwyższy szczyt świata nad poziomem morza."
     }
   },
   "everglades": {
     "description": {
+      "de": "Subtropische Feuchtgebiete mit Alligatoren und Mangroven.",
       "pl": "Subtropikalne mokradła z aligatorami i namorzynami."
     }
   },
   "eyjafjallajokull": {
     "description": {
+      "de": "Isländischer Gletschervulkan, dessen Ausbruch 2010 den Flugverkehr beeinträchtigte.",
       "pl": "Islandzki wulkan pod lodowcem, którego erupcja w 2010 roku zakłóciła ruch lotniczy."
     }
   },
   "faroe-islands": {
     "description": {
+      "de": "Windgepeitschter Nordatlantikarchipel mit Grasdachhäusern.",
       "pl": "Wietrzny północnoatlantycki archipelag z domami o trawiastych dachach."
     }
   },
   "fatehpur-sikri": {
     "description": {
+      "de": "Mogul-Hauptstadt aus rotem Sandstein, nach wenigen Jahren aufgegeben.",
       "pl": "Mogolska stolica z czerwonego piaskowca, opuszczona po krótkim okresie świetności."
     }
   },
   "fiji-viti-levu": {
     "description": {
+      "de": "Hauptinsel Fidschis mit Hochland und Korallenküste.",
       "pl": "Główna wyspa Fidżi z górami i koralowym wybrzeżem."
     },
     "name": {
@@ -481,76 +556,91 @@
   },
   "fingal-cave": {
     "description": {
+      "de": "Meereshöhle mit Basaltsäulen auf Staffa.",
       "pl": "Morska jaskinia wśród bazaltowych kolumn na wyspie Staffa."
     }
   },
   "fiordland": {
     "description": {
+      "de": "Von Gletschern geformte Fjorde und Regenwälder Neuseelands.",
       "pl": "Fiordy wyrzeźbione przez lodowce i lasy deszczowe Nowej Zelandii."
     }
   },
   "fitz-roy": {
     "description": {
+      "de": "Granitnadel in Patagonien.",
       "pl": "Granitowa iglica w Patagonii."
     }
   },
   "forbidden-city": {
     "description": {
+      "de": "Kaiserliche Palastanlage im Herzen Pekings.",
       "pl": "Cesarski kompleks pałacowy w centrum Pekinu."
     }
   },
   "fuji": {
     "description": {
+      "de": "Heiliger japanischer Vulkan mit symmetrischem Kegel.",
       "pl": "Święty japoński wulkan o symetrycznym stożku."
     }
   },
   "fushimi-inari": {
     "description": {
+      "de": "Tausende zinnoberrote Torii-Tore an einem heiligen Hügel.",
       "pl": "Tysiące cynobrowych bram torii wijących się po zboczu świętego wzgórza."
     }
   },
   "galapagos-santa-cruz": {
     "description": {
+      "de": "Vulkanarchipel mit Darwinfinken und Riesenschildkröten.",
       "pl": "Wulkaniczny archipelag zięb Darwina i olbrzymich żółwi."
     }
   },
   "gardens-by-the-bay": {
     "description": {
+      "de": "Futuristische Supertrees und Gewächshäuser in Singapur.",
       "pl": "Futurystyczne superdrzewa i szklarnie w Singapurze."
     }
   },
   "gerlach": {
     "description": {
+      "de": "Höchster Gipfel der Tatra und der Karpaten.",
       "pl": "Najwyższy szczyt Tatr i całych Karpat."
     }
   },
   "glacier-national-park": {
     "description": {
+      "de": "Alpine Gipfel und Seen an der Grenze Montanas zu Kanada.",
       "pl": "Górskie szczyty i jeziora Montany przy granicy z Kanadą."
     }
   },
   "gobi": {
     "description": {
+      "de": "Kalte Wüstensteppe der Mongolei und Nordchinas.",
       "pl": "Chłodna pustynia stepowa Mongolii i północnych Chin."
     }
   },
   "gocta": {
     "description": {
+      "de": "Wasserfall im peruanischen Nebelwald.",
       "pl": "Wodospad w peruwiańskim lesie mglistym, długo mało znany poza regionem."
     }
   },
   "golden-gate-bridge": {
     "description": {
+      "de": "Orangefarbene Hängebrücke über die Golden-Gate-Meerenge.",
       "pl": "Pomarańczowy most wiszący nad cieśniną Golden Gate w San Francisco."
     }
   },
   "golden-temple-amritsar": {
     "description": {
+      "de": "Vergoldeter Sikh-Tempel an einem heiligen Wasserbecken.",
       "pl": "Pozłacana świątynia sikhijska otoczona świętym zbiornikiem wodnym."
     }
   },
   "gotland": {
     "description": {
+      "de": "Hansestadt Visby und Kalksteinfelsen.",
       "pl": "Hanzeatyckie Visby i wapienne klify na bałtyckiej wyspie."
     },
     "name": {
@@ -585,21 +675,25 @@
   },
   "grand-palace-bangkok": {
     "description": {
+      "de": "Vergoldete Palastanlage am Chao Phraya.",
       "pl": "Złocony kompleks królewski nad rzeką Menam."
     }
   },
   "great-barrier-reef": {
     "description": {
+      "de": "Größtes Korallenriffsystem der Welt vor Queensland.",
       "pl": "Największy na świecie system raf koralowych u wybrzeży Queenslandu."
     }
   },
   "great-mosque-djenne": {
     "description": {
+      "de": "Monumentale Lehmziegelmoschee in Mali.",
       "pl": "Wielki meczet z suszonej cegły w Mali."
     }
   },
   "great-victoria-desert": {
     "description": {
+      "de": "Abgelegene Wüste im Süden Australiens.",
       "pl": "Odległa pustynia południowej Australii."
     }
   },
@@ -625,21 +719,25 @@
   },
   "greenland": {
     "description": {
+      "de": "Größte Insel der Welt, größtenteils von einem Eisschild bedeckt.",
       "pl": "Największa wyspa świata, w większości pokryta lądolodem."
     }
   },
   "grossglockner": {
     "description": {
+      "de": "Höchster Berg Österreichs.",
       "pl": "Najwyższy szczyt Austrii."
     }
   },
   "gullfoss": {
     "description": {
+      "de": "Zweistufiger goldener Wasserfall am Golden Circle Islands.",
       "pl": "Dwupoziomowy Złoty Wodospad na islandzkim Złotym Kręgu."
     }
   },
   "gyeongbokgung": {
     "description": {
+      "de": "Königspalast der Joseon-Dynastie in Seoul.",
       "pl": "Wielki pałac królewski dynastii Joseon w Seulu."
     }
   },
@@ -665,36 +763,43 @@
   },
   "hagia-sophia": {
     "description": {
+      "de": "Byzantinischer Kuppelbau in Istanbul, heute eine Moschee.",
       "pl": "Bizantyjska budowla z wielką kopułą, obecnie meczet w Stambule."
     }
   },
   "hassan-ii-mosque": {
     "description": {
+      "de": "Moschee am Atlantik in Casablanca mit hohem Minarett und marokkanischer Handwerkskunst.",
       "pl": "Meczet nad oceanem w Casablance, słynący z wysokiego minaretu i marokańskiego rzemiosła."
     }
   },
   "hawaii-big-island": {
     "description": {
+      "de": "Vulkaninsel mit Mauna Kea und Kīlauea.",
       "pl": "Wulkaniczna Wielka Wyspa z Mauna Kea i Kīlaueą."
     }
   },
   "hekla": {
     "description": {
+      "de": "Isländischer Vulkan, auch Tor zur Hölle genannt.",
       "pl": "Słynny czynny wulkan Islandii, zwany Wrotami Piekieł."
     }
   },
   "hermitage-winter-palace": {
     "description": {
+      "de": "Barocker Zarenpalast mit einer umfangreichen Kunstsammlung.",
       "pl": "Barokowy pałac carów, dziś część wielkiego muzeum sztuki."
     }
   },
   "himeji-castle": {
     "description": {
+      "de": "Strahlend weiße Feudalburg, ein Meisterwerk japanischer Festungsbaukunst.",
       "pl": "Lśniący biały zamek feudalny, arcydzieło japońskiej architektury obronnej."
     }
   },
   "hobbiton": {
     "description": {
+      "de": "Ländliches Filmdorf aus den Mittelerde-Filmen.",
       "pl": "Filmowa wioska Śródziemia pośród zielonych wzgórz."
     },
     "name": {
@@ -709,26 +814,31 @@
   },
   "hokkaido": {
     "description": {
+      "de": "Nordjapanische Insel mit Pulverschnee und Vulkanparks.",
       "pl": "Północna wyspa Japonii z puszystym śniegiem i parkami wulkanicznymi."
     }
   },
   "hollywood-sign": {
     "description": {
+      "de": "Riesige weiße Buchstaben am Mount Lee über Los Angeles.",
       "pl": "Gigantyczne białe litery na Mount Lee nad Los Angeles."
     }
   },
   "huayna-picchu": {
     "description": {
+      "de": "Steiler Berg hinter Machu Picchu.",
       "pl": "Stromy szczyt wznoszący się nad Machu Picchu."
     }
   },
   "hungarian-parliament": {
     "description": {
+      "de": "Neugotisches Parlamentsgebäude am Donauufer.",
       "pl": "Neogotycki gmach parlamentu nad brzegiem Dunaju."
     }
   },
   "iceland": {
     "description": {
+      "de": "Insel der Gletscher, Geysire und Polarlichter.",
       "pl": "Wulkaniczna wyspa lodowców, gejzerów i zorzy polarnej."
     }
   },
@@ -754,21 +864,25 @@
   },
   "itsukushima-shrine": {
     "description": {
+      "de": "Schrein mit einem scheinbar schwimmenden Torii vor Miyajima.",
       "pl": "Świątynia na Miyajimie ze słynną bramą torii stojącą w wodzie."
     }
   },
   "jamaica": {
     "description": {
+      "de": "Karibikinsel mit Reggae, Blue Mountains und Wasserfällen.",
       "pl": "Karaibska wyspa reggae, Gór Błękitnych i wodospadów."
     }
   },
   "jasper": {
     "description": {
+      "de": "Gletscher und Wildtiere in den kanadischen Rocky Mountains.",
       "pl": "Park w Górach Skalistych z lodowcami i bogatą dziką przyrodą."
     }
   },
   "jeju": {
     "description": {
+      "de": "Vulkaninsel mit Hallasan und Lavaröhren.",
       "pl": "Koreańska wyspa wulkaniczna z górą Hallasan i tunelami lawowymi."
     },
     "name": {
@@ -783,131 +897,157 @@
   },
   "jemaa-el-fnaa": {
     "description": {
+      "de": "Lebhafter Platz und Nachtmarkt in Marrakesch.",
       "pl": "Tętniący życiem główny plac Marrakeszu i nocny targ."
     }
   },
   "jim-corbett": {
     "description": {
+      "de": "Indiens ältester Nationalpark am Fuß des Himalaya.",
       "pl": "Najstarszy park narodowy Indii u podnóża Himalajów."
     }
   },
   "jog-falls": {
     "description": {
+      "de": "Hohe Wasserfälle des Sharavathi.",
       "pl": "Wysokie wodospady na rzece Sharavathi."
     }
   },
   "jungfrau": {
     "description": {
+      "de": "Alpengipfel oberhalb von Europas höchstgelegenem Bahnhof.",
       "pl": "Alpejski szczyt nad najwyżej położoną stacją kolejową Europy."
     }
   },
   "k2": {
     "description": {
+      "de": "Zweithöchster Berg der Welt mit anspruchsvollen Aufstiegsrouten.",
       "pl": "Drugi najwyższy szczyt świata, słynący z wyjątkowo trudnej wspinaczki."
     }
   },
   "kaieteur-falls": {
     "description": {
+      "de": "Gewaltiger Wasserfall mit einer Fallstufe im Regenwald Guyanas.",
       "pl": "Potężny wodospad o jednym progu w lasach deszczowych Gujany."
     }
   },
   "kakadu": {
     "description": {
+      "de": "Tropische Feuchtgebiete und Felskunst der Aborigines in Nordaustralien.",
       "pl": "Tropikalne mokradła i sztuka naskalna Aborygenów na północy Australii."
     }
   },
   "kalahari": {
     "description": {
+      "de": "Halbtrockenes Sandbecken im südlichen Afrika.",
       "pl": "Półpustynne piaszczyste obniżenie w południowej Afryce."
     }
   },
   "kangchenjunga": {
     "description": {
+      "de": "Dritthöchster Berg der Erde an der nepalesisch-indischen Grenze.",
       "pl": "Trzeci najwyższy szczyt świata na granicy Nepalu i Indii."
     }
   },
   "karnak-luxor": {
     "description": {
+      "de": "Tempelanlagen am Nil im antiken Theben.",
       "pl": "Rozległy kompleks świątyń nad Nilem w starożytnych Tebach."
     }
   },
   "kilauea": {
     "description": {
+      "de": "Einer der aktivsten Schildvulkane der Welt.",
       "pl": "Jeden z najbardziej aktywnych wulkanów tarczowych świata."
     }
   },
   "kilimanjaro": {
     "description": {
+      "de": "Höchster Berg Afrikas, ein ruhender Vulkan.",
       "pl": "Najwyższa góra Afryki, wolnostojący uśpiony wulkan."
     }
   },
   "kinkaku-ji": {
     "description": {
+      "de": "Vergoldeter Zen-Tempel, der sich in einem Teich in Kyoto spiegelt.",
       "pl": "Pozłacana świątynia zen odbijająca się w stawie w Kioto."
     }
   },
   "koh-phi-phi": {
     "description": {
+      "de": "Kalksteininseln mit Lagunen und steilen Felswänden.",
       "pl": "Wapienne wyspy z lagunami i stromymi klifami."
     }
   },
   "komodo": {
     "description": {
+      "de": "Heimat des Komodowarans.",
       "pl": "Ojczyzna warana z Komodo."
     }
   },
   "krakatoa": {
     "description": {
+      "de": "Vulkaninsel, bekannt für den Ausbruch von 1883.",
       "pl": "Wyspa wulkaniczna słynąca z potężnej erupcji w 1883 roku."
     }
   },
   "kremlin-red-square": {
     "description": {
+      "de": "Moskauer Platz mit Basilius-Kathedrale und Kreml.",
       "pl": "Centralny plac Moskwy z soborem Wasyla Błogosławionego i Kremlem."
     }
   },
   "krka-falls": {
     "description": {
+      "de": "Travertinkaskaden im Krka-Nationalpark.",
       "pl": "Trawertynowe kaskady na rzece Krka."
     }
   },
   "kruger": {
     "description": {
+      "de": "Südafrikanischer Nationalpark mit den Big Five.",
       "pl": "Słynny południowoafrykański park safari z wielką piątką."
     }
   },
   "kuang-si": {
     "description": {
+      "de": "Türkisfarbene Becken bei Luang Prabang.",
       "pl": "Turkusowe baseny na kolejnych progach skalnych niedaleko Luang Prabang."
     }
   },
   "lake-titicaca": {
     "description": {
+      "de": "Hochgebirgssee zwischen Peru und Bolivien.",
       "pl": "Wysokogórskie jezioro na granicy Peru i Boliwii."
     }
   },
   "lalibela": {
     "description": {
+      "de": "Mittelalterliche Kirchen, aus Vulkangestein gehauen.",
       "pl": "Średniowieczne kościoły wykute w litej skale wulkanicznej."
     }
   },
   "leaning-tower-pisa": {
     "description": {
+      "de": "Freistehender Glockenturm, berühmt für seine Schräglage.",
       "pl": "Wolnostojąca dzwonnica słynąca ze swojego przechyłu."
     }
   },
   "lhotse": {
     "description": {
+      "de": "Vierthöchster Berg der Erde neben dem Everest.",
       "pl": "Czwarty najwyższy szczyt świata, sąsiadujący z Everestem."
     }
   },
   "lincoln-memorial": {
     "description": {
+      "de": "Klassizistische Gedenkstätte an der National Mall.",
       "pl": "Neoklasycystyczny pomnik na krańcu alei National Mall."
     }
   },
   "lofoten": {
     "description": {
+      "de": "Arktischer Archipel mit schroffen Gipfeln und roten Fischerhütten.",
       "pl": "Arktyczny archipelag postrzępionych szczytów i czerwonych rybackich domków."
     },
     "name": {
@@ -922,6 +1062,7 @@
   },
   "louvre": {
     "description": {
+      "de": "Ehemaliger Königspalast mit einem der bedeutendsten Kunstmuseen der Welt.",
       "pl": "Dawny pałac królewski, dziś siedziba jednego z najważniejszych muzeów sztuki na świecie."
     }
   },
@@ -947,31 +1088,37 @@
   },
   "madagascar": {
     "description": {
+      "de": "Viertgrößte Insel der Welt mit vielen endemischen Arten.",
       "pl": "Czwarta co do wielkości wyspa świata, z licznymi gatunkami endemicznymi."
     }
   },
   "madeira": {
     "description": {
+      "de": "Subtropische Atlantikinsel mit Levadas und Gärten.",
       "pl": "Subtropikalna wyspa Atlantyku pełna lewad i kwiatowych ogrodów."
     }
   },
   "makalu": {
     "description": {
+      "de": "Pyramidenförmiger fünfthöchster Berg der Erde.",
       "pl": "Piramidalny piąty najwyższy szczyt świata."
     }
   },
   "maldives-male-atoll": {
     "description": {
+      "de": "Kette niedriger Korallenatolle mit Wasservillen im Indischen Ozean.",
       "pl": "Łańcuch niskich atoli koralowych i domków na wodzie na Oceanie Indyjskim."
     }
   },
   "mallorca": {
     "description": {
+      "de": "Größte Baleareninsel mit Buchten und dem Tramuntana-Gebirge.",
       "pl": "Największa z Balearów, pełna zatoczek i szczytów pasma Tramuntana."
     }
   },
   "malta": {
     "description": {
+      "de": "Kalksteinarchipel mit befestigten Häfen und Tempeln.",
       "pl": "Wapienny archipelag z ufortyfikowanymi portami i dawnymi świątyniami."
     },
     "name": {
@@ -986,16 +1133,19 @@
   },
   "mammoth-cave": {
     "description": {
+      "de": "Längstes bekanntes Höhlensystem der Welt in Kentucky.",
       "pl": "Najdłuższy znany system jaskiniowy świata, w Kentucky."
     }
   },
   "manaslu": {
     "description": {
+      "de": "Achthöchster Berg der Erde, auch Berg des Geistes genannt.",
       "pl": "Ósmy najwyższy szczyt świata, zwany Górą Ducha."
     }
   },
   "marina-bay-sands": {
     "description": {
+      "de": "Hotelkomplex mit schiffsförmiger Dachterrasse in Singapur.",
       "pl": "Kompleks hotelowy nad zatoką Singapuru z tarasem w kształcie statku."
     },
     "name": {
@@ -1010,6 +1160,7 @@
   },
   "masada": {
     "description": {
+      "de": "Bergfestung über dem Toten Meer.",
       "pl": "Twierdza na skalnym płaskowyżu nad Morzem Martwym."
     },
     "name": {
@@ -1024,6 +1175,7 @@
   },
   "masai-mara": {
     "description": {
+      "de": "Kenianische Savanne mit Löwen und Flussüberquerungen der Gnus.",
       "pl": "Kenijski rezerwat sawanny z lwami i przeprawami przez rzekę Mara."
     }
   },
@@ -1049,26 +1201,31 @@
   },
   "mauna-kea": {
     "description": {
+      "de": "Hawaiianischer Vulkan, vom Meeresboden aus gemessen besonders hoch.",
       "pl": "Hawajski wulkan o imponującej wysokości mierzonej od dna oceanu."
     }
   },
   "mauritius": {
     "description": {
+      "de": "Insel im Indischen Ozean mit Lagunen und Vulkangipfeln.",
       "pl": "Wyspa Oceanu Indyjskiego z lagunami i wulkanicznymi szczytami."
     }
   },
   "meteora": {
     "description": {
+      "de": "Klöster auf hohen Sandsteinsäulen.",
       "pl": "Klasztory wzniesione na wysokich piaskowcowych filarach."
     }
   },
   "mezquita-cordoba": {
     "description": {
+      "de": "Ehemalige große Moschee mit zahlreichen Hufeisenbögen.",
       "pl": "Dawny wielki meczet słynący z lasu podkowiastych łuków."
     }
   },
   "milford-sound": {
     "description": {
+      "de": "Fjord mit steilen Felswänden und Wasserfällen im Fiordland.",
       "pl": "Fiord otoczony stromymi klifami i wodospadami w regionie Fiordland."
     },
     "name": {
@@ -1083,16 +1240,19 @@
   },
   "mojave": {
     "description": {
+      "de": "Josuabäume und Death Valley im Südwesten der USA.",
       "pl": "Pustynia południowo-zachodnich Stanów Zjednoczonych, z jukkami i Doliną Śmierci."
     }
   },
   "mont-blanc": {
     "description": {
+      "de": "Höchster Gipfel der Alpen und Westeuropas.",
       "pl": "Najwyższy szczyt Alp i Europy Zachodniej."
     }
   },
   "mont-saint-michel": {
     "description": {
+      "de": "Abtei auf einer Gezeiteninsel vor der Küste der Normandie.",
       "pl": "Opactwo na wyspie pływowej u wybrzeży Normandii."
     },
     "name": {
@@ -1107,111 +1267,133 @@
   },
   "mount-ararat": {
     "description": {
+      "de": "Schneebedeckter Vulkan, traditioneller Landeort der Arche Noah.",
       "pl": "Ośnieżony wulkan, według tradycji miejsce spoczynku arki Noego."
     }
   },
   "mount-bromo": {
     "description": {
+      "de": "Rauchender Krater in einem Sandmeer auf Java.",
       "pl": "Dymiący krater wśród morza piasku na wschodniej Jawie."
     }
   },
   "mount-cook": {
     "description": {
+      "de": "Höchster Berg Neuseelands in den Südalpen.",
       "pl": "Najwyższa góra Nowej Zelandii w Alpach Południowych."
     }
   },
   "mount-damavand": {
     "description": {
+      "de": "Schneebedeckter ruhender Vulkan im Iran, höchster Berg des Nahen Ostens.",
       "pl": "Ośnieżony wulkan w Iranie, najwyższy szczyt Bliskiego Wschodu."
     }
   },
   "mount-erebus": {
     "description": {
+      "de": "Südlichster aktiver Vulkan der Erde mit einem Lavasee.",
       "pl": "Najbardziej na południe położony czynny wulkan z jeziorem lawy."
     }
   },
   "mount-etna": {
     "description": {
+      "de": "Aktiver Vulkan über der Ostküste Siziliens.",
       "pl": "Czynny wulkan górujący nad wschodnim wybrzeżem Sycylii."
     }
   },
   "mount-kenya": {
     "description": {
+      "de": "Erloschener Vulkan und zweithöchster Berg Afrikas.",
       "pl": "Wygasły wulkan i drugi najwyższy szczyt Afryki."
     }
   },
   "mount-kosciuszko": {
     "description": {
+      "de": "Höchster Berg des australischen Festlands.",
       "pl": "Najwyższy szczyt kontynentalnej Australii."
     }
   },
   "mount-olympus": {
     "description": {
+      "de": "Höchster Berg Griechenlands und mythischer Sitz der Götter.",
       "pl": "Mityczna siedziba greckich bogów i najwyższy szczyt Grecji."
     }
   },
   "mount-roraima": {
     "description": {
+      "de": "Tafelberg mit 400 Meter hohen Wänden, bekannt als verlorene Welt.",
       "pl": "Góra stołowa o czterystumetrowych klifach, kojarzona z Zaginionym Światem."
     }
   },
   "mount-rushmore": {
     "description": {
+      "de": "Präsidentenporträts im Granit der Black Hills.",
       "pl": "Portrety prezydentów wykute w granicie gór Black Hills."
     }
   },
   "mount-sinai": {
     "description": {
+      "de": "Heiliger Berg in der biblischen Überlieferung Ägyptens.",
       "pl": "Święta góra Egiptu związana z tradycją biblijną."
     }
   },
   "mount-st-helens": {
     "description": {
+      "de": "Vulkan im US-Bundesstaat Washington, 1980 ausgebrochen.",
       "pl": "Wulkan w stanie Waszyngton, który gwałtownie wybuchł w 1980 roku."
     }
   },
   "namib": {
     "description": {
+      "de": "Küstenwüste mit roten Dünen und Sossusvlei.",
       "pl": "Nadmorska pustynia wysokich czerwonych wydm i solnisk Sossusvlei."
     }
   },
   "nanga-parbat": {
     "description": {
+      "de": "Gefürchteter Achttausender über dem Indus.",
       "pl": "Potężny ośmiotysięcznik nad doliną Indusu, zwany Górą Zabójcą."
     }
   },
   "nazca-lines": {
     "description": {
+      "de": "Riesige Bodenzeichnungen in der peruanischen Wüste.",
       "pl": "Gigantyczne geoglify na powierzchni peruwiańskiej pustyni."
     }
   },
   "neuschwanstein": {
     "description": {
+      "de": "Märchenschloss aus dem 19. Jahrhundert in den Bayerischen Alpen.",
       "pl": "Baśniowy XIX-wieczny zamek w Alpach Bawarskich."
     }
   },
   "newfoundland": {
     "description": {
+      "de": "Raue Nordatlantikinsel mit Eisbergen und Wikingerspuren.",
       "pl": "Surowa wyspa północnego Atlantyku, słynąca z gór lodowych i śladów wikingów."
     }
   },
   "ngorongoro": {
     "description": {
+      "de": "Vulkankrater mit außergewöhnlicher Tierwelt.",
       "pl": "Wulkaniczna kaldera pełna dzikich zwierząt."
     }
   },
   "niagara-falls": {
     "description": {
+      "de": "Drei Wasserfälle an der Grenze zwischen Kanada und den USA.",
       "pl": "Trzy wielkie wodospady na granicy USA i Kanady."
     }
   },
   "notre-dame-paris": {
     "description": {
+      "de": "Mittelalterliche gotische Kathedrale auf der Île de la Cité.",
       "pl": "Średniowieczna gotycka katedra na wyspie Île de la Cité."
     }
   },
   "oahu": {
     "description": {
+      "de": "Hawaii-Insel mit Honolulu und Waikīkī.",
       "pl": "Hawajska wyspa z Honolulu i plażą Waikīkī."
     },
     "name": {
@@ -1226,11 +1408,13 @@
   },
   "okavango-delta": {
     "description": {
+      "de": "Binnenflussdelta, das bei Hochwasser zur Wildtieroase wird.",
       "pl": "Śródlądowa delta zamieniająca się podczas wezbrań w oazę przyrody."
     }
   },
   "okinawa": {
     "description": {
+      "de": "Subtropische Ryūkyū-Insel mit Riffen und Burgen.",
       "pl": "Subtropikalna wyspa Riukiu z rafami koralowymi i zamkami."
     },
     "name": {
@@ -1245,6 +1429,7 @@
   },
   "palawan": {
     "description": {
+      "de": "Philippinische Insel mit verborgenen Lagunen und unterirdischem Fluss.",
       "pl": "Filipińska wyspa z ukrytymi lagunami i podziemną rzeką."
     },
     "name": {
@@ -1259,6 +1444,7 @@
   },
   "park-guell": {
     "description": {
+      "de": "Gaudís Gartenanlage mit Mosaiken auf einem Hügel Barcelonas.",
       "pl": "Ogród Gaudíego na wzgórzu, pełen barwnych mozaik."
     },
     "name": {
@@ -1273,11 +1459,13 @@
   },
   "pena-palace": {
     "description": {
+      "de": "Farbenfroher Palast der Romantik oberhalb von Sintra.",
       "pl": "Kolorowy pałac romantyczny na wzgórzu nad Sintrą."
     }
   },
   "persepolis": {
     "description": {
+      "de": "Zeremonielle Hauptstadt des Achämenidenreichs.",
       "pl": "Ceremonialna stolica perskiego imperium Achemenidów."
     }
   },
@@ -1303,11 +1491,13 @@
   },
   "petronas-towers": {
     "description": {
+      "de": "Zwillingstürme mit einer Verbindungsbrücke in Kuala Lumpur.",
       "pl": "Bliźniacze wieżowce w Kuala Lumpur połączone podniebnym mostem."
     }
   },
   "phuket": {
     "description": {
+      "de": "Thailands größte Insel an der Andamanensee.",
       "pl": "Największa wyspa Tajlandii z plażami i zatokami Morza Andamańskiego."
     },
     "name": {
@@ -1322,36 +1512,43 @@
   },
   "plitvice-lakes": {
     "description": {
+      "de": "16 terrassenförmig angeordnete Seen und Wasserfälle.",
       "pl": "Szesnaście tarasowo położonych jezior połączonych wodospadami."
     }
   },
   "pompeii": {
     "description": {
+      "de": "Römische Stadt, unter der Asche des Vesuvs erhalten.",
       "pl": "Rzymskie miasto zachowane pod popiołami Wezuwiusza."
     }
   },
   "popocatepetl": {
     "description": {
+      "de": "Rauchender Vulkan unweit von Mexiko-Stadt.",
       "pl": "Dymiący olbrzym górujący nad okolicami Meksyku."
     }
   },
   "postojna": {
     "description": {
+      "de": "Slowenische Karsthöhle mit unterirdischer Bahn.",
       "pl": "Słoweński system jaskiń krasowych z podziemną kolejką."
     }
   },
   "potala-palace": {
     "description": {
+      "de": "Tibetische Palastfestung oberhalb von Lhasa.",
       "pl": "Tybetański pałac i twierdza górujące nad Lhasą."
     }
   },
   "prague-castle": {
     "description": {
+      "de": "Historische Burganlage über der Moldau.",
       "pl": "Historyczny kompleks zamkowy górujący nad Wełtawą."
     }
   },
   "prambanan": {
     "description": {
+      "de": "Hohe hinduistische Tempeltürme bei Yogyakarta.",
       "pl": "Strzelisty kompleks hinduistycznych świątyń w pobliżu Yogyakarty."
     },
     "name": {
@@ -1366,6 +1563,7 @@
   },
   "puncak-jaya": {
     "description": {
+      "de": "Höchster Gipfel Ozeaniens im Carstensz-Gebirge auf Neuguinea.",
       "pl": "Najwyższy szczyt Oceanii, w paśmie Sudirman na Nowej Gwinei."
     }
   },
@@ -1391,46 +1589,55 @@
   },
   "pyramids-of-meroe": {
     "description": {
+      "de": "Schmale nubische Pyramiden der Könige von Kusch.",
       "pl": "Smukłe nubijskie piramidy królów Kusz."
     }
   },
   "ranthambore": {
     "description": {
+      "de": "Indisches Tigerreservat rund um eine Festungsruine.",
       "pl": "Indyjski rezerwat tygrysów wokół ruin dawnej twierdzy."
     }
   },
   "reed-flute-cave": {
     "description": {
+      "de": "Beleuchtete Kalksteinhöhle in Guilin.",
       "pl": "Podświetlana wapienna jaskinia w Guilin."
     }
   },
   "registan-samarkand": {
     "description": {
+      "de": "Platz mit drei reich gefliesten Medresen.",
       "pl": "Plac otoczony trzema medresami o barwnych okładzinach ceramicznych."
     }
   },
   "rhine-falls": {
     "description": {
+      "de": "Rheinfall bei Schaffhausen.",
       "pl": "Wielki wodospad na Renie w pobliżu Szafuzy."
     }
   },
   "robben-island": {
     "description": {
+      "de": "Gefängnisinsel, auf der Nelson Mandela inhaftiert war.",
       "pl": "Wyspa więzienna, na której przetrzymywano Nelsona Mandelę."
     }
   },
   "rugen": {
     "description": {
+      "de": "Deutschlands größte Insel mit Kreidefelsen und Seebädern.",
       "pl": "Największa wyspa Niemiec z kredowymi klifami i nadmorskimi kurortami."
     }
   },
   "rysy": {
     "description": {
+      "de": "Dreigipfliger Berg mit Polens höchstem Punkt an der slowakischen Grenze.",
       "pl": "Góra o trzech wierzchołkach, w tym najwyższy punkt Polski na granicy ze Słowacją."
     }
   },
   "sagarmatha": {
     "description": {
+      "de": "Everest und Sherpa-Dörfer im Himalaya.",
       "pl": "Himalajski park wokół Everestu i wiosek Szerpów."
     }
   },
@@ -1456,131 +1663,157 @@
   },
   "sahara": {
     "description": {
+      "de": "Größte heiße Wüste der Welt in Nordafrika.",
       "pl": "Największa gorąca pustynia świata, rozciągająca się przez Afrykę Północną."
     }
   },
   "saint-lucia": {
     "description": {
+      "de": "Vulkaninsel mit den beiden Pitons.",
       "pl": "Wulkaniczna wyspa z bliźniaczymi szczytami Pitons."
     }
   },
   "salar-de-uyuni": {
     "description": {
+      "de": "Größte Salzwüste der Welt, in der Regenzeit ein natürlicher Spiegel.",
       "pl": "Największe solnisko świata, w porze deszczowej przypominające lustro."
     }
   },
   "santorini": {
     "description": {
+      "de": "Vulkaninsel in der Ägäis mit überfluteter Caldera.",
       "pl": "Wulkaniczna wyspa na Morzu Egejskim przy zalanej wodą kalderze."
     }
   },
   "santorini-oia": {
     "description": {
+      "de": "Weiß getünchtes Dorf auf den Klippen über der Caldera.",
       "pl": "Bielona wioska na klifie nad kalderą."
     }
   },
   "sardinia": {
     "description": {
+      "de": "Granitbuchten, Nuraghen und türkisfarbene Strände.",
       "pl": "Granitowe zatoczki, nuragi i turkusowe plaże."
     }
   },
   "schonbrunn": {
     "description": {
+      "de": "Sommerresidenz der Habsburger mit barocken Gärten in Wien.",
       "pl": "Letnia rezydencja Habsburgów z barokowymi ogrodami w Wiedniu."
     }
   },
   "senso-ji": {
     "description": {
+      "de": "Tokios ältester Tempel mit dem Kaminarimon-Tor.",
       "pl": "Najstarsza świątynia Tokio, do której prowadzi brama Kaminarimon."
     }
   },
   "serengeti": {
     "description": {
+      "de": "Endlose Ebenen mit der großen Gnu-Wanderung.",
       "pl": "Rozległe równiny słynące z wielkiej migracji gnu."
     }
   },
   "seychelles-la-digue": {
     "description": {
+      "de": "Granitfelsen und rosafarbener Sand.",
       "pl": "Granitowe głazy i plaże o różowawym piasku."
     }
   },
   "sheikh-zayed-mosque": {
     "description": {
+      "de": "Moschee aus weißem Marmor mit über 80 Kuppeln in Abu Dhabi.",
       "pl": "Meczet z białego marmuru i ponad osiemdziesięcioma kopułami w Abu Zabi."
     }
   },
   "shwedagon-pagoda": {
     "description": {
+      "de": "Goldene Stupa über Yangon.",
       "pl": "Złota stupa dominująca nad panoramą Rangunu."
     }
   },
   "sicily": {
     "description": {
+      "de": "Größte Mittelmeerinsel mit Ätna und griechischen Tempeln.",
       "pl": "Największa wyspa Morza Śródziemnego z Etną i greckimi świątyniami."
     }
   },
   "sigiriya": {
     "description": {
+      "de": "Felsenfestung aus dem 5. Jahrhundert im Dschungel Sri Lankas.",
       "pl": "Twierdza skalna z V wieku wyrastająca z lankijskiej dżungli."
     }
   },
   "skocjan-caves": {
     "description": {
+      "de": "Unterirdische Schlucht des Flusses Reka.",
       "pl": "Ogromny podziemny kanion rzeki Reka."
     }
   },
   "skogafoss": {
     "description": {
+      "de": "Breiter Wasserfall, häufig mit Regenbogen.",
       "pl": "Szeroki islandzki wodospad, przy którym często widać tęczę."
     }
   },
   "skye": {
     "description": {
+      "de": "Schottische Insel mit den Cuillin-Bergen und Fairy Pools.",
       "pl": "Szkocka wyspa gór Cuillin i wodnych kaskad Fairy Pools."
     }
   },
   "son-doong": {
     "description": {
+      "de": "Eine der größten Höhlen der Welt mit eigenem Dschungel.",
       "pl": "Jedna z największych jaskiń świata, z własną dżunglą."
     }
   },
   "sonoran": {
     "description": {
+      "de": "Wüste in Arizona und Mexiko mit Saguaro-Kakteen.",
       "pl": "Pustynia Arizony i Meksyku porośnięta kaktusami saguaro."
     }
   },
   "sossusvlei": {
     "description": {
+      "de": "Rostrote Dünen über einer weißen Tonpfanne.",
       "pl": "Rdzawe wydmy wznoszące się nad białym gliniastym obniżeniem."
     }
   },
   "south-island-nz": {
     "description": {
+      "de": "Südalpen, Gletscher und Fjorde Neuseelands.",
       "pl": "Alpy Południowe, lodowce i fiordy Nowej Zelandii."
     }
   },
   "space-needle": {
     "description": {
+      "de": "Aussichtsturm und Wahrzeichen Seattles.",
       "pl": "Wieża widokowa i symbol Seattle."
     }
   },
   "sri-lanka": {
     "description": {
+      "de": "Tränenförmige Insel mit Teebergen, Ruinen und Stränden.",
       "pl": "Wyspa w kształcie łzy, z herbacianymi wzgórzami, ruinami i plażami."
     }
   },
   "st-peters-basilica": {
     "description": {
+      "de": "Renaissancebasilika im Herzen des Vatikans.",
       "pl": "Renesansowa bazylika w sercu Watykanu."
     }
   },
   "statue-of-liberty": {
     "description": {
+      "de": "Kupferstatue am Eingang zum Hafen von New York.",
       "pl": "Miedziana statua witająca przypływających do nowojorskiego portu."
     }
   },
   "stonehenge": {
     "description": {
+      "de": "Prähistorischer Steinkreis in der Ebene von Salisbury.",
       "pl": "Prehistoryczny krąg megalitów na równinie Salisbury."
     },
     "name": {
@@ -1595,46 +1828,55 @@
   },
   "stromboli": {
     "description": {
+      "de": "Inselvulkan mit nahezu kontinuierlicher Aktivität.",
       "pl": "Wyspiarski wulkan słynący z niemal nieustannej aktywności."
     }
   },
   "sugarloaf-mountain": {
     "description": {
+      "de": "Granitberg mit Seilbahn an der Guanabara-Bucht.",
       "pl": "Granitowy szczyt z kolejką linową nad zatoką Guanabara."
     }
   },
   "sutherland-falls": {
     "description": {
+      "de": "Wasserfall im Fiordland am Milford Track.",
       "pl": "Wodospad w Fiordland dostępny ze szlaku Milford Track."
     }
   },
   "svalbard": {
     "description": {
+      "de": "Arktische Inselgruppe mit Gletschern, Eisbären und Mitternachtssonne.",
       "pl": "Arktyczny archipelag lodowców, niedźwiedzi polarnych i dnia polarnego."
     }
   },
   "swiss-national-park": {
     "description": {
+      "de": "Wildnisreservat in den Schweizer Alpen.",
       "pl": "Szwajcarski park narodowy chroniący dziką przyrodę Alp."
     }
   },
   "sydney-harbour-bridge": {
     "description": {
+      "de": "Stählerne Bogenbrücke mit dem Spitznamen Kleiderbügel.",
       "pl": "Stalowy most łukowy nazywany wieszakiem na ubrania."
     }
   },
   "sydney-opera-house": {
     "description": {
+      "de": "Opernhaus mit segelförmigen Dächern am Hafen von Sydney.",
       "pl": "Centrum sztuk widowiskowych z dachem przypominającym żagle nad portem w Sydney."
     }
   },
   "table-mountain": {
     "description": {
+      "de": "Tafelberg oberhalb von Kapstadt.",
       "pl": "Góra o płaskim wierzchołku górująca nad Kapsztadem."
     }
   },
   "tahiti": {
     "description": {
+      "de": "Größte Insel Französisch-Polynesiens.",
       "pl": "Największa wyspa Polinezji Francuskiej."
     }
   },
@@ -1660,66 +1902,79 @@
   },
   "taklamakan": {
     "description": {
+      "de": "Dünenmeer im Tarimbecken an der Seidenstraße.",
       "pl": "Morze wydm w Kotlinie Kaszgarskiej, przy dawnym Jedwabnym Szlaku."
     }
   },
   "tasmania": {
     "description": {
+      "de": "Wildnis, Cradle Mountain und Bruny Island.",
       "pl": "Australijska wyspa dzikiej przyrody, Cradle Mountain i Bruny."
     }
   },
   "tatra": {
     "description": {
+      "de": "Höchster Teil der Karpaten zwischen Polen und der Slowakei.",
       "pl": "Najwyższe pasmo Karpat, dzielone przez Polskę i Słowację."
     }
   },
   "teide": {
     "description": {
+      "de": "Höchster Berg Spaniens auf Teneriffa.",
       "pl": "Najwyższy szczyt Hiszpanii, wulkan na Teneryfie."
     }
   },
   "tenerife": {
     "description": {
+      "de": "Kanarische Insel mit dem Vulkan Teide.",
       "pl": "Wyspa Kanaryjska z wulkanem Teide."
     }
   },
   "teotihuacan": {
     "description": {
+      "de": "Antike Stadt mit Sonnen- und Mondpyramide.",
       "pl": "Starożytne miasto piramid Słońca i Księżyca."
     }
   },
   "terracotta-army": {
     "description": {
+      "de": "Lebensgroße Tonkrieger am Grab des ersten Kaisers Chinas.",
       "pl": "Tysiące naturalnej wielkości glinianych wojowników strzegących grobowca pierwszego cesarza."
     }
   },
   "thar": {
     "description": {
+      "de": "Große indische Wüste mit Dünen und Wüstenfestungen.",
       "pl": "Wielka Pustynia Indyjska pełna wydm i pustynnych fortów."
     }
   },
   "tierra-del-fuego": {
     "description": {
+      "de": "Südlich gelegene bewohnte Inselgruppe Amerikas.",
       "pl": "Zamieszkany archipelag na południowym krańcu obu Ameryk."
     }
   },
   "tiger-nest-monastery": {
     "description": {
+      "de": "Buddhistisches Kloster an einer Felswand über dem Parotal.",
       "pl": "Buddyjski klasztor na klifie nad doliną Paro."
     }
   },
   "tikal": {
     "description": {
+      "de": "Maya-Tempelpyramiden im guatemaltekischen Regenwald.",
       "pl": "Piramidy świątynne Majów wyrastające z gwatemalskiej dżungli."
     }
   },
   "times-square": {
     "description": {
+      "de": "Neonbeleuchtete Straßenkreuzung in Manhattan.",
       "pl": "Skrzyżowanie na Manhattanie rozświetlone neonami."
     }
   },
   "tonga-tongatapu": {
     "description": {
+      "de": "Flache Koralleninsel im Herzen des Königreichs Tonga.",
       "pl": "Niska wyspa koralowa, serce królestwa Tonga."
     },
     "name": {
@@ -1734,6 +1989,7 @@
   },
   "tongariro": {
     "description": {
+      "de": "Vulkanlandschaft mit Ngauruhoe und smaragdgrünen Seen.",
       "pl": "Wulkaniczny krajobraz góry Ngauruhoe i szmaragdowych jezior."
     }
   },
@@ -1759,46 +2015,55 @@
   },
   "tower-of-london": {
     "description": {
+      "de": "Normannische Festung an der Themse mit den britischen Kronjuwelen.",
       "pl": "Normańska twierdza nad Tamizą, w której przechowywane są klejnoty koronne."
     }
   },
   "trevi-fountain": {
     "description": {
+      "de": "Barockbrunnen, in den Besucher Münzen über die Schulter werfen.",
       "pl": "Barokowa fontanna, do której odwiedzający wrzucają monety przez ramię."
     }
   },
   "triglav": {
     "description": {
+      "de": "Slowenischer Nationalpark in den Julischen Alpen.",
       "pl": "Park w słoweńskich Alpach Julijskich wokół Triglavu."
     }
   },
   "uluru": {
     "description": {
+      "de": "Heiliger roter Sandsteinmonolith im Zentrum Australiens.",
       "pl": "Święty czerwony monolit z piaskowca w sercu Australii."
     }
   },
   "valley-of-the-kings": {
     "description": {
+      "de": "Königsgräber der Pharaonen des Neuen Reichs.",
       "pl": "Królewskie grobowce faraonów Nowego Państwa."
     }
   },
   "varanasi-ghats": {
     "description": {
+      "de": "Stufen am Ganges in einer der ältesten Städte der Welt.",
       "pl": "Kamienne schody nad Gangesem w jednym z najstarszych miast świata."
     }
   },
   "vatnajokull": {
     "description": {
+      "de": "Isländischer Nationalpark mit Europas volumenreichster Eiskappe und Vulkanen.",
       "pl": "Islandzki park narodowy z największą objętościowo czapą lodową Europy i otaczającymi wulkanami."
     }
   },
   "versailles": {
     "description": {
+      "de": "Prunkvoller Königspalast mit weitläufigen Gärten.",
       "pl": "Imponujący pałac królewski i ogrody francuskiego dworu."
     }
   },
   "vesuvius": {
     "description": {
+      "de": "Vulkan, der Pompeji im Jahr 79 verschüttete.",
       "pl": "Wulkan, który w 79 roku pogrzebał Pompeje."
     }
   },
@@ -1824,31 +2089,37 @@
   },
   "vinson-massif": {
     "description": {
+      "de": "Höchster Berg der Antarktis.",
       "pl": "Najwyższa góra Antarktydy."
     }
   },
   "virunga": {
     "description": {
+      "de": "Afrikas ältester Nationalpark mit Gorillas und Vulkanen.",
       "pl": "Najstarszy park narodowy Afryki, z gorylami górskimi i wulkanami."
     }
   },
   "wadi-rum": {
     "description": {
+      "de": "Wüstental aus Sandstein und Granit, auch Mondtal genannt.",
       "pl": "Pustynna dolina piaskowców i granitów, zwana Doliną Księżycową."
     }
   },
   "wahiba-sands": {
     "description": {
+      "de": "Orangefarbene, vom Wind geformte Dünen im Oman.",
       "pl": "Pomarańczowe wydmy Omanu kształtowane przez wiatr."
     }
   },
   "waitomo": {
     "description": {
+      "de": "Kalksteinhöhlen mit leuchtenden Glühwürmchen.",
       "pl": "Wapienne jaskinie rozświetlone tysiącami świecących larw."
     }
   },
   "wat-arun": {
     "description": {
+      "de": "Tempel der Morgenröte mit einem reich verzierten Turm.",
       "pl": "Nadrzeczna Świątynia Świtu z wieżą ozdobioną porcelaną."
     },
     "name": {
@@ -1863,46 +2134,55 @@
   },
   "wawel-castle": {
     "description": {
+      "de": "Königsschloss und Kathedrale auf dem Wawelhügel in Krakau.",
       "pl": "Królewski zamek i katedra na krakowskim wzgórzu."
     }
   },
   "western-wall-jerusalem": {
     "description": {
+      "de": "Heilige Stätte in der ummauerten Altstadt Jerusalems.",
       "pl": "Święte miejsce w obrębie murów Starego Miasta w Jerozolimie."
     }
   },
   "white-desert": {
     "description": {
+      "de": "Kreideformationen in Form von Pilzen und Eisbergen.",
       "pl": "Kredowe formacje skalne przypominające grzyby i góry lodowe."
     }
   },
   "white-house": {
     "description": {
+      "de": "Offizieller Amtssitz des US-Präsidenten in Washington, D.C.",
       "pl": "Oficjalna rezydencja prezydenta USA w Waszyngtonie."
     }
   },
   "wieliczka-salt-mine": {
     "description": {
+      "de": "Jahrhundertealtes Salzbergwerk mit unterirdischen Kapellen.",
       "pl": "Wielowiekowa kopalnia soli z podziemnymi kaplicami wykutymi w soli."
     }
   },
   "yellowstone": {
     "description": {
+      "de": "Erster Nationalpark der Welt mit Geysiren, heißen Quellen und Bisons.",
       "pl": "Pierwszy park narodowy świata, pełen gejzerów, gorących źródeł i bizonów."
     }
   },
   "yosemite": {
     "description": {
+      "de": "Granitwände, Mammutbäume und Wasserfälle in der Sierra Nevada.",
       "pl": "Granitowe ściany, olbrzymie sekwoje i wodospady w Sierra Nevada."
     }
   },
   "yosemite-falls": {
     "description": {
+      "de": "Dreistufiger Wasserfall im Yosemite-Tal.",
       "pl": "Trzystopniowy wodospad w dolinie Yosemite."
     }
   },
   "zanzibar": {
     "description": {
+      "de": "Gewürzinsel mit Stone Town und weißen Stränden.",
       "pl": "Wyspa przypraw ze Stone Town i białymi plażami."
     },
     "name": {
@@ -1917,6 +2197,7 @@
   },
   "zion": {
     "description": {
+      "de": "Sandsteinschlucht mit Angels Landing und den Narrows.",
       "pl": "Piaskowcowy kanion ze szlakami Angels Landing i The Narrows."
     }
   }
