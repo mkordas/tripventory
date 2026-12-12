@@ -10,7 +10,7 @@ import java.time.ZoneId
 import java.util.UUID
 
 /** Selected by the application at opt-in, independently of any extracted content. */
-enum class ProposalSource { BOOKING, TRAVEL_NOTE }
+enum class ProposalSource { BOOKING, TRAVEL_NOTE, COUNTRY_HISTORY }
 
 enum class ProposalType { FLIGHT_PROPOSAL, TRIP_PROPOSAL, VISIT_PROPOSAL }
 
