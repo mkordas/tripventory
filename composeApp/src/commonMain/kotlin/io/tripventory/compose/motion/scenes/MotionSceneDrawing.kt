@@ -33,8 +33,9 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
     private val measurer = CollectorTextMeasurer(env.measurer, env.density, env.direction, env.fonts, scale)
     private val reduced = input.motion == CollectorMotion.REDUCED
 
-    /** 0..1 eased progress; reduced motion is fully revealed (the input already forces 1000). */
-    val progress: Float get() = input.progressPermille / 1000f
+    /** Reveal finishes after 60 % of the scene so the final value is held on screen; reduced motion is fully revealed. */
+    val revealPermille: Int get() = (input.progressPermille * 5 / 3).coerceAtMost(1000)
+    val progress: Float get() = revealPermille / 1000f
 
     fun background() = with(scope) {
         val p = MotionSceneStyle.palette
@@ -48,7 +49,8 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
     ): Float {
         var px = startPx
         var placed = measurer.place(value, px, color, weight, maxLines, bounds.left, top, bounds.width, TextAlign.Center, spacing)
-        while (placed.layout.hasVisualOverflow && px > minPx) {
+        fun overflows() = placed.layout.hasVisualOverflow || top + placed.layout.size.height > bounds.bottom
+        while (overflows() && px > minPx) {
             px = (px * 0.88f).coerceAtLeast(minPx)
             placed = measurer.place(value, px, color, weight, maxLines, bounds.left, top, bounds.width, TextAlign.Center, spacing)
         }
@@ -92,9 +94,9 @@ internal object MotionNumberFormat {
         return when (val v = fact.value) {
             MotionFactValue.Unknown, MotionFactValue.Present -> MotionSceneStyle.UNKNOWN
             is MotionFactValue.Count ->
-                approx + format(countUp(v.n, permille), locale) + (v.of?.let { " / " + format(it, locale) } ?: "")
+                approx + format(countUp(v.n, permille), locale) + (v.of?.let { "\u00A0/\u00A0" + format(it, locale) } ?: "")
             is MotionFactValue.Measure ->
-                approx + format(countUp(v.amount, permille), locale) + (if (v.unit == "count") "" else if (v.unit == "pct") " %" else " ${v.unit}")
+                approx + format(countUp(v.amount, permille), locale) + (if (v.unit == "count") "" else if (v.unit == "pct") "\u00A0%" else "\u00A0${v.unit}")
         }
     }
 }

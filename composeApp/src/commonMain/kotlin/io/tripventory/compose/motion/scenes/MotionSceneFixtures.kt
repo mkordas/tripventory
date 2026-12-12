@@ -34,16 +34,4 @@ internal object MotionSceneFixtures {
         1, MotionPurpose.EDITORIAL_PUBLIC, format, locale, seed = 7,
         context = StoryContext(StoryContextKind.EDITORIAL_TOPIC, ref = "fixture"), privacy = MotionPrivacyPolicy(), scenes = scenes,
     )
-
-    /** Fixed English strings for the fixture keys; unknown keys resolve to null. */
-    val text = MotionSceneText { key, _ ->
-        mapOf(
-            "motion.fixture.hook" to "Your year in places",
-            "motion.fixture.long" to "An extraordinarily long headline that keeps going well past any sensible length so it must shrink and then ellipsize " +
-                "instead of leaving the safe area ".repeat(3),
-            "motion.fixture.stat" to "You collected",
-            "motion.fixture.label" to "countries",
-            "motion.fixture.end" to "Start your own inventory",
-        )[key]
-    }
 }

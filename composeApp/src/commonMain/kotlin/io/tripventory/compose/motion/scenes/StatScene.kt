@@ -11,7 +11,7 @@ import io.tripventory.shared.domain.motion.MotionFact
 import io.tripventory.shared.domain.motion.MotionScene
 
 /**
- * Headline plus one count-up scalar, or two scalars side by side as a comparison. Labels come from a
+ * Headline plus one count-up scalar (`n` or `n / of` for a comparison against a total). Labels come from a
  * catalogue key, or the literal label that the privacy-checked snapshot allows. Unknown shows a dash.
  */
 internal class StatScene(private val env: MotionSceneEnvironment) : MotionSceneContribution {
@@ -26,15 +26,11 @@ internal class StatScene(private val env: MotionSceneEnvironment) : MotionSceneC
         val p = MotionScenePainter(scope, env, input)
         p.background()
         val headline = env.text.resolve(scene.headlineKey, input.locale)
-        var y = p.bounds.top + p.bounds.height * 0.12f
-        if (headline != null) y = p.text(headline, y, 60f, 36f, FontWeight.Bold, p.muted(), 3, p.progress)
-        y += p.px(70f)
-        val facts = input.facts.take(2)
-        // Two facts share the width as stacked rows so long numbers keep full width in both formats.
-        facts.forEach { f ->
-            y = p.text(MotionNumberFormat.display(f, input.locale, input.progressPermille), y, if (facts.size == 1) 220f else 150f, 72f, FontWeight.ExtraBold, Color.White, 1)
-            label(f, input.locale)?.let { y = p.text(it, y + p.px(8f), 52f, 30f, FontWeight.Medium, p.accent, 2, p.progress) }
-            y += p.px(64f)
-        }
+        var y = p.bounds.top + p.bounds.height * 0.1f
+        if (headline != null) y = p.text(headline, y, 60f, 36f, FontWeight.Bold, p.muted(), 2, p.progress)
+        val fact = input.facts.firstOrNull() ?: return
+        y += p.px(90f)
+        y = p.text(MotionNumberFormat.display(fact, input.locale, p.revealPermille), y, 220f, 72f, FontWeight.ExtraBold, Color.White, 1)
+        label(fact, input.locale)?.let { p.text(it, y + p.px(16f), 52f, 30f, FontWeight.Medium, p.accent, 2, p.progress) }
     }
 }

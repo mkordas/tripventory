@@ -28,41 +28,33 @@ internal class MotionSceneEnvironment(
 )
 
 /** Reasons a scene cannot be rendered by the basic scenes; stable codes for the preflight and tests. */
-internal enum class MotionSceneIssue { TOO_SHORT, TOO_LONG, MISSING_FACT, TOO_MANY_FACTS, NOT_A_BASIC_SCENE }
+internal enum class MotionSceneIssue(val message: String) {
+    TOO_SHORT("below the minimum frame count"), TOO_LONG("above the maximum frame count"),
+    MISSING_FACT("needs exactly one fact"), TOO_MANY_FACTS("shows exactly one fact"), NOT_A_BASIC_SCENE("not a basic scene"),
+}
 
-/** Frame-duration and fact requirements per basic scene kind. */
+/** Frame-duration and fact requirements per basic scene kind: one source for [issues] and [rejection]. */
 internal object MotionSceneRequirements {
-    private class Rule(val minFrames: Int, val maxFrames: Int, val minFacts: Int, val maxFacts: Int)
+    private class Rule(val minFrames: Int, val maxFrames: Int, val facts: Int)
 
     private val rules = mapOf(
-        MotionSceneKind.HOOK to Rule(30, 150, 0, 0),
-        MotionSceneKind.STAT to Rule(60, 300, 1, 2),
-        MotionSceneKind.END_CARD to Rule(45, 180, 0, 0),
+        MotionSceneKind.HOOK to Rule(30, 150, 0),
+        MotionSceneKind.STAT to Rule(60, 300, 1),
+        MotionSceneKind.END_CARD to Rule(45, 180, 0),
     )
 
-    fun issues(scene: MotionScene, snapshot: MotionFactSnapshot): List<MotionSceneIssue> {
+    fun issues(scene: MotionScene): List<MotionSceneIssue> {
         val rule = rules[MotionSceneKind.of(scene)] ?: return listOf(MotionSceneIssue.NOT_A_BASIC_SCENE)
-        val refs = scene.factRefList.distinct()
-        val ids = snapshot.factIds
+        val refs = scene.factRefList.distinct().size
         return buildList {
             if (scene.frames < rule.minFrames) add(MotionSceneIssue.TOO_SHORT)
             if (scene.frames > rule.maxFrames) add(MotionSceneIssue.TOO_LONG)
-            if (refs.size < rule.minFacts || refs.any { it !in ids }) add(MotionSceneIssue.MISSING_FACT)
-            if (refs.size > rule.maxFacts) add(MotionSceneIssue.TOO_MANY_FACTS)
+            if (refs < rule.facts) add(MotionSceneIssue.MISSING_FACT)
+            if (refs > rule.facts) add(MotionSceneIssue.TOO_MANY_FACTS)
         }
     }
 
-    fun rejection(scene: MotionScene): String? {
-        val rule = rules[MotionSceneKind.of(scene)] ?: return "not a basic scene"
-        val refs = scene.factRefList.distinct().size
-        return when {
-            scene.frames < rule.minFrames -> "needs at least ${rule.minFrames} frames"
-            scene.frames > rule.maxFrames -> "at most ${rule.maxFrames} frames"
-            refs < rule.minFacts -> "needs at least ${rule.minFacts} fact"
-            refs > rule.maxFacts -> "shows at most ${rule.maxFacts} facts"
-            else -> null
-        }
-    }
+    fun rejection(scene: MotionScene): String? = issues(scene).firstOrNull()?.message
 }
 
 /**
