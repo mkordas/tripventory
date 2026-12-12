@@ -12,7 +12,9 @@ data class VerifiedGoogleIdentity(
     val canonicalIssuer: String,
     val subject: String,
     val email: String?,
-    val displayName: String?
+    val displayName: String?,
+    /** TV-378: trimmed `given_name`, else first word of `name`; never logged. */
+    val firstName: String? = null
 )
 
 /**
@@ -71,7 +73,11 @@ class GoogleIdTokenVerifier(
             canonicalIssuer = canonicalIssuer,
             subject = subject,
             email = jwt.getClaimAsString("email")?.trim()?.takeIf(String::isNotBlank)?.take(320),
-            displayName = jwt.getClaimAsString("name")?.trim()?.takeIf(String::isNotBlank)?.take(255)
+            displayName = jwt.getClaimAsString("name")?.trim()?.takeIf(String::isNotBlank)?.take(255),
+            firstName = io.tripventory.shared.domain.ProfileFirstName.fromGoogleClaims(
+                jwt.getClaimAsString("given_name"),
+                jwt.getClaimAsString("name")
+            )
         )
     }
 }
