@@ -1,116 +1,90 @@
 # Release runbook
 
-Status: dry-run only (TV-715). Real provisioning, deployment and cutover stay gated on owner approval of TV-275.
-Related: [Owner decisions OP-03](../architecture/OWNER_DECISIONS.md) · workflow `.github/workflows/release.yml`.
+Status: dry-run only (TV-715). TV-275 requires explicit owner approval before any cloud provisioning, signing or cutover.
+Related: [Owner decisions OP-03](../architecture/OWNER_DECISIONS.md), [backlog](../implementation/NEXT_BACKLOG.md), [release workflow](../../.github/workflows/release.yml).
 
-## 1. Principles
+## 1. Safety contract
 
-- **Manual only.** The release workflow runs from `workflow_dispatch`. Pushes, pull requests and schedules never deploy.
-- **Dry run by default.** `dry_run` is `true` unless a person sets it to `false`. A dry run validates the Gradle verification task graph and writes a plan. It never signs, publishes or calls a cloud API.
-- **Staging and production are separate.** Each has its own GitHub environment, secrets and variables. The `production` environment must have required reviewers configured in repository settings.
-- **Fail closed.** A non-dry-run release stops before any build or signing step if a required secret or variable is missing. No default values are substituted.
-- **No paid resources.** Nothing in this runbook provisions Cloud Run, Cloud SQL, budgets or paid API plans. That happens only under TV-275 after explicit approval.
+- Release is manual only; merging, pushing or scheduling never deploys.
+- Dry run is the default. It runs Gradle configuration and resolves the task graph; dependency/toolchain downloads and ordinary CI usage are possible, but no Gradle task action, signing, publication or cloud provisioning is intended or enabled.
+- Staging and production have separate environments, projects, identities, credentials, data and endpoints. Never use production data or signing material in staging.
+- Real requests must select main and the target environment; missing or blank provisional configuration fails closed. Even complete configuration cannot bypass the unconditional TV-275 gate.
+- No cloud resources or commercial plans may be purchased under TV-715. Normal GitHub Actions usage is subject to repository allowances.
+- The owner must create both environments, restrict deployment branches to main and configure required production reviewers, prevent self-review where supported and disable administrator bypass where supported. Verify these protections actually exist before enabling TV-275; environment names in YAML do not create protection rules.
 
-## 2. Environments and configuration
+## 2. Environment configuration
 
-| Name | Kind | Where | Notes |
-| --- | --- | --- | --- |
-| `staging` | GitHub environment | Repository settings → Environments | Optional reviewers. Used for rehearsal. |
-| `production` | GitHub environment | Repository settings → Environments | **Required reviewers.** Owner approval is the release gate. |
-| `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_ALIAS` | environment secrets | per environment | Android signing. Never committed. |
-| `IOS_SIGNING_CERT_P12` | environment secret | per environment | iOS signing. Never committed. |
-| `GCP_WORKLOAD_IDENTITY_PROVIDER` | environment secret | per environment | Keyless GCP auth. Provisioned under TV-275. |
-| `PRODUCTION_HEALTH_URL` | environment variable | `production` | Health endpoint checked after release. |
+Use these same names in each GitHub environment, with different values. This is a provisional manual-signing contract; TV-275 must finalize the exact signing/distribution approach and verify the full configuration rather than just presence.
 
-Rules:
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| ANDROID_KEYSTORE_B64 | secret | Android signing key store |
+| ANDROID_KEY_ALIAS | secret | Android signing alias |
+| ANDROID_KEYSTORE_PASSWORD | secret | Key store password |
+| ANDROID_KEY_PASSWORD | secret | Key password |
+| IOS_SIGNING_CERT_P12 | secret | iOS signing certificate |
+| IOS_SIGNING_CERT_PASSWORD | secret | Certificate password |
+| IOS_PROVISIONING_PROFILE_B64 | secret | Manual provisioning profile |
+| GCP_WORKLOAD_IDENTITY_PROVIDER | variable | Workload identity provider resource |
+| GCP_RELEASE_SERVICE_ACCOUNT | variable | Least-privilege release service account |
+| RELEASE_HEALTH_URL | variable | Target-specific HTTPS health base/endpoint |
 
-- Secrets are referenced by name only. Do not paste values into the workflow, the runbook, a PR or a chat.
-- Keep staging and production signing material separate. A staging key must never sign a production build.
-- OAuth client IDs and issuers for each environment are supplied as configuration (`GOOGLE_OAUTH_CLIENT_IDS`, `GOOGLE_OAUTH_ISSUERS`). The backend refuses to start without them.
+Never put secret values in Git, chat, logs or job summaries. TV-275 must configure project/region, Artifact Registry, Cloud Run, Cloud SQL, database secrets, OAuth client audiences and issuers, CORS origins, application URLs, monitoring, budget alerts and store publishing authorization. Use keyless workload identity; do not introduce service-account JSON keys. Scope OIDC token permission to the deployment job only when approved.
 
-## 3. Running a dry run
+## 3. Dry run and verification
 
-1. Open **Actions → Release (manual, dry run by default) → Run workflow**.
-2. Choose `target` (`staging` or `production`). Leave `dry_run` on `true`.
-3. Confirm the job summary shows the plan and `Deploy: none`.
+Before merge: the separate Release pipeline checks workflow runs actionlint, shellcheck, synthetic fail-closed tests for both environments and the real Gradle dry-run graph. It has read-only permissions, no release environment and no signing/cloud credentials.
 
-A dry run needs no secrets and no environment approval, because the `release` job is skipped.
+After the release workflow is present on the default branch, open Actions → Release (manual, dry run by default) → Run workflow. Choose staging or production and leave dry_run enabled. Verify the summary names the target and SHA, the graph checks passed and Deploy: none is shown. Both targets use the same secret-free plan.
 
-## 4. Running a real release (blocked until TV-275)
+Graph checks cover verifyJvm, backend bootJar, production Web/Wasm webpack and Android bundleRelease. They do not execute tests, builds, signing or publication. iOS archive and final Web packaging are explicitly unverified placeholders; iOS requires the pinned Xcode 27.2/macOS runner. TV-275 must validate the exact packaging and signing commands. No paid resources or environment approval are required for dry run.
 
-Preconditions, all required:
+For a non-dry-run request, use main. Expect the protected environment preflight to fail on missing configuration, or on the unconditional gate when configuration is complete. A GitHub environment deployment record is not proof of actual deployment. Do not create real secrets merely to test this negative path; the CI test exercises it with synthetic values.
 
-1. TV-275 is approved by the owner and its cloud resources exist.
-2. The target environment has every secret and variable listed in section 2.
-3. A staging rehearsal of the same commit has passed (section 6).
-4. The release commit is on `main` and CI is green for that commit.
+## 4. Preconditions to enable real releases (TV-275)
 
-Steps:
+These are mandatory future gates, not claims about the current workflow:
 
-1. Run the workflow with `target` set and `dry_run` set to `false`.
-2. The `release` job waits for a `production` reviewer to approve (or the `staging` reviewer, if configured).
-3. The fail-closed check runs first. If anything is missing, the job stops and nothing is built or signed.
-4. The release gate currently exits with an error on purpose. Replacing that gate is part of TV-275, not this change.
-5. After a successful release, run the health checks in section 5 and record the release in the release notes.
+1. Record owner approval for TV-275, budgets, provider rights, privacy and mobile signing. Verify environment protections, identity bindings and separate resources.
+2. Select an immutable commit on main. Require successful CI and release qualification for that exact SHA: JVM/PostGIS integration, Android, iOS and full Chromium/Firefox/WebKit matrix. A successful smoke run alone is insufficient.
+3. Build once; record commit, artifact digests/checksums, build provenance, schema version, mobile versions and verification evidence. Promote the same qualified backend/web artifact from staging to production; environment-specific runtime config is external. Where mobile signing/configuration requires distinct artifacts, record and qualify the exact production artifact separately.
+4. Verify staging using isolated test accounts, a restore drill, and the health checks below. Require recorded staging evidence for the same release candidate.
+5. Establish a last-known-good compatible artifact and encrypted recovery point, test migration compatibility, agree on RPO/RTO and monitoring thresholds, then obtain explicit production approval.
+6. Only TV-275 may replace the unconditional gate with a real pipeline enforcing these preconditions. No release without passing gates; no direct deployment from an arbitrary branch/tag.
 
-## 5. Health checks
+## 5. Health and promotion checks
 
-Run these after every release and after every rollback.
+Use target-specific HTTPS endpoints, never production credentials in staging. Record timestamps and outcomes without user data.
 
-- **Backend liveness:** request the health endpoint for the target. It must return success within the timeout. Use `PRODUCTION_HEALTH_URL` for production.
-- **OAuth:** sign in with a test account on the target. The backend must accept the configured Google issuer and client ID. A rejected token from an allowed issuer is a failure.
-- **CORS:** a preflight request from the web origin for the target must return the allowed origin and no others. Check against the configured origins, not a wildcard.
-- **Database:** the app loads a known trip for a test user. Migrations are forward-only, so confirm the schema version matches the release.
-- **Monitoring:** error rate and latency dashboards for the target show no new error class in the first 30 minutes.
+- Liveness: check the configured endpoint (normally /actuator/health/liveness). Readiness: check /actuator/health/readiness and independently verify DB connectivity/schema and a known synthetic trip. Verify the actual configured readiness group includes required dependencies; a successful liveness response is not a DB check.
+- Use bounded requests (suggested connect timeout 5s, total 15s) and retry only transient readiness failures within a bounded rollout window. Require HTTP success and expected health status; do not log sensitive response bodies.
+- OAuth: test a valid target account and reject invalid/expired tokens, wrong issuer and wrong audience. Verify target-specific GOOGLE_OAUTH_CLIENT_IDS and GOOGLE_OAUTH_ISSUERS.
+- CORS: preflight from the configured TRIPVENTORY_WEB_ALLOWED_ORIGINS; verify the allowed origin and credentials policy, and reject an unapproved origin. Never use wildcard origin with credentials.
+- DB: verify the expected Flyway schema version, create/read a synthetic trip, and confirm isolation from another test account. Clean up synthetic data.
+- Monitoring: compare error rate, latency and availability with baseline during the first 30 minutes. Use TV-275-approved thresholds and alert destinations; never record PII, routes or raw tokens.
 
-Stop the rollout and roll back if any check fails.
+Stop promotion on failed health/security/schema checks, missing monitoring evidence or threshold breaches. Roll back only to a compatible known-good artifact; otherwise halt and invoke incident recovery. Repeat checks after rollback.
 
 ## 6. Staging rehearsal
 
-- Run the full dry-run plan for `staging`, then the real `staging` release once TV-275 is approved.
-- Use staging data only. Never use production user data in staging.
-- Confirm sign-in, trip creation and the health checks in section 5 before promoting.
+Run the staging dry run and, after TV-275 approval, deploy the qualified candidate to staging. Use synthetic data only. Verify sign-in, trip creation, migrations, negative checks, rollback and restore. Record immutable artifact identities and results; do not promote if evidence is missing or stale.
 
 ## 7. Rollback
 
-Backend and web:
+Backend and web: use the current trusted, approved rollback procedure, not a workflow from an old tag. Select a previously qualified immutable image digest/web artifact checksum from release evidence. Confirm configuration and schema compatibility before switching traffic or restoring the web artifact. Never rebuild a tag as a substitute for the original artifact. Record the incident, previous/current digests and approval, then repeat health checks.
 
-1. Identify the last known-good release tag.
-2. Re-run the release workflow for that tag with `target` set and `dry_run` set to `false`, after the same approval.
-3. Run the health checks in section 5.
+Database: migrations are forward-only (V<ticket>__<slug>.sql). Never edit an applied migration or blindly deploy older code against a newer incompatible schema. Prefer a compatible forward fix. If data recovery is necessary, use the separate procedure below; restoring can lose writes.
 
-Database:
+Mobile: halt staged rollout where supported; published builds cannot be remotely reverted on user devices. Publish a qualified corrected build with a higher version, maintaining API compatibility.
 
-- Migrations are forward-only (`V<ticket>__<slug>.sql`). Do not edit an applied migration.
-- To undo a bad migration, ship a new forward migration. If data is damaged, restore from backup (section 8), not by hand-editing rows.
+## 8. Restore drill and production recovery
 
-Android and iOS:
+Before first production release and at least quarterly, take a fresh encrypted staging backup and restore into a separate empty staging database. Verify schema, read/write a synthetic trip, measure recovery time and recovery-point age, record backup ID, timestamps, integrity and failures, then securely remove the drill database. Never touch production data in a drill. Keep encryption keys outside Git and limit recovery access.
 
-- Stores do not allow reverting a published build. Halt the staged rollout, and ship a fixed build with a higher version number.
+TV-275 must approve RPO (maximum acceptable lost writes), RTO (maximum outage), backup retention, encryption/key access, point-in-time recovery and on-call escalation before production. Until then no numeric service-level commitment is established.
 
-## 8. Restore drill
+For production recovery after approval: declare incident, stop affected writes/traffic, preserve current data and incident evidence, identify an approved recovery point and quantify potential data loss. Restore into an isolated recovery database using the approved operator identity, verify integrity/schema and business checks, obtain owner approval before switching traffic, reconcile any lost writes under the incident plan, and monitor. Do not overwrite the original database or delete evidence prematurely. Record actual RPO/RTO, access and disposition. Concrete cloud commands and resource IDs belong to TV-275.
 
-Run before the first production release and then at least quarterly.
+## 9. Ownership
 
-1. Take a fresh encrypted backup of staging.
-2. Restore it into a separate, empty staging database.
-3. Run the schema check and a read of a known trip.
-4. Record the time taken, the backup ID and any failure in the release notes.
-5. Delete the restored database when the drill ends.
-
-The drill must not touch production data. Backup encryption keys are held outside the repository.
-
-## 9. Ownership and approvals
-
-- **Owner:** approves TV-275, budgets, cloud provisioning and the production cutover.
-- **Release operator:** starts the workflow and runs health checks.
-- **Reviewer:** the `production` environment reviewer approves each real release.
-
-## 10. Open items (external config required)
-
-These are intentionally not done in TV-715:
-
-- Cloud project, IAM and workload identity pool (TV-275)
-- Real Android and iOS signing material (TV-275)
-- Monitoring and alerting destinations and budgets (TV-275)
-- The production release gate itself (TV-275)
+Owner approves TV-275, budgets, provider rights, production protections and cutover. Release operator starts the workflow, gathers evidence and executes approved procedures. Production reviewer independently approves each real release. No current owner approval or real environment configuration is implied by this runbook.

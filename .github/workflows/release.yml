@@ -1,17 +1,16 @@
 name: Release (manual, dry run by default)
 
-# Manual only. No push, pull_request or schedule trigger, so merging never deploys.
-# See docs/ops/RELEASE_RUNBOOK.md before running a non-dry-run release.
+# Manual only. No push, pull_request or schedule trigger.
 on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Release target. A non-dry-run production release also needs approval of the protected 'production' environment."
+        description: "Release target (production requires an owner-approved protected environment)."
         type: choice
         options: [staging, production]
         default: staging
       dry_run:
-        description: "Dry run: validates the task graph and prints the plan. Signing and publishing never run in a dry run."
+        description: "Validate release task graphs without executing tasks, signing or publishing."
         type: boolean
         default: true
 
@@ -27,62 +26,61 @@ env:
 
 jobs:
   dry-run-plan:
-    name: Dry-run plan (${{ inputs.target }})
+    name: Release plan (${{ inputs.target }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
+      - name: Reject real release requests from other refs
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [[ "$DRY_RUN" != true && "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Real release requests must use main."
+            exit 1
+          fi
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
-      - name: Print release request
-        run: |
-          echo "Target: ${{ inputs.target }}"
-          echo "Dry run: ${{ inputs.dry_run }}"
-          echo "Signing placeholders: ${{ inputs.dry_run && 'skipped (dry run)' || 'required, see release job' }}"
-          echo "Health check URL: ${{ inputs.target == 'production' && 'PRODUCTION_HEALTH_URL (variable)' || 'STAGING_HEALTH_URL (variable)' }}"
-      - name: Validate verification task graph without running it
-        run: ./gradlew --dry-run --stacktrace verifyJvm
-      - name: Summarise plan
-        run: |
-          {
-            echo "## Release dry-run plan"
-            echo "- Target: \`${{ inputs.target }}\`"
-            echo "- Mode: \`${{ inputs.dry_run && 'dry run (no signing, no publishing)' || 'release request' }}\`"
-            echo "- Deploy: none. Cloud provisioning is gated on TV-275."
-          } >> "$GITHUB_STEP_SUMMARY"
+        with:
+          cache-read-only: true
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+      - name: Install pinned Android SDK
+        run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
+      - name: Validate release task graphs and print plan
+        env:
+          RELEASE_TARGET: ${{ inputs.target }}
+        run: bash scripts/release-plan.sh plan
 
   release:
-    name: Release (${{ inputs.target }})
+    name: Blocked release preflight (${{ inputs.target }})
     needs: dry-run-plan
-    if: ${{ !inputs.dry_run }}
-    # Protected environment: configure required reviewers for 'production' in repository settings.
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    # Required reviewers and branch restrictions must be configured by the owner.
     environment: ${{ inputs.target }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 5
     steps:
-      - name: Fail closed on missing release configuration
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validate provisional configuration and enforce TV-275 gate
         env:
+          RELEASE_TARGET: ${{ inputs.target }}
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           IOS_SIGNING_CERT_P12: ${{ secrets.IOS_SIGNING_CERT_P12 }}
-          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          RELEASE_HEALTH_URL: ${{ vars.PRODUCTION_HEALTH_URL }}
-        run: |
-          missing=0
-          for name in ANDROID_KEYSTORE_B64 ANDROID_KEY_ALIAS IOS_SIGNING_CERT_P12 GCP_WORKLOAD_IDENTITY_PROVIDER RELEASE_HEALTH_URL; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::Missing required configuration: $name"
-              missing=1
-            fi
-          done
-          if [ "$missing" -ne 0 ]; then
-            echo "Release stopped: configuration is absent. Nothing was built, signed or published."
-            exit 1
-          fi
-      - name: Release gate
-        run: |
-          echo "::error::Real release is not enabled. It stays blocked until TV-275 (cloud deployment and cutover) is approved by the owner."
-          exit 1
+          IOS_SIGNING_CERT_PASSWORD: ${{ secrets.IOS_SIGNING_CERT_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_B64: ${{ secrets.IOS_PROVISIONING_PROFILE_B64 }}
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_RELEASE_SERVICE_ACCOUNT: ${{ vars.GCP_RELEASE_SERVICE_ACCOUNT }}
+          RELEASE_HEALTH_URL: ${{ vars.RELEASE_HEALTH_URL }}
+        run: bash scripts/release-plan.sh preflight
