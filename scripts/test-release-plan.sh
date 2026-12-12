@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "${{BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
@@ -26,15 +26,15 @@ for target in staging production; do
   grep -Fq 'iOS archive' output
 
   config=(PATH="$PATH" RELEASE_TARGET="$target")
-  for name in "${{required[@]}"; do config+=("$name=synthetic-secret-marker"); done
-  if env -i "${{config[@]}" bash "$script" preflight > output 2>&1; then
+  for name in "${required[@]}"; do config+=("$name=synthetic-secret-marker"); done
+  if env -i "${config[@]}" bash "$script" preflight > output 2>&1; then
     echo "Complete configuration bypassed TV-275" >&2; exit 1
   fi
   grep -Fq 'TV-275' output
   if grep -Fq 'synthetic-secret-marker' output; then exit 1; fi
-  for name in "${{required[@]}"; do
+  for name in "${required[@]}"; do
     for absent in '' '   '; do
-      if env -i "${{config[@]}" "$name=$absent" bash "$script" preflight > output 2>&1; then
+      if env -i "${config[@]}" "$name=$absent" bash "$script" preflight > output 2>&1; then
         echo "Missing configuration accepted: $name" >&2; exit 1
       fi
       grep -Fq "Missing required configuration: $name" output
