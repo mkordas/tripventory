@@ -373,6 +373,49 @@ SET_TEXT = {  # set title/description translations (en is the SETS table)
         "it": "Cascate, grotte e deserti", "pt": "Cachoeiras, cavernas e desertos"},
 }
 
+SET_DESCRIPTIONS = {
+    "WORLD_ICONS_250": {
+        "pl": "Miejsca, które zna cały świat: zabytki, świątynie, pałace i cuda natury.",
+        "de": "Weltbekannte Sehenswürdigkeiten: Denkmäler, Tempel, Paläste und Naturwunder.",
+        "es": "Lugares conocidos en todo el mundo: monumentos, templos, palacios y maravillas naturales.",
+        "fr": "Des sites connus dans le monde entier : monuments, temples, palais et merveilles naturelles.",
+        "it": "Luoghi conosciuti in tutto il mondo: monumenti, templi, palazzi e meraviglie naturali.",
+        "pt": "Lugares conhecidos em todo o mundo: monumentos, templos, palácios e maravilhas naturais."
+    },
+    "WORLD_ISLANDS": {
+        "pl": "Słynne wyspy i archipelagi, od tropikalnych atoli po polarne krańce świata.",
+        "de": "Berühmte Inseln und Archipele, von tropischen Atollen bis in die Polarregionen.",
+        "es": "Islas y archipiélagos emblemáticos, desde atolones tropicales hasta regiones polares.",
+        "fr": "Des îles et archipels emblématiques, des atolls tropicaux aux régions polaires.",
+        "it": "Isole e arcipelaghi iconici, dagli atolli tropicali alle regioni polari.",
+        "pt": "Ilhas e arquipélagos emblemáticos, dos atóis tropicais às regiões polares."
+    },
+    "WORLD_NATIONAL_PARKS": {
+        "pl": "Chronione krajobrazy i rezerwaty dzikiej przyrody warte podróży.",
+        "de": "Geschützte Landschaften und Wildtierreservate, die eine Reise wert sind.",
+        "es": "Paisajes protegidos y reservas de fauna que merecen un viaje.",
+        "fr": "Des paysages protégés et des réserves de faune qui méritent le voyage.",
+        "it": "Paesaggi protetti e riserve faunistiche che meritano un viaggio.",
+        "pt": "Paisagens protegidas e reservas de vida selvagem que valem a viagem."
+    },
+    "WORLD_PEAKS_VOLCANOES": {
+        "pl": "Słynne szczyty i wulkany, od Korony Ziemi po aktywne kratery.",
+        "de": "Berühmte Gipfel und Vulkane, von den Seven Summits bis zu aktiven Kratern.",
+        "es": "Cumbres y volcanes famosos, desde las Siete Cumbres hasta cráteres activos.",
+        "fr": "Des sommets et volcans célèbres, des Sept Sommets aux cratères actifs.",
+        "it": "Vette e vulcani famosi, dalle Seven Summits ai crateri attivi.",
+        "pt": "Picos e vulcões famosos, dos Sete Cumes às crateras ativas."
+    },
+    "WORLD_WATERFALLS_CAVES_DESERTS": {
+        "pl": "Huczące wodospady, podziemne cuda i wielkie pustynie świata.",
+        "de": "Tosende Wasserfälle, unterirdische Wunder und die großen Wüsten der Erde.",
+        "es": "Cascadas estruendosas, maravillas subterráneas y los grandes desiertos del mundo.",
+        "fr": "Des cascades grondantes, des merveilles souterraines et les grands déserts du monde.",
+        "it": "Cascate fragorose, meraviglie sotterranee e i grandi deserti del mondo.",
+        "pt": "Cascatas estrondosas, maravilhas subterrâneas e os grandes desertos do mundo."
+    }
+}
+
 # Slugs that already have bundled illustrations (the retired 15-item stub); every other place has none yet.
 LEGACY_ILLUSTRATED = {"machu-picchu", "petra", "taj-mahal", "angkor-wat", "colosseum", "iguazu-falls", "victoria-falls",
                       "grand-canyon", "great-wall", "sagrada-familia", "acropolis", "pyramids-giza", "matterhorn",
@@ -463,8 +506,8 @@ def main():
         for stem, code, title, description in SETS:
             t = title if lang == "en" else SET_TEXT[code][lang]
             out.append(f"set.{code}.name={t}")
-            if lang == "en":
-                out.append(f"set.{code}.description={description}")
+            localized_description = description if lang == "en" else SET_DESCRIPTIONS[code][lang]
+            out.append(f"set.{code}.description={localized_description}")
         out += ["", "# --- places ---"]
         for slug, r in places.items():
             ov = overrides.get(slug, {})
