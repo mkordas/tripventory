@@ -26,9 +26,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val departure: CountryDeparture,
         val arrival: CountryArrival,
         val status: String,
-        val footprintDestinationId: UUID?,
         val destinationId: UUID,
-        val flownDestinationId: UUID,
         val carrier: String?,
         val scheduledDepartureDate: LocalDate,
         val flightNumber: String,
@@ -50,10 +48,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                                   f.scheduled_arrival_date::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
         val flights = jdbc.query(
             """SELECT f.activity_id, f.flight_status, f.flight_number, f.origin_airport_id,
-                      CASE WHEN f.flight_status = 'DIVERTED'
-                           THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
-                           ELSE f.destination_airport_id END AS destination_id,
-                      COALESCE(f.actual_destination_airport_id, f.destination_airport_id) AS flown_destination_id,
+                      COALESCE(f.actual_destination_airport_id, f.destination_airport_id) AS destination_id,
                       UPPER(COALESCE(NULLIF(f.operating_carrier_code, ''), NULLIF(f.marketing_carrier_code, ''),
                                      SUBSTRING(f.flight_number FROM 1 FOR 2))) AS carrier,
                       COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date) - DATE '1970-01-01' AS scheduled_dep_day,
@@ -61,13 +56,12 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                       COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) - DATE '1970-01-01' AS dep_day,
                       ((EXTRACT(EPOCH FROM COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)) - $POSTGRES_EPOCH_SECONDS) * 1000000)::bigint AS arr_micros,
                       COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) - DATE '1970-01-01' AS arr_day,
-                      stay_override.mode,
-                      CASE WHEN a.status = 'COMPLETED' THEN f.destination_airport_id END AS footprint_destination_id
+                      stay_override.mode
                  FROM flight_activity f
                  JOIN activity a ON a.id = f.activity_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
                  LEFT JOIN flight_country_stay_override stay_override ON stay_override.activity_id = f.activity_id
                 WHERE f.user_id = ?
-                  AND (f.flight_status IN ('COMPLETED', 'DIVERTED', 'PLANNED') OR (? AND a.status = 'COMPLETED'))
+                  AND f.flight_status IN ('COMPLETED', 'DIVERTED', 'PLANNED')
                 $arrivalOrder""".trimIndent(),
             { rs, _ ->
                 val id = rs.getObject("activity_id", UUID::class.java)
@@ -76,32 +70,24 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                         rs.flightInstant("dep_micros"), rs.flightDate("dep_day")),
                     CountryArrival(id, rs.flightInstant("arr_micros"), rs.flightDate("arr_day")),
                     rs.getString("flight_status"),
-                    rs.getObject("footprint_destination_id", UUID::class.java),
                     rs.getObject("destination_id", UUID::class.java),
-                    rs.getObject("flown_destination_id", UUID::class.java),
                     rs.getString("carrier")?.takeIf(String::isNotBlank),
                     rs.flightDate("scheduled_dep_day"),
                     rs.getString("flight_number").orEmpty(),
                     rs.getString("mode"),
                 )
-            }, userId, includeOverview
+            }, userId
         )
-        // The footprint still uses the scheduled destination and activity lifecycle for its graph roots.
-        val footprintAirportIds = if (includeOverview) buildSet {
-            flights.forEach { flight ->
-                flight.footprintDestinationId?.let {
-                    add(flight.departure.airportId)
-                    add(it)
-                }
-            }
-        }.mapTo(mutableSetOf(), UUID::toString) else emptySet()
         val landed = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
+        // Footprint graph roots: the eligible (landed) flights' endpoints, exactly as the footprint reads them.
+        val footprintAirportIds = if (includeOverview) landed.flatMapTo(mutableSetOf()) {
+            listOf(it.departure.airportId.toString(), it.destinationId.toString())
+        } else emptySet()
         if (landed.isEmpty()) return CountryFlightOverview(emptyList(), emptyList(), footprintAirportIds)
         val airportIds = buildSet {
             landed.forEach {
                 add(it.destinationId)
                 if (includeIata || includeOverview) add(it.departure.airportId)
-                if (includeOverview) add(it.flownDestinationId)
             }
         }.toTypedArray()
         val airports = airports(airportIds)
@@ -142,7 +128,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             val departure = flight.departure.at ?: return@mapNotNull null
             val arrival = flight.arrival.at ?: return@mapNotNull null
             val origin = airports[flight.departure.airportId]?.read ?: return@mapNotNull null
-            val destination = airports[flight.flownDestinationId]?.read ?: return@mapNotNull null
+            val destination = airports[flight.destinationId]?.read ?: return@mapNotNull null
             TimedFlightRead(departure, arrival, origin, destination, flight.carrier)
         } else emptyList()
         return CountryFlightOverview(landings, timed, footprintAirportIds)

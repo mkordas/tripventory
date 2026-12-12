@@ -57,6 +57,24 @@ class FootprintPolicyTest {
     }
 
     @Test
+    fun plannedFlightIsOnwardContextOnlyAndYieldsNoEvidence() {
+        val landed = timed("a", "LIS", "LHR", 0, 100 * min)
+        val plan = timed("p", "LHR", "FNC", 160 * min, 400 * min).copy(contextOnly = true)
+        val r = eval(listOf(landed, plan))
+        assertEquals(LandingClass.TRANSIT, r.landings["a"]) // 60 min layover before the planned onward flight
+        assertEquals(setOf("a"), r.landings.keys)
+        assertFalse("ENG" in r.countedCountries)
+        assertFalse("PT" in r.countedCountries) // the plan's landing earns nothing
+        assertEquals(setOf("LIS", "LHR"), r.airports.keys)
+    }
+
+    @Test
+    fun plannedFlightAloneCreatesNothing() {
+        val r = eval(listOf(timed("p", "LIS", "LHR", 0, 100 * min).copy(contextOnly = true)))
+        assertTrue(r.airports.isEmpty() && r.landings.isEmpty() && r.countedCountries.isEmpty())
+    }
+
+    @Test
     fun finalLandingWithNoOnwardFlightIsAStay() {
         val r = eval(listOf(timed("a", "LIS", "LHR", 0, 100 * min)))
         assertEquals(LandingClass.STAY, r.landings["a"])

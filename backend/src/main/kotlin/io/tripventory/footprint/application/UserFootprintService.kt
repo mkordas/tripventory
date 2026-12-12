@@ -65,7 +65,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         val visits = if (presenceOnly) facts.visits.distinctBy { it.entityId to it.allSelectedTerritorialUnitIds } else facts.visits
         val achievements = if (presenceOnly) facts.achievements.distinctBy { it.parentAttractionId } else facts.achievements
         val airports = buildSet {
-            facts.flights.forEach { add(it.departureAirportId); add(it.arrivalAirportId) }
+            facts.flights.filter { !it.contextOnly }.forEach { add(it.departureAirportId); add(it.arrivalAirportId) }
         }
         val nodes = nodes(userId, stops, visits, airports)
         return FootprintPolicy.evaluate(

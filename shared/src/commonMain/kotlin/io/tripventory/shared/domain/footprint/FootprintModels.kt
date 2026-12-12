@@ -26,7 +26,11 @@ enum class FlightPrecision { TIMED, DATE_ONLY }
 /** `COUNT` forces a stay landing; `TRANSIT` forces transit; `null` uses the default rule. */
 enum class LandingOverride { COUNT, TRANSIT }
 
-/** A flight segment. [departUtcMs]/[arriveUtcMs] are null for [FlightPrecision.DATE_ONLY] (never fabricated). */
+/**
+ * A flight segment. [departUtcMs]/[arriveUtcMs] are null for [FlightPrecision.DATE_ONLY] (never fabricated).
+ * [contextOnly] segments (planned flights, `TV-325`) are onward context for landing classification only: they yield no
+ * airport counters, landing, country or evidence of their own.
+ */
 data class FlightSegmentFact(
     val id: String,
     val departureAirportId: String,
@@ -38,6 +42,7 @@ data class FlightSegmentFact(
     val arriveUtcMs: Long? = null,
     val cancelled: Boolean = false,
     val landingOverride: LandingOverride? = null,
+    val contextOnly: Boolean = false,
 )
 
 /** A confirmed trip stop at [entityId]; [selectedTerritorialUnitId] resolves transboundary sights. */

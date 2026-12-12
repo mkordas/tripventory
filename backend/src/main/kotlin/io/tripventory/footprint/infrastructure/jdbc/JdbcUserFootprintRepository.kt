@@ -38,18 +38,20 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
 
     private fun flightAirportIds(userId: UUID): Set<String> {
         val airports = jdbc.query(
-            """SELECT DISTINCT f.origin_airport_id, f.destination_airport_id
+            """SELECT DISTINCT f.origin_airport_id, COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
                  FROM flight_activity f
                  JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id
-                WHERE $FLOWN_BY_USER""".trimIndent(),
+                WHERE f.user_id = ? AND f.flight_status IN ('COMPLETED', 'DIVERTED') AND $ACTIVE_ACTIVITY""".trimIndent(),
             { rs, _ -> rs.getString(1) to rs.getString(2) }, userId
         )
         return buildSet { airports.forEach { (origin, destination) -> add(origin); add(destination) } }
     }
 
-    // Only landed flights count: PLANNED/CONFIRMED candidates never imply a completed trip.
+    // Landed COMPLETED/DIVERTED flights count at their actual endpoint. PLANNED flights are onward context only (TV-325):
+    // they can turn a landing into transit but never imply a trip. UNCONFIRMED and CANCELLED flights are ignored.
     private fun flights(userId: UUID): List<FlightSegmentFact> = jdbc.query(
-        """SELECT f.activity_id, f.origin_airport_id, f.destination_airport_id,
+        """SELECT f.activity_id, f.origin_airport_id, COALESCE(f.actual_destination_airport_id, f.destination_airport_id) AS destination_airport_id,
+                  f.flight_status,
                   COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) AS dep_date,
                   COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS arr_date,
                   f.time_precision,
@@ -59,7 +61,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
              FROM flight_activity f
              JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id
              LEFT JOIN flight_country_stay_override o ON o.activity_id = f.activity_id
-            WHERE $FLOWN_BY_USER""".trimIndent(),
+            WHERE f.user_id = ? AND f.flight_status IN ('COMPLETED', 'DIVERTED', 'PLANNED') AND $ACTIVE_ACTIVITY""".trimIndent(),
         { rs, _ -> rs.toFlight() }, userId
     )
 
@@ -73,6 +75,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         departUtcMs = getTimestamp("dep_at")?.time,
         arriveUtcMs = getTimestamp("arr_at")?.time,
         landingOverride = getString("override_mode")?.let { LandingOverride.valueOf(it) },
+        contextOnly = getString("flight_status") == "PLANNED",
     )
 
     private fun stops(userId: UUID): List<TripStopFact> = jdbc.query(
@@ -81,7 +84,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
              JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type = 'CITY'
              JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
              JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
-            WHERE s.user_id = ? AND NOT s.is_transit AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
+            WHERE s.user_id = ? AND NOT s.is_transit AND t.status = 'COMPLETED' AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
         { rs, _ -> TripStopFact(rs.getString("id"), rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx()) }, userId
     )
 
@@ -180,4 +183,4 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     private fun java.time.LocalDate.toKx() = LocalDate(year, monthValue, dayOfMonth)
 }
 
-private const val FLOWN_BY_USER = "f.user_id = ? AND a.status = 'COMPLETED' AND a.deleted_at IS NULL"
+private const val ACTIVE_ACTIVITY = "a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'"
