@@ -1,297 +1,1396 @@
 {
   "schemaVersion": 1,
   "reviewedAt": "2026-12-12",
-  "source": "UN Statistics Division, Standard country or area codes for statistical use (M49), https://unstats.un.org/unsd/methodology/m49/",
-  "description": "UN M49 continent and subregion for each of the 249 canonical ISO 3166-1 territories in iso-territories.json. Americas split at the Panama-Colombia border (Central America ends at Panama, South America starts at Colombia). Overseas territories carry their own ISO code and are placed by their own M49 entry; territories without a verified M49 placement are listed under 'unassigned' with a reason. Consumed by TV-380 and TV-386; no scoring or identity rules here.",
-  "continents": [
-    { "code": "002", "name": "Africa" },
-    { "code": "019", "name": "Americas" },
-    { "code": "142", "name": "Asia" },
-    { "code": "150", "name": "Europe" },
-    { "code": "009", "name": "Oceania" },
-    { "code": "010", "name": "Antarctica" }
+  "source": "UN Statistics Division M49, English Geographic Regions: https://unstats.un.org/unsd/methodology/m49/",
+  "sourceSnapshotGitBlobSha": "fe5399e8970d590da43e8619ba3f8d2a20fcc584",
+  "description": "M49 leaf geography for 248 official ISO territories plus the explicitly documented TWN extension. M49 region 019 is Americas; Tripventory derives NA for Northern America, Central America and Caribbean, SA for South America. Antarctica 010 has no subregion. Territory geography is by own ISO code, not sovereign parent. This is a statistical territory-level model, not physical coordinates or an identity/visit/scoring rule.",
+  "extensions": {
+    "TWN": "Separate ISO territory in Tripventory; M49 FAQ permits statistical code 158 but does not publish TWN as a separate geographic row. Eastern Asia (030) follows the regional placement of China (156)."
+  },
+  "m49Regions": [
+    {
+      "code": "002",
+      "name": "Africa"
+    },
+    {
+      "code": "019",
+      "name": "Americas"
+    },
+    {
+      "code": "142",
+      "name": "Asia"
+    },
+    {
+      "code": "150",
+      "name": "Europe"
+    },
+    {
+      "code": "009",
+      "name": "Oceania"
+    },
+    {
+      "code": "010",
+      "name": "Antarctica"
+    }
   ],
-  "subregions": [
-    { "code": "015", "name": "Northern Africa", "continent": "002" },
-    { "code": "011", "name": "Western Africa", "continent": "002" },
-    { "code": "017", "name": "Middle Africa", "continent": "002" },
-    { "code": "014", "name": "Eastern Africa", "continent": "002" },
-    { "code": "018", "name": "Southern Africa", "continent": "002" },
-    { "code": "021", "name": "Northern America", "continent": "019" },
-    { "code": "029", "name": "Caribbean", "continent": "019" },
-    { "code": "013", "name": "Central America", "continent": "019" },
-    { "code": "005", "name": "South America", "continent": "019" },
-    { "code": "143", "name": "Central Asia", "continent": "142" },
-    { "code": "030", "name": "Eastern Asia", "continent": "142" },
-    { "code": "035", "name": "South-eastern Asia", "continent": "142" },
-    { "code": "034", "name": "Southern Asia", "continent": "142" },
-    { "code": "145", "name": "Western Asia", "continent": "142" },
-    { "code": "151", "name": "Eastern Europe", "continent": "150" },
-    { "code": "154", "name": "Northern Europe", "continent": "150" },
-    { "code": "039", "name": "Southern Europe", "continent": "150" },
-    { "code": "155", "name": "Western Europe", "continent": "150" },
-    { "code": "053", "name": "Australia and New Zealand", "continent": "009" },
-    { "code": "054", "name": "Melanesia", "continent": "009" },
-    { "code": "057", "name": "Micronesia", "continent": "009" },
-    { "code": "061", "name": "Polynesia", "continent": "009" }
+  "m49Subregions": [
+    {
+      "code": "015",
+      "name": "Northern Africa",
+      "m49Region": "002"
+    },
+    {
+      "code": "011",
+      "name": "Western Africa",
+      "m49Region": "002"
+    },
+    {
+      "code": "017",
+      "name": "Middle Africa",
+      "m49Region": "002"
+    },
+    {
+      "code": "014",
+      "name": "Eastern Africa",
+      "m49Region": "002"
+    },
+    {
+      "code": "018",
+      "name": "Southern Africa",
+      "m49Region": "002"
+    },
+    {
+      "code": "021",
+      "name": "Northern America",
+      "m49Region": "019"
+    },
+    {
+      "code": "029",
+      "name": "Caribbean",
+      "m49Region": "019"
+    },
+    {
+      "code": "013",
+      "name": "Central America",
+      "m49Region": "019"
+    },
+    {
+      "code": "005",
+      "name": "South America",
+      "m49Region": "019"
+    },
+    {
+      "code": "143",
+      "name": "Central Asia",
+      "m49Region": "142"
+    },
+    {
+      "code": "030",
+      "name": "Eastern Asia",
+      "m49Region": "142"
+    },
+    {
+      "code": "035",
+      "name": "South-eastern Asia",
+      "m49Region": "142"
+    },
+    {
+      "code": "034",
+      "name": "Southern Asia",
+      "m49Region": "142"
+    },
+    {
+      "code": "145",
+      "name": "Western Asia",
+      "m49Region": "142"
+    },
+    {
+      "code": "151",
+      "name": "Eastern Europe",
+      "m49Region": "150"
+    },
+    {
+      "code": "154",
+      "name": "Northern Europe",
+      "m49Region": "150"
+    },
+    {
+      "code": "039",
+      "name": "Southern Europe",
+      "m49Region": "150"
+    },
+    {
+      "code": "155",
+      "name": "Western Europe",
+      "m49Region": "150"
+    },
+    {
+      "code": "053",
+      "name": "Australia and New Zealand",
+      "m49Region": "009"
+    },
+    {
+      "code": "054",
+      "name": "Melanesia",
+      "m49Region": "009"
+    },
+    {
+      "code": "057",
+      "name": "Micronesia",
+      "m49Region": "009"
+    },
+    {
+      "code": "061",
+      "name": "Polynesia",
+      "m49Region": "009"
+    }
   ],
   "territories": [
-    { "isoAlpha3": "ABW", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "AFG", "continent": "142", "subregion": "034" },
-    { "isoAlpha3": "AGO", "continent": "002", "subregion": "017" },
-    { "isoAlpha3": "AIA", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "ALA", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "ALB", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "AND", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "ARE", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "ARG", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "ARM", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "ASM", "continent": "009", "subregion": "061" },
-    { "isoAlpha3": "ATA", "continent": "010", "subregion": null },
-    { "isoAlpha3": "ATF", "continent": null, "subregion": null },
-    { "isoAlpha3": "ATG", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "AUS", "continent": "009", "subregion": "053" },
-    { "isoAlpha3": "AUT", "continent": "150", "subregion": "155" },
-    { "isoAlpha3": "AZE", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "BDI", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "BEL", "continent": "150", "subregion": "155" },
-    { "isoAlpha3": "BEN", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "BES", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "BFA", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "BGD", "continent": "142", "subregion": "034" },
-    { "isoAlpha3": "BGR", "continent": "150", "subregion": "151" },
-    { "isoAlpha3": "BHR", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "BHS", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "BIH", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "BLM", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "BLR", "continent": "150", "subregion": "151" },
-    { "isoAlpha3": "BLZ", "continent": "019", "subregion": "013" },
-    { "isoAlpha3": "BMU", "continent": "019", "subregion": "021" },
-    { "isoAlpha3": "BOL", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "BRA", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "BRB", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "BRN", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "BTN", "continent": "142", "subregion": "034" },
-    { "isoAlpha3": "BVT", "continent": null, "subregion": null },
-    { "isoAlpha3": "BWA", "continent": "002", "subregion": "018" },
-    { "isoAlpha3": "CAF", "continent": "002", "subregion": "017" },
-    { "isoAlpha3": "CAN", "continent": "019", "subregion": "021" },
-    { "isoAlpha3": "CCK", "continent": "009", "subregion": "053" },
-    { "isoAlpha3": "CHE", "continent": "150", "subregion": "155" },
-    { "isoAlpha3": "CHL", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "CHN", "continent": "142", "subregion": "030" },
-    { "isoAlpha3": "CIV", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "CMR", "continent": "002", "subregion": "017" },
-    { "isoAlpha3": "COD", "continent": "002", "subregion": "017" },
-    { "isoAlpha3": "COG", "continent": "002", "subregion": "017" },
-    { "isoAlpha3": "COK", "continent": "009", "subregion": "061" },
-    { "isoAlpha3": "COL", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "COM", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "CPV", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "CRI", "continent": "019", "subregion": "013" },
-    { "isoAlpha3": "CUB", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "CUW", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "CXR", "continent": "009", "subregion": "053" },
-    { "isoAlpha3": "CYM", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "CYP", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "CZE", "continent": "150", "subregion": "151" },
-    { "isoAlpha3": "DEU", "continent": "150", "subregion": "155" },
-    { "isoAlpha3": "DJI", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "DMA", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "DNK", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "DOM", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "DZA", "continent": "002", "subregion": "015" },
-    { "isoAlpha3": "ECU", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "EGY", "continent": "002", "subregion": "015" },
-    { "isoAlpha3": "ERI", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "ESH", "continent": "002", "subregion": "015" },
-    { "isoAlpha3": "ESP", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "EST", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "ETH", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "FIN", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "FJI", "continent": "009", "subregion": "054" },
-    { "isoAlpha3": "FLK", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "FRA", "continent": "150", "subregion": "155" },
-    { "isoAlpha3": "FRO", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "FSM", "continent": "009", "subregion": "057" },
-    { "isoAlpha3": "GAB", "continent": "002", "subregion": "017" },
-    { "isoAlpha3": "GBR", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "GEO", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "GGY", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "GHA", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "GIB", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "GIN", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "GLP", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "GMB", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "GNB", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "GNQ", "continent": "002", "subregion": "017" },
-    { "isoAlpha3": "GRC", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "GRD", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "GRL", "continent": "019", "subregion": "021" },
-    { "isoAlpha3": "GTM", "continent": "019", "subregion": "013" },
-    { "isoAlpha3": "GUF", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "GUM", "continent": "009", "subregion": "057" },
-    { "isoAlpha3": "GUY", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "HKG", "continent": "142", "subregion": "030" },
-    { "isoAlpha3": "HMD", "continent": null, "subregion": null },
-    { "isoAlpha3": "HND", "continent": "019", "subregion": "013" },
-    { "isoAlpha3": "HRV", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "HTI", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "HUN", "continent": "150", "subregion": "151" },
-    { "isoAlpha3": "IDN", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "IMN", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "IND", "continent": "142", "subregion": "034" },
-    { "isoAlpha3": "IOT", "continent": null, "subregion": null },
-    { "isoAlpha3": "IRL", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "IRN", "continent": "142", "subregion": "034" },
-    { "isoAlpha3": "IRQ", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "ISL", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "ISR", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "ITA", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "JAM", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "JEY", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "JOR", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "JPN", "continent": "142", "subregion": "030" },
-    { "isoAlpha3": "KAZ", "continent": "142", "subregion": "143" },
-    { "isoAlpha3": "KEN", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "KGZ", "continent": "142", "subregion": "143" },
-    { "isoAlpha3": "KHM", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "KIR", "continent": "009", "subregion": "057" },
-    { "isoAlpha3": "KNA", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "KOR", "continent": "142", "subregion": "030" },
-    { "isoAlpha3": "KWT", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "LAO", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "LBN", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "LBR", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "LBY", "continent": "002", "subregion": "015" },
-    { "isoAlpha3": "LCA", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "LIE", "continent": "150", "subregion": "155" },
-    { "isoAlpha3": "LKA", "continent": "142", "subregion": "034" },
-    { "isoAlpha3": "LSO", "continent": "002", "subregion": "018" },
-    { "isoAlpha3": "LTU", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "LUX", "continent": "150", "subregion": "155" },
-    { "isoAlpha3": "LVA", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "MAC", "continent": "142", "subregion": "030" },
-    { "isoAlpha3": "MAF", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "MAR", "continent": "002", "subregion": "015" },
-    { "isoAlpha3": "MCO", "continent": "150", "subregion": "155" },
-    { "isoAlpha3": "MDA", "continent": "150", "subregion": "151" },
-    { "isoAlpha3": "MDG", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "MDV", "continent": "142", "subregion": "034" },
-    { "isoAlpha3": "MEX", "continent": "019", "subregion": "013" },
-    { "isoAlpha3": "MHL", "continent": "009", "subregion": "057" },
-    { "isoAlpha3": "MKD", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "MLI", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "MLT", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "MMR", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "MNE", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "MNG", "continent": "142", "subregion": "030" },
-    { "isoAlpha3": "MNP", "continent": "009", "subregion": "057" },
-    { "isoAlpha3": "MOZ", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "MRT", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "MSR", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "MTQ", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "MUS", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "MWI", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "MYS", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "MYT", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "NAM", "continent": "002", "subregion": "018" },
-    { "isoAlpha3": "NCL", "continent": "009", "subregion": "054" },
-    { "isoAlpha3": "NER", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "NFK", "continent": "009", "subregion": "053" },
-    { "isoAlpha3": "NGA", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "NIC", "continent": "019", "subregion": "013" },
-    { "isoAlpha3": "NIU", "continent": "009", "subregion": "061" },
-    { "isoAlpha3": "NLD", "continent": "150", "subregion": "155" },
-    { "isoAlpha3": "NOR", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "NPL", "continent": "142", "subregion": "034" },
-    { "isoAlpha3": "NRU", "continent": "009", "subregion": "057" },
-    { "isoAlpha3": "NZL", "continent": "009", "subregion": "053" },
-    { "isoAlpha3": "OMN", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "PAK", "continent": "142", "subregion": "034" },
-    { "isoAlpha3": "PAN", "continent": "019", "subregion": "013" },
-    { "isoAlpha3": "PCN", "continent": "009", "subregion": "061" },
-    { "isoAlpha3": "PER", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "PHL", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "PLW", "continent": "009", "subregion": "057" },
-    { "isoAlpha3": "PNG", "continent": "009", "subregion": "054" },
-    { "isoAlpha3": "POL", "continent": "150", "subregion": "151" },
-    { "isoAlpha3": "PRI", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "PRK", "continent": "142", "subregion": "030" },
-    { "isoAlpha3": "PRT", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "PRY", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "PSE", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "PYF", "continent": "009", "subregion": "061" },
-    { "isoAlpha3": "QAT", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "REU", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "ROU", "continent": "150", "subregion": "151" },
-    { "isoAlpha3": "RUS", "continent": "150", "subregion": "151" },
-    { "isoAlpha3": "RWA", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "SAU", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "SDN", "continent": "002", "subregion": "015" },
-    { "isoAlpha3": "SEN", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "SGP", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "SGS", "continent": null, "subregion": null },
-    { "isoAlpha3": "SHN", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "SJM", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "SLB", "continent": "009", "subregion": "054" },
-    { "isoAlpha3": "SLE", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "SLV", "continent": "019", "subregion": "013" },
-    { "isoAlpha3": "SMR", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "SOM", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "SPM", "continent": "019", "subregion": "021" },
-    { "isoAlpha3": "SRB", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "SSD", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "STP", "continent": "002", "subregion": "017" },
-    { "isoAlpha3": "SUR", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "SVK", "continent": "150", "subregion": "151" },
-    { "isoAlpha3": "SVN", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "SWE", "continent": "150", "subregion": "154" },
-    { "isoAlpha3": "SWZ", "continent": "002", "subregion": "018" },
-    { "isoAlpha3": "SXM", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "SYC", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "SYR", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "TCA", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "TCD", "continent": "002", "subregion": "017" },
-    { "isoAlpha3": "TGO", "continent": "002", "subregion": "011" },
-    { "isoAlpha3": "THA", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "TJK", "continent": "142", "subregion": "143" },
-    { "isoAlpha3": "TKL", "continent": "009", "subregion": "061" },
-    { "isoAlpha3": "TKM", "continent": "142", "subregion": "143" },
-    { "isoAlpha3": "TLS", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "TON", "continent": "009", "subregion": "061" },
-    { "isoAlpha3": "TTO", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "TUN", "continent": "002", "subregion": "015" },
-    { "isoAlpha3": "TUR", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "TUV", "continent": "009", "subregion": "061" },
-    { "isoAlpha3": "TWN", "continent": "142", "subregion": "030" },
-    { "isoAlpha3": "TZA", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "UGA", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "UKR", "continent": "150", "subregion": "151" },
-    { "isoAlpha3": "UMI", "continent": null, "subregion": null },
-    { "isoAlpha3": "URY", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "USA", "continent": "019", "subregion": "021" },
-    { "isoAlpha3": "UZB", "continent": "142", "subregion": "143" },
-    { "isoAlpha3": "VAT", "continent": "150", "subregion": "039" },
-    { "isoAlpha3": "VCT", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "VEN", "continent": "019", "subregion": "005" },
-    { "isoAlpha3": "VGB", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "VIR", "continent": "019", "subregion": "029" },
-    { "isoAlpha3": "VNM", "continent": "142", "subregion": "035" },
-    { "isoAlpha3": "VUT", "continent": "009", "subregion": "054" },
-    { "isoAlpha3": "WLF", "continent": "009", "subregion": "061" },
-    { "isoAlpha3": "WSM", "continent": "009", "subregion": "061" },
-    { "isoAlpha3": "YEM", "continent": "142", "subregion": "145" },
-    { "isoAlpha3": "ZAF", "continent": "002", "subregion": "018" },
-    { "isoAlpha3": "ZMB", "continent": "002", "subregion": "014" },
-    { "isoAlpha3": "ZWE", "continent": "002", "subregion": "014" }
+    {
+      "isoAlpha3": "ABW",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "AFG",
+      "m49Region": "142",
+      "m49Subregion": "034"
+    },
+    {
+      "isoAlpha3": "AGO",
+      "m49Region": "002",
+      "m49Subregion": "017"
+    },
+    {
+      "isoAlpha3": "AIA",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "ALA",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "ALB",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "AND",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "ARE",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "ARG",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "ARM",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "ASM",
+      "m49Region": "009",
+      "m49Subregion": "061"
+    },
+    {
+      "isoAlpha3": "ATA",
+      "m49Region": "010",
+      "m49Subregion": null
+    },
+    {
+      "isoAlpha3": "ATF",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "ATG",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "AUS",
+      "m49Region": "009",
+      "m49Subregion": "053"
+    },
+    {
+      "isoAlpha3": "AUT",
+      "m49Region": "150",
+      "m49Subregion": "155"
+    },
+    {
+      "isoAlpha3": "AZE",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "BDI",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "BEL",
+      "m49Region": "150",
+      "m49Subregion": "155"
+    },
+    {
+      "isoAlpha3": "BEN",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "BES",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "BFA",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "BGD",
+      "m49Region": "142",
+      "m49Subregion": "034"
+    },
+    {
+      "isoAlpha3": "BGR",
+      "m49Region": "150",
+      "m49Subregion": "151"
+    },
+    {
+      "isoAlpha3": "BHR",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "BHS",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "BIH",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "BLM",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "BLR",
+      "m49Region": "150",
+      "m49Subregion": "151"
+    },
+    {
+      "isoAlpha3": "BLZ",
+      "m49Region": "019",
+      "m49Subregion": "013"
+    },
+    {
+      "isoAlpha3": "BMU",
+      "m49Region": "019",
+      "m49Subregion": "021"
+    },
+    {
+      "isoAlpha3": "BOL",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "BRA",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "BRB",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "BRN",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "BTN",
+      "m49Region": "142",
+      "m49Subregion": "034"
+    },
+    {
+      "isoAlpha3": "BVT",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "BWA",
+      "m49Region": "002",
+      "m49Subregion": "018"
+    },
+    {
+      "isoAlpha3": "CAF",
+      "m49Region": "002",
+      "m49Subregion": "017"
+    },
+    {
+      "isoAlpha3": "CAN",
+      "m49Region": "019",
+      "m49Subregion": "021"
+    },
+    {
+      "isoAlpha3": "CCK",
+      "m49Region": "009",
+      "m49Subregion": "053"
+    },
+    {
+      "isoAlpha3": "CHE",
+      "m49Region": "150",
+      "m49Subregion": "155"
+    },
+    {
+      "isoAlpha3": "CHL",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "CHN",
+      "m49Region": "142",
+      "m49Subregion": "030"
+    },
+    {
+      "isoAlpha3": "CIV",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "CMR",
+      "m49Region": "002",
+      "m49Subregion": "017"
+    },
+    {
+      "isoAlpha3": "COD",
+      "m49Region": "002",
+      "m49Subregion": "017"
+    },
+    {
+      "isoAlpha3": "COG",
+      "m49Region": "002",
+      "m49Subregion": "017"
+    },
+    {
+      "isoAlpha3": "COK",
+      "m49Region": "009",
+      "m49Subregion": "061"
+    },
+    {
+      "isoAlpha3": "COL",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "COM",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "CPV",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "CRI",
+      "m49Region": "019",
+      "m49Subregion": "013"
+    },
+    {
+      "isoAlpha3": "CUB",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "CUW",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "CXR",
+      "m49Region": "009",
+      "m49Subregion": "053"
+    },
+    {
+      "isoAlpha3": "CYM",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "CYP",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "CZE",
+      "m49Region": "150",
+      "m49Subregion": "151"
+    },
+    {
+      "isoAlpha3": "DEU",
+      "m49Region": "150",
+      "m49Subregion": "155"
+    },
+    {
+      "isoAlpha3": "DJI",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "DMA",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "DNK",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "DOM",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "DZA",
+      "m49Region": "002",
+      "m49Subregion": "015"
+    },
+    {
+      "isoAlpha3": "ECU",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "EGY",
+      "m49Region": "002",
+      "m49Subregion": "015"
+    },
+    {
+      "isoAlpha3": "ERI",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "ESH",
+      "m49Region": "002",
+      "m49Subregion": "015"
+    },
+    {
+      "isoAlpha3": "ESP",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "EST",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "ETH",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "FIN",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "FJI",
+      "m49Region": "009",
+      "m49Subregion": "054"
+    },
+    {
+      "isoAlpha3": "FLK",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "FRA",
+      "m49Region": "150",
+      "m49Subregion": "155"
+    },
+    {
+      "isoAlpha3": "FRO",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "FSM",
+      "m49Region": "009",
+      "m49Subregion": "057"
+    },
+    {
+      "isoAlpha3": "GAB",
+      "m49Region": "002",
+      "m49Subregion": "017"
+    },
+    {
+      "isoAlpha3": "GBR",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "GEO",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "GGY",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "GHA",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "GIB",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "GIN",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "GLP",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "GMB",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "GNB",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "GNQ",
+      "m49Region": "002",
+      "m49Subregion": "017"
+    },
+    {
+      "isoAlpha3": "GRC",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "GRD",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "GRL",
+      "m49Region": "019",
+      "m49Subregion": "021"
+    },
+    {
+      "isoAlpha3": "GTM",
+      "m49Region": "019",
+      "m49Subregion": "013"
+    },
+    {
+      "isoAlpha3": "GUF",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "GUM",
+      "m49Region": "009",
+      "m49Subregion": "057"
+    },
+    {
+      "isoAlpha3": "GUY",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "HKG",
+      "m49Region": "142",
+      "m49Subregion": "030"
+    },
+    {
+      "isoAlpha3": "HMD",
+      "m49Region": "009",
+      "m49Subregion": "053"
+    },
+    {
+      "isoAlpha3": "HND",
+      "m49Region": "019",
+      "m49Subregion": "013"
+    },
+    {
+      "isoAlpha3": "HRV",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "HTI",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "HUN",
+      "m49Region": "150",
+      "m49Subregion": "151"
+    },
+    {
+      "isoAlpha3": "IDN",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "IMN",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "IND",
+      "m49Region": "142",
+      "m49Subregion": "034"
+    },
+    {
+      "isoAlpha3": "IOT",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "IRL",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "IRN",
+      "m49Region": "142",
+      "m49Subregion": "034"
+    },
+    {
+      "isoAlpha3": "IRQ",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "ISL",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "ISR",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "ITA",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "JAM",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "JEY",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "JOR",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "JPN",
+      "m49Region": "142",
+      "m49Subregion": "030"
+    },
+    {
+      "isoAlpha3": "KAZ",
+      "m49Region": "142",
+      "m49Subregion": "143"
+    },
+    {
+      "isoAlpha3": "KEN",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "KGZ",
+      "m49Region": "142",
+      "m49Subregion": "143"
+    },
+    {
+      "isoAlpha3": "KHM",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "KIR",
+      "m49Region": "009",
+      "m49Subregion": "057"
+    },
+    {
+      "isoAlpha3": "KNA",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "KOR",
+      "m49Region": "142",
+      "m49Subregion": "030"
+    },
+    {
+      "isoAlpha3": "KWT",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "LAO",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "LBN",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "LBR",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "LBY",
+      "m49Region": "002",
+      "m49Subregion": "015"
+    },
+    {
+      "isoAlpha3": "LCA",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "LIE",
+      "m49Region": "150",
+      "m49Subregion": "155"
+    },
+    {
+      "isoAlpha3": "LKA",
+      "m49Region": "142",
+      "m49Subregion": "034"
+    },
+    {
+      "isoAlpha3": "LSO",
+      "m49Region": "002",
+      "m49Subregion": "018"
+    },
+    {
+      "isoAlpha3": "LTU",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "LUX",
+      "m49Region": "150",
+      "m49Subregion": "155"
+    },
+    {
+      "isoAlpha3": "LVA",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "MAC",
+      "m49Region": "142",
+      "m49Subregion": "030"
+    },
+    {
+      "isoAlpha3": "MAF",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "MAR",
+      "m49Region": "002",
+      "m49Subregion": "015"
+    },
+    {
+      "isoAlpha3": "MCO",
+      "m49Region": "150",
+      "m49Subregion": "155"
+    },
+    {
+      "isoAlpha3": "MDA",
+      "m49Region": "150",
+      "m49Subregion": "151"
+    },
+    {
+      "isoAlpha3": "MDG",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "MDV",
+      "m49Region": "142",
+      "m49Subregion": "034"
+    },
+    {
+      "isoAlpha3": "MEX",
+      "m49Region": "019",
+      "m49Subregion": "013"
+    },
+    {
+      "isoAlpha3": "MHL",
+      "m49Region": "009",
+      "m49Subregion": "057"
+    },
+    {
+      "isoAlpha3": "MKD",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "MLI",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "MLT",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "MMR",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "MNE",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "MNG",
+      "m49Region": "142",
+      "m49Subregion": "030"
+    },
+    {
+      "isoAlpha3": "MNP",
+      "m49Region": "009",
+      "m49Subregion": "057"
+    },
+    {
+      "isoAlpha3": "MOZ",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "MRT",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "MSR",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "MTQ",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "MUS",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "MWI",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "MYS",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "MYT",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "NAM",
+      "m49Region": "002",
+      "m49Subregion": "018"
+    },
+    {
+      "isoAlpha3": "NCL",
+      "m49Region": "009",
+      "m49Subregion": "054"
+    },
+    {
+      "isoAlpha3": "NER",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "NFK",
+      "m49Region": "009",
+      "m49Subregion": "053"
+    },
+    {
+      "isoAlpha3": "NGA",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "NIC",
+      "m49Region": "019",
+      "m49Subregion": "013"
+    },
+    {
+      "isoAlpha3": "NIU",
+      "m49Region": "009",
+      "m49Subregion": "061"
+    },
+    {
+      "isoAlpha3": "NLD",
+      "m49Region": "150",
+      "m49Subregion": "155"
+    },
+    {
+      "isoAlpha3": "NOR",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "NPL",
+      "m49Region": "142",
+      "m49Subregion": "034"
+    },
+    {
+      "isoAlpha3": "NRU",
+      "m49Region": "009",
+      "m49Subregion": "057"
+    },
+    {
+      "isoAlpha3": "NZL",
+      "m49Region": "009",
+      "m49Subregion": "053"
+    },
+    {
+      "isoAlpha3": "OMN",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "PAK",
+      "m49Region": "142",
+      "m49Subregion": "034"
+    },
+    {
+      "isoAlpha3": "PAN",
+      "m49Region": "019",
+      "m49Subregion": "013"
+    },
+    {
+      "isoAlpha3": "PCN",
+      "m49Region": "009",
+      "m49Subregion": "061"
+    },
+    {
+      "isoAlpha3": "PER",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "PHL",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "PLW",
+      "m49Region": "009",
+      "m49Subregion": "057"
+    },
+    {
+      "isoAlpha3": "PNG",
+      "m49Region": "009",
+      "m49Subregion": "054"
+    },
+    {
+      "isoAlpha3": "POL",
+      "m49Region": "150",
+      "m49Subregion": "151"
+    },
+    {
+      "isoAlpha3": "PRI",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "PRK",
+      "m49Region": "142",
+      "m49Subregion": "030"
+    },
+    {
+      "isoAlpha3": "PRT",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "PRY",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "PSE",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "PYF",
+      "m49Region": "009",
+      "m49Subregion": "061"
+    },
+    {
+      "isoAlpha3": "QAT",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "REU",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "ROU",
+      "m49Region": "150",
+      "m49Subregion": "151"
+    },
+    {
+      "isoAlpha3": "RUS",
+      "m49Region": "150",
+      "m49Subregion": "151"
+    },
+    {
+      "isoAlpha3": "RWA",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "SAU",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "SDN",
+      "m49Region": "002",
+      "m49Subregion": "015"
+    },
+    {
+      "isoAlpha3": "SEN",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "SGP",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "SGS",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "SHN",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "SJM",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "SLB",
+      "m49Region": "009",
+      "m49Subregion": "054"
+    },
+    {
+      "isoAlpha3": "SLE",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "SLV",
+      "m49Region": "019",
+      "m49Subregion": "013"
+    },
+    {
+      "isoAlpha3": "SMR",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "SOM",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "SPM",
+      "m49Region": "019",
+      "m49Subregion": "021"
+    },
+    {
+      "isoAlpha3": "SRB",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "SSD",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "STP",
+      "m49Region": "002",
+      "m49Subregion": "017"
+    },
+    {
+      "isoAlpha3": "SUR",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "SVK",
+      "m49Region": "150",
+      "m49Subregion": "151"
+    },
+    {
+      "isoAlpha3": "SVN",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "SWE",
+      "m49Region": "150",
+      "m49Subregion": "154"
+    },
+    {
+      "isoAlpha3": "SWZ",
+      "m49Region": "002",
+      "m49Subregion": "018"
+    },
+    {
+      "isoAlpha3": "SXM",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "SYC",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "SYR",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "TCA",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "TCD",
+      "m49Region": "002",
+      "m49Subregion": "017"
+    },
+    {
+      "isoAlpha3": "TGO",
+      "m49Region": "002",
+      "m49Subregion": "011"
+    },
+    {
+      "isoAlpha3": "THA",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "TJK",
+      "m49Region": "142",
+      "m49Subregion": "143"
+    },
+    {
+      "isoAlpha3": "TKL",
+      "m49Region": "009",
+      "m49Subregion": "061"
+    },
+    {
+      "isoAlpha3": "TKM",
+      "m49Region": "142",
+      "m49Subregion": "143"
+    },
+    {
+      "isoAlpha3": "TLS",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "TON",
+      "m49Region": "009",
+      "m49Subregion": "061"
+    },
+    {
+      "isoAlpha3": "TTO",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "TUN",
+      "m49Region": "002",
+      "m49Subregion": "015"
+    },
+    {
+      "isoAlpha3": "TUR",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "TUV",
+      "m49Region": "009",
+      "m49Subregion": "061"
+    },
+    {
+      "isoAlpha3": "TWN",
+      "m49Region": "142",
+      "m49Subregion": "030"
+    },
+    {
+      "isoAlpha3": "TZA",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "UGA",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "UKR",
+      "m49Region": "150",
+      "m49Subregion": "151"
+    },
+    {
+      "isoAlpha3": "UMI",
+      "m49Region": "009",
+      "m49Subregion": "057"
+    },
+    {
+      "isoAlpha3": "URY",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "USA",
+      "m49Region": "019",
+      "m49Subregion": "021"
+    },
+    {
+      "isoAlpha3": "UZB",
+      "m49Region": "142",
+      "m49Subregion": "143"
+    },
+    {
+      "isoAlpha3": "VAT",
+      "m49Region": "150",
+      "m49Subregion": "039"
+    },
+    {
+      "isoAlpha3": "VCT",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "VEN",
+      "m49Region": "019",
+      "m49Subregion": "005"
+    },
+    {
+      "isoAlpha3": "VGB",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "VIR",
+      "m49Region": "019",
+      "m49Subregion": "029"
+    },
+    {
+      "isoAlpha3": "VNM",
+      "m49Region": "142",
+      "m49Subregion": "035"
+    },
+    {
+      "isoAlpha3": "VUT",
+      "m49Region": "009",
+      "m49Subregion": "054"
+    },
+    {
+      "isoAlpha3": "WLF",
+      "m49Region": "009",
+      "m49Subregion": "061"
+    },
+    {
+      "isoAlpha3": "WSM",
+      "m49Region": "009",
+      "m49Subregion": "061"
+    },
+    {
+      "isoAlpha3": "YEM",
+      "m49Region": "142",
+      "m49Subregion": "145"
+    },
+    {
+      "isoAlpha3": "ZAF",
+      "m49Region": "002",
+      "m49Subregion": "018"
+    },
+    {
+      "isoAlpha3": "ZMB",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    },
+    {
+      "isoAlpha3": "ZWE",
+      "m49Region": "002",
+      "m49Subregion": "014"
+    }
   ],
-  "unassigned": {
-    "ATF": "French Southern Territories: no verified M49 continent or subregion placement yet; explicit unknown.",
-    "BVT": "Bouvet Island: no verified M49 continent or subregion placement yet; explicit unknown.",
-    "HMD": "Heard Island and McDonald Islands: no verified M49 continent or subregion placement yet; explicit unknown.",
-    "IOT": "British Indian Ocean Territory: no verified M49 continent or subregion placement yet; explicit unknown.",
-    "SGS": "South Georgia and the South Sandwich Islands: no verified M49 continent or subregion placement yet; explicit unknown.",
-    "UMI": "United States Minor Outlying Islands: scattered across Oceania and the Caribbean, no single verified placement; explicit unknown."
-  }
+  "unassigned": {}
 }
