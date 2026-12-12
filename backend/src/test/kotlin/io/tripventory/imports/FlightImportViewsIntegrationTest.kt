@@ -47,6 +47,7 @@ class FlightImportViewsIntegrationTest {
         }
     }
 
+    // Row numbers are source-file line numbers: the header is line 1, so data rows start at 2.
     private fun csv(rowCount: Int): String {
         val rows = (1..rowCount).map { n ->
             // January/February keep the +01:00 offsets valid for both Warsaw and Berlin.
@@ -73,13 +74,13 @@ class FlightImportViewsIntegrationTest {
 
         val first = views.rows(userId, batchId, state = null, cursor = null, limit = null)
         assertEquals(30, first.rows.size)
-        assertEquals(1, first.rows.first().rowNumber)
+        assertEquals(2, first.rows.first().rowNumber)
         assertNotNull(first.nextCursor)
 
         val second = views.rows(userId, batchId, state = null, cursor = first.nextCursor, limit = null)
         assertEquals(15, second.rows.size)
         assertNull(second.nextCursor)
-        assertEquals(31, second.rows.first().rowNumber)
+        assertEquals(32, second.rows.first().rowNumber)
 
         val capped = views.rows(userId, batchId, state = null, cursor = null, limit = 100)
         assertEquals(45, capped.rows.size)
@@ -101,17 +102,17 @@ class FlightImportViewsIntegrationTest {
     @Test
     fun `a never-reviewed ready row can be skipped and then reselected`() {
         val batchId = imports.stagePreview(userId, csv(2)).batchId
-        val before = views.rows(userId, batchId, "READY", null, 100).rows.single { it.rowNumber == 1 }
+        val before = views.rows(userId, batchId, "READY", null, 100).rows.single { it.rowNumber == 2 }
         assertEquals(false, before.reviewed)
 
-        imports.applyReview(userId, batchId, listOf(CsvReviewDecision(1, keep = false)))
+        imports.applyReview(userId, batchId, listOf(CsvReviewDecision(2, keep = false)))
         val skipped = views.rows(userId, batchId, "SKIPPED", null, 100).rows.single()
-        assertEquals(1, skipped.rowNumber)
+        assertEquals(2, skipped.rowNumber)
         assertTrue(skipped.reviewed)
         assertTrue(skipped.rowVersion > before.rowVersion)
 
-        imports.applyReview(userId, batchId, listOf(CsvReviewDecision(1, keep = true)))
-        assertEquals("READY", views.rows(userId, batchId, "READY", null, 100).rows.single { it.rowNumber == 1 }.state)
+        imports.applyReview(userId, batchId, listOf(CsvReviewDecision(2, keep = true)))
+        assertEquals("READY", views.rows(userId, batchId, "READY", null, 100).rows.single { it.rowNumber == 2 }.state)
     }
 
     @Test
@@ -143,7 +144,7 @@ class FlightImportViewsIntegrationTest {
         imports.applyCommit(userId, batchId)
 
         assertFailsWith<ConflictException> {
-            imports.applyReview(userId, batchId, listOf(CsvReviewDecision(1, keep = true)))
+            imports.applyReview(userId, batchId, listOf(CsvReviewDecision(2, keep = true)))
         }
     }
 
