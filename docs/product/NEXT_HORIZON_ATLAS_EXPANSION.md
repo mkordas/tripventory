@@ -23,7 +23,7 @@ Owner request 2026-12-12: include all proposed ideas in the PR as either current
 | Baltic Nine | Bałtycka dziewiątka | 9 | Nine Baltic coastal states, not the Baltic Trio. |
 | Danube Ten | Dunajska dziesiątka | 10 | Ten Danube mainstem countries, not the entire basin. |
 | Passport to Schengen | Paszport do Schengen | 29 | Frozen 29-member Schengen roster. |
-| Lusophone World | Świat luzofoński | 9 | Nine CPLP members, not a language-prevalence claim. |
+| Lusophone World | Świat luzofoński | 10 | Nine original CPLP members plus Macau (official Portuguese); one seal, not a second CPLP award. |
 | Commonwealth Quest | Misja Commonwealth | 56 | Frozen Commonwealth member roster. |
 
 The separate [Language Worlds specification](NEXT_HORIZON_LANGUAGE_WORLDS.md) covers 21 language seals including inhabited ISO territories; [Regional Voices](NEXT_HORIZON_REGIONAL_VOICES.md) defines regional challenges.

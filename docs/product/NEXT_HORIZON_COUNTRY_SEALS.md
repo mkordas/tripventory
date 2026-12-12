@@ -17,7 +17,7 @@ Equator Line: 11 land-crossing countries; exclude Maldives and Kiribati (water o
 
 ## Expanded edition (2026-12-12)
 
-Twelve additional country seals use the same fixed baseline, confirmed country footprint, and award policy: Shared Island Nations (8), Seven Stans (7), Caspian Five (5), Arctic Eight (8), Black Sea Six (6), Mediterranean Odyssey (22), Tiny Ten (10), Baltic Shores (9), Danube Ten (10), Passport to Schengen (29), Lusophone World (9), Commonwealth (56). The manifest and evidence give exact definitions and exclusions; membership does not establish physical presence in the namesake feature. Shared Island Nations is intentionally distinct from Divided Isles, which requires evidence of the actual island sides. See [Atlas expansion](NEXT_HORIZON_ATLAS_EXPANSION.md) for all future candidates, album chapters and delivery gates. Reuse existing Curiosities rather than awarding equivalent sets twice.
+Twelve additional country seals use the same fixed baseline, confirmed country footprint, and award policy: Shared Isles Eight (8), Seven Stans (7), Caspian Five (5), Arctic Eight (8), Black Sea Six (6), Mediterranean Odyssey (22), Tiny Ten (10), Baltic Shores (9), Danube Ten (10), Passport to Schengen (29), Lusophone World (10, expanded from the original nine), Commonwealth (56). The manifest and evidence give exact definitions and exclusions; membership does not establish physical presence in the namesake feature. Shared Isles Eight is intentionally distinct from Divided Isles, which requires evidence of the actual island sides. See [Atlas expansion](NEXT_HORIZON_ATLAS_EXPANSION.md) for all future candidates, album chapters and delivery gates. Reuse existing Curiosities rather than awarding equivalent sets twice.
 
 ## Language Worlds
 
