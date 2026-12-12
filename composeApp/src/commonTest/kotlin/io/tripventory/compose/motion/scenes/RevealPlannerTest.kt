@@ -65,4 +65,14 @@ class RevealPlannerTest {
         assertEquals(RarityTier.RARE, item.tier)
         assertTrue(item.vaulted)
     }
+
+    @Test
+    fun `only set progress facts get a ring and inconsistent figures are skipped`() {
+        val record = MotionSceneFixtures.fact("r", MotionFactValue.Measure(12345, "km"))
+        val stat = MotionSceneFixtures.fact("s", MotionFactValue.Count(5, 5)).copy(kind = MotionFactKind.COUNT)
+        val over = set("o", 11, 10)
+        val items = plan(record, stat, over)
+        assertEquals(listOf(RevealState.RECORD, RevealState.RECORD), items.map { it.state })
+        assertTrue(items.none { it.celebrates })
+    }
 }

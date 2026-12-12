@@ -59,7 +59,8 @@ internal object RevealPlanner {
         val exact = f.precision == MotionFactPrecision.EXACT
         val n = (v as? MotionFactValue.Count)?.n
         val total = (v as? MotionFactValue.Count)?.of?.takeIf { it > 0 }
-        val isSet = n != null && total != null
+        if (n != null && total != null && n > total) return@mapNotNull null // inconsistent figures are not shown
+        val isSet = f.kind == MotionFactKind.SET_PROGRESS && n != null && total != null
         val complete = exact && isSet && n == total
         val state = when {
             isSet && !complete -> RevealState.PROGRESS
@@ -68,7 +69,7 @@ internal object RevealPlanner {
             else -> RevealState.RECORD
         }
         val fraction = when {
-            n != null && total != null -> (n.toFloat() / total).coerceIn(0f, 1f)
+            isSet && n != null && total != null -> (n.toFloat() / total).coerceIn(0f, 1f)
             state == RevealState.COMPLETE || state == RevealState.EARNED -> 1f
             else -> 0f
         }
@@ -93,21 +94,20 @@ internal class CollectionRevealScene(
         return when {
             scene.frames < MIN_FRAMES -> MotionSceneIssue.TOO_SHORT.message
             scene.frames > MAX_FRAMES -> MotionSceneIssue.TOO_LONG.message
-            refs < 1 -> MotionSceneIssue.MISSING_FACT.message
-            refs > RevealPlanner.MAX_ITEMS -> "shows at most ${RevealPlanner.MAX_ITEMS} facts"
+            refs < 1 || refs > RevealPlanner.MAX_ITEMS -> "needs 1 to ${RevealPlanner.MAX_ITEMS} facts"
             else -> null
         }
     }
 
-    private fun caption(item: RevealItem, locale: String): String? {
-        val key = when {
-            item.vaulted -> "motion.reveal.vaulted"
-            item.state == RevealState.EARNED -> "motion.reveal.earned"
-            item.state == RevealState.COMPLETE -> "motion.reveal.complete"
-            else -> return null
-        }
-        return env.text.resolve(key, locale)
-    }
+    /** Completion line first, then the separate vaulted line; either may be absent. */
+    private fun captions(item: RevealItem, locale: String): List<String> = listOfNotNull(
+        when (item.state) {
+            RevealState.EARNED -> "motion.reveal.earned"
+            RevealState.COMPLETE -> "motion.reveal.complete"
+            else -> null
+        },
+        "motion.reveal.vaulted".takeIf { item.vaulted },
+    ).mapNotNull { env.text.resolve(it, locale) }
 
     override fun draw(scope: DrawScope, input: MotionFrameInput) {
         val scene = input.scene as MotionScene.CollectionReveal
@@ -130,9 +130,14 @@ internal class CollectionRevealScene(
             var y = top + radius * 2f + rowH * 0.03f
             val name = item.fact.label ?: item.fact.labelKey?.let { env.text.resolve(it, input.locale) }
             if (name != null) y = p.text(name, y, (unit * 0.09f).coerceIn(24f, 44f), 20f, FontWeight.Medium, p.muted(), 1, reveal)
-            val shown = MotionNumberFormat.display(item.fact, input.locale, (reveal * 1000).toInt())
-            y = p.text(shown, y, (unit * 0.15f).coerceIn(34f, 80f), 28f, FontWeight.ExtraBold, Color.White, 1, reveal)
-            caption(item, input.locale)?.let { p.text(it, y, (unit * 0.075f).coerceIn(20f, 30f), 16f, FontWeight.Bold, AchievementRevealScene.accentOf(item.tier), 1, reveal) }
+            // A bare "present" membership has no figure; the caption carries it instead of a dash that would read as unknown.
+            if (item.fact.value !is MotionFactValue.Present) {
+                val shown = MotionNumberFormat.display(item.fact, input.locale, (reveal * 1000).toInt())
+                y = p.text(shown, y, (unit * 0.15f).coerceIn(34f, 80f), 28f, FontWeight.ExtraBold, Color.White, 1, reveal)
+            }
+            captions(item, input.locale).forEach {
+                y = p.text(it, y, (unit * 0.07f).coerceIn(18f, 28f), 14f, FontWeight.Bold, AchievementRevealScene.accentOf(item.tier), 1, reveal)
+            }
         }
     }
 

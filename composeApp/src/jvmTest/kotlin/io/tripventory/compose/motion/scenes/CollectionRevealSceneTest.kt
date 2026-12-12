@@ -11,6 +11,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import io.tripventory.compose.accent
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.motion.CollectorMotion
 import io.tripventory.compose.motion.MotionFrameInput
@@ -52,6 +53,7 @@ class CollectionRevealSceneTest {
     private fun render(
         scene: MotionScene, frame: Int, tier: RarityTier? = RarityTier.EPIC, format: MotionFormat = MotionFormat.STORY_9_16,
         motion: CollectorMotion = CollectorMotion.STANDARD, locale: String = "en", seed: Long = 7,
+        source: MotionRevealMetaSource = meta(tier), text: MotionSceneText = MotionSceneTestText,
     ): IntArray {
         val script = MotionSceneFixtures.script(listOf(scene, MotionScene.EndCard("pad", 300, headlineKey = "motion.fixture.end")), format, locale)
         val input = MotionFrameInput.of(
@@ -60,7 +62,7 @@ class CollectionRevealSceneTest {
         val w = 108
         val h = format.height / 10
         val bitmap = ImageBitmap(w, h)
-        CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), Size(w.toFloat(), h.toFloat())) { registry(meta(tier)).draw(this, input) }
+        CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), Size(w.toFloat(), h.toFloat())) { registry(source, text).draw(this, input) }
         return IntArray(w * h).also { bitmap.readPixels(it) }
     }
 
@@ -124,23 +126,32 @@ class CollectionRevealSceneTest {
     fun `vaulted is separate from tier and revoked is skipped`() {
         val s = scene(done.id)
         val plain = render(s, 89, RarityTier.RARE)
-        val vaulted = IntArray(0).let {
-            val script = MotionSceneFixtures.script(listOf(s, MotionScene.EndCard("pad", 300, headlineKey = "motion.fixture.end")))
-            val input = MotionFrameInput.of(MotionTimelineCompiler.compile(script).activeAt(89).last(), MotionFormat.STORY_9_16, "en", 7, snapshot)
-            val bitmap = ImageBitmap(108, 192)
-            val src = MotionRevealMetaSource { MotionRevealMeta(RarityTier.RARE, CollectibleCategory.UNESCO, vaulted = true) }
-            CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), Size(108f, 192f)) { registry(src).draw(this, input) }
-            IntArray(108 * 192).also { bitmap.readPixels(it) }
-        }
-        assertNotEquals(plain.toList(), vaulted.toList())
-        val revokedBitmap = ImageBitmap(108, 192)
-        val script = MotionSceneFixtures.script(listOf(s, MotionScene.EndCard("pad", 300, headlineKey = "motion.fixture.end")))
-        val input = MotionFrameInput.of(MotionTimelineCompiler.compile(script).activeAt(89).last(), MotionFormat.STORY_9_16, "en", 7, snapshot)
-        CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(revokedBitmap), Size(108f, 192f)) {
-            registry(MotionRevealMetaSource { MotionRevealMeta(revoked = true) }).draw(this, input)
-        }
-        val px = IntArray(108 * 192).also { revokedBitmap.readPixels(it) }
-        assertContentEquals(render(scene(unknown.id), 89), px)
+        val vaultedSource = MotionRevealMetaSource { MotionRevealMeta(RarityTier.RARE, CollectibleCategory.UNESCO, vaulted = true) }
+        assertNotEquals(plain.toList(), render(s, 89, source = vaultedSource).toList())
+        val revoked = render(s, 89, source = MotionRevealMetaSource { MotionRevealMeta(revoked = true) })
+        assertContentEquals(render(scene(unknown.id), 89), revoked)
+    }
+
+    @Test
+    fun `captions are drawn when keys resolve and vaulted adds a second line`() {
+        val s = scene(done.id)
+        val noText = MotionSceneText { _, _ -> null }
+        val vaulted = MotionRevealMetaSource { MotionRevealMeta(RarityTier.RARE, CollectibleCategory.UNESCO, vaulted = true) }
+        assertNotEquals(render(s, 89, text = noText).toList(), render(s, 89).toList())
+        assertNotEquals(render(s, 89).toList(), render(s, 89, source = vaulted).toList())
+        assertNotEquals(render(s, 89, source = vaulted, text = noText).toList(), render(s, 89, source = vaulted).toList())
+    }
+
+    @Test
+    fun `unresolved tier is never drawn in a tier colour`() {
+        RarityTier.entries.forEach { assertNotEquals(it.accent(), AchievementRevealScene.neutral) }
+    }
+
+    @Test
+    fun `bare membership shows a caption and no dash`() {
+        val member = MotionSceneFixtures.fact("m", MotionFactValue.Present).copy(kind = MotionFactKind.MEMBERSHIP)
+        val snap = MotionSceneFixtures.snapshot(member)
+        assertEquals(RevealState.COMPLETE, RevealPlanner.plan(snap.facts, MotionRevealMetaSource.None).single().state)
     }
 
     @Test

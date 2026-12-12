@@ -32,8 +32,8 @@ internal object AchievementRevealScene {
     const val MAX_PARTICLES = 40
     private const val RING_FRACTION = 0.14f
 
-    /** Neutral colour for an item whose tier is not resolved; never a tier accent that would imply a rating. */
-    val neutral = Color(0xFF7A8798)
+    /** Neutral colour for an item whose tier is not resolved; deliberately not any tier accent, so unrated never reads as Common. */
+    val neutral = Color(0xFFD7E3EA)
 
     fun accentOf(tier: RarityTier?): Color = tier?.accent() ?: neutral
 
@@ -54,9 +54,11 @@ internal object AchievementRevealScene {
         val arcSize = Size(ringR * 2, ringR * 2)
         // The track of a vaulted item is dashed; this is separate from, and never changes, its tier colour.
         val trackEffect = if (item.vaulted) PathEffect.dashPathEffect(floatArrayOf(stroke * 1.4f, stroke * 1.1f)) else null
-        drawCircle(Color.White.copy(alpha = 0.14f * a), ringR, center, style = Stroke(stroke, pathEffect = trackEffect))
+        // A plain record has no total, so it gets no ring at all rather than a misleading empty one.
+        val ring = item.state != RevealState.RECORD
+        if (ring) drawCircle(Color.White.copy(alpha = 0.14f * a), ringR, center, style = Stroke(stroke, pathEffect = trackEffect))
         val sweep = 360f * item.fraction * reveal
-        if (sweep > 0f) {
+        if (ring && sweep > 0f) {
             drawArc(accent.copy(alpha = a), -90f, sweep, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Butt))
         }
         drawEmblem(item, center, radius * 0.5f, accent.copy(alpha = a))
@@ -71,6 +73,7 @@ internal object AchievementRevealScene {
         }) { vector.paths().forEach { drawPath(it, tint) } }
     }
 
+    /** Assumes the emblems' single filled path (true for every [CollectibleEmblems] entry); group transforms and strokes are not applied. */
     private fun ImageVector.paths(): List<Path> {
         val out = ArrayList<Path>()
         fun walk(g: VectorGroup) {
