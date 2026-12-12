@@ -1,0 +1,60 @@
+package io.tripventory.compose.overview
+
+import io.tripventory.shared.api.DashboardSummaryDto
+import io.tripventory.shared.domain.DashboardUiState
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class FirstAtlasEntryTest {
+
+    private fun summary(
+        totalFlights: Int = 0,
+        visitedPlaces: Int = 0,
+        visitedCountries: Int = 0,
+        totalRoadTrips: Int = 0,
+        activeRecordings: Int = 0
+    ) = DashboardSummaryDto(
+        referenceYear = 2026,
+        timeZoneId = "UTC",
+        totalFlights = totalFlights,
+        completedFlights = 0,
+        plannedFlights = 0,
+        unconfirmedFlights = 0,
+        cancelledFlights = 0,
+        airDistanceThisYearKm = 0.0,
+        airDistanceAllTimeKm = 0.0,
+        flightsMissingDistanceThisYear = 0,
+        flightsMissingDistance = 0,
+        partialAirDistance = false,
+        visitedPlaces = visitedPlaces,
+        visitedCountries = visitedCountries,
+        totalRoadTrips = totalRoadTrips,
+        completedRoadTrips = 0,
+        activeRecordings = activeRecordings,
+        gpsRecordedRoadDistanceKm = 0.0
+    )
+
+    @Test
+    fun showsOnlyForLoadedGenuinelyEmptyOverview() {
+        assertTrue(firstAtlasEntryVisible(DashboardUiState(summary = summary()), dismissed = false))
+    }
+
+    @Test
+    fun neverShowsWhileLoadingOrOnError() {
+        assertFalse(firstAtlasEntryVisible(DashboardUiState(loading = true), dismissed = false))
+        assertFalse(firstAtlasEntryVisible(DashboardUiState(errorMessage = "offline"), dismissed = false))
+    }
+
+    @Test
+    fun plannedOrVisitedHistoryBypassesTheEntry() {
+        assertFalse(firstAtlasEntryVisible(DashboardUiState(summary = summary(totalFlights = 1)), dismissed = false))
+        assertFalse(firstAtlasEntryVisible(DashboardUiState(summary = summary(visitedCountries = 1)), dismissed = false))
+        assertFalse(firstAtlasEntryVisible(DashboardUiState(summary = summary(totalRoadTrips = 1)), dismissed = false))
+    }
+
+    @Test
+    fun sessionDismissalHidesTheEntry() {
+        assertFalse(firstAtlasEntryVisible(DashboardUiState(summary = summary()), dismissed = true))
+    }
+}
