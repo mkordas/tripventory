@@ -1,6 +1,6 @@
 # Tripventory v2.0 — First-Principles Architecture & Roadmap Blueprint
 
-> Deep architectural reference for humans and cross-cutting design reviews. Routine single-ticket agent runs should **not** read this file—use `AGENTS.md` (auto-loaded), `docs/agent/CONTEXT_DIGEST.md`, and `scripts/backlog-item.sh --next <standard|advanced>`.
+> Deep architectural reference for humans and cross-cutting design reviews. Routine single-ticket agent runs should **not** read this file—use `AGENTS.md` (auto-loaded), `docs/agent/CONTEXT_DIGEST.md`, and `scripts/backlog-item.sh --next <low|med|high>`.
 
 ## 1. Five Reinforcing Product Systems
 

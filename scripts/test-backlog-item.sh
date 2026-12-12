@@ -12,23 +12,23 @@ cat >"$tmp/backlog.md" <<'EOF'
 ## E0 - Test
 
 ### TV-100 - Base shared ticket
-**PLANNED** · Standard · XS · Depends: none
+**PLANNED** · Low · XS · Depends: none
 - **Touch:** New `shared/src/commonMain/Base.kt`.
 
 ### TV-101 - Dependent footprint ticket
-**PLANNED** · Advanced · S · Depends: TV-100
+**PLANNED** · High · S · Depends: TV-100
 - **Touch:** `backend/footprint/UserFootprintService.kt`.
 
 ### TV-102 - Parallel airport ticket
-**PLANNED** · Advanced · S · Depends: TV-100
+**PLANNED** · High · S · Depends: TV-100
 - **Touch:** `backend/geography/AirportService.kt`.
 
 ### TV-103 - Parallel UI leaf ticket
-**PLANNED** · Standard · S · Depends: TV-100
+**PLANNED** · Med · S · Depends: TV-100
 - **Touch:** New `composeApp/rarity/RarityFilterBar.kt`.
 
 ### TV-104 - Blocked downstream ticket
-**PLANNED** · Advanced · M · Depends: TV-101, TV-102
+**PLANNED** · High · M · Depends: TV-101, TV-102
 - **Touch:** `composeApp/App.kt`.
 EOF
 
@@ -42,6 +42,9 @@ r1="$(run_bl "" --ready)"
 [ "$(printf '%s\n' "$r1" | wc -l | tr -d ' ')" = "1" ] || { echo "FAIL initial ready: $r1"; exit 1; }
 printf '%s\n' "$r1" | grep -q '^TV-100 ' || { echo "FAIL expected TV-100: $r1"; exit 1; }
 
+[[ "$(run_bl "" --next low | head -n1)" == "### TV-100 - Base shared ticket" ]]
+if run_bl "" --next >/dev/null 2>&1; then echo "FAIL default med must not fall back to low"; exit 1; else [ "$?" = 1 ]; fi
+
 # 2. Per-ticket status/TV-100.md marks TV-100 IMPLEMENTED without editing backlog.md!
 cat >"$tmp/status/TV-100.md" <<'EOF'
 # TV-100 status
@@ -54,16 +57,27 @@ if printf '%s\n' "$open_list" | grep -q '^TV-100 '; then
   echo "FAIL TV-100 should be closed via status file: $open_list"; exit 1
 fi
 
-# 3. With TV-100 implemented and an open PR claiming TV-101, --ready excludes TV-101, --next advanced picks TV-102, --next standard picks TV-103.
+# 3. With TV-100 implemented and TV-101 claimed, high picks TV-102 and med picks TV-103.
 prs="#77 feat(footprint): implement policy (TV-101) footprint-policy"
 r2="$(run_bl "$prs" --ready)"
 if printf '%s\n' "$r2" | grep -q '^TV-101 '; then
   echo "FAIL claimed TV-101 should be excluded: $r2"; exit 1
 fi
-next_advanced="$(run_bl "$prs" --next advanced | head -n 1)"
+next_advanced="$(run_bl "$prs" --next high | head -n 1)"
 [ "$next_advanced" = "### TV-102 - Parallel airport ticket" ] || { echo "FAIL next advanced: $next_advanced"; exit 1; }
-next_standard="$(run_bl "$prs" --next standard | head -n 1)"
+next_standard="$(run_bl "$prs" --next med | head -n 1)"
 [ "$next_standard" = "### TV-103 - Parallel UI leaf ticket" ] || { echo "FAIL next standard: $next_standard"; exit 1; }
+
+[[ "$(run_bl "$prs" --next | head -n1)" == "$next_standard" ]]
+[[ "$(run_bl "$prs" --next medium | head -n1)" == "$next_standard" ]]
+[[ "$(run_bl "$prs" --next standard | head -n1)" == "$next_standard" ]]
+[[ "$(run_bl "$prs" --next advanced | head -n1)" == "$next_advanced" ]]
+[[ "$(run_bl "$prs" --ready high)" == TV-102* ]]
+[[ "$(run_bl "$prs" --ready med)" == TV-103* ]]
+[[ -z "$(run_bl "$prs" --ready low)" ]]
+[[ "$(run_bl "$prs" --wave high)" == TV-102* ]]
+[[ "$(run_bl "$prs" --wave med)" == TV-103* ]]
+[[ -z "$(run_bl "$prs" --wave low)" ]]
 
 # 4. --wave picks disjoint lanes (TV-102 backend-airports + TV-103 compose-leaf), skipping busy backend-footprint lane.
 wave="$(run_bl "$prs" --wave)"
@@ -79,19 +93,19 @@ if printf '%s\n' "$r_branch" | grep -q '^TV-102 '; then echo "FAIL remote branch
 cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-105 - Import view
-**PLANNED** · Standard · S · Depends: TV-100 · Lanes: compose-ui/imports, backend-imports
+**PLANNED** · Med · S · Depends: TV-100 · Lanes: compose-ui/imports, backend-imports
 
 ### TV-106 - Logbook view
-**PLANNED** · Standard · S · Depends: TV-100 · Lanes: compose-ui/logbook
+**PLANNED** · Med · S · Depends: TV-100 · Lanes: compose-ui/logbook
 
 ### TV-107 - Batch read
-**PLANNED** · Standard · S · Depends: TV-100 · Lanes: backend-imports
+**PLANNED** · Med · S · Depends: TV-100 · Lanes: backend-imports
 
 ### TV-108 - Shell wiring
-**PLANNED** · Standard · S · Depends: TV-100 · Lanes: compose-ui
+**PLANNED** · Med · S · Depends: TV-100 · Lanes: compose-ui
 
 ### TV-109 - Owner approval
-**BLOCKED** · Standard · S · Depends: TV-100 · Lanes: backend-imports
+**BLOCKED** · Med · S · Depends: TV-100 · Lanes: backend-imports
 EOF
 unavailable() {
   local expected="$1"
@@ -112,13 +126,42 @@ done
 for id in TV-108 TV-109; do
   [[ "$wave" != *"$id ["* ]] || { echo "FAIL overlapping lane or gate $id"; exit 1; }
 done
+unavailable 1 '' --next low
+unavailable 2 '' --next invalid
+unavailable 2 '' --ready invalid
+unavailable 2 '' --wave invalid
+# A low ticket cannot bypass a high ticket's lane reservation.
+cat >>"$tmp/backlog.md" <<'EOF'
+
+### TV-114 - Small footprint view
+**PLANNED** · Low · XS · Depends: TV-100 · Lanes: backend-footprint/detail
+EOF
+run_bl '' --next low | grep -q '^### TV-114 '
+run_bl '' --wave low | grep -q '^TV-114 '
+unavailable 1 '#77 footprint (TV-101)' --next low
+unavailable 4 '#77 footprint (TV-101)' --claimable TV-114
+run_bl '' --doctor | grep -q '^low: planned=1 ready=1 claimable=1 wave=1'
+run_bl '' --doctor | grep -q '^med: planned='
+run_bl '' --doctor | grep -q '^high: planned='
+# Backward-compatible metadata for in-flight backlog PRs.
+cat >>"$tmp/backlog.md" <<'EOF'
+
+### TV-115 - Legacy medium
+**PLANNED** · Standard · S · Depends: TV-100 · Lanes: test/legacy-med
+
+### TV-116 - Legacy high
+**PLANNED** · Advanced · S · Depends: TV-100 · Lanes: test/legacy-high
+EOF
+run_bl '' --ready med | grep -q '^TV-115 '
+run_bl '' --ready high | grep -q '^TV-116 '
+run_bl '' --doctor | grep -q '^warning TV-115: legacy tier standard; use med'
 unavailable 4 '#10 shell (TV-108)' --claimable TV-105
 unavailable 4 '#10 import view (TV-105)' --claimable TV-107
 unavailable 4 '#10 import view (TV-105)' --claimable TV-108
 run_bl '#10 import view (TV-105)' --claimable TV-106
 unavailable 4 '' --claimable TV-109
 unavailable 4 '' --claimable TV-104
-unavailable 1 '#10 (TV-101) (TV-102)' --next advanced
+unavailable 1 '#10 (TV-101) (TV-102) (TV-116)' --next high
 
 # A retained completed branch does not reserve its lane; a current open PR does.
 printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-107.md"
@@ -138,7 +181,7 @@ unavailable 4 '#23 renderer (TV-108)' --claimable TV-106
 cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-110 - Independent contract
-**PLANNED** · Advanced · S · P0 · Depends: TV-100 · IntegratesWith: TV-104 · ReleaseRequires: TV-109 · Lanes: shared-domain/contract
+**PLANNED** · High · S · P0 · Depends: TV-100 · IntegratesWith: TV-104 · ReleaseRequires: TV-109 · Lanes: shared-domain/contract
 EOF
 run_bl '' --claimable TV-110
 unavailable 4 '' --release-ready TV-110
@@ -151,7 +194,7 @@ run_bl 'branch tv-108-renderer-spike' --doctor | grep -q 'stale branch reservati
 cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-113 - Multi-surface legacy ticket
-**PLANNED** · Standard · S · Depends: TV-100
+**PLANNED** · Med · S · Depends: TV-100
 - **Touch:** composeApp/Example.kt, backend/imports/ImportService.kt.
 EOF
 unavailable 4 '#10 shell (TV-108)' --claimable TV-113
@@ -161,10 +204,10 @@ run_bl '#90 fix(data): untracked' --doctor | grep -q 'warning open PRs without k
 cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-111 - Cycle
-**PLANNED** · Standard · S · Depends: TV-112
+**PLANNED** · Med · S · Depends: TV-112
 
 ### TV-112 - Cycle
-**PLANNED** · Standard · S · Depends: TV-111, TV-999
+**PLANNED** · Med · S · Depends: TV-111, TV-999
 EOF
 unavailable 2 '' --doctor
 echo "OK backlog-item self-test passed"

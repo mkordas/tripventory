@@ -3,8 +3,9 @@
 #   scripts/backlog-item.sh TV-210            print one item spec (~130 tokens)
 #   scripts/backlog-item.sh --list            all ids and titles
 #   scripts/backlog-item.sh --open            unimplemented items: "TV-xxx - title [STATUS]"
-#   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: standard|advanced)
-#   scripts/backlog-item.sh --next [tier]    full spec of top ready item (requires all write lanes free)
+#   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: low|med|high)
+#   scripts/backlog-item.sh --next [tier]    top ready item, default med (requires all write lanes free)
+#   Legacy arguments: standard -> med, advanced -> high; medium -> med. No cross-tier fallback.
 #   scripts/backlog-item.sh --wave [tier]     parallelizable batch across disjoint conflict lanes
 #   scripts/backlog-item.sh --doctor          graph integrity, readiness and reservation diagnostics
 #   scripts/backlog-item.sh --claim TV-xxx [branch]
@@ -107,6 +108,13 @@ export OPEN_PRS_TEXT
 python3 -I - "$@" <<'PY'
 import os, re, sys
 
+TIERS = ("low", "med", "high")
+TIER_ALIASES = {"medium": "med", "standard": "med", "advanced": "high"}
+
+def canonical_tier(value):
+    value = value.lower()
+    return TIER_ALIASES.get(value, value)
+
 backlog_path = os.environ["BACKLOG_FILE"]
 status_dir = os.environ["STATUS_DIR"]
 open_prs_text = os.environ.get("OPEN_PRS_TEXT", "")
@@ -149,8 +157,10 @@ for line in lines:
             cur["status"] = s
             for p in parts[1:]:
                 low = p.lower()
-                if low in ("standard", "advanced"):
-                    cur["tier"] = low
+                if canonical_tier(low) in TIERS:
+                    cur["tier"] = canonical_tier(low)
+                    if low not in TIERS:
+                        cur["legacy_tier"] = low
                 elif p in ("XS", "S", "M", "L"):
                     cur["size"] = p
                 elif low.startswith("lanes:"):
@@ -271,9 +281,9 @@ def lanes_available(requested, occupied):
                    for a in requested for b in occupied)
 
 def ready_items(tier=""):
-    tier = tier.lower()
-    if tier and tier not in ("standard", "advanced"):
-        sys.stderr.write(f"Unknown tier '{tier}' (use standard or advanced)\n")
+    tier = canonical_tier(tier)
+    if tier and tier not in TIERS:
+        sys.stderr.write(f"Unknown tier '{tier}' (use low, med or high)\n")
         sys.exit(2)
     out = []
     for it in items:
@@ -326,7 +336,7 @@ def doctor():
     if len(by_id) != len(items):
         errors.append("duplicate ticket IDs")
     for it in items:
-        if it["status"] == "NO STATUS" or it["tier"] not in ("standard", "advanced"):
+        if it["status"] == "NO STATUS" or it["tier"] not in TIERS:
             errors.append(f'{it["id"]}: missing status or tier')
         for d in it["depends"] + it["integrates"] + it["release"]:
             if d not in by_id and not is_implemented(d):
@@ -364,7 +374,7 @@ def doctor():
         return result
     planned = [it for it in items if it["status"] == "PLANNED"]
     print(f"Tickets: {len(items)}; planned: {len(planned)}; hard critical depth: {max((depth(it['id']) for it in planned), default=0)}")
-    for tier in ("standard", "advanced"):
+    for tier in TIERS:
         rdy = ready_items(tier)
         available = [it for it in rdy if lanes_available(it["lanes"], busy_lanes)]
         print(f"{tier}: planned={sum(it['tier'] == tier for it in planned)} ready={len(rdy)} claimable={len(available)} wave={len(wave_items(tier))}")
@@ -375,6 +385,9 @@ def doctor():
         print("warning open PRs without known ticket lanes (inspect changed paths): " + ",".join(untracked_prs))
     for it in sorted(planned, key=lambda it: -len(descendants(it["id"])))[:10]:
         print(f"blocker {it['id']}: {len(descendants(it['id']))} downstream")
+    for it in items:
+        if it.get("legacy_tier"):
+            print(f"warning {it['id']}: legacy tier {it['legacy_tier']}; use {it['tier']}")
     for it in planned:
         redundant = [d for d in it["depends"] if any(d in ancestors(e) for e in it["depends"] if e != d)]
         if redundant:
@@ -414,7 +427,7 @@ elif cmd == "--claimable":
         sys.stderr.write(f"{tid} is unavailable (status, dependency, claim or busy write lane).\n")
         sys.exit(4)
 elif cmd == "--next":
-    tier = args[1] if len(args) > 1 else ""
+    tier = args[1] if len(args) > 1 else "med"
     rdy = [it for it in ready_items(tier) if lanes_available(it["lanes"], busy_lanes)]
     if not rdy:
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
@@ -440,6 +453,6 @@ elif cmd.startswith("TV-"):
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [standard|advanced] | --next [standard|advanced] | --wave [standard|advanced] | --doctor | --release-ready TV-xxx]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx]\n")
     sys.exit(2)
 PY
