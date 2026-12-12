@@ -128,10 +128,7 @@ class WorldSetCatalogTest {
                 .filter { it.endsWith(".description") && !it.startsWith("set.") }
                 .map { it.removeSuffix(".description") }
                 .toSet()
-            assertTrue(
-                localizedDescriptionSlugs.all { it in expectedSlugs },
-                "$locale contains stale place-description keys"
-            )
+            assertEquals(expectedSlugs, localizedDescriptionSlugs, "$locale must contain every active place description")
         }
     }
 }

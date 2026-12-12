@@ -86,7 +86,80 @@ def audit(root, as_of):
     iso2 = unique(iso, lambda r: r["isoAlpha2"], "ISO_ALPHA2")
     iso3 = unique(iso, lambda r: r["isoAlpha3"], "ISO_ALPHA3")
     record("ISO_COUNT", len(iso2) == len(iso3) == 249, f"Expected ISO-249, got {len(iso2)}/{len(iso3)}")
+    map_keys = unique(iso, lambda r: r["mapKey"], "ISO_MAP_KEY")
+    record("ISO_CODE_FORMAT", all(re.fullmatch(r"[A-Z]{2}", r["isoAlpha2"])
+           and re.fullmatch(r"[A-Z]{3}", r["isoAlpha3"]) for r in iso), "Invalid assigned ISO code")
+    for row in iso:
+        record("TERRITORY_CENTER", point_ok({"latitude": row["centerLatitude"],
+               "longitude": row["centerLongitude"]}), row["isoAlpha3"])
+    classifications = properties(cat / "country-classifications.properties")
+    def members(key):
+        raw = classifications[key].split(",")
+        record("CLASSIFICATION_DUPLICATE", len(raw) == len(set(raw)), key)
+        return set(raw)
+    operational = members("non_iso.operational")
+    non_members = members("un.non_member.iso2")
+    observers = members("un.observer.iso2")
+    record("ISO_DECLARED_COUNT", int(classifications["iso.total_assigned_entries"]) == len(iso2), "ISO total drift")
+    record("NON_ISO_DISJOINT", not (operational & iso2), "Operational codes must not be assigned ISO codes")
+    record("UN_MEMBERSHIP", non_members <= iso2 and len(iso2 - non_members) == 193
+           and observers == {"VA", "PS"} and observers <= non_members, "UN-193 / two observers scope")
+    for key in classifications:
+        if key.endswith(".iso2"):
+            record("CLASSIFICATION_COUNTRY", members(key) <= (iso2 | operational), key)
+        if key.startswith("unit_kind.override."):
+            record("UNIT_KIND_COUNTRY", key.rsplit(".", 1)[1] in (iso2 | operational), key)
+    parents = properties(cat / "territory-sovereigns.properties")
+    record("TERRITORY_PARENT_SCOPE", set(parents) == members("dependent.iso2") | members("associated_state.iso2"),
+           "Parent display map must cover dependent and associated territories")
+    for child, parent in parents.items():
+        record("TERRITORY_PARENT", child in iso2 and parent in iso2 and child != parent, f"{child} -> {parent}")
+        visited = {child}
+        while parent in parents and parent not in visited:
+            visited.add(parent)
+            parent = parents[parent]
+        record("TERRITORY_PARENT_CYCLE", parent not in visited, child)
+    special = document(cat / "special-territory-rules.json")["rules"]
+    special_keys = unique(special, lambda r: r["territoryKey"], "SPECIAL_TERRITORY_KEY")
+    for rule in special:
+        record("SPECIAL_TERRITORY_COUNTRY", rule["countryAlpha2"] in (iso2 | operational), rule["territoryKey"])
+        if "polygon" in rule:
+            ring = rule["polygon"]
+            record("SPECIAL_TERRITORY_POLYGON", len(ring) >= 4 and ring[0] == ring[-1]
+                   and all(point_ok({"latitude": p[1], "longitude": p[0]}) for p in ring), rule["territoryKey"])
+        if "near" in rule:
+            record("SPECIAL_TERRITORY_NEAR", point_ok(rule["near"]) and rule["near"]["radiusDegrees"] > 0, rule["territoryKey"])
+        if "boundingBox" in rule:
+            b = rule["boundingBox"]
+            record("SPECIAL_TERRITORY_BOUNDS", -90 <= b["minLat"] <= b["maxLat"] <= 90
+                   and -180 <= b["minLon"] <= b["maxLon"] <= 180, rule["territoryKey"])
+    record("SPECIAL_TERRITORY_DISJOINT", not (special_keys & map_keys), "Expanded keys must be distinct from ISO map keys")
     territories = properties(cat / "territories-i18n/en.properties")
+    record("TERRITORY_NAME_SCOPE", set(territories) == map_keys | special_keys, "Missing or unexpected territory names")
+    metrics["iso_territories"] = len(iso2)
+    metrics["expanded_territories"] = len(special_keys)
+    metrics["territory_names"] = len(territories)
+    metrics["un_members"] = len(iso2 - non_members)
+    metrics["un_observers"] = len(observers)
+    metrics["territory_parent_links"] = len(parents)
+    airport_rules = tsv(cat / "constituent-airport-rules.tsv")
+    unique(airport_rules, lambda r: (r["iso_country"], r["match_type"], r["match_value"]), "CONSTITUENT_AIRPORT_RULE")
+    special_parents = {r["territoryKey"]: r["countryAlpha2"] for r in special}
+    for row in airport_rules:
+        kind, value = row["match_type"], row["match_value"]
+        valid = (kind == "DEFAULT" and value == "*") or (kind == "ICAO_PREFIX" and bool(re.fullmatch(r"[A-Z]{1,3}", value))) or (kind == "ICAO" and bool(re.fullmatch(r"[A-Z]{4}", value))) or (kind == "IATA" and bool(re.fullmatch(r"[A-Z0-9]{3}", value)))
+        record("CONSTITUENT_AIRPORT_MATCH", valid, str(row))
+        record("CONSTITUENT_AIRPORT_PARENT", special_parents.get(row["constituent_map_key"]) == row["iso_country"], str(row))
+    metrics["constituent_airport_rules"] = len(airport_rules)
+    error_keys = set(properties(cat / "errors-i18n/en.properties"))
+    locale_keys("errors-i18n", error_keys, "ERROR_LOCALE")
+    ui_dir = root / CLIENT / "i18n"
+    ui_keys = set(properties(ui_dir / "en.properties"))
+    for lang in LOCALES:
+        ui_pack = properties(ui_dir / f"{lang}.properties")
+        record("UI_LOCALE_SCOPE", set(ui_pack) == ui_keys, f"{lang}: missing or extra interface keys")
+    metrics["ui_locale_keys"] = len(ui_keys)
+    metrics["error_locale_keys"] = len(error_keys)
     locale_keys("territories-i18n", set(territories), "TERRITORY_LOCALE")
     for lang in LOCALES:
         back = cat / "territories-i18n" / f"{lang}.properties"
@@ -102,7 +175,7 @@ def audit(root, as_of):
     metrics["explicit_leisure_shares"] = len(set(shares) - {"DEFAULT"})
     metrics["explicit_safety_ratings"] = len(safety)
     record("COUNTRY_METRIC_KEYS", set(population) == set(arrivals), "Population and arrivals use different country keys")
-    record("COUNTRY_ISO_COVERAGE", iso2 <= set(population), f"Missing ISO metrics: {sorted(iso2 - set(population))}")
+    record("COUNTRY_METRIC_SCOPE", set(population) == iso2 | special_keys, "Country metrics must cover the exact ISO and expanded territory scope")
     for key, values, maximum in (("POPULATION", population, None), ("ARRIVALS", arrivals, None),
                                  ("LEISURE_SHARE", shares, 100), ("SAFETY", safety, 7)):
         for name, value in values.items():
@@ -122,6 +195,20 @@ def audit(root, as_of):
     unique(capitals, lambda r: r["iso3"], "CAPITAL_DUPLICATE")
     unique(top_cities, lambda r: (r["iso3"], r["city"]), "CITY_DUPLICATE")
     record("CAPITAL_COUNT", len(capitals) == 195, f"Expected 195, got {len(capitals)}")
+    expected_capitals = {r["isoAlpha3"] for r in iso if r["isoAlpha2"] not in non_members or r["isoAlpha2"] in observers}
+    record("CAPITAL_SCOPE", {r["iso3"] for r in capitals} == expected_capitals, "Capital list must cover UN-193 and both observers exactly")
+    metrics["capitals"] = len(capitals)
+    metrics["top_cities"] = len(top_cities)
+    microstates = document(cat / "sets/microstates.json")["entries"]
+    unique(microstates, lambda r: r["iso3"], "MICROSTATE_ID")
+    for row in microstates:
+        enclave = row["kind"] in {"ENCLAVE", "MICROSTATE_ENCLAVE"}
+        record("MICROSTATE_KIND", row["kind"] in {"MICROSTATE", "ENCLAVE", "MICROSTATE_ENCLAVE"}, row["iso3"])
+        record("MICROSTATE_COUNTRY", row["iso3"] in iso3 and
+               (row.get("enclaveOf") in iso3 and row["enclaveOf"] != row["iso3"] if enclave else not row.get("enclaveOf")), row["iso3"])
+    record("ENCLAVE_SCOPE", {r["iso3"] for r in microstates if r["kind"] in {"ENCLAVE", "MICROSTATE_ENCLAVE"}}
+           == {"VAT", "SMR", "LSO"}, "All three enclaved sovereign states must be represented")
+    metrics["microstate_enclave_entries"] = len(microstates)
     record("TOP_CITY_COUNT", len(top_cities) == 250, f"Expected 250, got {len(top_cities)}")
     record("CITY_COUNTRY", all(r["iso3"] in iso3 for r in capitals + top_cities), "Unknown ISO3 in city sets")
     record("CITY_IDENTITY", False, "Resolve all 445 city-set rows against the pinned GeoNames snapshot; names are not identities", review=True)
@@ -146,8 +233,16 @@ def audit(root, as_of):
             places[slug] = facts
     metrics["world_set_counts"] = counts
     metrics["distinct_sights"] = len(places)
+    classic = {"everest", "k2", "kangchenjunga", "lhotse", "makalu", "cho-oyu", "dhaulagiri",
+               "manaslu", "nanga-parbat", "annapurna", "gasherbrum-i", "broad-peak", "gasherbrum-ii", "shishapangma"}
+    eight_thousanders = {slug for slug, facts in places.items()
+                         if facts[0] == "PEAK" and facts[4] and int(facts[4]) >= 8000}
+    record("EIGHT_THOUSANDER_SCOPE", eight_thousanders == classic,
+           f"Missing classic UIAA peaks: {sorted(classic - eight_thousanders)}; extra: {sorted(eight_thousanders - classic)}")
+    metrics["classic_eight_thousanders"] = len(eight_thousanders & classic)
     locale_keys("sets-i18n", {f"{s}.name" for s in places}, "SIGHT_NAME", allow_extra=True)
     english = properties(cat / "sets-i18n/en.properties")
+    locale_keys("sets-i18n", set(english), "WORLD_SET_LOCALE_SCOPE")
     metrics["world_set_missing_descriptions"] = {}
     for lang in LOCALES:
         pack = properties(cat / "sets-i18n" / f"{lang}.properties")
@@ -160,7 +255,8 @@ def audit(root, as_of):
     metrics["coordinate_status"] = dict(states)
     record("COORDINATE_VERIFICATION", states.get("VERIFIED", 0) == len(places),
            f"{len(places) - states.get('VERIFIED', 0)} coordinates lack final verification", review=True)
-    metrics["unreviewed_elevations"] = sum(bool(r.get("elevationMeters")) and not r.get("elevationSource") for r in provenance.values())
+    metrics["unreviewed_elevations"] = sum(bool(r.get("elevationMeters")) and
+        r.get("elevationSource", {}).get("status") != "SOURCE_MATCHED" for r in provenance.values())
     record("ELEVATION_PROVENANCE", not metrics["unreviewed_elevations"], f"{metrics['unreviewed_elevations']} elevations lack a source", review=True)
 
     subs = tsv(cat / "attraction-achievements.tsv")
@@ -247,6 +343,58 @@ def audit(root, as_of):
     unique(approaches, lambda r: r["ident"], "APPROACH_ID")
     metrics.update(vault_airports=len(vault), historic_code_rows=len(lineage), special_approaches=len(approaches))
     record("HISTORIC_COVERAGE", False, "Verify additional historical airports, dated code holdings and approach traits against primary sources", review=True)
+
+    # These client lookup dictionaries use IATA codes; do not pretend they are
+    # interchangeable with the server's ICAO-keyed aircraft and operator histories.
+    for stem, pattern in (("aircraft-types", r"[A-Z0-9]{3}"), ("airlines", r"[A-Z0-9]{2}")):
+        lookup = properties(root / CLIENT / "catalogue" / f"{stem}.properties")
+        record("CLIENT_AVIATION_LOOKUP", all(re.fullmatch(pattern, k) and v for k, v in lookup.items()), stem)
+        metrics[f"client_{stem.replace('-', '_')}_names"] = len(lookup)
+
+    # Demo fixtures deliberately include imported base airports/cities and synthetic
+    # passenger estimates. They are integrity-tested, not official source evidence.
+    def demo_rows(stem, min_columns, max_columns=None):
+        path = cat / "local-demo" / f"{stem}.tsv"
+        rows = [line.split("\\t") for line in path.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.startswith("#")]
+        for row in rows:
+            if not min_columns <= len(row) <= (max_columns or min_columns):
+                raise ValueError(f"{path}: wrong column count: {row}")
+        metrics[stem.replace("-", "_")] = len(rows)
+        return rows
+    demo_places = demo_rows("demo-places", 9, 10)
+    demo_extra = demo_rows("demo-extra-airports", 11)
+    demo_flights = demo_rows("demo-flights", 5)
+    demo_visits = demo_rows("demo-visits", 6)
+    demo_roads = demo_rows("demo-road-trips", 8)
+    cities = {r[0] for r in demo_places} | {"Kraków", "Frankfurt", "Paris"}
+    unique(demo_places, lambda r: (r[0], r[1]), "DEMO_CITY_ID")
+    for row in demo_places:
+        record("DEMO_PLACE", bool(row[0]) and row[1] in (iso2 | operational | special_keys)
+               and point_ok({"latitude": row[2], "longitude": row[3]}), row[0])
+    demo_airports = [r[4] for r in demo_places if r[4]] + [r[2] for r in demo_extra]
+    record("DEMO_AIRPORT_ID", len(set(demo_airports)) == len(demo_airports), "Duplicate demo airport codes")
+    for row in demo_extra:
+        record("DEMO_EXTRA_AIRPORT", row[1] in iso2 and bool(re.fullmatch(r"[A-Z]{3}", row[2]))
+               and bool(re.fullmatch(r"[A-Z]{4}", row[3])) and
+               point_ok({"latitude": row[5], "longitude": row[6]}) and row[10] in {"true", "false"}, row[2])
+    available_airports = set(demo_airports) | {"KRK", "FRA", "CDG"}
+    for row in demo_flights:
+        if not re.fullmatch(r"\\+\\d+d", row[0]):
+            datetime.date.fromisoformat(row[0])
+        datetime.time.fromisoformat(row[1])
+        record("DEMO_FLIGHT", row[2] in available_airports and row[3] in available_airports and
+               row[2] != row[3] and bool(row[4]), str(row))
+    for row in demo_visits:
+        record("DEMO_VISIT", (row[0] == "C" and row[1] in (iso2 | operational | special_keys)) or
+               (row[0] == "K" and row[1] in cities), str(row))
+        for value in row[3:5]:
+            if value:
+                datetime.date.fromisoformat(value)
+    for row in demo_roads:
+        record("DEMO_ROAD_DATES", datetime.date.fromisoformat(row[1]) <= datetime.date.fromisoformat(row[2]), str(row[:3]))
+        record("DEMO_ROAD_STOPS", all(stop.strip().removesuffix(":transit") in cities for stop in row[7].split(";") if stop.strip()), str(row))
+    record("MAP_GEOMETRY", False, "Binary geometry format/runtime tests do not establish external boundary accuracy", review=True)
     return {"as_of": as_of.isoformat(), "metrics": metrics, "findings": findings}
 
 
