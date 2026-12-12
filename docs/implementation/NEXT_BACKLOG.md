@@ -1828,6 +1828,31 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** External approval evidence.
 
 
+### TV-721 - Add opt-in historical Gmail discovery and coverage controls
+**PLANNED** · Advanced · M · P2 · Depends: TV-703, TV-704, TV-705 · Lanes: backend-imports/gmail-history, compose-ui/imports/gmail-history
+- **Contract:** [Gmail sync security](../architecture/GMAIL_SYNC_SECURITY.md#future-opt-in-historical-discovery-and-attachments-tv-721723).
+- **Touch:** Existing fake-backed sync scheduler and Discovery Inbox, historical range selection and progress UI.
+- **Spec:** Offer separately opted-in 12-month, five-year and all-available-history scans alongside the 90-day MVP; fixed receipt-time slices, newest-first proposals, bounded resumable scanning, cancel/pause, explicit coverage gaps and fair daily sync. Preserve origin, passenger confirmation, unknowns and Tier C staging. Seven locales, accessible controls; no new scopes, raw persistence, external AI or live expansion before TV-723.
+- **Accept:** Dense and changing mailbox pages, old notices with future travel, expired cursors, cancel/erasure, replay, quota fairness, independent daily sync, no implied completed travel or full coverage.
+- **Verify:** scripts/check.sh backend '*Mailbox*' && scripts/check.sh composeApp '*Import*'
+
+### TV-722 - Qualify and implement bounded booking attachment extraction
+**PLANNED** · Advanced · M · P2 · Depends: TV-703, TV-705 · Lanes: backend-imports/gmail-attachments, compose-ui/imports/gmail-attachments
+- **Contract:** [Gmail sync security](../architecture/GMAIL_SYNC_SECURITY.md#future-opt-in-historical-discovery-and-attachments-tv-721723).
+- **Touch:** Approved PDF/ICS parser adapter, synthetic fixtures and existing manual/review UI.
+- **Spec:** Qualify rights, security and dependency options first; use fake adapter until approved. Only supported booking attachments, deterministic isolated parsing with strict MIME, size, count, expansion and timeout limits; no active content, network, raw retention, external AI or arbitrary attachments. Explicitly disclose expanded data access; preserve manual fallback and existing passenger/confirmation flow. TV-723 gates live access.
+- **Accept:** Malformed/oversized/encrypted documents, decompression abuse, links/scripts, unsupported MIME, multi-segment ambiguity, duplicates, cancellation/erase, no attachment reads in MVP, accessible seven locales.
+- **Verify:** scripts/check.sh backend '*Mailbox*' && scripts/check.sh composeApp '*Import*'
+
+### TV-723 - Approve expanded Gmail history and attachment access
+**EXTERNAL CONFIG REQUIRED** · Advanced · S · P2 · Depends: TV-706, TV-721, TV-722 · Lanes: ops/gmail-expansion
+- **Contract:** [Gmail sync security](../architecture/GMAIL_SYNC_SECURITY.md#future-opt-in-historical-discovery-and-attachments-tv-721723).
+- **Touch:** Updated Google verification, privacy/security/rights review and release runbook.
+- **Spec:** Verify exact approved use, scope-of-use disclosure, separate opt-ins, processor and parser rights, quotas, retention, provenance and deletion impact. Obtain any required provider reassessment and separate owner activation for each expansion. Keep independent flags off until each is cleared; no automatic enablement, purchase or live mailbox access for qualification without approval.
+- **Accept:** Evidence for each capability, quota/erasure drill, rollback and old-grant consent migration; blocked capabilities remain disabled without blocking the approved MVP.
+- **Verify:** External approval evidence.
+
+
 ### TV-542 - Provide a runnable local desktop Motion Studio host
 **PLANNED** · Advanced · M · P0 · Depends: TV-539 · Lanes: compose-ui/motion/desktop-host, build/desktop
 - **Contract:** [Local motion export](../architecture/MOTION_LOCAL_EXPORT.md).
