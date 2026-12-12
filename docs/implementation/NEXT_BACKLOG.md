@@ -3,7 +3,7 @@
 Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a time via `scripts/backlog-item.sh TV-2xx` or list open work via `scripts/backlog-item.sh --open`; do not read this entire file during routine single-ticket sessions.
 
 ## Shared execution contract (applies to every ticket)
-- **1-call dispatch:** Run `scripts/backlog-item.sh --next <standard|advanced>` (or `--ready` / `--wave`). Standard is for focused, mechanical work. Advanced is for work that needs deeper reasoning. For the full workflow, see the [shared next skill](../../.agents/skills/next/SKILL.md). Open [OWNER_DECISIONS.md](../architecture/OWNER_DECISIONS.md), [ROADMAP_ARCHITECTURE.md](../architecture/ROADMAP_ARCHITECTURE.md), [PRODUCT_VISION.md](../product/PRODUCT_VISION.md), or [PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md) only on domain ambiguity.
+- **1-call dispatch:** Run `scripts/backlog-item.sh --next <low|med|high>` (or `--ready` / `--wave`). Low = fully specified, low-risk mechanical/leaf work (Haiku Medium; Luna Medium for trivial edits). Med = ordinary features within established contracts (Hydrogen Medium; Sonnet Medium alternative). High = cross-module contracts, difficult algorithms, data correctness, security/privacy, migrations with semantic risk, or architectural decisions (Sol or Neon Medium; Opus Medium for design/review). Tier is reasoning/risk, not ticket size, priority, or model reasoning setting. Keep the same acceptance and CI gates at all tiers. Default `/next` is Med; an explicit tier never falls back to another. Escalate a misclassified ticket explicitly before coding rather than guessing; keep approval gates intact. For the full workflow, see the [shared next skill](../../.agents/skills/next/SKILL.md). Open [OWNER_DECISIONS.md](../architecture/OWNER_DECISIONS.md), [ROADMAP_ARCHITECTURE.md](../architecture/ROADMAP_ARCHITECTURE.md), [PRODUCT_VISION.md](../product/PRODUCT_VISION.md), or [PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md) only on domain ambiguity.
 - **Zero-conflict parallel PRs (`< 350` net LOC target, `< 500` max):** Branch kebab-case (never push to `main`); commit & PR title `<type>(<scope>): <imperative summary> (TV-2xx)` (`<= 72` chars). Record completion & test notes **only** in `docs/implementation/status/TV-2xx.md` (and any dedicated `docs/api/*.md`); **do not edit** `NEXT_BACKLOG.md`, `IMPLEMENTATION_STATUS.md`, `TEST_STRATEGY.md`, or `CONTEXT_DIGEST.md` in routine feature PRs. Name new Flyway migrations `V<ticket>__<slug>.sql` (e.g., `V211__...`; `out-of-order` is enabled so parallel branches never collide).
 - **File & static-data guardrails:** Keep every product `.kt` file **`< 48 KB`** (`./gradlew -q verifyStaticDataPolicy` warns `> 52 KB`, fails `> 64 KB`); split into new feature `.kt` files rather than growing hot files. Zero datasets/i18n/polygons in `.kt` or Flyway `V*__.sql` ([STATIC_DATA_STORAGE.md](../architecture/STATIC_DATA_STORAGE.md)): use `Utf8Properties.parseStrict` for `.properties` (update all 7 UI locales `en,pl,de,es,fr,it,pt` atomically under logical section anchors, not all at EOF; never branch on `language == "pl"`), `.tsv`/`.json` (`< 512 KB`) in `backend/src/main/resources/catalogue/`, binary/vectors in `composeResources`, and reproducible scripts for large open datasets. Do not modify [libs.versions.toml](../../gradle/libs.versions.toml) or add npm/JS toolchains without owner approval.
 - **Epistemic & `O(U)` footprint laws:** Separate primary facts (`A`), read-time derived projections (`B`, never materialized as synthetic `visit_episode` rows, `RV-01`), zero-authority staging/inbox proposals (`C`), user confirmations/overrides (`D`), and honest unknowns (`E`, never fabricate `12:00` times, `"XX000"` flight numbers, or unvetted visitor counts). Never load full `geo_entity` / `geo_entity_relationship` graphs into memory—query only the user's `U` touched `geo_entity_id`s + 1–2 hop ancestors in indexed SQL (`infrastructure/jdbc`), then apply pure `:shared` policy. Keep `geo_entity.entity_type` fixed at `('TERRITORIAL_UNIT','CITY','ATTRACTION','AIRPORT','TRANSPORT_HUB')`.
@@ -12,7 +12,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 
 ## Parallel execution contract
 
-`Depends:` is a hard implementation prerequisite. `IntegratesWith:` is informational; `ReleaseRequires:` is a mandatory publication/release gate, not permission to ship unfinished functionality. Use `--release-ready TV-xxx` before publication; staged-only tickets must have a separate hard-dependent publication ticket. A consumer may use fixtures only where its spec explicitly permits this. Keep integration tickets and their verification intact. Use explicit narrow `Lanes:` for every new ticket, including cross-cutting hot-file reservations (`file/<name>`); parent lanes reserve all children. Read-only use of a module does not reserve it. Run `scripts/backlog-item.sh --doctor` for graph integrity, readiness, lane pressure, stale branch reservations and critical paths; `--wave [standard|advanced]` selects a deterministic high-cardinality batch, not a proof of maximum concurrency. Do not delete external approval gates to increase counts.
+`Depends:` is a hard implementation prerequisite. `IntegratesWith:` is informational; `ReleaseRequires:` is a mandatory publication/release gate, not permission to ship unfinished functionality. Use `--release-ready TV-xxx` before publication; staged-only tickets must have a separate hard-dependent publication ticket. A consumer may use fixtures only where its spec explicitly permits this. Keep integration tickets and their verification intact. Use explicit narrow `Lanes:` for every new ticket, including cross-cutting hot-file reservations (`file/<name>`); parent lanes reserve all children. Read-only use of a module does not reserve it. Run `scripts/backlog-item.sh --doctor` for graph integrity, readiness, lane pressure, stale branch reservations and critical paths; `--wave [low|med|high]` selects a deterministic high-cardinality batch, not a proof of maximum concurrency. Do not delete external approval gates to increase counts.
 
 ## Recommended first five implementation slices
 1. **Slice 1 (`TV-201, TV-202, TV-206`):** `UiText` headroom, non-destructive soft-delete across all services, and `pg_trgm` million-row search scaling.
@@ -24,43 +24,43 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E0 - Foundation integrity, search scale and shared rarity
 
 ### TV-201 - Split UiText, add 52 KB warning and remove hardcoded language branches
-**IMPLEMENTED** · Standard · XS · Depends: none
+**IMPLEMENTED** · Med · XS · Depends: none
 - **Touch:** `composeApp/.../UiText.kt` (+ new `UiTextAviation.kt`, `UiTextWorld.kt`), `TravelDataPanel.kt`, `backend/.../RoadTripService.kt`, `build.gradle.kts`, 7 `i18n/*.properties`.
 - **Spec:** Split `UiText` keys so each `.kt` < 25 KB; emit non-fatal warning > 52 KB in `verifyStaticDataPolicy`; replace `language == "pl"` branches with typed methodology enum codes localized in all 7 packs.
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh composeApp UiStringsTest && scripts/check.sh backend '*RoadTrip*'`
 
 ### TV-202 - Fix destructive RoadTripService.delete and enforce uniform soft-delete filtering
-**IMPLEMENTED** · Advanced · S · Depends: none
+**IMPLEMENTED** · High · S · Depends: none
 - **Touch:** `backend/.../RoadTripService.kt`, `CountryCatalogService.kt`, `VisitEpisodeService.kt`, `CollectionService.kt`.
 - **Spec:** Remove `DELETE FROM road_trip_entry` in `RoadTripService.delete`; preserve child trip/stop/GPS rows and mark only `activity` (`status = 'SOFT_DELETED', deleted_at = now()`). Join `activity` (`deleted_at IS NULL AND status <> 'SOFT_DELETED'`) in every read, count, `★` first-time, overlap, and collection query.
 - **Verify:** `scripts/check.sh backend '*RoadTrip*' && scripts/check.sh backend '*Country*' && scripts/check.sh backend '*Collection*'`
 
 ### TV-203 - Link UK and ISO-Expanded airports to constituent TERRITORIAL_UNIT rows
-**IMPLEMENTED** · Advanced · S · Depends: TV-202
+**IMPLEMENTED** · High · S · Depends: TV-202
 - **Touch:** `backend/src/main/resources/catalogue/constituent-airport-rules.tsv`, `OurAirportsImportService.kt`, `ConstituentAirportRules.kt` / `ConstituentAirportLinker.kt` (replaces the planned `TerritoryCatalogSyncService.kt` edit: a startup runner at `@Order(35)` runs after the demo airports exist), `CountryCatalogService.kt`.
 - **Spec:** Map `GB` (`GB-ENG/SCT/WLS/NIR`) and `BQ/GG/SH/SJ` airports to existing constituent `TERRITORIAL_UNIT` entities (`V16..V32`, no `ADMIN_REGION` rows) via `geo_entity_relationship` (`LOCATED_IN`). Walk `airport -> constituent -> sovereign` in `FLIGHT_STAY_SQL` so `LHR/EDI/BFS/BON/SAB/LYR/HLE` stays count constituents when split toggles are ON and sovereigns when OFF.
 - **Verify:** `scripts/check.sh backend '*Country*'`
 
 ### TV-204 - Shared RarityTier enum with TP weights and unified Compose rarity styles
-**IMPLEMENTED** · Standard · S · Depends: TV-201
+**IMPLEMENTED** · Med · S · Depends: TV-201
 - **Touch:** New `shared/.../domain/RarityTier.kt`, `CountryRarity.kt`, `AirportRarity.kt`, `composeApp/.../RarityStyle.kt`, `CountryInfoCard.kt`.
 - **Spec:** Define `RarityTier(entityTp, trophyBonusTp)` (`COMMON(10,25)`, `UNCOMMON(25,50)`, `RARE(60,125)`, `EPIC(150,300)`, `LEGENDARY(400,750)`, `MYTHIC(1000,2000)`) in `:shared`; map `CountryRarity`/`AirportRarity` to `RarityTier?`; deduplicate glow constants in `CountryInfoCard.kt`.
 - **Verify:** `scripts/check.sh shared && scripts/check.sh composeApp`
 
 ### TV-205 - Extract JDBC repositories out of CountryCatalogService and RoadTripService
-**IMPLEMENTED** · Advanced · M · Depends: TV-203
+**IMPLEMENTED** · Med · M · Depends: TV-203
 - **Touch:** `backend/.../countries/infrastructure/jdbc/JdbcCountryCatalogRepository.kt`, `roadtrips/infrastructure/jdbc/JdbcRoadTripRepository.kt`.
 - **Spec:** Behaviour-preserving move of parameterized SQL from `application` services into `infrastructure/jdbc` repositories (`REFACTOR_PLAN.md` Step 8), keeping `UserTimelineLock` ordering identical.
 - **Verify:** `scripts/check.sh backend '*Country*' && scripts/check.sh backend '*RoadTrip*'`
 
 ### TV-206 - Add pg_trgm indexes and prefix-first two-stage place search
-**IMPLEMENTED** · Advanced · S · Depends: none
+**IMPLEMENTED** · High · S · Depends: none
 - **Touch:** Flyway `V37__pg_trgm_place_search_indexes.sql`, `PlaceController.kt`, new `geography/infrastructure/jdbc/JdbcPlaceSearchRepository.kt`.
 - **Spec:** Enable `pg_trgm`; add `gin_trgm_ops` + `lower(name) text_pattern_ops` indexes on `geo_entity(canonical_name)` and `geo_entity_name(name)`. Query exact/prefix matches first and fall back to trigram substring only when results `< limit`, eliminating `ILIKE '%q%'` full scans on 10M+ GeoNames rows.
 - **Verify:** `scripts/check.sh backend '*Place*'`
 
 ### TV-207 - Reusable RarityFilterBar and CollectibleEmblems vector icons
-**IMPLEMENTED** · Standard · S · Depends: TV-204
+**IMPLEMENTED** · Low · S · Depends: TV-204
 - **Touch:** New `composeApp/.../rarity/RarityFilterBar.kt`, `composeApp/.../icons/CollectibleEmblems.kt`, `composeApp/src/commonTest/.../RarityFilterBarTest.kt`.
 - **Spec:** Extract a standalone, reusable multi-select 6-tier `RarityFilterBar` + `collected / total` rarity distribution strip and crisp pure-Kotlin Compose `ImageVector` category emblems (`< 15 KB` total: `UNESCO, LANDMARK, CAPITAL, ISLAND, NATIONAL_PARK, MOUNTAIN_PEAK, VOLCANO, WATERFALL, CAVE, DESERT, TRANSPORT_HUB`, tinted via `RarityStyle`) ready for `TV-234` and `TV-236` without touching `App.kt` or `.properties` packs.
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh composeApp`
@@ -68,49 +68,49 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E1 - Scalable O(U) UserFootprintEngine and dynamic set schema
 
 ### TV-210 - Pure shared FootprintPolicy over bounded O(U) user-touched entities
-**IMPLEMENTED** · Advanced · S · Depends: TV-204
+**IMPLEMENTED** · High · S · Depends: TV-204
 - **Touch:** New `shared/.../domain/footprint/{FootprintModels.kt,FootprintPolicy.kt}`, `FootprintPolicyTest.kt`.
 - **Spec:** Pure KMP policy evaluating a user's `U` touched facts (`FlightSegmentFact` [timed or `DATE_ONLY`], `TripStopFact`, `DirectVisitFact`) + 1–2 hop ancestor edges: track `(flownTakeoffs, qualifyingStayLandings, transitLandings, groundVisits)` separately (take-off never counts a country); default `DATE_ONLY` same-day onward same-airport departure to `TRANSIT` and next-day+ to `STAY` (`RV-02`, locked); propagate `ATTRACTION -> CITY` iff `WITHIN_CITY_BOUNDARY`; propagate `CITY/ATTRACTION -> TERRITORIAL_UNIT` respecting transboundary scope, Western Sahara, Integral Overseas, and Category Replacements.
 - **Verify:** `scripts/check.sh shared '*Footprint*'`
 
 ### TV-211 - Boundary migration, read-time propagation switch and JdbcUserFootprintRepository
-**IMPLEMENTED** · Advanced · M · Depends: TV-205, TV-210
+**IMPLEMENTED** · High · M · Depends: TV-205, TV-210
 - **Touch:** Flyway `V211__within_city_boundary_and_read_time_propagation.sql`, `backend/.../footprint/{UserFootprintService.kt,JdbcUserFootprintRepository.kt}`, `VisitEpisodeService.kt`.
 - **Spec:** Add `'WITHIN_CITY_BOUNDARY'` to `geo_entity_relationship` check and create `visit_episode_country_scope(visit_episode_id, country_geo_entity_id)`. Retire write-time `DERIVED_PROPAGATION` insertion in `VisitEpisodeService` and soft-delete legacy note-free synthetic rows in `V211` (`RV-01`, locked). Query only the user's `O(U)` touched entities + 1–2 hop ancestors in indexed SQL and run `FootprintPolicy`.
 - **Verify:** `scripts/check.sh backend '*Footprint*' && scripts/check.sh backend '*Visit*'`
 
 ### TV-212 - Multi-source yearly Overview countries and multi-source country reasons
-**IMPLEMENTED** · Advanced · S · Depends: TV-211
+**IMPLEMENTED** · High · S · Depends: TV-211
 - **Touch:** `OverviewStatsService.kt`, `CountryCatalogService.kt`, `composeApp/.../CountryReasonLines.kt`.
 - **Spec:** Back `OverviewStatsService` (`?year=YYYY` countries & repeat `visits` counts) and `GET /api/v1/countries/reasons` (keeping `/flight-reasons` compatible) with `UserFootprintService` so yearly filters and country cards reflect Trips and Sight/City Visits alongside Flights.
 - **Verify:** `scripts/check.sh backend '*Overview*' && scripts/check.sh composeApp`
 
 ### TV-213 - Universal CollectionService footprint evaluation and WorldSet schema
-**IMPLEMENTED** · Advanced · S · Depends: TV-211
+**IMPLEMENTED** · High · S · Depends: TV-211
 - **Touch:** Flyway `V213__unified_world_sets_and_collections.sql`, `CollectionService.kt`, `backend/.../sights/...`.
 - **Spec:** Evaluate `CollectionService` against `UserFootprintService` (fixing `0/N` progress for Countries, curated cities (capitals + Top Cities 250), and Airports; no other city progress, `OD-11`). Unify curated system sets (`SYSTEM_SET`) and personal lists (`USER_COLLECTION`) over any `GeoEntity` type, migrating `V21` `sight_collection` while keeping `/api/v1/sights/top-1000` compatible until `TV-234`.
 - **Verify:** `scripts/check.sh backend '*Collection*' && scripts/check.sh backend '*Sight*'`
 
 ### TV-214 - Visit edit/soft-delete and universal 30-day Activity Trash/Restore API
-**IMPLEMENTED** · Advanced · S · Depends: TV-211
+**IMPLEMENTED** · High · S · Depends: TV-211
 - **Touch:** `VisitController.kt`, `VisitEpisodeService.kt`, new `ActivityTrashController.kt`.
 - **Spec:** Add `PATCH /api/v1/visits/{id}` (precision incl. `UNKNOWN`, dates, transboundary countries, notes with `row_version`), `DELETE /api/v1/visits/{id}` (soft-delete `activity`), `GET /api/v1/activities/trash`, and `POST /api/v1/activities/{id}/restore` (re-checking `TimelineValidator` under `UserTimelineLock`). Test CORS preflight.
 - **Verify:** `scripts/check.sh backend '*Visit*'`
 
 ### TV-216 - Visit edit and delete UI on the visit timeline (client API + edit sheet)
-**IMPLEMENTED** · Advanced · S · Depends: TV-214
+**IMPLEMENTED** · Med · S · Depends: TV-214
 - **Touch:** `composeApp/.../TravelDataApi.kt` (PATCH/DELETE visit client), new `VisitEditSheet.kt`, existing visit/timeline list item, `UiText` section anchors in all 7 locales.
 - **Spec:** Make TV-214 usable by hand: an *Edit* and *Delete* action on each visit in the visit timeline. Edit sheet covers date precision (incl. *Not sure when*), dates, notes and the optional country side for transboundary sights; stale `row_version` shows a reload prompt. Delete shows an *Undo* snackbar that calls restore. Never fabricate dates for `UNKNOWN`.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-217 - Trash page with 30-day Restore (#/trash)
-**IMPLEMENTED** · Advanced · S · Depends: TV-214, TV-216
+**IMPLEMENTED** · Med · S · Depends: TV-214, TV-216
 - **Touch:** new `ActivityTrashPage.kt`, `TravelDataApi.kt` (trash list/restore), navigation entry in Settings/Profile, `UiText` anchors in 7 locales.
 - **Spec:** A *Trash* page listing deleted visits (and other activity types as they gain delete) with deleted date, days left, and *Restore*; show the server's overlap/stay-group conflict message when restore is refused. Empty state explains the 30-day window.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-215 - Universal first-time discovery (star) badges on Flights and Visits
-**IMPLEMENTED** · Standard · S · Depends: TV-212
+**IMPLEMENTED** · Low · S · Depends: TV-212
 - **Touch:** `FlightHistoryService.kt`, `composeApp/.../FlightListItem.kt`, `FlightDetailPage.kt`.
 - **Spec:** Surface `UserFootprintService` earliest-source `★` unlocks on Flights that first unlocked a Country or `Rare..Mythic`/`VAULTED` Airport, matching Trip `★` badges.
 - **Verify:** `scripts/check.sh backend '*Flight*' && scripts/check.sh composeApp`
@@ -118,37 +118,37 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E2 - Airport Collector 2.0 and aircraft fleet heritage
 
 ### TV-220 - Airport physical facets, PostGIS 150 km hub-proximity cap and VAULTED manifest
-**IMPLEMENTED** · Advanced · S · Depends: TV-204
+**IMPLEMENTED** · High · S · Depends: TV-204
 - **Touch:** Flyway `V38__airport_collector_facets.sql`, `backend/src/main/resources/catalogue/{airport-historic-vault.tsv,airport-special-approaches.tsv}`, `OurAirportsImportService.kt`.
 - **Spec:** Add `scheduled_service`, `elevation_meters`, `shortest_commercial_runway_meters`, `unusual_surface_code`, `within_150km_major_hub` (computed via PostGIS `ST_DWithin` `150 km` to active `>=1M`-pax airports), `special_approach_code`, and `vaulted_historic_tier` on `airport_detail`; seed closed commercial legends (Kai Tak, Tempelhof, Tegel, Ellinikon, Stapleton, Fornebu).
 - **Verify:** `scripts/check.sh backend '*Airport*'`
 
 ### TV-221 - Explainable AirportRarity v2, Aviation Traits and TVAP3 snapshot codec
-**IMPLEMENTED** · Advanced · S · Depends: TV-220
+**IMPLEMENTED** · High · S · Depends: TV-220
 - **Touch:** `shared/.../AirportRarity.kt`, `AirportSnapshotCodec.kt`, `backend/.../AirportSnapshotService.kt`.
 - **Spec:** Implement Commercial Gate (GA -> `null`) -> Passenger Base -> `150 km` Hub Cap at `RARE` -> `+1` Extremity Promotion -> `VAULTED` Historic Tier, emitting `(tier, isVaulted, traits, explanationCode)` in backward-compatible `TVAP3` offline snapshot.
 - **Verify:** `scripts/check.sh shared '*Airport*' && scripts/check.sh backend '*AirportSnapshot*'`
 
 ### TV-222 - Graduated Airport Collector UI (FLOWN_GATEWAY, FLOWN_TRANSIT, GROUND_VISITED, VAULTED)
-**IMPLEMENTED** · Advanced · M · Depends: TV-210, TV-221
+**IMPLEMENTED** · Med · M · Depends: TV-210, TV-221
 - **Touch:** `VisitedAirports.kt`, `RarestVisitedAirportsPanel.kt`, `AirportExplorerPanel.kt`, `OverviewStatTiles.kt`.
 - **Spec:** Render graduated airport states, verbatim rarity explanation, `VAULTED` Golden Crest, Trait pills, and personal takeoff/stay/transit counts on Airport Profiles, Flight detail cards, Rarest Flown Airports shelf, and a new Overview *"Rarest Airport"* tile.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-223 - Dated historical IATA code lineage and cutover disambiguation
-**IMPLEMENTED** · Advanced · S · Depends: TV-220
+**IMPLEMENTED** · High · S · Depends: TV-220
 - **Touch:** `backend/src/main/resources/catalogue/airport-historical-codes.tsv`, `HistoricalAirportResolver.kt`, `ManualFlightService.kt`.
 - **Spec:** Seed `geo_entity_identifier` (`valid_from`, `valid_to`, source) for reused/retired IATA codes (`HKG`, `IST`, `TXL`, `THF`, `DEN`, `OSL`, `MUC`, `ATH`); resolve `iata + flightDate` automatically and block flights dated after a confirmed closure date with cited source.
 - **Verify:** `scripts/check.sh backend '*HistoricalAirport*'`
 
 ### TV-224 - Airline and aircraft production catalogue plus AircraftRarity domain
-**IMPLEMENTED** · Advanced · S · Depends: TV-204
+**IMPLEMENTED** · High · S · Depends: TV-204
 - **Touch:** Flyway `V39__airline_and_aircraft_catalogue.sql`, `backend/src/main/resources/catalogue/{airlines.tsv,aircraft-types.tsv}`, `shared/.../domain/AircraftRarity.kt`.
 - **Spec:** Seed ~150 commercial ICAO aircraft types (manufacturer, family, propulsion, documented airframe production count) and historical airline active dates; compute 6-tier `AircraftRarity` (`>=2,000` Common .. `<10` active/retired classic Mythic).
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh shared '*Aircraft*' && scripts/check.sh backend '*Aircraft*'`
 
 ### TV-225 - Personal Aircraft Fleet shelf, Airport Sets and Connection Risk UI
-**IMPLEMENTED** · Advanced · M · Depends: TV-213, TV-222, TV-224
+**IMPLEMENTED** · Med · M · Depends: TV-213, TV-222, TV-224
 - **Touch:** `backend/src/main/resources/catalogue/sets/airport-sets.json`, `shared/.../flight/ConnectionAnalyzer.kt`, `composeApp/.../aviation/{PersonalFleetCard.kt,ConnectionRiskCard.kt}`.
 - **Spec:** Render *Personal Aircraft Fleet* collector cards (`AircraftRarity` glow + repeat tail registrations), seed curated Airport World Sets (*Mega-Hubs 30, Extreme Approaches & STOL, Polar Runways, Vaulted Legends*), and display `PLANNED` connection-risk warnings (`<60m` dom / `<90m` intl / co-terminal transfers).
 - **Verify:** `scripts/check.sh shared '*Connection*' && scripts/check.sh composeApp`
@@ -156,61 +156,61 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E3 - Curated Global Explorer (#/explore) and dynamic World Sets
 
 ### TV-230 - place_detail taxonomy, multi-geometry components and PlaceRarity/CityRarity
-**IMPLEMENTED** · Advanced · S · Depends: TV-204, TV-213
+**IMPLEMENTED** · High · S · Depends: TV-204, TV-213
 - **Touch:** Flyway `V230__place_detail_and_multi_geometry.sql`, `shared/.../domain/{PlaceRarity.kt,CityRarity.kt}`, `WorldSetSyncService.kt`.
 - **Spec:** Add `place_detail` (`category_code` for landmarks, parks, islands, peaks, volcanoes, waterfalls, caves, glaciers, deserts, canyons, capes; nullable cited `annual_visitors` + `visitors_source`, `nearest_hub_km`, `elevation_meters`, `is_roadless_island`, `unesco_ref`) and `COMPONENT_POINT` geometries. Derive `PlaceRarity` (and `CityRarity` for the capitals + Top Cities 250 only, `OD-11`) from cited visitors when published, else Geographic Accessibility (`RV-03`, locked).
 - **Verify:** `scripts/check.sh shared '*PlaceRarity*' && scripts/check.sh backend '*WorldSet*'`
 
 ### TV-231 - World Sets I: World Capitals, World Top Cities 250 and Microstates
-**IMPLEMENTED** · Standard · S · Depends: TV-230
+**IMPLEMENTED** · High · S · Depends: TV-230
 - **Touch:** `backend/src/main/resources/catalogue/sets/{world-capitals.tsv,top-cities.tsv,microstates.json}`, `sets-i18n/*.properties`.
 - **Spec:** Seed all ~195 national capitals (linked to GeoNames `CITY` entities; plus a hand-curated `World Top Cities 250` list, editorially vetted and not population-ranked, `OD-11`) and microstates/enclaves across all 7 locales with referential-integrity tests.
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*WorldSet*'`
 
 ### TV-232 - Scripted UNESCO World Heritage (~1,200 sites) and city-boundary manifest
-**IMPLEMENTED** · Advanced · M · Depends: TV-211, TV-230
+**IMPLEMENTED** · High · M · Depends: TV-211, TV-230
 - **Touch:** `scripts/generate-unesco-manifest.py`, `backend/src/main/resources/catalogue/sets/{unesco-sites.tsv,unesco-components.tsv}`, `unesco-i18n/*.properties`, `docs/data/UNESCO_SOURCES.md`.
 - **Spec:** Generate (do not hand-type) the ~1,200 official UNESCO properties (`< 512 KB`/file) from UNESCO/Wikidata CC0 coordinates + localized labels, including transboundary `countryCodes`, serial `COMPONENT_POINT`s, and `WITHIN_CITY_BOUNDARY` links where Wikidata `P131` matches a municipal `CITY`.
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*Unesco*'`
 
 ### TV-233 - World Sets II: World Icons 250, Islands, Parks, Peaks, Volcanoes, Waterfalls, Caves and Deserts
-**IMPLEMENTED** · Advanced · M · Depends: TV-230
+**IMPLEMENTED** · High · M · Depends: TV-230
 - **Touch:** `scripts/generate-curated-nature-sets.py`, `backend/src/main/resources/catalogue/sets/{world-icons-250,islands,national-parks,peaks-volcanoes,waterfalls-caves-deserts}.tsv`, `sets-i18n/*.properties`.
 - **Spec:** Retire the 15-item `top-sights.json` stub; seed complete landmark/nature sets plus coordinate-derived spatial sets (*Arctic Circle >66.56°N, Equatorial Belt, High-Altitude >3,000m, Four Hemispheres*).
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && scripts/check.sh backend '*WorldSet*'`
 
 ### TV-234 - Explore (#/explore) primary destination and Omni-Search
-**IMPLEMENTED** · Advanced · M · Depends: TV-206, TV-207, TV-225, TV-231
+**IMPLEMENTED** · Med · M · Depends: TV-206, TV-207, TV-225, TV-231
 - **Touch:** `AppRoute.kt`, `AppChrome.kt`, new `composeApp/.../explore/{ExploreScreen.kt,OmniSearchBar.kt,WorldSetCard.kt}`.
 - **Spec:** Replace `Places` in primary nav with `Explore` (`#/explore`, redirecting `#/places/...`; moving `CsvFlightImportCard` to `#/flights/import`). Wire unified Omni-Search across Countries, Cities, UNESCO/Nature, and Airports plus `RarityFilterBar` (`TV-207`).
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-235 - Collectible Entity Card page (#/explore/<id>) and 1-tap human check-in
-**IMPLEMENTED** · Advanced · M · Depends: TV-214, TV-234
+**IMPLEMENTED** · Med · M · Depends: TV-214, TV-234
 - **Touch:** `backend/.../geography/api/EntityDetailController.kt` (`GET /api/v1/entities/{id}`), `composeApp/.../explore/{EntityDetailPage.kt,HumanCheckInSheet.kt}`.
 - **Spec:** Collector card page (`RarityBadge`, glow, `+TP`, scarcity explanation, geometry map, sets, parent/child graph, `because` provenance) + 1-tap **Mark Visited** (*Today · Exact Date/Range · Month/Year · Undated past*), automatic temporal stay-grouping (no exposed `stayGroupId` UUIDs), cascade preview (*"Also collects Rome & Italy"*), and transboundary country-side picker.
 - **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-236 - Map collected-landmark layer and universal Quick Capture sheet
-**IMPLEMENTED** · Standard · S · Depends: TV-207, TV-235
+**IMPLEMENTED** · Med · S · Depends: TV-207, TV-235
 - **Touch:** `CountryMapPicker.kt`, new `QuickCaptureSheet.kt`, `App.kt`.
 - **Spec:** Wire `CollectibleEmblems` (`TV-207`) into a toggleable *Collected Landmarks* pin layer on Overview/Explore maps, and upgrade the FAB into a universal `+` Quick Capture sheet (*Add Flight · Add Trip · Check In Place · Import*).
 - **Verify:** `./gradlew -q verifyStaticDataPolicy && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-238 - Publish manually confirmed attraction achievements in Explore
-**PLANNED** · Advanced · M · Depends: TV-233, TV-235
+**PLANNED** · High · M · Depends: TV-233, TV-235
 - **Touch:** Approved attraction-achievement catalogue and loader, Explore entity card, seven UI locale files.
 - **Spec:** Review criteria and access restrictions, publish approved entries with titles and criteria in all seven locales, and show a separate achievement checklist on the attraction card. Let users confirm or undo each entry and optionally supply their observation date, territory and elevation. Show achievement progress separately from attraction progress.
 - **Verify:** PostGIS catalogue integration tests and an Explore smoke flow covering confirmation, reload and undo.
 
 ### TV-283 - Flatten Explore: fold Countries and Collections tabs into the hub
-**IMPLEMENTED** · Advanced · S · Depends: TV-234
+**IMPLEMENTED** · Med · S · Depends: TV-234
 - **Touch:** `composeApp/.../explore/ExploreScreen.kt`, `shared/.../domain/AppRoute.kt` (`EXPLORE_SECTIONS`), `UiText*` anchors in all 7 locales, e2e smoke.
 - **Spec:** Remove the Countries and Collections sub-tabs; the Explore hub becomes one scrolling page: Omni-Search, rarity filter, World Set cards, **My collections**, **My countries** (the existing `CollectionsCard` / `WorldCountriesCard`, always shown on the page; the Countries set card no longer navigates anywhere). Keep `#/explore/countries` and `#/explore/collections` working as links that open the hub. Keep the Visits tab until `TV-235` (1-tap Mark Visited) and `TV-216` (edit/delete) ship; then `TV-235` removes it and links visit history from entity cards and the Logbook (`TV-244`).
 - **Verify:** `scripts/check.sh composeApp && scripts/check.sh shared '*AppRoute*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-284 - Entity card geometry map, rarity for countries/cities/airports and visit edit on the card
-**IMPLEMENTED** · Advanced · M · Depends: TV-235, TV-216
+**IMPLEMENTED** · Med · M · Depends: TV-235, TV-216
 - **Touch:** `composeApp/.../explore/EntityDetailPage.kt`, `composeApp/.../map/`, `backend/.../geography/infrastructure/jdbc/JdbcEntityDetailRepository.kt`.
 - **Spec:** On the Collectible Entity Card (`TV-235`) draw the entity geometry (point, polygon, `COMPONENT_POINT` set) on a small map, show rarity + `TP` for countries, capitals/Top-250 cities and airports (reusing `CountryRarity`, `CityRarity`, `AirportRarity`, with `because`), and let each listed visit be edited or deleted in place via the `TV-216` sheet.
 - **Verify:** `scripts/check.sh composeApp && scripts/check.sh backend '*EntityDetail*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
@@ -218,55 +218,55 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E4 - 6-tier Rarity Trophies, TP, Vault and Life Logbook
 
 ### TV-240 - Declarative 6-tier Rarity Achievement manifest and pure AchievementEvaluator
-**IMPLEMENTED** · Advanced · M · Depends: TV-210, TV-221, TV-224, TV-230
+**IMPLEMENTED** · High · M · Depends: TV-210, TV-221, TV-224, TV-230
 - **Touch:** `backend/src/main/resources/catalogue/achievements.json`, `achievements-i18n/*.properties`, `shared/.../domain/achievements/{AchievementEvaluator.kt,TpScoreCalculator.kt}`.
 - **Spec:** ~18 Achievement Families progressing `COMMON..MYTHIC` (*UN-193, ISO-249, Extended Atlas, Airport Rarity, Vaulted Time-Traveller, Fleet Collector, UNESCO, Capitals, Islands & Nature, Orbits/Moon, Polar/Hemispheres, Multi-Mode & Border Crosser*). `TpScoreCalculator` sums canonical entity `TP` + Trophy bonuses without sovereign/constituent double-counting.
 - **Verify:** `scripts/check.sh shared '*Achievement*'`
 
 ### TV-241 - Backend Achievements, Explorer Rank and TP breakdown API
-**IMPLEMENTED** · Standard · S · Depends: TV-212, TV-240
+**IMPLEMENTED** · Med · S · Depends: TV-212, TV-240
 - **Touch:** `backend/.../achievements/{AchievementController.kt,AchievementService.kt}`.
 - **Spec:** Expose `GET /api/v1/achievements` returning Explorer Rank, domain `TP` totals, unlocked/next-tier trophies with qualifying evidence IDs, and Rarity Vault highlights. Test CORS preflight.
 - **Verify:** `scripts/check.sh backend '*Achievement*'`
 
 ### TV-242 - Achievements (#/achievements) destination, Trophy Cabinet and Rarity Vault
-**IMPLEMENTED** · Advanced · M · Depends: TV-234, TV-241
+**IMPLEMENTED** · Med · M · Depends: TV-234, TV-241
 - **Touch:** `AppRoute.kt`, `AppChrome.kt`, `composeApp/.../achievements/{AchievementsScreen.kt,RarityVaultSection.kt,TrophyCard.kt}`.
 - **Spec:** Add 5th primary destination `#/achievements` with Explorer Rank/`TP` banner, **Multi-Domain Rarity Vault** (collected `Mythic/Legendary/Epic/VAULTED` Countries, Airports, Landmarks, Capitals, Aircraft), filterable 6-tier Trophy Cabinet, and `Epic..Mythic` unlock toast.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-243 - Personal all-time records and geographic extremes grid
-**IMPLEMENTED** · Advanced · S · Depends: TV-221, TV-230
+**IMPLEMENTED** · Med · S · Depends: TV-221, TV-230
 - **Touch:** `shared/.../domain/records/PersonalRecordsCalculator.kt`, `composeApp/.../achievements/PersonalRecordsGrid.kt`.
 - **Spec:** Compute home-free personal records: N/S/E/W & highest-elevation Airport/Place, Rarest Country/Airport/Place/Aircraft, Longest/Shortest Flight, Most-Flown Route/Aircraft/Tail/Airline, Busiest Month/Year, and Longest Trip (GPS vs. straight-line labelled).
 - **Verify:** `scripts/check.sh shared '*Records*' && scripts/check.sh composeApp`
 
 ### TV-280 - Feed place, country, trip and elevation data into Personal Records
-**IMPLEMENTED** · Advanced · S · Depends: TV-243, TV-233
+**IMPLEMENTED** · Med · S · Depends: TV-243, TV-233
 - **Touch:** `composeApp/.../achievements/PersonalRecordsGrid.kt`, airport snapshot elevation field if absent.
 - **Spec:** TV-243 computes place/country/trip records and "Highest" but the grid only feeds airports and flights. Supply visited places (with `place_detail` elevation and tier), country tiers, trips (GPS vs straight-line km) and airport elevation so those tiles appear.
 - **Verify:** `scripts/check.sh composeApp`
 
 ### TV-285 - Save all Wrapped slides at once
-**PLANNED** · Standard · XS · Depends: TV-270
+**PLANNED** · Med · XS · Depends: TV-270
 - **Touch:** `composeApp/.../wrapped/WrappedStudioScreen.kt`, `PlatformBridge.kt` (`rememberSaveBinaryFile`).
 - **Spec:** TV-270 saves and shares one slide as a PNG (browser download / Web Share, Android and iOS share sheet). Add "Save all slides" that renders every slide of the current deck and hands them over in one go (one ZIP on the web, one multi-file share sheet on Android/iOS), keeping the redaction chips in force.
 - **Verify:** `scripts/check.sh composeApp '*Wrapped*'` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-290 - Achievement membership sources, Explorer Rank rule and Vault highlights
-**IMPLEMENTED** · Advanced · M · Depends: TV-241, TV-242
+**IMPLEMENTED** · High · M · Depends: TV-241, TV-242
 - **Touch:** `backend/.../achievements/infrastructure/AchievementConfiguration.kt`, `AchievementService.kt`, `docs/architecture/OWNER_DECISIONS.md`.
 - **Spec:** `#/achievements` (TV-242) can only show `UN_193_COUNTRIES` today; every other family is "not tracked yet". Add membership sources (ISO-249, capitals, UNESCO, airports by rarity tier/`VAULTED`, aircraft, top cities), supply country/airport tiers to entity `TP`, and lock the Explorer Rank rule with the owner (needs an `OWNER_DECISIONS.md` entry) so the banner shows a real rank. Use indexed `O(U)` SQL, never full graphs.
 - **Verify:** `scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp`
 
 ### TV-244 - Keyset-paginated chronological Life Logbook, Era scrubber and stop-visit links
-**IMPLEMENTED** · Advanced · M · Depends: TV-212
+**IMPLEMENTED** · High · M · Depends: TV-212
 - **Touch:** `backend/.../timeline/{LogbookController.kt,LogbookService.kt}`, `composeApp/.../timeline/LifeLogbookPanel.kt`.
 - **Spec:** Interleave Flights, Trips, and Visits in one keyset-paginated stream (`#/trips?view=logbook`), supporting explicit `ActivityRelation` (`VISIT_DURING_TRANSPORT_STOP`, `TREKKING_DURING_TRIP`) without parent `Trip` containers, plus cumulative Year/Era map scrubbing on Overview.
 - **Verify:** `scripts/check.sh backend '*Logbook*'`
 
 ### TV-245 - Lightweight Overview section visibility switches
-**IMPLEMENTED** · Standard · XS · Depends: TV-242
+**IMPLEMENTED** · Low · XS · Depends: TV-242
 - **Touch:** `OverviewTravelCard.kt`, new `OverviewSectionPrefs.kt`.
 - **Spec:** Persist simple show/hide switches per account namespace for secondary Overview bands (*Active World Sets, Rarity Vault Preview, 12-Month Chart*).
 - **Verify:** `scripts/check.sh composeApp`
@@ -274,85 +274,85 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E5 - Cold-start historical ingestion, World Reveal and Discovery Inbox
 
 ### TV-250 - Historical flights backend/shared: optional flight number and DATE_ONLY precision
-**IMPLEMENTED** · Advanced · S · Depends: TV-211
+**IMPLEMENTED** · High · S · Depends: TV-211
 - **Touch:** Flyway `V250__date_only_and_optional_number_flights.sql`, `ManualFlightPlanner.kt`, `ManualFlightService.kt`, `FlightCountryImpactService.kt`.
 - **Spec:** Allow nullable `flight_number` (with optional carrier code) and `time_precision IN ('EXACT_INSTANT','DATE_ONLY')` (`occupied_* = NULL`, zero fabricated `12:00` times; same-day onward same-airport `DATE_ONLY` departure = `TRANSIT` default, next-day+ = `STAY`, overridable `COUNT/TRANSIT`).
 - **Verify:** `scripts/check.sh shared '*ManualFlight*' && scripts/check.sh backend '*ManualFlight*'`
 
 ### TV-251 - Historical flights Compose UI (DATE_ONLY switch and optional flight number)
-**IMPLEMENTED** · Standard · S · Depends: TV-250
+**IMPLEMENTED** · Low · S · Depends: TV-250
 - **Touch:** `OfflineAirportCapturePanel.kt`, `FlightCountryImpactCard.kt`.
 - **Spec:** Add *"Times not remembered (date only)"* toggle and optional flight-number/airline inputs to manual/offline flight capture with live country-impact preview.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-277 - Show DATE_ONLY flights in the flight list, detail and map
-**IMPLEMENTED** · Standard · S · Depends: TV-251
+**IMPLEMENTED** · Low · S · Depends: TV-251
 - **Touch:** `FlightListScreen`/flight detail Compose files, `FlightApi.kt`, flight list/detail endpoints (date-only rows).
 - **Spec:** List and open flights saved with *"Times not remembered (date only)"* (no clock times, optional number/airline shown as "unknown"), reachable from the flight list so a saved historical flight can be seen, overridden (`COUNT/TRANSIT`) and soft-deleted.
 - **Verify:** `scripts/check.sh composeApp && scripts/check.sh backend '*Flight*'`
 
 ### TV-278 - Overview Era scrubber: cumulative Year/Era map scrubbing
-**IMPLEMENTED** · Advanced · S · Depends: TV-244
+**IMPLEMENTED** · Med · S · Depends: TV-244
 - **Touch:** `OverviewTravelCard.kt`, `OverviewStatsService.kt` (`?through=YYYY`), `composeApp/.../timeline/LogbookApi.kt` (`eras`).
 - **Spec:** Drag/tap an Era (year) scrubber on Overview so the map, country count and stat tiles show everything reached *up to and including* that year (cumulative, not single-year); reuse `LogbookEraDto` years from `/api/v1/logbook`; undated trips/visits count for "all time" only.
 - **Verify:** `scripts/check.sh backend '*Overview*' && scripts/check.sh composeApp`
 
 ### TV-252 - CSV schema auto-detector plus myFlightradar24 and OpenFlights adapters (5k rows)
-**IMPLEMENTED** · Advanced · M · Depends: TV-223, TV-250
+**IMPLEMENTED** · High · M · Depends: TV-223, TV-250
 - **Touch:** `backend/.../imports/domain/{CsvSchemaDetector.kt,Fr24CsvAdapter.kt,OpenFlightsCsvAdapter.kt}`, `FlightCsvImportService.kt`.
 - **Spec:** Auto-detect CSV headers, resolve dated historical IATA codes (`TV-223`), preserve `DATE_ONLY` rows when clock times are absent, and raise batch limit to 5,000 rows with batched lookups.
 - **Verify:** `scripts/check.sh backend '*CsvImport*'`
 
 ### TV-257 - Import screen: detected CSV layout, date-only rows and 5,000-row review
-**IMPLEMENTED** · Advanced · S · Depends: TV-252
+**IMPLEMENTED** · Med · S · Depends: TV-252
 - **Touch:** `composeApp/.../` CSV import screen, `shared/.../FlightApiModels.kt` (`sourceSchema`, `timePrecision`), 7-locale i18n.
 - **Spec:** Show which export was recognised (Tripventory template, myFlightradar24, OpenFlights), label date-only rows "date only, no time" and surface the `TIMES_NOT_USED_DATE_ONLY` note; review/commit a 5,000-row list without paging stalls and update the "up to 1,000 rows" copy.
 - **Verify:** `scripts/check.sh composeApp && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-253 - Flighty and App in the Air CSV adapters plus RFC-5545 .ics flight importer
-**IMPLEMENTED** · Advanced · M · Depends: TV-252
+**IMPLEMENTED** · High · M · Depends: TV-252
 - **Touch:** `backend/.../imports/domain/{FlightyCsvAdapter.kt,AppInTheAirCsvAdapter.kt,IcsFlightExtractor.kt}`, `FlightIcsImportController.kt`, `composeApp/.../imports/FlightImportHubScreen.kt`.
 - **Spec:** Add *Flighty* and *App in the Air* CSV adapters plus deterministic `.ics` `VEVENT` flight extraction into staging with mandatory passenger-identity confirmation before commit.
 - **Verify:** `scripts/check.sh backend '*Import*'`
 
 ### TV-254 - GPX 1.1 import/export, GPS track polyline map and dwell-stop confirmation
-**IMPLEMENTED** · Advanced · M · Depends: TV-202, TV-211
+**IMPLEMENTED** · High · M · Depends: TV-202, TV-211
 - **Touch:** `shared/.../journey/GpxCodec.kt`, `backend/.../roadtrips/RoadTripGpxController.kt`, `RoadTripMap.kt`, `RoadTripDetailPage.kt`.
 - **Spec:** Draw recorded GPS polylines on Trip maps and add GPX export + previewed GPX import suggesting candidate canonical Cities/Landmarks at endpoints/dwell clusters (`> 20 min` within `3 km`) as user-confirmable stops (unconfirmed GPS points never infer visits).
 - **Verify:** `scripts/check.sh shared '*Gpx*' && scripts/check.sh backend '*Gpx*'`
 
 ### TV-279 - GPX file picker and Landmark candidates for GPX stop suggestions
-**IMPLEMENTED** · Advanced · S · Depends: TV-254
+**IMPLEMENTED** · Med · S · Depends: TV-254
 - **Touch:** `composeApp/.../RoadTripGpxImportPanel.kt`, `backend/.../roadtrips/infrastructure/jdbc/JdbcGpxCityCandidateRepository.kt`, platform file-open bridge in `PlatformBridge.kt`.
 - **Spec:** Replace the paste box of the GPX import with a real file picker (web, Android, iOS) and also propose canonical `ATTRACTION` candidates (within `1 km`) next to the City candidates; landmark picks stay user-confirmed and propagate to city/country at read time only.
 - **Verify:** `scripts/check.sh backend '*Gpx*' && scripts/check.sh composeApp '*Gpx*'`
 
 ### TV-255 - Post-import World Reveal summary (Your World, Reconstructed)
-**IMPLEMENTED** · Advanced · M · Depends: TV-222, TV-234, TV-242, TV-252
+**IMPLEMENTED** · High · M · Depends: TV-222, TV-234, TV-242, TV-252
 - **Touch:** `backend/.../imports/application/ImportRevealService.kt`, `composeApp/.../imports/WorldRevealModal.kt`.
 - **Spec:** Compute pre/post-import footprint & trophy delta and present an interactive **World Reveal**: newly unlocked Countries (noting excluded short-transit hubs), `Epic..Mythic` & `VAULTED` Airports, `AircraftRarity` fleet highlights, populated World Sets, and retroactively unlocked 6-tier Trophies + `TP`.
 - **Verify:** `scripts/check.sh backend '*Reveal*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-293 - Import the UNESCO World Heritage manifest into geo_entity and place_detail
-**PLANNED** · Advanced · M · Depends: TV-232
+**PLANNED** · High · M · Depends: TV-232
 - **Touch:** `backend/.../geography/` UNESCO importer (idempotent, from `catalogue/sets/unesco-*.tsv`), `geo_entity` / `place_detail` component points, `WITHIN_CITY_BOUNDARY` links.
 - **Spec:** TV-232 shipped only the static manifest; this loads it as `ATTRACTION` entities with `COMPONENT_POINT` geometry and transboundary country links, idempotently, without duplicating existing entities. Needed before UNESCO-based prompts (TV-256) and sets can resolve real entities.
 - **Verify:** `scripts/check.sh backend '*Unesco*'` (PostGIS integration)
 
 ### TV-294 - UNESCO World Heritage set in Sets and Explore (visible, checkable)
-**PLANNED** · Advanced · M · Depends: TV-293, TV-234
+**PLANNED** · Med · M · Depends: TV-293, TV-234
 - **Touch:** `backend/.../sights/` (`WORLD_UNESCO` system set built from imported `place_detail.unesco_ref` entities), `composeApp/.../explore/WorldSetCard.kt`, `UiText*.kt` + 7 locale files.
 - **Spec:** TV-293 loads the 1,273 UNESCO properties as canonical attractions but no screen lists them as a set yet. Add a UNESCO World Heritage set (collected / total, transboundary country label, serial-site component count) to Sets and Explore with one-tap check-in, and city links only via official boundaries (`OD-01`). Also reconcile curated World Set sights that are UNESCO sites (Colosseum, Machu Picchu, ...) through an explicit reviewed slug-to-UNESCO-id mapping (never name/distance auto-merge), and retire entities for properties dropped from a later snapshot.
 - **Verify:** `scripts/check.sh backend '*Unesco*' && scripts/check.sh composeApp`
 
 ### TV-256 - Deterministic Discovery Inbox extending FlightQualityInbox (Epistemic Tier C)
-**IMPLEMENTED** · Advanced · M · Depends: TV-232, TV-252
+**IMPLEMENTED** · High · M · Depends: TV-232, TV-252
 - **Touch:** Flyway `V256__discovery_inbox_dismissals.sql`, `shared/.../domain/intelligence/DiscoveryPromptDetector.kt`, `FlightQualityInboxService.kt`, `FlightQualityInboxCard.kt`.
 - **Spec:** Extend shipped `FlightQualityInbox` (`TV-040`, `V35..V36`) with dismissible Tier C prompts: `6h–12h` borderline & same-day `DATE_ONLY` layovers, open-jaw airport overland gaps, and `Rare..Mythic`/UNESCO wonders within `80 km` of multi-day destination stays.
 - **Verify:** `scripts/check.sh shared '*DiscoveryPrompt*' && scripts/check.sh composeApp`
 
 ### TV-289 - Answer open-jaw Discovery prompts in place (overland leg)
-**PLANNED** · Standard · S · Depends: TV-256
+**PLANNED** · Med · S · Depends: TV-256
 - **Touch:** `composeApp/.../DiscoveryPromptsSection.kt`, `DiscoveryPromptLogic.kt`, the optional road-trip stop entry flow.
 - **Spec:** TV-256 shows `OPEN_JAW_GAP` prompts that can only be opened or dismissed (sight prompts already register a visit in place). Add the user-initiated answer "Add the overland leg", which opens the optional road-trip stop entry prefilled with both airports. Nothing is written until the user taps; dismissal stays as is.
 - **Verify:** `scripts/check.sh composeApp '*DiscoveryPrompt*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
@@ -360,73 +360,73 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E6 - Zero-npm chunked offline store and AI staging parser
 
 ### TV-260 - Pure-KMP checksummed chunked local store (eliminating 5 MB Settings cliff)
-**IMPLEMENTED** · Advanced · M · Depends: TV-210
+**IMPLEMENTED** · High · M · Depends: TV-210
 - **Touch:** `shared/.../offline/store/{ChunkedLocalStore.kt,PlatformBlobStorage.kt}` (`expect/actual`: Android/iOS app files, JVM disk, Wasm IndexedDB via Kotlin/Wasm interop—zero npm), `OfflineReadCache.kt`.
 - **Spec:** Generalize `AirportLocalStore` atomic generation-manifest storage to account-partitioned flights, trips, GPS buffers, visits, and sets; migrate legacy `Settings` cache keys once and surface explicit quota errors instead of silent `runCatching` drops.
 - **Verify:** `scripts/check.sh shared && TASK=compileKotlinWasmJs scripts/check.sh composeApp`
 
 ### TV-261 - Offline World Sets and core cities snapshot (ETag sync + prefix index; city search/pick only, never a city stat, `OD-11`)
-**PLANNED** · Advanced · M · Depends: TV-231, TV-260
+**PLANNED** · High · M · Depends: TV-231, TV-260
 - **Touch:** `backend/.../geography/api/PlaceSnapshotController.kt` (`GET /api/v1/places/snapshot`), `shared/.../offline/places/PlaceOfflineCatalogue.kt`.
 - **Spec:** Serve ETag-versioned snapshot of World Set entities (`RarityTier` + `WITHIN_CITY_BOUNDARY` parent IDs) + Capitals + top ~8,000 cities (~650 KB) into `ChunkedLocalStore` with diacritic-insensitive prefix search for 100% offline Trip stops and Check-Ins.
 - **Verify:** `scripts/check.sh shared '*PlaceOffline*' && scripts/check.sh backend '*PlaceSnapshot*'`
 
 ### TV-262 - Causal-stream offline outbox, optimistic local Footprint/TP and Conflict Drawer
-**PLANNED** · Advanced · M · Depends: TV-240, TV-261
+**PLANNED** · High · M · Depends: TV-240, TV-261
 - **Touch:** `OfflineOutbox.kt`, `SyncMutationService.kt`, `composeApp/.../offline/{LocalFootprintState.kt,SyncConflictDrawer.kt}`.
 - **Spec:** Add offline `TRIP_HISTORICAL_UPSERT`, `VISIT_UPDATE`, `ACTIVITY_SOFT_DELETE`, and `COLLECTION_MEMBER_TOGGLE`; partition FIFO streams (`TIMELINE`, `TRIP_TRACK:<id>`, `ENTITY:<id>`, `PREFS`); project `FootprintPolicy` + `TpScoreCalculator` optimistically over `(local store + outbox)`; add Conflict Drawer (*Edit Times · Save Date-Only · Discard*).
 - **Verify:** `scripts/check.sh shared '*Offline*'`
 
 ### TV-295 - Show offline-aware Footprint and TP on Overview, local store feed for the projection, Edit Times from the Conflict Drawer
-**PLANNED** · Advanced · M · Depends: TV-262
+**PLANNED** · Med · M · Depends: TV-262
 - **Touch:** `composeApp/.../offline/LocalFootprintState.kt` (feed `LocalFootprintBase` from `OfflineReadCache` + `PlaceOfflineCatalogue`), `OverviewStatTiles.kt`, `UiText*.kt` + 7 locale files, `SyncConflictDrawer.kt`.
 - **Spec:** TV-262 ships the projection (`LocalFootprintProjection`), its state holder and the Conflict Drawer, but no screen reads the projected country/TP numbers yet and *Edit Times* only navigates to the owning screen. Load the user's touched facts into `LocalFootprintBase` while offline, show the projected countries/TP on Overview with the `offline.footprint_pending` hint ("Includes N edit(s) not synced yet"), and open the flight / road-trip editor pre-filled from the conflicted payload so *Edit Times* resolves via `OfflineOutbox.resolveConflict`.
 - **Verify:** `scripts/check.sh composeApp` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-299 - Load every airport of the world offline into the local demo
-**PLANNED** · Standard · S · Depends: none
+**PLANNED** · High · S · Depends: none
 - **Touch:** `scripts/run-local-demo.sh`, `scripts/lib/` (new `ourairports-offline.sh` next to `geonames-offline.sh`), `OurAirportsImportService.kt` (called through the existing startup or admin import, no new endpoint).
 - **Spec:** The demo already imports about 235,000 cities offline, but only ~120 hand-picked airports exist, so flights and the AI text parser (TV-264) cannot match most real airports. Fetch OurAirports `airports.csv` (and `runways.csv`) once from a pinned, checksummed source with an offline fallback like the GeoNames copy, import all commercial and scheduled-service airports through `OurAirportsImportService`, and link each to its city. One-time and idempotent (marker file), skippable with `--no-airports`; the CI smoke check skips it. The hand-picked demo airports keep their stable ids.
 - **Verify:** `scripts/check.sh backend '*OurAirports*'` + `scripts/run-local-demo.sh --smoke`
 
 ### TV-298 - Choose the real flight for a proposed route and date (AeroDataBox)
-**PLANNED** · Advanced · M · Depends: TV-264
+**PLANNED** · High · M · Depends: TV-264
 - **Touch:** `backend/.../intelligence/api/TravelProposalController.kt` (route options endpoint), `FlightSearchProvider` (route + date search), `composeApp/.../imports/PasteTravelTextCard.kt`.
 - **Spec:** A pasted trip such as "London to Kraków on 25 May 2025" already becomes a proposal with an origin airport, a destination airport (alternatives in the same city are offered) and a date. Add a **Show flights that day** action that asks the flight provider for every flight between the chosen airports (or the two cities) on that date and lets the user pick one, which fills the flight number and local times. Disabled without a provider key; offline or provider errors leave the proposal as it is; nothing is added until the user confirms.
 - **Verify:** `scripts/check.sh backend '*Proposal*'` + `scripts/check.sh composeApp`
 
 ### TV-297 - Dictate past travel by voice on Android and iOS
-**PLANNED** · Advanced · S · Depends: TV-264
+**PLANNED** · Med · S · Depends: TV-264
 - **Touch:** `composeApp/.../platform/VoiceInput.android.kt`, `VoiceInput.ios.kt` (record 16 kHz mono WAV, microphone permission).
 - **Spec:** The web app already records a short clip, sends it once to the stateless parser and shows the transcript in the paste box (TV-264). Provide the same `platformStartVoiceInput` / `platformStopVoiceInput` actuals on Android (`AudioRecord`) and iOS (`AVAudioEngine`) so the **Speak** button appears there too. Audio and transcript are never stored; nothing is added until the user confirms.
 - **Verify:** `scripts/check.sh composeApp` + a manual device check
 
 ### TV-296 - Add past road trips offline (queue `TRIP_HISTORICAL_UPSERT` from the Road Trips screen)
-**PLANNED** · Standard · S · Depends: TV-295
+**PLANNED** · Med · S · Depends: TV-295
 - **Touch:** `composeApp/.../RoadTripPanel.kt` (past-trip form), `OfflineOutbox` enqueue helper, `UiText*.kt` + 7 locale files.
 - **Spec:** TV-262/TV-295 handle `TRIP_HISTORICAL_UPSERT` in the sync, the Footprint projection and *Edit Times*, but no screen queues one yet, so a past trip added offline is not possible and the trip branch of *Edit Times* cannot be tried by hand. Queue the past-trip form as `TRIP_HISTORICAL_UPSERT` while offline (optional times, IANA zone kept, no invented `12:00`), show it in the trip list as "waiting to sync", and let it feed the Overview pending Footprint hint.
 - **Verify:** `scripts/check.sh composeApp` + `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-263 - AI proposal staging table and deterministic gatekeeper
-**PLANNED** · Advanced · S · Depends: TV-214, TV-256
+**PLANNED** · High · S · Depends: TV-214, TV-256
 - **Touch:** Flyway `V263__import_staging_proposals.sql`, `backend/.../intelligence/{StagedProposal.kt,ProposalVerificationService.kt}`.
 - **Spec:** Tier C staging table (`FLIGHT_PROPOSAL`, `TRIP_PROPOSAL`, `VISIT_PROPOSAL`) enforcing canonical `GeoEntity` matching, `TimelineValidator` conflict pre-checks, confidence metadata, and mandatory passenger-name confirmation before writing any `activity` row.
 - **Verify:** `scripts/check.sh backend '*Proposal*'`
 
 ### TV-264 - Stateless opt-in AI booking and travel-note parser into Discovery Inbox
-**PLANNED** · Advanced · M · Depends: TV-263
+**PLANNED** · High · M · Depends: TV-263
 - **Touch:** `backend/.../intelligence/GeminiTravelParserAdapter.kt` (`MockEngine`/wiremock tested, disabled without key), `composeApp/.../imports/PasteTravelTextCard.kt`.
 - **Spec:** Opt-in paste card for booking emails or free-text historical notes -> stateless structured extraction -> `ProposalVerificationService` -> Discovery Inbox review cards (*Confirm / Edit / Dismiss*), discarding raw prompt PII after staging.
 - **Verify:** `scripts/check.sh backend '*TravelParser*'`
 
 ### TV-265 - Offline copy status notice for storage-full saves (UI)
-**PLANNED** · Advanced · S · Depends: TV-260
+**PLANNED** · Low · S · Depends: TV-260
 - **Touch:** `composeApp/.../TravelDataPanel.kt`, `composeApp/.../OverviewTravelCard.kt`, shared strings in `composeApp/src/commonMain/resources` (all 7 locales).
 - **Spec:** Show a dismissible notice (*Offline copy not updated: device storage is full · Free space and retry*) when `OfflineReadCache.save` returns `LocalWriteResult.QuotaExceeded` or `Failed`, instead of silently keeping stale data; clear it on the next `Stored` result.
 - **Verify:** `scripts/check.sh composeApp '*TravelData*' && TASK=compileKotlinWasmJs scripts/check.sh composeApp`
 
 ### TV-266 - Platform blob storage behind ChunkedLocalStore (removes the Settings 5 MB ceiling)
-**PLANNED** · Advanced · M · Depends: TV-260
+**PLANNED** · High · M · Depends: TV-260
 - **Touch:** `shared/.../offline/store/PlatformBlobStorage.kt` (`expect`/`actual`: Android/iOS app files, JVM disk, Wasm IndexedDB via Kotlin/Wasm interop, zero npm), wiring in `OfflineReadCache.kt`.
 - **Spec:** Back `ChunkedLocalStore` with a platform blob store so payloads no longer share the `localStorage`-sized `Settings` quota; keep the same generation-manifest and checksum contract and the `LocalWriteResult` quota signal.
 - **Verify:** `scripts/check.sh shared '*ChunkedLocalStore*' && TASK=compileKotlinWasmJs scripts/check.sh composeApp`
@@ -434,67 +434,67 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 ## E7 - Travel Wrapped, privacy, cloud launch and horizon
 
 ### TV-270 - Travel Wrapped and 9:16 Rarity Collector Card Studio
-**PLANNED** · Advanced · M · Depends: TV-242, TV-243
+**PLANNED** · High · M · Depends: TV-242, TV-243
 - **Touch:** `shared/.../domain/wrapped/WrappedDeckBuilder.kt`, `composeApp/.../wrapped/{WrappedStudioScreen.kt,CollectorCardCanvas.kt}`.
 - **Spec:** Deterministic slide builder + offscreen Compose `ImageBitmap` exporter (`1080x1920` 9:16 & `1080x1350` 4:5) for *Year/Lifetime Passport, Airport Collector & Fleet Recap, World Set Milestone*, and **Single Mythic/Legendary/Vaulted Collector Cards**, with redaction switches (*Hide dates · Hide flight numbers · Figures & Rarity only*).
 - **Verify:** `scripts/check.sh shared '*Wrapped*' && scripts/check.sh composeApp`
 
 ### TV-271 - ONLY_ME granular visibility engine and redacted snapshot share links
-**IMPLEMENTED** · Advanced · M · Depends: TV-241
+**IMPLEMENTED** · High · M · Depends: TV-241
 - **Touch:** Flyway `V271__privacy_scopes_and_redacted_snapshots.sql`, `backend/.../privacy/...`, `composeApp/.../settings/PrivacySettingsSection.kt`.
 - **Spec:** Fail-closed `ONLY_ME` defaults across all scopes; issue revocable public snapshot tokens for shared Wrapped/Trophy cards containing pre-aggregated summary figures only—zero flight records, booking codes, timestamps, or GPS tracks.
 - **Verify:** `scripts/check.sh backend '*Privacy*'`
 
 ### TV-272 - Personal data archive export/import and GDPR account erasure
-**IMPLEMENTED** · Advanced · M · Depends: TV-214
+**IMPLEMENTED** · High · M · Depends: TV-214
 - **Touch:** `backend/.../archive/PersonalArchiveController.kt` (`GET /api/v1/account/export`, `DELETE /api/v1/account`), `composeApp/.../settings/AccountDataSection.kt`.
 - **Spec:** Versioned JSON/ZIP personal archive export (flights, trips, GPX tracks, visits, sets, overrides, provenance) with round-trip import validator + synchronous cascading `DELETE /api/v1/account` leaving zero PII or auth sessions.
 - **Verify:** `scripts/check.sh backend '*Account*'`
 
 ### TV-273 - Large-history pagination, PostGIS query budgets and API error consistency
-**IMPLEMENTED** · Advanced · S · Depends: TV-212, TV-244
+**IMPLEMENTED** · High · S · Depends: TV-212, TV-244
 - **Touch:** Flyway `V273__footprint_and_logbook_covering_indexes.sql`, `ApiExceptionHandler.kt`.
 - **Spec:** Verify `p95 < 50 ms` (`EXPLAIN ANALYZE`) on 3,000-flight + 1,000-visit + 10M-alias PostGIS dataset across Overview, Footprint, Sets, and Logbook; standardize localized error envelopes + `X-Request-Id`.
 - **Verify:** `scripts/check.sh backend '*Performance*'`
 
 ### TV-281 - Localized API error details and on-screen support code
-**IMPLEMENTED** · Advanced · S · Depends: TV-273
+**IMPLEMENTED** · Med · S · Depends: TV-273
 - **Touch:** `ApiExceptionHandler.kt` (resolve `detail` by `Accept-Language`, 7 locales), `composeApp/.../common/ErrorBanner.kt`.
 - **Spec:** Error banners show the localized message plus the `requestId` support code from the TV-273 error envelope ("Copy code"); no stack/internal text.
 - **Verify:** `scripts/check.sh backend '*ApiExceptionHandler*'`, `scripts/check.sh composeApp '*ErrorBanner*'`
 
 ### TV-282 - Overview, Footprint and Sets query budget timings
-**IMPLEMENTED** · Advanced · S · Depends: TV-273
+**IMPLEMENTED** · Med · S · Depends: TV-273
 - **Touch:** `backend/src/test/.../performance/QueryBudgetPerformanceTest.kt`.
 - **Spec:** Extend the TV-273 `p95 < 50 ms` benchmark to the Overview, Footprint and Sets endpoints on the same dataset; add indexes if any exceed budget.
 - **Verify:** `scripts/check.sh backend '*Performance*'`
 
 ### TV-292 - Achievement membership sources for capitals, top cities, UNESCO, nature, spatial and airport-trait sets
-**IMPLEMENTED** · Advanced · M · Depends: TV-290
+**IMPLEMENTED** · High · M · Depends: TV-290
 - **Touch:** `backend/.../achievements/infrastructure/AchievementConfiguration.kt`, `FlightAchievementMembership.kt`, `docs/implementation/status/TV-292.md`.
 - **Spec:** TV-290 resolves `UN_193_COUNTRIES`, `ISO_249_TERRITORIES`, airports (RARE or better, `VAULTED`) and aircraft. Resolve the remaining sets: `NATIONAL_CAPITALS` and `WORLD_TOP_CITIES_250` (read-time city propagation, `OD-11`), `UNESCO_SITES`, `WORLD_ICONS_250`, `ISLANDS_AND_NATURE`, `EXTENDED_ATLAS_UNITS`, spatial sets, `BORDER_CROSSINGS` and the mega-hub / extreme-approach / remote-island airport traits. Each set is `O(U)` indexed SQL; credit entity `TP` for cities and attractions at their tier. Trophies on `#/achievements` then stop saying "not tracked yet".
 - **Verify:** `scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp`
 
 ### TV-291 - Bring Overview and Sets reads under the 50 ms p95 budget
-**PLANNED** · Advanced · M · Depends: TV-282
+**PLANNED** · High · M · Depends: TV-282
 - **Touch:** `CountryCatalogService.progress` / `JdbcCountryCatalogRepository.findCountries` (recursive visit CTE + `FLIGHT_STAY_SQL`), `OverviewStatsService`, `CollectionService`, `QueryBudgetPerformanceTest.kt`.
 - **Spec:** TV-282 measured on the TV-273 dataset: Overview p95 ~225 ms (`countries.progress` alone ~157 ms), Sets list p95 ~62 ms (footprint recomputed per call). Cut both to `< 50 ms` without changing results: avoid recomputing the footprint several times per request (share one projection per request), and rework the `findCountries` CTE/flight-stay query for `O(U)` work with indexes. Then replace the interim budgets in `QueryBudgetPerformanceTest` with `50 ms`.
 - **Verify:** `scripts/check.sh backend '*QueryBudget*'`, `scripts/check.sh backend '*Country*'`
 
 ### TV-274 - Accessibility, contrast and 7-locale responsive audit
-**IMPLEMENTED** · Standard · S · Depends: TV-234, TV-242
+**IMPLEMENTED** · Med · S · Depends: TV-234, TV-242
 - **Touch:** `composeApp/...`, `e2eTest/.../AccessibilityWebE2ETest.kt`.
 - **Spec:** Audit `>= 48.dp` targets, light/dark contrast across all 6 rarity palettes, screen-reader labels on maps/charts/collector cards, keyboard focus order, and string-expansion layout across all 7 locales.
 - **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-275 - GCP Cloud Run + Cloud SQL PostGIS deployment, mobile signing and cutover
-**EXTERNAL CONFIG REQUIRED** · Advanced · M · Depends: TV-262, TV-272, TV-273, TV-714, TV-715, TV-720
+**EXTERNAL CONFIG REQUIRED** · High · M · Depends: TV-262, TV-272, TV-273, TV-714, TV-715, TV-720
 - **Touch:** `deploy/gcp/`, `.github/workflows/release.yml`, `docs/ops/PRODUCTION_RUNBOOK.md`.
 - **Spec:** Deploy previously prepared TV-714 Cloud Run + Cloud SQL PostGIS IaC only after budget/project approval, PII-free Micrometer metrics (`OP-02`), encrypted backup/restore drill, Android/iOS release signing & location disclosure, production OAuth/CORS & licensed AeroDataBox cutover only after approved subscription and credentials (`OP-01`), and full Chromium/Firefox/WebKit Playwright release gate.
 - **Verify:** `./gradlew -q verifyAndroidBuild` + isolated PostGIS restore drill + full Playwright matrix
 
 ### TV-276 - Opt-in traveller profiles and canonical baseline rankings
-**POSTPONED** · Advanced · M · Depends: TV-271, TV-275
+**POSTPONED** · High · M · Depends: TV-271, TV-275
 - **Touch:** `backend/.../community/...`, `composeApp/.../community/...`.
 - **Spec:** Post-launch horizon after single-player collection & Wrapped sharing are proven: optional handles and opt-in leaderboards strictly on canonical baselines (*Explorer TP, Mythic/Legendary Count, UN-193, UNESCO, Flown Airports*), keeping `ONLY_ME` users invisible.
 - **Verify:** `scripts/check.sh backend '*Community*'`
@@ -504,12 +504,12 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 Use the ticket and its linked contract section; [pinned interfaces](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces) are binding for every slice. The [proposal index](../product/NEXT_HORIZON.md#execution-coverage) records exclusions and owner gates. P0 (below) delivers the first confirmed discovery and dispatches before E8; P1/P2 follow E8 under *Next Horizon collection, recall and export*. Enumerated lanes reserve all named surfaces together. A destination lane (`compose-ui/<destination>`) owns its existing host, feature API/DTOs, tests and locale section; `compose-ui` reserves all of them plus `App.kt`, `AppRoute.kt`, navigation and account wiring. `compose-ui/travel-data` covers `TravelDataApi.kt` and its shared fakes. Put independent E2E cases in feature-named files. The shared execution contract above and [API, presentation and cost](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost) apply to every slice. Run the pre-push gate and UI smoke in addition to the focused commands below. A blocked ticket becomes PLANNED only after its cited approval is recorded.
 
 ### TV-324 - Define the Next Horizon execution contracts and backlog
-**IMPLEMENTED** · Advanced · M · P0 · Depends: TV-238 · Lanes: docs
+**IMPLEMENTED** · High · M · P0 · Depends: TV-238 · Lanes: docs
 - **Touch:** Product index, roadmap architecture, execution backlog and dispatcher.
 - **Spec:** Documentation and dispatch only. The product slices below have their own status.
 
 ### TV-371 - Classify every flight landing with one shared rule
-**PLANNED** · Advanced · M · P0 · Depends: TV-250 · Lanes: backend-footprint, shared-domain
+**PLANNED** · High · M · P0 · Depends: TV-250 · Lanes: backend-footprint, shared-domain
 - **Source:** NH-03/08, AW-01 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** shared `FootprintPolicy.classify/classifyAmong`, `countries/infrastructure/jdbc/{JdbcCountryFlightLandings,CountryOnwardFlights}`, their tests.
 - **Spec:** Extract the pinned landing classifier as one pure shared function and make both `FootprintPolicy` and `JdbcCountryFlightLandings` call it; delete the duplicate selection logic. Inputs stay as each caller reads them today (TV-325 changes the footprint's flight set). No new override path, setting or SQL classifier.
@@ -517,7 +517,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh shared '*Footprint*'`, `scripts/check.sh backend '*Country*'`
 
 ### TV-325 - Align actual endpoint and stop eligibility across the atlas and Sets
-**PLANNED** · Advanced · M · P0 · Depends: TV-371, TV-238, TV-291 · Lanes: backend-footprint, shared-domain
+**PLANNED** · High · M · P0 · Depends: TV-371, TV-238, TV-291 · Lanes: backend-footprint, shared-domain
 - **Source:** NH-03/08, AW-01 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
 - **Touch:** `footprint/infrastructure/jdbc/JdbcUserFootprintRepository.{flights,stops,flightAirportIds}`, shared `FlightSegmentFact`/`FootprintPolicy.evaluate`, `JdbcCountryFlightLandings` (`footprintDestinationId`/`footprintAirportIds` workaround).
 - **Spec:** Apply the pinned footprint facts: eligible COMPLETED/DIVERTED segments at their actual endpoint, PLANNED flights as classifier context only, stops only from COMPLETED road trips. Remove the reader's footprint-airport workaround once both agree. Keep null occupied times and OD-01/03/15; never infer a city or visit from a plan. Offline (`LocalFootprintBaseBuilder`) is unchanged.
@@ -525,7 +525,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh shared '*Footprint*'`, `scripts/check.sh backend '*Country*'`, `scripts/check.sh backend '*Footprint*'`, `scripts/check.sh backend '*QueryBudget*'`
 
 ### TV-326 - Page staged flight imports and preserve row selection
-**PLANNED** · Standard · M · P0 · Depends: TV-253, TV-257 · Lanes: backend-imports/review, file/flight-api-models
+**PLANNED** · Med · M · P0 · Depends: TV-253, TV-257 · Lanes: backend-imports/review, file/flight-api-models
 - **Source:** FS-01/02, NH-25 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** new `imports/application/FlightImportRowReader.kt` (keep `FlightCsvImportService` < 48 KB), `FlightCsvImportService.review`, `FlightIcsImportService`, CSV/ICS controllers, `shared/api/FlightApiModels.kt`, `docs/api/CSV_FLIGHT_IMPORT.md`. UI in TV-329.
 - **Spec:** Implement the pinned compact views and row pages for CSV and ICS without calling `readPreview`. Let `review` skip/reselect a never-reviewed READY row; invalid and DUPLICATE rows stay immutable; the ICS passenger gate still guards commit. Legacy callers keep current payload/behavior.
@@ -533,7 +533,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh backend '*FlightCsvImport*'`, `scripts/check.sh backend '*Ics*'`, `scripts/check.sh shared`
 
 ### TV-327 - Read bounded set intersections and member pages
-**PLANNED** · Standard · M · P0 · Depends: TV-291, TV-294 · Lanes: backend-places
+**PLANNED** · High · M · P0 · Depends: TV-291, TV-294 · Lanes: backend-places
 - **Source:** NH-07/11/12, PI-08, LW-13/14/17 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `collections/application/CollectionService`, `CollectionController`, new `CollectionProgressReader`, `JdbcSightCatalogRepository` and `UnescoWorldSetSync` (edition bump), `V327__collection_member_entity_index.sql`. Consumers TV-330/331/334/335.
 - **Spec:** Implement the pinned set editions and set reads. Collected IDs come from one footprint load per request (`visitedEntityIds`). Existing list/members DTOs unchanged without `filter`. No new membership store.
@@ -541,7 +541,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh backend '*QueryBudget*'`
 
 ### TV-328 - Start an empty atlas from an import or one real memory
-**PLANNED** · Standard · S · P0 · Depends: TV-236, TV-253, TV-257 · Lanes: compose-ui/overview, file/dashboard-overview, file/app-route, file/quick-capture
+**PLANNED** · Med · S · P0 · Depends: TV-236, TV-253, TV-257 · Lanes: compose-ui/overview, file/dashboard-overview, file/app-route, file/quick-capture
 - **Source:** NH-01/02, FS-01/03 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** new `overview/FirstAtlasEntry.kt`, `DashboardOverviewPanel`, `QuickCaptureSheet`, `AppRoute.FlightImport`, existing travel-text status (`GET /api/v1/proposals/travel-text/status`); copy from `NEXT_HORIZON_FIRST_90_SECONDS.md`.
 - **Spec:** Show the entry only when the loaded Overview has zero non-deleted activities and zero visits of any status (planned-only history bypasses it). Offer flight import with export help, the existing single flight/place capture and, when the travel-text status is available, the existing paste card. One manually marked country only through the existing opt-in (`VisitEpisodeService` enforces it). Dismissal is session-only. No batch marking, guest account, questionnaire or sample writes.
@@ -549,7 +549,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh composeApp`, Overview web smoke
 
 ### TV-329 - Review a selected CSV or calendar file through to its actual outcome
-**PLANNED** · Standard · M · P0 · Depends: TV-326 · Lanes: compose-ui/imports, file/flight-import-panel, file/flight-api-models, file/flight-api-client
+**PLANNED** · Med · M · P0 · Depends: TV-326 · Lanes: compose-ui/imports, file/flight-import-panel, file/flight-api-models, file/flight-api-client
 - **Parallelization:** The existing import hub can be implemented independently of the empty-atlas entry TV-328. TV-355 verifies their joint first-session path.
 - **Source:** NH-01/02/25, FS-01/02 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
 - **Touch:** new `imports/ImportRowPager.kt` (keep `CsvFlightImportCard` < 48 KB), `CsvImportReviewLogic`, `imports/FlightImportHubScreen`, `FlightApi`, `rememberOpenTextFile` as used by `RoadTripGpxImportPanel`.
@@ -558,7 +558,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh composeApp '*Import*'`, Flights web smoke
 
 ### TV-330 - Use the cabinet’s resolved membership for actual score comparisons
-**PLANNED** · Advanced · M · P0 · Depends: TV-325, TV-327, TV-292 · Lanes: backend-achievements/scoring, file/achievement-evaluator, file/achievement-service
+**PLANNED** · High · M · P0 · Depends: TV-325, TV-327, TV-292 · Lanes: backend-achievements/scoring, file/achievement-evaluator, file/achievement-service
 - **Source:** NH-03/05/08/11 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `achievements/application/{AchievementService,FlightAchievementMembership}`, `achievements/infrastructure/AchievementConfiguration`, shared `AchievementEvaluator`/`TpScoreCalculator`.
 - **Spec:** Introduce the pinned `AchievementInputs` and evaluate any supplied inputs with the cabinet's country mapping, airport rarity, aircraft and resolved Icons/Nature memberships. Look up airports by touched ID instead of `snapshot().airports`; load the country catalogue at most once per request. Unresolved families stay explicitly unavailable. Do not activate families or change weights. TV-331/372 consume it.
@@ -566,7 +566,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh shared '*TpScore*'`, `scripts/check.sh backend '*QueryBudget*'`
 
 ### TV-331 - Return attributable discoveries from an import confirmation
-**PLANNED** · Advanced · M · P0 · Depends: TV-326, TV-330, TV-255, TV-392 · Lanes: backend-imports/confirmation, file/import-writers, file/flight-api-models
+**PLANNED** · High · M · P0 · Depends: TV-326, TV-330, TV-255, TV-392 · Lanes: backend-imports/confirmation, file/import-writers, file/flight-api-models
 - **Parallelization:** Use TV-392 wire DTO and pure diff; this ticket owns transactional capture and real scoring.
 - **Source:** NH-02/03/04, FS-02/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
 - **Touch:** new `imports/application/ConfirmedChangeCapture.kt`, `FlightCsvImportService.commit`, `FlightIcsImportService.commit` (lock order), CSV/ICS controllers, `shared/api` `ConfirmedChangeDto`. UI TV-332; legacy GET TV-372.
@@ -575,7 +575,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh backend '*Import*'`, `scripts/check.sh backend '*Reveal*'`, `scripts/check.sh backend '*QueryBudget*'`
 
 ### TV-372 - Make the saved import summary count only flown rows
-**PLANNED** · Standard · S · P0 · Depends: TV-330 · Lanes: backend-imports/review, file/import-writers
+**PLANNED** · Med · S · P0 · Depends: TV-330 · Lanes: backend-imports/review, file/import-writers
 - **Source:** NH-03/04 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
 - **Touch:** `ImportRevealService.reveal/buildAchievementSets/buildTpEntities`, `JdbcImportRevealRepository.loadBatchFlights/loadSystemSets`.
 - **Spec:** Keep `GET /{batchId}/reveal` as a quiet current summary for new and legacy batches: count only eligible flown rows (not `flight_status <> 'CANCELLED'`), replace all-system-member loading with `CollectionProgressReader`, and replace reveal-local scoring with TV-330 inputs. Response shape unchanged.
@@ -583,7 +583,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh backend '*Reveal*'`, `scripts/check.sh backend '*QueryBudget*'`
 
 ### TV-332 - Show First Stamp and review a batch in the existing cabinet
-**PLANNED** · Advanced · M · P0 · Depends: TV-329, TV-331 · Lanes: compose-ui/reveal, file/world-reveal, file/achievements-screen, file/flight-import-panel, file/app-route
+**PLANNED** · Med · M · P0 · Depends: TV-329, TV-331 · Lanes: compose-ui/reveal, file/world-reveal, file/achievements-screen, file/flight-import-panel, file/app-route
 - **Parallelization:** Use TV-392 contract; production reveal still requires the live writer and import flow.
 - **Source:** NH-02/03/04, FS-09, LW-29 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
 - **Touch:** `imports/WorldRevealModal` (both hosts: `CsvFlightImportCard`, `FlightImportHubScreen`), `achievements/AchievementsScreen`, App navigation (extract before editing `App.kt`).
@@ -592,7 +592,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh composeApp '*Reveal*'`, `scripts/check.sh composeApp '*Achievement*'`, import→cabinet smoke
 
 ### TV-356 - Confirm imported flights as actually flown, one by one or all past at once
-**PLANNED** · Advanced · M · P0 · Depends: TV-331 · Lanes: backend-imports/confirmation, file/import-writers, file/flight-api-models, file/flight-correction-service
+**PLANNED** · High · M · P0 · Depends: TV-331 · Lanes: backend-imports/confirmation, file/import-writers, file/flight-api-models, file/flight-correction-service
 - **Source:** FS-02, NH-02/03 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal) · [Decision](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)
 - **Touch:** `FlightCorrectionService.correct` (extract a typed internal apply step that assumes the caller holds the timeline lock), new `imports/application/ImportedFlightConfirmation.kt`, CSV/ICS controllers `POST .../{batchId}/confirm-flown`. UI TV-357.
 - **Spec:** Two request shapes for one own batch. (a) Up to 100 selected rows, each with `activityId`, `rowVersion` (TV-326) and actual departure/arrival entered by the user. (b) `affirmFileTimes: ALL_PAST` with the batch's expected eligible count from TV-326: every timed UNCONFIRMED row whose file arrival instant is before now records its file departure/arrival as actual, with provenance `USER_AFFIRMED_FILE_TIMES` (Tier D). DATE_ONLY rows are already completed. Lock the user timeline, then the batch (CSV commit order); revalidate; apply all or none through the shared apply step with the existing validators and history; return one TV-331 result. The old commit/status mapping is unchanged.
@@ -600,7 +600,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh backend '*FlightCsvImport*'`, `scripts/check.sh backend '*Correction*'`, `scripts/check.sh backend '*Reveal*'`
 
 ### TV-357 - Confirm all past imported flights with one tick
-**PLANNED** · Standard · S · P0 · Depends: TV-332, TV-356 · Lanes: compose-ui/imports, file/flight-import-panel, file/world-reveal, file/flight-api-client
+**PLANNED** · Med · S · P0 · Depends: TV-332, TV-356 · Lanes: compose-ui/imports, file/flight-import-panel, file/world-reveal, file/flight-api-client
 - **Source:** FS-02, NH-25 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
 - **Touch:** `imports/ImportRowPager.kt`, `imports/FlightImportHubScreen`, `CsvImportReviewLogic`, `FlightApi`, `WorldRevealModal`, seven locales.
 - **Spec:** After commit, when the batch has past timed flights awaiting confirmation, show one checkbox "These past flights happened at these times" and a button "Confirm N past flights" (N from the server). The button sends TV-356 (b). Below, the paged list keeps a checkbox and inline actual departure/arrival per row (max 100 selected, message at the cap), reusing the flight detail correction fields, for flights whose times differ. Ineligible rows link to individual flight correction. On success show TV-332's reveal; on 409 refresh and explain, without silent retry.
@@ -608,7 +608,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh composeApp '*Import*'`, Flights smoke
 
 ### TV-370 - Show the first confirmed stamp after a single manual memory
-**PLANNED** · Standard · M · P0 · Depends: TV-332 · Lanes: backend-footprint/visit-write, backend-aviation/manual-flight, compose-ui/capture, file/world-reveal, file/quick-capture
+**PLANNED** · High · M · P0 · Depends: TV-332 · Lanes: backend-footprint/visit-write, backend-aviation/manual-flight, compose-ui/capture, file/world-reveal, file/quick-capture
 - **Source:** NH-01/02/03, FS-03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `VisitEpisodeService.create`, `ManualFlightService`, `overview/FirstAtlasEntry.kt`, `QuickCaptureSheet`, `WorldRevealModal`.
 - **Spec:** With `?view=result`, visit create and completed manual-flight create return the TV-331 result for this one fact. Flights use `clientMutationId`/`ManualFlightResult.created`: a replay returns zero discoveries. A visit merged into an existing stay (return a merged flag) or a PLANNED flight returns zero discoveries. Offline/outbox items show saved/pending only. Returning users can skip straight to the atlas.
@@ -616,7 +616,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh backend '*Visit*'`, `scripts/check.sh backend '*ManualFlight*'`, `scripts/check.sh composeApp`
 
 ### TV-355 - Exercise first-session discovery and accessible recovery
-**PLANNED** · Standard · M · P0 · Depends: TV-370 · Lanes: tests/first-session
+**PLANNED** · Med · M · P0 · Depends: TV-370 · Lanes: tests/first-session
 - **Source:** NH-25, FS-01/02/03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** new `e2eTest/.../FirstSessionWebE2ETest.kt`, `WebE2ESupport`, seeding via `LocalE2eSupportController`; moderated-task script and observations in `status/TV-355.md`.
 - **Spec:** Exercise empty authenticated user → DATE_ONLY file review or one manual memory → verified first discovery → normal atlas; returning, planned-only and parser-unavailable users bypass the personal reward. Write EN/PL moderated task instructions in the status file; record local timings to first confirmed fact and first personal discovery separately, labelling observations vs untested hypotheses. Tests stay deterministic, with no timing assertions about the user.
@@ -624,7 +624,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`, `scripts/check.sh composeApp`
 
 ### TV-378 - Keep your first name in your profile
-**PLANNED** · Standard · S · P0 · Depends: none · Lanes: backend-identity, compose-ui/settings
+**PLANNED** · High · S · P0 · Depends: none · Lanes: backend-identity, compose-ui/settings
 - **Source:** OD-09 · [Decision](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)
 - **Touch:** new `V378__app_user_first_name.sql`, `GoogleIdTokenVerifier` (read `given_name`), `FirstPartySessionService` exchange, new `identity/application/UserProfileService.kt`, new `GET/PUT /api/v1/account/profile`, `settings/AccountDataSection`, seven locales.
 - **Spec:** Add `app_user.first_name VARCHAR(100) NULL` and `first_name_source` (`GOOGLE`/`USER`). On each Google sign-in or exchange, store the trimmed `given_name` claim, or else the first word of `name`. Overwrite only while the source is not `USER`. Settings → Account shows "Your first name" with edit and clear actions; a user edit sets `USER` and always wins. In the local profile the name starts empty. The name is used only for booking matching (TV-354). It never appears in logs, share snapshots or public pages, and account deletion removes it with the user row.
@@ -632,7 +632,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh backend '*Profile*'`, `scripts/check.sh backend '*Google*'`, `scripts/check.sh composeApp '*Settings*'`
 
 ### TV-354 - Match pasted bookings to your first name before confirming
-**PLANNED** · Standard · S · P0 · Depends: TV-264, TV-378, TV-394 · Lanes: backend-imports/ai, compose-ui/proposals
+**PLANNED** · High · S · P0 · Depends: TV-264, TV-378, TV-394 · Lanes: backend-imports/ai, compose-ui/proposals
 - **Parallelization:** Use the pure matching policy from TV-394; retain profile and parser integration.
 - **Source:** NH-01/23, FS-05, OD-09 · [Decision](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)
 - **Touch:** `GeminiTravelParserAdapter` prompt and response, `StagedProposal`, `TravelProposalController`, `ProposalVerificationService`, `imports/PasteTravelTextCard` (`passengerNameMatches = true`), seven locales.
@@ -645,14 +645,14 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGINE.md) and [Motion Studio](../product/MOTION_ENGINE.md). Independent Motion Engine epic reserved in the TV-500–599 range; the initial tranche TV-500–524 is ordered by dependencies; TV-525–533 extend it with external script authoring, compositional vector scenes and an independent creator release gate. Preserve the existing TV-2xx roadmap and dispatch priorities. Cross-epic dependencies refer to the unchanged core IDs. TV-501 is an approval/feasibility gate for export only; common preview can proceed without an encoder. TV-510 plans the story before TV-511 preview; TV-512 reconstructs authoritative private facts before TV-513 jobs. TV-515 is first MP4; TV-517 editorial; TV-518 core release gate; TV-524 advanced release gate; TV-529 external script import; TV-531 creator release gate (after Motion Doctor TV-532–533). TV-507/TV-508/TV-509 are independent Standard scene-family slices after the Advanced registry, intended for cheaper implementation models; TV-511 assembles their contributions and the map. Split M-sized work into claim-safe PRs if needed; preserve existing PNG/ZIP exports.
 
 ### TV-500 - Design Motion Engine and video roadmap
-**IMPLEMENTED** · Advanced · S · Depends: none
+**IMPLEMENTED** · High · S · Depends: none
 - **Touch:** docs/product/MOTION_ENGINE.md, docs/architecture/MOTION_ENGINE.md.
 - **Spec:** Document product, existing seams, renderer ADR gate, privacy, scene catalogue, milestones and acceptance criteria; no runtime changes.
 - **Acceptance:** Design documents and digest agree with dispatchable backlog; every dependency exists, precedes its consumer, has a path to visible UI, and no new production dependency is approved here.
 - **Verify:** scripts/check-digest.sh; scripts/test-backlog-item.sh; inspect E8 dependency DAG and source seams.
 
 ### TV-501 - Prove renderer feasibility and record approved local encoder direction
-**IMPLEMENTED** · Advanced · S · P0 · Depends: TV-500, TV-270 · Lanes: compose-ui/motion/spike
+**IMPLEMENTED** · High · S · P0 · Depends: TV-500, TV-270 · Lanes: compose-ui/motion/spike
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing JVM spike and renderer ADR.
 - **Spec:** Historical 1080p/30 feasibility verified; owner accepts isolated Debian FFmpeg/libx264 as local candidate, conditional on licensing. 4K/60 qualification TV-539/540; clearance TV-547. No production release claim.
@@ -660,21 +660,21 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** Existing verified spike and decision ledger.
 
 ### TV-502 - Define MotionScript v1 and deterministic timeline
-**PLANNED** · Advanced · S · Depends: TV-500
+**PLANNED** · High · S · Depends: TV-500
 - **Touch:** new shared/.../domain/motion/.
 - **Spec:** Strict Kotlin-serializable tagged scene types, integer frame ranges, validated format/locale/seed, bounded inputs, structured errors, fixed easing and seeded particles; reject unknown versions, props and unsafe references. No rendering, I/O or AI.
 - **Acceptance:** Define concrete serializable script, scene props, fact/asset references, frame schedule, manifest, format, purpose, typed StoryContext selector and privacy policy; schema registry, strict decoder (unknown/duplicate keys, limits, typed field errors), canonical hash, deterministic timeline including overlap, seeded RNG and invalid examples. No UI/IO or library change without approval.
 - **Verify:** scripts/check.sh shared '*Motion*'; round-trip, malformed-input and fixed-seed property tests; UI TV-511.
 
 ### TV-503 - Extract reusable collector drawing and motion tokens
-**PLANNED** · Advanced · S · Depends: TV-502, TV-270
+**PLANNED** · Med · S · Depends: TV-502, TV-270
 - **Touch:** composeApp/.../wrapped/CollectorCardCanvas.kt, new composeApp/.../motion/.
 - **Spec:** Lift reusable canvas primitives, typography, palette, emblems, flags and safe-area layout without altering existing PNG exports; frame clock independent of wall time; preview/static-frame parity and reduced-motion preset.
 - **Acceptance:** Extract frame-index drawing helpers and tokens without adding backend→Compose dependency or altering Wrapped PNG pixels/layout. Reuse TripventoryTheme, WrappedFilterCard/Chip, Inter, per-kind WrappedPalette, existing icon/flag/emblem assets and RarityTier.accent() only for collector-specific art; retain neutral Wrapped palette and no public tier labels. Share safe-zone and text overflow rules; pure reduced-motion variant; frame 0, middle, end and static parity tests. If headless drawing gate is unresolved, implement common preview only.
 - **Verify:** scripts/check.sh composeApp '*Wrapped*'; scripts/check.sh composeApp '*Motion*'; UI TV-511.
 
 ### TV-504 - Adapt Wrapped facts into a redacted motion snapshot
-**PLANNED** · Advanced · S · Depends: TV-270, TV-271, TV-534 · Lanes: shared-domain/motion/facts, shared-domain/wrapped, file/wrapped-input-loader
+**PLANNED** · High · S · Depends: TV-270, TV-271, TV-534 · Lanes: shared-domain/motion/facts, shared-domain/wrapped, file/wrapped-input-loader
 - **Parallelization:** TV-534 owns the typed snapshot/fixture contract. Adapt real Wrapped data and verify redaction here.
 - **Touch:** shared/.../domain/wrapped/, shared/.../domain/motion/, composeApp/.../wrapped/WrappedInputLoader.kt.
 - **Spec:** Reuse WrappedDeckBuilder and WrappedRedaction, preserve period, precision, method, baseline, source provenance and unknowns; build bounded typed fact IDs and safe render input, strip all hidden data before rendering. No new analytics or core writes.
@@ -682,7 +682,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh shared '*Wrapped*'; scripts/check.sh shared '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; UI TV-511.
 
 ### TV-505 - Render geographic motion with existing atlas geometry
-**PLANNED** · Advanced · M · Depends: TV-503, TV-236, TV-534 · Lanes: compose-ui/motion/map, compose-ui/map
+**PLANNED** · Med · M · Depends: TV-503, TV-236, TV-534 · Lanes: compose-ui/motion/map, compose-ui/map
 - **Parallelization:** Build against synthetic typed facts; TV-511 integrates real redacted inputs.
 - **Touch:** composeApp/.../map/, new composeApp/.../motion/map/.
 - **Spec:** World/region fit, deterministic pan/zoom, sequential country fills, airport pins and route traces; reuse WorldMapData, WorldMapProjection, AntimeridianUnwrap and FlightRouteGeometry; support split territories, explicit multi-country visit sides (OD-15), islands, dateline and collision-safe labels; retain existing point-role/feature geometry semantics (OD-12). Missing geometry uses approved point or text fallback, no imaginary borders.
@@ -690,7 +690,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*MotionMap*'; scripts/check.sh shared '*FlightRouteGeometry*'; synthetic frame goldens; UI TV-511.
 
 ### TV-506 - Implement frame scene registry and basic editorial scenes
-**PLANNED** · Advanced · S · Depends: TV-535 · Lanes: compose-ui/motion/scene-registry
+**PLANNED** · Med · S · Depends: TV-535 · Lanes: compose-ui/motion/scene-registry
 - **Parallelization:** TV-535 owns the frame/contribution interface; build basic scenes against synthetic facts.
 - **Touch:** new composeApp/.../motion/scenes/{MotionSceneRegistry,HookScene,StatScene,EndCardScene}.kt.
 - **Spec:** Implement render dispatch using TV-535's common frame/contribution contract; hook, stat/count-up/comparison of scalar values and end/CTA/credits, using shared TV-503 tokens. Register leaf implementations through explicit contributions, not a mutable global registry; do not edit map, Wrapped screen or platform bridges.
@@ -698,7 +698,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*MotionScene*'; first/middle/last-frame and invalid/fallback fixtures, both formats, reduced motion; UI TV-511.
 
 ### TV-507 - Render existing Wrapped cards, rankings and charts as motion scenes
-**PLANNED** · Standard · S · Depends: TV-535 · Lanes: compose-ui/motion/scenes/cards
+**PLANNED** · Med · S · Depends: TV-535 · Lanes: compose-ui/motion/scenes/cards
 - **Parallelization:** Implement a leaf contribution using the pinned fixture interface; TV-511 assembles it with the core registry.
 - **Touch:** new composeApp/.../motion/scenes/{WrappedCardScene,RankedListScene,ChartScene}.kt and matching commonTest leaf files.
 - **Spec:** Use TV-506 registry contract and TV-503 drawing adapters for existing redacted WrappedRenderModel; deterministic entry/fade of card, stagger rows and bars with fixed scale; no new analytics or duplicate formatter. No modifications to existing card export or shared registry file; supply leaf contribution for TV-511.
@@ -706,7 +706,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; UI TV-511.
 
 ### TV-508 - Render flags and public visual comparisons
-**PLANNED** · Standard · S · Depends: TV-535 · Lanes: compose-ui/motion/scenes/flags
+**PLANNED** · Med · S · Depends: TV-535 · Lanes: compose-ui/motion/scenes/flags
 - **Parallelization:** Implement a leaf contribution using the pinned fixture interface; TV-511 assembles it with the core registry.
 - **Touch:** new composeApp/.../motion/scenes/{FlagGridScene,ComparisonScene}.kt and matching commonTest leaf files.
 - **Spec:** Reuse canonical flag resources and localized values from allowed facts, two-card comparison and bounded staggered flag grid; scene contributions independent of other files. Do not fetch flags or compare unrelated units/definitions; no private data beyond approved facts.
@@ -714,7 +714,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; UI TV-511.
 
 ### TV-509 - Render collection and trophy reveal scenes
-**PLANNED** · Standard · S · Depends: TV-535 · Lanes: compose-ui/motion/scenes/collectibles
+**PLANNED** · Med · S · Depends: TV-535 · Lanes: compose-ui/motion/scenes/collectibles
 - **Parallelization:** Implement a leaf contribution using the pinned fixture interface; TV-511 assembles it with the core registry.
 - **Touch:** new composeApp/.../motion/scenes/{CollectionRevealScene,AchievementRevealScene}.kt and matching commonTest leaf files.
 - **Spec:** Reuse six-tier RarityStyle, CollectibleEmblems and existing allowed progress/trophy facts; controlled glow, seeded particles, progress ring and clear copy. No new rarity/achievement logic, no new state/event persistence. Supply independent scene contributions.
@@ -722,21 +722,21 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh shared '*Achievement*'; UI TV-511.
 
 ### TV-510 - Select personalized story highlights and milestone beats
-**PLANNED** · Advanced · S · Depends: TV-504, TV-292, TV-255 · Lanes: shared-domain/motion/story
+**PLANNED** · Med · S · Depends: TV-504, TV-292, TV-255 · Lanes: shared-domain/motion/story
 - **Touch:** shared/.../domain/motion/story/, backend/.../motion/application/.
 - **Spec:** Deterministic salience, diversity, period correctness, provenance and novelty; no year claim without reliable acquisition time, no per-import replay storm, skip unresolved trophies; rank facts with explainable rules. Current progress never treated as historical award event.
 - **Acceptance:** Deliver pure deterministic planner before first preview: eligible facts → scored story beats → bounded 15/30s MotionScript (stable tie-break, topic diversity, pacing, skip invalid scenes, truthful fallback). Annual versus lifetime/current distinct, no unproved first-time or award date. Contextual selection uses explicit activity scope, not mandatory Trip. Import batch event attribution remains TV-255 authority; if no coherent before/after, show current state only. Use existing deck ordering and truthful eligible domains (passport, flights, country/airport collection, fleet, sets, personal records); prioritize coherent story over rarity alone. No Explorer Rank if disabled, no acquired trophy date from current progress. Use same planner for later server and AI fallback.
 - **Verify:** scripts/check.sh shared '*MotionStory*'; synthetic empty/small/large histories, ties, unknown rarity/date, same input stable plan; UI TV-511 and TV-519.
 
 ### TV-511 - Preview animated Wrapped in the existing Studio
-**PLANNED** · Advanced · M · Depends: TV-505, TV-506, TV-510, TV-285, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/preview, compose-ui/wrapped, file/wrapped-studio
+**PLANNED** · Med · M · Depends: TV-505, TV-506, TV-510, TV-285, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/preview, compose-ui/wrapped, file/wrapped-studio
 - **Touch:** composeApp/.../wrapped/WrappedStudioScreen.kt, new motion preview and controls, 7 locale packs.
 - **Spec:** Add Video tab to existing Achievements > Wrapped; deterministic 15/30s template, year/lifetime, 9:16/4:5, play/pause/scrub/replay, redaction preview and reduced motion. Existing Save slides remains intact. No AI or MP4 promise yet.
 - **Acceptance:** Extend AchievementsScreen → WrappedOpenBanner → WrappedStudioScreen; Cards default, Video adjacent; preserve five destinations, original year/lifetime/format controls, existing WrappedFilterCard/Chip and tags, back navigation, selected card and privacy state (stricter video defaults visible, no silent changes to card settings). No prompt/theme wizard. Assemble the registered map and TV-507/TV-508/TV-509 leaf scenes, use planner from TV-510 and local redacted snapshots; 15/30s presets, year/lifetime, 9:16/4:5, play/pause/scrub/replay, safe-zone toggle and accessible reduced motion, cancellation when leaving/identity switch. No data uploads or remote render. Android/iOS and Web use live vector playback; no mobile MP4 control in this ticket (later TV-552). Preserve Cards, PNG and ZIP, handle offline/empty/no eligible scene, explain incomplete history; no MP4 button until TV-515.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh.
 
 ### TV-512 - Resolve authoritative redacted facts for local export
-**PLANNED** · Advanced · M · P1 · Depends: TV-504 · Lanes: backend-motion/private-facts, file/overview-stats-service
+**PLANNED** · High · M · P1 · Depends: TV-504 · Lanes: backend-motion/private-facts, file/overview-stats-service
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** backend motion facts and existing owner projections.
 - **Spec:** Resolve only authorized aggregate facts, coherent period/timezone/rules/catalogue and privacy snapshot hash. No server encoder. Authoritative immutable manifest input for TV-513 and local TV-515; re-preview changed facts, refuse unknown/unapproved data.
@@ -744,7 +744,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*'
 
 ### TV-513 - Persist authorized motion projects and immutable revisions
-**PLANNED** · Advanced · M · P1 · Depends: TV-512 · Lanes: backend-motion/projects, shared-domain/motion/project-api
+**PLANNED** · High · M · P1 · Depends: TV-512 · Lanes: backend-motion/projects, shared-domain/motion/project-api
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** MotionApiModels, backend motion project API/persistence, V513 migration.
 - **Spec:** Persist redacted project and immutable revisions indefinitely until explicit deletion or account erasure. Server verifies identity, scope, fact/asset/rights references and hash; optimistic revision and archive integration. No render jobs, worker, MP4, leases or server artifact storage. TV-538/545 handle local jobs and artifacts; TV-515 uses exact authorized manifest.
@@ -752,7 +752,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh backend '*Account*'
 
 ### TV-514 - Encode local desktop video with the isolated qualified adapter
-**PLANNED** · Advanced · M · P1 · Depends: TV-540, TV-545, TV-505, TV-506, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/desktop-encoder
+**PLANNED** · High · M · P1 · Depends: TV-540, TV-545, TV-505, TV-506, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/desktop-encoder
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** JVM local frame adapter, restricted process launcher and desktop artifact adapter.
 - **Spec:** Use TV-540 qualification and common TV-539/538 contracts. Render on device, bounded streaming frames to isolated pinned Debian FFmpeg/libx264 on compatible desktop/Linux, fixed args, no network, atomic local output, checksum, cancellation, no audio. Synthetic development tests only where lawful. Never call cloud encoder; production distribution behind TV-547.
@@ -760,7 +760,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*MotionRenderer*'
 
 ### TV-515 - Export from Wrapped with local desktop capability and controls
-**PLANNED** · Advanced · M · P1 · Depends: TV-511, TV-513, TV-545, TV-539 · Lanes: compose-ui/motion/export, compose-ui/wrapped, file/wrapped-studio, file/platform-bridge
+**PLANNED** · Med · M · P1 · Depends: TV-511, TV-513, TV-545, TV-539 · Lanes: compose-ui/motion/export, compose-ui/wrapped, file/wrapped-studio, file/platform-bridge
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** Wrapped Studio, shared local encoder port, PlatformBridge and 7 locales.
 - **Spec:** Show local desktop capability, 4K/60 profile, expected device resource use, explicit render/cancel/retry and progress. Use exact authorized revision and local state/artifact store, OS share/download; fake adapter for UI tests. Production export visible only on qualified target with TV-547 clearance; TV-514 supplies desktop adapter. Android/iOS vector playback initially; later personal Wrapped MP4 sharing TV-550–554. Web preview unless optional TV-546 qualifies. No remote encode or cloud artifact.
@@ -768,7 +768,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'
 
 ### TV-516 - Compose stories from verified catalogue facts
-**PLANNED** · Advanced · S · Depends: TV-534 · Lanes: backend-motion/public-facts, shared-domain/motion/facts
+**PLANNED** · Med · S · Depends: TV-534 · Lanes: backend-motion/public-facts, shared-domain/motion/facts
 - **Parallelization:** Public fact resolution is independent of renderer and scene UI; TV-517 verifies end-to-end rendering.
 - **Touch:** backend/.../motion/application/catalogue/, shared/.../domain/motion/.
 - **Spec:** Typed public fact resolver for entities, curated world sets, geometry and sourced attributes; enforce license/attribution, dates, methods and honest unknowns. No personal data in editorial mode. Stable IDs, bounded lookups, deterministic editorial templates.
@@ -776,7 +776,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*MotionCatalogue*'; source/rights/staleness, public-vs-private scope, unsupported claims and canonical entity tests; UI TV-517.
 
 ### TV-517 - Add product-owner-only editorial reel workflow
-**PLANNED** · Advanced · M · P1 · Depends: TV-516, TV-513, TV-511 · Lanes: compose-ui/motion/editor, backend-motion/editor
+**PLANNED** · High · M · P1 · Depends: TV-516, TV-513, TV-511 · Lanes: compose-ui/motion/editor, backend-motion/editor
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing Studio editorial controls and server managed owner identity.
 - **Spec:** Only product owner, configured stable identity and default deny, can create/edit arbitrary-topic editorial projects, select approved public subjects, preview, adjust and approve source/rights. No private history in editorial mode, no self-assigned role, no provider or publish. Use local export integration TV-515/529 later.
@@ -784,7 +784,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh composeApp '*Motion*'
 
 ### TV-518 - Qualify local desktop 4K/60 motion export for first release
-**PLANNED** · Advanced · M · P1 · Depends: TV-514, TV-515, TV-517, TV-547, TV-274, TV-542 · Lanes: tests/motion-release, ops/motion
+**PLANNED** · High · M · P1 · Depends: TV-514, TV-515, TV-517, TV-547, TV-274, TV-542 · Lanes: tests/motion-release, ops/motion
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** desktop devices, local adapter, release checks and runbook.
 - **Spec:** Verify desktop exact native 4K/60 profiles and device measurements. No server render infra. Android/iOS initial playback is independently qualified by TV-541; later optional personal Wrapped sharing TV-550–554 does not block this release. Browser export is optional TV-546; neither is an encoder prerequisite. Ensure licences, signing, local artifact cleanup and privacy.
@@ -792,14 +792,14 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'; desktop qualification
 
 ### TV-519 - Offer Trip Recap and achievement share videos
-**PLANNED** · Advanced · M · Depends: TV-515, TV-375, TV-238, TV-278, TV-280 · Lanes: compose-ui/motion/recap, shared-domain/motion/story
+**PLANNED** · Med · M · Depends: TV-515, TV-375, TV-238, TV-278, TV-280 · Lanes: compose-ui/motion/recap, shared-domain/motion/story
 - **Touch:** composeApp/.../wrapped/, achievements/, explore/, timeline/, imports/, Overview context adapters, motion/, backend/.../motion/application/facts/, 7 locale packs.
 - **Spec:** Add selected period/activities recap (reuse TV-375's period scope) (no mandatory parent Trip), milestone/collection quick share and bounded import highlight montage. Explicit user initiation; batch reveal single summary and optional browse, no autoplay sound or queued modals.
 - **Acceptance:** Context entry points in existing Overview (same selected lens/scope, not cumulative era as annual), EntityDetailPage and sets, TrophyCard/records, completed Flights/Road Trips/LifeLogbook selection, WorldRevealModal; TV-238 confirmed AttractionAchievementChecklist experience (separate from visit, no summit inference; undo removes eligibility). Add server-resolved StoryContext adapters to TV-512 fact contract as needed (authorization, provenance, redaction, exact revision), use one Studio and preserve origin selection/back; date ranges via existing StepDateRangeField (OD-15). Split surface adapters into claim-safe PRs; no future NH features promoted automatically. Reuse shared templates; explicit share never automatically starts local render. Align merged NEXT_HORIZON_COLLECTORS_MOMENT proposal: one nonblocking foreground batch only, static on background/correction/restore/reduced motion; only attributable delta, no grant table, no duplicate replay, max 700 ms and five preview emblems, all results accessible immediately. No future/planned achievement. Separate any unapproved next-horizon feature.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; smoke E2E with 100→20 import, no delta, duplicate, background and accessibility.
 
 ### TV-520 - Implement bounded external-authoring domain operations without AI provider
-**PLANNED** · Advanced · M · P1 · Depends: TV-516 · Lanes: backend-motion/authoring, shared-domain/motion/authoring-contract
+**PLANNED** · High · M · P1 · Depends: TV-516 · Lanes: backend-motion/authoring, shared-domain/motion/authoring-contract
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** public-only capability/fact/draft validation service and fixtures.
 - **Spec:** Replace embedded AI director with deterministic, provider-free operations for product owner: capabilities, approved fact query, bounded draft and validation, safe typed revisions, no LLM key or inference. TV-523 exposes authenticated MCP adapter, TV-529 file/paste stays independent.
@@ -807,7 +807,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*'
 
 ### TV-521 - Add manual owner storyboard revision controls
-**PLANNED** · Standard · M · P1 · Depends: TV-517 · Lanes: compose-ui/motion/editor
+**PLANNED** · Med · M · P1 · Depends: TV-517 · Lanes: compose-ui/motion/editor
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing editorial Studio and 7 locales.
 - **Spec:** Compact reorder/remove/replace/edit approved components, bounded copy edits, localize, undo as new revision, strict field feedback and template fallback. No embedded prompt, paid AI, consent for nonexistent provider or generic chatbot. Owner-only editing; personal deterministic templates unchanged.
@@ -815,7 +815,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'
 
 ### TV-522 - Add silent captions cover and share packaging
-**PLANNED** · Standard · S · P1 · Depends: TV-537, TV-515 · Lanes: compose-ui/motion/captions, shared-domain/motion/captions
+**PLANNED** · Med · S · P1 · Depends: TV-537, TV-515 · Lanes: compose-ui/motion/captions, shared-domain/motion/captions
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** caption/SRT, cover PNG, post caption and credit packaging.
 - **Spec:** Silent MP4 only, no music/SFX/AAC/audio library/beat sync/voice. Use TV-537 text timing and existing renderer for accessible burned-in captions, optional SRT, cover, localized post caption/credits. Users add music in Instagram.
@@ -823,7 +823,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'
 
 ### TV-523 - Implement authenticated owner-only MCP adapter for external authoring
-**PLANNED** · Advanced · M · P1 · Depends: TV-520, TV-517 · Lanes: backend-motion/tool-adapter
+**PLANNED** · High · M · P1 · Depends: TV-520, TV-517 · Lanes: backend-motion/tool-adapter
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** versioned MCP transport/API, docs/api/MOTION_TOOLS.md.
 - **Spec:** Approved direction: external ChatGPT via least-privilege delegated owner identity, public-only capabilities/facts/draft/validate/revise/status. No embedded provider or arbitrary private data. No autonomous render/publish; explicit device action. Fake client and transport security tests; production activation TV-548.
@@ -831,7 +831,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*MotionTools*'
 
 ### TV-524 - Release contextual motion and external creation capabilities
-**PLANNED** · Advanced · M · P1 · Depends: TV-519, TV-522, TV-531 · Lanes: tests/motion-release, ops/motion
+**PLANNED** · High · M · P1 · Depends: TV-519, TV-522, TV-531 · Lanes: tests/motion-release, ops/motion
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** release flags and runbook.
 - **Spec:** Release contextual personal videos and owner-only external file creator after local export qualification. MCP independently gated by TV-548; no paid AI or audio. Do not hold deterministic Wrapped on external connection.
@@ -839,21 +839,21 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'
 
 ### TV-525 - Design the external prompt-to-motion creator contract
-**IMPLEMENTED** · Advanced · S · Depends: TV-500
+**IMPLEMENTED** · High · S · Depends: TV-500
 - **Touch:** docs/architecture/MOTION_CREATOR_CONTRACT.md, Motion Engine/product references, E8 roadmap and digest.
 - **Spec:** Define a vector-first compositional authoring workflow that extends v1 and can be used from external AI without an internal provider or MCP.
 - **Acceptance:** Reference fixture, typed composition, portable script import, canonical facts, source approval, shared rendering and creator release gate specified; no runtime claim.
 - **Verify:** Inspect contract and dependency graph; UI TV-529.
 
 ### TV-526 - Define compositional MotionScript v2 and authoring pack
-**PLANNED** · Advanced · M · Depends: TV-525, TV-539 · Lanes: shared-domain/motion/schema
+**PLANNED** · High · M · Depends: TV-525, TV-539 · Lanes: shared-domain/motion/schema
 - **Touch:** shared/.../domain/motion/, docs/api/ motion schema and authoring examples.
 - **Spec:** Implement additive typed scene graph and versioned 60 fps timing (preserve v1 30 fps semantics; TV-539 supplies profile contract), groups/layout, text spans, asset/fact slots, typed animation tracks and bounded keyframes per creator contract. Preserve strict v1 decoder and migrate only explicitly; lower to common frame model. Generate discoverable JSON Schema/capabilities and compact external AI prompt/example pack from actual supported types; never advertise unimplemented components.
 - **Acceptance:** Canonical round-trip/hash, integer timing, semantic layout constraints, typed property validation, cumulative resource budgets, explicit diagnostics, deterministic seek, unknown version rejection, backwards-compatible v1 fixtures. Draft schema and runtime capability version distinguish implemented rendering. No arbitrary code, SVG, remote assets, expressions or private literals bypass.
 - **Verify:** scripts/check.sh shared '*Motion*'; schema/examples conformance, malformed/oversized input, random seek; UI TV-529.
 
 ### TV-527 - Draw compositional vector scenes with the shared frame renderer
-**PLANNED** · Advanced · M · Depends: TV-526, TV-535 · Lanes: compose-ui/motion/vector, shared-domain/motion/frame
+**PLANNED** · High · M · Depends: TV-526, TV-535 · Lanes: compose-ui/motion/vector, shared-domain/motion/frame
 - **Parallelization:** Implement the compositional frame path against TV-535 fixtures; TV-529 integrates it into editor and local export.
 - **Touch:** composeApp/.../motion/ composition/layout/drawing, shared frame compiler as needed.
 - **Spec:** One frame evaluator and vector canvas path for live UI and local desktop rasterizer. Implement layout, text spans, clip/mask, shapes, transforms, layering, tracks, supported transitions and accessible reduced motion; reuse map, card and design tokens, no per-frame images or video fetch.
@@ -861,14 +861,14 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; platform preview and pinned JVM goldens; UI TV-529.
 
 ### TV-528 - Build reusable travel and editorial motion components
-**PLANNED** · Standard · M · Depends: TV-527, TV-505, TV-508, TV-509 · Lanes: compose-ui/motion/components
+**PLANNED** · Med · M · Depends: TV-527, TV-505, TV-508, TV-509 · Lanes: compose-ui/motion/components
 - **Touch:** composeApp/.../motion/components/, shared typed component contracts and pack examples.
 - **Spec:** Add composable boarding pass, airline/airport card, phone/message bubbles, fictional payment-card silhouette, warnings/stamps, highlights, timeline, icon row, travel/collector/map/chart adapters and CTA; split into disjoint claim-safe leaf PRs if needed. Use approved local assets, semantic design tokens and source-backed facts.
 - **Acceptance:** Build synthetic airline-awareness and geographic stories using JSON only, no fixture-specific Kotlin; timed row reveals, highlight spans, phone notifications, stamp overlay and shared background. Seven locales, format reflow, reduced motion and unknown asset fallback; fictional identities, no live contact URLs or real private fields. Registry/pack examples match runtime.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; schema fixture validation and frame goldens; UI TV-529.
 
 ### TV-529 - Import external MotionScript and preview live vectors
-**PLANNED** · Advanced · M · P1 · Depends: TV-528, TV-521 · Lanes: compose-ui/motion/editor, backend-motion/editor
+**PLANNED** · Med · M · P1 · Depends: TV-528, TV-521 · Lanes: compose-ui/motion/editor, backend-motion/editor
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** owner Studio, project validation/catalogue and authoring pack.
 - **Spec:** Download supported pack, paste/import strict bounded .motion.json, dry-run, resolve approved public facts and reviewed drafts, play vector preview, revise and re-export script. Keep provider-free and independent of encoding; TV-549 connects local export after validation.
@@ -876,14 +876,14 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh composeApp '*Motion*'
 
 ### TV-530 - Enable external tool-directed compositional creation
-**PLANNED** · Advanced · S · Depends: TV-529, TV-523 · Lanes: backend-motion/tool-adapter
+**PLANNED** · High · S · Depends: TV-529, TV-523 · Lanes: backend-motion/tool-adapter
 - **Touch:** existing motion tool adapter, docs/api/MOTION_TOOLS.md.
 - **Spec:** Expose v2 capabilities/pack, approved public fact query, claim draft, validate/import/preview/revise/status; reuse same role, limits and explicit export confirmation; MCP transport separately gated.
 - **Acceptance:** Fake external client completes topic-to-draft with validated v2 script; cannot read private data from editorial context, approve its own claims, execute code, or render/publish autonomously; activation TV-548. Paste/file always usable independently.
 - **Verify:** scripts/check.sh backend '*MotionTools*'; auth, capability mismatch, malformed input, idempotency and abuse fixtures; UI TV-529.
 
 ### TV-531 - Qualify owner prompt-to-vector-to-local-video creator workflow
-**PLANNED** · Advanced · M · P1 · Depends: TV-518, TV-549, TV-541 · Lanes: tests/motion-release
+**PLANNED** · High · M · P1 · Depends: TV-518, TV-549, TV-541 · Lanes: tests/motion-release
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** creator verification fixtures and device runbook.
 - **Spec:** New topic authored externally from pack/public facts; import, review, live vector playback, Motion Doctor repair, confirmed desktop 4K/60 silent export. Initial mobile scope is vector playback; later personal Wrapped sharing TV-550–554 is independent. No provider, cloud worker, mobile encoder or optional browser/MCP dependency.
@@ -891,7 +891,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'; device and desktop matrix
 
 ### TV-532 - Implement Motion Doctor deterministic preflight
-**PLANNED** · Advanced · M · Depends: TV-527, TV-536 · Lanes: shared-domain/motion/doctor, compose-ui/motion/doctor
+**PLANNED** · High · M · Depends: TV-527, TV-536 · Lanes: shared-domain/motion/doctor, compose-ui/motion/doctor
 - **Parallelization:** TV-536 owns static preflight; implement actual frame/layout checks here, covering versioned 60 fps profile where applicable.
 - **Touch:** shared/.../domain/motion/doctor/, composeApp/.../motion/ layout/frame diagnostics, docs/api/MOTION_DOCTOR.md.
 - **Spec:** Extend TV-536's versioned static rule registry with bounded full-frame preflight against TV-527's resolved frame/layout model. Test generic scene fixtures; TV-533 verifies the assembled component library and export gate. Check actual mandatory glyph/label visibility, safe areas, unintended occlusion, contrast where measurable, pacing, motion safety, capability and render complexity. Report stable codes, severity, field paths, scene/node IDs, frame ranges, coverage, measurements and safe repair suggestions; advisory heuristics never masquerade as proof.
@@ -899,7 +899,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh shared '*MotionDoctor*'; scripts/check.sh composeApp '*MotionDoctor*'; deterministic report/coverage and frame fixtures.
 
 ### TV-533 - Integrate Motion Doctor report and local export preflight
-**PLANNED** · Advanced · M · P1 · Depends: TV-532, TV-529 · Lanes: compose-ui/motion/editor, shared-domain/motion/doctor
+**PLANNED** · Med · M · P1 · Depends: TV-532, TV-529 · Lanes: compose-ui/motion/editor, shared-domain/motion/doctor
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** editorial Studio, local preflight and server manifest authority.
 - **Spec:** Inline status, findings and seek, public-only copy/download report, external corrected script or typed patch with explicit apply/undo. Server validates facts/rights/auth; device checks exact output profile/revision via full local preflight. TV-549 wires actual desktop export. No server rendering or client PASS as server authority.
@@ -921,7 +921,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 ## Next Horizon collection, recall and export
 
 ### TV-373 - Open every Logbook memory and the places inside it
-**PLANNED** · Standard · S · P1 · Depends: TV-244, TV-235 · Lanes: compose-ui/logbook, file/app-route, file/life-logbook-panel, file/road-trip-detail
+**PLANNED** · Med · S · P1 · Depends: TV-244, TV-235 · Lanes: compose-ui/logbook, file/app-route, file/life-logbook-panel, file/road-trip-detail
 - **Source:** Lifecycle gap: revisiting memories · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** `timeline/LifeLogbookPanel` (`LogbookRow` is inert today), `FlightDetailSummary`, `RoadTripDetailPage`, existing App navigation callbacks (extract before editing `App.kt`), `LogbookEntryDto` only if a target ID is missing.
 - **Spec:** Logbook rows open their record: FLIGHT → `AppRoute.FlightDetail(activityId)`, TRIP → `AppRoute.RoadTripDetail` (add `targetId` to `LogbookEntryDto` if the route needs the trip's own ID), VISIT → `AppRoute.EntityCard(geoEntityId)`. In flight detail the two airports, and in trip detail each stop city, open `AppRoute.EntityCard`. Back returns to the same Logbook item and year filter (stable lazy keys, saved scroll). Rows become buttons with a descriptive accessible label.
@@ -929,7 +929,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Logbook*'`, Trips smoke
 
 ### TV-376 - Open a shared link as a beautiful read-only card
-**PLANNED** · Standard · M · P1 · Depends: TV-271, TV-270 · Lanes: compose-ui/shared-link, file/app-route, file/collector-card-canvas
+**PLANNED** · Med · M · P1 · Depends: TV-271, TV-270 · Lanes: compose-ui/shared-link, file/app-route, file/collector-card-canvas
 - **Source:** NH-19/24, OD-07 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** `AppRoute` (new `SharedSnapshot(token)` parsed from `#/s/<token>`), new `wrapped/SharedSnapshotPage.kt`, `wrapped/CollectorCardCanvas`, `settings/PrivacySettingsSection` and Wrapped share action (copy link), public `GET /api/v1/public/snapshots/{token}` (unchanged).
 - **Spec:** Today a share link only yields JSON. Render `PublicRedactedSnapshotDto` (Wrapped or trophy summary) on web, without sign-in, as the same collector card the owner exported, plus "Collect your world" opening the normal start. Build the link as `<web origin>/#/s/<token>`: web uses the current origin; Android/iOS use a new `platformWebBaseUrl()` from existing build config and offer PNG share only when it is absent. Revoked, expired or invalid → one friendly unavailable state. The page never loads account data and sends no analytics; `sharePath` stays for API compatibility.
@@ -937,7 +937,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Wrapped*'`, `scripts/check.sh backend '*Privacy*'`, share-link web smoke
 
 ### TV-333 - Animate one foreground collector moment
-**PLANNED** · Standard · S · P1 · Depends: TV-332 · Lanes: compose-ui/reveal-animation, file/world-reveal, file/collectible-emblems
+**PLANNED** · Med · S · P1 · Depends: TV-332 · Lanes: compose-ui/reveal-animation, file/world-reveal, file/collectible-emblems
 - **Source:** NH-04, CS-D · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `imports/WorldRevealModal`, `CollectibleEmblems`, new expect/actual `ReducedMotion.kt`, `NEXT_HORIZON_COLLECTORS_MOMENT.md` timing table.
 - **Spec:** Add the pinned reduced-motion reader. Decorate the already-visible TV-332 result with Compose transforms, up to five emblems and six stars, only for a fresh foreground result with discoveries. Static when reduced motion is on or unknown, stale, backgrounded or empty. Cancel on exit. No sound, loops, renderer dependency or award logic.
@@ -945,7 +945,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Reveal*'`, import smoke
 
 ### TV-334 - Explain a collected member from its source in Explore
-**PLANNED** · Advanced · M · P1 · Depends: TV-325, TV-327, TV-284 · Lanes: backend-footprint/evidence, compose-ui/explore, file/entity-card, file/user-footprint-repository
+**PLANNED** · High · M · P1 · Depends: TV-325, TV-327, TV-284 · Lanes: backend-footprint/evidence, compose-ui/explore, file/entity-card, file/user-footprint-repository
 - **Source:** PI-08, NH-07, LW-17 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
 - **Touch:** `FootprintResult`, `CountryReasonsService`, `UserFootprintRepository.describeSources`, `CountryReasonLines`, `explore/{WorldSetCard,EntityDetailPage}`.
 - **Spec:** Open an owner-scoped evidence sheet from a collected set member. Batch-resolve one sufficient reason per visible member with path/precision and a link to the existing flight, trip, visit or confirmed checklist. Completed sets show a paged receipt grouped by shared source; incomplete chains explicitly unavailable. Reuse this sheet downstream. No public receipt or exhaustive history fetch.
@@ -953,7 +953,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`, Explore smoke
 
 ### TV-335 - Find the last member of an almost-complete set
-**PLANNED** · Standard · S · P1 · Depends: TV-327 · Lanes: backend-places/set-read, compose-ui/explore, file/world-set-card
+**PLANNED** · Med · S · P1 · Depends: TV-327 · Lanes: backend-places/set-read, compose-ui/explore, file/world-set-card
 - **Source:** NH-07, LW-14, CS-B · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
 - **Touch:** `CollectionService`, `CollectionController`, `explore/WorldSetCard`, `ExploreScreen`; TV-327 progress and member pages.
 - **Spec:** In Explore show started, incomplete AVAILABLE system sets ordered by remaining count then collection ID, N−1 first. Group last missing members across those sets by canonical ID, ordered by number of sets it would finish then ID; return exact set count, up to three contributing set names and the entity link (`#/explore/<id>`). No watchlist storage, airport guesses or predicted reward.
@@ -961,7 +961,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-336 - Browse uncollected members and overlapping sets on the entity card
-**PLANNED** · Standard · S · P1 · Depends: TV-327 · Lanes: backend-places/set-read, compose-ui/explore, file/entity-card
+**PLANNED** · Med · S · P1 · Depends: TV-327 · Lanes: backend-places/set-read, compose-ui/explore, file/entity-card
 - **Source:** NH-12, LW-13/16/17 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
 - **Touch:** `JdbcEntityDetailRepository`, `shared/api/EntityDetailModels.kt` (`EntitySetDto`), `explore/EntityDetailPage`, `WorldSetCard`.
 - **Spec:** Add optional `collectionId` to entity set chips (joined from `collection.system_code`) and show k/N from one TV-327 progress call. A chip opens that set's member page with collected/missing filter: first 12 tiles plus remaining count, then paged list. Keep personal and system scopes distinct. No rarity filter (sight sets have no catalogued tiers) and no all-world percentage.
@@ -969,7 +969,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*EntityDetail*'`, `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-337 - Evaluate a saved flight as a read-only conditional scenario
-**PLANNED** · Advanced · M · P1 · Depends: TV-330 · Lanes: backend-aviation/potential, file/flight-extras-controller, file/flight-api-models, file/user-footprint-repository
+**PLANNED** · High · M · P1 · Depends: TV-330 · Lanes: backend-aviation/potential, file/flight-extras-controller, file/flight-api-models, file/user-footprint-repository
 - **Source:** NH-08/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#forecast-boundary)
 - **Touch:** new `aviation/application/FlightPotentialService.kt`, `FlightExtrasController`, `UserFootprintRepository`, shared `FootprintPolicy`, `CollectionProgressReader`, TV-330 inputs, `shared/api/FlightApiModels.kt`. UI TV-338.
 - **Spec:** Add `GET /api/v1/flights/{id}/potential` for one own PLANNED segment using the pinned scenario function (accepting a list of plan IDs for TV-369). Response: plan ID/version, assumptions, signed country/airport ID transitions with state, affected set k/N, supported trophy tier changes. Unknown onward/stay yields separate TRANSIT and STAY variants; a recorded override yields one. Keep `FlightCountryImpactService.preview` unchanged; no create/rollback or staging row.
@@ -977,7 +977,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*FlightPotential*'`, `scripts/check.sh shared '*Footprint*'`, `scripts/check.sh backend '*QueryBudget*'`
 
 ### TV-338 - Preview conditional unlocks in saved flight detail
-**PLANNED** · Standard · S · P1 · Depends: TV-337 · Lanes: compose-ui/flights, file/flight-detail, file/flight-api-client
+**PLANNED** · Med · S · P1 · Depends: TV-337 · Lanes: compose-ui/flights, file/flight-detail, file/flight-api-client
 - **Source:** NH-08/09, LW-29 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#forecast-boundary)
 - **Touch:** `FlightDetailPage` (beside `FlightCountryStayCard`, replacing its PLANNED placeholder), new `FlightPotentialCard.kt`, `FlightApi`.
 - **Spec:** On PLANNED detail show a nonblocking 'if flown' card: up to three rows (new country, airport upgrade, set progress, in that order) and a detail list; label TRANSIT/STAY variants, losses and set outlines. Hide on cancel; discard in-flight replies after edit/navigation; never optimistic. After completion the page reloads actual data (TV-339 adds the reveal). No clock-based completion.
@@ -985,7 +985,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Flight*'`, Flights smoke
 
 ### TV-375 - Wrap up any journey as its own Wrapped
-**PLANNED** · Standard · M · P1 · Depends: TV-285 · Lanes: shared-domain/wrapped, compose-ui/wrapped, file/wrapped-studio, file/wrapped-deck, file/life-logbook-panel
+**PLANNED** · Med · M · P1 · Depends: TV-285 · Lanes: shared-domain/wrapped, compose-ui/wrapped, file/wrapped-studio, file/wrapped-deck, file/life-logbook-panel
 - **Source:** NH-17/24, LW-31 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
 - **Touch:** shared `wrapped/WrappedDeckBuilder` (period scope; keep < 48 KB), `wrapped/{WrappedInputLoader,WrappedStudioScreen}`, `timeline/LifeLogbookPanel`, `StepDateRangeField`.
 - **Spec:** Generalize the deck's `year` scope to an inclusive local date range; year and lifetime decks stay byte-identical. Include a flight, trip or visit only when its whole recorded interval lies inside the range (dates contract); collectibles and sets without acquisition dates stay lifetime-only, as in year decks. Title "Your journey · <range>" / "Twoja podróż · <zakres>". Entry point: Logbook "Wrap up a journey" with `StepDateRangeField`; the Studio accepts a prefilled range (TV-339 links to it). Same Studio, redaction, PNG/ZIP export and share; no new deck kinds.
@@ -993,7 +993,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Wrapped*'`, `scripts/check.sh composeApp '*Wrapped*'`, Wrapped smoke
 
 ### TV-339 - Reveal the actual result of explicitly completing a saved flight
-**PLANNED** · Standard · M · P1 · Depends: TV-332 · Lanes: backend-aviation/correction, compose-ui/flights, file/flight-detail, file/world-reveal, file/flight-correction-service
+**PLANNED** · Med · M · P1 · Depends: TV-332 · Lanes: backend-aviation/correction, compose-ui/flights, file/flight-detail, file/world-reveal, file/flight-correction-service
 - **Source:** NH-03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `FlightCorrectionService.correct`, `FlightCorrectionController` PATCH, `FlightDetailPage`, `WorldRevealModal`.
 - **Spec:** With `?view=result`, the PATCH returns its current body plus the TV-331 result when it moves a PLANNED/UNCONFIRMED flight to COMPLETED, or to DIVERTED with an actual destination; expectedVersion and timeline validation unchanged. Corrections of already completed flights return attribution with zero discoveries. Detail shows TV-332's reveal and drops any preview. TV-397 adds the optional journey Wrapped action independently.
@@ -1001,7 +1001,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Correction*'`, `scripts/check.sh composeApp '*Reveal*'`, Flights smoke
 
 ### TV-340 - Group airport contacts outside the personal country collection
-**PLANNED** · Standard · M · P1 · Depends: TV-325 · Lanes: backend-footprint/airport-contact
+**PLANNED** · High · M · P1 · Depends: TV-325 · Lanes: backend-footprint/airport-contact
 - **Source:** PI-04, AW-01/02/04/10 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
 - **Touch:** `JdbcCountryFlightLandings`, `CountryCatalogService`, `CountryReasonsService`, countries controller, `shared/api` country models. UI TV-341.
 - **Spec:** Add a paged Countries read of countries (under the user's saved counting options) with eligible endpoint contacts but not collected. Per country and airport count distinct (segment, role) contacts by role (DEPARTURE, TRANSIT landing, uncounted stay), earliest/latest local date and up to three flight links. Unresolved airport → separate unresolved group. Never infer a stop, visit, home or layover duration.
@@ -1009,7 +1009,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Country*'`, `scripts/check.sh backend '*Footprint*'`
 
 ### TV-341 - Explain airport-only contact in the Countries shelf
-**PLANNED** · Standard · M · P1 · Depends: TV-340 · Lanes: compose-ui/explore, file/entity-card
+**PLANNED** · Med · M · P1 · Depends: TV-340 · Lanes: compose-ui/explore, file/entity-card
 - **Source:** AW-01/02/03/04/10, PI-04 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
 - **Touch:** `ExploreScreen`, `CountryReasonLines`, `map/CountryMapPicker`, existing flight detail navigation.
 - **Spec:** Show factual airport-only tiles in Explore/Countries with counts and explanation on tap. Offer a session-only hatched map layer (off by default, not persisted) for exactly the loaded IDs, with legend and accessible paged list (label partial coverage). Actual fill untouched. Link to the flight's existing stay override; no new override path or second country counter.
@@ -1017,7 +1017,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Country*'`, Countries smoke
 
 ### TV-346 - Make the Record Book distinguish site metadata from personal records
-**PLANNED** · Standard · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book
+**PLANNED** · High · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book
 - **Source:** NH-20, LW-02/27 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
 - **Touch:** shared `records/PersonalRecordsCalculator` (`RecordSite`, `Extreme`, `RecordEntry`), `achievements/PersonalRecordsGrid.buildPersonalRecords`, `AttractionAchievementChecklist` data.
 - **Spec:** Today `RecordSite.elevationMeters` (catalogue pin) feeds `Extreme.HIGHEST`. Label pin-based extremes as catalogue facts of a collected entity. Add a personal highest/new `LOWEST` only from active TV-238 `observedElevationMeters`. Add an optional source link to `RecordEntry`, and show tied winners with their count. Keep estimated great-circle vs GPS vs stop-distance methods. Never infer altitude from a check-in or overflight.
@@ -1025,7 +1025,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*PersonalRecords*'`, `scripts/check.sh composeApp '*PersonalRecords*'`
 
 ### TV-347 - Recognize recorded flights through a historic commercial airport
-**PLANNED** · Standard · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports
+**PLANNED** · High · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports
 - **Source:** NH-15/16, PI-06 airport slice · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
 - **Touch:** airports controller/service, `catalogue/airport-historic-vault.tsv` (read only: `ident`, `closed_on`, `source`), `AirportExplorerPanel`.
 - **Spec:** In Flights show a private Lost to Time shelf: eligible flown endpoints (stored geo IDs already resolved by date at import) whose airport is CLOSED with a vault row. A contact counts as pre-closure when its local date (departure for DEPARTURE, actual landing for ARRIVAL) is before `closed_on`; otherwise show only the existing vaulted status. Link each to its flight. No new tier, TP, museum/aircraft inference or denominator change.
@@ -1033,7 +1033,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Airport*'`, `scripts/check.sh composeApp`
 
 ### TV-348 - Validate the proposed country-seal edition without publishing it
-**PLANNED** · Standard · M · P1 · Depends: TV-231 · Lanes: backend-places/seal-catalogue
+**PLANNED** · High · M · P1 · Depends: TV-231 · Lanes: backend-places/seal-catalogue
 - **Source:** NH-11, CS-A · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
 - **Touch:** `docs/product/country-seals-proposal.json` (en/pl labels), `NEXT_HORIZON_COUNTRY_SEALS_VOICE.md` (other five locales, joined by slug), `catalogue/iso-territories.json`, `catalogue/sets/microstates.json`, `catalogue/achievements.json`; new test-only validator; output `docs/product/country-seals-resolution.tsv`.
 - **Spec:** A deterministic backend test resolves all 45 slugs: ISO3 → canonical territorial unit, source, edition, seven labels, equality with shipped sets and overlap with achievement families. It writes the reviewed TSV (slug, member ISO3, canonical ID, status, exception) for the TV-349 owner decision. Proposal data never enters runtime.
@@ -1041,7 +1041,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*CountrySeal*'`
 
 ### TV-352 - Review existing discovery prompts in their travel context
-**PLANNED** · Standard · S · P1 · Depends: TV-279, TV-289 · Lanes: compose-ui/discovery, file/discovery-prompt
+**PLANNED** · Med · S · P1 · Depends: TV-279, TV-289 · Lanes: compose-ui/discovery, file/discovery-prompt
 - **Source:** NH-23, AW-07/08/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
 - **Touch:** `DiscoveryPromptsSection`, `DiscoveryPromptLogic`, `RoadTripGpxImportPanel`, `FlightQualityInboxCard`.
 - **Spec:** Link existing unresolved prompts from owning flight/trip and GPX candidate detail where an exact source ID exists. Reuse the producer’s reason and action. Keep date-only/borderline layover, GPX dwell and near-destination sight distinct. Prioritize actionable unresolved first, stable ID ties; honour dismiss/reopen and independent collected evidence. No new proximity scan, mandatory stop or inferred path.
@@ -1049,7 +1049,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*DiscoveryPrompt*'`, `scripts/check.sh backend '*Discovery*'`
 
 ### TV-353 - Browse possible memories from one confirmed destination
-**PLANNED** · Standard · S · P1 · Depends: TV-336, TV-235 · Lanes: backend-places/set-read, compose-ui/explore, file/entity-card
+**PLANNED** · Med · S · P1 · Depends: TV-336, TV-235 · Lanes: backend-places/set-read, compose-ui/explore, file/entity-card
 - **Source:** PI-10, NH-23 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
 - **Touch:** entities controller, `JdbcEntityDetailRepository`, `EntityDetailPage`, existing entity-card check-in (`HumanCheckInSheet`).
 - **Spec:** Add a user-invoked Memory Hunt on the card of a collected country or OD-11 city: page uncollected attractions that are active members of any system set and descend from it through indexed relationships (city: `WITHIN_CITY_BOUNDARY` only), ordered by best `sight_catalog_entry.rank` then ID; limit default 30, max 100. Tap opens the existing check-in with date and side chosen by the user; skip is session-only. No staging, likelihood, automatic date or airport-only context.
@@ -1057,7 +1057,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*EntityDetail*'`, `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-358 - Show a selected airport’s frequent direct connections
-**PLANNED** · Standard · S · P1 · Depends: TV-325 · Lanes: backend-airports/connections, compose-ui/airports, file/flight-detail
+**PLANNED** · Med · S · P1 · Depends: TV-325 · Lanes: backend-airports/connections, compose-ui/airports, file/flight-detail
 - **Source:** LW-07/08 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
 - **Touch:** `AirportExplorerPanel`, `JdbcFlightTimelineRepository`, `FlightDetailPage`, existing endpoint/role contract TV-325.
 - **Spec:** For one selected canonical airport, group eligible own actual segments by other endpoint and direction, rank by frequency then ID. Show five neighbors plus remaining distinct count, drill into paged matching flights. Resolve historical codes at travel date. Schematic list works offline from a complete scoped cached read. No tracker, routing or inferred home.
@@ -1065,7 +1065,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Airport*'`, `scripts/check.sh composeApp '*Airport*'`
 
 ### TV-361 - Count your countries by another list
-**PLANNED** · Standard · S · P1 · Depends: TV-212 · Lanes: compose-ui/country-lens, file/countries-shelf
+**PLANNED** · Med · S · P1 · Depends: TV-212 · Lanes: compose-ui/country-lens, file/countries-shelf
 - **Source:** PI-02 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
 - **Touch:** `CountryDefinitionSection`, `CountryInfoCard`, `countries/CountryCategorySelection`, shared `CountryItemDto.counts`.
 - **Spec:** Client-side over the already loaded country catalogue: apply `CountryItemDto.counts` for the saved and one alternative category selection; show both denominators, both visited counts and the IDs counted on only one side, grouped by category code and replacement. Read only: no preference, achievement or TP change and no extra request. No new sovereignty mapping.
@@ -1073,7 +1073,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Country*'`
 
 ### TV-362 - Stage a pasted airport route without AI
-**PLANNED** · Standard · S · P1 · Depends: TV-328 · Lanes: compose-ui/imports, file/flight-import-panel
+**PLANNED** · Med · S · P1 · Depends: TV-328 · Lanes: compose-ui/imports, file/flight-import-panel
 - **Source:** FS-04, NH-01 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
 - **Touch:** new `imports/RouteChainPaste.kt`, `imports/FlightImportHubScreen`, `StepDateField`, existing CSV preview call; Tripventory CSV schema in `docs/api/CSV_FLIGHT_IMPORT.md`.
 - **Spec:** Client-side: recognize only 3-letter IATA tokens separated by `-`, `–`, `→` or `>` into legs; show editable rows with one tap date picker per leg (DATE_ONLY). Serialize reviewed complete rows as Tripventory-schema CSV text and send it through the existing preview, so dated code resolution, duplicates, overlap and commit stay server-side. No retained free text, AI, inferred return/time/airline or identity bypass. Country-name paste deferred.
@@ -1081,7 +1081,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Import*'`
 
 ### TV-364 - Connect existing UNESCO trophies to actual World Heritage membership
-**PLANNED** · Standard · S · P1 · Depends: TV-330 · Lanes: backend-achievements/scoring, file/achievement-evaluator, file/achievement-service
+**PLANNED** · High · S · P1 · Depends: TV-330 · Lanes: backend-achievements/scoring, file/achievement-evaluator, file/achievement-service
 - **Source:** NH-05/07/11, remaining TV-292 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
 - **Touch:** `AchievementConfiguration` (`SightAchievementMembership`), `catalogue/achievements.json` family `UNESCO_SITES`, collection `WORLD_UNESCO`.
 - **Spec:** Resolve family `UNESCO_SITES` from active `WORLD_UNESCO` members exactly as `WORLD_ICONS_250` is resolved today, through TV-327 and TV-330 inputs; resolved only when the collection is AVAILABLE. Keep published count thresholds even though the manifest `total` (1,200) differs from the live member count; no new family, entity tier or name matching.
@@ -1089,7 +1089,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh backend '*Unesco*'`
 
 ### TV-344 - Show exact-date anniversaries and calendar echoes
-**PLANNED** · Standard · S · P1 · Depends: TV-325 · Lanes: backend-logbook, compose-ui/logbook, file/life-logbook-panel
+**PLANNED** · Med · S · P1 · Depends: TV-325 · Lanes: backend-logbook, compose-ui/logbook, file/life-logbook-panel
 - **Source:** NH-22, PI-03, LW-21 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
 - **Touch:** `timeline/application/LogbookService`, `LogbookController`, `shared/api/LogbookApiModels`, `timeline/{LogbookApi,LifeLogbookPanel}`.
 - **Spec:** "On This Day" / "Tego dnia": a private read taking the device's local date returns up to three prior-year events on that month/day, newest year first, plus a paged list by (year, ID). Exact-day sources only: flight local departure day (actual else scheduled), visits with `EXACT_DAY` precision, trips with `starts_on`. Also return "echoes": an earlier independent visit to the same canonical place or flight through the same airport on the same month/day. Label "N years ago"; never elapsed days. Shown at the top of Logbook and consumed by TV-374. No airframe matching, spatial twin or push.
@@ -1097,7 +1097,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Logbook*'`, `scripts/check.sh composeApp '*Logbook*'`
 
 ### TV-351 - Give every traveler a Worldmark that grows with each journey
-**PLANNED** · Standard · M · P1 · Depends: TV-285 · Lanes: shared-domain/wrapped, compose-ui/wrapped, file/wrapped-deck, file/wrapped-studio, file/dashboard-overview, file/collector-card-canvas
+**PLANNED** · Med · M · P1 · Depends: TV-285 · Lanes: shared-domain/wrapped, compose-ui/wrapped, file/wrapped-deck, file/wrapped-studio, file/dashboard-overview, file/collector-card-canvas
 - **Source:** NH-19/24, LW-31/35 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** shared `wrapped/WrappedDeckBuilder` (keep < 48 KB), new `wrapped/AtlasRings.kt` (geometry), `wrapped/{WrappedLayout,CollectorCardCanvas,WrappedStudioScreen}`, `DashboardOverviewPanel` header, `PrivacySnapshotCodec`.
 - **Spec:** The Worldmark ("Podróżniczy podpis") is a deterministic emblem of concentric rings in fixed order (countries, airports, places, sets completed, aircraft types). Each ring's filled arc is the collected share of that domain's existing denominator, capped at 100%, colored from `RarityStyle` by the user's rarest item in that domain; unknown denominators draw an outlined ring. Show it small on the Overview header (tap opens Studio) and add two static templates: Worldmark and Atlas Cover (three labelled totals and the lens). Same 4:5/9:16 PNG export, redaction before canvas or clipboard, optional display name in session only. Inputs never go to the public snapshot endpoint.
@@ -1105,7 +1105,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Wrapped*'`, `scripts/check.sh composeApp '*Wrapped*'`, Wrapped smoke
 
 ### TV-377 - Make every destination's empty, loading, error and offline states consistent
-**PLANNED** · Standard · M · P1 · Depends: TV-328, TV-332, TV-400, TV-401, TV-402, TV-403, TV-404 · Lanes: tests/screen-states
+**PLANNED** · Med · M · P1 · Depends: TV-328, TV-332, TV-400, TV-401, TV-402, TV-403, TV-404 · Lanes: tests/screen-states
 - **Parallelization:** TV-391 owns primitives; TV-400–404 own the independent destination migrations. This ticket is the final cross-destination verification gate.
 - **Source:** Product readiness · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** new `e2eTest/.../ScreenStatesWebE2ETest.kt`; shared regression fixtures. Screen migration belongs to TV-400–404.
@@ -1114,7 +1114,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp`, `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-349 - Publish country seals in Explore and award their points
-**PLANNED** · Standard · M · P1 · Depends: TV-330, TV-348 · Lanes: backend-places/seal-catalogue, backend-achievements/scoring, file/achievement-evaluator, file/world-set-card, compose-ui/explore, file/collectible-emblems
+**PLANNED** · High · M · P1 · Depends: TV-330, TV-348 · Lanes: backend-places/seal-catalogue, backend-achievements/scoring, file/achievement-evaluator, file/world-set-card, compose-ui/explore, file/collectible-emblems
 - **Source:** NH-11, CS-A/B/C/D · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses) · [Decision](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)
 - **Touch:** `WorldSetCatalogLoader`, system set sync, `catalogue/achievements.json` (new `country_seals` family), `AchievementEvaluator`, `WorldSetCard`, `CollectibleEmblems`, seven locales.
 - **Spec:** Publish every TV-348 row with status OK as an immutable SYSTEM_SET edition with resource keys in seven locales. Withhold rows with an exception until a later reviewed edition. Each completed seal is a one-shot award (family `country_seals`, key = slug). Its tier follows the member count: ≤4 COMMON, 5–9 UNCOMMON, 10–19 RARE, 20–34 EPIC, ≥35 LEGENDARY. It pays that tier's OD-05 trophy bonus. Overlapping groups each award once; entity TP is unchanged. Reuse the existing set detail and compact adaptive grid. TV-405 owns confirmed-change transition integration; no fabricated reveal keys before that ticket. Withdrawal unpublishes and revokes, and never edits recorded facts. Stage data separately from UI if the emblem review is large.
@@ -1122,7 +1122,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*WorldSet*'`, `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh composeApp '*Explore*'`, Explore smoke
 
 ### TV-342 - Show airport contact on a missing country-set member
-**PLANNED** · Standard · S · P1 · Depends: TV-340, TV-349, TV-335 · Lanes: backend-places/set-read, compose-ui/explore, file/world-set-card
+**PLANNED** · Med · S · P1 · Depends: TV-340, TV-349, TV-335 · Lanes: backend-places/set-read, compose-ui/explore, file/world-set-card
 - **Source:** AW-05/11, LW-14 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
 - **Touch:** TV-327 member pages, TV-340 contact read, `WorldSetCard`, Explore member detail.
 - **Spec:** Country members exist in system sets only from TV-349. Intersect the current page of missing TERRITORIAL_UNIT members with TV-340 contacts mapped through the set's fixed unit mapping, not personal display options. Annotate missing tiles (including the last one) and route to the TV-341 explanation.
@@ -1130,7 +1130,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-363 - Open the Cabinet of Curiosities with flight and time feats
-**PLANNED** · Advanced · M · P1 · Depends: TV-332, TV-334, TV-390 · Lanes: shared-domain/curiosities, backend-achievements/scoring, file/achievement-evaluator, file/achievements-screen, compose-ui/cabinet
+**PLANNED** · High · M · P1 · Depends: TV-332, TV-334, TV-390 · Lanes: shared-domain/curiosities, backend-achievements/scoring, file/achievement-evaluator, file/achievements-screen, compose-ui/cabinet
 - **Parallelization:** TV-390 owns JourneyFacts models/loader; consume them, do not implement a second loader.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** move `docs/product/curiosities.json` to `catalogue/curiosities.json` and repoint every docs link to it, new shared `curiosities/{CuriosityKinds,CuriosityEvaluator}.kt`, `AchievementEvaluator`, `AchievementsScreen`, TV-331 award keys, seven locales (`curiosity.<id>.{name,hint}`).
@@ -1139,7 +1139,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Curiosit*'`, `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh backend '*QueryBudget*'`, `scripts/check.sh composeApp '*Achievement*'`
 
 ### TV-380 - Add Curiosities for continents, calendars, returns and elevation
-**PLANNED** · Standard · M · P1 · Depends: TV-363, TV-395 · Lanes: shared-domain/curiosities, backend-places/continents
+**PLANNED** · High · M · P1 · Depends: TV-363, TV-395 · Lanes: shared-domain/curiosities, backend-places/continents
 - **Parallelization:** TV-395 owns continent catalogue; this ticket adds CuriosityKinds and integration only.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
 - **Touch:** `CuriosityKinds`, `JourneyFactsLoader` (dated country presence), seven locales.
@@ -1148,7 +1148,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Curiosit*'`, `scripts/check.sh backend '*Achievement*'`
 
 ### TV-383 - Compute Marginalia: surprising facts from your flights
-**PLANNED** · Standard · M · P1 · Depends: TV-390 · Lanes: shared-domain/marginalia
+**PLANNED** · Med · M · P1 · Depends: TV-390 · Lanes: shared-domain/marginalia
 - **Parallelization:** Pure Marginalia depends on shared facts, not the Cabinet UI or curiosity scoring.
 - **Source:** NH-20/21, LW-01..36 · [Manifest](../product/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** move `docs/product/marginalia.json` to `catalogue/marginalia.json` (repoint docs links), new shared `marginalia/{MarginaliaEngine,MarginaliaFacts}.kt`, catalogue value readers for aircraft production and airport passengers, seven locales (`marginalia.<id>`).
@@ -1157,7 +1157,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Marginalia*'`
 
 ### TV-386 - Draw your Mappa Mundi: the world resized by your travels
-**PLANNED** · Standard · M · P1 · Depends: TV-390, TV-393, TV-395 · Lanes: compose-ui/mappa-mundi, shared-domain/mappa-mundi, file/app-route, file/dashboard-overview
+**PLANNED** · High · M · P1 · Depends: TV-390, TV-393, TV-395 · Lanes: compose-ui/mappa-mundi, shared-domain/mappa-mundi, file/app-route, file/dashboard-overview
 - **Parallelization:** Reuse TV-393 layout algorithm and TV-395 continent mapping; no curiosity award dependency.
 - **Source:** NH-12/19, LW-05 · [Voice](../product/NEXT_HORIZON_VOICE.md#tripventory-lexicon)
 - **Touch:** new route `#/mappa-mundi` (`AppRoute`, move any touched `App.kt` block out first), new `mappamundi/{MappaMundiScreen,MappaMundiCanvas}.kt`, `composeResources/files/map/world_territories.bin` (read only, for centroids), Overview atlas tile action "See your Mappa Mundi", seven locales.
@@ -1166,7 +1166,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*MappaMundi*'`, `scripts/check.sh composeApp '*MappaMundi*'`, Overview smoke
 
 ### TV-360 - Reveal your traveller Traits and engrave the top two in your Worldmark
-**PLANNED** · Advanced · M · P1 · Depends: TV-351, TV-363 · Lanes: shared-domain/travel-dna, compose-ui/cabinet, file/wrapped-deck
+**PLANNED** · High · M · P1 · Depends: TV-351, TV-363 · Lanes: shared-domain/travel-dna, compose-ui/cabinet, file/wrapped-deck
 - **Parallelization:** Use the shared facts from TV-390.
 - **Source:** NH-13/14/19 · [Rules](../product/NEXT_HORIZON_TRAVEL_DNA.md) · [Decision](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)
 - **Touch:** move `docs/product/travel-dna-proposal.json` to `catalogue/travel-dna.json` (dna-v1.0), new shared `dna/TravelDnaEvaluator.kt`, `JourneyFacts`, `achievements/AchievementsScreen` (new "Traits" / "Cechy" section), `wrapped/AtlasRings.kt` (centre glyphs), seven locales.
@@ -1175,7 +1175,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Dna*'`, `scripts/check.sh composeApp '*Achievement*'`, `scripts/check.sh composeApp '*Wrapped*'`
 
 ### TV-382 - Add Travel DNA labels for places, stays and years
-**PLANNED** · Standard · M · P1 · Depends: TV-360, TV-380 · Lanes: shared-domain/travel-dna, compose-ui/cabinet
+**PLANNED** · Med · M · P1 · Depends: TV-360, TV-380 · Lanes: shared-domain/travel-dna, compose-ui/cabinet
 - **Source:** NH-13/14 · [Rules](../product/NEXT_HORIZON_TRAVEL_DNA.md)
 - **Touch:** `catalogue/travel-dna.json`, `TravelDnaEvaluator`, `JourneyFacts` (dated presence, stays, road trips), seven locales.
 - **Spec:** Ship the labels whose `ticket` is TV-382 using existing sets (capitals, World Icons, microstates, high altitude, border crossings), country rarity, presence latitude, stay lengths and known years. Same evaluator, privacy and evidence as TV-360.
@@ -1183,7 +1183,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Dna*'`
 
 ### TV-384 - Add Marginalia about places, people and the centre of your world
-**PLANNED** · Standard · M · P1 · Depends: TV-383, TV-380 · Lanes: shared-domain/marginalia, backend-places/marginalia
+**PLANNED** · Med · M · P1 · Depends: TV-383, TV-380 · Lanes: shared-domain/marginalia, backend-places/marginalia
 - **Source:** NH-20/21 · [Manifest](../product/marginalia.json)
 - **Touch:** `MarginaliaEngine`, readers for `country-population.properties` and `tourist-arrivals.properties`, new `geography/infrastructure/jdbc/NearestNamedPlaceQuery.kt` (one indexed KNN over capitals, Top Cities 250 and airports), seven locales.
 - **Spec:** Implement the 13 TV-384 facts. Centre of your world: unit-vector mean of distinct presence points (each canonical entity once), shown only when the mean vector length is at least 0.05; name the nearest named place with distance and an 8-point compass direction. Population and visitor facts use only counted UN-193 countries with a known value.
@@ -1191,7 +1191,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Marginalia*'`, `scripts/check.sh backend '*NearestNamedPlace*'`
 
 ### TV-385 - Show Marginalia beside your records and share any of them
-**PLANNED** · Standard · S · P1 · Depends: TV-383, TV-270 · Lanes: compose-ui/records, file/record-book, file/wrapped-deck
+**PLANNED** · Low · S · P1 · Depends: TV-383, TV-270 · Lanes: compose-ui/records, file/record-book, file/wrapped-deck
 - **Source:** NH-20/21/24 · [Manifest](../product/marginalia.json)
 - **Touch:** records screen (`records.*`), new `records/MarginaliaShelf.kt`, `wrapped/WrappedLayout` (one new single-fact card), seven locales.
 - **Spec:** Rename the screen "Records & Marginalia" / "Rekordy i Na marginesie". Below the existing records, list every shown fact as a margin note: large number or phrase first, sentence below, an evidence link. Each note has "Share" that renders one 4:5 or 9:16 card through the existing Wrapped renderer: the fact in large type, a small Worldmark-style corner mark, no dates or IDs unless the user keeps them (existing privacy toggles).
@@ -1199,7 +1199,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Marginalia*'`, `scripts/check.sh composeApp '*Wrapped*'`, Achievements smoke
 
 ### TV-374 - Leave one margin note on Overview each day
-**PLANNED** · Standard · M · P1 · Depends: TV-335, TV-337, TV-340, TV-344, TV-347, TV-383, TV-396 · Lanes: compose-ui/margin-note
+**PLANNED** · Med · M · P1 · Depends: TV-335, TV-337, TV-340, TV-344, TV-347, TV-383, TV-396 · Lanes: compose-ui/margin-note
 - **Parallelization:** TV-396 owns the card, provider contract and bounded selector. Wire real providers here; missing optional TV-384/388/373 sources remain absent until implemented, not fabricated.
 - **Source:** NH-07/09/15/20/22, AW-01, LW-25/26, FS-09 · [Marginalia](../product/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** real provider adapters under `overview/marginnote/`, existing feature APIs and MarginaliaEngine. Reuse TV-396 card and selector.
@@ -1208,7 +1208,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*MarginNote*'`, Overview smoke
 
 ### TV-387 - Redraw your Mappa Mundi for any year and share it
-**PLANNED** · Standard · M · P1 · Depends: TV-386, TV-270 · Lanes: compose-ui/mappa-mundi, compose-ui/wrapped, file/wrapped-deck
+**PLANNED** · Med · M · P1 · Depends: TV-386, TV-270 · Lanes: compose-ui/mappa-mundi, compose-ui/wrapped, file/wrapped-deck
 - **Source:** NH-17/19/24 · [Voice](../product/NEXT_HORIZON_VOICE.md#tripventory-lexicon)
 - **Touch:** `MappaMundiLayout`, `MappaMundiScreen` (period chips), `wrapped/WrappedLayout` (Mappa Mundi card), seven locales.
 - **Spec:** Add All time and each known year period chips; switching animates circles between layouts in 600 ms. Then & Now pairs two chosen years side by side. Share exports the current view as a 4:5 or 9:16 card through the existing renderer with the period title (2026, redrawn) and, unless Numbers only is on, the measure legend. TV-399 adds cross-feature reveal, journey and Almanac integration.
@@ -1216,7 +1216,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*MappaMundi*'`, `scripts/check.sh composeApp '*MappaMundi*'`, `scripts/check.sh composeApp '*Reveal*'`, Mappa Mundi smoke
 
 ### TV-388 - Brief every planned flight before you board
-**PLANNED** · Standard · M · P1 · Depends: TV-338 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
+**PLANNED** · Med · M · P1 · Depends: TV-338 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
 - **Source:** NH-08/09 · [Curiosities](../product/curiosities.json) · [Marginalia](../product/marginalia.json)
 - **Touch:** `FlightPotentialService` (add briefing fields), `FlightPotentialCard` (rename Briefing / Odprawa), seven locales.
 - **Spec:** Extend the planned-flight card into a Briefing with, in order: great-circle distance and its share of Earth's circumference; scheduled duration; clock change ("You land 7 hours ahead"); equator or date-line crossing; destination airport rarity, annual passengers when under 1,000,000, and its special approach if any; first time on this aircraft type or in this country/airport; TV-398 adds conditional Curiosities independently. Nothing is awarded before completion.
@@ -1224,7 +1224,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*FlightPotential*'`, `scripts/check.sh composeApp '*FlightPotential*'`, Flights smoke
 
 ### TV-389 - Turn Wrapped into Almanac, Chapter and Chronicle with their own titles
-**PLANNED** · Standard · M · P1 · Depends: TV-375, TV-383, TV-363 · Lanes: compose-ui/wrapped, shared-domain/wrapped, file/wrapped-deck
+**PLANNED** · Med · M · P1 · Depends: TV-375, TV-383, TV-363 · Lanes: compose-ui/wrapped, shared-domain/wrapped, file/wrapped-deck
 - **Source:** NH-19/24, LW-25..30 · [Titles](../product/marginalia.json) · [Voice](../product/NEXT_HORIZON_VOICE.md#tripventory-lexicon)
 - **Touch:** `wrapped.*` strings in seven locales, `WrappedDeckBuilder` (keep < 48 KB; put titles in new `wrapped/AlmanacTitles.kt`), `WrappedStudioScreen`.
 - **Spec:** Rename the user-facing feature: a year deck is the "Almanac" ("Almanach"), a TV-375 journey deck is a "Chapter" ("Rozdział") and the lifetime deck is the "Chronicle" ("Kronika"). The cover shows a generated title chosen by `marginalia.json` `almanacTitles` (first match) over that period's facts. Add two cards after the existing ones: "Margin notes" (the top three Marginalia facts of the period) and "Curiosities" (curiosities first unlocked in the period, as lit specimen tiles; hidden when none). Route names and stored data keep their technical IDs.
@@ -1232,7 +1232,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Wrapped*'`, `scripts/check.sh composeApp '*Wrapped*'`, Wrapped smoke
 
 ### TV-350 - Compare two known-year atlases on Overview
-**PLANNED** · Standard · S · P2 · Depends: TV-278, TV-325 · Lanes: backend-footprint/overview, compose-ui/overview, file/dashboard-overview, file/overview-stats-service, file/user-footprint-repository
+**PLANNED** · Med · S · P2 · Depends: TV-278, TV-325 · Lanes: backend-footprint/overview, compose-ui/overview, file/dashboard-overview, file/overview-stats-service, file/user-footprint-repository
 - **Source:** NH-17, LW-01/19 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
 - **Touch:** `OverviewEraScrubber`, `OverviewStatsService` (`through`), `UserFootprintRepository`.
 - **Spec:** "Then & Now" / "Kiedyś i dziś": keep the cumulative scrubber and offer a second year on demand (`compareThrough`). Evaluate both cutoffs under the same lens/edition from one fact load; a fact counts by a cutoff only when its whole interval ends by Dec 31 of that year, a range crossing it is indeterminate, undated is separate. Show signed gained/lost country IDs and each country's earliest recorded year. No historical rarity/TP from present-day tiers. Existing single-era callers and cache keys unchanged.
@@ -1240,7 +1240,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Overview*'`, `scripts/check.sh composeApp '*Era*'`, `scripts/check.sh backend '*QueryBudget*'`
 
 ### TV-367 - Show what one road trip uniquely added to the atlas
-**PLANNED** · Standard · M · P2 · Depends: TV-325 · Lanes: backend-footprint/trip-contribution, compose-ui/trips, file/road-trip-detail, file/user-footprint-repository
+**PLANNED** · Med · M · P2 · Depends: TV-325 · Lanes: backend-footprint/trip-contribution, compose-ui/trips, file/road-trip-detail, file/user-footprint-repository
 - **Source:** PI-01, LW-23 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `JdbcUserFootprintRepository.stops` (carry `road_trip_id`), road-trips controller, new `roadtrip/TripUniqueContributionCard.kt` (keep `RoadTripPanel` < 48 KB), `RoadTripDetailPage`.
 - **Spec:** On a COMPLETED own trip's detail show "Only this trip" / "Tylko ta podróż": the countries and cities whose sole credit is this trip's own non-transit stops. Compute by evaluating the footprint with and without those stops (pinned scenario); no flight or visit is linked to a trip, so they always stay. Show each item with its stop; hide the card when nothing is unique. Read only: never deletes or models Trash.
@@ -1248,7 +1248,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Footprint*'`, `scripts/check.sh composeApp '*RoadTrip*'`
 
 ### TV-369 - Preview a small selection of compatible planned flights together
-**PLANNED** · Advanced · M · P2 · Depends: TV-338 · Lanes: backend-aviation/potential, file/flight-extras-controller, compose-ui/flights
+**PLANNED** · High · M · P2 · Depends: TV-338 · Lanes: backend-aviation/potential, file/flight-extras-controller, compose-ui/flights
 - **Source:** NH-08c/09c · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#forecast-boundary)
 - **Touch:** `FlightPotentialService`, `FlightExtrasController` (`POST /api/v1/flights/potential` {flightIds 1–8}), Flights list selection, `FlightPotentialCard`, `TimelineValidator`.
 - **Spec:** Let the user select 1–8 own PLANNED legs in Flights and evaluate them once through TV-337's list form, returning the same DTO. Reject overlapping legs (`TimelineValidator` without a typed relation) or legs sharing a departure slot as alternatives; preserve unrelated actual evidence. No automatic grouping, itinerary builder or predicted score.
@@ -1256,7 +1256,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*FlightPotential*'`, `scripts/check.sh composeApp '*Flight*'`
 
 ### TV-381 - Add Curiosities for longitudes, antipodes and great journeys
-**PLANNED** · Advanced · M · P2 · Depends: TV-380 · Lanes: shared-domain/curiosities
+**PLANNED** · High · M · P2 · Depends: TV-380 · Lanes: shared-domain/curiosities
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
 - **Touch:** `CuriosityKinds` (SPATIAL, SEQUENCE), `catalogue/curiosities.json`, seven locales.
 - **Spec:** Implement SPATIAL and SEQUENCE over `JourneyFacts`, activating the five TV-381 entries. Antipodes: bucket presence points into 10° cells and compare only neighbouring antipodal cells with the haversine distance. Around the World: walk completed flights in UTC order inside any 365-day window that starts and ends in one country, summing signed shortest longitude deltas. Grand Tour: sliding 30-day window over dated counted-country presence. Overland Odyssey: distinct countries of one completed road trip's stops.
@@ -1264,7 +1264,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*Curiosit*'`
 
 ### TV-379 - Add Travel DNA labels that need place classification
-**PLANNED** · Standard · M · P2 · Depends: TV-382, TV-349 · Lanes: shared-domain/travel-dna, backend-places/dna-catalogue
+**PLANNED** · High · M · P2 · Depends: TV-382, TV-349 · Lanes: shared-domain/travel-dna, backend-places/dna-catalogue
 - **Source:** NH-13/14 · [Rules](../product/NEXT_HORIZON_TRAVEL_DNA.md)
 - **Touch:** new `catalogue/travel-dna-classifiers.tsv` (`place_detail.category_code` → nature/heritage/mountain/volcano/waterfall/park/island/remote/polar), `catalogue/travel-dna.json`, `TravelDnaEvaluator`, seven locales.
 - **Spec:** Ship the labels whose `ticket` is TV-379 through a reviewed category-to-classifier table; WORLD_WEAVER and REGION_COLLECTOR use TV-395's M49 subregions and TV-349 seals. Mode labels (OVERLAND, RAIL, SEA, MULTIMODE) and WIDE_BODY stay UNKNOWN until transport-mode or aircraft body-class data exists; record that in the status file.
@@ -1276,7 +1276,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGIONAL_VOICES.md). Independent epic; no administrative-region entities or new scoring. The pure shared evaluator and policy tests are provided by TV-348; the following tickets deliver actual catalogue, integration and UI. TV-600 catalogue review and TV-601 projection implementation can proceed in parallel using the approved contract and fixtures. TV-602 integrates both; TV-603 can curate independently; TV-604 publishes only after the verified pilot.
 
 ### TV-600 - Review and resolve the Catalan Quartet pilot catalogue
-**PLANNED** · Standard · M · P1 · Depends: TV-348, TV-234 · Lanes: backend-places/regional-catalogue
+**PLANNED** · High · M · P1 · Depends: TV-348, TV-234 · Lanes: backend-places/regional-catalogue
 - **Parallelization:** Resolve catalogue and criteria independently of country-seal publication; TV-602 integrates Explore.
 - **Source:** [Regional Voices A.1](../product/NEXT_HORIZON_REGIONAL_VOICES.md#a1-approved-evidence-adapter-and-first-vertical-slice-2026-12-12)
 - **Touch:** reviewed catalogue JSON/TSV, canonical ID resolver, seven locale resources, source/version and rights evidence.
@@ -1285,7 +1285,7 @@ Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGI
 - **Verify:** `scripts/check.sh backend '*Regional*'`, catalogue sync integration fixture.
 
 ### TV-601 - Project regional presence from existing confirmed travel facts
-**PLANNED** · Advanced · M · P1 · Depends: TV-327, TV-371 · Lanes: backend-footprint/regional, backend-places/regional-read, file/user-footprint-repository
+**PLANNED** · High · M · P1 · Depends: TV-327, TV-371 · Lanes: backend-footprint/regional, backend-places/regional-read, file/user-footprint-repository
 - **Parallelization:** Develop against TV-348 evaluator and synthetic fixed-criterion edition; TV-602 requires TV-600 reviewed catalogue before publication.
 - **Touch:** shared `RegionalPresenceEvaluator`, `UserFootprintService` / existing repository, fixed ISO projection, bounded authenticated collection/member read model.
 - **Spec:** Reuse the same eligible facts and FootprintPolicy result once per user/read. Feed STAY actual landing IDs and Because provenance, confirmed non-transit road-trip city stops, eligible visible city/attraction visits and independently resolved whole-territory evidence. Check actual landed/diverted destination and completed-only repository filters. No second classifier, no use of generic visitedEntityIds for airports, no parent-only evidence for subregions. Preserve existing city/country propagation and privacy. Group alternatives OR, criteria AND; return immutable edition, k/N, state, missing criterion and bounded evidence links. Do not write region visits or trophy grants. Unknown catalogue state is unavailable. Recompute on threshold, corrections, onward imports, deletion/restore. Reuse shared read/cache/mutation invalidation; index only touched targets.
@@ -1293,7 +1293,7 @@ Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGI
 - **Verify:** `scripts/check.sh shared '*RegionalPresence*'`, `scripts/check.sh backend '*Regional*'`, PostGIS repository/authorization integration.
 
 ### TV-602 - Publish Regional Voices pilot in Explore
-**PLANNED** · Standard · M · P1 · Depends: TV-601, TV-336, TV-349, TV-600 · Lanes: compose-ui/explore, file/world-set-card, file/collectible-emblems
+**PLANNED** · Med · M · P1 · Depends: TV-601, TV-336, TV-349, TV-600 · Lanes: compose-ui/explore, file/world-set-card, file/collectible-emblems
 - **Parallelization:** Only publish the reviewed pilot after TV-600 and TV-601. Country seal UI integration remains required.
 - **Touch:** existing Explore/WorldSet presentation, regional progress DTO, detail/evidence/missing pieces, seven locales, CollectibleEmblems.
 - **Spec:** Show Catalan Quartet as a visual-only collection in Regional Voices, beside Language Worlds. Reuse adaptive grid and detail with four named criteria, collected/unvisited/unavailable state, existing place/flight/trip evidence links and exact scope. Explain airport STAY qualifies region criterion, not city visit. No new nav stack, region counter, TP, leaderboard or award key. Reuse read cache and update on existing fact corrections. Hide unpublished editions.
@@ -1301,7 +1301,7 @@ Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGI
 - **Verify:** `scripts/check.sh composeApp '*Regional*'`, Explore E2E smoke.
 
 ### TV-603 - Curate and expand regional language collections
-**PLANNED** · Advanced · M · P2 · Depends: TV-600 · ReleaseRequires: TV-602 · Lanes: backend-places/regional-catalogue
+**PLANNED** · High · M · P2 · Depends: TV-600 · ReleaseRequires: TV-602 · Lanes: backend-places/regional-catalogue
 - **Parallelization:** Curate further editions independently of pilot UI. Do not publish expanded editions until pilot passes TV-602 and its regressions.
 - **Touch:** reviewed regional catalogue, evidence mapping, seven locale labels, emblems.
 - **Spec:** Review Celtic Six, Cantonese Arc, French Footsteps, Tamil Triangle and Caribbean language regions first, then remaining 26 candidate concepts in the Regional Voices spec. Resolve existing IDs and boundaries/rights, use STAY only when physical presence suffices, not landmark/summit criteria. Stage reviewed editions only, with no production publication. Split into bounded PRs and withhold ambiguous or unsafe criteria; TV-604 owns publication after the pilot. No duplicate awards, automatic new points, or regional entities.
@@ -1313,70 +1313,70 @@ Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGI
 These are extracted implementation slices, not new product scope. Their consumer tickets retain production integration and user-facing verification.
 
 ### TV-390 - Share bounded JourneyFacts before its consumers
-**PLANNED** · Advanced · M · P0 · Depends: TV-325 · Lanes: shared-domain/journey-facts, backend-footprint/journey-facts, file/user-footprint-repository
+**PLANNED** · High · M · P0 · Depends: TV-325 · Lanes: shared-domain/journey-facts, backend-footprint/journey-facts, file/user-footprint-repository
 - **Touch:** new shared JourneyFacts models and backend achievements/application/JourneyFactsLoader; independent bounded repository queries.
 - **Spec:** Implement the pinned JourneyFacts contract from ROADMAP_ARCHITECTURE, extracted from TV-363. Load only eligible actual flights, counted presence and completed road trips with stable IDs, precision, provenance and optional fields. No trophy evaluation, UI or scoring changes. Fixture builder for every consumer; TV-363, TV-383, TV-386 and TV-360 consume it.
 - **Accept:** Parity with existing footprint, DATE_ONLY/unknown times, actual diversion, deletion, UTC/local date and cross-user isolation; O(U) query budget.
 - **Verify:** scripts/check.sh shared '*JourneyFacts*' && scripts/check.sh backend '*JourneyFacts*'
 
 ### TV-391 - Build shared screen-state primitives independently
-**PLANNED** · Standard · S · P0 · Depends: none · Lanes: compose-ui/common-states
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: compose-ui/common-states
 - **Touch:** new common/ScreenStates.kt and focused common tests.
 - **Spec:** Extract TV-377 loading, empty, retry/error and stale/offline primitives with existing design tokens and accessible semantics. No screen rewiring. Reuse existing support-code and offline types, all seven locales; TV-377 integrates them.
 - **Accept:** Fixtures for zero vs unknown, retry focus, stale date, 200% text and seven locales.
 - **Verify:** scripts/check.sh composeApp '*ScreenStates*'
 
 ### TV-392 - Define confirmed-change DTO and pure discovery diff
-**PLANNED** · Advanced · S · P0 · Depends: TV-325, TV-327 · Lanes: shared-domain/reveal-contract, file/flight-api-models
+**PLANNED** · High · S · P0 · Depends: TV-325, TV-327 · Lanes: shared-domain/reveal-contract, file/flight-api-models
 - **Touch:** new shared/api/ConfirmedChangeDto.kt, shared pure discovery diff and fixtures.
 - **Spec:** Extract TV-331 pinned wire contract and deterministic diff over already resolved before/after inputs, stable keys, bounds and unavailable attribution. No transaction, scoring changes or mutations. TV-331 wires actual reads; TV-332 uses synthetic fixtures.
 - **Accept:** FIRST_ITEM, zero/retry, 100 cap, deterministic stable keys, unknown attribution and serialization compatibility.
 - **Verify:** scripts/check.sh shared '*ConfirmedChange*'
 
 ### TV-393 - Build Mappa Mundi geometry with synthetic facts
-**PLANNED** · Advanced · S · P0 · Depends: none · Lanes: shared-domain/mappa-geometry
+**PLANNED** · High · S · P0 · Depends: none · Lanes: shared-domain/mappa-geometry
 - **Touch:** new shared mappa-mundi geometry package and fixtures.
 - **Spec:** Extract pure centroid input, deterministic circle relaxation, area scaling and stable ISO ordering from TV-386. Inputs supplied by caller; no geography fetching or presence changes. TV-386 integrates real facts and renders.
 - **Accept:** Zero/one country, dense overlap, same seed/order and area proportionality, bounded 300 iterations.
 - **Verify:** scripts/check.sh shared '*MappaMundi*'
 
 ### TV-394 - Build reusable first-name matching policy
-**PLANNED** · Standard · S · P0 · Depends: none · Lanes: shared-domain/name-matching
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: shared-domain/name-matching
 - **Touch:** new pure shared name-matching policy and tests.
 - **Spec:** Extract the deterministic case/accent-insensitive whole-word name comparison from TV-354. Synthetic names only; return MATCH, OTHER_NAME or NO_NAME. No storage, logging, API or identity changes; TV-354 integrates after profile.
 - **Accept:** Diacritics, missing name, whole word not substring, Unicode, multi-person booking and stable verdict.
 - **Verify:** scripts/check.sh shared '*NameMatch*'
 
 ### TV-395 - Prepare reviewed continent and subregion catalogue
-**PLANNED** · Standard · S · P0 · Depends: none · Lanes: backend-places/continents-catalogue
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: backend-places/continents-catalogue
 - **Touch:** new cited UN M49 continent/subregion resource and strict parser tests.
 - **Spec:** Extract the static mapping in TV-380, with Americas split at Panama–Colombia and overseas territories by own code. No new territory identities or score rules; TV-380 and TV-386 consume it.
 - **Accept:** Coverage of canonical territory codes and explicit unknowns, no duplicates, cited source and reproducible validation.
 - **Verify:** scripts/check.sh backend '*Continent*'
 
 ### TV-534 - Pin typed motion fact snapshot and fixture contracts
-**PLANNED** · Advanced · S · P0 · Depends: TV-502 · Lanes: shared-domain/motion/fact-contract
+**PLANNED** · High · S · P0 · Depends: TV-502 · Lanes: shared-domain/motion/fact-contract
 - **Touch:** new motion fact contract and synthetic fixtures.
 - **Spec:** Extract TV-504 snapshot types, opaque stable fact IDs, scope/precision/provenance and redaction boundary. No live Wrapped loader; TV-504 adapts real facts. TV-505, TV-506 and TV-516 can build against public/synthetic data; private facts remain inaccessible until the real redaction adapter is verified.
 - **Accept:** Canonical serialization, bounded facts, unknown versus zero, no private literal leakage, separate public fixture and private redacted shape.
 - **Verify:** scripts/check.sh shared '*MotionFact*'
 
 ### TV-535 - Pin common motion frame and scene contribution contract
-**PLANNED** · Advanced · S · P0 · Depends: TV-503, TV-534 · Lanes: compose-ui/motion/frame-contract
+**PLANNED** · High · S · P0 · Depends: TV-503, TV-534 · Lanes: compose-ui/motion/frame-contract
 - **Touch:** new frame interface, scene contribution contract and synthetic frame test harness.
 - **Spec:** Extract the shared render/scene interface from TV-506; immutable random-access frame input, registry contribution and capability checks. No global mutable registry; no claim that unimplemented scenes are supported. TV-506 integrates core scenes; TV-507/508/509/527 implement leaf contributions.
 - **Accept:** Deterministic seek, unsupported capability, bounded frame input, isolated fake registry and no network.
 - **Verify:** scripts/check.sh composeApp '*MotionFrame*'
 
 ### TV-536 - Implement static Motion Doctor rules against the schema
-**PLANNED** · Standard · S · P0 · Depends: TV-526 · Lanes: shared-domain/motion/doctor-static
+**PLANNED** · Med · S · P0 · Depends: TV-526 · Lanes: shared-domain/motion/doctor-static
 - **Touch:** new motion/doctor/static rule files and fixtures.
 - **Spec:** Extract schema, capability, safe parameter and complexity diagnostics from TV-532. Stable code/severity/path, explicit incomplete coverage, no visual guarantees or LLM; TV-532 adds actual frame/layout checks.
 - **Accept:** Malformed input, missing capability, budget violations, deterministic diagnostics, zero claim of actual glyph visibility.
 - **Verify:** scripts/check.sh shared '*MotionDoctor*'
 
 ### TV-537 - Define silent caption timeline primitives
-**PLANNED** · Standard · S · P0 · Depends: TV-502 · Lanes: shared-domain/motion/caption-contract
+**PLANNED** · Med · S · P0 · Depends: TV-502 · Lanes: shared-domain/motion/caption-contract
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** shared timed text models and fixtures.
 - **Spec:** Deterministic caption timing, bounds, locale text, optional SRT conversion and silent-only policy. No audio assets, music, beat markers or mix levels. TV-522 integrates output.
@@ -1384,7 +1384,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh shared '*MotionCaption*'
 
 ### TV-538 - Build isolated local render-job state machine
-**PLANNED** · Advanced · S · P0 · Depends: TV-502 · Lanes: shared-domain/motion/job-state
+**PLANNED** · High · S · P0 · Depends: TV-502 · Lanes: shared-domain/motion/job-state
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** shared local job state and synthetic fixtures.
 - **Spec:** Pure immutable transitions, one active job per account/device, monotonic terminal states, cancellation, retry, expiry and revision identity. No server queue, lease, persistence or artifacts; TV-545 local storage, TV-515 controls.
@@ -1392,84 +1392,84 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh shared '*MotionJob*'
 
 ### TV-396 - Build the daily Margin Note card and bounded selector
-**PLANNED** · Standard · S · P1 · Depends: none · Lanes: compose-ui/margin-note, file/dashboard-overview
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: compose-ui/margin-note, file/dashboard-overview
 - **Touch:** new overview/MarginNoteCard.kt, MarginNoteSelector.kt, DashboardOverviewPanel, OverviewSectionPrefs, seven locales.
 - **Spec:** Extract TV-374's shared provider interface, deterministic priority/rotation, per-account/day stability, at most three bounded reads, dismissal and switch. Use fake providers and an empty production provider list; hide when none, never ship synthetic personal notes. TV-374 adds the real provider adapters.
 - **Accept:** All-empty hidden, account/date change, rotation, offline, cancellation, disabled zero reads and 200% text.
 - **Verify:** scripts/check.sh composeApp '*MarginNote*'
 
 ### TV-397 - Offer a journey Wrapped after an actual flight reveal
-**PLANNED** · Standard · XS · P1 · Depends: TV-339, TV-375 · Lanes: compose-ui/reveal, file/world-reveal, file/flight-detail
+**PLANNED** · Low · XS · P1 · Depends: TV-339, TV-375 · Lanes: compose-ui/reveal, file/world-reveal, file/flight-detail
 - **Touch:** WorldRevealModal and flight-detail journey action.
 - **Spec:** Extract TV-339's optional Wrap up this journey action. Only after an explicitly confirmed actual flight, open TV-375 with the actual local-date span; keep ordinary reveal navigation and never treat PLANNED as actual.
 - **Accept:** Actual diversion, retry no duplicate award, date span and back navigation.
 - **Verify:** scripts/check.sh composeApp '*Reveal*'
 
 ### TV-398 - Add conditional Curiosities to the flight Briefing
-**PLANNED** · Standard · S · P1 · Depends: TV-388, TV-363 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
+**PLANNED** · Med · S · P1 · Depends: TV-388, TV-363 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
 - **Touch:** FlightPotentialService, FlightPotentialCard, CuriosityEvaluator.
 - **Spec:** Extract TV-388's final Curiosities within reach group using the TV-337 scenario and actual eligible facts plus the one plan; show only hint for locked entries. No predicted award or write.
 - **Accept:** Friday 13th, time-zone and transit variants, zero writes, no unsupported name, cancelled and stale cases.
 - **Verify:** scripts/check.sh backend '*FlightPotential*' && scripts/check.sh composeApp '*FlightPotential*'
 
 ### TV-399 - Connect Mappa Mundi to reveal, journeys and Almanac
-**PLANNED** · Standard · S · P1 · Depends: TV-387, TV-333, TV-389 · Lanes: compose-ui/mappa-mundi, file/world-reveal, file/wrapped-deck
+**PLANNED** · Med · S · P1 · Depends: TV-387, TV-333, TV-389 · Lanes: compose-ui/mappa-mundi, file/world-reveal, file/wrapped-deck
 - **Touch:** WorldRevealModal, MappaMundiScreen, WrappedLayout.
 - **Spec:** Extract the cross-feature integrations from TV-387: after actual confirmed change bloom new country circles one by one (scale 0→1 with ring, 150 ms fade under reduced motion, cap 12 then +N); journey period from TV-375 and Almanac card The year, redrawn from same export.
 - **Accept:** First discovery, multi-country cap, reduced motion, journey period, export equals preview, no private filename metadata.
 - **Verify:** scripts/check.sh composeApp '*MappaMundi*' && scripts/check.sh composeApp '*Reveal*'
 
 ### TV-400 - Apply shared screen states to Overview
-**PLANNED** · Standard · S · P1 · Depends: TV-391 · Lanes: compose-ui/overview, file/dashboard-overview
+**PLANNED** · Low · S · P1 · Depends: TV-391 · Lanes: compose-ui/overview, file/dashboard-overview
 - **Touch:** DashboardOverviewPanel and Overview states.
 - **Spec:** Migrate only Overview to TV-391 primitives. Preserve first-atlas entry, loaded-zero versus unknown, retry, offline and support codes. TV-377 verifies overall consistency after onboarding.
 - **Accept:** Empty/loading/error/offline fixtures, keyboard retry and 200% text; no fabricated zero.
 - **Verify:** scripts/check.sh composeApp '*Overview*'
 
 ### TV-401 - Apply shared screen states to Explore
-**PLANNED** · Standard · S · P1 · Depends: TV-391 · Lanes: compose-ui/explore, file/entity-card, file/world-set-card, file/countries-shelf
+**PLANNED** · Low · S · P1 · Depends: TV-391 · Lanes: compose-ui/explore, file/entity-card, file/world-set-card, file/countries-shelf
 - **Touch:** Explore sets, countries and entity-card screens.
 - **Spec:** Migrate only Explore to TV-391 primitives; keep existing capture/navigation and data logic.
 - **Accept:** Empty/loading/error/offline and retry with collection/entity details.
 - **Verify:** scripts/check.sh composeApp '*Explore*'
 
 ### TV-402 - Apply shared screen states to Flights and import
-**PLANNED** · Standard · S · P1 · Depends: TV-391 · Lanes: compose-ui/flights, compose-ui/imports, file/flight-detail, file/flight-import-panel
+**PLANNED** · Med · S · P1 · Depends: TV-391 · Lanes: compose-ui/flights, compose-ui/imports, file/flight-detail, file/flight-import-panel
 - **Touch:** Flight list, detail and import hub.
 - **Spec:** Migrate only Flights and import hub to TV-391 primitives; preserve staged selection, pending, recovery and existing upload behavior.
 - **Accept:** Empty/loading/error/offline, retry, stale and passenger-gate regression.
 - **Verify:** scripts/check.sh composeApp '*Flight*'
 
 ### TV-403 - Apply shared screen states to Trips and Logbook
-**PLANNED** · Standard · S · P1 · Depends: TV-391 · Lanes: compose-ui/trips, compose-ui/logbook
+**PLANNED** · Low · S · P1 · Depends: TV-391 · Lanes: compose-ui/trips, compose-ui/logbook
 - **Touch:** Trip list, detail and Logbook.
 - **Spec:** Migrate only Trips/Logbook to TV-391 primitives, preserving date precision and existing actions.
 - **Accept:** Empty/loading/error/offline, no zero while loading, retry and accessibility.
 - **Verify:** scripts/check.sh composeApp '*RoadTrip*'
 
 ### TV-404 - Apply shared screen states to Achievements and Wrapped
-**PLANNED** · Standard · S · P1 · Depends: TV-391 · Lanes: compose-ui/cabinet, compose-ui/wrapped, file/record-book, file/achievements-screen, file/wrapped-studio
+**PLANNED** · Med · S · P1 · Depends: TV-391 · Lanes: compose-ui/cabinet, compose-ui/wrapped, file/record-book, file/achievements-screen, file/wrapped-studio
 - **Touch:** Cabinet, Records and Wrapped screens.
 - **Spec:** Migrate only Achievements and Wrapped to TV-391 primitives; preserve privacy, reduced motion and award/reveal state.
 - **Accept:** Empty/loading/error/offline, retry, no false rewards and privacy regressions.
 - **Verify:** scripts/check.sh composeApp '*Achievement*' && scripts/check.sh composeApp '*Wrapped*'
 
 ### TV-604 - Publish reviewed regional editions after pilot verification
-**PLANNED** · Advanced · S · P1 · Depends: TV-602, TV-603 · Lanes: backend-places/regional-catalogue, compose-ui/explore, file/world-set-card
+**PLANNED** · Med · S · P1 · Depends: TV-602, TV-603 · Lanes: backend-places/regional-catalogue, compose-ui/explore, file/world-set-card
 - **Touch:** regional catalogue publication gate, Explore fixtures, reviewed locale/emblem resources.
 - **Spec:** Publish only reviewed TV-603 editions after TV-602 pilot passes. Verify canonical IDs, source versions, all seven labels, typed evidence, fixed denominators and no region entities/TP. Withhold unresolved criteria and keep pilot regression suite.
 - **Accept:** All TV-603 acceptance fixtures, pilot regressions, authorization, no duplicate awards, explicit unavailable/withheld status.
 - **Verify:** scripts/check.sh backend '*Regional*' && scripts/check.sh composeApp '*Regional*'
 
 ### TV-405 - Attribute newly completed country seals to confirmed travel
-**PLANNED** · Standard · S · P1 · Depends: TV-349, TV-331 · Lanes: backend-achievements/scoring, backend-imports/confirmation, file/achievement-evaluator
+**PLANNED** · High · S · P1 · Depends: TV-349, TV-331 · Lanes: backend-achievements/scoring, backend-imports/confirmation, file/achievement-evaluator
 - **Touch:** confirmed-change award keys, country-seal edition fixtures and attribution tests.
 - **Spec:** Integrate TV-349 country_seals awards into TV-331 before/after discovery transition; use canonical stable keys and existing one-shot bonus, same edition, no materialized rewards or duplicate points. No fabricated first discovery; restore remains quiet.
 - **Accept:** 4/5 to 5/5 actual eligible stay emits one key, transit does not, duplicate retry zero, correction/deletion revokes and restore quiet; shared country groups award independently without entity TP double-counting.
 - **Verify:** scripts/check.sh backend '*Reveal*' && scripts/check.sh backend '*Achievement*'
 
 ### TV-406 - Complete the daily Margin Note provider collection
-**PLANNED** · Standard · S · P1 · Depends: TV-374, TV-384, TV-388, TV-373 · Lanes: compose-ui/margin-note
+**PLANNED** · Med · S · P1 · Depends: TV-374, TV-384, TV-388, TV-373 · Lanes: compose-ui/margin-note
 - **Touch:** individual provider adapters and selector fixtures, no Overview shell change.
 - **Spec:** Add place Marginalia, actual planned-flight Briefing headline and seeded Logbook memory providers to TV-374. Keep the existing priority, three bounded reads, stable daily selection, offline hide and per-account privacy. Do not fetch hidden or unavailable providers.
 - **Accept:** Every producer participates with the prescribed ordering and rotation; all-empty hidden, unknown excluded, no extra requests, switch/date/account behavior unchanged.
@@ -1478,7 +1478,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 ## Owner-approved local Motion foundations and release slices
 
 ### TV-539 - Define versioned native 4K/60 export profiles
-**PLANNED** · Advanced · M · P0 · Depends: TV-502 · Lanes: shared-domain/motion/output-profile
+**PLANNED** · High · M · P0 · Depends: TV-502 · Lanes: shared-domain/motion/output-profile
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** shared profile/timebase models and tests.
 - **Spec:** 4K 9:16 2160×3840 and 4:5 2160×2700, 60 fps, silent, max 60s/3600 frames. Preserve v1 canonical 30 fps schema; rational conversion, continuous interpolation and exact cuts for supported legacy scripts. TV-526 uses profile for native v2; TV-515 exposes capability.
@@ -1486,7 +1486,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh shared '*Motion*'
 
 ### TV-540 - Qualify local desktop FFmpeg at native 4K/60
-**PLANNED** · Advanced · M · P0 · Depends: TV-501, TV-539 · Lanes: compose-ui/motion/desktop-qualification
+**PLANNED** · High · M · P0 · Depends: TV-501, TV-539 · Lanes: compose-ui/motion/desktop-qualification
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** JVM test harness and documented Linux device benchmark.
 - **Spec:** Benchmark streaming 4K/60 synthetic 30/60s 9:16 and 4:5; measure peak memory, disk, wall time, thermal limits where observable; isolate pinned FFmpeg/libx264 process, legal local test only. TV-514 implements adapter; TV-544 reviews rights.
@@ -1494,7 +1494,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*MotionRenderer*'
 
 ### TV-541 - Qualify initial mobile vector playback independently of video export
-**PLANNED** · Standard · M · P1 · Depends: TV-511, TV-527 · Lanes: compose-ui/motion/mobile-playback
+**PLANNED** · High · M · P1 · Depends: TV-511, TV-527 · Lanes: compose-ui/motion/mobile-playback
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** Android/iOS common vector player and platform lifecycle tests.
 - **Spec:** Show live vector scenes in app, responsive layout, adaptive display cadence, play/pause/scrub/replay, reduced motion and semantic transcript; no encoding, native MP4 APIs, video download or mobile export button in this ticket. TV-550–554 cover later personal Wrapped sharing. Verify foreground/background and account switching.
@@ -1502,7 +1502,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*'; Android/iOS smoke
 
 ### TV-543 - Evaluate optional local browser encoding capability
-**PLANNED** · Advanced · S · P2 · Depends: TV-539 · Lanes: compose-ui/motion/web-qualification
+**PLANNED** · High · S · P2 · Depends: TV-539 · Lanes: compose-ui/motion/web-qualification
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** browser synthetic capability probe and documentation.
 - **Spec:** Evaluate WebCodecs support and local MP4 muxing within Kotlin/Wasm constraints, profile/permissions/device limits and distribution rights. No dependency adoption without approval, no remote fallback. TV-546 implements only if viable; browser preview remains usable.
@@ -1510,7 +1510,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*'; browser fixture
 
 ### TV-544 - Prepare codec and distribution rights dossier
-**PLANNED** · Advanced · S · P0 · Depends: TV-501 · Lanes: docs/motion-licensing
+**PLANNED** · High · S · P0 · Depends: TV-501 · Lanes: docs/motion-licensing
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** precise build/codec/license and distribution evidence.
 - **Spec:** Review GPL/libx264, FFmpeg notices/corresponding source, H.264 patents, local distribution and alternatives, target jurisdictions, any optional browser muxer. Record exact candidate, obligations and questions for qualified review; no legal clearance claim. TV-547 gate.
@@ -1518,7 +1518,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Document review and source/version evidence.
 
 ### TV-545 - Implement local private render artifact lifecycle
-**PLANNED** · Advanced · M · P1 · Depends: TV-538 · Lanes: compose-ui/motion/local-artifacts
+**PLANNED** · High · M · P1 · Depends: TV-538 · Lanes: compose-ui/motion/local-artifacts
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** local file/store port and tests.
 - **Spec:** Device-scoped temp/atomic output, one job, seven-day managed MP4/poster TTL, quotas, cancellation, explicit delete, logout/account cleanup, offline revocation on next contact. No remote files or server jobs; TV-515 surfaces availability.
@@ -1526,7 +1526,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*'
 
 ### TV-546 - Offer optional qualified browser-local export
-**PLANNED** · Advanced · M · P2 · Depends: TV-543, TV-515, TV-547 · Lanes: compose-ui/motion/web-encoder
+**PLANNED** · High · M · P2 · Depends: TV-543, TV-515, TV-547 · Lanes: compose-ui/motion/web-encoder
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** local browser adapter and capability-aware UI.
 - **Spec:** Only if TV-543 proves supported licensed path; true 4K/60 local silent output, bounded memory, local download. Default off if unsupported; no cloud fallback and no impact on desktop release.
@@ -1534,7 +1534,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*'; browser qualification
 
 ### TV-547 - Clear exact codec licence and distribution obligations
-**EXTERNAL CONFIG REQUIRED** · Advanced · S · P0 · Depends: TV-544 · Lanes: docs/motion-licensing
+**EXTERNAL CONFIG REQUIRED** · High · S · P0 · Depends: TV-544 · Lanes: docs/motion-licensing
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** signed-off legal and distribution evidence.
 - **Spec:** Obtain actual clearance for exact production encoder/build, target distribution and H.264 usage; record compliance, notices, source and any fees. No purchase/redistribution until approval. TV-518 requires this, optional TV-546 requires applicable clearance.
@@ -1542,7 +1542,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Owner/legal approval evidence.
 
 ### TV-548 - Activate reviewed owner-only MCP configuration
-**EXTERNAL CONFIG REQUIRED** · Advanced · S · P2 · Depends: TV-530, TV-523 · Lanes: ops/motion-mcp
+**EXTERNAL CONFIG REQUIRED** · High · S · P2 · Depends: TV-530, TV-523 · Lanes: ops/motion-mcp
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed transport/auth configuration and runbook.
 - **Spec:** Verify provider/client compatibility, delegated identity, least privilege and revocation, actual credentials and security sign-off; no auto render/post or private history. Keep paste path independent.
@@ -1550,7 +1550,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Security review and configured conformance.
 
 ### TV-549 - Connect owner creator and Doctor to exact local export
-**PLANNED** · Advanced · M · P1 · Depends: TV-533, TV-514, TV-515 · Lanes: compose-ui/motion/editor-export
+**PLANNED** · High · M · P1 · Depends: TV-533, TV-514, TV-515 · Lanes: compose-ui/motion/editor-export
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** owner Studio local render integration.
 - **Spec:** Export exact approved v2 manifest after full local Doctor coverage and explicit device action; use TV-514 registry and TV-515 local artifacts. Fake/qualified development paths only pending TV-547. No mobile export or MCP/provider dependency.
@@ -1561,7 +1561,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 ## Owner-approved rank and collectible edition review
 
 ### TV-407 - Propose calibrated collector-style Explorer Rank names and bands
-**PLANNED** · Advanced · S · P0 · Depends: TV-290 · Lanes: docs/rank-proposal
+**PLANNED** · High · S · P0 · Depends: TV-290 · Lanes: docs/rank-proposal
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** rank design proposal and synthetic TP distributions.
 - **Spec:** Propose distinctive names and inclusive TP thresholds using existing entity/trophy weights and representative synthetic travel profiles; compare progression and attainable milestones, zero TP unranked, no production scoring or flag change. TV-408 owner decision, TV-409 implementation.
@@ -1569,7 +1569,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Proposal and deterministic boundary examples.
 
 ### TV-408 - Approve exact Explorer Rank names and thresholds
-**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P0 · Depends: TV-407 · Lanes: docs/rank-approval
+**EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-407 · Lanes: docs/rank-approval
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** OWNER_DECISIONS approval evidence.
 - **Spec:** Owner selects exact names/bands and seven-locale policy; no implied approval of original OD-14. Keep flag false until TV-409.
@@ -1577,7 +1577,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Owner approval.
 
 ### TV-409 - Enable approved Explorer Rank progression
-**PLANNED** · Standard · S · P1 · Depends: TV-408 · Lanes: shared-domain/rank, backend-achievements/rank
+**PLANNED** · High · S · P1 · Depends: TV-408 · Lanes: shared-domain/rank, backend-achievements/rank
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** rank policy, configuration and UI localization.
 - **Spec:** Implement only approved bands, read-time TP, zero unranked, no leaderboard; enable after regression and seven-locale checks.
@@ -1585,7 +1585,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh shared '*ExplorerRank*' && scripts/check.sh backend '*Achievement*'
 
 ### TV-605 - Curate next Atlas Series editions
-**PLANNED** · Advanced · M · P1 · Depends: none · Lanes: docs/collections-605
+**PLANNED** · High · M · P1 · Depends: none · Lanes: docs/collections-605
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** non-runtime reviewed physical collections including divided islands, archipelagos and enclaves proposal.
 - **Spec:** Prepare exact candidate roster, canonical IDs, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Approval TV-608.
@@ -1593,7 +1593,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Reviewed manifest and rule fixtures.
 
 ### TV-608 - Approve exact physical collections including divided islands, archipelagos and enclaves scoring and editions
-**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P1 · Depends: TV-605 · Lanes: docs/collection-approval-605
+**EXTERNAL CONFIG REQUIRED** · High · XS · P1 · Depends: TV-605 · Lanes: docs/collection-approval-605
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** owner decision ledger.
 - **Spec:** Owner approves exact reviewed edition, trophy key, tier/TP and revocation/overlap policy. No blanket approval or runtime change.
@@ -1601,7 +1601,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Owner approval.
 
 ### TV-611 - Publish approved physical collections including divided islands, archipelagos and enclaves trophies
-**PLANNED** · Advanced · M · P2 · Depends: TV-608, TV-330 · Lanes: backend-achievements/scoring, backend-places/collection-605, compose-ui/explore, file/achievement-evaluator
+**PLANNED** · High · M · P2 · Depends: TV-608, TV-330 · Lanes: backend-achievements/scoring, backend-places/collection-605, compose-ui/explore, file/achievement-evaluator
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed catalogue, achievement integration and Explore UI.
 - **Spec:** Implement only approved editions/rules; reuse canonical evidence, no double entity TP, no new region entities or synthetic visits; one-shot trophy with revocation and quiet restore.
@@ -1609,7 +1609,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Explore*'
 
 ### TV-606 - Propose Regional Voices completion trophy rules
-**PLANNED** · Advanced · M · P1 · Depends: none · Lanes: docs/collections-606
+**PLANNED** · High · M · P1 · Depends: none · Lanes: docs/collections-606
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** non-runtime reviewed regional fixed criterion completion proposal.
 - **Spec:** Prepare exact candidate roster, canonical IDs, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Approval TV-609.
@@ -1617,7 +1617,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Reviewed manifest and rule fixtures.
 
 ### TV-609 - Approve exact regional fixed criterion completion scoring and editions
-**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P1 · Depends: TV-606 · Lanes: docs/collection-approval-606
+**EXTERNAL CONFIG REQUIRED** · High · XS · P1 · Depends: TV-606 · Lanes: docs/collection-approval-606
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** owner decision ledger.
 - **Spec:** Owner approves exact reviewed edition, trophy key, tier/TP and revocation/overlap policy. No blanket approval or runtime change.
@@ -1625,7 +1625,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Owner approval.
 
 ### TV-612 - Publish approved regional fixed criterion completion trophies
-**PLANNED** · Advanced · M · P2 · Depends: TV-609, TV-604 · Lanes: backend-achievements/scoring, backend-places/collection-606, compose-ui/explore, file/achievement-evaluator
+**PLANNED** · High · M · P2 · Depends: TV-609, TV-604 · Lanes: backend-achievements/scoring, backend-places/collection-606, compose-ui/explore, file/achievement-evaluator
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed catalogue, achievement integration and Explore UI.
 - **Spec:** Implement only approved editions/rules; reuse canonical evidence, no double entity TP, no new region entities or synthetic visits; one-shot trophy with revocation and quiet restore.
@@ -1633,7 +1633,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Explore*'
 
 ### TV-607 - Curate sourced historical place and experience editions
-**PLANNED** · Advanced · M · P1 · Depends: none · Lanes: docs/collections-607
+**PLANNED** · High · M · P1 · Depends: none · Lanes: docs/collections-607
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** non-runtime reviewed historical intervals and separately confirmed experiences proposal.
 - **Spec:** Prepare exact candidate roster, canonical IDs, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Approval TV-610.
@@ -1641,7 +1641,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Reviewed manifest and rule fixtures.
 
 ### TV-610 - Approve exact historical intervals and separately confirmed experiences scoring and editions
-**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P1 · Depends: TV-607 · Lanes: docs/collection-approval-607
+**EXTERNAL CONFIG REQUIRED** · High · XS · P1 · Depends: TV-607 · Lanes: docs/collection-approval-607
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** owner decision ledger.
 - **Spec:** Owner approves exact reviewed edition, trophy key, tier/TP and revocation/overlap policy. No blanket approval or runtime change.
@@ -1649,7 +1649,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Owner approval.
 
 ### TV-613 - Publish approved historical intervals and separately confirmed experiences trophies
-**PLANNED** · Advanced · M · P2 · Depends: TV-610, TV-330 · Lanes: backend-achievements/scoring, backend-places/collection-607, compose-ui/explore, file/achievement-evaluator
+**PLANNED** · High · M · P2 · Depends: TV-610, TV-330 · Lanes: backend-achievements/scoring, backend-places/collection-607, compose-ui/explore, file/achievement-evaluator
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed catalogue, achievement integration and Explore UI.
 - **Spec:** Implement only approved editions/rules; reuse canonical evidence, no double entity TP, no new region entities or synthetic visits; one-shot trophy with revocation and quiet restore.
@@ -1660,7 +1660,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 ## Owner-approved import, privacy and operational expansion (TV-700–720)
 
 ### TV-700 - Stage bulk country history without invented dates
-**PLANNED** · Advanced · M · P0 · Depends: TV-263 · Lanes: backend-imports/country-history, shared-domain/country-history
+**PLANNED** · High · M · P0 · Depends: TV-263 · Lanes: backend-imports/country-history, shared-domain/country-history
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** canonical territory disambiguation and Tier C proposal fixtures.
 - **Spec:** Accept bounded country list with optional supported visit precision/unknown, lens-aware disambiguation, no city/airport/flight/date fabrication, dedup and explicit confirm per selected proposal. Respect country manual marking opt-in. TV-701 UI.
@@ -1668,7 +1668,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Proposal*'
 
 ### TV-701 - Review and confirm bulk country memories in onboarding
-**PLANNED** · Standard · M · P1 · Depends: TV-700 · Lanes: compose-ui/imports/country-history
+**PLANNED** · Med · M · P1 · Depends: TV-700 · Lanes: compose-ui/imports/country-history
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing Discovery Inbox/Quick Capture and locales.
 - **Spec:** Paste country list, show canonical matches/ambiguities and supported date precision via step picker, opt-in manual country marking, selected batch confirmation and honest reveal.
@@ -1676,7 +1676,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Import*'
 
 ### TV-702 - Specify secure Gmail synchronization and retention boundaries
-**PLANNED** · Advanced · M · P0 · Depends: none · Lanes: docs/gmail-policy
+**PLANNED** · High · M · P0 · Depends: none · Lanes: docs/gmail-policy
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** OAuth scope and data flow threat model.
 - **Spec:** Design opt-in ongoing sync plus one-off import, exact least privilege scopes (filters not permission narrowing), Google data use/verification, token revocation, minimal booking metadata retention, disconnect/erase, rebook/cancel identity. No provider AI transfer, live access or raw mailbox archive. TV-706 actual gate.
@@ -1684,7 +1684,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Security/privacy review dossier.
 
 ### TV-703 - Implement fake-backed Gmail sync cursor and dedup
-**PLANNED** · Advanced · M · P1 · Depends: TV-702, TV-263 · Lanes: backend-imports/gmail-sync
+**PLANNED** · High · M · P1 · Depends: TV-702, TV-263 · Lanes: backend-imports/gmail-sync
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** provider-neutral sync port, cursor and fixtures.
 - **Spec:** Incremental cursor, bounded candidate retrieval, idempotency, cancellation/rebooking reconciliation, revocation and backoff. Fake messages only; stage proposals, no raw persistence or external AI transfer. TV-705 UI.
@@ -1692,7 +1692,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Mailbox*'
 
 ### TV-704 - Implement Gmail OAuth connector behind disabled flag
-**PLANNED** · Advanced · M · P1 · Depends: TV-702 · Lanes: backend-imports/gmail-auth
+**PLANNED** · High · M · P1 · Depends: TV-702 · Lanes: backend-imports/gmail-auth
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** OAuth callback/token vault and fake provider tests.
 - **Spec:** Read-only approved-design scope, CSRF/PKCE where applicable, encrypted token storage, disconnect/revoke, no logs/secrets; mock provider only until TV-706 actual approvals. TV-705 controls.
@@ -1700,7 +1700,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Mailbox*'
 
 ### TV-705 - Review synchronized bookings and account connection controls
-**PLANNED** · Standard · M · P1 · Depends: TV-703, TV-704 · Lanes: compose-ui/imports/gmail, compose-ui/settings/gmail
+**PLANNED** · High · M · P1 · Depends: TV-703, TV-704 · Lanes: compose-ui/imports/gmail, compose-ui/settings/gmail
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** connection consent and staged review UI.
 - **Spec:** Explain scope, data use, ongoing schedule/disable/disconnect, last sync/error and selected proposal review; no connection activation pending TV-706.
@@ -1708,7 +1708,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Import*'
 
 ### TV-706 - Clear Gmail provider verification and production access
-**EXTERNAL CONFIG REQUIRED** · Advanced · S · P1 · Depends: TV-702, TV-705 · Lanes: ops/gmail
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-702, TV-705 · Lanes: ops/gmail
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** Google verification/security assessment, approval and runbook.
 - **Spec:** Obtain required Google verification and policy/legal/security approval, actual OAuth credentials and retention policy; owner activation separately documented. Default off; no purchase or mail access before clearance.
@@ -1716,7 +1716,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** External approval evidence.
 
 ### TV-707 - Review BCBP and OCR standards rights and device permissions
-**PLANNED** · Advanced · S · P0 · Depends: none · Lanes: docs/boarding-pass
+**PLANNED** · High · S · P0 · Depends: none · Lanes: docs/boarding-pass
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** rights and permission dossier.
 - **Spec:** Determine allowed BCBP decoder/spec use, OCR platform options, local processing, data minimization, source/rights and dependencies. No purchase or raw boarding pass storage. TV-711 production gate.
@@ -1724,7 +1724,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Reviewed dossier.
 
 ### TV-708 - Build strict local boarding-pass decoder
-**PLANNED** · Advanced · M · P1 · Depends: TV-707 · Lanes: shared-domain/bcbp
+**PLANNED** · High · M · P1 · Depends: TV-707 · Lanes: shared-domain/bcbp
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** local decoder and synthetic fixtures.
 - **Spec:** Parse licensed/approved standard subset with strict bounds, no raw retention, typed proposals, no invented dates/airports, no passenger-name persistence. No external dependency until approved; TV-710 review UI.
@@ -1732,7 +1732,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh shared '*BoardingPass*'
 
 ### TV-709 - Prepare local boarding-pass OCR adapter
-**PLANNED** · Advanced · M · P1 · Depends: TV-707 · Lanes: compose-ui/imports/ocr
+**PLANNED** · High · M · P1 · Depends: TV-707 · Lanes: compose-ui/imports/ocr
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** platform adapter interface and synthetic image fixtures.
 - **Spec:** Local OCR where feasible, explicit photo permission, bounded input, no remote transfer or stored image, editable extracted fields; fake adapters if dependency/rights pending. TV-710 staging UI.
@@ -1740,7 +1740,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*BoardingPass*'
 
 ### TV-710 - Review and confirm scanned boarding-pass proposals
-**PLANNED** · Standard · M · P1 · Depends: TV-708, TV-709, TV-263 · Lanes: compose-ui/imports/boarding-pass
+**PLANNED** · Med · M · P1 · Depends: TV-708, TV-709, TV-263 · Lanes: compose-ui/imports/boarding-pass
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing proposal review and permission UI.
 - **Spec:** Scan barcode/photo, show unresolved fields, editable canonical staging, existing passenger policy, explicit confirmation; ticket TV-711 gates release.
@@ -1748,7 +1748,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Import*'
 
 ### TV-711 - Clear boarding-pass rights and production scanning
-**EXTERNAL CONFIG REQUIRED** · Advanced · S · P1 · Depends: TV-707, TV-710 · Lanes: ops/boarding-pass
+**EXTERNAL CONFIG REQUIRED** · High · S · P1 · Depends: TV-707, TV-710 · Lanes: ops/boarding-pass
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed standards/licence, platform permissions and release flags.
 - **Spec:** Verify actual rights, dependencies, privacy and platform disclosures; enable only approved local paths. No remote OCR without separate approval.
@@ -1756,7 +1756,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** External approval evidence.
 
 ### TV-712 - Implement private notes and future-self capsules lifecycle
-**PLANNED** · Advanced · M · P1 · Depends: TV-272 · Lanes: backend-private-memories, shared-domain/private-memories
+**PLANNED** · High · M · P1 · Depends: TV-272 · Lanes: backend-private-memories, shared-domain/private-memories
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** new private note/capsule API, storage and archive/erasure.
 - **Spec:** Owner-only private notes/list entries, optional supported date precision and future unlock date, no scoring, public sharing or automatic notifications. Explicit deletion, archive, synchronous server erasure, offline/account isolation. TV-713 UI.
@@ -1764,7 +1764,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Memor*' && scripts/check.sh backend '*Account*'
 
 ### TV-713 - Add private memory and capsule controls
-**PLANNED** · Standard · M · P1 · Depends: TV-712 · Lanes: compose-ui/logbook/memories
+**PLANNED** · Med · M · P1 · Depends: TV-712 · Lanes: compose-ui/logbook/memories
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing Logbook and private entry forms.
 - **Spec:** Create/edit/delete private notes/lists/capsules, step-only dates, clear private labels, unlock date and no notification assumption, archive visibility.
@@ -1772,7 +1772,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Logbook*'
 
 ### TV-714 - Prepare cost-free GCP deployment infrastructure
-**PLANNED** · Advanced · M · P0 · Depends: TV-262, TV-272, TV-273 · Lanes: ops/gcp-iac
+**PLANNED** · High · M · P0 · Depends: TV-262, TV-272, TV-273 · Lanes: ops/gcp-iac
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** deploy/gcp, template variables and dry-run checks.
 - **Spec:** Prepare Cloud Run + Cloud SQL PostGIS IaC, least-privilege IAM, secret references, backup and rollback, budgets as parameters, no actual provisioning or paid resources. No motion render worker. TV-275 cutover.
@@ -1780,7 +1780,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** IaC validate and local checks.
 
 ### TV-715 - Prepare release pipeline and production runbook
-**PLANNED** · Standard · M · P0 · Depends: none · Lanes: ops/release-pipeline
+**PLANNED** · High · M · P0 · Depends: none · Lanes: ops/release-pipeline
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** release workflow and runbook.
 - **Spec:** Dry-run build/signing placeholders, staging/prod separation, rollback, restore drill instructions, health checks, OAuth/CORS and monitoring. No deploy on merge or use of paid resources until approved TV-275.
@@ -1788,7 +1788,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Workflow lint and dry-run checks.
 
 ### TV-716 - Specify privacy-safe anonymous product funnels
-**PLANNED** · Advanced · S · P0 · Depends: none · Lanes: docs/telemetry-policy
+**PLANNED** · High · S · P0 · Depends: none · Lanes: docs/telemetry-policy
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** event taxonomy and privacy audit dossier.
 - **Spec:** Propose aggregated onboarding/import/feature conversion counts without user/device identifiers, routes/history, source text or fingerprinting. Consent/legal basis, coarse aggregation, short retention and opt-out; no third-party SDK or tracking yet. TV-718 gate.
@@ -1796,7 +1796,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Privacy/security review dossier.
 
 ### TV-717 - Implement allowlisted anonymous aggregate funnel metrics
-**PLANNED** · Advanced · M · P1 · Depends: TV-716 · Lanes: backend-telemetry, compose-ui/telemetry
+**PLANNED** · High · M · P1 · Depends: TV-716 · Lanes: backend-telemetry, compose-ui/telemetry
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** first-party aggregation interface and fake tests.
 - **Spec:** Default off; collect only approved-design coarse anonymous counts; no persistent ID, routes, history, share tracking or client SDK. No live telemetry before TV-718.
@@ -1804,7 +1804,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Metric*' && scripts/check.sh composeApp '*Telemetry*'
 
 ### TV-718 - Approve actual privacy audit and enable anonymous funnels
-**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P1 · Depends: TV-717 · Lanes: ops/telemetry
+**EXTERNAL CONFIG REQUIRED** · High · XS · P1 · Depends: TV-717 · Lanes: ops/telemetry
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** privacy approval, production flag and retention evidence.
 - **Spec:** Owner/security approve exact event schema, consent/legal basis and retention; actual production activation after audit. Existing PII-free backend technical metrics remain independent.
@@ -1812,7 +1812,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Privacy approval evidence.
 
 ### TV-719 - Prepare production commercial AeroDataBox adapter
-**PLANNED** · Advanced · M · P0 · Depends: none · Lanes: backend-aviation/aerodatabox
+**PLANNED** · High · M · P0 · Depends: none · Lanes: backend-aviation/aerodatabox
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing provider adapter, quota and resilient configuration.
 - **Spec:** Commercial plan-ready config, quota/rate-limit, cache rights policy, timeout/backoff, disabled graceful fallback, fake tests and cost estimate. No purchase, live calls or credentials. TV-720 plan selection.
@@ -1820,7 +1820,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*AeroDataBox*'
 
 ### TV-720 - Approve commercial AeroDataBox plan and production credentials
-**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P1 · Depends: TV-719 · Lanes: ops/aerodatabox
+**EXTERNAL CONFIG REQUIRED** · High · XS · P1 · Depends: TV-719 · Lanes: ops/aerodatabox
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** plan and license approval dossier.
 - **Spec:** Select exact commercial tier, costs, permitted use/cache/distribution and credentials with owner approval. Do not purchase automatically. TV-275 deploy gate.
@@ -1829,7 +1829,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 
 
 ### TV-721 - Add opt-in historical Gmail discovery and coverage controls
-**PLANNED** · Advanced · M · P2 · Depends: TV-703, TV-704, TV-705 · Lanes: backend-imports/gmail-history, compose-ui/imports/gmail-history
+**PLANNED** · High · M · P2 · Depends: TV-703, TV-704, TV-705 · Lanes: backend-imports/gmail-history, compose-ui/imports/gmail-history
 - **Contract:** [Gmail sync security](../architecture/GMAIL_SYNC_SECURITY.md#future-opt-in-historical-discovery-and-attachments-tv-721723).
 - **Touch:** Existing fake-backed sync scheduler and Discovery Inbox, historical range selection and progress UI.
 - **Spec:** Offer separately opted-in 12-month, five-year and all-available-history scans alongside the 90-day MVP; fixed receipt-time slices, newest-first proposals, bounded resumable scanning, cancel/pause, explicit coverage gaps and fair daily sync. Preserve origin, passenger confirmation, unknowns and Tier C staging. Seven locales, accessible controls; no new scopes, raw persistence, external AI or live expansion before TV-723.
@@ -1837,7 +1837,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Mailbox*' && scripts/check.sh composeApp '*Import*'
 
 ### TV-722 - Qualify and implement bounded booking attachment extraction
-**PLANNED** · Advanced · M · P2 · Depends: TV-703, TV-705 · Lanes: backend-imports/gmail-attachments, compose-ui/imports/gmail-attachments
+**PLANNED** · High · M · P2 · Depends: TV-703, TV-705 · Lanes: backend-imports/gmail-attachments, compose-ui/imports/gmail-attachments
 - **Contract:** [Gmail sync security](../architecture/GMAIL_SYNC_SECURITY.md#future-opt-in-historical-discovery-and-attachments-tv-721723).
 - **Touch:** Approved PDF/ICS parser adapter, synthetic fixtures and existing manual/review UI.
 - **Spec:** Qualify rights, security and dependency options first; use fake adapter until approved. Only supported booking attachments, deterministic isolated parsing with strict MIME, size, count, expansion and timeout limits; no active content, network, raw retention, external AI or arbitrary attachments. Explicitly disclose expanded data access; preserve manual fallback and existing passenger/confirmation flow. TV-723 gates live access.
@@ -1845,7 +1845,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Mailbox*' && scripts/check.sh composeApp '*Import*'
 
 ### TV-723 - Approve expanded Gmail history and attachment access
-**EXTERNAL CONFIG REQUIRED** · Advanced · S · P2 · Depends: TV-706, TV-721, TV-722 · Lanes: ops/gmail-expansion
+**EXTERNAL CONFIG REQUIRED** · High · S · P2 · Depends: TV-706, TV-721, TV-722 · Lanes: ops/gmail-expansion
 - **Contract:** [Gmail sync security](../architecture/GMAIL_SYNC_SECURITY.md#future-opt-in-historical-discovery-and-attachments-tv-721723).
 - **Touch:** Updated Google verification, privacy/security/rights review and release runbook.
 - **Spec:** Verify exact approved use, scope-of-use disclosure, separate opt-ins, processor and parser rights, quotas, retention, provenance and deletion impact. Obtain any required provider reassessment and separate owner activation for each expansion. Keep independent flags off until each is cleared; no automatic enablement, purchase or live mailbox access for qualification without approval.
@@ -1854,7 +1854,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 
 
 ### TV-542 - Provide a runnable local desktop Motion Studio host
-**PLANNED** · Advanced · M · P0 · Depends: TV-539 · Lanes: compose-ui/motion/desktop-host, build/desktop
+**PLANNED** · High · M · P0 · Depends: TV-539 · Lanes: compose-ui/motion/desktop-host, build/desktop
 - **Contract:** [Local motion export](../architecture/MOTION_LOCAL_EXPORT.md).
 - **Touch:** Existing composeApp JVM target and a small local desktop launcher, auth/manifest handoff, Gradle run configuration; no parallel product or UI stack.
 - **Spec:** The current JVM target exists for tests, not a released desktop application. Provide a runnable Kotlin/JVM local exporter host that reuses common Studio/player/renderer, accepts an explicitly authorized immutable project revision from the signed-in existing Studio (or reviewed portable editorial script), verifies server authority and uses TV-514 adapter when present. Develop against a fake encoder and manifest fixtures independently. Start with compatible Linux; Windows/macOS support requires actual qualification and lawful packaging, not an assumed Docker install. Keep secrets out of argv, URLs, logs and exported manifests. No new paid service or dependency without approval.
@@ -1864,7 +1864,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 ## Later personal Wrapped mobile video sharing (P2, not a release prerequisite)
 
 ### TV-550 - Qualify and implement Android local Wrapped encoder
-**PLANNED** · Advanced · M · P2 · Depends: TV-539, TV-535 · Lanes: compose-ui/motion/android-encoder
+**PLANNED** · High · M · P2 · Depends: TV-539, TV-535 · Lanes: compose-ui/motion/android-encoder
 - **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
 - **Touch:** Android-specific local encoder adapter and synthetic tests.
 - **Spec:** Evaluate existing native MediaCodec/MediaMuxer capabilities and rights; implement bounded device-local silent H.264 encoding from common frames, no dependency change without approval. Target 4K/60 on capable devices; explicitly propose any lower profiles for separate approval. Use fixture frames; TV-552 UI and TV-553 release verification. No cloud fallback, arbitrary editorial authoring or screen recording.
@@ -1872,7 +1872,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*'; Android device qualification
 
 ### TV-551 - Qualify and implement iOS local Wrapped encoder
-**PLANNED** · Advanced · M · P2 · Depends: TV-539, TV-535 · Lanes: compose-ui/motion/ios-encoder
+**PLANNED** · High · M · P2 · Depends: TV-539, TV-535 · Lanes: compose-ui/motion/ios-encoder
 - **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
 - **Touch:** iOS-specific local encoder adapter and synthetic tests.
 - **Spec:** Evaluate native AVFoundation capabilities and rights; implement bounded device-local silent H.264 encoding from common frames, no dependency change without approval. Target 4K/60 on capable devices; explicitly propose any lower profiles for separate approval. Use fixture frames; TV-552 UI and TV-554 release verification. No cloud fallback, arbitrary editorial authoring or screen recording.
@@ -1880,7 +1880,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*'; iOS device qualification
 
 ### TV-552 - Add mobile Wrapped save and share controls for Instagram
-**PLANNED** · Standard · M · P2 · Depends: TV-541, TV-513, TV-545 · Lanes: compose-ui/motion/mobile-share, file/wrapped-studio, file/platform-bridge
+**PLANNED** · Med · M · P2 · Depends: TV-541, TV-513, TV-545 · Lanes: compose-ui/motion/mobile-share, file/wrapped-studio, file/platform-bridge
 - **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
 - **Touch:** existing Wrapped Studio, common encoder port and platform share bridge.
 - **Spec:** Personal deterministic Wrapped only. Build capability-aware local Save video / Share video controls with fake encoders, exact redacted revision/profile, explicit confirmation, cancel/retry/progress, seven-day managed artifact lifecycle, save fallback, system share sheet (Instagram when installed). Preserve existing PNG/ZIP. No direct Instagram SDK, login, automated post, network rendering or new navigation. Per-platform activation flags stay off until TV-553/554.
@@ -1888,7 +1888,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh composeApp '*Wrapped*'
 
 ### TV-553 - Release qualified Android personal Wrapped video sharing
-**PLANNED** · Advanced · S · P2 · Depends: TV-550, TV-552 · Lanes: tests/motion-android-export, ops/motion-android-export
+**PLANNED** · High · S · P2 · Depends: TV-550, TV-552 · Lanes: tests/motion-android-export, ops/motion-android-export
 - **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
 - **Touch:** Android qualification matrix and per-platform flag/runbook.
 - **Spec:** Verify actual device/profile performance, rights and platform disclosures before enabling Android only. Validate OS share and save on supported devices including Instagram handoff where available. If legal or platform approval missing, mark EXTERNAL CONFIG REQUIRED. No dependency on iOS, desktop export, optional browser or MCP.
@@ -1896,7 +1896,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Android device matrix and documented rights/approval evidence
 
 ### TV-554 - Release qualified iOS personal Wrapped video sharing
-**PLANNED** · Advanced · S · P2 · Depends: TV-551, TV-552 · Lanes: tests/motion-ios-export, ops/motion-ios-export
+**PLANNED** · High · S · P2 · Depends: TV-551, TV-552 · Lanes: tests/motion-ios-export, ops/motion-ios-export
 - **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
 - **Touch:** iOS qualification matrix and per-platform flag/runbook.
 - **Spec:** Verify actual device/profile performance, rights and platform disclosures before enabling iOS only. Validate OS share and save on supported devices including Instagram handoff where available. If legal or platform approval missing, mark EXTERNAL CONFIG REQUIRED. No dependency on Android, desktop export, optional browser or MCP.
