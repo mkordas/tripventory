@@ -87,7 +87,7 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
 
     override fun findByIds(ids: Set<UUID>): List<Airport> = if (ids.isEmpty()) emptyList() else jdbc.query(
         facetSelectSql() + """
-            WHERE e.id = ANY(?::uuid[])
+            WHERE btrim(coalesce(a.current_iata_code, '')) <> '' AND e.id = ANY(?::uuid[])
             ORDER BY a.current_iata_code, e.id""".trimIndent(),
         { rs, _ -> mapFacets(rs) },
         ids.toTypedArray()
