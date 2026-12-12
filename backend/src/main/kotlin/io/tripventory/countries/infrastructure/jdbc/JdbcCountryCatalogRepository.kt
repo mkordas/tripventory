@@ -1,5 +1,6 @@
 package io.tripventory.countries.infrastructure.jdbc
 
+import io.tripventory.countries.application.AirportContactRead
 import io.tripventory.countries.application.ConstituentAirportLinker
 import io.tripventory.countries.application.CountryCatalogRepository
 import io.tripventory.countries.application.CountryCategoryDefinition
@@ -80,6 +81,9 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
 
     override fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
         flightLandings.find(userId, thresholdMinutes, includeIata = true, includeOverview = true)
+
+    override fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead> =
+        flightLandings.find(userId, thresholdMinutes, includeIata = false, includeContacts = true).contacts
 
     private fun flightStayArgs(landings: List<FlightLanding>, keepFlightIds: Boolean = false): List<Any> {
         val counted = landings.filter { it.counted }

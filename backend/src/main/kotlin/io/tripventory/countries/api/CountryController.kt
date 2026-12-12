@@ -7,6 +7,7 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.Size
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
@@ -27,6 +28,14 @@ class CountryController(
     @GetMapping("/reasons")
     fun reasons(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
         reasons.reasons(currentUser.requireUserId(), acceptLanguage)
+
+    /** Airport-only contacts not yet collected (`TV-340`), paged over countries by name. */
+    @GetMapping("/airport-contacts")
+    fun airportContacts(
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "50") size: Int,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = catalog.airportContacts(currentUser.requireUserId(), acceptLanguage, page, size)
 
     @PutMapping("/preferences")
     fun updatePreferences(

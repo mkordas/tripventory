@@ -10,6 +10,8 @@ interface CountryCatalogRepository {
     fun findCountingOptions(userId: UUID): CountryCountingOptions?
     fun findFlightLandings(userId: UUID, thresholdMinutes: Int, includeIata: Boolean = true): List<FlightLanding>
     fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview
+    /** Eligible endpoint contacts of landed flights (`TV-340`); one read, no history scan beyond the user's flights. */
+    fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead>
     fun findCategoryDefinitions(): List<CountryCategoryDefinition>
     fun findCategoryPreferences(userId: UUID): Map<String, Boolean>
     fun countVisitedCountries(userId: UUID, includedCodes: List<String>, options: CountryCountingOptions): Int
@@ -50,6 +52,7 @@ data class CountryFlightOverview(
     val landings: List<FlightLanding>,
     val timedFlights: List<TimedFlightRead>,
     val footprintAirportIds: Set<String>,
+    val contacts: List<AirportContactRead> = emptyList(),
 )
 
 data class FlightAirportRead(

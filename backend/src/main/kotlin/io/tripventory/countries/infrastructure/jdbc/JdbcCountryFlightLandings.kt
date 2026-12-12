@@ -1,5 +1,7 @@
 package io.tripventory.countries.infrastructure.jdbc
 
+import io.tripventory.countries.application.AirportContactRead
+import io.tripventory.countries.application.AirportContactRole
 import io.tripventory.countries.application.CountryFlightOverview
 import io.tripventory.countries.application.FlightAirportRead
 import io.tripventory.countries.application.FlightLanding
@@ -40,9 +42,16 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val iso: String?,
         val constituentId: UUID?,
         val constituentName: String?,
+        val constituentIso: String?,
     )
 
-    fun find(userId: UUID, thresholdMinutes: Int, includeIata: Boolean, includeOverview: Boolean = false): CountryFlightOverview {
+    fun find(
+        userId: UUID,
+        thresholdMinutes: Int,
+        includeIata: Boolean,
+        includeOverview: Boolean = false,
+        includeContacts: Boolean = false,
+    ): CountryFlightOverview {
         val arrivalOrder = if (includeOverview) "" else
             """ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at,
                                   f.scheduled_arrival_date::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
@@ -88,7 +97,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val airportIds = buildSet {
             landed.forEach {
                 add(it.destinationId)
-                if (includeIata || includeOverview) add(it.departure.airportId)
+                if (includeIata || includeOverview || includeContacts) add(it.departure.airportId)
             }
         }.toTypedArray()
         val airports = airports(airportIds)
@@ -132,8 +141,41 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             val destination = airports[flight.destinationId]?.read ?: return@mapNotNull null
             TimedFlightRead(departure, arrival, origin, destination, flight.carrier)
         } else emptyList()
-        return CountryFlightOverview(landings, timed, footprintAirportIds)
+        val contacts = if (includeContacts) endpointContacts(landed, airports, classifier) else emptyList()
+        return CountryFlightOverview(landings, timed, footprintAirportIds, contacts)
     }
+
+    /**
+     * Eligible endpoint contacts of landed flights only (`TV-340`): the take-off airport as DEPARTURE and the actual landing airport as
+     * TRANSIT_LANDING or STAY_LANDING by the shared classifier. Planned, cancelled and deleted flights never reach here.
+     */
+    private fun endpointContacts(
+        landed: List<Flight>,
+        airports: Map<UUID, Airport>,
+        classifier: LandingClassifier,
+    ): List<AirportContactRead> = landed.flatMap { flight ->
+        val segmentId = flight.arrival.id
+        val landingClass = classifier.decide(
+            flight.toFact(destinationAirportId = flight.destinationId, override = flight.overrideMode)
+        ).landingClass
+        val landingRole = if (landingClass == LandingClass.STAY) AirportContactRole.STAY_LANDING else AirportContactRole.TRANSIT_LANDING
+        listOf(
+            contactOf(segmentId, flight.flightNumber, AirportContactRole.DEPARTURE, airports[flight.departure.airportId], flight.departure.date),
+            contactOf(segmentId, flight.flightNumber, landingRole, airports[flight.destinationId], flight.arrival.date),
+        )
+    }
+
+    private fun contactOf(segmentId: UUID, flightNumber: String, role: AirportContactRole, airport: Airport?, date: LocalDate) =
+        AirportContactRead(
+            segmentId = segmentId,
+            flightNumber = flightNumber,
+            role = role,
+            airportIata = airport?.read?.iata.orEmpty(),
+            unitId = airport?.let { it.constituentId ?: it.countryId },
+            unitName = airport?.let { if (it.constituentId != null) it.constituentName else it.countryName },
+            unitIso = airport?.let { if (it.constituentId != null) it.constituentIso else it.iso },
+            localDate = date,
+        )
 
     private fun Flight.toFact(destinationAirportId: UUID, override: String? = null): FlightSegmentFact {
         val timed = departure.at != null && arrival.at != null
@@ -161,12 +203,14 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
     private fun airports(ids: Array<UUID>): Map<UUID, Airport> = jdbc.query(
         """SELECT airport.geo_entity_id, country.id AS country_id, country.canonical_name,
                   btrim(airport.current_iata_code) AS current_iata, airport.latitude, airport.longitude,
-                  unit.iso_3166_1_alpha2, constituent.constituent_id, constituent_entity.canonical_name AS constituent_name
+                  unit.iso_3166_1_alpha2, constituent.constituent_id, constituent_entity.canonical_name AS constituent_name,
+                  constituent_unit.iso_3166_1_alpha2 AS constituent_iso
              FROM airport_detail airport
              LEFT JOIN geo_entity country ON country.id = airport.country_geo_entity_id
              $AIRPORT_CONSTITUENT_LATERAL
              LEFT JOIN geo_entity constituent_entity ON constituent_entity.id = constituent.constituent_id
              LEFT JOIN territorial_unit_detail unit ON unit.geo_entity_id = country.id
+             LEFT JOIN territorial_unit_detail constituent_unit ON constituent_unit.geo_entity_id = constituent.constituent_id
             WHERE airport.geo_entity_id = ANY(?)""".trimIndent(),
         { rs, _ ->
             Airport(
@@ -175,7 +219,8 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                     (rs.getObject("latitude") as? Number)?.toDouble(), (rs.getObject("longitude") as? Number)?.toDouble()
                 ),
                 rs.getObject("country_id", UUID::class.java), rs.getString("canonical_name"),
-                rs.getString("iso_3166_1_alpha2"), rs.getObject("constituent_id", UUID::class.java), rs.getString("constituent_name")
+                rs.getString("iso_3166_1_alpha2"), rs.getObject("constituent_id", UUID::class.java), rs.getString("constituent_name"),
+                rs.getString("constituent_iso")
             )
         }, ids
     ).associateBy { it.read.id }
