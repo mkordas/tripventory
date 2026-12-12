@@ -104,10 +104,12 @@ unavailable() {
   fi
 }
 wave="$(run_bl "" --wave)"
-for id in TV-105 TV-106; do
+for id in TV-106; do
   [[ "$wave" == *"$id ["* ]] || { echo "FAIL missing disjoint lane $id"; exit 1; }
 done
-for id in TV-107 TV-108 TV-109; do
+[[ "$wave" == *"TV-105 ["* || "$wave" == *"TV-107 ["* ]] || { echo "FAIL missing import lane: $wave"; exit 1; }
+[[ "$wave" != *"TV-105 ["* || "$wave" != *"TV-107 ["* ]] || { echo "FAIL conflicting imports: $wave"; exit 1; }
+for id in TV-108 TV-109; do
   [[ "$wave" != *"$id ["* ]] || { echo "FAIL overlapping lane or gate $id"; exit 1; }
 done
 unavailable 4 '#10 shell (TV-108)' --claimable TV-105
@@ -128,4 +130,28 @@ racing="$(printf '%s\n' '#22 logbook (TV-106)' '#21 shell (TV-108)' '#20 import 
 run_bl "$racing" --claimable TV-105 20
 unavailable 4 "$racing" --claimable TV-108 21
 unavailable 3 "$racing" --claimable TV-105 42
+# A retained external-approval branch does not block unrelated work; an open PR still does.
+printf '**Status:** EXTERNAL CONFIG REQUIRED (codec approval)\n' >"$tmp/status/TV-108.md"
+run_bl 'branch tv-108-renderer-spike' --claimable TV-106
+unavailable 4 '#23 renderer (TV-108)' --claimable TV-106
+# Independent implementation may start before integration/release requirements.
+cat >>"$tmp/backlog.md" <<'EOF'
+
+### TV-110 - Independent contract
+**PLANNED** · Advanced · S · P0 · Depends: TV-100 · IntegratesWith: TV-104 · ReleaseRequires: TV-109 · Lanes: shared-domain/contract
+EOF
+run_bl '' --claimable TV-110
+[[ "$(run_bl '' --next advanced | head -n1)" == '### TV-110 - Independent contract' ]]
+run_bl '' --wave advanced | grep -q '^TV-110 '
+run_bl 'branch tv-108-renderer-spike' --doctor | grep -q 'stale branch reservations ignored=TV-108'
+# Hard cycles and missing references fail CI, informational/release refs do not block dispatch.
+cat >>"$tmp/backlog.md" <<'EOF'
+
+### TV-111 - Cycle
+**PLANNED** · Standard · S · Depends: TV-112
+
+### TV-112 - Cycle
+**PLANNED** · Standard · S · Depends: TV-111, TV-999
+EOF
+unavailable 2 '' --doctor
 echo "OK backlog-item self-test passed"

@@ -1,0 +1,16 @@
+name: Backlog Doctor
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  backlog:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dispatcher regression tests
+        run: bash scripts/test-backlog-item.sh
+      - name: Validate backlog graph
+        run: SKIP_GH=1 bash scripts/backlog-item.sh --doctor
