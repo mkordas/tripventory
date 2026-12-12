@@ -80,4 +80,50 @@ class ImportFileRoutingTest {
         assertEquals(0, o.completedDateOnly)
         assertEquals(2, o.awaitingConfirmation)
     }
+
+    @Test
+    fun largeMixedBatchesKeepEveryRowInOneBucket() {
+        val states = listOf("COMMITTED", "READY", "REQUIRES_REVIEW", "INVALID", "DUPLICATE", "SKIPPED")
+        for (size in listOf(100, 5_000)) {
+            val rows = (1..size).map { n ->
+                row(states[n % states.size], dateOnly = n % 3 == 0, n = n)
+            }
+            val o = importOutcomeOf(rows)
+            val sum = o.completedDateOnly + o.readyToCommit + o.awaitingConfirmation + o.needsReview +
+                o.unresolved + o.duplicates + o.excluded
+            assertEquals(size, o.total)
+            assertEquals(size, sum)
+        }
+    }
+
+    @Test
+    fun duplicateOnlyBatchHasNothingToCommit() {
+        val o = importOutcomeOf((1..4).map { row("DUPLICATE", dateOnly = it % 2 == 0, n = it) })
+        assertEquals(4, o.duplicates)
+        assertEquals(0, o.completedDateOnly + o.readyToCommit + o.awaitingConfirmation)
+    }
+
+    @Test
+    fun partialBatchCountsEachBucketSeparately() {
+        val o = importOutcomeOf(
+            listOf(
+                row("COMMITTED", dateOnly = true, n = 1),
+                row("REQUIRES_REVIEW", n = 2),
+                row("SKIPPED", n = 3),
+                row("READY", n = 4)
+            )
+        )
+        assertEquals(4, o.total)
+        assertEquals(1, o.completedDateOnly)
+        assertEquals(1, o.needsReview)
+        assertEquals(1, o.excluded)
+        assertEquals(1, o.awaitingConfirmation)
+    }
+
+    @Test
+    fun emptyBatchIsAllZero() {
+        val o = importOutcomeOf(emptyList())
+        assertEquals(0, o.total)
+        assertEquals(0, o.completedDateOnly + o.readyToCommit + o.awaitingConfirmation + o.needsReview + o.unresolved + o.duplicates + o.excluded)
+    }
 }
