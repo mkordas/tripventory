@@ -19,6 +19,10 @@ Equator Line: 11 land-crossing countries; exclude Maldives and Kiribati (water o
 
 Twelve additional country seals use the same fixed baseline, confirmed country footprint, and award policy: Shared Island Nations (8), Seven Stans (7), Caspian Five (5), Arctic Eight (8), Black Sea Six (6), Mediterranean Odyssey (22), Tiny Ten (10), Baltic Shores (9), Danube Ten (10), Passport to Schengen (29), Lusophone World (9), Commonwealth (56). The manifest and evidence give exact definitions and exclusions; membership does not establish physical presence in the namesake feature. Shared Island Nations is intentionally distinct from Divided Isles, which requires evidence of the actual island sides. See [Atlas expansion](NEXT_HORIZON_ATLAS_EXPANSION.md) for all future candidates, album chapters and delivery gates. Reuse existing Curiosities rather than awarding equivalent sets twice.
 
+## Naming voice
+
+Use the collector-first titles in the manifest and the seven-locale table, not formal institution names on tiles. Caribbean Six / Karaibska szóstka, Guianas Duo / Gujany w duecie, Seven Stans / Siedem Stanów are the owner's preferred voice. Keep short memorable titles, exact geography and institutional names in detail, and preserve stable IDs. Never imply sovereignty, language proficiency or physical presence from a title.
+
 ## Reward and display
 
 One visual completion seal per approved World Set, k/N from canonical collected membership subset; actual imported historical visits count automatically. No planned/transit-only or duplicate check-in. Existing equivalent set/trophy alias, no second grant. No separate point economy. The owner decision of 2026-12-11 authorizes one OD-05 trophy bonus per completed seal, tiered by member count; overlapping distinct seals award independently. Corrections revoke/reconcile. Pin edition; reviewed migration only, no silent changed reward or duplicate trophy.

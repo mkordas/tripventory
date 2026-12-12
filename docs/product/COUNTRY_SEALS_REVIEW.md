@@ -21,3 +21,7 @@ The seven-locale table is keyed by slug, not row order. Compact labels can diffe
 ## Expanded edition (2026-12-12)
 
 Twelve additional seals requested by the owner are included before first publication. Each has a frozen membership, source URL, compact seven-locale labels and overlap rows. Shared Island Nations is a narrow editorial subset of Island Nations; the actual island-side challenge is separate. Mediterranean Odyssey uses the 22-country/entity regional coastal convention including PSE, not the Barcelona Convention's contracting-party list. The Arctic Eight is a membership group, not a physical Arctic visit. The Danube Ten uses the main river, not its basin. The Commonwealth, CPLP and Schengen are dated snapshots. No new identity or scoring rules. Exact overlaps with existing country ALL_OF Curiosities are rejected; Doubly Locked, Inside Out and No Runway Required retain their existing award keys. All remaining ideas, including physical Divided Isles, are in [Atlas expansion](NEXT_HORIZON_ATLAS_EXPANSION.md) and do not enter the publication table.
+
+## Collector naming pass
+
+All 57 EN/PL titles and seven-locale compact labels reviewed together on 2026-12-12. Manifest and compact label table match; existing member lists, source evidence, IDs, motifs and award tiers unchanged. Future series have EN/PL working titles in the expansion spec. Native-language review remains required.

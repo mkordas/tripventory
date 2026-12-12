@@ -144,8 +144,8 @@
     {
       "id": "baltics",
       "region": "Europe",
-      "en": "Baltics",
-      "pl": "Kraje bałtyckie",
+      "en": "Baltic Trio",
+      "pl": "Bałtycka trójka",
       "members": [
         "EST",
         "LVA",
@@ -159,8 +159,8 @@
     {
       "id": "benelux",
       "region": "Europe",
-      "en": "Benelux",
-      "pl": "Beneluks",
+      "en": "Benelux Trio",
+      "pl": "Beneluksowa trójka",
       "members": [
         "BEL",
         "NLD",
@@ -174,8 +174,8 @@
     {
       "id": "scandinavia",
       "region": "Europe",
-      "en": "Scandinavia",
-      "pl": "Skandynawia",
+      "en": "Scandi Trio",
+      "pl": "Skandynawska trójka",
       "members": [
         "DNK",
         "NOR",
@@ -190,7 +190,7 @@
       "id": "nordics",
       "region": "Europe",
       "en": "Nordic Five",
-      "pl": "Kraje nordyckie",
+      "pl": "Nordycka piątka",
       "members": [
         "DNK",
         "FIN",
@@ -206,8 +206,8 @@
     {
       "id": "nb8",
       "region": "Europe",
-      "en": "Nordic–Baltic Eight",
-      "pl": "Nordycko-bałtycka ósemka",
+      "en": "Northern Eight",
+      "pl": "Północna ósemka",
       "members": [
         "DNK",
         "EST",
@@ -227,7 +227,7 @@
       "id": "visegrad",
       "region": "Europe",
       "en": "Visegrád Four",
-      "pl": "Grupa Wyszehradzka",
+      "pl": "Wyszehradzka czwórka",
       "members": [
         "CZE",
         "HUN",
@@ -242,8 +242,8 @@
     {
       "id": "dach",
       "region": "Europe",
-      "en": "DACH",
-      "pl": "Kraje DACH",
+      "en": "DACH Trio",
+      "pl": "Trójka DACH",
       "members": [
         "DEU",
         "AUT",
@@ -258,7 +258,7 @@
       "id": "iberia",
       "region": "Europe",
       "en": "Iberian Trio",
-      "pl": "Trójka iberyjska",
+      "pl": "Iberyjska trójka",
       "members": [
         "AND",
         "ESP",
@@ -272,8 +272,8 @@
     {
       "id": "europe_microstates",
       "region": "Europe",
-      "en": "Europe’s Microstates",
-      "pl": "Mikropaństwa Europy",
+      "en": "Pocket Europe",
+      "pl": "Europa w kieszeni",
       "members": [
         "AND",
         "LIE",
@@ -291,7 +291,7 @@
       "id": "alpine",
       "region": "Europe",
       "en": "Alpine Eight",
-      "pl": "Osiem państw alpejskich",
+      "pl": "Alpejska ósemka",
       "members": [
         "AUT",
         "CHE",
@@ -310,8 +310,8 @@
     {
       "id": "south_caucasus",
       "region": "Asia",
-      "en": "South Caucasus",
-      "pl": "Kaukaz Południowy",
+      "en": "Caucasus Trio",
+      "pl": "Kaukaska trójka",
       "members": [
         "ARM",
         "AZE",
@@ -325,8 +325,8 @@
     {
       "id": "central_asia",
       "region": "Asia",
-      "en": "Central Asia",
-      "pl": "Azja Centralna",
+      "en": "Central Asian Five",
+      "pl": "Środkowoazjatycka piątka",
       "members": [
         "KAZ",
         "KGZ",
@@ -342,8 +342,8 @@
     {
       "id": "asean",
       "region": "Asia",
-      "en": "ASEAN",
-      "pl": "ASEAN",
+      "en": "ASEAN Eleven",
+      "pl": "Jedenastka ASEAN",
       "members": [
         "BRN",
         "KHM",
@@ -365,8 +365,8 @@
     {
       "id": "mainland_se_asia",
       "region": "Asia",
-      "en": "Mainland Southeast Asia Five",
-      "pl": "Piątka lądowej Azji Południowo-Wschodniej",
+      "en": "Mainland Asia Five",
+      "pl": "Lądowa piątka Azji",
       "members": [
         "KHM",
         "LAO",
@@ -382,8 +382,8 @@
     {
       "id": "maritime_se_asia",
       "region": "Asia",
-      "en": "Maritime Southeast Asia Six",
-      "pl": "Morska Azja Południowo-Wschodnia",
+      "en": "Maritime Asia Six",
+      "pl": "Morska szóstka Azji",
       "members": [
         "BRN",
         "IDN",
@@ -401,7 +401,7 @@
       "id": "gcc",
       "region": "Asia",
       "en": "Gulf Six",
-      "pl": "Państwa Zatoki (GCC)",
+      "pl": "Szóstka Zatoki",
       "members": [
         "BHR",
         "KWT",
@@ -418,8 +418,8 @@
     {
       "id": "saarc",
       "region": "Asia",
-      "en": "SAARC",
-      "pl": "SAARC",
+      "en": "South Asian Eight",
+      "pl": "Południowoazjatycka ósemka",
       "members": [
         "AFG",
         "BGD",
@@ -438,8 +438,8 @@
     {
       "id": "bimstec",
       "region": "Asia",
-      "en": "Bay of Bengal Seven",
-      "pl": "Siódemka Zatoki Bengalskiej",
+      "en": "Bengal Seven",
+      "pl": "Bengalska siódemka",
       "members": [
         "BGD",
         "BTN",
@@ -457,8 +457,8 @@
     {
       "id": "east_asia",
       "region": "Asia",
-      "en": "East Asia Five",
-      "pl": "Azja Wschodnia (5 państw ONZ)",
+      "en": "East Asian Five",
+      "pl": "Wschodnioazjatycka piątka",
       "members": [
         "CHN",
         "JPN",
@@ -475,7 +475,7 @@
       "id": "maghreb",
       "region": "Africa",
       "en": "Maghreb Five",
-      "pl": "Maghreb",
+      "pl": "Maghrebska piątka",
       "members": [
         "DZA",
         "LBY",
@@ -491,8 +491,8 @@
     {
       "id": "horn",
       "region": "Africa",
-      "en": "Horn of Africa Four",
-      "pl": "Róg Afryki (4 państwa)",
+      "en": "Horn Four",
+      "pl": "Czwórka Rogu Afryki",
       "members": [
         "DJI",
         "ERI",
@@ -507,8 +507,8 @@
     {
       "id": "sacu",
       "region": "Africa",
-      "en": "Southern African Five (SACU)",
-      "pl": "Piątka Afryki Południowej (SACU)",
+      "en": "Southern Africa Five",
+      "pl": "Piątka południa Afryki",
       "members": [
         "BWA",
         "SWZ",
@@ -524,8 +524,8 @@
     {
       "id": "mano",
       "region": "Africa",
-      "en": "Mano River Union",
-      "pl": "Unia Rzeki Mano",
+      "en": "Mano Four",
+      "pl": "Czwórka Mano",
       "members": [
         "CIV",
         "GIN",
@@ -540,8 +540,8 @@
     {
       "id": "senegambia",
       "region": "Africa",
-      "en": "Senegambia",
-      "pl": "Senegambia",
+      "en": "Senegambia Duo",
+      "pl": "Duet Senegambii",
       "members": [
         "SEN",
         "GMB"
@@ -554,8 +554,8 @@
     {
       "id": "lake_victoria",
       "region": "Africa",
-      "en": "Lake Victoria Trio",
-      "pl": "Państwa Jeziora Wiktorii",
+      "en": "Victoria Trio",
+      "pl": "Trójka Wiktorii",
       "members": [
         "KEN",
         "TZA",
@@ -569,8 +569,8 @@
     {
       "id": "indian_ocean_africa",
       "region": "Africa",
-      "en": "African Indian Ocean Islands",
-      "pl": "Wyspiarskie państwa Afryki na Oceanie Indyjskim",
+      "en": "Indian Ocean Four",
+      "pl": "Czwórka Oceanu Indyjskiego",
       "members": [
         "COM",
         "MDG",
@@ -585,8 +585,8 @@
     {
       "id": "north_africa",
       "region": "Africa",
-      "en": "Northern Africa Six",
-      "pl": "Afryka Północna (6 państw ONZ)",
+      "en": "North African Six",
+      "pl": "Szóstka północy Afryki",
       "members": [
         "DZA",
         "EGY",
@@ -604,7 +604,7 @@
       "id": "central_america",
       "region": "Americas",
       "en": "Central American Seven",
-      "pl": "Ameryka Środkowa (7 państw)",
+      "pl": "Środkowoamerykańska siódemka",
       "members": [
         "BLZ",
         "CRI",
@@ -622,8 +622,8 @@
     {
       "id": "andean",
       "region": "Americas",
-      "en": "Andean Community",
-      "pl": "Wspólnota Andyjska",
+      "en": "Andean Four",
+      "pl": "Andyjska czwórka",
       "members": [
         "BOL",
         "COL",
@@ -638,8 +638,8 @@
     {
       "id": "mercosur",
       "region": "Americas",
-      "en": "Mercosur Active Five",
-      "pl": "Mercosur (5 aktywnych państw)",
+      "en": "Mercosur Five",
+      "pl": "Piątka Mercosur",
       "members": [
         "ARG",
         "BOL",
@@ -656,7 +656,7 @@
       "id": "southern_cone",
       "region": "Americas",
       "en": "Southern Cone Trio",
-      "pl": "Południowy Stożek (3 państwa)",
+      "pl": "Trójka Stożka Południowego",
       "members": [
         "ARG",
         "CHL",
@@ -670,8 +670,8 @@
     {
       "id": "oecs",
       "region": "Americas",
-      "en": "Eastern Caribbean Six (OECS)",
-      "pl": "Wschodnie Karaiby (6 państw OECS)",
+      "en": "Caribbean Six",
+      "pl": "Karaibska szóstka",
       "members": [
         "ATG",
         "DMA",
@@ -688,8 +688,8 @@
     {
       "id": "mainland_caricom",
       "region": "Americas",
-      "en": "Mainland CARICOM Trio",
-      "pl": "Lądowa trójka CARICOM",
+      "en": "Caribbean Mainland Trio",
+      "pl": "Karaibska trójka lądowa",
       "members": [
         "BLZ",
         "GUY",
@@ -704,7 +704,7 @@
       "id": "guianas",
       "region": "Americas",
       "en": "Guianas Duo",
-      "pl": "Gujany (2 państwa)",
+      "pl": "Gujany w duecie",
       "members": [
         "GUY",
         "SUR"
@@ -717,8 +717,8 @@
     {
       "id": "greater_antilles",
       "region": "Americas",
-      "en": "Greater Antilles Four",
-      "pl": "Wielkie Antyle (4 państwa)",
+      "en": "Antillean Four",
+      "pl": "Antylska czwórka",
       "members": [
         "CUB",
         "HTI",
@@ -733,8 +733,8 @@
     {
       "id": "windward",
       "region": "Americas",
-      "en": "Windward Islands Four",
-      "pl": "Wyspy Nawietrzne (4 państwa)",
+      "en": "Windward Four",
+      "pl": "Nawietrzna czwórka",
       "members": [
         "DMA",
         "GRD",
@@ -749,8 +749,8 @@
     {
       "id": "australasia",
       "region": "Oceania",
-      "en": "Australia & New Zealand",
-      "pl": "Australia i Nowa Zelandia",
+      "en": "Tasman Duo",
+      "pl": "Duet Tasmana",
       "members": [
         "AUS",
         "NZL"
@@ -763,8 +763,8 @@
     {
       "id": "melanesia",
       "region": "Oceania",
-      "en": "Melanesia Four",
-      "pl": "Melanezja (4 państwa)",
+      "en": "Melanesian Four",
+      "pl": "Melanezyjska czwórka",
       "members": [
         "FJI",
         "PNG",
@@ -779,8 +779,8 @@
     {
       "id": "micronesia",
       "region": "Oceania",
-      "en": "Micronesia Five",
-      "pl": "Mikronezja (5 państw)",
+      "en": "Micronesian Five",
+      "pl": "Mikronezyjska piątka",
       "members": [
         "FSM",
         "KIR",
@@ -796,8 +796,8 @@
     {
       "id": "polynesia",
       "region": "Oceania",
-      "en": "Polynesia Three",
-      "pl": "Polinezja (3 państwa ONZ)",
+      "en": "Polynesian Trio",
+      "pl": "Polinezyjska trójka",
       "members": [
         "WSM",
         "TON",
@@ -811,8 +811,8 @@
     {
       "id": "equator_line",
       "region": "World",
-      "en": "The Equator Line",
-      "pl": "Linia równika",
+      "en": "Zero Latitude",
+      "pl": "Zerowa szerokość",
       "members": [
         "ECU",
         "COL",
@@ -834,8 +834,8 @@
     {
       "id": "greenwich_line",
       "region": "World",
-      "en": "The Greenwich Line",
-      "pl": "Linia Greenwich",
+      "en": "Zero Longitude",
+      "pl": "Zerowa długość",
       "members": [
         "GBR",
         "FRA",
@@ -855,7 +855,7 @@
       "id": "giants",
       "region": "World",
       "en": "The Ten Giants",
-      "pl": "Dziesięć olbrzymów",
+      "pl": "Dziesięciu gigantów",
       "members": [
         "RUS",
         "CAN",
@@ -876,7 +876,7 @@
     {
       "id": "landlocked_world",
       "region": "World",
-      "en": "Landlocked World",
+      "en": "World Without Shores",
       "pl": "Świat bez morza",
       "members": [
         "BWA",
@@ -933,7 +933,7 @@
       "id": "island_nations",
       "region": "World",
       "en": "Island Nations",
-      "pl": "Państwa wyspiarskie",
+      "pl": "Wyspiarski świat",
       "members": [
         "ATG",
         "BHS",
@@ -990,8 +990,8 @@
     {
       "id": "shared_island_nations",
       "region": "World",
-      "en": "Shared Island Nations",
-      "pl": "Państwa na dzielonych wyspach",
+      "en": "Shared Isles Eight",
+      "pl": "Ósemka dzielonych wysp",
       "members": [
         "BRN",
         "DOM",
@@ -1010,8 +1010,8 @@
     {
       "id": "seven_stans",
       "region": "Asia",
-      "en": "The Seven Stans",
-      "pl": "Siedem krajów na -stan",
+      "en": "Seven Stans",
+      "pl": "Siedem Stanów",
       "members": [
         "AFG",
         "KAZ",
@@ -1119,7 +1119,7 @@
       "id": "tiny_ten",
       "region": "World",
       "en": "The Tiny Ten",
-      "pl": "Dziesięć najmniejszych",
+      "pl": "Maleńka dziesiątka",
       "members": [
         "VAT",
         "MCO",
@@ -1140,8 +1140,8 @@
     {
       "id": "baltic_shores",
       "region": "Europe",
-      "en": "Baltic Shores",
-      "pl": "Wybrzeża Bałtyku",
+      "en": "Baltic Nine",
+      "pl": "Bałtycka dziewiątka",
       "members": [
         "DNK",
         "EST",
@@ -1225,7 +1225,7 @@
       "id": "lusophone_world",
       "region": "World",
       "en": "Lusophone World",
-      "pl": "Świat portugalskojęzyczny",
+      "pl": "Świat luzofoński",
       "members": [
         "AGO",
         "BRA",
@@ -1245,8 +1245,8 @@
     {
       "id": "commonwealth",
       "region": "World",
-      "en": "The Commonwealth",
-      "pl": "Wspólnota Narodów",
+      "en": "Commonwealth Quest",
+      "pl": "Misja Commonwealth",
       "members": [
         "BWA",
         "CMR",

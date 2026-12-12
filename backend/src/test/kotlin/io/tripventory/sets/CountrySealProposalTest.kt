@@ -94,6 +94,14 @@ class CountrySealProposalTest {
     fun compactLabelsHaveExactlyOneRowPerSlugAndSevenLocales() {
         val labels = parseLabels(File(docs, "NEXT_HORIZON_COUNTRY_SEALS_VOICE.md").readText())
         assertEquals(groups.map { it.field("id") }.toSet(), labels.keys)
+        for (group in groups) {
+            val row = labels.getValue(group.field("id"))
+            assertEquals(group.field("en"), row[0])
+            assertEquals(group.field("pl"), row[1])
+        }
+        for (locale in 0 until 7) {
+            assertEquals(groups.size, labels.values.map { it[locale].lowercase() }.toSet().size, "duplicate locale title")
+        }
     }
 
     @Test
