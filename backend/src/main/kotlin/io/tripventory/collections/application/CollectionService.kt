@@ -5,6 +5,7 @@ import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.api.LanguagePreferences
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
@@ -32,7 +33,11 @@ data class CollectionMemberSummary(
 )
 
 @Service
-class CollectionService(private val jdbc: JdbcTemplate, private val footprint: UserFootprintService) {
+class CollectionService(
+    private val jdbc: JdbcTemplate,
+    private val footprint: UserFootprintService,
+    private val progressReader: CollectionProgressReader
+) {
     @Transactional
     fun create(userId: UUID, name: String, description: String?): CollectionSummary {
         val cleanName = name.trim()
@@ -114,6 +119,79 @@ class CollectionService(private val jdbc: JdbcTemplate, private val footprint: U
         )
     }
 
+    /** Progress for the requested system sets (`null` = every set the user touches). Requested IDs that are not readable system sets are UNAVAILABLE. */
+    @Transactional(readOnly = true)
+    fun progress(userId: UUID, collectionIds: List<UUID>?): List<SetProgress> {
+        require(collectionIds == null || collectionIds.size <= MAX_PROGRESS_SETS) { "At most $MAX_PROGRESS_SETS collections can be requested" }
+        val collected = footprint.visitedEntityIds(userId)
+        if (collectionIds == null) return progressReader.progress(collected, null)
+        val requested = collectionIds.distinct()
+        val byId = progressReader.progress(collected, requested).associateBy { it.collectionId }
+        return requested.map { id ->
+            byId[id] ?: SetProgress(id, null, null, null, null, SetState.UNAVAILABLE)
+        }
+    }
+
+    /**
+     * Keyset-paged members of a collection, used only when `filter` is supplied (TV-327). Order is
+     * (canonical name, geo_entity_id). The cursor is bound to the filter and the set's edition token.
+     * REPEATABLE READ keeps the edition token and the member rows in one snapshot.
+     */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun pagedMembers(userId: UUID, collectionId: UUID, filter: String?, cursor: String?, limit: Int?, languageTag: String = "en"): CollectionMemberPage {
+        val memberFilter = MemberFilter.parse(filter)
+        val pageSize = limit ?: DEFAULT_PAGE_SIZE
+        require(pageSize in 1..MAX_PAGE_SIZE) { "limit must be between 1 and $MAX_PAGE_SIZE" }
+        val edition = jdbc.query(
+            "SELECT row_version FROM collection WHERE id = ? AND (owner_user_id = ? OR collection_kind = 'SYSTEM_SET')",
+            { rs, _ -> rs.getLong(1) }, collectionId, userId
+        ).firstOrNull() ?: throw NotFoundException("Collection was not found")
+        val after = cursor?.let { PageCursor.decode(it, memberFilter, edition) }
+        val language = LanguagePreferences.fromAcceptLanguage(languageTag)
+        val collected = footprint.visitedEntityIds(userId)
+        val collectedArray = collected.toTypedArray()
+
+        val predicates = mutableListOf("cm.collection_id = ?", "cm.removed_at IS NULL")
+        val args = mutableListOf<Any?>(collectionId)
+        if (memberFilter == MemberFilter.COLLECTED) {
+            predicates.add("e.id = ANY (?::uuid[])")
+            args.add(collectedArray)
+        } else if (memberFilter == MemberFilter.MISSING) {
+            predicates.add("NOT (e.id = ANY (?::uuid[]))")
+            args.add(collectedArray)
+        }
+        if (after != null) {
+            predicates.add("(e.canonical_name, e.id) > (?, ?)")
+            args.add(after.canonicalName)
+            args.add(after.geoEntityId)
+        }
+        val sql = """SELECT e.id, e.entity_type, e.canonical_name,
+                      COALESCE((SELECT n.name FROM geo_entity_name n
+                                 WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+                                 ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                                          n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
+                      cm.added_at
+                 FROM collection_member cm
+                 JOIN geo_entity e ON e.id = cm.geo_entity_id
+                WHERE ${predicates.joinToString(" AND ")}
+                ORDER BY e.canonical_name, e.id
+                LIMIT ?""".trimIndent()
+        val params = listOf<Any?>(language.exactTag, language.baseTag, language.exactTag, language.baseTag) + args + (pageSize + 1)
+        val rows = jdbc.query(sql, { rs, _ ->
+            val id = rs.getObject("id", UUID::class.java)
+            PageRow(rs.getString("canonical_name"), CollectionMemberSummary(
+                id, rs.getString("entity_type"), rs.getString("display_name"),
+                id in collected, rs.getTimestamp("added_at").toInstant().toString()
+            ))
+        }, *params.toTypedArray())
+        val page = rows.take(pageSize)
+        val nextCursor = if (rows.size > pageSize) {
+            val last = page.last()
+            PageCursor.encode(memberFilter, edition, last.canonicalName, last.member.geoEntityId)
+        } else null
+        return CollectionMemberPage(page.map { it.member }, nextCursor, edition)
+    }
+
     private fun map(rs: java.sql.ResultSet): CollectionSummary {
         return CollectionSummary(
             rs.getObject("id", UUID::class.java), rs.getString("name"), rs.getString("description"),
@@ -122,6 +200,10 @@ class CollectionService(private val jdbc: JdbcTemplate, private val footprint: U
         )
     }
 }
+
+private const val MAX_PROGRESS_SETS = 100
+private const val DEFAULT_PAGE_SIZE = 50
+private const val MAX_PAGE_SIZE = 200
 
 private const val COLLECTION_QUERY = """
     SELECT c.id, c.name, c.description, c.created_at, c.collection_kind, c.system_code, c.name_key, c.description_key,

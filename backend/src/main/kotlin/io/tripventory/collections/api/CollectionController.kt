@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
@@ -35,6 +36,21 @@ class CollectionController(private val collections: CollectionService, private v
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
     ) = collections.members(currentUser.requireUserId(), collectionId, acceptLanguage ?: "en")
 
+    /** Paged only when `filter` is present (TV-327); without it the response is the unchanged full list. */
+    @GetMapping("/{collectionId}/members", params = ["filter"])
+    fun pagedMembers(
+        @PathVariable collectionId: UUID,
+        @RequestParam filter: String,
+        @RequestParam(required = false) cursor: String?,
+        @RequestParam(required = false) limit: Int?,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = collections.pagedMembers(currentUser.requireUserId(), collectionId, filter, cursor, limit, acceptLanguage ?: "en")
+
+    /** Progress for up to 100 system sets; omit `collectionIds` to get every set the user has touched. */
+    @PostMapping("/progress")
+    fun progress(@Valid @RequestBody request: CollectionProgressRequest) =
+        collections.progress(currentUser.requireUserId(), request.collectionIds)
+
     @PutMapping("/{collectionId}/members/{geoEntityId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun add(@PathVariable collectionId: UUID, @PathVariable geoEntityId: UUID) =
@@ -49,4 +65,8 @@ class CollectionController(private val collections: CollectionService, private v
 data class CreateCollectionRequest(
     @field:NotBlank @field:Size(max = 160) val name: String,
     @field:Size(max = 2000) val description: String? = null
+)
+
+data class CollectionProgressRequest(
+    @field:Size(max = 100) val collectionIds: List<UUID>? = null
 )
