@@ -1,20 +1,15 @@
 package io.tripventory.compose.wrapped
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -41,8 +36,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.BinaryFile
 import io.tripventory.compose.LocalUiStrings
@@ -50,26 +43,14 @@ import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.encodePng
+import io.tripventory.compose.motion.CollectorPreviewContent
+import io.tripventory.compose.motion.collectorFontFamily
 import io.tripventory.compose.rememberSaveBinaryFile
 import io.tripventory.compose.rememberSaveBinaryFiles
-import io.tripventory.compose.resources.Res
-import io.tripventory.compose.resources.inter_bold
-import io.tripventory.compose.resources.inter_extrabold
-import io.tripventory.compose.resources.inter_medium
 import io.tripventory.shared.domain.wrapped.WrappedDeckBuilder
 import io.tripventory.shared.domain.wrapped.WrappedFormat
 import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedRedaction
-import org.jetbrains.compose.resources.Font
-import kotlin.math.roundToInt
-
-/** The card typeface (Inter, subset to the languages of the app, bundled under `composeResources/font`). */
-@Composable
-private fun wrappedFontFamily(): FontFamily = FontFamily(
-    Font(Res.font.inter_medium, FontWeight.Medium),
-    Font(Res.font.inter_bold, FontWeight.Bold),
-    Font(Res.font.inter_extrabold, FontWeight.ExtraBold)
-)
 
 /**
  * Travel Wrapped studio (TV-270): pick the period and the 9:16 or 4:5 format, switch redactions on, browse the cards (buttons, or the
@@ -79,7 +60,7 @@ private fun wrappedFontFamily(): FontFamily = FontFamily(
 internal fun WrappedStudioScreen(input: WrappedInput, onBack: () -> Unit) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
-    val fonts = wrappedFontFamily()
+    val fonts = collectorFontFamily()
     var year by remember { mutableStateOf<Int?>(null) }
     var format by remember { mutableStateOf(WrappedFormat.STORY_9_16) }
     var redaction by remember { mutableStateOf(WrappedRedaction()) }
@@ -190,12 +171,6 @@ private fun WrappedPreview(model: WrappedRenderModel, format: WrappedFormat, fon
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
         val layout = remember(model, w, h, fonts, density, direction) { layoutWrappedSlide(model, measurer, w, h, density, direction, fonts) }
-        Canvas(Modifier.fillMaxSize()) { drawWrappedSlide(model, layout, drawTexts = false) }
-        layout.texts.forEach { t ->
-            BasicText(
-                t.text, style = t.style, maxLines = t.maxLines, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.offset { IntOffset(t.x.roundToInt(), t.y.roundToInt()) }.width(with(density) { t.width.toDp() })
-            )
-        }
+        CollectorPreviewContent(model.palette, layout)
     }
 }

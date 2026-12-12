@@ -4,32 +4,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-
-/** A measured piece of text at a position (pixels of the slide). The preview overlays real, selectable text on the same spot. */
-internal class PlacedText(
-    val layout: TextLayoutResult, val x: Float, val y: Float, val text: String, val style: TextStyle, val width: Float, val maxLines: Int
-)
-
-internal enum class ShapeRole { LOGO, PILL, RULE, TILE, TRACK, FILL, BADGE, BAR, BAR_TOP, FOOTER }
-
-internal class PlacedShape(val role: ShapeRole, val rect: Rect, val radius: Float)
-
-/** Everything a slide shows, positioned. Both the on-screen preview and the PNG export draw from the same layout. */
-internal class WrappedLayout(val texts: List<PlacedText>, val shapes: List<PlacedShape>, val scale: Float)
-
-private val Muted = Color(0xFFB9C4D6)
-private val Closed = Color(0xFFFFC857)
-private val Ink = Color(0xFF0B1220)
+import io.tripventory.compose.motion.CollectorLayout
+import io.tripventory.compose.motion.CollectorLayoutTokens
+import io.tripventory.compose.motion.CollectorTextMeasurer
+import io.tripventory.compose.motion.CollectorTextTokens
+import io.tripventory.compose.motion.PlacedShape
+import io.tripventory.compose.motion.PlacedText
+import io.tripventory.compose.motion.ShapeRole
 
 /**
  * Lays [model] out on a [width] x [height] px slide. Everything scales from a 1080 px wide design. Content is stacked from the top: header
@@ -39,36 +26,27 @@ private val Ink = Color(0xFF0B1220)
 internal fun layoutWrappedSlide(
     model: WrappedRenderModel, measurer: TextMeasurer, width: Float, height: Float,
     density: Density, direction: LayoutDirection, fonts: FontFamily?
-): WrappedLayout {
-    val s = width / 1080f
-    val margin = 40f * s
-    val pad = 76f * s
+): CollectorLayout {
+    val s = CollectorLayoutTokens.scale(width)
+    val margin = CollectorLayoutTokens.frameMargin(s)
+    val pad = CollectorLayoutTokens.contentPadding(s)
     val innerWidth = width - 2 * pad
+    val text = CollectorTextMeasurer(measurer, density, direction, fonts, s)
     val accent = model.palette.accent
+    val muted = CollectorTextTokens.Muted
+    val closed = CollectorTextTokens.Closed
+    val ink = CollectorTextTokens.Ink
     val texts = ArrayList<PlacedText>()
     val shapes = ArrayList<PlacedShape>()
 
     fun put(
         value: String, px: Float, color: Color, weight: FontWeight, maxLines: Int, x: Float, y: Float, w: Float,
         align: TextAlign = TextAlign.Center, spacing: Float = 0f, fit: Boolean = false
-    ): PlacedText {
-        val style = with(density) {
-            TextStyle(color = color, fontSize = (px * s).toSp(), fontWeight = weight, textAlign = align, letterSpacing = (spacing * s).toSp(), fontFamily = fonts)
-        }
-        val maxW = w.toInt().coerceAtLeast(1)
-        val layout = measurer.measure(
-            value, style, overflow = TextOverflow.Ellipsis, maxLines = maxLines, layoutDirection = direction, density = density,
-            constraints = Constraints(maxWidth = maxW, minWidth = if (!fit) maxW else 0)
-        )
-        return PlacedText(layout, x, y, value, style, if (fit) layout.size.width.toFloat() else w, maxLines).also { texts.add(it) }
-    }
-    /** Largest font size (design px) at which [value] stays on one line within [w] px, never below [minFactor] of [px]. */
-    fun fitPx(value: String, px: Float, w: Float, weight: FontWeight, minFactor: Float = 0.5f): Float {
-        if (value.isEmpty() || w <= 0f) return px
-        val style = with(density) { TextStyle(fontSize = (px * s).toSp(), fontWeight = weight, fontFamily = fonts) }
-        val natural = measurer.measure(value, style, softWrap = false, maxLines = 1, layoutDirection = direction, density = density).size.width
-        return if (natural <= w) px else (px * w / natural * 0.97f).coerceAtLeast(px * minFactor)
-    }
+    ): PlacedText = text.place(value, px, color, weight, maxLines, x, y, w, align, spacing, fit).also(texts::add)
+
+    fun fitPx(value: String, px: Float, w: Float, weight: FontWeight, minFactor: Float = 0.5f): Float =
+        text.fitPx(value, px, w, weight, minFactor)
+
     fun PlacedText.bottom() = y + layout.size.height
     fun move(p: PlacedText, nx: Float, ny: Float): PlacedText {
         val moved = PlacedText(p.layout, nx, ny, p.text, p.style, p.width, p.maxLines)
@@ -88,7 +66,7 @@ internal fun layoutWrappedSlide(
     move(brand, rowX + mark + 22f * s, y + (rowH - brand.layout.size.height) / 2f)
     val markRect = rect(rowX, y + (rowH - mark) / 2f, mark, mark)
     shapes.add(PlacedShape(ShapeRole.LOGO, markRect, 26f * s))
-    centerIn(put("T", 64f, Ink, FontWeight.ExtraBold, 1, markRect.left, markRect.top, mark), markRect)
+    centerIn(put("T", 64f, ink, FontWeight.ExtraBold, 1, markRect.left, markRect.top, mark), markRect)
     y += rowH + 30f * s
 
     val kicker = put(model.kicker.uppercase(), 32f, accent, FontWeight.Bold, 1, 0f, y, innerWidth, TextAlign.Start, 3f, fit = true)
@@ -98,24 +76,24 @@ internal fun layoutWrappedSlide(
     move(kicker, pillX + 32f * s, y + 14f * s)
     shapes.add(PlacedShape(ShapeRole.PILL, rect(pillX, y, pillW, pillH), pillH / 2f))
     y += pillH + 20f * s
-    model.badge?.let { y = put(it.uppercase(), 28f, Closed, FontWeight.Bold, 2, pad, y, innerWidth, spacing = 2f).bottom() + 10f * s }
+    model.badge?.let { y = put(it.uppercase(), 28f, closed, FontWeight.Bold, 2, pad, y, innerWidth, spacing = 2f).bottom() + 10f * s }
     y += 30f * s
 
     // ---- Title / hero figure.
     model.title?.let {
         y = put(it, 80f, Color.White, FontWeight.ExtraBold, 3, pad, y, innerWidth).bottom() + 8f * s
-        model.titleDetail?.let { d -> y = put(d, 38f, Muted, FontWeight.Medium, 2, pad, y, innerWidth).bottom() + 8f * s }
+        model.titleDetail?.let { d -> y = put(d, 38f, muted, FontWeight.Medium, 2, pad, y, innerWidth).bottom() + 8f * s }
         y += 14f * s
     }
     model.heroValue?.let { y = put(it, fitPx(it, 168f, innerWidth, FontWeight.ExtraBold, 0.4f), Color.White, FontWeight.ExtraBold, 1, pad, y, innerWidth).bottom() + 2f * s }
-    model.heroLabel?.let { y = put(it, 36f, Muted, FontWeight.Medium, 2, pad, y, innerWidth).bottom() + 16f * s }
+    model.heroLabel?.let { y = put(it, 36f, muted, FontWeight.Medium, 2, pad, y, innerWidth).bottom() + 16f * s }
     if (model.heroValue != null || model.title != null) {
         shapes.add(PlacedShape(ShapeRole.RULE, rect(width / 2f - 40f * s, y, 80f * s, 6f * s), 3f * s))
         y += 6f * s
     }
     y += 34f * s
 
-    val limit = height - margin - 120f * s
+    val limit = CollectorLayoutTokens.bodyBottom(height, s)
     shapes.add(PlacedShape(ShapeRole.FOOTER, rect(width / 2f - 24f * s, height - margin - 78f * s, 48f * s, 4f * s), 2f * s))
 
     // ---- Body: progress bar.
@@ -151,7 +129,7 @@ internal fun layoutWrappedSlide(
             bar.label?.let {
                 // Four-digit years become ’24 when the columns are narrow.
                 val text = if (bw < 64f * s && it.length == 4 && it.all(Char::isDigit)) "’" + it.takeLast(2) else it
-                put(text, fitPx(text, 22f, bw + gap, FontWeight.Medium, 0.6f), Muted, FontWeight.Medium, 1, x - gap / 2f, baseY + 8f * s, bw + gap)
+                put(text, fitPx(text, 22f, bw + gap, FontWeight.Medium, 0.6f), muted, FontWeight.Medium, 1, x - gap / 2f, baseY + 8f * s, bw + gap)
             }
         }
         y += chartH + 30f * s
@@ -172,7 +150,7 @@ internal fun layoutWrappedSlide(
             val count = put(r.count, fitPx(r.count, 40f, textW * 0.45f, FontWeight.ExtraBold, 0.6f), accent, FontWeight.ExtraBold, 1, 0f, 0f, textW, TextAlign.End, fit = true)
             val nameW = textW - count.width - 24f * s
             val name = r.name?.let { put(it, fitPx(it, 44f, nameW, FontWeight.Bold, 0.6f), Color.White, FontWeight.Bold, 1, textX, 0f, nameW, TextAlign.Start) }
-            val detail = r.detail?.let { put(it, 28f, Muted, FontWeight.Normal, 1, textX, 0f, nameW, TextAlign.Start) }
+            val detail = r.detail?.let { put(it, 28f, muted, FontWeight.Normal, 1, textX, 0f, nameW, TextAlign.Start) }
             val lineH = maxOf(name?.layout?.size?.height ?: 0, count.layout.size.height).toFloat()
             val blockH = lineH + (detail?.layout?.size?.height ?: 0) + 18f * s + barH
             val top = y + (rowH - blockH) / 2f
@@ -183,7 +161,7 @@ internal fun layoutWrappedSlide(
             val barY = afterLine + (detail?.layout?.size?.height ?: 0) + 18f * s
             val badgeRect = rect(pad, top + (blockH - badge) / 2f, badge, badge)
             shapes.add(PlacedShape(ShapeRole.BADGE, badgeRect, badge / 2f))
-            centerIn(put(r.rank.toString(), 36f, Ink, FontWeight.ExtraBold, 1, pad, badgeRect.top, badge), badgeRect)
+            centerIn(put(r.rank.toString(), 36f, ink, FontWeight.ExtraBold, 1, pad, badgeRect.top, badge), badgeRect)
             shapes.add(PlacedShape(ShapeRole.TRACK, rect(textX, barY, textW, barH), barH / 2f))
             shapes.add(PlacedShape(ShapeRole.FILL, rect(textX, barY, maxOf(barH, textW * r.fraction), barH), barH / 2f))
             y += rowH
@@ -226,9 +204,9 @@ internal fun layoutWrappedSlide(
                     val w = if (wide) innerWidth else half
                     val c = TextAlign.Center
                     val parts = listOfNotNull(
-                        put(t.label, labelPx, Muted, FontWeight.Medium, 2, 0f, 0f, widths[i], c),
+                        put(t.label, labelPx, muted, FontWeight.Medium, 2, 0f, 0f, widths[i], c),
                         put(t.value, valuePx, Color.White, FontWeight.Bold, if (wide) 2 else 1, 0f, 0f, widths[i], c),
-                        t.detail?.let { put(it, detailPx, Muted, FontWeight.Normal, 1, 0f, 0f, widths[i], c) },
+                        t.detail?.let { put(it, detailPx, muted, FontWeight.Normal, 1, 0f, 0f, widths[i], c) },
                         t.notes.takeIf { it.isNotEmpty() }?.let { put(it.joinToString("  ·  "), 30f * small, accent, FontWeight.SemiBold, 2, 0f, 0f, widths[i], c) }
                     )
                     Cell(w, parts, tilePad * 2 + parts.sumOf { it.layout.size.height.toDouble() }.toFloat() + 6f * s * (parts.size - 1))
@@ -266,5 +244,5 @@ internal fun layoutWrappedSlide(
             texts.firstOrNull { it.layout === dropped.layout }?.let { texts.remove(it) }
         }
     }
-    return WrappedLayout(texts, shapes, s)
+    return CollectorLayout(texts, shapes, s)
 }
