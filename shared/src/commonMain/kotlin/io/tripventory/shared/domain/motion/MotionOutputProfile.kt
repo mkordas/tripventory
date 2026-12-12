@@ -153,9 +153,24 @@ object MotionProfileResolver {
         }
         if (!native && !acceptLegacyResample) return MotionProfileResolution.NeedsExplicitChoice(profile, LEGACY_DISCLOSURE)
         val mode = if (native) MotionExportMode.NATIVE else MotionExportMode.LEGACY_RESAMPLED
-        val scriptHash = MotionCanonical.hash(script)
+        return resolved(profile, mode, out, MotionCanonical.hash(script))
+    }
+
+    /** Resolves cadence and identity for a validated draft. Rendering availability is a separate capability. */
+    fun resolve(document: MotionDocumentResult.Composition): MotionProfileResolution.Resolved =
+        resolved(MotionOutputProfile.native(document.script.format), MotionExportMode.NATIVE, document.timeline.totalFrames, document.hash)
+
+    private fun resolved(
+        profile: MotionOutputProfile,
+        mode: MotionExportMode,
+        outputFrames: Int,
+        scriptHash: String,
+    ): MotionProfileResolution.Resolved {
         val profileHash = profile.pinHash()
-        val manifest = Sha256.hex("tripventory.motion.export|$scriptHash|$profileHash|${mode.name}|$out".encodeToByteArray())
-        return MotionProfileResolution.Resolved(profile, mode, out, scriptHash, profileHash, manifest, native, if (native) null else LEGACY_DISCLOSURE)
+        val native = mode == MotionExportMode.NATIVE
+        val manifest = Sha256.hex("tripventory.motion.export|$scriptHash|$profileHash|${mode.name}|$outputFrames".encodeToByteArray())
+        return MotionProfileResolution.Resolved(
+            profile, mode, outputFrames, scriptHash, profileHash, manifest, native, if (native) null else LEGACY_DISCLOSURE,
+        )
     }
 }

@@ -27,6 +27,16 @@ enum class MotionErrorCode {
     INVALID_CONTEXT,
     PRIVACY_VIOLATION,
     DECODE_FAILED,
+    UNSUPPORTED_CAPABILITY,
+    UNKNOWN_ASSET_REF,
+    UNKNOWN_CLAIM_REF,
+    INCOMPATIBLE_FACT_KIND,
+    INVALID_INTERVAL,
+    INVALID_LAYOUT,
+    MISSING_NODE,
+    INVALID_TRACK,
+    DUPLICATE_TRACK,
+    UNKNOWN_VARIANT,
 }
 
 data class MotionError(val path: String, val code: MotionErrorCode, val detail: String = "")

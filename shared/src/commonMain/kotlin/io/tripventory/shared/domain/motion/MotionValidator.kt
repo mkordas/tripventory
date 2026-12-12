@@ -19,8 +19,8 @@ object MotionValidator {
         if (script.fps != MotionLimits.FPS) err("$.fps", MotionErrorCode.UNSUPPORTED_FPS, "${script.fps}")
         if (script.locale !in MotionLimits.locales) err("$.locale", MotionErrorCode.UNSUPPORTED_LOCALE, script.locale)
         if (script.seed !in 0..MotionLimits.MAX_SEED) err("$.seed", MotionErrorCode.OUT_OF_RANGE, "0..${MotionLimits.MAX_SEED}")
-        validateContext(script, ::err)
-        validatePrivacy(script, ::err)
+        validateContext(script.purpose, script.context, ::err)
+        validatePrivacy(script.purpose, script.privacy, ::err)
 
         if (script.scenes.isEmpty() || script.scenes.size > MotionLimits.MAX_SCENES) {
             err("$.scenes", MotionErrorCode.TOO_MANY, "1..${MotionLimits.MAX_SCENES} scenes")
@@ -39,11 +39,10 @@ object MotionValidator {
         return errors
     }
 
-    private fun validateContext(script: MotionScript, err: (String, MotionErrorCode, String) -> Unit) {
-        val c = script.context
+    internal fun validateContext(purpose: MotionPurpose, c: StoryContext, err: (String, MotionErrorCode, String) -> Unit) {
         val kind = c.kind
-        if (kind.personal != (script.purpose == MotionPurpose.PERSONAL_PRIVATE)) {
-            err("$.context.kind", MotionErrorCode.INVALID_CONTEXT, "$kind does not fit purpose ${script.purpose}")
+        if (kind.personal != (purpose == MotionPurpose.PERSONAL_PRIVATE)) {
+            err("$.context.kind", MotionErrorCode.INVALID_CONTEXT, "$kind does not fit purpose $purpose")
         }
         if (kind.needsYear) {
             if (c.year == null || c.year !in 1900..2100) err("$.context.year", MotionErrorCode.INVALID_CONTEXT, "year 1900..2100 required")
@@ -53,10 +52,14 @@ object MotionValidator {
         } else if (c.ref != null) err("$.context.ref", MotionErrorCode.INVALID_CONTEXT, "not allowed for $kind")
     }
 
-    private fun validatePrivacy(script: MotionScript, err: (String, MotionErrorCode, String) -> Unit) {
-        val p = script.privacy
-        if (p.showIdentifiers) err("$.privacy.showIdentifiers", MotionErrorCode.PRIVACY_VIOLATION, "identifiers are never allowed in v1")
-        when (script.purpose) {
+    internal fun validatePrivacy(
+        purpose: MotionPurpose,
+        p: MotionPrivacyPolicy,
+        err: (String, MotionErrorCode, String) -> Unit,
+        identifierError: String = "identifiers are never allowed in v1",
+    ) {
+        if (p.showIdentifiers) err("$.privacy.showIdentifiers", MotionErrorCode.PRIVACY_VIOLATION, identifierError)
+        when (purpose) {
             MotionPurpose.EDITORIAL_PUBLIC -> {
                 if (p.preset != MotionPrivacyPreset.AGGREGATE) err("$.privacy.preset", MotionErrorCode.PRIVACY_VIOLATION, "editorial uses AGGREGATE")
                 if (p.showDates) err("$.privacy.showDates", MotionErrorCode.PRIVACY_VIOLATION, "no personal dates in editorial")

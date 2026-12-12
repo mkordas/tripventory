@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "capabilityVersion": "motion-composition-draft-1",
+  "revision": 1,
+  "purpose": "EDITORIAL_PUBLIC",
+  "format": "STORY_9_16",
+  "locale": "en",
+  "seed": 42,
+  "context": { "kind": "EDITORIAL_TOPIC", "ref": "take-the-scenic-route" },
+  "privacy": {},
+  "scenes": [
+    {
+      "id": "opening",
+      "frames": 360,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "card",
+          "placement": { "width": 800, "height": 500, "anchor": "CENTER" },
+          "content": { "type": "GROUP", "flow": "STACK", "padding": 80, "gap": 60, "clip": true }
+        },
+        {
+          "id": "title",
+          "parentId": "card",
+          "content": {
+            "type": "TEXT",
+            "spans": [
+              { "type": "EDITORIAL", "text": "Take the " },
+              { "type": "EDITORIAL", "text": "scenic route", "style": "HIGHLIGHT" }
+            ]
+          }
+        },
+        {
+          "id": "trail",
+          "parentId": "card",
+          "content": {
+            "type": "SHAPE",
+            "geometry": {
+              "type": "PATH",
+              "start": { "x": 100, "y": 700 },
+              "commands": [
+                { "type": "QUAD_TO", "control": { "x": 400, "y": 0 }, "to": { "x": 600, "y": 500 } },
+                { "type": "LINE_TO", "to": { "x": 900, "y": 300 } }
+              ]
+            }
+          }
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "trail",
+          "property": "PATH_TRACE",
+          "keyframes": [
+            { "frame": 30, "value": { "type": "SCALAR", "amount": 0 } },
+            { "frame": 150, "value": { "type": "SCALAR", "amount": 1000 }, "easing": "EASE_IN_OUT_CUBIC" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "frames": 300,
+      "transition": "FADE",
+      "transitionFrames": 30,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "closing",
+          "placement": { "width": 840, "height": 180, "anchor": "CENTER" },
+          "content": {
+            "type": "TEXT",
+            "spans": [{ "type": "EDITORIAL", "text": "Leave time for a detour.", "style": "EMPHASIS" }]
+          }
+        }
+      ]
+    }
+  ]
+}

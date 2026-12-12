@@ -1,0 +1,924 @@
+{
+    "$defs": {
+        "ASSET": {
+            "additionalProperties": false,
+            "properties": {
+                "assetId": {
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                },
+                "kind": {
+                    "enum": [
+                        "ICON",
+                        "FLAG",
+                        "LOGO",
+                        "IMAGE"
+                    ]
+                },
+                "type": {
+                    "const": "ASSET"
+                }
+            },
+            "required": [
+                "type",
+                "kind",
+                "assetId"
+            ],
+            "type": "object"
+        },
+        "COLOR": {
+            "additionalProperties": false,
+            "properties": {
+                "token": {
+                    "enum": [
+                        "SURFACE",
+                        "INK",
+                        "ACCENT",
+                        "CAUTION",
+                        "SUCCESS",
+                        "INFO",
+                        "NEUTRAL"
+                    ]
+                },
+                "type": {
+                    "const": "COLOR"
+                }
+            },
+            "required": [
+                "type",
+                "token"
+            ],
+            "type": "object"
+        },
+        "EDITORIAL": {
+            "additionalProperties": false,
+            "properties": {
+                "style": {
+                    "enum": [
+                        "BODY",
+                        "EMPHASIS",
+                        "HIGHLIGHT"
+                    ]
+                },
+                "text": {
+                    "maxLength": 240,
+                    "minLength": 1,
+                    "type": "string"
+                },
+                "type": {
+                    "const": "EDITORIAL"
+                }
+            },
+            "required": [
+                "type",
+                "text"
+            ],
+            "type": "object"
+        },
+        "ELLIPSE": {
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "const": "ELLIPSE"
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "type": "object"
+        },
+        "FACT": {
+            "additionalProperties": false,
+            "properties": {
+                "factId": {
+                    "pattern": "^f[0-9a-f]{20}$",
+                    "type": "string"
+                },
+                "kind": {
+                    "enum": [
+                        "COUNT",
+                        "ENTITY",
+                        "SET_PROGRESS",
+                        "RECORD",
+                        "DISTANCE",
+                        "MEMBERSHIP"
+                    ]
+                },
+                "style": {
+                    "enum": [
+                        "BODY",
+                        "EMPHASIS",
+                        "HIGHLIGHT"
+                    ]
+                },
+                "type": {
+                    "const": "FACT"
+                }
+            },
+            "required": [
+                "type",
+                "factId",
+                "kind"
+            ],
+            "type": "object"
+        },
+        "GROUP": {
+            "additionalProperties": false,
+            "properties": {
+                "clip": {
+                    "type": "boolean"
+                },
+                "columns": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "flow": {
+                    "enum": [
+                        "FREE",
+                        "STACK",
+                        "ROW",
+                        "GRID"
+                    ]
+                },
+                "gap": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "padding": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "type": {
+                    "const": "GROUP"
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "type": "object"
+        },
+        "KEY": {
+            "additionalProperties": false,
+            "properties": {
+                "key": {
+                    "pattern": "^motion(\\.[A-Za-z][A-Za-z0-9]*){1,5}$",
+                    "type": "string"
+                },
+                "style": {
+                    "enum": [
+                        "BODY",
+                        "EMPHASIS",
+                        "HIGHLIGHT"
+                    ]
+                },
+                "type": {
+                    "const": "KEY"
+                }
+            },
+            "required": [
+                "type",
+                "key"
+            ],
+            "type": "object"
+        },
+        "LINE": {
+            "additionalProperties": false,
+            "properties": {
+                "from": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPoint"
+                },
+                "to": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPoint"
+                },
+                "type": {
+                    "const": "LINE"
+                }
+            },
+            "required": [
+                "type",
+                "from",
+                "to"
+            ],
+            "type": "object"
+        },
+        "LINE_TO": {
+            "additionalProperties": false,
+            "properties": {
+                "to": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPoint"
+                },
+                "type": {
+                    "const": "LINE_TO"
+                }
+            },
+            "required": [
+                "type",
+                "to"
+            ],
+            "type": "object"
+        },
+        "PATH": {
+            "additionalProperties": false,
+            "properties": {
+                "closed": {
+                    "type": "boolean"
+                },
+                "commands": {
+                    "items": {
+                        "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPathCommand"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "start": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPoint"
+                },
+                "type": {
+                    "const": "PATH"
+                }
+            },
+            "required": [
+                "type",
+                "start",
+                "commands"
+            ],
+            "type": "object"
+        },
+        "POINT": {
+            "additionalProperties": false,
+            "properties": {
+                "offset": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPoint"
+                },
+                "type": {
+                    "const": "POINT"
+                }
+            },
+            "required": [
+                "type",
+                "offset"
+            ],
+            "type": "object"
+        },
+        "POLYGON": {
+            "additionalProperties": false,
+            "properties": {
+                "points": {
+                    "items": {
+                        "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPoint"
+                    },
+                    "maxItems": 64,
+                    "minItems": 3,
+                    "type": "array"
+                },
+                "type": {
+                    "const": "POLYGON"
+                }
+            },
+            "required": [
+                "type",
+                "points"
+            ],
+            "type": "object"
+        },
+        "PROGRESS": {
+            "additionalProperties": false,
+            "properties": {
+                "color": {
+                    "enum": [
+                        "SURFACE",
+                        "INK",
+                        "ACCENT",
+                        "CAUTION",
+                        "SUCCESS",
+                        "INFO",
+                        "NEUTRAL"
+                    ]
+                },
+                "factId": {
+                    "pattern": "^f[0-9a-f]{20}$",
+                    "type": "string"
+                },
+                "type": {
+                    "const": "PROGRESS"
+                }
+            },
+            "required": [
+                "type",
+                "factId"
+            ],
+            "type": "object"
+        },
+        "QUAD_TO": {
+            "additionalProperties": false,
+            "properties": {
+                "control": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPoint"
+                },
+                "to": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPoint"
+                },
+                "type": {
+                    "const": "QUAD_TO"
+                }
+            },
+            "required": [
+                "type",
+                "control",
+                "to"
+            ],
+            "type": "object"
+        },
+        "RECT": {
+            "additionalProperties": false,
+            "properties": {
+                "radius": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "type": {
+                    "const": "RECT"
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "type": "object"
+        },
+        "SCALAR": {
+            "additionalProperties": false,
+            "properties": {
+                "amount": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "type": {
+                    "const": "SCALAR"
+                }
+            },
+            "required": [
+                "type",
+                "amount"
+            ],
+            "type": "object"
+        },
+        "SHAPE": {
+            "additionalProperties": false,
+            "properties": {
+                "color": {
+                    "enum": [
+                        "SURFACE",
+                        "INK",
+                        "ACCENT",
+                        "CAUTION",
+                        "SUCCESS",
+                        "INFO",
+                        "NEUTRAL"
+                    ]
+                },
+                "geometry": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionGeometry"
+                },
+                "type": {
+                    "const": "SHAPE"
+                }
+            },
+            "required": [
+                "type",
+                "geometry"
+            ],
+            "type": "object"
+        },
+        "TEXT": {
+            "additionalProperties": false,
+            "properties": {
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "spans": {
+                    "items": {
+                        "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionTextSpan"
+                    },
+                    "maxItems": 16,
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "type": {
+                    "const": "TEXT"
+                }
+            },
+            "required": [
+                "type",
+                "spans"
+            ],
+            "type": "object"
+        },
+        "io.tripventory.shared.domain.motion.MotionComposition": {
+            "additionalProperties": false,
+            "properties": {
+                "capabilityVersion": {
+                    "const": "motion-composition-draft-1",
+                    "type": "string"
+                },
+                "claimRefs": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "maxItems": 32,
+                    "minItems": 0,
+                    "type": "array"
+                },
+                "context": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.StoryContext"
+                },
+                "format": {
+                    "enum": [
+                        "STORY_9_16",
+                        "PORTRAIT_4_5"
+                    ]
+                },
+                "fps": {
+                    "const": 60,
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "locale": {
+                    "enum": [
+                        "de",
+                        "en",
+                        "es",
+                        "fr",
+                        "it",
+                        "pl",
+                        "pt"
+                    ],
+                    "type": "string"
+                },
+                "privacy": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPrivacyPolicy"
+                },
+                "purpose": {
+                    "enum": [
+                        "PERSONAL_PRIVATE",
+                        "EDITORIAL_PUBLIC"
+                    ]
+                },
+                "revision": {
+                    "maximum": 2147483647,
+                    "minimum": 1,
+                    "type": "integer"
+                },
+                "scenes": {
+                    "items": {
+                        "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionCompositionScene"
+                    },
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "schemaVersion": {
+                    "const": 2,
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "seed": {
+                    "maximum": 4294967295,
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "theme": {
+                    "enum": [
+                        "TRIPVENTORY"
+                    ]
+                }
+            },
+            "required": [
+                "schemaVersion",
+                "capabilityVersion",
+                "revision",
+                "purpose",
+                "format",
+                "locale",
+                "seed",
+                "context",
+                "privacy",
+                "scenes"
+            ],
+            "type": "object"
+        },
+        "io.tripventory.shared.domain.motion.MotionCompositionScene": {
+            "additionalProperties": false,
+            "properties": {
+                "background": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "SURFACE",
+                                "INK",
+                                "ACCENT",
+                                "CAUTION",
+                                "SUCCESS",
+                                "INFO",
+                                "NEUTRAL"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "frames": {
+                    "maximum": 1800,
+                    "minimum": 60,
+                    "type": "integer"
+                },
+                "id": {
+                    "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                    "type": "string"
+                },
+                "nodes": {
+                    "items": {
+                        "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionNode"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "tracks": {
+                    "items": {
+                        "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionTrack"
+                    },
+                    "maxItems": 192,
+                    "minItems": 0,
+                    "type": "array"
+                },
+                "transition": {
+                    "enum": [
+                        "CUT",
+                        "FADE"
+                    ]
+                },
+                "transitionFrames": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "frames",
+                "nodes"
+            ],
+            "type": "object"
+        },
+        "io.tripventory.shared.domain.motion.MotionGeometry": {
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/ELLIPSE"
+                },
+                {
+                    "$ref": "#/$defs/LINE"
+                },
+                {
+                    "$ref": "#/$defs/PATH"
+                },
+                {
+                    "$ref": "#/$defs/POLYGON"
+                },
+                {
+                    "$ref": "#/$defs/RECT"
+                }
+            ]
+        },
+        "io.tripventory.shared.domain.motion.MotionKeyframe": {
+            "additionalProperties": false,
+            "properties": {
+                "easing": {
+                    "enum": [
+                        "LINEAR",
+                        "EASE_IN_OUT_CUBIC"
+                    ]
+                },
+                "frame": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "value": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionTrackValue"
+                }
+            },
+            "required": [
+                "frame",
+                "value"
+            ],
+            "type": "object"
+        },
+        "io.tripventory.shared.domain.motion.MotionNode": {
+            "additionalProperties": false,
+            "properties": {
+                "content": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionNodeContent"
+                },
+                "endFrame": {
+                    "anyOf": [
+                        {
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "id": {
+                    "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                    "type": "string"
+                },
+                "parentId": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "placement": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionPlacement"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "startFrame": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "z": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "content"
+            ],
+            "type": "object"
+        },
+        "io.tripventory.shared.domain.motion.MotionNodeContent": {
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/ASSET"
+                },
+                {
+                    "$ref": "#/$defs/GROUP"
+                },
+                {
+                    "$ref": "#/$defs/PROGRESS"
+                },
+                {
+                    "$ref": "#/$defs/SHAPE"
+                },
+                {
+                    "$ref": "#/$defs/TEXT"
+                }
+            ]
+        },
+        "io.tripventory.shared.domain.motion.MotionPathCommand": {
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/LINE_TO"
+                },
+                {
+                    "$ref": "#/$defs/QUAD_TO"
+                }
+            ]
+        },
+        "io.tripventory.shared.domain.motion.MotionPlacement": {
+            "additionalProperties": false,
+            "properties": {
+                "anchor": {
+                    "enum": [
+                        "TOP_START",
+                        "TOP_CENTER",
+                        "TOP_END",
+                        "CENTER_START",
+                        "CENTER",
+                        "CENTER_END",
+                        "BOTTOM_START",
+                        "BOTTOM_CENTER",
+                        "BOTTOM_END"
+                    ]
+                },
+                "aspect": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "SQUARE",
+                                "LANDSCAPE_16_9",
+                                "PORTRAIT_9_16"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "height": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "width": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "x": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "y": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "width",
+                "height"
+            ],
+            "type": "object"
+        },
+        "io.tripventory.shared.domain.motion.MotionPoint": {
+            "additionalProperties": false,
+            "properties": {
+                "x": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "y": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "x",
+                "y"
+            ],
+            "type": "object"
+        },
+        "io.tripventory.shared.domain.motion.MotionPrivacyPolicy": {
+            "additionalProperties": false,
+            "properties": {
+                "preset": {
+                    "enum": [
+                        "AGGREGATE",
+                        "PRIVATE_PREVIEW"
+                    ]
+                },
+                "showDates": {
+                    "type": "boolean"
+                },
+                "showIdentifiers": {
+                    "const": false,
+                    "type": "boolean"
+                },
+                "showNames": {
+                    "type": "boolean"
+                }
+            },
+            "required": [],
+            "type": "object"
+        },
+        "io.tripventory.shared.domain.motion.MotionTextSpan": {
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/EDITORIAL"
+                },
+                {
+                    "$ref": "#/$defs/FACT"
+                },
+                {
+                    "$ref": "#/$defs/KEY"
+                }
+            ]
+        },
+        "io.tripventory.shared.domain.motion.MotionTrack": {
+            "additionalProperties": false,
+            "properties": {
+                "keyframes": {
+                    "items": {
+                        "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionKeyframe"
+                    },
+                    "maxItems": 32,
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "nodeId": {
+                    "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                    "type": "string"
+                },
+                "property": {
+                    "enum": [
+                        "OPACITY",
+                        "TRANSLATION",
+                        "SCALE",
+                        "ROTATION",
+                        "REVEAL",
+                        "HIGHLIGHT",
+                        "COLOR",
+                        "PROGRESS",
+                        "PATH_TRACE"
+                    ]
+                }
+            },
+            "required": [
+                "nodeId",
+                "property",
+                "keyframes"
+            ],
+            "type": "object"
+        },
+        "io.tripventory.shared.domain.motion.MotionTrackValue": {
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/COLOR"
+                },
+                {
+                    "$ref": "#/$defs/POINT"
+                },
+                {
+                    "$ref": "#/$defs/SCALAR"
+                }
+            ]
+        },
+        "io.tripventory.shared.domain.motion.StoryContext": {
+            "additionalProperties": false,
+            "properties": {
+                "kind": {
+                    "enum": [
+                        "LIFETIME",
+                        "YEAR",
+                        "SELECTED_ACTIVITIES",
+                        "COLLECTED_ENTITY",
+                        "SET_PROGRESS",
+                        "CONFIRMED_EXPERIENCE",
+                        "TROPHY",
+                        "RECORD",
+                        "IMPORT_RESULT",
+                        "EDITORIAL_TOPIC"
+                    ]
+                },
+                "ref": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "year": {
+                    "anyOf": [
+                        {
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "kind"
+            ],
+            "type": "object"
+        }
+    },
+    "$id": "urn:tripventory:motion:motion-composition-draft-1",
+    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionComposition",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
