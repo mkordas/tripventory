@@ -15,7 +15,7 @@ internal object TravelSafetyRatings {
             .mapValues { (key, value) -> requireNotNull(value.trim().toIntOrNull()?.takeIf { it in 1..7 }) { "Bad safety level for $key: $value" } }
     }
 
-    /** The tier for a country: the curated map key first, then the ISO alpha-2 code for ordinary ISO countries; otherwise unknown. */
+    /** The tier for a country: the curated map key first, then the ISO alpha-2 code; otherwise unknown. */
     fun of(isoAlpha2: String?, mapKey: String?): Int? =
         mapKey?.let { levels[it.uppercase()] } ?: isoAlpha2?.let { levels[it.uppercase()] }
 

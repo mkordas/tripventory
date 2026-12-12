@@ -8,9 +8,9 @@ import tools.jackson.module.kotlin.jacksonObjectMapper
 /** One row of a world set: an ISO 3166-1 alpha-3 country code plus the English place name. */
 data class WorldSetEntry(val iso3: String, val name: String)
 
-enum class MicrostateKind { MICROSTATE, ENCLAVE }
+enum class MicrostateKind { MICROSTATE, ENCLAVE, MICROSTATE_ENCLAVE }
 
-/** A microstate, or an enclave; [enclaveOf] names the surrounding country and is only set for [MicrostateKind.ENCLAVE]. */
+/** A microstate, an enclave, or both; [enclaveOf] names the surrounding country. */
 data class MicrostateEntry(val iso3: String, val kind: MicrostateKind, val enclaveOf: String?)
 
 /** The static world sets (OD-11): national capitals, the editorial Top Cities 250 and microstates/enclaves. */
@@ -45,9 +45,9 @@ data class WorldSetCatalog(
         microstates.forEach { m ->
             if (m.iso3 !in territoryIso3) errors += "Unknown microstate country ${m.iso3}"
             when (m.kind) {
-                MicrostateKind.ENCLAVE -> {
+                MicrostateKind.ENCLAVE, MicrostateKind.MICROSTATE_ENCLAVE -> {
                     val parent = m.enclaveOf
-                    if (parent == null || parent !in territoryIso3) errors += "Enclave ${m.iso3} has no known enclaveOf"
+                    if (parent == null || parent !in territoryIso3 || parent == m.iso3) errors += "Enclave ${m.iso3} has no known enclaveOf"
                 }
                 MicrostateKind.MICROSTATE -> if (m.enclaveOf != null) errors += "Microstate ${m.iso3} must not set enclaveOf"
             }
