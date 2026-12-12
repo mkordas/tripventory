@@ -1,6 +1,9 @@
 package io.tripventory.imports.application
 
+import io.tripventory.achievements.application.AchievementInputs
+import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.aviation.application.AircraftTypeService
+import io.tripventory.collections.application.SetProgress
 import io.tripventory.countries.application.TouristArrivals
 import io.tripventory.footprint.application.UserFootprintRepository
 import io.tripventory.geography.application.AirportSnapshotService
@@ -16,7 +19,6 @@ import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.achievements.AchievementEvaluator
 import io.tripventory.shared.domain.achievements.AchievementManifest
-import io.tripventory.shared.domain.achievements.CanonicalTpEntity
 import io.tripventory.shared.domain.achievements.TpScoreCalculator
 import io.tripventory.shared.domain.footprint.FlightSegmentFact
 import io.tripventory.shared.domain.footprint.FootprintPolicy
@@ -48,13 +50,12 @@ data class RevealCountryMeta(
     val categoryCodes: Set<String>
 )
 
-/** Curated World Set (`SYSTEM_SET`) and its active canonical member entity IDs. */
-data class SystemSetSnapshot(
-    val collectionId: String,
+/** Display label of a curated World Set (`SYSTEM_SET`); membership counts come from `CollectionProgressReader` (TV-372). */
+data class SystemSetLabel(
+    val collectionId: UUID,
     val systemCode: String?,
     val name: String,
-    val nameKey: String?,
-    val memberIds: Set<String>
+    val nameKey: String?
 )
 
 /** Read-only `O(U)` repository for computing post-import World Reveal deltas. */
@@ -71,8 +72,11 @@ interface ImportRevealRepository {
     /** Full airport records (with rarity v2 inputs) for only the specified airport IDs (`O(U)`). */
     fun loadAirports(geoEntityIds: Set<String>, languageTag: String): Map<String, Airport>
 
-    /** Curated `SYSTEM_SET` collections and their active member IDs. */
-    fun loadSystemSets(): List<SystemSetSnapshot>
+    /** Grouped progress of the curated sets touched by [collectedIds] (or only [collectionIds]); no member lists are loaded. */
+    fun loadSetProgress(collectedIds: Set<UUID>, collectionIds: Collection<UUID>?): List<SetProgress>
+
+    /** Display labels for only the given `SYSTEM_SET` ids. */
+    fun loadSystemSetLabels(collectionIds: Set<UUID>): Map<UUID, SystemSetLabel>
 }
 
 /**
@@ -87,6 +91,7 @@ class ImportRevealService(
     private val footprintRepository: UserFootprintRepository,
     private val revealRepository: ImportRevealRepository,
     private val manifest: AchievementManifest,
+    private val membership: AchievementMembershipSource,
     private val aircraftTypeService: AircraftTypeService
 ) {
     @Transactional(readOnly = true)
@@ -210,28 +215,35 @@ class ImportRevealService(
         // 5. Populated World Sets (`SYSTEM_SET`).
         val preVisitedIds = visitedIds(preFootprint)
         val postVisitedIds = visitedIds(postFootprint)
-        val populatedWorldSets = revealRepository.loadSystemSets().mapNotNull { set ->
-            val before = set.memberIds.count { it in preVisitedIds }
-            val after = set.memberIds.count { it in postVisitedIds }
-            val delta = after - before
-            if (delta <= 0) return@mapNotNull null
+        val postSets = revealRepository.loadSetProgress(postVisitedIds, null)
+        val preSets = if (postSets.isEmpty()) emptyList()
+        else revealRepository.loadSetProgress(preVisitedIds, postSets.map { it.collectionId })
+        val preSetsById = preSets.associateBy { it.collectionId }
+        val grownSets = postSets.filter { (it.collected ?: 0) > (preSetsById[it.collectionId]?.collected ?: 0) }
+        val setLabels = if (grownSets.isEmpty()) emptyMap()
+        else revealRepository.loadSystemSetLabels(grownSets.mapTo(linkedSetOf()) { it.collectionId })
+        val populatedWorldSets = grownSets.mapNotNull { set ->
+            val label = setLabels[set.collectionId] ?: return@mapNotNull null
+            val before = preSetsById[set.collectionId]?.collected ?: 0
+            val after = set.collected ?: 0
             RevealWorldSetDto(
-                collectionId = set.collectionId,
-                systemCode = set.systemCode,
-                name = set.name,
-                nameKey = set.nameKey,
+                collectionId = set.collectionId.toString(),
+                systemCode = label.systemCode,
+                name = label.name,
+                nameKey = label.nameKey,
                 beforeCount = before,
                 afterCount = after,
-                delta = delta,
-                totalCount = set.memberIds.size
+                delta = after - before,
+                totalCount = set.total ?: 0
             )
         }.sortedWith(compareByDescending<RevealWorldSetDto> { it.delta }.thenBy { it.name })
 
         // 6. Retroactively unlocked 6-tier Trophies + TP delta.
-        val preCollected = buildAchievementSets(preFootprint, countryMeta, airportAssessments, preFleet)
-        val postCollected = buildAchievementSets(postFootprint, countryMeta, airportAssessments, postFleet)
-        val preProgress = AchievementEvaluator.evaluate(manifest, preCollected)
-        val postProgress = AchievementEvaluator.evaluate(manifest, postCollected)
+        // Same TV-330 membership the cabinet uses, fed with the pre/post touched IDs (never reveal-local scoring).
+        val preMembership = membership.resolve(achievementInputs(preFootprint, preFleet))
+        val postMembership = membership.resolve(achievementInputs(postFootprint, postFleet))
+        val preProgress = AchievementEvaluator.evaluate(manifest, preMembership.collected)
+        val postProgress = AchievementEvaluator.evaluate(manifest, postMembership.collected)
 
         val preUnlockedByFamily = preProgress.associate { it.familyId to it.unlocked.toSet() }
         val familiesById = manifest.families.associateBy { it.id }
@@ -254,8 +266,8 @@ class ImportRevealService(
                 }
         }.sortedWith(compareByDescending<RevealTrophyDto> { RarityTier.valueOf(it.tier).ordinal }.thenBy { it.familyId })
 
-        val preTp = TpScoreCalculator.score(buildTpEntities(preFootprint, countryMeta, airportAssessments, preFleet), preProgress)
-        val postTp = TpScoreCalculator.score(buildTpEntities(postFootprint, countryMeta, airportAssessments, postFleet), postProgress)
+        val preTp = TpScoreCalculator.score(preMembership.tpEntities, preProgress)
+        val postTp = TpScoreCalculator.score(postMembership.tpEntities, postProgress)
 
         return ImportRevealDto(
             batchId = batchId.toString(),
@@ -276,61 +288,17 @@ class ImportRevealService(
         )
     }
 
-    private fun visitedIds(footprint: FootprintResult): Set<String> =
-        footprint.cities.keys + footprint.territorialUnits.keys + footprint.places.keys +
-            footprint.airports.filterValues { it.states.isNotEmpty() }.keys
+    private fun visitedIds(footprint: FootprintResult): Set<UUID> =
+        (footprint.cities.keys + footprint.territorialUnits.keys + footprint.places.keys +
+            footprint.airports.filterValues { it.states.isNotEmpty() }.keys).mapTo(linkedSetOf(), UUID::fromString)
+
+    private fun achievementInputs(footprint: FootprintResult, fleet: List<io.tripventory.shared.flight.FleetEntry>) = AchievementInputs(
+        countryIds = footprint.countedCountries.mapTo(linkedSetOf(), UUID::fromString),
+        airportIds = footprint.airports.keys.mapTo(linkedSetOf(), UUID::fromString),
+        aircraftTypeIds = fleet.mapTo(linkedSetOf()) { it.typeCode.uppercase() },
+        placeIds = footprint.places.keys.mapTo(linkedSetOf(), UUID::fromString)
+    )
 
     private fun countryTier(meta: RevealCountryMeta): RarityTier? =
         CountryRarity.of(TouristArrivals.of(meta.isoAlpha2, meta.mapKey))?.tier
-
-    private fun buildAchievementSets(
-        footprint: FootprintResult,
-        countryMeta: Map<String, RevealCountryMeta>,
-        airportAssessments: Map<String, io.tripventory.shared.offline.airports.AirportRarityAssessment>,
-        fleet: List<io.tripventory.shared.flight.FleetEntry>
-    ): Map<String, Set<String>> {
-        val sets = mutableMapOf<String, Set<String>>()
-        val unCountries = footprint.countedCountries.filterTo(linkedSetOf()) { id ->
-            countryMeta[id]?.categoryCodes?.contains("UN_MEMBER_STATE") == true
-        }
-        val isoTerritories = footprint.countedCountries.filterTo(linkedSetOf()) { id ->
-            !countryMeta[id]?.isoAlpha2.isNullOrBlank()
-        }
-        val rareAirports = footprint.airports.keys.filterTo(linkedSetOf()) { id ->
-            val tier = airportAssessments[id]?.tier
-            tier != null && tier >= RarityTier.RARE
-        }
-        val vaultedAirports = footprint.airports.keys.filterTo(linkedSetOf()) { id ->
-            airportAssessments[id]?.isVaulted == true
-        }
-        val rareAircraft = fleet.filter { it.rarity != null && it.rarity!!.tier >= RarityTier.RARE }
-            .mapTo(linkedSetOf()) { it.typeCode }
-
-        if ("UN_193_COUNTRIES" in manifest.setsById) sets["UN_193_COUNTRIES"] = unCountries
-        if ("ISO_249_TERRITORIES" in manifest.setsById) sets["ISO_249_TERRITORIES"] = isoTerritories
-        if ("AIRPORTS_RARE_OR_BETTER" in manifest.setsById) sets["AIRPORTS_RARE_OR_BETTER"] = rareAirports
-        if ("AIRPORTS_VAULTED" in manifest.setsById) sets["AIRPORTS_VAULTED"] = vaultedAirports
-        if ("AIRCRAFT_RARE_OR_BETTER" in manifest.setsById) sets["AIRCRAFT_RARE_OR_BETTER"] = rareAircraft
-        return sets
-    }
-
-    private fun buildTpEntities(
-        footprint: FootprintResult,
-        countryMeta: Map<String, RevealCountryMeta>,
-        airportAssessments: Map<String, io.tripventory.shared.offline.airports.AirportRarityAssessment>,
-        fleet: List<io.tripventory.shared.flight.FleetEntry>
-    ): List<CanonicalTpEntity> = buildList {
-        footprint.countedCountries.forEach { id ->
-            val tier = countryMeta[id]?.let(::countryTier) ?: return@forEach
-            add(CanonicalTpEntity(id = "country:$id", tier = tier))
-        }
-        footprint.airports.keys.forEach { id ->
-            val tier = airportAssessments[id]?.tier ?: return@forEach
-            add(CanonicalTpEntity(id = "airport:$id", tier = tier))
-        }
-        fleet.forEach { entry ->
-            val tier = entry.rarity?.tier ?: return@forEach
-            add(CanonicalTpEntity(id = "aircraft:${entry.typeCode}", tier = tier))
-        }
-    }
 }

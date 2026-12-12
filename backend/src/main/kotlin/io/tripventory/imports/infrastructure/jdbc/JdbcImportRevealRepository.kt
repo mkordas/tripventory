@@ -1,12 +1,14 @@
 package io.tripventory.imports.infrastructure.jdbc
 
+import io.tripventory.collections.application.CollectionProgressReader
+import io.tripventory.collections.application.SetProgress
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.geography.domain.Airport
 import io.tripventory.imports.application.BatchFlightFact
 import io.tripventory.imports.application.ImportRevealRepository
 import io.tripventory.imports.application.RevealCountryMeta
-import io.tripventory.imports.application.SystemSetSnapshot
+import io.tripventory.imports.application.SystemSetLabel
 import io.tripventory.shared.domain.footprint.FlightPrecision
 import io.tripventory.shared.domain.footprint.FlightSegmentFact
 import io.tripventory.shared.domain.footprint.LandingOverride
@@ -17,7 +19,10 @@ import org.springframework.stereotype.Repository
 import java.util.UUID
 
 @Repository
-class JdbcImportRevealRepository(private val jdbc: JdbcTemplate) : ImportRevealRepository {
+class JdbcImportRevealRepository(
+    private val jdbc: JdbcTemplate,
+    private val setProgress: CollectionProgressReader
+) : ImportRevealRepository {
 
     override fun loadBatchFlights(userId: UUID, batchId: UUID): List<BatchFlightFact> {
         val exists = jdbc.queryForObject(
@@ -27,7 +32,8 @@ class JdbcImportRevealRepository(private val jdbc: JdbcTemplate) : ImportRevealR
         if (!exists) throw NotFoundException("Import batch was not found")
 
         return jdbc.query(
-            """SELECT f.activity_id, f.origin_airport_id, f.destination_airport_id,
+            """SELECT f.activity_id, f.origin_airport_id,
+                      CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END AS destination_airport_id,
                       COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) AS dep_date,
                       COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS arr_date,
                       f.time_precision,
@@ -45,7 +51,7 @@ class JdbcImportRevealRepository(private val jdbc: JdbcTemplate) : ImportRevealR
                   AND r.committed_activity_id IS NOT NULL
                   AND a.deleted_at IS NULL
                   AND a.status <> 'SOFT_DELETED'
-                  AND f.flight_status <> 'CANCELLED'
+                  AND f.flight_status IN ('COMPLETED', 'DIVERTED')
                 ORDER BY r.row_number""".trimIndent(),
             { rs, _ ->
                 BatchFlightFact(
@@ -192,22 +198,25 @@ class JdbcImportRevealRepository(private val jdbc: JdbcTemplate) : ImportRevealR
         ).associateBy { it.geoEntityId.toString() }
     }
 
-    override fun loadSystemSets(): List<SystemSetSnapshot> = jdbc.query(
-        """SELECT c.id, c.system_code, c.name, c.name_key,
-                  COALESCE(array_agg(cm.geo_entity_id) FILTER (WHERE cm.removed_at IS NULL), '{}') AS member_ids
-             FROM collection c
-             LEFT JOIN collection_member cm ON cm.collection_id = c.id
-            WHERE c.collection_kind = 'SYSTEM_SET'
-            GROUP BY c.id""".trimIndent()
-    ) { rs, _ ->
-        val members = (rs.getArray("member_ids").array as Array<*>).mapTo(linkedSetOf()) { it.toString() }
-        SystemSetSnapshot(
-            collectionId = rs.getObject("id", UUID::class.java).toString(),
-            systemCode = rs.getString("system_code"),
-            name = rs.getString("name"),
-            nameKey = rs.getString("name_key"),
-            memberIds = members
-        )
+    override fun loadSetProgress(collectedIds: Set<UUID>, collectionIds: Collection<UUID>?): List<SetProgress> =
+        if (collectedIds.isEmpty() || collectionIds?.isEmpty() == true) emptyList() else setProgress.progress(collectedIds, collectionIds)
+
+    override fun loadSystemSetLabels(collectionIds: Set<UUID>): Map<UUID, SystemSetLabel> {
+        if (collectionIds.isEmpty()) return emptyMap()
+        return jdbc.query(
+            """SELECT c.id, c.system_code, c.name, c.name_key
+                 FROM collection c
+                WHERE c.collection_kind = 'SYSTEM_SET' AND c.id = ANY(?)""".trimIndent(),
+            { rs, _ ->
+                SystemSetLabel(
+                    collectionId = rs.getObject("id", UUID::class.java),
+                    systemCode = rs.getString("system_code"),
+                    name = rs.getString("name"),
+                    nameKey = rs.getString("name_key")
+                )
+            },
+            collectionIds.toTypedArray()
+        ).associateBy { it.collectionId }
     }
 
     private fun regionalFlagEmoji(alpha2: String): String? {
