@@ -34,11 +34,12 @@ class AeroDataBoxProperties {
     var maxLocalWait: Duration = Duration.ofSeconds(2)
     var authBackoff: Duration = Duration.ofMinutes(5)
     var rapidApi = false
+    var routeWindowHours = 12
 }
 
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(AeroDataBoxProperties::class)
-@Profile("!local & !geonames-import")
+@Profile("!geonames-import")
 @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["enabled"], havingValue = "true")
 class AeroDataBoxConfiguration {
     @Bean
@@ -88,8 +89,9 @@ class AeroDataBoxConfiguration {
     fun aeroDataBoxFlightSearchProvider(
         client: AeroDataBoxClient,
         airports: AirportCatalogService,
-        metrics: MeterRegistry
-    ): FlightSearchProvider = AeroDataBoxFlightSearchProvider(client, airports, metrics)
+        metrics: MeterRegistry,
+        properties: AeroDataBoxProperties
+    ): FlightSearchProvider = AeroDataBoxFlightSearchProvider(client, airports, metrics, properties.routeWindowHours)
 
     @Bean
     fun aeroDataBoxAirportFlightBoardProvider(client: AeroDataBoxClient): AirportFlightBoardProvider =

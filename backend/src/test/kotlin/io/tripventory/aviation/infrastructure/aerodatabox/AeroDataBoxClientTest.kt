@@ -9,11 +9,15 @@ import org.springframework.test.web.client.match.MockRestRequestMatchers.request
 import org.springframework.test.web.client.response.MockRestResponseCreators.withNoContent
 import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.web.client.RestClient
+import tools.jackson.databind.JsonNode
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -130,6 +134,54 @@ class AeroDataBoxClientTest {
         assertFailsWith<ServiceUnavailableException> { request("/board") }
         assertEquals(1.0, errors("upstream_schema"))
         server.verify()
+    }
+
+    @Test
+    fun `board cannot consume the reserved budget`() {
+        val protectedClient = fakeAeroDataBoxClient(builder.build(), clock, metrics, quota = 5)
+        repeat(4) { server.expect(requestTo("$base/board")).andRespond(withNoContent()) }
+        server.expect(requestTo("$base/search")).andRespond(withNoContent())
+        repeat(4) {
+            protectedClient.get(AeroDataBoxClient.Operation.BOARD) { it.path("/board").build() }
+            clock.advanceSeconds(1)
+        }
+        assertFailsWith<ServiceUnavailableException> {
+            protectedClient.get(AeroDataBoxClient.Operation.BOARD) { it.path("/board").build() }
+        }
+        assertNull(protectedClient.get { it.path("/search").build() })
+        assertEquals(1.0, errors("board_reserve"))
+        server.verify()
+    }
+
+    @Test
+    fun `older success cannot erase a newer failure`() {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val pool = Executors.newSingleThreadExecutor()
+        server.expect(requestTo("$base/slow")).andRespond { request ->
+            started.countDown()
+            check(release.await(5, TimeUnit.SECONDS))
+            withNoContent().createResponse(request)
+        }
+        server.expect(requestTo("$base/failure")).andRespond(withStatus(HttpStatus.BAD_GATEWAY))
+        server.expect(requestTo("$base/failure")).andRespond(withStatus(HttpStatus.BAD_GATEWAY))
+        try {
+            val slow = pool.submit<JsonNode?> { request("/slow") }
+            check(started.await(5, TimeUnit.SECONDS))
+            clock.advanceSeconds(1)
+            assertFailsWith<ServiceUnavailableException> { request("/failure") }
+            release.countDown()
+            assertNull(slow.get(5, TimeUnit.SECONDS))
+            clock.advanceSeconds(1)
+            assertFailsWith<ServiceUnavailableException> { request("/failure") }
+            clock.advanceSeconds(1)
+            assertFailsWith<ServiceUnavailableException> { request("/board") }
+            assertEquals(1.0, errors("backoff"))
+            server.verify()
+        } finally {
+            release.countDown()
+            pool.shutdownNow()
+        }
     }
 
     private fun request(path: String) = client.get { it.path(path).build() }

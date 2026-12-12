@@ -169,7 +169,7 @@ The local profile intentionally bypasses sign-in and uses a fixed development us
 
 ### Flight schedules
 
-AeroDataBox is disabled by default. TV-720 must approve the commercial plan and data rights before activation. Configure the approved endpoint, shared request limits, and backend secret using the [AeroDataBox setup notes](docs/implementation/status/TV-719.md).
+AeroDataBox is disabled by default. Internal non-commercial development can explicitly opt into a free marketplace key; TV-720 must approve the commercial plan and data rights before production activation. Configure the approved endpoint, shared request limits, and backend secret using the [AeroDataBox setup notes](docs/implementation/status/TV-719.md).
 
 ## Test pyramid
 

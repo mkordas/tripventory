@@ -1,6 +1,9 @@
 package io.tripventory.aviation.infrastructure.aerodatabox
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
+import io.tripventory.aviation.domain.FlightSearchCriteria
+import org.springframework.test.web.client.response.MockRestResponseCreators.withNoContent
+import java.time.Instant
 import io.tripventory.geography.application.AirportCatalog
 import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.geography.domain.Airport
@@ -22,7 +25,7 @@ import kotlin.test.assertFailsWith
 /** Flight-number lookup against a stubbed provider response; CI never calls the live service. */
 class AeroDataBoxFlightNumberSearchTest {
     private val catalog = AirportCatalogService(object : AirportCatalog {
-        private val airports = mapOf("BSL" to airport("BSL", "Europe/Paris"), "KRK" to airport("KRK", "Europe/Warsaw"))
+        private val airports = mapOf("BSL" to airport("BSL", "Europe/Paris"), "KRK" to airport("KRK", "Europe/Warsaw"), "WAW" to airport("WAW", "Europe/Warsaw"))
         override fun findByIataCode(iataCode: String): Airport? = airports[iataCode]
         override fun search(query: String, limit: Int, languageTag: String): List<Airport> = airports.values.take(limit)
     })
@@ -65,6 +68,38 @@ class AeroDataBoxFlightNumberSearchTest {
         assertFailsWith<io.tripventory.common.ServiceUnavailableException> {
             provider(builder).searchByNumber("DS1283", LocalDate.parse("2026-11-30"))
         }
+        server.verify()
+    }
+
+    @Test
+    fun `whole day batches destinations into two free-plan windows and selection refreshes only its window`() {
+        val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
+        val server = MockRestServiceServer.bindTo(builder).build()
+        val clock = AeroDataBoxTestClock(Instant.parse("2026-11-30T10:00:00Z"))
+        val query = "?direction=Departure&withLeg=true&withCancelled=false&withCodeshared=true&withCargo=false&withPrivate=false"
+        val first = "https://api.aerodatabox.com/flights/airports/iata/BSL/2026-11-30T00%3A00/2026-11-30T12%3A00$query"
+        val second = "https://api.aerodatabox.com/flights/airports/iata/BSL/2026-11-30T12%3A00/2026-12-01T00%3A00$query"
+        val payload = """{"departures":[
+            {"number":"DS 1283","departure":{"scheduledTime":{"local":"2026-11-30 17:20+01:00","utc":"2026-11-30 16:20Z"}},
+            "arrival":{"airport":{"iata":"KRK"},"scheduledTime":{"local":"2026-11-30 19:10+01:00","utc":"2026-11-30 18:10Z"}}},
+            {"number":"DS 1284","departure":{"scheduledTime":{"local":"2026-11-30 18:20+01:00","utc":"2026-11-30 17:20Z"}},
+            "arrival":{"airport":{"iata":"WAW"},"scheduledTime":{"local":"2026-11-30 20:10+01:00","utc":"2026-11-30 19:10Z"}}}
+        ]}"""
+        server.expect(requestTo(first)).andRespond { request ->
+            clock.advanceSeconds(1)
+            withNoContent().createResponse(request)
+        }
+        server.expect(requestTo(second)).andRespond { request ->
+            clock.advanceSeconds(1)
+            withSuccess(payload, MediaType.APPLICATION_JSON).createResponse(request)
+        }
+        server.expect(requestTo(second)).andRespond(withSuccess(payload, MediaType.APPLICATION_JSON))
+        val provider = AeroDataBoxFlightSearchProvider(fakeAeroDataBoxClient(builder.build(), clock), catalog, SimpleMeterRegistry())
+        val day = LocalDate.parse("2026-11-30")
+        val result = provider.searchBatch(listOf(FlightSearchCriteria("BSL", "KRK", day), FlightSearchCriteria("BSL", "WAW", day)))
+        assertEquals(setOf("KRK", "WAW"), result.map { it.destinationIata }.toSet())
+        val candidate = result.first { it.destinationIata == "KRK" }
+        assertEquals(candidate, provider.resolve(candidate.candidateId))
         server.verify()
     }
 

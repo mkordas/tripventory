@@ -76,12 +76,13 @@ class AeroDataBoxClient(
     fun get(
         operation: Operation = Operation.SEARCH,
         validate: (JsonNode?) -> Boolean = { true },
+        waitForPacing: Boolean = operation == Operation.BATCH || operation == Operation.SELECTION,
         uri: (UriBuilder) -> URI
     ): JsonNode? {
         val start = System.nanoTime()
         var admission = reserveAttempt(operation)
         while (admission.reason == "local_rate_limit" &&
-            (operation == Operation.BATCH || operation == Operation.SELECTION) &&
+            waitForPacing &&
             !maxLocalWait.isZero) {
             val remaining = maxLocalWait.minusNanos(System.nanoTime() - start)
             if (remaining < admission.wait || remaining.isNegative) break

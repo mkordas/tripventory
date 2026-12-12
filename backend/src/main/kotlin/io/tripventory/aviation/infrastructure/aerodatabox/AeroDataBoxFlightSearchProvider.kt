@@ -11,6 +11,8 @@ import tools.jackson.databind.JsonNode
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
 import java.time.ZoneId
 import java.util.Base64
 
@@ -22,9 +24,14 @@ import java.util.Base64
 class AeroDataBoxFlightSearchProvider(
     private val client: AeroDataBoxClient,
     private val airports: AirportCatalogService,
-    private val metrics: MeterRegistry
+    private val metrics: MeterRegistry,
+    private val routeWindowHours: Int = 12
 ) : FlightSearchProvider {
     override val providerCode: String = "AERODATABOX"
+
+    init {
+        require(routeWindowHours == 12 || routeWindowHours == 24) { "AeroDataBox route window must be 12 or 24 hours" }
+    }
 
     override fun search(criteria: FlightSearchCriteria): List<FlightCandidate> =
         searchRoutes(listOf(criteria), AeroDataBoxClient.Operation.SEARCH)
@@ -35,7 +42,11 @@ class AeroDataBoxFlightSearchProvider(
             searchRoutes(it, AeroDataBoxClient.Operation.BATCH)
         }
 
-    private fun searchRoutes(routes: List<FlightSearchCriteria>, operation: AeroDataBoxClient.Operation): List<FlightCandidate> {
+    private fun searchRoutes(
+        routes: List<FlightSearchCriteria>,
+        operation: AeroDataBoxClient.Operation,
+        departureInstant: Instant? = null
+    ): List<FlightCandidate> {
         val criteria = routes.first()
         val origin = airports.requireByIataCode(criteria.originIata)
         val originZone = origin.timeZoneId?.let(ZoneId::of)
@@ -45,30 +56,42 @@ class AeroDataBoxFlightSearchProvider(
             airports.requireByIataCode(code).timeZoneId?.let(ZoneId::of)
                 ?: throw ServiceUnavailableException("Destination airport $code has no IANA timezone in the reference catalogue")
         }
-        val fromLocal = criteria.departureDate.atStartOfDay()
-        val toLocal = criteria.departureDate.plusDays(1).atStartOfDay()
+        val startOfDay = criteria.departureDate.atStartOfDay()
+        val departureLocal = departureInstant?.atZone(originZone)?.toLocalDateTime()
+        if (departureLocal != null && departureLocal.toLocalDate() != criteria.departureDate) return emptyList()
+        val windows = if (departureLocal == null) {
+            (0 until 24 step routeWindowHours).map { startOfDay.plusHours(it.toLong()) }
+        } else {
+            listOf(startOfDay.plusHours((departureLocal.hour / routeWindowHours * routeWindowHours).toLong()))
+        }
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
         val started = System.nanoTime()
         return try {
-            val response = client.get(operation, validate = {
-                it == null || it.path("departures").isArray || it.path("items").isArray
-            }) { builder ->
-                builder.path("/flights/airports/iata/{code}/{fromLocal}/{toLocal}")
-                    .queryParam("direction", "Departure")
-                    .queryParam("withLeg", true)
-                    .queryParam("withCancelled", false)
-                    .queryParam("withCodeshared", true)
-                    .queryParam("withCargo", false)
-                    .queryParam("withPrivate", false)
-                    .build(criteria.originIata, fromLocal.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")), toLocal.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")))
-            }
-            val items = response?.path("departures")?.takeIf(JsonNode::isArray)
-                ?: response?.path("items")?.takeIf(JsonNode::isArray)
-            val mapped = items?.mapNotNull { item ->
-                val code = text(item.path("arrival").path("airport"), "iata")
-                    ?: text(item.path("arrival"), "iata") ?: return@mapNotNull null
-                val route = destinations[code] ?: return@mapNotNull null
-                mapFlight(item, route, originZone, zones.getValue(code))
-            }.orEmpty()
+            val mapped = windows.flatMapIndexed { index, fromLocal ->
+                val response = client.get(
+                    operation,
+                    validate = { it == null || it.path("departures").isArray || it.path("items").isArray },
+                    waitForPacing = index > 0 || operation == AeroDataBoxClient.Operation.BATCH ||
+                        operation == AeroDataBoxClient.Operation.SELECTION
+                ) { builder ->
+                    builder.path("/flights/airports/iata/{code}/{fromLocal}/{toLocal}")
+                        .queryParam("direction", "Departure")
+                        .queryParam("withLeg", true)
+                        .queryParam("withCancelled", false)
+                        .queryParam("withCodeshared", true)
+                        .queryParam("withCargo", false)
+                        .queryParam("withPrivate", false)
+                        .build(criteria.originIata, fromLocal.format(formatter), fromLocal.plusHours(routeWindowHours.toLong()).format(formatter))
+                }
+                val items = response?.path("departures")?.takeIf(JsonNode::isArray)
+                    ?: response?.path("items")?.takeIf(JsonNode::isArray)
+                items?.mapNotNull { item ->
+                    val code = text(item.path("arrival").path("airport"), "iata")
+                        ?: text(item.path("arrival"), "iata") ?: return@mapNotNull null
+                    val route = destinations[code] ?: return@mapNotNull null
+                    mapFlight(item, route, originZone, zones.getValue(code))
+                }.orEmpty()
+            }.distinctBy { it.candidateId }
             metrics.counter("tripventory.flight.provider.results", "provider", providerCode).increment(mapped.size.toDouble())
             mapped
         } catch (error: ServiceUnavailableException) {
@@ -121,7 +144,7 @@ class AeroDataBoxFlightSearchProvider(
         val (number, origin, destination, dateText, departureUtc) = parts
         val date = runCatching { java.time.LocalDate.parse(dateText) }.getOrNull() ?: return null
         val instant = runCatching { Instant.parse(departureUtc) }.getOrNull() ?: return null
-        return searchRoutes(listOf(FlightSearchCriteria(origin, destination, date)), AeroDataBoxClient.Operation.SELECTION)
+        return searchRoutes(listOf(FlightSearchCriteria(origin, destination, date)), AeroDataBoxClient.Operation.SELECTION, instant)
             .firstOrNull { it.flightNumber == number && it.scheduledDeparture.instant == instant }
     }
 
@@ -163,9 +186,13 @@ class AeroDataBoxFlightSearchProvider(
     private fun checkedTime(node: JsonNode, zone: ZoneId): FlightTime? {
         val localText = text(node, "local") ?: return null
         val utcText = text(node, "utc") ?: return null
-        val local = runCatching { LocalDateTime.parse(localText) }.getOrNull() ?: return null
-        val utc = runCatching { Instant.parse(utcText) }.getOrNull() ?: return null
+        val normalizedLocal = localText.replace(' ', 'T')
+        val explicitLocal = runCatching { OffsetDateTime.parse(normalizedLocal) }.getOrNull()
+        val local = explicitLocal?.toLocalDateTime()
+            ?: runCatching { LocalDateTime.parse(normalizedLocal) }.getOrNull() ?: return null
+        val utc = runCatching { OffsetDateTime.parse(utcText.replace(' ', 'T')).toInstant() }.getOrNull() ?: return null
         val offset = zone.rules.getValidOffsets(local).firstOrNull { local.toInstant(it) == utc } ?: return null
+        if (explicitLocal != null && explicitLocal.offset != offset) return null
         return runCatching { FlightTime(local, zone, offset, utc) }.getOrNull()
     }
 

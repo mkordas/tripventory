@@ -92,3 +92,4 @@ tripventory:
       max-local-wait: ${TRIPVENTORY_AERODATABOX_MAX_LOCAL_WAIT:2s}
       auth-backoff: ${TRIPVENTORY_AERODATABOX_AUTH_BACKOFF:5m}
       rapid-api: ${TRIPVENTORY_AERODATABOX_RAPID_API:false}
+      route-window-hours: ${TRIPVENTORY_AERODATABOX_ROUTE_WINDOW_HOURS:12}
