@@ -10,6 +10,7 @@ import io.tripventory.shared.domain.motion.MotionFactSnapshot
 import io.tripventory.shared.domain.motion.MotionFactSource
 import io.tripventory.shared.domain.motion.MotionFactValidator
 import io.tripventory.shared.domain.motion.MotionFactValue
+import io.tripventory.shared.domain.motion.MotionLimits
 import io.tripventory.shared.domain.motion.MotionPrivacyPolicy
 import io.tripventory.shared.domain.motion.MotionPrivacyPreset
 import io.tripventory.shared.domain.motion.MotionPurpose
@@ -41,10 +42,16 @@ data class PublicFactResolution(
  * and, for time-sensitive claims, explicit editorial approval; anything else is excluded with a reason, never guessed.
  */
 class MotionCatalogueFactResolver(private val records: List<PublicFactRecord>) {
+    init {
+        val keys = records.map { it.canonicalKey }
+        require(keys.size == keys.toSet().size) { "Duplicate public fact key" }
+        require(records.none { '|' in it.subject || '|' in it.attribute }) { "Subject/attribute must not contain '|'" }
+    }
     private val bySubject = records.groupBy { it.subject }
 
     fun resolve(request: PublicFactRequest): PublicFactResolution {
         require(request.subjects.size <= PublicFactRequest.MAX_SUBJECTS) { "At most ${PublicFactRequest.MAX_SUBJECTS} subjects" }
+        require(request.locale in MotionLimits.locales) { "Unsupported locale ${request.locale}" }
         val excluded = ArrayList<ExcludedFact>()
         val facts = ArrayList<Pair<MotionFact, PublicFactAttribution>>()
         for (subject in request.subjects.sorted()) {
@@ -69,6 +76,10 @@ class MotionCatalogueFactResolver(private val records: List<PublicFactRecord>) {
                     label = r.label,
                     evidenceUrl = r.sourceUrl,
                 )
+                // Each candidate must pass the shared contract on its own; a malformed row is excluded, never fatal.
+                val single = MotionFactSnapshot(MotionFactLimits.SCHEMA_VERSION, MotionPurpose.EDITORIAL_PUBLIC, request.locale, PRIVACY, listOf(fact))
+                if (MotionFactValidator.validate(single).isNotEmpty()) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID); continue }
+                if (facts.size >= MotionFactLimits.MAX_FACTS) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID); continue }
                 facts += fact to PublicFactAttribution(id, r.sourceName, r.sourceUrl, r.license, r.credit, r.asOf)
             }
         }
@@ -76,7 +87,7 @@ class MotionCatalogueFactResolver(private val records: List<PublicFactRecord>) {
         val snapshot = MotionFactSnapshot(
             purpose = MotionPurpose.EDITORIAL_PUBLIC,
             locale = request.locale,
-            privacy = MotionPrivacyPolicy(preset = MotionPrivacyPreset.AGGREGATE, showNames = true),
+            privacy = PRIVACY,
             facts = sorted.map { it.first },
         )
         val errors = MotionFactValidator.validate(snapshot)
@@ -103,6 +114,7 @@ class MotionCatalogueFactResolver(private val records: List<PublicFactRecord>) {
     }
 
     companion object {
+        private val PRIVACY = MotionPrivacyPolicy(preset = MotionPrivacyPreset.AGGREGATE, showNames = true)
         const val SALT = "motion-public-catalogue-v1"
         /** Licences compatible with freemium/commercial distribution (OD-13); anything else, incl. unknown, is excluded. */
         val ALLOWED_LICENSES = setOf("CC0", "PD", "CC-BY-4.0", "ODbL-1.0")

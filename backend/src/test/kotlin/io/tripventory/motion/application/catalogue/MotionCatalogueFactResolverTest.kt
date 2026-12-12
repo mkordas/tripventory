@@ -74,4 +74,12 @@ class MotionCatalogueFactResolverTest {
         assertEquals(1, PublicFactCatalogue.parse("$head\n$line").size)
         assertThrows<IllegalArgumentException> { PublicFactCatalogue.parse("$head\n$line\n$line") }
     }
+
+    @Test fun `malformed shape is excluded not fatal, bad locale and duplicate keys rejected`() {
+        val bad = row().copy(kind = io.tripventory.shared.domain.motion.MotionFactKind.COUNT, of = 5)
+        assertEquals(listOf(PublicFactExclusion.INVALID), excluded(bad))
+        assertEquals(listOf(PublicFactExclusion.INVALID), excluded(row().copy(n = 2_000_000_000L)))
+        assertThrows<IllegalArgumentException> { resolver.resolve(PublicFactRequest(all, today, locale = "xx")) }
+        assertThrows<IllegalArgumentException> { MotionCatalogueFactResolver(listOf(row(), row())) }
+    }
 }
