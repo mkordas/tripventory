@@ -27,7 +27,9 @@ class AeroDataBoxAirportFlightBoardProvider(
         val from = now.minusHours(2).format(formatter)
         val to = now.plusHours(10).format(formatter)
         val response = try {
-            client.get { builder ->
+            client.get(AeroDataBoxClient.Operation.BOARD, validate = {
+                it == null || (it.path("departures").isArray && it.path("arrivals").isArray)
+            }) { builder ->
                 builder.path("/flights/airports/{codeType}/{code}/{from}/{to}")
                     .queryParam("direction", "Both")
                     .queryParam("withLeg", true)

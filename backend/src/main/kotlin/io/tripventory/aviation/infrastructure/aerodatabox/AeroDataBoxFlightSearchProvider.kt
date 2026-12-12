@@ -26,18 +26,32 @@ class AeroDataBoxFlightSearchProvider(
 ) : FlightSearchProvider {
     override val providerCode: String = "AERODATABOX"
 
-    override fun search(criteria: FlightSearchCriteria): List<FlightCandidate> {
+    override fun search(criteria: FlightSearchCriteria): List<FlightCandidate> =
+        searchRoutes(listOf(criteria), AeroDataBoxClient.Operation.SEARCH)
+
+    // One airport response covers every destination. Fail rather than report a silently incomplete batch.
+    override fun searchBatch(criteria: List<FlightSearchCriteria>): List<FlightCandidate> =
+        criteria.groupBy { it.originIata to it.departureDate }.values.flatMap {
+            searchRoutes(it, AeroDataBoxClient.Operation.BATCH)
+        }
+
+    private fun searchRoutes(routes: List<FlightSearchCriteria>, operation: AeroDataBoxClient.Operation): List<FlightCandidate> {
+        val criteria = routes.first()
         val origin = airports.requireByIataCode(criteria.originIata)
         val originZone = origin.timeZoneId?.let(ZoneId::of)
             ?: throw ServiceUnavailableException("Origin airport ${criteria.originIata} has no IANA timezone in the reference catalogue")
-        val destination = airports.requireByIataCode(criteria.destinationIata)
-        val destinationZone = destination.timeZoneId?.let(ZoneId::of)
-            ?: throw ServiceUnavailableException("Destination airport ${criteria.destinationIata} has no IANA timezone in the reference catalogue")
+        val destinations = routes.associateBy { it.destinationIata }
+        val zones = destinations.mapValues { (code, _) ->
+            airports.requireByIataCode(code).timeZoneId?.let(ZoneId::of)
+                ?: throw ServiceUnavailableException("Destination airport $code has no IANA timezone in the reference catalogue")
+        }
         val fromLocal = criteria.departureDate.atStartOfDay()
         val toLocal = criteria.departureDate.plusDays(1).atStartOfDay()
         val started = System.nanoTime()
         return try {
-            val response = client.get { builder ->
+            val response = client.get(operation, validate = {
+                it == null || it.path("departures").isArray || it.path("items").isArray
+            }) { builder ->
                 builder.path("/flights/airports/iata/{code}/{fromLocal}/{toLocal}")
                     .queryParam("direction", "Departure")
                     .queryParam("withLeg", true)
@@ -50,8 +64,11 @@ class AeroDataBoxFlightSearchProvider(
             val items = response?.path("departures")?.takeIf(JsonNode::isArray)
                 ?: response?.path("items")?.takeIf(JsonNode::isArray)
             val mapped = items?.mapNotNull { item ->
-                mapFlight(item, criteria, originZone, destinationZone)
-            }.orEmpty().filter { it.destinationIata == criteria.destinationIata }
+                val code = text(item.path("arrival").path("airport"), "iata")
+                    ?: text(item.path("arrival"), "iata") ?: return@mapNotNull null
+                val route = destinations[code] ?: return@mapNotNull null
+                mapFlight(item, route, originZone, zones.getValue(code))
+            }.orEmpty()
             metrics.counter("tripventory.flight.provider.results", "provider", providerCode).increment(mapped.size.toDouble())
             mapped
         } catch (error: ServiceUnavailableException) {
@@ -68,7 +85,9 @@ class AeroDataBoxFlightSearchProvider(
     override fun searchByNumber(flightNumber: String, date: java.time.LocalDate): List<FlightCandidate> {
         val started = System.nanoTime()
         return try {
-            val response = client.get { builder ->
+            val response = client.get(AeroDataBoxClient.Operation.NUMBER, validate = {
+                it == null || it.isArray || it.path("items").isArray
+            }) { builder ->
                 builder.path("/flights/number/{number}/{date}")
                     .queryParam("dateLocalRole", "Departure")
                     .queryParam("withAircraftImage", false)
@@ -101,8 +120,9 @@ class AeroDataBoxFlightSearchProvider(
         if (parts.size != 5) return null
         val (number, origin, destination, dateText, departureUtc) = parts
         val date = runCatching { java.time.LocalDate.parse(dateText) }.getOrNull() ?: return null
-        return search(FlightSearchCriteria(origin, destination, date))
-            .firstOrNull { it.flightNumber == number && it.scheduledDeparture.instant == Instant.parse(departureUtc) }
+        val instant = runCatching { Instant.parse(departureUtc) }.getOrNull() ?: return null
+        return searchRoutes(listOf(FlightSearchCriteria(origin, destination, date)), AeroDataBoxClient.Operation.SELECTION)
+            .firstOrNull { it.flightNumber == number && it.scheduledDeparture.instant == instant }
     }
 
     private fun mapFlight(

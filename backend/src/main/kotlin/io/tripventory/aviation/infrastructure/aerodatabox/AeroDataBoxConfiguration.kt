@@ -2,7 +2,6 @@ package io.tripventory.aviation.infrastructure.aerodatabox
 
 import io.micrometer.core.instrument.MeterRegistry
 import io.tripventory.aviation.application.FlightSearchProvider
-import io.tripventory.common.ServiceUnavailableException
 import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.geography.application.AirportFlightBoardProvider
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -30,6 +29,11 @@ class AeroDataBoxProperties {
     var errorBackoff: Duration = Duration.ofSeconds(1)
     var circuitFailureThreshold = 5
     var circuitOpenDuration: Duration = Duration.ofSeconds(30)
+    var maxInFlight = 4
+    var boardReserveRequests = -1
+    var maxLocalWait: Duration = Duration.ofSeconds(2)
+    var authBackoff: Duration = Duration.ofMinutes(5)
+    var rapidApi = false
 }
 
 @Configuration(proxyBeanMethods = false)
@@ -63,10 +67,18 @@ class AeroDataBoxConfiguration {
         val client = RestClient.builder()
             .baseUrl(base.toString().trimEnd('/'))
             .requestFactory(requestFactory)
-            .defaultHeader("X-Api-Key", properties.apiKey)
+            .apply {
+                if (properties.rapidApi) {
+                    require(base.host == "aerodatabox.p.rapidapi.com") { "RapidAPI requires the official AeroDataBox host" }
+                    defaultHeader("X-RapidAPI-Key", properties.apiKey)
+                    defaultHeader("X-RapidAPI-Host", base.host)
+                } else {
+                    defaultHeader("X-Api-Key", properties.apiKey)
+                }
+            }
             .defaultHeader("Accept", "application/json")
             .defaultStatusHandler({ it.is3xxRedirection }) { _, _ ->
-                throw ServiceUnavailableException("AeroDataBox returned an unexpected redirect")
+                throw AeroDataBoxRedirectException()
             }
             .build()
         return AeroDataBoxClient(client, properties, metrics)

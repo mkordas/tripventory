@@ -109,6 +109,29 @@ class AeroDataBoxClientTest {
         server.verify()
     }
 
+    @Test
+    fun `authentication failure opens circuit without spending remaining quota`() {
+        server.expect(requestTo("$base/search")).andRespond(withStatus(HttpStatus.UNAUTHORIZED))
+        assertFailsWith<ServiceUnavailableException> { request("/search") }
+        clock.advanceSeconds(60)
+        assertFailsWith<ServiceUnavailableException> { request("/board") }
+        assertEquals(1.0, errors("upstream_auth"))
+        assertEquals(1.0, errors("backoff"))
+        server.verify()
+    }
+
+    @Test
+    fun `invalid response schema counts as upstream failure`() {
+        server.expect(requestTo("$base/search")).andRespond(withStatus(HttpStatus.OK)
+            .contentType(org.springframework.http.MediaType.APPLICATION_JSON).body("{}"))
+        assertFailsWith<ServiceUnavailableException> {
+            client.get(validate = { it?.isArray == true }) { it.path("/search").build() }
+        }
+        assertFailsWith<ServiceUnavailableException> { request("/board") }
+        assertEquals(1.0, errors("upstream_schema"))
+        server.verify()
+    }
+
     private fun request(path: String) = client.get { it.path(path).build() }
 
     private fun errors(kind: String) =

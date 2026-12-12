@@ -39,13 +39,7 @@ class ProposalFlightLookupService(
         val pairs = origins.flatMap { o -> destinations.map { d -> o.code to d.code } }.filter { (o, d) -> o != d }.take(MAX_PAIRS)
         if (pairs.isEmpty()) throw IllegalArgumentException("Choose one of the offered airports")
 
-        val failures = mutableListOf<Throwable>()
-        val found = pairs.flatMap { (o, d) ->
-            runCatching { flights.search(FlightSearchCriteria(o, d, day)) }.getOrElse { failures += it; emptyList() }
-        }
-        // Every attempt failed (offline, provider error, no source): surface it so the screen can say so.
-        if (found.isEmpty() && failures.size == pairs.size) throw failures.first()
-        return found.distinctBy { "${it.providerCode}:${it.candidateId}" }.sortedBy { it.scheduledDeparture.instant }
+        return flights.searchBatch(pairs.map { (o, d) -> FlightSearchCriteria(o, d, day) })
     }
 
     private companion object {
