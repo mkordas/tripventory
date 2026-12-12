@@ -1903,3 +1903,266 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Accept:** Actual silent video cadence/profile, privacy, lifecycle/cancel, seven-day TTL, share failure fallback, existing PNG/ZIP and vector player regression, feature rollback; no unapproved lower profile.
 - **Verify:** iOS device matrix and documented rights/approval evidence
 
+## E10 - Explore: The Living Atlas (high product priority)
+
+Owner-directed 2026-12-12 expansion; [product and technical contract](../product/EXPLORE_LIVING_ATLAS.md), OD-37. P0 = core map, individual art and automatic GPS discovery; P1 = high-priority enhancements, not a speculative horizon. Keep existing TV-207/230–236/283/284/293/294, TV-335/336/353, offline and motion tasks as dependencies, not replacements. New map release TV-836 and GPS release TV-825 are independent gates.
+
+### TV-800 - Qualify the cross-platform OSM map stack
+**PLANNED** · Advanced · S · P0 · Depends: none · Lanes: docs/explore-map-stack
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Evaluate MapLibre Native Android/iOS and MapLibre GL JS Web/Wasm through thin approved adapters; benchmark gesture, camera, symbols, lifecycle and accessibility. Compare no-npm integration, licensing, tile provider, attribution, cache/offline terms, cost, data processing and terrain coverage. No purchase or dependency changes before recorded OD-35 approval.
+- **Accept:** Decision record plus three-platform spike evidence, failure/fallback matrix, pinned versions, tile attribution and cost/privacy gates; TV-801/802/803 consume it.
+- **Verify:** Documented platform smoke spike and license review
+
+### TV-801 - Implement shared Explore map camera and Android renderer
+**PLANNED** · Advanced · M · P0 · Depends: TV-800 · Lanes: compose-ui/explore-map/android, shared-domain/explore-map
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Shared camera/filter/selection contract and Android adapter using approved stack; pinch, pan, rotate reset, zoom, fit bounds, location control, markers, clusters, click hit-testing; no new native product logic. Keep existing static atlas.
+- **Accept:** Fake adapter common tests; real Android gestures, rotation, lifecycle, antimeridian and attribution; TV-808 integrates.
+- **Verify:** scripts/check.sh shared '*Explore*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-802 - Implement iOS Explore map adapter
+**PLANNED** · Advanced · M · P0 · Depends: TV-801 · Lanes: compose-ui/explore-map/ios
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Implement shared map port on iOS, thin interop, native gestures and accessibility; no independent screen or domain rules.
+- **Accept:** Device/simulator camera and selection parity, map lifecycle, safe-area, permission denied and tile failure; TV-808 integrates.
+- **Verify:** iOS device/simulator map smoke and shared contract tests
+
+### TV-803 - Implement Web/Wasm Explore map adapter
+**PLANNED** · Advanced · M · P0 · Depends: TV-801 · Lanes: compose-ui/explore-map/web
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Use approved map bridge without a new npm workflow unless approved; keyboard/pointer/touch, wheel zoom, canvas focus, resize and disposal; list fallback if WebGL unavailable.
+- **Accept:** Chromium/Firefox/WebKit map/list parity, no console errors, keyboard navigation; TV-808 integrates.
+- **Verify:** TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh
+
+### TV-804 - Query a bounded canonical attraction viewport
+**PLANNED** · Advanced · M · P0 · Depends: TV-293, TV-294, TV-327 · Lanes: backend-places/explore-spatial, shared-api/explore
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Indexed PostGIS viewport query over active canonical ATTRACTION union of curated sights and UNESCO; dedupe by ID, component geometry and country membership, status/category/rarity/set filters; stable cursor and public catalogue version. Exact distinct count across wrapped bbox, no full graph; optional curated cities and airports through separate filters. TV-808 UI.
+- **Accept:** World/empty/tiny/antimeridian, serial/transboundary, overlap, retired, private set access, cursor invalidation, 1,500+ fixture and query budget; TV-291/273 methodology.
+- **Verify:** scripts/check.sh backend '*ExploreViewport*'
+
+### TV-805 - Return zoom-dependent clusters and synchronized counts
+**PLANNED** · Advanced · M · P0 · Depends: TV-804 · Lanes: backend-places/explore-clusters, shared-domain/explore-clusters
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Use indexed bounded spatial aggregation and stable tile/grid IDs; marker cap and exact distinct counts including been/want overlap, selected marker preserved; list and cluster filters share query semantics. GPS/current location never needed. TV-808 UI.
+- **Accept:** Cluster totals agree with list distinct IDs even at world zoom and dateline; deterministic expansion; serial components do not inflate totals; measurable response bounds.
+- **Verify:** scripts/check.sh backend '*ExploreCluster*' && scripts/check.sh shared '*Explore*'
+
+### TV-806 - Persist private canonical Want state
+**PLANNED** · Advanced · S · P0 · Depends: TV-213, TV-272 · Lanes: backend-places/want, shared-api/want
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Owner-scoped entity-ID preference with idempotent explicit set/unset and version/conflict handling; separate from Been and private notes/capsules TV-712. Add archive round-trip, erasure and retired-ID migration; no TP or visit writes. TV-809 UI.
+- **Accept:** Cross-account, retries, concurrent toggles, canonical merge, archive/delete, no footprint changes; exact revisit combination.
+- **Verify:** scripts/check.sh backend '*Want*' && scripts/check.sh backend '*Account*'
+
+### TV-807 - Sync Want offline and reconcile map status
+**PLANNED** · Advanced · S · P0 · Depends: TV-806, TV-262 · Lanes: shared-domain/offline-want, backend-places/want-sync
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Extend existing account-partitioned causal outbox with explicit desired state and optimistic overlays; preserve Been from existing footprint; reconcile acknowledgements, failures and account switches. TV-809 UI.
+- **Accept:** Offline reload/retry, duplicate requests, stale state, sign-out, archive import and deletion; no cross-user leak.
+- **Verify:** scripts/check.sh shared '*Offline*' && scripts/check.sh backend '*Want*'
+
+### TV-808 - Make the existing Explore destination map-first
+**PLANNED** · Advanced · M · P0 · Depends: TV-801, TV-802, TV-803, TV-805, TV-401 · Lanes: compose-ui/explore/map-shell, file/explore-screen, file/app-route
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Map default, adaptive draggable list on mobile and split pane on wide screens; retain existing collections/countries hub and legacy deep links. Shared camera/selection, viewport updates on settle, map/list focus and full list mode; retain state across details, no extra primary nav.
+- **Accept:** All three platforms, list-only fallback, exact filtered count, map pin/list selection and legacy routes; seven locales/48dp/200% text.
+- **Verify:** scripts/check.sh composeApp '*Explore*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh
+
+### TV-809 - Add Been and Want actions to Explore map and list
+**PLANNED** · Standard · M · P0 · Depends: TV-808, TV-807, TV-235 · Lanes: compose-ui/explore/map-actions, file/entity-card
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Use existing HumanCheckInSheet for Been, evidence and edit/delete; direct Want toggle, independent four states, explicit remove/keep Want after manual visit with undo, automatic visits preserve Want pending review; compact rows and bulk explicit Want actions only.
+- **Accept:** No direct Been boolean; manual and derived credit parity, review revisit, offline, accessible state without color, seven locales.
+- **Verify:** scripts/check.sh composeApp '*Explore*'
+
+### TV-810 - Connect Omni-Search, filters, layers and sort to map
+**PLANNED** · Standard · M · P0 · Depends: TV-808, TV-809 · Lanes: compose-ui/explore/map-filters
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Reuse existing search/rarity/category contracts; center result; status, UNESCO type, nature/culture, curated cities and airports, collection membership, visited-country and recorded-travel overlays. Sort by center/location distance, rarity, TP, name, catalogue/visit/Want date only if known; stable ties. No uncurated city progress.
+- **Accept:** Shared filter parity, no results, permission denied, unavailable dates, no private overlays in shared URL; existing search behavior retained.
+- **Verify:** scripts/check.sh composeApp '*Explore*'
+
+### TV-811 - Show serial UNESCO geometry and a compact place preview
+**PLANNED** · Standard · S · P0 · Depends: TV-808, TV-809, TV-284, TV-294 · Lanes: compose-ui/explore/map-preview
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** One row per canonical property, expand components at local zoom, highlight verified points/polygons; compact card links existing entity profile, collection memberships and manual feats TV-238. No auto-credit from marker proximity or inferred summit.
+- **Accept:** Serial/transboundary, overlapping marker, missing geometry, reviewed alias and detail return; no duplicate TP or UI check-ins.
+- **Verify:** scripts/check.sh composeApp '*Explore*'
+
+### TV-812 - Define a complete individual attraction vector art registry
+**PLANNED** · Advanced · M · P0 · Depends: TV-294, TV-207 · Lanes: catalogue-art/registry, docs/explore-art
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Freeze a reproducible manifest of every active curated ATTRACTION + UNESCO canonical ID (actual count, never hardcode 1500); stable icon asset key, subject brief, source/rights, visual motif, review status, shard and catalogue edition. Resolve aliases; no generic category icon counts as coverage. Define consistent art grammar, map-size silhouette and detailed view; TV-817/818 integrate.
+- **Accept:** Exact manifest/catalogue bijection, no missing/duplicate IDs, inactive handling, source/rights checks, deterministic balanced shard plan, CI coverage and visual review criteria.
+- **Verify:** ./gradlew -q verifyStaticDataPolicy && catalogue-art manifest validation
+
+### TV-813 - Build safe reusable vector asset pipeline and renderer
+**PLANNED** · Advanced · M · P0 · Depends: TV-812 · Lanes: compose-ui/explore-art/renderer, catalogue-art/tooling
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Approved original SVG/vector resources, offline indexed loading, sanitization (no scripts/external refs/fonts), bounded complexity/size, deterministic sprite or atlas, theme/state overlays separate from art; reusable Compose/map/Studio adapter. TV-818 UI.
+- **Accept:** Malformed vector rejection, cache eviction and low-memory, Android/iOS/web render parity, 24/32/64/128dp visual QA and coverage report; fallback category icon only for unreleased/failed loads.
+- **Verify:** ./gradlew -q verifyStaticDataPolicy && scripts/check.sh composeApp '*PlaceArt*'
+
+### TV-814 - Produce individual icons for curated non-UNESCO attractions
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/non-unesco
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author all non-UNESCO manifest entries in independently reviewable small batches; use real distinctive architecture, skyline, peak profile, natural feature or site motif; no generic repeated template. Commit generated vector assets and verified source/rights records only.
+- **Accept:** 100% shard assets, contact sheets reviewed for visual fidelity, distinct silhouettes and tiny-size readability; split implementation into claimed batches below LOC limits, completion requires all batches.
+- **Verify:** Catalogue art validator and human contact-sheet review
+
+### TV-815 - Produce individual icons for UNESCO cultural and mixed properties
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-cultural
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author every cultural and mixed canonical UNESCO property in manifest shards, including serial properties with defensible composite/representative motif; cross-list aliases reuse the same art. Use original vector illustrations, no official UNESCO emblem or unlicensed derivative.
+- **Accept:** 100% assigned assets, visual/rights review, per-shard contact sheets, no repeated generic architecture or false national symbols; independently claimed sub-batches.
+- **Verify:** Catalogue art validator and human contact-sheet review
+
+### TV-816 - Produce individual icons for UNESCO natural properties
+**PLANNED** · Standard · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/unesco-natural
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Author all natural UNESCO properties in manifest shards; site-specific terrain, wildlife or landscape motifs only when factual and defensible; distinguish similar sites using actual characteristic features.
+- **Accept:** 100% assigned assets, rights/fidelity/contact-sheet checks and tiny-size tests; independently claimed sub-batches.
+- **Verify:** Catalogue art validator and human contact-sheet review
+
+### TV-817 - Gate catalogue publication on individual vector coverage
+**PLANNED** · Advanced · S · P0 · Depends: TV-814, TV-815, TV-816 · Lanes: catalogue-art/coverage, tests/catalogue-art
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Validate every active attraction has approved original icon and exact canonical mapping; check asset hashes, duplicate near-silhouettes via flagged review, valid bounded vectors, credits and removal/merge handling. No silent fallback satisfies coverage. Future catalogue additions require art before release.
+- **Accept:** Full real edition report including total and 100% approval, fail on missing/broken/duplicate unapproved art; golden visual audit all shards.
+- **Verify:** ./gradlew -q verifyStaticDataPolicy && full catalogue art validation
+
+### TV-818 - Render distinctive place icons throughout the collector experience
+**PLANNED** · Advanced · M · P0 · Depends: TV-813, TV-811 · Lanes: compose-ui/explore-art/consumers, file/collectible-emblems
+- **ReleaseRequires:** TV-817
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Use individual art on map pins, compact list, entity detail, sets and Want; retain TV-207 category emblems as filter/cluster symbols. Status/rareness separately legible, declutter and lazy-load; add reusable art hooks for Studio/reveal without duplicating render engines. ReleaseRequires TV-817.
+- **Accept:** Selected/been/want/revisit, 1,500+ symbols under clustering, theme/contrast and screen reader, no wrong icon or image networking; actual coverage enforced before release.
+- **Verify:** scripts/check.sh composeApp '*PlaceArt*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-819 - Curate safe GPS visit evidence profiles
+**PLANNED** · Advanced · M · P0 · Depends: TV-294 · Lanes: catalogue-data/gps-visit-profiles, shared-domain/gps-visit-policy
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** For each candidate record reviewed visitable point/area semantics, safe accuracy-aware radius or polygon, exclusions, dwell and motion criteria, transboundary sides and ambiguity; separate summit/feat, inaccessible/large/representative-only sites. Default unsupported to review only. No mass automatic radius from map pin.
+- **Accept:** Versioned profiles with source and rights, no summit inference; false-positive fixture suite for flyover, motorway, train, hotel next door, tunnel, serial and border sites. TV-820/821 consume.
+- **Verify:** scripts/check.sh shared '*GpsVisit*' && catalogue profile audit
+
+### TV-820 - Implement deterministic conservative GPS visit detector
+**PLANNED** · Advanced · M · P0 · Depends: TV-819 · Lanes: shared-domain/gps-visit-detector
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Pure bounded state machine over explicit opt-in live session samples, monotonic dwell with gap reset, uncertainty containment, accuracy/speed/altitude sanity and independent fixes, overlapping-site ambiguity, evidence version and stable candidate ID. High confidence auto-eligible; ambiguous review only; low confidence discard. TV-823/824 UI.
+- **Accept:** Replay false-positive fixtures, jitter, stale/spoofed/impossible fixes, location denial, drive-through, airplane, dateline, restart and policy change; never infer summit or country from proximity alone.
+- **Verify:** scripts/check.sh shared '*GpsVisit*'
+
+### TV-821 - Commit GPS-confirmed visits through existing visit service
+**PLANNED** · Advanced · M · P0 · Depends: TV-820, TV-325, TV-272 · Lanes: backend-places/gps-visit, file/visit-episode-service
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Add validated GPS_AUTOMATIC provenance as direct evidence under OD-37, not synthetic propagation. Server validates signed-in session consent, evidence bounds/profile version and idempotency, actual time/side, timeline rules and existing matching visit; no duplicate TP. Persist minimal proof and version, link to source if available; corrections/rejection win. TV-824 UI.
+- **Accept:** Replay/multi-device dedup, existing manual visit, side ambiguity, timeline conflict, revocation, source deletion/undo/restore, archive/erase; same footprint and evaluator as manual.
+- **Verify:** scripts/check.sh backend '*GpsVisit*' && scripts/check.sh backend '*Account*'
+
+### TV-822 - Add explicit opt-in GPS discovery session on Android and iOS
+**PLANNED** · Advanced · M · P0 · Depends: TV-820, TV-261 · Lanes: compose-ui/gps-discovery/session, platform/location
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Reuse existing platform location ports/recording and offline catalogue; standalone discovery session without mandatory Trip. Default off, foreground start/stop, optional OS-permitted background for explicit active session only, persistent system indicator, pause/stop, consent per account, battery-aware sampling; no browser background tracking. TV-824 settings/review.
+- **Accept:** Denied/approximate/revoked permissions, OS kill, reboot, account switch, low battery/offline, stop cancels processing, no location without consent; device tests.
+- **Verify:** Android/iOS location session device qualification and common tests
+
+### TV-823 - Queue offline GPS visits and ambiguous candidates safely
+**PLANNED** · Advanced · M · P0 · Depends: TV-821, TV-822, TV-262 · Lanes: shared-domain/offline-gps-discovery, backend-places/gps-sync
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Reuse existing outbox and Discovery Inbox for ambiguous evidence; only eligible confirmed evidence may auto-commit on reconnect; never convert imported GPX to auto visits. Bound encrypted/account-scoped transient samples and proof retention; respect stop/revoke, rejection tombstones, stale policy and conflicts. TV-824 UI.
+- **Accept:** Offline restart, revoked permission, retry/reorder, policy version change, rejected suggestion, duplicate manual check-in, no silent visit loss or cross-account data.
+- **Verify:** scripts/check.sh shared '*Offline*' && scripts/check.sh backend '*GpsVisit*'
+
+### TV-824 - Expose automatic discoveries with control and undo
+**PLANNED** · Standard · M · P0 · Depends: TV-821, TV-822, TV-823, TV-809 · Lanes: compose-ui/explore/gps-discovery, compose-ui/settings/gps-discovery
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Explore start/stop, settings explanation and opt-in, current session state, visit detected receipt with why/accuracy/dwell, undo/edit, ambiguous review reusing existing check-in, suppression after rejection, sync states; optional local notification only with explicit OS permission. No prompt every pass, no location public share.
+- **Accept:** Actual auto-visit without per-visit tap, uncertain stays require explicit confirmation; deny/offline/stop/undo, TP recalculates, 7 locales and accessibility.
+- **Verify:** scripts/check.sh composeApp '*GpsVisit*'
+
+### TV-825 - Qualify and release GPS auto-visit separately by platform
+**PLANNED** · Advanced · M · P0 · Depends: TV-824 · Lanes: tests/gps-discovery, ops/gps-discovery
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Privacy threat model, platform/store permission and disclosure review, field and synthetic labelled fixtures, battery budgets, per-profile precision audit, feature flags default disabled until qualification. Calibrate conservative thresholds and document false positives/negatives; no new analytics with user coordinates. Support kill switch and rollout.
+- **Accept:** No false awards in mandatory adversarial fixtures, real Android/iOS evidence and documented accuracy/energy metrics, archive/delete and revocation tests; production only when rights/privacy approval recorded.
+- **Verify:** Device field qualification + scripts/check.sh backend '*GpsVisit*'
+
+### TV-826 - Add Dream Map and wishlist browsing
+**PLANNED** · Standard · S · P1 · Depends: TV-809, TV-810 · Lanes: compose-ui/explore/dream-map
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Want mode and dedicated compact list within Explore, group by country/category/collection, revisit filter, count and bulk remove with undo; map fit and stable sorting. Reuse Want relation, not another list or favorites.
+- **Accept:** Empty/large lists, offline, visited+want, multi-country dedup and deletion; no points from Want.
+- **Verify:** scripts/check.sh composeApp '*Explore*'
+
+### TV-827 - Add Around Me and local discovery presets
+**PLANNED** · Standard · S · P1 · Depends: TV-810, TV-804 · Lanes: compose-ui/explore/nearby, backend-places/explore-radius
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Explicit one-shot location or map center; radius 10/25/50/100/250 km, distance-labelled straight line, nearest/unvisited/Want presets and Rare+ Hidden Gems with factual rarity labels. Never start discovery session implicitly.
+- **Accept:** Denied location/manual center, no location persistence, geodesic/dateline, invalid radius, exact results and no GPS auto-marking by browse.
+- **Verify:** scripts/check.sh backend '*ExploreRadius*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-828 - Add country and region catalogue passports
+**PLANNED** · Standard · M · P1 · Depends: TV-810, TV-327, TV-395 · Lanes: compose-ui/explore/passport, backend-places/explore-passport
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Explicit selected territory/continent or existing reviewed region/set, canonical distinct progress by categories, want/missing and drilldown; disclose catalogue edition/denominator and overlapping categories; no global completion claim or new region entity.
+- **Accept:** Transboundary side evidence, overlapping sets, zero denominator/unknown, personal lenses and retired items; no points or new achievement logic.
+- **Verify:** scripts/check.sh backend '*ExplorePassport*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-829 - Project existing collection hunts onto the map
+**PLANNED** · Standard · S · P1 · Depends: TV-810, TV-335, TV-336, TV-353 · Lanes: compose-ui/explore/collection-map
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Add map entry links from existing Almost There, missing-member sets and Memory Hunt; use exact existing candidate IDs and reasons, not a second selection/evaluator. Unfinished Business is a viewport filter of existing eligible remembered destination candidates, never a missed-visit assertion.
+- **Accept:** Same candidates and counts as original surfaces, private set permission, no duplicated tasks or inferred dates; restore filters on back.
+- **Verify:** scripts/check.sh composeApp '*Explore*'
+
+### TV-830 - Open Explore from destination and existing journey context
+**PLANNED** · Standard · M · P1 · Depends: TV-810, TV-827, TV-373 · Lanes: compose-ui/explore/context-links, backend-places/explore-corridor
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Open destination airport/city or confirmed journey stop/recorded track map with optional unvisited/Want filters; near arrival and existing-track corridor via bounded indexed distance, distinguish straight-line stop proximity from actual trace. No route planning, auto visit or implicit sharing.
+- **Accept:** Planned/actual separation, no trace means stop-radius only, no route inference, account isolation and date/selection preservation.
+- **Verify:** scripts/check.sh backend '*ExploreCorridor*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-831 - Add safe Surprise Me and density discovery modes
+**PLANNED** · Standard · S · P1 · Depends: TV-810, TV-805 · Lanes: compose-ui/explore/discovery-presets
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Random eligible unvisited canonical attraction in current filters using bounded deterministic seeded selection and avoid recent repeats; heatmap uses exact distinct aggregated unvisited or Want counts, label density/count method. No new AI or rarity logic.
+- **Accept:** Empty filters, repeat handling, reproducible seed tests, zoom normalization, privacy and no hidden counts.
+- **Verify:** scripts/check.sh shared '*Explore*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-832 - Show conditional collector impact on the map
+**PLANNED** · Advanced · M · P1 · Depends: TV-829, TV-330 · Lanes: backend-places/explore-impact, compose-ui/explore/impact
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Reuse pinned cabinet inputs/evaluator for bounded selected canonical attractions, exact distinct potential entity TP, affected set progress and supported trophy deltas; label hypothetical, no persistent awards, union not sum of individual deltas. Unknown side/eligibility remains conditional.
+- **Accept:** Overlap, previously visited, removed evidence, unknown trophy family and partial membership; score parity with actual evaluator, no writes.
+- **Verify:** scripts/check.sh backend '*ExploreImpact*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-833 - Export and deep-link Explore safely
+**PLANNED** · Standard · M · P1 · Depends: TV-826, TV-810, TV-271 · Lanes: compose-ui/explore/share, shared-domain/explore-export
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Public area link only camera and nonprivate filters; private Want/Been export by explicit local GPX/KML/GeoJSON action with preview; handoff target coordinates to installed external navigation. Reuse archive/OS sharing, no hosted private lists or coordinates in public snapshots.
+- **Accept:** Round-trip URI, injection and unsafe links, redaction, transboundary components, cancelled share and no account data exposure.
+- **Verify:** scripts/check.sh shared '*ExploreExport*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-834 - Qualify terrain styles and offline regional map packs
+**PLANNED** · Advanced · M · P1 · Depends: TV-800, TV-808, TV-261 · Lanes: compose-ui/explore-map/offline, ops/explore-tiles
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Approved terrain and light/dark styles, license-permitted bounded regional offline packs with download size, attribution, version/checksum, quota, cancellation, eviction, stale/partial state. Do not fetch offline from public OSM tile servers; provider/cost/rights approval required.
+- **Accept:** Airplane-mode map and cached catalogue, interrupted download and corrupt pack, no unbounded cache; actual device and provider qualification.
+- **Verify:** Platform offline map smoke, license and storage audit
+
+### TV-835 - Integrate Explore insights with Overview, Wrapped and Studio
+**PLANNED** · Standard · M · P1 · Depends: TV-826, TV-828, TV-829, TV-270, TV-503 · Lanes: compose-ui/explore/insights, compose-ui/studio/explore
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Reuse bounded existing aggregates for discoveries/year, wishlist countries, revisit count, completion-nearby, catalogue progress; add local redacted Been/Dream Map Studio template and shareable aggregate only. Motion integration through existing scene/fact ports when available, no second renderer.
+- **Accept:** Actual vs Want labels, no duplicate stats or points, privacy redaction, stale/unknown data, no raw coordinates in public snapshots.
+- **Verify:** scripts/check.sh composeApp '*Wrapped*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-836 - Release the complete Living Atlas with cross-platform QA
+**PLANNED** · Advanced · M · P0 · Depends: TV-810, TV-811, TV-817, TV-818, TV-274 · Lanes: tests/explore-release, ops/explore-release
+- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
+- **Spec:** Full catalogue, seven locales, list/marker parity, gestures, low-memory, offline/error fallbacks, accessibility, provider attribution/privacy, benchmarks on reference devices and PostGIS. Gate core map release on individual vector coverage; GPS release independently gated by TV-825; P1 extensions separately flagged until ready.
+- **Accept:** Documented p95 budgets with real dataset, 1,500+ and larger stress fixtures, 100% icons, Android/iOS/Web smoke, account isolation and no broken old routes. No release without qualified tiles and all required approvals.
+- **Verify:** scripts/check-changed.sh && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh
