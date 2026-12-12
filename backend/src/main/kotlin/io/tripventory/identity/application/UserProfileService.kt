@@ -28,8 +28,9 @@ class UserProfileService(private val jdbc: JdbcTemplate) {
         if (googleFirstName.isNullOrBlank()) return
         jdbc.update(
             """UPDATE app_user SET first_name = ?, first_name_source = 'GOOGLE', updated_at = now()
-                WHERE id = ? AND (first_name_source IS NULL OR first_name_source <> 'USER')""".trimIndent(),
-            googleFirstName, userId
+                WHERE id = ? AND (first_name_source IS NULL OR first_name_source <> 'USER')
+                  AND (first_name IS DISTINCT FROM ? OR first_name_source IS DISTINCT FROM 'GOOGLE')""".trimIndent(),
+            googleFirstName, userId, googleFirstName
         )
     }
 

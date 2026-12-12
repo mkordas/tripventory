@@ -36,7 +36,7 @@ object ProfileFirstName {
     fun fromGoogleClaims(givenName: String?, fullName: String?): String? {
         val given = givenName?.trim()?.takeIf(String::isNotEmpty)
         val candidate = given ?: fullName?.trim()?.split(Regex("\\s+"))?.firstOrNull()?.takeIf(String::isNotEmpty)
-        return candidate?.let { truncate(it, MAX_LENGTH) }
+        return candidate?.filterNot(Char::isISOControl)?.trim()?.takeIf(String::isNotEmpty)?.let { truncate(it, MAX_LENGTH) }
     }
 
     /**
@@ -45,6 +45,7 @@ object ProfileFirstName {
      */
     fun normalizeUserInput(raw: String?): String? {
         val trimmed = raw?.trim()?.takeIf(String::isNotEmpty) ?: return null
+        require(trimmed.none(Char::isISOControl)) { "Your first name can't contain control characters." }
         require(codePointCount(trimmed) <= MAX_LENGTH) { "Your first name can be at most $MAX_LENGTH characters." }
         return trimmed
     }

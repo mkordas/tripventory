@@ -38,4 +38,10 @@ class ProfileFirstNameTest {
         assertNull(ProfileFirstName.normalizeUserInput(null))
         assertEquals("Łukasz", ProfileFirstName.normalizeUserInput(" Łukasz "))
     }
+
+    @Test fun controlCharactersAreRejectedOrStripped() {
+        assertFailsWith<IllegalArgumentException> { ProfileFirstName.normalizeUserInput("a\u0000b") }
+        assertEquals("ab", ProfileFirstName.fromGoogleClaims("a\u0000b", null))
+        assertNull(ProfileFirstName.fromGoogleClaims("\u0000", null))
+    }
 }
