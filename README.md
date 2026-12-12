@@ -251,7 +251,7 @@ CI runs JVM/PostGIS, Android emulator, Xcode simulator and Chromium/Firefox/WebK
 
 The full direction is in [Product Vision](docs/product/PRODUCT_VISION.md). The following are intentional product boundaries, not reasons to exclude future vision pillars:
 - No turn-by-turn navigation, route optimization, route planning or POI recommendation flow.
-- No passive/always-on GPS collection; recording is explicitly user-started.
+- No passive/always-on GPS collection; recording is explicitly user-started. (OD-37 plans an opt-in automatic-visit discovery session, not shipped.)
 - No home/base location or days-away-from-home analytics.
 - No expenses, budgets, payments, group settlement or currency bookkeeping.
 - No full user photo gallery/portfolio in the initial scope.
@@ -270,7 +270,7 @@ Achievements, points/rankings, AI Travel Intelligence, Travel Wrapped and Commun
 - Visit propagation happens only through explicit canonical relationships and enabled typed rules.
 - Collection progress is dynamic; historical achievement snapshots are not frozen.
 - Trips are records of travel already taken: ordered historical cities or an explicitly started GPS recording only.
-- No booking-email ingestion, passive GPS tracking, route planning, navigation, expense ledger or automatic AI deduplication is included in this slice.
+- No booking-email ingestion, default-on passive GPS tracking (opt-in OD-37 sessions planned), route planning, navigation, expense ledger or automatic AI deduplication is included in this slice.
 - Offline queue payloads contain requested edits, not access tokens. The queue is persisted by multiplatform settings; conflicts are retained until the user resolves or discards them.
 
 ## Not in the currently defined implementation scope
