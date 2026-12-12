@@ -1,0 +1,100 @@
+package io.tripventory.compose.motion.scenes
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import io.tripventory.compose.motion.CollectorMotion
+import io.tripventory.compose.motion.CollectorPalette
+import io.tripventory.compose.motion.CollectorTextMeasurer
+import io.tripventory.compose.motion.CollectorTextTokens
+import io.tripventory.compose.motion.MotionFrameInput
+import io.tripventory.compose.motion.MotionSafeArea
+import io.tripventory.shared.domain.motion.MotionFact
+import io.tripventory.shared.domain.motion.MotionFactPrecision
+import io.tripventory.shared.domain.motion.MotionFactValue
+
+/** Shared look of the basic scenes (TV-503 tokens): palette, safe zone, fitted text. */
+internal object MotionSceneStyle {
+    val palette = CollectorPalette(Color(0xFF06222E), Color(0xFF0B4A55), Color(0xFF5EEAD4))
+    const val BRAND = "Tripventory"
+    const val UNKNOWN = "—"
+}
+
+/** Per-frame painter: one instance per draw call, nothing survives between frames. */
+internal class MotionScenePainter(private val scope: DrawScope, private val env: MotionSceneEnvironment, val input: MotionFrameInput) {
+    private val alpha = input.opacityPermille / 1000f
+    private val scale = scope.size.width / 1080f
+    val bounds: Rect = MotionSafeArea.REELS_V1.bounds(scope.size)
+    private val measurer = CollectorTextMeasurer(env.measurer, env.density, env.direction, env.fonts, scale)
+    private val reduced = input.motion == CollectorMotion.REDUCED
+
+    /** 0..1 eased progress; reduced motion is fully revealed (the input already forces 1000). */
+    val progress: Float get() = input.progressPermille / 1000f
+
+    fun background() = with(scope) {
+        val p = MotionSceneStyle.palette
+        drawRect(Brush.verticalGradient(listOf(p.top, p.bottom)), alpha = alpha)
+    }
+
+    /** Draws [value] top-down from [top] (design px), shrinking until it fits [maxLines]; returns the bottom y in px. */
+    fun text(
+        value: String, top: Float, startPx: Float, minPx: Float, weight: FontWeight, color: Color, maxLines: Int,
+        reveal: Float = 1f, spacing: Float = 0f,
+    ): Float {
+        var px = startPx
+        var placed = measurer.place(value, px, color, weight, maxLines, bounds.left, top, bounds.width, TextAlign.Center, spacing)
+        while (placed.layout.hasVisualOverflow && px > minPx) {
+            px = (px * 0.88f).coerceAtLeast(minPx)
+            placed = measurer.place(value, px, color, weight, maxLines, bounds.left, top, bounds.width, TextAlign.Center, spacing)
+        }
+        val slide = if (reduced) 0f else (1f - reveal) * 36f * scale
+        with(scope) { drawText(placed.layout, topLeft = Offset(placed.x, placed.y + slide), alpha = alpha * reveal) }
+        return top + placed.layout.size.height
+    }
+
+    fun muted() = CollectorTextTokens.Muted
+    val accent: Color get() = MotionSceneStyle.palette.accent
+    fun px(designPx: Float) = designPx * scale
+}
+
+/** Locale grouping for whole numbers; pure Kotlin so every platform and the JVM tests agree. */
+internal object MotionNumberFormat {
+    private fun separator(locale: String) = when (locale) {
+        "en" -> ","
+        "de", "es", "it", "pt" -> "."
+        "fr" -> " "
+        else -> " " // pl
+    }
+
+    fun format(n: Long, locale: String): String {
+        val digits = n.toString().removePrefix("-")
+        // es and pl do not group four-digit numbers.
+        val group = !(digits.length == 4 && (locale == "es" || locale == "pl"))
+        val sb = StringBuilder()
+        digits.forEachIndexed { i, c ->
+            if (group && i > 0 && (digits.length - i) % 3 == 0) sb.append(separator(locale))
+            sb.append(c)
+        }
+        return (if (n < 0) "-" else "") + sb
+    }
+
+    /** Count-up value at [permille] of the way to [target]; never above the target, exact at 1000. */
+    fun countUp(target: Long, permille: Int): Long = if (permille >= 1000) target else target * permille / 1000
+
+    /** Honest display text for a fact value: unknown is a dash, never zero; approximate is prefixed. */
+    fun display(fact: MotionFact, locale: String, permille: Int): String {
+        val approx = if (fact.precision == MotionFactPrecision.APPROXIMATE) "~" else ""
+        return when (val v = fact.value) {
+            MotionFactValue.Unknown, MotionFactValue.Present -> MotionSceneStyle.UNKNOWN
+            is MotionFactValue.Count ->
+                approx + format(countUp(v.n, permille), locale) + (v.of?.let { " / " + format(it, locale) } ?: "")
+            is MotionFactValue.Measure ->
+                approx + format(countUp(v.amount, permille), locale) + (if (v.unit == "count") "" else if (v.unit == "pct") " %" else " ${v.unit}")
+        }
+    }
+}
