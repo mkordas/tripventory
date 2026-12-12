@@ -3,6 +3,7 @@ package io.tripventory.aviation.infrastructure.aerodatabox
 import io.micrometer.core.instrument.MeterRegistry
 import io.micrometer.core.instrument.Gauge
 import io.tripventory.common.ServiceUnavailableException
+import org.slf4j.LoggerFactory
 import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.ResourceAccessException
@@ -25,6 +26,7 @@ class AeroDataBoxClient(
     private val metrics: MeterRegistry,
     private val clock: Clock = Clock.systemUTC()
 ) {
+    private val logger = LoggerFactory.getLogger(AeroDataBoxClient::class.java)
     private val quotaRequests = properties.quotaRequests
     private val quotaWindow = properties.quotaWindow
     private val minRequestInterval = properties.minRequestInterval
@@ -98,8 +100,9 @@ class AeroDataBoxClient(
         metrics.counter("tripventory.flight.provider.attempts", "provider", "AERODATABOX").increment()
         metrics.counter("tripventory.flight.provider.operations", "provider", "AERODATABOX", "operation", operation.name).increment()
         return try {
-            val result = client.get().uri(uri).retrieve().body(JsonNode::class.java)
-            if (!validate(result)) {
+            val response = client.get().uri(uri).retrieve().toEntity(JsonNode::class.java)
+            val result = response.body
+            if ((result == null && response.statusCode.value() != 204) || !validate(result)) {
                 backOff(attempt, null)
                 unavailable("upstream_schema")
             }
@@ -117,6 +120,7 @@ class AeroDataBoxClient(
         } catch (error: HttpClientErrorException) {
             if (error.statusCode.value() in setOf(401, 403)) {
                 backOff(attempt, error.responseHeaders?.getFirst("Retry-After"), authBackoff)
+                logger.warn("AeroDataBox authorization or entitlement rejected (HTTP {}); provider cooldown applied", error.statusCode.value())
                 unavailable("upstream_auth")
             }
             if (attempt.probe) backOff(attempt, null)

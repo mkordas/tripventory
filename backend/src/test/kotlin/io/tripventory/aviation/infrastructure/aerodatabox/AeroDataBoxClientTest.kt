@@ -184,6 +184,68 @@ class AeroDataBoxClientTest {
         }
     }
 
+    @Test
+    fun `bulkhead rejects simultaneous work without consuming quota`() {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val pool = Executors.newSingleThreadExecutor()
+        val bounded = AeroDataBoxClient(builder.build(), AeroDataBoxProperties().apply {
+            quotaRequests = 3
+            quotaWindow = Duration.ofMinutes(1)
+            minRequestInterval = Duration.ofSeconds(1)
+            maxInFlight = 1
+        }, SimpleMeterRegistry(), clock)
+        server.expect(requestTo("$base/slow")).andRespond { request ->
+            started.countDown()
+            check(release.await(5, TimeUnit.SECONDS))
+            withNoContent().createResponse(request)
+        }
+        server.expect(requestTo("$base/search")).andRespond(withNoContent())
+        try {
+            val slow = pool.submit<JsonNode?> { bounded.get { it.path("/slow").build() } }
+            check(started.await(5, TimeUnit.SECONDS))
+            clock.advanceSeconds(1)
+            assertFailsWith<ServiceUnavailableException> { bounded.get { it.path("/search").build() } }
+            release.countDown()
+            assertNull(slow.get(5, TimeUnit.SECONDS))
+            assertNull(bounded.get { it.path("/search").build() })
+            server.verify()
+        } finally {
+            release.countDown()
+            pool.shutdownNow()
+        }
+    }
+
+    @Test
+    fun `half open admits one probe until recovery completes`() {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val pool = Executors.newSingleThreadExecutor()
+        val breaker = fakeAeroDataBoxClient(builder.build(), clock, SimpleMeterRegistry(), quota = 5, circuitThreshold = 1)
+        server.expect(requestTo("$base/failure")).andRespond(withStatus(HttpStatus.BAD_GATEWAY))
+        server.expect(requestTo("$base/probe")).andRespond { request ->
+            started.countDown()
+            check(release.await(5, TimeUnit.SECONDS))
+            withNoContent().createResponse(request)
+        }
+        server.expect(requestTo("$base/search")).andRespond(withNoContent())
+        try {
+            assertFailsWith<ServiceUnavailableException> { breaker.get { it.path("/failure").build() } }
+            clock.advanceSeconds(30)
+            val probe = pool.submit<JsonNode?> { breaker.get { it.path("/probe").build() } }
+            check(started.await(5, TimeUnit.SECONDS))
+            clock.advanceSeconds(1)
+            assertFailsWith<ServiceUnavailableException> { breaker.get { it.path("/search").build() } }
+            release.countDown()
+            assertNull(probe.get(5, TimeUnit.SECONDS))
+            assertNull(breaker.get { it.path("/search").build() })
+            server.verify()
+        } finally {
+            release.countDown()
+            pool.shutdownNow()
+        }
+    }
+
     private fun request(path: String) = client.get { it.path(path).build() }
 
     private fun errors(kind: String) =
