@@ -16,7 +16,67 @@ Three independent concepts: **Rank** = current total TP; **Traits** = how the re
 - No changes to existing award eligibility, source resolution or privacy. Unresolved data stays unknown; never manufacture score to fill a rank. The rank is a projection of today's supported recorded collection, not an assessment of someone's entire life.
 - Reuse `ExplorerRank.of`, `AchievementService`, `TpScoreCalculator`, `AchievementsDto` and existing UI. No new endpoint, DB table, graph traversal or engine for the core.
 
-## Recommended edition A — The Living Atlas (10 ranks)
+## Preferred creative candidate D — The Atlas Odyssey (20 stages)
+
+A richer progression for frequent collectors and newcomers alike, without a second score. Each stage is a distinct cover title, not a Roman-numeral upgrade of the previous title. Keep A as the simpler fallback if calibration or UI testing does not support D. Chapters are editorial grouping only; one current rank, one next rank, one canonical TP total. The user-facing terminology remains Rank; "stage" describes a step of this journey, not a new game system.
+
+Five chapters, four stages each: **First Pages** (I–IV), **Lines on the Map** (V–VIII), **The Growing Atlas** (IX–XII), **Beyond Horizons** (XIII–XVI), **The Living World** (XVII–XX). Narrative: trace → route → map → atlas → world → living story. All titles are metaphors for the collection, never evidence of a particular route, skill, distance, country count or superior traveller status.
+
+| Stage | Candidate code / EN | PL | Inclusive TP | Distinct vector silhouette | EN title line |
+|---|---|---|---:|---|---|
+| I | FIRST_FOOTPRINT / First Footprint | Pierwszy Ślad | 1–49 | single footprint in a map circle | A story begins with one mark. |
+| II | WAYFARER / Wayfarer | Wędrowiec | 50–99 | footprint and winding path | The first lines of your story. |
+| III | PATHFINDER / Pathfinder | Odkrywca Szlaków | 100–199 | two waypoints through an opening | The map opens up. |
+| IV | VOYAGER / Voyager | Podróżnik | 200–399 | folded map with a route | The next page awaits. |
+| V | TRAILBLAZER / Trailblazer | Pionier | 400–699 | rising sun over branching paths | Make the journey your own. |
+| VI | COMPASS_KEEPER / Compass Keeper | Strażnik Kompasu | 700–1,199 | compass in a circular case | A compass for your growing story. |
+| VII | CARTOGRAPHER / Cartographer | Kartograf | 1,200–1,799 | map grid with plotted points | Your world takes shape. |
+| VIII | MAP_WEAVER / Map Weaver | Tkacz Map | 1,800–2,999 | interlaced route ribbons | Separate journeys become one map. |
+| IX | ATLAS_MAKER / Atlas Maker | Twórca Atlasu | 3,000–4,499 | bound atlas with a bookmark | A collection worth opening. |
+| X | GLOBETROTTER / Globetrotter | Obieżyświat | 4,500–6,999 | globe with a sweeping orbit | The story keeps expanding. |
+| XI | HORIZON_HUNTER / Horizon Hunter | Łowca Horyzontów | 7,000–9,999 | layered horizon with a sun | Another horizon, another chapter. |
+| XII | MERIDIAN_WALKER / Meridian Walker | Wędrowiec Południków | 10,000–14,999 | globe with a highlighted meridian | The lines of the world connect. |
+| XIII | ATLAS_KEEPER / Atlas Keeper | Strażnik Atlasu | 15,000–21,999 | open atlas inside a protective frame | A world of memories to keep. |
+| XIV | WORLDWALKER / Worldwalker | Wędrowiec Świata | 22,000–29,999 | globe cradled by a continuous route | The atlas grows beyond its margins. |
+| XV | WORLD_WEAVER / World Weaver | Tkacz Świata | 30,000–44,999 | woven hemispheres | A tapestry of places and stories. |
+| XVI | WORLD_CHRONICLER / World Chronicler | Kronikarz Świata | 45,000–59,999 | globe engraved on a turning page | Your journeys become a chronicle. |
+| XVII | CELESTIAL_NAVIGATOR / Celestial Navigator | Nawigator Gwiazd | 60,000–74,999 | armillary sphere with a constellation | A wider sky above your atlas. |
+| XVIII | ATLAS_LAUREATE / Atlas Laureate | Laureat Atlasu | 75,000–89,999 | open atlas with a laurel border | A collection to celebrate. |
+| XIX | EARTHBOUND_LEGEND / Earthbound Legend | Ziemska Legenda | 90,000–99,999 | earth silhouette under a star arc | An extraordinary atlas, still unfinished. |
+| XX | LIVING_ATLAS / Living Atlas | Żywy Atlas | 100,000+ | celestial globe nested in an open atlas | Your atlas is a living story. |
+
+Design intent: early stages establish momentum without requiring a flight; middle stages alternate map craft, collecting and horizon metaphors; late stages shift from individual journeys to the accumulated story. Preserve the 100,000 provisional cap from A for comparison, not as evidence it is reachable. Calibrate all 19 promotion gaps against real resolver-supported fixtures, including ordinary non-flying collections, rare finds, bulk imports and experienced collectors. If adjacent stages are regularly skipped or gaps feel indistinguishable, merge/reposition them before approval; never invent TP to justify a name. The 1-TP lower bound preserves the defensive contract, not a claim that 1 TP can occur naturally.
+
+D example: 2,840 TP = Map Weaver, 86.7% through [1,800, 3,000), 160 TP to Atlas Maker. At 3,000 TP the new band begins at 0%. Chapters do not grant bonuses, unlock content or have independent progress. Show only current and next in the compact header; expandable Rank Atlas groups 20 stages in five four-stage chapters. In bulk import, show the final rank and optionally the number of crossed stages, never 20 sequential animations.
+
+D emblem art direction: each table motif is a unique silhouette, not a recolor. Use the existing vector resources and a shared stroke/optical scale, five optional chapter accents and accessible monochrome rendering. No external assets or runtime AI. Validate side-by-side recognition at 24dp and 48dp, and retain legible names at 200% font scaling. Chapter names may be localized independently; their final translations are part of TV-408, not hardcoded labels.
+
+D editorial localization draft (not native-reviewed; review against existing Traits/Curiosities, especially Pathfinder, Globetrotter and Voyager; replace collisions before approving codes):
+
+| Code | EN | PL | DE | ES | FR | IT | PT |
+|---|---|---|---|---|---|---|---|
+| FIRST_FOOTPRINT | First Footprint | Pierwszy Ślad | Erste Spur | Primera Huella | Première Empreinte | Prima Impronta | Primeira Pegada |
+| WAYFARER | Wayfarer | Wędrowiec | Wanderer | Caminante | Chemineur | Viandante | Caminhante |
+| PATHFINDER | Pathfinder | Odkrywca Szlaków | Pfadfinder | Abrecaminos | Éclaireur | Esploratore | Desbravador |
+| VOYAGER | Voyager | Podróżnik | Reisender | Viajero | Voyageur | Viaggiatore | Viajante |
+| TRAILBLAZER | Trailblazer | Pionier | Wegbereiter | Pionero | Pionnier | Pioniere | Pioneiro |
+| COMPASS_KEEPER | Compass Keeper | Strażnik Kompasu | Kompasshüter | Guardián de la brújula | Gardien de la boussole | Custode della bussola | Guardião da bússola |
+| CARTOGRAPHER | Cartographer | Kartograf | Kartograf | Cartógrafo | Cartographe | Cartografo | Cartógrafo |
+| MAP_WEAVER | Map Weaver | Tkacz Map | Kartenweber | Tejedor de mapas | Tisseur de cartes | Tessitore di mappe | Tecelão de mapas |
+| ATLAS_MAKER | Atlas Maker | Twórca Atlasu | Atlasmacher | Creador de atlas | Créateur d’atlas | Creatore di atlanti | Criador de atlas |
+| GLOBETROTTER | Globetrotter | Obieżyświat | Weltenbummler | Trotamundos | Globe-trotteur | Giramondo | Trotamundos |
+| HORIZON_HUNTER | Horizon Hunter | Łowca Horyzontów | Horizontjäger | Cazador de horizontes | Chasseur d’horizons | Cacciatore d’orizzonti | Caçador de horizontes |
+| MERIDIAN_WALKER | Meridian Walker | Wędrowiec Południków | Meridianwanderer | Caminante de meridianos | Arpenteur des méridiens | Viandante dei meridiani | Caminhante dos meridianos |
+| ATLAS_KEEPER | Atlas Keeper | Strażnik Atlasu | Atlashüter | Guardián del atlas | Gardien de l’atlas | Custode dell’atlante | Guardião do atlas |
+| WORLDWALKER | Worldwalker | Wędrowiec Świata | Weltenwanderer | Andariego del mundo | Arpenteur du monde | Viandante del mondo | Andarilho do mundo |
+| WORLD_WEAVER | World Weaver | Tkacz Świata | Weltenweber | Tejedor del mundo | Tisseur du monde | Tessitore del mondo | Tecelão do mundo |
+| WORLD_CHRONICLER | World Chronicler | Kronikarz Świata | Weltenchronist | Cronista del mundo | Chroniqueur du monde | Cronista del mondo | Cronista do mundo |
+| CELESTIAL_NAVIGATOR | Celestial Navigator | Nawigator Gwiazd | Sternennavigator | Navegante celeste | Navigateur céleste | Navigatore celeste | Navegador celeste |
+| ATLAS_LAUREATE | Atlas Laureate | Laureat Atlasu | Atlaslaureat | Laureado del atlas | Lauréat de l’atlas | Laureato dell’atlante | Laureado do atlas |
+| EARTHBOUND_LEGEND | Earthbound Legend | Ziemska Legenda | Legende der Erde | Leyenda de la Tierra | Légende terrestre | Leggenda della Terra | Lenda da Terra |
+| LIVING_ATLAS | Living Atlas | Żywy Atlas | Lebender Atlas | Atlas viviente | Atlas vivant | Atlante vivente | Atlas vivo |
+
+## Compact fallback A — The Living Atlas (10 ranks)
 
 Visual arc: a single mark becomes a route, compass, chart, atlas and ultimately a miniature world. Four editorial chapters (not additional levels): First Pages (I–III), Beyond the Familiar (IV–VI), The Far Horizons (VII–IX), The Living Atlas (X). Codes are proposed stable API identifiers; ordinals are presentation only. All thresholds below are **candidate** thresholds pending catalogue calibration and owner approval.
 
@@ -42,7 +102,7 @@ The title is metaphorical: it never certifies global coverage, distance, a speci
 | B — Compass & Chronicle (8) | Wayfarer 1 · Pathfinder 150 · Voyager 600 · Cartographer 2,000 · Horizon Seeker 6,000 · Atlas Keeper 15,000 · Worldwalker 40,000 · Living Atlas 90,000 | Compact, fewer transitions, clean mobile presentation. |
 | C — Celestial Atlas (12) | First Light 1 · Wayfarer 75 · Pathfinder 250 · Voyager 700 · Trailblazer 1,500 · Cartographer 3,000 · Globetrotter 6,000 · Horizon Seeker 12,000 · Atlas Keeper 24,000 · Meridian Keeper 45,000 · Worldwalker 75,000 · Living Atlas 120,000 | More granular early/mid progression, more art/localization, late thresholds particularly uncertain. |
 
-A is the preferred compromise, not a claim that ten is objectively optimal. B is fallback for simplicity; C if testing shows users value additional steps. Retire the earlier Ledger/nautical/Compact candidates: Passport Stamper, Logkeeper, World Archivist, Deckhand, Admiral and generic Master/Paragon do not carry the same aspirational, travel-neutral identity.
+D is the preferred creative candidate for owner review; A is the compact fallback, not a claim that ten or twenty is objectively optimal. B is fallback for simplicity; C if testing shows users value additional steps. Retire the earlier Ledger/nautical/Compact candidates: Passport Stamper, Logkeeper, World Archivist, Deckhand, Admiral and generic Master/Paragon do not carry the same aspirational, travel-neutral identity.
 
 Editorial longlist for owner selection (not new ranks): First Light, First Footstep, Wayfarer, Wanderer, Roamer, Trailfinder, Pathfinder, Voyager, Waymaker, Trailblazer, Cartographer, Compass Keeper, Map Weaver, Atlas Weaver, Globetrotter, Horizon Seeker, Horizon Hunter, Far Horizons, Meridian Keeper, Meridian Walker, Atlas Keeper, Atlas Laureate, Atlas Master, Worldwalker, World Weaver, World Collector, World of Stories, Earthbound Legend, Atlas Eternal, Living Atlas. Reject confusing synonyms in neighboring levels, titles already used by Traits or Curiosities, militaristic/conquest language, overly long labels, and names implying unsupported achievements. Choose one coherent arc, not a bag of individually catchy titles.
 
@@ -54,20 +114,20 @@ Known family examples (conditional, not entire user score): 5/25/60/100/150/193 
 
 ### Reproducible stress fixtures (not user distributions)
 
-Counts C/U/R/E/L/M; family values are highest unlocked tiers; all rows are arithmetic fixtures, not proof that such evidence combinations exist. The last row is a high-volume stress profile, **not** a theoretical maximum. Same inputs for all three editions.
+Counts C/U/R/E/L/M; family values are highest unlocked tiers; all rows are arithmetic fixtures, not proof that such evidence combinations exist. The last row is a high-volume stress profile, **not** a theoretical maximum. Same inputs for all four editions.
 
-| Profile | Entity counts | Family tiers | Entity TP | Trophy TP | Total | A | B | C |
-|---|---|---|---:|---:|---:|---|---|---|
-| Weekend | 3/1/0/0/0/0 | 1 | 55 | 25 | 80 | I | I | II |
-| Annual holiday | 6/4/1/0/0/0 | 1,1,1 | 220 | 75 | 295 | II | II | III |
-| Regular flyer | 10/8/4/1/0/0 | 2,1,1,1 | 690 | 150 | 840 | III | III | IV |
-| Seasoned | 25/20/12/5/1/0 | 3,2,2,1,1 | 2,620 | 400 | 3,020 | V | IV | VI |
-| Serious collector | 60/45/30/14/4/0 | 4,3,3,2,2,1 | 7,225 | 1,075 | 8,300 | VI | V | VII |
-| World-roamer | 90/70/55/30/10/1 | 5,4,4,3,3,2,1 | 15,450 | 2,750 | 18,200 | VII | VI | VIII |
-| Extensive atlas | 150/120/100/70/30/6 | 6,6,5,5,4,4,3,3 | 39,000 | 10,400 | 49,400 | VIII | VII | X |
-| High-volume stress | 400/300/250/180/80/20 | 12 families at 6 | 105,500 | 39,000 | 144,500 | X | VIII | XII |
+| Profile | Entity counts | Family tiers | Entity TP | Trophy TP | Total | A | B | C | D |
+|---|---|---|---:|---:|---:|---|---|---|---|
+| Weekend | 3/1/0/0/0/0 | 1 | 55 | 25 | 80 | I | I | II | II |
+| Annual holiday | 6/4/1/0/0/0 | 1,1,1 | 220 | 75 | 295 | II | II | III | IV |
+| Regular flyer | 10/8/4/1/0/0 | 2,1,1,1 | 690 | 150 | 840 | III | III | IV | VI |
+| Seasoned | 25/20/12/5/1/0 | 3,2,2,1,1 | 2,620 | 400 | 3,020 | V | IV | VI | IX |
+| Serious collector | 60/45/30/14/4/0 | 4,3,3,2,2,1 | 7,225 | 1,075 | 8,300 | VI | V | VII | XI |
+| World-roamer | 90/70/55/30/10/1 | 5,4,4,3,3,2,1 | 15,450 | 2,750 | 18,200 | VII | VI | VIII | XIII |
+| Extensive atlas | 150/120/100/70/30/6 | 6,6,5,5,4,4,3,3 | 39,000 | 10,400 | 49,400 | VIII | VII | X | XVI |
+| High-volume stress | 400/300/250/180/80/20 | 12 families at 6 | 105,500 | 39,000 | 144,500 | X | VIII | XII | XX |
 
-Early promotion target: a few ordinary new collectibles, not a special trip. A starts at 1, then 100; e.g. ten Common entities or four Uncommon entities reach II without trophy bonuses. Later bands should be aspirational without implying a particular collection strategy. A 100,000 ceiling candidate is not yet demonstrated attainable; no assertion that Mythic entities are required or that a specific volume of Common entities is impossible.
+Early promotion target: a few ordinary new collectibles, not a special trip. D starts at 1, then 50; A starts at 1, then 100; e.g. ten Common entities or four Uncommon entities reach II without trophy bonuses. Later bands should be aspirational without implying a particular collection strategy. A 100,000 ceiling candidate is not yet demonstrated attainable; no assertion that Mythic entities are required or that a specific volume of Common entities is impossible.
 
 ### Required pre-approval calibration deliverable (TV-408 gate; TV-409 must not silently choose bands)
 
@@ -78,13 +138,13 @@ Run a reproducible offline/integration audit using the real seeded catalogue and
 4. Sensitivity: recompute with separately approved future one-shots/Atlas/Regional/History editions only in labelled what-if scenarios (OD-26–28); assess +10/+25/+50% TP growth, newly resolved sets, catalogue corrections and deletions. Do not grant speculative awards or silently retune after launch. Stable bands until new owner decision; display a rules-version in audit/export if available, not invented precision.
 5. Produce machine-readable fixtures and a compact summary with selected thresholds, actual evidence, unknowns, reproduction command and commit. If an environment or data source is missing, mark that part BLOCKED and keep flag false. TV-408 can approve names/art independently; final thresholds require the evidence. No survey/analytics collection or background job.
 
-## The experience — one atlas, not ten new screens
+## The experience — one atlas, not a screen per stage
 
 **Core TV-409 (proposed acceptance extension, no extra navigation):** existing Achievements TP header becomes a compact rank title with distinct emblem, total and entity/trophy breakdown, current-band progress, next rank name and exact TP remaining. Expand into a simple Rank Atlas list inside the same screen: earned/current/future with semantic state (not irreversible unlock). At top rank show actual total and “Your atlas keeps growing”; no made-up progress bar, prestige reset or infinite ranks. Zero has “Every atlas starts somewhere” + existing capture/import action; feature off hides rank UI entirely; load/error never pretend to be zero. Unknown server code falls back to TP without crashing, never invents a rank client-side.
 
-Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe numeric conversion, not TP/nextMin; text “X TP to [rank]”; exact boundary starts the new band at 0%. Example 2,840 TP = Trailblazer, 91.1% of its band, 160 TP to Cartographer. Never round a non-complete band to 100%. Rank list can render future titles without disclosing any hidden Curiosities. No new milestone TP.
+Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe numeric conversion, not TP/nextMin; text “X TP to [rank]”; exact boundary starts the new band at 0%. Example for A: 2,840 TP = Trailblazer, 91.1% of its band, 160 TP to Cartographer. Never round a non-complete band to 100%. Rank list can render future titles without disclosing any hidden Curiosities. No new milestone TP.
 
-**Emblem system:** one vector family in Compose resources, ten distinct silhouettes, not ten recolored identical icons. Single needle → paired dots → compass → sunrise route → grid → orbit globe → horizon stars → open atlas → celestial globe → globe nested in atlas. Consistent linework, stroke at small sizes, one accent per chapter, light/dark and monochrome variants, no reliance on hue or animation, named accessible descriptions, 200% font wrapping. A Worldmark remains personal and independent; rank is a frame/cover motif, never a competing identity. No external images/fonts or AI runtime required.
+**Emblem system:** one vector family in Compose resources, one distinct silhouette per approved rank (20 for D, 10 for A), not recolored identical icons. Use the selected edition’s motif sequence above. Consistent linework, stroke at small sizes, one accent per chapter, light/dark and monochrome variants, no reliance on hue or animation, named accessible descriptions, 200% font wrapping. A Worldmark remains personal and independent; rank is a frame/cover motif, never a competing identity. No external images/fonts or AI runtime required.
 
 **Collector's Moment (reuse World Reveal / TV-255 and actual score delta):** first confirmed score or genuine rank promotion after a user action can produce one quiet foreground reveal. If bulk import crosses four bands, show final title and optional compact crossed-band ribbon, not four animations. No reveal on ordinary reload, sync, catalogue reclassification, correction, removal or restoring deleted evidence; do not persist a "highest ever" rank without a separate decision. If no reliable before/after state exists, present current rank quietly. Reduced-motion static equivalent. Undo/correct may lower current rank; show neutral “Your atlas was updated” and existing evidence, never punish or shame.
 
@@ -98,7 +158,7 @@ Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe num
 
 These integrations are proposed extensions, not promised shipped features. TV-409 owns the rank header/atlas and reusable vector art only if owner approves that scope. Map each later integration to the existing feature owner/ticket and its status before implementation; do not add overlapping backlog tasks or new TV IDs in this docs PR. If an existing feature cannot cover a needed slice, owner can promote a focused follow-up after TV-409.
 
-## Localization draft (seven locales)
+## Localization draft for A (seven locales)
 
 Stable codes above; actual user-facing words can differ by locale. Gender-neutral framing where possible (“Ranga: …”); avoid mechanically translating English idioms. All entries are proposed editorial translations, not native-speaker certified. PT is pt-PT draft consistent with voice guide. Wrap rather than truncate at 200%; don't force an 18-character limit that harms natural language.
 
@@ -119,14 +179,14 @@ Review collisions with existing Traits/Curiosities in all locales and ordering/i
 
 ## Verification and release
 
-- Boundaries for every minimum m: m−1 previous (or null), m and m+1 current; negative, zero, max supported Int, unknown server code, flag off/on. Strict ascending unique minima/codes, last band unbounded; monotone rank for monotone TP. For A: 0 none; 1/99 I; 100/399 II; 400/1199 III; 1200/2999 IV; 3000/6999 V; 7000/14999 VI; 15000/29999 VII; 30000/59999 VIII; 60000/99999 IX; 100000+ X.
+- Boundaries for every minimum m: m−1 previous (or null), m and m+1 current; negative, zero, max supported Int, unknown server code, flag off/on. Strict ascending unique minima/codes, last band unbounded; monotone rank for monotone TP. For D: generate boundary cases from all 20 table minima, including 0/1, 49/50 and 99,999/100,000; validate exactly four stages per chapter. For A: 0 none; 1/99 I; 100/399 II; 400/1199 III; 1200/2999 IV; 3000/6999 V; 7000/14999 VI; 15000/29999 VII; 30000/59999 VIII; 60000/99999 IX; 100000+ X.
 - Convert fixture calculations to deterministic shared tests; score unchanged on rank toggles, canonical dedup, overlap, confirmed import, transit, planned, correction/deletion/restoration and unknown-source cases. Same total always same rank even with different Traits. API code not locale-dependent.
 - Compose tests: zero, error, disabled, every rank, exact boundary, near-complete rounding, top rank, multi-band import, dark/light, reduced motion, accessibility/keyboard, seven locales and unknown-code fallback. Web smoke and supported mobile rendering checks.
 - No production flag enable until TV-408 explicitly approves exact edition/codes/names/thresholds after calibration, localization review and TV-409 regression. Flag rollback must leave scoring and cabinet intact; no rank DB migration. Check changed scripts and shared rank tests plus existing backend/compose regression when runtime changes land.
 
 ## Decisions for TV-408
 
-1. Choose A/B/C (recommend A) or refine the name arc, and confirm the Living Atlas visual direction.
+1. Choose A/B/C/D (recommend D for creative depth, A for compact fallback) or refine the name arc, and confirm the Living Atlas visual direction.
 2. Review evidence-backed calibration, choose exact thresholds, approve all stable codes and localized names.
 3. Approve core Rank Atlas/header scope and flag gate; optionally promote existing-feature integrations in dependency order (Reveal, Studio, Briefing, Chronicle).
 4. Confirm no rank persistence, additional awards, leaderboard, scoring change, telemetry or public profile. Future threshold changes require owner decision.
