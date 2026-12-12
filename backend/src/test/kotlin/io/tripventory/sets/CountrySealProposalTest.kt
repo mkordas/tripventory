@@ -25,6 +25,22 @@ class CountrySealProposalTest {
     private val catalogue by lazy { WorldSetCatalogLoader().catalog }
     private val achievements = json(resource("catalogue/achievements.json"))
 
+    companion object {
+        /** Explicit maintainer command; ordinary tests never write files. */
+        @JvmStatic
+        fun main(args: Array<String>) {
+            require(args.isEmpty())
+            val review = CountrySealProposalTest()
+            review.approvedEditionHasUniqueCanonicalMembersAndEvidence()
+            review.compactLabelsHaveExactlyOneRowPerSlugAndSevenLocales()
+            review.assertNoWorldSetAlias()
+            val resolution = review.resolution()
+            val overlaps = review.overlaps()
+            File(review.docs, "country-seals-resolution.tsv").writeText(resolution)
+            File(review.docs, "country-seals-overlaps.tsv").writeText(overlaps)
+        }
+    }
+
     @Test
     fun approvedEditionHasUniqueCanonicalMembersAndEvidence() {
         assertEquals("2026-12-11", proposal.field("edition"))
@@ -54,6 +70,12 @@ class CountrySealProposalTest {
             }
             val review = reviews.getValue(slug)
             assertEquals(group.field("source"), review.field("source"), slug)
+            assertEquals(source.field("url"), review.field("sourceUrl"), "$slug: source evidence drift")
+            assertEquals(evidence.field("reviewedOn"), review.field("reviewedOn"), slug)
+            for (link in review.array("corroboratingUrls")) {
+                val corroboratingUri = URI.create(link.asString())
+                assertTrue(corroboratingUri.scheme == "https" && !corroboratingUri.host.isNullOrBlank(), slug)
+            }
             assertEquals(group.field("scope"), review.field("scope"), slug)
             assertEquals(codes.toSet(), members(review).toSet(), "$slug: membership differs from reviewed checklist")
             assertEquals(members(review).size, members(review).toSet().size, "$slug: duplicate reviewed member")
@@ -79,6 +101,10 @@ class CountrySealProposalTest {
     @Test
     fun existingSetsAndAchievementFamiliesMatchOverlapReport() {
         assertEquals(overlaps(), File(docs, "country-seals-overlaps.tsv").readText())
+        assertNoWorldSetAlias()
+    }
+
+    private fun assertNoWorldSetAlias() {
         val microstates = catalogue.microstates.map { it.iso3 }.toSet()
         assertTrue(groups.none { members(it).toSet() == microstates }, "existing World Set alias must not award twice")
     }

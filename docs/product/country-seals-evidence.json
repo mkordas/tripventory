@@ -15,7 +15,12 @@
         "LVA",
         "LTU"
       ],
-      "note": "Frozen Baltics membership under approved geographic scope; see source S1."
+      "note": "Frozen Baltics membership under approved geographic scope; see source S1.",
+      "sourceUrl": "https://um.dk/en/foreign-policy/nordic-baltic-cooperation/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://www.mfa.lt/en/lithuania-in-the-region-and-the-world/regional-cooperation/nordic-baltic-cooperation-nb8/1004"
+      ]
     },
     {
       "slug": "benelux",
@@ -29,7 +34,10 @@
         "NLD",
         "LUX"
       ],
-      "note": "Frozen Benelux membership under approved organization scope; see source S2."
+      "note": "Frozen Benelux membership under approved organization scope; see source S2.",
+      "sourceUrl": "https://www.benelux.int/en/post/benelux-day-2026-where-the-benelux-flag-flies-borders-disappear/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "scandinavia",
@@ -43,7 +51,12 @@
         "NOR",
         "SWE"
       ],
-      "note": "Narrow three; overlapping Nordic Five and NB8 intentionally award independently (TV-349)."
+      "note": "Narrow three; overlapping Nordic Five and NB8 intentionally award independently (TV-349).",
+      "sourceUrl": "https://um.dk/en/foreign-policy/nordic-baltic-cooperation/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://www.mfa.lt/en/lithuania-in-the-region-and-the-world/regional-cooperation/nordic-baltic-cooperation-nb8/1004"
+      ]
     },
     {
       "slug": "nordics",
@@ -59,7 +72,12 @@
         "NOR",
         "SWE"
       ],
-      "note": "Five sovereign Nordic states; no autonomous territories."
+      "note": "Five sovereign Nordic states; no autonomous territories.",
+      "sourceUrl": "https://um.dk/en/foreign-policy/nordic-baltic-cooperation/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://www.mfa.lt/en/lithuania-in-the-region-and-the-world/regional-cooperation/nordic-baltic-cooperation-nb8/1004"
+      ]
     },
     {
       "slug": "nb8",
@@ -78,7 +96,10 @@
         "NOR",
         "SWE"
       ],
-      "note": "Eight-state cooperation format, intentional union of Nordic and Baltic groups."
+      "note": "Eight-state cooperation format, intentional union of Nordic and Baltic groups.",
+      "sourceUrl": "https://www.mfa.lt/en/lithuania-in-the-region-and-the-world/regional-cooperation/nordic-baltic-cooperation-nb8/1004",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "visegrad",
@@ -93,7 +114,12 @@
         "POL",
         "SVK"
       ],
-      "note": "Frozen Visegrád Four membership under approved organization scope; see source S4."
+      "note": "Frozen Visegrád Four membership under approved organization scope; see source S4.",
+      "sourceUrl": "https://www.gov.pl/web/diplomacy/visegrad-group",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://mzv.gov.cz/jnp/en/foreign_relations/visegrad_group/about_visegrad_1.html"
+      ]
     },
     {
       "slug": "dach",
@@ -107,7 +133,10 @@
         "CHE",
         "DEU"
       ],
-      "note": "Frozen DACH membership under approved editorial scope; see source S0."
+      "note": "Frozen DACH membership under approved editorial scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "iberia",
@@ -121,7 +150,10 @@
         "ESP",
         "PRT"
       ],
-      "note": "Frozen Iberian Trio membership under approved editorial scope; see source S0."
+      "note": "Frozen Iberian Trio membership under approved editorial scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "europe_microstates",
@@ -138,7 +170,10 @@
         "SMR",
         "VAT"
       ],
-      "note": "Editorial six; VAT included; proper subset of TV-231 microstates/enclaves, not an alias."
+      "note": "Editorial six; VAT included; proper subset of TV-231 microstates/enclaves, not an alias.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "alpine",
@@ -157,7 +192,10 @@
         "MCO",
         "SVN"
       ],
-      "note": "Eight state parties to Alpine Convention; EU excluded; country visits not physical Alps visits."
+      "note": "Eight state parties to Alpine Convention; EU excluded; country visits not physical Alps visits.",
+      "sourceUrl": "https://www.alpconv.org/en/home/organisation/contracting-parties/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "south_caucasus",
@@ -171,7 +209,10 @@
         "AZE",
         "GEO"
       ],
-      "note": "Frozen South Caucasus membership under approved editorial scope; see source S0."
+      "note": "Frozen South Caucasus membership under approved editorial scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "central_asia",
@@ -187,7 +228,10 @@
         "TKM",
         "UZB"
       ],
-      "note": "Frozen Central Asia membership under approved geographic scope; see source S0."
+      "note": "Frozen Central Asia membership under approved geographic scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "asean",
@@ -209,7 +253,13 @@
         "TLS",
         "VNM"
       ],
-      "note": "Timor-Leste admitted 2025-10-26; eleven members."
+      "note": "Timor-Leste admitted 2025-10-26; eleven members.",
+      "sourceUrl": "https://asean.org/about-asean/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://asean.org/member-states/",
+        "https://asean.org/forging-a-new-era-timor-leste-admitted-into-asean"
+      ]
     },
     {
       "slug": "mainland_se_asia",
@@ -225,7 +275,10 @@
         "THA",
         "VNM"
       ],
-      "note": "Editorial five, Malaysia assigned to maritime edition despite peninsula."
+      "note": "Editorial five, Malaysia assigned to maritime edition despite peninsula.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "maritime_se_asia",
@@ -242,7 +295,10 @@
         "SGP",
         "TLS"
       ],
-      "note": "Editorial six includes Malaysia; partition of ASEAN eleven."
+      "note": "Editorial six includes Malaysia; partition of ASEAN eleven.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "gcc",
@@ -259,7 +315,12 @@
         "SAU",
         "ARE"
       ],
-      "note": "Frozen Gulf Six membership under approved organization scope; see source S7."
+      "note": "Frozen Gulf Six membership under approved organization scope; see source S7.",
+      "sourceUrl": "https://www.gccsg.org/en/AboutUs/Pages/default.aspx",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://www.fatf-gafi.org/en/countries/detail/Gulf-Co-operation-Council.html"
+      ]
     },
     {
       "slug": "saarc",
@@ -278,7 +339,12 @@
         "PAK",
         "LKA"
       ],
-      "note": "Frozen SAARC membership under approved organization scope; see source S8."
+      "note": "Frozen SAARC membership under approved organization scope; see source S8.",
+      "sourceUrl": "https://mofa.gov.np/pages/nepal-and-saarc-5/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://saarc-sec.org/?id=13"
+      ]
     },
     {
       "slug": "bimstec",
@@ -296,7 +362,10 @@
         "LKA",
         "THA"
       ],
-      "note": "Frozen Bay of Bengal Seven membership under approved organization scope; see source S9."
+      "note": "Frozen Bay of Bengal Seven membership under approved organization scope; see source S9.",
+      "sourceUrl": "https://www.bimstec.org/history",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "east_asia",
@@ -312,7 +381,10 @@
         "PRK",
         "KOR"
       ],
-      "note": "Five UN members; Taiwan remains canonical but outside this edition."
+      "note": "Five UN members; Taiwan remains canonical but outside this edition.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "maghreb",
@@ -328,7 +400,10 @@
         "MAR",
         "TUN"
       ],
-      "note": "Frozen Maghreb Five membership under approved organization scope; see source S10."
+      "note": "Frozen Maghreb Five membership under approved organization scope; see source S10.",
+      "sourceUrl": "https://maghrebarabe.org/en/pays-membres/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "horn",
@@ -343,7 +418,10 @@
         "ETH",
         "SOM"
       ],
-      "note": "Frozen Horn of Africa Four membership under approved editorial scope; see source S0."
+      "note": "Frozen Horn of Africa Four membership under approved editorial scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "sacu",
@@ -359,7 +437,10 @@
         "NAM",
         "ZAF"
       ],
-      "note": "Frozen Southern African Five (SACU) membership under approved organization scope; see source S11."
+      "note": "Frozen Southern African Five (SACU) membership under approved organization scope; see source S11.",
+      "sourceUrl": "https://www.sars.gov.za/legal-counsel/international-treaties-agreements/trade-agreements/sacu/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "mano",
@@ -374,7 +455,12 @@
         "LBR",
         "SLE"
       ],
-      "note": "Frozen Mano River Union membership under approved organization scope; see source S12."
+      "note": "Frozen Mano River Union membership under approved organization scope; see source S12.",
+      "sourceUrl": "https://mru.int/en/about/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://www.mru.int/overview-history/"
+      ]
     },
     {
       "slug": "senegambia",
@@ -387,7 +473,10 @@
         "SEN",
         "GMB"
       ],
-      "note": "Frozen Senegambia membership under approved editorial scope; see source S0."
+      "note": "Frozen Senegambia membership under approved editorial scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "lake_victoria",
@@ -401,7 +490,10 @@
         "TZA",
         "UGA"
       ],
-      "note": "Frozen Lake Victoria Trio membership under approved editorial scope; see source S0."
+      "note": "Frozen Lake Victoria Trio membership under approved editorial scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "indian_ocean_africa",
@@ -416,7 +508,10 @@
         "MUS",
         "SYC"
       ],
-      "note": "Four selected sovereign island states; no overseas units."
+      "note": "Four selected sovereign island states; no overseas units.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "north_africa",
@@ -433,7 +528,10 @@
         "SDN",
         "TUN"
       ],
-      "note": "Six UN members; Western Sahara outside scope."
+      "note": "Six UN members; Western Sahara outside scope.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "central_america",
@@ -451,7 +549,10 @@
         "NIC",
         "PAN"
       ],
-      "note": "Seven-state editorial definition, excludes Mexico (not M49)."
+      "note": "Seven-state editorial definition, excludes Mexico (not M49).",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "andean",
@@ -466,7 +567,10 @@
         "ECU",
         "PER"
       ],
-      "note": "Frozen Andean Community membership under approved organization scope; see source S13."
+      "note": "Frozen Andean Community membership under approved organization scope; see source S13.",
+      "sourceUrl": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary%3AAndean_Community_%28CAN%29",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "mercosur",
@@ -482,7 +586,12 @@
         "PRY",
         "URY"
       ],
-      "note": "Bolivia ratification deposited 2024-07 (month precision); Venezuela suspended."
+      "note": "Bolivia ratification deposited 2024-07 (month precision); Venezuela suspended.",
+      "sourceUrl": "https://www.mercosur.int/en/about-mercosur/countries",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://www.mercosur.int/en/documents/founding-texts"
+      ]
     },
     {
       "slug": "southern_cone",
@@ -496,7 +605,10 @@
         "CHL",
         "URY"
       ],
-      "note": "Frozen Southern Cone Trio membership under approved editorial scope; see source S0."
+      "note": "Frozen Southern Cone Trio membership under approved editorial scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "oecs",
@@ -513,7 +625,10 @@
         "LCA",
         "VCT"
       ],
-      "note": "Six independent protocol members; Montserrat and associates excluded."
+      "note": "Six independent protocol members; Montserrat and associates excluded.",
+      "sourceUrl": "https://pressroom.oecs.int/oecs-guadeloupe-international-ambition-for-guadeloupean-youth",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "mainland_caricom",
@@ -527,7 +642,12 @@
         "GUY",
         "SUR"
       ],
-      "note": "Frozen Mainland CARICOM Trio membership under approved sovereign subset scope; see source S16."
+      "note": "Frozen Mainland CARICOM Trio membership under approved sovereign subset scope; see source S16.",
+      "sourceUrl": "https://caricom.org/our-community/who-we-are/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://caricom.org/member-states-and-associate-members/"
+      ]
     },
     {
       "slug": "guianas",
@@ -540,7 +660,10 @@
         "GUY",
         "SUR"
       ],
-      "note": "Two independent countries; French Guiana outside scope."
+      "note": "Two independent countries; French Guiana outside scope.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "greater_antilles",
@@ -555,7 +678,10 @@
         "DOM",
         "JAM"
       ],
-      "note": "Four sovereign members, Puerto Rico outside scope."
+      "note": "Four sovereign members, Puerto Rico outside scope.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "windward",
@@ -570,7 +696,10 @@
         "LCA",
         "VCT"
       ],
-      "note": "Editorial four includes Dominica; no dependencies."
+      "note": "Editorial four includes Dominica; no dependencies.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "australasia",
@@ -583,7 +712,10 @@
         "AUS",
         "NZL"
       ],
-      "note": "Frozen Australia & New Zealand membership under approved geographic scope; see source S0."
+      "note": "Frozen Australia & New Zealand membership under approved geographic scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "melanesia",
@@ -598,7 +730,10 @@
         "SLB",
         "VUT"
       ],
-      "note": "Frozen Melanesia Four membership under approved sovereign subset scope; see source S0."
+      "note": "Frozen Melanesia Four membership under approved sovereign subset scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "micronesia",
@@ -614,7 +749,10 @@
         "NRU",
         "PLW"
       ],
-      "note": "Frozen Micronesia Five membership under approved sovereign subset scope; see source S0."
+      "note": "Frozen Micronesia Five membership under approved sovereign subset scope; see source S0.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "polynesia",
@@ -628,7 +766,10 @@
         "TON",
         "TUV"
       ],
-      "note": "UN-member M49 subset; Cook Islands and Niue outside scope; NZ in Australia/New Zealand M49."
+      "note": "UN-member M49 subset; Cook Islands and Niue outside scope; NZ in Australia/New Zealand M49.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "equator_line",
@@ -650,7 +791,13 @@
         "SOM",
         "IDN"
       ],
-      "note": "Land only: 11; Maldives and Kiribati excluded. Generalized polygon result plus independently documented Ilheu das Rolas (STP)."
+      "note": "Land only: 11; Maldives and Kiribati excluded. Generalized polygon result plus independently documented Ilheu das Rolas (STP).",
+      "sourceUrl": "https://geographypin.com/countries-on-the-equator-map/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://doi.org/10.3390/su7010648",
+        "https://turismo.gov.st/en/southern-sao-tome"
+      ]
     },
     {
       "slug": "greenwich_line",
@@ -669,7 +816,10 @@
         "TGO",
         "GHA"
       ],
-      "note": "Eight land crossings; Antarctica excluded; modern zero longitude, not a requirement to visit the physical line."
+      "note": "Eight land crossings; Antarctica excluded; modern zero longitude, not a requirement to visit the physical line.",
+      "sourceUrl": "https://www.rmg.co.uk/stories/time/what-prime-meridian-why-it-greenwich",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "giants",
@@ -690,7 +840,12 @@
         "KAZ",
         "DZA"
       ],
-      "note": "Top ten sovereign states by total surface area; US/China order differs by water conventions but membership does not."
+      "note": "Top ten sovereign states by total surface area; US/China order differs by water conventions but membership does not.",
+      "sourceUrl": "https://www.worldometers.info/geography/largest-countries-in-the-world/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://databank.worldbank.org/Superficie/id/90ea5d46"
+      ]
     },
     {
       "slug": "landlocked_world",
@@ -745,7 +900,10 @@
         "BOL",
         "PRY"
       ],
-      "note": "43 UN members plus Vatican City; no ocean coast; Caspian inland; Kosovo excluded by scope, not an identity decision."
+      "note": "43 UN members plus Vatican City; no ocean coast; Caspian inland; Kosovo excluded by scope, not an identity decision.",
+      "sourceUrl": "https://www.geographygames.net/geography-facts/landlocked-countries",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": []
     },
     {
       "slug": "island_nations",
@@ -802,7 +960,12 @@
         "GBR",
         "VUT"
       ],
-      "note": "46 UN members entirely on islands, including Brunei and shared islands; Australia continental; Taiwan, Cook Islands, Niue and dependencies outside this edition."
+      "note": "46 UN members entirely on islands, including Brunei and shared islands; Australia continental; Taiwan, Cook Islands, Niue and dependencies outside this edition.",
+      "sourceUrl": "https://geographypin.com/island-countries/",
+      "reviewedOn": "2026-12-12",
+      "corroboratingUrls": [
+        "https://en.wikipedia.org/wiki/List_of_island_countries"
+      ]
     }
   ]
 }

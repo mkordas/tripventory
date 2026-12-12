@@ -68,3 +68,16 @@ tasks.withType<Test>().configureEach {
     // Each cached integration context retains a pool against the same PostGIS container.
     systemProperty("spring.test.context.cache.maxSize", "8")
 }
+
+/** Explicit review-maintainer task; never a dependency of test/check or runtime packaging. */
+tasks.register<JavaExec>("regenerateCountrySealReports") {
+    group = "verification"
+    description = "Regenerates reviewed Country Seal resolution and overlap TSVs after validation."
+    dependsOn(tasks.named("testClasses"))
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("io.tripventory.sets.CountrySealProposalTest")
+    workingDir(projectDir)
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    })
+}

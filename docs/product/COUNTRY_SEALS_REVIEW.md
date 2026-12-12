@@ -4,7 +4,7 @@ The approved 2026-12-11 edition is corrected before first publication. No runtim
 
 ## Evidence and decisions
 
-- Regional editorial subsets are deliberate product definitions; M49 is context, not proof of every editorial selection. Organization groups retain the member rosters and source links in the proposal. ASEAN's admission of Timor-Leste is dated 2025-10-26. MERCOSUR reports Bolivia's ratification in July 2024 (month precision); Venezuela remains suspended.
+- Regional editorial subsets are deliberate product definitions; M49 is context, not proof of every editorial selection. Organization groups retain the member rosters and source links in the proposal; evidence records the checked URL, review date and corroboration. Nordic/Baltic, Benelux, Visegrad, Alpine Convention, ASEAN, GCC, SAARC, BIMSTEC, Maghreb, SACU, Mano, Andean Community, Mercosur, OECS and mainland CARICOM were checked against institutional rosters or government sources. ASEAN's admission of Timor-Leste is dated 2025-10-26. MERCOSUR reports Bolivia's ratification in July 2024 (month precision); Venezuela remains suspended.
 - Microstates: the six European entries are a strict subset of the existing 16-member microstates/enclaves World Set. Vatican City remains a member. Scandinavia, Nordics and NB8 are distinct nested sets; TV-349 explicitly awards overlapping groups.
 - Ten Giants: compare [total surface area](https://www.worldometers.info/geography/largest-countries-in-the-world/); the top ten sovereign countries remain the same despite China/US ranking conventions. Exclude Antarctica and dependent territories as independent candidates.
 - Landlocked World: [44-country reference](https://www.geographygames.net/geography-facts/landlocked-countries); 43 UN members plus Vatican City, excludes Kosovo in this edition only. Azerbaijan, Kazakhstan and Turkmenistan qualify (Caspian is inland).
@@ -14,9 +14,9 @@ The approved 2026-12-11 edition is corrected before first publication. No runtim
 
 ## Verification
 
-Run scripts/check.sh backend '*CountrySeal*'. Tests are read-only; update the reviewed checklist and the two TSV snapshots explicitly in a review commit if the approved data changes. Resolution preserves the five-column TV-349 contract. Overlap report lists every non-empty seal-to-seal intersection, all existing World Sets (city sets cannot alias country sets), and every current achievement family. Country totals overlap by canonical baseline; spatial, flight and other criteria are distinct, and Extended Atlas is lens-dependent. This is not a change to awards. A new achievement set requires an explicit classification.
+Run scripts/check.sh backend '*CountrySeal*'. Tests are read-only; after updating the reviewed checklist, run ./gradlew :backend:regenerateCountrySealReports (from repository root) to regenerate both TSV snapshots explicitly. Review the diff, then run the test again. The task validates before writing and is never part of ordinary check or runtime packaging. Resolution preserves the five-column TV-349 contract. Overlap report lists every non-empty seal-to-seal intersection, all existing World Sets (city sets cannot alias country sets), and every current achievement family. Country totals overlap by canonical baseline; spatial, flight and other criteria are distinct, and Extended Atlas is lens-dependent. This is not a change to awards. A new achievement set requires an explicit classification.
 
-The seven-locale table is keyed by slug, not row order. Compact labels can differ from formal names; a native-speaker review and 32dp emblem/accessibility check remain TV-349 publication tasks. No claims of native-speaker review, fresh verification of every regional source, or full-resolution geometry are made.
+The seven-locale table is keyed by slug, not row order. Compact labels can differ from formal names; a native-speaker review and 32dp emblem/accessibility check remain TV-349 publication tasks. No claims of native-speaker review, fresh boundary verification of every editorial region, or full-resolution geometry are made.
 
 ## Future editorial candidates (not approved or scored)
 
