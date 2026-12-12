@@ -108,4 +108,14 @@ class MotionDoctorStaticTest {
         assertEquals(MotionDoctorStatus.BLOCKED, bad.status)
         assertFalse(bad.toString().contains("secret"))
     }
+
+    @Test
+    fun legacyV1AndOverlongTimelinesAreReportedHonestly() {
+        val v1 = MotionDoctorStatic.analyze(io.tripventory.shared.domain.motion.MotionFixtures.decodeOk().canonicalJson)
+        assertEquals(MotionDoctorCoverageState.NOT_CHECKED, v1.coverage.single { it.check == "parameters" }.state)
+        val long = analyze(script.copy(scenes = (1..8).map { scene.copy(id = "s$it", frames = 1800) }))
+        assertTrue(long.findings.any { it.ruleCode == "MD-BUDGET-OUT_OF_RANGE" })
+        val cap = analyze(script.copy(capabilityVersion = "later"))
+        assertEquals(MotionDoctorCoverageState.CHECKED, cap.coverage.single { it.check == "capability" }.state)
+    }
 }
