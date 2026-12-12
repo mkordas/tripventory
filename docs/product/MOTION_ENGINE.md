@@ -2,7 +2,7 @@
 
 Status: proposed roadmap (TV-500); no new runtime functionality is shipped by this document. See [architecture](../architecture/MOTION_ENGINE.md) and [execution backlog E8](../implementation/NEXT_BACKLOG.md#e8---motion-engine-video-wrapped-and-ai-directed-editorial-stories).
 
-For topic-only external AI authoring, see [Motion Creator contract](../architecture/MOTION_CREATOR_CONTRACT.md) (TV-525–531). Editors can import a complete script, review source-backed claims, play live vectors and explicitly export MP4 without enabling the in-app AI provider or MCP. No new consumer navigation.
+For topic-only external AI authoring, see [Motion Creator contract](../architecture/MOTION_CREATOR_CONTRACT.md) (TV-525–533). Editors can import a complete script, review source-backed claims, play live vectors and explicitly export MP4 without enabling the in-app AI provider or MCP. No new consumer navigation. Motion Doctor (TV-532–533) checks imported scripts, layout, readability, timing and export readiness, shows actionable findings and offers a machine-readable repair report for external AI. The editor reviews and applies corrections explicitly; no automatic AI calls or export.
 
 ## Product promise
 
