@@ -54,21 +54,26 @@ class JdbcCountryHistoryRepository(private val jdbc: JdbcTemplate) {
         userId, *args
     )
 
-    /** An identical, still-active visit of this country already exists (same precision and dates). */
+    /** An active visit of this country with the same precision and dates exists; an UNKNOWN memory is covered by any active visit. */
     fun hasSameVisit(userId: UUID, countryId: UUID, precision: VisitDatePrecision, start: LocalDate?, end: LocalDate?): Boolean = jdbc.queryForObject(
         """SELECT EXISTS (SELECT 1 FROM visit_episode v JOIN activity a ON a.id = v.activity_id
-                           WHERE v.user_id = ? AND v.geo_entity_id = ? AND v.date_precision = ?
-                             AND v.starts_on IS NOT DISTINCT FROM ? AND v.ends_on IS NOT DISTINCT FROM ?
+                           WHERE v.user_id = ? AND v.geo_entity_id = ?
+                             AND (? OR (v.date_precision = ? AND v.starts_on IS NOT DISTINCT FROM ? AND v.ends_on IS NOT DISTINCT FROM ?))
                              AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')""".trimIndent(),
-        Boolean::class.java, userId, countryId, precision.name, start, end
+        Boolean::class.java, userId, countryId, precision == VisitDatePrecision.UNKNOWN, precision.name, start, end
     ) ?: false
 
-    /** A pending country-history proposal with the same country, precision and dates exists. */
-    fun hasSamePending(userId: UUID, countryId: UUID, precision: VisitDatePrecision, start: LocalDate?, end: LocalDate?): Boolean = jdbc.queryForObject(
+    /** Another pending country-history proposal covers this memory (same rule as [hasSameVisit]); [exceptId] is the one being edited. */
+    fun hasSamePending(
+        userId: UUID, countryId: UUID, precision: VisitDatePrecision, start: LocalDate?, end: LocalDate?, exceptId: UUID? = null
+    ): Boolean = jdbc.queryForObject(
         """SELECT EXISTS (SELECT 1 FROM import_staging_proposal
                            WHERE user_id = ? AND proposal_type = 'VISIT_PROPOSAL' AND source = 'COUNTRY_HISTORY'
-                             AND details ->> 'geoEntityId' = ? AND details ->> 'precision' = ?
-                             AND details ->> 'startsOn' IS NOT DISTINCT FROM ? AND details ->> 'endsOn' IS NOT DISTINCT FROM ?)""".trimIndent(),
-        Boolean::class.java, userId, countryId.toString(), precision.name, start?.toString(), end?.toString()
+                             AND (?::uuid IS NULL OR id <> ?::uuid)
+                             AND details ->> 'geoEntityId' = ?
+                             AND (? OR (details ->> 'precision' = ? AND details ->> 'startsOn' IS NOT DISTINCT FROM ?
+                                        AND details ->> 'endsOn' IS NOT DISTINCT FROM ?)))""".trimIndent(),
+        Boolean::class.java, userId, exceptId, exceptId, countryId.toString(), precision == VisitDatePrecision.UNKNOWN,
+        precision.name, start?.toString(), end?.toString()
     ) ?: false
 }

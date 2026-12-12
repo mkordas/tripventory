@@ -2,6 +2,7 @@ package io.tripventory.intelligence.application
 
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
+import io.tripventory.common.UserTimelineLock
 import io.tripventory.intelligence.infrastructure.jdbc.CountryMatch
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcCountryHistoryRepository
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
@@ -20,6 +21,8 @@ data class CountryHistoryEntry(
     val startsOn: LocalDate? = null,
     val endsOn: LocalDate? = null
 )
+
+data class CountryHistoryProposalView(val id: UUID, val country: CountryMatch, val details: VisitProposal)
 
 enum class CountryHistoryStatus { STAGED, AMBIGUOUS, UNMATCHED, DUPLICATE, OUTSIDE_LENS }
 
@@ -40,11 +43,13 @@ class CountryHistoryStagingService(
     private val countries: JdbcCountryHistoryRepository,
     private val proposals: JdbcStagedProposalRepository,
     private val verification: ProposalVerificationService,
-    private val confirmation: ProposalConfirmationService
+    private val confirmation: ProposalConfirmationService,
+    private val timelineLock: UserTimelineLock
 ) {
     @Transactional
     fun stage(userId: UUID, entries: List<CountryHistoryEntry>): List<CountryHistoryResult> {
         require(entries.size in 1..MAX_ENTRIES) { "Send between 1 and $MAX_ENTRIES countries at a time" }
+        timelineLock.lock(userId)
         requireManualMarking(userId)
         // Validate every entry before anything is written, so a bad row never leaves a half-staged list.
         val ranges = entries.map { VisitDateRange.normalize(it.precision, it.startsOn, it.endsOn) }
@@ -66,13 +71,17 @@ class CountryHistoryStagingService(
 
     /** The user corrects the precision/dates of a staged country; unknown stays unknown. */
     @Transactional
-    fun edit(userId: UUID, id: UUID, precision: VisitDatePrecision, startsOn: LocalDate?, endsOn: LocalDate?): StagedProposal {
+    fun edit(userId: UUID, id: UUID, precision: VisitDatePrecision, startsOn: LocalDate?, endsOn: LocalDate?): CountryHistoryProposalView {
+        timelineLock.lock(userId)
+        requireManualMarking(userId)
         val current = lockOwn(userId, id)
         val details = current.details as VisitProposal
         val (start, end) = VisitDateRange.normalize(precision, startsOn, endsOn)
-        if (countries.hasSameVisit(userId, details.geoEntityId, precision, start, end)) throw ConflictException("This country visit is already in your history")
+        if (countries.hasSameVisit(userId, details.geoEntityId, precision, start, end) ||
+            countries.hasSamePending(userId, details.geoEntityId, precision, start, end, exceptId = id)
+        ) throw ConflictException("This country visit is already in your history or in your suggestions")
         proposals.replaceDetails(userId, id, VisitProposal(details.geoEntityId, precision, start, end))
-        return lockOwn(userId, id)
+        return view(userId, lockOwn(userId, id)) ?: throw NotFoundException("Proposal was not found")
     }
 
     /** Confirms exactly the selected proposals, each through the normal visit command; unselected ones stay staged. */
@@ -80,9 +89,25 @@ class CountryHistoryStagingService(
     fun confirmSelected(userId: UUID, ids: List<UUID>): List<UUID> {
         val selected = ids.distinct()
         require(selected.size in 1..MAX_ENTRIES) { "Select between 1 and $MAX_ENTRIES countries to add" }
+        // Same lock order as every other confirmation (user first, then proposal rows), proposals in a stable order.
+        timelineLock.lock(userId)
         requireManualMarking(userId)
-        selected.forEach { lockOwn(userId, it) }
+        selected.sorted().forEach {
+            val details = lockOwn(userId, it).details as VisitProposal
+            if (countries.hasSameVisit(userId, details.geoEntityId, details.precision, details.startsOn, details.endsOn)) {
+                throw ConflictException("A selected country is already in your history. Dismiss it and try again.")
+            }
+        }
         return selected.map { confirmation.confirm(userId, it, null) }
+    }
+
+    @Transactional(readOnly = true)
+    fun listPending(userId: UUID): List<CountryHistoryProposalView> =
+        proposals.list(userId).filter { it.source == ProposalSource.COUNTRY_HISTORY }.mapNotNull { view(userId, it) }
+
+    private fun view(userId: UUID, proposal: StagedProposal): CountryHistoryProposalView? {
+        val details = proposal.details as? VisitProposal ?: return null
+        return CountryHistoryProposalView(proposal.id, countries.findCountry(userId, details.geoEntityId) ?: return null, details)
     }
 
     private fun lockOwn(userId: UUID, id: UUID): StagedProposal {

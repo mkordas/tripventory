@@ -6,7 +6,9 @@ import io.tripventory.intelligence.application.CountryHistoryStagingService
 import io.tripventory.intelligence.infrastructure.jdbc.CountryMatch
 import io.tripventory.shared.api.ConfirmCountryHistoryRequestDto
 import io.tripventory.shared.api.ConfirmCountryHistoryResponseDto
+import io.tripventory.intelligence.application.CountryHistoryProposalView
 import io.tripventory.shared.api.CountryCandidateDto
+import io.tripventory.shared.api.CountryHistoryProposalDto
 import io.tripventory.shared.api.CountryHistoryResultDto
 import io.tripventory.shared.api.EditCountryHistoryRequestDto
 import io.tripventory.shared.api.StageCountryHistoryRequestDto
@@ -14,6 +16,7 @@ import io.tripventory.shared.api.StageCountryHistoryResponseDto
 import io.tripventory.visits.domain.VisitDatePrecision
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -40,13 +43,19 @@ class CountryHistoryController(private val service: CountryHistoryStagingService
     }
 
     @PutMapping("/{id}")
-    fun edit(@PathVariable id: UUID, @RequestBody request: EditCountryHistoryRequestDto) {
-        service.edit(currentUser.requireUserId(), id, precision(request.precision), date(request.startsOn), date(request.endsOn))
-    }
+    fun edit(@PathVariable id: UUID, @RequestBody request: EditCountryHistoryRequestDto) =
+        service.edit(currentUser.requireUserId(), id, precision(request.precision), date(request.startsOn), date(request.endsOn)).dto()
+
+    /** The staged country memories awaiting review (the general proposal list leaves them out). */
+    @GetMapping
+    fun list() = service.listPending(currentUser.requireUserId()).map { it.dto() }
 
     @PostMapping("/confirm")
     fun confirm(@RequestBody request: ConfirmCountryHistoryRequestDto) =
         ConfirmCountryHistoryResponseDto(service.confirmSelected(currentUser.requireUserId(), request.proposalIds.map(::uuid)).map(UUID::toString))
+
+    private fun CountryHistoryProposalView.dto() =
+        CountryHistoryProposalDto(id.toString(), country.dto(), details.precision.name, details.startsOn?.toString(), details.endsOn?.toString())
 
     private fun CountryMatch.dto() = CountryCandidateDto(id.toString(), name, isoAlpha2)
 

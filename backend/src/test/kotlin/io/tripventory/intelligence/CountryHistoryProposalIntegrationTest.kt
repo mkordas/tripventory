@@ -113,6 +113,34 @@ class CountryHistoryProposalIntegrationTest {
         assertFailsWith<NotFoundException> { service.edit(other, id, VisitDatePrecision.UNKNOWN, null, null) }
     }
 
+    @Test
+    fun `countries outside the chosen definitions are not staged`() {
+        jdbc.update("INSERT INTO user_country_category_preference(user_id, category_code, included) VALUES (?, 'UN_MEMBER_STATE', FALSE)", user)
+        val result = service.stage(user, listOf(CountryHistoryEntry("Poland"))).single()
+        assertEquals(CountryHistoryStatus.OUTSIDE_LENS, result.status)
+        assertEquals(0, proposals.listForReview(user).size)
+    }
+
+    @Test
+    fun `edit cannot collide with another suggestion and an unknown memory is covered by a visit`() {
+        fun year(y: Int) = CountryHistoryEntry("Poland", precision = VisitDatePrecision.YEAR, startsOn = LocalDate.of(y, 1, 1), endsOn = LocalDate.of(y, 12, 31))
+        val results = service.stage(user, listOf(year(2019), year(2020)))
+        val second = assertNotNull(results[1].proposal).id
+        assertFailsWith<ConflictException> { service.edit(user, second, VisitDatePrecision.YEAR, LocalDate.of(2019, 1, 1), LocalDate.of(2019, 12, 31)) }
+        service.confirmSelected(user, listOf(assertNotNull(results[0].proposal).id))
+        assertEquals(CountryHistoryStatus.DUPLICATE, service.stage(user, listOf(CountryHistoryEntry("Poland"))).single().status)
+    }
+
+    @Test
+    fun `a foreign or non country-history proposal rolls the whole confirmation back`() {
+        val mine = assertNotNull(service.stage(user, listOf(CountryHistoryEntry("Poland"))).single().proposal).id
+        allowManualMarking(other, true)
+        val theirs = assertNotNull(service.stage(other, listOf(CountryHistoryEntry("France"))).single().proposal).id
+        assertFailsWith<NotFoundException> { service.confirmSelected(user, listOf(mine, theirs)) }
+        assertEquals(0, count("visit_episode", user))
+        assertEquals(1, proposals.listForReview(user).size)
+    }
+
     private fun allowManualMarking(id: UUID, value: Boolean) {
         jdbc.update(
             """INSERT INTO user_country_counting_options(user_id, allow_manual_country_marking) VALUES (?, ?)

@@ -40,3 +40,13 @@ data class EditCountryHistoryRequestDto(val precision: String, val startsOn: Str
 
 @Serializable
 data class ConfirmCountryHistoryResponseDto(val visitIds: List<String>)
+
+/** A staged country memory awaiting review; [startsOn]/[endsOn] stay null while [precision] is UNKNOWN. */
+@Serializable
+data class CountryHistoryProposalDto(
+    val id: String,
+    val country: CountryCandidateDto,
+    val precision: String,
+    val startsOn: String? = null,
+    val endsOn: String? = null
+)
