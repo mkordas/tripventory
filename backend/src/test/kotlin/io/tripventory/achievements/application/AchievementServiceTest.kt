@@ -87,4 +87,20 @@ class AchievementServiceTest {
 
         assertNull(service(emptyMap(), entities, rankEnabled = false).achievements(userId).explorerRank)
     }
+
+    @Test
+    fun `supplied inputs are scored by the same membership as the user's own`() {
+        val members = (1..5).map { "c$it" }.toSet()
+        val inputs = AchievementInputs(countryIds = setOf(UUID.randomUUID()))
+        val source = object : AchievementMembershipSource {
+            override fun collectedBySet(userId: UUID) = mapOf("UN_193_COUNTRIES" to members)
+            override fun tpEntities(userId: UUID) = emptyList<CanonicalTpEntity>()
+            override fun load(userId: UUID) = inputs
+            override fun resolve(inputs: AchievementInputs) = ResolvedMembership(mapOf("UN_193_COUNTRIES" to members), emptyList())
+            override fun resolvedSets() = setOf("UN_193_COUNTRIES")
+        }
+        val service = AchievementService(manifest, source, true)
+
+        assertEquals(service.achievements(userId), service.achievements(source.load(userId)))
+    }
 }

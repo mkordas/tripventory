@@ -3,6 +3,7 @@ package io.tripventory.countries.infrastructure.jdbc
 import io.tripventory.countries.application.AirportContactRead
 import io.tripventory.countries.application.ConstituentAirportLinker
 import io.tripventory.countries.application.CountryCatalogRepository
+import io.tripventory.countries.application.CountryMemberFact
 import io.tripventory.countries.application.CountryCategoryDefinition
 import io.tripventory.countries.application.CountryCountingOptions
 import io.tripventory.countries.application.CountryFlightOverview
@@ -337,6 +338,25 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
             *args.toTypedArray()
         )
     }
+
+    override fun findCountryMembers(ids: Set<UUID>): List<CountryMemberFact> = jdbc.query(
+        """SELECT e.id, unit.iso_3166_1_alpha2, unit.map_key,
+                  COALESCE((SELECT string_agg(m.category_code, ',' ORDER BY m.category_code)
+                              FROM geo_entity_country_category m WHERE m.geo_entity_id = e.id), '') AS category_codes
+             FROM geo_entity e
+             JOIN territorial_unit_detail unit ON unit.geo_entity_id = e.id
+            WHERE $COUNTRY_CATALOGUE_FILTER AND e.id = ANY(?::uuid[])
+            ORDER BY e.id""".trimIndent(),
+        { rs, _ ->
+            val alpha2 = rs.getString("iso_3166_1_alpha2")?.trim()?.takeIf(String::isNotBlank)
+            CountryMemberFact(
+                geoEntityId = rs.getObject("id", UUID::class.java),
+                categoryCodes = rs.getString("category_codes").split(',').filter(String::isNotBlank),
+                annualVisitors = TouristArrivals.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
+            )
+        },
+        ids.toTypedArray()
+    )
 
     override fun findFirstTimeWinners(
         userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences

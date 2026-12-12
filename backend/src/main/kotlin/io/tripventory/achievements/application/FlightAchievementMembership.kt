@@ -17,16 +17,26 @@ class FlightAchievementMembership(
 ) {
     private val aircraftByIcao by lazy { aircraft.all().associateBy { it.icao.uppercase() } }
 
-    fun resolve(userId: UUID): ResolvedMembership {
+    /** The touched airports (eligible flown endpoints) and aircraft types of the user's completed flights. */
+    fun load(userId: UUID): AchievementInputs {
         val facts = flights.completedFlights(userId)
-        val airportIds = facts.flatMapTo(linkedSetOf()) { listOf(it.originAirportId, it.destinationAirportId) }
-        val typeCodes = facts.mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
+        return AchievementInputs(
+            airportIds = facts.flatMapTo(linkedSetOf()) { listOf(it.originAirportId, it.destinationAirportId) },
+            aircraftTypeIds = facts.mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } },
+        )
+    }
+
+    fun resolve(userId: UUID): ResolvedMembership = resolve(load(userId))
+
+    fun resolve(inputs: AchievementInputs): ResolvedMembership {
+        val airportIds = inputs.airportIds
+        val typeCodes = inputs.aircraftTypeIds.mapTo(linkedSetOf()) { it.trim().uppercase() }.filterTo(linkedSetOf()) { it.isNotEmpty() }
 
         val rareOrBetter = linkedSetOf<String>()
         val vaulted = linkedSetOf<String>()
         val entities = mutableListOf<CanonicalTpEntity>()
         if (airportIds.isNotEmpty()) {
-            airports.snapshot().airports.asSequence().filter { it.geoEntityId in airportIds }.forEach { airport ->
+            airports.airportsByIds(airportIds).forEach { airport ->
                 val assessment = AirportSnapshotService.assess(airport)
                 val tier = assessment.tier ?: return@forEach // gated out (general aviation) or unknown: not a collectible
                 val id = airport.geoEntityId.toString()

@@ -39,6 +39,11 @@ class AirportSnapshotService(
         return AirportSnapshot(versionOf(airports), airports).also { cached = Cached(it, now) }
     }
 
+    /** The IATA airports with these IDs, looked up by ID instead of building the full snapshot (`O(touched)`). */
+    @Transactional(readOnly = true)
+    fun airportsByIds(ids: Set<java.util.UUID>): List<Airport> =
+        if (ids.isEmpty()) emptyList() else catalog.findByIds(ids).filter { !it.iataCode.isNullOrBlank() }
+
     companion object {
         /** AirportRarity v2 for the snapshot (Commercial Gate, Passenger Base, 150 km Hub Cap, Extremity Promotion, VAULTED). */
         fun assess(airport: Airport): AirportRarityAssessment = AirportRarityV2.assess(

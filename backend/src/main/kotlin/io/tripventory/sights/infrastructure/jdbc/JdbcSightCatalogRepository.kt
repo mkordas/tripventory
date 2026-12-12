@@ -37,6 +37,24 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate) : SightCatalogR
         collectionCode, userId, userId
     )
 
+    override fun findCollectionMembers(placeIds: Set<UUID>, collectionCodes: List<String>): Map<String, Set<UUID>> {
+        if (placeIds.isEmpty() || collectionCodes.isEmpty()) return emptyMap()
+        val result = linkedMapOf<String, MutableSet<UUID>>()
+        jdbc.query(
+            """SELECT collection.collection_code, entry.geo_entity_id
+                 FROM sight_catalog_entry entry
+                 JOIN sight_collection collection ON collection.id = entry.collection_id
+                WHERE collection.collection_code = ANY(?::text[])
+                  AND entry.active = TRUE
+                  AND entry.geo_entity_id = ANY(?::uuid[])""".trimIndent(),
+            { rs, _ ->
+                result.getOrPut(rs.getString("collection_code")) { linkedSetOf() } += rs.getObject("geo_entity_id", UUID::class.java)
+            },
+            collectionCodes.toTypedArray(), placeIds.toTypedArray()
+        )
+        return result
+    }
+
     override fun findCatalogItems(
         userId: UUID,
         collectionCode: String,

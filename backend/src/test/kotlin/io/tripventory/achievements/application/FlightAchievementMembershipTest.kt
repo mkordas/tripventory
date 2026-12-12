@@ -26,8 +26,10 @@ class FlightAchievementMembershipTest {
     )
 
     private fun membership(facts: List<CompletedFlightFact>): FlightAchievementMembership {
-        val catalog = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(AirportCatalog::class.java)) { _, method, _ ->
-            if (method.name == "listIataAirports") listOf(small, big, closed) else error("unexpected ${method.name}")
+        val catalog = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(AirportCatalog::class.java)) { _, method, args ->
+            // Airports are looked up by touched ID; the full snapshot listing must never be read (TV-330).
+            if (method.name == "findByIds") listOf(small, big, closed).filter { it.geoEntityId in (args!![0] as Set<*>) }
+            else error("unexpected ${method.name}")
         } as AirportCatalog
         return FlightAchievementMembership({ facts }, AirportSnapshotService(catalog), AircraftTypeService())
     }
@@ -63,5 +65,25 @@ class FlightAchievementMembershipTest {
         val m = membership(listOf(CompletedFlightFact(small.geoEntityId, closed.geoEntityId, null)))
 
         assertTrue(m.resolve(userId).tpEntities.none { it.id == closed.geoEntityId.toString() })
+    }
+
+    @Test
+    fun `equal supplied inputs give the same membership as the user's flights and a removed input revokes it`() {
+        val m = membership(listOf(CompletedFlightFact(small.geoEntityId, closed.geoEntityId, null)))
+        val loaded = m.load(userId)
+        assertEquals(setOf(small.geoEntityId, closed.geoEntityId), loaded.airportIds)
+
+        assertEquals(m.resolve(userId), m.resolve(loaded))
+
+        val withoutClosed = m.resolve(loaded.copy(airportIds = setOf(small.geoEntityId)))
+        assertEquals(emptySet<String>(), withoutClosed.collected.getValue("AIRPORTS_VAULTED"))
+        assertEquals(setOf(small.geoEntityId.toString()), withoutClosed.collected.getValue("AIRPORTS_RARE_OR_BETTER"))
+    }
+
+    @Test
+    fun `supplied aircraft types are normalized and unknown ones never score`() {
+        val m = membership(emptyList())
+        val resolved = m.resolve(AchievementInputs(aircraftTypeIds = setOf(" zzzz ", "")))
+        assertEquals(emptyList<Any>(), resolved.tpEntities)
     }
 }

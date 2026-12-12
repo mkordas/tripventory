@@ -22,9 +22,26 @@ interface AchievementMembershipSource {
     /** Sets and TP entities together; override to compute both from one read instead of two. */
     fun resolve(userId: UUID): ResolvedMembership = ResolvedMembership(collectedBySet(userId), tpEntities(userId))
 
+    /** The user's touched canonical IDs: the only per-user read (`O(U)`); everything else is looked up by these IDs. */
+    fun load(userId: UUID): AchievementInputs = throw UnsupportedOperationException("This source cannot load inputs")
+
+    /** Membership for any supplied [inputs], so equal inputs always give equal sets and TP (`TV-330`). */
+    fun resolve(inputs: AchievementInputs): ResolvedMembership = throw UnsupportedOperationException("This source cannot resolve inputs")
+
     /** Set ids this source resolves; every other set reports zero progress and `resolved = false`. */
     fun resolvedSets(): Set<String>
 }
+
+/**
+ * The canonical IDs a score is computed from (pinned interface, TV-330): the cabinet resolves membership from these alone.
+ * Countries, airports and places are `geo_entity` IDs; aircraft types are upper-case ICAO codes.
+ */
+data class AchievementInputs(
+    val countryIds: Set<UUID> = emptySet(),
+    val airportIds: Set<UUID> = emptySet(),
+    val aircraftTypeIds: Set<String> = emptySet(),
+    val placeIds: Set<UUID> = emptySet(),
+)
 
 data class ResolvedMembership(val collected: Map<String, Set<String>>, val tpEntities: List<CanonicalTpEntity>)
 
@@ -58,8 +75,12 @@ class AchievementService(
     @org.springframework.beans.factory.annotation.Value("\${tripventory.achievements.explorer-rank-enabled:false}")
     private val explorerRankEnabled: Boolean = false,
 ) {
-    fun achievements(userId: UUID): AchievementsView {
-        val resolvedMembership = membership.resolve(userId)
+    fun achievements(userId: UUID): AchievementsView = view(membership.resolve(userId))
+
+    /** The same view for supplied [inputs] (no user read), so a what-if or imported set scores exactly like the cabinet. */
+    fun achievements(inputs: AchievementInputs): AchievementsView = view(membership.resolve(inputs))
+
+    private fun view(resolvedMembership: ResolvedMembership): AchievementsView {
         val collected = resolvedMembership.collected
         val progress = AchievementEvaluator.evaluate(manifest, collected)
         val progressByFamily: Map<String, FamilyProgress> = progress.associateBy { it.familyId }
