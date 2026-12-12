@@ -29,7 +29,6 @@ import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.map.buildProjectedAtlas
 import io.tripventory.compose.resources.Res
 import io.tripventory.compose.wrapped.WrappedRenderModel
-import io.tripventory.compose.wrapped.drawWrappedSlide
 import io.tripventory.compose.wrapped.layoutWrappedSlide
 import io.tripventory.compose.wrapped.palette
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
@@ -119,7 +118,7 @@ internal class MotionFixture(val width: Int, val height: Int) {
 
     fun draw(scope: DrawScope, measurer: TextMeasurer, frame: Int, frameCount: Int) = with(scope) {
         val layout = layoutWrappedSlide(model, measurer, size.width, size.height, Density(1f, 1f), layoutDirection, fonts)
-        drawWrappedSlide(model, layout, drawTexts = true)
+        drawCollectorCard(model.palette, layout, drawTexts = true)
         translate(width * .1f, height * .42f) {
             drawPath(atlas.globePath, Color(0xFF214157))
             atlas.rings.forEach { drawPath(it.path, Color(0xFF548072)) }
