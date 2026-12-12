@@ -118,7 +118,7 @@ One collecting culture across the app. Use these words in UI copy, never their g
 
 ## Curiosity labels
 
-EN/PL names and locked hints for all 65 Curiosities live in [curiosities.json](curiosities.json); Marginalia sentences and Almanac titles in [marginalia.json](marginalia.json). The implementing ticket adds DE/ES/FR/IT/PT under the same keys. Names are proper titles, never jokes at the user's expense, and Polish copy avoids gendered verb forms.
+EN/PL names and locked hints for all 65 Curiosities live in [curiosities.json](curiosities.json); Marginalia sentences and Almanac titles in [marginalia.json](../../backend/src/main/resources/catalogue/marginalia.json). The implementing ticket adds DE/ES/FR/IT/PT under the same keys. Names are proper titles, never jokes at the user's expense, and Polish copy avoids gendered verb forms.
 
 ## Editorial series
 | EN | PL |

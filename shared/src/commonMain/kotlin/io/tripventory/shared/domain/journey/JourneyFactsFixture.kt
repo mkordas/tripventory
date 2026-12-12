@@ -43,6 +43,7 @@ object JourneyFactsFixture {
         landing: LandingClass = LandingClass.STAY,
         aircraft: JourneyAircraft? = null,
         dateOnly: Boolean = false,
+        diverted: Boolean = false,
     ) = JourneyFlight(
         segmentId = id,
         precision = if (dateOnly) FlightPrecision.DATE_ONLY else FlightPrecision.TIMED,
@@ -50,6 +51,7 @@ object JourneyFactsFixture {
         arrival = if (dateOnly) JourneyEndpoint(to, arriveDate) else endpoint(to, arriveDate, utcMs = arriveUtcMs),
         landing = landing,
         aircraft = aircraft,
+        diverted = diverted,
     )
 
     fun presence(

@@ -32,6 +32,7 @@ data class JourneyFlightDetail(
     val arrivalZone: String? = null,
     val arrivalOffset: String? = null,
     val aircraftIcao: String? = null,
+    val diverted: Boolean = false,
 )
 
 /** Type and coordinates of a place that carries presence. */
@@ -85,6 +86,7 @@ object JourneyFactsAssembler {
             arrival = JourneyEndpoint(airport(to, f.arriveLocalDate, input), f.arriveLocalDate, detail.arrivalZone, detail.arrivalOffset, f.arriveUtcMs),
             landing = input.footprint.landings[f.id] ?: LandingClass.STAY,
             aircraft = detail.aircraftIcao?.let { input.aircraft[it] },
+            diverted = detail.diverted,
         )
     }
 

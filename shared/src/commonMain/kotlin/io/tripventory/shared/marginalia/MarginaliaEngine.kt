@@ -1,0 +1,363 @@
+package io.tripventory.shared.marginalia
+
+import io.tripventory.shared.domain.FlightDistanceCalculator
+import io.tripventory.shared.domain.footprint.FlightPrecision
+import io.tripventory.shared.domain.footprint.LandingClass
+import io.tripventory.shared.domain.journey.JourneyAirport
+import io.tripventory.shared.domain.journey.JourneyFacts
+import io.tripventory.shared.domain.journey.JourneyFlight
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.isoDayNumber
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.pow
+import kotlin.math.round
+import kotlin.math.sin
+
+/**
+ * The 23 Marginalia facts of `TV-383` (manifest `catalogue/marginalia.json`), computed purely from [JourneyFacts] plus
+ * [MarginaliaCatalogueValues]. A fact appears only when its `showWhen` holds and every input is known; nothing is estimated.
+ * Timed-only facts (time aloft, watch shift, night share) ignore `DATE_ONLY` flights and carry a `timedShare` note saying so.
+ * Order: manifest position inside its group, then the larger ratio to its threshold first, then manifest order.
+ */
+object MarginaliaEngine {
+    /** Manifest order; the group of each fact is part of the manifest and checked against it by a test. */
+    val SPEC: List<Pair<String, MarginGroup>> = listOf(
+        "EARTH_LAPS" to MarginGroup.DISTANCE, "MOON_WAY" to MarginGroup.DISTANCE, "LIGHT_SECONDS" to MarginGroup.DISTANCE,
+        "TIME_ALOFT" to MarginGroup.TIME, "CLOCK_SHIFT" to MarginGroup.TIME, "DATE_LINE" to MarginGroup.TIME,
+        "EQUATOR_CROSSINGS" to MarginGroup.DISTANCE, "TAKEOFF_RHYTHM" to MarginGroup.TIME,
+        "LONGER_THAN_EARTH" to MarginGroup.DISTANCE, "SHORTER_THAN_MARATHON" to MarginGroup.DISTANCE,
+        "NIGHT_SHARE" to MarginGroup.TIME, "FAVOURITE_WEEKDAY" to MarginGroup.TIME, "BUSIEST_DAY" to MarginGroup.TIME,
+        "RAREST_AIRFRAME" to MarginGroup.AIRCRAFT, "PROPELLERS" to MarginGroup.AIRCRAFT, "MANUFACTURERS" to MarginGroup.AIRCRAFT,
+        "VANISHED_AIRPORTS" to MarginGroup.VAULT, "GHOST_CODE" to MarginGroup.VAULT,
+        "QUIETEST_RUNWAY" to MarginGroup.AIRPORTS, "CHANGED_PLANES_ONLY" to MarginGroup.AIRPORTS, "DIVERSIONS" to MarginGroup.AIRPORTS,
+        "ALPHABET_PROGRESS" to MarginGroup.AIRPORTS, "RUNWAY_ALTITUDE" to MarginGroup.AIRPORTS,
+    )
+
+    const val EARTH_CIRCUMFERENCE_KM = 40_075.0
+    const val EARTH_DIAMETER_KM = 12_742.0
+    const val MOON_KM = 384_400.0
+    const val LIGHT_KM_PER_S = 299_792.458
+    const val MARATHON_KM = 42.195
+
+    fun facts(facts: JourneyFacts, values: MarginaliaCatalogueValues): List<MarginFact> {
+        if (facts.flights.isEmpty()) return emptyList()
+        val c = Computation(facts.flights, facts, values)
+        val all = listOfNotNull(
+            c.earthLaps(), c.moonWay(), c.lightSeconds(), c.timeAloft(), c.clockShift(), c.dateLine(), c.equator(), c.takeoffRhythm(),
+            c.longest(), c.shortest(), c.nightShare(), c.favouriteWeekday(), c.busiestDay(), c.rarestAirframe(), c.propellers(),
+            c.manufacturers(), c.vanished(), c.ghostCode(), c.quietest(), c.changedPlanes(), c.diversions(), c.alphabet(), c.altitude(),
+        )
+        val position = SPEC.indices.associateBy { SPEC[it].first }
+        val indexInGroup = HashMap<String, Int>()
+        val counters = HashMap<MarginGroup, Int>()
+        SPEC.forEach { (id, group) -> indexInGroup[id] = counters.getOrElse(group) { 0 }.also { counters[group] = it + 1 } }
+        return all.sortedWith(
+            compareBy<MarginFact> { indexInGroup.getValue(it.id) }.thenByDescending { it.ratio }.thenBy { position.getValue(it.id) }
+        )
+    }
+
+    private class Computation(val flights: List<JourneyFlight>, val facts: JourneyFacts, val v: MarginaliaCatalogueValues) {
+        private val kmByFlight: Map<String, Double> = flights.mapNotNull { f ->
+            FlightDistanceCalculator.tryGreatCircleKm(
+                f.departure.airport.latitude, f.departure.airport.longitude, f.arrival.airport.latitude, f.arrival.airport.longitude,
+            )?.let { f.segmentId to it }
+        }.toMap()
+        private val measured = flights.filter { it.segmentId in kmByFlight }
+        private fun km(f: JourneyFlight) = kmByFlight.getValue(f.segmentId)
+        private val totalKm = kmByFlight.values.sum()
+        private val airports: List<JourneyAirport> = flights.flatMap { listOf(it.departure.airport, it.arrival.airport) }.distinctBy { it.airportId }
+
+        private fun fact(id: String, values: Map<String, MarginValue>, evidence: List<MarginEvidence>, ratio: Double, variant: String? = null, notes: List<MarginNote> = emptyList()) =
+            MarginFact(id, SPEC.first { it.first == id }.second, values, evidence.distinct().take(3), variant, notes, ratio)
+
+        private fun flightEv(list: List<JourneyFlight>) = list.take(3).map { MarginEvidence(EvidenceKind.FLIGHT, it.segmentId) }
+        private fun airportEv(list: List<JourneyAirport>) = list.take(3).map { MarginEvidence(EvidenceKind.AIRPORT, it.airportId) }
+        private fun code(a: JourneyAirport) = a.iataOnDate ?: a.currentIata ?: a.ident ?: a.airportId
+        private fun route(f: JourneyFlight) = "${code(f.departure.airport)}–${code(f.arrival.airport)}"
+        private fun longestFirst(list: List<JourneyFlight>) = list.sortedWith(compareByDescending<JourneyFlight> { km(it) }.thenBy { it.segmentId })
+
+        fun earthLaps(): MarginFact? {
+            val laps = totalKm / EARTH_CIRCUMFERENCE_KM
+            if (laps < 0.25) return null
+            return fact("EARTH_LAPS", mapOf("km" to MarginValue.Distance(totalKm), "laps" to MarginValue.Number(rnd(laps, 1), 1)), flightEv(longestFirst(measured)), laps / 0.25)
+        }
+
+        fun moonWay(): MarginFact? {
+            val pct = totalKm / MOON_KM * 100
+            if (pct < 10) return null
+            val variant = when { pct >= 200 -> "moonback"; pct >= 100 -> "moon"; else -> null }
+            return fact("MOON_WAY", mapOf("pct" to MarginValue.Number(round(pct))), flightEv(longestFirst(measured)), pct / 10, variant)
+        }
+
+        fun lightSeconds(): MarginFact? {
+            if (totalKm < 10_000) return null
+            val s = totalKm / LIGHT_KM_PER_S
+            val decimals = if (s < 1) 3 else 2
+            return fact("LIGHT_SECONDS", mapOf("s" to MarginValue.Number(rnd(s, decimals), decimals)), flightEv(longestFirst(measured)), totalKm / 10_000)
+        }
+
+        private data class Block(val flight: JourneyFlight, val ms: Long)
+
+        private fun timedBlocks(): List<Block> = flights.filter { it.precision == FlightPrecision.TIMED }.mapNotNull { f ->
+            val d = f.departure.utcMs ?: return@mapNotNull null
+            val a = f.arrival.utcMs ?: return@mapNotNull null
+            if (a > d) Block(f, a - d) else null
+        }
+
+        private fun share(used: Int) = listOf(MarginNote("timedShare", used, flights.size))
+
+        fun timeAloft(): MarginFact? {
+            val blocks = timedBlocks()
+            val hours = blocks.sumOf { it.ms } / 3_600_000.0
+            if (hours < 24) return null
+            val whole = floor(hours).toInt()
+            return fact(
+                "TIME_ALOFT", mapOf("days" to MarginValue.Number((whole / 24).toDouble()), "hours" to MarginValue.Number((whole % 24).toDouble())),
+                flightEv(blocks.sortedByDescending { it.ms }.map { it.flight }), hours / 24, notes = share(blocks.size),
+            )
+        }
+
+        fun clockShift(): MarginFact? {
+            val shifts = flights.filter { it.precision == FlightPrecision.TIMED }.mapNotNull { f ->
+                val d = offsetMinutes(f.departure.utcOffset) ?: return@mapNotNull null
+                val a = offsetMinutes(f.arrival.utcOffset) ?: return@mapNotNull null
+                f to abs(a - d)
+            }
+            val hours = shifts.sumOf { it.second } / 60.0
+            if (hours < 12) return null
+            return fact("CLOCK_SHIFT", mapOf("h" to MarginValue.Number(rnd(hours, 1), 1)), flightEv(shifts.sortedByDescending { it.second }.map { it.first }), hours / 12, notes = share(shifts.size))
+        }
+
+        fun dateLine(): MarginFact? {
+            val crossing = measured.filter { crossesAntimeridian(it) }
+            if (crossing.isEmpty()) return null
+            return fact("DATE_LINE", mapOf("n" to num(crossing.size)), flightEv(crossing), crossing.size.toDouble())
+        }
+
+        fun equator(): MarginFact? {
+            val crossing = flights.filter {
+                val a = it.departure.airport.latitude ?: return@filter false
+                val b = it.arrival.airport.latitude ?: return@filter false
+                (a > 0 && b < 0) || (a < 0 && b > 0)
+            }
+            if (crossing.isEmpty()) return null
+            return fact("EQUATOR_CROSSINGS", mapOf("n" to num(crossing.size)), flightEv(crossing), crossing.size.toDouble())
+        }
+
+        fun takeoffRhythm(): MarginFact? {
+            val n = flights.size
+            if (n < 10) return null
+            val first = flights.minOf { it.departure.localDate }
+            val days = first.daysUntil(v.today)
+            if (days <= 0) return null
+            val d = days.toDouble() / n
+            val decimals = if (d < 10) 1 else 0
+            return fact(
+                "TAKEOFF_RHYTHM", mapOf("n" to num(n), "year" to MarginValue.Text(first.year.toString()), "d" to MarginValue.Number(rnd(d, decimals), decimals)),
+                flightEv(flights.sortedBy { it.departure.localDate }), n / 10.0,
+            )
+        }
+
+        fun longest(): MarginFact? {
+            val f = longestFirst(measured).firstOrNull() ?: return null
+            val km = km(f)
+            if (km < 6_000) return null
+            val wide = km > EARTH_DIAMETER_KM
+            val values = mutableMapOf<String, MarginValue>("route" to MarginValue.Text(route(f)))
+            if (!wide) values["pct"] = MarginValue.Number(round(km / EARTH_DIAMETER_KM * 100))
+            return fact("LONGER_THAN_EARTH", values, flightEv(listOf(f)), km / 6_000, if (wide) null else "pct")
+        }
+
+        fun shortest(): MarginFact? {
+            val f = measured.filter { km(it) > 0 }.minWithOrNull(compareBy<JourneyFlight> { km(it) }.thenBy { it.segmentId }) ?: return null
+            val km = km(f)
+            if (km >= MARATHON_KM) return null
+            return fact("SHORTER_THAN_MARATHON", mapOf("route" to MarginValue.Text(route(f)), "km" to MarginValue.Distance(km)), flightEv(listOf(f)), MARATHON_KM / km)
+        }
+
+        fun nightShare(): MarginFact? {
+            val timed = flights.filter { it.precision == FlightPrecision.TIMED }.mapNotNull { f ->
+                val utc = f.departure.utcMs ?: return@mapNotNull null
+                val off = offsetMinutes(f.departure.utcOffset) ?: return@mapNotNull null
+                f to ((((utc / 60_000 + off) % 1_440) + 1_440) % 1_440).toInt() / 60
+            }
+            if (timed.size < 5) return null
+            val night = timed.filter { it.second >= 22 || it.second < 5 }
+            val pct = night.size * 100.0 / timed.size
+            if (pct < 20) return null
+            return fact("NIGHT_SHARE", mapOf("pct" to MarginValue.Number(round(pct))), flightEv(night.map { it.first }), pct / 20, notes = share(timed.size))
+        }
+
+        fun favouriteWeekday(): MarginFact? {
+            val n = flights.size
+            if (n < 10) return null
+            val counts = flights.groupBy { it.departure.localDate.dayOfWeek.isoDayNumber }.mapValues { it.value.size }
+            val top = counts.values.max()
+            val leaders = counts.filterValues { it == top }.keys
+            if (leaders.size != 1) return null // a tie has no single favourite; say nothing rather than pick one
+            val day = leaders.single()
+            val pct = top * 100.0 / n
+            if (pct < 25) return null
+            return fact(
+                "FAVOURITE_WEEKDAY", mapOf("weekday" to MarginValue.Weekday(day), "pct" to MarginValue.Number(round(pct))),
+                flightEv(flights.filter { it.departure.localDate.dayOfWeek.isoDayNumber == day }), pct / 25,
+            )
+        }
+
+        fun busiestDay(): MarginFact? {
+            val byDay = flights.groupBy { it.departure.localDate }
+            val best = byDay.entries.maxWithOrNull(compareBy<Map.Entry<LocalDate, List<JourneyFlight>>> { it.value.size }.thenByDescending { it.key }) ?: return null
+            if (best.value.size < 3) return null
+            return fact("BUSIEST_DAY", mapOf("n" to num(best.value.size), "date" to MarginValue.Date(best.key)), flightEv(best.value), best.value.size / 3.0)
+        }
+
+        fun rarestAirframe(): MarginFact? {
+            val typed = flights.filter { it.aircraft?.produced != null }
+            val rarest = typed.minWithOrNull(compareBy<JourneyFlight> { it.aircraft!!.produced }.thenBy { it.aircraft!!.icao }.thenBy { it.segmentId }) ?: return null
+            val type = rarest.aircraft!!
+            val produced = type.produced!!
+            if (produced > 500) return null
+            val name = v.aircraftNames[type.icao] ?: type.icao
+            return fact(
+                "RAREST_AIRFRAME", mapOf("type" to MarginValue.Text(name), "produced" to num(produced)),
+                flightEv(typed.filter { it.aircraft!!.icao == type.icao }), 500.0 / produced.coerceAtLeast(1),
+            )
+        }
+
+        fun propellers(): MarginFact? {
+            val props = flights.filter { it.aircraft?.propulsion?.uppercase() in setOf("TURBOPROP", "PISTON") }
+            if (props.isEmpty()) return null
+            return fact("PROPELLERS", mapOf("n" to num(props.size)), flightEv(props), props.size.toDouble())
+        }
+
+        fun manufacturers(): MarginFact? {
+            val firstByMaker = LinkedHashMap<String, JourneyFlight>()
+            flights.forEach { f -> f.aircraft?.manufacturer?.trim()?.takeIf { it.isNotEmpty() }?.let { if (it.lowercase() !in firstByMaker) firstByMaker[it.lowercase()] = f } }
+            if (firstByMaker.size < 4) return null
+            return fact("MANUFACTURERS", mapOf("n" to num(firstByMaker.size)), flightEv(firstByMaker.values.toList()), firstByMaker.size / 4.0)
+        }
+
+        fun vanished(): MarginFact? {
+            val gone = LinkedHashMap<String, JourneyAirport>()
+            for (f in flights) for ((airport, date) in listOf(f.departure.airport to f.departure.localDate, f.arrival.airport to f.arrival.localDate)) {
+                val closed = airport.closedOn ?: continue
+                if (closed <= v.today && date < closed && airport.airportId !in gone) gone[airport.airportId] = airport
+            }
+            if (gone.isEmpty()) return null
+            return fact("VANISHED_AIRPORTS", mapOf("n" to num(gone.size)), airportEv(gone.values.toList()), gone.size.toDouble())
+        }
+
+        fun ghostCode(): MarginFact? {
+            val f = flights.filter { f ->
+                val a = f.arrival.airport
+                a.iataOnDate != null && a.currentCodeHolderId != null && a.currentCodeHolderId != a.airportId
+            }.minWithOrNull(compareBy<JourneyFlight> { it.arrival.localDate }.thenBy { it.segmentId }) ?: return null
+            val a = f.arrival.airport
+            val old = v.airportNames[a.airportId] ?: a.ident ?: a.airportId
+            return fact(
+                "GHOST_CODE", mapOf("year" to MarginValue.Text(f.arrival.localDate.year.toString()), "code" to MarginValue.Text(a.iataOnDate!!), "oldName" to MarginValue.Text(old)),
+                flightEv(listOf(f)) + airportEv(listOf(a)), 1.0,
+            )
+        }
+
+        fun quietest(): MarginFact? {
+            val a = airports.filter { (it.annualPassengers ?: 0) > 0 }
+                .minWithOrNull(compareBy<JourneyAirport> { it.annualPassengers }.thenBy { it.airportId }) ?: return null
+            val pax = a.annualPassengers!!
+            if (pax >= 100_000) return null
+            return fact(
+                "QUIETEST_RUNWAY", mapOf("pax" to num(twoSignificant(pax)), "airport" to MarginValue.Text(v.airportNames[a.airportId] ?: code(a))),
+                airportEv(listOf(a)), 100_000.0 / pax,
+            )
+        }
+
+        fun changedPlanes(): MarginFact? {
+            val counted = facts.presence.mapTo(HashSet()) { it.countryId }
+            val countries = mutableSetOf<String>()
+            for (f in flights) {
+                if (f.landing != LandingClass.TRANSIT) continue
+                val country = v.airportCountryIds[f.arrival.airport.airportId] ?: continue
+                if (country !in counted) countries += country
+            }
+            if (countries.isEmpty()) return null
+            return fact("CHANGED_PLANES_ONLY", mapOf("n" to num(countries.size)), countries.sorted().take(3).map { MarginEvidence(EvidenceKind.COUNTRY, it) }, countries.size.toDouble())
+        }
+
+        fun diversions(): MarginFact? {
+            val d = flights.filter { it.diverted }
+            if (d.isEmpty()) return null
+            return fact("DIVERSIONS", mapOf("n" to num(d.size)), flightEv(d), d.size.toDouble())
+        }
+
+        fun alphabet(): MarginFact? {
+            val covered = mutableSetOf<Char>()
+            val firstWithLetter = LinkedHashMap<Char, JourneyAirport>()
+            for (a in airports) {
+                val letter = (a.iataOnDate ?: a.currentIata)?.firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' } ?: continue
+                covered += letter
+                if (letter !in firstWithLetter) firstWithLetter[letter] = a
+            }
+            if (covered.size !in 15..25) return null
+            val missing = ('A'..'Z').filter { it !in covered }
+            return fact(
+                "ALPHABET_PROGRESS", mapOf("n" to num(covered.size), "letters" to MarginValue.Text(missing.joinToString(", "))),
+                airportEv(firstWithLetter.values.toList()), covered.size / 15.0,
+            )
+        }
+
+        fun altitude(): MarginFact? {
+            val known = airports.filter { it.elevationMeters != null }
+            val low = known.minWithOrNull(compareBy<JourneyAirport> { it.elevationMeters }.thenBy { it.airportId }) ?: return null
+            val high = known.maxWithOrNull(compareBy<JourneyAirport> { it.elevationMeters }.thenByDescending { it.airportId }) ?: return null
+            val range = high.elevationMeters!! - low.elevationMeters!!
+            if (range < 1_500) return null
+            return fact(
+                "RUNWAY_ALTITUDE",
+                mapOf("range" to MarginValue.Meters(range), "low" to MarginValue.Meters(low.elevationMeters!!), "high" to MarginValue.Meters(high.elevationMeters!!)),
+                airportEv(listOf(low, high)), range / 1_500.0,
+            )
+        }
+    }
+
+    private fun num(n: Int) = MarginValue.Number(n.toDouble())
+    private fun num(n: Long) = MarginValue.Number(n.toDouble())
+    private fun rnd(x: Double, decimals: Int): Double = 10.0.pow(decimals).let { round(x * it) / it }
+
+    /** Two significant figures: "about 38,000 passengers", never a falsely precise figure. */
+    private fun twoSignificant(n: Long): Long {
+        if (n < 100) return n
+        var step = 1L
+        while (n / step >= 100) step *= 10
+        return (n + step / 2) / step * step
+    }
+
+    /** `+05:30`, `-0300` or `Z` → minutes east of UTC; anything else is unknown. */
+    internal fun offsetMinutes(text: String?): Int? {
+        val s = text?.trim() ?: return null
+        if (s == "Z") return 0
+        val sign = when (s.firstOrNull()) { '+' -> 1; '-' -> -1; else -> return null }
+        val digits = s.drop(1).replace(":", "")
+        if (digits.length != 4 || !digits.all { it.isDigit() }) return null
+        return sign * (digits.take(2).toInt() * 60 + digits.drop(2).toInt())
+    }
+
+    /**
+     * Whether the great-circle arc between the endpoints crosses the 180° meridian. The arc meets the plane y = 0 only when the
+     * endpoints lie on opposite sides of it, at a point whose x is negative exactly on the antimeridian side.
+     */
+    internal fun crossesAntimeridian(f: JourneyFlight): Boolean {
+        val a = unit(f.departure.airport.latitude ?: return false, f.departure.airport.longitude ?: return false)
+        val b = unit(f.arrival.airport.latitude ?: return false, f.arrival.airport.longitude ?: return false)
+        if (a[1] * b[1] >= 0) return false
+        return a[0] * abs(b[1]) + b[0] * abs(a[1]) < 0
+    }
+
+    private fun unit(latDeg: Double, lonDeg: Double): DoubleArray {
+        val lat = latDeg * kotlin.math.PI / 180
+        val lon = lonDeg * kotlin.math.PI / 180
+        return doubleArrayOf(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat))
+    }
+}

@@ -65,6 +65,8 @@ data class JourneyFlight(
     val arrival: JourneyEndpoint,
     val landing: LandingClass,
     val aircraft: JourneyAircraft? = null,
+    /** True when the flight landed somewhere other than planned (`DIVERTED`); the endpoints are already the actual ones. */
+    val diverted: Boolean = false,
 )
 
 enum class PresenceSource { LANDING, VISIT, STOP }

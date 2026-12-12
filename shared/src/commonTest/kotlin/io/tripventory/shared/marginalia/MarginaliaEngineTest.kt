@@ -1,0 +1,247 @@
+package io.tripventory.shared.marginalia
+
+import io.tripventory.shared.domain.footprint.LandingClass
+import io.tripventory.shared.domain.journey.JourneyAircraft
+import io.tripventory.shared.domain.journey.JourneyAirport
+import io.tripventory.shared.domain.journey.JourneyFactsFixture
+import io.tripventory.shared.domain.journey.JourneyFlight
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class MarginaliaEngineTest {
+    private val today = LocalDate(2026, 12, 12)
+    private val d0 = LocalDate(2025, 1, 1)
+    private val fx = JourneyFactsFixture
+
+    private fun ap(id: String, lat: Double = 0.0, lon: Double = 0.0, iata: String? = id, elevation: Int? = null, pax: Long? = null,
+                   closedOn: LocalDate? = null, iataOnDate: String? = iata, holder: String? = id) =
+        fx.airport(id, iata, lat, lon, elevation, annualPassengers = pax, closedOn = closedOn, iataOnDate = iataOnDate, holderId = holder)
+
+    private fun fl(id: String, a: JourneyAirport, b: JourneyAirport, date: LocalDate = d0, aircraft: JourneyAircraft? = null, landing: LandingClass = LandingClass.STAY,
+                   dateOnly: Boolean = false, diverted: Boolean = false, dep: Long? = null, arr: Long? = null) =
+        fx.flight(id, a, b, date, departUtcMs = dep, arriveUtcMs = arr, landing = landing, aircraft = aircraft, dateOnly = dateOnly, diverted = diverted)
+
+    private fun run(flights: List<JourneyFlight>, values: MarginaliaCatalogueValues = MarginaliaCatalogueValues(today), presence: List<io.tripventory.shared.domain.journey.JourneyPresence> = emptyList()) =
+        MarginaliaEngine.facts(fx.facts(flights, presence), values).associateBy { it.id }
+
+    private fun num(f: MarginFact, key: String) = (f.values.getValue(key) as MarginValue.Number).value
+    private fun text(f: MarginFact, key: String) = (f.values.getValue(key) as MarginValue.Text).value
+    private val o = ap("O")
+
+    // 1 deg of equatorial arc is about 111.2 km.
+    private fun repeat(n: Int, a: JourneyAirport, b: JourneyAirport) = (1..n).map { fl("f$it", a, b, d0.let { d -> LocalDate(2025, 1, 1 + (it % 28)) }) }
+
+    @Test fun zeroFlightsReturnNothing() = assertTrue(MarginaliaEngine.facts(fx.facts(), MarginaliaCatalogueValues(today)).isEmpty())
+
+    @Test fun earthLapsThreshold() {
+        assertNull(run(listOf(fl("a", o, ap("B", lon = 90.0))))["EARTH_LAPS"]) // 10,008 km < 0.25 laps
+        val f = run(listOf(fl("a", o, ap("C", lon = 91.0))))["EARTH_LAPS"]
+        assertNotNull(f)
+        assertEquals(0.3, num(f, "laps"))
+        assertEquals(listOf(MarginEvidence(EvidenceKind.FLIGHT, "a")), f.evidence)
+    }
+
+    @Test fun moonWayVariantsAndThreshold() {
+        val far = ap("F", lon = 170.0) // 18,905 km each
+        assertNull(run(repeat(2, o, far))["MOON_WAY"]) // 9.8%
+        val three = run(repeat(3, o, far))["MOON_WAY"]!!
+        assertEquals(15.0, num(three, "pct")); assertNull(three.variant)
+        assertEquals("moon", run(repeat(21, o, far))["MOON_WAY"]!!.variant)
+        assertEquals("moonback", run(repeat(41, o, far))["MOON_WAY"]!!.variant)
+        assertEquals(3, three.evidence.size)
+    }
+
+    @Test fun lightSecondsNeedsTenThousandKm() {
+        assertNull(run(listOf(fl("a", o, ap("B", lon = 80.0))))["LIGHT_SECONDS"])
+        assertEquals(0.033, num(run(listOf(fl("a", o, ap("B", lon = 90.0))))["LIGHT_SECONDS"]!!, "s"))
+    }
+
+    private fun timed(id: String, hours: Long, startMs: Long = 0, depOffset: String = "+00:00", arrOffset: String = "+00:00"): JourneyFlight {
+        val base = fl(id, o, ap("T$id", lon = 1.0), dep = startMs, arr = startMs + hours * 3_600_000)
+        return base.copy(departure = base.departure.copy(utcOffset = depOffset), arrival = base.arrival.copy(utcOffset = arrOffset))
+    }
+
+    @Test fun timeAloftIgnoresDateOnlyAndSaysSo() {
+        assertNull(run(listOf(timed("a", 23)))["TIME_ALOFT"])
+        val f = run(listOf(timed("a", 20), timed("b", 28), fl("c", o, ap("Z", lon = 1.0), dateOnly = true)))["TIME_ALOFT"]!!
+        assertEquals(2.0, num(f, "days")); assertEquals(0.0, num(f, "hours"))
+        assertEquals(listOf(MarginNote("timedShare", 2, 3)), f.notes)
+        assertEquals("b", f.evidence.first().id)
+        assertNull(run(listOf(fl("c", o, ap("Z", lon = 1.0), dateOnly = true)))["TIME_ALOFT"])
+    }
+
+    @Test fun clockShiftSumsOffsetChangesOfTimedFlights() {
+        assertNull(run(listOf(timed("a", 5, arrOffset = "+11:00")))["CLOCK_SHIFT"])
+        val f = run(listOf(timed("a", 5, arrOffset = "+11:00"), timed("b", 5, depOffset = "-05:30", arrOffset = "+00:00")))["CLOCK_SHIFT"]!!
+        assertEquals(16.5, num(f, "h"))
+        // An unreadable offset is unknown, never zero: only flight b counts, and exactly 12 hours shows.
+        assertEquals(12.0, num(run(listOf(timed("a", 5, arrOffset = "bogus"), timed("b", 5, arrOffset = "+12:00")))["CLOCK_SHIFT"]!!, "h"))
+        assertNull(run(listOf(timed("a", 5, arrOffset = "bogus"), timed("b", 5, arrOffset = "+11:59")))["CLOCK_SHIFT"])
+    }
+
+    @Test fun dateLineCrossesOnlyWhenArcMeetsAntimeridian() {
+        assertNull(run(listOf(fl("a", ap("A", lon = 10.0), ap("B", lon = 170.0))))["DATE_LINE"])
+        assertEquals(1.0, num(run(listOf(fl("a", ap("A", lon = 179.0), ap("B", lon = -179.0))))["DATE_LINE"]!!, "n"))
+        assertEquals(1.0, num(run(listOf(fl("a", ap("A", lon = -170.0), ap("B", lon = 170.0))))["DATE_LINE"]!!, "n"))
+        assertNull(run(listOf(fl("a", ap("A", lon = -10.0), ap("B", lon = 10.0))))["DATE_LINE"])
+    }
+
+    @Test fun equatorNeedsOppositeHemispheres() {
+        assertNull(run(listOf(fl("a", ap("A", lat = 0.0), ap("B", lat = 10.0))))["EQUATOR_CROSSINGS"])
+        assertNull(run(listOf(fl("a", ap("A", lat = 5.0), ap("B", lat = 10.0))))["EQUATOR_CROSSINGS"])
+        assertEquals(1.0, num(run(listOf(fl("a", ap("A", lat = 10.0), ap("B", lat = -10.0))))["EQUATOR_CROSSINGS"]!!, "n"))
+    }
+
+    @Test fun takeoffRhythmNeedsTenFlights() {
+        val b = ap("B", lon = 1.0)
+        assertNull(run((1..9).map { fl("f$it", o, b) })["TAKEOFF_RHYTHM"])
+        val f = run((1..10).map { fl("f$it", o, b) })["TAKEOFF_RHYTHM"]!!
+        assertEquals(10.0, num(f, "n")); assertEquals("2025", text(f, "year"))
+        assertEquals(71.0, num(f, "d")) // 710 days / 10
+    }
+
+    @Test fun longestFlight() {
+        assertNull(run(listOf(fl("a", o, ap("B", lon = 50.0))))["LONGER_THAN_EARTH"]) // 5,560 km
+        val partial = run(listOf(fl("a", o, ap("B", lon = 70.0))))["LONGER_THAN_EARTH"]!!
+        assertEquals("pct", partial.variant); assertEquals(61.0, num(partial, "pct")); assertEquals("O–B", text(partial, "route"))
+        val wide = run(listOf(fl("a", o, ap("C", lon = 115.0))))["LONGER_THAN_EARTH"]!!
+        assertNull(wide.variant); assertNull(wide.values["pct"])
+    }
+
+    @Test fun shortestFlightUnderAMarathonIgnoresZeroDistance() {
+        assertNull(run(listOf(fl("a", o, ap("B", lon = 0.4))))["SHORTER_THAN_MARATHON"])
+        assertNull(run(listOf(fl("a", o, ap("B", lon = 0.0))))["SHORTER_THAN_MARATHON"])
+        assertEquals("O–B", text(run(listOf(fl("a", o, ap("B", lon = 0.2))))["SHORTER_THAN_MARATHON"]!!, "route"))
+    }
+
+    @Test fun nightShareUsesLocalDepartureTime() {
+        fun at(id: String, utcHour: Int, offset: String = "+00:00") = timed(id, 1, startMs = utcHour * 3_600_000L, depOffset = offset)
+        val day = (1..4).map { at("d$it", 12) }
+        assertNull(run(day + at("n", 21))["NIGHT_SHARE"]) // 21:00 is not night
+        val f = run(day + at("n", 23))["NIGHT_SHARE"]!!
+        assertEquals(20.0, num(f, "pct"))
+        assertEquals(listOf(MarginNote("timedShare", 5, 5)), f.notes)
+        assertNotNull(run(day + at("n", 16, "+08:00"))["NIGHT_SHARE"]) // 16:00 UTC is 00:00 local
+        assertNull(run((1..4).map { at("n$it", 23) })["NIGHT_SHARE"]) // fewer than 5 timed flights
+        assertNull(run(day + fl("x", o, ap("B", lon = 1.0), dateOnly = true) + at("m", 12))["NIGHT_SHARE"])
+    }
+
+    private fun onDays(vararg days: Int) = days.mapIndexed { i, day -> fl("w$i", o, ap("B", lon = 1.0), LocalDate(2026, 12, day)) }
+
+    @Test fun favouriteWeekdayNeedsClearLeaderOfTenFlights() {
+        // Dec 7/14/21 are Mondays, 8/15 Tuesdays, 9/16 Wednesdays, 10 Thursday, 11 Friday, 12 Saturday.
+        val f = run(onDays(7, 14, 21, 8, 15, 9, 16, 10, 11, 12))["FAVOURITE_WEEKDAY"]!!
+        assertEquals(MarginValue.Weekday(1), f.values["weekday"]); assertEquals(30.0, num(f, "pct"))
+        assertNull(run(onDays(7, 14, 8, 15, 9, 16, 10, 11, 12, 13))["FAVOURITE_WEEKDAY"]) // three-way tie of two
+        assertNull(run(onDays(7, 14, 21, 8, 15, 9, 16, 10, 11))["FAVOURITE_WEEKDAY"]) // 9 flights
+    }
+
+    @Test fun busiestDay() {
+        assertNull(run(onDays(7, 7, 8))["BUSIEST_DAY"])
+        val f = run(onDays(7, 7, 7, 8, 8))["BUSIEST_DAY"]!!
+        assertEquals(3.0, num(f, "n")); assertEquals(MarginValue.Date(LocalDate(2026, 12, 7)), f.values["date"])
+    }
+
+    private fun plane(icao: String, produced: Int?, maker: String? = null, propulsion: String? = null) = JourneyAircraft(icao, maker, propulsion, produced)
+
+    @Test fun rarestAirframe() {
+        val b = ap("B", lon = 1.0)
+        assertNull(run(listOf(fl("a", o, b, aircraft = plane("X1", 501))))["RAREST_AIRFRAME"])
+        assertNull(run(listOf(fl("a", o, b, aircraft = plane("X1", null))))["RAREST_AIRFRAME"])
+        val f = run(listOf(fl("a", o, b, aircraft = plane("X1", 3000)), fl("b", o, b, aircraft = plane("CON", 500))), MarginaliaCatalogueValues(today, aircraftNames = mapOf("CON" to "Concorde")))["RAREST_AIRFRAME"]!!
+        assertEquals("Concorde", text(f, "type")); assertEquals(500.0, num(f, "produced")); assertEquals("b", f.evidence.single().id)
+    }
+
+    @Test fun propellersAndManufacturers() {
+        val b = ap("B", lon = 1.0)
+        val flights = listOf(
+            fl("a", o, b, aircraft = plane("A", 1, "Airbus", "JET")), fl("b", o, b, aircraft = plane("B", 1, "Boeing", "TURBOPROP")),
+            fl("c", o, b, aircraft = plane("C", 1, "ATR", "piston")), fl("d", o, b, aircraft = plane("D", 1, "airbus", "JET")),
+        )
+        assertEquals(2.0, num(run(flights)["PROPELLERS"]!!, "n"))
+        assertNull(run(flights)["MANUFACTURERS"]) // Airbus, Boeing, ATR = 3
+        assertEquals(4.0, num(run(flights + fl("e", o, b, aircraft = plane("E", 1, "Embraer")))["MANUFACTURERS"]!!, "n"))
+        assertNull(run(listOf(fl("a", o, b, aircraft = plane("A", 1, "Airbus", "JET"))))["PROPELLERS"])
+    }
+
+    @Test fun vanishedAirports() {
+        val closed = LocalDate(2008, 10, 1)
+        val gone = ap("TXL", lon = 2.0, closedOn = closed)
+        assertEquals(1.0, num(run(listOf(fl("a", o, gone, LocalDate(2008, 9, 30))))["VANISHED_AIRPORTS"]!!, "n"))
+        assertNull(run(listOf(fl("a", o, gone, closed)))["VANISHED_AIRPORTS"]) // on or after closure
+        assertNull(run(listOf(fl("a", o, ap("FUT", lon = 2.0, closedOn = LocalDate(2030, 1, 1)), LocalDate(2026, 1, 1))))["VANISHED_AIRPORTS"])
+    }
+
+    @Test fun ghostCodeUsesFirstFlightWhoseDatedCodeNowNamesAnotherAirport() {
+        val old = ap("OLD", lon = 2.0, iata = "XYZ", holder = "NEW")
+        val names = MarginaliaCatalogueValues(today, airportNames = mapOf("OLD" to "Old Field"))
+        val f = run(listOf(fl("later", o, old, LocalDate(2019, 1, 1)), fl("first", o, old, LocalDate(2012, 5, 5))), names)["GHOST_CODE"]!!
+        assertEquals("2012", text(f, "year")); assertEquals("XYZ", text(f, "code")); assertEquals("Old Field", text(f, "oldName"))
+        assertNull(run(listOf(fl("a", o, ap("SAME", lon = 2.0, iata = "XYZ", holder = "SAME"))))["GHOST_CODE"])
+    }
+
+    @Test fun quietestRunway() {
+        val names = MarginaliaCatalogueValues(today, airportNames = mapOf("Q" to "Quiet Strip"))
+        val f = run(listOf(fl("a", o, ap("Q", lon = 1.0, pax = 38_412))), names)["QUIETEST_RUNWAY"]!!
+        assertEquals(38_000.0, num(f, "pax")); assertEquals("Quiet Strip", text(f, "airport"))
+        assertNull(run(listOf(fl("a", o, ap("Q", lon = 1.0, pax = 100_000))))["QUIETEST_RUNWAY"])
+        assertNull(run(listOf(fl("a", o, ap("Q", lon = 1.0, pax = null))))["QUIETEST_RUNWAY"])
+    }
+
+    @Test fun changedPlanesOnlyCountsUnsteppedCountries() {
+        val hub = ap("HUB", lon = 1.0)
+        val values = MarginaliaCatalogueValues(today, airportCountryIds = mapOf("HUB" to "DE"))
+        val transit = listOf(fl("a", o, hub, landing = LandingClass.TRANSIT))
+        assertEquals(1.0, num(run(transit, values)["CHANGED_PLANES_ONLY"]!!, "n"))
+        assertNull(run(transit, values, listOf(fx.presence("v", "DE")))["CHANGED_PLANES_ONLY"])
+        assertNull(run(transit)["CHANGED_PLANES_ONLY"]) // unknown country is never guessed
+        assertNull(run(listOf(fl("a", o, hub)), values)["CHANGED_PLANES_ONLY"])
+    }
+
+    @Test fun diversions() {
+        val b = ap("B", lon = 1.0)
+        assertNull(run(listOf(fl("a", o, b)))["DIVERSIONS"])
+        assertEquals(1.0, num(run(listOf(fl("a", o, b, diverted = true), fl("b", o, b)))["DIVERSIONS"]!!, "n"))
+    }
+
+    private fun lettered(n: Int) = ('A'..'Z').take(n).map { ap("AP$it", lon = 1.0, iata = "${it}XX") }
+    private val digitHome = ap("HOME", iata = "0HM") // a digit initial never counts as a letter
+    private fun covering(n: Int) = lettered(n).mapIndexed { i, a -> fl("f$i", digitHome, a) }
+
+    @Test fun alphabetProgressBetweenFifteenAndTwentyFive() {
+        assertNull(run(covering(14))["ALPHABET_PROGRESS"])
+        val f = run(covering(15))["ALPHABET_PROGRESS"]!!
+        assertEquals(15.0, num(f, "n"))
+        assertEquals("P, Q, R, S, T, U, V, W, X, Y, Z", text(f, "letters"))
+        assertEquals(25.0, num(run(covering(25))["ALPHABET_PROGRESS"]!!, "n"))
+        assertNull(run(covering(26))["ALPHABET_PROGRESS"])
+    }
+
+    @Test fun runwayAltitudeNeedsFifteenHundredMetres() {
+        fun alt(high: Int) = run(listOf(fl("a", ap("L", lon = 1.0, elevation = 4), ap("H", lon = 2.0, elevation = high))))["RUNWAY_ALTITUDE"]
+        assertNull(alt(1_503))
+        val f = alt(1_504)!!
+        assertEquals(MarginValue.Meters(1_500), f.values["range"]); assertEquals(MarginValue.Meters(4), f.values["low"])
+        assertEquals(listOf("L", "H"), f.evidence.map { it.id })
+    }
+
+    @Test fun everyFactCarriesOneToThreeEvidenceLinks() {
+        val facts = MarginaliaEngine.facts(
+            fx.facts(covering(15) + repeat(41, o, ap("F", lon = 170.0))), MarginaliaCatalogueValues(today),
+        )
+        assertTrue(facts.isNotEmpty())
+        facts.forEach { assertTrue(it.evidence.size in 1..3, it.id) }
+    }
+
+    @Test fun orderIsManifestPositionInGroupThenLargerRatio() {
+        val facts = MarginaliaEngine.facts(fx.facts(repeat(41, o, ap("F", lon = 170.0))), MarginaliaCatalogueValues(today))
+        val ids = facts.map { it.id }
+        assertEquals(ids, MarginaliaEngine.facts(fx.facts(repeat(41, o, ap("F", lon = 170.0))), MarginaliaCatalogueValues(today)).map { it.id })
+        // Position 0 of each group comes before any position 1: EARTH_LAPS (DISTANCE#0) precedes MOON_WAY (DISTANCE#1).
+        assertTrue(ids.indexOf("EARTH_LAPS") < ids.indexOf("MOON_WAY"))
+    }
+}
