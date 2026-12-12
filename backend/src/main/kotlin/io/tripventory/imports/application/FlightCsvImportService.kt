@@ -87,6 +87,13 @@ class FlightCsvImportService(
 ) {
     @Transactional
     fun preview(userId: UUID, csvText: String): CsvImportPreview {
+        val staged = stagePreview(userId, csvText)
+        return readPreview(userId, staged.batchId).copy(reused = staged.reused)
+    }
+
+    /** Stages the file without loading its rows; backs the compact view (`TV-326`). */
+    @Transactional
+    fun stagePreview(userId: UUID, csvText: String): StagedBatch {
         require(csvText.isNotBlank()) { "CSV content is empty" }
         require(csvText.length <= 5_000_000) { "CSV content exceeds the 5 MB limit" }
         // Serialize digest lookup and staging per account; this prevents concurrent uploads of the
@@ -99,7 +106,7 @@ class FlightCsvImportService(
         ).firstOrNull()
         // Continue an unfinished review of the identical file; a committed batch starts a fresh preview so rows
         // are re-checked against the travel log (flagged as already imported, or importable again after a delete).
-        if (existingBatch != null && existingBatch.second != "COMMITTED") return readPreview(userId, existingBatch.first).copy(reused = true)
+        if (existingBatch != null && existingBatch.second != "COMMITTED") return StagedBatch(existingBatch.first, reused = true)
 
         val records = Rfc4180Parser.parse(csvText)
         require(records.size >= 2) { "CSV must contain a header and at least one data row" }
@@ -323,11 +330,18 @@ class FlightCsvImportService(
             ps.setObject(19, row.parsed.departureDate.takeIf { row.parsed.dateOnly })
             ps.setObject(20, row.parsed.arrivalDate.takeIf { row.parsed.dateOnly })
         }
-        return readPreview(userId, batchId)
+        return StagedBatch(batchId)
     }
 
     @Transactional
     fun review(userId: UUID, batchId: UUID, decisions: List<CsvReviewDecision>): CsvImportPreview {
+        applyReview(userId, batchId, decisions)
+        return readPreview(userId, batchId)
+    }
+
+    /** Applies review decisions without loading rows; backs the compact view (`TV-326`). */
+    @Transactional
+    fun applyReview(userId: UUID, batchId: UUID, decisions: List<CsvReviewDecision>) {
         require(decisions.size <= MAX_DATA_ROWS) { "Too many review decisions" }
         require(decisions.map { it.rowNumber }.distinct().size == decisions.size) { "Duplicate row decisions are not allowed" }
         val status = lockBatchStatus(userId, batchId)
@@ -336,7 +350,7 @@ class FlightCsvImportService(
             if (!decision.keep) {
                 // A broken (INVALID) row can only be removed from the import, never kept.
                 val removed = jdbc.update(
-                    "UPDATE csv_import_row SET row_state = 'SKIPPED', reviewed = TRUE, skipped_invalid = TRUE WHERE batch_id = ? AND row_number = ? AND row_state = 'INVALID'",
+                    "UPDATE csv_import_row SET row_state = 'SKIPPED', reviewed = TRUE, skipped_invalid = TRUE, row_version = row_version + 1 WHERE batch_id = ? AND row_number = ? AND row_state = 'INVALID'",
                     batchId, decision.rowNumber
                 )
                 if (removed == 1) return@forEach
@@ -344,35 +358,47 @@ class FlightCsvImportService(
             val nextState = if (decision.keep) "READY" else "SKIPPED"
             val updated = jdbc.update(
                 """UPDATE csv_import_row
-                   SET row_state = ?, reviewed = TRUE
+                   SET row_state = ?, reviewed = TRUE, row_version = row_version + 1
                    WHERE batch_id = ? AND row_number = ?
                      AND skipped_invalid = FALSE
-                     AND (row_state = 'REQUIRES_REVIEW' OR (reviewed = TRUE AND row_state IN ('READY', 'SKIPPED')))""".trimIndent(),
+                     AND (row_state = 'REQUIRES_REVIEW' OR row_state IN ('READY', 'SKIPPED'))""".trimIndent(),
                 nextState, batchId, decision.rowNumber
             )
             if (updated != 1) throw ConflictException("CSV row ${decision.rowNumber} is not waiting for review")
         }
-        return readPreview(userId, batchId)
     }
 
     @Transactional
     fun resetReview(userId: UUID, batchId: UUID): CsvImportPreview {
+        applyResetReview(userId, batchId)
+        return readPreview(userId, batchId)
+    }
+
+    /** Clears decisions without loading rows; backs the compact view (`TV-326`). */
+    @Transactional
+    fun applyResetReview(userId: UUID, batchId: UUID) {
         val status = lockBatchStatus(userId, batchId)
         if (status == "COMMITTED") throw ConflictException("CSV import batch is already committed")
         jdbc.update(
             """UPDATE csv_import_row
-               SET row_state = 'REQUIRES_REVIEW', reviewed = FALSE
+               SET row_state = 'REQUIRES_REVIEW', reviewed = FALSE, row_version = row_version + 1
                WHERE batch_id = ? AND reviewed = TRUE AND skipped_invalid = FALSE AND row_state IN ('READY', 'SKIPPED')""".trimIndent(),
             batchId
         )
-        return readPreview(userId, batchId)
     }
 
     @Transactional
     fun commit(userId: UUID, batchId: UUID): CsvImportPreview {
+        applyCommit(userId, batchId)
+        return readPreview(userId, batchId)
+    }
+
+    /** Commits the reviewed batch without loading rows; backs the compact view (`TV-326`). */
+    @Transactional
+    fun applyCommit(userId: UUID, batchId: UUID) {
         flightRepository.lockUserTimeline(userId)
         val batch = lockBatchMeta(userId, batchId)
-        if (batch.status == "COMMITTED") return readPreview(userId, batchId)
+        if (batch.status == "COMMITTED") return
         if (batch.requiresPassengerConfirmation && !batch.passengerConfirmed) {
             throw ConflictException("Passenger identity must be confirmed before committing imported calendar flights")
         }
@@ -388,7 +414,7 @@ class FlightCsvImportService(
                 rs.getString("time_precision") == "DATE_ONLY", rs.getObject("departure_date", LocalDate::class.java), rs.getObject("arrival_date", LocalDate::class.java)
             ) }, batchId
         )
-        if (rows.isEmpty()) return readPreview(userId, batchId)
+        if (rows.isEmpty()) return
         val existing = flightRepository.findActiveTimelineIntervals(userId).toMutableList()
         val relations = flightRepository.findRelationsForUser(userId)
         val committedRowByActivityId = mutableMapOf<String, Int>()
@@ -397,7 +423,7 @@ class FlightCsvImportService(
             if (row.dateOnly) {
                 // No clock time and no occupied window: nothing to compare on the timeline.
                 val flight = commitDateOnly(userId, batchId, row, commitResolveCache, provider, refPrefix)
-                jdbc.update("UPDATE csv_import_row SET row_state = 'COMMITTED', committed_activity_id = ? WHERE batch_id = ? AND row_number = ?", flight.id, batchId, row.rowNumber)
+                jdbc.update("UPDATE csv_import_row SET row_state = 'COMMITTED', committed_activity_id = ?, row_version = row_version + 1 WHERE batch_id = ? AND row_number = ?", flight.id, batchId, row.rowNumber)
                 return@forEach
             }
             val values = row.toCandidateParts()
@@ -427,7 +453,7 @@ class FlightCsvImportService(
             val saved = flightRepository.saveWithAirports(
                 FlightActivity(UUID.randomUUID(), userId, candidate, FlightStatus.UNCONFIRMED, java.time.Instant.now()), route.first, route.second
             )
-            jdbc.update("UPDATE csv_import_row SET row_state = 'COMMITTED', committed_activity_id = ? WHERE batch_id = ? AND row_number = ?", saved.id, batchId, row.rowNumber)
+            jdbc.update("UPDATE csv_import_row SET row_state = 'COMMITTED', committed_activity_id = ?, row_version = row_version + 1 WHERE batch_id = ? AND row_number = ?", saved.id, batchId, row.rowNumber)
             committedRowByActivityId[saved.id.toString()] = row.rowNumber
             existing += interval.copy(id = ActivityId(saved.id.toString()))
         }
@@ -440,7 +466,6 @@ class FlightCsvImportService(
                WHERE id = ? AND user_id = ?""".trimIndent(),
             batchId, batchId, batchId, batchId, batchId, userId
         )
-        return readPreview(userId, batchId)
     }
 
     @Transactional(readOnly = true)

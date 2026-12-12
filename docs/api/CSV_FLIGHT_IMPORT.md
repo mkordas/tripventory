@@ -79,3 +79,13 @@ Staged calendar flight import shares the same review/duplicate/overlap/dated-air
 | `POST` | `/api/v1/imports/flights/ics/{batchId}/reset-review` | Reset pending reviewed rows. |
 | `POST` | `/api/v1/imports/flights/ics/{batchId}/confirm-passenger` | Record mandatory passenger-identity confirmation (`confirmed`, optional `passengerName`). |
 | `POST` | `/api/v1/imports/flights/ics/{batchId}/commit` | Commit `READY` rows (`ICS_IMPORT`). Rejected with `409 Conflict` if passenger identity has not been confirmed. |
+
+## Compact views and row pages (`TV-326`)
+
+Large batches (up to 5,000 rows) can be driven without loading every row at once. The views below never call the full preview read and never return original line text.
+
+- `?view=compact` on `POST .../preview`, `.../{batchId}/review`, `.../{batchId}/reset-review` and `.../{batchId}/commit` (CSV and ICS) returns `CsvImportCompactView`: `batchId`, `status`, `sourceSchema`, `requiresPassengerConfirmation`, `passengerConfirmed`, `passengerConfirmedName`, `reused`, `totalRows` and `countsByState`. Without the parameter the existing full payload is returned unchanged. Any other `view` value is `400 Bad Request`.
+- `GET .../{batchId}/rows?state=&cursor=&limit=` pages rows by row number. `state` is one of `READY`, `INVALID`, `DUPLICATE`, `REQUIRES_REVIEW`, `SKIPPED`, `COMMITTED` (optional). `cursor` is the last row number already seen (omit for the first page). `limit` defaults to 30 and is capped at 100. The response is `{batchId, rows, nextCursor}`; `nextCursor` is null on the last page.
+- Each row carries `rowNumber`, `state`, `reviewed`, `removed`, the parsed fields, `timePrecision`, `passengerHint`, `issues`, and `activityId`, `flightStatus` and `rowVersion`. `activityId` and `flightStatus` are set once the row is committed. `rowVersion` increases on every change to the row (review, reset, commit). It has no original line.
+- Review decisions also apply to a `READY` row that has never been reviewed, so it can be skipped and later reselected. `INVALID`, `DUPLICATE`, removed and committed rows stay immutable: a decision for them returns `409 Conflict` and the whole request is rolled back.
+- Unknown `state` values and `limit` outside 1–100 are `400 Bad Request`. Another account's batch is `404 Not Found`.

@@ -592,6 +592,51 @@ data class CsvImportPreviewDto(
     val passengerConfirmedName: String? = null
 )
 
+/**
+ * `?view=compact` response of CSV/ICS preview, review, reset-review and commit (`TV-326`).
+ * Carries batch status, schema, the passenger gate and counts by row state; never rows or original text.
+ */
+@Serializable
+data class CsvImportCompactViewDto(
+    val batchId: String,
+    val status: String,
+    val sourceSchema: String = CsvSourceSchema.NATIVE,
+    val requiresPassengerConfirmation: Boolean = false,
+    val passengerConfirmed: Boolean = false,
+    val passengerConfirmedName: String? = null,
+    val reused: Boolean = false,
+    val totalRows: Int = 0,
+    val countsByState: Map<String, Int> = emptyMap()
+)
+
+/** One row of `GET .../{batchId}/rows`: no original line. [activityId] and [flightStatus] are set once committed. */
+@Serializable
+data class CsvImportRowSummaryDto(
+    val rowNumber: Int,
+    val state: String,
+    val reviewed: Boolean = false,
+    val removed: Boolean = false,
+    val flightNumber: String? = null,
+    val originIata: String? = null,
+    val destinationIata: String? = null,
+    val departureLocal: String? = null,
+    val arrivalLocal: String? = null,
+    val timePrecision: String = CsvImportTimePrecision.EXACT_INSTANT,
+    val passengerHint: String? = null,
+    val issues: List<CsvImportIssueDto> = emptyList(),
+    val activityId: String? = null,
+    val flightStatus: String? = null,
+    val rowVersion: Long = 0
+)
+
+/** A page of rows ordered by row number; pass [nextCursor] back as `cursor` for the next page, null means last. */
+@Serializable
+data class CsvImportRowPageDto(
+    val batchId: String,
+    val rows: List<CsvImportRowSummaryDto>,
+    val nextCursor: Int? = null
+)
+
 @Serializable
 data class CsvPreviewRequestDto(val csvText: String)
 
