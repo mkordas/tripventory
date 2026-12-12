@@ -35,7 +35,8 @@
         "longitude": "-70.0109"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -191,7 +192,8 @@
         "longitude": "37.2606"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -217,7 +219,8 @@
         "longitude": "-62.5362"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -269,7 +272,8 @@
         "longitude": "83.8203"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -347,7 +351,8 @@
         "longitude": "-109.5925"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -373,7 +378,8 @@
         "longitude": "-69.25"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -425,7 +431,8 @@
         "longitude": "-25.6756"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -477,7 +484,8 @@
         "longitude": "115.1889"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -503,7 +511,8 @@
         "longitude": "-115.9281"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -581,7 +590,8 @@
         "longitude": "23.8667"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -633,7 +643,8 @@
         "longitude": "14.2008"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -685,7 +696,8 @@
         "longitude": "37.5889"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -711,7 +723,8 @@
         "longitude": "-151.7415"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -737,7 +750,8 @@
         "longitude": "114.5548"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -893,7 +907,8 @@
         "longitude": "29.7"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -945,7 +960,8 @@
         "longitude": "-104.5567"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1023,7 +1039,8 @@
         "longitude": "-105.4983"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1153,7 +1170,8 @@
         "longitude": "25.1667"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1283,7 +1301,8 @@
         "longitude": "9.0129"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1309,7 +1328,8 @@
         "longitude": "-78.4375"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1347,7 +1367,8 @@
         "longitude": "24.8093"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1451,7 +1472,8 @@
         "longitude": "40.3"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1503,7 +1525,8 @@
         "longitude": "-116.7674"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1589,7 +1612,8 @@
         "longitude": "-151.0070"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "SOURCE_MATCHED",
@@ -1646,7 +1670,8 @@
         "longitude": "-151.1926"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1672,7 +1697,8 @@
         "longitude": "106.7219"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1776,7 +1802,8 @@
         "longitude": "-109.3497"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1854,7 +1881,8 @@
         "longitude": "8.0053"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1880,7 +1908,8 @@
         "longitude": "13.1903"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1906,7 +1935,8 @@
         "longitude": "42.4528"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1958,7 +1988,8 @@
         "longitude": "16.3294"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -1984,7 +2015,8 @@
         "longitude": "86.925"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2010,7 +2042,8 @@
         "longitude": "-80.8987"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2036,7 +2069,8 @@
         "longitude": "-19.6"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2062,7 +2096,8 @@
         "longitude": "-6.9118"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2140,7 +2175,8 @@
         "longitude": "-6.3394"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2166,7 +2202,8 @@
         "longitude": "167.7167"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2192,7 +2229,8 @@
         "longitude": "-73.0431"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2244,7 +2282,8 @@
         "longitude": "138.7274"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2296,7 +2335,8 @@
         "longitude": "-90.3481"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2374,7 +2414,8 @@
         "longitude": "-113.787"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2400,7 +2441,8 @@
         "longitude": "105.0"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2426,7 +2468,8 @@
         "longitude": "-77.8919"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2686,7 +2729,8 @@
         "longitude": "-40.0"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2712,7 +2756,8 @@
         "longitude": "12.6944"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2738,7 +2783,8 @@
         "longitude": "-20.1199"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -2868,7 +2914,8 @@
         "longitude": "-155.6659"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3010,7 +3057,8 @@
         "longitude": "142.8635"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3219,7 +3267,8 @@
         "longitude": "-117.9543"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3245,7 +3294,8 @@
         "longitude": "126.5312"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3323,7 +3373,8 @@
         "longitude": "74.8126"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3349,7 +3400,8 @@
         "longitude": "7.9625"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3375,7 +3427,8 @@
         "longitude": "76.5133"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3401,7 +3454,8 @@
         "longitude": "-59.4811"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3427,7 +3481,8 @@
         "longitude": "132.5"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3479,7 +3534,8 @@
         "longitude": "88.1475"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3531,7 +3587,8 @@
         "longitude": "-155.2834"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3557,7 +3614,8 @@
         "longitude": "37.3556"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3609,7 +3667,8 @@
         "longitude": "98.7784"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3635,7 +3694,8 @@
         "longitude": "119.4883"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3725,7 +3785,8 @@
         "longitude": "15.9726"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3751,7 +3812,8 @@
         "longitude": "31.5547"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3777,7 +3839,8 @@
         "longitude": "101.9879"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -3933,7 +3996,8 @@
         "longitude": "13.9"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4011,7 +4075,8 @@
         "longitude": "46.8691"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4037,7 +4102,8 @@
         "longitude": "-16.9595"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4089,7 +4155,8 @@
         "longitude": "73.5093"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4115,7 +4182,8 @@
         "longitude": "3.0176"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4167,7 +4235,8 @@
         "longitude": "-86.1005"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4271,7 +4340,8 @@
         "longitude": "35.0"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4324,7 +4394,8 @@
         "longitude": "-155.4681"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "SOURCE_MATCHED",
@@ -4499,7 +4570,8 @@
         "longitude": "6.8652"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4577,7 +4649,8 @@
         "longitude": "112.953"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4603,7 +4676,8 @@
         "longitude": "170.1418"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4681,7 +4755,8 @@
         "longitude": "14.9934"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4707,7 +4782,8 @@
         "longitude": "37.3084"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4759,7 +4835,8 @@
         "longitude": "22.3584"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4785,7 +4862,8 @@
         "longitude": "-60.7617"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -4863,7 +4941,8 @@
         "longitude": "-122.1944"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "SOURCE_MATCHED",
@@ -4920,7 +4999,8 @@
         "longitude": "15.2"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5050,7 +5130,8 @@
         "longitude": "35.5878"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5076,7 +5157,8 @@
         "longitude": "-79.0377"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5128,7 +5210,8 @@
         "longitude": "-158.0001"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5154,7 +5237,8 @@
         "longitude": "22.9"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5206,7 +5290,8 @@
         "longitude": "118.7384"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5362,7 +5447,8 @@
         "longitude": "98.3923"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5388,7 +5474,8 @@
         "longitude": "15.582"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5466,7 +5553,8 @@
         "longitude": "14.2038"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5570,7 +5658,8 @@
         "longitude": "137.1833"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5674,7 +5763,8 @@
         "longitude": "110.2736"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5726,7 +5816,8 @@
         "longitude": "8.6153"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5830,7 +5921,8 @@
         "longitude": "86.7"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5882,7 +5974,8 @@
         "longitude": "25.6628"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -5960,7 +6053,8 @@
         "longitude": "25.4615"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6012,7 +6106,8 @@
         "longitude": "9.0129"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6090,7 +6185,8 @@
         "longitude": "34.8333"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6116,7 +6212,8 @@
         "longitude": "55.8394"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6194,7 +6291,8 @@
         "longitude": "14.0154"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6246,7 +6344,8 @@
         "longitude": "13.9928"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6272,7 +6371,8 @@
         "longitude": "-19.5114"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6298,7 +6398,8 @@
         "longitude": "-6.2155"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6324,7 +6425,8 @@
         "longitude": "106.2864"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6376,7 +6478,8 @@
         "longitude": "15.4667"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6402,7 +6505,8 @@
         "longitude": "170.9"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6558,7 +6662,8 @@
         "longitude": "15.2131"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6610,7 +6715,8 @@
         "longitude": "167.7433"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6636,7 +6742,8 @@
         "longitude": "15.6267"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6766,7 +6873,8 @@
         "longitude": "-149.4260"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6844,7 +6952,8 @@
         "longitude": "146.8087"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6870,7 +6979,8 @@
         "longitude": "19.9833"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6896,7 +7006,8 @@
         "longitude": "-16.6425"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -6922,7 +7033,8 @@
         "longitude": "-16.6291"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7026,7 +7138,8 @@
         "longitude": "-68.5"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7156,7 +7269,8 @@
         "longitude": "175.6"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7260,7 +7374,8 @@
         "longitude": "13.8333"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7364,7 +7479,8 @@
         "longitude": "-16.8"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7416,7 +7532,8 @@
         "longitude": "14.4263"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7469,7 +7586,8 @@
         "longitude": "-85.6161"
       },
       "sets": [
-        "peaks-volcanoes.tsv"
+        "peaks-volcanoes.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7495,7 +7613,8 @@
         "longitude": "29.4"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7573,7 +7692,8 @@
         "longitude": "175.1033"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7755,7 +7875,8 @@
         "longitude": "-110.5885"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7781,7 +7902,8 @@
         "longitude": "-119.5383"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7807,7 +7929,8 @@
         "longitude": "-119.5952"
       },
       "sets": [
-        "waterfalls-caves-deserts.tsv"
+        "waterfalls-caves-deserts.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "SOURCE_MATCHED",
@@ -7852,7 +7975,8 @@
         "longitude": "39.2026"
       },
       "sets": [
-        "islands.tsv"
+        "islands.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",
@@ -7878,7 +8002,8 @@
         "longitude": "-113.0263"
       },
       "sets": [
-        "national-parks.tsv"
+        "national-parks.tsv",
+        "world-icons-250.tsv"
       ],
       "verification": {
         "status": "UNVERIFIED",

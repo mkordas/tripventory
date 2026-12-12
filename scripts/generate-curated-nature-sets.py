@@ -425,6 +425,137 @@ CATEGORIES = {"LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAV
               "CANYON", "CAPE"}
 
 
+# Editorial World Icons expansion: select existing canonical places, never create duplicate entities.
+# Keep this order stable; existing 125 ranks and all canonical slugs are preserved.
+WORLD_ICON_NATURE_MEMBERS = (
+    "santorini",
+    "crete",
+    "sicily",
+    "sardinia",
+    "corsica",
+    "mallorca",
+    "tenerife",
+    "madeira",
+    "azores-sao-miguel",
+    "faroe-islands",
+    "lofoten",
+    "svalbard",
+    "greenland",
+    "skye",
+    "bali",
+    "komodo",
+    "phuket",
+    "koh-phi-phi",
+    "palawan",
+    "borneo",
+    "maldives-male-atoll",
+    "zanzibar",
+    "madagascar",
+    "seychelles-la-digue",
+    "bora-bora",
+    "tahiti",
+    "hawaii-big-island",
+    "oahu",
+    "galapagos-santa-cruz",
+    "easter-island",
+    "tierra-del-fuego",
+    "hokkaido",
+    "jeju",
+    "tasmania",
+    "south-island-nz",
+    "yellowstone",
+    "yosemite",
+    "zion",
+    "glacier-national-park",
+    "everglades",
+    "denali-national-park",
+    "arches",
+    "banff",
+    "jasper",
+    "serengeti",
+    "ngorongoro",
+    "masai-mara",
+    "kruger",
+    "etosha",
+    "chobe",
+    "okavango-delta",
+    "virunga",
+    "bwindi",
+    "amboseli",
+    "sagarmatha",
+    "kakadu",
+    "fiordland",
+    "tongariro",
+    "plitvice-lakes",
+    "triglav",
+    "tatra",
+    "bialowieza",
+    "vatnajokull",
+    "everest",
+    "k2",
+    "kangchenjunga",
+    "annapurna",
+    "kilimanjaro",
+    "mount-kenya",
+    "aconcagua",
+    "denali",
+    "mont-blanc",
+    "elbrus",
+    "vinson-massif",
+    "puncak-jaya",
+    "mount-cook",
+    "eiger",
+    "jungfrau",
+    "grossglockner",
+    "mount-olympus",
+    "fuji",
+    "mount-etna",
+    "vesuvius",
+    "stromboli",
+    "teide",
+    "eyjafjallajokull",
+    "mount-st-helens",
+    "mauna-kea",
+    "kilauea",
+    "cotopaxi",
+    "mount-bromo",
+    "mount-roraima",
+    "fitz-roy",
+    "niagara-falls",
+    "angel-falls",
+    "gullfoss",
+    "skogafoss",
+    "detian-falls",
+    "kuang-si",
+    "jog-falls",
+    "sutherland-falls",
+    "yosemite-falls",
+    "kaieteur-falls",
+    "rhine-falls",
+    "krka-falls",
+    "gocta",
+    "blue-nile-falls",
+    "fingal-cave",
+    "blue-grotto",
+    "postojna",
+    "waitomo",
+    "son-doong",
+    "carlsbad-caverns",
+    "mammoth-cave",
+    "cave-of-crystals",
+    "reed-flute-cave",
+    "eisriesenwelt",
+    "skocjan-caves",
+    "sahara",
+    "namib",
+    "atacama",
+    "gobi",
+    "death-valley",
+    "danakil",
+    "sossusvlei",
+)
+
+
 def set_id(code: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"tripventory:world-set:{code}"))
 
@@ -485,6 +616,24 @@ def main():
             "keyPrefix": f"set.{code}",
             "expectedCount": len(rows),
         })
+
+    # Append membership only after building the original canonical dictionary. This preserves
+    # the locale generation order and the exact coordinates, categories and identifiers.
+    icons_file = sets_dir / "world-icons-250.tsv"
+    icon_rows = icons_file.read_text(encoding="utf8").splitlines()
+    icon_slugs = {line.split("\t")[0] for line in icon_rows[1:]}
+    for slug in WORLD_ICON_NATURE_MEMBERS:
+        if slug not in places or slug in icon_slugs:
+            raise ValueError(f"Unknown or duplicate World Icons member: {slug}")
+        r = places[slug]
+        icon_rows.append("\t".join([slug, str(len(icon_rows)), r["cat"], r["countries"].replace(",", "|"),
+                                    r["lat"], r["lon"], r["elev"],
+                                    f"sight-{slug}" if slug in LEGACY_ILLUSTRATED else ""]))
+        icon_slugs.add(slug)
+    if len(icon_slugs) != 250:
+        raise ValueError(f"World Icons must contain exactly 250 distinct members, found {len(icon_slugs)}")
+    icons_file.write_text("\n".join(icon_rows) + "\n", encoding="utf8")
+    next(item for item in manifest if item["code"] == "WORLD_ICONS_250")["expectedCount"] = len(icon_slugs)
 
     orphaned_overrides = sorted(set(overrides) - set(places))
     if orphaned_overrides:

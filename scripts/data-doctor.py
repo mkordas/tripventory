@@ -206,7 +206,7 @@ def audit(root, as_of):
     record("UNESCO_ACHIEVEMENT_TOTAL", sets["UNESCO_SITES"]["total"] == len(refs), "UNESCO achievement total differs from catalogue")
     icons = counts["WORLD_ICONS_250"]
     target = sets["WORLD_ICONS_250"]["total"]
-    record("ICONS_TARGET", icons == target, f"World Icons: {icons}/{target} available; preserve the roadmap trophy thresholds", review=True)
+    record("ICONS_TARGET", icons == target, f"World Icons: {icons}/{target} available; preserve the fixed collection size")
     record("CAPITAL_ACHIEVEMENT_SCOPE", sets["NATIONAL_CAPITALS"]["total"] == 193, "UN-193 achievement scope differs from OD-11 city set")
     metrics["world_icons_target"] = target
 

@@ -8,7 +8,7 @@
       "id": "6b2eb524-d481-5217-8eac-863b0fd7f45e",
       "file": "sets/world-icons-250.tsv",
       "keyPrefix": "set.WORLD_ICONS_250",
-      "expectedCount": 125
+      "expectedCount": 250
     },
     {
       "code": "WORLD_ISLANDS",
