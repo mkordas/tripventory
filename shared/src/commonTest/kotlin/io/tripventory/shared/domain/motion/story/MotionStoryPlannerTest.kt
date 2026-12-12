@@ -107,7 +107,7 @@ class MotionStoryPlannerTest {
 
     @Test fun trophyHeadlineIsCurrentNeverDated() {
         val p = planned(req(rich).copy(duration = StoryDuration.STANDARD_30S))
-        val trophy = p.beats.single { it.topic == "currentResolvedTrophies" }
+        val trophy = p.beats.single { it.metric == "currentResolvedTrophies" }
         assertEquals(MotionFactScopeKind.CURRENT, trophy.scope.kind)
         val keys = p.script.scenes.mapNotNull { it.headlineKeyOrNull }
         assertTrue(keys.none { it.contains("first", true) || it.contains("earned", true) || it.contains("unlocked", true) })
@@ -127,7 +127,8 @@ class MotionStoryPlannerTest {
         val ctx = StoryContext(StoryContextKind.IMPORT_RESULT, ref = "batch1")
         val p = planned(req(s, ctx))
         assertEquals(listOf(MotionFactScopeKind.CURRENT), p.beats.map { it.scope.kind })
-        assertEquals(2, planned(req(s, ctx).copy(importDeltaCoherent = true)).beats.size)
+        val deltaId = s.facts.first { it.scope.kind == MotionFactScopeKind.LIFETIME }.id
+        assertEquals(2, planned(req(s, ctx).copy(importDeltaFactIds = setOf(deltaId))).beats.size)
     }
 
     @Test fun recentlyShownIsDemotedNotRemoved() {
@@ -135,8 +136,8 @@ class MotionStoryPlannerTest {
             fact("timedFlightsLocal", MotionFactKind.COUNT, life, MotionFactValue.Count(120)),
             fact("airportsVisited", MotionFactKind.COUNT, life, MotionFactValue.Count(30)),
         )
-        val base = planned(req(s)).beats.associateBy { it.topic }
-        val demoted = planned(req(s).copy(recentlyShownMetrics = setOf("timedFlightsLocal"))).beats.associateBy { it.topic }
+        val base = planned(req(s)).beats.associateBy { it.metric }
+        val demoted = planned(req(s).copy(recentlyShownMetrics = setOf("timedFlightsLocal"))).beats.associateBy { it.metric }
         assertEquals(2, demoted.size)
         assertTrue(demoted.getValue("timedFlightsLocal").score < base.getValue("timedFlightsLocal").score)
         assertTrue(StoryReason.RECENTLY_SHOWN in demoted.getValue("timedFlightsLocal").reasons)
@@ -159,6 +160,54 @@ class MotionStoryPlannerTest {
         val f = fact("timedFlightsLocal", MotionFactKind.COUNT, life, MotionFactValue.Count(5)).copy(labelKey = null)
         val p = planned(req(snap(f)))
         assertEquals(StorySkipReason.UNSUPPORTED_KEY, p.skipped.single().reason)
+    }
+
+    @Test fun yearStoryExcludesCurrentSetsToo() {
+        val s = snap(
+            fact("timedFlightsLocal", MotionFactKind.COUNT, yr(2025), MotionFactValue.Count(12)),
+            fact("currentWorldSet", MotionFactKind.SET_PROGRESS, cur, MotionFactValue.Count(10, 10)),
+        )
+        val p = planned(req(s, StoryContext(StoryContextKind.YEAR, year = 2025)))
+        assertEquals(1, p.beats.size)
+        assertEquals(StorySkipReason.UNPROVEN_AWARD_DATE, p.skipped.single().reason)
+        assertTrue(p.script.scenes.filterIsInstance<MotionScene.CollectionReveal>().isEmpty())
+    }
+
+    @Test fun unknownMetricsAndRankLikeNamesAreNotGuessed() {
+        val s = snap(
+            fact("museumsVisited", MotionFactKind.COUNT, life, MotionFactValue.Count(4)),
+            fact("explorerTier", MotionFactKind.COUNT, cur, MotionFactValue.Count(4)),
+        )
+        assertTrue(planned(req(s)).fallback)
+        assertEquals(StorySkipReason.UNSUPPORTED_KEY, planned(req(s)).skipped.first { it.factId == s.facts[0].id }.reason)
+        assertEquals(StorySkipReason.EXPLORER_RANK_DISABLED, planned(req(s)).skipped.first { it.factId == s.facts[1].id }.reason)
+    }
+
+    @Test fun fallbackHookSaysNoDataWhenEveryFactIsSkipped() {
+        val s = snap(fact("timedFlightsLocal", MotionFactKind.COUNT, life, MotionFactValue.Unknown))
+        assertEquals("motion.story.hook.noData", planned(req(s)).script.scenes.first().headlineKeyOrNull)
+    }
+
+    @Test fun singleBeatDoesNotLingerAndTotalStaysExact() {
+        val s = snap(fact("timedFlightsLocal", MotionFactKind.COUNT, life, MotionFactValue.Count(12)))
+        val p = planned(req(s).copy(duration = StoryDuration.STANDARD_30S))
+        assertTrue(p.beats.single().frames <= 240)
+        assertEquals(900, MotionTimelineCompiler.totalFrames(p.script.scenes))
+    }
+
+    @Test fun multipleFactsOfOneMetricBecomeRankedListAndDroppedOnesAreRecorded() {
+        val flights = (1..7).map { fact("airportsVisited", MotionFactKind.COUNT, life, MotionFactValue.Count(10L + it), "a$it") }
+        val p = planned(req(snap(*flights.toTypedArray())))
+        val list = p.script.scenes.filterIsInstance<MotionScene.RankedList>().single()
+        assertEquals(5, list.factRefs.size)
+        assertEquals(2, p.skipped.count { it.reason == StorySkipReason.OVER_BUDGET })
+    }
+
+    @Test fun portraitFormatAndDecoderRoundTrip() {
+        val p = planned(req(rich).copy(format = MotionFormat.PORTRAIT_4_5))
+        assertEquals(MotionFormat.PORTRAIT_4_5, p.script.format)
+        val json = MotionCanonical.render(MotionCanonical.json.encodeToJsonElement(MotionScript.serializer(), p.script))
+        assertIs<MotionDecodeResult.Success>(MotionScriptDecoder.decode(json, rich.factIds))
     }
 
     @Test fun largeHistoryStaysBounded() {

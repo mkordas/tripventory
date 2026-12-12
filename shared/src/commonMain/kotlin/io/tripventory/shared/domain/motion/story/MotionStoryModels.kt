@@ -18,8 +18,8 @@ enum class StoryDuration(val totalFrames: Int, val maxBeats: Int, val hookFrames
  * Input of the deterministic story planner (TV-510).
  *
  * @property explorerRankEnabled Explorer Rank beats are skipped unless the owner flag is on (OD-14).
- * @property importDeltaCoherent true only when a trusted before/after import delta exists (TV-255); without it an
- * import story shows current state only.
+ * @property importDeltaFactIds ids of facts the TV-255 before/after import attribution vouches for. In an
+ * `IMPORT_RESULT` story only these and current-state facts qualify; empty means current state only.
  * @property recentlyShownMetrics metric names (the segment after `motion.fact.`) shown in earlier stories; they are
  * demoted, never removed, so a small history still yields a story.
  */
@@ -30,7 +30,7 @@ data class StoryPlanRequest(
     val duration: StoryDuration = StoryDuration.SHORT_15S,
     val format: MotionFormat = MotionFormat.STORY_9_16,
     val explorerRankEnabled: Boolean = false,
-    val importDeltaCoherent: Boolean = false,
+    val importDeltaFactIds: Set<String> = emptySet(),
     val recentlyShownMetrics: Set<String> = emptySet(),
 )
 
@@ -55,7 +55,7 @@ data class StorySkip(val factId: String, val reason: StorySkipReason)
 
 data class StoryBeat(
     val sceneId: String,
-    val topic: String,
+    val metric: String,
     val scope: MotionFactScope,
     val factIds: List<String>,
     val score: Int,
