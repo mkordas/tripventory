@@ -1,5 +1,7 @@
 # Tripventory Motion Studio — product specification
 
+> **Current owner decision (2026-12-12):** [Local motion export contract](../architecture/MOTION_LOCAL_EXPORT.md) and OD-16–24 supersede older proposals below for server rendering, mobile export, 1080p/30 output, retention, internal AI, audio and editorial role. Android/iOS are vector playback only; desktop local 4K/60 silent MP4; optional browser encoding separately qualified. No cloud rendering or paid Motion AI. Historical design details not in conflict remain applicable.
+
 Status: proposed roadmap (TV-500); no new runtime functionality is shipped by this document. See [architecture](../architecture/MOTION_ENGINE.md) and [execution backlog E8](../implementation/NEXT_BACKLOG.md#e8---motion-engine-video-wrapped-and-ai-directed-editorial-stories).
 
 For topic-only external AI authoring, see [Motion Creator contract](../architecture/MOTION_CREATOR_CONTRACT.md) (TV-525–533). Editors can import a complete script, review source-backed claims, play live vectors and explicitly export MP4 without enabling the in-app AI provider or MCP. No new consumer navigation. Motion Doctor (TV-532–533) checks imported scripts, layout, readability, timing and export readiness, shows actionable findings and offers a machine-readable repair report for external AI. The editor reviews and applies corrections explicitly; no automatic AI calls or export.

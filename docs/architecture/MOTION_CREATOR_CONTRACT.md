@@ -1,5 +1,7 @@
 # Motion Creator — prompt-to-vector-to-video contract (TV-525)
 
+> **Current owner decision (2026-12-12):** [Local motion export contract](MOTION_LOCAL_EXPORT.md) and OD-16–24 supersede older proposals below for server rendering, mobile export, 1080p/30 output, retention, internal AI, audio and editorial role. Android/iOS are vector playback only; desktop local 4K/60 silent MP4; optional browser encoding separately qualified. No cloud rendering or paid Motion AI. Historical design details not in conflict remain applicable.
+
 Extends [Motion Engine](MOTION_ENGINE.md) and [Motion Studio](../product/MOTION_ENGINE.md). This is an additive roadmap decision, not a claim that the runtime supports v2. Keep the existing Kotlin/KMP renderer, product tokens, canonical facts, privacy policy, v1 reader, current Wrapped/Almanac presets and export approvals. No general editor, generated executable code, new product stack, third-party provider or hosting approval.
 
 ## Acceptance journey: topic only

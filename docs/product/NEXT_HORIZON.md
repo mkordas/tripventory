@@ -1,5 +1,7 @@
 # Next Horizon — Collect the world.
 
+> **2026-12-12 owner decisions:** See OD-25–36 and OP-01–03 in [Owner Decisions](../architecture/OWNER_DECISIONS.md) and TV-407–409, TV-605–613, TV-700–720. Earlier deferred import, scoring, history, telemetry and private-memory choices below are superseded in scope; exact award/rights/privacy/production gates remain mandatory. No guest mode.
+
 Single-player travel intelligence: reconstruct history → reveal collections → discover personal insights → preview future unlocks. Proposal backlog, not active TV tickets. Read this index first; open only the linked specification relevant to the task. Do not load raw SVG, all locale packs or fixtures for unrelated work.
 
 ## Shared contract

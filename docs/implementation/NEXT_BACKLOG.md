@@ -488,9 +488,9 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 - **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-275 - GCP Cloud Run + Cloud SQL PostGIS deployment, mobile signing and cutover
-**EXTERNAL CONFIG REQUIRED** · Advanced · M · Depends: TV-262, TV-272, TV-273
+**EXTERNAL CONFIG REQUIRED** · Advanced · M · Depends: TV-262, TV-272, TV-273, TV-714, TV-715, TV-720
 - **Touch:** `deploy/gcp/`, `.github/workflows/release.yml`, `docs/ops/PRODUCTION_RUNBOOK.md`.
-- **Spec:** Cloud Run + Cloud SQL PostGIS IaC, PII-free Micrometer metrics (`OP-02`), encrypted backup/restore drill, Android/iOS release signing & location disclosure, production OAuth/CORS & optional licensed AeroDataBox cutover (`OP-01`), and full Chromium/Firefox/WebKit Playwright release gate.
+- **Spec:** Deploy previously prepared TV-714 Cloud Run + Cloud SQL PostGIS IaC only after budget/project approval, PII-free Micrometer metrics (`OP-02`), encrypted backup/restore drill, Android/iOS release signing & location disclosure, production OAuth/CORS & licensed AeroDataBox cutover only after approved subscription and credentials (`OP-01`), and full Chromium/Firefox/WebKit Playwright release gate.
 - **Verify:** `./gradlew -q verifyAndroidBuild` + isolated PostGIS restore drill + full Playwright matrix
 
 ### TV-276 - Opt-in traveller profiles and canonical baseline rankings
@@ -651,12 +651,13 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Acceptance:** Design documents and digest agree with dispatchable backlog; every dependency exists, precedes its consumer, has a path to visible UI, and no new production dependency is approved here.
 - **Verify:** scripts/check-digest.sh; scripts/test-backlog-item.sh; inspect E8 dependency DAG and source seams.
 
-### TV-501 - Prove Kotlin frame renderer and MP4 encoding
-**PLANNED** · Advanced · S · Depends: TV-500, TV-270 · Lanes: compose-ui/motion/spike
-- **Touch:** new JVM-only spike under composeApp/src/jvmTest; docs/architecture/MOTION_RENDERER_DECISION.md.
-- **Spec:** Render 90 deterministic frames with bundled Inter and a map fixture using existing Kotlin drawing; encode H.264 MP4 with a pinned sandboxed FFmpeg candidate, validate duration, frames, colors, memory and timings; compare deployment/licensing options. No new dependencies or product toolchains without owner approval; report go/no-go.
-- **Acceptance:** Use current JVM target/Inter and map fixture; compare preview vs random-access offscreen frames; encode 90 frames at 30 fps (3 s) and benchmark representative 900-frame 1080p case with peak RSS, wall time, file size and reference hardware. ADR names Gradle worker entry point, asset loading, codec/build/license and reproducible commands. Mark IMPLEMENTED only after owner approves a viable export path; otherwise EXTERNAL CONFIG REQUIRED with evidence. Preview work remains independent.
-- **Verify:** scripts/check.sh composeApp '*MotionRenderer*'; ffprobe frame count/duration/pixel format; repeated render checks; TV-515 exposes export.
+### TV-501 - Prove renderer feasibility and record approved local encoder direction
+**IMPLEMENTED** · Advanced · S · P0 · Depends: TV-500, TV-270 · Lanes: compose-ui/motion/spike
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** existing JVM spike and renderer ADR.
+- **Spec:** Historical 1080p/30 feasibility verified; owner accepts isolated Debian FFmpeg/libx264 as local candidate, conditional on licensing. 4K/60 qualification TV-539/540; clearance TV-547. No production release claim.
+- **Accept:** Preserve reproducible 90/900-frame evidence and distinguish feasibility, direction and actual clearance.
+- **Verify:** Existing verified spike and decision ledger.
 
 ### TV-502 - Define MotionScript v1 and deterministic timeline
 **PLANNED** · Advanced · S · Depends: TV-500
@@ -731,38 +732,40 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 **PLANNED** · Advanced · M · Depends: TV-505, TV-506, TV-510, TV-285, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/preview, compose-ui/wrapped, file/wrapped-studio
 - **Touch:** composeApp/.../wrapped/WrappedStudioScreen.kt, new motion preview and controls, 7 locale packs.
 - **Spec:** Add Video tab to existing Achievements > Wrapped; deterministic 15/30s template, year/lifetime, 9:16/4:5, play/pause/scrub/replay, redaction preview and reduced motion. Existing Save slides remains intact. No AI or MP4 promise yet.
-- **Acceptance:** Extend AchievementsScreen → WrappedOpenBanner → WrappedStudioScreen; Cards default, Video adjacent; preserve five destinations, original year/lifetime/format controls, existing WrappedFilterCard/Chip and tags, back navigation, selected card and privacy state (stricter video defaults visible, no silent changes to card settings). No prompt/theme wizard. Assemble the registered map and TV-507/TV-508/TV-509 leaf scenes, use planner from TV-510 and local redacted snapshots; 15/30s presets, year/lifetime, 9:16/4:5, play/pause/scrub/replay, safe-zone toggle and accessible reduced motion, cancellation when leaving/identity switch. No data uploads or render job. Preserve Cards, PNG and ZIP, handle offline/empty/no eligible scene, explain incomplete history; no MP4 button until TV-515.
+- **Acceptance:** Extend AchievementsScreen → WrappedOpenBanner → WrappedStudioScreen; Cards default, Video adjacent; preserve five destinations, original year/lifetime/format controls, existing WrappedFilterCard/Chip and tags, back navigation, selected card and privacy state (stricter video defaults visible, no silent changes to card settings). No prompt/theme wizard. Assemble the registered map and TV-507/TV-508/TV-509 leaf scenes, use planner from TV-510 and local redacted snapshots; 15/30s presets, year/lifetime, 9:16/4:5, play/pause/scrub/replay, safe-zone toggle and accessible reduced motion, cancellation when leaving/identity switch. No data uploads or remote render. Android/iOS and Web use live vector playback; no mobile MP4 control. Preserve Cards, PNG and ZIP, handle offline/empty/no eligible scene, explain incomplete history; no MP4 button until TV-515.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh.
 
-### TV-512 - Rebuild authoritative private motion snapshots on the server
-**PLANNED** · Advanced · M · Depends: TV-510 · Lanes: backend-motion/private-facts, file/overview-stats-service
-- **Touch:** backend/.../motion/application/facts/, backend/.../dashboard/application/OverviewStatsService.kt, shared/.../domain/motion/, shared/.../api/MotionApiModels.kt (snapshot DTO only).
-- **Spec:** Adapt existing owner-scoped Overview, flight statistics, footprint, collections and achievement reads to the shared TV-504 fact contract; do not trust client-supplied statistics, IDs, source versions or resolved render assets. Resolve selected authorized fact references on server; freeze coherent scope, period, timezone, privacy and rules/catalogue versions in a bounded read transaction or verify revision consistency. No new history analytics.
-- **Acceptance:** Backend supplies redacted immutable snapshot + hash and permitted facts for both deterministic planner and export; use aggregate-only default, no individual itinerary/GPS/identifiers, no raw source rows returned. Incomplete/unsupported facts omitted; local unsynced or stale preview may differ, so return authoritative preview manifest and require confirmation of changed revision before render. Use existing read projections and date/precision semantics; compare local cache coverage against server. Never infer first visit/period from lastVisitedOn, rank if disabled, summit from catalogue elevation or all countries from transboundary geometry (OD-12/15). Bound O(U) reads, no full catalogue graph; reject cross-owner facts and unapproved source/asset references.
-- **Verify:** scripts/check.sh backend '*MotionSnapshot*'; PostGIS owner isolation, actual-vs-planned, precision/period/definition, local/server fixture parity, redaction and stale-preview tests; UI TV-515.
+### TV-512 - Resolve authoritative redacted facts for local export
+**PLANNED** · Advanced · M · P1 · Depends: TV-504 · Lanes: backend-motion/private-facts, file/overview-stats-service
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** backend motion facts and existing owner projections.
+- **Spec:** Resolve only authorized aggregate facts, coherent period/timezone/rules/catalogue and privacy snapshot hash. No server encoder. Authoritative immutable manifest input for TV-513 and local TV-515; re-preview changed facts, refuse unknown/unapproved data.
+- **Accept:** Bounded O(U), no cross-owner IDs or raw rows, stale local facts require explicit new revision, no identifying geometry under redaction, no invented dates/achievement/physical extrema.
+- **Verify:** scripts/check.sh backend '*Motion*'
 
-### TV-513 - Create private motion project and render job contracts
-**PLANNED** · Advanced · M · Depends: TV-512, TV-538 · Lanes: backend-motion/jobs, shared-domain/motion/job-api
-- **Parallelization:** TV-538 owns pure job-state transitions; this ticket persists and authorizes them.
-- **Touch:** shared/.../api/MotionApiModels.kt, backend/.../motion/{api,application,infrastructure/jdbc}, V513__motion_projects_and_jobs.sql.
-- **Spec:** Owner-scoped immutable revisions, idempotent jobs, bounded requests, TV-538 state machine, cancellation, typed errors, expiry, archive/erasure and authorization tests. Persist redacted snapshots only; do not expose render URLs publicly.
-- **Acceptance:** Define project/revision/job DTOs, owner-scoped endpoints and durable state/migration V513; validate only server-resolved snapshots, explicit purpose/permission, canonical revision hash, expectedRevision, idempotency key + payload mismatch 409, 202 queued, localized errors, cancel/retry/expiry, archive and account erasure. No client-trusted counts or arbitrary paths; no public links. Define storage and worker ports, fake worker/artifact store, lease and fencing semantics; split API and persistence PRs if needed.
-- **Verify:** scripts/check.sh backend '*Motion*'; PostGIS IDOR, idempotency, concurrent requests, lease/expiry, deletion/cancellation and CORS; UI TV-515.
+### TV-513 - Persist authorized motion projects and immutable revisions
+**PLANNED** · Advanced · M · P1 · Depends: TV-512 · Lanes: backend-motion/projects, shared-domain/motion/project-api
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** MotionApiModels, backend motion project API/persistence, V513 migration.
+- **Spec:** Persist redacted project and immutable revisions indefinitely until explicit deletion or account erasure. Server verifies identity, scope, fact/asset/rights references and hash; optimistic revision and archive integration. No render jobs, worker, MP4, leases or server artifact storage. TV-538/545 handle local jobs and artifacts; TV-515 uses exact authorized manifest.
+- **Accept:** Cross-account 404, stale revision 409, archive round-trip, delete/erase and privacy invalidation, no raw prompt or raw history, no arbitrary paths/public links. TV-517/515 expose workflow.
+- **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh backend '*Account*'
 
-### TV-514 - Execute bounded private video renders and store artifacts
-**PLANNED** · Advanced · M · Depends: TV-501, TV-505, TV-506, TV-513 · Lanes: backend-motion/worker, compose-ui/motion/headless
-- **Parallelization:** Backend worker shares the frame registry; TV-515 owns UI integration. Keep renderer approval and actual registered scene dependencies.
-- **Touch:** backend/.../motion/infrastructure/, approved JVM renderer entrypoint, scripts/.
-- **Spec:** Use renderer decision from TV-501; isolated worker with no arbitrary network/code/paths, pinned assets/encoder, lease and retry, stream frames, CPU/memory/time/disk caps, authenticated MP4 and poster, cleanup on cancel/delete. Local profile synthetic end-to-end fixture.
-- **Acceptance:** Use only approved TV-501 renderer/encoder path, same scene registry as preview; isolate JVM entry point from Spring and navigation; deterministic frame stream, backpressure, pinned assets, fixed encoder args, per-owner cap, lease heartbeat/fencing, retry transient only, cancellation kills process tree. Atomic validated artifact publish, checksum, poster, TTL cleanup and no-store owner streaming; enforce size/time/memory/CPU/disk limits. Fake storage/worker in tests; real fixture optional only with approved pinned encoder. No public object URL.
-- **Verify:** scripts/check.sh backend '*Motion*'; approved renderer integration task with ffprobe, parity, corrupt job, cancellation/deletion race, orphan/expiry and resource limits; UI TV-515.
+### TV-514 - Encode local desktop video with the isolated qualified adapter
+**PLANNED** · Advanced · M · P1 · Depends: TV-540, TV-545, TV-535, TV-505, TV-506, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/desktop-encoder
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** JVM local frame adapter, restricted process launcher and desktop artifact adapter.
+- **Spec:** Use TV-540 qualification and common TV-539/538 contracts. Render on device, bounded streaming frames to isolated pinned Debian FFmpeg/libx264 on compatible desktop/Linux, fixed args, no network, atomic local output, checksum, cancellation, no audio. Synthetic development tests only where lawful. Never call cloud encoder; production distribution behind TV-547.
+- **Accept:** True 4K/60 supported profile, 9:16/4:5, decoded cadence/colors/dimensions, no audio, capped scratch/memory/CPU, clean failure/cancel, explicit unsupported platform; no hidden downgrade. TV-515 integrates UI.
+- **Verify:** scripts/check.sh composeApp '*MotionRenderer*'
 
-### TV-515 - Export MP4 from Wrapped across web Android and iOS
-**PLANNED** · Advanced · M · Depends: TV-511, TV-514 · Lanes: compose-ui/motion/export, compose-ui/wrapped, file/wrapped-studio, file/platform-bridge
-- **Touch:** composeApp/.../wrapped/, motion API client, PlatformBridge.kt and platform implementations, 7 locale packs.
-- **Spec:** User explicitly requests render, sees progress/cancel/retry, downloads or OS shares MP4 with correct MIME; preview safe zones, size and disclosure, no offline export claim; existing PNG and ZIP unaffected. Handle expired artifacts and session switching.
-- **Acceptance:** Explicit export triggers server validation and authoritative preview hash; if changed (offline edits, catalogue/version or redaction), show regenerated preview and request confirmation, never silently export different content. Progress from actual frames, cancel/retry, resume after navigation, expiry and typed errors. Stream authenticated MP4 to bounded temp file/download, OS share MIME video/mp4, session-switch cleanup. Save video / Share video alongside existing Save/Share/Save all cards only in Video mode; keep localized errors/support code, no standalone gallery, resume in same Studio with account-scoped state. Preserve card export; connection required and no claims of revocation after local save.
-- **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh backend '*Motion*'; smoke E2E; Android/iOS save/share smoke and expired/unauthorized artifact tests.
+### TV-515 - Export from Wrapped with local desktop capability and controls
+**PLANNED** · Advanced · M · P1 · Depends: TV-511, TV-513, TV-545, TV-539 · Lanes: compose-ui/motion/export, compose-ui/wrapped, file/wrapped-studio, file/platform-bridge
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** Wrapped Studio, shared local encoder port, PlatformBridge and 7 locales.
+- **Spec:** Show local desktop capability, 4K/60 profile, expected device resource use, explicit render/cancel/retry and progress. Use exact authorized revision and local state/artifact store, OS share/download; fake adapter for UI tests. Production export visible only on qualified target with TV-547 clearance; TV-514 supplies desktop adapter. Android/iOS vector playback only; Web preview unless optional TV-546 qualifies. No remote encode or cloud artifact.
+- **Accept:** Honest unsupported/offline/evicted state, no cloud fallback, preserve PNG/ZIP, identity switch and deletion, no audio, no auto downgrade, 7-day managed local artifact retention and disclosure for exported copies.
+- **Verify:** scripts/check.sh composeApp '*Motion*'
 
 ### TV-516 - Compose stories from verified catalogue facts
 **PLANNED** · Advanced · S · Depends: TV-534 · Lanes: backend-motion/public-facts, shared-domain/motion/facts
@@ -772,62 +775,68 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Acceptance:** Public-only fact resolver implements same typed snapshot contract; allow canonical entities/sets and independently verified public attributes with unit, scope, source, as-of, license and credit, bounded query/asset resolution. Reuse existing Explore GeoEntity names, catalogue taxonomy, airport traits/sets and shape assets; OD-12 point/elevation role and OD-13 source hierarchy/rights required, no unverified scientific data copied. No invented set, geography or current rules; exclude unknown claims and unlicensed assets. Benelux and two sourced airport elevation facts are deterministic fixtures, with editorial approval for time-sensitive claims. No personal data dependency.
 - **Verify:** scripts/check.sh backend '*MotionCatalogue*'; source/rights/staleness, public-vs-private scope, unsupported claims and canonical entity tests; UI TV-517.
 
-### TV-517 - Add editor-only editorial reel workflow
-**PLANNED** · Advanced · M · Depends: TV-515, TV-516 · Lanes: compose-ui/motion/editor, backend-motion/editor
-- **Touch:** composeApp/.../motion/editorial/, backend/.../motion/api/, 7 locale packs.
-- **Spec:** Authorized editor can choose public subjects, preview/adjust scenes and export a reel plus cover/caption draft/credits. First fixtures: Benelux and an airport-map comparison using sourced static facts. No publishing or fabricated current aviation rules.
-- **Acceptance:** Reuse TV-515 private rendering/preview/download flow and shared scene registry; editor-only server authorization with deny-by-default separate purpose, public fact picker, deterministic presets and simple scene edits, preview source list, explicit editorial fact/rights approval, export MP4/poster/caption/credits. Use an explicitly approved editor authorization mechanism (deny by default; no new public signup role or sixth destination), reuse Studio controls and Explore catalogue search, no access to private history even for editor. Ordinary users cannot access editorial draft/API; no personal history in snapshot. Reproduce both TV-516 reference fixtures.
-- **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; smoke E2E with editor/normal roles, source attribution and export.
+### TV-517 - Add product-owner-only editorial reel workflow
+**PLANNED** · Advanced · M · P1 · Depends: TV-516, TV-513, TV-511 · Lanes: compose-ui/motion/editor, backend-motion/editor
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** existing Studio editorial controls and server managed owner identity.
+- **Spec:** Only product owner, configured stable identity and default deny, can create/edit arbitrary-topic editorial projects, select approved public subjects, preview, adjust and approve source/rights. No private history in editorial mode, no self-assigned role, no provider or publish. Use local export integration TV-515/529 later.
+- **Accept:** Ordinary user denied every editorial route, no client role trust, both sourced public fixtures, 7 locales, provenance approval, local vector playback independent of codec.
+- **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh composeApp '*Motion*'
 
-### TV-518 - Harden motion rendering for production and release
-**PLANNED** · Advanced · M · Depends: TV-517, TV-274 · Lanes: backend-motion/worker, ops/motion, tests/motion-release
-- **Touch:** backend/.../motion/, scripts/, deploy/ if approved, e2eTest/....
-- **Spec:** Load tests, queue fairness, cost/latency measurements, deletion race and orphan cleanup, PII-free observability, 7-locale visual golden matrix, attribution and license review, feature flags, runbook, rollout/rollback; deployment gated by approved infrastructure.
-- **Acceptance:** Core private/export + editorial release gate only, independent of AI/audio/MCP. Verify benchmark on declared worker, queue fairness, quota, cancellation/expiry/erasure race, cost/latency, storage and codec/license approvals, backend-only PII-free Micrometer (OP-02; no client analytics/share tracking), 7-locale goldens, current theme light/dark and 200% UI font/accessibility, local demo/runbook, flags and rollback; if external deployment not approved, mark EXTERNAL CONFIG REQUIRED, not production ready. No new infrastructure without owner approval.
-- **Verify:** scripts/check.sh backend '*Motion*'; full Playwright matrix, device smoke, reproducible load/security results; TV-515/TV-517 visible.
+### TV-518 - Qualify local desktop 4K/60 motion export for first release
+**PLANNED** · Advanced · M · P1 · Depends: TV-514, TV-515, TV-517, TV-547, TV-274 · Lanes: tests/motion-release, ops/motion
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** desktop devices, local adapter, release checks and runbook.
+- **Spec:** Verify desktop exact native 4K/60 profiles and device measurements. No server render infra. Android/iOS do not export MP4 and are independently qualified by TV-541. Browser export is optional TV-546; neither is an encoder prerequisite. Ensure licences, signing, local artifact cleanup and privacy.
+- **Accept:** 30/60s both formats, actual cadence, memory, thermals/battery/disk, cancel/background, 7-day lifecycle, offline/auth, no audio or upload, 7 locales/200% UI, preview parity; no silent downgrade or public video URL. Release flag off until real approvals.
+- **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'; desktop qualification
 
 ### TV-519 - Offer Trip Recap and achievement share videos
 **PLANNED** · Advanced · M · Depends: TV-515, TV-375, TV-238, TV-278, TV-280 · Lanes: compose-ui/motion/recap, shared-domain/motion/story
 - **Touch:** composeApp/.../wrapped/, achievements/, explore/, timeline/, imports/, Overview context adapters, motion/, backend/.../motion/application/facts/, 7 locale packs.
 - **Spec:** Add selected period/activities recap (reuse TV-375's period scope) (no mandatory parent Trip), milestone/collection quick share and bounded import highlight montage. Explicit user initiation; batch reveal single summary and optional browse, no autoplay sound or queued modals.
-- **Acceptance:** Context entry points in existing Overview (same selected lens/scope, not cumulative era as annual), EntityDetailPage and sets, TrophyCard/records, completed Flights/Road Trips/LifeLogbook selection, WorldRevealModal; TV-238 confirmed AttractionAchievementChecklist experience (separate from visit, no summit inference; undo removes eligibility). Add server-resolved StoryContext adapters to TV-512 fact contract as needed (authorization, provenance, redaction, exact revision), use one Studio and preserve origin selection/back; date ranges via existing StepDateRangeField (OD-15). Split surface adapters into claim-safe PRs; no future NH features promoted automatically. Reuse shared templates; explicit share never automatically queues render. Align merged NEXT_HORIZON_COLLECTORS_MOMENT proposal: one nonblocking foreground batch only, static on background/correction/restore/reduced motion; only attributable delta, no grant table, no duplicate replay, max 700 ms and five preview emblems, all results accessible immediately. No future/planned achievement. Separate any unapproved next-horizon feature.
+- **Acceptance:** Context entry points in existing Overview (same selected lens/scope, not cumulative era as annual), EntityDetailPage and sets, TrophyCard/records, completed Flights/Road Trips/LifeLogbook selection, WorldRevealModal; TV-238 confirmed AttractionAchievementChecklist experience (separate from visit, no summit inference; undo removes eligibility). Add server-resolved StoryContext adapters to TV-512 fact contract as needed (authorization, provenance, redaction, exact revision), use one Studio and preserve origin selection/back; date ranges via existing StepDateRangeField (OD-15). Split surface adapters into claim-safe PRs; no future NH features promoted automatically. Reuse shared templates; explicit share never automatically starts local render. Align merged NEXT_HORIZON_COLLECTORS_MOMENT proposal: one nonblocking foreground batch only, static on background/correction/restore/reduced motion; only attributable delta, no grant table, no duplicate replay, max 700 ms and five preview emblems, all results accessible immediately. No future/planned achievement. Separate any unapproved next-horizon feature.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; smoke E2E with 100→20 import, no delta, duplicate, background and accessibility.
 
-### TV-520 - Implement opt-in AI creative director and bounded tools
-**PLANNED** · Advanced · M · Depends: TV-513, TV-516, TV-263 · Lanes: backend-motion/ai, shared-domain/motion/ai-contract
-- **Touch:** backend/.../motion/application/director/, shared/.../domain/motion/.
-- **Spec:** Provider-neutral plan-only tool interface; capability registry, validated fact references, scene selection, copy moderation, bounded revisions and explicit preview/export actions; no raw history, arbitrary code, network or record mutation. Fake provider first; external activation needs owner approval.
-- **Acceptance:** Internal provider-neutral read-only tools use authoritative scoped facts, registry and strict schema; opt-in per generation, bounded prompt/output/tool count and at most one correction, no raw PII or provider prompt persistence; use fact tokens for private copy, template fallback, no code/URLs/core writes/render/publish. Explicit consent, editor scope and server-side authorization; fake provider first, external provider activation requires approval. Test injected source text, hallucinated refs, malicious patches, stale revisions and timeout.
-- **Verify:** scripts/check.sh backend '*MotionDirector*'; no live provider in CI; UI TV-521.
+### TV-520 - Implement bounded external-authoring domain operations without AI provider
+**PLANNED** · Advanced · M · P1 · Depends: TV-516, TV-534 · Lanes: backend-motion/authoring, shared-domain/motion/authoring-contract
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** public-only capability/fact/draft validation service and fixtures.
+- **Spec:** Replace embedded AI director with deterministic, provider-free operations for product owner: capabilities, approved fact query, bounded draft and validation, safe typed revisions, no LLM key or inference. TV-523 exposes authenticated MCP adapter, TV-529 file/paste stays independent.
+- **Accept:** No personal data in editorial tools, no arbitrary code/network, injected source text inert, invalid facts and unapproved claims fail closed, no render or publish action, fake client only.
+- **Verify:** scripts/check.sh backend '*Motion*'
 
-### TV-521 - Add prompt-driven Motion Studio and storyboard revision UI
-**PLANNED** · Advanced · M · Depends: TV-517, TV-520 · Lanes: compose-ui/motion/editor
-- **Touch:** composeApp/.../motion/studio/, 7 locale packs.
-- **Spec:** Extend existing Studio rather than new navigation root; prompt, scope/consent, formats, template fallback, editable ordered scenes, undo/revision, validation, safe-area preview, regenerate one scene. Provider failure leaves manual templates usable.
-- **Acceptance:** Optional Create a story inside existing Wrapped/Collector Studio, no sixth destination or generic chatbot; current context/preselected travel-specific templates, existing controls, explicit personal/editorial scope, consent, format/duration, preview, compact storyboard reorder/remove/edit/replace and one-scene revision, optimistic revision conflict handling, undo/new revision, validation field feedback and template fallback. Use server facts/revision, no automatic export, confirmation required, no provider dependency for deterministic preview. Seven locales, keyboard/screen-reader controls, mobile layouts.
-- **Verify:** scripts/check.sh composeApp '*Motion*'; smoke E2E for opt-in/decline, invalid/stale plan, single-scene revision, retry/template and export confirmation.
+### TV-521 - Add manual owner storyboard revision controls
+**PLANNED** · Standard · M · P1 · Depends: TV-517 · Lanes: compose-ui/motion/editor
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** existing editorial Studio and 7 locales.
+- **Spec:** Compact reorder/remove/replace/edit approved components, bounded copy edits, localize, undo as new revision, strict field feedback and template fallback. No embedded prompt, paid AI, consent for nonexistent provider or generic chatbot. Owner-only editing; personal deterministic templates unchanged.
+- **Accept:** Revision conflicts, stale approval, accessible keyboard and mobile layouts, no automatic export/publish, preview exact revision; external file/paste integration TV-529.
+- **Verify:** scripts/check.sh composeApp '*Motion*'
 
-### TV-522 - Add licensed audio captions and reusable visual packaging
-**PLANNED** · Advanced · M · Depends: TV-517, TV-537 · Lanes: shared-domain/motion/audio, backend-motion/audio, compose-ui/motion/captions
-- **Parallelization:** TV-537 owns pure timing and mix validation; integrate licensed assets here.
-- **Touch:** composeApp/.../motion/, backend/.../motion/infrastructure/.
-- **Spec:** Opt-in curated cleared music/SFX, TV-537 beat markers, silent default, audio mix limits, caption timing/burn-in and optional SRT, cover image and post caption export; no scraping trending audio or voice cloning.
-- **Acceptance:** Extend contract only with versioned licensed local music/SFX, deterministic beat/caption timing, silent default, audio opt-in, loudness/peak limits, AAC approval, exact frame/audio sync, accessible burned-in captions and optional SRT; poster/caption packaging shared with TV-517 without duplicate generation. No uploaded arbitrary media, scraping or voice clone. Include asset source/license/credit and safe-zone text.
-- **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; approved encoder A/V sync, no audio default and missing/unlicensed asset rejection; TV-515 Studio controls.
+### TV-522 - Add silent captions cover and share packaging
+**PLANNED** · Standard · S · P1 · Depends: TV-537, TV-515 · Lanes: compose-ui/motion/captions, shared-domain/motion/captions
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** caption/SRT, cover PNG, post caption and credit packaging.
+- **Spec:** Silent MP4 only, no music/SFX/AAC/audio library/beat sync/voice. Use TV-537 text timing and existing renderer for accessible burned-in captions, optional SRT, cover, localized post caption/credits. Users add music in Instagram.
+- **Accept:** No audio stream in validated output, locale timing bounds, caption legibility and safe areas, exact cover and credit attribution; never auto post.
+- **Verify:** scripts/check.sh composeApp '*Motion*'
 
-### TV-523 - Expose authenticated AI tool adapter for Motion Studio
-**PLANNED** · Advanced · S · Depends: TV-521 · Lanes: backend-motion/tool-adapter
-- **Touch:** backend/.../motion/api/, docs/api/MOTION_TOOLS.md.
-- **Spec:** Expose capability/query/draft/validate/preview/revise/status operations through versioned adapter; evaluate MCP transport/auth as separate gate, least privilege and explicit confirmation for expensive render, no Instagram posting. Reuse same service policies.
-- **Acceptance:** Versioned external adapter exposing capability/search/draft/validate/preview/revise/status; same auth/purpose/redaction/quota rules, bounded results, least-privilege delegated identity and explicit per-render user confirmation. MCP transport and auth approval separate; no arbitrary public endpoint, provider token or Instagram post. Document tool schemas and fake-client conformance; feature flag default off.
-- **Verify:** scripts/check.sh backend '*MotionTools*'; auth scope, confused-deputy, replay/idempotency and unauthorized render tests; integration via TV-521.
+### TV-523 - Implement authenticated owner-only MCP adapter for external authoring
+**PLANNED** · Advanced · M · P1 · Depends: TV-520, TV-517 · Lanes: backend-motion/tool-adapter
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** versioned MCP transport/API, docs/api/MOTION_TOOLS.md.
+- **Spec:** Approved direction: external ChatGPT via least-privilege delegated owner identity, public-only capabilities/facts/draft/validate/revise/status. No embedded provider or arbitrary private data. No autonomous render/publish; explicit device action. Fake client and transport security tests; production activation TV-548.
+- **Accept:** Deny ordinary users, scopes/revocation/replay/CSRF/confused deputy, no secrets exposed, no claim auto-approval, no arbitrary URL/code, fail closed. File/paste always works without MCP.
+- **Verify:** scripts/check.sh backend '*MotionTools*'
 
-### TV-524 - Release advanced Motion Studio capabilities safely
-**PLANNED** · Advanced · M · Depends: TV-518, TV-519, TV-522, TV-523 · Lanes: ops/motion, tests/motion-release
-- **Touch:** backend/.../motion/, composeApp/.../motion/, docs/ops/, e2eTest/... (feature flags and verification; no unrelated refactor).
-- **Spec:** Final release gate for contextual videos, AI director, optional audio and external tool adapter; deterministic Wrapped remains usable with all advanced flags off.
-- **Acceptance:** Verify end-to-end source/redaction and consent, provider budget and bounded retries, audio rights and captions, external delegated identity and explicit export confirmation, privacy/account deletion, audit without PII, rollback independent of base export. Record real cost/latency/quota and rollout cohort; provider/codec/MCP/storage approval required before activation, otherwise external config required.
-- **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; full Playwright matrix and mobile export smoke; fake-provider and external-tool abuse tests. UI TV-519/TV-521/TV-522.
+### TV-524 - Release contextual motion and external creation capabilities
+**PLANNED** · Advanced · M · P1 · Depends: TV-518, TV-519, TV-522, TV-531 · Lanes: tests/motion-release, ops/motion
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** release flags and runbook.
+- **Spec:** Release contextual personal videos and owner-only external file creator after local export qualification. MCP independently gated by TV-548; no paid AI or audio. Do not hold deterministic Wrapped on external connection.
+- **Accept:** Exact redaction/revision, silent output, local-only artifact lifecycle, owner gating, no hosted video or autonomous publish; independent rollback and 7 locale/device verification.
+- **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'
 
 ### TV-525 - Design the external prompt-to-motion creator contract
 **IMPLEMENTED** · Advanced · S · Depends: TV-500
@@ -837,18 +846,18 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** Inspect contract and dependency graph; UI TV-529.
 
 ### TV-526 - Define compositional MotionScript v2 and authoring pack
-**PLANNED** · Advanced · M · Depends: TV-525, TV-502 · Lanes: shared-domain/motion/schema
+**PLANNED** · Advanced · M · Depends: TV-525, TV-502, TV-539 · Lanes: shared-domain/motion/schema
 - **Touch:** shared/.../domain/motion/, docs/api/ motion schema and authoring examples.
-- **Spec:** Implement additive typed scene graph, groups/layout, text spans, asset/fact slots, typed animation tracks and bounded keyframes per creator contract. Preserve strict v1 decoder and migrate only explicitly; lower to common frame model. Generate discoverable JSON Schema/capabilities and compact external AI prompt/example pack from actual supported types; never advertise unimplemented components.
+- **Spec:** Implement additive typed scene graph and versioned 60 fps timing (preserve v1 30 fps semantics; TV-539 supplies profile contract), groups/layout, text spans, asset/fact slots, typed animation tracks and bounded keyframes per creator contract. Preserve strict v1 decoder and migrate only explicitly; lower to common frame model. Generate discoverable JSON Schema/capabilities and compact external AI prompt/example pack from actual supported types; never advertise unimplemented components.
 - **Acceptance:** Canonical round-trip/hash, integer timing, semantic layout constraints, typed property validation, cumulative resource budgets, explicit diagnostics, deterministic seek, unknown version rejection, backwards-compatible v1 fixtures. Draft schema and runtime capability version distinguish implemented rendering. No arbitrary code, SVG, remote assets, expressions or private literals bypass.
 - **Verify:** scripts/check.sh shared '*Motion*'; schema/examples conformance, malformed/oversized input, random seek; UI TV-529.
 
 ### TV-527 - Draw compositional vector scenes with the shared frame renderer
 **PLANNED** · Advanced · M · Depends: TV-526, TV-535 · Lanes: compose-ui/motion/vector, shared-domain/motion/frame
-- **Parallelization:** Implement the compositional frame path against TV-535 fixtures; TV-529 integrates it into editor and worker.
+- **Parallelization:** Implement the compositional frame path against TV-535 fixtures; TV-529 integrates it into editor and local export.
 - **Touch:** composeApp/.../motion/ composition/layout/drawing, shared frame compiler as needed.
-- **Spec:** One frame evaluator and vector canvas path for live UI and headless worker. Implement layout, text spans, clip/mask, shapes, transforms, layering, tracks, supported transitions and accessible reduced motion; reuse map, card and design tokens, no per-frame images or video fetch.
-- **Acceptance:** Random-order seek parity, 9:16/4:5 reflow, stable safe zones, cached geometry/fonts, bounded draw cost, semantic transcript, no Wrapped PNG regression; registry explicitly reports supported nodes/tracks. Test headless JVM parity before claiming export.
+- **Spec:** One frame evaluator and vector canvas path for live UI and local desktop rasterizer. Implement layout, text spans, clip/mask, shapes, transforms, layering, tracks, supported transitions and accessible reduced motion; reuse map, card and design tokens, no per-frame images or video fetch.
+- **Acceptance:** Random-order seek parity, 9:16/4:5 reflow, stable safe zones, cached geometry/fonts, bounded draw cost, semantic transcript, no Wrapped PNG regression; registry explicitly reports supported nodes/tracks. Test local JVM parity before claiming export.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; platform preview and pinned JVM goldens; UI TV-529.
 
 ### TV-528 - Build reusable travel and editorial motion components
@@ -858,41 +867,44 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Acceptance:** Build synthetic airline-awareness and geographic stories using JSON only, no fixture-specific Kotlin; timed row reveals, highlight spans, phone notifications, stamp overlay and shared background. Seven locales, format reflow, reduced motion and unknown asset fallback; fictional identities, no live contact URLs or real private fields. Registry/pack examples match runtime.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; schema fixture validation and frame goldens; UI TV-529.
 
-### TV-529 - Import external AI scripts and preview/export without a provider
-**PLANNED** · Advanced · M · Depends: TV-528, TV-517 · Lanes: compose-ui/motion/editor, backend-motion/editor, backend-motion/worker
-- **Touch:** existing role-gated editorial Studio, motion project/validation/catalogue services, API and authoring-pack docs, 7 locale packs.
-- **Spec:** Download current authoring pack; paste/import bounded .motion.json, dry-run with field errors, resolve approved catalogue facts and reviewed public claim drafts, preview live vectors, revise/re-export script and explicitly export MP4/poster/caption/credits. Reuse TV-513/515/516/517 authority and job flow, extend worker for same v2 registry. No TV-520/521/523 dependency, no paid AI or MCP required.
-- **Acceptance:** Fresh external chat with pack can produce usable new film without repo changes, import cannot execute code/fetch arbitrary URLs, citation provenance inert and approval required, editor-only authorization, no personal data mixing, authoritative revision/hash re-preview and explicit render. v1 still works, no video download to play in app, no new consumer route. Pack capability discovery matches assembled preview AND worker; unsupported export explicitly disabled.
-- **Verify:** scripts/check.sh backend '*Motion*'; scripts/check.sh composeApp '*Motion*'; smoke E2E for file/paste, malformed scripts, source approval, role isolation, preview/export and exact revision.
+### TV-529 - Import external MotionScript and preview live vectors
+**PLANNED** · Advanced · M · P1 · Depends: TV-528, TV-521 · Lanes: compose-ui/motion/editor, backend-motion/editor
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** owner Studio, project validation/catalogue and authoring pack.
+- **Spec:** Download supported pack, paste/import strict bounded .motion.json, dry-run, resolve approved public facts and reviewed drafts, play vector preview, revise and re-export script. Keep provider-free and independent of encoding; TV-549 connects local export after validation.
+- **Accept:** New topic script from external ChatGPT with no code changes; owner-only, no arbitrary code/URLs/private data; immutable authorized revision, source approval, v1 compatibility, live playback on mobile and web; no paid provider or codec dependency.
+- **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh composeApp '*Motion*'
 
 ### TV-530 - Enable external tool-directed compositional creation
 **PLANNED** · Advanced · S · Depends: TV-529, TV-523 · Lanes: backend-motion/tool-adapter
 - **Touch:** existing motion tool adapter, docs/api/MOTION_TOOLS.md.
 - **Spec:** Expose v2 capabilities/pack, approved public fact query, claim draft, validate/import/preview/revise/status; reuse same role, limits and explicit export confirmation; MCP transport separately gated.
-- **Acceptance:** Fake external client completes topic-to-draft with validated v2 script; cannot read private data from editorial context, approve its own claims, execute code, or render/publish autonomously. Paste/file always usable independently.
+- **Acceptance:** Fake external client completes topic-to-draft with validated v2 script; cannot read private data from editorial context, approve its own claims, execute code, or render/publish autonomously; activation TV-548. Paste/file always usable independently.
 - **Verify:** scripts/check.sh backend '*MotionTools*'; auth, capability mismatch, malformed input, idempotency and abuse fixtures; UI TV-529.
 
-### TV-531 - Qualify the prompt-to-vector-to-video creator workflow
-**PLANNED** · Advanced · M · Depends: TV-518, TV-533 · Lanes: tests/motion-release
-- **Touch:** motion verification fixtures, e2eTest, approved worker/runbook.
-- **Spec:** Independent creator release gate (optional TV-530 adapter has its own gate). Test new topic with only authoring pack plus approved public facts and external assistant; synthetic airline-awareness 55–60s, geographic reel and v1 private Wrapped; record correction count and actual performance; include Motion Doctor report-to-AI-to-repair round trip and authoritative gate.
-- **Acceptance:** One script import/review/confirmed export, no per-topic code, vector playback without MP4, 9:16 MP4 and poster/caption, seek and export frame parity, seven locales, 4:5 reflow, reduced motion, safety/rights/approval, cancellation/expiry, v1 regression. Benchmark 30/60s duration, memory, seek/first-frame, preflight latency/coverage and size; approvals remain required; creator flag independent of base.
-- **Verify:** scripts/check.sh shared '*Motion*'; scripts/check.sh composeApp '*Motion*'; scripts/check.sh backend '*Motion*'; full Playwright/device smoke and approved ffprobe/worker measurements.
+### TV-531 - Qualify owner prompt-to-vector-to-local-video creator workflow
+**PLANNED** · Advanced · M · P1 · Depends: TV-518, TV-549, TV-541 · Lanes: tests/motion-release
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** creator verification fixtures and device runbook.
+- **Spec:** New topic authored externally from pack/public facts; import, review, live vector playback, Motion Doctor repair, confirmed desktop 4K/60 silent export. Mobile only vector playback. No provider, cloud worker, mobile encoder or optional browser/MCP dependency.
+- **Accept:** 30/60s representative cases, 9:16/4:5, actual frame cadence and size, seven locales, seek, visibility, cancel, expiry, authorization, no raw history, no audio, export parity, preview on Android/iOS. Record measured results not unproven SLA.
+- **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'; device and desktop matrix
 
 ### TV-532 - Implement Motion Doctor deterministic preflight
 **PLANNED** · Advanced · M · Depends: TV-527, TV-536 · Lanes: shared-domain/motion/doctor, compose-ui/motion/doctor
-- **Parallelization:** TV-536 owns static preflight; implement actual frame/layout checks here.
+- **Parallelization:** TV-536 owns static preflight; implement actual frame/layout checks here, covering versioned 60 fps profile where applicable.
 - **Touch:** shared/.../domain/motion/doctor/, composeApp/.../motion/ layout/frame diagnostics, docs/api/MOTION_DOCTOR.md.
 - **Spec:** Extend TV-536's versioned static rule registry with bounded full-frame preflight against TV-527's resolved frame/layout model. Test generic scene fixtures; TV-533 verifies the assembled component library and export gate. Check actual mandatory glyph/label visibility, safe areas, unintended occlusion, contrast where measurable, pacing, motion safety, capability and render complexity. Report stable codes, severity, field paths, scene/node IDs, frame ranges, coverage, measurements and safe repair suggestions; advisory heuristics never masquerade as proof.
 - **Acceptance:** All mandatory output frames or proven equivalent interval checks, deterministic advisory sampling, cancellation and explicit incomplete coverage, cache keyed by manifest/profile/rules/assets/renderer versions. No OCR/encoding/LLM/network; no private text in exported diagnostics. Intentional overlap/entry clips legal, long locales and format variants, mid-animation collision, valid fixture false-positive checks, reduced motion and resource limits. Generate report schema/examples for authoring pack; no UI until TV-533.
 - **Verify:** scripts/check.sh shared '*MotionDoctor*'; scripts/check.sh composeApp '*MotionDoctor*'; deterministic report/coverage and frame fixtures.
 
-### TV-533 - Integrate Motion Doctor report, repair and export quality gate
-**PLANNED** · Advanced · M · Depends: TV-532, TV-529 · Lanes: compose-ui/motion/editor, backend-motion/jobs, shared-domain/motion/doctor
-- **Touch:** editorial Studio, motion validation/project API and export gate, 7 locale packs, authoring pack.
-- **Spec:** Inline preflight status, issues list, seek/highlight, optional debug overlay, explicit public-only Copy report/Download JSON, re-import corrected script or bounded typed repair patch; preview diff, apply/undo as new revision and recheck. Authoritative server gate on exact resolved v2 manifest; no provider/MCP dependency. Reuse existing project auth, privacy, approvals and render job flow.
-- **Acceptance:** Errors/incomplete mandatory coverage block v2 export; warnings visible and explicitly acknowledged for exact revision/profile; no client-supplied PASS or stale report, no silent repair or changed approved claims. Public-only external diagnostics; private reports owner-scoped. Preserve v1 Wrapped; test stale/unauthorized repairs, cancellation, correct frame seek, redaction, seven locales, one report-to-AI-to-corrected-script round trip and successful export of exact approved revision. Optional external adapter uses same policies when available.
-- **Verify:** scripts/check.sh backend '*MotionDoctor*'; scripts/check.sh composeApp '*MotionDoctor*'; smoke E2E import/diagnostics/repair/undo/export gate; record preflight budget.
+### TV-533 - Integrate Motion Doctor report and local export preflight
+**PLANNED** · Advanced · M · P1 · Depends: TV-532, TV-529 · Lanes: compose-ui/motion/editor, shared-domain/motion/doctor
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** editorial Studio, local preflight and server manifest authority.
+- **Spec:** Inline status, findings and seek, public-only copy/download report, external corrected script or typed patch with explicit apply/undo. Server validates facts/rights/auth; device checks exact output profile/revision via full local preflight. TV-549 wires actual desktop export. No server rendering or client PASS as server authority.
+- **Accept:** Errors/incomplete mandatory coverage block export, acknowledge warnings for exact hash/profile; no stale results, no silent repair, private diagnostics protected; preview/repair independent of encoders.
+- **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'
 
 ## Legacy backlog disposition (TV-020..TV-109)
 
@@ -1363,18 +1375,20 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Accept:** Malformed input, missing capability, budget violations, deterministic diagnostics, zero claim of actual glyph visibility.
 - **Verify:** scripts/check.sh shared '*MotionDoctor*'
 
-### TV-537 - Define audio and caption timeline primitives
-**PLANNED** · Standard · S · P0 · Depends: TV-502 · Lanes: shared-domain/motion/audio-contract
-- **Touch:** new shared audio/caption models and validators.
-- **Spec:** Extract deterministic caption timings, beat markers, silent default and mix limits from TV-522. No asset licensing claims, provider or encoder. TV-522 integrates licensed assets and export.
-- **Accept:** Bounds, overlapping captions, locale text, deterministic timebase, silent default, reject out-of-range levels.
-- **Verify:** scripts/check.sh shared '*MotionAudio*'
+### TV-537 - Define silent caption timeline primitives
+**PLANNED** · Standard · S · P0 · Depends: TV-502 · Lanes: shared-domain/motion/caption-contract
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** shared timed text models and fixtures.
+- **Spec:** Deterministic caption timing, bounds, locale text, optional SRT conversion and silent-only policy. No audio assets, music, beat markers or mix levels. TV-522 integrates output.
+- **Accept:** Bounds, overlap policy, locale, rational 30/60 time conversion, reject audio fields; no encoder dependency.
+- **Verify:** scripts/check.sh shared '*MotionCaption*'
 
-### TV-538 - Build isolated motion render-job state machine
-**PLANNED** · Advanced · S · P0 · Depends: TV-502, TV-271, TV-272 · Lanes: shared-domain/motion/job-state
-- **Touch:** new motion job state machine and fake-store fixtures.
-- **Spec:** Extract pure immutable revision/job transition, idempotency, cancellation and expiry rules from TV-513. No public API, real snapshots or artifacts; TV-513 owns authenticated persistence and authority.
-- **Accept:** Legal/illegal transitions, duplicate requests, cancel/complete race, expiry and immutable revision references.
+### TV-538 - Build isolated local render-job state machine
+**PLANNED** · Advanced · S · P0 · Depends: TV-502 · Lanes: shared-domain/motion/job-state
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** shared local job state and synthetic fixtures.
+- **Spec:** Pure immutable transitions, one active job per account/device, monotonic terminal states, cancellation, retry, expiry and revision identity. No server queue, lease, persistence or artifacts; TV-545 local storage, TV-515 controls.
+- **Accept:** Legal/illegal transitions, cancel/complete race, duplicate requests, expiry and no stale revision reuse.
 - **Verify:** scripts/check.sh shared '*MotionJob*'
 
 ### TV-396 - Build the daily Margin Note card and bounded selector
@@ -1460,3 +1474,356 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Spec:** Add place Marginalia, actual planned-flight Briefing headline and seeded Logbook memory providers to TV-374. Keep the existing priority, three bounded reads, stable daily selection, offline hide and per-account privacy. Do not fetch hidden or unavailable providers.
 - **Accept:** Every producer participates with the prescribed ordering and rotation; all-empty hidden, unknown excluded, no extra requests, switch/date/account behavior unchanged.
 - **Verify:** scripts/check.sh composeApp '*MarginNote*'
+
+## Owner-approved local Motion foundations and release slices
+
+### TV-539 - Define versioned native 4K/60 export profiles
+**PLANNED** · Advanced · M · P0 · Depends: TV-502 · Lanes: shared-domain/motion/output-profile
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** shared profile/timebase models and tests.
+- **Spec:** 4K 9:16 2160×3840 and 4:5 2160×2700, 60 fps, silent, max 60s/3600 frames. Preserve v1 canonical 30 fps schema; rational conversion, continuous interpolation and exact cuts for supported legacy scripts. TV-526 uses profile for native v2; TV-515 exposes capability.
+- **Accept:** 30/60 timing, exact frame count, no rounding drift, unsupported legacy resampling explicit, no duplicated-frame claim, profile hash pinning and no silent downgrade.
+- **Verify:** scripts/check.sh shared '*Motion*'
+
+### TV-540 - Qualify local desktop FFmpeg at native 4K/60
+**PLANNED** · Advanced · M · P0 · Depends: TV-501, TV-539 · Lanes: compose-ui/motion/desktop-qualification
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** JVM test harness and documented Linux device benchmark.
+- **Spec:** Benchmark streaming 4K/60 synthetic 30/60s 9:16 and 4:5; measure peak memory, disk, wall time, thermal limits where observable; isolate pinned FFmpeg/libx264 process, legal local test only. TV-514 implements adapter; TV-544 reviews rights.
+- **Accept:** Probe exact dimensions/cadence/no audio, decoded colors/parity, cancellation, bounded memory, reproducible environment, no upload. No production or cross-OS claim.
+- **Verify:** scripts/check.sh composeApp '*MotionRenderer*'
+
+### TV-541 - Qualify mobile vector playback without video export
+**PLANNED** · Standard · M · P1 · Depends: TV-511, TV-527 · Lanes: compose-ui/motion/mobile-playback
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** Android/iOS common vector player and platform lifecycle tests.
+- **Spec:** Show live vector scenes in app, responsive layout, adaptive display cadence, play/pause/scrub/replay, reduced motion and semantic transcript; no encoding, native MP4 APIs, video download or mobile export button. Verify foreground/background and account switching.
+- **Accept:** Android and iOS playback with representative v1/v2 scenes, no MP4 fetch, no codec dependency, correct seek/timing and memory/lifecycle; independent of desktop release.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; Android/iOS smoke
+
+### TV-543 - Evaluate optional local browser encoding capability
+**PLANNED** · Advanced · S · P2 · Depends: TV-539 · Lanes: compose-ui/motion/web-qualification
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** browser synthetic capability probe and documentation.
+- **Spec:** Evaluate WebCodecs support and local MP4 muxing within Kotlin/Wasm constraints, profile/permissions/device limits and distribution rights. No dependency adoption without approval, no remote fallback. TV-546 implements only if viable; browser preview remains usable.
+- **Accept:** Browser-specific evidence, true 4K/60, memory/cancel/feature detection, no frame upload, no implied production support.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; browser fixture
+
+### TV-544 - Prepare codec and distribution rights dossier
+**PLANNED** · Advanced · S · P0 · Depends: TV-501 · Lanes: docs/motion-licensing
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** precise build/codec/license and distribution evidence.
+- **Spec:** Review GPL/libx264, FFmpeg notices/corresponding source, H.264 patents, local distribution and alternatives, target jurisdictions, any optional browser muxer. Record exact candidate, obligations and questions for qualified review; no legal clearance claim. TV-547 gate.
+- **Accept:** Reproducible versions, usage/distribution distinction, review checklist and unresolved items. No production redistribution.
+- **Verify:** Document review and source/version evidence.
+
+### TV-545 - Implement local private render artifact lifecycle
+**PLANNED** · Advanced · M · P1 · Depends: TV-538 · Lanes: compose-ui/motion/local-artifacts
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** local file/store port and tests.
+- **Spec:** Device-scoped temp/atomic output, one job, seven-day managed MP4/poster TTL, quotas, cancellation, explicit delete, logout/account cleanup, offline revocation on next contact. No remote files or server jobs; TV-515 surfaces availability.
+- **Accept:** Fake clock/store, expiry/cancel race, cross-account denied, eviction/unsupported storage honest, exported OS copies explicitly outside app control.
+- **Verify:** scripts/check.sh composeApp '*Motion*'
+
+### TV-546 - Offer optional qualified browser-local export
+**PLANNED** · Advanced · M · P2 · Depends: TV-543, TV-545, TV-515, TV-547 · Lanes: compose-ui/motion/web-encoder
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** local browser adapter and capability-aware UI.
+- **Spec:** Only if TV-543 proves supported licensed path; true 4K/60 local silent output, bounded memory, local download. Default off if unsupported; no cloud fallback and no impact on desktop release.
+- **Accept:** Actual profile probe, no audio/upload, cancellation and browser eviction, honest unavailable reason.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; browser qualification
+
+### TV-547 - Clear exact codec licence and distribution obligations
+**EXTERNAL CONFIG REQUIRED** · Advanced · S · P0 · Depends: TV-544 · Lanes: docs/motion-licensing
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** signed-off legal and distribution evidence.
+- **Spec:** Obtain actual clearance for exact production encoder/build, target distribution and H.264 usage; record compliance, notices, source and any fees. No purchase/redistribution until approval. TV-518 requires this, optional TV-546 requires applicable clearance.
+- **Accept:** Specific reviewed build and obligations satisfied; unresolved means remain EXTERNAL CONFIG REQUIRED.
+- **Verify:** Owner/legal approval evidence.
+
+### TV-548 - Activate reviewed owner-only MCP configuration
+**EXTERNAL CONFIG REQUIRED** · Advanced · S · P2 · Depends: TV-530, TV-523 · Lanes: ops/motion-mcp
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** reviewed transport/auth configuration and runbook.
+- **Spec:** Verify provider/client compatibility, delegated identity, least privilege and revocation, actual credentials and security sign-off; no auto render/post or private history. Keep paste path independent.
+- **Accept:** Real approved connection, deny other users, revoke access, no secrets in logs; default off until ready.
+- **Verify:** Security review and configured conformance.
+
+### TV-549 - Connect owner creator and Doctor to exact local export
+**PLANNED** · Advanced · M · P1 · Depends: TV-533, TV-514, TV-515, TV-527 · Lanes: compose-ui/motion/editor-export
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** owner Studio local render integration.
+- **Spec:** Export exact approved v2 manifest after full local Doctor coverage and explicit device action; use TV-514 registry and TV-515 local artifacts. Fake/qualified development paths only pending TV-547. No mobile export or MCP/provider dependency.
+- **Accept:** Profile/hash match, native 60fps, block stale/incomplete, cancel, silent file, local only, no public link. TV-531 verifies.
+- **Verify:** scripts/check.sh composeApp '*Motion*'
+
+
+## Owner-approved rank and collectible edition review
+
+### TV-407 - Propose calibrated collector-style Explorer Rank names and bands
+**PLANNED** · Advanced · S · P0 · Depends: TV-290 · Lanes: docs/rank-proposal
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** rank design proposal and synthetic TP distributions.
+- **Spec:** Propose distinctive names and inclusive TP thresholds using existing entity/trophy weights and representative synthetic travel profiles; compare progression and attainable milestones, zero TP unranked, no production scoring or flag change. TV-408 owner decision, TV-409 implementation.
+- **Accept:** Multiple coherent alternatives, overlap-free bands, no leaderboard or invented user distribution, exact threshold table and seven-locale naming plan.
+- **Verify:** Proposal and deterministic boundary examples.
+
+### TV-408 - Approve exact Explorer Rank names and thresholds
+**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P0 · Depends: TV-407 · Lanes: docs/rank-approval
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** OWNER_DECISIONS approval evidence.
+- **Spec:** Owner selects exact names/bands and seven-locale policy; no implied approval of original OD-14. Keep flag false until TV-409.
+- **Accept:** Explicit recorded choice and exact thresholds.
+- **Verify:** Owner approval.
+
+### TV-409 - Enable approved Explorer Rank progression
+**PLANNED** · Standard · S · P1 · Depends: TV-408 · Lanes: shared-domain/rank, backend-achievements/rank
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** rank policy, configuration and UI localization.
+- **Spec:** Implement only approved bands, read-time TP, zero unranked, no leaderboard; enable after regression and seven-locale checks.
+- **Accept:** Boundaries, dynamic revocation, no scoring change, privacy and flag rollback.
+- **Verify:** scripts/check.sh shared '*ExplorerRank*' && scripts/check.sh backend '*Achievement*'
+
+### TV-605 - Curate next Atlas Series editions
+**PLANNED** · Advanced · M · P1 · Depends: none · Lanes: docs/collections-605
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** non-runtime reviewed physical collections including divided islands, archipelagos and enclaves proposal.
+- **Spec:** Prepare exact candidate roster, canonical IDs, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Approval TV-608.
+- **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
+- **Verify:** Reviewed manifest and rule fixtures.
+
+### TV-608 - Approve exact physical collections including divided islands, archipelagos and enclaves scoring and editions
+**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P1 · Depends: TV-605 · Lanes: docs/collection-approval-605
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** owner decision ledger.
+- **Spec:** Owner approves exact reviewed edition, trophy key, tier/TP and revocation/overlap policy. No blanket approval or runtime change.
+- **Accept:** Explicit approval of named editions and scoring; unresolved remains gated.
+- **Verify:** Owner approval.
+
+### TV-611 - Publish approved physical collections including divided islands, archipelagos and enclaves trophies
+**PLANNED** · Advanced · M · P2 · Depends: TV-608, TV-330 · Lanes: backend-achievements/scoring, backend-places/collection-605, compose-ui/explore, file/achievement-evaluator
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** reviewed catalogue, achievement integration and Explore UI.
+- **Spec:** Implement only approved editions/rules; reuse canonical evidence, no double entity TP, no new region entities or synthetic visits; one-shot trophy with revocation and quiet restore.
+- **Accept:** Exact denominator, duplicate/overlap, correction, restore, unknown, privacy, seven locales, no award for unsupported evidence.
+- **Verify:** scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-606 - Propose Regional Voices completion trophy rules
+**PLANNED** · Advanced · M · P1 · Depends: none · Lanes: docs/collections-606
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** non-runtime reviewed regional fixed criterion completion proposal.
+- **Spec:** Prepare exact candidate roster, canonical IDs, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Approval TV-609.
+- **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
+- **Verify:** Reviewed manifest and rule fixtures.
+
+### TV-609 - Approve exact regional fixed criterion completion scoring and editions
+**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P1 · Depends: TV-606 · Lanes: docs/collection-approval-606
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** owner decision ledger.
+- **Spec:** Owner approves exact reviewed edition, trophy key, tier/TP and revocation/overlap policy. No blanket approval or runtime change.
+- **Accept:** Explicit approval of named editions and scoring; unresolved remains gated.
+- **Verify:** Owner approval.
+
+### TV-612 - Publish approved regional fixed criterion completion trophies
+**PLANNED** · Advanced · M · P2 · Depends: TV-609, TV-330, TV-604 · Lanes: backend-achievements/scoring, backend-places/collection-606, compose-ui/explore, file/achievement-evaluator
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** reviewed catalogue, achievement integration and Explore UI.
+- **Spec:** Implement only approved editions/rules; reuse canonical evidence, no double entity TP, no new region entities or synthetic visits; one-shot trophy with revocation and quiet restore.
+- **Accept:** Exact denominator, duplicate/overlap, correction, restore, unknown, privacy, seven locales, no award for unsupported evidence.
+- **Verify:** scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-607 - Curate sourced historical place and experience editions
+**PLANNED** · Advanced · M · P1 · Depends: none · Lanes: docs/collections-607
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** non-runtime reviewed historical intervals and separately confirmed experiences proposal.
+- **Spec:** Prepare exact candidate roster, canonical IDs, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Approval TV-610.
+- **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
+- **Verify:** Reviewed manifest and rule fixtures.
+
+### TV-610 - Approve exact historical intervals and separately confirmed experiences scoring and editions
+**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P1 · Depends: TV-607 · Lanes: docs/collection-approval-607
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** owner decision ledger.
+- **Spec:** Owner approves exact reviewed edition, trophy key, tier/TP and revocation/overlap policy. No blanket approval or runtime change.
+- **Accept:** Explicit approval of named editions and scoring; unresolved remains gated.
+- **Verify:** Owner approval.
+
+### TV-613 - Publish approved historical intervals and separately confirmed experiences trophies
+**PLANNED** · Advanced · M · P2 · Depends: TV-610, TV-330 · Lanes: backend-achievements/scoring, backend-places/collection-607, compose-ui/explore, file/achievement-evaluator
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** reviewed catalogue, achievement integration and Explore UI.
+- **Spec:** Implement only approved editions/rules; reuse canonical evidence, no double entity TP, no new region entities or synthetic visits; one-shot trophy with revocation and quiet restore.
+- **Accept:** Exact denominator, duplicate/overlap, correction, restore, unknown, privacy, seven locales, no award for unsupported evidence.
+- **Verify:** scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Explore*'
+
+
+## Owner-approved import, privacy and operational expansion (TV-700–720)
+
+### TV-700 - Stage bulk country history without invented dates
+**PLANNED** · Advanced · M · P0 · Depends: TV-263, TV-214 · Lanes: backend-imports/country-history, shared-domain/country-history
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** canonical territory disambiguation and Tier C proposal fixtures.
+- **Spec:** Accept bounded country list with optional supported visit precision/unknown, lens-aware disambiguation, no city/airport/flight/date fabrication, dedup and explicit confirm per selected proposal. Respect country manual marking opt-in. TV-701 UI.
+- **Accept:** Ambiguous Congo/territories, unknown vs exact precision, duplicate, privacy, edit/dismiss, no writes before confirmation.
+- **Verify:** scripts/check.sh backend '*Proposal*'
+
+### TV-701 - Review and confirm bulk country memories in onboarding
+**PLANNED** · Standard · M · P1 · Depends: TV-700 · Lanes: compose-ui/imports/country-history
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** existing Discovery Inbox/Quick Capture and locales.
+- **Spec:** Paste country list, show canonical matches/ambiguities and supported date precision via step picker, opt-in manual country marking, selected batch confirmation and honest reveal.
+- **Accept:** Mixed valid/invalid/duplicate, no invented dates, explicit consent, accessibility and offline/error.
+- **Verify:** scripts/check.sh composeApp '*Import*'
+
+### TV-702 - Specify secure Gmail synchronization and retention boundaries
+**PLANNED** · Advanced · M · P0 · Depends: none · Lanes: docs/gmail-policy
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** OAuth scope and data flow threat model.
+- **Spec:** Design opt-in ongoing sync plus one-off import, exact least privilege scopes (filters not permission narrowing), Google data use/verification, token revocation, minimal booking metadata retention, disconnect/erase, rebook/cancel identity. No provider AI transfer, live access or raw mailbox archive. TV-706 actual gate.
+- **Accept:** Specific data inventory, scope justification, expiry/deletion, restricted-scope assessment questions, test plan.
+- **Verify:** Security/privacy review dossier.
+
+### TV-703 - Implement fake-backed Gmail sync cursor and dedup
+**PLANNED** · Advanced · M · P1 · Depends: TV-702, TV-263 · Lanes: backend-imports/gmail-sync
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** provider-neutral sync port, cursor and fixtures.
+- **Spec:** Incremental cursor, bounded candidate retrieval, idempotency, cancellation/rebooking reconciliation, revocation and backoff. Fake messages only; stage proposals, no raw persistence or external AI transfer. TV-705 UI.
+- **Accept:** Replay, expired cursor, revocation, account isolation, delete, no auto-completion, no unrelated mail.
+- **Verify:** scripts/check.sh backend '*Mailbox*'
+
+### TV-704 - Implement Gmail OAuth connector behind disabled flag
+**PLANNED** · Advanced · M · P1 · Depends: TV-702 · Lanes: backend-imports/gmail-auth
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** OAuth callback/token vault and fake provider tests.
+- **Spec:** Read-only approved-design scope, CSRF/PKCE where applicable, encrypted token storage, disconnect/revoke, no logs/secrets; mock provider only until TV-706 actual approvals. TV-705 controls.
+- **Accept:** Scope escalation denied, token expiry, revocation, no unrelated mail or live access in CI.
+- **Verify:** scripts/check.sh backend '*Mailbox*'
+
+### TV-705 - Review synchronized bookings and account connection controls
+**PLANNED** · Standard · M · P1 · Depends: TV-703, TV-704 · Lanes: compose-ui/imports/gmail, compose-ui/settings/gmail
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** connection consent and staged review UI.
+- **Spec:** Explain scope, data use, ongoing schedule/disable/disconnect, last sync/error and selected proposal review; no connection activation pending TV-706.
+- **Accept:** Denied consent, disconnect/delete, duplicates, cancellation, no automatic flight completion, accessible seven locales.
+- **Verify:** scripts/check.sh composeApp '*Import*'
+
+### TV-706 - Clear Gmail provider verification and production access
+**EXTERNAL CONFIG REQUIRED** · Advanced · S · P1 · Depends: TV-702, TV-705 · Lanes: ops/gmail
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** Google verification/security assessment, approval and runbook.
+- **Spec:** Obtain required Google verification and policy/legal/security approval, actual OAuth credentials and retention policy; owner activation separately documented. Default off; no purchase or mail access before clearance.
+- **Accept:** Real approved scopes, revoke/erase drill, no unauthorized transfer or ongoing sync without opt-in.
+- **Verify:** External approval evidence.
+
+### TV-707 - Review BCBP and OCR standards rights and device permissions
+**PLANNED** · Advanced · S · P0 · Depends: none · Lanes: docs/boarding-pass
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** rights and permission dossier.
+- **Spec:** Determine allowed BCBP decoder/spec use, OCR platform options, local processing, data minimization, source/rights and dependencies. No purchase or raw boarding pass storage. TV-711 production gate.
+- **Accept:** Exact source/version/rights, malformed fixtures, no real PII, platform permission review.
+- **Verify:** Reviewed dossier.
+
+### TV-708 - Build strict local boarding-pass decoder
+**PLANNED** · Advanced · M · P1 · Depends: TV-707 · Lanes: shared-domain/bcbp
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** local decoder and synthetic fixtures.
+- **Spec:** Parse licensed/approved standard subset with strict bounds, no raw retention, typed proposals, no invented dates/airports, no passenger-name persistence. No external dependency until approved; TV-710 review UI.
+- **Accept:** Malformed/fuzz, multileg, date ambiguity, missing passenger, no auto-completion, no logging.
+- **Verify:** scripts/check.sh shared '*BoardingPass*'
+
+### TV-709 - Prepare local boarding-pass OCR adapter
+**PLANNED** · Advanced · M · P1 · Depends: TV-707 · Lanes: compose-ui/imports/ocr
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** platform adapter interface and synthetic image fixtures.
+- **Spec:** Local OCR where feasible, explicit photo permission, bounded input, no remote transfer or stored image, editable extracted fields; fake adapters if dependency/rights pending. TV-710 staging UI.
+- **Accept:** Permission denied, ambiguous text, cancellation, memory cap, no photo/PII logging.
+- **Verify:** scripts/check.sh composeApp '*BoardingPass*'
+
+### TV-710 - Review and confirm scanned boarding-pass proposals
+**PLANNED** · Standard · M · P1 · Depends: TV-708, TV-709, TV-263 · Lanes: compose-ui/imports/boarding-pass
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** existing proposal review and permission UI.
+- **Spec:** Scan barcode/photo, show unresolved fields, editable canonical staging, existing passenger policy, explicit confirmation; ticket TV-711 gates release.
+- **Accept:** No completed flight inferred solely from pass, unknown date, duplicate, deny permission, discard raw content, accessibility.
+- **Verify:** scripts/check.sh composeApp '*Import*'
+
+### TV-711 - Clear boarding-pass rights and production scanning
+**EXTERNAL CONFIG REQUIRED** · Advanced · S · P1 · Depends: TV-707, TV-710 · Lanes: ops/boarding-pass
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** reviewed standards/licence, platform permissions and release flags.
+- **Spec:** Verify actual rights, dependencies, privacy and platform disclosures; enable only approved local paths. No remote OCR without separate approval.
+- **Accept:** Actual rights review, permissions and privacy check, default off until cleared.
+- **Verify:** External approval evidence.
+
+### TV-712 - Implement private notes and future-self capsules lifecycle
+**PLANNED** · Advanced · M · P1 · Depends: TV-272 · Lanes: backend-private-memories, shared-domain/private-memories
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** new private note/capsule API, storage and archive/erasure.
+- **Spec:** Owner-only private notes/list entries, optional supported date precision and future unlock date, no scoring, public sharing or automatic notifications. Explicit deletion, archive, synchronous server erasure, offline/account isolation. TV-713 UI.
+- **Accept:** Cross-account, lock until date, timezone, archive, delete/erase, unknown date, no raw logs.
+- **Verify:** scripts/check.sh backend '*Memor*' && scripts/check.sh backend '*Account*'
+
+### TV-713 - Add private memory and capsule controls
+**PLANNED** · Standard · M · P1 · Depends: TV-712 · Lanes: compose-ui/logbook/memories
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** existing Logbook and private entry forms.
+- **Spec:** Create/edit/delete private notes/lists/capsules, step-only dates, clear private labels, unlock date and no notification assumption, archive visibility.
+- **Accept:** Empty/offline/error, date precision, deletion, account switch, accessible seven locales.
+- **Verify:** scripts/check.sh composeApp '*Logbook*'
+
+### TV-714 - Prepare cost-free GCP deployment infrastructure
+**PLANNED** · Advanced · M · P0 · Depends: TV-262, TV-272, TV-273 · Lanes: ops/gcp-iac
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** deploy/gcp, template variables and dry-run checks.
+- **Spec:** Prepare Cloud Run + Cloud SQL PostGIS IaC, least-privilege IAM, secret references, backup and rollback, budgets as parameters, no actual provisioning or paid resources. No motion render worker. TV-275 cutover.
+- **Accept:** Static validate/plan without cloud spend, no credentials committed, encrypted backup plan, reproducible config.
+- **Verify:** IaC validate and local checks.
+
+### TV-715 - Prepare release pipeline and production runbook
+**PLANNED** · Standard · M · P0 · Depends: none · Lanes: ops/release-pipeline
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** release workflow and runbook.
+- **Spec:** Dry-run build/signing placeholders, staging/prod separation, rollback, restore drill instructions, health checks, OAuth/CORS and monitoring. No deploy on merge or use of paid resources until approved TV-275.
+- **Accept:** Safe defaults, explicit manual approval, absent secrets fail closed, no production provisioning.
+- **Verify:** Workflow lint and dry-run checks.
+
+### TV-716 - Specify privacy-safe anonymous product funnels
+**PLANNED** · Advanced · S · P0 · Depends: none · Lanes: docs/telemetry-policy
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** event taxonomy and privacy audit dossier.
+- **Spec:** Propose aggregated onboarding/import/feature conversion counts without user/device identifiers, routes/history, source text or fingerprinting. Consent/legal basis, coarse aggregation, short retention and opt-out; no third-party SDK or tracking yet. TV-718 gate.
+- **Accept:** Exact event allowlist and prohibited fields, linkage/low-count risk, retention and deletion review.
+- **Verify:** Privacy/security review dossier.
+
+### TV-717 - Implement allowlisted anonymous aggregate funnel metrics
+**PLANNED** · Advanced · M · P1 · Depends: TV-716 · Lanes: backend-telemetry, compose-ui/telemetry
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** first-party aggregation interface and fake tests.
+- **Spec:** Default off; collect only approved-design coarse anonymous counts; no persistent ID, routes, history, share tracking or client SDK. No live telemetry before TV-718.
+- **Accept:** Reject unknown fields, no correlation identifiers, opt-out, low-count protections, retention purge, zero PII logs.
+- **Verify:** scripts/check.sh backend '*Metric*' && scripts/check.sh composeApp '*Telemetry*'
+
+### TV-718 - Approve actual privacy audit and enable anonymous funnels
+**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P1 · Depends: TV-717 · Lanes: ops/telemetry
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** privacy approval, production flag and retention evidence.
+- **Spec:** Owner/security approve exact event schema, consent/legal basis and retention; actual production activation after audit. Existing PII-free backend technical metrics remain independent.
+- **Accept:** Documented review, kill switch, production config and purge; default off.
+- **Verify:** Privacy approval evidence.
+
+### TV-719 - Prepare production commercial AeroDataBox adapter
+**PLANNED** · Advanced · M · P0 · Depends: none · Lanes: backend-aviation/aerodatabox
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** existing provider adapter, quota and resilient configuration.
+- **Spec:** Commercial plan-ready config, quota/rate-limit, cache rights policy, timeout/backoff, disabled graceful fallback, fake tests and cost estimate. No purchase, live calls or credentials. TV-720 plan selection.
+- **Accept:** 429/503 fallback, quota exhaustion, no secret logs, no assumptions about purchased tier or rights.
+- **Verify:** scripts/check.sh backend '*AeroDataBox*'
+
+### TV-720 - Approve commercial AeroDataBox plan and production credentials
+**EXTERNAL CONFIG REQUIRED** · Advanced · XS · P1 · Depends: TV-719 · Lanes: ops/aerodatabox
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** plan and license approval dossier.
+- **Spec:** Select exact commercial tier, costs, permitted use/cache/distribution and credentials with owner approval. Do not purchase automatically. TV-275 deploy gate.
+- **Accept:** Explicit plan/budget/rights approval, verified credentials and disabled fallback.
+- **Verify:** External approval evidence.
+
