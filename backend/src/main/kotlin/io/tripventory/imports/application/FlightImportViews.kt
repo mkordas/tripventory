@@ -102,7 +102,7 @@ class FlightImportViews(private val jdbc: JdbcTemplate, private val objectMapper
                       r.time_precision, r.passenger_hint, r.issues::text AS issues, r.committed_activity_id,
                       r.row_version, fa.flight_status
                FROM csv_import_row r
-               LEFT JOIN flight_activity fa ON fa.id = r.committed_activity_id
+               LEFT JOIN flight_activity fa ON fa.activity_id = r.committed_activity_id
                WHERE r.batch_id = ? AND r.row_number > ? $stateClause
                ORDER BY r.row_number
                LIMIT ?""".trimIndent(),
