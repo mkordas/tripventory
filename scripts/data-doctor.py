@@ -153,7 +153,7 @@ def audit(root, as_of):
         pack = properties(cat / "sets-i18n" / f"{lang}.properties")
         missing = {k for k in english if k.endswith(".description") and not pack.get(k)}
         metrics["world_set_missing_descriptions"][lang] = len(missing)
-        record("SIGHT_DESCRIPTION", not missing, f"{lang}: {len(missing)} English fallback descriptions", review=True)
+        record("SIGHT_DESCRIPTION", not missing, f"{lang}: {len(missing)} missing localized descriptions")
     provenance = document(root / "scripts/data/coordinate-provenance.json")["records"]
     record("COORDINATE_COVERAGE", set(provenance) == set(places), "Coordinate sidecar does not match canonical sights")
     states = collections.Counter(r["verification"]["status"] for r in provenance.values())

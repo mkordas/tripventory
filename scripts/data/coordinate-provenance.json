@@ -823,6 +823,44 @@
         "decidedAt": "2026-12-10"
       }
     },
+    "broad-peak": {
+      "coordinates": {
+        "latitude": "35.8108",
+        "longitude": "76.5683"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "Summit coordinate transcribed and rounded from https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html (accessed 2026-12-12). The classic fourteen are confirmed by https://www.theuiaa.org/uiaa-position-on-8000m-peaks/. Source datum and redistribution terms have not been independently established; no VERIFIED claim."
+      },
+      "elevationMeters": "8051",
+      "elevationSemantics": "FEATURE_MAXIMUM",
+      "elevationSource": {
+        "status": "CANDIDATE",
+        "system": "EIGHT_THOUSANDERS",
+        "featureId": "Broad Peak",
+        "url": "https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html",
+        "retrievedAt": "2026-12-12",
+        "valueMeters": 8051,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "8000ers.com, Geographical facts of the Main 8000ers, 15 February 2008.",
+        "rightsStatus": "NOT_ASSESSED",
+        "note": "Published map elevation; modern surveys and specialist compilations can differ. This is a cited candidate, not an independently approved measurement."
+      },
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "SUMMIT",
+        "label": "Main summit",
+        "rationale": "UIAA classic independent summit. Use the published main summit rather than a subsidiary summit; source datum and rights still require review.",
+        "decidedAt": "2026-12-12"
+      }
+    },
     "buda-castle": {
       "coordinates": {
         "latitude": "47.4962",
@@ -1718,6 +1756,44 @@
         "decidedAt": "2026-12-10"
       }
     },
+    "dhaulagiri": {
+      "coordinates": {
+        "latitude": "28.6967",
+        "longitude": "83.4942"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "Summit coordinate transcribed and rounded from https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html (accessed 2026-12-12). The classic fourteen are confirmed by https://www.theuiaa.org/uiaa-position-on-8000m-peaks/. Source datum and redistribution terms have not been independently established; no VERIFIED claim."
+      },
+      "elevationMeters": "8167",
+      "elevationSemantics": "FEATURE_MAXIMUM",
+      "elevationSource": {
+        "status": "CANDIDATE",
+        "system": "EIGHT_THOUSANDERS",
+        "featureId": "Dhaulagiri I",
+        "url": "https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html",
+        "retrievedAt": "2026-12-12",
+        "valueMeters": 8167,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "8000ers.com, Geographical facts of the Main 8000ers, 15 February 2008.",
+        "rightsStatus": "NOT_ASSESSED",
+        "note": "Published map elevation; modern surveys and specialist compilations can differ. This is a cited candidate, not an independently approved measurement."
+      },
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "SUMMIT",
+        "label": "Main summit",
+        "rationale": "UIAA classic independent summit. Use the published main summit rather than a subsidiary summit; source datum and rights still require review.",
+        "decidedAt": "2026-12-12"
+      }
+    },
     "doges-palace": {
       "coordinates": {
         "latitude": "45.4337",
@@ -2380,6 +2456,82 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
+      }
+    },
+    "gasherbrum-i": {
+      "coordinates": {
+        "latitude": "35.7242",
+        "longitude": "76.6967"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "Summit coordinate transcribed and rounded from https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html (accessed 2026-12-12). The classic fourteen are confirmed by https://www.theuiaa.org/uiaa-position-on-8000m-peaks/. Source datum and redistribution terms have not been independently established; no VERIFIED claim."
+      },
+      "elevationMeters": "8080",
+      "elevationSemantics": "FEATURE_MAXIMUM",
+      "elevationSource": {
+        "status": "CANDIDATE",
+        "system": "EIGHT_THOUSANDERS",
+        "featureId": "Gasherbrum I",
+        "url": "https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html",
+        "retrievedAt": "2026-12-12",
+        "valueMeters": 8080,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "8000ers.com, Geographical facts of the Main 8000ers, 15 February 2008.",
+        "rightsStatus": "NOT_ASSESSED",
+        "note": "Published map elevation; modern surveys and specialist compilations can differ. This is a cited candidate, not an independently approved measurement."
+      },
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "SUMMIT",
+        "label": "Main summit",
+        "rationale": "UIAA classic independent summit. Use the published main summit rather than a subsidiary summit; source datum and rights still require review.",
+        "decidedAt": "2026-12-12"
+      }
+    },
+    "gasherbrum-ii": {
+      "coordinates": {
+        "latitude": "35.7575",
+        "longitude": "76.6542"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "Summit coordinate transcribed and rounded from https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html (accessed 2026-12-12). The classic fourteen are confirmed by https://www.theuiaa.org/uiaa-position-on-8000m-peaks/. Source datum and redistribution terms have not been independently established; no VERIFIED claim."
+      },
+      "elevationMeters": "8034",
+      "elevationSemantics": "FEATURE_MAXIMUM",
+      "elevationSource": {
+        "status": "CANDIDATE",
+        "system": "EIGHT_THOUSANDERS",
+        "featureId": "Gasherbrum II",
+        "url": "https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html",
+        "retrievedAt": "2026-12-12",
+        "valueMeters": 8034,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "8000ers.com, Geographical facts of the Main 8000ers, 15 February 2008.",
+        "rightsStatus": "NOT_ASSESSED",
+        "note": "Published map elevation; modern surveys and specialist compilations can differ. This is a cited candidate, not an independently approved measurement."
+      },
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "SUMMIT",
+        "label": "Main summit",
+        "rationale": "UIAA classic independent summit. Use the published main summit rather than a subsidiary summit; source datum and rights still require review.",
+        "decidedAt": "2026-12-12"
       }
     },
     "gerlach": {
@@ -6257,6 +6409,44 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
+      }
+    },
+    "shishapangma": {
+      "coordinates": {
+        "latitude": "28.3525",
+        "longitude": "85.7792"
+      },
+      "sets": [
+        "peaks-volcanoes.tsv"
+      ],
+      "verification": {
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "Summit coordinate transcribed and rounded from https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html (accessed 2026-12-12). The classic fourteen are confirmed by https://www.theuiaa.org/uiaa-position-on-8000m-peaks/. Source datum and redistribution terms have not been independently established; no VERIFIED claim."
+      },
+      "elevationMeters": "8027",
+      "elevationSemantics": "FEATURE_MAXIMUM",
+      "elevationSource": {
+        "status": "CANDIDATE",
+        "system": "EIGHT_THOUSANDERS",
+        "featureId": "Shishapangma",
+        "url": "https://www.8000ers.com/cms/en/gasherbrum-ii-general-info-191/74.html",
+        "retrievedAt": "2026-12-12",
+        "valueMeters": 8027,
+        "semantics": "FEATURE_MAXIMUM",
+        "attribution": "8000ers.com, Geographical facts of the Main 8000ers, 15 February 2008.",
+        "rightsStatus": "NOT_ASSESSED",
+        "note": "Published map elevation; modern surveys and specialist compilations can differ. This is a cited candidate, not an independently approved measurement."
+      },
+      "pointDecision": {
+        "status": "EDITORIAL_SELECTION",
+        "role": "SUMMIT",
+        "label": "Main summit",
+        "rationale": "UIAA classic independent summit. Use the published main summit rather than a subsidiary summit; source datum and rights still require review.",
+        "decidedAt": "2026-12-12"
       }
     },
     "shwedagon-pagoda": {

@@ -29,7 +29,7 @@
       "id": "3ad4f6e1-08fd-5d57-9029-f40f009357a0",
       "file": "sets/peaks-volcanoes.tsv",
       "keyPrefix": "set.WORLD_PEAKS_VOLCANOES",
-      "expectedCount": 48
+      "expectedCount": 53
     },
     {
       "code": "WORLD_WATERFALLS_CAVES_DESERTS",

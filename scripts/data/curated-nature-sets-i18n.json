@@ -347,6 +347,16 @@
       "pt": "Arco triunfal neoclássico e símbolo de Berlim."
     }
   },
+  "broad-peak": {
+    "description": {
+      "de": "Achttausender im Karakorum mit langem Gipfelgrat.",
+      "es": "Ochomil del Karakórum con una larga arista cimera.",
+      "fr": "Sommet de plus de huit mille mètres du Karakoram à la longue arête sommitale.",
+      "it": "Ottomila del Karakorum con una lunga cresta sommitale.",
+      "pl": "Ośmiotysięcznik Karakorum o rozległej grani szczytowej.",
+      "pt": "Pico de oito mil metros do Caracórum com uma longa crista no cume."
+    }
+  },
   "buda-castle": {
     "description": {
       "de": "Historische königliche Palastanlage über der Donau.",
@@ -675,6 +685,16 @@
       "pt": "Cascatas em socalcos entre a China e o Vietname."
     }
   },
+  "dhaulagiri": {
+    "description": {
+      "de": "Siebthöchster Berg der Welt im nepalesischen Dhaulagiri Himal.",
+      "es": "Séptima montaña más alta del mundo, en el Dhaulagiri Himal de Nepal.",
+      "fr": "Septième plus haute montagne du monde, dans le Dhaulagiri Himal au Népal.",
+      "it": "Settima montagna più alta del mondo, nel Dhaulagiri Himal in Nepal.",
+      "pl": "Siódmy najwyższy szczyt świata w masywie Dhaulagiri w Nepalu.",
+      "pt": "Sétima montanha mais alta do mundo, no Dhaulagiri Himal do Nepal."
+    }
+  },
   "doges-palace": {
     "description": {
       "de": "Gotischer Dogenpalast am Markusplatz in Venedig.",
@@ -932,6 +952,26 @@
       "it": "Supertree futuristici e serre a Singapore.",
       "pl": "Futurystyczne superdrzewa i szklarnie w Singapurze.",
       "pt": "Superárvores futuristas e estufas em Singapura."
+    }
+  },
+  "gasherbrum-i": {
+    "description": {
+      "de": "Achttausender im Karakorum, auch Hidden Peak genannt.",
+      "es": "Ochomil del Karakórum, también llamado Hidden Peak.",
+      "fr": "Sommet de plus de huit mille mètres du Karakoram, aussi appelé Hidden Peak.",
+      "it": "Ottomila del Karakorum, chiamato anche Hidden Peak.",
+      "pl": "Ośmiotysięcznik Karakorum, znany także jako Hidden Peak.",
+      "pt": "Pico de oito mil metros do Caracórum, também chamado Hidden Peak."
+    }
+  },
+  "gasherbrum-ii": {
+    "description": {
+      "de": "Achttausender im Gasherbrum-Massiv des Karakorum.",
+      "es": "Ochomil del Karakórum en el macizo Gasherbrum.",
+      "fr": "Sommet de plus de huit mille mètres du massif du Gasherbrum, au Karakoram.",
+      "it": "Ottomila del Karakorum nel massiccio del Gasherbrum.",
+      "pl": "Ośmiotysięcznik Karakorum w masywie Gaszerbrum.",
+      "pt": "Pico de oito mil metros do Caracórum no maciço Gasherbrum."
     }
   },
   "gerlach": {
@@ -2597,6 +2637,16 @@
       "it": "Moschea di marmo bianco con oltre ottanta cupole ad Abu Dhabi.",
       "pl": "Meczet z białego marmuru i ponad osiemdziesięcioma kopułami w Abu Zabi.",
       "pt": "Mesquita de mármore branco com mais de oitenta cúpulas em Abu Dhabi."
+    }
+  },
+  "shishapangma": {
+    "description": {
+      "de": "Niedrigster der klassischen vierzehn Achttausender, vollständig in Tibet.",
+      "es": "El más bajo de los catorce ochomiles clásicos, íntegramente en el Tíbet.",
+      "fr": "Le moins élevé des quatorze sommets classiques de plus de huit mille mètres, entièrement au Tibet.",
+      "it": "Il più basso dei quattordici ottomila classici, interamente in Tibet.",
+      "pl": "Najniższy z klasycznych czternastu ośmiotysięczników, położony w całości w Tybecie.",
+      "pt": "O mais baixo dos catorze picos clássicos de oito mil metros, inteiramente no Tibete."
     }
   },
   "shwedagon-pagoda": {

@@ -301,6 +301,11 @@ huayna-picchu|PEAK|PER|-13.1583|-72.5458|2720|Huayna Picchu|Steep peak rising be
 fitz-roy|PEAK|ARG,CHL|-49.2715|-73.0431|3405|Fitz Roy|Granite needle of Patagonia's Southern Ice Field.|pl=Fitz Roy;de=Fitz Roy;es=Monte Fitz Roy;fr=Mont Fitz Roy;it=Monte Fitz Roy;pt=Monte Fitz Roy
 mount-kosciuszko|PEAK|AUS|-36.4559|148.2636|2228|Mount Kosciuszko|Mainland Australia's highest peak.|pl=Góra Kościuszki;de=Mount Kosciuszko;es=Monte Kosciuszko;fr=Mont Kosciuszko;it=Monte Kosciuszko;pt=Monte Kosciuszko
 mount-damavand|VOLCANO|IRN|35.9558|52.1097|5610|Mount Damavand|Iran's snow-capped dormant volcano, the highest peak in the Middle East.|pl=Demawend;de=Damavand;es=Damavand;fr=Damavand;it=Damavand;pt=Damavand
+dhaulagiri|PEAK|NPL|28.6967|83.4942|8167|Dhaulagiri I|Seventh-highest mountain in the world, in Nepal's Dhaulagiri Himal.|pl=Dhaulagiri I;de=Dhaulagiri I;es=Dhaulagiri I;fr=Dhaulagiri I;it=Dhaulagiri I;pt=Dhaulagiri I
+gasherbrum-i|PEAK|PAK,CHN|35.7242|76.6967|8080|Gasherbrum I|Karakoram eight-thousander also known as Hidden Peak.|pl=Gaszerbrum I;de=Gasherbrum I;es=Gasherbrum I;fr=Gasherbrum I;it=Gasherbrum I;pt=Gasherbrum I
+broad-peak|PEAK|PAK,CHN|35.8108|76.5683|8051|Broad Peak|Karakoram eight-thousander with a long summit ridge.|pl=Broad Peak;de=Broad Peak;es=Broad Peak;fr=Broad Peak;it=Broad Peak;pt=Broad Peak
+gasherbrum-ii|PEAK|PAK,CHN|35.7575|76.6542|8034|Gasherbrum II|Karakoram eight-thousander in the Gasherbrum massif.|pl=Gaszerbrum II;de=Gasherbrum II;es=Gasherbrum II;fr=Gasherbrum II;it=Gasherbrum II;pt=Gasherbrum II
+shishapangma|PEAK|CHN|28.3525|85.7792|8027|Shishapangma|Lowest of the classic fourteen eight-thousanders, entirely in Tibet.|pl=Sziszapangma;de=Shishapangma;es=Shishapangma;fr=Shishapangma;it=Shishapangma;pt=Shishapangma
 """.strip().splitlines()
 
 WCD = """
@@ -650,7 +655,7 @@ def main():
 
     for lang in LANGS:
         out = [f"# Tripventory World Sets localized copy ({lang}); parsed by Utf8Properties.parseStrict.",
-               "# Set titles and place names exist for every locale; descriptions fall back to English.", ""]
+               "# Every set title, place name and description is localized.", ""]
         out.append("# --- sets ---")
         for stem, code, title, description in SETS:
             t = title if lang == "en" else SET_TEXT[code][lang]
@@ -667,8 +672,9 @@ def main():
                 )
             out.append(f"{slug}.name={name}")
             desc = ov.get("description", {}).get(lang) or (r["desc"] if lang == "en" else None)
-            if desc:
-                out.append(f"{slug}.description={desc}")
+            if not desc:
+                raise ValueError(f"Missing {lang} description for {slug}")
+            out.append(f"{slug}.description={desc}")
         # Preserve only explicitly declared sibling-generator keys. Never carry removed place keys
         # forward: doing so hides stale records and makes generated output non-reproducible.
         preserved_prefixes = (
