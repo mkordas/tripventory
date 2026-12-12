@@ -50,3 +50,16 @@
 | giants | The Ten Giants | Dziesięć olbrzymów | Die zehn Riesen | Los diez gigantes | Les dix géants | I dieci giganti | Os dez gigantes |
 | landlocked_world | Landlocked World | Świat bez morza | Welt ohne Meer | Mundo sin mar | Le monde sans mer | Il mondo senza mare | O mundo sem mar |
 | island_nations | Island Nations | Państwa wyspiarskie | Inselstaaten | Naciones insulares | Nations insulaires | Nazioni insulari | Nações insulares |
+
+| shared_island_nations | Shared Island Nations | Państwa na dzielonych wyspach | Geteilte Inselstaaten | Estados insulares compartidos | États insulaires partagés | Stati insulari condivisi | Estados insulares partilhados |
+| seven_stans | Seven Stans | Siedem stanów | Sieben Stan-Staaten | Los siete estanes | Les sept pays en -stan | I sette paesi in -stan | Os sete países em -stão |
+| caspian_five | Caspian Five | Kaspijska piątka | Kaspische Fünf | Cinco del Caspio | Les cinq de la Caspienne | I cinque del Caspio | Cinco do Cáspio |
+| arctic_eight | Arctic Eight | Arktyczna ósemka | Arktische Acht | Ocho del Ártico | Les huit de l’Arctique | Gli otto dell’Artico | Oito do Ártico |
+| black_sea_six | Black Sea Six | Czarnomorska szóstka | Schwarzmeer-Sechs | Seis del mar Negro | Les six de la mer Noire | I sei del Mar Nero | Seis do mar Negro |
+| mediterranean_odyssey | Mediterranean Odyssey | Śródziemnomorska odyseja | Mittelmeer-Odyssee | Odisea mediterránea | Odyssée méditerranéenne | Odissea mediterranea | Odisseia mediterrânica |
+| tiny_ten | The Tiny Ten | Dziesięć najmniejszych | Die kleinsten Zehn | Los diez más pequeños | Les dix plus petits | I dieci più piccoli | Os dez mais pequenos |
+| baltic_shores | Baltic Shores | Wybrzeża Bałtyku | Ostseeküsten | Costas del Báltico | Rives de la Baltique | Coste del Baltico | Costas do Báltico |
+| danube_ten | Danube Ten | Dunajska dziesiątka | Donau-Zehn | Diez del Danubio | Les dix du Danube | I dieci del Danubio | Dez do Danúbio |
+| schengen | Passport to Schengen | Paszport do Schengen | Schengen-Pass | Pasaporte a Schengen | Passeport pour Schengen | Passaporto per Schengen | Passaporte para Schengen |
+| lusophone_world | Lusophone World | Świat portugalskojęzyczny | Lusophone Welt | Mundo lusófono | Monde lusophone | Mondo lusofono | Mundo lusófono |
+| commonwealth | The Commonwealth | Wspólnota Narodów | Commonwealth | Mancomunidad de Naciones | Commonwealth | Commonwealth | Comunidade das Nações |

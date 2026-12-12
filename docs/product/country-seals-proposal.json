@@ -1,7 +1,7 @@
 {
-  "status": "OWNER_APPROVED_2026-12-11_NOT_YET_RUNTIME",
+  "status": "OWNER_APPROVED_EXPANDED_2026-12-12_NOT_YET_RUNTIME",
   "edition": "2026-12-11",
-  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes.",
+  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes. Owner-requested pre-publication expansion on 2026-12-12 adds 12 resolved country groups; unchanged scoring.",
   "sources": {
     "S0": {
       "description": "UN M49 geographical reference; editorial subsets explicitly defined in this proposal, not official M49 memberships unless labelled",
@@ -90,6 +90,54 @@
     "S21": {
       "description": "46 UN member states entirely on islands, including Brunei; Australia excluded",
       "url": "https://geographypin.com/island-countries/"
+    },
+    "S22": {
+      "description": "Eight UN-member island nations with an ordinary international land border on a shared island (subset of Island Nations). Malaysia is mainland-and-island, so excluded; Cyprus's special UK base areas and de facto division are outside this narrow edition. UK means the canonical country, not Northern Ireland specifically; physical island-side completion belongs to Divided Isles.",
+      "url": "https://www.travle.org/island-countries/"
+    },
+    "S23": {
+      "description": "Editorial English-name suffix -stan: five Central Asian republics plus Afghanistan and Pakistan. Not an official UN regional group; no historical or subnational -stan regions.",
+      "url": "https://unstats.un.org/unsd/methodology/m49/overview/"
+    },
+    "S24": {
+      "description": "Five Caspian littoral states. The Caspian is inland; this is compatible with landlocked membership. No coastal visit required.",
+      "url": "https://tehranconvention.org/en/news/five-countries-one-sea-caspian-states-mark-international-caspian-sea-day-and-20-years-tehran"
+    },
+    "S25": {
+      "description": "Eight Arctic Council member states, not all territories north of the Arctic Circle. Denmark is the canonical country; no Greenland visit or polar latitude required.",
+      "url": "https://www.arcticcouncil.org/about/states/"
+    },
+    "S26": {
+      "description": "Six Black Sea coastal states; no additional non-coastal regional cooperation members. Uses existing territorial definitions, not disputed-border assertions.",
+      "url": "https://www.blackseacommission.org/"
+    },
+    "S27": {
+      "description": "Regional coastal-country convention: 21 UN-member coastal countries plus PSE (Gaza coast); exclude the EU, separately administered Gibraltar and UK sovereign bases from this regional country edition. Visiting canonical PSE need not imply visiting Gaza; no instruction to enter unsafe areas.",
+      "url": "https://www.unep.org/unepmap/who-we-are/contracting-parties"
+    },
+    "S28": {
+      "description": "Ten smallest sovereign states by conventional total surface area (land plus inland waters, not EEZ/territorial waters). Include Vatican City; exclude dependencies. Set completion independent of ranking order.",
+      "url": "https://www.populationpyramids.org/smallest-countries"
+    },
+    "S29": {
+      "description": "Nine Baltic coastal countries, including Denmark at the Baltic entrances; EU is not a country. Distinct from Baltic Three and NB8.",
+      "url": "https://helcom.fi/about-us/"
+    },
+    "S30": {
+      "description": "Ten mainstem countries traversed or bordered by the Danube, not all 19 drainage basin states. Montenegro is not a mainstem country. Country-level visit only.",
+      "url": "https://www.icpdr.org/danube-basin/danube-river-basin/danube-river-basin-overview-map"
+    },
+    "S31": {
+      "description": "Frozen 29-member roster; Bulgaria and Romania fully joined 2025-01-01. Exclude Cyprus, Ireland and microstates not formally members. Not visa or border advice; no travel-document requirement.",
+      "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en?prefLang=pl"
+    },
+    "S32": {
+      "description": "Nine CPLP member states, including Equatorial Guinea; not a claim about majority language or all Portuguese-speaking territories.",
+      "url": "https://www.cplp.org/estados-membros/"
+    },
+    "S33": {
+      "description": "Frozen official 56 independent members including Gabon and Togo; not the Commonwealth realms or the former British Empire. No live membership changes.",
+      "url": "https://thecommonwealth.org/our-member-countries"
     }
   },
   "groups": [
@@ -938,6 +986,329 @@
       "source": "S21",
       "motif": "An archipelago of stamped dots",
       "icon": "archipelago"
+    },
+    {
+      "id": "shared_island_nations",
+      "region": "World",
+      "en": "Shared Island Nations",
+      "pl": "Państwa na dzielonych wyspach",
+      "members": [
+        "BRN",
+        "DOM",
+        "GBR",
+        "HTI",
+        "IDN",
+        "IRL",
+        "PNG",
+        "TLS"
+      ],
+      "scope": "editorial",
+      "source": "S22",
+      "motif": "Two shores divided by a fine boundary",
+      "icon": "shared-isles"
+    },
+    {
+      "id": "seven_stans",
+      "region": "Asia",
+      "en": "The Seven Stans",
+      "pl": "Siedem stanów",
+      "members": [
+        "AFG",
+        "KAZ",
+        "KGZ",
+        "PAK",
+        "TJK",
+        "TKM",
+        "UZB"
+      ],
+      "scope": "editorial",
+      "source": "S23",
+      "motif": "Seven stars across mountain passes",
+      "icon": "seven-stans"
+    },
+    {
+      "id": "caspian_five",
+      "region": "World",
+      "en": "Caspian Five",
+      "pl": "Kaspijska piątka",
+      "members": [
+        "AZE",
+        "IRN",
+        "KAZ",
+        "RUS",
+        "TKM"
+      ],
+      "scope": "geographic",
+      "source": "S24",
+      "motif": "Five waves in a closed sea",
+      "icon": "caspian-wave"
+    },
+    {
+      "id": "arctic_eight",
+      "region": "World",
+      "en": "Arctic Eight",
+      "pl": "Arktyczna ósemka",
+      "members": [
+        "CAN",
+        "DNK",
+        "FIN",
+        "ISL",
+        "NOR",
+        "RUS",
+        "SWE",
+        "USA"
+      ],
+      "scope": "organization",
+      "source": "S25",
+      "motif": "Eight polar stars and an ice ridge",
+      "icon": "arctic-star"
+    },
+    {
+      "id": "black_sea_six",
+      "region": "World",
+      "en": "Black Sea Six",
+      "pl": "Czarnomorska szóstka",
+      "members": [
+        "BGR",
+        "GEO",
+        "ROU",
+        "RUS",
+        "TUR",
+        "UKR"
+      ],
+      "scope": "geographic",
+      "source": "S26",
+      "motif": "Six crests on a dark wave",
+      "icon": "black-sea"
+    },
+    {
+      "id": "mediterranean_odyssey",
+      "region": "World",
+      "en": "Mediterranean Odyssey",
+      "pl": "Śródziemnomorska odyseja",
+      "members": [
+        "ALB",
+        "DZA",
+        "BIH",
+        "HRV",
+        "CYP",
+        "EGY",
+        "FRA",
+        "GRC",
+        "ISR",
+        "ITA",
+        "LBN",
+        "LBY",
+        "MLT",
+        "MCO",
+        "MNE",
+        "MAR",
+        "PSE",
+        "SVN",
+        "ESP",
+        "SYR",
+        "TUN",
+        "TUR"
+      ],
+      "scope": "geographic",
+      "source": "S27",
+      "motif": "Sailing vessel within a sunlit basin",
+      "icon": "med-odyssey"
+    },
+    {
+      "id": "tiny_ten",
+      "region": "World",
+      "en": "The Tiny Ten",
+      "pl": "Dziesięć najmniejszych",
+      "members": [
+        "VAT",
+        "MCO",
+        "NRU",
+        "TUV",
+        "SMR",
+        "LIE",
+        "MHL",
+        "KNA",
+        "MDV",
+        "MLT"
+      ],
+      "scope": "geographic",
+      "source": "S28",
+      "motif": "Ten tiny dots within a compass",
+      "icon": "tiny-ten"
+    },
+    {
+      "id": "baltic_shores",
+      "region": "Europe",
+      "en": "Baltic Shores",
+      "pl": "Wybrzeża Bałtyku",
+      "members": [
+        "DNK",
+        "EST",
+        "FIN",
+        "DEU",
+        "LVA",
+        "LTU",
+        "POL",
+        "RUS",
+        "SWE"
+      ],
+      "scope": "geographic",
+      "source": "S29",
+      "motif": "Nine shorelines around an amber wave",
+      "icon": "baltic-shores"
+    },
+    {
+      "id": "danube_ten",
+      "region": "Europe",
+      "en": "Danube Ten",
+      "pl": "Dunajska dziesiątka",
+      "members": [
+        "DEU",
+        "AUT",
+        "SVK",
+        "HUN",
+        "HRV",
+        "SRB",
+        "BGR",
+        "ROU",
+        "MDA",
+        "UKR"
+      ],
+      "scope": "geographic",
+      "source": "S30",
+      "motif": "Ten ripples along a winding river",
+      "icon": "danube-river"
+    },
+    {
+      "id": "schengen",
+      "region": "Europe",
+      "en": "Passport to Schengen",
+      "pl": "Paszport do Schengen",
+      "members": [
+        "AUT",
+        "BEL",
+        "BGR",
+        "HRV",
+        "CZE",
+        "DNK",
+        "EST",
+        "FIN",
+        "FRA",
+        "DEU",
+        "GRC",
+        "HUN",
+        "ISL",
+        "ITA",
+        "LVA",
+        "LIE",
+        "LTU",
+        "LUX",
+        "MLT",
+        "NLD",
+        "NOR",
+        "POL",
+        "PRT",
+        "ROU",
+        "SVK",
+        "SVN",
+        "ESP",
+        "SWE",
+        "CHE"
+      ],
+      "scope": "organization",
+      "source": "S31",
+      "motif": "Open gate and passport stamps",
+      "icon": "schengen-gate"
+    },
+    {
+      "id": "lusophone_world",
+      "region": "World",
+      "en": "Lusophone World",
+      "pl": "Świat portugalskojęzyczny",
+      "members": [
+        "AGO",
+        "BRA",
+        "CPV",
+        "GNB",
+        "GNQ",
+        "MOZ",
+        "PRT",
+        "STP",
+        "TLS"
+      ],
+      "scope": "organization",
+      "source": "S32",
+      "motif": "Nine islands of ink connected by a quill",
+      "icon": "lusophone-quill"
+    },
+    {
+      "id": "commonwealth",
+      "region": "World",
+      "en": "The Commonwealth",
+      "pl": "Wspólnota Narodów",
+      "members": [
+        "BWA",
+        "CMR",
+        "GAB",
+        "GMB",
+        "GHA",
+        "KEN",
+        "SWZ",
+        "LSO",
+        "MWI",
+        "MUS",
+        "MOZ",
+        "NAM",
+        "NGA",
+        "RWA",
+        "SYC",
+        "SLE",
+        "ZAF",
+        "TGO",
+        "UGA",
+        "TZA",
+        "ZMB",
+        "BGD",
+        "BRN",
+        "IND",
+        "MYS",
+        "MDV",
+        "PAK",
+        "SGP",
+        "LKA",
+        "ATG",
+        "BHS",
+        "BRB",
+        "BLZ",
+        "CAN",
+        "DMA",
+        "GRD",
+        "GUY",
+        "JAM",
+        "LCA",
+        "KNA",
+        "VCT",
+        "TTO",
+        "CYP",
+        "MLT",
+        "GBR",
+        "AUS",
+        "FJI",
+        "KIR",
+        "NRU",
+        "NZL",
+        "PNG",
+        "WSM",
+        "SLB",
+        "TON",
+        "TUV",
+        "VUT"
+      ],
+      "scope": "organization",
+      "source": "S33",
+      "motif": "A ring of linked compass points",
+      "icon": "commonwealth-ring"
     }
   ]
 }

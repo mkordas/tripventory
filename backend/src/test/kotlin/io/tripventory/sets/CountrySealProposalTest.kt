@@ -24,6 +24,9 @@ class CountrySealProposalTest {
     private val canonical = uniqueIndex(territories, "isoAlpha3")
     private val catalogue by lazy { WorldSetCatalogLoader().catalog }
     private val achievements = json(resource("catalogue/achievements.json"))
+    private val countryCuriosities = json(File(docs, "curiosities.json").readText()).array("curiosities").filter {
+        it.field("kind") == "ALL_OF" && it.get("params")?.get("type")?.asString() == "COUNTRY"
+    }
 
     companion object {
         /** Explicit maintainer command; ordinary tests never write files. */
@@ -46,7 +49,7 @@ class CountrySealProposalTest {
         assertEquals("2026-12-11", proposal.field("edition"))
         assertEquals(proposal.field("edition"), evidence.field("edition"))
         assertTrue(LocalDate.parse(evidence.field("reviewedOn")) >= LocalDate.parse(proposal.field("edition")))
-        assertEquals(45, groups.size)
+        assertEquals(57, groups.size)
         assertEquals(uniqueIndex(groups, "id").keys, reviews.keys)
         uniqueIndex(territories, "isoAlpha2")
         uniqueIndex(territories, "mapKey")
@@ -107,6 +110,10 @@ class CountrySealProposalTest {
     private fun assertNoWorldSetAlias() {
         val microstates = catalogue.microstates.map { it.iso3 }.toSet()
         assertTrue(groups.none { members(it).toSet() == microstates }, "existing World Set alias must not award twice")
+        for (curiosity in countryCuriosities) {
+            val codes = members(curiosity.get("params")).toSet()
+            assertTrue(groups.none { members(it).toSet() == codes }, "existing Curiosity alias: " + curiosity.field("id"))
+        }
     }
 
     @Test
@@ -168,6 +175,10 @@ class CountrySealProposalTest {
                     "EQUATORIAL_BELT_PLACES" -> row("ACHIEVEMENT", id, "DISTINCT_CRITERION")
                     else -> error("Review country-seal overlap for new achievement set $setId")
                 }
+            }
+            for (curiosity in countryCuriosities) {
+                val otherCodes = members(curiosity.get("params")).toSet()
+                row("CURIOSITY", curiosity.field("id"), relation(codes, otherCodes), codes intersect otherCodes)
             }
         }
     }
