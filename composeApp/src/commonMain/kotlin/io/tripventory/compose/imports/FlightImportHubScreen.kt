@@ -48,6 +48,7 @@ import io.tripventory.compose.filterCsvRows
 import io.tripventory.compose.isReviewableRow
 import io.tripventory.compose.localizedCsvStatus
 import io.tripventory.compose.rememberOfflineReadCache
+import io.tripventory.compose.rememberOpenTextFile
 import io.tripventory.compose.summarizeCsvPreview
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CsvImportPreviewDto
@@ -80,6 +81,20 @@ fun FlightImportHubScreen(
     val strings = LocalUiStrings.current
     var activeTab by remember(accountNamespace) { mutableStateOf(FlightImportSourceTab.CSV) }
 
+    var pendingImport by remember(accountNamespace) { mutableStateOf<PendingImportText?>(null) }
+    var pickError by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    val pickFile = rememberOpenTextFile(acceptExtensions = listOf("csv", "txt", "ics")) { picked ->
+        if (picked == null) return@rememberOpenTextFile
+        if (isOversizedImport(picked.content)) {
+            pickError = strings.text(UiTextImportCleanup.IMPORT_FILE_TOO_LARGE)
+            return@rememberOpenTextFile
+        }
+        pickError = null
+        val kind = routeImportText(picked.content)
+        activeTab = if (kind == ImportSourceKind.ICS) FlightImportSourceTab.ICS else FlightImportSourceTab.CSV
+        pendingImport = PendingImportText(kind, picked.content)
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
@@ -96,6 +111,12 @@ fun FlightImportHubScreen(
             )
         }
 
+        OutlinedButton(
+            onClick = pickFile,
+            modifier = Modifier.testTag("flight-import-pick-file")
+        ) { Text(strings.text(UiTextImportCleanup.IMPORT_CHOOSE_FILE)) }
+        pickError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+
         when (activeTab) {
             FlightImportSourceTab.CSV -> CsvFlightImportCard(
                 api = api,
@@ -104,13 +125,17 @@ fun FlightImportHubScreen(
                 airports = airports,
                 onOpenFlight = onOpenFlight,
                 onFlightChanged = onFlightChanged,
-                discoveryNavigation = discoveryNavigation
+                discoveryNavigation = discoveryNavigation,
+                pendingImport = pendingImport?.takeIf { it.kind == ImportSourceKind.CSV },
+                onPendingImportConsumed = { pendingImport = null }
             )
             FlightImportSourceTab.ICS -> IcsFlightImportCard(
                 api = api,
                 accountNamespace = accountNamespace,
                 airports = airports,
-                onFlightChanged = onFlightChanged
+                onFlightChanged = onFlightChanged,
+                pendingImport = pendingImport?.takeIf { it.kind == ImportSourceKind.ICS },
+                onPendingImportConsumed = { pendingImport = null }
             )
         }
     }
@@ -122,7 +147,9 @@ private fun IcsFlightImportCard(
     api: TravelDataApi,
     accountNamespace: String,
     airports: Map<String, AirportSnapshotEntryDto>,
-    onFlightChanged: (() -> Unit)?
+    onFlightChanged: (() -> Unit)?,
+    pendingImport: PendingImportText? = null,
+    onPendingImportConsumed: () -> Unit = {}
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -161,6 +188,36 @@ private fun IcsFlightImportCard(
             .onFailure { readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "") }
     }
 
+    fun submitIcsPreview(text: String = icsText) {
+        busy = true; message = null; errorMessage = null
+        scope.launch {
+            runCatching { api.previewFlightIcs(text) }
+                .onSuccess {
+                    filter = CsvRowFilter.ALL
+                    passengerName = it.passengerConfirmedName
+                        ?: it.rows.firstNotNullOfOrNull { row -> row.passengerHint }.orEmpty()
+                    val nothingNew = it.rows.isNotEmpty() && it.rows.all { row -> row.state == "DUPLICATE" }
+                    applyPreviewUpdate(
+                        it,
+                        when {
+                            it.reused -> strings.text(UiTextImportCleanup.REUSED_PREVIEW)
+                            nothingNew -> strings.text(UiTextImportCleanup.ALL_ALREADY_IMPORTED)
+                            else -> strings.text(UiTextWorld.PREVIEW_CREATED)
+                        }
+                    )
+                }
+                .onFailure { errorMessage = strings.text(UiTextImportCleanup.IMPORT_ICS_PREVIEW_FAILED) }
+            busy = false
+        }
+    }
+
+    LaunchedEffect(pendingImport) {
+        val pending = pendingImport ?: return@LaunchedEffect
+        icsText = pending.text
+        onPendingImportConsumed()
+        submitIcsPreview(pending.text)
+    }
+
     fun submitReview(batchId: String, decisions: List<CsvRowDecisionDto>, failureKey: String) {
         if (decisions.isEmpty() || busy) return
         busy = true; errorMessage = null
@@ -194,28 +251,7 @@ private fun IcsFlightImportCard(
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    onClick = {
-                        busy = true; message = null; errorMessage = null
-                        scope.launch {
-                            runCatching { api.previewFlightIcs(icsText) }
-                                .onSuccess {
-                                    filter = CsvRowFilter.ALL
-                                    passengerName = it.passengerConfirmedName
-                                        ?: it.rows.firstNotNullOfOrNull { row -> row.passengerHint }.orEmpty()
-                                    val nothingNew = it.rows.isNotEmpty() && it.rows.all { row -> row.state == "DUPLICATE" }
-                                    applyPreviewUpdate(
-                                        it,
-                                        when {
-                                            it.reused -> strings.text(UiTextImportCleanup.REUSED_PREVIEW)
-                                            nothingNew -> strings.text(UiTextImportCleanup.ALL_ALREADY_IMPORTED)
-                                            else -> strings.text(UiTextWorld.PREVIEW_CREATED)
-                                        }
-                                    )
-                                }
-                                .onFailure { errorMessage = strings.text(UiTextImportCleanup.IMPORT_ICS_PREVIEW_FAILED) }
-                            busy = false
-                        }
-                    },
+                    onClick = { submitIcsPreview() },
                     enabled = !busy && icsText.isNotBlank(),
                     modifier = Modifier.weight(1f).testTag("flight-ics-preview")
                 ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiTextImportCleanup.IMPORT_ICS_PREVIEW)) }
@@ -250,6 +286,7 @@ private fun IcsFlightImportCard(
                     strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)),
                     fontWeight = FontWeight.SemiBold
                 )
+                ImportOutcomeSummary(importOutcomeOf(current.rows))
 
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilterChip(
