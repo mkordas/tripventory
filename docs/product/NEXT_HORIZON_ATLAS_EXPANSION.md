@@ -1,5 +1,7 @@
 # Atlas expansion: Country Seals and geographical collections
 
+> **2026-12-12:** Owner approves development toward TP for new Atlas Series, Regional Voices and historical trophies only after exact rule/edition approval. See OD-26–28, TV-605–613; current visual regional pilot unchanged. No speculative award activated.
+
 Owner request 2026-12-12: include all proposed ideas in the PR as either current definitions or future development specifications. This document is a **non-runtime proposal**, not an award catalogue. The original backlog's 45-group count is superseded by this owner-requested pre-publication expansion; the publication and scoring contract is unchanged. The 77 resolved country groups live in [the manifest](country-seals-proposal.json); TV-349 publishes those only. No scope below may enter runtime by accident. Names are editorial drafts, not hard constraints.
 
 ## Product model

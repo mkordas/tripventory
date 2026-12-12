@@ -5,7 +5,8 @@
 #   scripts/backlog-item.sh --open            unimplemented items: "TV-xxx - title [STATUS]"
 #   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: standard|advanced)
 #   scripts/backlog-item.sh --next [tier]    full spec of top ready item (requires all write lanes free)
-#   scripts/backlog-item.sh --wave            parallelizable batch across disjoint conflict lanes
+#   scripts/backlog-item.sh --wave [tier]     parallelizable batch across disjoint conflict lanes
+#   scripts/backlog-item.sh --doctor          graph integrity, readiness and reservation diagnostics
 #   scripts/backlog-item.sh --claim TV-xxx [branch]
 #                                              CLAIM BEFORE CODING: branch off origin/main, commit status/TV-xxx.md
 #                                              (**Status:** IN_PROGRESS), push, open a DRAFT PR. Other sessions then see the
@@ -37,6 +38,11 @@ if [ "${1:-}" = "--claim" ]; then
   title="$(read_base "$tid" | sed -n 's/^### TV-[0-9]* *- *//p' | head -1)"
   slug="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//')"
   branch="${3:-$lc-$slug}"
+  case "$branch" in
+    "$lc"-*) ;;
+    *) branch="$lc-$branch" ;;
+  esac
+  git check-ref-format --branch "$branch" >/dev/null
   if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
     echo "backlog-item.sh: branch $branch already exists on origin" >&2
     exit 4
@@ -74,7 +80,7 @@ fi
 
 if [ -z "${OPEN_PRS_TEXT+x}" ]; then
   case "${1:-}" in
-    --ready|--next|--wave|--claimable)
+    --ready|--next|--wave|--claimable|--doctor)
       if [ "${SKIP_GH:-0}" != "1" ] && command -v gh >/dev/null 2>&1; then
         # REST (not `gh pr list`): GraphQL is blocked in cloud sessions, and a silent failure here hands out claimed tickets.
         if ! OPEN_PRS_TEXT="$(cd "$root" && gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
@@ -122,6 +128,9 @@ for line in lines:
             "tier": "",
             "size": "",
             "depends": [],
+            "integrates": [],
+            "release": [],
+            "priority": 1,
             "touch": "",
             "lanes": [],
             "lines": [line],
@@ -146,8 +155,14 @@ for line in lines:
                     cur["size"] = p
                 elif low.startswith("lanes:"):
                     cur["lanes"] = [name.strip() for name in low[6:].split(",") if name.strip()]
+                elif low in ("p0", "p1", "p2"):
+                    cur["priority"] = int(low[1])
                 elif low.startswith("depends:"):
                     cur["depends"] = re.findall(r"TV-\d+", p)
+                elif low.startswith("integrateswith:"):
+                    cur["integrates"] = re.findall(r"TV-\d+", p)
+                elif low.startswith("releaserequires:"):
+                    cur["release"] = re.findall(r"TV-\d+", p)
         elif line.lstrip().startswith("- **Touch:**"):
             cur["touch"] = line
 
@@ -182,30 +197,35 @@ def is_implemented(tid):
     ov = status_from_file(tid)
     return bool(ov and ov.startswith("IMPLEMENTED"))
 
-def infer_lane(it):
+def infer_lanes(it):
+    # Legacy fallback only. Multi-module writes reserve every identifiable surface.
     t = it["touch"].lower()
-    if "composeapp" in t or "approute" in t or "e2etest" in t:
-        if "rarityfilterbar" in t or "collectibleemblems" in t:
-            return "compose-leaf"
-        return "compose-ui"
+    lanes = []
+    ui = "composeapp" in t or "approute" in t or "e2etest" in t
+    if ui:
+        lanes.append("compose-leaf" if "rarityfilterbar" in t or "collectibleemblems" in t else "compose-ui")
     if "deploy/" in t or "workflows/" in t:
-        return "ops"
-    if "footprint" in t or "overviewstats" in t or "collectionservice" in t or "visitcontroller" in t:
-        return "backend-footprint"
-    if "airport" in t:
-        return "backend-airports"
-    if "aircraft" in t or "airline" in t or "manualflight" in t:
-        return "backend-aviation"
-    if "import" in t or "csv" in t or "ics" in t or "gpx" in t or "proposal" in t:
-        return "backend-imports"
-    if "place" in t or "unesco" in t or "worldset" in t or "sets/" in t:
-        return "backend-places"
-    if t.startswith("- **touch:** new `shared/") or ("shared/" in t and "backend" not in t):
-        return "shared-domain"
-    return "backend-core"
+        lanes.append("ops")
+    if "shared/" in t:
+        lanes.append("shared-domain")
+    if "backend" in t or not lanes:
+        backend_lanes = []
+        rules = [
+            ("backend-footprint", ("footprint", "overviewstats", "collectionservice", "visitcontroller")),
+            ("backend-airports", ("airport",)),
+            ("backend-aviation", ("aircraft", "airline", "manualflight")),
+            ("backend-imports", ("import", "csv", "ics", "gpx", "proposal")),
+            ("backend-places", ("place", "unesco", "worldset", "sets/")),
+        ]
+        for lane, words in rules:
+            if any(word in t for word in words):
+                backend_lanes.append(lane)
+        lanes.extend(backend_lanes or ["backend-core"])
+    return lanes
 
 for it in items:
-    it["lanes"] = it["lanes"] or [infer_lane(it)]
+    it["explicit_lanes"] = bool(it["lanes"])
+    it["lanes"] = it["lanes"] or infer_lanes(it)
     it["lane"] = ",".join(it["lanes"])
 
 def ticket_ids(line):
@@ -225,13 +245,24 @@ if cmd == "--claimable" and len(args) == 3:
 
 claimed_ids = set()
 busy_lanes = set()
+stale_branches = set()
+branch_only = set()
+pr_claims = set()
+untracked_prs = []
 for line in open_prs_text.splitlines():
     ids = ticket_ids(line)
-    claimed_ids.update(ids)
+    if line.startswith("#") and not ids & by_id.keys():
+        untracked_prs.append(line.split(" ", 1)[0])
     for tid in ids & by_id.keys():
-        # A retained branch for a shipped ticket is history. An open PR still owns its surfaces.
-        if line.startswith("branch ") and is_implemented(tid):
+        # Only runnable/actively claimed tickets reserve a branch-only lane. An open PR still owns it.
+        if line.startswith("branch ") and by_id[tid]["status"] not in ("PLANNED", "IN_PROGRESS"):
+            stale_branches.add(tid)
             continue
+        claimed_ids.add(tid)
+        if line.startswith("branch "):
+            branch_only.add(tid)
+        else:
+            pr_claims.add(tid)
         busy_lanes.update(by_id[tid]["lanes"])
 
 def lanes_available(requested, occupied):
@@ -256,6 +287,106 @@ def ready_items(tier=""):
             continue
         out.append(it)
     return out
+
+def descendants(tid):
+    seen = set()
+    todo = [tid]
+    while todo:
+        current = todo.pop()
+        for item in items:
+            if current in item["depends"] and item["id"] not in seen and not is_implemented(item["id"]):
+                seen.add(item["id"])
+                todo.append(item["id"])
+    return seen
+
+def priority_key(it):
+    return (it["priority"], -len(descendants(it["id"])), items.index(it))
+
+def wave_items(tier=""):
+    candidates = [it for it in ready_items(tier) if lanes_available(it["lanes"], busy_lanes)]
+    def conflicts(it):
+        return sum(not lanes_available(it["lanes"], other["lanes"]) for other in candidates if other is not it)
+    # Try multiple deterministic orderings; keep the widest, breaking ties by priority.
+    orders = [candidates, sorted(candidates, key=priority_key),
+              sorted(candidates, key=lambda it: (conflicts(it), priority_key(it))),
+              sorted(candidates, key=lambda it: (len(it["lanes"]), conflicts(it), priority_key(it)))]
+    waves = []
+    for order in orders:
+        selected, used = [], set(busy_lanes)
+        for it in order:
+            if lanes_available(it["lanes"], used):
+                selected.append(it)
+                used.update(it["lanes"])
+        waves.append(selected)
+    return min(waves, key=lambda w: (-len(w), sum(it["priority"] for it in w),
+                                     -sum(len(descendants(it["id"])) for it in w)))
+
+def doctor():
+    errors = []
+    if len(by_id) != len(items):
+        errors.append("duplicate ticket IDs")
+    for it in items:
+        if it["status"] == "NO STATUS" or it["tier"] not in ("standard", "advanced"):
+            errors.append(f'{it["id"]}: missing status or tier')
+        for d in it["depends"] + it["integrates"] + it["release"]:
+            if d not in by_id and not is_implemented(d):
+                errors.append(f'{it["id"]}: missing reference {d}')
+    visiting, visited = set(), set()
+    def visit(tid):
+        if tid in visiting:
+            errors.append(f"dependency cycle at {tid}")
+            return
+        if tid in visited or tid not in by_id:
+            return
+        visiting.add(tid)
+        for dep in by_id[tid]["depends"]:
+            visit(dep)
+        visiting.remove(tid)
+        visited.add(tid)
+    for tid in by_id:
+        visit(tid)
+    if errors:
+        print("\n".join(sorted(set(errors))), file=sys.stderr)
+        return 2
+    from functools import lru_cache
+    @lru_cache(None)
+    def depth(tid):
+        if is_implemented(tid) or tid not in by_id:
+            return 0
+        return 1 + max((depth(dep) for dep in by_id[tid]["depends"]), default=0)
+    def ancestors(tid):
+        result, todo = set(), list(by_id.get(tid, {}).get("depends", []))
+        while todo:
+            dep = todo.pop()
+            if dep not in result:
+                result.add(dep)
+                todo.extend(by_id.get(dep, {}).get("depends", []))
+        return result
+    planned = [it for it in items if it["status"] == "PLANNED"]
+    print(f"Tickets: {len(items)}; planned: {len(planned)}; hard critical depth: {max((depth(it['id']) for it in planned), default=0)}")
+    for tier in ("standard", "advanced"):
+        rdy = ready_items(tier)
+        available = [it for it in rdy if lanes_available(it["lanes"], busy_lanes)]
+        print(f"{tier}: planned={sum(it['tier'] == tier for it in planned)} ready={len(rdy)} claimable={len(available)} wave={len(wave_items(tier))}")
+    print(f"mixed wave={len(wave_items())}; stale branch reservations ignored={','.join(sorted(stale_branches)) or 'none'}")
+    if branch_only - pr_claims:
+        print("warning branch-only claims (inspect; never expire automatically): " + ",".join(sorted(branch_only - pr_claims)))
+    if untracked_prs:
+        print("warning open PRs without known ticket lanes (inspect changed paths): " + ",".join(untracked_prs))
+    for it in sorted(planned, key=lambda it: -len(descendants(it["id"])))[:10]:
+        print(f"blocker {it['id']}: {len(descendants(it['id']))} downstream")
+    for it in planned:
+        redundant = [d for d in it["depends"] if any(d in ancestors(e) for e in it["depends"] if e != d)]
+        if redundant:
+            print(f"warning {it['id']}: redundant hard edges {','.join(redundant)}")
+        if not it["explicit_lanes"]:
+            print(f"warning {it['id']}: inferred legacy lanes; declare explicit write surfaces")
+        if any(lane in ("compose-ui", "shared-domain", "backend-core", "backend-places") for lane in it["lanes"]):
+            print(f"warning {it['id']}: broad write lane {it['lane']}")
+        blocked_release = [d for d in it["release"] if not is_implemented(d)]
+        if blocked_release:
+            print(f"release gate {it['id']}: {','.join(blocked_release)}")
+    return 0
 
 def print_item(it):
     while it["lines"] and it["lines"][-1] == "":
@@ -288,19 +419,27 @@ elif cmd == "--next":
     if not rdy:
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
         sys.exit(1)
-    print_item(rdy[0])
+    print_item(min(rdy, key=priority_key))
 elif cmd == "--wave":
-    used = set(busy_lanes)
-    for it in ready_items():
-        if not lanes_available(it["lanes"], used):
-            continue
-        used.update(it["lanes"])
+    for it in wave_items(args[1] if len(args) > 1 else ""):
         print(f"{it['id']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}] - {it['title']}")
+elif cmd == "--release-ready":
+    tid = args[1] if len(args) > 1 else ""
+    if tid not in by_id:
+        sys.stderr.write(f"Unknown ticket {tid}\n")
+        sys.exit(2)
+    gates = [d for d in by_id[tid]["release"] if not is_implemented(d)]
+    if gates:
+        sys.stderr.write(f"{tid} release blocked by: {', '.join(gates)}\n")
+        sys.exit(4)
+    print(f"{tid} declared release prerequisites satisfied (not a substitute for verification)")
+elif cmd == "--doctor":
+    sys.exit(doctor())
 elif cmd.startswith("TV-"):
     it = by_id.get(cmd)
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [standard|advanced] | --next [standard|advanced] | --wave]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [standard|advanced] | --next [standard|advanced] | --wave [standard|advanced] | --doctor | --release-ready TV-xxx]\n")
     sys.exit(2)
 PY
