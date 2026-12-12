@@ -202,4 +202,4 @@ Use [the canonical E9 tickets](../implementation/NEXT_BACKLOG.md#e9---next-horiz
 
 ## Living Atlas extension
 
-OD-37 and [Living Atlas](EXPLORE_LIVING_ATLAS.md) are active backlog scope (TV-800–836), not proposals. Reuse the existing Almost There, missing members, Memory Hunt, confirmed discovery, catalogue and share contracts rather than adding duplicate evaluators.
+OD-37 and [Living Atlas](EXPLORE_LIVING_ATLAS.md) are active backlog scope (TV-800–868), not proposals. Reuse the existing Almost There, missing members, Memory Hunt, confirmed discovery, catalogue and share contracts rather than adding duplicate evaluators.
