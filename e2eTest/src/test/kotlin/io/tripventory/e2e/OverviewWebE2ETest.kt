@@ -107,7 +107,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
         page.getByText("Overview", Page.GetByTextOptions().setExact(true)).clickCompose()
-        page.getByText("Start your travel logbook").waitFor()
+        page.getByText("Your atlas starts with one real memory").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { loadedCollections.size == 1 }
     }
