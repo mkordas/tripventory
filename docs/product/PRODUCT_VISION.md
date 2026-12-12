@@ -33,7 +33,7 @@ Users never choose between a shallow scratch-map checklist and a sterile flight 
 
 Five primary destinations (Material 3 NavigationBar on compact viewports, NavigationRail on wide viewports) plus universal **`+` Quick Capture** and **Settings**:
 - **`Overview` (`#/overview`):** Opinionated World Passport (Interactive Atlas + Rarity filter + Flag Shelf + `TP`/Active Sets + Air/Trip Highlights + Year/Era scrubber).
-- **`Explore` (`#/explore`, `#/explore/<id>`):** Omni-Search, World Sets, Countries Explorer, Personal Collections, and Collectible Entity Cards with 1-tap human check-in (zero exposed `stayGroupId` UUIDs).
+- **`Explore` (`#/explore`, `#/explore/<id>`):** Map-first Living Atlas (OSM, curated attractions/UNESCO, individual vector art, Been and Want), Omni-Search, World Sets, Countries Explorer, Personal Collections, Collectible Entity Cards with 1-tap human check-in and optional qualified GPS automatic visits (OD-37) (zero exposed `stayGroupId` UUIDs).
 - **`Flights` (`#/flights`, `#/flights/<id>`):** Smart Add Flight, Flight Import & Discovery Hub, My Flights, Personal Aircraft Fleet, Connection Risk, Rarest/Unvisited Airports, and Airport Collector Profiles (`#/airports/<code>`).
 - **`Trips` (`#/trips`, `#/trips/<id>`):** Explicit mobile GPS recording, ordered-stop retrospective trips, GPX import/export, and the unified chronological **Life Logbook** view interleaving all activity types without a mandatory parent `Trip`.
 - **`Achievements` (`#/achievements`):** Explorer Rank & `TP`, Multi-Domain Rarity Vault, 6-Tier Trophy Cabinet, Personal Records, and Travel Wrapped / Collector Card Studio.
@@ -46,5 +46,7 @@ Five primary destinations (Material 3 NavigationBar on compact viewports, Naviga
 
 ## 6. Hard scope boundaries & strategic pruning
 
-- **Out of scope:** Route planning/turn-by-turn navigation/POI routing · passive always-on GPS · home/base location & days-away analytics · expenses/budgets/payments · full user photo gallery · booking marketplace · AI mutation/dedup of core records · `ADMIN_REGION` sub-national entities (`FP-04`).
+- **Out of scope:** Route planning/turn-by-turn navigation/POI routing · default-on/passive always-on GPS (OD-37 permits explicit live discovery sessions) · home/base location & days-away analytics · expenses/budgets/payments · full user photo gallery · booking marketplace · AI mutation/dedup of core records · `ADMIN_REGION` sub-national entities (`FP-04`).
 - **Simplified / Postponed:** Airport pages prioritize collector traits, physical runway/elevation facts, weather, and personal history rather than live terminal shower/lounge maps or FIDS delay boards (`FP-05`); dashboard customization is limited to lightweight section switches; opt-in social profiles & canonical leaderboards (`TV-276`) follow after single-player collection and 9:16 Wrapped cards ship; core collector/offline/imports remain Free (`OD-10`).
+
+**Living Atlas expansion:** [OD-37 and TV-800–868](EXPLORE_LIVING_ATLAS.md) preserve canonical catalogue identity and existing scoring while adding private Want and qualified automatic GPS visits; not routing or a general POI catalogue.
