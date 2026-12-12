@@ -2,7 +2,7 @@
 
 > **Owner decision:** TV-501 feasibility/direction approved for local desktop, not production licence clearance. [Local motion export contract](MOTION_LOCAL_EXPORT.md) supersedes server worker proposal; TV-540 tests actual 4K/60, TV-547 gates distribution. Android/iOS vector playback only. Results below are historical 1080p/30 evidence.
 
-**Decision proposed:** Proceed with the Kotlin/Compose preview architecture. Use a separate Linux JVM worker with an isolated Debian FFmpeg build as the candidate for private export. Deployment requires owner approval of the encoder, image distribution and H.264 licensing. TV-514 remains gated on that approval. TV-515 exposes MP4 export in Motion Studio.
+**Decision:** Historical feasibility passed. Owner approves isolated Debian FFmpeg/libx264 as compatible local desktop candidate. TV-540 qualifies 4K/60, TV-542 runnable host, TV-547 actual distribution/licence clearance. TV-514/515 prepare local export; Android/iOS live vector playback only.
 
 ## Rendering and packaging
 

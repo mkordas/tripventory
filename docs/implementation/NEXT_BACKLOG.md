@@ -752,7 +752,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh backend '*Account*'
 
 ### TV-514 - Encode local desktop video with the isolated qualified adapter
-**PLANNED** · Advanced · M · P1 · Depends: TV-540, TV-545, TV-535, TV-505, TV-506, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/desktop-encoder
+**PLANNED** · Advanced · M · P1 · Depends: TV-540, TV-545, TV-505, TV-506, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/desktop-encoder
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** JVM local frame adapter, restricted process launcher and desktop artifact adapter.
 - **Spec:** Use TV-540 qualification and common TV-539/538 contracts. Render on device, bounded streaming frames to isolated pinned Debian FFmpeg/libx264 on compatible desktop/Linux, fixed args, no network, atomic local output, checksum, cancellation, no audio. Synthetic development tests only where lawful. Never call cloud encoder; production distribution behind TV-547.
@@ -784,7 +784,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh composeApp '*Motion*'
 
 ### TV-518 - Qualify local desktop 4K/60 motion export for first release
-**PLANNED** · Advanced · M · P1 · Depends: TV-514, TV-515, TV-517, TV-547, TV-274 · Lanes: tests/motion-release, ops/motion
+**PLANNED** · Advanced · M · P1 · Depends: TV-514, TV-515, TV-517, TV-547, TV-274, TV-542 · Lanes: tests/motion-release, ops/motion
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** desktop devices, local adapter, release checks and runbook.
 - **Spec:** Verify desktop exact native 4K/60 profiles and device measurements. No server render infra. Android/iOS do not export MP4 and are independently qualified by TV-541. Browser export is optional TV-546; neither is an encoder prerequisite. Ensure licences, signing, local artifact cleanup and privacy.
@@ -799,7 +799,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; smoke E2E with 100→20 import, no delta, duplicate, background and accessibility.
 
 ### TV-520 - Implement bounded external-authoring domain operations without AI provider
-**PLANNED** · Advanced · M · P1 · Depends: TV-516, TV-534 · Lanes: backend-motion/authoring, shared-domain/motion/authoring-contract
+**PLANNED** · Advanced · M · P1 · Depends: TV-516 · Lanes: backend-motion/authoring, shared-domain/motion/authoring-contract
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** public-only capability/fact/draft validation service and fixtures.
 - **Spec:** Replace embedded AI director with deterministic, provider-free operations for product owner: capabilities, approved fact query, bounded draft and validation, safe typed revisions, no LLM key or inference. TV-523 exposes authenticated MCP adapter, TV-529 file/paste stays independent.
@@ -831,7 +831,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*MotionTools*'
 
 ### TV-524 - Release contextual motion and external creation capabilities
-**PLANNED** · Advanced · M · P1 · Depends: TV-518, TV-519, TV-522, TV-531 · Lanes: tests/motion-release, ops/motion
+**PLANNED** · Advanced · M · P1 · Depends: TV-519, TV-522, TV-531 · Lanes: tests/motion-release, ops/motion
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** release flags and runbook.
 - **Spec:** Release contextual personal videos and owner-only external file creator after local export qualification. MCP independently gated by TV-548; no paid AI or audio. Do not hold deterministic Wrapped on external connection.
@@ -846,7 +846,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** Inspect contract and dependency graph; UI TV-529.
 
 ### TV-526 - Define compositional MotionScript v2 and authoring pack
-**PLANNED** · Advanced · M · Depends: TV-525, TV-502, TV-539 · Lanes: shared-domain/motion/schema
+**PLANNED** · Advanced · M · Depends: TV-525, TV-539 · Lanes: shared-domain/motion/schema
 - **Touch:** shared/.../domain/motion/, docs/api/ motion schema and authoring examples.
 - **Spec:** Implement additive typed scene graph and versioned 60 fps timing (preserve v1 30 fps semantics; TV-539 supplies profile contract), groups/layout, text spans, asset/fact slots, typed animation tracks and bounded keyframes per creator contract. Preserve strict v1 decoder and migrate only explicitly; lower to common frame model. Generate discoverable JSON Schema/capabilities and compact external AI prompt/example pack from actual supported types; never advertise unimplemented components.
 - **Acceptance:** Canonical round-trip/hash, integer timing, semantic layout constraints, typed property validation, cumulative resource budgets, explicit diagnostics, deterministic seek, unknown version rejection, backwards-compatible v1 fixtures. Draft schema and runtime capability version distinguish implemented rendering. No arbitrary code, SVG, remote assets, expressions or private literals bypass.
@@ -1526,7 +1526,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*'
 
 ### TV-546 - Offer optional qualified browser-local export
-**PLANNED** · Advanced · M · P2 · Depends: TV-543, TV-545, TV-515, TV-547 · Lanes: compose-ui/motion/web-encoder
+**PLANNED** · Advanced · M · P2 · Depends: TV-543, TV-515, TV-547 · Lanes: compose-ui/motion/web-encoder
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** local browser adapter and capability-aware UI.
 - **Spec:** Only if TV-543 proves supported licensed path; true 4K/60 local silent output, bounded memory, local download. Default off if unsupported; no cloud fallback and no impact on desktop release.
@@ -1550,7 +1550,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Security review and configured conformance.
 
 ### TV-549 - Connect owner creator and Doctor to exact local export
-**PLANNED** · Advanced · M · P1 · Depends: TV-533, TV-514, TV-515, TV-527 · Lanes: compose-ui/motion/editor-export
+**PLANNED** · Advanced · M · P1 · Depends: TV-533, TV-514, TV-515 · Lanes: compose-ui/motion/editor-export
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** owner Studio local render integration.
 - **Spec:** Export exact approved v2 manifest after full local Doctor coverage and explicit device action; use TV-514 registry and TV-515 local artifacts. Fake/qualified development paths only pending TV-547. No mobile export or MCP/provider dependency.
@@ -1625,7 +1625,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Owner approval.
 
 ### TV-612 - Publish approved regional fixed criterion completion trophies
-**PLANNED** · Advanced · M · P2 · Depends: TV-609, TV-330, TV-604 · Lanes: backend-achievements/scoring, backend-places/collection-606, compose-ui/explore, file/achievement-evaluator
+**PLANNED** · Advanced · M · P2 · Depends: TV-609, TV-604 · Lanes: backend-achievements/scoring, backend-places/collection-606, compose-ui/explore, file/achievement-evaluator
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed catalogue, achievement integration and Explore UI.
 - **Spec:** Implement only approved editions/rules; reuse canonical evidence, no double entity TP, no new region entities or synthetic visits; one-shot trophy with revocation and quiet restore.
@@ -1660,7 +1660,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 ## Owner-approved import, privacy and operational expansion (TV-700–720)
 
 ### TV-700 - Stage bulk country history without invented dates
-**PLANNED** · Advanced · M · P0 · Depends: TV-263, TV-214 · Lanes: backend-imports/country-history, shared-domain/country-history
+**PLANNED** · Advanced · M · P0 · Depends: TV-263 · Lanes: backend-imports/country-history, shared-domain/country-history
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** canonical territory disambiguation and Tier C proposal fixtures.
 - **Spec:** Accept bounded country list with optional supported visit precision/unknown, lens-aware disambiguation, no city/airport/flight/date fabrication, dedup and explicit confirm per selected proposal. Respect country manual marking opt-in. TV-701 UI.
@@ -1827,3 +1827,11 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Accept:** Explicit plan/budget/rights approval, verified credentials and disabled fallback.
 - **Verify:** External approval evidence.
 
+
+### TV-542 - Provide a runnable local desktop Motion Studio host
+**PLANNED** · Advanced · M · P0 · Depends: TV-539 · Lanes: compose-ui/motion/desktop-host, build/desktop
+- **Contract:** [Local motion export](../architecture/MOTION_LOCAL_EXPORT.md).
+- **Touch:** Existing composeApp JVM target and a small local desktop launcher, auth/manifest handoff, Gradle run configuration; no parallel product or UI stack.
+- **Spec:** The current JVM target exists for tests, not a released desktop application. Provide a runnable Kotlin/JVM local exporter host that reuses common Studio/player/renderer, accepts an explicitly authorized immutable project revision from the signed-in existing Studio (or reviewed portable editorial script), verifies server authority and uses TV-514 adapter when present. Develop against a fake encoder and manifest fixtures independently. Start with compatible Linux; Windows/macOS support requires actual qualification and lawful packaging, not an assumed Docker install. Keep secrets out of argv, URLs, logs and exported manifests. No new paid service or dependency without approval.
+- **Accept:** Run locally from documented Gradle command, explicit authorization and local save, no private data in handoff or cross-account access, offline/unavailable and stale manifest explicit, no cloud encode. Fake adapter renders only synthetic fixtures; actual 4K/60 and desktop release gated by TV-514/518/547. No Android/iOS encoder, no separate consumer destination.
+- **Verify:** scripts/check.sh composeApp '*Motion*'; documented local JVM launcher smoke.
