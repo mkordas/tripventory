@@ -77,3 +77,6 @@ fun importOutcomeOf(rows: List<CsvImportRowDto>): ImportOutcome {
         excluded = excluded
     )
 }
+
+/** A picked file's text waiting for the card that owns its source kind to load and preview it. */
+data class PendingImportText(val kind: ImportSourceKind, val text: String)
