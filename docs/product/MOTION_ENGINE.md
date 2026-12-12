@@ -2,6 +2,8 @@
 
 Status: proposed roadmap (TV-500); no new runtime functionality is shipped by this document. See [architecture](../architecture/MOTION_ENGINE.md) and [execution backlog E8](../implementation/NEXT_BACKLOG.md#e8---motion-engine-video-wrapped-and-ai-directed-editorial-stories).
 
+For topic-only external AI authoring, see [Motion Creator contract](../architecture/MOTION_CREATOR_CONTRACT.md) (TV-525–531). Editors can import a complete script, review source-backed claims, play live vectors and explicitly export MP4 without enabling the in-app AI provider or MCP. No new consumer navigation.
+
 ## Product promise
 
 **Collect the world. Tell its story.** A verified travel fact becomes footprint, collection progress, rarity, trophy, insight and eventually a shareable story without duplicate data entry. Motion Studio turns Tripventory's own maps, figures and design into polished short films. It is not a general video editor or a generative video model. AI directs existing scenes; Tripventory owns the facts, layout, motion, brand and rendering. Existing Wrapped still cards stay free and intact (OD-10); do not introduce pricing or change locked domain rules here.
