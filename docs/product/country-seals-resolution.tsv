@@ -1,0 +1,308 @@
+slug	member_iso3	canonical_id	status	exception
+baltics	EST	EST	OK	
+baltics	LVA	LVA	OK	
+baltics	LTU	LTU	OK	
+benelux	BEL	BEL	OK	
+benelux	NLD	NLD	OK	
+benelux	LUX	LUX	OK	
+scandinavia	DNK	DNK	EXCEPTION	Editorial subset of the Nordic Five (S1); owner decides whether both ship
+scandinavia	NOR	NOR	EXCEPTION	Editorial subset of the Nordic Five (S1); owner decides whether both ship
+scandinavia	SWE	SWE	EXCEPTION	Editorial subset of the Nordic Five (S1); owner decides whether both ship
+nordics	DNK	DNK	OK	
+nordics	FIN	FIN	OK	
+nordics	ISL	ISL	OK	
+nordics	NOR	NOR	OK	
+nordics	SWE	SWE	OK	
+nb8	DNK	DNK	OK	
+nb8	EST	EST	OK	
+nb8	FIN	FIN	OK	
+nb8	ISL	ISL	OK	
+nb8	LVA	LVA	OK	
+nb8	LTU	LTU	OK	
+nb8	NOR	NOR	OK	
+nb8	SWE	SWE	OK	
+visegrad	CZE	CZE	OK	
+visegrad	HUN	HUN	OK	
+visegrad	POL	POL	OK	
+visegrad	SVK	SVK	OK	
+dach	DEU	DEU	OK	
+dach	AUT	AUT	OK	
+dach	CHE	CHE	OK	
+iberia	AND	AND	OK	
+iberia	ESP	ESP	OK	
+iberia	PRT	PRT	OK	
+europe_microstates	AND	AND	EXCEPTION	VAT included; TV-231 microstates set has 16 members and differs
+europe_microstates	LIE	LIE	EXCEPTION	VAT included; TV-231 microstates set has 16 members and differs
+europe_microstates	MLT	MLT	EXCEPTION	VAT included; TV-231 microstates set has 16 members and differs
+europe_microstates	MCO	MCO	EXCEPTION	VAT included; TV-231 microstates set has 16 members and differs
+europe_microstates	SMR	SMR	EXCEPTION	VAT included; TV-231 microstates set has 16 members and differs
+europe_microstates	VAT	VAT	EXCEPTION	VAT included; TV-231 microstates set has 16 members and differs
+alpine	AUT	AUT	OK	
+alpine	CHE	CHE	OK	
+alpine	DEU	DEU	OK	
+alpine	FRA	FRA	OK	
+alpine	ITA	ITA	OK	
+alpine	LIE	LIE	OK	
+alpine	MCO	MCO	OK	
+alpine	SVN	SVN	OK	
+south_caucasus	ARM	ARM	OK	
+south_caucasus	AZE	AZE	OK	
+south_caucasus	GEO	GEO	OK	
+central_asia	KAZ	KAZ	OK	
+central_asia	KGZ	KGZ	OK	
+central_asia	TJK	TJK	OK	
+central_asia	TKM	TKM	OK	
+central_asia	UZB	UZB	OK	
+asean	BRN	BRN	EXCEPTION	TLS membership date not recorded in the source list
+asean	KHM	KHM	EXCEPTION	TLS membership date not recorded in the source list
+asean	IDN	IDN	EXCEPTION	TLS membership date not recorded in the source list
+asean	LAO	LAO	EXCEPTION	TLS membership date not recorded in the source list
+asean	MYS	MYS	EXCEPTION	TLS membership date not recorded in the source list
+asean	MMR	MMR	EXCEPTION	TLS membership date not recorded in the source list
+asean	PHL	PHL	EXCEPTION	TLS membership date not recorded in the source list
+asean	SGP	SGP	EXCEPTION	TLS membership date not recorded in the source list
+asean	THA	THA	EXCEPTION	TLS membership date not recorded in the source list
+asean	TLS	TLS	EXCEPTION	TLS membership date not recorded in the source list
+asean	VNM	VNM	EXCEPTION	TLS membership date not recorded in the source list
+mainland_se_asia	KHM	KHM	OK	
+mainland_se_asia	LAO	LAO	OK	
+mainland_se_asia	MMR	MMR	OK	
+mainland_se_asia	THA	THA	OK	
+mainland_se_asia	VNM	VNM	OK	
+maritime_se_asia	BRN	BRN	OK	
+maritime_se_asia	IDN	IDN	OK	
+maritime_se_asia	MYS	MYS	OK	
+maritime_se_asia	PHL	PHL	OK	
+maritime_se_asia	SGP	SGP	OK	
+maritime_se_asia	TLS	TLS	OK	
+gcc	BHR	BHR	OK	
+gcc	KWT	KWT	OK	
+gcc	OMN	OMN	OK	
+gcc	QAT	QAT	OK	
+gcc	SAU	SAU	OK	
+gcc	ARE	ARE	OK	
+saarc	AFG	AFG	OK	
+saarc	BGD	BGD	OK	
+saarc	BTN	BTN	OK	
+saarc	IND	IND	OK	
+saarc	MDV	MDV	OK	
+saarc	NPL	NPL	OK	
+saarc	PAK	PAK	OK	
+saarc	LKA	LKA	OK	
+bimstec	BGD	BGD	OK	
+bimstec	BTN	BTN	OK	
+bimstec	IND	IND	OK	
+bimstec	MMR	MMR	OK	
+bimstec	NPL	NPL	OK	
+bimstec	LKA	LKA	OK	
+bimstec	THA	THA	OK	
+east_asia	CHN	CHN	OK	
+east_asia	JPN	JPN	OK	
+east_asia	MNG	MNG	OK	
+east_asia	PRK	PRK	OK	
+east_asia	KOR	KOR	OK	
+maghreb	DZA	DZA	OK	
+maghreb	LBY	LBY	OK	
+maghreb	MRT	MRT	OK	
+maghreb	MAR	MAR	OK	
+maghreb	TUN	TUN	OK	
+horn	DJI	DJI	OK	
+horn	ERI	ERI	OK	
+horn	ETH	ETH	OK	
+horn	SOM	SOM	OK	
+sacu	BWA	BWA	OK	
+sacu	SWZ	SWZ	OK	
+sacu	LSO	LSO	OK	
+sacu	NAM	NAM	OK	
+sacu	ZAF	ZAF	OK	
+mano	CIV	CIV	OK	
+mano	GIN	GIN	OK	
+mano	LBR	LBR	OK	
+mano	SLE	SLE	OK	
+senegambia	SEN	SEN	OK	
+senegambia	GMB	GMB	OK	
+lake_victoria	KEN	KEN	OK	
+lake_victoria	TZA	TZA	OK	
+lake_victoria	UGA	UGA	OK	
+indian_ocean_africa	COM	COM	OK	
+indian_ocean_africa	MDG	MDG	OK	
+indian_ocean_africa	MUS	MUS	OK	
+indian_ocean_africa	SYC	SYC	OK	
+north_africa	DZA	DZA	OK	
+north_africa	EGY	EGY	OK	
+north_africa	LBY	LBY	OK	
+north_africa	MAR	MAR	OK	
+north_africa	SDN	SDN	OK	
+north_africa	TUN	TUN	OK	
+central_america	BLZ	BLZ	OK	
+central_america	CRI	CRI	OK	
+central_america	SLV	SLV	OK	
+central_america	GTM	GTM	OK	
+central_america	HND	HND	OK	
+central_america	NIC	NIC	OK	
+central_america	PAN	PAN	OK	
+andean	BOL	BOL	OK	
+andean	COL	COL	OK	
+andean	ECU	ECU	OK	
+andean	PER	PER	OK	
+mercosur	ARG	ARG	EXCEPTION	BOL membership date not recorded in the source list; Venezuela suspended and excluded
+mercosur	BOL	BOL	EXCEPTION	BOL membership date not recorded in the source list; Venezuela suspended and excluded
+mercosur	BRA	BRA	EXCEPTION	BOL membership date not recorded in the source list; Venezuela suspended and excluded
+mercosur	PRY	PRY	EXCEPTION	BOL membership date not recorded in the source list; Venezuela suspended and excluded
+mercosur	URY	URY	EXCEPTION	BOL membership date not recorded in the source list; Venezuela suspended and excluded
+southern_cone	ARG	ARG	OK	
+southern_cone	CHL	CHL	OK	
+southern_cone	URY	URY	OK	
+oecs	ATG	ATG	OK	
+oecs	DMA	DMA	OK	
+oecs	GRD	GRD	OK	
+oecs	KNA	KNA	OK	
+oecs	LCA	LCA	OK	
+oecs	VCT	VCT	OK	
+mainland_caricom	BLZ	BLZ	OK	
+mainland_caricom	GUY	GUY	OK	
+mainland_caricom	SUR	SUR	OK	
+guianas	GUY	GUY	OK	
+guianas	SUR	SUR	OK	
+greater_antilles	CUB	CUB	OK	
+greater_antilles	HTI	HTI	OK	
+greater_antilles	DOM	DOM	OK	
+greater_antilles	JAM	JAM	OK	
+windward	DMA	DMA	OK	
+windward	GRD	GRD	OK	
+windward	LCA	LCA	OK	
+windward	VCT	VCT	OK	
+australasia	AUS	AUS	OK	
+australasia	NZL	NZL	OK	
+melanesia	FJI	FJI	OK	
+melanesia	PNG	PNG	OK	
+melanesia	SLB	SLB	OK	
+melanesia	VUT	VUT	OK	
+micronesia	FSM	FSM	OK	
+micronesia	KIR	KIR	OK	
+micronesia	MHL	MHL	OK	
+micronesia	NRU	NRU	OK	
+micronesia	PLW	PLW	OK	
+polynesia	WSM	WSM	OK	
+polynesia	TON	TON	OK	
+polynesia	TUV	TUV	OK	
+equator_line	ECU	ECU	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	COL	COL	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	BRA	BRA	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	STP	STP	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	GAB	GAB	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	COG	COG	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	COD	COD	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	UGA	UGA	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	KEN	KEN	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	SOM	SOM	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	MDV	MDV	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	IDN	IDN	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+equator_line	KIR	KIR	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+greenwich_line	GBR	GBR	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+greenwich_line	FRA	FRA	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+greenwich_line	ESP	ESP	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+greenwich_line	DZA	DZA	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+greenwich_line	MLI	MLI	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+greenwich_line	BFA	BFA	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+greenwich_line	TGO	TGO	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+greenwich_line	GHA	GHA	EXCEPTION	Crossing not confirmed: catalogue stores centre points only, no polygons
+giants	RUS	RUS	EXCEPTION	Factbook area ranking not re-checked offline
+giants	CAN	CAN	EXCEPTION	Factbook area ranking not re-checked offline
+giants	CHN	CHN	EXCEPTION	Factbook area ranking not re-checked offline
+giants	USA	USA	EXCEPTION	Factbook area ranking not re-checked offline
+giants	BRA	BRA	EXCEPTION	Factbook area ranking not re-checked offline
+giants	AUS	AUS	EXCEPTION	Factbook area ranking not re-checked offline
+giants	IND	IND	EXCEPTION	Factbook area ranking not re-checked offline
+giants	ARG	ARG	EXCEPTION	Factbook area ranking not re-checked offline
+giants	KAZ	KAZ	EXCEPTION	Factbook area ranking not re-checked offline
+giants	DZA	DZA	EXCEPTION	Factbook area ranking not re-checked offline
+landlocked_world	BWA	BWA	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	BFA	BFA	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	BDI	BDI	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	CAF	CAF	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	TCD	TCD	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	SWZ	SWZ	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	ETH	ETH	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	LSO	LSO	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	MWI	MWI	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	MLI	MLI	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	NER	NER	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	RWA	RWA	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	SSD	SSD	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	UGA	UGA	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	ZMB	ZMB	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	ZWE	ZWE	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	AFG	AFG	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	BTN	BTN	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	KAZ	KAZ	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	KGZ	KGZ	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	LAO	LAO	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	MNG	MNG	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	NPL	NPL	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	TJK	TJK	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	TKM	TKM	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	UZB	UZB	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	ARM	ARM	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	AZE	AZE	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	AND	AND	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	AUT	AUT	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	BLR	BLR	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	CZE	CZE	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	HUN	HUN	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	LIE	LIE	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	LUX	LUX	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	MDA	MDA	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	MKD	MKD	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	SMR	SMR	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	SRB	SRB	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	SVK	SVK	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	CHE	CHE	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	VAT	VAT	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	BOL	BOL	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+landlocked_world	PRY	PRY	EXCEPTION	VAT (enclave) included; Factbook landlocked field not re-checked offline
+island_nations	ATG	ATG	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	BHS	BHS	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	BHR	BHR	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	BRB	BRB	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	CPV	CPV	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	COM	COM	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	CUB	CUB	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	CYP	CYP	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	DMA	DMA	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	DOM	DOM	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	FJI	FJI	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	GRD	GRD	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	HTI	HTI	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	ISL	ISL	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	IDN	IDN	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	IRL	IRL	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	JAM	JAM	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	JPN	JPN	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	KIR	KIR	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	MDG	MDG	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	MDV	MDV	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	MLT	MLT	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	MHL	MHL	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	MUS	MUS	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	FSM	FSM	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	NRU	NRU	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	NZL	NZL	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	PLW	PLW	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	PNG	PNG	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	PHL	PHL	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	KNA	KNA	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	LCA	LCA	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	VCT	VCT	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	WSM	WSM	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	STP	STP	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	SYC	SYC	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	SGP	SGP	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	SLB	SLB	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	LKA	LKA	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	TLS	TLS	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	TON	TON	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	TTO	TTO	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	TUV	TUV	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	GBR	GBR	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
+island_nations	VUT	VUT	EXCEPTION	Shared-island states IRL, PNG, TLS, DOM, HTI included; Factbook island field not re-checked offline
