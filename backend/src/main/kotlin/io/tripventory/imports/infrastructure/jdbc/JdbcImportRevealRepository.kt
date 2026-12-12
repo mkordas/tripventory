@@ -81,8 +81,8 @@ class JdbcImportRevealRepository(
                  FROM flight_activity f
                  JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id
                 WHERE f.user_id = ?
-                  AND a.status = 'COMPLETED'
-                  AND a.deleted_at IS NULL
+                  AND f.flight_status IN ('COMPLETED', 'DIVERTED')
+                  AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
                   AND f.aircraft_type_code IS NOT NULL
                   AND NOT (f.activity_id = ANY(?))""".trimIndent(),
             { rs, _ -> FlownAircraft(rs.getString("aircraft_type_code"), rs.getString("actual_aircraft_registration")) },

@@ -25,6 +25,7 @@ import io.tripventory.shared.domain.footprint.FootprintPolicy
 import io.tripventory.shared.domain.footprint.FootprintResult
 import io.tripventory.shared.domain.footprint.LandingClass
 import io.tripventory.shared.flight.AircraftTypeInfo
+import io.tripventory.shared.flight.FleetEntry
 import io.tripventory.shared.flight.FlownAircraft
 import io.tripventory.shared.flight.PersonalFleet
 import org.springframework.stereotype.Service
@@ -222,8 +223,8 @@ class ImportRevealService(
         val grownSets = postSets.filter { (it.collected ?: 0) > (preSetsById[it.collectionId]?.collected ?: 0) }
         val setLabels = if (grownSets.isEmpty()) emptyMap()
         else revealRepository.loadSystemSetLabels(grownSets.mapTo(linkedSetOf()) { it.collectionId })
-        val populatedWorldSets = grownSets.mapNotNull { set ->
-            val label = setLabels[set.collectionId] ?: return@mapNotNull null
+        val populatedWorldSets = grownSets.map { set ->
+            val label = setLabels[set.collectionId] ?: SystemSetLabel(set.collectionId, set.systemCode, set.systemCode ?: set.collectionId.toString(), null)
             val before = preSetsById[set.collectionId]?.collected ?: 0
             val after = set.collected ?: 0
             RevealWorldSetDto(
@@ -292,9 +293,11 @@ class ImportRevealService(
         (footprint.cities.keys + footprint.territorialUnits.keys + footprint.places.keys +
             footprint.airports.filterValues { it.states.isNotEmpty() }.keys).mapTo(linkedSetOf(), UUID::fromString)
 
-    private fun achievementInputs(footprint: FootprintResult, fleet: List<io.tripventory.shared.flight.FleetEntry>) = AchievementInputs(
+    private fun achievementInputs(footprint: FootprintResult, fleet: List<FleetEntry>) = AchievementInputs(
         countryIds = footprint.countedCountries.mapTo(linkedSetOf(), UUID::fromString),
-        airportIds = footprint.airports.keys.mapTo(linkedSetOf(), UUID::fromString),
+        // Flown endpoints only (as the cabinet): ground-visit-only airports are not flight achievements.
+        airportIds = footprint.airports.filterValues { it.flownTakeoffs + it.qualifyingStayLandings + it.transitLandings > 0 }
+            .keys.mapTo(linkedSetOf(), UUID::fromString),
         aircraftTypeIds = fleet.mapTo(linkedSetOf()) { it.typeCode.uppercase() },
         placeIds = footprint.places.keys.mapTo(linkedSetOf(), UUID::fromString)
     )
