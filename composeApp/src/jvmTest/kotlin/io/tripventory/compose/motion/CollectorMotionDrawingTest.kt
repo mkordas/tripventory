@@ -1,0 +1,107 @@
+package io.tripventory.compose.motion
+
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.platform.clearSkikoComposeImplementation
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import io.tripventory.compose.wrapped.WrappedRenderModel
+import io.tripventory.compose.wrapped.layoutWrappedSlide
+import io.tripventory.compose.wrapped.renderWrappedBitmap
+import io.tripventory.shared.domain.wrapped.WrappedFormat
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+
+@OptIn(InternalComposeUiApi::class)
+class CollectorMotionDrawingTest {
+    private val width = 216
+    private val height = 270
+    private val palette = CollectorPalette(Color(0xFF06222E), Color(0xFF0B4A55), Color(0xFF5EEAD4))
+    private val track = Rect(36f, 160f, 180f, 176f)
+    private val layout = CollectorLayout(
+        texts = emptyList(),
+        shapes = listOf(PlacedShape(ShapeRole.TRACK, track, 8f), PlacedShape(ShapeRole.FILL, track, 8f)),
+        scale = CollectorLayoutTokens.scale(width.toFloat())
+    )
+
+    @BeforeTest
+    fun registerDrawingBackend() = registerSkikoComposeImplementation()
+
+    @AfterTest
+    fun clearDrawingBackend() = clearSkikoComposeImplementation()
+
+    @Test
+    fun `preview paints the first middle and last frame from the same layout`() {
+        val still = render()
+        val end = render(CollectorFrame.at(10, 11, CollectorMotion.STANDARD))
+        val first = render(CollectorFrame.at(0, 11, CollectorMotion.STANDARD))
+        val middle = render(CollectorFrame.at(5, 11, CollectorMotion.STANDARD))
+        val reduced = render(CollectorFrame.at(0, 11, CollectorMotion.REDUCED))
+
+        assertContentEquals(still, end)
+        assertContentEquals(still, reduced)
+        val left = 168 * width + 60
+        val right = 168 * width + 150
+        assertNotEquals(first[left], middle[left])
+        assertEquals(still[left], middle[left])
+        assertEquals(first[right], middle[right])
+        assertNotEquals(first[right], still[right])
+        assertContentEquals(first, render(CollectorFrame.at(0, 11, CollectorMotion.STANDARD)))
+    }
+
+    @Test
+    fun `a completed frame matches the Wrapped export including text in both formats`() {
+        val density = Density(1f, 1f)
+        val direction = LayoutDirection.Ltr
+        val measurer = TextMeasurer(createFontFamilyResolver(), density, direction)
+        val model = WrappedRenderModel(
+            kicker = "World Heritage",
+            title = "Historic Centre of Kraków",
+            titleDetail = null,
+            heroValue = "7 / 15",
+            heroLabel = "Sites visited",
+            tiles = emptyList(),
+            progress = 7f / 15f,
+            palette = palette,
+            badge = null,
+            brand = "Tripventory"
+        )
+        for (format in WrappedFormat.entries) {
+            val width = format.widthPx
+            val height = format.heightPx
+            val size = Size(width.toFloat(), height.toFloat())
+            val layout = layoutWrappedSlide(model, measurer, size.width, size.height, density, direction, fonts = null)
+            val animated = ImageBitmap(width, height)
+            CanvasDrawScope().draw(density, direction, Canvas(animated), size) {
+                drawCollectorCard(model.palette, layout, CollectorFrame.at(10, 11, CollectorMotion.STANDARD))
+            }
+            assertContentEquals(
+                renderWrappedBitmap(model, format, measurer, fonts = null).pixels(),
+                animated.pixels(),
+                format.name
+            )
+        }
+    }
+
+    private fun render(frame: CollectorFrame = CollectorFrame.Still): IntArray {
+        val bitmap = ImageBitmap(width, height)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(width.toFloat(), height.toFloat())) {
+            drawCollectorCard(palette, layout, frame, drawTexts = false)
+        }
+        return bitmap.pixels()
+    }
+
+    private fun ImageBitmap.pixels(): IntArray = IntArray(width * height).also { readPixels(it) }
+}
