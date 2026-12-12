@@ -1905,498 +1905,636 @@ These are extracted implementation slices, not new product scope. Their consumer
 
 ## E10 - Explore: The Living Atlas (high product priority)
 
-Owner-directed 2026-12-12 expansion; [product and technical contract](../product/EXPLORE_LIVING_ATLAS.md), OD-37. P0 = core map, individual art and automatic GPS discovery; P1 = high-priority enhancements, not a speculative horizon. Keep existing TV-207/230–236/283/284/293/294, TV-335/336/353, offline and motion tasks as dependencies, not replacements. New map release TV-836 and GPS release TV-825 are independent gates.
+Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVING_ATLAS.md) and [technical](../architecture/EXPLORE_ARCHITECTURE.md); every ticket links the one section it needs. P0 = map, Been/Want, signature art and automatic visits; P1 = lenses, album, exports and motion, shippable independently. Tier is reasoning risk, not priority.
 
-### TV-800 - Qualify the cross-platform OSM map stack
+**Start in parallel, no prerequisites:** TV-800 (map stack), TV-805 (index), TV-806 (Want + state), TV-812 (art registry), TV-813 (art renderer), TV-819 (visit profiles). **Owner gates:** TV-888 (tiles and cost; everything except the OSM tile layer proceeds on the built-in atlas basemap), TV-871 (art direction, before any shard), TV-889 (automatic visits in production), TV-885 (Memory Scan scope). **Critical paths:** map `805 → 801/804 → 808 → 809/810 → 811 → 836`; art `812/813 → 870 → 869 → 871 → 890 → 40 shards → 817 → 836`; visits `819 → 820/821 → 822 → 823/824 → 825 → 889`.
+
+**Reuse, do not rebuild:** catalogue and UNESCO import (TV-230–233/293/294), place snapshot and offline store (TV-260–262), check-in and entity page (TV-235/284), Discovery Inbox (TV-256), GPX review (TV-254/279), set reads and hunts (TV-327/335/336/353), evaluator (TV-330), archive and privacy (TV-271/272), screen states (TV-391), Studio and Motion (TV-270/503/535).
+
+### TV-800 - Qualify the OSM basemap stack and tile source
 **PLANNED** · High · S · P0 · Depends: none · Lanes: docs/explore-map-stack
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Evaluate MapLibre Native Android/iOS and MapLibre GL JS Web/Wasm through thin approved adapters; benchmark gesture, camera, symbols, lifecycle and accessibility. Compare no-npm integration, licensing, tile provider, attribution, cache/offline terms, cost, data processing and terrain coverage. No purchase or dependency changes before recorded OD-35 approval.
-- **Accept:** Decision record plus three-platform spike evidence, failure/fallback matrix, pinned versions, tile attribution and cost/privacy gates; TV-801/802/803 consume it.
-- **Verify:** Documented platform smoke spike and license review
+- **Contract:** [Map surface, TV-800 decision rule](../architecture/EXPLORE_ARCHITECTURE.md#map-surface)
+- **Touch:** New `docs/architecture/EXPLORE_MAP_DECISION.md`; throwaway spike branches only (no product code, no `libs.versions.toml` change).
+- **Spec:** Spike candidates A and B from the decision rule on Android, iOS and Web/Wasm against the `ExploreMap` contract with 2,000 synthetic markers. Measure pan/zoom frame times, marker lock to the basemap, memory, cold start, offline behaviour, accessibility. Draft the quiet Tripventory style in the candidate's style format. Price tiles at 1k/10k/100k MAU and list licence, attribution, cache/offline and data-processing terms.
+- **Accept:** Decision record names one stack, the marker path (Compose overlay or bitmap symbols), tile source, style ownership, pinned versions, fallback matrix and the exact approval asked of the owner in TV-888. Evidence (numbers, screen recordings or screenshots) for all three platforms. Nothing merged that adds a dependency.
+- **Verify:** Decision record review; `scripts/check-changed.sh`
 
-### TV-801 - Implement shared Explore map camera and Android renderer
-**PLANNED** · High · M · P0 · Depends: TV-800 · Lanes: compose-ui/explore-map/android, shared-domain/explore-map
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Shared camera/filter/selection contract and Android adapter using approved stack; pinch, pan, rotate reset, zoom, fit bounds, location control, markers, clusters, click hit-testing; no new native product logic. Keep existing static atlas.
-- **Accept:** Fake adapter common tests; real Android gestures, rotation, lifecycle, antimeridian and attribution; TV-808 integrates.
-- **Verify:** scripts/check.sh shared '*Explore*' && scripts/check.sh composeApp '*Explore*'
+### TV-888 - Approve the OSM basemap dependency, tile provider and cost
+**EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-800 · Lanes: docs/explore-map-approval
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md) (OD-35).
+- **Touch:** `OWNER_DECISIONS.md` approval evidence.
+- **Spec:** Owner accepts or amends the TV-800 recommendation: dependency, tile source, monthly cost ceiling, attribution and data-processing terms.
+- **Accept:** Explicit recorded choice. Until then Explore runs on the `ATLAS` basemap and TV-802 stays blocked.
+- **Verify:** Owner approval.
 
-### TV-802 - Implement iOS Explore map adapter
-**PLANNED** · High · M · P0 · Depends: TV-801 · Lanes: compose-ui/explore-map/ios
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Implement shared map port on iOS, thin interop, native gestures and accessibility; no independent screen or domain rules.
-- **Accept:** Device/simulator camera and selection parity, map lifecycle, safe-area, permission denied and tile failure; TV-808 integrates.
-- **Verify:** iOS device/simulator map smoke and shared contract tests
+### TV-805 - Build the pure Explore index: filter, sort, cluster and count
+**PLANNED** · High · M · P0 · Depends: none · Lanes: shared-domain/explore-index
+- **Contract:** [Catalogue index](../architecture/EXPLORE_ARCHITECTURE.md#catalogue-index) · [derived status](../architecture/EXPLORE_ARCHITECTURE.md#explore-state)
+- **Touch:** New `shared/.../explore/{ExplorePlace,ExploreQuery,ExploreIndex,ExploreState,GeoBounds}.kt` + common tests.
+- **Spec:** Implement `ExplorePlace`, `ExploreQuery`/`ExploreFilter`/`ExploreSort`, `ExploreState` with the derived `InkStatus`, and `ExploreIndex.query/nodes/within/along` as pinned. Filters: status, UNESCO kind, category, rarity, set code, country/continent, id allow-list. Sorts: prominence, distance, rarity, name, inked date, wanted date (unknown last), stable by id. No platform or network code.
+- **Accept:** Seeded property tests: `nodes` covers `query` ids exactly once at every zoom; cluster `been`/`want` sums equal `Counts`; antimeridian-crossing bounds; empty and world bounds; stable cluster keys while panning. Derived-status table incl. fulfilled vs Go again. Budget test at 20,000 synthetic places.
+- **Verify:** `scripts/check.sh shared '*Explore*'`
 
-### TV-803 - Implement Web/Wasm Explore map adapter
-**PLANNED** · High · M · P0 · Depends: TV-801 · Lanes: compose-ui/explore-map/web
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Use approved map bridge without a new npm workflow unless approved; keyboard/pointer/touch, wheel zoom, canvas focus, resize and disposal; list fallback if WebGL unavailable.
-- **Accept:** Chromium/Firefox/WebKit map/list parity, no console errors, keyboard navigation; TV-808 integrates.
-- **Verify:** TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh
+### TV-801 - Build the shared Explore map: camera, gestures and atlas basemap
+**PLANNED** · High · M · P0 · Depends: TV-805 · Lanes: compose-ui/explore-map/core
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface)
+- **Touch:** New `composeApp/.../explore/map/{MapCameraState,ExploreMap,AtlasBasemap,MapNodeLayer}.kt`; reuse `map/WorldMapData.kt`, `map/AntimeridianUnwrap.kt`.
+- **Spec:** Implement `MapCameraState`, `ExploreMap` and the `ATLAS` basemap exactly as pinned, on all three platforms from common code. Draw `MapNode`s with a placeholder dot/ring (TV-818 swaps in art). Call `onSettled` once per gesture end and on integer-zoom change. Keep the existing static maps untouched.
+- **Accept:** Common tests: project/unproject round-trip, wrap at ±180°, fit bounds across the antimeridian, zoom clamps, keyboard and wheel, settle fires once. 2,000 nodes pan without a per-frame query. Focus order follows prominence; every node has a content description.
+- **Verify:** `scripts/check.sh composeApp '*ExploreMap*'` && `TASK=compileKotlinWasmJs scripts/check.sh composeApp`
 
-### TV-804 - Query a bounded canonical attraction viewport
-**PLANNED** · High · M · P0 · Depends: TV-293, TV-294, TV-327 · Lanes: backend-places/explore-spatial, shared-api/explore
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Indexed PostGIS viewport query over active canonical ATTRACTION union of curated sights and UNESCO; dedupe by ID, component geometry and country membership, public category/rarity/system-set filters only; stable cursor and catalogue edition. Exact distinct count across wrapped bbox, no full graph; optional curated cities and airports through separate filters. Catalogue response contains no user state, cacheable by edition/filter, behind existing signed-in access (OD-31). TV-805 owns authenticated personal query; TV-808 UI.
-- **Accept:** World/empty/tiny/antimeridian, serial/transboundary, overlap, retired, reject personal status/set/sort in catalogue query, cursor invalidation, 1,500+ fixture and query budget; TV-291/273 methodology. No cache key or payload containing user history.
-- **Verify:** scripts/check.sh backend '*ExploreViewport*'
+### TV-804 - Feed the Explore index from the place snapshot
+**PLANNED** · Med · S · P0 · Depends: TV-805 · Lanes: backend-places/snapshot, shared-domain/place-snapshot
+- **Contract:** [Catalogue index, Snapshot](../architecture/EXPLORE_ARCHITECTURE.md#catalogue-index)
+- **Touch:** `JdbcPlaceSnapshotRepository`, `PlaceSnapshotService`, `shared/.../api/PlaceSnapshotModels.kt`, `offline/places/PlaceSnapshotCodec.kt`, new `explore/ExploreCatalogue.kt` (snapshot → `ExploreIndex`).
+- **Spec:** Add `unescoKind`, `prominence`, `artKey`, `componentCount`, `autoVisit` to the snapshot entry (autoVisit = `SUGGEST` until TV-819 lands); bump the codec to `TVPL2`; map attraction entries to `ExplorePlace` and build one `ExploreIndex` per synced edition. Cities stay out of the index.
+- **Accept:** Every active curated attraction and UNESCO property appears exactly once (aliases merged per `unesco-curated-map.tsv`); prominence rule as pinned; an old `TVPL1` copy resyncs; ETag changes with the edition; OD-11 fields for cities unchanged; snapshot stays within its size budget.
+- **Verify:** `scripts/check.sh backend '*PlaceSnapshot*'` && `scripts/check.sh shared '*PlaceOffline*'` && `scripts/check.sh shared '*Explore*'`
 
-### TV-805 - Return zoom-dependent clusters and synchronized counts
-**PLANNED** · High · M · P0 · Depends: TV-804, TV-806 · Lanes: backend-places/explore-clusters, shared-domain/explore-clusters
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Reuse TV-804 spatial predicate; add indexed bounded clustering and stable tile/grid IDs, plus authenticated owner-only viewport projection for Been/Want/Revisit, private collections, personal sorts and exact distinct counts. Apply private filters before count, clustering and pagination, not to an already paged public result. Use existing footprint and TV-806 Want, one coherent catalogue/personal revision per response; private results never shared-cacheable. Public clustering stays user-free. TV-808 UI.
-- **Accept:** Cluster totals equal filtered list IDs even at world zoom and dateline; Been/Want overlap, personal filter beyond first public page, private set authorization, account switch/cache isolation, stable paging, mutation/stale-revision recovery and serial dedup. Deterministic expansion and bounded response.
-- **Verify:** scripts/check.sh backend '*ExploreCluster*' && scripts/check.sh shared '*Explore*'
+### TV-806 - Store private Want and serve the Explore state
+**PLANNED** · High · S · P0 · Depends: none · Lanes: backend-places/want, file/personal-archive
+- **Contract:** [Want](../architecture/EXPLORE_ARCHITECTURE.md#want) · [Explore state](../architecture/EXPLORE_ARCHITECTURE.md#explore-state)
+- **Touch:** Flyway `V806__place_want.sql`; new `backend/.../explore/{api,application,infrastructure/jdbc}`; archive export/import and account erasure; `shared/.../api/ExploreStateModels.kt`; `docs/api/EXPLORE_STATE.md`.
+- **Spec:** Implement `place_want`, `PUT`/`DELETE /api/v1/explore/want/{id}` and `GET /api/v1/explore/state` as pinned. `been` comes from the existing footprint repository in one indexed `O(U)` query. Move Want rows on canonical merge/retire. No visit, TP or footprint write.
+- **Accept:** Idempotent retries and concurrent toggles; 422 for non-catalogue ids; cross-account isolation; archive round-trip; erasure removes rows; merge keeps earliest `wanted_at`; footprint, sets and TP byte-identical before/after Want changes; state query within the TV-291 budget method; CORS preflight.
+- **Verify:** `scripts/check.sh backend '*Explore*'` && `scripts/check.sh backend '*Account*'`
 
-### TV-806 - Persist private canonical Want state
-**PLANNED** · High · S · P0 · Depends: TV-213, TV-272 · Lanes: backend-places/want, shared-api/want
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Owner-scoped entity-ID preference with idempotent explicit set/unset and version/conflict handling; separate from Been and private notes/capsules TV-712. Add archive round-trip, erasure and retired-ID migration; no TP or visit writes. TV-809 UI.
-- **Accept:** Cross-account, retries, concurrent toggles, canonical merge, archive/delete, no footprint changes; exact revisit combination.
-- **Verify:** scripts/check.sh backend '*Want*' && scripts/check.sh backend '*Account*'
+### TV-807 - Keep Want working offline
+**PLANNED** · Med · S · P0 · Depends: TV-805, TV-806 · Lanes: shared-domain/offline-want
+- **Contract:** [Want, Offline](../architecture/EXPLORE_ARCHITECTURE.md#want) · [client `ExploreState`](../architecture/EXPLORE_ARCHITECTURE.md#explore-state)
+- **Touch:** `shared/.../offline/OfflineMutationStreams.kt`, `backend/.../sync/SyncMutationService`, new `composeApp/.../ExploreStateStore.kt`, `TravelDataApi`.
+- **Spec:** Add outbox types `WANT_SET`/`WANT_CLEAR` (one stream per place, last write wins) and a client store that merges server state with pending `VISIT_CREATE`, `ACTIVITY_SOFT_DELETE` and Want mutations into `ExploreState`, per account.
+- **Accept:** Toggle offline, reload, reconnect: applied once; duplicate and reordered sends; sign-out and account switch leave nothing behind; a failed send is retried, never dropped silently; optimistic Been from a queued check-in shows immediately.
+- **Verify:** `scripts/check.sh shared '*Offline*'` && `scripts/check.sh backend '*Sync*'` && `scripts/check.sh composeApp '*ExploreState*'`
 
-### TV-807 - Sync Want offline and reconcile map status
-**PLANNED** · High · S · P0 · Depends: TV-806, TV-262 · Lanes: shared-domain/offline-want, backend-places/want-sync
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Extend existing account-partitioned causal outbox with explicit desired state and optimistic overlays; preserve Been from existing footprint; reconcile acknowledgements, failures and account switches. TV-809 UI.
-- **Accept:** Offline reload/retry, duplicate requests, stale state, sign-out, archive import and deletion; no cross-user leak.
-- **Verify:** scripts/check.sh shared '*Offline*' && scripts/check.sh backend '*Want*'
+### TV-808 - Open Explore on a map with a synchronized list
+**PLANNED** · High · M · P0 · Depends: TV-801, TV-804, TV-807 · Lanes: compose-ui/explore/map-shell, file/explore-screen, file/app-route
+- **Contract:** [Explore layout](../product/EXPLORE_LIVING_ATLAS.md#explore-layout) · [Map](../product/EXPLORE_LIVING_ATLAS.md#map)
+- **Touch:** `composeApp/.../explore/ExploreScreen.kt` (becomes a thin switch), new `composeApp/.../explore/{ExploreMapScreen,ExplorePlaceList,ExploreCounterLine,ExploreViewModel}.kt`, `AppRoute.kt`, 7 locales.
+- **Spec:** Map view by default; the existing hub becomes the Collections view (`#/explore/collections`), all legacy routes still resolve. Phone: three-stop sheet; wide: side pane. One `ExploreViewModel` holds camera, query and selection; map settle re-queries the index; row tap centres the map; selection and camera survive a detail visit. Counter line from `Counts`. Clusters as progress rings (placeholder art until TV-818). Full list mode works with the map hidden; states via `common/ScreenStates.kt`.
+- **Accept:** List ids equal map node ids for the same camera and filter (test at world, country and street zoom and across the antimeridian); list-only fallback when the map fails; offline first run with no snapshot shows the labelled empty state; back/forward restores camera and selection; seven locales, 48 dp, 200 % text, keyboard and screen reader; Web smoke with zero console errors.
+- **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
-### TV-808 - Make the existing Explore destination map-first
-**PLANNED** · High · M · P0 · Depends: TV-801, TV-802, TV-803, TV-805, TV-401 · Lanes: compose-ui/explore/map-shell, file/explore-screen, file/app-route
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Map default, adaptive draggable list on mobile and split pane on wide screens; retain existing collections/countries hub and legacy deep links. Shared camera/selection, viewport updates on settle, map/list focus and full list mode; retain state across details, no extra primary nav. Consume TV-805 authenticated projection for personal state, exact counters and paging; offline partial data explicitly labelled, never claim complete counts from a cached page.
-- **Accept:** All three platforms, list-only fallback, exact filtered count, map pin/list selection and legacy routes; seven locales/48dp/200% text.
-- **Verify:** scripts/check.sh composeApp '*Explore*' && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh
+### TV-809 - Mark places Been and Want from the map, list and entity page
+**PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/actions, file/entity-card
+- **Contract:** [Been and Want](../product/EXPLORE_LIVING_ATLAS.md#been-and-want)
+- **Touch:** New `composeApp/.../explore/{PlaceActions,ExploreBulkWant}.kt`, `EntityDetailPage.kt`, `ExplorePlaceList.kt`, 7 locales.
+- **Spec:** Been opens the existing `HumanCheckInSheet` (step date picker, undo, Trash); Want is one tap through TV-807. Show the four derived states with shape + label, never colour alone. No dialog when a wanted place becomes Been; Want on a Been place = Go again. Multi-select in the list for bulk Want add/remove with undo. No bulk Been, no Been boolean.
+- **Accept:** Each state reachable and announced by the screen reader; offline toggles; a place inked by a trip stop shows Been without a check-in; fulfilled dream leaves the Want filter without any prompt; Go again returns it; bulk undo restores exactly; TP and sets unchanged by Want.
+- **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
-### TV-809 - Add Been and Want actions to Explore map and list
-**PLANNED** · Med · M · P0 · Depends: TV-808, TV-807, TV-235 · Lanes: compose-ui/explore/map-actions, file/entity-card
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Use existing HumanCheckInSheet for Been, evidence and edit/delete; direct Want toggle, independent four states, explicit remove/keep Want after manual visit with undo, automatic visits preserve Want pending review; compact rows and bulk explicit Want actions only.
-- **Accept:** No direct Been boolean; manual and derived credit parity, review revisit, offline, accessible state without color, seven locales.
-- **Verify:** scripts/check.sh composeApp '*Explore*'
+### TV-810 - Filter, sort and search places on the map
+**PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/filters
+- **Contract:** [Finding places](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
+- **Touch:** New `composeApp/.../explore/{ExploreFilterBar,ExploreSortMenu,ExploreLayers}.kt`, `OmniSearchBar.kt`, 7 locales.
+- **Spec:** Filter chips and sort menu over `ExploreQuery`; reuse `RarityFilterBar` and the existing category codes. Omni-Search result flies the camera and selects the place; label results "in this area" vs "everywhere". Optional layers: curated capitals/Top Cities 250 (OD-11), visited-country tint, own flight routes and recorded tracks (existing data, read-only). Filter and camera are encoded in the route for restore, never private state in a shareable URL.
+- **Accept:** Every filter/sort has a common test through the view model; empty result offers "clear filters" and "search everywhere"; unknown dates sort last; existing Omni-Search behaviour and tests unchanged; no uncurated city shown as progress.
+- **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
-### TV-810 - Connect Omni-Search, filters, layers and sort to map
-**PLANNED** · High · M · P0 · Depends: TV-808, TV-809 · Lanes: compose-ui/explore/map-filters
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Reuse existing search/rarity/category contracts; center result; status, UNESCO type, nature/culture, curated cities and airports, collection membership, visited-country and recorded-travel overlays. Sort by center/location distance, rarity, TP, name, catalogue/visit/Want date only if known; stable ties. No uncurated city progress.
-- **Accept:** Shared filter parity, no results, permission denied, unavailable dates, no private overlays in shared URL; existing search behavior retained.
-- **Verify:** scripts/check.sh composeApp '*Explore*'
+### TV-811 - Preview a place on the map and show serial components
+**PLANNED** · Med · S · P0 · Depends: TV-809 · Lanes: compose-ui/explore/preview
+- **Contract:** [Map, Tap a marker](../product/EXPLORE_LIVING_ATLAS.md#map)
+- **Touch:** New `composeApp/.../explore/ExplorePlacePreview.kt`, `map/EntityGeometryMap.kt` (reuse), `TravelDataApi` (existing entity detail).
+- **Spec:** Compact preview card: art, name, country, rarity, up to three set names, distance when a location is known, Been/Want buttons, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
+- **Accept:** Serial and transboundary property; overlapping markers cycle on repeated tap; component load failure keeps the preview usable; returning from the entity page restores the preview; one row per canonical property everywhere.
+- **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
-### TV-811 - Show serial UNESCO geometry and a compact place preview
-**PLANNED** · Med · S · P0 · Depends: TV-808, TV-809, TV-284, TV-294 · Lanes: compose-ui/explore/map-preview
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** One row per canonical property, expand components at local zoom, highlight verified points/polygons; compact card links existing entity profile, collection memberships and manual feats TV-238. No auto-credit from marker proximity or inferred summit.
-- **Accept:** Serial/transboundary, overlapping marker, missing geometry, reviewed alias and detail return; no duplicate TP or UI check-ins.
-- **Verify:** scripts/check.sh composeApp '*Explore*'
+### TV-802 - Add the approved OSM tile basemap behind the map contract
+**PLANNED** · High · M · P0 · Depends: TV-801, TV-888 · Lanes: compose-ui/explore-map/osm, file/libs-versions
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` (TV-800).
+- **Touch:** `composeApp/.../explore/map/OsmBasemap*.kt` and, only if the record says so, thin platform adapters; `gradle/libs.versions.toml` only as approved in TV-888.
+- **Spec:** Implement the `OSM` basemap exactly as the approved decision record states: tile fetch with bounded memory and disk cache, attribution, cross-fade with `ATLAS` at the pinned zoom, automatic failover to `ATLAS` on error/offline. If the record selects per-platform adapters, split this ticket into one ticket per platform before coding.
+- **Accept:** Android, iOS and Web show tiles frame-locked to markers; airplane mode and a failing tile host fall back without an error screen; cache is bounded and evicts; attribution always visible on tiles; no tile request carries account data; Web console clean.
+- **Verify:** `scripts/check.sh composeApp '*ExploreMap*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`; device smoke recorded in the status file
 
-### TV-812 - Define a complete individual attraction vector art registry
-**PLANNED** · High · M · P0 · Depends: TV-294, TV-207 · Lanes: catalogue-art/registry, docs/explore-art
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Freeze a reproducible manifest of every active curated ATTRACTION + UNESCO canonical ID (actual count, never hardcode 1500); stable icon asset key, subject brief, source/rights, visual motif, review status, shard and catalogue edition. Resolve aliases; no generic category icon counts as coverage. Define consistent art grammar, map-size silhouette and detailed view; TV-817/818 integrate.
-- **Accept:** Exact manifest/catalogue bijection, no missing/duplicate IDs, inactive handling, source/rights checks, deterministic balanced shard plan, CI coverage and visual review criteria.
-- **Verify:** ./gradlew -q verifyStaticDataPolicy && catalogue-art manifest validation
+### TV-803 - Author the quiet Tripventory map style in light and dark
+**PLANNED** · Med · S · P0 · Depends: TV-888 · Lanes: ops/explore-style
+- **Contract:** [Map](../product/EXPLORE_LIVING_ATLAS.md#map); `EXPLORE_MAP_DECISION.md`.
+- **Touch:** Style source in the format and location the decision record names.
+- **Spec:** Paper-like land, soft water, hairline borders, minimal labels (countries, major cities, then towns from zoom 9), no POI icons, no commercial points. Light and dark variants matched to `TripventoryTheme`. Labels follow the UI language where the tile source supports it, else the local name.
+- **Accept:** Miniatures and cluster rings keep ≥ 3:1 contrast on land, water, forest and urban fills in both themes; screenshots at zoom 4/8/12/16 for five reference cities in the status file; OSM attribution intact.
+- **Verify:** Screenshot review in the PR
 
-### TV-813 - Build safe reusable vector asset pipeline and renderer
-**PLANNED** · High · M · P0 · Depends: TV-812 · Lanes: compose-ui/explore-art/renderer, catalogue-art/tooling
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Ship a per-shard validator CLI (`catalogue-art validate --shard <group>/NN`: rights, hash, sanitization, near-duplicate, manifest bijection; authoring mode allows incomplete other shards, final mode requires full approved edition) used by TV-837–868 and reused by TV-817. Approved original SVG/vector resources, offline indexed loading, sanitization (no scripts/external refs/fonts), bounded complexity/size, deterministic sprite or atlas, theme/state overlays separate from art; reusable Compose/map/Studio adapter. TV-818 UI.
-- **Accept:** Malformed vector rejection, cache eviction and low-memory, Android/iOS/web render parity, 24/32/64/128dp visual QA and coverage report; fallback category icon only for unreleased/failed loads.
-- **Verify:** ./gradlew -q verifyStaticDataPolicy && scripts/check.sh composeApp '*PlaceArt*'
+### TV-812 - Write the art registry, per-place briefs and shard plan
+**PLANNED** · High · M · P0 · Depends: none · Lanes: catalogue-art/registry, docs/explore-art
+- **Contract:** [Registry and briefs](../architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs)
+- **Touch:** New `catalogue-art/registry.tsv`, `catalogue-art/briefs/*.tsv`, `scripts/generate-art-registry.py` (+ test); fill empty `illustration_key` cells in `catalogue/sets/*.tsv`.
+- **Spec:** Generate one registry row per active canonical attraction of the current edition (actual count, never a hardcoded 1,500), reusing `illustration_key`. Cut the 40 shards as pinned. Write a brief for every place: subject, viewpoint, 2–4 must-show features, accents, ≥ 2 references with licence. Mark `hero`. Serial/abstract properties get one documented representative motif.
+- **Accept:** Bijection with the catalogue (no missing, duplicate or alias rows); every brief complete; every shard ≤ 45; regenerating is deterministic and never moves an assigned place; a spot check of 40 random briefs against their references is recorded in the status file.
+- **Verify:** `python3 scripts/generate-art-registry.py --check` && `./gradlew -q verifyStaticDataPolicy`
 
-### TV-814 - Produce individual icons for curated non-UNESCO attractions
-**PLANNED** · Med · M · P0 · Depends: TV-837, TV-838, TV-839, TV-840, TV-841, TV-842, TV-843, TV-844 · Lanes: catalogue-art/non-unesco
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Review and reconcile every curated non-UNESCO art shard TV-837–TV-844 against the pinned registry; resolve any cross-shard near-duplicates and missing or retired IDs; no parallel duplicate authoring.
-- **Accept:** Exact 100% approved group coverage and consistent art direction, asset rights and contact sheets. No generic symbols counted.
-- **Verify:** Catalogue art validator and group contact-sheet review
+### TV-813 - Build the place-art format, pack compiler and shared renderer
+**PLANNED** · High · M · P0 · Depends: none · Lanes: compose-ui/place-art/renderer, catalogue-art/tooling
+- **Contract:** [Asset format](../architecture/EXPLORE_ARCHITECTURE.md#asset-format) · [Renderer](../architecture/EXPLORE_ARCHITECTURE.md#renderer)
+- **Touch:** New `shared/.../art/{PlaceArtSvgSubset,PlaceArtPack}.kt`, `composeApp/.../art/{PlaceArt,PlaceArtRasterizer,PlaceArtStore}.kt`, Gradle task `:composeApp:placeArt` (`pack`), `scripts/place-art.sh`; three hand-made fixture drawings.
+- **Spec:** Strict SVG-subset parser (rejects anything outside the subset), binary pack writer/reader with chunking and index, lazy LRU store, and `PlaceArt` with three LODs, four ink states, rarity frame, ribbon, postmark and `progress` ink-in as pinned. Emblem placeholder for missing art. Expose `CollectorMark.Place` for Studio/Motion.
+- **Accept:** Malformed, oversized and out-of-subset files rejected with a precise message; pack round-trip; golden renders for 3 LODs × 4 states × light/dark identical on JVM and consistent on Android, iOS and Wasm; low-memory eviction; no path data in `.kt`; pack chunks `< 512 KB`.
+- **Verify:** `scripts/check.sh shared '*PlaceArt*'` && `scripts/check.sh composeApp '*PlaceArt*'` && `./gradlew -q verifyStaticDataPolicy`
 
-### TV-815 - Produce individual icons for UNESCO cultural and mixed properties
-**PLANNED** · Med · M · P0 · Depends: TV-845, TV-846, TV-847, TV-848, TV-849, TV-850, TV-851, TV-852, TV-853, TV-854, TV-855, TV-856, TV-857, TV-858, TV-859, TV-860, TV-861, TV-862 · Lanes: catalogue-art/unesco-cultural
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Review and reconcile every UNESCO cultural/mixed art shard TV-845–TV-862 against the pinned registry; resolve any cross-shard near-duplicates and missing or retired IDs; no parallel duplicate authoring.
-- **Accept:** Exact 100% approved group coverage and consistent art direction, asset rights and contact sheets. No generic symbols counted.
-- **Verify:** Catalogue art validator and group contact-sheet review
+### TV-870 - Add the art validator, contact sheets and recognition test
+**PLANNED** · High · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/validator
+- **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates)
+- **Touch:** `:composeApp:placeArt` (`validate`, `sheet`), `scripts/place-art.sh`, new `catalogue-art/REVIEW.md` (reviewer procedure for G3/G4).
+- **Spec:** Implement G1 and G2 (rasterised 32×32 silhouette IoU against the whole edition, `sibling_of` exemptions), per-shard and `--final` modes, contact-sheet PNGs, and a recognition-test generator that emits for each place the ICON render plus five shuffled candidate names and records the reviewer's answer in the registry. Add a CI job that runs `validate` on changed shards.
+- **Accept:** Fixtures: a near-duplicate pair fails G2; a thin-feature drawing fails G1; an incomplete other shard does not fail a shard run; `--final` fails on any non-`REVIEWED` row; sheets are deterministic; the recognition candidates never leak the answer by order or filename.
+- **Verify:** `scripts/place-art.sh validate --shard fixtures/01` && `scripts/check.sh composeApp '*PlaceArt*'`
 
-### TV-816 - Produce individual icons for UNESCO natural properties
-**PLANNED** · Med · M · P0 · Depends: TV-863, TV-864, TV-865, TV-866, TV-867, TV-868 · Lanes: catalogue-art/unesco-natural
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Review and reconcile every UNESCO natural art shard TV-863–TV-868 against the pinned registry; resolve any cross-shard near-duplicates and missing or retired IDs; no parallel duplicate authoring.
-- **Accept:** Exact 100% approved group coverage and consistent art direction, asset rights and contact sheets. No generic symbols counted.
-- **Verify:** Catalogue art validator and group contact-sheet review
+### TV-869 - Run the three-direction art pilot
+**PLANNED** · High · M · P0 · Depends: TV-870 · Lanes: catalogue-art/pilot, docs/explore-art
+- **Contract:** [Signature art](../product/EXPLORE_LIVING_ATLAS.md#signature-art) · [Place art](../architecture/EXPLORE_ARCHITECTURE.md#place-art)
+- **Touch:** New `catalogue-art/pilot/{engraved,papercut,poster}/*.svg`, `catalogue-art/pilot/COMPARISON.md` with rendered sheets.
+- **Spec:** Draw the same eight hard subjects (lattice tower, cathedral among similar cathedrals, ruin, old town, peak, waterfall, serial-property motif, abstract cultural landscape) in three directions: engraved stamp, paper-cut diorama, geometric poster. Render each in the real UI at 24/48/128 dp, ghost and inked, light and dark, on the map and in a stamp sheet. Report per direction: recognisability (G4 result), cost per icon, how well a second author can match it.
+- **Accept:** Owner-ready comparison in the PR with a recommendation. If no direction reaches the bar, say so plainly and propose the alternative (commissioned illustrator for hero places, or a tighter style) rather than proceeding.
+- **Verify:** `scripts/place-art.sh sheet --shard pilot` + comparison review
 
-### TV-817 - Gate catalogue publication on individual vector coverage
-**PLANNED** · High · S · P0 · Depends: TV-814, TV-815, TV-816 · Lanes: catalogue-art/coverage, tests/catalogue-art
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Validate every active attraction has approved original icon and exact canonical mapping; check asset hashes, duplicate near-silhouettes via flagged review, valid bounded vectors, credits and removal/merge handling. No silent fallback satisfies coverage. Future catalogue additions require art before release.
-- **Accept:** Full real edition report including total and 100% approval, fail on missing/broken/duplicate unapproved art; golden visual audit all shards.
-- **Verify:** ./gradlew -q verifyStaticDataPolicy && full catalogue art validation
+### TV-871 - Approve the signature art direction
+**EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-869 · Lanes: docs/explore-art-approval
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md) (OD-37).
+- **Touch:** `OWNER_DECISIONS.md` approval evidence.
+- **Spec:** Owner picks one of the three pilot directions (or rejects all) from the TV-869 comparison sheet and confirms the golden set.
+- **Accept:** Recorded choice. No shard starts before it.
+- **Verify:** Owner approval.
 
-### TV-818 - Render distinctive place icons throughout the collector experience
-**PLANNED** · High · M · P0 · Depends: TV-813, TV-811, TV-869 · ReleaseRequires: TV-817 · Lanes: compose-ui/explore-art/consumers, file/collectible-emblems
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Use individual art on map pins, compact list, entity detail, sets and Want; retain TV-207 category emblems as filter/cluster symbols. Status/rareness separately legible, declutter and lazy-load; add reusable art hooks for Studio/reveal without duplicating render engines. ReleaseRequires TV-817.
-- **Accept:** Selected/been/want/revisit, 1,500+ symbols under clustering, theme/contrast and screen reader, no wrong icon or image networking; actual coverage enforced before release.
-- **Verify:** scripts/check.sh composeApp '*PlaceArt*' && scripts/check.sh composeApp '*Explore*'
+### TV-890 - Draw the golden set and freeze the style guide
+**PLANNED** · High · M · P0 · Depends: TV-871 · Lanes: catalogue-art/golden, docs/explore-art
+- **Contract:** [Place art](../architecture/EXPLORE_ARCHITECTURE.md#place-art) · [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract)
+- **Touch:** New `catalogue-art/STYLE.md`; golden sources in their assigned shard folders; pinned budgets in `EXPLORE_ARCHITECTURE.md`.
+- **Spec:** In the approved direction, finish 24 golden places spanning every category and the hardest look-alike families. Freeze `STYLE.md`: construction rules, tone usage, LOD rules, do/don't pairs, the fixed 12-hue accent palette, final budgets. Golden places count once in their shards.
+- **Accept:** Golden 24 pass G1–G4; one further icon drawn from `STYLE.md` alone by a different session is indistinguishable in style (recorded); golden renders committed as the reference for later review.
+- **Verify:** `scripts/place-art.sh validate --shard golden`
 
-### TV-819 - Curate safe GPS visit evidence profiles
-**PLANNED** · High · M · P0 · Depends: TV-294 · Lanes: catalogue-data/gps-visit-profiles, shared-domain/gps-visit-policy
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** For each candidate record reviewed visitable point/area semantics, safe accuracy-aware radius or polygon, exclusions, dwell and motion criteria, transboundary sides and ambiguity (all transboundary properties review-only under OD-01/15); separate summit/feat, inaccessible/large/representative-only sites. Default unsupported to review only. No mass automatic radius from map pin.
-- **Accept:** Versioned profiles with source and rights, no summit inference; false-positive fixture suite for flyover, motorway, train, hotel next door, tunnel, serial and border sites. TV-820/821 consume.
-- **Verify:** scripts/check.sh shared '*GpsVisit*' && catalogue profile audit
+### TV-818 - Show the miniatures everywhere a place appears
+**PLANNED** · Med · M · P0 · Depends: TV-813, TV-809 · ReleaseRequires: TV-817 · Lanes: compose-ui/place-art/consumers, file/collectible-emblems, file/world-set-card, file/entity-card
+- **Contract:** [Signature art, Where it appears](../product/EXPLORE_LIVING_ATLAS.md#signature-art) · [Renderer](../architecture/EXPLORE_ARCHITECTURE.md#renderer)
+- **Touch:** `composeApp/.../explore/map/MapNodeLayer.kt`, `ExplorePlaceList.kt`, `ExplorePlacePreview.kt`, `EntityDetailPage.kt`, `WorldSetCard.kt`, `map/CollectedLandmarkLayer.kt`, `achievements/TrophyCard.kt`, `DiscoveryPromptsSection.kt`.
+- **Spec:** Replace category emblems with `PlaceArt` on map pins (GLYPH), cluster rings (top member), list rows and preview (ICON), entity hero (PLATE), set and collection members, trophy member strips and Discovery Inbox suggestions. Emblems stay on filter chips. State, rarity frame and ribbon come from the renderer.
+- **Accept:** Right art for the right canonical id incl. aliases; four states on every surface; 1,600 pins under clustering without jank; placeholder is visibly "in production"; no network image loads; content descriptions name place and state.
+- **Verify:** `scripts/check.sh composeApp '*PlaceArt*'` && `scripts/check.sh composeApp '*Explore*'`
 
-### TV-820 - Implement deterministic conservative GPS visit detector
-**PLANNED** · High · M · P0 · Depends: TV-819 · Lanes: shared-domain/gps-visit-detector
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Pure bounded state machine over explicit opt-in live session samples, monotonic dwell with gap reset, uncertainty containment, accuracy/speed/altitude sanity and independent fixes, overlapping-site ambiguity, evidence version and stable candidate ID. High confidence auto-eligible; ambiguous review only; low confidence discard. TV-823/824 UI.
-- **Accept:** Replay false-positive fixtures, jitter, stale/spoofed/impossible fixes, location denial, drive-through, airplane, dateline, restart and policy change; never infer summit or country from proximity alone.
-- **Verify:** scripts/check.sh shared '*GpsVisit*'
+### TV-881 - Ink a place in with a dated postmark when it is collected
+**PLANNED** · Med · S · P0 · Depends: TV-818 · IntegratesWith: TV-333 · Lanes: compose-ui/place-art/moment
+- **Contract:** [After the trip, The moment](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
+- **Touch:** New `composeApp/.../explore/InkInMoment.kt`; hook after `HumanCheckInSheet` success and after an automatic-visit receipt.
+- **Spec:** On a new first Been, animate `PlaceArt(progress)` from ghost to inked (≈ 1.2 s), stamp the postmark (date, or "some time" when undated) and offer "Postcard" (TV-835) and "Undo". One moment at a time; several new places queue into a single summary. Reduced motion: static inked art with postmark.
+- **Accept:** Fires once per newly inked place, never for repeat visits or on reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
+- **Verify:** `scripts/check.sh composeApp '*InkIn*'`
 
-### TV-821 - Commit GPS-confirmed visits through existing visit service
-**PLANNED** · High · M · P0 · Depends: TV-820, TV-325, TV-272 · Lanes: backend-places/gps-visit, file/visit-episode-service
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Add validated GPS_AUTOMATIC provenance as direct evidence under OD-37, not synthetic propagation. Server validates signed-in session consent/epoch, profile version, idempotency, actual time, timeline rules and existing matching visit. Client sends bounded evidence summary (fix counts, dwell, max accuracy, geometry/profile ID) plus minimal time-stamped location/accuracy witnesses sufficient for server containment and motion checks; no full track upload. Revalidate profile, plausibility and overlapping ambiguity server-side; reject missing/invalid witnesses or route to Tier C. No client assertion alone constitutes validation, and even valid witnesses are not tamper-proof; release requires documented threat-model/retention approval TV-825. Transboundary stays manual. Persist only approved minimal provenance; corrections/rejection win. TV-824 UI.
-- **Accept:** Replay/multi-device dedup, forged/inconsistent summary or witnesses, profile mismatch, existing manual visit, side ambiguity, timeline conflict, revocation, source deletion/undo/restore, archive/erase; same footprint and evaluator as manual.
-- **Verify:** scripts/check.sh backend '*GpsVisit*' && scripts/check.sh backend '*Account*'
+### TV-817 - Audit the finished art and gate release on full coverage
+**PLANNED** · High · S · P0 · Depends: TV-837, TV-838, TV-839, TV-840, TV-841, TV-842, TV-843, TV-844, TV-845, TV-846, TV-847, TV-848, TV-849, TV-850, TV-851, TV-852, TV-853, TV-854, TV-855, TV-856, TV-857, TV-858, TV-859, TV-860, TV-861, TV-862, TV-863, TV-864, TV-865, TV-866, TV-867, TV-868, TV-872, TV-873, TV-874, TV-875, TV-876, TV-877, TV-878, TV-879 · Lanes: catalogue-art/coverage
+- **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates)
+- **Touch:** `catalogue-art/registry.tsv`, CI workflow (final validation job), status file with the audit.
+- **Spec:** Run `--final` over the whole edition; resolve cross-shard near-duplicates and `REJECTED` places (redraw or escalate); make the final validation a required CI check so any later catalogue addition without `REVIEWED` art fails the build.
+- **Accept:** 100 % of active canonical attractions `REVIEWED`, actual total reported; zero placeholder emblems in a full-catalogue render; full contact sheets linked; removal/merge of a place updates the registry in the same PR.
+- **Verify:** `scripts/place-art.sh validate --final` && `./gradlew -q verifyStaticDataPolicy`
 
-### TV-822 - Add explicit opt-in GPS discovery session on Android and iOS
-**PLANNED** · High · M · P0 · Depends: TV-820, TV-261 · Lanes: compose-ui/gps-discovery/session, platform/location
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Reuse existing platform location ports/recording and offline catalogue; standalone discovery session without mandatory Trip. Default off, foreground start/stop, optional OS-permitted background for explicit active session only, persistent system indicator, pause/stop, consent per account, battery-aware sampling; no browser background tracking. TV-824 settings/review.
-- **Accept:** Denied/approximate/revoked permissions, OS kill, reboot, account switch, low battery/offline, stop cancels processing, no location without consent; device tests.
-- **Verify:** Android/iOS location session device qualification and common tests
+### TV-819 - Curate automatic-visit profiles for places
+**PLANNED** · High · M · P0 · Depends: none · Lanes: catalogue-data/gps-visit-profiles
+- **Contract:** [Profiles](../architecture/EXPLORE_ARCHITECTURE.md#profiles)
+- **Touch:** New `catalogue/gps-visit-classes.tsv`, `catalogue/gps-visit-profiles.tsv`, `scripts/generate-gps-visit-profiles.py` (+ test), loader in `shared/.../explore/autovisit/VisitProfile.kt`; `PlaceSnapshotService` exports `autoVisit`.
+- **Spec:** Class defaults by category, then reviewed `AUTO` rows for the World Icons 250 and single-component compact UNESCO cultural properties: radius measured against the real footprint (reference recorded in `note`), dwell, and what else lies inside the radius. Everything unreviewed stays `SUGGEST`; the always-`SUGGEST` and `OFF` rules as pinned. Versioned.
+- **Accept:** No `AUTO` row without `reviewed_on` and a note; no `AUTO` for transboundary, peak, cave, multi-component; radius sanity bounds (30–400 m) enforced by the loader; counts per mode reported in the status file; snapshot carries the mode.
+- **Verify:** `python3 scripts/generate-gps-visit-profiles.py --check` && `scripts/check.sh shared '*AutoVisit*'` && `scripts/check.sh backend '*PlaceSnapshot*'`
 
-### TV-823 - Queue offline GPS visits and ambiguous candidates safely
-**PLANNED** · High · M · P0 · Depends: TV-821, TV-822, TV-262 · Lanes: shared-domain/offline-gps-discovery, backend-places/gps-sync
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Reuse existing outbox and Discovery Inbox for ambiguous evidence; only qualified evidence with valid consent may auto-commit on reconnect; never convert imported GPX to auto visits. Bound encrypted/account-scoped transient samples and proof retention; respect stop/revoke, rejection tombstones, stale policy and conflicts. TV-824 UI.
-- **Accept:** Offline restart, revoked permission, retry/reorder, policy version change, rejected suggestion, duplicate manual check-in, no silent visit loss or cross-account data.
-- **Verify:** scripts/check.sh shared '*Offline*' && scripts/check.sh backend '*GpsVisit*'
+### TV-820 - Detect visits on the device from live location fixes
+**PLANNED** · High · M · P0 · Depends: TV-805, TV-819 · Lanes: shared-domain/auto-visit
+- **Contract:** [Detector](../architecture/EXPLORE_ARCHITECTURE.md#detector)
+- **Touch:** New `shared/.../explore/autovisit/{AutoVisitDetector,GeofencePlanner,LocationFix,VisitReceipt}.kt` + replay fixtures in common tests.
+- **Spec:** Implement the pure detector and planner as pinned: valid-fix rule, inside rule, dwell window, independent overlapping places, `Suggest` rule, skip Been/tombstoned/`OFF`, in-memory rolling window only.
+- **Accept:** Replay fixtures: walk-in visit, drive-through, train, flyover, hotel next door, jitter at the radius edge, mock flag, 5-minute gap, nested places both ink, border property suggests only, already-Been ignored, restart loses no committed visit. Planner respects the limit and re-arm geometry across the antimeridian. Deterministic for a given fix sequence.
+- **Verify:** `scripts/check.sh shared '*AutoVisit*'`
 
-### TV-824 - Expose automatic discoveries with control and undo
-**PLANNED** · High · M · P0 · Depends: TV-821, TV-822, TV-823, TV-809 · Lanes: compose-ui/explore/gps-discovery, compose-ui/settings/gps-discovery
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Explore start/stop, settings explanation and opt-in, current session state, visit detected receipt with why/accuracy/dwell, undo/edit, ambiguous review reusing existing check-in, suppression after rejection, sync states; optional local notification only with explicit OS permission. No prompt every pass, no location public share.
-- **Accept:** Actual auto-visit without per-visit tap, uncertain stays require explicit confirmation; deny/offline/stop/undo, TP recalculates, 7 locales and accessibility.
-- **Verify:** scripts/check.sh composeApp '*GpsVisit*'
+### TV-821 - Record automatic visits through the existing visit service
+**PLANNED** · High · M · P0 · Depends: TV-819 · Lanes: backend-places/auto-visit, file/visit-episode-service, file/personal-archive
+- **Contract:** [Commit](../architecture/EXPLORE_ARCHITECTURE.md#commit)
+- **Touch:** `visits/domain/VisitEpisode.kt` (`GPS_AUTOMATIC`), `VisitEpisodeService`, `VisitController`, Flyway `V821__auto_visit_consent_receipt_tombstone.sql`, `sync/SyncMutationService`, archive/erasure, `docs/api/AUTO_VISITS.md`.
+- **Spec:** Add the source, the receipt, per-account consent (`PUT /api/v1/explore/auto-visits` with `enabled`, `policyVersion`, `expiresAt`) and the tombstone, with the pinned server checks, through both the direct endpoint and outbox `VISIT_CREATE`. Undo = existing soft delete + tombstone. Footprint, sets, rarity and TP use the unchanged evaluator.
+- **Accept:** Rejects: consent off or expired, non-`AUTO` place, insane receipt, tombstoned place, another account. Replay and second device return the first visit; an existing manual visit wins; Trash restore keeps the tombstone; archive round-trip and erasure; identical TP to a manual check-in of the same place; no coordinate column, log field or metric anywhere.
+- **Verify:** `scripts/check.sh backend '*AutoVisit*'` && `scripts/check.sh backend '*Visit*'` && `scripts/check.sh backend '*Account*'`
 
-### TV-825 - Qualify and release GPS auto-visit separately by platform
-**PLANNED** · High · M · P0 · Depends: TV-824 · Lanes: tests/gps-discovery, ops/gps-discovery
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Privacy threat model, platform/store permission and disclosure review, field and synthetic labelled fixtures, battery budgets, per-profile precision audit, feature flags default disabled until qualification. Calibrate conservative thresholds and document false positives/negatives; no new analytics with user coordinates. Support kill switch and rollout.
-- **Accept:** No false awards in mandatory adversarial fixtures, real Android/iOS evidence and documented accuracy/energy metrics, archive/delete and revocation tests; production only when rights/privacy approval recorded.
-- **Verify:** Device field qualification + scripts/check.sh backend '*GpsVisit*'
+### TV-822 - Detect visits while the app is open and in Android Travel Mode
+**PLANNED** · High · M · P0 · Depends: TV-820, TV-821, TV-807 · Lanes: platform/location-android, compose-ui/auto-visit/engine
+- **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
+- **Touch:** New `composeApp/.../autovisit/{AutoVisitEngine,LocationSource}.kt` (common), `androidApp/.../{TravelModeGeofenceService,TravelModeBootReceiver}.kt`, `AndroidManifest.xml`; reuse `AndroidGpsLocationRecorder`.
+- **Spec:** Common engine: wires `LocationSource`s to the detector, commits `Visit` through the outbox and hands `Suggest` to the Discovery Inbox store. Foreground source on all mobile platforms. Android Travel Mode: region monitoring from `GeofencePlan`, verification burst in a foreground service with notification, re-plan on re-arm, expiry, re-arm after reboot only while unexpired. Framework location APIs only; stop and ask before adding any SDK.
+- **Accept:** Fake-source common tests for the engine; Android instrumented or recorded device evidence: enter → burst → visit → stop; denied, approximate-only and revoked permission; process death; reboot; expiry; account switch stops everything; nothing runs with the setting off.
+- **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`; Android device run recorded in the status file
 
-### TV-826 - Add Dream Map and wishlist browsing
+### TV-823 - Add iOS Travel Mode with region monitoring
+**PLANNED** · High · M · P0 · Depends: TV-822 · Lanes: platform/location-ios
+- **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
+- **Touch:** `composeApp/src/iosMain/.../IosTravelModeMonitor.kt`, `IosDeviceLocationRecorder.kt`, `Info.plist` usage strings (7 locales).
+- **Spec:** Kotlin/Native implementation of the Travel Mode source: ≤ 18 monitored regions + re-arm, verification burst with the system background-location indicator, relaunch on region entry, expiry. No Swift product code.
+- **Accept:** Recorded device evidence: enter → burst → visit → stop; When-In-Use only (foreground detection still works, Travel Mode explains what is missing); permission revoked; app terminated then relaunched by a region event; expiry; usage strings accurate in all locales.
+- **Verify:** `scripts/run-ios-xcode-tests.sh`; iOS device run recorded in the status file
+
+### TV-824 - Switch automatic visits on, see receipts and undo them
+**PLANNED** · Med · M · P0 · Depends: TV-822, TV-809 · Lanes: compose-ui/auto-visit/controls, compose-ui/settings/auto-visit
+- **Contract:** [Automatic visits](../product/EXPLORE_LIVING_ATLAS.md#automatic-visits)
+- **Touch:** New `composeApp/.../autovisit/{AutoVisitSettings,TravelModeSheet,AutoVisitReceiptCard}.kt`, `settings/`, `DiscoveryPromptsSection.kt`, `timeline/LifeLogbookPanel.kt`, 7 locales.
+- **Spec:** One explainer + opt-in screen (what is detected, what never leaves the device, the trust statement). Travel Mode sheet with the four durations, a visible status chip in Explore, pause/stop. Receipt card (when, dwell, accuracy, Undo) in Explore and the Logbook. `Suggest` items appear in the Discovery Inbox with one-tap Been (existing check-in) or Dismiss. Permission prompts only at the moment they are needed.
+- **Accept:** With the setting on, standing at an `AUTO` place inks it with no tap; a `SUGGEST` place needs one; undo removes the visit and never re-inks; denied permission explains and deep-links to settings; expiry notice with extend; seven locales and accessibility; default is off for every account.
+- **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`
+
+### TV-825 - Qualify automatic visits in the field on Android and iOS
+**PLANNED** · High · M · P0 · Depends: TV-823, TV-824 · Lanes: tests/auto-visit, docs/auto-visit-qualification
+- **Contract:** [Detector](../architecture/EXPLORE_ARCHITECTURE.md#detector) · [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
+- **Touch:** New `docs/testing/AUTO_VISIT_QUALIFICATION.md`; calibrated values back into `EXPLORE_ARCHITECTURE.md` and the profile files; feature flag default off.
+- **Spec:** Field protocol on reference devices: ≥ 30 labelled true visits and ≥ 60 labelled non-visits (drive-by, transit, adjacent hotel, urban canyon, indoor). Calibrate the default thresholds. Measure 24 h battery with Travel Mode on. Write the privacy disclosure text and the store permission declarations. Kill switch per platform.
+- **Accept:** Zero false automatic visits in the labelled set (misses are acceptable and reported); battery within the pinned budget; disclosure matches actual behaviour (verified by a network capture showing no coordinates leave the device); results and the exact approval asked of the owner recorded for TV-889.
+- **Verify:** `scripts/check.sh shared '*AutoVisit*'` && `scripts/check.sh backend '*AutoVisit*'`; recorded field evidence
+
+### TV-889 - Approve automatic visits for production
+**EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-825 · Lanes: docs/auto-visit-approval
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md) (OD-37).
+- **Touch:** `OWNER_DECISIONS.md` approval evidence; feature flag.
+- **Spec:** Owner reviews the TV-825 evidence, the disclosure text and the store declarations, per platform.
+- **Accept:** Recorded per-platform approval; the flag stays off until then.
+- **Verify:** Owner approval.
+
+### TV-826 - Open the Dream Map of everything you want
 **PLANNED** · Med · S · P1 · Depends: TV-809, TV-810 · Lanes: compose-ui/explore/dream-map
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Want mode and dedicated compact list within Explore, group by country/category/collection, revisit filter, count and bulk remove with undo; map fit and stable sorting. Reuse Want relation, not another list or favorites.
-- **Accept:** Empty/large lists, offline, visited+want, multi-country dedup and deletion; no points from Want.
-- **Verify:** scripts/check.sh composeApp '*Explore*'
+- **Contract:** [Finding places, Lenses](../product/EXPLORE_LIVING_ATLAS.md#finding-places) · [Been and Want](../product/EXPLORE_LIVING_ATLAS.md#been-and-want)
+- **Touch:** New `composeApp/.../explore/lens/DreamMapLens.kt`, 7 locales.
+- **Spec:** Lens chip: open Wants on the map and in a list grouped by country, with nearest (when a location is known) and longest-waiting first; a "Dreams fulfilled" section with wanted → inked duration when both dates are known; Go again shown separately. Fit the camera to the Wants.
+- **Accept:** Empty, one and 500 Wants; multi-country place listed once; fulfilled section never invents a duration; offline; no points from Want.
+- **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
-### TV-827 - Add Around Me and local discovery presets
-**PLANNED** · High · S · P1 · Depends: TV-810, TV-804 · Lanes: compose-ui/explore/nearby, backend-places/explore-radius
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Explicit one-shot location or map center; radius 10/25/50/100/250 km, distance-labelled straight line, nearest/unvisited/Want presets and Rare+ Hidden Gems with factual rarity labels. Never start discovery session implicitly.
-- **Accept:** Denied location/manual center, no location persistence, geodesic/dateline, invalid radius, exact results and no GPS auto-marking by browse.
-- **Verify:** scripts/check.sh backend '*ExploreRadius*' && scripts/check.sh composeApp '*Explore*'
+### TV-827 - Find what is around you, with a compass and a surprise
+**PLANNED** · Med · S · P1 · Depends: TV-810 · Lanes: compose-ui/explore/around-me
+- **Contract:** [Finding places, Lenses](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
+- **Touch:** New `composeApp/.../explore/lens/{AroundMeLens,SurpriseMe}.kt`, one-shot location in `PlatformBridge`, 7 locales.
+- **Spec:** Around Me: one-shot location (or map centre when denied), radius 10/25/50/100/250 km ring, list by distance with straight-line distance and compass bearing to each place, nearest-uncollected highlighted. Surprise me: seeded pick of one uncollected place in the current filter, avoiding the last ten. All through `ExploreIndex.within`; the position is used once and not stored.
+- **Accept:** Denied or unavailable location falls back to map centre with a clear label; antimeridian and polar distances; no place within the radius offers the next radius; seeded picks reproducible in tests; opening this lens never enables automatic visits.
+- **Verify:** `scripts/check.sh shared '*Explore*'` && `scripts/check.sh composeApp '*Explore*'`
 
-### TV-828 - Add country and region catalogue passports
-**PLANNED** · High · M · P1 · Depends: TV-810, TV-327, TV-395 · Lanes: compose-ui/explore/passport, backend-places/explore-passport
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Explicit selected territory/continent or existing reviewed region/set, canonical distinct progress by categories, want/missing and drilldown; disclose catalogue edition/denominator and overlapping categories; no global completion claim or new region entity.
-- **Accept:** Transboundary side evidence, overlapping sets, zero denominator/unknown, personal lenses and retired items; no points or new achievement logic.
-- **Verify:** scripts/check.sh backend '*ExplorePassport*' && scripts/check.sh composeApp '*Explore*'
+### TV-830 - Show the places around your next trip
+**PLANNED** · Med · M · P1 · Depends: TV-827 · IntegratesWith: TV-388, TV-373 · Lanes: compose-ui/explore/next-trip, file/flight-detail
+- **Contract:** [Finding places, Lenses](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
+- **Touch:** New `composeApp/.../explore/lens/NextTripLens.kt`, `FlightDetailPage.kt` (one strip), `RoadTripDetailPage.kt` (one link).
+- **Spec:** For each `PLANNED` flight: the destination airport position as the centre of an Around Me query (50 km default), counts of wanted and set-finishing places, a chip in Explore and a strip on the flight detail. From a recorded journey: the places along its actual track via `ExploreIndex.along`; with no track, around its stops only, labelled as straight-line. Planned travel never creates Been.
+- **Accept:** No planned flights hides the chip; multiple trips ordered by date; an airport is never shown as a visited city; no track → no corridor claim; selection and dates preserved on return.
+- **Verify:** `scripts/check.sh composeApp '*Explore*'` && `scripts/check.sh composeApp '*Flight*'`
 
-### TV-829 - Project existing collection hunts onto the map
-**PLANNED** · Low · S · P1 · Depends: TV-810, TV-335, TV-336, TV-353 · Lanes: compose-ui/explore/collection-map
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Wire existing Almost There, missing-member sets and Memory Hunt UI to the existing TV-810 map filter/navigation contract using already authorized IDs/reasons; Unfinished Business is only a preset of existing eligible candidates. No new query, selection, permission or evaluator logic. If the existing contract cannot express it, escalate before claiming; no guessed fallback.
-- **Accept:** Same candidates and counts as original surfaces, private set permission, no duplicated tasks or inferred dates; restore filters on back.
-- **Verify:** scripts/check.sh composeApp '*Explore*'
+### TV-829 - Show existing hunts on the map
+**PLANNED** · Low · S · P1 · Depends: TV-810, TV-335, TV-336, TV-353 · Lanes: compose-ui/explore/hunts
+- **Contract:** [Finding places, Lenses](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
+- **Touch:** `composeApp/.../explore/WorldSetCard.kt`, `EntityDetailPage.kt`, new `composeApp/.../explore/lens/HuntLens.kt`.
+- **Spec:** Add a "Show on map" action to Almost There (TV-335), missing members (TV-336) and Memory Hunt (TV-353) that opens Explore with `ExploreFilter.ids` set to exactly the ids those surfaces already hold, and a back link that restores the previous filter. No new query, selection or evaluator. If the ids are not available client-side, stop and escalate.
+- **Accept:** Same places and counts as the source surface; private set stays private; back restores filter and camera.
+- **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
-### TV-830 - Open Explore from destination and existing journey context
-**PLANNED** · High · M · P1 · Depends: TV-810, TV-827, TV-373 · Lanes: compose-ui/explore/context-links, backend-places/explore-corridor
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Open destination airport/city or confirmed journey stop/recorded track map with optional unvisited/Want filters; near arrival and existing-track corridor via bounded indexed distance, distinguish straight-line stop proximity from actual trace. No route planning, auto visit or implicit sharing.
-- **Accept:** Planned/actual separation, no trace means stop-radius only, no route inference, account isolation and date/selection preservation.
-- **Verify:** scripts/check.sh backend '*ExploreCorridor*' && scripts/check.sh composeApp '*Explore*'
+### TV-832 - Show what a place would unlock
+**PLANNED** · High · M · P1 · Depends: TV-811 · Lanes: backend-achievements/explore-impact, compose-ui/explore/impact
+- **Contract:** [Finding places, What this unlocks](../product/EXPLORE_LIVING_ATLAS.md#finding-places); [pinned interfaces](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces) (`AchievementInputs`).
+- **Touch:** New `backend/.../achievements/application/PlaceImpactService.kt` + endpoint `POST /api/v1/achievements/place-impact`, `ExplorePlacePreview.kt`.
+- **Spec:** For up to 20 selected places, evaluate the user's current inputs plus those places with the existing evaluator (TV-330) and return the difference: entity TP, set progress changes, trophies that would unlock. Union, not a sum of single-place results. Read-only, labelled hypothetical; unknown country side stays conditional.
+- **Accept:** Parity: the predicted delta equals the real delta after an actual check-in in fixtures; already-Been place → zero; overlapping sets; unresolved trophy families reported as unavailable; no write; within the query budget.
+- **Verify:** `scripts/check.sh backend '*PlaceImpact*'` && `scripts/check.sh composeApp '*Explore*'`
 
-### TV-831 - Add safe Surprise Me and density discovery modes
-**PLANNED** · Med · S · P1 · Depends: TV-810, TV-805 · Lanes: compose-ui/explore/discovery-presets
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Random eligible unvisited canonical attraction in current filters using bounded deterministic seeded selection and avoid recent repeats; heatmap uses exact distinct aggregated unvisited or Want counts, label density/count method. No new AI or rarity logic.
-- **Accept:** Empty filters, repeat handling, reproducible seed tests, zoom normalization, privacy and no hidden counts.
-- **Verify:** scripts/check.sh shared '*Explore*' && scripts/check.sh composeApp '*Explore*'
+### TV-833 - Share an area, export your Dream Map and open a place in maps
+**PLANNED** · Med · S · P1 · Depends: TV-826 · Lanes: compose-ui/explore/share, shared-domain/explore-export
+- **Contract:** [Finding places](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
+- **Touch:** New `shared/.../explore/ExploreLink.kt`, `composeApp/.../explore/ExploreShareMenu.kt`; reuse `journey/GpxCodec.kt`, `MapLinks.kt`.
+- **Spec:** A shareable link carries camera and public filters only (no status filter, no ids of private sets). "Export Dream Map" writes a GPX waypoint file locally after a preview, through the OS share sheet. "Open in maps" hands a place's coordinates to the installed maps app.
+- **Accept:** Link round-trip; malformed and oversized links rejected safely; a link opened by another account shows the area with that account's own state; GPX validates and re-imports; cancelled share writes nothing.
+- **Verify:** `scripts/check.sh shared '*Explore*'` && `scripts/check.sh composeApp '*Explore*'`
 
-### TV-832 - Show conditional collector impact on the map
-**PLANNED** · High · M · P1 · Depends: TV-829, TV-330 · Lanes: backend-places/explore-impact, compose-ui/explore/impact
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Reuse pinned cabinet inputs/evaluator for bounded selected canonical attractions, exact distinct potential entity TP, affected set progress and supported trophy deltas; label hypothetical, no persistent awards, union not sum of individual deltas. Unknown side/eligibility remains conditional.
-- **Accept:** Overlap, previously visited, removed evidence, unknown trophy family and partial membership; score parity with actual evaluator, no writes.
-- **Verify:** scripts/check.sh backend '*ExploreImpact*' && scripts/check.sh composeApp '*Explore*'
+### TV-834 - Download offline map regions
+**PLANNED** · High · M · P1 · Depends: TV-802 · Lanes: compose-ui/explore-map/offline
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` offline terms.
+- **Touch:** New `composeApp/.../explore/map/OfflineRegions*.kt`, platform storage via `ChunkedLocalStore` blob storage (TV-266).
+- **Spec:** Only as the approved tile terms allow: download the visible region or a country to a size-capped pack with progress, cancel, checksum, expiry and delete; total quota with eviction. The catalogue, art and state are already offline; this adds tiles only.
+- **Accept:** Airplane-mode map of a downloaded region; interrupted and corrupt downloads recover; quota enforced; attribution kept; never bulk-fetch from a source whose terms forbid it.
+- **Verify:** `scripts/check.sh composeApp '*ExploreMap*'`; device evidence in the status file
 
-### TV-833 - Export and deep-link Explore safely
-**PLANNED** · High · M · P1 · Depends: TV-826, TV-810, TV-271 · Lanes: compose-ui/explore/share, shared-domain/explore-export
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Public area link only camera and nonprivate filters; private Want/Been export by explicit local GPX/KML/GeoJSON action with preview; handoff target coordinates to installed external navigation. Reuse archive/OS sharing, no hosted private lists or coordinates in public snapshots.
-- **Accept:** Round-trip URI, injection and unsafe links, redaction, transboundary components, cancelled share and no account data exposure.
-- **Verify:** scripts/check.sh shared '*ExploreExport*' && scripts/check.sh composeApp '*Explore*'
+### TV-828 - Browse the stamp album by country, continent and set
+**PLANNED** · Med · M · P1 · Depends: TV-818, TV-810 · Lanes: compose-ui/explore/album
+- **Contract:** [After the trip, Stamp album](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
+- **Touch:** New `composeApp/.../explore/album/{StampAlbumScreen,StampAlbumPage}.kt`, `AppRoute.kt` (`#/explore/album/...`), 7 locales; continent membership from `continents-m49.json` (TV-395).
+- **Spec:** Album pages for a country, a continent or a set: a grid of miniatures (ghost/want/inked with postmark dates), exact `inked k of N`, catalogue edition, tap → preview. A transboundary place appears on each of its countries' pages and once in totals. Each page exports as a 9:16 share card through the existing Studio export path.
+- **Accept:** Counts equal the index for the same filter; zero-member and fully inked pages (gold seal); long pages stay smooth (lazy grid); share card has no coordinates and respects privacy settings; no new region entity, no points.
+- **Verify:** `scripts/check.sh composeApp '*Album*'`
 
-### TV-834 - Qualify terrain styles and offline regional map packs
-**PLANNED** · High · M · P1 · Depends: TV-800, TV-808, TV-261 · Lanes: compose-ui/explore-map/offline, ops/explore-tiles
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Approved terrain and light/dark styles, license-permitted bounded regional offline packs with download size, attribution, version/checksum, quota, cancellation, eviction, stale/partial state. Do not fetch offline from public OSM tile servers; provider/cost/rights approval required.
-- **Accept:** Airplane-mode map and cached catalogue, interrupted download and corrupt pack, no unbounded cache; actual device and provider qualification.
-- **Verify:** Platform offline map smoke, license and storage audit
+### TV-887 - Show the Atlas ledger and scrub the atlas through time
+**PLANNED** · Med · M · P1 · Depends: TV-810 · Lanes: compose-ui/explore/ledger, shared-domain/explore-stats
+- **Contract:** [After the trip, Atlas ledger and Time machine](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
+- **Touch:** New `shared/.../explore/ExploreStats.kt`, `composeApp/.../explore/{AtlasLedger,ExploreTimeMachine}.kt`; reuse `OverviewEraScrubber.kt`.
+- **Spec:** Pure stats over index + state: inked share by category, continent, UNESCO kind and rarity; rarest inked place; dreams fulfilled and longest-waiting open dream; first and latest inked. Time machine: a year scrubber that renders the state as of 31 December of the chosen year (undated visits shown in a separate "some time" bucket, never placed on a year).
+- **Accept:** Every number reproducible from a fixture; undated visits never assigned a year; empty atlas; scrubber and counter line agree; all labels in seven locales.
+- **Verify:** `scripts/check.sh shared '*ExploreStats*'` && `scripts/check.sh composeApp '*Explore*'`
 
-### TV-835 - Integrate Explore insights with Overview, Wrapped and Studio
-**PLANNED** · High · M · P1 · Depends: TV-826, TV-828, TV-829, TV-270, TV-503 · Lanes: compose-ui/explore/insights, compose-ui/studio/explore
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Reuse bounded existing aggregates for discoveries/year, wishlist countries, revisit count, completion-nearby, catalogue progress; add local redacted Been/Dream Map Studio template and shareable aggregate only. Motion integration through existing scene/fact ports when available, no second renderer.
-- **Accept:** Actual vs Want labels, no duplicate stats or points, privacy redaction, stale/unknown data, no raw coordinates in public snapshots.
-- **Verify:** scripts/check.sh composeApp '*Wrapped*' && scripts/check.sh composeApp '*Explore*'
+### TV-831 - Count the places under your flight paths
+**PLANNED** · Med · S · P1 · Depends: TV-887 · Lanes: shared-domain/explore-flyover, compose-ui/explore/ledger
+- **Contract:** [After the trip, Atlas ledger](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
+- **Touch:** New `shared/.../explore/FlyoverStats.kt`, `AtlasLedger.kt`; reuse `flight/FlightRouteGeometry.kt`.
+- **Spec:** For the user's flown flights, sample the existing great-circle geometry and use `ExploreIndex.along` (25 km half-width) to count distinct places under the paths; show the count, the three rarest and a map layer. Always labelled "great-circle estimate"; it is a curiosity and never Been, a suggestion or points.
+- **Accept:** Deterministic for a fixture; antimeridian and polar routes; planned and soft-deleted flights excluded; computed off the main thread within 100 ms for 2,000 flights; no visit, suggestion or TP produced.
+- **Verify:** `scripts/check.sh shared '*Flyover*'` && `scripts/check.sh composeApp '*Explore*'`
 
-### TV-836 - Release the complete Living Atlas with cross-platform QA
-**PLANNED** · High · M · P0 · Depends: TV-810, TV-811, TV-817, TV-818, TV-274 · Lanes: tests/explore-release, ops/explore-release
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Full catalogue, seven locales, list/marker parity, gestures, low-memory, offline/error fallbacks, accessibility, provider attribution/privacy, benchmarks on reference devices and PostGIS. Gate core map release on individual vector coverage; GPS release independently gated by TV-825; P1 extensions separately flagged until ready.
-- **Accept:** Documented p95 budgets with real dataset, 1,500+ and larger stress fixtures, 100% icons, Android/iOS/Web smoke, account isolation and no broken old routes. No release without qualified tiles and all required approvals.
-- **Verify:** scripts/check-changed.sh && TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh
+### TV-835 - Put Explore into Wrapped and the Studio
+**PLANNED** · Med · M · P1 · Depends: TV-818, TV-826, TV-887 · Lanes: compose-ui/wrapped/explore, compose-ui/studio/explore
+- **Contract:** [After the trip, Wrapped](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip) · [`CollectorMark.Place`](../architecture/EXPLORE_ARCHITECTURE.md#renderer)
+- **Touch:** `wrapped/{WrappedInputLoader,WrappedLayout,CollectorCardCanvas}.kt`, `motion/CollectorArtwork.kt`, 7 locales.
+- **Spec:** Wrapped slides from `ExploreStats` for the chosen period: places inked, rarest ink, dreams fulfilled, stamp sheet of the period. Studio templates: stamp sheet, Dream Map poster, single-place postcard (hero plate, postmark, name). All drawn with `PlaceArt` through `CollectorMark.Place`; existing redaction and export paths.
+- **Accept:** A period with no inked places omits the slides; Want is always labelled as a wish, never as travel; exports contain no coordinates or exact times; numbers match the Atlas ledger; all seven locales fit.
+- **Verify:** `scripts/check.sh composeApp '*Wrapped*'` && `scripts/check.sh composeApp '*PlaceArt*'`
 
-### Individual place vector production shards
+### TV-882 - Animate the miniatures in motion scenes
+**PLANNED** · Med · M · P1 · Depends: TV-818, TV-887, TV-509 · IntegratesWith: TV-505, TV-511 · Lanes: compose-ui/motion/scenes/places
+- **Contract:** [Renderer, `progress` and Motion](../architecture/EXPLORE_ARCHITECTURE.md#renderer); [Motion frame contract](../architecture/MOTION_ENGINE.md).
+- **Touch:** New `motion/scenes/{PlaceInkInScene,AtlasTimeLapseScene}.kt`; scene registry.
+- **Spec:** Two scenes on the existing frame contract and scene registry: a place inking in stroke by stroke with layer parallax and postmark, and the atlas time-lapse (the map inking in year by year from the time-machine state). Deterministic per frame; redacted facts only; no second renderer.
+- **Accept:** Frame-exact determinism tests; reduced-motion static variant; undated visits appear only in the closing frame; registered in the scene registry and previewable in the Studio.
+- **Verify:** `scripts/check.sh composeApp '*Motion*'`
 
-TV-837–868 are disjoint, high-priority authoring batches. TV-869 freezes the reviewed visual style before mass production. TV-812 assigns every active canonical ID exactly once to the relevant category partition, sorts stable IDs and divides each group into the stated number of contiguous balanced shards (pin the edition; never rebalance claimed work). New additions before publication are allocated explicitly and checked by TV-817. Group gates TV-814–816 depend on all their shards; TV-817/836 gate full release.
+### TV-884 - Ink places in while a road trip is being recorded
+**PLANNED** · Med · S · P1 · Depends: TV-822 · Lanes: compose-ui/auto-visit/trip-recording
+- **Contract:** [Platform, trip recording source](../architecture/EXPLORE_ARCHITECTURE.md#platform)
+- **Touch:** `RoadTripPanel.kt` recording path, `autovisit/LocationSource.kt`.
+- **Spec:** Feed the existing `DeviceLocationRecorder` samples into the engine as the `TRIP_RECORDING` source when automatic visits are on. The recorded track and its existing review flow are unchanged; imported GPX is never fed.
+- **Accept:** Recording with the setting on inks an `AUTO` place passed on foot and nothing passed at driving speed; setting off → no detection; no duplicate with a later stop confirmation of the same place.
+- **Verify:** `scripts/check.sh composeApp '*AutoVisit*'` && `scripts/check.sh composeApp '*RoadTrip*'`
 
-### TV-837 - Author curated non-UNESCO vectors, shard 01/8
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/non-unesco/shard-01
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 01/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard non-unesco/01 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-883 - Alert about wanted places nearby and recap the day
+**PLANNED** · Med · S · P1 · Depends: TV-824 · Lanes: compose-ui/auto-visit/alerts
+- **Contract:** [Automatic visits, Nearby alerts and day recap](../product/EXPLORE_LIVING_ATLAS.md#automatic-visits)
+- **Touch:** New `composeApp/.../autovisit/{NearbyAlerts,DayRecapCard}.kt`, platform notification adapters, 7 locales.
+- **Spec:** Inside Travel Mode, an optional local notification when entering the planned region of an open Want or a Rare+ uncollected place (at most three a day, never repeated for one place). A day recap card and one evening notification replace per-visit notifications; the recap is a share card with the day's miniatures.
+- **Accept:** Notification permission denied → in-app only; caps hold; recap lists exactly the day's new places; share card contains no coordinates or times; both toggles default on only inside an enabled Travel Mode and can be switched off separately.
+- **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`
 
-### TV-838 - Author curated non-UNESCO vectors, shard 02/8
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/non-unesco/shard-02
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 02/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard non-unesco/02 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-885 - Approve Memory Scan: suggest past visits from picked photos
+**EXTERNAL CONFIG REQUIRED** · High · XS · P1 · Depends: none · Lanes: docs/memory-scan-approval
+- **Contract:** [Automatic visits, Memory Scan](../product/EXPLORE_LIVING_ATLAS.md#automatic-visits); [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** `OWNER_DECISIONS.md` approval evidence.
+- **Spec:** Owner decides whether reading the embedded location and date of photos the user explicitly picks — on the device, with nothing uploaded or stored, producing Tier C suggestions only — is in scope. It touches the "no photo gallery" boundary and is therefore not assumed.
+- **Accept:** Recorded yes/no. TV-886 stays blocked until yes.
+- **Verify:** Owner approval.
 
-### TV-839 - Author curated non-UNESCO vectors, shard 03/8
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/non-unesco/shard-03
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 03/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard non-unesco/03 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-886 - Suggest past visits from the photos you pick
+**PLANNED** · High · M · P1 · Depends: TV-885, TV-809 · Lanes: compose-ui/memory-scan, shared-domain/memory-scan
+- **Contract:** [Automatic visits, Memory Scan](../product/EXPLORE_LIVING_ATLAS.md#automatic-visits) · [`ExploreIndex.within`](../architecture/EXPLORE_ARCHITECTURE.md#catalogue-index)
+- **Touch:** New `shared/.../explore/memoryscan/{PhotoPlaceMatcher,ExifLocation}.kt`, platform system photo pickers (no library permission), new `composeApp/.../explore/MemoryScanSheet.kt`, 7 locales.
+- **Spec:** The user picks photos in the system picker; read only GPS position and capture date on the device; match to places within the profile radius; group into suggestions ("14 photos at Machu Picchu, May 2019") with the date prefilled at the precision the photos support. One tap confirms through the existing check-in; nothing is recorded otherwise. No image bytes, thumbnails or positions are stored or sent.
+- **Accept:** Photos without position are ignored; matching is deterministic; already-Been places are not suggested; confirm creates one ordinary manual visit; cancel leaves no trace (verified: no storage write, no request); works with the picker's limited access on Android, iOS and Web.
+- **Verify:** `scripts/check.sh shared '*MemoryScan*'` && `scripts/check.sh composeApp '*MemoryScan*'`
 
-### TV-840 - Author curated non-UNESCO vectors, shard 04/8
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/non-unesco/shard-04
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 04/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard non-unesco/04 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-880 - Raise the hundred best-known places to hero plates
+**PLANNED** · High · M · P1 · Depends: TV-817 · Lanes: catalogue-art/hero
+- **Contract:** [Signature art](../product/EXPLORE_LIVING_ATLAS.md#signature-art)
+- **Touch:** `hero = true` sources and briefs only.
+- **Spec:** Second pass over the hero places: richer PLATE backdrop and detail layers, layer separation that reads well in parallax and stroke-by-stroke ink-in, checked at poster size (9:16 export). Owner reviews the hero contact sheet in the PR.
+- **Accept:** All hero places pass G1–G4 again; GLYPH and ICON renders unchanged or better; each hero plate holds up at 1080 px wide.
+- **Verify:** `scripts/place-art.sh validate --final`
 
-### TV-841 - Author curated non-UNESCO vectors, shard 05/8
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/non-unesco/shard-05
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 05/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard non-unesco/05 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-836 - Release the Living Atlas after cross-platform qualification
+**PLANNED** · High · M · P0 · Depends: TV-802, TV-803, TV-810, TV-811, TV-817, TV-881 · Lanes: tests/explore-release, ops/explore-release
+- **Contract:** [Release gates](../product/EXPLORE_LIVING_ATLAS.md#release-gates) · [Testing](../architecture/EXPLORE_ARCHITECTURE.md#testing)
+- **Touch:** New `docs/testing/EXPLORE_QUALIFICATION.md`, `e2eTest/.../ExploreWebE2ETest.kt`, release flag.
+- **Spec:** Qualify on reference Android, iOS and the browser matrix: gestures, map/list parity, Been/Want, offline first run and reconnect, tile failure, low memory, seven locales, 200 % text, screen reader, keyboard, light/dark, attribution. Measure the pinned budgets with the real catalogue and a 20,000-place stress fixture. Automatic visits (TV-889) and P1 lenses stay separately flagged.
+- **Accept:** Budgets met and recorded; 100 % art (TV-817); cross-account isolation; no broken legacy route; zero console errors; no release without the TV-888 approval in force.
+- **Verify:** `scripts/check-changed.sh` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
-### TV-842 - Author curated non-UNESCO vectors, shard 06/8
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/non-unesco/shard-06
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 06/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard non-unesco/06 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+## E10 art production shards (TV-837–868, TV-872–879)
 
-### TV-843 - Author curated non-UNESCO vectors, shard 07/8
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/non-unesco/shard-07
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 07/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard non-unesco/07 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+Forty disjoint drawing batches, all P0 and all blocked by TV-890 (golden set, after the owner picks the direction in TV-871). One contract for all of them: [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract) with [quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates); the place list and briefs of a shard are `catalogue-art/briefs/<group>-<nn>.tsv`. Creative production is Med; the validator and the independent recognition review carry the quality bar.
 
-### TV-844 - Author curated non-UNESCO vectors, shard 08/8
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/non-unesco/shard-08
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 08/8 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard non-unesco/08 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-837 - Draw curated non-UNESCO miniatures, shard 01/8
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-01
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/01`.
+- **Accept:** every place of `non-unesco/01` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard non-unesco/01`
 
-### TV-845 - Author UNESCO cultural/mixed vectors, shard 01/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-01
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 01/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/01 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-838 - Draw curated non-UNESCO miniatures, shard 02/8
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-02
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/02`.
+- **Accept:** every place of `non-unesco/02` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard non-unesco/02`
 
-### TV-846 - Author UNESCO cultural/mixed vectors, shard 02/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-02
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 02/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/02 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-839 - Draw curated non-UNESCO miniatures, shard 03/8
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-03
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/03`.
+- **Accept:** every place of `non-unesco/03` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard non-unesco/03`
 
-### TV-847 - Author UNESCO cultural/mixed vectors, shard 03/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-03
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 03/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/03 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-840 - Draw curated non-UNESCO miniatures, shard 04/8
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-04
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/04`.
+- **Accept:** every place of `non-unesco/04` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard non-unesco/04`
 
-### TV-848 - Author UNESCO cultural/mixed vectors, shard 04/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-04
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 04/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/04 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-841 - Draw curated non-UNESCO miniatures, shard 05/8
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-05
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/05`.
+- **Accept:** every place of `non-unesco/05` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard non-unesco/05`
 
-### TV-849 - Author UNESCO cultural/mixed vectors, shard 05/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-05
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 05/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/05 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-842 - Draw curated non-UNESCO miniatures, shard 06/8
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-06
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/06`.
+- **Accept:** every place of `non-unesco/06` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard non-unesco/06`
 
-### TV-850 - Author UNESCO cultural/mixed vectors, shard 06/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-06
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 06/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/06 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-843 - Draw curated non-UNESCO miniatures, shard 07/8
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-07
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/07`.
+- **Accept:** every place of `non-unesco/07` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard non-unesco/07`
 
-### TV-851 - Author UNESCO cultural/mixed vectors, shard 07/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-07
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 07/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/07 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-844 - Draw curated non-UNESCO miniatures, shard 08/8
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-08
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/08`.
+- **Accept:** every place of `non-unesco/08` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard non-unesco/08`
 
-### TV-852 - Author UNESCO cultural/mixed vectors, shard 08/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-08
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 08/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/08 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-845 - Draw UNESCO cultural and mixed miniatures, shard 01/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-01
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/01`.
+- **Accept:** every place of `unesco-cultural/01` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/01`
 
-### TV-853 - Author UNESCO cultural/mixed vectors, shard 09/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-09
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 09/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/09 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-846 - Draw UNESCO cultural and mixed miniatures, shard 02/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-02
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/02`.
+- **Accept:** every place of `unesco-cultural/02` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/02`
 
-### TV-854 - Author UNESCO cultural/mixed vectors, shard 10/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-10
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 10/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/10 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-847 - Draw UNESCO cultural and mixed miniatures, shard 03/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-03
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/03`.
+- **Accept:** every place of `unesco-cultural/03` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/03`
 
-### TV-855 - Author UNESCO cultural/mixed vectors, shard 11/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-11
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 11/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/11 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-848 - Draw UNESCO cultural and mixed miniatures, shard 04/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-04
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/04`.
+- **Accept:** every place of `unesco-cultural/04` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/04`
 
-### TV-856 - Author UNESCO cultural/mixed vectors, shard 12/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-12
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 12/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/12 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-849 - Draw UNESCO cultural and mixed miniatures, shard 05/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-05
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/05`.
+- **Accept:** every place of `unesco-cultural/05` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/05`
 
-### TV-857 - Author UNESCO cultural/mixed vectors, shard 13/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-13
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 13/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/13 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-850 - Draw UNESCO cultural and mixed miniatures, shard 06/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-06
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/06`.
+- **Accept:** every place of `unesco-cultural/06` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/06`
 
-### TV-858 - Author UNESCO cultural/mixed vectors, shard 14/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-14
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 14/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/14 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-851 - Draw UNESCO cultural and mixed miniatures, shard 07/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-07
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/07`.
+- **Accept:** every place of `unesco-cultural/07` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/07`
 
-### TV-859 - Author UNESCO cultural/mixed vectors, shard 15/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-15
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 15/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/15 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-852 - Draw UNESCO cultural and mixed miniatures, shard 08/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-08
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/08`.
+- **Accept:** every place of `unesco-cultural/08` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/08`
 
-### TV-860 - Author UNESCO cultural/mixed vectors, shard 16/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-16
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 16/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/16 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-853 - Draw UNESCO cultural and mixed miniatures, shard 09/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-09
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/09`.
+- **Accept:** every place of `unesco-cultural/09` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/09`
 
-### TV-861 - Author UNESCO cultural/mixed vectors, shard 17/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-17
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 17/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/17 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-854 - Draw UNESCO cultural and mixed miniatures, shard 10/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-10
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/10`.
+- **Accept:** every place of `unesco-cultural/10` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/10`
 
-### TV-862 - Author UNESCO cultural/mixed vectors, shard 18/18
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-cultural/shard-18
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 18/18 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-cultural/18 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-855 - Draw UNESCO cultural and mixed miniatures, shard 11/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-11
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/11`.
+- **Accept:** every place of `unesco-cultural/11` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/11`
 
-### TV-863 - Author UNESCO natural vectors, shard 01/6
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-natural/shard-01
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 01/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-natural/01 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-856 - Draw UNESCO cultural and mixed miniatures, shard 12/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-12
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/12`.
+- **Accept:** every place of `unesco-cultural/12` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/12`
 
-### TV-864 - Author UNESCO natural vectors, shard 02/6
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-natural/shard-02
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 02/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-natural/02 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-857 - Draw UNESCO cultural and mixed miniatures, shard 13/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-13
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/13`.
+- **Accept:** every place of `unesco-cultural/13` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/13`
 
-### TV-865 - Author UNESCO natural vectors, shard 03/6
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-natural/shard-03
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 03/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-natural/03 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-858 - Draw UNESCO cultural and mixed miniatures, shard 14/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-14
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/14`.
+- **Accept:** every place of `unesco-cultural/14` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/14`
 
-### TV-866 - Author UNESCO natural vectors, shard 04/6
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-natural/shard-04
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 04/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-natural/04 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-859 - Draw UNESCO cultural and mixed miniatures, shard 15/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-15
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/15`.
+- **Accept:** every place of `unesco-cultural/15` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/15`
 
-### TV-867 - Author UNESCO natural vectors, shard 05/6
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-natural/shard-05
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 05/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-natural/05 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-860 - Draw UNESCO cultural and mixed miniatures, shard 16/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-16
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/16`.
+- **Accept:** every place of `unesco-cultural/16` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/16`
 
-### TV-868 - Author UNESCO natural vectors, shard 06/6
-**PLANNED** · Med · M · P0 · Depends: TV-869 · Lanes: catalogue-art/unesco-natural/shard-06
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Author and commit original site-specific vectors for exactly the canonical IDs assigned to shard 06/6 in the pinned art registry. Use real reference features, record source/rights, keep assets distinct, small and offline-ready. Follow the approved TV-869 reference art/style and bounded batch rules; reuse pilot assets assigned to this shard without reauthoring. No other shard edits, generic recolors or runtime image generation.
-- **Accept:** 100% assigned IDs with reviewed art and per-shard contact sheet; render 24/32/64/128dp, validate rights and asset hashes, flag near-duplicates. Empty shard explicitly verified; never skip assigned entries.
-- **Verify:** catalogue-art validate --shard unesco-natural/06 (CLI from TV-813; final shard mode) and independent visual contact-sheet review
+### TV-861 - Draw UNESCO cultural and mixed miniatures, shard 17/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-17
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/17`.
+- **Accept:** every place of `unesco-cultural/17` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/17`
 
-### TV-869 - Establish a reviewed signature icon art pilot
-**PLANNED** · High · M · P0 · Depends: TV-812, TV-813 · Lanes: catalogue-art/pilot, docs/explore-art
-- **Contract:** [Living Atlas](../product/EXPLORE_LIVING_ATLAS.md).
-- **Spec:** Before mass authoring, create 12–18 original reference icons across landmarks, nature, serial/abstract UNESCO, visually similar sites and mixed properties using pinned canonical IDs. Review together at 24/32/64/128dp in light/dark and map/list/Studio contexts; freeze reusable design tokens, optical rules, complexity/size budgets, provenance and an independent reviewer rubric. Use actual assets in their assigned shard paths and coordinate exclusive claim before writing. Remaining shards use the accepted style; no generic template recolors or new paid tooling.
-- **Accept:** Representative difficult cases pass factual, visual, rights and performance review; pilot rejection triggers refinement, no mass production until reviewed. Pin reference contact sheet and golden renders; all pilot IDs count exactly once toward their assigned shard and final coverage. Demonstrate feasible PR batch size; split any oversized shard into explicit disjoint claimable subtasks before authoring, preserving umbrella gates.
-- **Verify:** TV-813 validator, reference contact-sheet review and cross-platform golden renders.
+### TV-862 - Draw UNESCO cultural and mixed miniatures, shard 18/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-18
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/18`.
+- **Accept:** every place of `unesco-cultural/18` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/18`
+
+### TV-863 - Draw UNESCO natural miniatures, shard 01/6
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-01
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/01`.
+- **Accept:** every place of `unesco-natural/01` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-natural/01`
+
+### TV-864 - Draw UNESCO natural miniatures, shard 02/6
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-02
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/02`.
+- **Accept:** every place of `unesco-natural/02` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-natural/02`
+
+### TV-865 - Draw UNESCO natural miniatures, shard 03/6
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-03
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/03`.
+- **Accept:** every place of `unesco-natural/03` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-natural/03`
+
+### TV-866 - Draw UNESCO natural miniatures, shard 04/6
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-04
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/04`.
+- **Accept:** every place of `unesco-natural/04` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-natural/04`
+
+### TV-867 - Draw UNESCO natural miniatures, shard 05/6
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-05
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/05`.
+- **Accept:** every place of `unesco-natural/05` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-natural/05`
+
+### TV-868 - Draw UNESCO natural miniatures, shard 06/6
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-06
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/06`.
+- **Accept:** every place of `unesco-natural/06` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-natural/06`
+
+### TV-872 - Draw UNESCO cultural and mixed miniatures, shard 19/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-19
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/19`.
+- **Accept:** every place of `unesco-cultural/19` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/19`
+
+### TV-873 - Draw UNESCO cultural and mixed miniatures, shard 20/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-20
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/20`.
+- **Accept:** every place of `unesco-cultural/20` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/20`
+
+### TV-874 - Draw UNESCO cultural and mixed miniatures, shard 21/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-21
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/21`.
+- **Accept:** every place of `unesco-cultural/21` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/21`
+
+### TV-875 - Draw UNESCO cultural and mixed miniatures, shard 22/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-22
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/22`.
+- **Accept:** every place of `unesco-cultural/22` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/22`
+
+### TV-876 - Draw UNESCO cultural and mixed miniatures, shard 23/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-23
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/23`.
+- **Accept:** every place of `unesco-cultural/23` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/23`
+
+### TV-877 - Draw UNESCO cultural and mixed miniatures, shard 24/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-24
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/24`.
+- **Accept:** every place of `unesco-cultural/24` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/24`
+
+### TV-878 - Draw UNESCO cultural and mixed miniatures, shard 25/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-25
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/25`.
+- **Accept:** every place of `unesco-cultural/25` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/25`
+
+### TV-879 - Draw UNESCO cultural and mixed miniatures, shard 26/26
+**PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-26
+- **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/26`.
+- **Accept:** every place of `unesco-cultural/26` is `REVIEWED` (G1–G4), contact sheet in each PR.
+- **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/26`

@@ -1,49 +1,100 @@
 # Explore — The Living Atlas
 
-Owner-directed high-priority implementation backlog, 2026-12-12. [OD-37](../architecture/OWNER_DECISIONS.md#od-37--living-atlas-individual-place-art-and-automatic-gps-visits-2026-12-12) is authoritative; [TV-800–869](../implementation/NEXT_BACKLOG.md#e10---explore-the-living-atlas-high-product-priority) are the executable tasks. This is specification, not shipped behavior.
+Owner-directed, high-priority scope (2026-12-12). [OD-37](../architecture/OWNER_DECISIONS.md#od-37--living-atlas-individual-place-art-and-automatic-gps-visits-2026-12-12) is authoritative; [EXPLORE_ARCHITECTURE.md](../architecture/EXPLORE_ARCHITECTURE.md) pins the technical contracts; [TV-800–890](../implementation/NEXT_BACKLOG.md#e10---explore-the-living-atlas-high-product-priority) are the executable tickets. Specification, not shipped behaviour. Tickets link to one section of these two documents; read only that section.
 
-## Product and UI
-- Existing Explore stays one of five primary destinations. Map is default, Collections retains the existing hub (World Sets, own collections and countries), Want is a view of one private preference relation. Preserve entity and legacy links.
-- Mobile: search and compact chips above map, viewport counters, draggable bottom sheet with list/full-map/full-list, approximately 60/40 default; desktop split pane. Camera and list synchronize both ways; selected item survives detail navigation. Compact density first; no thumbnails required. Tap marker for preview, then existing detail/check-in. Map failures retain catalogue search/list.
-- Default layer: all active curated attractions and UNESCO, not arbitrary OSM points. At world scale show clusters with exact unique counts, country scale individual major symbols/clusters, local scale components/verified shapes. Zoom changes representation, not inclusion. Optional curated cities/airports, visited-country and historical route overlays; respect OD-11 and existing map privacy.
-- Filters: Been, Want, Unvisited, Revisit; UNESCO cultural/natural/mixed, existing category/rarity, collection, missing members. Sort by name, distance from center or explicit location, rarity, existing TP, supported collection impact, added/visited/wanted date (unknown last). Omni-Search centers canonical result, never creates a visit. Distinguish current area from selected territory and global search.
-- Been derives from existing footprint; check-in uses existing date/evidence/undo paths. Want independent (including Been+Want), no favorites/ratings or new TP. Manual completion of wanted place offers remove/keep with undo; automatic GPS completion preserves Want until reviewed to avoid silently changing intent. Bulk Want is explicit; no bulk auto-confirm of historical visits.
-- Presets: Dream Map, Around Me, Hidden Gems, existing Almost There / Memory Hunt on map, Regional Passport, Wonder Density, Surprise Me, Collector Radar. Destination and trip context links, external navigation handoff only. Public links share only public camera/filter state; explicit private export remains local. Integrate with Overview, Wrapped and Studio using existing aggregates and redaction.
+## The idea
 
-## Distinctive vector art — every single place
-Coverage is the exact current active canonical curated ATTRACTION union (curated sights + UNESCO, including serial and mixed properties), expected 1,500+ but compute it from the real edition. One artwork per canonical ID, same artwork for aliases/collections; no new identity for components. Each artwork must be a distinctive, recognizable original illustration of the actual place, not merely a category glyph recolored. For complex properties choose a documented representative feature or thoughtful composition; avoid invented details. Generic category symbols are useful for clusters, filters and temporary error fallback, never count toward release coverage.
+**An atlas that inks itself in as you travel.** Every curated place and UNESCO property is a hand-drawn miniature. Places you have not been to are pencil ghosts on the map; places you Want carry a dream tint; the moment you are there — one tap, or automatically by GPS — the drawing inks in, gets a dated postmark and joins your album. The same miniatures are the visual identity of the whole app: map, lists, sets, trophies, Wrapped, motion and share cards.
 
-Art direction: coherent collectible atlas miniature; crisp silhouette and negative space, consistent optical weight, restrained coherent color palette with selective site-specific accents, clean vector paths, no letters/flags unless factually intrinsic to the subject. Design 64x64 viewbox, safe margins, legibility at 24–32dp, richer at 64–128dp; state ring/check/bookmark and rarity accent outside illustration, color-independent accessible text. Eiffel Tower is recognizable as its actual lattice silhouette, Sigiriya by rock and plateau, Matterhorn by its distinctive profile, not a generic tower/rock/mountain. No official UNESCO logo or third-party trademark/derivative art without appropriate rights.
+It must be useful in all three phases of travel, without the user choosing a mode:
 
-Registry: canonical ID, stable asset key, edition, subject/motif, reference source, license/rights, authoring provenance, review state, hash, deterministic shard. Original assets in composeResources or approved reproducible vector pack, no giant Kotlin arrays, scripts/external SVG refs/fonts or runtime image generation. Sanitizer, size/complexity budget, deterministic output, lazy sprites/atlases and platform parity. Generate contact sheets per shard, visually review each icon for recognizable subject, originality, optical quality, silhouette uniqueness and rights. Similar subjects may naturally resemble one another but cannot reuse an unreviewed generic template. Future catalogue entries/merges/retirements update registry atomically; CI fails missing or unapproved active IDs. Publication gate TV-817/836 is 100%, not a sample. TV-837–844 author eight non-UNESCO shards, TV-845–862 author eighteen UNESCO cultural/mixed shards and TV-863–868 author six UNESCO natural shards. TV-812 sorts each category's stable canonical IDs, partitions them into balanced contiguous shards and pins exact ID lists to the edition; no rebalancing claimed work. TV-814–816 are group review gates and depend on every respective shard. TV-869 is the High-tier signature art pilot before any bulk authoring: 12–18 varied canonical reference assets, reviewed style and golden contact sheet at real UI sizes, reusable optical rules and an independent visual rubric. Pilot assets count once in their assigned shards. Bulk creative authoring stays Med, not Low; validation alone cannot prove visual quality. Use full group/shard keys (e.g. unesco-cultural/01) for TV-813 CLI; incomplete other shards must not block local validation, final coverage requires every approved ID. For additions during production assign explicitly without moving claimed IDs; if a shard exceeds the practical size limit, split its claimable tasks and update its gate before authoring. No paid generation provider required.
+| Phase | What Explore answers | Surfaces |
+|---|---|---|
+| **Before** | Where do I want to go? What is near my next trip? What would it unlock? | Dream Map, Next Trip, What this unlocks, hunts |
+| **During** | What is around me right now? Did it count? | Around Me, compass, automatic visits, nearby alerts, day recap |
+| **After** | What did I collect? How does it look? | Stamp album, Atlas ledger, time machine, Wrapped, postcards |
 
-## GPS automatic visits — explicit opt-in, real direct evidence
-Owner approved automatic GPS-based visits, not an always-on surveillance mandate. Proposed launch behavior: the user starts a Discovery session (automatic GPS visits) in Explore/Settings, independent of trip recording; existing location adapter and foreground service where applicable. Default off; foreground or explicitly enabled OS-permitted background while session active, visible indicator, pause/stop and permission controls; no auto restart on reboot without explicit consent. One-shot Around Me is not consent. Browser supports map/location lookup but not background auto-discovery. No mandatory trip. Background/retention/platform production gates remain explicit.
+## Explore layout
 
-Evidence classes:
-- Qualified live location evidence may automatically create a direct visit without per-place confirmation, through the existing visit service with GPS_AUTOMATIC provenance. Not Tier B materialization, not AI, not a generic GPS proximity claim. High-confidence requires reviewed site-specific visit area/point role, multiple independent fresh fixes, horizontal accuracy containment, meaningful dwell, plausible travel motion, no transit/airborne/drive-through or overlapping ambiguous sites. Never derive from raw map pin, synthetic location or representative centroid. Profile/version and observed times recorded; exact thresholds calibrated and reviewed before activation.
-- Uncertain candidates (poor accuracy, gaps, ambiguous overlaps/country side, large site with unreviewed geometry, unusual movement, missing evidence) stay Tier C in existing Discovery Inbox; user can affirm/edit or dismiss. No award until confirmation. Ineligible evidence discarded. Historical/imported GPX remains existing manual review (TV-254/279).
-- Initial conservative calibration proposals only: require ≥3 independent valid samples spanning ≥5 minutes at small visited sites, horizontal accuracy ≤25m and entire uncertainty footprint inside a reviewed visit region; longer dwell and stricter category-specific bounds for road-adjacent or large areas. Never use these defaults without a validated profile. If sample gaps, speeds, accuracy or geometry cannot support presence, fail closed. No auto summit, altitude feat, cave entry, unsafe access, airport STAY or automatic country from mere crossing. All transboundary properties require explicit existing OD-01/15 country-side selection and therefore stay manual review; never infer country-side consent from a GPS fix. GPS is imperfect; do not claim cryptographic proof of physical presence.
-- Existing direct visit command validates owner, consent/session epoch, profile version, evidence, timeline rules and duplicates. Idempotency across samples, offline replay, devices and overlapping catalogue aliases; existing manual evidence wins. Submit a bounded summary plus only the time-stamped location/accuracy witnesses required to independently check containment, dwell and motion against the reviewed profile on the server. A geometry ID or claimed dwell alone is insufficient. No full discovery track upload; discard transient witnesses after validation under an approved retention policy and retain only approved minimal provenance. A modified client can fabricate even plausible witnesses; this limitation needs explicit threat-model/production approval TV-825, not a claim of proof or owner acceptance. Existing explicit trip recording remains separate. Encrypted/account-scoped transient buffer, bounded retention with explicit documented policy before release; stop/revoke prevents new capture, cancels pending automatic commits when consent revoked, no hidden tracking. No coordinates in analytics or public share. Export and account erase cover new state.
-- User-visible receipt includes where/when/why, edit/undo via existing soft delete, reject/suppress same evidence until a new qualified session and no automatic recreation of rejected visit. Deleting source evidence invalidates dependent automatic visit unless independently confirmed; restore quiet. Derived country/city, sets, rarity and TP recompute through existing policies. Explicit correction wins over detector. GPS visit leaves Want unchanged until review.
+- Explore stays one of the five primary destinations and opens on the map. The existing hub (World Sets, countries, own collections, Omni-Search) stays reachable as the **Collections** view; entity and legacy links keep working. No new primary destination.
+- **Phone:** search field and filter chips over the map, a draggable sheet with the list (three stops: peek with counters, half, full list). **Wide screens:** list pane beside the map. Map and list always show the same places in the same filter: moving the map re-scopes the list; tapping a row centres the map; the selection survives a visit to the detail page.
+- **Counter line** (always visible): `Inked 12 of 87 here · 5 wanted`. It is the exact number for the visible area and filter, the same number the clusters add up to.
+- The list works without the map (tiles failed, WebGL missing, screen reader): it is a complete experience, not an error state.
 
-## Technical boundaries and tests
-Candidate stack MapLibre Native Android/iOS + GL JS Web/Wasm, shared Kotlin camera/state contract and Compose UI. TV-800 qualifies actual compatibility, approved dependency/interop, OSM vector-tile source, commercial terms, caching, attribution, map styles, privacy and costs. Public OSM raster servers are not production/offline bulk tile providers. No SDK purchase or npm toolchain approval assumed. Use provider-agnostic ports and list fallback; do not replace the offline atlas, Motion renderer or historical map prematurely.
-PostGIS spatial indexes, bounded viewport/zoom/filter and cursor queries, antimeridian/multi-geometries; immutable user-state-free catalogue cache behind existing sign-in, separated from an authenticated owner-only footprint/Want viewport projection; public catalogue filters and private filters are distinct. Apply private filters, private set membership and personal sorting before clustering/counting/paging, never after fetching only one public page. Use coherent catalogue and personal revisions, no shared cache of personalized responses; offline partial data explicitly labelled. Exact distinct counts vs clustered rendering, stale requests cancelled, cursor tied to edition/filter, no million-entity graph load. Reuse existing collection and footprint query contracts. Avoid precise location in URLs/logs; explicit one-shot radius uses privacy-safe transport. Target budgets to validate, not claims: viewport list first page ≤100, markers/clusters ≤500 per camera response, p95 indexed viewport server ≤150ms at reference dataset and concurrent synthetic traffic, smooth pan on reference devices with no query per animation frame. Offline/empty/error/permission states distinct. Device, cross-account, privacy and map/list consistency tests. All seven locales, light/dark, 48dp controls, screen reader and keyboard, 200% text, reduced motion.
+## Map
 
-## No duplicate scope
-| Existing task | New work only |
-|---|---|
-| TV-207/230–236/283/284 | Individual art, live camera, viewport queries and map/list UX; retain taxonomies, category emblems, routes, check-in/detail. |
-| TV-293/294 | Consume imported, reconciled UNESCO catalogue; no second importer. |
-| TV-254/279/256 | Live opt-in GPS direct evidence; historical GPX and ambiguous candidates remain existing review. |
-| TV-327/335/336/353 | Map entry/filter for existing member pages/Almost There/Memory Hunt, no duplicate selection engine. |
-| TV-325/330/392/331/332 | Existing footprint/evaluator/reveal contracts; no new TP or award ledger. |
-| TV-260–262/272/271 | Extend outbox/archive/privacy for Want and GPS evidence, no second store. |
-| TV-337/338/369 | Existing flight forecast remains; Explore opens geographical destination, not duplicate prediction. |
-| TV-395/600–603 | Reuse existing continent and reviewed region membership, no ADMIN_REGION. |
-| TV-401/274 | Reuse shared states/accessibility; qualify new map only. |
-| TV-712/713 | Want is canonical entity preference, not general note/list/capsule. |
-| TV-270/503/512 and motion backlog | Reuse existing renderer, fact and sharing paths; no duplicate engine. |
+- **Basemap:** OpenStreetMap-derived tiles in a quiet custom Tripventory style (paper-like land, soft water, few labels) so the miniatures are the loudest thing on screen. Below country zoom and whenever tiles are unavailable or offline the existing drawn world atlas is shown instead, with visited countries tinted; the two cross-fade. North-up only: no rotation, no tilt. Attribution is always visible on OSM tiles.
+- **Layer:** every active curated attraction and UNESCO property — never arbitrary OSM points. Zoom changes representation, never inclusion: a place is either drawn itself or counted inside exactly one cluster.
+- **Clusters are progress rings:** a donut showing the inked share, the number still to collect in the middle, and the miniature of the most prominent member peeking out. Tapping zooms to its members. A fully inked cluster turns into a gold seal.
+- **Declutter by prominence:** the best-known place in a crowded spot is drawn first; the others wait in the cluster until there is room.
+- **Marker states (never colour alone):** ghost outline = not been · ghost with ribbon = Want · full colour = Been · full colour with ribbon = Go again. Rarity is a thin frame outside the drawing.
+- **Tap a marker:** a compact preview (miniature, name, country, rarity, sets it belongs to, distance if location is known, Been / Want buttons) → existing entity page. Serial UNESCO properties show their component points when zoomed in; they remain one place.
+- Optional layers, off by default: curated capitals / Top Cities 250 (OD-11), visited-country tint, own flight routes and recorded tracks.
 
-Release gates: TV-836 for core map + all individual art, TV-825 independently for GPS after privacy/platform/field evidence. P1 enhancements high-priority and can ship independently after prerequisites. No Favorites, uncontrolled OSM POI import, own route optimizer, AI dependency for basic operation, automatic historical inference, or extra primary destination.
+## Been and Want
+
+Two buttons, no Favorites, no ratings, no lists to manage.
+
+- **Been** is never a stored flag: it is the existing footprint. The button opens the existing one-tap check-in (date optional, undo, evidence, Trash). Automatic GPS visits and completed trip stops ink a place in exactly the same way.
+- **Want** is one private tap. No points, no evidence, no effect on any statistic of travel done.
+- **A fulfilled dream needs no housekeeping.** When a wanted place becomes Been, the ribbon simply disappears and the place counts under *Dreams fulfilled* ("wanted for 2 years, inked 14 Mar 2027"). No dialog, no question. Tapping Want on a place you have already been to means **Go again** and puts it back on the Dream Map. This is derived at read time from two timestamps; nothing is mutated or asked.
+- Bulk: multi-select in the list to add or remove Want. Never a bulk Been.
+
+## Finding places
+
+- **Filters:** All · Not been · Want · Been · Go again; UNESCO cultural / natural / mixed; category; rarity; set membership; country or continent. **Sort:** prominence (default), distance from me or from map centre, rarity, name, date inked, date wanted (unknown dates last).
+- **Omni-Search** finds a place anywhere and flies the map to it. A search never creates a visit. The UI always says whether results are "in this area" or "everywhere".
+- **Lenses** are saved filter + camera presets, each one chip:
+  - **Dream Map** — open Wants, grouped by country, with the nearest and the longest-waiting.
+  - **Around Me** — one-shot location (or map centre), radius ring, list by distance with a compass bearing to the nearest uncollected place. No routing.
+  - **Next Trip** — for every planned flight: the places around the destination, which of them are wanted and which finish a set. Also reachable from the flight briefing and from a journey in the Logbook.
+  - **Hunts** — the existing Almost There, missing members and Memory Hunt, shown on the map.
+  - **Surprise me** — flies to one uncollected place in the current filter.
+- **What this unlocks** (on the preview): the Travel Points, set progress and trophies this place would add, computed by the real evaluator and labelled hypothetical.
+- External handoff only ("Open in maps"). No route planning, no turn-by-turn.
+
+## Automatic visits
+
+Default off. Opt-in, reversible, and explained in one screen. Raw location never leaves the device.
+
+- **While the app is open:** with auto-visits on, standing at a place inks it in. No session to start or stop.
+- **Travel Mode (background):** the user switches it on for a chosen period (today · 7 days · 30 days · until I turn it off; default 7 days). The phone's own low-power region monitoring watches only the nearest curated places; arriving wakes the app for a few minutes of precise fixes to confirm the visit, then it sleeps again. No track is recorded. It ends by itself with a notice and a one-tap extend.
+- **While recording a road trip:** the existing recording feeds the same detector.
+- **Two outcomes, by place:** compact, well-defined places **ink in automatically** (no confirmation tap). Large, vague, summit, cave and transboundary places produce a one-tap **suggestion** ("Looks like you are at Yellowstone — Been?") in the Discovery Inbox and, if allowed, as a notification; nothing is recorded until the tap. Driving past, flying over, poor accuracy and mock locations produce nothing.
+- **Only first visits are automatic.** A place already inked is never re-recorded automatically (no spam for people who live next to a landmark). Undoing an automatic visit means that place is never auto-inked again.
+- **Receipt:** every automatic visit shows when, how long and how accurate, with Undo. A day recap ("Today you inked 4 places") replaces a stream of notifications and can be shared.
+- **Nearby alerts** (optional inside Travel Mode): "Belém Tower, 1.2 km — on your Dream Map".
+- Imported GPX and past tracks stay review-only (existing TV-254/279). Web has no background detection.
+- **Memory Scan** (separately approved, TV-885): pick old photos; their embedded place and date are read on the device and matched to curated places as suggestions. Nothing is uploaded, no gallery is kept, no visit is created without a tap.
+
+## Signature art
+
+Every active curated attraction and UNESCO property gets its own original miniature — the real place, recognisable by its real defining feature: the Eiffel Tower's lattice taper, Sigiriya's rock and plateau, the Matterhorn's bent pyramid. Never a category glyph, never a recoloured template.
+
+- **One drawing, three sizes:** a bold silhouette for map pins (24 dp), the icon (32–64 dp) and a detailed plate (128 dp and up) for the entity page, album and exports.
+- **One drawing, four states:** ghost, want, inked and inked-with-postmark are rendered from the same layers — nothing is drawn twice.
+- **Layered for motion:** backdrop, subject, detail and accent layers let the same drawing ink in stroke by stroke, drift in parallax in Wrapped and assemble in motion scenes.
+- **Themed by tokens:** drawings use named tones, not fixed colours, so light, dark, monochrome print and the Wrapped palettes all work without redrawing.
+- **Where it appears:** map pins and clusters, list rows, entity page hero, set and collection members, trophy cards, the stamp album, the ink-in moment, Discovery Inbox suggestions, Wrapped slides, Studio templates (stamp sheet, Dream Map poster, postcard), motion scenes and share cards.
+- **How quality is kept:** an owner-chosen art direction from a three-style pilot; a written brief per place naming the features that must be visible; an automatic check that no two silhouettes are confusable; a blind recognition test by an independent reviewer; contact sheets in every art PR. Details: [art contract](../architecture/EXPLORE_ARCHITECTURE.md#place-art).
+- Category emblems (TV-207) remain for filter chips and as the labelled placeholder while a drawing is still in production. They never count as coverage. Release requires 100 % of the active catalogue.
+
+## After the trip
+
+- **Stamp album:** one page per country, continent or set — every miniature in its place, ghosts and inked, with exact progress and the catalogue edition. Each page is a share card.
+- **Atlas ledger:** inked share by category, continent and rarity; rarest place inked; dreams fulfilled and the longest-waiting dream; places under your flight paths ("you have flown over 214 World Heritage properties", a labelled great-circle estimate that never counts as Been).
+- **Time machine:** scrub the years and watch the atlas ink in; export it as a motion clip.
+- **The moment:** inking a place plays a short stroke-by-stroke animation with a dated postmark (static under reduced motion), then offers the postcard.
+- **Wrapped:** "Places inked this year", "Dreams fulfilled", rarest ink, a stamp sheet of the year.
+
+## Rules that do not change
+
+Canonical `GeoEntity` identity; read-time propagation to city and country; Tiers A–E; one evaluator for sets, rarity and Travel Points (Want and suggestions award nothing); OD-11 city visibility; `ONLY_ME` by default with coordinates never in public shares, analytics or logs; soft delete and Trash; the step date picker; seven locales, 48 dp targets, 200 % text, screen reader and keyboard on every new surface.
+
+**Not in scope:** Favorites or ratings · arbitrary OSM POIs · route planning or navigation · default-on or undisclosed location use · stored location tracks from auto-visits · automatic visits from imported or historical tracks · a photo gallery · AI in the basic flow · a second catalogue, footprint, evaluator, offline store or motion renderer.
+
+## Release gates
+
+- **TV-836** — map, Been/Want, art everywhere and 100 % art coverage, on Android, iOS and Web.
+- **TV-825 → TV-889** — automatic visits, per platform, after field qualification and recorded owner approval.
+- P1 lenses and exports ship independently once their prerequisites are in.
