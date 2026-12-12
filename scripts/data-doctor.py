@@ -257,7 +257,7 @@ def audit(root, as_of):
            f"{len(places) - states.get('VERIFIED', 0)} coordinates lack final verification", review=True)
     metrics["unreviewed_elevations"] = sum(bool(r.get("elevationMeters")) and
         r.get("elevationSource", {}).get("status") != "SOURCE_MATCHED" for r in provenance.values())
-    record("ELEVATION_PROVENANCE", not metrics["unreviewed_elevations"], f"{metrics['unreviewed_elevations']} elevations lack a source", review=True)
+    record("ELEVATION_PROVENANCE", not metrics["unreviewed_elevations"], f"{metrics['unreviewed_elevations']} elevations lack matched source evidence", review=True)
 
     subs = tsv(cat / "attraction-achievements.tsv")
     keys = unique(subs, lambda r: (r["parent_slug"], r["achievement_slug"]), "SUB_ACHIEVEMENT_ID")
@@ -344,9 +344,9 @@ def audit(root, as_of):
     metrics.update(vault_airports=len(vault), historic_code_rows=len(lineage), special_approaches=len(approaches))
     record("HISTORIC_COVERAGE", False, "Verify additional historical airports, dated code holdings and approach traits against primary sources", review=True)
 
-    # These client lookup dictionaries use IATA codes; do not pretend they are
+    # The client lookups use IATA codes plus legacy aircraft ICAO aliases; they are not
     # interchangeable with the server's ICAO-keyed aircraft and operator histories.
-    for stem, pattern in (("aircraft-types", r"[A-Z0-9]{3}"), ("airlines", r"[A-Z0-9]{2}")):
+    for stem, pattern in (("aircraft-types", r"[A-Z0-9]{3,4}"), ("airlines", r"[A-Z0-9]{2}")):
         lookup = properties(root / CLIENT / "catalogue" / f"{stem}.properties")
         record("CLIENT_AVIATION_LOOKUP", all(re.fullmatch(pattern, k) and v for k, v in lookup.items()), stem)
         metrics[f"client_{stem.replace('-', '_')}_names"] = len(lookup)
@@ -355,7 +355,7 @@ def audit(root, as_of):
     # passenger estimates. They are integrity-tested, not official source evidence.
     def demo_rows(stem, min_columns, max_columns=None):
         path = cat / "local-demo" / f"{stem}.tsv"
-        rows = [line.split("\\t") for line in path.read_text(encoding="utf-8").splitlines()
+        rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()
                 if line.strip() and not line.startswith("#")]
         for row in rows:
             if not min_columns <= len(row) <= (max_columns or min_columns):
@@ -380,7 +380,7 @@ def audit(root, as_of):
                point_ok({"latitude": row[5], "longitude": row[6]}) and row[10] in {"true", "false"}, row[2])
     available_airports = set(demo_airports) | {"KRK", "FRA", "CDG"}
     for row in demo_flights:
-        if not re.fullmatch(r"\\+\\d+d", row[0]):
+        if not re.fullmatch(r"\+\d+d", row[0]):
             datetime.date.fromisoformat(row[0])
         datetime.time.fromisoformat(row[1])
         record("DEMO_FLIGHT", row[2] in available_airports and row[3] in available_airports and
