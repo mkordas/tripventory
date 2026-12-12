@@ -169,15 +169,7 @@ The local profile intentionally bypasses sign-in and uses a fixed development us
 
 ### Flight schedules
 
-The AeroDataBox integration is optional and disabled by default. To enable it in a non-local environment:
-
-```bash
-TRIPVENTORY_AERODATABOX_ENABLED=true
-TRIPVENTORY_AERODATABOX_API_KEY=...
-TRIPVENTORY_AERODATABOX_BASE_URL=https://api.aerodatabox.com
-```
-
-The key must be supplied through the deployment secret manager, never committed to this repository or embedded into a client. Before activation, confirm that the selected AeroDataBox plan grants the intended application and display rights. A code adapter is not proof of a commercial data licence.
+AeroDataBox is disabled by default. TV-720 must approve the commercial plan and data rights before activation. Configure the approved endpoint, shared request limits, and backend secret using the [AeroDataBox setup notes](docs/implementation/status/TV-719.md).
 
 ## Test pyramid
 

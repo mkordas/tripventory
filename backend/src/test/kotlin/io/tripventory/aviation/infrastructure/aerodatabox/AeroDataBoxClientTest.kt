@@ -1,0 +1,149 @@
+package io.tripventory.aviation.infrastructure.aerodatabox
+
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry
+import io.tripventory.common.ServiceUnavailableException
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
+import org.springframework.test.web.client.MockRestServiceServer
+import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
+import org.springframework.test.web.client.response.MockRestResponseCreators.withNoContent
+import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
+import org.springframework.web.client.RestClient
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+
+class AeroDataBoxClientTest {
+    private val base = "https://provider.test"
+    private val builder = RestClient.builder().baseUrl(base)
+    private val server = MockRestServiceServer.bindTo(builder).build()
+    private val clock = AeroDataBoxTestClock(Instant.parse("2026-12-05T10:00:00Z"))
+    private val metrics = SimpleMeterRegistry()
+    private val client = fakeAeroDataBoxClient(builder.build(), clock, metrics, quota = 3, circuitThreshold = 2)
+
+    @Test
+    fun `search and board share rate and quota and expired reservations release capacity`() {
+        server.expect(requestTo("$base/search")).andRespond(withNoContent())
+        server.expect(requestTo("$base/board")).andRespond(withNoContent())
+        server.expect(requestTo("$base/board")).andRespond(withNoContent())
+        server.expect(requestTo("$base/search")).andRespond(withNoContent())
+
+        assertNull(request("/search"))
+        assertFailsWith<ServiceUnavailableException> { request("/board") }
+        clock.advanceSeconds(1)
+        assertNull(request("/board"))
+        clock.advanceSeconds(1)
+        assertNull(request("/board"))
+        clock.advanceSeconds(57)
+        assertFailsWith<ServiceUnavailableException> { request("/search") }
+        clock.advanceSeconds(1)
+        assertNull(request("/search"))
+
+        assertEquals(1.0, errors("local_rate_limit"))
+        assertEquals(1.0, errors("quota"))
+        server.verify()
+    }
+
+    @Test
+    fun `429 HTTP date suppresses later calls and failed attempts still count`() {
+        server.expect(requestTo("$base/search")).andRespond(
+            withStatus(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, "Sat, 5 Dec 2026 10:00:10 GMT")
+                .body("upstream diagnostic containing fake-test-key")
+        )
+        server.expect(requestTo("$base/board")).andRespond(withNoContent())
+        server.expect(requestTo("$base/board")).andRespond(withNoContent())
+
+        val error = assertFailsWith<ServiceUnavailableException> { request("/search") }
+        assertEquals("Flight schedule provider is temporarily unavailable", error.message)
+        assertNull(error.cause)
+        clock.advanceSeconds(9)
+        assertFailsWith<ServiceUnavailableException> { request("/board") }
+        clock.advanceSeconds(1)
+        assertNull(request("/board"))
+        clock.advanceSeconds(1)
+        assertNull(request("/board"))
+        clock.advanceSeconds(1)
+        assertFailsWith<ServiceUnavailableException> { request("/search") }
+
+        assertEquals(1.0, errors("upstream_rate_limit"))
+        assertEquals(1.0, errors("backoff"))
+        assertEquals(1.0, errors("quota"))
+        server.verify()
+    }
+
+    @Test
+    fun `network failure uses backoff without an automatic retry`() {
+        server.expect(requestTo("$base/search")).andRespond { throw java.net.SocketTimeoutException("fake timeout") }
+        server.expect(requestTo("$base/search")).andRespond(withNoContent())
+
+        assertFailsWith<ServiceUnavailableException> { request("/search") }
+        assertFailsWith<ServiceUnavailableException> { request("/search") }
+        clock.advanceSeconds(1)
+        assertNull(request("/search"))
+
+        assertEquals(1.0, errors("timeout_or_network"))
+        assertEquals(1.0, errors("backoff"))
+        server.verify()
+    }
+
+    @Test
+    fun `repeated transient failures open the circuit for the configured duration`() {
+        server.expect(requestTo("$base/search")).andRespond(withStatus(HttpStatus.BAD_GATEWAY))
+        server.expect(requestTo("$base/board")).andRespond(withStatus(HttpStatus.BAD_GATEWAY))
+        server.expect(requestTo("$base/search")).andRespond(withNoContent())
+
+        assertFailsWith<ServiceUnavailableException> { request("/search") }
+        clock.advanceSeconds(1)
+        assertFailsWith<ServiceUnavailableException> { request("/board") }
+        clock.advanceSeconds(29)
+        assertFailsWith<ServiceUnavailableException> { request("/search") }
+        clock.advanceSeconds(1)
+        assertNull(request("/search"))
+        server.verify()
+    }
+
+    private fun request(path: String) = client.get { it.path(path).build() }
+
+    private fun errors(kind: String) =
+        metrics.get("tripventory.flight.provider.errors").tag("kind", kind).counter().count()
+}
+
+internal fun fakeAeroDataBoxClient(
+    client: RestClient,
+    clock: Clock = Clock.systemUTC(),
+    metrics: SimpleMeterRegistry = SimpleMeterRegistry(),
+    quota: Int = 10,
+    circuitThreshold: Int = 5
+) = AeroDataBoxClient(
+    client,
+    AeroDataBoxProperties().apply {
+        quotaRequests = quota
+        quotaWindow = Duration.ofMinutes(1)
+        minRequestInterval = Duration.ofSeconds(1)
+        circuitFailureThreshold = circuitThreshold
+    },
+    metrics,
+    clock
+)
+
+internal class AeroDataBoxTestClock private constructor(
+    private val current: AtomicReference<Instant>,
+    private val zone: ZoneId
+) : Clock() {
+    constructor(initial: Instant) : this(AtomicReference(initial), ZoneId.of("UTC"))
+
+    fun advanceSeconds(seconds: Long) {
+        current.updateAndGet { it.plusSeconds(seconds) }
+    }
+
+    override fun getZone(): ZoneId = zone
+    override fun withZone(zone: ZoneId): Clock = AeroDataBoxTestClock(current, zone)
+    override fun instant(): Instant = current.get()
+}
