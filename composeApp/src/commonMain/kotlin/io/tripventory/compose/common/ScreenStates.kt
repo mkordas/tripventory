@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -85,10 +86,12 @@ fun EmptyState(modifier: Modifier = Modifier, unknown: Boolean = false) {
 fun RetryState(error: UserFacingError, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     val retryFocus = remember(error) { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     LaunchedEffect(error) { runCatching { retryFocus.requestFocus() } }
     Column(modifier = modifier.fillMaxWidth().padding(16.dp).testTag("screen-state-retry"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ErrorBanner(error = error)
-        Button(onClick = onRetry, modifier = Modifier.focusRequester(retryFocus).testTag("screen-state-retry-action")) {
+        // Release focus before the state changes, so the removed button does not drop focus to the root.
+        Button(onClick = { focusManager.clearFocus(force = true); onRetry() }, modifier = Modifier.focusRequester(retryFocus).testTag("screen-state-retry-action")) {
             Text(strings.text(UiText.STATE_RETRY))
         }
     }

@@ -822,7 +822,7 @@ fun RoadTripPanel(
                 }
             }
         }
-        if (listed.isEmpty() && queuedTrips.isEmpty()) RoadTripListStates(tripsLoaded, trips.size, tripsLoadError) { scope.launch { refresh() } }
+        if (listed.isEmpty() && (queuedTrips.isEmpty() || tripsLoadError != null)) RoadTripListStates(tripsLoaded, trips.size, tripsLoadError) { scope.launch { refresh() } }
     }
     }
 }
