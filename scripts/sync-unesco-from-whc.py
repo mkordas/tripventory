@@ -2722,16 +2722,34 @@ def component_sort_key(component_ref):
     return numeric, component_ref
 
 
+def verify_official_coverage(records, source_count, shipped_rows):
+    """Compare identities, not merely counts. This check is read-only."""
+    official = {row["id"] for row in records}
+    shipped = [row["unesco_ref"] for row in shipped_rows]
+    if len(official) != source_count or len(shipped) != len(set(shipped)):
+        raise ValueError("Invalid source count or duplicate shipped UNESCO IDs")
+    missing = sorted(official - set(shipped), key=int)
+    extra = sorted(set(shipped) - official, key=int)
+    if missing or extra:
+        raise ValueError(f"UNESCO ID coverage differs: missing={missing}, extra={extra}")
+    return len(official)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache-dir", type=Path, help="Reuse downloaded UNESCO DataHub and mirror JSON")
+    parser.add_argument("--verify-only", action="store_true", help="Compare exact official IDs without modifying any catalogue files")
     args = parser.parse_args()
     cache_dir = args.cache_dir
     if cache_dir:
         cache_dir.mkdir(parents=True, exist_ok=True)
 
-    iso2_to_iso3, valid_iso3 = load_iso_maps()
     records, source_count = fetch_official_records(cache_dir)
+    if args.verify_only:
+        count = verify_official_coverage(records, source_count, read_tsv(OUT / "unesco-sites.tsv"))
+        print(f"UNESCO exact official ID coverage: {count}/{source_count}; no missing, extra or duplicate IDs")
+        return
+    iso2_to_iso3, valid_iso3 = load_iso_maps()
     mirror = mirror_index(cache_dir)
 
     old_sites = {

@@ -14,7 +14,7 @@ This is a structural audit and documented external-source cross-check, not a bla
 | World Icons | 250/250 | Existing 125 landmarks plus 125 selected canonical nature entries, no duplicate entities. |
 | Nature collections | 49 islands, 32 parks, 53 peaks/volcanoes, 45 waterfalls/caves/deserts | Editorial lists; no universal denominator. |
 | Classic eight-thousanders | 14/14 | Exact UIAA classic list enforced; five previously absent summits added. |
-| UNESCO | 1,273 properties | Count agrees with official World Heritage List. IDs, component references, geographic overrides and seven locales are checked offline. Live exact ID-set reconciliation remains separate from count verification. |
+| UNESCO | 1,273 properties | Count agrees with official World Heritage List. IDs, component references, geographic overrides and seven locales are checked offline. Live exact ID-set reconciliation is performed by the separate Verify live UNESCO coverage workflow; a successful run, not the count alone, establishes exact coverage. |
 | Microstates/enclaves | 16 | Editorial microstate definition; all three enclaved sovereign states are included. |
 | World Sets locales | 620 keys × 7 | All descriptions populated, no fallback needed; independently reviewed linguistic quality is a separate task. |
 | UI locales | 1,619 keys × 7 | Exact key parity; no duplicate keys in the audited revision. |
@@ -35,3 +35,5 @@ This is a structural audit and documented external-source cross-check, not a bla
 - ICAO and IATA operator/type datasets are not assumed freely redistributable or interchangeable. A complete historical identity/coverage assertion requires permitted source snapshots.
 
 Run `python3 scripts/data-doctor.py --json` for current metrics rather than relying on this dated report. `--strict` intentionally fails on unresolved evidence. Kotlin integration tests remain necessary for imported identities, geography and actual feature behavior.
+
+For read-only online UNESCO identity reconciliation: `python3 -I scripts/generate-unesco-manifest.py --verify-only`. The GitHub workflow executes the same check. It requires network access to UNESCO DataHub; a provider failure is not a successful audit.
