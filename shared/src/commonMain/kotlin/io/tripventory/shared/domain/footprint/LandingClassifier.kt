@@ -11,7 +11,7 @@ data class LandingDecision(val landingClass: LandingClass, val stayMillis: Long?
  * compares the stay with the threshold. If the landing or that onward flight has no instant, any other departure from X on
  * the arrival's local date is `TRANSIT`, otherwise `STAY`. Nothing is fabricated for missing times.
  *
- * Build once over the onward candidates (callers pass only eligible flights); each decision is then `O(log n)` plus a scan of
+ * Build once over the onward candidates (COMPLETED, DIVERTED and PLANNED flights; callers classify only the landed ones); each decision is then `O(log n)` plus a scan of
  * same-date departures.
  */
 class LandingClassifier(candidates: List<FlightSegmentFact>, private val transitThresholdMinutes: Int) {

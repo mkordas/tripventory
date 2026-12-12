@@ -19,13 +19,15 @@ object FootprintPolicy {
     ): FootprintResult {
         val active = flights.filter { !it.cancelled }
         val classifier = LandingClassifier(active, transitThresholdMinutes)
-        val landings = active.associate { it.id to classifier.classify(it) }
+        // Context-only flights (plans) inform the classifier but never become landings or evidence.
+        val eligible = active.filter { !it.contextOnly }
+        val landings = eligible.associate { it.id to classifier.classify(it) }
 
         val takeoffs = mutableMapOf<String, Int>()
         val stay = mutableMapOf<String, Int>()
         val transit = mutableMapOf<String, Int>()
         val ground = mutableMapOf<String, Int>()
-        active.forEach { f ->
+        eligible.forEach { f ->
             takeoffs[f.departureAirportId] = (takeoffs[f.departureAirportId] ?: 0) + 1
             val map = if (landings.getValue(f.id) == LandingClass.STAY) stay else transit
             map[f.arrivalAirportId] = (map[f.arrivalAirportId] ?: 0) + 1
@@ -97,7 +99,7 @@ object FootprintPolicy {
         }
 
         // Only qualifying stay landings derive a country; the airport's own unit edge is used, never a city.
-        active.filter { landings.getValue(it.id) == LandingClass.STAY }.forEach { f ->
+        eligible.filter { landings.getValue(it.id) == LandingClass.STAY }.forEach { f ->
             val airport = nodes[f.arrivalAirportId]
             if (airport == null) {
                 unresolved += UnresolvedFact(f.id, f.arrivalAirportId, "airport not loaded")
