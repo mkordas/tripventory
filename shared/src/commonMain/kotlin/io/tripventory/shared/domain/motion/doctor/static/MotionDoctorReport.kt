@@ -4,7 +4,7 @@ enum class MotionDoctorSeverity { ERROR, WARN, INFO }
 
 enum class MotionDoctorFamily { STRUCTURE, CAPABILITY, PARAMETER, COMPLEXITY }
 
-/** PASS is never produced by static checks: layout, timing and render feasibility are not evaluated here. */
+/** Static analysis only emits BLOCKED or INCOMPLETE (advisories are in [MotionDoctorReport.warnCount]); PASS/WARN are reserved for TV-532. PASS is never produced by static checks: layout, timing and render feasibility are not evaluated here. */
 enum class MotionDoctorStatus { PASS, WARN, BLOCKED, INCOMPLETE }
 
 enum class MotionDoctorCoverageState { CHECKED, NOT_CHECKED }

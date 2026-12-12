@@ -42,12 +42,14 @@ object MotionDoctorStatic {
 
     fun analyze(text: String, bindings: MotionCompositionBindings = MotionCompositionBindings()): MotionDoctorReport =
         when (val result = MotionScriptDecoder.decodeVersioned(text, bindings = bindings)) {
-            is MotionDocumentResult.Failure -> build(null, result.errors.map(::fromError), structuralOnly = true)
-            is MotionDocumentResult.Legacy -> build(result.result.hash, emptyList(), structuralOnly = false)
-            is MotionDocumentResult.Composition -> build(result.hash, parameters(result.script) + complexity(result.script), false)
+            is MotionDocumentResult.Failure -> build(null, result.errors.map(::fromError), Scope.INPUT_INVALID)
+            is MotionDocumentResult.Legacy -> build(result.result.hash, emptyList(), Scope.LEGACY_V1)
+            is MotionDocumentResult.Composition -> build(result.hash, parameters(result.script) + complexity(result.script), Scope.FULL)
         }
 
-    private fun build(hash: String?, found: List<MotionDoctorFinding>, structuralOnly: Boolean): MotionDoctorReport {
+    private enum class Scope { FULL, INPUT_INVALID, LEGACY_V1 }
+
+    private fun build(hash: String?, found: List<MotionDoctorFinding>, scope: Scope): MotionDoctorReport {
         val sorted = found.sortedWith(
             compareBy<MotionDoctorFinding>({ it.severity.ordinal }, { it.sceneId.orEmpty() }, { it.ruleCode }, { it.path }),
         )
@@ -55,9 +57,14 @@ object MotionDoctorStatic {
         val warns = sorted.count { it.severity == MotionDoctorSeverity.WARN }
         val coverage = buildList {
             add(MotionDoctorCoverage("structure", MotionDoctorCoverageState.CHECKED))
-            val rest = if (structuralOnly) "blocked by malformed or invalid input" else ""
-            val state = if (structuralOnly) MotionDoctorCoverageState.NOT_CHECKED else MotionDoctorCoverageState.CHECKED
-            add(MotionDoctorCoverage("capability", state, rest))
+            val rest = when (scope) {
+                Scope.INPUT_INVALID -> "blocked by malformed or invalid input"
+                Scope.LEGACY_V1 -> "legacy v1 script: v2 static rules not applied"
+                Scope.FULL -> ""
+            }
+            val state = if (scope == Scope.FULL) MotionDoctorCoverageState.CHECKED else MotionDoctorCoverageState.NOT_CHECKED
+            // The decoder validates capability before anything else, so it was evaluated for any script it parsed.
+            add(MotionDoctorCoverage("capability", if (scope == Scope.LEGACY_V1) state else MotionDoctorCoverageState.CHECKED, if (scope == Scope.LEGACY_V1) rest else ""))
             add(MotionDoctorCoverage("parameters", state, rest))
             add(MotionDoctorCoverage("complexity", state, rest))
             UNCHECKED.forEach { (name, reason) -> add(MotionDoctorCoverage(name, MotionDoctorCoverageState.NOT_CHECKED, reason)) }
@@ -78,6 +85,9 @@ object MotionDoctorStatic {
                 MotionDoctorFamily.CAPABILITY to "MD-CAP-${error.code.name}"
             MotionErrorCode.TOO_LARGE, MotionErrorCode.TOO_DEEP, MotionErrorCode.TOO_MANY ->
                 MotionDoctorFamily.COMPLEXITY to "MD-BUDGET-${error.code.name}"
+            MotionErrorCode.OUT_OF_RANGE -> if (error.path == "$.scenes") {
+                MotionDoctorFamily.COMPLEXITY to "MD-BUDGET-OUT_OF_RANGE"
+            } else MotionDoctorFamily.STRUCTURE to "MD-STRUCT-OUT_OF_RANGE"
             else -> MotionDoctorFamily.STRUCTURE to "MD-STRUCT-${error.code.name}"
         }
         // The decoder's free-text detail may echo authored content, so only the stable code and path are exposed.
