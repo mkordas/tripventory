@@ -22,6 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.rememberOpenMapPoint
 import io.tripventory.compose.MapLinks
 import androidx.compose.ui.text.style.TextDecoration
@@ -115,11 +118,11 @@ internal fun EntityDetailPage(
         val card = entity
         when {
             missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))
-            loadFailed && card == null -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.text(UiTextEntity.LOAD_FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("entity-load-failed"))
-                TextButton(onClick = { reload++ }) { Text(strings.text(UiTextEntity.RETRY)) }
-            }
-            card == null -> Text(strings.text(UiTextEntity.LOADING))
+            loadFailed && card == null -> RetryState(
+                error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)),
+                onRetry = { reload++ }
+            )
+            card == null -> LoadingState()
             else -> {
                 val tier = card.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
                 Card(
