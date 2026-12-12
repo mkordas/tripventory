@@ -1,23 +1,26 @@
 package io.tripventory.aviation.infrastructure.aerodatabox
 
 import io.tripventory.geography.domain.Airport
+import io.micrometer.core.instrument.MeterRegistry
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import org.springframework.boot.test.context.runner.ApplicationContextRunner
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.test.web.client.ExpectedCount
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
 import org.springframework.test.web.client.response.MockRestResponseCreators.withNoContent
-import org.springframework.test.web.client.response.MockRestResponseCreators.withServerError
+import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.RestClient
-import java.time.Clock
 import java.time.Instant
-import java.time.ZoneId
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -36,7 +39,7 @@ class AeroDataBoxAirportFlightBoardProviderTest {
     )
 
     @Test
-    fun `maps Both direction payload, keeps codeshares on display board, excludes codeshares from delay index, and caches 45 seconds`() {
+    fun `maps Both direction payload, keeps codeshares on display board, excludes codeshares from delay index, and fetches a fresh board on repeat access`() {
         val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
         val server = MockRestServiceServer.bindTo(builder).build()
         val expectedUrl = "https://api.aerodatabox.com/flights/airports/icao/EPKK/2026-12-05T09%3A00/2026-12-05T21%3A00" +
@@ -100,8 +103,10 @@ class AeroDataBoxAirportFlightBoardProviderTest {
                 )
             )
 
-        val clock = MutableClock(Instant.parse("2026-12-05T10:00:00Z")) // 11:00 Europe/Warsaw
-        val provider = AeroDataBoxAirportFlightBoardProvider(builder.build(), clock)
+        server.expect(ExpectedCount.once(), requestTo(expectedUrl)).andRespond(withNoContent())
+
+        val clock = AeroDataBoxTestClock(Instant.parse("2026-12-05T10:00:00Z")) // 11:00 Europe/Warsaw
+        val provider = AeroDataBoxAirportFlightBoardProvider(fakeAeroDataBoxClient(builder.build(), clock), clock)
 
         val board = provider.load(krk)
         assertNotNull(board)
@@ -123,9 +128,10 @@ class AeroDataBoxAirportFlightBoardProviderTest {
         assertEquals(50, delayIndex.disruptedPercentage)
         assertEquals(25, delayIndex.averageDelayMinutes)
 
-        // Within 45s TTL returns cached response without hitting server again.
-        clock.advanceSeconds(30)
-        assertEquals(board, provider.load(krk))
+        clock.advanceSeconds(1)
+        val freshBoard = assertNotNull(provider.load(krk))
+        assertNotEquals(board.refreshedAt, freshBoard.refreshedAt)
+        assertTrue(freshBoard.departures.isEmpty())
         server.verify()
     }
 
@@ -135,13 +141,17 @@ class AeroDataBoxAirportFlightBoardProviderTest {
         val server = MockRestServiceServer.bindTo(builder).build()
         val expectedUrl = "https://api.aerodatabox.com/flights/airports/icao/EPKK/2026-12-05T09%3A00/2026-12-05T21%3A00" +
             "?direction=Both&withLeg=true&withCancelled=true&withCodeshared=true&withCargo=false&withPrivate=false"
-        server.expect(ExpectedCount.once(), requestTo(expectedUrl)).andRespond(withServerError())
-        server.expect(ExpectedCount.once(), requestTo(expectedUrl)).andRespond(withNoContent())
+        server.expect(ExpectedCount.once(), requestTo(expectedUrl))
+            .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE).header(HttpHeaders.RETRY_AFTER, "2"))
+        val recoveredUrl = expectedUrl.replace("09%3A00", "09%3A01").replace("21%3A00", "21%3A01")
+        server.expect(ExpectedCount.once(), requestTo(recoveredUrl)).andRespond(withNoContent())
 
-        val clock = MutableClock(Instant.parse("2026-12-05T10:00:00Z"))
-        val provider = AeroDataBoxAirportFlightBoardProvider(builder.build(), clock)
+        val clock = AeroDataBoxTestClock(Instant.parse("2026-12-05T10:00:00Z"))
+        val provider = AeroDataBoxAirportFlightBoardProvider(fakeAeroDataBoxClient(builder.build(), clock), clock)
 
         assertNull(provider.load(krk))
+        assertNull(provider.load(krk))
+        clock.advanceSeconds(60)
         val emptyBoard = provider.load(krk)
         assertNotNull(emptyBoard)
         assertTrue(emptyBoard.departures.isEmpty())
@@ -153,23 +163,27 @@ class AeroDataBoxAirportFlightBoardProviderTest {
     @Test
     fun `flight board provider bean remains disabled by default unless property is enabled`() {
         ApplicationContextRunner()
-            .withUserConfiguration(AeroDataBoxConfiguration::class.java, AeroDataBoxAirportFlightBoardConfiguration::class.java)
+            .withUserConfiguration(AeroDataBoxConfiguration::class.java)
             .run { context ->
                 assertFalse(context.containsBean("aeroDataBoxAirportFlightBoardProvider"))
+                assertFalse(context.containsBean("aeroDataBoxFlightSearchProvider"))
             }
     }
 
-    private class MutableClock(
-        private var current: Instant,
-        private val zoneId: ZoneId = ZoneId.of("UTC"),
-        private val instantSupplier: (() -> Instant)? = null
-    ) : Clock() {
-        fun advanceSeconds(seconds: Long) {
-            current = current.plusSeconds(seconds)
-        }
-
-        override fun getZone(): ZoneId = zoneId
-        override fun withZone(zone: ZoneId): Clock = MutableClock(current, zone) { instant() }
-        override fun instant(): Instant = instantSupplier?.invoke() ?: current
+    @Test
+    fun `explicit enablement requires a configured quota`() {
+        ApplicationContextRunner()
+            .withUserConfiguration(AeroDataBoxConfiguration::class.java)
+            .withBean(MeterRegistry::class.java, { SimpleMeterRegistry() })
+            .withPropertyValues(
+                "tripventory.flight.aerodatabox.enabled=true",
+                "tripventory.flight.aerodatabox.api-key=fake-test-key"
+            )
+            .run { context ->
+                val failure = assertNotNull(context.startupFailure)
+                val root = generateSequence(failure) { it.cause }.last()
+                assertTrue(root.message.orEmpty().contains("AeroDataBox needs a quota"))
+                assertFalse(root.message.orEmpty().contains("fake-test-key"))
+            }
     }
 }

@@ -10,6 +10,15 @@ import java.util.UUID
 interface FlightSearchProvider {
     val providerCode: String
     fun search(criteria: FlightSearchCriteria): List<FlightCandidate>
+    /** Providers with a shared airport response can override this to avoid duplicate paid calls. */
+    fun searchBatch(criteria: List<FlightSearchCriteria>): List<FlightCandidate> {
+        val failures = mutableListOf<Exception>()
+        val found = criteria.flatMap {
+            try { search(it) } catch (error: Exception) { failures += error; emptyList() }
+        }
+        if (found.isEmpty() && failures.size == criteria.size && failures.isNotEmpty()) throw failures.first()
+        return found
+    }
     fun resolve(candidateId: String): FlightCandidate?
     /** Every leg this flight number operates on [date] (local departure date). Providers without a number lookup return nothing. */
     fun searchByNumber(flightNumber: String, date: java.time.LocalDate): List<FlightCandidate> = emptyList()

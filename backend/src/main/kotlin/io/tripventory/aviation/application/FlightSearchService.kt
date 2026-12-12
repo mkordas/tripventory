@@ -29,6 +29,19 @@ class FlightSearchService(
             .toList()
     }
 
+    fun searchBatch(criteria: List<FlightSearchCriteria>): List<FlightCandidate> {
+        criteria.forEach {
+            airports.requireByIataCode(it.originIata)
+            airports.requireByIataCode(it.destinationIata)
+        }
+        if (providers.isEmpty()) throw ServiceUnavailableException("No licensed flight schedule provider is configured")
+        val allowed = criteria.map { Triple(it.originIata, it.destinationIata, it.departureDate) }.toSet()
+        return providers.flatMap { it.searchBatch(criteria) }
+            .filter { Triple(it.originIata, it.destinationIata, it.localDepartureDate()) in allowed }
+            .distinctBy { "${it.providerCode}:${it.candidateId}" }
+            .sortedBy { it.scheduledDeparture.instant }
+    }
+
     /** Looks a flight up by its number on a date, from the configured real schedule source. Never invents a flight. */
     fun searchByNumber(flightNumber: String, date: java.time.LocalDate): List<FlightCandidate> {
         val normalized = normalizeFlightNumber(flightNumber)
