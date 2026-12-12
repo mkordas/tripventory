@@ -1,6 +1,6 @@
 # Atlas expansion: Country Seals and geographical collections
 
-Owner request 2026-12-12: include all proposed ideas in the PR as either current definitions or future development specifications. This document is a **non-runtime proposal**, not an award catalogue. The 57 resolved country groups live in [the manifest](country-seals-proposal.json); TV-349 publishes those only. No scope below may enter runtime by accident. Names are editorial drafts, not hard constraints.
+Owner request 2026-12-12: include all proposed ideas in the PR as either current definitions or future development specifications. This document is a **non-runtime proposal**, not an award catalogue. The original backlog's 45-group count is superseded by this owner-requested pre-publication expansion; the publication and scoring contract is unchanged. The 57 resolved country groups live in [the manifest](country-seals-proposal.json); TV-349 publishes those only. No scope below may enter runtime by accident. Names are editorial drafts, not hard constraints.
 
 ## Product model
 
@@ -37,7 +37,7 @@ These definitions are not publication-ready. The proposed scope and sources are 
 | Tropic of Cancer / tropic_cancer | Country land intersecting 23.436° N; candidates MEX, EGY, IND, TWN. | Pin epoch/latitude and authoritative polygons; distinguish land/water and separately selectable territorial units. |
 | Tropic of Capricorn / tropic_capricorn | Country land intersecting 23.436° S; candidates AUS, BWA, BRA, CHL, NAM. | Same geometry/epoch contract; tiny islands and overseas areas reviewed individually. |
 | Ring of Fire / ring_of_fire | Country territories intersecting a sourced Pacific tectonic/volcanic belt. | USGS definition and documented boundary; avoid claiming all earthquake-prone countries; dedup volcano place sets. |
-| Himalayan Five / himalayan_five | BHT, NPL, IND, CHN, PAK as an editorial core of the Himalayan range. | Distinguish narrow Himalaya from wider Hindu Kush Himalaya; check Myanmar/Afghanistan boundary conventions. |
+| Himalayan Five / himalayan_five | BTN, NPL, IND, CHN, PAK as an editorial core of the Himalayan range. | Distinguish narrow Himalaya from wider Hindu Kush Himalaya; check Myanmar/Afghanistan boundary conventions. |
 | Two-Ocean Club / two_ocean_club | Country coasts on at least two of five oceans; examples CAN, USA, RUS. | Pin IHO ocean boundaries, marginal seas, integral overseas and territorial units. |
 | Crown Collection / crown_collection | Monarchies in constitutional form, not a shared ruler or Commonwealth membership. | Review dated official country constitution/UN reference roster, including elective monarchies and Vatican; neutral language. |
 | Silk Road / silk_road_countries | Editorial country group along documented historic routes. | UNESCO Silk Roads programme; avoid pretending the route has a single definitive membership. Prefer place series when possible. |
