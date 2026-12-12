@@ -1931,8 +1931,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · High · M · P0 · Depends: none · Lanes: shared-domain/explore-index
 - **Contract:** [Catalogue index](../architecture/EXPLORE_ARCHITECTURE.md#catalogue-index) · [derived status](../architecture/EXPLORE_ARCHITECTURE.md#explore-state)
 - **Touch:** New `shared/.../explore/{ExplorePlace,ExploreQuery,ExploreIndex,ExploreState,GeoBounds}.kt` + common tests.
-- **Spec:** Implement `ExplorePlace`, `ExploreQuery`/`ExploreFilter`/`ExploreSort`, `ExploreState` with the derived `InkStatus`, and `ExploreIndex.query/nodes/within/along` as pinned. Filters: status, UNESCO kind, category, rarity, set code, country/continent, id allow-list. Sorts: prominence, distance, rarity, name, inked date, wanted date (unknown last), stable by id. No platform or network code.
-- **Accept:** Seeded property tests: `nodes` covers `query` ids exactly once at every zoom; cluster `been`/`want` sums equal `Counts`; antimeridian-crossing bounds; empty and world bounds; stable cluster keys while panning. Derived-status table incl. fulfilled vs Go again. Budget test at 20,000 synthetic places.
+- **Spec:** Implement pinned local index, including actual-evidence interval and intent projection, filters/sorts, component-aware serial bounds, deterministic clustering, explicit unmapped results and geodesic within/along; no network or new evaluator.
+- **Accept:** Property tests: mapped IDs counted once, global total includes unmapped, component-only viewport, exact counts, antimeridian, max-zoom collisions, stable keys, historical import after Want, same-day/unknown dates, repeat visit and correction; benchmark 20k.
 - **Verify:** `scripts/check.sh shared '*Explore*'`
 
 ### TV-801 - Build the shared Explore map: camera, gestures and atlas basemap
@@ -1944,27 +1944,27 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*ExploreMap*'` && `TASK=compileKotlinWasmJs scripts/check.sh composeApp`
 
 ### TV-804 - Feed the Explore index from the place snapshot
-**PLANNED** · Med · S · P0 · Depends: TV-805 · Lanes: backend-places/snapshot, shared-domain/place-snapshot
+**PLANNED** · High · S · P0 · Depends: TV-805 · Lanes: backend-places/snapshot, shared-domain/place-snapshot, file/place-snapshot-service
 - **Contract:** [Catalogue index, Snapshot](../architecture/EXPLORE_ARCHITECTURE.md#catalogue-index)
 - **Touch:** `JdbcPlaceSnapshotRepository`, `PlaceSnapshotService`, `shared/.../api/PlaceSnapshotModels.kt`, `offline/places/PlaceSnapshotCodec.kt`, new `explore/ExploreCatalogue.kt` (snapshot → `ExploreIndex`).
-- **Spec:** Add `unescoKind`, `prominence`, `artKey`, `componentCount`, `autoVisit` to the snapshot entry (autoVisit = `SUGGEST` until TV-819 lands); bump the codec to `TVPL2`; map attraction entries to `ExplorePlace` and build one `ExploreIndex` per synced edition. Cities stay out of the index.
-- **Accept:** Every active curated attraction and UNESCO property appears exactly once (aliases merged per `unesco-curated-map.tsv`); prominence rule as pinned; an old `TVPL1` copy resyncs; ETag changes with the edition; OD-11 fields for cities unchanged; snapshot stays within its size budget.
+- **Spec:** Extend TV-261 snapshot with canonical active attraction/UNESCO edition, full country memberships, localized names/fallback, art key, verified components, profile version and eligibility; null coordinates remain unmapped. Maintain TVPL1 compatibility during rolling update, version/invalidate TVPL2, reuse existing store and city search. Resolve referenced alias conflicts via owner decision, no silent merge.
+- **Accept:** Real canonical count parity with TV-293/294, active/closed/historical and nullable geometry, component-only views, all seven locales/fallback, stale edition/profile, old client/server compatibility, quota and invalidation. No duplicate canonical ID.
 - **Verify:** `scripts/check.sh backend '*PlaceSnapshot*'` && `scripts/check.sh shared '*PlaceOffline*'` && `scripts/check.sh shared '*Explore*'`
 
 ### TV-806 - Store private Want and serve the Explore state
 **PLANNED** · High · S · P0 · Depends: none · Lanes: backend-places/want, file/personal-archive
 - **Contract:** [Want](../architecture/EXPLORE_ARCHITECTURE.md#want) · [Explore state](../architecture/EXPLORE_ARCHITECTURE.md#explore-state)
 - **Touch:** Flyway `V806__place_want.sql`; new `backend/.../explore/{api,application,infrastructure/jdbc}`; archive export/import and account erasure; `shared/.../api/ExploreStateModels.kt`; `docs/api/EXPLORE_STATE.md`.
-- **Spec:** Implement `place_want`, `PUT`/`DELETE /api/v1/explore/want/{id}` and `GET /api/v1/explore/state` as pinned. `been` comes from the existing footprint repository in one indexed `O(U)` query. Move Want rows on canonical merge/retire. No visit, TP or footprint write.
-- **Accept:** Idempotent retries and concurrent toggles; 422 for non-catalogue ids; cross-account isolation; archive round-trip; erasure removes rows; merge keeps earliest `wanted_at`; footprint, sets and TP byte-identical before/after Want changes; state query within the TV-291 budget method; CORS preflight.
+- **Spec:** Implement private Want intent episodes and revisioned explicit set/clear/fulfilment-link/history-delete actions; return active evidence summaries and edition/revision through existing footprint, not ingestion time. Canonical merges, archive/erase and idempotency per pinned contract.
+- **Accept:** Historical import cannot fulfil newer Want; ambiguous same-day/undated stays open, explicit link valid only to active qualifying evidence, repeat visit fulfils Go again, delete/correct/restore recompute; stale toggle cannot overwrite newer intent; cross-account, archive, erase and unchanged TP.
 - **Verify:** `scripts/check.sh backend '*Explore*'` && `scripts/check.sh backend '*Account*'`
 
 ### TV-807 - Keep Want working offline
-**PLANNED** · Med · S · P0 · Depends: TV-805, TV-806 · Lanes: shared-domain/offline-want
+**PLANNED** · High · S · P0 · Depends: TV-805, TV-806 · Lanes: shared-domain/offline-want, file/sync-mutation-service
 - **Contract:** [Want, Offline](../architecture/EXPLORE_ARCHITECTURE.md#want) · [client `ExploreState`](../architecture/EXPLORE_ARCHITECTURE.md#explore-state)
 - **Touch:** `shared/.../offline/OfflineMutationStreams.kt`, `backend/.../sync/SyncMutationService`, new `composeApp/.../ExploreStateStore.kt`, `TravelDataApi`.
-- **Spec:** Add outbox types `WANT_SET`/`WANT_CLEAR` (one stream per place, last write wins) and a client store that merges server state with pending `VISIT_CREATE`, `ACTIVITY_SOFT_DELETE` and Want mutations into `ExploreState`, per account.
-- **Accept:** Toggle offline, reload, reconnect: applied once; duplicate and reordered sends; sign-out and account switch leave nothing behind; a failed send is retried, never dropped silently; optimistic Been from a queued check-in shows immediately.
+- **Spec:** Extend existing causal outbox with revisioned intent operations and account-scoped evidence overlay, explicit conflict handling; merge pending visit/stop/create/edit/delete/restore without losing surviving evidence. Atomic edition/revision refresh and stale label.
+- **Accept:** Offline retries, reordered multi-device mutations, uncertain client clock, stale clear, duplicate operations, delete one of two visits, historical import, account switch, quota and conflict recovery; no cross-user leak or fabricated fulfilment.
 - **Verify:** `scripts/check.sh shared '*Offline*'` && `scripts/check.sh backend '*Sync*'` && `scripts/check.sh composeApp '*ExploreState*'`
 
 ### TV-808 - Open Explore on a map with a synchronized list
@@ -1972,22 +1972,22 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Explore layout](../product/EXPLORE_LIVING_ATLAS.md#explore-layout) · [Map](../product/EXPLORE_LIVING_ATLAS.md#map)
 - **Touch:** `composeApp/.../explore/ExploreScreen.kt` (becomes a thin switch), new `composeApp/.../explore/{ExploreMapScreen,ExplorePlaceList,ExploreCounterLine,ExploreViewModel}.kt`, `AppRoute.kt`, 7 locales.
 - **Spec:** Map view by default; the existing hub becomes the Collections view (`#/explore/collections`), all legacy routes still resolve. Phone: three-stop sheet; wide: side pane. One `ExploreViewModel` holds camera, query and selection; map settle re-queries the index; row tap centres the map; selection and camera survive a detail visit. Counter line from `Counts`. Clusters as progress rings (placeholder art until TV-818). Full list mode works with the map hidden; states via `common/ScreenStates.kt`.
-- **Accept:** List ids equal map node ids for the same camera and filter (test at world, country and street zoom and across the antimeridian); list-only fallback when the map fails; offline first run with no snapshot shows the labelled empty state; back/forward restores camera and selection; seven locales, 48 dp, 200 % text, keyboard and screen reader; Web smoke with zero console errors.
+- **Accept:** List and map counting nodes agree for all mappable IDs; unmapped separately visible in global list, component-only area, maximum zoom collision, antimeridian, offline/stale/empty fallback, selection restore, seven locales, 48dp/200% text and Web smoke.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-809 - Mark places Been and Want from the map, list and entity page
 **PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/actions, file/entity-card
 - **Contract:** [Been and Want](../product/EXPLORE_LIVING_ATLAS.md#been-and-want)
 - **Touch:** New `composeApp/.../explore/{PlaceActions,ExploreBulkWant}.kt`, `EntityDetailPage.kt`, `ExplorePlaceList.kt`, 7 locales.
-- **Spec:** Been opens the existing `HumanCheckInSheet` (step date picker, undo, Trash); Want is one tap through TV-807. Show the four derived states with shape + label, never colour alone. No dialog when a wanted place becomes Been; Want on a Been place = Go again. Multi-select in the list for bulk Want add/remove with undo. No bulk Been, no Been boolean.
-- **Accept:** Each state reachable and announced by the screen reader; offline toggles; a place inked by a trip stop shows Been without a check-in; fulfilled dream leaves the Want filter without any prompt; Go again returns it; bulk undo restores exactly; TP and sets unchanged by Want.
+- **Spec:** Reuse HumanCheckInSheet for Been; Want intent set/clear and Go again through TV-807. Derive fulfilment only from actual qualifying evidence, no routine prompt; optional explicit fulfilment link for ambiguous chronology and private history delete/reset. Bulk Want only, exact undo.
+- **Accept:** Four accessible states, historical import after Want does not fulfil it, same-day ambiguous remains open, repeat visit and correction/delete, offline conflict, no TP from Want, bulk undo.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-810 - Filter, sort and search places on the map
 **PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/filters
 - **Contract:** [Finding places](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
 - **Touch:** New `composeApp/.../explore/{ExploreFilterBar,ExploreSortMenu,ExploreLayers}.kt`, `OmniSearchBar.kt`, 7 locales.
-- **Spec:** Filter chips and sort menu over `ExploreQuery`; reuse `RarityFilterBar` and the existing category codes. Omni-Search result flies the camera and selects the place; label results "in this area" vs "everywhere". Optional layers: curated capitals/Top Cities 250 (OD-11), visited-country tint, own flight routes and recorded tracks (existing data, read-only). Filter and camera are encoded in the route for restore, never private state in a shareable URL.
+- **Spec:** Reuse search/filter contracts, curated city layer from OD-11 snapshot separately from attraction index, public filter/camera restore; private status, personal set IDs and exact-location-derived camera never silently exported. Airport context and density TV-891. Stable local sort, no uncurated city progress.
 - **Accept:** Every filter/sort has a common test through the view model; empty result offers "clear filters" and "search everywhere"; unknown dates sort last; existing Omni-Search behaviour and tests unchanged; no uncurated city shown as progress.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
@@ -2018,9 +2018,9 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 ### TV-812 - Write the art registry, per-place briefs and shard plan
 **PLANNED** · High · M · P0 · Depends: none · Lanes: catalogue-art/registry, docs/explore-art
 - **Contract:** [Registry and briefs](../architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs)
-- **Touch:** New `catalogue-art/registry.tsv`, `catalogue-art/briefs/*.tsv`, `scripts/generate-art-registry.py` (+ test); fill empty `illustration_key` cells in `catalogue/sets/*.tsv`.
-- **Spec:** Generate one registry row per active canonical attraction of the current edition (actual count, never a hardcoded 1,500), reusing `illustration_key`. Cut the 40 shards as pinned. Write a brief for every place: subject, viewpoint, 2–4 must-show features, accents, ≥ 2 references with licence. Mark `hero`. Serial/abstract properties get one documented representative motif.
-- **Accept:** Bijection with the catalogue (no missing, duplicate or alias rows); every brief complete; every shard ≤ 45; regenerating is deterministic and never moves an assigned place; a spot check of 40 random briefs against their references is recorded in the status file.
+- **Touch:** Sharded catalogue-art/registry/<shard>.tsv, briefs, deterministic registry generator/test; existing illustration keys, canonical catalogue edition.
+- **Spec:** Generate pinned canonical manifest and shard ownership, per-place briefs (2–4 defining features, ≥2 factual references with rights, viewpoint, tokens), preserve aliases and resolve outstanding identity conflicts. Split oversized shards before claim; use disjoint registry and pack chunks.
+- **Accept:** Exact bijection, no missing/duplicate/alias IDs, deterministic regeneration, each shard ≤45 or explicit split, complete briefs, source/rights spot audit and no shared write contention.
 - **Verify:** `python3 scripts/generate-art-registry.py --check` && `./gradlew -q verifyStaticDataPolicy`
 
 ### TV-813 - Build the place-art format, pack compiler and shared renderer
@@ -2064,11 +2064,11 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/place-art.sh validate --shard golden`
 
 ### TV-818 - Show the miniatures everywhere a place appears
-**PLANNED** · Med · M · P0 · Depends: TV-813, TV-809 · ReleaseRequires: TV-817 · Lanes: compose-ui/place-art/consumers, file/collectible-emblems, file/world-set-card, file/entity-card
+**PLANNED** · Med · M · P0 · Depends: TV-811, TV-813 · ReleaseRequires: TV-817 · Lanes: compose-ui/place-art/consumers, file/collectible-emblems, file/world-set-card, file/entity-card
 - **Contract:** [Signature art, Where it appears](../product/EXPLORE_LIVING_ATLAS.md#signature-art) · [Renderer](../architecture/EXPLORE_ARCHITECTURE.md#renderer)
 - **Touch:** `composeApp/.../explore/map/MapNodeLayer.kt`, `ExplorePlaceList.kt`, `ExplorePlacePreview.kt`, `EntityDetailPage.kt`, `WorldSetCard.kt`, `map/CollectedLandmarkLayer.kt`, `achievements/TrophyCard.kt`, `DiscoveryPromptsSection.kt`.
 - **Spec:** Replace category emblems with `PlaceArt` on map pins (GLYPH), cluster rings (top member), list rows and preview (ICON), entity hero (PLATE), set and collection members, trophy member strips and Discovery Inbox suggestions. Emblems stay on filter chips. State, rarity frame and ribbon come from the renderer.
-- **Accept:** Right art for the right canonical id incl. aliases; four states on every surface; 1,600 pins under clustering without jank; placeholder is visibly "in production"; no network image loads; content descriptions name place and state.
+- **Accept:** Correct canonical art and aliases, four states, no jank, labelled placeholders before release, accessible descriptions; preview and existing detail both wired; release still requires TV-817.
 - **Verify:** `scripts/check.sh composeApp '*PlaceArt*'` && `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-881 - Ink a place in with a dated postmark when it is collected
@@ -2088,66 +2088,66 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/place-art.sh validate --final` && `./gradlew -q verifyStaticDataPolicy`
 
 ### TV-819 - Curate automatic-visit profiles for places
-**PLANNED** · High · M · P0 · Depends: none · Lanes: catalogue-data/gps-visit-profiles
+**PLANNED** · High · M · P0 · Depends: none · Lanes: catalogue-data/gps-visit-profiles, file/place-snapshot-service
 - **Contract:** [Profiles](../architecture/EXPLORE_ARCHITECTURE.md#profiles)
 - **Touch:** New `catalogue/gps-visit-classes.tsv`, `catalogue/gps-visit-profiles.tsv`, `scripts/generate-gps-visit-profiles.py` (+ test), loader in `shared/.../explore/autovisit/VisitProfile.kt`; `PlaceSnapshotService` exports `autoVisit`.
-- **Spec:** Class defaults by category, then reviewed `AUTO` rows for the World Icons 250 and single-component compact UNESCO cultural properties: radius measured against the real footprint (reference recorded in `note`), dwell, and what else lies inside the radius. Everything unreviewed stays `SUGGEST`; the always-`SUGGEST` and `OFF` rules as pinned. Versioned.
-- **Accept:** No `AUTO` row without `reviewed_on` and a note; no `AUTO` for transboundary, peak, cave, multi-component; radius sanity bounds (30–400 m) enforced by the loader; counts per mode reported in the status file; snapshot carries the mode.
+- **Spec:** Versioned reviewed visit-zone polygons/multipolygons or defensible circles, exclusion zones, dwell/accuracy/motion, source rights and point role; explicit compatible overlap pairs, safe suggestion zones, default SUGGEST only where reviewed safe, otherwise OFF. Sync profile bundle/version; no auto from representative pins or unreviewed classes.
+- **Accept:** Road/hotel overlap, adjacent and nested attractions, antimeridian, invalid/excluded geometry, unsafe/closed, transboundary/peak/cave/serial review only, profile invalidation and no AUTO without individually reviewed safe zone.
 - **Verify:** `python3 scripts/generate-gps-visit-profiles.py --check` && `scripts/check.sh shared '*AutoVisit*'` && `scripts/check.sh backend '*PlaceSnapshot*'`
 
 ### TV-820 - Detect visits on the device from live location fixes
 **PLANNED** · High · M · P0 · Depends: TV-805, TV-819 · Lanes: shared-domain/auto-visit
 - **Contract:** [Detector](../architecture/EXPLORE_ARCHITECTURE.md#detector)
 - **Touch:** New `shared/.../explore/autovisit/{AutoVisitDetector,GeofencePlanner,LocationFix,VisitReceipt}.kt` + replay fixtures in common tests.
-- **Spec:** Implement the pure detector and planner as pinned: valid-fix rule, inside rule, dwell window, independent overlapping places, `Suggest` rule, skip Been/tombstoned/`OFF`, in-memory rolling window only.
-- **Accept:** Replay fixtures: walk-in visit, drive-through, train, flyover, hotel next door, jitter at the radius edge, mock flag, 5-minute gap, nested places both ink, border property suggests only, already-Been ignored, restart loses no committed visit. Planner respects the limit and re-arm geometry across the antimeridian. Deterministic for a given fix sequence.
+- **Spec:** Implement pinned pure detector with uncertainty-disc containment, exclusions, independent fresh monotonic fixes, overlap compatibility, bounded memory and geofence rearm planner. Uncertain profiles or overlapping incompatible candidates only suggest; skip Been/suppressed/OFF; no raw disk samples.
+- **Accept:** Replay true visits and drive-through, train, flyover, hotel next door, jitter, duplicate/out-of-order samples, mock, gaps, uncertain overlaps, explicitly compatible nested places, border suggestion, sparse geofence/rearm, restart and consent reset.
 - **Verify:** `scripts/check.sh shared '*AutoVisit*'`
 
 ### TV-821 - Record automatic visits through the existing visit service
-**PLANNED** · High · M · P0 · Depends: TV-819 · Lanes: backend-places/auto-visit, file/visit-episode-service, file/personal-archive
+**PLANNED** · High · M · P0 · Depends: TV-819 · Lanes: backend-places/auto-visit, file/visit-episode-service, file/personal-archive, file/sync-mutation-service
 - **Contract:** [Commit](../architecture/EXPLORE_ARCHITECTURE.md#commit)
 - **Touch:** `visits/domain/VisitEpisode.kt` (`GPS_AUTOMATIC`), `VisitEpisodeService`, `VisitController`, Flyway `V821__auto_visit_consent_receipt_tombstone.sql`, `sync/SyncMutationService`, archive/erasure, `docs/api/AUTO_VISITS.md`.
-- **Spec:** Add the source, the receipt, per-account consent (`PUT /api/v1/explore/auto-visits` with `enabled`, `policyVersion`, `expiresAt`) and the tombstone, with the pinned server checks, through both the direct endpoint and outbox `VISIT_CREATE`. Undo = existing soft delete + tombstone. Footprint, sets, rarity and TP use the unchanged evaluator.
-- **Accept:** Rejects: consent off or expired, non-`AUTO` place, insane receipt, tombstoned place, another account. Replay and second device return the first visit; an existing manual visit wins; Trash restore keeps the tombstone; archive round-trip and erasure; identical TP to a manual check-in of the same place; no coordinate column, log field or metric anywhere.
+- **Spec:** Add GPS_AUTOMATIC receipt, consent epochs separating standing foreground and background intervals, revisioned suppress/reset and atomic undo via existing visits/outbox. Server validates capture interval and profile, idempotency under timeline lock, first-visit dedup and explicit revocation. Natural expiry allows qualified prior receipts within 14 days; revoked epochs cancel unsynced awards. Receipt self-asserted, no raw coordinates.
+- **Accept:** Expiry vs revoke while offline, cross-device stale consent, duplicate across local dates, old receipt after reset, profile withdrawal, manual visit wins, archive/erase, no raw coordinate fields/logs; same TP as ordinary visit.
 - **Verify:** `scripts/check.sh backend '*AutoVisit*'` && `scripts/check.sh backend '*Visit*'` && `scripts/check.sh backend '*Account*'`
 
 ### TV-822 - Detect visits while the app is open and in Android Travel Mode
 **PLANNED** · High · M · P0 · Depends: TV-820, TV-821, TV-807 · Lanes: platform/location-android, compose-ui/auto-visit/engine
 - **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** New `composeApp/.../autovisit/{AutoVisitEngine,LocationSource}.kt` (common), `androidApp/.../{TravelModeGeofenceService,TravelModeBootReceiver}.kt`, `AndroidManifest.xml`; reuse `AndroidGpsLocationRecorder`.
-- **Spec:** Common engine: wires `LocationSource`s to the detector, commits `Visit` through the outbox and hands `Suggest` to the Discovery Inbox store. Foreground source on all mobile platforms. Android Travel Mode: region monitoring from `GeofencePlan`, verification burst in a foreground service with notification, re-plan on re-arm, expiry, re-arm after reboot only while unexpired. Framework location APIs only; stop and ask before adding any SDK.
-- **Accept:** Fake-source common tests for the engine; Android instrumented or recorded device evidence: enter → burst → visit → stop; denied, approximate-only and revoked permission; process death; reboot; expiry; account switch stops everything; nothing runs with the setting off.
+- **Spec:** Wire shared engine and Android foreground/Travel Mode location via reviewed profile bundle and existing outbox; region hints wake bounded verification bursts, expiry/stop/revoke distinct, account partitioned queued coordinate-free receipts, no raw disk samples. Verify actual OS APIs/dependency approval; foreground fallback on restrictions.
+- **Accept:** Offline qualified receipt sync after expiry, revoke cancels, foreground and background consent distinct, sparse movement rearm, reboot/force-stop/denied/approximate permissions, account switch, no silent always-on tracking.
 - **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`; Android device run recorded in the status file
 
 ### TV-823 - Add iOS Travel Mode with region monitoring
 **PLANNED** · High · M · P0 · Depends: TV-822 · Lanes: platform/location-ios
 - **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** `composeApp/src/iosMain/.../IosTravelModeMonitor.kt`, `IosDeviceLocationRecorder.kt`, `Info.plist` usage strings (7 locales).
-- **Spec:** Kotlin/Native implementation of the Travel Mode source: ≤ 18 monitored regions + re-arm, verification burst with the system background-location indicator, relaunch on region entry, expiry. No Swift product code.
-- **Accept:** Recorded device evidence: enter → burst → visit → stop; When-In-Use only (foreground detection still works, Travel Mode explains what is missing); permission revoked; app terminated then relaunched by a region event; expiry; usage strings accurate in all locales.
+- **Spec:** Implement iOS region monitoring under actual supported permission/OS lifecycle, ≤18 plus reserved rearm; bounded burst, expiry/revocation, foreground fallback, no Swift product code. Explicitly document force-quit/OS wake limits.
+- **Accept:** Real-device true and missed wakes, reboot/termination/force-quit, permission changes, expiry and revoke, sparse/dense regions, foreground fallback and seven locales.
 - **Verify:** `scripts/run-ios-xcode-tests.sh`; iOS device run recorded in the status file
 
 ### TV-824 - Switch automatic visits on, see receipts and undo them
-**PLANNED** · Med · M · P0 · Depends: TV-822, TV-809 · Lanes: compose-ui/auto-visit/controls, compose-ui/settings/auto-visit
+**PLANNED** · High · M · P0 · Depends: TV-822, TV-809 · Lanes: compose-ui/auto-visit/controls, compose-ui/settings/auto-visit
 - **Contract:** [Automatic visits](../product/EXPLORE_LIVING_ATLAS.md#automatic-visits)
 - **Touch:** New `composeApp/.../autovisit/{AutoVisitSettings,TravelModeSheet,AutoVisitReceiptCard}.kt`, `settings/`, `DiscoveryPromptsSection.kt`, `timeline/LifeLogbookPanel.kt`, 7 locales.
-- **Spec:** One explainer + opt-in screen (what is detected, what never leaves the device, the trust statement). Travel Mode sheet with the four durations, a visible status chip in Explore, pause/stop. Receipt card (when, dwell, accuracy, Undo) in Explore and the Logbook. `Suggest` items appear in the Discovery Inbox with one-tap Been (existing check-in) or Dismiss. Permission prompts only at the moment they are needed.
-- **Accept:** With the setting on, standing at an `AUTO` place inks it with no tap; a `SUGGEST` place needs one; undo removes the visit and never re-inks; denied permission explains and deep-links to settings; expiry notice with extend; seven locales and accessibility; default is off for every account.
+- **Spec:** Show default-off foreground consent and separately enabled Travel Mode (finite or explicit until-off), status/pause/stop/revoke, expiry/extend, receipts and sync status, explain self-asserted evidence and visit still reveals place. Undo/suppression management and reset for auto visits/dismissed suggestions; no old receipt resurrection. One-tap uncertain review.
+- **Accept:** Default off, actual AUTO no tap, SUGGEST needs confirmation; undo/reset, expired offline pending vs revoked, permission denial, until-off reminder, no raw location claim beyond auto samples, accessibility and 7 locales.
 - **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`
 
 ### TV-825 - Qualify automatic visits in the field on Android and iOS
 **PLANNED** · High · M · P0 · Depends: TV-823, TV-824 · Lanes: tests/auto-visit, docs/auto-visit-qualification
 - **Contract:** [Detector](../architecture/EXPLORE_ARCHITECTURE.md#detector) · [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** New `docs/testing/AUTO_VISIT_QUALIFICATION.md`; calibrated values back into `EXPLORE_ARCHITECTURE.md` and the profile files; feature flag default off.
-- **Spec:** Field protocol on reference devices: ≥ 30 labelled true visits and ≥ 60 labelled non-visits (drive-by, transit, adjacent hotel, urban canyon, indoor). Calibrate the default thresholds. Measure 24 h battery with Travel Mode on. Write the privacy disclosure text and the store permission declarations. Kill switch per platform.
-- **Accept:** Zero false automatic visits in the labelled set (misses are acceptable and reported); battery within the pinned budget; disclosure matches actual behaviour (verified by a network capture showing no coordinates leave the device); results and the exact approval asked of the owner recorded for TV-889.
+- **Spec:** Calibrate with pilot ≥30 positive/60 negative labelled events, then independent held-out field qualification per platform ≥100 true visits and ≥300 non-visits spanning compact profiles, dense/sparse areas, overlaps, transport, indoor/urban canyon and OS versions. Report precision/recall with confidence intervals and misses by profile/device; no tuning on held-out set. Target zero false AUTO in mandatory adversarial/held-out fixtures and ≥80% recall on qualified supported AUTO visits (suggestions separate); if missed target narrow profile scope/retest or disable auto. Matched 24h baseline and typical travel bursts, store/privacy review incl. coordinate-free auto requests and distinct trip/tile traffic; kill switch.
+- **Accept:** Recorded per-platform field evidence with sample breakdown, zero false auto in required fixtures, target recall and incremental battery budget met, offline expiry/revocation/reset, permission/OS failure, data-flow network audit. No claim of global proof from finite sample; TV-889 remains approval gate.
 - **Verify:** `scripts/check.sh shared '*AutoVisit*'` && `scripts/check.sh backend '*AutoVisit*'`; recorded field evidence
 
 ### TV-889 - Approve automatic visits for production
 **EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-825 · Lanes: docs/auto-visit-approval
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md) (OD-37).
 - **Touch:** `OWNER_DECISIONS.md` approval evidence; feature flag.
-- **Spec:** Owner reviews the TV-825 evidence, the disclosure text and the store declarations, per platform.
+- **Spec:** Explicit recorded owner approval per platform of standing foreground/background consent including until-off, coordinate-free self-asserted receipts, offline expiry/revocation, suppression reset, retention/disclosure and independent field results. No implicit approval by merging docs; flag remains off otherwise.
 - **Accept:** Recorded per-platform approval; the flag stays off until then.
 - **Verify:** Owner approval.
 
@@ -2168,10 +2168,10 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh shared '*Explore*'` && `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-830 - Show the places around your next trip
-**PLANNED** · Med · M · P1 · Depends: TV-827 · IntegratesWith: TV-388, TV-373 · Lanes: compose-ui/explore/next-trip, file/flight-detail
+**PLANNED** · High · M · P1 · Depends: TV-827, TV-832 · IntegratesWith: TV-388, TV-373 · Lanes: compose-ui/explore/next-trip, file/flight-detail
 - **Contract:** [Finding places, Lenses](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
 - **Touch:** New `composeApp/.../explore/lens/NextTripLens.kt`, `FlightDetailPage.kt` (one strip), `RoadTripDetailPage.kt` (one link).
-- **Spec:** For each `PLANNED` flight: the destination airport position as the centre of an Around Me query (50 km default), counts of wanted and set-finishing places, a chip in Explore and a strip on the flight detail. From a recorded journey: the places along its actual track via `ExploreIndex.along`; with no track, around its stops only, labelled as straight-line. Planned travel never creates Been.
+- **Spec:** Use existing planned destination and conditional evaluator TV-832 for set-finishing counts; actual recorded track corridor via local index, stop-radius fallback labelled, no routing or automatic Been.
 - **Accept:** No planned flights hides the chip; multiple trips ordered by date; an airport is never shown as a visited city; no track → no corridor claim; selection and dates preserved on return.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `scripts/check.sh composeApp '*Flight*'`
 
@@ -2187,16 +2187,16 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · High · M · P1 · Depends: TV-811 · Lanes: backend-achievements/explore-impact, compose-ui/explore/impact
 - **Contract:** [Finding places, What this unlocks](../product/EXPLORE_LIVING_ATLAS.md#finding-places); [pinned interfaces](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces) (`AchievementInputs`).
 - **Touch:** New `backend/.../achievements/application/PlaceImpactService.kt` + endpoint `POST /api/v1/achievements/place-impact`, `ExplorePlacePreview.kt`.
-- **Spec:** For up to 20 selected places, evaluate the user's current inputs plus those places with the existing evaluator (TV-330) and return the difference: entity TP, set progress changes, trophies that would unlock. Union, not a sum of single-place results. Read-only, labelled hypothetical; unknown country side stays conditional.
+- **Spec:** Use existing TV-330 evaluator plus canonical visit/propagation projection, up to 20 selected places; report conditional sides/unknowns and delta, union not sum. No new scorer or writes.
 - **Accept:** Parity: the predicted delta equals the real delta after an actual check-in in fixtures; already-Been place → zero; overlapping sets; unresolved trophy families reported as unavailable; no write; within the query budget.
 - **Verify:** `scripts/check.sh backend '*PlaceImpact*'` && `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-833 - Share an area, export your Dream Map and open a place in maps
-**PLANNED** · Med · S · P1 · Depends: TV-826 · Lanes: compose-ui/explore/share, shared-domain/explore-export
+**PLANNED** · High · S · P1 · Depends: TV-826 · Lanes: compose-ui/explore/share, shared-domain/explore-export
 - **Contract:** [Finding places](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
 - **Touch:** New `shared/.../explore/ExploreLink.kt`, `composeApp/.../explore/ExploreShareMenu.kt`; reuse `journey/GpxCodec.kt`, `MapLinks.kt`.
-- **Spec:** A shareable link carries camera and public filters only (no status filter, no ids of private sets). "Export Dream Map" writes a GPX waypoint file locally after a preview, through the OS share sheet. "Open in maps" hands a place's coordinates to the installed maps app.
-- **Accept:** Link round-trip; malformed and oversized links rejected safely; a link opened by another account shows the area with that account's own state; GPX validates and re-imports; cancelled share writes nothing.
+- **Spec:** Public area link only explicit camera/public filters; strip private IDs/status and require deliberate confirmation of any location-derived centre. Local GPX, KML and GeoJSON export of Dream Map/Been with preview and explicit OS handoff; safe XML/JSON serialization, coordinates and privacy controls. No hosted personal export.
+- **Accept:** Malformed/oversized/injection tests, roundtrip all formats, user-specific data absent from public links, location-derived centre confirmation, cancel no write, cross-account isolation.
 - **Verify:** `scripts/check.sh shared '*Explore*'` && `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-834 - Download offline map regions
@@ -2216,31 +2216,31 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*Album*'`
 
 ### TV-887 - Show the Atlas ledger and scrub the atlas through time
-**PLANNED** · Med · M · P1 · Depends: TV-810 · Lanes: compose-ui/explore/ledger, shared-domain/explore-stats
+**PLANNED** · High · M · P1 · Depends: TV-810 · Lanes: compose-ui/explore/ledger, shared-domain/explore-stats
 - **Contract:** [After the trip, Atlas ledger and Time machine](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
 - **Touch:** New `shared/.../explore/ExploreStats.kt`, `composeApp/.../explore/{AtlasLedger,ExploreTimeMachine}.kt`; reuse `OverviewEraScrubber.kt`.
-- **Spec:** Pure stats over index + state: inked share by category, continent, UNESCO kind and rarity; rarest inked place; dreams fulfilled and longest-waiting open dream; first and latest inked. Time machine: a year scrubber that renders the state as of 31 December of the chosen year (undated visits shown in a separate "some time" bucket, never placed on a year).
-- **Accept:** Every number reproducible from a fixture; undated visits never assigned a year; empty atlas; scrubber and counter line agree; all labels in seven locales.
+- **Spec:** Use actual evidence intervals and intent episodes per Historical projection; year cutoff counts definitely occurred visits, separate unknown/straddling dates; current corrected record/current catalogue, no fabricated historical app state. Reuse era scrubber, exact set/category counts, dream fulfilment and longest open intent.
+- **Accept:** Historical import, partial month/year, unknown, repeat visits, delete/correct/restore, same-day Want, fulfilled/re-want episodes, history removal, final cutoff reconciliation and period export parity.
 - **Verify:** `scripts/check.sh shared '*ExploreStats*'` && `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-831 - Count the places under your flight paths
-**PLANNED** · Med · S · P1 · Depends: TV-887 · Lanes: shared-domain/explore-flyover, compose-ui/explore/ledger
+**PLANNED** · High · S · P1 · Depends: TV-887 · Lanes: shared-domain/explore-flyover, compose-ui/explore/ledger
 - **Contract:** [After the trip, Atlas ledger](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
 - **Touch:** New `shared/.../explore/FlyoverStats.kt`, `AtlasLedger.kt`; reuse `flight/FlightRouteGeometry.kt`.
-- **Spec:** For the user's flown flights, sample the existing great-circle geometry and use `ExploreIndex.along` (25 km half-width) to count distinct places under the paths; show the count, the three rarest and a map layer. Always labelled "great-circle estimate"; it is a curiosity and never Been, a suggestion or points.
-- **Accept:** Deterministic for a fixture; antimeridian and polar routes; planned and soft-deleted flights excluded; computed off the main thread within 100 ms for 2,000 flights; no visit, suggestion or TP produced.
+- **Spec:** Count distinct curated places within a documented great-circle corridor of completed/diverted flights using actual endpoints and geodesic point-to-segment distance (or bounded approximation with error tests), antimeridian/poles, no actual-overflight assertion. Reuse existing geometry and local index; label estimated proximity, never Been or points.
+- **Accept:** Known geometry fixtures, long/short/dateline/polar/degenerate routes and approximation bounds, cancelled/planned excluded, distinct count, background budget measured, no privacy leak.
 - **Verify:** `scripts/check.sh shared '*Flyover*'` && `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-835 - Put Explore into Wrapped and the Studio
-**PLANNED** · Med · M · P1 · Depends: TV-818, TV-826, TV-887 · Lanes: compose-ui/wrapped/explore, compose-ui/studio/explore
+**PLANNED** · High · M · P1 · Depends: TV-818, TV-826, TV-887 · Lanes: compose-ui/wrapped/explore, compose-ui/studio/explore
 - **Contract:** [After the trip, Wrapped](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip) · [`CollectorMark.Place`](../architecture/EXPLORE_ARCHITECTURE.md#renderer)
 - **Touch:** `wrapped/{WrappedInputLoader,WrappedLayout,CollectorCardCanvas}.kt`, `motion/CollectorArtwork.kt`, 7 locales.
-- **Spec:** Wrapped slides from `ExploreStats` for the chosen period: places inked, rarest ink, dreams fulfilled, stamp sheet of the period. Studio templates: stamp sheet, Dream Map poster, single-place postcard (hero plate, postmark, name). All drawn with `PlaceArt` through `CollectorMark.Place`; existing redaction and export paths.
-- **Accept:** A period with no inked places omits the slides; Want is always labelled as a wish, never as travel; exports contain no coordinates or exact times; numbers match the Atlas ledger; all seven locales fit.
+- **Spec:** Use existing redacted Wrapped facts and Studio PlaceArt templates for inked places, rarest ink, fulfilled dreams and period stamp sheet; existing Dream Map/postcard reusable by TV-892. Historical precision and privacy preserved, no extra renderer.
+- **Accept:** Correct period boundaries/undated bucket, no invented durations, privacy/redaction and 7 locales; totals match ledger.
 - **Verify:** `scripts/check.sh composeApp '*Wrapped*'` && `scripts/check.sh composeApp '*PlaceArt*'`
 
 ### TV-882 - Animate the miniatures in motion scenes
-**PLANNED** · Med · M · P1 · Depends: TV-818, TV-887, TV-509 · IntegratesWith: TV-505, TV-511 · Lanes: compose-ui/motion/scenes/places
+**PLANNED** · High · M · P1 · Depends: TV-818, TV-887, TV-509 · IntegratesWith: TV-505, TV-511 · Lanes: compose-ui/motion/scenes/places
 - **Contract:** [Renderer, `progress` and Motion](../architecture/EXPLORE_ARCHITECTURE.md#renderer); [Motion frame contract](../architecture/MOTION_ENGINE.md).
 - **Touch:** New `motion/scenes/{PlaceInkInScene,AtlasTimeLapseScene}.kt`; scene registry.
 - **Spec:** Two scenes on the existing frame contract and scene registry: a place inking in stroke by stroke with layer parallax and postmark, and the atlas time-lapse (the map inking in year by year from the time-machine state). Deterministic per frame; redacted facts only; no second renderer.
@@ -2251,16 +2251,16 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · Med · S · P1 · Depends: TV-822 · Lanes: compose-ui/auto-visit/trip-recording
 - **Contract:** [Platform, trip recording source](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** `RoadTripPanel.kt` recording path, `autovisit/LocationSource.kt`.
-- **Spec:** Feed the existing `DeviceLocationRecorder` samples into the engine as the `TRIP_RECORDING` source when automatic visits are on. The recorded track and its existing review flow are unchanged; imported GPX is never fed.
-- **Accept:** Recording with the setting on inks an `AUTO` place passed on foot and nothing passed at driving speed; setting off → no detection; no duplicate with a later stop confirmation of the same place.
+- **Spec:** Feed separately consented live trip recorder samples when auto consent is valid. Existing track upload is explicitly separate from coordinate-free auto receipts; imported GPX never feeds detector. Dedup stops/visits and define deletion provenance: standalone direct evidence survives unrelated track deletion unless explicitly dependent; explicit dependent evidence is invalidated/reviewed.
+- **Accept:** Live pedestrian detection, driving exclusion, setting off, later stop dedup, track deletion and privacy disclosure.
 - **Verify:** `scripts/check.sh composeApp '*AutoVisit*'` && `scripts/check.sh composeApp '*RoadTrip*'`
 
 ### TV-883 - Alert about wanted places nearby and recap the day
 **PLANNED** · Med · S · P1 · Depends: TV-824 · Lanes: compose-ui/auto-visit/alerts
 - **Contract:** [Automatic visits, Nearby alerts and day recap](../product/EXPLORE_LIVING_ATLAS.md#automatic-visits)
 - **Touch:** New `composeApp/.../autovisit/{NearbyAlerts,DayRecapCard}.kt`, platform notification adapters, 7 locales.
-- **Spec:** Inside Travel Mode, an optional local notification when entering the planned region of an open Want or a Rare+ uncollected place (at most three a day, never repeated for one place). A day recap card and one evening notification replace per-visit notifications; the recap is a share card with the day's miniatures.
-- **Accept:** Notification permission denied → in-app only; caps hold; recap lists exactly the day's new places; share card contains no coordinates or times; both toggles default on only inside an enabled Travel Mode and can be switched off separately.
+- **Spec:** Optional nearby alerts and evening recap within enabled Travel Mode; notification toggles default off until separately enabled, caps and quiet hours, permission denied in-app only. Recap uses actual qualified day evidence; share through existing redacted Studio path (TV-892).
+- **Accept:** Permission denied, opt-in and off, expiry/revoke stops alerts, caps, local timezone/day correction, no public exact times or coordinates.
 - **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`
 
 ### TV-885 - Approve Memory Scan: suggest past visits from picked photos
@@ -2280,7 +2280,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh shared '*MemoryScan*'` && `scripts/check.sh composeApp '*MemoryScan*'`
 
 ### TV-880 - Raise the hundred best-known places to hero plates
-**PLANNED** · High · M · P1 · Depends: TV-817 · Lanes: catalogue-art/hero
+**PLANNED** · Med · M · P1 · Depends: TV-817 · Lanes: catalogue-art/hero
 - **Contract:** [Signature art](../product/EXPLORE_LIVING_ATLAS.md#signature-art)
 - **Touch:** `hero = true` sources and briefs only.
 - **Spec:** Second pass over the hero places: richer PLATE backdrop and detail layers, layer separation that reads well in parallax and stroke-by-stroke ink-in, checked at poster size (9:16 export). Owner reviews the hero contact sheet in the PR.
@@ -2538,3 +2538,24 @@ Forty disjoint drawing batches, all P0 and all blocked by TV-890 (golden set, af
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/26`.
 - **Accept:** every place of `unesco-cultural/26` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/26`
+
+### TV-891 - Add Hidden Gems, Wonder Density and airport context
+**PLANNED** · Med · M · P1 · Depends: TV-827 · Lanes: compose-ui/explore/discovery-presets, shared-domain/explore-density
+- **Contract:** [Additional discovery and export contracts](../architecture/EXPLORE_ARCHITECTURE.md#additional-discovery-and-export-contracts).
+- **Spec:** Existing rarity Rare+ uncollected preset; local density of exact distinct filtered IDs at labelled zoom/scale; separate optional curated commercial airport context from existing catalogue, no attraction count or credit changes.
+- **Accept:** Stable exact counts, antimeridian, no fake popularity, no city/airport inference, separate layer/list semantics; seven locales.
+- **Verify:** scripts/check.sh shared '*Explore*' && scripts/check.sh composeApp '*Explore*'
+
+### TV-892 - Create the Travel Masterpiece and reusable discovery posters
+**PLANNED** · Med · M · P1 · Depends: TV-835, TV-883 · Lanes: compose-ui/studio/explore-posters
+- **Contract:** [Additional discovery and export contracts](../architecture/EXPLORE_ARCHITECTURE.md#additional-discovery-and-export-contracts).
+- **Spec:** Masterpiece composition for collected art; Atlas of Dreams reuses the Dream Map poster; Today's Discoveries reuses the day recap. Bounded deterministic poster layouts with readable pagination for large collections; explicit preview and export through existing Studio and PlaceArt, no new renderer.
+- **Accept:** Zero/one/1,600 places, stable layout, correct states and actual date precision, 9:16 and print safe zones, private by default, redaction and no raw GPS or exact times.
+- **Verify:** scripts/check.sh composeApp '*Wrapped*' && scripts/check.sh composeApp '*PlaceArt*'
+
+### TV-893 - Add reusable animated discovery compositions to Motion Studio
+**PLANNED** · Med · S · P1 · Depends: TV-882, TV-892 · Lanes: compose-ui/motion/scenes/discovery-presets
+- **Contract:** [Additional discovery and export contracts](../architecture/EXPLORE_ARCHITECTURE.md#additional-discovery-and-export-contracts).
+- **Spec:** Compose existing place ink-in and atlas time-lapse scenes into Masterpiece and Today's Discoveries templates; use existing MotionScript/capability registry and privacy facts. No new scene engine or publishing action; only supported export capabilities.
+- **Accept:** Deterministic preview and frame parity, reduced motion, undated bucket, no privacy leak; unavailable export labelled.
+- **Verify:** scripts/check.sh composeApp '*Motion*'

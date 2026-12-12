@@ -1,13 +1,13 @@
 # Living Atlas — pinned technical contracts
 
-Binding for TV-800–890 ([product contract](../product/EXPLORE_LIVING_ATLAS.md), OD-37). Each ticket links one section; read only that. Names below are the names to use. Numbers marked *(default)* are starting values that the named ticket calibrates and then records here; everything else changes only with an explicit escalation.
+Binding for TV-800–893 ([product contract](../product/EXPLORE_LIVING_ATLAS.md), OD-37). Each ticket links one section; read only that. Names below are the names to use. Numbers marked *(default)* are starting values that the named ticket calibrates and then records here; everything else changes only with an explicit escalation.
 
 ## Principles
 
-1. **The catalogue is small; the client owns the map.** The curated attraction + UNESCO union is about 1,600 places and is already synced to every client by `GET /api/v1/places/snapshot` (TV-261, `PlaceLocalStore`). Filtering, sorting, clustering, counting, radius and corridor queries are pure `:shared` functions over that snapshot. There is **no server viewport, cluster, radius or corridor endpoint** and no cursor. The design holds up to 20,000 places; beyond that, revisit this section before adding places.
+1. **The catalogue is small; the client owns the map.** The curated attraction + UNESCO union is about 1,600 places and uses the existing sync mechanism on each client via `GET /api/v1/places/snapshot` (TV-261, `PlaceLocalStore`). Filtering, sorting, clustering, counting, radius and corridor queries are pure `:shared` functions over that snapshot. There is **no server viewport, cluster, radius or corridor endpoint** and no cursor. The design holds up to 20,000 places; beyond that, revisit this section before adding places.
 2. **The server contributes only the user's `O(U)` state:** which places are Been (existing footprint) and which are Want.
 3. **One renderer per concern:** one shared Compose marker/art layer on every platform and basemap; one `PlaceArt` renderer for UI, Studio and Motion.
-4. **Location stays on the device.** The auto-visit detector runs locally; the server receives a visit and a coordinate-free receipt.
+4. **Raw auto-visit location stays on the device.** The detector runs locally; the server receives an identified place visit and a coordinate-free receipt, which still disclose where a person was. Existing separately consented trip-track recording is unchanged. OSM tile requests and external navigation can disclose map area to their providers; TV-888 reviews this explicitly.
 5. Reuse, never fork: footprint, evaluator, `HumanCheckInSheet`, Discovery Inbox, `OfflineOutbox`, `ChunkedLocalStore`, archive/erasure, `ScreenStates`, Motion frame contract.
 
 ## Catalogue index
@@ -16,11 +16,11 @@ Package `shared/.../explore/`.
 
 ```kotlin
 data class ExplorePlace(
-    val id: String, val name: String, val lat: Double, val lon: Double,
+    val id: String, val name: String, val lat: Double?, val lon: Double?,
     val categoryCode: String?, val unescoKind: UnescoKind?,      // CULTURAL | NATURAL | MIXED
     val rarity: RarityTier?, val prominence: Int,                // lower = drawn first
     val countryIso3: List<String>, val setCodes: List<String>,
-    val artKey: String?, val componentCount: Int, val autoVisit: AutoVisitMode  // AUTO | SUGGEST | OFF
+    val artKey: String?, val componentCount: Int, val componentPoints: List<GeoPoint>, val autoVisit: AutoVisitMode  // AUTO | SUGGEST | OFF
 )
 data class ExploreQuery(val bounds: GeoBounds?, val filter: ExploreFilter, val sort: ExploreSort, val origin: GeoPoint?)
 class ExploreIndex(places: List<ExplorePlace>) {
@@ -36,35 +36,32 @@ sealed interface MapNode {
 }
 ```
 
-- **Invariant (property-tested):** for one query and state, `nodes` covers every id of `query` exactly once, so cluster totals and the counter line always agree with the list.
+- **Invariant (property-tested):** for one query and state, `nodes` covers every mappable id of `query` exactly once. An unmapped count/list is separate, never a fake pin at (0,0). At world/global scope total = mapped + unmapped; viewport counts cover mapped IDs only. Serial properties match if any verified component or primary point is inside; choose one deterministic visible anchor for their counting node, expose other components as non-counting detail markers. No component is a second collectible. Adjacent grid collisions and maximum-zoom overlaps must expose a cluster/spider list rather than hiding places.
 - **Clustering:** Web-Mercator grid at the integer zoom, cell 64 dp *(default)*; a cell with one place, or whose places all fit without overlap at `zoom ≥ 15`, yields `Place` nodes; key = `z/x/y`, stable across pans. `topPlaceId` = lowest `prominence`, ties by id.
 - **Bounds may cross the antimeridian** (`west > east`); distances are great-circle.
 - **Prominence:** World Icons rank `r` → `r`; other curated sets → `250 + rank`; UNESCO-only → `1000 + ordinal of unesco_ref`.
-- **Snapshot:** TV-804 adds `unescoKind`, `prominence`, `artKey` (the existing `illustration_asset_key`), `componentCount`, `autoVisit` to `PlaceSnapshotEntryDto` and bumps the codec (`TVPL1` → `TVPL2`; an old local copy self-heals through the existing resync). Component points are not in the snapshot; the preview loads them from the existing entity detail.
+- **Snapshot:** TV-804 adds `unescoKind`, `prominence`, `artKey` (the existing `illustration_asset_key`), `componentCount`, `autoVisit` to `PlaceSnapshotEntryDto` and bumps the codec (`TVPL1` → `TVPL2`; an old local copy self-heals through the existing resync). Include all verified component points (bounded by real edition, no silent truncation), country IDs/ISO3 list, localized display names or the existing localized lookup with explicit fallback, and active/closed/historical eligibility. Profile data has its own version and invalidation. Retain the old codec/API compatibility during rolling update; verify actual coverage, translations, missing geometry and snapshot quota against TV-261/293/294. Exact count and art manifest use the same canonical edition; unresolved referenced UNESCO aliases require explicit owner resolution, never silent dedup.
 - **Budgets (20,000 synthetic places, reference mid-range Android):** build ≤ 50 ms, `query` + `nodes` ≤ 8 ms, no work per animation frame — recompute on camera settle, on integer-zoom change and on state change only.
 
 ## Explore state
 
-`GET /api/v1/explore/state` — owner-only, `Cache-Control: private, no-store`, `ETag` = revision.
+GET /api/v1/explore/state is owner-only, Cache-Control: private, no-store, ETag = revision. Return catalogue edition, authoritative state revision, active evidence summaries and current Want intent per canonical ID. Reuse existing footprint/visit/stop precision and IDs; no duplicate visit ledger.
 
-```json
-{ "revision": "…",
-  "been": [{ "id": "…", "firstOn": "2019-05-02", "lastOn": null, "recordedAt": "2026-12-01T10:00:00Z", "auto": false }],
-  "want": [{ "id": "…", "wantedAt": "2026-12-12T09:00:00Z" }] }
-```
-
-- `been` = active curated `ATTRACTION` ids in the user's existing read-time footprint (`JdbcUserFootprintRepository`; direct visit or completed non-transit stop). `recordedAt` = latest contributing evidence `created_at`; dates are null when unknown (Tier E). One indexed `O(U)` query; within the TV-291 budget methodology.
-- Client: `ExploreState` in `:shared` = server state + pending outbox mutations (`VISIT_CREATE`, `ACTIVITY_SOFT_DELETE`, `WANT_SET`, `WANT_CLEAR`), keyed by account; cleared on sign-out.
-- **Derived status (pure, read-time, never stored):**
-  `GHOST` (neither) · `WANT` (want, not been) · `INKED` (been; no want, or `wantedAt ≤ recordedAt` = *fulfilled*) · `GO_AGAIN` (been and `wantedAt > recordedAt`).
+- Each active qualifying visit or completed non-transit stop contributes its stable evidence ID, local date precision and supported actual interval (lower/upper bound in local civil time or UTC when known); unknown stays unknown. Preserve enough evidence to recompute after individual deletion, restoration, correction, canonical merges or outbox changes. Do not equate created_at, import time or edit time with occurrence.
+- For current Been, use the existing footprint. For a Want episode, a qualifying actual occurrence definitely after the intent starts fulfils it; a definitely earlier occurrence does not. Same-day DATE_ONLY, month/year intervals crossing the boundary, and undated evidence are indeterminate and leave intent open unless the user explicitly confirms fulfilment. Never fabricate time or automatically reclassify from an import's timestamp. A later repeat visit can fulfil Go again. Explicit manual fulfilment uses a selected active qualifying evidence ID, not a new visit, and is invalidated when that evidence is removed or no longer qualifies. Undo/correction recomputes.
+- GHOST = neither; WANT = open intent and not Been; INKED = Been without open intent (or fulfilled intent); GO_AGAIN = Been with open intent. Unknown fulfilment remains open with neutral wording; no false claim that a dream was fulfilled. Fulfilment duration only when actual dates support it; date precision is shown, never fake duration. The explicit fulfilment action is optional, not a prompt on every visit.
+- Client ExploreState = server evidence plus pending existing visit/stop/outbox operations, keyed by account. A pending removal of one evidence must not remove Been while another survives. On revision/edition mismatch refresh atomically; label partial/stale state and do not invent exact historical totals. Public map data may be cached separately. Sign-out clears all private state.
 
 ## Want
 
-- Table `place_want(user_id, geo_entity_id, wanted_at, row_version)`, PK `(user_id, geo_entity_id)`, migration `V806__place_want.sql`.
-- `PUT /api/v1/explore/want/{geoEntityId}` body `{ "wantedAt": "<client instant>" }` (clamped to server now; upsert; idempotent) · `DELETE /api/v1/explore/want/{geoEntityId}` (idempotent). Eligible: active curated `ATTRACTION` only; otherwise 422.
-- No visit, activity, TP or footprint write — ever. Not a note, list or capsule (TV-712).
-- Canonical merge/retire moves rows to the survivor keeping the earliest `wanted_at`. Included in the personal archive (TV-272 round-trip) and in account erasure.
-- Offline: outbox types `WANT_SET` / `WANT_CLEAR`, one stream per entity, last write wins.
+- Keep one active private intent per place; use a small intent episode history (stable episode ID, user/entity ID, wanted_at, closed_at nullable, row version, optional explicit fulfilment evidence reference). A new Want after an earlier fulfilled/cleared intent starts a new episode; clearing an open Want closes it. No mutable visit flag or scoring. Retain closed episodes solely for the owner's dream history/exports; allow explicit history removal and account erasure. No duplicated derived fulfilment rows.
+- PUT and DELETE on /api/v1/explore/want/{geoEntityId} use an explicit operation ID, expected intent revision and desired action. Server records canonical action order/time; offline client time is bounded and marked uncertain if untrusted, never silently rewritten into a proven historical time. Duplicate retries preserve original result; stale mutation cannot erase a later intent. Conflict resolution uses the existing outbox/conflict policy, not arrival-order last-write-wins. A separate owner-only action can explicitly link/unlink fulfilment to an active qualifying visit where chronology is ambiguous.
+- Canonical merges preserve non-overlapping episode history and current intent; overlapping intents resolve deterministically with no fabricated duration, preserve evidence links where valid. Retired IDs remain history only; never resurrect as active without approved mapping. TV-272 archive round-trip, deletion, account isolation and erasure cover episodes and links.
+- No visit, activity, TP or footprint write — ever. Not a note, list or capsule (TV-712). Only ordinary Been evidence awards progress.
+
+### Historical projection
+
+Time Machine is a retrospective view over the current corrected record and current catalogue edition, not an audit of past app state. At cutoff 31 December, mark Been only if an actual qualifying occurrence is definitely on or before that cutoff. Unknown or intervals crossing a cutoff remain in a separate uncertain bucket. Never use ingestion time as travel time. Repeated visits and removal/correction/restore are resolved per evidence; current state and historical totals agree at the final cutoff except undated/uncertain evidence, shown separately. Want history uses actual recorded intent episode bounds and supported fulfilment dates; pre-feature history is unavailable, not inferred. Explicit fulfilment with uncertain occurrence appears as undated/uncertain; no arbitrary historical placement. Reuse existing era scrubber and evidence projection, not a second history engine.
 
 ## Map surface
 
@@ -112,9 +109,9 @@ object PlaceArtRasterizer { fun bitmap(artKey: String, state: InkState, sizePx: 
 
 ### Registry and briefs
 
-- `catalogue-art/registry.tsv`: `artKey · geo slug or unesco_ref · shard · hero · status (BRIEFED|DRAWN|REVIEWED|REJECTED) · source hash · sibling_of`. Exactly one row per active canonical attraction of the pinned catalogue edition (bijection, CI-checked); aliases share the row of their canonical id (`unesco-curated-map.tsv`).
+- `catalogue-art/registry/<shard>.tsv`: `artKey · geo slug or unesco_ref · shard · hero · status (BRIEFED|DRAWN|REVIEWED|REJECTED) · source hash · sibling_of`. Exactly one row per active canonical attraction of the pinned catalogue edition (bijection, CI-checked); aliases share the row of their canonical id (`unesco-curated-map.tsv`).
 - `catalogue-art/briefs/<shard>.tsv`: `artKey · subject · viewpoint · must-show features (2–4) · accents · references (URL + licence, ≥ 2) · notes`. The brief is written **before** drawing and is the factual checklist for review. For serial or abstract properties it names one documented representative motif.
-- **Shards:** groups `non-unesco` (8), `unesco-natural` (6), `unesco-cultural` (26, includes mixed). Within a group, order by UNESCO region → country → name so that neighbours are culturally related (the 40 Gothic cathedrals are drawn and compared together), then cut into equal contiguous shards (≤ 45 places). Pinned to the edition; later additions are appended to the smallest unclaimed shard, never moved.
+- **Shards:** groups `non-unesco` (8), `unesco-natural` (6), `unesco-cultural` (26, includes mixed). Within a group, order by UNESCO region → country → name so that neighbours are culturally related (the 40 Gothic cathedrals are drawn and compared together), then cut into bounded contiguous shards (target ≤ 45 places; split if real edition exceeds capacity). Pin edition and stable assignments; append additions to unclaimed capacity or create explicit new shard tickets, never move claimed work. Use per-shard registry/pack ownership with deterministic aggregate index to avoid shared-file contention.
 - `hero = true` for the World Icons rank ≤ 100 and every golden place.
 
 ### Shard contract
@@ -131,10 +128,10 @@ Applies to TV-837–868 and TV-872–879.
 
 | Gate | Who | Passes when |
 |---|---|---|
-| G1 structure | `place-art.sh validate` | subset, budget, tokens, bounding-box occupancy 70–92 %, no feature thinner than 1.5 px at 24 dp |
-| G2 distinct | validator | 32×32 glyph silhouette IoU ≤ 0.85 against every other place, unless `sibling_of` is set and reviewed |
+| G1 structure | `place-art.sh validate` | subset, budget, tokens, bounding-box occupancy 70–92 %, essential silhouette features remain legible at 24 dp (test rendered pixels; fine plate-only details exempt) |
+| G2 distinct | validator | 32×32 glyph silhouette IoU > 0.85 flags independent pair review, not automatic rejection of genuinely similar sites; reviewed sibling exceptions require distinguishing features at ICON size |
 | G3 factual | reviewer | every must-show feature of the brief is visible and correct against the references |
-| G4 recognition | independent reviewer (another session; sees the ICON render and five names: the true one and the four nearest by category and country) | picks the true name; serial/abstract motifs are tested against the brief's motif description |
+| G4 recognition | independent reviewer (another session; sees the ICON render and five names: the true one and the four nearest by category and country) | picks the true name from shuffled plausible options without seeing filenames/brief; serial/abstract motifs are tested against the brief's motif description. Record independent reviewer and failed attempts; no automatic pass from an author or validator |
 | G5 direction | owner | TV-871 approves the direction; thereafter the owner samples contact sheets in PRs |
 
 `place-art.sh` wraps the Gradle task `:composeApp:placeArt` (JVM target, production renderer): `validate`, `sheet` (24 / 48 / 128 dp × ghost / inked × light / dark PNG), `pack`. `--final` requires the whole edition `REVIEWED` and is the TV-817 gate.
@@ -143,9 +140,9 @@ Applies to TV-837–868 and TV-872–879.
 
 ### Profiles
 
-- `catalogue/gps-visit-classes.tsv`: `category_code · mode · radius_m · dwell_min` — class defaults. `catalogue/gps-visit-profiles.tsv`: `key · mode · radius_m · dwell_min · reviewed_on · note` — reviewed overrides; `version` header. Effective mode is exported as `ExplorePlace.autoVisit`.
-- **`AUTO` requires a reviewed row** whose radius covers the place and nothing else of note. Without one the mode is `SUGGEST`. Always `SUGGEST`: transboundary properties (country side is an explicit choice, OD-01/15), peaks and volcanoes, caves, multi-component properties, large areas. `OFF`: unsafe, closed or inaccessible places.
-- Initial `AUTO` target: the World Icons 250 and single-component compact UNESCO cultural properties.
+- Versioned profiles in sharded static resources: canonical key, mode, verified visit-zone geometry (circle only where appropriate, polygon/multipolygon or multiple approved zones), excluded areas, dwell, accuracy/motion bounds, point role, sources/rights, reviewed_on, compatibility group and version. Class defaults are suggestion-only. Effective mode and profile version are synced atomically with the local profile bundle; absent/stale/mismatched profiles cannot auto-award.
+- **`AUTO` requires reviewed physical-presence zones** that exclude roads, adjacent hotels/buildings, inaccessible areas and other false-positive surfaces; containment includes the entire accuracy disc. Circle-only profiles require evidence the whole circle is appropriate. Without one the mode is `SUGGEST`. Always `SUGGEST`: transboundary properties (country side is an explicit choice, OD-01/15), peaks and volcanoes, caves, multi-component properties, large areas. `OFF`: unsafe, closed or inaccessible places.
+- Initial candidate pool: World Icons 250 and compact single-component UNESCO cultural properties. Enable only individually qualified profiles, not an arbitrary coverage target. Unsafe/closed OFF; representative-only or ambiguous points SUGGEST only with reviewed safe suggestion geometry; otherwise OFF.
 
 ### Detector
 
@@ -158,28 +155,32 @@ class AutoVisitDetector(profiles: (String) -> VisitProfile?) {
 object GeofencePlanner { fun plan(here: GeoPoint, index: ExploreIndex, state: ExploreState, limit: Int): GeofencePlan }
 ```
 
-- **Valid fix *(defaults, calibrated by TV-825)*:** accuracy ≤ 50 m, age ≤ 30 s, not flagged mock, speed ≤ 3 m/s. **Inside:** `distance + accuracy ≤ radius`.
-- **Visit (`AUTO`):** ≥ 3 inside fixes spanning ≥ `dwell_min` (default 4 min), no gap > 3 min, no intervening outside fix. Overlapping places are judged independently (a cathedral inside an old town inks both).
-- **Suggest (`SUGGEST`):** ≥ 2 valid fixes inside within 2 min. At most one suggestion per place; a dismissed place is never suggested again.
-- Skip places already Been, tombstoned, or `OFF`. State is in memory only: a rolling window ≤ 15 min, never written to disk, cleared on stop.
-- `GeofencePlan`: the nearest `limit` eligible places (uncollected `AUTO`/`SUGGEST`, plus open Wants for nearby alerts) with radius `max(profile, 150 m)`, and one re-arm region centred on `here` reaching the farthest planned place.
+- **Valid fix *(defaults, calibrated by TV-825)*:** accuracy ≤ 25 m, age ≤ 30 s, not flagged mock, speed ≤ 3 m/s, monotonic sample time and plausible movement (unknown speed requires derived consistency). **Inside:** entire uncertainty disc inside an approved visit zone and disjoint from exclusions; handle antimeridian and invalid geometry conservatively.
+- **Visit (`AUTO`):** ≥ 3 independent inside fixes spanning ≥ profile dwell (default 5 min), no gap > 2 min, no intervening outside/invalid fix; duplicate/stale fixes do not count. Overlap defaults to SUGGEST for affected candidates unless an explicit reviewed compatibility relation permits both (e.g. cathedral and containing historic centre with independently satisfied criteria). Never infer a feat or country side.
+- **Suggest (`SUGGEST`):** ≥ 2 valid fixes in a reviewed suggestion zone within 2 min. Deduplicate suggestions; dismissal suppresses that place until the user resets it in settings. Nearby alerts never create evidence.
+- Skip already Been, suppressed or OFF. Raw sample window ≤ 15 min, memory only, cleared on stop/revoke/account switch. Persist only bounded encrypted account-scoped coordinate-free receipts awaiting sync and stable suggestion IDs; no raw sample persistence.
+- `GeofencePlan`: the nearest `limit` eligible places (uncollected `AUTO`/`SUGGEST`, plus open Wants for nearby alerts) with radius `max(profile, 150 m)`, and a bounded re-arm region based on the nearest omitted candidate, movement and platform limits, not the farthest monitored place alone. Re-plan on significant movement, re-arm exit, catalogue change or expiry; reserve a slot, handle no candidates and sparse regions without constant wakeups. Geofence entry is a wake hint, never a visit; platform capability/permission failures fall back to foreground only.
 
 ### Commit
 
 - Enum `VisitSource` gains `GPS_AUTOMATIC` (Tier A direct evidence, OD-37; never `DERIVED_PROPAGATION`). Created through the existing visit command (`POST /api/v1/visits`, outbox `VISIT_CREATE`), day precision = local date of the first inside fix.
-- **Receipt** (stored with the visit, no coordinates): `profileVersion · firstFixAt · lastFixAt · fixCount · worstAccuracyM · trigger (FOREGROUND|GEOFENCE|TRIP_RECORDING)`.
-- **Server checks:** owner; `auto_visits` consent enabled for the account (`enabled_at`, `policy_version`, `expires_at`); place active and `AUTO` for that profile version; receipt sane (`fixCount ≥ 3`, dwell ≥ profile, not in the future, ≤ 14 days old); idempotency key `(user, place, local date)`; an existing live visit returns that visit; a tombstone rejects. Timeline rules as for any visit.
-- **Undo** = existing soft delete + a `place_auto_visit_tombstone(user_id, geo_entity_id)` row. Restore from Trash keeps the tombstone.
+- **Receipt** (stored with the visit, no coordinates): `profileVersion · consentEpoch · firstFixAt · lastFixAt · localDate · zoneId · independentFixCount · worstAccuracyM · trigger (FOREGROUND|GEOFENCE|TRIP_RECORDING) · stable detectionId`.
+- **Server checks:** owner; historical consent epoch and trigger were valid for the whole observed interval, profile version approved at capture and still acceptable (unsafe/withdrawn profile → review only); receipt sane and ≤14 days old, independent fixes ≥3, dwell ≥ profile, no future or inconsistent date/zone. Separate standing foreground consent, background interval and revocation. Natural expiry or normal stop ends capture but permits previously qualified queued receipts within the window; explicit revoke cancels unsynced automatic receipts for that epoch across devices; stale consent/receipt conflicts route to review or discard without awarding. Dedup under existing user timeline lock by stable detectionId and canonical first-visit policy across dates/devices/manual stops; existing live visit wins. Tombstone rejects until explicitly reset. Timeline rules unchanged.
+- **Undo** = existing soft delete + owner-scoped suppression row, atomically. Restore from Trash keeps suppression. Settings lists suppressed places/suggestions and offers explicit reset (future detections only, no resurrection of rejected receipts). Distinguish suppression reason and revision, reject old queued detection IDs after reset. Account erasure and archive cover consent epochs, receipts and suppressions.
 - **Trust statement (shown in the privacy text, not hidden):** an automatic visit is self-asserted evidence exactly like a manual check-in; there is no anti-tamper claim and the server never sees coordinates. Should rankings ever be published (TV-276), they must revisit this.
 - Consent settings, receipts and tombstones are in the archive and are erased with the account. No coordinates in logs, analytics or shares.
 
 ### Platform
 
 - `LocationSource` ports feed `LocationFix` to the detector: **foreground** (Explore open, when-in-use permission, ~10 s balanced updates), **trip recording** (existing `DeviceLocationRecorder` samples), **Travel Mode**.
-- **Travel Mode:** OS region monitoring for the `GeofencePlan` (Android ≤ 60 regions, iOS ≤ 18 + re-arm); on entry a verification burst of ≤ 8 min of precise fixes (Android: foreground service with notification; iOS: background location indicator), then stop. Re-plan on re-arm exit. Background permission is requested only when Travel Mode is switched on. It expires at `expires_at`; after reboot it re-arms only while unexpired. Use the framework location APIs already in the app; a new SDK or Play Services dependency needs OD-35 approval first.
-- **Energy budget:** ≤ 2 % battery per 24 h with Travel Mode on and no bursts, on the reference devices (TV-825).
+- **Travel Mode:** OS region monitoring for the `GeofencePlan` (Android ≤ 60 regions, iOS ≤ 18 + re-arm); on entry a verification burst of ≤ 8 min of precise fixes (Android: foreground service with notification; iOS: background location indicator), then stop. Re-plan on re-arm exit. Background permission is requested only when Travel Mode is switched on. Finite Travel Mode expires at `expires_at`; until-off is a separately explicit duration with persistent visible status and periodic reminder, not described as expiring. Reboot re-arm only with valid consent and platform authorization; otherwise explain and require reopening the app. No silent bypass of force-stop or OS limits. Use the framework location APIs already in the app; a new SDK or Play Services dependency needs OD-35 approval first.
+- **Energy budget:** incremental ≤ 2 percentage points per 24 h over matched baseline with no bursts, plus measured typical travel-day burst cost (TV-825). Validate on real OS versions/devices and report misses, delayed wakes, force-stop/permission limits.
 - Web: one-shot location for Around Me only.
 
 ## Testing
 
 Pure common tests first (`ExploreIndex` invariant and antimeridian properties, derived status table, detector replay fixtures: drive-through, train, flyover, hotel next door, GPS jitter, mock, gaps, nested places, border). `MockEngine` for the client API; Testcontainers PostGIS for Want, state, commit, archive and erasure; cross-account isolation on every new endpoint. Playwright Wasm smoke for map + list + Been/Want with zero console errors. Golden renders for `PlaceArt` at three LODs × four states. Device qualification is recorded evidence (TV-825, TV-836), not a CI job.
+
+## Additional discovery and export contracts
+
+TV-891: Hidden Gems = existing Rare+ uncollected lens (no invented popularity); Wonder Density = local aggregation of exact distinct filtered IDs at fixed zoom/scale, labelled count versus area-normalized density. Optional airport layer reads existing airport catalogue separately, no airport-to-city inference and no effect on attraction counters. Journey corridor remains TV-830 (actual trace only, stops otherwise). TV-833 adds local GPX/KML/GeoJSON export; preview redaction, escape markup, validate coordinates, no private public links. A shareable camera opened from current location must be deliberately adjusted/confirmed as a public area, never silently share a location-derived centre. TV-892: Masterpiece poster, Atlas of Dreams and Today's Discoveries use existing Studio/PlaceArt renderer with bounded layout, explicit export/redaction; reuse Dream Map poster and day recap rather than duplicate templates. TV-893: optional motion scenes use existing TV-882 registry, no new renderer or unsupported scene claim.

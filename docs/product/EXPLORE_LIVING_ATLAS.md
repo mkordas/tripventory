@@ -1,6 +1,6 @@
 # Explore — The Living Atlas
 
-Owner-directed, high-priority scope (2026-12-12). [OD-37](../architecture/OWNER_DECISIONS.md#od-37--living-atlas-individual-place-art-and-automatic-gps-visits-2026-12-12) is authoritative; [EXPLORE_ARCHITECTURE.md](../architecture/EXPLORE_ARCHITECTURE.md) pins the technical contracts; [TV-800–890](../implementation/NEXT_BACKLOG.md#e10---explore-the-living-atlas-high-product-priority) are the executable tickets. Specification, not shipped behaviour. Tickets link to one section of these two documents; read only that section.
+Owner-directed, high-priority scope (2026-12-12). [OD-37](../architecture/OWNER_DECISIONS.md#od-37--living-atlas-individual-place-art-and-automatic-gps-visits-2026-12-12) is authoritative; [EXPLORE_ARCHITECTURE.md](../architecture/EXPLORE_ARCHITECTURE.md) pins the technical contracts; [TV-800–893](../implementation/NEXT_BACKLOG.md#e10---explore-the-living-atlas-high-product-priority) are the executable tickets. Specification, not shipped behaviour. Tickets link to one section of these two documents; read only that section.
 
 ## The idea
 
@@ -19,7 +19,7 @@ It must be useful in all three phases of travel, without the user choosing a mod
 - Explore stays one of the five primary destinations and opens on the map. The existing hub (World Sets, countries, own collections, Omni-Search) stays reachable as the **Collections** view; entity and legacy links keep working. No new primary destination.
 - **Phone:** search field and filter chips over the map, a draggable sheet with the list (three stops: peek with counters, half, full list). **Wide screens:** list pane beside the map. Map and list always show the same places in the same filter: moving the map re-scopes the list; tapping a row centres the map; the selection survives a visit to the detail page.
 - **Counter line** (always visible): `Inked 12 of 87 here · 5 wanted`. It is the exact number for the visible area and filter, the same number the clusters add up to.
-- The list works without the map (tiles failed, WebGL missing, screen reader): it is a complete experience, not an error state.
+- The list works without the map (tiles failed, WebGL missing, screen reader): it is a complete experience, not an error state. Unmapped catalogue entries remain discoverable in a labelled global list; serial components can bring a property into view without duplicate counts.
 
 ## Map
 
@@ -29,7 +29,7 @@ It must be useful in all three phases of travel, without the user choosing a mod
 - **Declutter by prominence:** the best-known place in a crowded spot is drawn first; the others wait in the cluster until there is room.
 - **Marker states (never colour alone):** ghost outline = not been · ghost with ribbon = Want · full colour = Been · full colour with ribbon = Go again. Rarity is a thin frame outside the drawing.
 - **Tap a marker:** a compact preview (miniature, name, country, rarity, sets it belongs to, distance if location is known, Been / Want buttons) → existing entity page. Serial UNESCO properties show their component points when zoomed in; they remain one place.
-- Optional layers, off by default: curated capitals / Top Cities 250 (OD-11), visited-country tint, own flight routes and recorded tracks.
+- Optional layers, off by default: curated capitals / Top Cities 250 (OD-11), curated commercial airports as separate non-counting context, visited-country tint, own flight routes and recorded tracks.
 
 ## Been and Want
 
@@ -37,7 +37,7 @@ Two buttons, no Favorites, no ratings, no lists to manage.
 
 - **Been** is never a stored flag: it is the existing footprint. The button opens the existing one-tap check-in (date optional, undo, evidence, Trash). Automatic GPS visits and completed trip stops ink a place in exactly the same way.
 - **Want** is one private tap. No points, no evidence, no effect on any statistic of travel done.
-- **A fulfilled dream needs no housekeeping.** When a wanted place becomes Been, the ribbon simply disappears and the place counts under *Dreams fulfilled* ("wanted for 2 years, inked 14 Mar 2027"). No dialog, no question. Tapping Want on a place you have already been to means **Go again** and puts it back on the Dream Map. This is derived at read time from two timestamps; nothing is mutated or asked.
+- **A fulfilled dream needs no housekeeping.** When a wanted place becomes Been, the ribbon simply disappears and the place counts under *Dreams fulfilled* ("wanted for 2 years, inked 14 Mar 2027"). No dialog, no question. Tapping Want on a place you have already been to means **Go again** and puts it back on the Dream Map. This is derived from actual qualifying occurrence intervals and the current Want intent, never from import time. Earlier visits do not fulfil a newer dream; ambiguous dates leave it open, with optional explicit confirmation using existing visit evidence. Re-want starts a new intent; closed intentions remain private history with deletion controls.
 - Bulk: multi-select in the list to add or remove Want. Never a bulk Been.
 
 ## Finding places
@@ -51,17 +51,18 @@ Two buttons, no Favorites, no ratings, no lists to manage.
   - **Hunts** — the existing Almost There, missing members and Memory Hunt, shown on the map.
   - **Surprise me** — flies to one uncollected place in the current filter.
 - **What this unlocks** (on the preview): the Travel Points, set progress and trophies this place would add, computed by the real evaluator and labelled hypothetical.
-- External handoff only ("Open in maps"). No route planning, no turn-by-turn.
+- **Hidden Gems** — Rare+ uncollected places using existing rarity; **Wonder Density** — exact local counts of filtered uncollected or wanted places by area, with the scale labelled. Actual journey corridor reuses Next Trip's existing-track context.
+- External handoff only ("Open in maps"); explicit local GPX/KML/GeoJSON export of Dream Map with preview. No route planning, no turn-by-turn.
 
 ## Automatic visits
 
-Default off. Opt-in, reversible, and explained in one screen. Raw location never leaves the device.
+Default off. Opt-in, reversible, and explained in one screen. Raw auto-visit samples never leave the device; the identified visit and receipt do sync. Separately consented trip recording, tile providers and external navigation have their own data rules.
 
 - **While the app is open:** with auto-visits on, standing at a place inks it in. No session to start or stop.
-- **Travel Mode (background):** the user switches it on for a chosen period (today · 7 days · 30 days · until I turn it off; default 7 days). The phone's own low-power region monitoring watches only the nearest curated places; arriving wakes the app for a few minutes of precise fixes to confirm the visit, then it sleeps again. No track is recorded. It ends by itself with a notice and a one-tap extend.
+- **Travel Mode (background):** the user switches it on for a chosen period (today · 7 days · 30 days · until I turn it off; default 7 days). The phone's own low-power region monitoring watches only the nearest curated places; arriving wakes the app for a few minutes of precise fixes to confirm the visit, then it sleeps again. No track is recorded. Finite modes end with a notice and one-tap extend; until-off stays visibly enabled with a periodic reminder. OS restrictions may pause detection; explain foreground fallback.
 - **While recording a road trip:** the existing recording feeds the same detector.
-- **Two outcomes, by place:** compact, well-defined places **ink in automatically** (no confirmation tap). Large, vague, summit, cave and transboundary places produce a one-tap **suggestion** ("Looks like you are at Yellowstone — Been?") in the Discovery Inbox and, if allowed, as a notification; nothing is recorded until the tap. Driving past, flying over, poor accuracy and mock locations produce nothing.
-- **Only first visits are automatic.** A place already inked is never re-recorded automatically (no spam for people who live next to a landmark). Undoing an automatic visit means that place is never auto-inked again.
+- **Two outcomes, by place:** compact, well-defined places **ink in automatically** (no confirmation tap). Large, vague, summit, cave and transboundary places produce a one-tap **suggestion** ("Looks like you are at Yellowstone — Been?") in the Discovery Inbox and, if allowed, as a notification; nothing is recorded until the tap. Driving past, flying over, poor accuracy and mock locations produce nothing. Use reviewed visit zones and exclusions; overlapping locations only auto-ink together if explicitly reviewed as compatible, otherwise suggest. Offline detections made under valid consent can sync after natural expiry, but revocation cancels unsynced automatic receipts.
+- **Only first visits are automatic.** A place already inked is never re-recorded automatically (no spam for people who live next to a landmark). Undoing an automatic visit suppresses future detection for that place until the user explicitly resets it. Dismissed suggestions can likewise be reset. A reset never restores rejected evidence.
 - **Receipt:** every automatic visit shows when, how long and how accurate, with Undo. A day recap ("Today you inked 4 places") replaces a stream of notifications and can be shared.
 - **Nearby alerts** (optional inside Travel Mode): "Belém Tower, 1.2 km — on your Dream Map".
 - Imported GPX and past tracks stay review-only (existing TV-254/279). Web has no background detection.
@@ -83,8 +84,9 @@ Every active curated attraction and UNESCO property gets its own original miniat
 
 - **Stamp album:** one page per country, continent or set — every miniature in its place, ghosts and inked, with exact progress and the catalogue edition. Each page is a share card.
 - **Atlas ledger:** inked share by category, continent and rarity; rarest place inked; dreams fulfilled and the longest-waiting dream; places under your flight paths ("you have flown over 214 World Heritage properties", a labelled great-circle estimate that never counts as Been).
-- **Time machine:** scrub the years and watch the atlas ink in; export it as a motion clip.
+- **Time machine:** scrub the years and watch the atlas ink in from actual qualifying dates, not record creation; uncertain/undated evidence stays separate. This is a retrospective of the corrected history/current catalogue, not a historical snapshot of what the app once showed. Export it as a motion clip.
 - **The moment:** inking a place plays a short stroke-by-stroke animation with a dated postmark (static under reduced motion), then offers the postcard.
+- **My Travel Masterpiece**, **Atlas of Dreams** and **Today's Discoveries:** poster/stamp composition of collected places, the existing Dream Map poster and the existing day recap, respectively; one reusable Studio layout, optional Motion scene, explicit export, no new renderer.
 - **Wrapped:** "Places inked this year", "Dreams fulfilled", rarest ink, a stamp sheet of the year.
 
 ## Rules that do not change
