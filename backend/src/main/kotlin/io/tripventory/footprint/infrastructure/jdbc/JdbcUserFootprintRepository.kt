@@ -38,7 +38,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
 
     private fun flightAirportIds(userId: UUID): Set<String> {
         val airports = jdbc.query(
-            """SELECT DISTINCT f.origin_airport_id, COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
+            """SELECT DISTINCT f.origin_airport_id, CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END
                  FROM flight_activity f
                  JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id
                 WHERE f.user_id = ? AND f.flight_status IN ('COMPLETED', 'DIVERTED') AND $ACTIVE_ACTIVITY""".trimIndent(),
@@ -50,7 +50,8 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     // Landed COMPLETED/DIVERTED flights count at their actual endpoint. PLANNED flights are onward context only (TV-325):
     // they can turn a landing into transit but never imply a trip. UNCONFIRMED and CANCELLED flights are ignored.
     private fun flights(userId: UUID): List<FlightSegmentFact> = jdbc.query(
-        """SELECT f.activity_id, f.origin_airport_id, COALESCE(f.actual_destination_airport_id, f.destination_airport_id) AS destination_airport_id,
+        """SELECT f.activity_id, f.origin_airport_id, 
+                  CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END AS destination_airport_id,
                   f.flight_status,
                   COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) AS dep_date,
                   COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS arr_date,

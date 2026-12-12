@@ -48,7 +48,8 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                                   f.scheduled_arrival_date::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
         val flights = jdbc.query(
             """SELECT f.activity_id, f.flight_status, f.flight_number, f.origin_airport_id,
-                      COALESCE(f.actual_destination_airport_id, f.destination_airport_id) AS destination_id,
+                      CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
+                           ELSE f.destination_airport_id END AS destination_id,
                       UPPER(COALESCE(NULLIF(f.operating_carrier_code, ''), NULLIF(f.marketing_carrier_code, ''),
                                      SUBSTRING(f.flight_number FROM 1 FOR 2))) AS carrier,
                       COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date) - DATE '1970-01-01' AS scheduled_dep_day,
