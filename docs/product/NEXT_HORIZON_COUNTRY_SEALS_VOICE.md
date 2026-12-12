@@ -1,52 +1,83 @@
 # Country Seals: compact locale labels
 
-[Spec](NEXT_HORIZON_COUNTRY_SEALS.md) · [Member manifest](country-seals-proposal.json). Join labels by stable manifest slug, never row position. Full country names from canonical localized records; detail explicitly lists members, version, full organization name and sovereign subset. EN/PL drafts; remaining locales native review; pt-PT draft. Wrap/reduce columns, no truncation.
+[Spec](NEXT_HORIZON_COUNTRY_SEALS.md) · [Member manifest](country-seals-proposal.json). Join labels by stable manifest slug, never row position. Full country names from canonical localized records; detail explicitly lists members, version, full organization name and sovereign subset. Collector-first naming: favor a memorable number, duo/trio, or a short distinctive quest title. EN/PL labels are identical to the manifest; all seven are localized drafts (pt-PT), subject to native review. Preserve formal organization names, exact scope and member count in detail, never squeeze them into the title. Wrap/reduce columns, no truncation.
 
 | Stable slug | EN | PL | DE | ES | FR | IT | PT |
 |---|---|---|---|---|---|---|---|
-| baltics | Baltics | Kraje bałtyckie | Baltikum | Países bálticos | Pays baltes | Paesi baltici | Países bálticos |
-| benelux | Benelux | Beneluks | Benelux | Benelux | Benelux | Benelux | Benelux |
-| scandinavia | Scandinavia | Skandynawia | Skandinavien | Escandinavia | Scandinavie | Scandinavia | Escandinávia |
-| nordics | Nordic Five | Kraje nordyckie | Nordische Fünf | Cinco nórdicos | Cinq pays nordiques | Cinque nordici | Cinco nórdicos |
-| nb8 | Nordic–Baltic 8 | Nordycko-bałtycka 8 | Nordisch-baltische 8 | Nórdico-bálticos 8 | Nordiques et baltes 8 | Nordico-baltici 8 | Nórdico-bálticos 8 |
-| visegrad | Visegrád Four | Wyszehrad | Visegrád-Vier | Grupo de Visegrado | Groupe de Visegrád | Gruppo di Visegrád | Grupo de Visegrado |
-| dach | DACH | DACH | DACH | DACH | DACH | DACH | DACH |
-| iberia | Iberian Trio | Iberia (3) | Iberisches Trio | Trío ibérico | Trio ibérique | Trio iberico | Trio ibérico |
-| europe_microstates | Microstates | Mikropaństwa | Mikrostaaten | Microestados | Micro-États | Microstati | Microestados |
-| alpine | Alpine Eight | Alpejska ósemka | Alpenländer (8) | Ocho alpinos | Huit pays alpins | Otto paesi alpini | Oito países alpinos |
-| south_caucasus | South Caucasus | Kaukaz Płd. | Südkaukasus | Cáucaso Sur | Caucase du Sud | Caucaso meridionale | Cáucaso do Sul |
-| central_asia | Central Asia | Azja Centralna | Zentralasien | Asia Central | Asie centrale | Asia centrale | Ásia Central |
-| asean | ASEAN | ASEAN | ASEAN | ASEAN | ASEAN | ASEAN | ASEAN |
-| mainland_se_asia | Mainland SE Asia | Lądowa Azja Płd.-Wsch. | Festland-Südostasien | Sudeste asiático continental | Asie du Sud-Est continentale | Sud-est asiatico continentale | Sudeste Asiático continental |
-| maritime_se_asia | Maritime SE Asia | Morska Azja Płd.-Wsch. | Maritimes Südostasien | Sudeste asiático marítimo | Asie du Sud-Est maritime | Sud-est asiatico marittimo | Sudeste Asiático marítimo |
-| gcc | Gulf Six | Państwa Zatoki | Golfstaaten (6) | Seis del Golfo | Six pays du Golfe | Sei paesi del Golfo | Seis países do Golfo |
-| saarc | SAARC | SAARC | SAARC | SAARC | SAARC | SAARC | SAARC |
-| bimstec | Bay of Bengal 7 | Zatoka Bengalska | Bengalische Bucht (7) | Golfo de Bengala (7) | Golfe du Bengale (7) | Golfo del Bengala (7) | Baía de Bengala (7) |
-| east_asia | East Asia (5) | Azja Wschodnia | Ostasien (5) | Asia Oriental (5) | Asie de l’Est (5) | Asia orientale (5) | Ásia Oriental (5) |
-| maghreb | Maghreb | Maghreb | Maghreb | Magreb | Maghreb | Maghreb | Magrebe |
-| horn | Horn of Africa | Róg Afryki | Horn von Afrika | Cuerno de África | Corne de l’Afrique | Corno d’Africa | Corno de África |
-| sacu | SACU Five | SACU (5) | SACU (5) | SACU (5) | SACU (5) | SACU (5) | SACU (5) |
-| mano | Mano River Union | Unia Rzeki Mano | Mano-Fluss-Union | Unión del Río Mano | Union du fleuve Mano | Unione del fiume Mano | União do Rio Mano |
-| senegambia | Senegambia | Senegambia | Senegambia | Senegambia | Sénégambie | Senegambia | Senegâmbia |
-| lake_victoria | Lake Victoria | Jezioro Wiktorii | Victoriasee | Lago Victoria | Lac Victoria | Lago Vittoria | Lago Vitória |
-| indian_ocean_africa | Indian Ocean 4 | Wyspy Oceanu Indyjskiego | Indischer Ozean (4) | Índico (4) | Océan Indien (4) | Oceano Indiano (4) | Oceano Índico (4) |
-| north_africa | North Africa (6) | Afryka Północna | Nordafrika (6) | África del Norte (6) | Afrique du Nord (6) | Africa settentrionale (6) | Norte de África (6) |
-| central_america | Central America | Ameryka Środkowa | Mittelamerika | Centroamérica | Amérique centrale | America centrale | América Central |
-| andean | Andean Community | Wspólnota Andyjska | Andengemeinschaft | Comunidad Andina | Communauté andine | Comunità andina | Comunidade Andina |
-| mercosur | Mercosur (5) | Mercosur (5) | Mercosur (5) | Mercosur (5) | Mercosur (5) | Mercosur (5) | Mercosul (5) |
-| southern_cone | Southern Cone | Południowy Stożek | Südkegel | Cono Sur | Cône Sud | Cono Sud | Cone Sul |
-| oecs | Caribbean Six | Karaibska szóstka | Karibik (6) | Seis caribeños | Caraïbes (6) | Caraibi (6) | Caraíbas (6) |
-| mainland_caricom | Mainland CARICOM | Lądowy CARICOM | CARICOM-Festland | CARICOM continental | CARICOM continental | CARICOM continentale | CARICOM continental |
-| guianas | Guianas Duo | Gujany (2) | Guayanas (2) | Guayanas (2) | Guyanes (2) | Guiane (2) | Guianas (2) |
-| greater_antilles | Greater Antilles | Wielkie Antyle | Große Antillen | Antillas Mayores | Grandes Antilles | Grandi Antille | Grandes Antilhas |
-| windward | Windward Islands | Wyspy Nawietrzne | Inseln über dem Winde | Islas de Barlovento | Îles du Vent | Isole Sopravento | Ilhas de Barlavento |
-| australasia | Australia & NZ | Australia i NZ | Australien & NZ | Australia y NZ | Australie et NZ | Australia e NZ | Austrália e NZ |
-| melanesia | Melanesia | Melanezja | Melanesien | Melanesia | Mélanésie | Melanesia | Melanésia |
-| micronesia | Micronesia | Mikronezja | Mikronesien | Micronesia | Micronésie | Micronesia | Micronésia |
-| polynesia | Polynesia | Polinezja | Polynesien | Polinesia | Polynésie | Polinesia | Polinésia |
-
-| equator_line | The Equator Line | Linia równika | Die Äquatorlinie | La línea del ecuador | La ligne de l’équateur | La linea dell’equatore | A linha do equador |
-| greenwich_line | The Greenwich Line | Linia Greenwich | Die Greenwich-Linie | La línea de Greenwich | La ligne de Greenwich | La linea di Greenwich | A linha de Greenwich |
-| giants | The Ten Giants | Dziesięć olbrzymów | Die zehn Riesen | Los diez gigantes | Les dix géants | I dieci giganti | Os dez gigantes |
-| landlocked_world | Landlocked World | Świat bez morza | Welt ohne Meer | Mundo sin mar | Le monde sans mer | Il mondo senza mare | O mundo sem mar |
-| island_nations | Island Nations | Państwa wyspiarskie | Inselstaaten | Naciones insulares | Nations insulaires | Nazioni insulari | Nações insulares |
+| baltics | Baltic Trio | Bałtycka trójka | Baltisches Trio | Trío báltico | Trio balte | Trio baltico | Trio báltico |
+| benelux | Benelux Trio | Beneluksowa trójka | Benelux-Trio | Trío del Benelux | Trio du Benelux | Trio del Benelux | Trio do Benelux |
+| scandinavia | Scandi Trio | Skandynawska trójka | Skandi-Trio | Trío escandinavo | Trio scandinave | Trio scandinavo | Trio escandinavo |
+| nordics | Nordic Five | Nordycka piątka | Nordische Fünf | Cinco nórdicos | Les cinq nordiques | I cinque nordici | Cinco nórdicos |
+| nb8 | Northern Eight | Północna ósemka | Nordische Acht | Ocho del Norte | Les huit du Nord | Gli otto del Nord | Oito do Norte |
+| visegrad | Visegrád Four | Wyszehradzka czwórka | Visegrád-Vier | Cuatro de Visegrado | Les quatre de Visegrád | I quattro di Visegrád | Quatro de Visegrado |
+| dach | DACH Trio | Trójka DACH | DACH-Trio | Trío DACH | Trio DACH | Trio DACH | Trio DACH |
+| iberia | Iberian Trio | Iberyjska trójka | Iberisches Trio | Trío ibérico | Trio ibérique | Trio iberico | Trio ibérico |
+| europe_microstates | Pocket Europe | Europa w kieszeni | Europa im Taschenformat | Europa de bolsillo | L’Europe de poche | Europa tascabile | Europa de bolso |
+| alpine | Alpine Eight | Alpejska ósemka | Alpen-Acht | Ocho alpinos | Les huit alpins | Gli otto alpini | Oito alpinos |
+| south_caucasus | Caucasus Trio | Kaukaska trójka | Kaukasus-Trio | Trío caucásico | Trio du Caucase | Trio caucasico | Trio caucasiano |
+| central_asia | Central Asian Five | Środkowoazjatycka piątka | Zentralasiatische Fünf | Cinco de Asia Central | Les cinq d’Asie centrale | I cinque dell’Asia centrale | Cinco da Ásia Central |
+| asean | ASEAN Eleven | Jedenastka ASEAN | ASEAN-Elf | Once de la ASEAN | Les onze de l’ASEAN | Gli undici dell’ASEAN | Onze da ASEAN |
+| mainland_se_asia | Mainland Asia Five | Lądowa piątka Azji | Festland-Fünf | Cinco del Sudeste continental | Les cinq du Sud-Est continental | I cinque del Sud-est continentale | Cinco do Sudeste continental |
+| maritime_se_asia | Maritime Asia Six | Morska szóstka Azji | Maritime Sechs | Seis del Sudeste marítimo | Les six du Sud-Est maritime | I sei del Sud-est marittimo | Seis do Sudeste marítimo |
+| gcc | Gulf Six | Szóstka Zatoki | Golf-Sechs | Seis del Golfo | Les six du Golfe | I sei del Golfo | Seis do Golfo |
+| saarc | South Asian Eight | Południowoazjatycka ósemka | Südasiatische Acht | Ocho de Asia del Sur | Les huit d’Asie du Sud | Gli otto dell’Asia meridionale | Oito da Ásia do Sul |
+| bimstec | Bengal Seven | Bengalska siódemka | Bengal-Sieben | Siete de Bengala | Les sept du Bengale | I sette del Bengala | Sete de Bengala |
+| east_asia | East Asian Five | Wschodnioazjatycka piątka | Ostasiatische Fünf | Cinco de Asia Oriental | Les cinq d’Asie de l’Est | I cinque dell’Asia orientale | Cinco da Ásia Oriental |
+| maghreb | Maghreb Five | Maghrebska piątka | Maghreb-Fünf | Cinco del Magreb | Les cinq du Maghreb | I cinque del Maghreb | Cinco do Magrebe |
+| horn | Horn Four | Czwórka Rogu Afryki | Vier am Horn | Cuatro del Cuerno | Les quatre de la Corne | I quattro del Corno | Quatro do Corno de África |
+| sacu | Southern Africa Five | Piątka południa Afryki | Fünf im südlichen Afrika | Cinco del África austral | Les cinq d’Afrique australe | I cinque dell’Africa australe | Cinco da África Austral |
+| mano | Mano Four | Czwórka Mano | Mano-Vier | Cuatro del Mano | Les quatre du Mano | I quattro del Mano | Quatro do Mano |
+| senegambia | Senegambia Duo | Duet Senegambii | Senegambia-Duo | Dúo de Senegambia | Duo sénégambien | Duo senegambiano | Dueto da Senegâmbia |
+| lake_victoria | Victoria Trio | Trójka Wiktorii | Victoria-Trio | Trío del Victoria | Trio du lac Victoria | Trio del Vittoria | Trio do lago Vitória |
+| indian_ocean_africa | Indian Ocean Four | Czwórka Oceanu Indyjskiego | Vier im Indischen Ozean | Cuatro del Índico | Les quatre de l’océan Indien | I quattro dell’Oceano Indiano | Quatro do Índico |
+| north_africa | North African Six | Szóstka północy Afryki | Nordafrika-Sechs | Seis del norte de África | Les six d’Afrique du Nord | I sei del Nordafrica | Seis do norte de África |
+| central_america | Central American Seven | Środkowoamerykańska siódemka | Mittelamerika-Sieben | Siete de Centroamérica | Les sept d’Amérique centrale | I sette del Centroamerica | Sete da América Central |
+| andean | Andean Four | Andyjska czwórka | Anden-Vier | Cuatro andinos | Les quatre andins | I quattro andini | Quatro andinos |
+| mercosur | Mercosur Five | Piątka Mercosur | Mercosur-Fünf | Cinco del Mercosur | Les cinq du Mercosur | I cinque del Mercosur | Cinco do Mercosul |
+| southern_cone | Southern Cone Trio | Trójka Stożka Południowego | Südkegel-Trio | Trío del Cono Sur | Trio du Cône Sud | Trio del Cono Sud | Trio do Cone Sul |
+| oecs | Caribbean Six | Karaibska szóstka | Karibik-Sechs | Seis del Caribe | Les six des Caraïbes | I sei dei Caraibi | Seis das Caraíbas |
+| mainland_caricom | Caribbean Mainland Trio | Karaibska trójka lądowa | Karibik-Festland-Trio | Trío caribeño continental | Trio caribéen continental | Trio caraibico continentale | Trio caribenho continental |
+| guianas | Guianas Duo | Gujany w duecie | Guayana-Duo | Dúo de las Guayanas | Duo des Guyanes | Duo delle Guiane | Dueto das Guianas |
+| greater_antilles | Antillean Four | Antylska czwórka | Antillen-Vier | Cuatro de las Antillas | Les quatre des Antilles | I quattro delle Antille | Quatro das Antilhas |
+| windward | Windward Four | Nawietrzna czwórka | Vier über dem Winde | Cuatro de Barlovento | Les quatre du Vent | I quattro di Sopravento | Quatro de Barlavento |
+| australasia | Tasman Duo | Duet Tasmana | Tasman-Duo | Dúo de Tasman | Duo de Tasman | Duo del Tasman | Dueto de Tasman |
+| melanesia | Melanesian Four | Melanezyjska czwórka | Melanesien-Vier | Cuatro de Melanesia | Les quatre de Mélanésie | I quattro della Melanesia | Quatro da Melanésia |
+| micronesia | Micronesian Five | Mikronezyjska piątka | Mikronesien-Fünf | Cinco de Micronesia | Les cinq de Micronésie | I cinque della Micronesia | Cinco da Micronésia |
+| polynesia | Polynesian Trio | Polinezyjska trójka | Polynesien-Trio | Trío polinesio | Trio polynésien | Trio polinesiano | Trio polinésio |
+| equator_line | Zero Latitude | Zerowa szerokość | Breitengrad Null | Latitud cero | Latitude zéro | Latitudine zero | Latitude zero |
+| greenwich_line | Zero Longitude | Zerowa długość | Längengrad Null | Longitud cero | Longitude zéro | Longitudine zero | Longitude zero |
+| giants | The Ten Giants | Dziesięciu gigantów | Die zehn Riesen | Los diez gigantes | Les dix géants | I dieci giganti | Os dez gigantes |
+| landlocked_world | World Without Shores | Świat bez morza | Welt ohne Meeresküsten | Mundo sin costas | Un monde sans littoral | Mondo senza coste | Mundo sem costa marítima |
+| island_nations | Island Nations | Wyspiarski świat | Inselwelten | Mundos insulares | Mondes insulaires | Mondi insulari | Mundos insulares |
+| shared_island_nations | Shared Isles Eight | Ósemka dzielonych wysp | Acht geteilte Inselstaaten | Ocho países de islas compartidas | Huit États d’îles partagées | Otto Stati di isole condivise | Oito países de ilhas partilhadas |
+| seven_stans | Seven Stans | Siedem Stanów | Sieben Stan-Staaten | Siete países en -stán | Les sept pays en -stan | I sette paesi in -stan | Sete países em -stão |
+| caspian_five | Caspian Five | Kaspijska piątka | Kaspische Fünf | Cinco del Caspio | Les cinq de la Caspienne | I cinque del Caspio | Cinco do Cáspio |
+| arctic_eight | Arctic Eight | Arktyczna ósemka | Arktische Acht | Ocho del Ártico | Les huit de l’Arctique | Gli otto dell’Artico | Oito do Ártico |
+| black_sea_six | Black Sea Six | Czarnomorska szóstka | Schwarzmeer-Sechs | Seis del mar Negro | Les six de la mer Noire | I sei del Mar Nero | Seis do mar Negro |
+| mediterranean_odyssey | Mediterranean Odyssey | Śródziemnomorska odyseja | Mittelmeer-Odyssee | Odisea mediterránea | Odyssée méditerranéenne | Odissea mediterranea | Odisseia mediterrânica |
+| tiny_ten | The Tiny Ten | Maleńka dziesiątka | Die kleinen Zehn | Los diez diminutos | Les dix minuscules | I dieci minuscoli | Os dez minúsculos |
+| baltic_shores | Baltic Nine | Bałtycka dziewiątka | Ostsee-Neun | Nueve del Báltico | Les neuf de la Baltique | I nove del Baltico | Nove do Báltico |
+| danube_ten | Danube Ten | Dunajska dziesiątka | Donau-Zehn | Diez del Danubio | Les dix du Danube | I dieci del Danubio | Dez do Danúbio |
+| schengen | Passport to Schengen | Paszport do Schengen | Schengen-Pass | Pasaporte a Schengen | Passeport pour Schengen | Passaporto per Schengen | Passaporte para Schengen |
+| lusophone_world | Lusophone World | Świat luzofoński | Lusophone Welt | Mundo lusófono | Monde lusophone | Mondo lusofono | Mundo lusófono |
+| commonwealth | Commonwealth Quest | Misja Commonwealth | Commonwealth-Mission | Misión Commonwealth | Mission Commonwealth | Missione Commonwealth | Missão Commonwealth |
+| anglophone_world | Anglophone World | Świat anglojęzyczny | Englischsprachige Welt | Mundo anglófono | Monde anglophone | Mondo anglofono | Mundo anglófono |
+| francophone_world | Francophone World | Świat francuskojęzyczny | Frankophone Welt | Mundo francófono | Monde francophone | Mondo francofono | Mundo francófono |
+| hispanophone_world | Hispanophone World | Świat hiszpańskojęzyczny | Spanischsprachige Welt | Mundo hispanohablante | Monde hispanophone | Mondo ispanofono | Mundo hispanófono |
+| germanophone_world | German Six | Niemieckojęzyczna szóstka | Deutschsprachige Sechs | Seis de habla alemana | Les six germanophones | I sei germanofoni | Seis germanófonos |
+| dutch_world | Dutch Seven | Niderlandzka siódemka | Niederländische Sieben | Siete neerlandófonos | Les sept néerlandophones | I sette neerlandofoni | Sete neerlandófonos |
+| italian_world | Italian Four | Włoskojęzyczna czwórka | Italienische Vier | Cuatro de habla italiana | Les quatre italophones | I quattro italofoni | Quatro italófonos |
+| arabophone_world | Arabic World | Świat arabskojęzyczny | Arabischsprachige Welt | Mundo arabófono | Monde arabophone | Mondo arabofono | Mundo arabófono |
+| russophone_world | Russian Four | Rosyjskojęzyczna czwórka | Russischsprachige Vier | Cuatro de habla rusa | Les quatre russophones | I quattro russofoni | Quatro russófonos |
+| malay_world | Malay Trio | Malajska trójka | Malaiisches Trio | Trío malayo | Trio malais | Trio malese | Trio malaio |
+| swahili_world | Swahili Four | Czwórka suahili | Swahili-Vier | Cuatro del suajili | Les quatre du swahili | I quattro dello swahili | Quatro do suaíli |
+| greek_world | Greek Duo | Grecki duet | Griechisches Duo | Dúo helenófono | Duo hellénophone | Duo ellenofono | Dueto helenófono |
+| turkish_world | Turkish Duo | Turecki duet | Türkisches Duo | Dúo turcófono | Duo turcophone | Duo turcofono | Dueto turcófono |
+| korean_world | Korean Duo | Koreański duet | Koreanisches Duo | Dúo coreano | Duo coréen | Duo coreano | Dueto coreano |
+| romanian_world | Romanian Duo | Rumuński duet | Rumänisches Duo | Dúo rumano | Duo roumanophone | Duo rumeno | Dueto romeno |
+| swedish_world | Swedish Trio | Szwedzka trójka | Schwedisches Trio | Trío sueco | Trio suédophone | Trio svedese | Trio sueco |
+| tamil_world | Tamil Duo | Tamilski duet | Tamilisches Duo | Dúo tamil | Duo tamoul | Duo tamil | Dueto tâmil |
+| sinitic_world | Chinese Five | Chińskojęzyczna piątka | Chinesischsprachige Fünf | Cinco de habla china | Les cinq sinophones | I cinque sinofoni | Cinco sinófonos |
+| papiamento_world | Papiamento Duo | Duet papiamento | Papiamento-Duo | Dúo del papiamento | Duo du papiamento | Duo del papiamento | Dueto do papiamento |
+| chamorro_world | Chamorro Duo | Duet chamorro | Chamorro-Duo | Dúo chamorro | Duo chamorro | Duo chamorro | Dueto chamorro |
+| samoan_world | Samoan Duo | Samoański duet | Samoanisches Duo | Dúo samoano | Duo samoan | Duo samoano | Dueto samoano |

@@ -1231,3 +1231,36 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Spec:** Ship the labels whose `ticket` is TV-379 through a reviewed category-to-classifier table; WORLD_WEAVER and REGION_COLLECTOR use TV-380's M49 subregions and TV-349 seals. Mode labels (OVERLAND, RAIL, SEA, MULTIMODE) and WIDE_BODY stay UNKNOWN until transport-mode or aircraft body-class data exists; record that in the status file.
 - **Accept:** Every category code maps or is explicitly unclassified; coverage below the manifest minimum yields UNKNOWN; multi-part places count once.
 - **Verify:** `scripts/check.sh shared '*Dna*'`, `scripts/check.sh backend '*Catalog*'`
+
+## Regional Voices and collection-local presence (TV-600–699)
+
+Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGIONAL_VOICES.md). Independent epic; no administrative-region entities or new scoring. The pure shared evaluator and policy tests are provided by TV-348; the following tickets deliver actual catalogue, integration and UI. TV-600 must complete before TV-601, then TV-602; TV-603 expands only after the pilot is verified.
+
+### TV-600 - Review and resolve the Catalan Quartet pilot catalogue
+**PLANNED** · Standard · M · P1 · Depends: TV-348, TV-231, TV-234, TV-349 · Lanes: backend-places
+- **Source:** [Regional Voices A.1](../product/NEXT_HORIZON_REGIONAL_VOICES.md#a1-approved-evidence-adapter-and-first-vertical-slice-2026-12-12)
+- **Touch:** reviewed catalogue JSON/TSV, canonical ID resolver, seven locale resources, source/version and rights evidence.
+- **Spec:** Resolve four fixed criteria (Catalonia, Andorra, Valencian Community, Balearic Islands) into typed existing airport, visible city, attraction and independently evidenced ISO alternatives. Audit real airport coordinates/dated identity, administrative or explicit language-area boundary, existing place IDs and exact scope. Use static reviewed membership, no fake regions, unreviewed aliases or full catalogue scan per user. Reject ambiguous/missing IDs, unsupported target types, multi-region ambiguity, empty criteria, duplicate criteria/collections; never reduce the denominator silently. Withhold pilot until all four are verified.
+- **Accept:** BCN/GRO inside Catalonia, LEU in Spain not Andorra, validated Valencian scope, Palma/IBZ only their island-region slot. No marketing-city inference. All seven labels, reviewed sources and stable IDs; exact aliases reused.
+- **Verify:** `scripts/check.sh backend '*Regional*'`, catalogue sync integration fixture.
+
+### TV-601 - Project regional presence from existing confirmed travel facts
+**PLANNED** · Advanced · M · P1 · Depends: TV-600, TV-210, TV-211, TV-327, TV-371 · Lanes: backend-footprint, backend-places
+- **Touch:** shared `RegionalPresenceEvaluator`, `UserFootprintService` / existing repository, fixed ISO projection, bounded authenticated collection/member read model.
+- **Spec:** Reuse the same eligible facts and FootprintPolicy result once per user/read. Feed STAY actual landing IDs and Because provenance, confirmed non-transit road-trip city stops, eligible visible city/attraction visits and independently resolved whole-territory evidence. Check actual landed/diverted destination and completed-only repository filters. No second classifier, no use of generic visitedEntityIds for airports, no parent-only evidence for subregions. Preserve existing city/country propagation and privacy. Group alternatives OR, criteria AND; return immutable edition, k/N, state, missing criterion and bounded evidence links. Do not write region visits or trophy grants. Unknown catalogue state is unavailable. Recompute on threshold, corrections, onward imports, deletion/restore. Reuse shared read/cache/mutation invalidation; index only touched targets.
+- **Accept:** STAY BCN/GRO counts Catalonia but not city; same-day transit, takeoff-only, ground-only, planned/unconfirmed/cancelled/deleted flight or stop, Spain-only and Madrid do not. Override COUNT/TRANSIT and threshold change, actual diversion, road trip and attraction, multiple evidence dedup, alternative retained on correction, restored facts, independent Andorra slot, no cross-user evidence. Verify fixed denominator across lenses; no new GeoEntity/visit/TP. Test O(U + M) indexed projection, no full graph or query per criterion.
+- **Verify:** `scripts/check.sh shared '*RegionalPresence*'`, `scripts/check.sh backend '*Regional*'`, PostGIS repository/authorization integration.
+
+### TV-602 - Publish Regional Voices pilot in Explore
+**PLANNED** · Standard · M · P1 · Depends: TV-601, TV-335, TV-336, TV-349 · Lanes: compose-ui/explore, compose-ui/travel-data
+- **Touch:** existing Explore/WorldSet presentation, regional progress DTO, detail/evidence/missing pieces, seven locales, CollectibleEmblems.
+- **Spec:** Show Catalan Quartet as a visual-only collection in Regional Voices, beside Language Worlds. Reuse adaptive grid and detail with four named criteria, collected/unvisited/unavailable state, existing place/flight/trip evidence links and exact scope. Explain airport STAY qualifies region criterion, not city visit. No new nav stack, region counter, TP, leaderboard or award key. Reuse read cache and update on existing fact corrections. Hide unpublished editions.
+- **Accept:** historical import auto-populates, BCN stay shows correct flight evidence but Barcelona city remains unvisited, transit/unknown clearly distinguished, 0/partial/full/unavailable and correction/restore, seven locales/200% font, no extra mandatory user entry, privacy-respecting preview.
+- **Verify:** `scripts/check.sh composeApp '*Regional*'`, Explore E2E smoke.
+
+### TV-603 - Curate and expand regional language collections
+**PLANNED** · Advanced · M · P2 · Depends: TV-602 · Lanes: backend-places, compose-ui/explore
+- **Touch:** reviewed regional catalogue, evidence mapping, seven locale labels, emblems.
+- **Spec:** Review Celtic Six, Cantonese Arc, French Footsteps, Tamil Triangle and Caribbean language regions first, then remaining 26 candidate concepts in the Regional Voices spec. Resolve existing IDs and boundaries/rights, use STAY only when physical presence suffices, not landmark/summit criteria. Split into bounded PRs and withhold ambiguous or unsafe criteria. No duplicate awards, automatic new points, or regional entities.
+- **Accept:** Toronto vs Québec, Rome vs South Tyrol, Hong Kong vs Guangdong, Saba vs Bonaire, New Delhi vs Tamil Nadu; explicit status distinctions and source dates; no silent denominator changes; all pilot regressions pass.
+- **Verify:** `scripts/check.sh backend '*Regional*'`, `scripts/check.sh composeApp '*Regional*'`.

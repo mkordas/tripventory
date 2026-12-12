@@ -1,0 +1,2605 @@
+slug	kind	target	relation	shared_members
+baltics	SEAL	nb8	SUBSET	EST,LTU,LVA
+baltics	SEAL	baltic_shores	SUBSET	EST,LTU,LVA
+baltics	SEAL	schengen	SUBSET	EST,LTU,LVA
+baltics	WORLD_SET	microstates	DISJOINT	
+baltics	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+baltics	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+baltics	ACHIEVEMENT	un193	SUBSET	EST,LTU,LVA
+baltics	ACHIEVEMENT	iso249	SUBSET	EST,LTU,LVA
+baltics	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+baltics	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+baltics	CURIOSITY	INSIDE_OUT	DISJOINT	
+baltics	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+baltics	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+benelux	SEAL	landlocked_world	OVERLAP	LUX
+benelux	SEAL	schengen	SUBSET	BEL,LUX,NLD
+benelux	SEAL	francophone_world	OVERLAP	BEL,LUX
+benelux	SEAL	germanophone_world	OVERLAP	BEL,LUX
+benelux	SEAL	dutch_world	OVERLAP	BEL,NLD
+benelux	WORLD_SET	microstates	DISJOINT	
+benelux	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+benelux	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+benelux	ACHIEVEMENT	un193	SUBSET	BEL,LUX,NLD
+benelux	ACHIEVEMENT	iso249	SUBSET	BEL,LUX,NLD
+benelux	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+benelux	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+benelux	CURIOSITY	INSIDE_OUT	DISJOINT	
+benelux	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+benelux	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+scandinavia	SEAL	nordics	SUBSET	DNK,NOR,SWE
+scandinavia	SEAL	nb8	SUBSET	DNK,NOR,SWE
+scandinavia	SEAL	arctic_eight	SUBSET	DNK,NOR,SWE
+scandinavia	SEAL	baltic_shores	OVERLAP	DNK,SWE
+scandinavia	SEAL	schengen	SUBSET	DNK,NOR,SWE
+scandinavia	SEAL	swedish_world	OVERLAP	SWE
+scandinavia	WORLD_SET	microstates	DISJOINT	
+scandinavia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+scandinavia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+scandinavia	ACHIEVEMENT	un193	SUBSET	DNK,NOR,SWE
+scandinavia	ACHIEVEMENT	iso249	SUBSET	DNK,NOR,SWE
+scandinavia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+scandinavia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+scandinavia	CURIOSITY	INSIDE_OUT	DISJOINT	
+scandinavia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+scandinavia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+nordics	SEAL	scandinavia	SUPERSET	DNK,NOR,SWE
+nordics	SEAL	nb8	SUBSET	DNK,FIN,ISL,NOR,SWE
+nordics	SEAL	island_nations	OVERLAP	ISL
+nordics	SEAL	arctic_eight	SUBSET	DNK,FIN,ISL,NOR,SWE
+nordics	SEAL	baltic_shores	OVERLAP	DNK,FIN,SWE
+nordics	SEAL	schengen	SUBSET	DNK,FIN,ISL,NOR,SWE
+nordics	SEAL	swedish_world	OVERLAP	FIN,SWE
+nordics	WORLD_SET	microstates	DISJOINT	
+nordics	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+nordics	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+nordics	ACHIEVEMENT	un193	SUBSET	DNK,FIN,ISL,NOR,SWE
+nordics	ACHIEVEMENT	iso249	SUBSET	DNK,FIN,ISL,NOR,SWE
+nordics	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+nordics	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+nordics	CURIOSITY	INSIDE_OUT	DISJOINT	
+nordics	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+nordics	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+nb8	SEAL	baltics	SUPERSET	EST,LTU,LVA
+nb8	SEAL	scandinavia	SUPERSET	DNK,NOR,SWE
+nb8	SEAL	nordics	SUPERSET	DNK,FIN,ISL,NOR,SWE
+nb8	SEAL	island_nations	OVERLAP	ISL
+nb8	SEAL	arctic_eight	OVERLAP	DNK,FIN,ISL,NOR,SWE
+nb8	SEAL	baltic_shores	OVERLAP	DNK,EST,FIN,LTU,LVA,SWE
+nb8	SEAL	schengen	SUBSET	DNK,EST,FIN,ISL,LTU,LVA,NOR,SWE
+nb8	SEAL	swedish_world	OVERLAP	FIN,SWE
+nb8	WORLD_SET	microstates	DISJOINT	
+nb8	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+nb8	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+nb8	ACHIEVEMENT	un193	SUBSET	DNK,EST,FIN,ISL,LTU,LVA,NOR,SWE
+nb8	ACHIEVEMENT	iso249	SUBSET	DNK,EST,FIN,ISL,LTU,LVA,NOR,SWE
+nb8	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+nb8	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+nb8	CURIOSITY	INSIDE_OUT	DISJOINT	
+nb8	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+nb8	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+visegrad	SEAL	landlocked_world	OVERLAP	CZE,HUN,SVK
+visegrad	SEAL	baltic_shores	OVERLAP	POL
+visegrad	SEAL	danube_ten	OVERLAP	HUN,SVK
+visegrad	SEAL	schengen	SUBSET	CZE,HUN,POL,SVK
+visegrad	WORLD_SET	microstates	DISJOINT	
+visegrad	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+visegrad	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+visegrad	ACHIEVEMENT	un193	SUBSET	CZE,HUN,POL,SVK
+visegrad	ACHIEVEMENT	iso249	SUBSET	CZE,HUN,POL,SVK
+visegrad	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+visegrad	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+visegrad	CURIOSITY	INSIDE_OUT	DISJOINT	
+visegrad	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+visegrad	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+dach	SEAL	alpine	SUBSET	AUT,CHE,DEU
+dach	SEAL	landlocked_world	OVERLAP	AUT,CHE
+dach	SEAL	baltic_shores	OVERLAP	DEU
+dach	SEAL	danube_ten	OVERLAP	AUT,DEU
+dach	SEAL	schengen	SUBSET	AUT,CHE,DEU
+dach	SEAL	francophone_world	OVERLAP	CHE
+dach	SEAL	germanophone_world	SUBSET	AUT,CHE,DEU
+dach	SEAL	italian_world	OVERLAP	CHE
+dach	WORLD_SET	microstates	DISJOINT	
+dach	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+dach	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+dach	ACHIEVEMENT	un193	SUBSET	AUT,CHE,DEU
+dach	ACHIEVEMENT	iso249	SUBSET	AUT,CHE,DEU
+dach	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+dach	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+dach	CURIOSITY	INSIDE_OUT	DISJOINT	
+dach	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+dach	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+iberia	SEAL	europe_microstates	OVERLAP	AND
+iberia	SEAL	greenwich_line	OVERLAP	ESP
+iberia	SEAL	landlocked_world	OVERLAP	AND
+iberia	SEAL	mediterranean_odyssey	OVERLAP	ESP
+iberia	SEAL	schengen	OVERLAP	ESP,PRT
+iberia	SEAL	lusophone_world	OVERLAP	PRT
+iberia	SEAL	hispanophone_world	OVERLAP	ESP
+iberia	WORLD_SET	microstates	OVERLAP	AND
+iberia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+iberia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+iberia	ACHIEVEMENT	un193	SUBSET	AND,ESP,PRT
+iberia	ACHIEVEMENT	iso249	SUBSET	AND,ESP,PRT
+iberia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+iberia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+iberia	CURIOSITY	INSIDE_OUT	DISJOINT	
+iberia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+iberia	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	AND
+europe_microstates	SEAL	iberia	OVERLAP	AND
+europe_microstates	SEAL	alpine	OVERLAP	LIE,MCO
+europe_microstates	SEAL	landlocked_world	OVERLAP	AND,LIE,SMR,VAT
+europe_microstates	SEAL	island_nations	OVERLAP	MLT
+europe_microstates	SEAL	mediterranean_odyssey	OVERLAP	MCO,MLT
+europe_microstates	SEAL	tiny_ten	OVERLAP	LIE,MCO,MLT,SMR,VAT
+europe_microstates	SEAL	schengen	OVERLAP	LIE,MLT
+europe_microstates	SEAL	commonwealth	OVERLAP	MLT
+europe_microstates	SEAL	anglophone_world	OVERLAP	MLT
+europe_microstates	SEAL	francophone_world	OVERLAP	MCO
+europe_microstates	SEAL	germanophone_world	OVERLAP	LIE
+europe_microstates	SEAL	italian_world	OVERLAP	SMR,VAT
+europe_microstates	WORLD_SET	microstates	SUBSET	AND,LIE,MCO,MLT,SMR,VAT
+europe_microstates	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+europe_microstates	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+europe_microstates	ACHIEVEMENT	un193	OVERLAP	AND,LIE,MCO,MLT,SMR
+europe_microstates	ACHIEVEMENT	iso249	SUBSET	AND,LIE,MCO,MLT,SMR,VAT
+europe_microstates	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+europe_microstates	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+europe_microstates	CURIOSITY	INSIDE_OUT	OVERLAP	SMR,VAT
+europe_microstates	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
+europe_microstates	CURIOSITY	NO_RUNWAY_REQUIRED	SUPERSET	AND,LIE,MCO,SMR,VAT
+alpine	SEAL	dach	SUPERSET	AUT,CHE,DEU
+alpine	SEAL	europe_microstates	OVERLAP	LIE,MCO
+alpine	SEAL	greenwich_line	OVERLAP	FRA
+alpine	SEAL	landlocked_world	OVERLAP	AUT,CHE,LIE
+alpine	SEAL	mediterranean_odyssey	OVERLAP	FRA,ITA,MCO,SVN
+alpine	SEAL	tiny_ten	OVERLAP	LIE,MCO
+alpine	SEAL	baltic_shores	OVERLAP	DEU
+alpine	SEAL	danube_ten	OVERLAP	AUT,DEU
+alpine	SEAL	schengen	OVERLAP	AUT,CHE,DEU,FRA,ITA,LIE,SVN
+alpine	SEAL	francophone_world	OVERLAP	CHE,FRA,MCO
+alpine	SEAL	germanophone_world	OVERLAP	AUT,CHE,DEU,LIE
+alpine	SEAL	italian_world	OVERLAP	CHE,ITA
+alpine	WORLD_SET	microstates	OVERLAP	LIE,MCO
+alpine	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+alpine	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+alpine	ACHIEVEMENT	un193	SUBSET	AUT,CHE,DEU,FRA,ITA,LIE,MCO,SVN
+alpine	ACHIEVEMENT	iso249	SUBSET	AUT,CHE,DEU,FRA,ITA,LIE,MCO,SVN
+alpine	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+alpine	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+alpine	CURIOSITY	INSIDE_OUT	DISJOINT	
+alpine	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
+alpine	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE,MCO
+south_caucasus	SEAL	landlocked_world	OVERLAP	ARM,AZE
+south_caucasus	SEAL	caspian_five	OVERLAP	AZE
+south_caucasus	SEAL	black_sea_six	OVERLAP	GEO
+south_caucasus	WORLD_SET	microstates	DISJOINT	
+south_caucasus	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+south_caucasus	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+south_caucasus	ACHIEVEMENT	un193	SUBSET	ARM,AZE,GEO
+south_caucasus	ACHIEVEMENT	iso249	SUBSET	ARM,AZE,GEO
+south_caucasus	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+south_caucasus	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+south_caucasus	CURIOSITY	INSIDE_OUT	DISJOINT	
+south_caucasus	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+south_caucasus	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+central_asia	SEAL	giants	OVERLAP	KAZ
+central_asia	SEAL	landlocked_world	SUBSET	KAZ,KGZ,TJK,TKM,UZB
+central_asia	SEAL	seven_stans	SUBSET	KAZ,KGZ,TJK,TKM,UZB
+central_asia	SEAL	caspian_five	OVERLAP	KAZ,TKM
+central_asia	SEAL	russophone_world	OVERLAP	KAZ,KGZ
+central_asia	WORLD_SET	microstates	DISJOINT	
+central_asia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+central_asia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+central_asia	ACHIEVEMENT	un193	SUBSET	KAZ,KGZ,TJK,TKM,UZB
+central_asia	ACHIEVEMENT	iso249	SUBSET	KAZ,KGZ,TJK,TKM,UZB
+central_asia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+central_asia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+central_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
+central_asia	CURIOSITY	DOUBLY_LOCKED	OVERLAP	UZB
+central_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+asean	SEAL	mainland_se_asia	SUPERSET	KHM,LAO,MMR,THA,VNM
+asean	SEAL	maritime_se_asia	SUPERSET	BRN,IDN,MYS,PHL,SGP,TLS
+asean	SEAL	bimstec	OVERLAP	MMR,THA
+asean	SEAL	equator_line	OVERLAP	IDN
+asean	SEAL	landlocked_world	OVERLAP	LAO
+asean	SEAL	island_nations	OVERLAP	BRN,IDN,PHL,SGP,TLS
+asean	SEAL	shared_island_nations	OVERLAP	BRN,IDN,TLS
+asean	SEAL	lusophone_world	OVERLAP	TLS
+asean	SEAL	commonwealth	OVERLAP	BRN,MYS,SGP
+asean	SEAL	anglophone_world	OVERLAP	PHL,SGP
+asean	SEAL	malay_world	SUPERSET	BRN,MYS,SGP
+asean	SEAL	tamil_world	OVERLAP	SGP
+asean	SEAL	sinitic_world	OVERLAP	SGP
+asean	WORLD_SET	microstates	OVERLAP	SGP
+asean	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+asean	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+asean	ACHIEVEMENT	un193	SUBSET	BRN,IDN,KHM,LAO,MMR,MYS,PHL,SGP,THA,TLS,VNM
+asean	ACHIEVEMENT	iso249	SUBSET	BRN,IDN,KHM,LAO,MMR,MYS,PHL,SGP,THA,TLS,VNM
+asean	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+asean	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+asean	CURIOSITY	INSIDE_OUT	DISJOINT	
+asean	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+asean	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+mainland_se_asia	SEAL	asean	SUBSET	KHM,LAO,MMR,THA,VNM
+mainland_se_asia	SEAL	bimstec	OVERLAP	MMR,THA
+mainland_se_asia	SEAL	landlocked_world	OVERLAP	LAO
+mainland_se_asia	WORLD_SET	microstates	DISJOINT	
+mainland_se_asia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+mainland_se_asia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+mainland_se_asia	ACHIEVEMENT	un193	SUBSET	KHM,LAO,MMR,THA,VNM
+mainland_se_asia	ACHIEVEMENT	iso249	SUBSET	KHM,LAO,MMR,THA,VNM
+mainland_se_asia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+mainland_se_asia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+mainland_se_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
+mainland_se_asia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+mainland_se_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+maritime_se_asia	SEAL	asean	SUBSET	BRN,IDN,MYS,PHL,SGP,TLS
+maritime_se_asia	SEAL	equator_line	OVERLAP	IDN
+maritime_se_asia	SEAL	island_nations	OVERLAP	BRN,IDN,PHL,SGP,TLS
+maritime_se_asia	SEAL	shared_island_nations	OVERLAP	BRN,IDN,TLS
+maritime_se_asia	SEAL	lusophone_world	OVERLAP	TLS
+maritime_se_asia	SEAL	commonwealth	OVERLAP	BRN,MYS,SGP
+maritime_se_asia	SEAL	anglophone_world	OVERLAP	PHL,SGP
+maritime_se_asia	SEAL	malay_world	SUPERSET	BRN,MYS,SGP
+maritime_se_asia	SEAL	tamil_world	OVERLAP	SGP
+maritime_se_asia	SEAL	sinitic_world	OVERLAP	SGP
+maritime_se_asia	WORLD_SET	microstates	OVERLAP	SGP
+maritime_se_asia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+maritime_se_asia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+maritime_se_asia	ACHIEVEMENT	un193	SUBSET	BRN,IDN,MYS,PHL,SGP,TLS
+maritime_se_asia	ACHIEVEMENT	iso249	SUBSET	BRN,IDN,MYS,PHL,SGP,TLS
+maritime_se_asia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+maritime_se_asia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+maritime_se_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
+maritime_se_asia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+maritime_se_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+gcc	SEAL	island_nations	OVERLAP	BHR
+gcc	SEAL	arabophone_world	SUBSET	ARE,BHR,KWT,OMN,QAT,SAU
+gcc	WORLD_SET	microstates	OVERLAP	BHR
+gcc	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+gcc	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+gcc	ACHIEVEMENT	un193	SUBSET	ARE,BHR,KWT,OMN,QAT,SAU
+gcc	ACHIEVEMENT	iso249	SUBSET	ARE,BHR,KWT,OMN,QAT,SAU
+gcc	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+gcc	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+gcc	CURIOSITY	INSIDE_OUT	DISJOINT	
+gcc	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+gcc	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+saarc	SEAL	bimstec	OVERLAP	BGD,BTN,IND,LKA,NPL
+saarc	SEAL	giants	OVERLAP	IND
+saarc	SEAL	landlocked_world	OVERLAP	AFG,BTN,NPL
+saarc	SEAL	island_nations	OVERLAP	LKA,MDV
+saarc	SEAL	seven_stans	OVERLAP	AFG,PAK
+saarc	SEAL	tiny_ten	OVERLAP	MDV
+saarc	SEAL	commonwealth	OVERLAP	BGD,IND,LKA,MDV,PAK
+saarc	SEAL	anglophone_world	OVERLAP	IND,PAK
+saarc	SEAL	tamil_world	OVERLAP	LKA
+saarc	WORLD_SET	microstates	OVERLAP	MDV
+saarc	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+saarc	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+saarc	ACHIEVEMENT	un193	SUBSET	AFG,BGD,BTN,IND,LKA,MDV,NPL,PAK
+saarc	ACHIEVEMENT	iso249	SUBSET	AFG,BGD,BTN,IND,LKA,MDV,NPL,PAK
+saarc	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+saarc	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+saarc	CURIOSITY	INSIDE_OUT	DISJOINT	
+saarc	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+saarc	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+bimstec	SEAL	asean	OVERLAP	MMR,THA
+bimstec	SEAL	mainland_se_asia	OVERLAP	MMR,THA
+bimstec	SEAL	saarc	OVERLAP	BGD,BTN,IND,LKA,NPL
+bimstec	SEAL	giants	OVERLAP	IND
+bimstec	SEAL	landlocked_world	OVERLAP	BTN,NPL
+bimstec	SEAL	island_nations	OVERLAP	LKA
+bimstec	SEAL	commonwealth	OVERLAP	BGD,IND,LKA
+bimstec	SEAL	anglophone_world	OVERLAP	IND
+bimstec	SEAL	tamil_world	OVERLAP	LKA
+bimstec	WORLD_SET	microstates	DISJOINT	
+bimstec	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+bimstec	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+bimstec	ACHIEVEMENT	un193	SUBSET	BGD,BTN,IND,LKA,MMR,NPL,THA
+bimstec	ACHIEVEMENT	iso249	SUBSET	BGD,BTN,IND,LKA,MMR,NPL,THA
+bimstec	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+bimstec	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+bimstec	CURIOSITY	INSIDE_OUT	DISJOINT	
+bimstec	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+bimstec	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+east_asia	SEAL	giants	OVERLAP	CHN
+east_asia	SEAL	landlocked_world	OVERLAP	MNG
+east_asia	SEAL	island_nations	OVERLAP	JPN
+east_asia	SEAL	korean_world	SUPERSET	KOR,PRK
+east_asia	SEAL	sinitic_world	OVERLAP	CHN
+east_asia	WORLD_SET	microstates	DISJOINT	
+east_asia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+east_asia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+east_asia	ACHIEVEMENT	un193	SUBSET	CHN,JPN,KOR,MNG,PRK
+east_asia	ACHIEVEMENT	iso249	SUBSET	CHN,JPN,KOR,MNG,PRK
+east_asia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+east_asia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+east_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
+east_asia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+east_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+maghreb	SEAL	north_africa	OVERLAP	DZA,LBY,MAR,TUN
+maghreb	SEAL	greenwich_line	OVERLAP	DZA
+maghreb	SEAL	giants	OVERLAP	DZA
+maghreb	SEAL	mediterranean_odyssey	OVERLAP	DZA,LBY,MAR,TUN
+maghreb	SEAL	arabophone_world	SUBSET	DZA,LBY,MAR,MRT,TUN
+maghreb	WORLD_SET	microstates	DISJOINT	
+maghreb	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+maghreb	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+maghreb	ACHIEVEMENT	un193	SUBSET	DZA,LBY,MAR,MRT,TUN
+maghreb	ACHIEVEMENT	iso249	SUBSET	DZA,LBY,MAR,MRT,TUN
+maghreb	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+maghreb	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+maghreb	CURIOSITY	INSIDE_OUT	DISJOINT	
+maghreb	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+maghreb	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+horn	SEAL	equator_line	OVERLAP	SOM
+horn	SEAL	landlocked_world	OVERLAP	ETH
+horn	SEAL	francophone_world	OVERLAP	DJI
+horn	SEAL	arabophone_world	OVERLAP	DJI,SOM
+horn	WORLD_SET	microstates	DISJOINT	
+horn	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+horn	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+horn	ACHIEVEMENT	un193	SUBSET	DJI,ERI,ETH,SOM
+horn	ACHIEVEMENT	iso249	SUBSET	DJI,ERI,ETH,SOM
+horn	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+horn	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+horn	CURIOSITY	INSIDE_OUT	DISJOINT	
+horn	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+horn	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+sacu	SEAL	landlocked_world	OVERLAP	BWA,LSO,SWZ
+sacu	SEAL	commonwealth	SUBSET	BWA,LSO,NAM,SWZ,ZAF
+sacu	SEAL	anglophone_world	SUBSET	BWA,LSO,NAM,SWZ,ZAF
+sacu	WORLD_SET	microstates	OVERLAP	LSO
+sacu	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+sacu	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+sacu	ACHIEVEMENT	un193	SUBSET	BWA,LSO,NAM,SWZ,ZAF
+sacu	ACHIEVEMENT	iso249	SUBSET	BWA,LSO,NAM,SWZ,ZAF
+sacu	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+sacu	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+sacu	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
+sacu	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+sacu	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+mano	SEAL	commonwealth	OVERLAP	SLE
+mano	SEAL	anglophone_world	OVERLAP	LBR,SLE
+mano	SEAL	francophone_world	OVERLAP	CIV,GIN
+mano	WORLD_SET	microstates	DISJOINT	
+mano	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+mano	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+mano	ACHIEVEMENT	un193	SUBSET	CIV,GIN,LBR,SLE
+mano	ACHIEVEMENT	iso249	SUBSET	CIV,GIN,LBR,SLE
+mano	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+mano	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+mano	CURIOSITY	INSIDE_OUT	DISJOINT	
+mano	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+mano	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+senegambia	SEAL	commonwealth	OVERLAP	GMB
+senegambia	SEAL	anglophone_world	OVERLAP	GMB
+senegambia	SEAL	francophone_world	OVERLAP	SEN
+senegambia	WORLD_SET	microstates	DISJOINT	
+senegambia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+senegambia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+senegambia	ACHIEVEMENT	un193	SUBSET	GMB,SEN
+senegambia	ACHIEVEMENT	iso249	SUBSET	GMB,SEN
+senegambia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+senegambia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+senegambia	CURIOSITY	INSIDE_OUT	DISJOINT	
+senegambia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+senegambia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+lake_victoria	SEAL	equator_line	OVERLAP	KEN,UGA
+lake_victoria	SEAL	landlocked_world	OVERLAP	UGA
+lake_victoria	SEAL	commonwealth	SUBSET	KEN,TZA,UGA
+lake_victoria	SEAL	anglophone_world	SUBSET	KEN,TZA,UGA
+lake_victoria	SEAL	swahili_world	SUBSET	KEN,TZA,UGA
+lake_victoria	WORLD_SET	microstates	DISJOINT	
+lake_victoria	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+lake_victoria	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+lake_victoria	ACHIEVEMENT	un193	SUBSET	KEN,TZA,UGA
+lake_victoria	ACHIEVEMENT	iso249	SUBSET	KEN,TZA,UGA
+lake_victoria	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+lake_victoria	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+lake_victoria	CURIOSITY	INSIDE_OUT	DISJOINT	
+lake_victoria	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+lake_victoria	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+indian_ocean_africa	SEAL	island_nations	SUBSET	COM,MDG,MUS,SYC
+indian_ocean_africa	SEAL	commonwealth	OVERLAP	MUS,SYC
+indian_ocean_africa	SEAL	anglophone_world	OVERLAP	SYC
+indian_ocean_africa	SEAL	francophone_world	OVERLAP	COM,MDG,SYC
+indian_ocean_africa	SEAL	arabophone_world	OVERLAP	COM
+indian_ocean_africa	WORLD_SET	microstates	DISJOINT	
+indian_ocean_africa	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+indian_ocean_africa	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+indian_ocean_africa	ACHIEVEMENT	un193	SUBSET	COM,MDG,MUS,SYC
+indian_ocean_africa	ACHIEVEMENT	iso249	SUBSET	COM,MDG,MUS,SYC
+indian_ocean_africa	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+indian_ocean_africa	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+indian_ocean_africa	CURIOSITY	INSIDE_OUT	DISJOINT	
+indian_ocean_africa	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+indian_ocean_africa	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+north_africa	SEAL	maghreb	OVERLAP	DZA,LBY,MAR,TUN
+north_africa	SEAL	greenwich_line	OVERLAP	DZA
+north_africa	SEAL	giants	OVERLAP	DZA
+north_africa	SEAL	mediterranean_odyssey	OVERLAP	DZA,EGY,LBY,MAR,TUN
+north_africa	SEAL	anglophone_world	OVERLAP	SDN
+north_africa	SEAL	arabophone_world	SUBSET	DZA,EGY,LBY,MAR,SDN,TUN
+north_africa	WORLD_SET	microstates	DISJOINT	
+north_africa	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+north_africa	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+north_africa	ACHIEVEMENT	un193	SUBSET	DZA,EGY,LBY,MAR,SDN,TUN
+north_africa	ACHIEVEMENT	iso249	SUBSET	DZA,EGY,LBY,MAR,SDN,TUN
+north_africa	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+north_africa	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+north_africa	CURIOSITY	INSIDE_OUT	DISJOINT	
+north_africa	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+north_africa	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+central_america	SEAL	mainland_caricom	OVERLAP	BLZ
+central_america	SEAL	commonwealth	OVERLAP	BLZ
+central_america	SEAL	anglophone_world	OVERLAP	BLZ
+central_america	SEAL	hispanophone_world	OVERLAP	CRI,GTM,HND,NIC,PAN,SLV
+central_america	WORLD_SET	microstates	DISJOINT	
+central_america	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+central_america	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+central_america	ACHIEVEMENT	un193	SUBSET	BLZ,CRI,GTM,HND,NIC,PAN,SLV
+central_america	ACHIEVEMENT	iso249	SUBSET	BLZ,CRI,GTM,HND,NIC,PAN,SLV
+central_america	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+central_america	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+central_america	CURIOSITY	INSIDE_OUT	DISJOINT	
+central_america	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+central_america	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+andean	SEAL	mercosur	OVERLAP	BOL
+andean	SEAL	equator_line	OVERLAP	COL,ECU
+andean	SEAL	landlocked_world	OVERLAP	BOL
+andean	SEAL	hispanophone_world	SUBSET	BOL,COL,ECU,PER
+andean	WORLD_SET	microstates	DISJOINT	
+andean	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+andean	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+andean	ACHIEVEMENT	un193	SUBSET	BOL,COL,ECU,PER
+andean	ACHIEVEMENT	iso249	SUBSET	BOL,COL,ECU,PER
+andean	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+andean	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+andean	CURIOSITY	INSIDE_OUT	DISJOINT	
+andean	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+andean	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+mercosur	SEAL	andean	OVERLAP	BOL
+mercosur	SEAL	southern_cone	OVERLAP	ARG,URY
+mercosur	SEAL	equator_line	OVERLAP	BRA
+mercosur	SEAL	giants	OVERLAP	ARG,BRA
+mercosur	SEAL	landlocked_world	OVERLAP	BOL,PRY
+mercosur	SEAL	lusophone_world	OVERLAP	BRA
+mercosur	SEAL	hispanophone_world	OVERLAP	ARG,BOL,PRY,URY
+mercosur	WORLD_SET	microstates	DISJOINT	
+mercosur	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+mercosur	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+mercosur	ACHIEVEMENT	un193	SUBSET	ARG,BOL,BRA,PRY,URY
+mercosur	ACHIEVEMENT	iso249	SUBSET	ARG,BOL,BRA,PRY,URY
+mercosur	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+mercosur	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+mercosur	CURIOSITY	INSIDE_OUT	DISJOINT	
+mercosur	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+mercosur	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+southern_cone	SEAL	mercosur	OVERLAP	ARG,URY
+southern_cone	SEAL	giants	OVERLAP	ARG
+southern_cone	SEAL	hispanophone_world	SUBSET	ARG,CHL,URY
+southern_cone	WORLD_SET	microstates	DISJOINT	
+southern_cone	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+southern_cone	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+southern_cone	ACHIEVEMENT	un193	SUBSET	ARG,CHL,URY
+southern_cone	ACHIEVEMENT	iso249	SUBSET	ARG,CHL,URY
+southern_cone	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+southern_cone	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+southern_cone	CURIOSITY	INSIDE_OUT	DISJOINT	
+southern_cone	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+southern_cone	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+oecs	SEAL	windward	SUPERSET	DMA,GRD,LCA,VCT
+oecs	SEAL	island_nations	SUBSET	ATG,DMA,GRD,KNA,LCA,VCT
+oecs	SEAL	tiny_ten	OVERLAP	KNA
+oecs	SEAL	commonwealth	SUBSET	ATG,DMA,GRD,KNA,LCA,VCT
+oecs	SEAL	anglophone_world	SUBSET	ATG,DMA,GRD,KNA,LCA,VCT
+oecs	WORLD_SET	microstates	OVERLAP	ATG,KNA
+oecs	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+oecs	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+oecs	ACHIEVEMENT	un193	SUBSET	ATG,DMA,GRD,KNA,LCA,VCT
+oecs	ACHIEVEMENT	iso249	SUBSET	ATG,DMA,GRD,KNA,LCA,VCT
+oecs	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+oecs	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+oecs	CURIOSITY	INSIDE_OUT	DISJOINT	
+oecs	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+oecs	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+mainland_caricom	SEAL	central_america	OVERLAP	BLZ
+mainland_caricom	SEAL	guianas	SUPERSET	GUY,SUR
+mainland_caricom	SEAL	commonwealth	OVERLAP	BLZ,GUY
+mainland_caricom	SEAL	anglophone_world	OVERLAP	BLZ,GUY
+mainland_caricom	SEAL	dutch_world	OVERLAP	SUR
+mainland_caricom	WORLD_SET	microstates	DISJOINT	
+mainland_caricom	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+mainland_caricom	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+mainland_caricom	ACHIEVEMENT	un193	SUBSET	BLZ,GUY,SUR
+mainland_caricom	ACHIEVEMENT	iso249	SUBSET	BLZ,GUY,SUR
+mainland_caricom	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+mainland_caricom	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+mainland_caricom	CURIOSITY	INSIDE_OUT	DISJOINT	
+mainland_caricom	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+mainland_caricom	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+guianas	SEAL	mainland_caricom	SUBSET	GUY,SUR
+guianas	SEAL	commonwealth	OVERLAP	GUY
+guianas	SEAL	anglophone_world	OVERLAP	GUY
+guianas	SEAL	dutch_world	OVERLAP	SUR
+guianas	WORLD_SET	microstates	DISJOINT	
+guianas	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+guianas	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+guianas	ACHIEVEMENT	un193	SUBSET	GUY,SUR
+guianas	ACHIEVEMENT	iso249	SUBSET	GUY,SUR
+guianas	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+guianas	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+guianas	CURIOSITY	INSIDE_OUT	DISJOINT	
+guianas	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+guianas	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+greater_antilles	SEAL	island_nations	SUBSET	CUB,DOM,HTI,JAM
+greater_antilles	SEAL	shared_island_nations	OVERLAP	DOM,HTI
+greater_antilles	SEAL	commonwealth	OVERLAP	JAM
+greater_antilles	SEAL	anglophone_world	OVERLAP	JAM
+greater_antilles	SEAL	francophone_world	OVERLAP	HTI
+greater_antilles	SEAL	hispanophone_world	OVERLAP	CUB,DOM
+greater_antilles	WORLD_SET	microstates	DISJOINT	
+greater_antilles	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+greater_antilles	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+greater_antilles	ACHIEVEMENT	un193	SUBSET	CUB,DOM,HTI,JAM
+greater_antilles	ACHIEVEMENT	iso249	SUBSET	CUB,DOM,HTI,JAM
+greater_antilles	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+greater_antilles	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+greater_antilles	CURIOSITY	INSIDE_OUT	DISJOINT	
+greater_antilles	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+greater_antilles	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+windward	SEAL	oecs	SUBSET	DMA,GRD,LCA,VCT
+windward	SEAL	island_nations	SUBSET	DMA,GRD,LCA,VCT
+windward	SEAL	commonwealth	SUBSET	DMA,GRD,LCA,VCT
+windward	SEAL	anglophone_world	SUBSET	DMA,GRD,LCA,VCT
+windward	WORLD_SET	microstates	DISJOINT	
+windward	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+windward	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+windward	ACHIEVEMENT	un193	SUBSET	DMA,GRD,LCA,VCT
+windward	ACHIEVEMENT	iso249	SUBSET	DMA,GRD,LCA,VCT
+windward	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+windward	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+windward	CURIOSITY	INSIDE_OUT	DISJOINT	
+windward	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+windward	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+australasia	SEAL	giants	OVERLAP	AUS
+australasia	SEAL	island_nations	OVERLAP	NZL
+australasia	SEAL	commonwealth	SUBSET	AUS,NZL
+australasia	SEAL	anglophone_world	SUBSET	AUS,NZL
+australasia	WORLD_SET	microstates	DISJOINT	
+australasia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+australasia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+australasia	ACHIEVEMENT	un193	SUBSET	AUS,NZL
+australasia	ACHIEVEMENT	iso249	SUBSET	AUS,NZL
+australasia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+australasia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+australasia	CURIOSITY	INSIDE_OUT	DISJOINT	
+australasia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+australasia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+melanesia	SEAL	island_nations	SUBSET	FJI,PNG,SLB,VUT
+melanesia	SEAL	shared_island_nations	OVERLAP	PNG
+melanesia	SEAL	commonwealth	SUBSET	FJI,PNG,SLB,VUT
+melanesia	SEAL	anglophone_world	SUBSET	FJI,PNG,SLB,VUT
+melanesia	SEAL	francophone_world	OVERLAP	VUT
+melanesia	WORLD_SET	microstates	DISJOINT	
+melanesia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+melanesia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+melanesia	ACHIEVEMENT	un193	SUBSET	FJI,PNG,SLB,VUT
+melanesia	ACHIEVEMENT	iso249	SUBSET	FJI,PNG,SLB,VUT
+melanesia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+melanesia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+melanesia	CURIOSITY	INSIDE_OUT	DISJOINT	
+melanesia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+melanesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+micronesia	SEAL	island_nations	SUBSET	FSM,KIR,MHL,NRU,PLW
+micronesia	SEAL	tiny_ten	OVERLAP	MHL,NRU
+micronesia	SEAL	commonwealth	OVERLAP	KIR,NRU
+micronesia	SEAL	anglophone_world	SUBSET	FSM,KIR,MHL,NRU,PLW
+micronesia	WORLD_SET	microstates	OVERLAP	MHL,NRU,PLW
+micronesia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+micronesia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+micronesia	ACHIEVEMENT	un193	SUBSET	FSM,KIR,MHL,NRU,PLW
+micronesia	ACHIEVEMENT	iso249	SUBSET	FSM,KIR,MHL,NRU,PLW
+micronesia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+micronesia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+micronesia	CURIOSITY	INSIDE_OUT	DISJOINT	
+micronesia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+micronesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+polynesia	SEAL	island_nations	SUBSET	TON,TUV,WSM
+polynesia	SEAL	tiny_ten	OVERLAP	TUV
+polynesia	SEAL	commonwealth	SUBSET	TON,TUV,WSM
+polynesia	SEAL	anglophone_world	SUBSET	TON,TUV,WSM
+polynesia	SEAL	samoan_world	OVERLAP	WSM
+polynesia	WORLD_SET	microstates	OVERLAP	TUV
+polynesia	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+polynesia	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+polynesia	ACHIEVEMENT	un193	SUBSET	TON,TUV,WSM
+polynesia	ACHIEVEMENT	iso249	SUBSET	TON,TUV,WSM
+polynesia	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+polynesia	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+polynesia	CURIOSITY	INSIDE_OUT	DISJOINT	
+polynesia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+polynesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+equator_line	SEAL	asean	OVERLAP	IDN
+equator_line	SEAL	maritime_se_asia	OVERLAP	IDN
+equator_line	SEAL	horn	OVERLAP	SOM
+equator_line	SEAL	lake_victoria	OVERLAP	KEN,UGA
+equator_line	SEAL	andean	OVERLAP	COL,ECU
+equator_line	SEAL	mercosur	OVERLAP	BRA
+equator_line	SEAL	giants	OVERLAP	BRA
+equator_line	SEAL	landlocked_world	OVERLAP	UGA
+equator_line	SEAL	island_nations	OVERLAP	IDN,STP
+equator_line	SEAL	shared_island_nations	OVERLAP	IDN
+equator_line	SEAL	lusophone_world	OVERLAP	BRA,STP
+equator_line	SEAL	commonwealth	OVERLAP	GAB,KEN,UGA
+equator_line	SEAL	anglophone_world	OVERLAP	KEN,UGA
+equator_line	SEAL	francophone_world	OVERLAP	COD,COG,GAB
+equator_line	SEAL	hispanophone_world	OVERLAP	COL,ECU
+equator_line	SEAL	arabophone_world	OVERLAP	SOM
+equator_line	SEAL	swahili_world	OVERLAP	KEN,UGA
+equator_line	WORLD_SET	microstates	DISJOINT	
+equator_line	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+equator_line	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+equator_line	ACHIEVEMENT	un193	SUBSET	BRA,COD,COG,COL,ECU,GAB,IDN,KEN,SOM,STP,UGA
+equator_line	ACHIEVEMENT	iso249	SUBSET	BRA,COD,COG,COL,ECU,GAB,IDN,KEN,SOM,STP,UGA
+equator_line	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+equator_line	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+equator_line	CURIOSITY	INSIDE_OUT	DISJOINT	
+equator_line	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+equator_line	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+greenwich_line	SEAL	iberia	OVERLAP	ESP
+greenwich_line	SEAL	alpine	OVERLAP	FRA
+greenwich_line	SEAL	maghreb	OVERLAP	DZA
+greenwich_line	SEAL	north_africa	OVERLAP	DZA
+greenwich_line	SEAL	giants	OVERLAP	DZA
+greenwich_line	SEAL	landlocked_world	OVERLAP	BFA,MLI
+greenwich_line	SEAL	island_nations	OVERLAP	GBR
+greenwich_line	SEAL	shared_island_nations	OVERLAP	GBR
+greenwich_line	SEAL	mediterranean_odyssey	OVERLAP	DZA,ESP,FRA
+greenwich_line	SEAL	schengen	OVERLAP	ESP,FRA
+greenwich_line	SEAL	commonwealth	OVERLAP	GBR,GHA,TGO
+greenwich_line	SEAL	anglophone_world	OVERLAP	GBR,GHA
+greenwich_line	SEAL	francophone_world	OVERLAP	FRA,TGO
+greenwich_line	SEAL	hispanophone_world	OVERLAP	ESP
+greenwich_line	SEAL	arabophone_world	OVERLAP	DZA
+greenwich_line	WORLD_SET	microstates	DISJOINT	
+greenwich_line	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+greenwich_line	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+greenwich_line	ACHIEVEMENT	un193	SUBSET	BFA,DZA,ESP,FRA,GBR,GHA,MLI,TGO
+greenwich_line	ACHIEVEMENT	iso249	SUBSET	BFA,DZA,ESP,FRA,GBR,GHA,MLI,TGO
+greenwich_line	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+greenwich_line	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+greenwich_line	CURIOSITY	INSIDE_OUT	DISJOINT	
+greenwich_line	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+greenwich_line	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+giants	SEAL	central_asia	OVERLAP	KAZ
+giants	SEAL	saarc	OVERLAP	IND
+giants	SEAL	bimstec	OVERLAP	IND
+giants	SEAL	east_asia	OVERLAP	CHN
+giants	SEAL	maghreb	OVERLAP	DZA
+giants	SEAL	north_africa	OVERLAP	DZA
+giants	SEAL	mercosur	OVERLAP	ARG,BRA
+giants	SEAL	southern_cone	OVERLAP	ARG
+giants	SEAL	australasia	OVERLAP	AUS
+giants	SEAL	equator_line	OVERLAP	BRA
+giants	SEAL	greenwich_line	OVERLAP	DZA
+giants	SEAL	landlocked_world	OVERLAP	KAZ
+giants	SEAL	seven_stans	OVERLAP	KAZ
+giants	SEAL	caspian_five	OVERLAP	KAZ,RUS
+giants	SEAL	arctic_eight	OVERLAP	CAN,RUS,USA
+giants	SEAL	black_sea_six	OVERLAP	RUS
+giants	SEAL	mediterranean_odyssey	OVERLAP	DZA
+giants	SEAL	baltic_shores	OVERLAP	RUS
+giants	SEAL	lusophone_world	OVERLAP	BRA
+giants	SEAL	commonwealth	OVERLAP	AUS,CAN,IND
+giants	SEAL	anglophone_world	OVERLAP	AUS,CAN,IND,USA
+giants	SEAL	francophone_world	OVERLAP	CAN
+giants	SEAL	hispanophone_world	OVERLAP	ARG
+giants	SEAL	arabophone_world	OVERLAP	DZA
+giants	SEAL	russophone_world	OVERLAP	KAZ,RUS
+giants	SEAL	sinitic_world	OVERLAP	CHN
+giants	WORLD_SET	microstates	DISJOINT	
+giants	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+giants	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+giants	ACHIEVEMENT	un193	SUBSET	ARG,AUS,BRA,CAN,CHN,DZA,IND,KAZ,RUS,USA
+giants	ACHIEVEMENT	iso249	SUBSET	ARG,AUS,BRA,CAN,CHN,DZA,IND,KAZ,RUS,USA
+giants	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+giants	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+giants	CURIOSITY	INSIDE_OUT	DISJOINT	
+giants	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+giants	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+landlocked_world	SEAL	benelux	OVERLAP	LUX
+landlocked_world	SEAL	visegrad	OVERLAP	CZE,HUN,SVK
+landlocked_world	SEAL	dach	OVERLAP	AUT,CHE
+landlocked_world	SEAL	iberia	OVERLAP	AND
+landlocked_world	SEAL	europe_microstates	OVERLAP	AND,LIE,SMR,VAT
+landlocked_world	SEAL	alpine	OVERLAP	AUT,CHE,LIE
+landlocked_world	SEAL	south_caucasus	OVERLAP	ARM,AZE
+landlocked_world	SEAL	central_asia	SUPERSET	KAZ,KGZ,TJK,TKM,UZB
+landlocked_world	SEAL	asean	OVERLAP	LAO
+landlocked_world	SEAL	mainland_se_asia	OVERLAP	LAO
+landlocked_world	SEAL	saarc	OVERLAP	AFG,BTN,NPL
+landlocked_world	SEAL	bimstec	OVERLAP	BTN,NPL
+landlocked_world	SEAL	east_asia	OVERLAP	MNG
+landlocked_world	SEAL	horn	OVERLAP	ETH
+landlocked_world	SEAL	sacu	OVERLAP	BWA,LSO,SWZ
+landlocked_world	SEAL	lake_victoria	OVERLAP	UGA
+landlocked_world	SEAL	andean	OVERLAP	BOL
+landlocked_world	SEAL	mercosur	OVERLAP	BOL,PRY
+landlocked_world	SEAL	equator_line	OVERLAP	UGA
+landlocked_world	SEAL	greenwich_line	OVERLAP	BFA,MLI
+landlocked_world	SEAL	giants	OVERLAP	KAZ
+landlocked_world	SEAL	seven_stans	OVERLAP	AFG,KAZ,KGZ,TJK,TKM,UZB
+landlocked_world	SEAL	caspian_five	OVERLAP	AZE,KAZ,TKM
+landlocked_world	SEAL	tiny_ten	OVERLAP	LIE,SMR,VAT
+landlocked_world	SEAL	danube_ten	OVERLAP	AUT,HUN,MDA,SRB,SVK
+landlocked_world	SEAL	schengen	OVERLAP	AUT,CHE,CZE,HUN,LIE,LUX,SVK
+landlocked_world	SEAL	commonwealth	OVERLAP	BWA,LSO,MWI,RWA,SWZ,UGA,ZMB
+landlocked_world	SEAL	anglophone_world	OVERLAP	BDI,BWA,LSO,MWI,RWA,SSD,SWZ,UGA,ZMB,ZWE
+landlocked_world	SEAL	francophone_world	OVERLAP	BDI,CAF,CHE,LUX,RWA,TCD
+landlocked_world	SEAL	hispanophone_world	OVERLAP	BOL,PRY
+landlocked_world	SEAL	germanophone_world	OVERLAP	AUT,CHE,LIE,LUX
+landlocked_world	SEAL	italian_world	OVERLAP	CHE,SMR,VAT
+landlocked_world	SEAL	arabophone_world	OVERLAP	TCD
+landlocked_world	SEAL	russophone_world	OVERLAP	BLR,KAZ,KGZ
+landlocked_world	SEAL	swahili_world	OVERLAP	RWA,UGA
+landlocked_world	SEAL	romanian_world	OVERLAP	MDA
+landlocked_world	WORLD_SET	microstates	OVERLAP	AND,LIE,LSO,SMR,VAT
+landlocked_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+landlocked_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+landlocked_world	ACHIEVEMENT	un193	OVERLAP	AFG,AND,ARM,AUT,AZE,BDI,BFA,BLR,BOL,BTN,BWA,CAF,CHE,CZE,ETH,HUN,KAZ,KGZ,LAO,LIE,LSO,LUX,MDA,MKD,MLI,MNG,MWI,NER,NPL,PRY,RWA,SMR,SRB,SSD,SVK,SWZ,TCD,TJK,TKM,UGA,UZB,ZMB,ZWE
+landlocked_world	ACHIEVEMENT	iso249	SUBSET	AFG,AND,ARM,AUT,AZE,BDI,BFA,BLR,BOL,BTN,BWA,CAF,CHE,CZE,ETH,HUN,KAZ,KGZ,LAO,LIE,LSO,LUX,MDA,MKD,MLI,MNG,MWI,NER,NPL,PRY,RWA,SMR,SRB,SSD,SVK,SWZ,TCD,TJK,TKM,UGA,UZB,VAT,ZMB,ZWE
+landlocked_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+landlocked_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+landlocked_world	CURIOSITY	INSIDE_OUT	SUPERSET	LSO,SMR,VAT
+landlocked_world	CURIOSITY	DOUBLY_LOCKED	SUPERSET	LIE,UZB
+landlocked_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	AND,LIE,SMR,VAT
+island_nations	SEAL	nordics	OVERLAP	ISL
+island_nations	SEAL	nb8	OVERLAP	ISL
+island_nations	SEAL	europe_microstates	OVERLAP	MLT
+island_nations	SEAL	asean	OVERLAP	BRN,IDN,PHL,SGP,TLS
+island_nations	SEAL	maritime_se_asia	OVERLAP	BRN,IDN,PHL,SGP,TLS
+island_nations	SEAL	gcc	OVERLAP	BHR
+island_nations	SEAL	saarc	OVERLAP	LKA,MDV
+island_nations	SEAL	bimstec	OVERLAP	LKA
+island_nations	SEAL	east_asia	OVERLAP	JPN
+island_nations	SEAL	indian_ocean_africa	SUPERSET	COM,MDG,MUS,SYC
+island_nations	SEAL	oecs	SUPERSET	ATG,DMA,GRD,KNA,LCA,VCT
+island_nations	SEAL	greater_antilles	SUPERSET	CUB,DOM,HTI,JAM
+island_nations	SEAL	windward	SUPERSET	DMA,GRD,LCA,VCT
+island_nations	SEAL	australasia	OVERLAP	NZL
+island_nations	SEAL	melanesia	SUPERSET	FJI,PNG,SLB,VUT
+island_nations	SEAL	micronesia	SUPERSET	FSM,KIR,MHL,NRU,PLW
+island_nations	SEAL	polynesia	SUPERSET	TON,TUV,WSM
+island_nations	SEAL	equator_line	OVERLAP	IDN,STP
+island_nations	SEAL	greenwich_line	OVERLAP	GBR
+island_nations	SEAL	shared_island_nations	SUPERSET	BRN,DOM,GBR,HTI,IDN,IRL,PNG,TLS
+island_nations	SEAL	arctic_eight	OVERLAP	ISL
+island_nations	SEAL	mediterranean_odyssey	OVERLAP	CYP,MLT
+island_nations	SEAL	tiny_ten	OVERLAP	KNA,MDV,MHL,MLT,NRU,TUV
+island_nations	SEAL	schengen	OVERLAP	ISL,MLT
+island_nations	SEAL	lusophone_world	OVERLAP	CPV,STP,TLS
+island_nations	SEAL	commonwealth	OVERLAP	ATG,BHS,BRB,BRN,CYP,DMA,FJI,GBR,GRD,JAM,KIR,KNA,LCA,LKA,MDV,MLT,MUS,NRU,NZL,PNG,SGP,SLB,SYC,TON,TTO,TUV,VCT,VUT,WSM
+island_nations	SEAL	anglophone_world	OVERLAP	ATG,BHS,BRB,DMA,FJI,FSM,GBR,GRD,IRL,JAM,KIR,KNA,LCA,MHL,MLT,NRU,NZL,PHL,PLW,PNG,SGP,SLB,SYC,TON,TTO,TUV,VCT,VUT,WSM
+island_nations	SEAL	francophone_world	OVERLAP	COM,HTI,MDG,SYC,VUT
+island_nations	SEAL	hispanophone_world	OVERLAP	CUB,DOM
+island_nations	SEAL	arabophone_world	OVERLAP	BHR,COM
+island_nations	SEAL	malay_world	OVERLAP	BRN,SGP
+island_nations	SEAL	greek_world	OVERLAP	CYP
+island_nations	SEAL	turkish_world	OVERLAP	CYP
+island_nations	SEAL	tamil_world	SUPERSET	LKA,SGP
+island_nations	SEAL	sinitic_world	OVERLAP	SGP
+island_nations	SEAL	samoan_world	OVERLAP	WSM
+island_nations	WORLD_SET	microstates	OVERLAP	ATG,BHR,KNA,MDV,MHL,MLT,NRU,PLW,SGP,TUV
+island_nations	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+island_nations	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+island_nations	ACHIEVEMENT	un193	SUBSET	ATG,BHR,BHS,BRB,BRN,COM,CPV,CUB,CYP,DMA,DOM,FJI,FSM,GBR,GRD,HTI,IDN,IRL,ISL,JAM,JPN,KIR,KNA,LCA,LKA,MDG,MDV,MHL,MLT,MUS,NRU,NZL,PHL,PLW,PNG,SGP,SLB,STP,SYC,TLS,TON,TTO,TUV,VCT,VUT,WSM
+island_nations	ACHIEVEMENT	iso249	SUBSET	ATG,BHR,BHS,BRB,BRN,COM,CPV,CUB,CYP,DMA,DOM,FJI,FSM,GBR,GRD,HTI,IDN,IRL,ISL,JAM,JPN,KIR,KNA,LCA,LKA,MDG,MDV,MHL,MLT,MUS,NRU,NZL,PHL,PLW,PNG,SGP,SLB,STP,SYC,TLS,TON,TTO,TUV,VCT,VUT,WSM
+island_nations	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+island_nations	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+island_nations	CURIOSITY	INSIDE_OUT	DISJOINT	
+island_nations	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+island_nations	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+shared_island_nations	SEAL	asean	OVERLAP	BRN,IDN,TLS
+shared_island_nations	SEAL	maritime_se_asia	OVERLAP	BRN,IDN,TLS
+shared_island_nations	SEAL	greater_antilles	OVERLAP	DOM,HTI
+shared_island_nations	SEAL	melanesia	OVERLAP	PNG
+shared_island_nations	SEAL	equator_line	OVERLAP	IDN
+shared_island_nations	SEAL	greenwich_line	OVERLAP	GBR
+shared_island_nations	SEAL	island_nations	SUBSET	BRN,DOM,GBR,HTI,IDN,IRL,PNG,TLS
+shared_island_nations	SEAL	lusophone_world	OVERLAP	TLS
+shared_island_nations	SEAL	commonwealth	OVERLAP	BRN,GBR,PNG
+shared_island_nations	SEAL	anglophone_world	OVERLAP	GBR,IRL,PNG
+shared_island_nations	SEAL	francophone_world	OVERLAP	HTI
+shared_island_nations	SEAL	hispanophone_world	OVERLAP	DOM
+shared_island_nations	SEAL	malay_world	OVERLAP	BRN
+shared_island_nations	WORLD_SET	microstates	DISJOINT	
+shared_island_nations	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+shared_island_nations	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+shared_island_nations	ACHIEVEMENT	un193	SUBSET	BRN,DOM,GBR,HTI,IDN,IRL,PNG,TLS
+shared_island_nations	ACHIEVEMENT	iso249	SUBSET	BRN,DOM,GBR,HTI,IDN,IRL,PNG,TLS
+shared_island_nations	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+shared_island_nations	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+shared_island_nations	CURIOSITY	INSIDE_OUT	DISJOINT	
+shared_island_nations	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+shared_island_nations	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+seven_stans	SEAL	central_asia	SUPERSET	KAZ,KGZ,TJK,TKM,UZB
+seven_stans	SEAL	saarc	OVERLAP	AFG,PAK
+seven_stans	SEAL	giants	OVERLAP	KAZ
+seven_stans	SEAL	landlocked_world	OVERLAP	AFG,KAZ,KGZ,TJK,TKM,UZB
+seven_stans	SEAL	caspian_five	OVERLAP	KAZ,TKM
+seven_stans	SEAL	commonwealth	OVERLAP	PAK
+seven_stans	SEAL	anglophone_world	OVERLAP	PAK
+seven_stans	SEAL	russophone_world	OVERLAP	KAZ,KGZ
+seven_stans	WORLD_SET	microstates	DISJOINT	
+seven_stans	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+seven_stans	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+seven_stans	ACHIEVEMENT	un193	SUBSET	AFG,KAZ,KGZ,PAK,TJK,TKM,UZB
+seven_stans	ACHIEVEMENT	iso249	SUBSET	AFG,KAZ,KGZ,PAK,TJK,TKM,UZB
+seven_stans	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+seven_stans	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+seven_stans	CURIOSITY	INSIDE_OUT	DISJOINT	
+seven_stans	CURIOSITY	DOUBLY_LOCKED	OVERLAP	UZB
+seven_stans	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+caspian_five	SEAL	south_caucasus	OVERLAP	AZE
+caspian_five	SEAL	central_asia	OVERLAP	KAZ,TKM
+caspian_five	SEAL	giants	OVERLAP	KAZ,RUS
+caspian_five	SEAL	landlocked_world	OVERLAP	AZE,KAZ,TKM
+caspian_five	SEAL	seven_stans	OVERLAP	KAZ,TKM
+caspian_five	SEAL	arctic_eight	OVERLAP	RUS
+caspian_five	SEAL	black_sea_six	OVERLAP	RUS
+caspian_five	SEAL	baltic_shores	OVERLAP	RUS
+caspian_five	SEAL	russophone_world	OVERLAP	KAZ,RUS
+caspian_five	WORLD_SET	microstates	DISJOINT	
+caspian_five	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+caspian_five	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+caspian_five	ACHIEVEMENT	un193	SUBSET	AZE,IRN,KAZ,RUS,TKM
+caspian_five	ACHIEVEMENT	iso249	SUBSET	AZE,IRN,KAZ,RUS,TKM
+caspian_five	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+caspian_five	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+caspian_five	CURIOSITY	INSIDE_OUT	DISJOINT	
+caspian_five	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+caspian_five	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+arctic_eight	SEAL	scandinavia	SUPERSET	DNK,NOR,SWE
+arctic_eight	SEAL	nordics	SUPERSET	DNK,FIN,ISL,NOR,SWE
+arctic_eight	SEAL	nb8	OVERLAP	DNK,FIN,ISL,NOR,SWE
+arctic_eight	SEAL	giants	OVERLAP	CAN,RUS,USA
+arctic_eight	SEAL	island_nations	OVERLAP	ISL
+arctic_eight	SEAL	caspian_five	OVERLAP	RUS
+arctic_eight	SEAL	black_sea_six	OVERLAP	RUS
+arctic_eight	SEAL	baltic_shores	OVERLAP	DNK,FIN,RUS,SWE
+arctic_eight	SEAL	schengen	OVERLAP	DNK,FIN,ISL,NOR,SWE
+arctic_eight	SEAL	commonwealth	OVERLAP	CAN
+arctic_eight	SEAL	anglophone_world	OVERLAP	CAN,USA
+arctic_eight	SEAL	francophone_world	OVERLAP	CAN
+arctic_eight	SEAL	russophone_world	OVERLAP	RUS
+arctic_eight	SEAL	swedish_world	OVERLAP	FIN,SWE
+arctic_eight	WORLD_SET	microstates	DISJOINT	
+arctic_eight	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+arctic_eight	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+arctic_eight	ACHIEVEMENT	un193	SUBSET	CAN,DNK,FIN,ISL,NOR,RUS,SWE,USA
+arctic_eight	ACHIEVEMENT	iso249	SUBSET	CAN,DNK,FIN,ISL,NOR,RUS,SWE,USA
+arctic_eight	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+arctic_eight	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+arctic_eight	CURIOSITY	INSIDE_OUT	DISJOINT	
+arctic_eight	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+arctic_eight	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+black_sea_six	SEAL	south_caucasus	OVERLAP	GEO
+black_sea_six	SEAL	giants	OVERLAP	RUS
+black_sea_six	SEAL	caspian_five	OVERLAP	RUS
+black_sea_six	SEAL	arctic_eight	OVERLAP	RUS
+black_sea_six	SEAL	mediterranean_odyssey	OVERLAP	TUR
+black_sea_six	SEAL	baltic_shores	OVERLAP	RUS
+black_sea_six	SEAL	danube_ten	OVERLAP	BGR,ROU,UKR
+black_sea_six	SEAL	schengen	OVERLAP	BGR,ROU
+black_sea_six	SEAL	russophone_world	OVERLAP	RUS
+black_sea_six	SEAL	turkish_world	OVERLAP	TUR
+black_sea_six	SEAL	romanian_world	OVERLAP	ROU
+black_sea_six	WORLD_SET	microstates	DISJOINT	
+black_sea_six	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+black_sea_six	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+black_sea_six	ACHIEVEMENT	un193	SUBSET	BGR,GEO,ROU,RUS,TUR,UKR
+black_sea_six	ACHIEVEMENT	iso249	SUBSET	BGR,GEO,ROU,RUS,TUR,UKR
+black_sea_six	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+black_sea_six	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+black_sea_six	CURIOSITY	INSIDE_OUT	DISJOINT	
+black_sea_six	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+black_sea_six	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+mediterranean_odyssey	SEAL	iberia	OVERLAP	ESP
+mediterranean_odyssey	SEAL	europe_microstates	OVERLAP	MCO,MLT
+mediterranean_odyssey	SEAL	alpine	OVERLAP	FRA,ITA,MCO,SVN
+mediterranean_odyssey	SEAL	maghreb	OVERLAP	DZA,LBY,MAR,TUN
+mediterranean_odyssey	SEAL	north_africa	OVERLAP	DZA,EGY,LBY,MAR,TUN
+mediterranean_odyssey	SEAL	greenwich_line	OVERLAP	DZA,ESP,FRA
+mediterranean_odyssey	SEAL	giants	OVERLAP	DZA
+mediterranean_odyssey	SEAL	island_nations	OVERLAP	CYP,MLT
+mediterranean_odyssey	SEAL	black_sea_six	OVERLAP	TUR
+mediterranean_odyssey	SEAL	tiny_ten	OVERLAP	MCO,MLT
+mediterranean_odyssey	SEAL	danube_ten	OVERLAP	HRV
+mediterranean_odyssey	SEAL	schengen	OVERLAP	ESP,FRA,GRC,HRV,ITA,MLT,SVN
+mediterranean_odyssey	SEAL	commonwealth	OVERLAP	CYP,MLT
+mediterranean_odyssey	SEAL	anglophone_world	OVERLAP	MLT
+mediterranean_odyssey	SEAL	francophone_world	OVERLAP	FRA,MCO
+mediterranean_odyssey	SEAL	hispanophone_world	OVERLAP	ESP
+mediterranean_odyssey	SEAL	italian_world	OVERLAP	ITA
+mediterranean_odyssey	SEAL	arabophone_world	OVERLAP	DZA,EGY,LBN,LBY,MAR,PSE,SYR,TUN
+mediterranean_odyssey	SEAL	greek_world	SUPERSET	CYP,GRC
+mediterranean_odyssey	SEAL	turkish_world	SUPERSET	CYP,TUR
+mediterranean_odyssey	WORLD_SET	microstates	OVERLAP	MCO,MLT
+mediterranean_odyssey	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+mediterranean_odyssey	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+mediterranean_odyssey	ACHIEVEMENT	un193	OVERLAP	ALB,BIH,CYP,DZA,EGY,ESP,FRA,GRC,HRV,ISR,ITA,LBN,LBY,MAR,MCO,MLT,MNE,SVN,SYR,TUN,TUR
+mediterranean_odyssey	ACHIEVEMENT	iso249	SUBSET	ALB,BIH,CYP,DZA,EGY,ESP,FRA,GRC,HRV,ISR,ITA,LBN,LBY,MAR,MCO,MLT,MNE,PSE,SVN,SYR,TUN,TUR
+mediterranean_odyssey	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+mediterranean_odyssey	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+mediterranean_odyssey	CURIOSITY	INSIDE_OUT	DISJOINT	
+mediterranean_odyssey	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+mediterranean_odyssey	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	MCO
+tiny_ten	SEAL	europe_microstates	OVERLAP	LIE,MCO,MLT,SMR,VAT
+tiny_ten	SEAL	alpine	OVERLAP	LIE,MCO
+tiny_ten	SEAL	saarc	OVERLAP	MDV
+tiny_ten	SEAL	oecs	OVERLAP	KNA
+tiny_ten	SEAL	micronesia	OVERLAP	MHL,NRU
+tiny_ten	SEAL	polynesia	OVERLAP	TUV
+tiny_ten	SEAL	landlocked_world	OVERLAP	LIE,SMR,VAT
+tiny_ten	SEAL	island_nations	OVERLAP	KNA,MDV,MHL,MLT,NRU,TUV
+tiny_ten	SEAL	mediterranean_odyssey	OVERLAP	MCO,MLT
+tiny_ten	SEAL	schengen	OVERLAP	LIE,MLT
+tiny_ten	SEAL	commonwealth	OVERLAP	KNA,MDV,MLT,NRU,TUV
+tiny_ten	SEAL	anglophone_world	OVERLAP	KNA,MHL,MLT,NRU,TUV
+tiny_ten	SEAL	francophone_world	OVERLAP	MCO
+tiny_ten	SEAL	germanophone_world	OVERLAP	LIE
+tiny_ten	SEAL	italian_world	OVERLAP	SMR,VAT
+tiny_ten	WORLD_SET	microstates	SUBSET	KNA,LIE,MCO,MDV,MHL,MLT,NRU,SMR,TUV,VAT
+tiny_ten	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+tiny_ten	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+tiny_ten	ACHIEVEMENT	un193	OVERLAP	KNA,LIE,MCO,MDV,MHL,MLT,NRU,SMR,TUV
+tiny_ten	ACHIEVEMENT	iso249	SUBSET	KNA,LIE,MCO,MDV,MHL,MLT,NRU,SMR,TUV,VAT
+tiny_ten	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+tiny_ten	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+tiny_ten	CURIOSITY	INSIDE_OUT	OVERLAP	SMR,VAT
+tiny_ten	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
+tiny_ten	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE,MCO,SMR,VAT
+baltic_shores	SEAL	baltics	SUPERSET	EST,LTU,LVA
+baltic_shores	SEAL	scandinavia	OVERLAP	DNK,SWE
+baltic_shores	SEAL	nordics	OVERLAP	DNK,FIN,SWE
+baltic_shores	SEAL	nb8	OVERLAP	DNK,EST,FIN,LTU,LVA,SWE
+baltic_shores	SEAL	visegrad	OVERLAP	POL
+baltic_shores	SEAL	dach	OVERLAP	DEU
+baltic_shores	SEAL	alpine	OVERLAP	DEU
+baltic_shores	SEAL	giants	OVERLAP	RUS
+baltic_shores	SEAL	caspian_five	OVERLAP	RUS
+baltic_shores	SEAL	arctic_eight	OVERLAP	DNK,FIN,RUS,SWE
+baltic_shores	SEAL	black_sea_six	OVERLAP	RUS
+baltic_shores	SEAL	danube_ten	OVERLAP	DEU
+baltic_shores	SEAL	schengen	OVERLAP	DEU,DNK,EST,FIN,LTU,LVA,POL,SWE
+baltic_shores	SEAL	germanophone_world	OVERLAP	DEU
+baltic_shores	SEAL	russophone_world	OVERLAP	RUS
+baltic_shores	SEAL	swedish_world	OVERLAP	FIN,SWE
+baltic_shores	WORLD_SET	microstates	DISJOINT	
+baltic_shores	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+baltic_shores	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+baltic_shores	ACHIEVEMENT	un193	SUBSET	DEU,DNK,EST,FIN,LTU,LVA,POL,RUS,SWE
+baltic_shores	ACHIEVEMENT	iso249	SUBSET	DEU,DNK,EST,FIN,LTU,LVA,POL,RUS,SWE
+baltic_shores	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+baltic_shores	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+baltic_shores	CURIOSITY	INSIDE_OUT	DISJOINT	
+baltic_shores	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+baltic_shores	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+danube_ten	SEAL	visegrad	OVERLAP	HUN,SVK
+danube_ten	SEAL	dach	OVERLAP	AUT,DEU
+danube_ten	SEAL	alpine	OVERLAP	AUT,DEU
+danube_ten	SEAL	landlocked_world	OVERLAP	AUT,HUN,MDA,SRB,SVK
+danube_ten	SEAL	black_sea_six	OVERLAP	BGR,ROU,UKR
+danube_ten	SEAL	mediterranean_odyssey	OVERLAP	HRV
+danube_ten	SEAL	baltic_shores	OVERLAP	DEU
+danube_ten	SEAL	schengen	OVERLAP	AUT,BGR,DEU,HRV,HUN,ROU,SVK
+danube_ten	SEAL	germanophone_world	OVERLAP	AUT,DEU
+danube_ten	SEAL	romanian_world	SUPERSET	MDA,ROU
+danube_ten	WORLD_SET	microstates	DISJOINT	
+danube_ten	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+danube_ten	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+danube_ten	ACHIEVEMENT	un193	SUBSET	AUT,BGR,DEU,HRV,HUN,MDA,ROU,SRB,SVK,UKR
+danube_ten	ACHIEVEMENT	iso249	SUBSET	AUT,BGR,DEU,HRV,HUN,MDA,ROU,SRB,SVK,UKR
+danube_ten	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+danube_ten	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+danube_ten	CURIOSITY	INSIDE_OUT	DISJOINT	
+danube_ten	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+danube_ten	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+schengen	SEAL	baltics	SUPERSET	EST,LTU,LVA
+schengen	SEAL	benelux	SUPERSET	BEL,LUX,NLD
+schengen	SEAL	scandinavia	SUPERSET	DNK,NOR,SWE
+schengen	SEAL	nordics	SUPERSET	DNK,FIN,ISL,NOR,SWE
+schengen	SEAL	nb8	SUPERSET	DNK,EST,FIN,ISL,LTU,LVA,NOR,SWE
+schengen	SEAL	visegrad	SUPERSET	CZE,HUN,POL,SVK
+schengen	SEAL	dach	SUPERSET	AUT,CHE,DEU
+schengen	SEAL	iberia	OVERLAP	ESP,PRT
+schengen	SEAL	europe_microstates	OVERLAP	LIE,MLT
+schengen	SEAL	alpine	OVERLAP	AUT,CHE,DEU,FRA,ITA,LIE,SVN
+schengen	SEAL	greenwich_line	OVERLAP	ESP,FRA
+schengen	SEAL	landlocked_world	OVERLAP	AUT,CHE,CZE,HUN,LIE,LUX,SVK
+schengen	SEAL	island_nations	OVERLAP	ISL,MLT
+schengen	SEAL	arctic_eight	OVERLAP	DNK,FIN,ISL,NOR,SWE
+schengen	SEAL	black_sea_six	OVERLAP	BGR,ROU
+schengen	SEAL	mediterranean_odyssey	OVERLAP	ESP,FRA,GRC,HRV,ITA,MLT,SVN
+schengen	SEAL	tiny_ten	OVERLAP	LIE,MLT
+schengen	SEAL	baltic_shores	OVERLAP	DEU,DNK,EST,FIN,LTU,LVA,POL,SWE
+schengen	SEAL	danube_ten	OVERLAP	AUT,BGR,DEU,HRV,HUN,ROU,SVK
+schengen	SEAL	lusophone_world	OVERLAP	PRT
+schengen	SEAL	commonwealth	OVERLAP	MLT
+schengen	SEAL	anglophone_world	OVERLAP	MLT
+schengen	SEAL	francophone_world	OVERLAP	BEL,CHE,FRA,LUX
+schengen	SEAL	hispanophone_world	OVERLAP	ESP
+schengen	SEAL	germanophone_world	SUPERSET	AUT,BEL,CHE,DEU,LIE,LUX
+schengen	SEAL	dutch_world	OVERLAP	BEL,NLD
+schengen	SEAL	italian_world	OVERLAP	CHE,ITA
+schengen	SEAL	greek_world	OVERLAP	GRC
+schengen	SEAL	romanian_world	OVERLAP	ROU
+schengen	SEAL	swedish_world	OVERLAP	FIN,SWE
+schengen	WORLD_SET	microstates	OVERLAP	LIE,MLT
+schengen	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+schengen	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+schengen	ACHIEVEMENT	un193	SUBSET	AUT,BEL,BGR,CHE,CZE,DEU,DNK,ESP,EST,FIN,FRA,GRC,HRV,HUN,ISL,ITA,LIE,LTU,LUX,LVA,MLT,NLD,NOR,POL,PRT,ROU,SVK,SVN,SWE
+schengen	ACHIEVEMENT	iso249	SUBSET	AUT,BEL,BGR,CHE,CZE,DEU,DNK,ESP,EST,FIN,FRA,GRC,HRV,HUN,ISL,ITA,LIE,LTU,LUX,LVA,MLT,NLD,NOR,POL,PRT,ROU,SVK,SVN,SWE
+schengen	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+schengen	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+schengen	CURIOSITY	INSIDE_OUT	DISJOINT	
+schengen	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
+schengen	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE
+lusophone_world	SEAL	iberia	OVERLAP	PRT
+lusophone_world	SEAL	asean	OVERLAP	TLS
+lusophone_world	SEAL	maritime_se_asia	OVERLAP	TLS
+lusophone_world	SEAL	mercosur	OVERLAP	BRA
+lusophone_world	SEAL	equator_line	OVERLAP	BRA,STP
+lusophone_world	SEAL	giants	OVERLAP	BRA
+lusophone_world	SEAL	island_nations	OVERLAP	CPV,STP,TLS
+lusophone_world	SEAL	shared_island_nations	OVERLAP	TLS
+lusophone_world	SEAL	schengen	OVERLAP	PRT
+lusophone_world	SEAL	commonwealth	OVERLAP	MOZ
+lusophone_world	SEAL	francophone_world	OVERLAP	GNQ
+lusophone_world	SEAL	hispanophone_world	OVERLAP	GNQ
+lusophone_world	SEAL	sinitic_world	OVERLAP	MAC
+lusophone_world	WORLD_SET	microstates	DISJOINT	
+lusophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+lusophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+lusophone_world	ACHIEVEMENT	un193	OVERLAP	AGO,BRA,CPV,GNB,GNQ,MOZ,PRT,STP,TLS
+lusophone_world	ACHIEVEMENT	iso249	SUBSET	AGO,BRA,CPV,GNB,GNQ,MAC,MOZ,PRT,STP,TLS
+lusophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+lusophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+lusophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+lusophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+lusophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+commonwealth	SEAL	europe_microstates	OVERLAP	MLT
+commonwealth	SEAL	asean	OVERLAP	BRN,MYS,SGP
+commonwealth	SEAL	maritime_se_asia	OVERLAP	BRN,MYS,SGP
+commonwealth	SEAL	saarc	OVERLAP	BGD,IND,LKA,MDV,PAK
+commonwealth	SEAL	bimstec	OVERLAP	BGD,IND,LKA
+commonwealth	SEAL	sacu	SUPERSET	BWA,LSO,NAM,SWZ,ZAF
+commonwealth	SEAL	mano	OVERLAP	SLE
+commonwealth	SEAL	senegambia	OVERLAP	GMB
+commonwealth	SEAL	lake_victoria	SUPERSET	KEN,TZA,UGA
+commonwealth	SEAL	indian_ocean_africa	OVERLAP	MUS,SYC
+commonwealth	SEAL	central_america	OVERLAP	BLZ
+commonwealth	SEAL	oecs	SUPERSET	ATG,DMA,GRD,KNA,LCA,VCT
+commonwealth	SEAL	mainland_caricom	OVERLAP	BLZ,GUY
+commonwealth	SEAL	guianas	OVERLAP	GUY
+commonwealth	SEAL	greater_antilles	OVERLAP	JAM
+commonwealth	SEAL	windward	SUPERSET	DMA,GRD,LCA,VCT
+commonwealth	SEAL	australasia	SUPERSET	AUS,NZL
+commonwealth	SEAL	melanesia	SUPERSET	FJI,PNG,SLB,VUT
+commonwealth	SEAL	micronesia	OVERLAP	KIR,NRU
+commonwealth	SEAL	polynesia	SUPERSET	TON,TUV,WSM
+commonwealth	SEAL	equator_line	OVERLAP	GAB,KEN,UGA
+commonwealth	SEAL	greenwich_line	OVERLAP	GBR,GHA,TGO
+commonwealth	SEAL	giants	OVERLAP	AUS,CAN,IND
+commonwealth	SEAL	landlocked_world	OVERLAP	BWA,LSO,MWI,RWA,SWZ,UGA,ZMB
+commonwealth	SEAL	island_nations	OVERLAP	ATG,BHS,BRB,BRN,CYP,DMA,FJI,GBR,GRD,JAM,KIR,KNA,LCA,LKA,MDV,MLT,MUS,NRU,NZL,PNG,SGP,SLB,SYC,TON,TTO,TUV,VCT,VUT,WSM
+commonwealth	SEAL	shared_island_nations	OVERLAP	BRN,GBR,PNG
+commonwealth	SEAL	seven_stans	OVERLAP	PAK
+commonwealth	SEAL	arctic_eight	OVERLAP	CAN
+commonwealth	SEAL	mediterranean_odyssey	OVERLAP	CYP,MLT
+commonwealth	SEAL	tiny_ten	OVERLAP	KNA,MDV,MLT,NRU,TUV
+commonwealth	SEAL	schengen	OVERLAP	MLT
+commonwealth	SEAL	lusophone_world	OVERLAP	MOZ
+commonwealth	SEAL	anglophone_world	OVERLAP	ATG,AUS,BHS,BLZ,BRB,BWA,CAN,CMR,DMA,FJI,GBR,GHA,GMB,GRD,GUY,IND,JAM,KEN,KIR,KNA,LCA,LSO,MLT,MWI,NAM,NGA,NRU,NZL,PAK,PNG,RWA,SGP,SLB,SLE,SWZ,SYC,TON,TTO,TUV,TZA,UGA,VCT,VUT,WSM,ZAF,ZMB
+commonwealth	SEAL	francophone_world	OVERLAP	CAN,CMR,GAB,RWA,SYC,TGO,VUT
+commonwealth	SEAL	malay_world	SUPERSET	BRN,MYS,SGP
+commonwealth	SEAL	swahili_world	SUPERSET	KEN,RWA,TZA,UGA
+commonwealth	SEAL	greek_world	OVERLAP	CYP
+commonwealth	SEAL	turkish_world	OVERLAP	CYP
+commonwealth	SEAL	tamil_world	SUPERSET	LKA,SGP
+commonwealth	SEAL	sinitic_world	OVERLAP	SGP
+commonwealth	SEAL	samoan_world	OVERLAP	WSM
+commonwealth	WORLD_SET	microstates	OVERLAP	ATG,KNA,LSO,MDV,MLT,NRU,SGP,TUV
+commonwealth	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+commonwealth	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+commonwealth	ACHIEVEMENT	un193	SUBSET	ATG,AUS,BGD,BHS,BLZ,BRB,BRN,BWA,CAN,CMR,CYP,DMA,FJI,GAB,GBR,GHA,GMB,GRD,GUY,IND,JAM,KEN,KIR,KNA,LCA,LKA,LSO,MDV,MLT,MOZ,MUS,MWI,MYS,NAM,NGA,NRU,NZL,PAK,PNG,RWA,SGP,SLB,SLE,SWZ,SYC,TGO,TON,TTO,TUV,TZA,UGA,VCT,VUT,WSM,ZAF,ZMB
+commonwealth	ACHIEVEMENT	iso249	SUBSET	ATG,AUS,BGD,BHS,BLZ,BRB,BRN,BWA,CAN,CMR,CYP,DMA,FJI,GAB,GBR,GHA,GMB,GRD,GUY,IND,JAM,KEN,KIR,KNA,LCA,LKA,LSO,MDV,MLT,MOZ,MUS,MWI,MYS,NAM,NGA,NRU,NZL,PAK,PNG,RWA,SGP,SLB,SLE,SWZ,SYC,TGO,TON,TTO,TUV,TZA,UGA,VCT,VUT,WSM,ZAF,ZMB
+commonwealth	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+commonwealth	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+commonwealth	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
+commonwealth	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+commonwealth	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+anglophone_world	SEAL	europe_microstates	OVERLAP	MLT
+anglophone_world	SEAL	asean	OVERLAP	PHL,SGP
+anglophone_world	SEAL	maritime_se_asia	OVERLAP	PHL,SGP
+anglophone_world	SEAL	saarc	OVERLAP	IND,PAK
+anglophone_world	SEAL	bimstec	OVERLAP	IND
+anglophone_world	SEAL	sacu	SUPERSET	BWA,LSO,NAM,SWZ,ZAF
+anglophone_world	SEAL	mano	OVERLAP	LBR,SLE
+anglophone_world	SEAL	senegambia	OVERLAP	GMB
+anglophone_world	SEAL	lake_victoria	SUPERSET	KEN,TZA,UGA
+anglophone_world	SEAL	indian_ocean_africa	OVERLAP	SYC
+anglophone_world	SEAL	north_africa	OVERLAP	SDN
+anglophone_world	SEAL	central_america	OVERLAP	BLZ
+anglophone_world	SEAL	oecs	SUPERSET	ATG,DMA,GRD,KNA,LCA,VCT
+anglophone_world	SEAL	mainland_caricom	OVERLAP	BLZ,GUY
+anglophone_world	SEAL	guianas	OVERLAP	GUY
+anglophone_world	SEAL	greater_antilles	OVERLAP	JAM
+anglophone_world	SEAL	windward	SUPERSET	DMA,GRD,LCA,VCT
+anglophone_world	SEAL	australasia	SUPERSET	AUS,NZL
+anglophone_world	SEAL	melanesia	SUPERSET	FJI,PNG,SLB,VUT
+anglophone_world	SEAL	micronesia	SUPERSET	FSM,KIR,MHL,NRU,PLW
+anglophone_world	SEAL	polynesia	SUPERSET	TON,TUV,WSM
+anglophone_world	SEAL	equator_line	OVERLAP	KEN,UGA
+anglophone_world	SEAL	greenwich_line	OVERLAP	GBR,GHA
+anglophone_world	SEAL	giants	OVERLAP	AUS,CAN,IND,USA
+anglophone_world	SEAL	landlocked_world	OVERLAP	BDI,BWA,LSO,MWI,RWA,SSD,SWZ,UGA,ZMB,ZWE
+anglophone_world	SEAL	island_nations	OVERLAP	ATG,BHS,BRB,DMA,FJI,FSM,GBR,GRD,IRL,JAM,KIR,KNA,LCA,MHL,MLT,NRU,NZL,PHL,PLW,PNG,SGP,SLB,SYC,TON,TTO,TUV,VCT,VUT,WSM
+anglophone_world	SEAL	shared_island_nations	OVERLAP	GBR,IRL,PNG
+anglophone_world	SEAL	seven_stans	OVERLAP	PAK
+anglophone_world	SEAL	arctic_eight	OVERLAP	CAN,USA
+anglophone_world	SEAL	mediterranean_odyssey	OVERLAP	MLT
+anglophone_world	SEAL	tiny_ten	OVERLAP	KNA,MHL,MLT,NRU,TUV
+anglophone_world	SEAL	schengen	OVERLAP	MLT
+anglophone_world	SEAL	commonwealth	OVERLAP	ATG,AUS,BHS,BLZ,BRB,BWA,CAN,CMR,DMA,FJI,GBR,GHA,GMB,GRD,GUY,IND,JAM,KEN,KIR,KNA,LCA,LSO,MLT,MWI,NAM,NGA,NRU,NZL,PAK,PNG,RWA,SGP,SLB,SLE,SWZ,SYC,TON,TTO,TUV,TZA,UGA,VCT,VUT,WSM,ZAF,ZMB
+anglophone_world	SEAL	francophone_world	OVERLAP	BDI,CAN,CMR,RWA,SYC,VUT
+anglophone_world	SEAL	hispanophone_world	OVERLAP	PRI
+anglophone_world	SEAL	dutch_world	OVERLAP	CUW,SXM
+anglophone_world	SEAL	arabophone_world	OVERLAP	SDN
+anglophone_world	SEAL	malay_world	OVERLAP	SGP
+anglophone_world	SEAL	swahili_world	SUPERSET	KEN,RWA,TZA,UGA
+anglophone_world	SEAL	tamil_world	OVERLAP	SGP
+anglophone_world	SEAL	sinitic_world	OVERLAP	HKG,SGP
+anglophone_world	SEAL	papiamento_world	OVERLAP	CUW
+anglophone_world	SEAL	chamorro_world	SUPERSET	GUM,MNP
+anglophone_world	SEAL	samoan_world	SUPERSET	ASM,WSM
+anglophone_world	WORLD_SET	microstates	OVERLAP	ATG,KNA,LSO,MHL,MLT,NRU,PLW,SGP,TUV
+anglophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+anglophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+anglophone_world	ACHIEVEMENT	un193	OVERLAP	ATG,AUS,BDI,BHS,BLZ,BRB,BWA,CAN,CMR,DMA,FJI,FSM,GBR,GHA,GMB,GRD,GUY,IND,IRL,JAM,KEN,KIR,KNA,LBR,LCA,LSO,MHL,MLT,MWI,NAM,NGA,NRU,NZL,PAK,PHL,PLW,PNG,RWA,SDN,SGP,SLB,SLE,SSD,SWZ,SYC,TON,TTO,TUV,TZA,UGA,USA,VCT,VUT,WSM,ZAF,ZMB,ZWE
+anglophone_world	ACHIEVEMENT	iso249	SUBSET	AIA,ASM,ATG,AUS,BDI,BHS,BLZ,BMU,BRB,BWA,CAN,CCK,CMR,COK,CUW,CXR,CYM,DMA,FJI,FLK,FSM,GBR,GGY,GHA,GIB,GMB,GRD,GUM,GUY,HKG,IMN,IND,IRL,JAM,JEY,KEN,KIR,KNA,LBR,LCA,LSO,MHL,MLT,MNP,MSR,MWI,NAM,NFK,NGA,NIU,NRU,NZL,PAK,PCN,PHL,PLW,PNG,PRI,RWA,SDN,SGP,SHN,SLB,SLE,SSD,SWZ,SXM,SYC,TCA,TKL,TON,TTO,TUV,TZA,UGA,USA,VCT,VGB,VIR,VUT,WSM,ZAF,ZMB,ZWE
+anglophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+anglophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+anglophone_world	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
+anglophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+anglophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+francophone_world	SEAL	benelux	OVERLAP	BEL,LUX
+francophone_world	SEAL	dach	OVERLAP	CHE
+francophone_world	SEAL	europe_microstates	OVERLAP	MCO
+francophone_world	SEAL	alpine	OVERLAP	CHE,FRA,MCO
+francophone_world	SEAL	horn	OVERLAP	DJI
+francophone_world	SEAL	mano	OVERLAP	CIV,GIN
+francophone_world	SEAL	senegambia	OVERLAP	SEN
+francophone_world	SEAL	indian_ocean_africa	OVERLAP	COM,MDG,SYC
+francophone_world	SEAL	greater_antilles	OVERLAP	HTI
+francophone_world	SEAL	melanesia	OVERLAP	VUT
+francophone_world	SEAL	equator_line	OVERLAP	COD,COG,GAB
+francophone_world	SEAL	greenwich_line	OVERLAP	FRA,TGO
+francophone_world	SEAL	giants	OVERLAP	CAN
+francophone_world	SEAL	landlocked_world	OVERLAP	BDI,CAF,CHE,LUX,RWA,TCD
+francophone_world	SEAL	island_nations	OVERLAP	COM,HTI,MDG,SYC,VUT
+francophone_world	SEAL	shared_island_nations	OVERLAP	HTI
+francophone_world	SEAL	arctic_eight	OVERLAP	CAN
+francophone_world	SEAL	mediterranean_odyssey	OVERLAP	FRA,MCO
+francophone_world	SEAL	tiny_ten	OVERLAP	MCO
+francophone_world	SEAL	schengen	OVERLAP	BEL,CHE,FRA,LUX
+francophone_world	SEAL	lusophone_world	OVERLAP	GNQ
+francophone_world	SEAL	commonwealth	OVERLAP	CAN,CMR,GAB,RWA,SYC,TGO,VUT
+francophone_world	SEAL	anglophone_world	OVERLAP	BDI,CAN,CMR,RWA,SYC,VUT
+francophone_world	SEAL	hispanophone_world	OVERLAP	GNQ
+francophone_world	SEAL	germanophone_world	OVERLAP	BEL,CHE,LUX
+francophone_world	SEAL	dutch_world	OVERLAP	BEL
+francophone_world	SEAL	italian_world	OVERLAP	CHE
+francophone_world	SEAL	arabophone_world	OVERLAP	COM,DJI,TCD
+francophone_world	SEAL	swahili_world	OVERLAP	RWA
+francophone_world	WORLD_SET	microstates	OVERLAP	MCO
+francophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+francophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+francophone_world	ACHIEVEMENT	un193	OVERLAP	BDI,BEL,BEN,CAF,CAN,CHE,CIV,CMR,COD,COG,COM,DJI,FRA,GAB,GIN,GNQ,HTI,LUX,MCO,MDG,RWA,SEN,SYC,TCD,TGO,VUT
+francophone_world	ACHIEVEMENT	iso249	SUBSET	BDI,BEL,BEN,BLM,CAF,CAN,CHE,CIV,CMR,COD,COG,COM,DJI,FRA,GAB,GIN,GLP,GNQ,GUF,HTI,LUX,MAF,MCO,MDG,MTQ,MYT,NCL,PYF,REU,RWA,SEN,SPM,SYC,TCD,TGO,VUT,WLF
+francophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+francophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+francophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+francophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+francophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	MCO
+hispanophone_world	SEAL	iberia	OVERLAP	ESP
+hispanophone_world	SEAL	central_america	OVERLAP	CRI,GTM,HND,NIC,PAN,SLV
+hispanophone_world	SEAL	andean	SUPERSET	BOL,COL,ECU,PER
+hispanophone_world	SEAL	mercosur	OVERLAP	ARG,BOL,PRY,URY
+hispanophone_world	SEAL	southern_cone	SUPERSET	ARG,CHL,URY
+hispanophone_world	SEAL	greater_antilles	OVERLAP	CUB,DOM
+hispanophone_world	SEAL	equator_line	OVERLAP	COL,ECU
+hispanophone_world	SEAL	greenwich_line	OVERLAP	ESP
+hispanophone_world	SEAL	giants	OVERLAP	ARG
+hispanophone_world	SEAL	landlocked_world	OVERLAP	BOL,PRY
+hispanophone_world	SEAL	island_nations	OVERLAP	CUB,DOM
+hispanophone_world	SEAL	shared_island_nations	OVERLAP	DOM
+hispanophone_world	SEAL	mediterranean_odyssey	OVERLAP	ESP
+hispanophone_world	SEAL	schengen	OVERLAP	ESP
+hispanophone_world	SEAL	lusophone_world	OVERLAP	GNQ
+hispanophone_world	SEAL	anglophone_world	OVERLAP	PRI
+hispanophone_world	SEAL	francophone_world	OVERLAP	GNQ
+hispanophone_world	WORLD_SET	microstates	DISJOINT	
+hispanophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+hispanophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+hispanophone_world	ACHIEVEMENT	un193	OVERLAP	ARG,BOL,CHL,COL,CRI,CUB,DOM,ECU,ESP,GNQ,GTM,HND,MEX,NIC,PAN,PER,PRY,SLV,URY,VEN
+hispanophone_world	ACHIEVEMENT	iso249	SUBSET	ARG,BOL,CHL,COL,CRI,CUB,DOM,ECU,ESP,GNQ,GTM,HND,MEX,NIC,PAN,PER,PRI,PRY,SLV,URY,VEN
+hispanophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+hispanophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+hispanophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+hispanophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+hispanophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+germanophone_world	SEAL	benelux	OVERLAP	BEL,LUX
+germanophone_world	SEAL	dach	SUPERSET	AUT,CHE,DEU
+germanophone_world	SEAL	europe_microstates	OVERLAP	LIE
+germanophone_world	SEAL	alpine	OVERLAP	AUT,CHE,DEU,LIE
+germanophone_world	SEAL	landlocked_world	OVERLAP	AUT,CHE,LIE,LUX
+germanophone_world	SEAL	tiny_ten	OVERLAP	LIE
+germanophone_world	SEAL	baltic_shores	OVERLAP	DEU
+germanophone_world	SEAL	danube_ten	OVERLAP	AUT,DEU
+germanophone_world	SEAL	schengen	SUBSET	AUT,BEL,CHE,DEU,LIE,LUX
+germanophone_world	SEAL	francophone_world	OVERLAP	BEL,CHE,LUX
+germanophone_world	SEAL	dutch_world	OVERLAP	BEL
+germanophone_world	SEAL	italian_world	OVERLAP	CHE
+germanophone_world	WORLD_SET	microstates	OVERLAP	LIE
+germanophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+germanophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+germanophone_world	ACHIEVEMENT	un193	SUBSET	AUT,BEL,CHE,DEU,LIE,LUX
+germanophone_world	ACHIEVEMENT	iso249	SUBSET	AUT,BEL,CHE,DEU,LIE,LUX
+germanophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+germanophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+germanophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+germanophone_world	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
+germanophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE
+dutch_world	SEAL	benelux	OVERLAP	BEL,NLD
+dutch_world	SEAL	mainland_caricom	OVERLAP	SUR
+dutch_world	SEAL	guianas	OVERLAP	SUR
+dutch_world	SEAL	schengen	OVERLAP	BEL,NLD
+dutch_world	SEAL	anglophone_world	OVERLAP	CUW,SXM
+dutch_world	SEAL	francophone_world	OVERLAP	BEL
+dutch_world	SEAL	germanophone_world	OVERLAP	BEL
+dutch_world	SEAL	papiamento_world	SUPERSET	ABW,CUW
+dutch_world	WORLD_SET	microstates	DISJOINT	
+dutch_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+dutch_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+dutch_world	ACHIEVEMENT	un193	OVERLAP	BEL,NLD,SUR
+dutch_world	ACHIEVEMENT	iso249	SUBSET	ABW,BEL,BES,CUW,NLD,SUR,SXM
+dutch_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+dutch_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+dutch_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+dutch_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+dutch_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+italian_world	SEAL	dach	OVERLAP	CHE
+italian_world	SEAL	europe_microstates	OVERLAP	SMR,VAT
+italian_world	SEAL	alpine	OVERLAP	CHE,ITA
+italian_world	SEAL	landlocked_world	OVERLAP	CHE,SMR,VAT
+italian_world	SEAL	mediterranean_odyssey	OVERLAP	ITA
+italian_world	SEAL	tiny_ten	OVERLAP	SMR,VAT
+italian_world	SEAL	schengen	OVERLAP	CHE,ITA
+italian_world	SEAL	francophone_world	OVERLAP	CHE
+italian_world	SEAL	germanophone_world	OVERLAP	CHE
+italian_world	WORLD_SET	microstates	OVERLAP	SMR,VAT
+italian_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+italian_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+italian_world	ACHIEVEMENT	un193	OVERLAP	CHE,ITA,SMR
+italian_world	ACHIEVEMENT	iso249	SUBSET	CHE,ITA,SMR,VAT
+italian_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+italian_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+italian_world	CURIOSITY	INSIDE_OUT	OVERLAP	SMR,VAT
+italian_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+italian_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	SMR,VAT
+arabophone_world	SEAL	gcc	SUPERSET	ARE,BHR,KWT,OMN,QAT,SAU
+arabophone_world	SEAL	maghreb	SUPERSET	DZA,LBY,MAR,MRT,TUN
+arabophone_world	SEAL	horn	OVERLAP	DJI,SOM
+arabophone_world	SEAL	indian_ocean_africa	OVERLAP	COM
+arabophone_world	SEAL	north_africa	SUPERSET	DZA,EGY,LBY,MAR,SDN,TUN
+arabophone_world	SEAL	equator_line	OVERLAP	SOM
+arabophone_world	SEAL	greenwich_line	OVERLAP	DZA
+arabophone_world	SEAL	giants	OVERLAP	DZA
+arabophone_world	SEAL	landlocked_world	OVERLAP	TCD
+arabophone_world	SEAL	island_nations	OVERLAP	BHR,COM
+arabophone_world	SEAL	mediterranean_odyssey	OVERLAP	DZA,EGY,LBN,LBY,MAR,PSE,SYR,TUN
+arabophone_world	SEAL	anglophone_world	OVERLAP	SDN
+arabophone_world	SEAL	francophone_world	OVERLAP	COM,DJI,TCD
+arabophone_world	WORLD_SET	microstates	OVERLAP	BHR
+arabophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+arabophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+arabophone_world	ACHIEVEMENT	un193	OVERLAP	ARE,BHR,COM,DJI,DZA,EGY,IRQ,JOR,KWT,LBN,LBY,MAR,MRT,OMN,QAT,SAU,SDN,SOM,SYR,TCD,TUN,YEM
+arabophone_world	ACHIEVEMENT	iso249	SUBSET	ARE,BHR,COM,DJI,DZA,EGY,IRQ,JOR,KWT,LBN,LBY,MAR,MRT,OMN,PSE,QAT,SAU,SDN,SOM,SYR,TCD,TUN,YEM
+arabophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+arabophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+arabophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+arabophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+arabophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+russophone_world	SEAL	central_asia	OVERLAP	KAZ,KGZ
+russophone_world	SEAL	giants	OVERLAP	KAZ,RUS
+russophone_world	SEAL	landlocked_world	OVERLAP	BLR,KAZ,KGZ
+russophone_world	SEAL	seven_stans	OVERLAP	KAZ,KGZ
+russophone_world	SEAL	caspian_five	OVERLAP	KAZ,RUS
+russophone_world	SEAL	arctic_eight	OVERLAP	RUS
+russophone_world	SEAL	black_sea_six	OVERLAP	RUS
+russophone_world	SEAL	baltic_shores	OVERLAP	RUS
+russophone_world	WORLD_SET	microstates	DISJOINT	
+russophone_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+russophone_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+russophone_world	ACHIEVEMENT	un193	SUBSET	BLR,KAZ,KGZ,RUS
+russophone_world	ACHIEVEMENT	iso249	SUBSET	BLR,KAZ,KGZ,RUS
+russophone_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+russophone_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+russophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+russophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+russophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+malay_world	SEAL	asean	SUBSET	BRN,MYS,SGP
+malay_world	SEAL	maritime_se_asia	SUBSET	BRN,MYS,SGP
+malay_world	SEAL	island_nations	OVERLAP	BRN,SGP
+malay_world	SEAL	shared_island_nations	OVERLAP	BRN
+malay_world	SEAL	commonwealth	SUBSET	BRN,MYS,SGP
+malay_world	SEAL	anglophone_world	OVERLAP	SGP
+malay_world	SEAL	tamil_world	OVERLAP	SGP
+malay_world	SEAL	sinitic_world	OVERLAP	SGP
+malay_world	WORLD_SET	microstates	OVERLAP	SGP
+malay_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+malay_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+malay_world	ACHIEVEMENT	un193	SUBSET	BRN,MYS,SGP
+malay_world	ACHIEVEMENT	iso249	SUBSET	BRN,MYS,SGP
+malay_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+malay_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+malay_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+malay_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+malay_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+swahili_world	SEAL	lake_victoria	SUPERSET	KEN,TZA,UGA
+swahili_world	SEAL	equator_line	OVERLAP	KEN,UGA
+swahili_world	SEAL	landlocked_world	OVERLAP	RWA,UGA
+swahili_world	SEAL	commonwealth	SUBSET	KEN,RWA,TZA,UGA
+swahili_world	SEAL	anglophone_world	SUBSET	KEN,RWA,TZA,UGA
+swahili_world	SEAL	francophone_world	OVERLAP	RWA
+swahili_world	WORLD_SET	microstates	DISJOINT	
+swahili_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+swahili_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+swahili_world	ACHIEVEMENT	un193	SUBSET	KEN,RWA,TZA,UGA
+swahili_world	ACHIEVEMENT	iso249	SUBSET	KEN,RWA,TZA,UGA
+swahili_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+swahili_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+swahili_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+swahili_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+swahili_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+greek_world	SEAL	island_nations	OVERLAP	CYP
+greek_world	SEAL	mediterranean_odyssey	SUBSET	CYP,GRC
+greek_world	SEAL	schengen	OVERLAP	GRC
+greek_world	SEAL	commonwealth	OVERLAP	CYP
+greek_world	SEAL	turkish_world	OVERLAP	CYP
+greek_world	WORLD_SET	microstates	DISJOINT	
+greek_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+greek_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+greek_world	ACHIEVEMENT	un193	SUBSET	CYP,GRC
+greek_world	ACHIEVEMENT	iso249	SUBSET	CYP,GRC
+greek_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+greek_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+greek_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+greek_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+greek_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+turkish_world	SEAL	island_nations	OVERLAP	CYP
+turkish_world	SEAL	black_sea_six	OVERLAP	TUR
+turkish_world	SEAL	mediterranean_odyssey	SUBSET	CYP,TUR
+turkish_world	SEAL	commonwealth	OVERLAP	CYP
+turkish_world	SEAL	greek_world	OVERLAP	CYP
+turkish_world	WORLD_SET	microstates	DISJOINT	
+turkish_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+turkish_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+turkish_world	ACHIEVEMENT	un193	SUBSET	CYP,TUR
+turkish_world	ACHIEVEMENT	iso249	SUBSET	CYP,TUR
+turkish_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+turkish_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+turkish_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+turkish_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+turkish_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+korean_world	SEAL	east_asia	SUBSET	KOR,PRK
+korean_world	WORLD_SET	microstates	DISJOINT	
+korean_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+korean_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+korean_world	ACHIEVEMENT	un193	SUBSET	KOR,PRK
+korean_world	ACHIEVEMENT	iso249	SUBSET	KOR,PRK
+korean_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+korean_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+korean_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+korean_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+korean_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+romanian_world	SEAL	landlocked_world	OVERLAP	MDA
+romanian_world	SEAL	black_sea_six	OVERLAP	ROU
+romanian_world	SEAL	danube_ten	SUBSET	MDA,ROU
+romanian_world	SEAL	schengen	OVERLAP	ROU
+romanian_world	WORLD_SET	microstates	DISJOINT	
+romanian_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+romanian_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+romanian_world	ACHIEVEMENT	un193	SUBSET	MDA,ROU
+romanian_world	ACHIEVEMENT	iso249	SUBSET	MDA,ROU
+romanian_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+romanian_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+romanian_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+romanian_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+romanian_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+swedish_world	SEAL	scandinavia	OVERLAP	SWE
+swedish_world	SEAL	nordics	OVERLAP	FIN,SWE
+swedish_world	SEAL	nb8	OVERLAP	FIN,SWE
+swedish_world	SEAL	arctic_eight	OVERLAP	FIN,SWE
+swedish_world	SEAL	baltic_shores	OVERLAP	FIN,SWE
+swedish_world	SEAL	schengen	OVERLAP	FIN,SWE
+swedish_world	WORLD_SET	microstates	DISJOINT	
+swedish_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+swedish_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+swedish_world	ACHIEVEMENT	un193	OVERLAP	FIN,SWE
+swedish_world	ACHIEVEMENT	iso249	SUBSET	ALA,FIN,SWE
+swedish_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+swedish_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+swedish_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+swedish_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+swedish_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+tamil_world	SEAL	asean	OVERLAP	SGP
+tamil_world	SEAL	maritime_se_asia	OVERLAP	SGP
+tamil_world	SEAL	saarc	OVERLAP	LKA
+tamil_world	SEAL	bimstec	OVERLAP	LKA
+tamil_world	SEAL	island_nations	SUBSET	LKA,SGP
+tamil_world	SEAL	commonwealth	SUBSET	LKA,SGP
+tamil_world	SEAL	anglophone_world	OVERLAP	SGP
+tamil_world	SEAL	malay_world	OVERLAP	SGP
+tamil_world	SEAL	sinitic_world	OVERLAP	SGP
+tamil_world	WORLD_SET	microstates	OVERLAP	SGP
+tamil_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+tamil_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+tamil_world	ACHIEVEMENT	un193	SUBSET	LKA,SGP
+tamil_world	ACHIEVEMENT	iso249	SUBSET	LKA,SGP
+tamil_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+tamil_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+tamil_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+tamil_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+tamil_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+sinitic_world	SEAL	asean	OVERLAP	SGP
+sinitic_world	SEAL	maritime_se_asia	OVERLAP	SGP
+sinitic_world	SEAL	east_asia	OVERLAP	CHN
+sinitic_world	SEAL	giants	OVERLAP	CHN
+sinitic_world	SEAL	island_nations	OVERLAP	SGP
+sinitic_world	SEAL	lusophone_world	OVERLAP	MAC
+sinitic_world	SEAL	commonwealth	OVERLAP	SGP
+sinitic_world	SEAL	anglophone_world	OVERLAP	HKG,SGP
+sinitic_world	SEAL	malay_world	OVERLAP	SGP
+sinitic_world	SEAL	tamil_world	OVERLAP	SGP
+sinitic_world	WORLD_SET	microstates	OVERLAP	SGP
+sinitic_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+sinitic_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+sinitic_world	ACHIEVEMENT	un193	OVERLAP	CHN,SGP
+sinitic_world	ACHIEVEMENT	iso249	SUBSET	CHN,HKG,MAC,SGP,TWN
+sinitic_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+sinitic_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+sinitic_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+sinitic_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+sinitic_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+papiamento_world	SEAL	anglophone_world	OVERLAP	CUW
+papiamento_world	SEAL	dutch_world	SUBSET	ABW,CUW
+papiamento_world	WORLD_SET	microstates	DISJOINT	
+papiamento_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+papiamento_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+papiamento_world	ACHIEVEMENT	un193	DISJOINT	
+papiamento_world	ACHIEVEMENT	iso249	SUBSET	ABW,CUW
+papiamento_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+papiamento_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+papiamento_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+papiamento_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+papiamento_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+chamorro_world	SEAL	anglophone_world	SUBSET	GUM,MNP
+chamorro_world	WORLD_SET	microstates	DISJOINT	
+chamorro_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+chamorro_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+chamorro_world	ACHIEVEMENT	un193	DISJOINT	
+chamorro_world	ACHIEVEMENT	iso249	SUBSET	GUM,MNP
+chamorro_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+chamorro_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+chamorro_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+chamorro_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+chamorro_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
+samoan_world	SEAL	polynesia	OVERLAP	WSM
+samoan_world	SEAL	island_nations	OVERLAP	WSM
+samoan_world	SEAL	commonwealth	OVERLAP	WSM
+samoan_world	SEAL	anglophone_world	SUBSET	ASM,WSM
+samoan_world	WORLD_SET	microstates	DISJOINT	
+samoan_world	WORLD_SET	world-capitals	DISTINCT_ENTITY_TYPE	
+samoan_world	WORLD_SET	world-top-cities-250	DISTINCT_ENTITY_TYPE	
+samoan_world	ACHIEVEMENT	un193	OVERLAP	WSM
+samoan_world	ACHIEVEMENT	iso249	SUBSET	ASM,WSM
+samoan_world	ACHIEVEMENT	extended_atlas	LENS_DEPENDENT	
+samoan_world	ACHIEVEMENT	airport_rarity	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	vaulted_time_traveller	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	fleet_collector	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	unesco	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	capitals	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	islands_nature	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	high_altitude	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	polar_hemispheres	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	border_crosser	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	world_icons	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	top_cities	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	mega_hubs	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	extreme_approaches	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	remote_islands	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	equatorial_belt	DISTINCT_CRITERION	
+samoan_world	CURIOSITY	INSIDE_OUT	DISJOINT	
+samoan_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
+samoan_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
