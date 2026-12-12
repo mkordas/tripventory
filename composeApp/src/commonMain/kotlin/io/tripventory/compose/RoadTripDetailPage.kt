@@ -29,6 +29,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.map.RoadTripMap
 import io.tripventory.compose.map.RoadTripMapStop
 import io.tripventory.shared.api.PlaceDto
@@ -57,6 +61,9 @@ internal fun RoadTripDetailPage(
     var withTrack by remember(tripId) { mutableStateOf<RoadTripDto?>(null) }
     // "Not found" is only said after the list was asked for: a stale cache may not hold a trip created on another device.
     var loaded by remember(tripId) { mutableStateOf(false) }
+    // A failed list request is a retryable error, not a missing trip (TV-403).
+    var loadError by remember(tripId) { mutableStateOf<UserFacingError?>(null) }
+    var attempt by remember(tripId) { mutableStateOf(0) }
     var notice by remember(tripId) { mutableStateOf<String?>(null) }
     var shareText by remember(tripId) { mutableStateOf<String?>(null) }
     @Suppress("DEPRECATION")
@@ -65,11 +72,12 @@ internal fun RoadTripDetailPage(
     suspend fun copyText(text: String): Boolean = platformCopyText(text) ||
         runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(text)); true }.getOrDefault(false)
 
-    LaunchedEffect(tripId) {
+    LaunchedEffect(tripId, attempt) {
         runCatching { api.list() }.onSuccess { fresh ->
             trips = fresh
+            loadError = null
             readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), fresh)
-        }
+        }.onFailure { loadError = userFacingError(it, strings.text(UiText.LOAD_TRIPS_FAILED)) }
         loaded = true
         val summary = trips.firstOrNull { it.id == tripId }
         // The list leaves the GPS points out; fetch them only for a recorded trip.
@@ -80,7 +88,12 @@ internal fun RoadTripDetailPage(
         TextButton(onClick = onBack, modifier = Modifier.testTag("road-trip-detail-back")) { Text("← " + strings.text(UiTextWorld.ROAD_TITLE)) }
         val trip = trips.firstOrNull { it.id == tripId }
         if (trip == null) {
-            if (loaded) Text(strings.text(UiTextWorld.ROAD_NOT_FOUND), modifier = Modifier.testTag("road-trip-detail-not-found"))
+            val failure = loadError
+            when {
+                !loaded -> LoadingState()
+                failure != null -> RetryState(failure, onRetry = { loaded = false; loadError = null; attempt++ })
+                else -> Text(strings.text(UiTextWorld.ROAD_NOT_FOUND), modifier = Modifier.testTag("road-trip-detail-not-found"))
+            }
             return@Column
         }
         SelectionContainer {
