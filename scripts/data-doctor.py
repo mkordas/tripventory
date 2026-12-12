@@ -182,7 +182,7 @@ def audit(root, as_of):
     unique(components, lambda r: (r["unesco_ref"], r["component_ref"]), "UNESCO_COMPONENT_ID")
     component_counts = collections.Counter(r["unesco_ref"] for r in components)
     for row in unesco:
-        record("UNESCO_COUNTRY", set(row["country_codes"].split("|")) <= iso3, row["unesco_ref"])
+        record("UNESCO_COUNTRY", set(row["country_codes"].split("|")) <= (iso3 | {"KOSOVO"}), row["unesco_ref"])
         record("UNESCO_POINT", point_ok(row), row["unesco_ref"])
         record("UNESCO_COMPONENT_COUNT", int(row["component_count"]) == component_counts[row["unesco_ref"]], row["unesco_ref"])
     for row in components:
@@ -190,6 +190,10 @@ def audit(root, as_of):
     meta = properties(cat / "sets/unesco-source.properties")
     record("UNESCO_SNAPSHOT", len(refs) == int(meta["record_count"]) == int(meta["official_record_count"]), "Snapshot counts disagree")
     record("UNESCO_ATTRIBUTION", all(meta.get(k) for k in ("publisher", "source_url", "license", "attribution")), "Missing source metadata")
+    site_countries = {row["unesco_ref"]: row["country_codes"] for row in unesco}
+    for item in meta["geographic_country_overrides"].split(","):
+        ref, expected = item.split(":", 1)
+        record("UNESCO_GEOGRAPHIC_OVERRIDE", site_countries.get(ref) == expected, f"{ref}: expected {expected}")
     locale_keys("sets/unesco-i18n", {f"unesco.{ref}.name" for ref in refs}, "UNESCO_LOCALE")
     mapping = tsv(cat / "sets/unesco-curated-map.tsv")
     unique(mapping, lambda r: r["slug"], "UNESCO_MAP_SLUG")

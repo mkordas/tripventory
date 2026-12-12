@@ -135,17 +135,17 @@ class UnescoCatalogImporter(
         var links = 0
         var unresolved = 0
         sites.filter { ids.getValue(it.unescoRef) !in curatedIds }.forEach { site ->
-            site.countryCodes.forEach { iso3 ->
+            site.countryCodes.forEach { territoryCode ->
                 val n = jdbc.update(
                     """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
-                       SELECT ?, c.geo_entity_id, ?, 'LOCATED_IN', ? FROM territorial_unit_detail c WHERE c.iso_3166_1_alpha3 = ?
+                       SELECT ?, c.geo_entity_id, ?, 'LOCATED_IN', ? FROM territorial_unit_detail c WHERE (c.iso_3166_1_alpha3 = ? OR c.map_key = ?)
                           AND NOT EXISTS (SELECT 1 FROM geo_entity_relationship r WHERE r.parent_geo_entity_id = c.geo_entity_id
                                              AND r.child_geo_entity_id = ? AND r.relationship_type = 'LOCATED_IN')
                        ON CONFLICT DO NOTHING""".trimIndent(),
-                    uuid("UNESCO_WHC:COUNTRY:${site.unescoRef}:$iso3"), ids.getValue(site.unescoRef), SOURCE_CODE, iso3,
+                    uuid("UNESCO_WHC:COUNTRY:${site.unescoRef}:$territoryCode"), ids.getValue(site.unescoRef), SOURCE_CODE, territoryCode, territoryCode,
                     ids.getValue(site.unescoRef)
                 )
-                if (n > 0) links++ else if (!countryExists(iso3)) unresolved++
+                if (n > 0) links++ else if (!countryExists(territoryCode)) unresolved++
             }
         }
         val reviving = sites.map { ids.getValue(it.unescoRef) }.filter { it in importerIds }
@@ -221,6 +221,6 @@ class UnescoCatalogImporter(
         return dropped.size
     }
 
-    private fun countryExists(iso3: String): Boolean =
-        jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = ?)", Boolean::class.java, iso3) == true
+    private fun countryExists(territoryCode: String): Boolean =
+        jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = ? OR map_key = ?)", Boolean::class.java, territoryCode, territoryCode) == true
 }

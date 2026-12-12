@@ -1756,7 +1756,34 @@ LOCALE_OVERRIDES["pt"].update({
     "1508": "Paisagem cultural da arte rupestre de Zuojiang Huashan",
 })
 
-GEOGRAPHIC_COUNTRY_OVERRIDES = {"148": ("PSE",)}
+# Geographic location for Tripventory's travel lenses, not UNESCO State Party attribution.
+# Each property ID has an official source at https://whc.unesco.org/en/list/<id>/ .
+# See docs/data/UNESCO_SOURCES.md for the rationale and serial-property exceptions.
+GEOGRAPHIC_COUNTRY_OVERRIDES = {
+    "148": ("PSE",),
+    "266": ("PRI",),
+    "487": ("PCN",),
+    "577": ("HMD",),
+    "724": ("KOSOVO",),
+    "740": ("SHN",),
+    "819": ("CUW",),
+    "983": ("BMU",),
+    "1110": ("MAC",),
+    "1115": ("NCL",),
+    "1149": ("GRL",),
+    "1306": ("AUS", "NFK"),
+    "1317": ("REU",),
+    "1326": ("USA", "UMI"),
+    "1500": ("GIB",),
+    "1529": ("PYF",),
+    "1536": ("GRL",),
+    "1557": ("GRL",),
+    "1603": ("ATF",),
+    "1657": ("MTQ",),
+    "1707": ("PYF",),
+}
+# Kosovo is a curated non-ISO map key, never an invented ISO alpha-3 assignment.
+GEOGRAPHIC_NON_ISO_KEYS = {"KOSOVO"}
 
 
 def request_json(url, *, retries=4, timeout=90):
@@ -2732,7 +2759,7 @@ def main():
         )
         geographic_override = GEOGRAPHIC_COUNTRY_OVERRIDES.get(site_id)
         if geographic_override is not None:
-            unknown_overrides = set(geographic_override).difference(valid_iso3)
+            unknown_overrides = set(geographic_override).difference(valid_iso3 | GEOGRAPHIC_NON_ISO_KEYS)
             if unknown_overrides:
                 raise ValueError(
                     f"UNESCO property {site_id} has unknown geographic ISO overrides: "
@@ -2854,7 +2881,9 @@ def main():
             f"{locale}:{len(REVIEWED_TITLE_OVERRIDES.get(locale, {}))}" for locale in ("pl", "de", "es", "fr", "it", "pt")
         ),
         "locale_capitalization_overrides=es:58,pt:92",
-        "geographic_country_overrides=148:PSE",
+        "geographic_country_overrides=" + ",".join(
+            f"{ref}:{'|'.join(codes)}" for ref, codes in sorted(GEOGRAPHIC_COUNTRY_OVERRIDES.items(), key=lambda item: int(item[0]))
+        ),
         f"record_count={source_count}",
         f"official_record_count={source_count}",
         "catalogue_status=complete",

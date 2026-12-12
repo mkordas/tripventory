@@ -111,10 +111,11 @@ class UnescoWorldSetSync(
         // Labels follow the entity's actual country links (a reused curated sight keeps its own), else the snapshot.
         val linkedCountries = HashMap<UUID, MutableList<String>>()
         jdbc.query(
-            """SELECT rel.child_geo_entity_id, tu.iso_3166_1_alpha3
+            """SELECT rel.child_geo_entity_id, COALESCE(tu.iso_3166_1_alpha3, NULLIF(tu.map_key, ''))
                  FROM geo_entity_relationship rel JOIN territorial_unit_detail tu ON tu.geo_entity_id = rel.parent_geo_entity_id
                 WHERE rel.relationship_type = 'LOCATED_IN' AND rel.child_geo_entity_id = ANY (?::uuid[])
-                ORDER BY tu.iso_3166_1_alpha3""".trimIndent(),
+                  AND COALESCE(tu.iso_3166_1_alpha3, NULLIF(tu.map_key, '')) IS NOT NULL
+                ORDER BY 2""".trimIndent(),
             { rs -> linkedCountries.getOrPut(rs.getObject(1, UUID::class.java)) { mutableListOf() }.add(rs.getString(2)) }, entityIds
         )
         jdbc.batchUpdate(
